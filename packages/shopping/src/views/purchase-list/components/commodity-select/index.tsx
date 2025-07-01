@@ -32,7 +32,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				const params = {
 					...values,
 					...pagination,
-					categoryIdList: categoryIdListCopy?.map((item: number[]) => item.pop())
+                    categoryIdList: categoryIdListCopy?.map((item: number[]) => item[item.length - 1])
 				}
 				getTableInfo(params, { pagination })
 			})
@@ -95,10 +95,19 @@ const Index: React.FC<Partial<FCP>> = props => {
 			})
 	}
 
-	const onPaginationChange = (page: number, size: number) => {
+	const onPaginationChange = useMemoizedFn(async (page: number, size: number) => {
 		const pagination = { page: state.pagination?.size === size ? page : 1, size }
-		getTableInfo(pagination, { pagination })
-	}
+		const values = await form.current?.validateFields()
+		const { categoryIdList: categoryIdListCopy } = values
+
+		const params = {
+			...values,
+			...pagination,
+			categoryIdList: categoryIdListCopy?.map((item: number[]) => item[item.length - 1])
+		}
+		getTableInfo(params, { pagination })
+	})
+
 
 	// 商品选择
 	const onSelectChange = (selectedRowKeys: React.Key[], selectedRows: Partial<Columns>[]) => {
@@ -179,9 +188,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const init = () => {
-		if (props.open) {
-			getTableInfo()
-		}
+        if (props.open) {
+            getTableInfo()
+        } else {
+            form.current?.resetFields()
+        }
 	}
 
 	useEffect(init, [props.open])
