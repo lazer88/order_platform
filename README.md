@@ -1,15 +1,24 @@
 # GREE-ORDER-MONOREPO
+采用 Monorepo 架构统一管理两个核心应用：
+·OMS (Order Management System) - 订单管理后台系统
+·Shopping - 前端商城应用
 
 # 技术栈
 
 react@17.0.2 + redux@4.2 + axios + antd@4.21.3 + es6 + typescript + sass + vite
 
+# 环境要求
+Node.js: 18.x 或更高
+PNPM: 7.x 或更高
+Git: 2.30.x 或更高
+
 # 项目拉取后需下载安装插件
 
 TSLint
 
-# 安装项目特定依赖
-pnpm --filter gree-oms add antd @antv/x6
+# 安装
+pnpm install
+pnpm --filter gree-oms add antd @antv/x6  # 安装项目特定依赖
 
 # 环境启动变量、示例
 
@@ -19,29 +28,39 @@ pnpm run uat:oms
 
 # 运行测试
 pnpm test
+pnpm --filter oms test # 测试 OMS 项目
+pnpm --filter shopping test # 测试 Shopping 项目
 
 # 打包构建
 pnpm --filter gree-oms run build:dev
+pnpm --filter gree-shopping run build:dev 
+pnpm build:dev   # 构建所有项目开发环境
 
 # 目录结构(仅列出重要目录)
-gree-monorepo/
-├── packages/
-│   ├── oms/
-│   │   ├── src/
-│   │   │   ├── api 接口封装  
-│   │   │   ├── assets 静态文件，图片或公共样式等  
-│   │   │   ├── components 公共模块  
-│   │   │   ├── hooks 自定义 hook  
-│   │   │   ├── router 路由封装  
-|   │   │   │   ├── index.tsx 默认路由及动态路由处理  
-|   │   │   │   ├── dynamic-routes.ts 请求结果返回菜单权限渲染对应路由信息  
-│   │   │   ├── store 状态管理（redux）  
-│   │   │   ├── types 组件或文件类型声明  
-│   │   │   ├── utils 公共函数( lodash 文档地址：https://www.lodashjs.com )  
-│   │   │   ├── views 各组件目录  
-│   │   │   ├── _\*\*（模块名称）  
-│   │   │   ├── index.tsx 组件  
-│   │   │   ├── _.modules.scss (样式隔离)
+gree-order-monorepo/
+├── packages/               # 子项目目录
+│   ├── oms/                # 订单管理系统 (端口:3000)
+│   │   ├── src/            # 源代码
+│   │   ├── .env.*          # 环境变量文件
+│   │   ├── vite.config.ts  # Vite 配置
+│   │   ├── tsconfig.json   # TS 配置
+│   │   └── package.json    # 项目配置
+│   │
+│   └── shopping/           # 商城应用 (端口:3001)
+│       ├── src/            # 源代码
+│       ├── .env.*          # 环境变量文件
+│       ├── vite.config.ts  # Vite 配置
+│       ├── tsconfig.json   # TS 配置
+│       └── package.json    # 项目配置
+│
+├── .husky/                 # Git 钩子配置
+├── .gitignore              # Git 忽略规则
+├── .npmrc                  # PNPM 配置
+├── Jenkinsfile             # CI/CD 流水线配置
+├── package.json            # 根项目配置
+├── pnpm-workspace.yaml     # Monorepo 工作区配置
+├── tsconfig.base.json      # TS 基础配置
+└── README.md               # 项目文档
 
 # 代码提交规范
 
