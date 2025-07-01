@@ -1,0 +1,21 @@
+.redelivery_application {
+	.search_form {
+		:global {
+			.ant-form-item {
+				.ant-col-7 {
+					flex: auto;
+					max-width: max-content;
+					min-width: 29.16666667%;
+				}
+			}
+		}
+	}
+	.actions:has(:global .ant-btn) {
+		margin-bottom: 16px;
+	}
+	:global {
+		.ant-table {
+			min-height: calc(var(--content-scroll-height) - var(--fold-height) - 44px);
+		}
+	}
+}

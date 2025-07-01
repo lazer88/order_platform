@@ -1,0 +1,16 @@
+.desc {
+	&-item {
+        margin-bottom: 16px;
+        line-height: 22px;
+		&-label {
+			font-size: 14px;
+			color: #9d9d9d;
+            text-align: right;
+		}
+        &-value {
+            font-size: 14px;
+            color: #333;
+            vertical-align: top;
+        }
+	}
+}

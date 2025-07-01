@@ -1,0 +1,10 @@
+.formDom {
+    display: flex;
+    height: 100%;
+
+    >div {
+        flex: 1;
+        height: 100%;
+        padding-top: 16px;
+    }
+}

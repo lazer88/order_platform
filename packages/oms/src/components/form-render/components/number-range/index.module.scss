@@ -1,0 +1,24 @@
+.number-range {
+	display: flex;
+	align-items: center;
+	border: 1px solid #d9d9d9;
+	border-radius: 2px;
+	transition: all 0.3s;
+	&:hover {
+		border-color: #7160b3;
+	}
+	&-focus {
+		border-color: #7160b3;
+		box-shadow: 0 0 0 2px rgba(80, 63, 166, 0.2);
+		border-right-width: 1px;
+		outline: 0;
+	}
+	& > span {
+		text-align: center;
+		color: #9d9d9d;
+	}
+	&-item {
+		flex: 1;
+		width: 0;
+	}
+}

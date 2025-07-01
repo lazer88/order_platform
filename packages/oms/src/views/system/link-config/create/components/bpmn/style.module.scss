@@ -1,0 +1,56 @@
+.bpmn {
+	display: flex;
+	width: 100%;
+	position: relative;
+	.title {
+		font-size: 14px;
+		color: #666;
+	}
+	.stencil {
+		width: 132px;
+		margin-right: 16px;
+		position: relative;
+		.page {
+			height: max(100vh - 465px, 420px);
+			padding: 16px;
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			align-content: flex-start;
+			gap: 16px;
+			border-radius: 6px;
+			border: 1px solid #f0f0f0;
+			background-color: #fafafa;
+			:global {
+				.anticon {
+					display: block;
+					cursor: move;
+					user-select: none;
+				}
+			}
+		}
+	}
+	.graph {
+		width: calc(100% - 132px - 16px);
+		position: relative;
+		:global {
+			.x6-graph.x6-graph-pannable {
+				width: 100%;
+				border-radius: 6px;
+				border: 1px solid #f0f0f0;
+				.x6-edge:hover path:nth-child(2) {
+					stroke: $color-primary;
+					stroke-width: 1px;
+				}
+			}
+			.x6-widget-minimap {
+				position: absolute;
+				right: 24px;
+				bottom: 24px;
+				border: 1px solid #ccc;
+				border-radius: 10px;
+				box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+			}
+		}
+	}
+}

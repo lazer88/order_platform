@@ -1,0 +1,35 @@
+.table_config {
+	position: relative;
+	overflow: hidden;
+	.table_config_btn {
+		position: absolute;
+		right: 0;
+		top: 0;
+		border-top-left-radius: 0;
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 50%;
+		z-index: 99;
+	}
+	.serial_code {
+		padding-inline-start: 8px !important;
+		padding-inline-end: 8px !important;
+	}
+	:global {
+		.ant-table-wrapper {
+			.ant-table-container {
+				.ant-table-tbody {
+					.ant-table-row-click {
+						.ant-table-cell {
+							background-color: $color-primary-active;
+						}
+					}
+				}
+			}
+		}
+		.ant-pagination {
+			.ant-select {
+				height: 28px;
+			}
+		}
+	}
+}

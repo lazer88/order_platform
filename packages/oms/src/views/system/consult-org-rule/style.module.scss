@@ -1,0 +1,23 @@
+// .table {
+// 	:global {
+// 		.ant-table {
+// 			min-height: calc(100vh - 287px);
+// 		}
+// 	}
+// }
+.item-box {
+	display: inline-block;
+	margin-right: 8px;
+	margin-bottom: 8px;
+	font-size: 14px;
+	line-height: 18px;
+	padding: 5px 8px;
+	background-color: #e5e2f2;
+	border-radius: 2px;
+	border: 1px solid #d9d7e4;
+}
+:global{
+	.ant-select-multiple .ant-select-selection-item{
+		background-color: #e4e2f1 !important;
+	}
+}

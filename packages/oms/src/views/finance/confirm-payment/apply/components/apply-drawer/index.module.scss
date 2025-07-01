@@ -1,0 +1,29 @@
+.footer-node{
+    display: flex;
+    justify-content: flex-end;
+}
+
+.drawer-wrapper {
+	:global {
+		.ant-drawer-footer {
+			padding: 16px 0px;
+		}
+		.ant-btn {
+			margin-right: 16px;
+		}
+	}
+	.footer-node {
+		position: relative;
+		display: flex;
+		justify-content: flex-end;
+	}
+}
+
+.drawer-form {
+	:global {
+		.ant-form-item-label > label {
+			color: #9d9d9d;
+            font-weight: 600;
+		}
+	}
+}

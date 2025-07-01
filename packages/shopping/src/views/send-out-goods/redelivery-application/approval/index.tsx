@@ -1,0 +1,72 @@
+import { useRef } from 'react'
+import { FormInstance } from '@/components/form-render'
+import Approval, { ACP } from '@/components/approval'
+import View from '../view'
+import { setTaskHandler } from '@/api/send-out-goods/redelivery-application'
+import { useLocation } from 'react-router-dom'
+import { Locations } from '../view/interface'
+import ReactBus from '@/utils/react-bus'
+import { useSetState } from 'ahooks'
+import { State } from './interface'
+import FailInfo from './fail-info'
+
+const Index = () => {
+	const atr = useRef<ACP>(null)
+	const form = useRef<FormInstance>(null)
+	const { state: History } = useLocation() as Locations
+	const [state, setState] = useSetState<Partial<State>>({})
+
+	const onSubmit = () => {
+		const { id, businessKey } = History ?? {}
+		const { getApprovalParams, setApprovalState } = atr.current ?? {}
+		getApprovalParams?.().then(result => {
+			const redevelopmentId = businessKey ?? id
+			const params = {
+				redevelopmentId,
+				taskHandleInfo: result
+			}
+			setApprovalState?.({ submit: true })
+			setTaskHandler(params)
+				.then(({ data }) => {
+					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
+					if (result) {
+						ReactBus.$emit('closeCurrentPage')
+					} else {
+						if (errorErpCodeList?.length) {
+							setState({ open: true, errorErpCodeList })
+						} else {
+							setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
+						}
+					}
+				})
+				.finally(() => {
+					setApprovalState?.({ submit: false })
+				})
+		})
+	}
+
+	const init = () => {
+		const { onAsyncInit, setApprovalProps } = atr.current ?? {}
+		onAsyncInit?.().then(taskInfo => {
+			if (taskInfo) {
+				setApprovalProps?.('okButtonProps', { onClick: onSubmit })
+			}
+		})
+	}
+
+	return (
+		<Approval ref={atr}>
+			<View ref={form} onAsyncInit={init} />
+			<FailInfo
+				open={state.open}
+				noRedevelopmentQtyList={state.noRedevelopmentQtyList}
+				redevelopmentFailList={state.redevelopmentFailList}
+				errorErpCodeList={state.errorErpCodeList}
+				onCancel={() => setState({ open: false })}
+				onOk={() => setState({ open: false })}
+			/>
+		</Approval>
+	)
+}
+
+export default Index

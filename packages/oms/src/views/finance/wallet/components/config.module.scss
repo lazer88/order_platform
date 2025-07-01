@@ -1,0 +1,10 @@
+.config-drawer {
+	:global {
+		.ant-select-selection-item {
+			background-color: #e5e2f2;
+		}
+		.ant-select-selection-item-disabled {
+			background-color: #f5f5f5;
+		}
+	}
+}

@@ -1,0 +1,420 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Modal, Steps, Space, Typography, Button, Row, Col, Table, Progress, Spin } from 'antd'
+import Uploads from './uploads'
+import module from './upload-modal.module.scss'
+import { useBoolean } from '@/hooks'
+import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { getSecondClassCommodityPurchasePriceImportList } from '@/api/finance/price-apply'
+import { IProps, List, File, ImportNum, TxtContent, templateDom, columns, ResultList } from './const'
+import { IResponseData } from '@/interface/api'
+
+const { Step } = Steps
+
+const UploadModal: React.FC<IProps> = props => {
+	const { visible, onClose, stepsTitle, hasTip = false, importConfig } = props
+	const uploadRef = useRef<any>()
+	const [current, setCurrent] = useState(0)
+	const [loading, setLoading] = useBoolean(false)
+	const [hasFile, setHasFile] = useState(false)
+	const [isActive, setIsActive] = useBoolean(false)
+	const [isStop, setIsStop] = useBoolean(false)
+	const [file, setFile] = useState<File>({
+		failKey: '',
+		failNum: 0,
+		successDataKey: '',
+		successNum: 0,
+		totalNum: 0
+	})
+	const [confirmVisible, setConfirmVisible] = useBoolean(false)
+	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
+		title: '',
+		description: '',
+		onCancel: () => { }
+	})
+	const [importNum, setImportNum] = useSetState<ImportNum>({
+		importingNum: 0,
+		successNum: 0,
+		failNum: 0,
+		isFinish: false
+	})
+	const [result, setResult] = useSetState<List>({
+		tableList: [],
+		tableData: []
+	})
+	const [state, setState] = useState({
+		page: 1,
+		size: 10
+	})
+
+	const progressSummaryPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+		// prices: priceProgressSummary,
+		// extension: progressSummary,
+		// approval: getSecondClassCommodityPurchasePriceImportTemplate,
+	}
+
+	const fetchData = async () => {
+		try {
+			const params = importConfig?.type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
+			const response = await progressSummaryPromise[importConfig?.type ?? '']?.(params)
+			if (response?.data) {
+				setImportNum(response.data)
+				response.data?.isFinish && setIsActive.off()
+			}
+		} catch (error) {
+			console.log(error, 'error')
+		}
+	}
+	useEffect(() => {
+		let intervalId: NodeJS.Timeout | null = null
+		if (isActive) {
+			intervalId = setInterval(() => {
+				fetchData()
+			}, 1000 * 2)
+		}
+
+		return () => {
+			if (intervalId) {
+				onImportApprovalResult()
+				clearInterval(intervalId)
+			}
+		}
+	}, [isActive])
+
+	const onImportApprovalResultPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+		// prices: priceImportApprovalResult,
+		// extension: importApprovalResult,
+		// approval: importApprovalResult,
+	}
+
+	const onImportApprovalResult = () => {
+		const params = importConfig?.type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
+		onImportApprovalResultPromise[importConfig?.type ?? '']?.(params).then(({ data }) => {
+			setIsStop.off()
+			let newData = data?.sort((a: ResultList, b: ResultList) => b.importStatus - a.importStatus)
+			setResult({ tableList: newData })
+		})
+	}
+	useEffect(() => {
+		const start = (state.page - 1) * state.size
+		const end = start + state.size
+		setResult({ tableData: result.tableList.slice(start, end) })
+		result.tableList.length > 0 && setIsStop.off()
+	}, [state, result.tableList])
+
+	const [filelist, setFilelist] = useState<any>({})
+
+	const next = () => {
+		setLoading.on()
+		const { uploadFile }: { uploadFile: Function } = uploadRef.current
+		uploadFile(importConfig?.type, importConfig?.priceId)
+			.then((res: any) => {
+				setFile(res.data)
+				setCurrent(1)
+			})
+			.finally(() => {
+				setLoading.off()
+			})
+	}
+
+	const handleApprovalPromise: Record<string, (data: any) => Promise<IResponseData<any>>> = {
+		// prices: priceHandleApproval,
+		// extension: handleApproval,
+		approval: getSecondClassCommodityPurchasePriceImportList,
+	}
+
+	const getHandleApproval = (type: string) => {
+		setConfirmVisible.off()
+		const params = type === 'prices' ? file.id : file.successDataKey
+		handleApprovalPromise[type ?? '']?.(params).then(({ data }) => {
+			if (type === 'approval') {
+				setImportNum((res) => ({
+					...res,
+					successNum: data?.length,
+				}))
+				setFile((res) => ({
+					...res,
+					successNum: data?.length
+				}))
+				importConfig?.change && importConfig?.change(data)
+				setCurrent(2)
+
+			} else {
+				setImportNum(data)
+				setIsActive.on()
+			}
+		})
+	}
+
+	const onHandleApproval = () => {
+		getHandleApproval(importConfig?.type ?? '')
+	}
+	const handleCancel = () => {
+		if (importNum?.importingNum > 0 && isActive) {
+			setModalData({
+				title: '终止确认',
+				onCancel: () => setConfirmVisible.off(),
+				description: '终止导入审批信息',
+				content: <>终止后，导入中的单据将不再执行导入，</>,
+				warningMsg: <>请确认，是否继续？</>,
+				footer: [
+					{
+						key: 'back',
+						onClick: () => setConfirmVisible.off(),
+						ghost: true,
+						type: 'primary',
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						danger: true,
+						onClick: () => handleConfirmClose(),
+						btnText: '终止确认'
+					}
+				]
+			})
+			setConfirmVisible.on()
+		} else {
+			handleClose()
+		}
+	}
+	const handleClose = () => {
+		reset()
+		onClose()
+	}
+
+	const importApprovalStopPromise: Record<string, (data: any) => Promise<IResponseData<any>>> = {
+		// prices: priceImportApprovalStop,
+		// extension: importApprovalStop,
+		// approval: importApprovalStop,
+	}
+
+	const handleConfirmClose = useMemoizedFn(() => {
+		if (isActive) {
+			const params = importConfig?.type === 'prices' ? file.id : file.successDataKey
+			importApprovalStopPromise[importConfig?.type ?? '']?.(params).then(({ data }) => {
+				if (data) {
+					setConfirmVisible.off()
+					setIsStop.on()
+				}
+			})
+		} else {
+			setConfirmVisible.off()
+		}
+	})
+
+	const reset = () => {
+		setCurrent(0)
+	}
+	const pageChangeHandler = (page: number, pageSize: number) => {
+		setState((res: any) => ({
+			...res,
+			page
+		}))
+	}
+	const sizeChangeHandle = (current: number, size: number) => {
+		setState((res: any) => ({
+			...res,
+			page: current,
+			size
+		}))
+	}
+	const steps = [
+		{
+			title: stepsTitle[0],
+			content: (
+				<div>
+					<div style={{ display: 'flex', justifyContent: 'space-between', width: '83%' }}>
+						<Space>
+							<>
+								<span style={{ color: 'red' }}>*</span>
+								{importConfig?.fileTitle ?? '审批信息'}
+							</>
+							<Uploads
+								uploadRef={uploadRef}
+								{...props.uploadConfig}
+								getFile={(type: boolean) => setHasFile(type)}
+								setFile={setFilelist}
+								filelist={filelist}
+							/>
+						</Space>
+						<div
+							style={{
+								textAlign: 'center',
+								fontSize: 12,
+								paddingRight: 21,
+								border: '1px solid #503fa6',
+								padding: '2px 6px',
+								width: 88
+							}}
+						>
+							{templateDom(importConfig?.type)}
+						</div>
+					</div>
+					{hasTip && (
+						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
+							说明:
+							<div>1.请按照模板上传对应文件</div>
+							<div>2.每个文件不能超过{importConfig?.type === 'approval' ? 1000 : 2000}条记录</div>
+						</div>
+					)}
+				</div>
+			),
+			footer: [
+				<Button key="back" ghost type="primary" onClick={() => onClose()}>
+					取消
+				</Button>,
+				<Button key="submit" type="primary" disabled={!hasFile} loading={loading} onClick={() => next()}>
+					下一步
+				</Button>
+			]
+		},
+		{
+			title: stepsTitle[1],
+			content: TxtContent(file, importConfig?.type),
+			footer: [
+				<Button
+					key="back"
+					ghost
+					type="primary"
+					onClick={() => {
+						setCurrent(0)
+					}}
+				>
+					上一步
+				</Button>,
+				<Button key="confirm" type="primary" disabled={file.successNum == 0} onClick={onHandleApproval}>
+					导入文件
+				</Button>
+			]
+		},
+		{
+			title: stepsTitle[2],
+			content: (
+				<>
+					<div>
+						导入中<Typography.Link style={{ fontWeight: 700 }}>{importNum.importingNum} </Typography.Link>条
+						成功
+						<Typography.Text style={{ fontWeight: 700 }} type="success">
+							{importNum.successNum}
+						</Typography.Text>
+						条 失败
+						<Typography.Text style={{ fontWeight: 700 }} type="danger">
+							{importNum.failNum}
+						</Typography.Text>
+						条
+						<span style={{ position: 'absolute', right: 10 }}>
+							<span style={{ display: 'inline-block', marginRight: 8 }}>
+								{importNum.successNum + importNum.failNum}/{file.successNum}
+							</span>
+							{!isActive && (
+								<>
+									{importNum.successNum + importNum.failNum < file.successNum ? (
+										<Typography.Text type="danger">已终止</Typography.Text>
+									) : (
+										<Typography.Text type="success">已完成</Typography.Text>
+									)}
+								</>
+							)}
+						</span>
+					</div>
+					<Progress
+						style={{ marginBottom: 8 }}
+						status={
+							// !isActive && importNum.successNum + importNum.failNum < file.successNum
+							// ? 'exception': 
+							'active'
+						}
+						showInfo={false}
+						percent={((importNum.successNum + importNum.failNum) * 100) / file.successNum}
+					/>
+					<Spin spinning={isStop} size="large" tip={'终止导入中、请稍候...'}>
+						{result.tableData.length > 0 ? (
+							<Table
+								dataSource={result.tableData}
+								columns={columns}
+								rowKey={record => JSON.stringify(record)}
+								scroll={{ y: 400 }}
+								style={{ margin: 0 }}
+								pagination={{
+									showQuickJumper: true,
+									showSizeChanger: true,
+									pageSize: state.size,
+									current: state.page,
+									total: result.tableList.length,
+									showTotal: () => `共 ${result.tableList.length} 条记录`,
+									pageSizeOptions: [10, 20, 30, 50, 100, 500],
+									onShowSizeChange: sizeChangeHandle,
+									onChange: pageChangeHandler
+								}}
+							/>
+						) : (
+							<div style={{ width: '100%', height: 120 }}></div>
+						)}
+					</Spin>
+					<div
+						style={{
+							display: 'flex',
+							color: '#F03C3C',
+							backgroundColor: '#fdebeb',
+							paddingLeft: 10,
+							marginTop: 16
+						}}
+					></div>
+				</>
+			),
+			footer: [
+				...(importNum?.importingNum > 0 && isActive
+					? [
+						<Button
+							danger
+							onClick={() => {
+								setHasFile(false)
+								handleCancel()
+							}}
+						>
+							终止导入
+						</Button>
+					]
+					: []),
+				...(importNum?.importingNum == 0 || !isActive
+					? [
+						<Button ghost type="primary" onClick={handleClose}>
+							关闭
+						</Button>
+					]
+					: [])
+			]
+		}
+	]
+
+	return (
+		<>
+			<Modal
+				title={importConfig?.modalTitle ?? '导入'}
+				width={720}
+				open={visible}
+				closable
+				maskClosable={false}
+				onCancel={handleClose}
+				footer={steps[current].footer}
+				className={module['upload-modal']}
+			>
+				<div style={{ padding: '16px 60px' }}>
+					<Steps current={current} labelPlacement="vertical">
+						{steps.map(item => (
+							<Step key={item.title} title={item.title} />
+						))}
+					</Steps>
+				</div>
+				<Row>
+					<Col span={current == 2 ? 24 : 22} offset={current == 2 ? 0 : 2}>
+						{steps[current].content}
+					</Col>
+				</Row>
+			</Modal>
+			{confirmVisible && <ConfirmModal visible={confirmVisible} {...modalData} />}
+		</>
+	)
+}
+export default UploadModal

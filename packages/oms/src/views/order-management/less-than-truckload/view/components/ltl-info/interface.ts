@@ -1,0 +1,31 @@
+import { WidgetProps } from '@/components/form-render'
+import { FormListFieldData } from 'antd'
+import { ColumnsType } from 'antd/es/table'
+
+interface FCP extends WidgetProps {
+	value: Partial<Columns>[]
+}
+
+interface ColumnsFactoryProps {
+	id: string
+	logisticsCompany: LOGISTICS_COMPANY
+	jdApproval: string
+}
+
+type ColumnsHandlerProps = (config: Partial<ColumnsFactoryProps>) => ColumnsType<FormListFieldData>
+
+interface State {
+	list: Partial<Columns>[]
+}
+
+interface Columns {
+	id: number
+	isSelected: boolean
+	logisticsCompany: string
+	type: string
+	paymentMethod: number
+}
+
+type LOGISTICS_COMPANY = 'SF' | 'JDBJ' | undefined
+
+export type { FCP, ColumnsHandlerProps, State, Columns, LOGISTICS_COMPANY }

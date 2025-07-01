@@ -1,0 +1,38 @@
+.auth-box{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 20px;
+    .auth-item{
+        height: 27px;
+        line-height: 27px;
+        color: #fff;
+        padding: 0 8px;
+        background-color: $color-primary;
+        margin-right: 12px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+       >i{
+        font-style: initial;
+       }
+
+    }
+}
+.categoryBox {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    .categoryItem {
+        height: 30px;
+        line-height: 29px;
+        padding: 0 8px;
+        color: #333;
+        background: #e5e2f2;
+        border: 1px solid #d9d7e4;
+        border-radius: 3px;
+        margin-right: 16px;
+        margin-bottom: 8px;
+    }
+}

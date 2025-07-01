@@ -1,0 +1,25 @@
+import { useEffect } from 'react'
+import ProdectSelection from '../product-selection'
+import { useLocation } from 'react-router-dom'
+import Other from '../other'
+
+// type: 'productSelection' | 'otherTechnologies'
+
+export default function Index() {
+    const { state } = useLocation()
+    // const { type } = state
+    // useEffect(() => {
+    //     console.log(state);
+
+    // }, [state])
+    return (
+        <>
+            {
+                state?.type === 'productSelection' && <ProdectSelection type={'add'} isReConsult={state?.isReConsult} id={state?.id}/>
+            }
+            {
+                state?.type === 'other' && <Other type={'add'} isReConsult={state?.isReConsult} id={state?.id} ></Other>
+            }
+        </>
+    )
+}

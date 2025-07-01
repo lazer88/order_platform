@@ -1,0 +1,13 @@
+.table {
+	:global {
+		.ant-table {
+			min-height: calc(100vh - 287px);
+		}
+	}
+}
+.handle-tool{
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16px;
+}

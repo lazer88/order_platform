@@ -1,0 +1,10 @@
+const processMap = [
+	'consult_order_delivery',
+	'consult_order_erlei_submit',
+	'consult_technology',
+	'finance_price_application_commercial_extend',
+	// 'finance_price_application_commercial_request_estimate',
+	'finance_payment_recognition_application_submit' // 认款管理
+]
+
+export { processMap }

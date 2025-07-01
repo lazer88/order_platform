@@ -1,0 +1,37 @@
+import React from 'react'
+import { Button } from 'antd'
+import { getBtnJurisdiction } from '@/utils'
+import { useBoolean } from '@/hooks'
+import UploadModal from './upload-modal'
+import { importConfigType } from './upload-modal/const'
+
+const Index: React.FC<{ importConfig: importConfigType }> = props => {
+	const { importConfig } = props
+	const { show, btnName } = importConfig
+	const [showModal, onShowModal] = useBoolean(false)
+	return (
+		<>
+			{show ? (
+				<Button type="primary" onClick={() => onShowModal.on()}>
+					{btnName ?? '导入审批'}
+				</Button>
+			) : <></>}
+			{showModal && (
+				<UploadModal
+					visible={showModal}
+					stepsTitle={['上传文件', '导入文件', '执行导入']}
+					hasTip={true}
+					importConfig={importConfig}
+					uploadConfig={{
+						accept: '.xlsx',
+						postName: 'file',
+						max: 1
+					}}
+					onClose={() => onShowModal.off()}
+				/>
+			)}
+		</>
+	)
+}
+
+export default Index

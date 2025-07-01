@@ -1,0 +1,19 @@
+.select-picker {
+    &-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    &-item {
+        padding: 4px 8px;
+        background-color: rgb(238, 238, 238);
+        border-radius: 4px;
+        border: 1px solid rgb(238, 238, 238);
+        margin: 0 16px 16px 0;
+        cursor: pointer;
+        &-active {
+            background-color: rgb(237, 236, 245);
+            color: $color-primary;
+            border: 1px solid $color-primary;
+        }
+    }
+}

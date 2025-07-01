@@ -1,0 +1,83 @@
+.extensionClass {
+    color: #333;
+    font-size: 14px;
+    width: 100%;
+
+    &_disF {
+        min-height: 85px;
+        width: 100%;
+        display: flex;
+    }
+
+    &_after {
+        width: 100px;
+        text-align: end;
+    }
+
+    &_after::after {
+        content: '';
+        margin: 0 5px 0 0;
+    }
+
+    &_after_w {
+        width: 100px;
+        text-align: end;
+        font-weight: 600;
+        color: #9d9d9d;
+    }
+
+    &_after_w::after {
+        content: ':';
+        margin: 0 5px 0 0;
+        font-weight: 600;
+        color: #9d9d9d;
+    }
+
+    &_spot::before {
+        margin-right: 4px;
+        color: #ff4d4f;
+        font-size: 14px;
+        font-family: SimSun, sans-serif;
+        content: '*';
+    }
+    // :global {
+    //     .ant-input-textarea-show-count::after {
+    //         position: relative;
+    //         left: -10px;
+    //         top: -25;
+    //     }
+    // }
+}
+.expandedTableUpload {
+    min-width: 220px;
+    align-items: center;
+    min-height: 32px;
+    line-height: 30px;
+    border-radius: 2px;
+    border: 1px solid #D7DCE4;
+    // padding: 0 11px;
+
+    :global {
+
+        // body
+        .upload-tiled {
+            >span:first-child {
+                padding-left: 5px;
+            }
+
+            .upload-btn {
+                display: inline-block;
+            }
+        }
+
+        .file-tag {
+            display: flex;
+            margin-right: 0 !important;
+            background-color: #f5f4fb;
+            padding: 0 5px;
+            >span {
+                line-height: 32px;
+            }
+        }
+    }
+}

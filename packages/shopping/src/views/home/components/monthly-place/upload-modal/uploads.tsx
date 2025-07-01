@@ -1,0 +1,141 @@
+import { useRef, useState, useImperativeHandle } from 'react'
+import { message, Typography } from 'antd'
+import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
+import modules from './inline-uploads.module.scss'
+import { monthPlanOrderImport } from '@/api/home'
+
+type props = {
+    label?: string
+    uploadRef?: any
+    accept?: string
+    max?: number
+    maxFileSize?: number
+    remarks?: string
+    filelist?: {
+        name: string
+        size: number
+    }[]
+    setFile: Function
+    getFile: Function
+    style?: 'inline' | 'block'
+    postName?: string
+    planMonth: string
+}
+
+interface state {
+    loading: boolean
+    maxFileSize: number
+    file?: any
+    list: {
+        name: string
+    }[]
+}
+
+const File = ({ del, name }: { name: string; del: Function }) => {
+    const fileName = name.slice(0, name.lastIndexOf('.'))
+    const fileType = name.split('.').pop()
+    return (
+		<>
+			<div className={modules['file-page']}>
+				<div style={{ width: '85%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+					{fileName}
+				</div>
+				<span style={{ color: '#999999' }}>.{fileType}</span>
+				<div className="btn-page">
+					<CloseOutlined style={{ fontSize: '12px', color: '#666', marginLeft: 4 }} onClick={() => del()} />
+				</div>
+			</div>
+		</>
+	)
+}
+
+export default ({ accept, maxFileSize, remarks, filelist = [], setFile , getFile, postName = 'files', uploadRef, planMonth }: props) => {
+    const inputRef: any = useRef()
+    const [state, setState] = useState<state>({ loading: false, maxFileSize: maxFileSize || 1024, list: filelist, file: undefined })
+    const onChange = (e: any) => {
+        const { files } = e.target
+        getFile(true)
+        setState((state: state) => ({
+            ...state,
+            loading: true,
+            list: [files[0]],
+            file: files
+        }))
+    }
+
+    useImperativeHandle(uploadRef, () => ({
+        uploadFile
+    }))
+
+    const uploadFile = () => {
+        return new Promise((resolve, reject) => {
+            if (!state.file || state.file?.length == 0) {
+                message.error('请上传文件')
+            }
+            const files = state.file
+            if (files[0].size < state.maxFileSize * 1024) {
+                const formData = new FormData()
+                formData.append(postName, files[0])
+                formData.append('planMonth',planMonth )
+                if (formData) {
+                    monthPlanOrderImport(formData)
+                        .then((res: any) => {
+                            message.success('上传成功')
+                            resolve(res)
+                        })
+                        .catch(err => {
+                            // message.error(err.msg)
+                            reject()
+                            setState((state: state) => ({
+                                ...state,
+                                loading: false
+                            }))
+                        })
+                }
+            } else {
+                reject()
+                setState((state: state) => ({
+                    ...state,
+                    loading: false
+                }))
+                message.error(`超出文件大小限制, 请上传${state.maxFileSize}kb内的${accept || '文件'}`)
+            }
+        })
+    }
+
+    const delFile = () => {
+        setState((state: state) => ({
+            ...state,
+            list: [],
+            file: null
+        }))
+        inputRef.current.value = ''
+        getFile(false)
+        setFile({})
+    }
+
+    return (
+        <div className={modules['upload']}>
+            <input type="file" ref={inputRef} accept={accept} onChange={onChange} style={{ display: 'none'}} />
+            <div className={modules['upload-input']}>
+                {state.list.length ? (
+                    state.list.map(({ name }: { name: string }, index: number) => {
+                        return (
+                            <li key={index}>
+                                <File name={name} del={delFile} />
+                            </li>
+                        )
+                    })
+                ) : (
+                    <div className={modules['upload-action']} onClick={() => inputRef.current.click()}>
+                        <div>
+                            <UploadOutlined style={{ fontSize: '18px', color: '#503FA6', marginRight: 8 }} />
+                            <a>上传文件</a>
+                        </div>
+                        <Typography.Text type="secondary">支持：{accept}</Typography.Text>
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}

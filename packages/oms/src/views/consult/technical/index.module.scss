@@ -1,0 +1,34 @@
+.index{
+    width: 100%;
+    min-height: calc(100vh - 155px);
+    overflow: hidden;
+    :global{
+        .ant-form{
+            overflow: hidden;
+        }
+        .add-btn{
+            margin-bottom: 20px;
+        }
+        .ant-table{
+            // min-height: calc(100vh - 411px);
+            .btn-link{
+                cursor: pointer;
+                color: $color-primary;
+                transition: opacity 300ms;
+                & + .btn-link{
+                    margin-left: 16px;
+                }
+                &:hover{
+                    opacity: .6;
+                }
+            }
+        }
+    }
+}
+// .form {
+// 	:global {
+// 		.fr-field-version {
+// 			margin-bottom: 0 !important;
+// 		}
+// 	}
+// }

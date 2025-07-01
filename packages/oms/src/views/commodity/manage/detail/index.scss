@@ -1,0 +1,61 @@
+.product-card {
+	position: relative;
+	border: 1px solid #dedede;
+	border-radius: 3px;
+	padding: 48px 14px 16px 16px;
+	min-width: 292px;
+	font-size: 14px;
+	margin-left: 4px;
+	.card-code {
+		position: absolute;
+		top: 10px;
+		left: -4px;
+		background: #e5e2f2;
+		font-weight: 400;
+		color: #333;
+		padding: 1px 20px;
+		border-top-left-radius: 4px;
+		border-top-right-radius: 4px;
+		border-bottom-right-radius: 4px;
+		height: 22px;
+	}
+	.card-option {
+		position: absolute;
+		top: 12px;
+		right: 16px;
+		color: #503fa6;
+		font-size: 12px;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+	}
+	.card-code:before {
+		content: '';
+		position: absolute;
+		top: 22px;
+		left: -1px;
+		width: 0;
+		height: 0;
+		border-top: 5px solid #968ac7;
+		border-left: 5px solid transparent;
+	}
+	.card-name {
+		font-weight: 400;
+		color: #333333;
+	}
+	.card-name:before {
+		content: '展示名称:';
+		color: #9d9d9d;
+		font-weight: 600;
+		margin-right: 4px;
+	}
+	.card-key {
+		color: #9d9d9d;
+		font-weight: 600;
+		margin-right: 4px;
+	}
+	.card-value {
+		font-weight: 400;
+		color: #333333;
+	}
+}

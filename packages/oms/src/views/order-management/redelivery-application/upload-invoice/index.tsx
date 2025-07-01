@@ -1,0 +1,79 @@
+import React, { useRef } from 'react'
+import { FormInstance } from '@/components/form-render'
+import ScrollBar from '@/components/scroll-bar'
+import View from '../view'
+import { Button, Divider, message, Space } from 'antd'
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { getTextToNode, getTopDifference } from './utils'
+import ReactBus from '@/utils/react-bus'
+import { setUploadInvoice } from '@/api/order-management/redelivery-application'
+import { Locations } from '../view/interface'
+import { useLocation } from 'react-router-dom'
+
+const Index: React.FC = () => {
+	const form = useRef<FormInstance>(null)
+	const scrollBarRef = useRef<HTMLDivElement>(null)
+	const { state: History } = useLocation() as Locations
+	const [state, setState] = useSetState({ loading: true })
+
+	const init = useMemoizedFn(() => {
+		const scrollNode = scrollBarRef.current?.firstChild as HTMLDivElement | null
+		const node = getTextToNode('销售公司打款信息')
+		if (scrollNode) {
+			const y = getTopDifference(scrollNode, node)
+			scrollNode.scrollTo(0, y)
+		}
+		setState({ loading: false })
+	})
+
+	const onCancel = useMemoizedFn(() => {
+		ReactBus.$emit('closeCurrentPage')
+	})
+
+	const onSubmit = useMemoizedFn(() => {
+		form.current?.validateFields().then(values => {
+			const { id } = History ?? {}
+			const { invoice: invoiceCopy } = values
+			const invoice = JSON.stringify(
+				invoiceCopy?.map(({ name, src }: Partial<{ name: string; src: string }>) => ({
+					fileName: name,
+					fileUrl: src
+				})) ?? []
+			)
+			const params = {
+				redevelopmentId: id,
+				invoice
+			}
+			setState({ loading: true })
+			setUploadInvoice(params)
+				.then(({ data }) => {
+					if (data) {
+						message.success('发票上传成功')
+						onCancel()
+					}
+				})
+				.finally(() => {
+					setState({ loading: false })
+				})
+		})
+	})
+
+	return (
+		<div data-content-scroll-hide-y>
+			<ScrollBar ref={scrollBarRef} style={{ height: 'calc(var(--content-scroll-height) - 65px)' }}>
+				<View ref={form} onAsyncInit={init} />
+			</ScrollBar>
+			<Divider />
+			<Space style={{ width: '100%', justifyContent: 'center' }}>
+				<Button type="primary" ghost onClick={onCancel}>
+					取消
+				</Button>
+				<Button type="primary" loading={state.loading} onClick={onSubmit}>
+					提交
+				</Button>
+			</Space>
+		</div>
+	)
+}
+
+export default Index

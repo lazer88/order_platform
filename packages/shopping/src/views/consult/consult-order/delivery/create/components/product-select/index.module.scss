@@ -1,0 +1,14 @@
+.footer {
+    &-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    &-selected {
+        color: #666;
+        &-tips {
+            color: $color-primary;
+            font-weight: 600;
+        }
+    }
+}

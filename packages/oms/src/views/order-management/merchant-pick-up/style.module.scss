@@ -1,0 +1,12 @@
+.order_tracking {
+	.operation_btns:has(:global .ant-btn) {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 16px;
+	}
+	:global {
+		.ant-table {
+			min-height: calc(var(--content-scroll-height) - var(--fold-height) - 44px);
+		}
+	}
+}

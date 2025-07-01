@@ -1,0 +1,195 @@
+import React, { useEffect, useState, useRef, useMemo } from 'react'
+import { Typography, Button, Table, message, Space, Switch, Popover } from 'antd'
+import { PlusOutlined } from '@/assets/images/icons'
+import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { useNavigate } from 'react-router-dom'
+import { ModalTypeEnum } from '../modal-type.enum'
+import { getPriceList } from '@/api/finance/price-list'
+import { getBtnJurisdiction, showStringByLength } from '@/utils'
+import {
+	ADJUST_STATUS_COLOR,
+	getPriceListColumns,
+	getSchema,
+	OPERATE_PERMISS,
+	PRICE_TYPE_ENUM,
+	STATUS_COLOR
+} from '../config'
+import AuthWrapper from '@/components/auth-wrapper'
+import { IHeaderState, ITableItem } from '../interface'
+import OperateModal from '../components/operate-modal'
+import AdjustPrice from '../policy-price/components/adjust-price'
+import PriceListImport from '../components/price-list-import'
+import Template from '@/components/template'
+import { priceListExport } from '../until'
+import style from './../style.module.scss'
+import TabTable from '@/components/table-render/tab-table'
+import { TableRefProps } from '@/components/table-render/table/interface'
+interface Props {
+	dict: Record<string, any>
+}
+const Index: React.FC<Props> = props => {
+	const { dict } = props
+	const navigate = useNavigate()
+	const [adjustDrawer, setAdjustDrawer] = useSetState<{ open: boolean; id: number }>({ open: false, id: 0 })
+	const [modalData, setModalData] = useSetState<{
+		visible: boolean
+		operateType: string
+		num?: number
+		id: number | number[]
+		failData?: { type: string; context: string }
+	}>({
+		visible: false,
+		operateType: '',
+		id: 0
+	})
+	const tableForm = useRef<TableRefProps>(null)
+	const [importModal, setImportModal] = useSetState({ open: false, priceType: 0, importType: 0 })
+	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
+	const [exportLoading, setExportLoading] = useState(false)
+
+	//  新增
+	const add = () => {
+		navigate('/admin/finance/price-list/policy-price/add')
+	}
+
+	//  操作方法
+	const operateFun = (record: ITableItem, name: string) => {
+		switch (name) {
+			case '查看':
+				navigate('/admin/finance/price-list/policy-price/view', { state: { id: record.id } })
+				break
+			case '编辑':
+				navigate('/admin/finance/price-list/policy-price/edit', { state: { id: record.id } })
+				break
+			case '提交':
+				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.SUBMIT })
+				break
+			case '删除':
+				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.DELETE })
+				break
+			case '作废':
+				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.VOID })
+				break
+			case '禁用':
+				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.DISABLE })
+				break
+			case '启用':
+				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.START })
+				break
+			case '调整':
+				setAdjustDrawer({ open: true, id: record.id })
+				break
+			case '审批单':
+				navigate('/admin/finance/price-list/policy-price/approve', {
+					state: {
+						businessKey: record.id,
+						processInstanceId: record.processInstanceId,
+						path: '/finance/price-list'
+					}
+				})
+				break
+			default:
+				break
+		}
+	}
+
+	//  更新数据
+	const updateData = () => {
+		tableForm.current?.tableInit()
+	}
+
+	//  更新弹窗
+	const updateModal = useMemoizedFn((obj: { type: string; context: string }) => {
+		setModalData({ failData: obj, visible: true, operateType: ModalTypeEnum.OPERATE_FAIL })
+	})
+
+	const importPrice = useMemoizedFn(() => {
+		setImportModal({ open: true, importType: 3, priceType: 2 })
+	})
+
+	const rowSelection = {
+		selectedRowKeys: selectedRowKey,
+		onChange: (selectedRowKeys: React.Key[], selectedRows: ITableItem[]) => {
+			setSelectedRowKey(selectedRowKeys)
+		}
+	}
+
+	const onRequest = useMemoizedFn(async params => {
+		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
+			getPriceList({ ...params, type: 2 })
+				.then(({ data }) => {
+					resolve(data)
+				})
+				.catch(reject)
+		})
+	})
+
+	const actions = useMemo(() => {
+		return (
+			<Space size={16}>
+				<AuthWrapper permissionId={'/finance/price-list/policy-price/add'}>
+					<Space size={16}>
+						<Button type="primary" onClick={add}>
+							<PlusOutlined />
+							新增
+						</Button>
+						<Button type="primary" onClick={importPrice}>
+							导入
+						</Button>
+					</Space>
+				</AuthWrapper>
+				<Template
+					open={selectedRowKey.length > 0 && getBtnJurisdiction('/finance/price-list/policy-price/export')}
+				>
+					<Button
+						type="primary"
+						onClick={() =>
+							priceListExport(selectedRowKey as number[], 2, (val: boolean) => setExportLoading(val))
+						}
+						loading={exportLoading}
+					>
+						导出
+					</Button>
+				</Template>
+			</Space>
+		)
+	}, [selectedRowKey, exportLoading, add, importPrice, priceListExport])
+
+	return (
+		<>
+			<div className={style.table}>
+				<TabTable
+					tableId="policy"
+					ref={tableForm}
+					actions={actions}
+					query={{ properties: getSchema(dict, PRICE_TYPE_ENUM.POLICY) }}
+					columns={getPriceListColumns(operateFun, PRICE_TYPE_ENUM.POLICY)}
+					rowKey="id"
+					scroll={{ x: 1600 }}
+					rowSelection={{
+						type: 'checkbox',
+						...rowSelection
+					}}
+					onRequest={onRequest}
+				/>
+			</div>
+			<AdjustPrice
+				open={adjustDrawer.open}
+				onClose={() => setAdjustDrawer({ open: false })}
+				dict={dict}
+				id={adjustDrawer.id}
+				updateData={updateData}
+			/>
+			<OperateModal
+				{...modalData}
+				onClose={() => setModalData({ visible: false, operateType: '' })}
+				updateData={updateData}
+				updateModal={updateModal}
+				priceType={2}
+			/>
+			<PriceListImport {...importModal} onClose={() => setImportModal({ open: false })} />
+		</>
+	)
+}
+
+export default Index

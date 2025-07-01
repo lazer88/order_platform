@@ -1,0 +1,42 @@
+.reject_btn {
+	position: absolute;
+	right: 0;
+	// top: 0;
+	bottom: 50px;
+	width: 55px;
+	z-index: 99;
+	cursor: pointer;
+}
+
+.content {
+	width: 416px;
+
+	&_title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 8px;
+	}
+
+	&_reason {
+		padding-left: 38px;
+		margin-bottom: 16px;
+		word-wrap: break-word;
+	}
+
+	&_footer {
+		display: flex;
+		align-items: center;
+		justify-content: end;
+	}
+}
+
+.popover {
+	:global {
+		.ant-popover-content {
+			.ant-popover-inner {
+				border-radius: 4px;
+			}
+		}
+	}
+}

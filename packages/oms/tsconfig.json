@@ -1,0 +1,52 @@
+// {
+//     "compilerOptions": {
+//         "baseUrl": ".",
+//         "paths": {
+//             "@/*": ["src/*"]
+//         },
+//         "target": "ESNext",
+//         "useDefineForClassFields": true,
+//         "lib": ["DOM", "DOM.Iterable", "ESNext"],
+//         "allowJs": false,
+//         "skipLibCheck": true,
+//         "esModuleInterop": true,
+//         "allowSyntheticDefaultImports": true,
+//         "strict": true,
+//         "forceConsistentCasingInFileNames": true,
+//         "module": "ESNext",
+//         "moduleResolution": "Node",
+//         "resolveJsonModule": true,
+//         "isolatedModules": true,
+//         "noEmit": true,
+//         "jsx": "react-jsx",
+//         "types": [
+//             "vite/client",
+//             "vitest/importMeta",
+//             "@testing-library/jest-dom"
+//         ] // 添加 Vite 类型支持
+//     },
+//     "include": ["src"],
+//     "references": [{ "path": "./tsconfig.node.json" }]
+// }
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist",
+    "paths": {
+      "@/*": ["src/*"],
+      // 添加 monorepo 内部引用路径
+    //   "@shared/*": ["../shared/src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "src/**/*.d.ts",
+    "typings/**/*.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"],
+  "references": [
+    { "path": "../../tsconfig.node.json" }
+  ]
+}

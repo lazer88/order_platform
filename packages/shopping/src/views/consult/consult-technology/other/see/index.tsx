@@ -1,0 +1,195 @@
+import DrawerView from '@/components/drawer-view'
+import TitleBar from '@/components/title-bar'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import modules from './index.module.scss'
+import { answerColumns, consultColumns, productColumns } from './config'
+import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
+import { FormDatas } from '@/views/order-center/order/detail/components/common'
+import dayjs from 'dayjs'
+import { getOpptyData, getOpptyProjectData, opptyColumns } from '../const'
+import { useBoolean } from '@/hooks'
+import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from '@/api/consult/technical'
+import AnswerTable from './answer-table'
+// import { findLastLevel } from '@/views/consult/consult-order/delivery/create/util'
+import useCategoryOptions from '@/views/consult/consult-order/delivery/order-delivery/hooks'
+import Template from '@/components/template'
+import { Table } from 'antd'
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
+import { approvalColumns } from '../../product-selection/see/config'
+import { getTaskListPage } from '@/api/approval'
+import { SetState } from 'ahooks/es/useSetState'
+import { IOtherDrawer } from '../../product-selection/interface'
+import { IOpptyData, IOtherBaseData, IReplyList, ITodoTasks } from '../interface'
+
+// const dict = await getDictDetails(
+//     'oppty_project_type,oppty_project_status,oppty_participation_mode,consult_action_type,consult_order_delivery_root_org_whitelist_config',
+//     false,
+//     ObjectMapStructure
+// )
+
+type IProps = {
+    otherDrawer: IOtherDrawer
+    setOtherDrawer: SetState<IOtherDrawer>
+    dict: any
+}
+export default function index(props: IProps) {
+    const { otherDrawer, setOtherDrawer, dict } = props
+    const [isOpp, setIsOpp] = useBoolean(true)
+    const { user } = useSelector((store: StoreState) => store.counter)
+    const [baseData, setBaseData] = useState<IOtherBaseData>()
+    const [opptyData, setOpptyData] = useState<IOpptyData>()
+    const [dataSource, setDataSource] = useState<IReplyList[]>([])
+    const [approvalList, setApprovalList] = useState<ITodoTasks[]>([])
+    // const [cateOptions] = useCategoryOptions()
+
+
+
+    useEffect(() => {
+        otherDrawer.open && onGetDetail(otherDrawer?.id)
+    }, [otherDrawer.open])
+    const onGetDetail = (id: number) => {
+        getDetailConsult(id).then(({ data }) => {
+            // setBaseData({ ...data, ...data.technologyReplyDTO, categoryName: findLastLevel(cateOptions as any, data?.categoryId)?.name })
+            getReplyList({ consultTechnologyId: id }).then(({ data }) => {
+                // console.log(data);
+                let list = data.map((item: { action: string | undefined; actionType: string | number; }) => {
+                    item.action = dict?.consult_action_type?.[item.actionType]
+                    return item
+                })
+                setDataSource(list)
+            })
+            setBaseData({
+                ...data,
+                ...data.technologyReply,
+                categoryName: data?.technologyItemDTOS?.[0].categoryName,
+                model: data?.technologyItemDTOS?.[0].model,
+                technologyFile: data?.technologyItemDTOS?.[0].technologyFile,
+                technologyRequirement: data?.technologyItemDTOS?.[0].technologyRequirement,
+            })
+            console.log({
+                ...data,
+                ...data.technologyReply,
+                categoryName: data?.technologyItemDTOS?.[0].categoryName,
+                model: data?.technologyItemDTOS?.[0].model,
+                technologyFile: data?.technologyItemDTOS?.[0].technologyFile,
+                technologyRequirement: data?.technologyItemDTOS?.[0].technologyRequirement,
+            });
+
+            const { opptyId, opptyProjectId } = data
+            if (opptyProjectId) {
+                getOpptyProjectData(opptyProjectId, setOpptyData)
+                setIsOpp.off()
+                return
+            }
+            if (opptyId) {
+                getOpptyData(opptyId, setOpptyData)
+                setIsOpp.on()
+            }
+
+        })
+    }
+
+    const showApprovalTable = useMemo(() => {
+        // 在待接单，以及后面的状态，可以查看 内部审批记录+总部接单流程的审批记录
+        // if(otherDrawer?.status && [31,192].includes(otherDrawer?.status)){
+        //     return false
+        // }
+        if (!otherDrawer?.processInstanceId && !otherDrawer?.innerProcessInstanceId && !otherDrawer?.processInstanceIdList?.length) {
+            return false
+        }
+        // if (!otherDrawer?.processInstanceId) {
+        //     return false
+        // }
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
+    }, [otherDrawer, dict])
+
+    useEffect(() => {
+        if (showApprovalTable) {
+            // getTaskListPage({ processInstanceId: otherDrawer?.processInstanceId }).then(({ data }) => {
+            // 	setApprovalList(data)
+            // })
+            // console.log(otherDrawer?.processInstanceIdList);
+
+            // otherDrawer?.processInstanceIdList && getHistoryListPage(otherDrawer?.processInstanceIdList).then(({ data }) => {
+            //     setApprovalList(data)
+            // })
+            getConsultListPage({
+                processKeyList: [
+                    'consult_technology_inner', 'consult_technology'
+                ],
+                businessId: otherDrawer?.id
+            }).then(({ data }) => {
+                setApprovalList(data)
+            })
+        }
+    }, [showApprovalTable, otherDrawer])
+
+    return (
+        <DrawerView
+            width={1232}
+            open={otherDrawer.open}
+            title={'查看'}
+            onClose={() => setOtherDrawer({ open: false })}
+        >
+            <div style={{ width: 1232 }}>
+                <div className={modules['right']}>
+                    <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
+                        <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{baseData?.code ?? '--'}</div>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <div style={{ color: '#666666' }}>
+                                <div style={{ marginBottom: '16px' }}>申请人</div>
+                                <div>{baseData?.applicationPerson ?? '--'}</div>
+                            </div>
+                            <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                            <div style={{ color: '#666666' }}>
+                                <div style={{ marginBottom: '16px' }}>申请时间</div>
+                                <div>{baseData?.applicationTime ? dayjs(baseData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <TitleBar label={'商机/项目信息'}></TitleBar >
+                <div style={{ margin: '0 10px' }}>
+                    <FormDatas columns={opptyColumns(dict, isOpp)} datas={{ ...opptyData, ...baseData }} />
+                </div>
+                <div>
+                    <TitleBar label={'咨询信息'} className="mt-64"></TitleBar>
+                    <div className={modules['card']}>
+                        <TitleBar label={'产品信息'}></TitleBar>
+                        <FormDatas columns={productColumns()} datas={baseData} />
+                        <TitleBar label={'咨询内容'} style={{ marginTop: 40 }}></TitleBar>
+                        <FormDatas columns={consultColumns()} datas={baseData} />
+                        {
+                            baseData && (baseData?.replyContent || baseData?.file) &&
+                            <>
+                                <TitleBar label={'答复内容'} style={{ marginTop: 40 }}></TitleBar>
+                                <FormDatas columns={answerColumns()} datas={baseData} />
+                            </>
+                        }
+                    </div>
+                    {
+                        dataSource?.length > 0 && <>
+                            <TitleBar label={'答复进度'} style={{ marginTop: 40 }}></TitleBar>
+                            <AnswerTable tableData={dataSource}></AnswerTable>
+                        </>
+                    }
+                    <Template open={showApprovalTable}>
+                        <div className="mt-64">
+                            <TitleBar label="审批记录" />
+                            <Table
+                                rowKey={'id'}
+                                pagination={false}
+                                columns={approvalColumns}
+                                dataSource={approvalList}
+                            />
+                        </div>
+                    </Template>
+                </div>
+            </div>
+        </DrawerView >
+    )
+}
+

@@ -1,0 +1,84 @@
+.approve {
+    width: 100%;
+
+    :global {
+        .form-content {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            .form-item {
+                width: 33.33%;
+                display: flex;
+                padding-bottom: 16px;
+
+                .item-label {
+                    display: block;
+                    width: 120px;
+                    text-align: right;
+                    color: #999;
+                }
+
+                .item-value {
+                    flex: auto;
+                    max-width: calc(100% - 240px);
+                }
+            }
+        }
+
+        .ant-form {
+            .ant-form-item-label label {
+                width: 240px;
+                justify-content: flex-end;
+                color: #999;
+            }
+
+            .ant-form-item-control {
+                margin-left: 0;
+
+                div[class*="upload-dom"] {
+                    max-width: 360px;
+                }
+            }
+        }
+    }
+}
+
+.fixe_satart {
+    :global {
+        .ant-table-filter-column {
+            justify-content: start;
+        }
+    }
+}
+
+.estimatedTip {
+    background-color: rgb(255, 224, 224);
+    color: rgb(255, 95, 95);
+    border: 1px solid rgb(255, 95, 95);
+    border-radius: 12px;
+    height: 20px;
+    width: 36px;
+    display: inline-block;
+    font-size: 12px;
+    text-align: center;
+    margin-right: 8px;
+}
+
+.estimatedTips {
+    background-color: #ECF7EA;
+    color: #45af2e;
+    border: 1px solid #45af2e;
+    border-radius: 12px;
+    height: 20px;
+    width: 46px;
+    display: inline-block;
+    font-size: 12px;
+    text-align: center;
+    margin-right: 8px;
+}

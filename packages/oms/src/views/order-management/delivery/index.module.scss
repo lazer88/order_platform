@@ -1,0 +1,322 @@
+.details {
+    display: flex;
+	flex-direction: column;
+    height: 100%;
+    .details-content {
+        display: flex;
+        flex: 1;
+        .ero_msg {
+            width: 0px;
+            // height: 100%;
+            margin-left: 16px;
+            border-radius: 8px;
+            transition: width 300ms;
+            background: #ffffff;
+            box-shadow: 0px 2px 4px -1px rgba(0, 0, 0, 0.12), 0px 4px 5px 0px rgba(0, 0, 0, 0.08),
+                0px 1px 10px 0px rgba(0, 0, 0, 0.05);
+            &.open {
+                width: 400px;
+            }
+            .title {
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 20px;
+            }
+            .reason {
+                padding: 20px;
+            }
+        }
+    
+        :global {
+            .ant-tabs-tab {
+                width: 100px;
+                display: flex;
+                justify-content: center;
+            }
+        }
+    }
+}
+
+
+
+
+.tradeTab {
+    width: 475px;
+    border-radius: 5px;
+    border: 1px solid #e9e8ed;
+    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.1);
+
+    >div:first-child {
+        height: 50px;
+        line-height: 50px;
+        display: flex;
+        justify-content: space-between;
+        background-color: #dceeff;
+        padding: 0 10px;
+
+        >div:first-child {
+            >span {
+                width: 180px;
+                display: inline-block;
+                font-size: 16px;
+            }
+        }
+    }
+
+    >div:last-child {
+        padding: 10px 15px;
+
+    }
+
+}
+
+.timeline {
+    width: 310px;
+    margin-top: 16px;
+}
+
+.dot {
+    background-color: #503FA6;
+    border-radius: 50%;
+    color: #fff
+}
+
+.single {
+    width: 360px;
+    height: 290px;
+    border: 1px solid #e9e8ed;
+    border-radius: 6px;
+    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.1);
+    margin-right: 20px;
+    margin-bottom: 20px;
+    background: linear-gradient(rgba(253, 210, 99, 0.5), #ffffff) no-repeat;
+    background-size: 360px 72px;
+    padding: 16px;
+
+    .childs {
+        margin-bottom: 8px;
+
+        >div {
+            text-align: end;
+            color: #9D9D9D;
+            display: inline-block;
+            width: 80px;
+        }
+
+        >span {
+            color: #333333;
+        }
+    }
+
+    .mon {
+        &_lab {
+            height: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #9d9d9d;
+        }
+
+        &_div {
+            display: flex;
+            justify-content: space-between;
+
+            .mon_val {
+                height: 28px;
+                font-size: 20px;
+                font-weight: bold;
+                color: #f1761c;
+            }
+
+            .money_kou {
+                width: 56px;
+                height: 20px;
+                background-color: #F1761C;
+                color: #fff;
+                text-align: center;
+                position: relative;
+                left: 16px;
+                border-radius: 10px 0 0 10px;
+                line-height: 20px;
+            }
+        }
+    }
+}
+
+.noData {
+    height: 615px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column
+}
+
+.table {
+    margin-top: 16px;
+
+    :global {
+        .ant-table {
+            min-height: calc(100vh - 310px);
+        }
+    }
+}
+
+
+.header-search {
+    border-bottom: 1px solid $color-border-secondary;
+
+    :global {
+        .ant-form-item {
+            margin-bottom: 16px;
+        }
+    }
+}
+
+.display_end {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.all {
+	display: flex;
+	flex-wrap: wrap;
+
+	.order {
+		width: 360px;
+		// height: 200px;
+		opacity: 1;
+		font-size: 14px;
+		background: #ffffff;
+		padding-bottom: 8px;
+		border: 1px solid #e9e8ed;
+		margin-right: 16px;
+		// padding-bottom: 8px;
+		margin-bottom: 16px;
+		border-radius: 3px;
+
+		.top {
+			height: 72px;
+			opacity: 1;
+			font-weight: 600;
+			padding: 16px 0 0 16px;
+			position: relative;
+			// background: linear-gradient(180deg, #fcf0d0, rgba(243, 182, 23, 0) 100%);
+
+			.title {
+				color: #9d9d9d;
+			}
+
+			.num {
+				font-size: 20px;
+				color: #f1761c;
+			}
+
+			.type {
+				position: absolute;
+				top: 44px;
+				right: 0;
+				font-size: 12px;
+				padding: 2px 15px 2px 17px;
+				// background-color: #f1761c;
+				color: #fff;
+				border-radius: 15px 0 0 15px;
+			}
+		}
+
+		.body {
+			margin-top: 8px;
+
+			.item {
+				display: flex;
+				font-size: 14px;
+				line-height: 20px;
+				margin-bottom: 8px;
+
+				.la {
+					width: 100px;
+					display: block;
+					text-align: right;
+					color: #9d9d9d;
+					margin-right: 4px;
+				}
+
+				.va {
+					color: #333333;
+				}
+			}
+		}
+	}
+}
+
+
+.return-order {
+	display: flex;
+	flex-wrap: wrap;
+	.card {
+		width: 360px;
+		height: 210px;
+		border: 1px solid #e9e8ed;
+		border-radius: 3px;
+		margin-right: 20px;
+		margin-bottom: 20px;
+		cursor: pointer;
+		.head {
+			margin-bottom: 8px;
+			display: flex;
+			justify-content: space-between;
+            padding: 15px 25px 15px 16px;
+			.head-value {
+				.status {
+					color: #ffffff;
+					padding: 4px 8px;
+					// border-radius: 3px;
+					font-size: 12px;
+				}
+                .title {
+                    font-weight: 600;
+                    color: #9d9d9d;
+                }
+			}
+			.operate {
+				display: flex;
+				// padding: 16px;
+				width: 30px;
+				align-items: center;
+				.sign {
+                    font-weight: 600;
+					padding: 3px 7px;
+					border-radius: 16px;
+				}
+			}
+		}
+		.content {
+			margin-left: 32px;
+			margin-bottom: 8px;
+			display: flex;
+			align-items: center;
+			.label {
+				min-width: 70px;
+				display: inline-block;
+				text-align: right;
+                color: #9D9D9D;
+			}
+		}
+	}
+}
+
+.expanded_table {
+    :global {
+        .ant-table-expanded-row .ant-table-cell {
+            padding: 8px;
+        }
+
+        .ant-table-expanded-row-fixed {
+            border-top: 1px solid #f0f0f0 !important;
+            margin: 16px;
+            padding: 16px;
+        }
+    }
+}

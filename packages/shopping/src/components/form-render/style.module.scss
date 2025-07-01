@@ -1,0 +1,253 @@
+.form_render {
+	overflow: hidden;
+
+	:global {
+		.ant-row[style='margin-left: -8px; margin-right: -8px;'] {
+			width: calc(100% + 16px);
+		}
+
+		.ant-form-item-control-input-content {
+			& > * {
+				flex: auto;
+				width: 100%
+			}
+		}
+		.ant-form-item {
+			margin-bottom: 16px;
+		}
+		.upload-block {
+			display: inline-flex;
+			li {
+				width: 100px;
+				margin-bottom: 8px;
+				margin-right: 8px;
+				.image-block {
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					width: 100%;
+					height: 100px;
+					border-radius: 5px;
+					border: 1px solid #d9d9d9;
+					background-color: #ecedff;
+					position: relative;
+					img {
+						width: auto;
+						max-width: 100%;
+						max-height: 100%;
+					}
+					.image-mask {
+						display: flex;
+						justify-content: center;
+						align-items: center;
+						width: 100%;
+						height: 100%;
+						padding: 0 8px;
+						border-radius: 5px;
+						background-color: rgba(0, 0, 0, 0.45);
+						position: absolute;
+						left: 0;
+						top: 0;
+						opacity: 0;
+						transition: opacity 300ms;
+						.anticon {
+							& + .anticon {
+								margin-left: 16px;
+							}
+							cursor: pointer;
+							color: rgba(255, 255, 255, 0.65);
+							transition: color 300ms;
+							&:hover {
+								color: white;
+							}
+						}
+					}
+					&:hover {
+						.image-mask {
+							opacity: 1;
+						}
+					}
+				}
+				.image-name {
+					display: block;
+					width: 100%;
+					overflow: hidden;
+					text-align: center;
+					text-overflow: ellipsis;
+					overflow: hidden;
+					white-space: nowrap;
+					color: #999;
+				}
+				.upload-btn {
+					width: 100px;
+					height: 100px;
+					padding: 0;
+					border-style: dashed;
+					background-color: #f5f5f5;
+					color: #a5a5a5;
+				}
+			}
+		}
+		.inline-upload {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			.upload-body {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				height: 32px;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+				:global {
+					.file-tag {
+						flex: auto;
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						margin: 5px 0;
+						background-color: #f5f4fb;
+						padding: 0 8px;
+						border-radius: 3px;
+						line-height: 20px;
+						color: #333;
+						max-width: 96%;
+						span {
+							text-overflow: ellipsis;
+							overflow: hidden;
+							white-space: nowrap;
+						}
+
+						.anticon-close {
+							margin-left: 16px;
+							font-size: 14px;
+							color: #666;
+						}
+					}
+					.upload-btn {
+						font-size: 14px;
+						cursor: pointer;
+					}
+				}
+			}
+			.upload-tiled {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+				transition: all 0.3s;
+				position: relative;
+				.upload-son {
+					display: flex;
+					flex-wrap: wrap;
+					// width: auto;
+					width: calc(100% - 30px);
+					margin-right: 60px;
+					:global {
+						.file-tag {
+							// flex: auto;
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							margin: 5px 0;
+							background-color: #f5f4fb;
+							padding: 0 8px;
+							border-radius: 3px;
+							line-height: 20px;
+							color: #333;
+							max-width: 95%;
+							span {
+								overflow: hidden; /* 确保超出容器的文本被隐藏 */
+								white-space: nowrap; /* 确保文本在一行内显示，不换行 */
+								text-overflow: ellipsis; /* 使用省略符号表示被截断的文本 */
+								display: flex;
+								align-items: center;
+							}
+							.file-name {
+								width: calc(100% - 20px);
+								overflow: hidden;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+							}
+							.anticon-close {
+								width: 14px;
+								margin-left: 8px;
+								font-size: 14px;
+								color: #666;
+							}
+						}
+						.upload-btn {
+							font-size: 14px;
+							cursor: pointer;
+						}
+					}
+				}
+			}
+			.upload-desc {
+				margin-top: 6px;
+				color: #9d9d9d;
+				font-size: 12px;
+			}
+		}
+		.upload-file {
+			display: flex;
+			flex-wrap: wrap;
+			.upload-btn {
+				display: flex;
+				align-items: center;
+				margin-bottom: 8px;
+			}
+			li {
+				width: 220px;
+				margin-bottom: 8px;
+				margin-right: 8px;
+				padding: 5px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				transition: background-color 0.5s;
+				background-color: #f5f4fb;
+			}
+		}
+		.title-bar {
+			width: 100%;
+			display: flex;
+			.title-bar-name {
+				display: flex;
+				align-items: center;
+				font-weight: 600;
+				line-height: 32px;
+				font-size: 14px;
+				&::before {
+					content: '';
+					display: block;
+					width: 4px;
+					height: 12px;
+					border-radius: 2px;
+					background-color: $color-primary;
+					margin-right: 8px;
+				}
+			}
+			.title-bar-suffix {
+				display: flex;
+				align-items: center;
+				margin-left: 16px;
+			}
+		}
+		.title-bar {
+			margin-top: 48px;
+		}
+		.ant-col-24:first-child:not(.ant-col-24.ant-form-item-control) {
+			.title-bar {
+				margin-top: 0;
+			}
+		}
+	}
+}

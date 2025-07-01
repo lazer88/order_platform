@@ -1,0 +1,27 @@
+interface Columns {
+	priceType?: string
+	createdTime: number
+	deliveryTime: number
+	orderDeliveryInfoId: number
+	orderInfoId: number
+	consigneeInfo: {
+		deliveryType: string
+		deliveryMethod: string
+		consigneeName: string
+		consigneePhoneNumber: string
+	}
+}
+
+interface ExportState {
+	disabled: boolean
+	timeStart: number
+	timeEnd: number
+}
+
+interface AdvanceBillFailColumns {
+	code: string
+	commodityCode: string
+	errorMsg: string
+}
+
+export type { Columns, ExportState, AdvanceBillFailColumns }

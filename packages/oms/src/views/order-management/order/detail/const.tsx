@@ -1,0 +1,175 @@
+import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
+import { ObjectStructure } from '@/utils/dict.handler'
+import { Typography, Space, Tag, Popover } from 'antd'
+import { ColumnsType } from 'antd/lib/table'
+import { ReactNode } from 'react'
+import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
+const dict = await getDictInfo(
+	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
+	false,
+	ObjectStructure
+)
+
+export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean ) => {
+	const columns: ColumnsType<any> = [
+		{
+			title: '序号',
+			dataIndex: 'id',
+			width: 80,
+			fixed: 'left',
+			render: (text: string, record: any, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '操作',
+			dataIndex: 'operation',
+			width: 100,
+			fixed: 'left',
+			render: (text: string, record: any, index: number) => (
+				<Space>
+					{/* <Typography.Link style={{ marginLeft: 8 }}>关联价格单</Typography.Link> */}
+					{record?.isCustomize == 1 ? (
+						<Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>
+					) : (
+						'--'
+					)}
+				</Space>
+			)
+		},
+		{
+			title: '商品型号',
+			dataIndex: 'commodityModel'
+		},
+		{
+			title: '商品编码',
+			dataIndex: 'commodityCode'
+		},
+		{
+			title: '规格',
+			dataIndex: 'commoditySpecifications',
+			render: (text: string, record:any) => <>
+				{text ? <span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span> : '--'}
+			</>
+		},
+		{
+			title: '生产用编码',
+			dataIndex: 'productionCode',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		...(data?.orderType == 2
+			? [
+					{
+						title: '是否标品',
+						dataIndex: 'attribute',
+						render: (text: number, record: any) => (
+							<span
+								style={{
+									color: text && text == 2 ? '#F1761C' : '#503FA6',
+									fontWeight: 600
+								}}
+							>
+								{text ? dict?.commodity_attribute[text] : ''}
+							</span>
+						)
+					}
+			  ]
+			: []),
+		{
+			title: '下单数量',
+			width: 100,
+			dataIndex: 'commodityTotalQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			title: '已取消数量',
+			dataIndex: 'canceledQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			title: '价格(元)',
+			width: 180,
+			align: 'right',
+			dataIndex: 'commodityPrice',
+			render: (text: number | null, record: any) => {
+				let { refundedSupplemented, isEstimatedPrice, estimatedPriceStr } = record
+				const config: Record<string, boolean> = {
+					1: refundedSupplemented,
+					2: isEstimatedPrice
+				}
+				const values: Record<string, ReactNode> = {
+					1: (
+						<Popover content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'}`} trigger="hover">
+				 			<Tag color="success" style={{ borderRadius: '15px', border: '1px solid #45AF2E', cursor: 'pointer' }}>已退补</Tag>
+				 		</Popover>
+					),
+					2: <Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>预估</Tag>
+				}
+				return (
+					<div>
+						{Object.keys(config)
+							.map(key => config[key] && values[key])
+							.find(e => e) ?? ''}
+						<span style={{ color: '#F1761C' }}>
+							{record?.noNeedToPayed && !isSecondOrder ? '--' : text ? toPrice(+text) : '￥--.--'}
+						</span>
+					</div>
+				)
+			}
+		},
+		{
+			title: '价格类型',
+			dataIndex: 'commodityPriceType',
+			render: (text: string, record: any) => {
+				const {
+					noNeedToPayed,
+					sceneType,
+					priceApplicationCode,
+					commodityPriceType,
+					specifiedPriceName,
+					specifiedPriceType
+				} = record ?? {}
+				const config: Record<string, boolean> = {
+					1: !!noNeedToPayed && !isSecondOrder,
+					2: !!sceneType,
+					3: +commodityPriceType === 1,
+					4: !!(specifiedPriceType && specifiedPriceName)
+				}
+				const values: Record<string, ReactNode> = {
+					1: '--',
+					2: `${dict?.finance_price_application_scene_type[sceneType + '']}申请单(${priceApplicationCode})`,
+					3: `${dict?.commodity_price_type[commodityPriceType + '']}`,
+					4: (
+						<span>
+							{dict?.commodity_price_type[specifiedPriceType + '']}(
+							{showStringByLength(specifiedPriceName, 6)})
+						</span>
+					)
+				}
+				return (
+					Object.keys(config)
+						.map(item => config[item] && values[item])
+						.find(e => e) ?? ''
+				)
+			}
+		},
+		{
+			title: '供货期(天)',
+			dataIndex: 'deliveryPeriod',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		...(data?.orderType == 2 && data?.productLine == 1
+			? [
+					{
+						title: '特殊咨询单号',
+						dataIndex: 'specialInquiryNumber',
+						render: (text: number, record: any) => <>{text || '-'}</>
+					}
+			  ]
+			: []),
+		{
+			title: '备注',
+			dataIndex: 'notes',
+			render: (text: string, record: any) => <>{text ? text : '--'}</>
+		}
+	]
+	return columns
+}

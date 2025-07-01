@@ -1,0 +1,503 @@
+import { SchemaBase } from '@/components/form-render'
+import { CN_BOOLEAN } from '@/const'
+import { ColumnsType } from 'antd/es/table'
+import { AdvanceBillFailColumns, Columns } from './interface'
+import { Popover } from 'antd'
+import { Link } from 'react-router-dom'
+import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
+import { DictHandler } from '@/utils'
+import { ObjectMapStructure } from '@/utils/dict.handler'
+import Template from '@/components/template'
+import themeConfigToken from '@/const/theme-config-token'
+import dayjs from 'dayjs'
+
+const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
+const dict = await DictHandler(keys, { structure: ObjectMapStructure })
+
+const warehouseInfo = dict.map.order_warehouse_info?.map(e => ({
+	label: `${e.value}-${e.label}`,
+	value: e.value
+}))
+
+const warehouseMap = warehouseInfo?.reduce<Record<string, string>>((map, e) => {
+	if (e.value) {
+		map[e.value] = e.label
+	}
+	return map
+}, {})
+
+const rootOrgTreeHandler = () => {
+	return new Promise(resolve => {
+		getTreesFromUsageScenario({ rangeType: 1 })
+			.then(({ data }) => {
+				resolve(data)
+			})
+			.catch(() => {
+				resolve([])
+			})
+	})
+}
+
+const rootOrgTree = await rootOrgTreeHandler()
+
+const orderDeliveryStatusColorMapping: Record<string, string> = {
+	17: themeConfigToken.colorSuccess,
+	22: themeConfigToken.colorWarning,
+	23: themeConfigToken.colorError,
+	77: themeConfigToken.colorWarning,
+	80: themeConfigToken.colorPrimary,
+	81: themeConfigToken.colorWarning,
+	82: themeConfigToken.colorWarning,
+	83: themeConfigToken.colorWarning,
+	84: themeConfigToken.colorError,
+	121: themeConfigToken.colorWarning,
+	122: themeConfigToken.colorSuccess,
+	123: themeConfigToken.colorPrimary
+}
+
+const orderDeliveryDetailStatusColorMapping: Record<string, string> = {
+	73: themeConfigToken.colorWarning,
+	81: themeConfigToken.colorWarning,
+	82: themeConfigToken.colorWarning,
+	83: themeConfigToken.colorWarning,
+	133: themeConfigToken.colorWarning,
+	134: themeConfigToken.colorSuccess,
+	135: themeConfigToken.colorPrimary,
+	136: themeConfigToken.colorPrimary,
+	137: themeConfigToken.colorSuccess,
+	142: themeConfigToken.colorPrimary
+}
+
+const properties: SchemaBase = {
+	orderCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	codeLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	deliveryPlanItemStatusList: {
+		type: 'array',
+		title: '发货计划明细行状态',
+		placeholder: '请选择发货计划明细行状态',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 1,
+
+			options: dict.map.order_delivery_plan_item_status
+		}
+	},
+	deliveryPlanItemCode: {
+		type: 'string',
+		title: '发货计划明细行号',
+		placeholder: '请输入',
+		props: {
+			allowClear: true,
+			maxLength: 21
+		}
+	},
+	commodityCodeLike: {
+		type: 'string',
+		title: '商品编码（成品码）',
+		placeholder: '请输入',
+		props: {
+			allowClear: true
+		}
+	},
+	commodityModelLike: {
+		type: 'string',
+		title: '型号',
+		placeholder: '请输入商品型号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	deliveryTypeList: {
+		type: 'array',
+		title: '配送类型',
+		placeholder: '请选择配送类型',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 1,
+
+			options: dict.map.order_delivery_type
+		}
+	},
+	customerNameLike: {
+		type: 'string',
+		title: '客户名称',
+		placeholder: '请输入客户名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	erpOrderCodeLike: {
+		type: 'string',
+		title: '销售单号',
+		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	plannedDeliveryTime: {
+		type: 'array',
+		title: '计划发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
+		}
+	},
+	warehouseCode: {
+		type: 'string',
+		title: '发货仓库',
+		placeholder: '请选择发货仓库',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: warehouseInfo
+		}
+	},
+	notificationNumLike: {
+		type: 'string',
+		title: '发货通知单号',
+		placeholder: '请输入发货通知单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	rootOrgId: {
+		type: 'number',
+		title: '所属公司',
+		placeholder: '请选择所属公司',
+		widget: 'treeSelect',
+		props: {
+			allowClear: true,
+			showSearch: true,
+			fieldNames: {
+				value: 'rootOrgId',
+				label: 'name',
+				children: 'children'
+			},
+			treeNodeFilterProp: 'name',
+			popupMatchSelectWidth: false,
+			treeData: rootOrgTree
+		}
+	},
+	isBilling: {
+		type: 'boolean',
+		title: '是否开单',
+		placeholder: '请选择是否开单',
+		widget: 'select',
+		enum: [true, false],
+		enumNames: ['是', '否'],
+		props: {
+			allowClear: true
+		}
+	}
+}
+
+const columns: ColumnsType<Columns> = [
+	{
+		fixed: 'left',
+		width: 60,
+		align: 'center',
+		title: '序号',
+		dataIndex: 'index',
+		render: (value, record, index) => {
+			return index + 1
+		}
+	},
+	{
+		fixed: 'left',
+		width: 180,
+		title: '发货单号',
+		dataIndex: 'orderDeliveryInfoCode',
+		render: (value, record) => {
+			const { orderDeliveryInfoId } = record
+			const url = '/order-management/delivery/look'
+			return (
+				<Template type="link" src={url} fillers={value}>
+					<Link to={`/admin${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						{value}
+					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
+		width: 180,
+		title: '订单号',
+		dataIndex: 'orderInfoCode',
+		render: (value, record) => {
+			const { orderInfoId } = record
+			const url = '/order-management/order/detail'
+			return (
+				<Template type="link" src={url} fillers={value}>
+					<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						{value}
+					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		width: 120,
+		title: '发货单状态',
+		dataIndex: 'deliveryStatus',
+		render: value => {
+			return (
+				<span style={{ fontWeight: 'bold', color: orderDeliveryStatusColorMapping[value] }}>
+					{dict.order_delivery_status?.[value]}
+				</span>
+			)
+		}
+	},
+	// {
+	// 	width: 120,
+	// 	title: '开单类型',
+	// 	dataIndex: 'billingTypeName',
+	// 	render: value => {
+	// 		return value || '--'
+	// 	}
+	// },
+	{
+		width: 120,
+		title: '开单状态',
+		dataIndex: 'billingStatusName',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		width: 180,
+		title: '发货计划明细行号',
+		dataIndex: 'code'
+	},
+	{
+		width: 180,
+		title: 'OMS订单行号',
+		dataIndex: 'omsOrderItemCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		width: 120,
+		title: '发货计划明细行状态',
+		dataIndex: 'deliveryPlanItemStatus',
+		render: value => {
+			return (
+				<span style={{ fontWeight: 'bold', color: orderDeliveryDetailStatusColorMapping[value] }}>
+					{dict.order_delivery_plan_item_status?.[value]}
+				</span>
+			)
+		}
+	},
+	{
+		width: 120,
+		title: '配送类型',
+		dataIndex: 'deliveryType',
+		render: value => {
+			return dict.order_delivery_type?.[value]
+		}
+	},
+	{
+		title: '配送信息',
+		dataIndex: 'consigneeInfoStr'
+	},
+	{
+		title: '型号',
+		dataIndex: 'commodityModel'
+	},
+	{
+		title: '成品码',
+		dataIndex: 'commodityCode'
+	},
+	{
+		title: '排产-批次号',
+		width: 120,
+		dataIndex: 'batchNum'
+	},
+	{
+		title: '发货-批次号',
+		width: 120,
+		dataIndex: 'deliveryBatchNum'
+	},
+	{
+		title: '客户名称',
+		dataIndex: 'customerName'
+	},
+	{
+		title: '所属公司',
+		dataIndex: 'rootOrgName'
+	},
+	{
+		title: '发货仓库',
+		dataIndex: 'warehouseCode',
+		render: value => {
+			return warehouseMap?.[value]
+		}
+	},
+	{
+		title: '下单时间',
+		dataIndex: 'createdTime',
+		width: 180,
+		sorter: (a, b) => a.createdTime! - b.createdTime!,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		align: 'right',
+		title: '下单数量',
+		width: 100,
+		dataIndex: 'commodityTotalQty'
+	},
+	{
+		title: '申请发货时间',
+		dataIndex: 'planItemCreatedTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	// {
+	// 	title: '已申请发货数量',
+	// 	dataIndex: 'requestedShipmentQty',
+	// 	width: 140,
+	// 	align: 'right'
+	// },
+	// {
+	// 	align: 'right',
+	// 	title: '未申请发货数量',
+	// 	width: 140,
+	// 	dataIndex: 'noRequestedShipmentQty'
+	// },
+
+	{
+		align: 'right',
+		title: '申请发货数量',
+		width: 140,
+		dataIndex: 'applyDeliveryQty'
+	},
+	// {
+	// 	align: 'right',
+	// 	title: '未申请发货数量',
+	// 	dataIndex: 'unApplyDeliveryQty'
+	// },
+	{
+		title: '价格类型',
+		dataIndex: 'commodityPriceType',
+		width: 200,
+		render: (value, record) => {
+			const { priceType } = record ?? {}
+			if (priceType) {
+				const type =
+					priceType?.replace(/\(.*\)/, e => `<br/><span style="font-size: 12px;color: #999;">${e}</span>`) ??
+					''
+				return <span dangerouslySetInnerHTML={{ __html: type }} />
+			}
+			return value != 0 ? dict?.commodity_price_type?.[value] : '--'
+		}
+	},
+	{
+		align: 'right',
+		title: '实际发货数量',
+		width: 130,
+		dataIndex: 'shippedQty'
+	},
+	{
+		title: '实际发货时间',
+		dataIndex: 'deliveryTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '销售单号',
+		width: 140,
+		dataIndex: 'saleCode'
+	},
+	{
+		align: 'right',
+		title: 'ERP未发数量',
+		dataIndex: 'erpUnshippedQty',
+		render: value => {
+			return value ?? '--'
+		}
+	},
+	{
+		title: '发货通知单号',
+		dataIndex: 'notificationNum'
+	},
+	{
+		align: 'right',
+		title: '已申请但未发数量',
+		width: 150,
+		dataIndex: 'applyNoShippedQty'
+	},
+	{
+		align: 'right',
+		title: '已排车数量',
+		width: 110,
+		dataIndex: 'allocatedQty'
+	},
+	{
+		align: 'right',
+		title: '已签收数量',
+		width: 110,
+		dataIndex: 'signedQty'
+	}
+]
+
+const advanceBillFailColumns: ColumnsType<Partial<AdvanceBillFailColumns>> = [
+	{
+		width: 70,
+		align: 'center',
+		title: '序号',
+		render: (text, record, index) => index + 1
+	},
+	{
+		title: '发货单明细行号',
+		dataIndex: 'code'
+	},
+	{
+		title: '商品编码',
+		dataIndex: 'commodityCode'
+	},
+	{
+		title: '错误原因',
+		dataIndex: 'errorMsg'
+	}
+]
+
+export { rootOrgTree, properties, columns, advanceBillFailColumns }

@@ -1,0 +1,10 @@
+.modal_wrapper {
+	:global {
+		.ant-form-item {
+			margin-bottom: auto;
+			.ant-input-number {
+				width: 100%;
+			}
+		}
+	}
+}

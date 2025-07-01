@@ -1,0 +1,362 @@
+import { FC, useEffect, useMemo, useState } from 'react'
+import {
+	CONSULT_ORDER_TEMPLATE_TYPE,
+	CONSULT_SOURCE_TYPE,
+	CONSULT_TYPE_PROCESS_KEY,
+	CREATE_CONSULT_STATUS,
+	answerContentConfigList,
+	checkConfigList,
+	commonConsultContentConfigList,
+	largeConsultContentConfigList,
+	productInfoConfigList,
+	productSelectInfoConfigList,
+	productionSelectionFormConfig
+} from '../../config'
+import TitleBar from '@/components/title-bar'
+import Description from '../description'
+import Style from './index.module.scss'
+import { Spin, Table } from 'antd'
+
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord } from '@/api/consult/order-fob'
+import { IConsultFobListItem, IConsultOrderDeliveryDetail } from '@/interface/consult-order'
+import dayjs from 'dayjs'
+import { getProjectInfoByParam } from '@/api/finance/price-apply'
+import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
+import { getWaterMachineUsageEnv, handleReceiveDeliveryConsultData } from '../../../create/util'
+import useCategoryOptions from '../../hooks'
+import { checkConsultTableColumn, orderDeliveryCheckSecondContent, orderDeliveryApprovalColumns } from './config'
+import { IOrderDeliveryReplyRecordListItem } from '../../interface'
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
+import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
+import Template from '@/components/template'
+
+interface IProps {
+	data?: Pick<IConsultFobListItem, 'id' | 'consultType' | 'processInstanceId' | 'innerProcessInstanceId' | 'processInstanceIdList'>
+	showApprove?: boolean
+}
+
+const dict = await getDictDetails(
+	`oppty_project_type,oppty_project_status,oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_order_delivery_status,consult_action_type,consult_reply_device_details_product_type,consult_order_delivery_root_org_whitelist_config,consult_order_second_order_consult_root_org_whitelist_config`,
+	false,
+	ObjectMapStructure
+)
+
+const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
+	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
+	const [projectDetail, setProjectDetail] = useState<any>()
+	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
+	const { user } = useSelector((store: StoreState) => store.counter)
+	const [cateOptions] = useCategoryOptions()
+	const [loading, setLoading] = useState(false)
+	const [approvalList, setApprovalList] = useState<any>([])
+	const [commonOpts, setCommonOpts] = useSetState<{
+		nonStandOptions: any[]
+		envOptions: any[]
+		envUsageOptions: any[]
+		envCorrosiveOptions: any[]
+	}>({
+		nonStandOptions: [],
+		envOptions: [],
+		envUsageOptions: [],
+		envCorrosiveOptions: []
+	})
+
+	const [consultTemplate, setConsultTemplate] = useState<any>()
+
+	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
+
+	const showApprovalTable = useMemo(() => {
+		if (!showApprove) {
+			return
+		}
+		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
+			return false
+		}
+		if (!templateData) {
+			return false
+		}
+		const whiteListName =
+			templateData.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER
+				? 'consult_order_second_order_consult_root_org_whitelist_config' // 二类订单白名单
+				: 'consult_order_delivery_root_org_whitelist_config' // 普通咨询白名单
+		const rootOrgId = user.rootOrgId || ''
+		return dict?.[whiteListName]?.[rootOrgId] !== undefined
+	}, [data, templateData, showApprove])
+
+	useEffect(() => {
+		if (showApprovalTable) {
+			getTaskListHistoryPage({
+                businessId: data?.id,
+				processKeyList: CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+            }).then(({ data }) => {
+				setApprovalList(data)
+			})
+		}
+	}, [showApprovalTable])
+
+	// 是否已完结
+	const isFinish = useMemo(() => {
+		const isFinish = templateData ? dict?.consult_order_delivery_status?.[templateData?.status] === '已完结' : false
+		return isFinish
+	}, [templateData, dict])
+
+	// useEffect(() => {
+	// 	if (isFinish && data) {
+	//         // 二类订单答复内容表格需要权限查看
+	// 		if (data?.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER && data.processInstanceId) {
+	// 			queryTaskFormFieldPermission({
+	// 				processInstanceId: data.processInstanceId,
+	// 				// taskKey: data.todoTasks[0]?.taskKey
+	// 			}).then(v => {
+	// 				if (v.data) {
+	//                     setVisibleFieldTags(v?.data?.visibleFieldTags ?? [])
+	// 				} else {
+	// 					message.error(v.msg)
+	// 				}
+	// 			})
+	// 		}
+	// 	}
+	// }, [isFinish, data])
+
+	useEffect(() => {
+		if (!open) {
+			setTemplateData(undefined)
+			setProjectDetail(undefined)
+			setMachineType(undefined)
+			setConsultTemplate(undefined)
+			setReplyData([])
+		}
+	}, [open])
+
+	// 获取咨询单详情
+	const getConsultOrderDetail = useMemoizedFn(async (data: Pick<IConsultFobListItem, 'id' | 'consultType'>) => {
+		setLoading(true)
+		const res = await getConsultOrderDeliveryByCode({
+			consultId: data.id,
+			consultType: data.consultType
+		})
+		setTemplateData(res.data)
+	})
+
+	const handleData = useMemoizedFn(async () => {
+		if (!templateData) {
+			return
+		}
+		if (templateData?.opptyProjectId) {
+			getProjectInfoByParam({
+				id: templateData?.opptyProjectId
+			}).then(res => {
+				setProjectDetail({
+					...res.data,
+					engineeringDescription: templateData.engineeringDescription
+				})
+			})
+		}
+		const resultData = await handleReceiveDeliveryConsultData([templateData] as any, cateOptions as any)
+		const { categoryMap, envUsageOptionsMap, envCorrosiveOptionsMap, standPointData, consultList } =
+			resultData ?? {}
+		const machineType = categoryMap?.[templateData.categoryId] || CONSULT_ORDER_TEMPLATE_TYPE.COMMON
+		setMachineType(machineType)
+		setCommonOpts({
+			envUsageOptions: envUsageOptionsMap?.[templateData.usageEnv] ?? [],
+			envCorrosiveOptions: envCorrosiveOptionsMap?.[templateData.usageScenarios] ?? [],
+			nonStandOptions: standPointData?.[templateData.categoryId] ?? []
+		})
+		setConsultTemplate(consultList[0])
+		setLoading(false)
+	})
+
+	const _getWaterMachineUsageEnv = useMemoizedFn(async () => {
+		const envInfoOpts = await getWaterMachineUsageEnv()
+		setCommonOpts({
+			envOptions: envInfoOpts ?? []
+		})
+	})
+
+	const getConsultReplyData = useMemoizedFn(async (id: number) => {
+		const res = await getConsultOrderDeliveryReplyRecord(id)
+		if (res.data) {
+			setReplyData(res.data)
+		}
+	})
+
+	useEffect(() => {
+		// 获取项目信息
+		if (templateData && cateOptions) {
+			handleData()
+		}
+	}, [templateData, cateOptions])
+
+	useEffect(() => {
+		if (data) {
+			getConsultOrderDetail(data)
+			getConsultReplyData(data.id)
+			_getWaterMachineUsageEnv()
+		}
+	}, [data])
+
+	// 渲染项目信息
+	const renderInfo = useMemo(() => {
+		return (
+			<div className="mb-64">
+				<TitleBar label="项目信息"></TitleBar>
+				<div className="pl-16 pr-16">
+					<Description data={projectDetail} configList={checkConfigList(dict)} span={8} />
+				</div>
+			</div>
+		)
+	}, [projectDetail])
+
+	const renderTitle = useMemo(() => {
+		return (
+			<div className={Style['title-wrapper']}>
+				<div className={Style['title-code']}>咨询单号：{templateData?.code ?? '--'}</div>
+				<div className={Style['title-info']}>
+					<div className={Style['title-info-item']}>
+						<div className={Style['title-info-item-label']}>申请人</div>
+						<div className={Style['title-info-item-value']}>{templateData?.applicationPerson ?? '--'}</div>
+					</div>
+					<div className={Style['title-info-item']}>
+						<div className={Style['title-info-item-label']}>申请时间</div>
+						<div className={Style['title-info-item-value']}>
+							{templateData?.applicationTime
+								? dayjs(templateData?.applicationTime).format('YYYY-MM-DD HH:mm')
+								: '--'}
+						</div>
+					</div>
+				</div>
+			</div>
+		)
+	}, [templateData])
+
+	const renderConsult = useMemo(() => {
+		const sourceType = consultTemplate?.sourceType
+		let answerContent: JSX.Element | null = null
+		let productContent: JSX.Element | null = null
+		const deliveryReply = consultTemplate?.deliveryReplyVO
+
+		// const consultType = templateData?.consultType
+		const newAnswerContent = [...answerContentConfigList]
+		// 货期咨询需要去掉财务报价
+		// if (consultType === CREATE_CONSULT_STATUS.FOB) {
+		// 	newAnswerContent.pop()
+		// }
+		// 全新发起的咨询内容
+		if (sourceType === CONSULT_SOURCE_TYPE.NEW) {
+			// 合并产品选型信息到答复内容里面
+			const configList = [...productSelectInfoConfigList(dict), ...newAnswerContent]
+			answerContent = (
+				<Description
+					ellipsisExclude={['selectionReportFile']}
+					data={deliveryReply}
+					title="答复内容"
+					configList={configList}
+					span={8}
+				/>
+			)
+		} else {
+			// 产品选型那过来的咨询内容
+			productContent = (
+				<Description
+					data={deliveryReply}
+					title="产品选型信息"
+					configList={productSelectInfoConfigList(dict)}
+					span={8}
+					ellipsisExclude={['selectionReportFile']}
+				/>
+			)
+			answerContent = (
+				<>
+					<Description data={deliveryReply} title="答复内容" configList={newAnswerContent} />
+				</>
+			)
+		}
+		let content
+		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON || machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE) {
+			content = (
+				<>
+					<div className="mb-64">
+						{machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON && (
+							<Description
+								title="咨询内容"
+								data={consultTemplate}
+								configList={commonConsultContentConfigList(dict, {
+									...commonOpts
+								})}
+								ellipsisExclude={['file']}
+							/>
+						)}
+						{machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE && (
+							<Description
+								title="咨询内容"
+								data={consultTemplate}
+								configList={largeConsultContentConfigList(dict)}
+								ellipsisExclude={['file']}
+							/>
+						)}
+					</div>
+					<div className="mb-64">
+						{/* 产品选型过来的需要带上产品选型信息 */}
+						{sourceType === CONSULT_SOURCE_TYPE.PRODUCT_SELECT && productContent}
+						{/* 为完结且不是产品选型过来，且不是二类订单的，需要展示用户自己上传的产品选型信息 */}
+						{!isFinish && sourceType === CONSULT_SOURCE_TYPE.NEW && (
+							<Description
+								data={deliveryReply}
+								title="产品选型信息"
+								configList={productionSelectionFormConfig}
+								span={8}
+								ellipsisExclude={['selectionReportFile']}
+							/>
+						)}
+						{/* 已完结才需要显示产品选型信息 */}
+						{isFinish && answerContent}
+					</div>
+				</>
+			)
+		} else if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
+			content = orderDeliveryCheckSecondContent({
+				data: consultTemplate,
+				isFinish,
+				dict
+			})
+		}
+		return (
+			<div>
+				<TitleBar label="咨询信息" />
+				<div className={Style['consult-wrapper']}>
+					<div className="mb-64">
+						<Description title="产品信息" configList={productInfoConfigList} data={consultTemplate} />
+					</div>
+					{content}
+					<div>
+						<TitleBar label="答复进度" />
+						<Table pagination={false} columns={checkConsultTableColumn(dict)} dataSource={replyData} />
+					</div>
+
+					<Template open={showApprovalTable}>
+						<div className="mt-64">
+							<TitleBar label="审批记录" />
+							<Table
+								pagination={false}
+								columns={orderDeliveryApprovalColumns}
+								dataSource={approvalList}
+							/>
+						</div>
+					</Template>
+				</div>
+			</div>
+		)
+	}, [showApprovalTable, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList])
+
+	return (
+		<Spin spinning={loading}>
+			{renderTitle}
+			{renderInfo}
+			{renderConsult}
+		</Spin>
+	)
+}
+
+export default CheckDrawerContent

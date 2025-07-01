@@ -1,0 +1,377 @@
+import HeaderForm from '@/components/header-form'
+import { Button, Form, message, Space, Table } from 'antd'
+import { getCommodityPriceColumns, getSelectSchema } from './config'
+import { ISearchState } from './interface'
+import { useEffect, useImperativeHandle, useMemo, useState } from 'react'
+import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { IBasicCommodityItem } from '../../../interface'
+import { IConfirmModalData } from '@/views/finance/price-list/interface'
+import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
+import { dict, PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
+import { useLocation } from 'react-router-dom'
+import OperateModal from '@/views/finance/price-list/components/operate-modal'
+import ChooseCommodity from '../../../components/choose-commodity'
+import { getRelationList } from '@/api/finance/price-list'
+import React from 'react'
+import TitleBar from '@/components/title-bar'
+import { ICustomerData } from '../customer-scope/interface'
+
+interface IProps {
+	cateOptions: any
+	productLine?: number
+	businessClassification: number
+}
+
+const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttributes<unknown>> = React.forwardRef(
+	(props: IProps, ref) => {
+		const { cateOptions, productLine = 0, businessClassification } = props
+		const [chooseVisible, setChooseVisible] = useState<boolean>(false)
+		const [stateData, setStateData, resetStateData] = useResetState<ISearchState>({ size: 10, page: 1 })
+		const reset = useMemoizedFn(() => {
+			resetStateData()
+		})
+		const { state } = useLocation()
+		const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
+		const [tableData, setTableData] = useSetState<{
+			data: IBasicCommodityItem[]
+			total: number
+		}>({
+			data: [],
+			total: 0
+		}) //  data：当前筛选的数据
+		const [delIds, setDelIds] = useState<number[]>([]) //  删除过的商品id存起来，编辑时要传
+
+		const [modalData, setModalData] = useSetState<IConfirmModalData>({
+			visible: false,
+			operateType: '',
+			id: 0
+		})
+		const form = Form.useFormInstance()
+
+		const [selectedProdect, setSelectedProdect] = useState(0)
+
+		//  分页获取数据
+		useEffect(() => {
+			getSelectedData()
+		}, [stateData])
+
+		//  初始化获取数据
+		useEffect(() => {
+			if (state?.id) {
+				getData() //  详情和编辑初始要调关联商品接口
+			}
+		}, [state?.id])
+
+		useEffect(() => {
+			if (state?.commodityData?.length > 0) {
+				importData()
+			}
+		}, [state?.commodityData])
+
+		//  导入的数据
+		const importData = useMemoizedFn(() => {
+			const data = state?.commodityData.map(
+				(i: {
+					commodityModel: string
+					categoryPathName: string
+					commodityCode: string
+					commodityId: number
+					productionCodeId: number
+				}) => {
+					return {
+						...i,
+						model: i.commodityModel,
+						category: i.categoryPathName,
+						code: i.commodityCode,
+						id: i.commodityId,
+						key: `${i.commodityId}+${i.productionCodeId}`
+					}
+				}
+			)
+			setSelectedProdect(state?.productLineValue)
+			setTableData({
+				data: data,
+				total: data.length
+			})
+			form.setFieldsValue({ commodityPrice: data })
+		})
+
+		//  编辑初始化数据从接口拿
+		const getData = useMemoizedFn(() => {
+			const ids: number[] =
+				stateData.categoryIdList?.map((item: number[]) => {
+					return item[item.length - 1]
+				}) || []
+			const params = {
+				...stateData,
+				categoryIdList: ids,
+				priceId: state?.id,
+				type: PRICE_TYPE_ENUM.BASIC
+			}
+			//  编辑页面拿到数据后，需要前端分页，所以要拿到所有数据
+			getRelationList({ ...params, size: -1 }).then((res1: any) => {
+				if (res1.code == '00000') {
+					const processData = res1.data.records.map((i: IBasicCommodityItem) => {
+						return { ...i, key: `${i.id}+${i.productionCodeId}`, commodityId: i.id }
+					})
+					setTableData({
+						data: processData,
+						total: res1.data.records.length
+					})
+					form.setFieldsValue({ commodityPrice: processData })
+				}
+			})
+		})
+
+		//  新建和编辑的分页需前端手动筛选
+		const getSelectedData = useMemoizedFn(() => {
+			let filterData = form.getFieldsValue().commodityPrice ?? []
+			if (stateData.categoryIdList && stateData.categoryIdList?.length > 0) {
+				const filterIds = stateData.categoryIdList.map(i => {
+					return i[i.length - 1]
+				})
+				filterData = filterData.filter((i: IBasicCommodityItem) => filterIds.includes(i.categoryId))
+			}
+			if (stateData.code) {
+				filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(stateData.code || '') > -1)
+			}
+			if (stateData.model) {
+				filterData = filterData.filter((i: IBasicCommodityItem) => i.model.indexOf(stateData.model || '') > -1)
+			}
+			setTableData({ data: filterData, total: filterData.length })
+		})
+
+		useImperativeHandle(ref, () => {
+			return { delIds, selectedProdect }
+		})
+
+		const submit = useMemoizedFn((e: ISearchState) => {
+			setStateData(prev => ({
+				...prev,
+				...e,
+				page: 1,
+				size: 10
+			}))
+		})
+
+		//  打开批量删除弹窗
+		const openBatch = useMemoizedFn(() => {
+			setModalData({
+				num: selectedRowKey.length,
+				visible: true,
+				operateType: ModalTypeEnum.BATCH_DEL,
+				description: '删除商品',
+				onConfirm: () => batchDel()
+			})
+		})
+
+		//  批量删除
+		const batchDel = useMemoizedFn(() => {
+			const { commodityPrice = [], customerScope = [] } = form.getFieldsValue()
+			//  编辑时删除需要将删除的relationId存起来
+			let idArr: number[] = []
+			let delAddIndexArr: number[] = []
+			commodityPrice.forEach((i: IBasicCommodityItem, index: number) => {
+				if (selectedRowKey.includes(i.key) && i.relationId) {
+					idArr.push(i.relationId)
+				}
+				if (selectedRowKey.includes(i.key)) delAddIndexArr.push(index)
+			})
+			idArr = idArr.concat(delIds)
+			setDelIds(idArr)
+			const newAllData = commodityPrice.filter((i: IBasicCommodityItem) => !selectedRowKey.includes(i.key))
+			const newData = tableData.data.filter((i: IBasicCommodityItem) => !selectedRowKey.includes(i.key))
+			setTableData({ data: newData, total: newData.length })
+			form.setFieldsValue({ commodityPrice: newAllData })
+			if (newAllData.length === 0) setSelectedProdect(0)
+			setSelectedRowKey([])
+			setModalData({ visible: false, operateType: '' })
+			if (customerScope?.length > 0) {
+				const newCustomerScope = customerScope?.map((i: ICustomerData) => {
+					//  修改客户范围的价格设置
+					const { priceConfigList: currentPriceConfigList = [] } = i
+					let newPriceConfigList = [...currentPriceConfigList]
+					delAddIndexArr.forEach((j: number) => {
+						newPriceConfigList.splice(j, 1)
+					})
+					return { ...i, priceConfigList: newPriceConfigList }
+				})
+				form.setFieldsValue({ customerScope: newCustomerScope })
+			}
+		})
+
+		//  确认选择商品
+		const confirmCommodity = useMemoizedFn((data: IBasicCommodityItem[], productLine: number) => {
+			setSelectedProdect(productLine)
+			const handleData = data.map(i => {
+				return { ...i, commodityId: i.id }
+			})
+			const { commodityPrice = [], customerScope = [] } = form.getFieldsValue()
+			let newData = []
+			//  新增时产品线不同，覆盖商品
+			if (productLine !== selectedProdect && !state?.id) {
+				newData = [...handleData]
+			} else {
+				newData = [...commodityPrice, ...handleData]
+			}
+			if (customerScope?.length > 0) {
+				//  修改客户范围的价格设置
+				const newCustomerScope = customerScope?.map((i: ICustomerData) => {
+					const { priceConfigList: currentPriceConfigList = [] } = i
+					return {
+						...i,
+						priceConfigList:
+							productLine !== selectedProdect && !state?.id //  产品线不同，更新价格配置的商品数据
+								? handleData
+								: [...currentPriceConfigList, ...handleData] //  产品线相同，新增选择的商品
+					}
+				})
+				form.setFieldsValue({ customerScope: newCustomerScope })
+			}
+			setTableData({ data: newData, total: newData?.length })
+			form.setFieldsValue({ commodityPrice: newData })
+		})
+
+		const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
+			setStateData((state: ISearchState) => ({
+				...state,
+				page,
+				size
+			}))
+		})
+
+		const pageChangeHandler = useMemoizedFn((page: number, pageSize: number) => {
+			setStateData((state: ISearchState) => ({
+				...state,
+				page
+			}))
+		})
+
+		//  删除
+		const deleteCommodity = useMemoizedFn((record: IBasicCommodityItem) => {
+			const { commodityPrice = [], customerScope = [] } = form.getFieldsValue()
+			const newAllData = commodityPrice.filter((item: IBasicCommodityItem) => item.key != record.key)
+			const newData = tableData.data.filter((item: IBasicCommodityItem) => item.key != record.key)
+			setTableData({ data: newData, total: newData.length })
+			form.setFieldsValue({ commodityPrice: newAllData })
+			const filterKeys = selectedRowKey.filter((i: React.Key) => i != record.key)
+			setSelectedRowKey(filterKeys)
+			if (newAllData.length === 0) setSelectedProdect(0)
+			//  编辑时删除需要将删除的relationId存起来
+			let idArr = [...delIds]
+			record.relationId && idArr.push(record.relationId)
+			setDelIds(idArr)
+			if (customerScope?.length > 0) {
+				const newCustomerScope = customerScope?.map((i: ICustomerData) => {
+					//  修改客户范围的价格设置
+					const { priceConfigList: currentPriceConfigList = [] } = i
+					const currentIndex = currentPriceConfigList?.findIndex(j => j?.key === record?.key)
+					let newPriceConfigList = [...currentPriceConfigList]
+					newPriceConfigList.splice(currentIndex, 1)
+					return { ...i, priceConfigList: newPriceConfigList }
+				})
+				form.setFieldsValue({ customerScope: newCustomerScope })
+			}
+		})
+
+		const columns = useMemo(() => {
+			return getCommodityPriceColumns(businessClassification, deleteCommodity, {
+				page: stateData.page,
+				size: stateData.size
+			})
+		}, [businessClassification, deleteCommodity, stateData.page, stateData.size])
+
+		return (
+			<>
+				<TitleBar label="商品价格" />
+				{cateOptions && cateOptions.length > 0 && (
+					<div style={{ marginBottom: '16px' }}>
+						<HeaderForm
+							schema={getSelectSchema(cateOptions)}
+							submit={(e: ISearchState) => submit(e)}
+							reset={reset}
+							colon={false}
+						/>
+					</div>
+				)}
+				<Space style={{ marginBottom: '16px' }}>
+					<Button onClick={() => setChooseVisible(true)} type="primary">
+						选择商品
+					</Button>
+					{selectedRowKey.length > 0 && (
+						<Button style={{ borderColor: 'red', color: 'red' }} onClick={openBatch}>
+							批量删除
+						</Button>
+					)}
+				</Space>
+				<div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
+					{(selectedProdect > 0 || productLine > 0) && (
+						<span>
+							产品线：{dict.commodity_product_line_value[state?.id ? productLine : selectedProdect]}
+						</span>
+					)}
+					{selectedRowKey.length > 0 && (
+						<span style={{ marginLeft: 'auto' }}>
+							已选择<span style={{ color: '#503FA6' }}>{selectedRowKey.length}</span>项
+						</span>
+					)}
+				</div>
+				<Form.List name="commodityPrice">
+					{() => {
+						return (
+							<Table
+								columns={columns}
+								style={{ marginBottom: '16px' }}
+								dataSource={tableData.data}
+								rowKey={record => record.key}
+								scroll={{ y: 550 }}
+								rowSelection={{
+									columnWidth: 50,
+									type: 'checkbox',
+									selectedRowKeys: selectedRowKey,
+									onChange: (selectedRowKeys: React.Key[], selectedRows: IBasicCommodityItem[]) => {
+										setSelectedRowKey(selectedRowKeys)
+									}
+								}}
+								pagination={{
+									showQuickJumper: true,
+									showSizeChanger: true,
+									pageSize: stateData.size,
+									current: stateData.page,
+									total: tableData.total,
+									showTotal: () => `共 ${tableData.total} 条记录`,
+									pageSizeOptions: [10, 20, 30, 50, 100],
+									onShowSizeChange: sizeChangeHandle,
+									onChange: pageChangeHandler
+								}}
+							></Table>
+						)
+					}}
+				</Form.List>
+				<OperateModal
+					{...modalData}
+					onClose={() => setModalData({ visible: false, operateType: '' })}
+					priceType={PRICE_TYPE_ENUM.BASIC}
+				/>
+				<ChooseCommodity
+					visible={chooseVisible}
+					onClose={() => setChooseVisible(false)}
+					onConfirm={confirmCommodity}
+					selectedIds={{
+						ids: (form.getFieldsValue()?.commodityPrice ?? [])?.map((i: IBasicCommodityItem) => {
+							return i.id
+						}),
+						idsChild: (form.getFieldsValue()?.commodityPrice ?? [])?.map((i: IBasicCommodityItem) => {
+							return i.productionCodeId
+						})
+					}}
+					selectedProductLine={state?.id ? productLine : selectedProdect}
+					businessClassification={businessClassification}
+					productLineDisabled={state?.id}
+				/>
+			</>
+		)
+	}
+)
+
+export default CommodityPrice

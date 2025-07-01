@@ -1,0 +1,59 @@
+.approve{
+    width: 100%;
+    :global{
+        .form-content{
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            &:last-child{
+                margin-bottom: 0;
+            }
+            .form-item{
+                width: 33.33%;
+                display: flex;
+                padding-bottom: 16px;
+                .item-label{
+                    display: block;
+                    width: 130px;
+                    text-align: right;
+                    color: #999;
+                }
+                .item-value{
+                    flex: auto;
+                    // max-width: calc(100% - 240px);
+                    max-width: calc(100% - 35%);
+                }
+            }
+        }
+        .ant-form {
+            .ant-form-item-label label{
+                width: 240px;
+                justify-content: flex-end;
+                color: #999;
+            }
+            .ant-form-item-control{
+                margin-left: 0;
+                div[class*="upload-dom"]{
+                    max-width: 360px;
+                }
+            }
+        }
+    }
+}
+.address-type {
+	border: 1px solid #503fa6;
+	border-radius: 2px;
+	padding-left: 5px;
+	padding-right: 5px;
+	background-color: #edecf6;
+	color: #503fa6;
+}
+.submit-bottom{
+    position: fixed;
+	bottom: 0;
+	justify-content: center;
+	display: flex;
+	align-items: center;
+	width: 100%;
+}

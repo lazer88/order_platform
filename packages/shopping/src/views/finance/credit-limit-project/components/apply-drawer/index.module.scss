@@ -1,0 +1,28 @@
+.tips {
+	position: absolute;
+    top: -100%;
+	transform: translateY(-50%);
+	color: #ff0000;
+	font-size: 12px;
+	background-color: #ffe0e0;
+	width: 100%;
+    padding: 4px 8px;
+    .tips-icon {
+        margin-right: 4px;
+    }
+}
+.drawer-wrapper {
+	:global {
+		.ant-drawer-footer {
+			padding: 16px 0px;
+		}
+        .ant-btn {
+			margin-right: 16px;
+		}
+	}
+	.footer-node {
+		position: relative;
+		display: flex;
+		justify-content: flex-end;	
+	}
+}

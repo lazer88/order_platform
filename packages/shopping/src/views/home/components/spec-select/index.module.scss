@@ -1,0 +1,40 @@
+.spec-select {
+	:global {
+		.ant-select-dropdown {
+			padding: 8px 8px 0 8px;
+		}
+		.ant-select-item {
+			margin-bottom: 8px;
+		}
+		.ant-select-selection-item {
+			.ant-typography {
+				// white-space: pre-wrap;
+			}
+		}
+	}
+	&-wrapper {
+		flex: 1;
+        width: 0;
+	}
+	&-error {
+		:global {
+			.ant-select-selector {
+				border-color: #f03c3c !important;
+			}
+		}
+		&-tips {
+			font-size: #f03c3c;
+			color: #f03c3c;
+		}
+	}
+	&-popover {
+		:global {
+            .ant-popover-inner{
+                max-width: 300px;
+            }
+			.ant-popover-inner-content,.ant-popover-title {
+				word-wrap: break-word;
+			}
+		}
+	}
+}

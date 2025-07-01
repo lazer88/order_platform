@@ -1,0 +1,22 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+      "baseUrl": "./",
+      "outDir": "./dist",
+      "paths": {
+        "@/*": ["src/*"],
+        // 添加 monorepo 内部引用路径
+        "@shared/*": ["../shared/src/*"]
+      }
+    },
+    "include": [
+      "src",
+      "vite.config.ts",
+      "src/**/*.d.ts",
+      "typings/**/*.d.ts"
+    ],
+    "exclude": ["node_modules", "dist"],
+    "references": [
+      { "path": "../../tsconfig.node.json" }
+    ]
+  }

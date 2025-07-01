@@ -1,0 +1,64 @@
+import ApprovalDrawer from '@/components/approval/components/approval-drawer'
+import CheckDrawerContent from '../check-drawer/content'
+import { DFCP } from '@/views/approval/components/drawer-map/interface'
+import { FC, useEffect, useRef } from 'react'
+import { IConsultFobListItem } from '@/interface/consult-order'
+import { useMemoizedFn } from 'ahooks'
+import { deliveryInnerSubmit } from '@/api/consult/other-consult'
+import { message } from 'antd'
+import { getTaskListHistoryPage } from '@/api/approval'
+import { CONSULT_TYPE_PROCESS_KEY } from '../../config'
+
+const OrderConsultApprovalDrawer: FC<
+	Partial<
+		DFCP & {
+			data?: Pick<IConsultFobListItem, 'id' | 'consultType' | 'processInstanceId' | 'innerProcessInstanceId'>
+		}
+	>
+> = ({ data, ...props }) => {
+	const drawerRef = useRef<React.ElementRef<typeof ApprovalDrawer>>(null)
+	const handleSubmitApproval = useMemoizedFn(e => {
+		drawerRef?.current?.getApprovalParams?.().then(val => {
+			drawerRef.current?.setApprovalState?.({
+				submit: true
+			})
+			deliveryInnerSubmit({
+				id: data?.id,
+				actTaskHandleDTO: val
+			})
+				.then(() => {
+					message.success('审批成功')
+					props.onUpdated?.()
+					props.onClose?.(e)
+				})
+				.finally(() => {
+					drawerRef.current?.setApprovalState?.({
+						submit: false
+					})
+				})
+		})
+	})
+
+	const handleGetTaskListPage = useMemoizedFn(async () => {
+		return await getTaskListHistoryPage({
+            businessId: data?.id,
+            processKeyList: CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+        })
+	})
+
+	return (
+		<ApprovalDrawer
+			okButtonProps={{
+				onClick: handleSubmitApproval
+			}}
+			getTaskListPage={handleGetTaskListPage}
+			ref={drawerRef}
+			title="审批"
+			{...props}
+		>
+			<CheckDrawerContent showApprove={false} data={data} />
+		</ApprovalDrawer>
+	)
+}
+
+export default OrderConsultApprovalDrawer

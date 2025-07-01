@@ -1,0 +1,202 @@
+import React, { useMemo, useRef } from 'react'
+import { Button, Dropdown, message } from 'antd'
+import { CloudDownloadOutlined } from '@ant-design/icons'
+import { ACTION, Columns, State } from './interface'
+import { useSetState } from 'ahooks'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
+import { useCountDown } from '@/hooks'
+import { getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
+import Download from './view/download/modal'
+import dayjs from 'dayjs'
+import Template from '@/components/template'
+import Link from 'antd/lib/typography/Link'
+import TableRender, { TableRefProps } from '@/components/table-render'
+import Progress from '@/views/approval/components/progress'
+import _ from 'lodash'
+
+const Index: React.FC = () => {
+	const form = useRef<TableRefProps>(null)
+	const { pathname } = useLocation()
+	const navigate = useNavigate()
+	const [state, setState] = useSetState<Partial<State>>({
+		loading: false,
+		total: 0
+	})
+
+	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
+		return new Promise<void>((resolve, reject) => {
+			if (state.total) {
+				const formData = form.current?.getParams()
+				const { invoiceDate, ...values } = formData ?? {}
+				const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
+				const params = _.assign(values, {
+					exportType,
+					invoiceApplicationIds,
+					invoiceDateStart,
+					invoiceDateEnd
+				})
+				getInvoiceExport(params).then(res => {
+					try {
+						const { data, headers } = res
+						const blob = new Blob([data])
+						const url = window.URL.createObjectURL(blob)
+						const a = document.createElement('a')
+
+						a.href = url
+						a.download = `开票管理-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+							'YYYY-MM-DD-HHmm'
+						)}.xlsx`
+						document.body.appendChild(a)
+						a.click()
+						a.remove()
+						resolve()
+					} catch (err) {
+						message.error(`导出发生错误、请联系管理员`)
+					}
+				})
+			} else {
+				message.error('暂无可导出数据')
+				reject()
+			}
+		})
+	}
+
+	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
+
+	const currentPath = useMemo(() => {
+		return pathname.replace(/\/admin/, '')
+	}, [pathname])
+
+	const EXPORT_CONTENT = useMemo(() => {
+		return (
+			<Dropdown
+				disabled={disabled}
+				menu={{
+					items: [
+						{
+							label: '已选择',
+							disabled: (state.selectedRowKeys?.length ?? 0) === 0,
+							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
+							key: 1
+						},
+						{ label: '全部', onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+					]
+				}}
+			>
+				<Button type="primary" icon={<CloudDownloadOutlined />} loading={loading || state.loading}>
+					导出
+					{timeRemain}
+				</Button>
+			</Dropdown>
+		)
+	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
+
+	const actions = useMemo(() => {
+		return [
+			{
+				type: 'html',
+				src: currentPath + '/export',
+				children: EXPORT_CONTENT
+			}
+		]
+	}, [EXPORT_CONTENT])
+
+	const dependencies = useMemo(() => {
+		return (
+			<Template open={!!state.selectedRowKeys?.length}>
+				已选择 <Link>{state.selectedRowKeys?.length} </Link>项
+			</Template>
+		)
+	}, [state.selectedRowKeys])
+
+	// 操作按钮
+	const tableActions = [
+		{
+			title: ACTION.VIEW,
+			key: currentPath + '/view',
+			onClick: (value: Partial<Columns>) => {
+				navigate(pathname + '/view', {
+					state: { ...value, linkStatus: 'view', path: currentPath }
+				})
+			}
+		},
+		{
+			title: ACTION.APPROVE,
+			key: currentPath + '/approval',
+			onClick: (value: Partial<Columns>) => {
+				navigate(pathname + '/approval', {
+					state: { ...value, linkStatus: 'approval', path: currentPath }
+				})
+			}
+		},
+		{
+			title: ACTION.DOWNLOAD,
+			key: currentPath + '/download',
+			onClick: (value: Partial<Columns>) => {
+				const { id } = value
+				setState({ download: { id, open: true } })
+			}
+		},
+		{
+			title: ACTION.PROGRESS,
+			key: currentPath + '/progress',
+			onClick: (record: Partial<Columns>) => {
+				setState({ progress: { open: true, id: record.processInstanceId } })
+			}
+		}
+	] as const
+
+	const onRequest = (formData?: Partial<{ invoiceDate: number[] }>) => {
+		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
+			const { invoiceDate, ...values } = formData ?? {}
+			const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
+			const params = _.assign(values, {
+				invoiceDateStart,
+				invoiceDateEnd
+			})
+			setState({ loading: true })
+			getTableInfo(params)
+				.then(({ data }) => {
+					setState({ total: data.total })
+					resolve(data)
+				})
+				.catch(reject)
+				.finally(() => {
+					setState({ loading: false })
+				})
+		})
+	}
+
+	const onRowSelect = (selectedRowKeys: React.Key[]) => {
+		setState({ selectedRowKeys })
+	}
+
+	return (
+		<div>
+			<TableRender
+				ref={form}
+				query={{ properties }}
+				actions={actions}
+				dependencies={dependencies}
+				rowKey={'id'}
+				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				columns={columns({ actions: tableActions })}
+				scroll={{ x: 2950 }}
+				onRequest={onRequest}
+			/>
+			<Download
+				id={state.download?.id}
+				open={state.download?.open}
+				onCancel={() => setState({ download: void 0 })}
+			/>
+			<Progress
+				open={state.progress?.open}
+				processInstanceId={state.progress?.id}
+				onClose={() => setState({ progress: void 0 })}
+			/>
+		</div>
+	)
+}
+
+export default Index

@@ -1,0 +1,51 @@
+.index{
+    width: 100%;
+    min-height: calc(100vh - 155px);
+    overflow: hidden;
+    :global{
+        .ant-form{
+            overflow: hidden;
+        }
+        .add-btn{
+            margin-bottom: 20px;
+        }
+        .ant-table{
+            min-height: calc(100vh - 411px);
+            .btn-link{
+                cursor: pointer;
+                color: $color-primary;
+                transition: opacity 300ms;
+                & + .btn-link{
+                    margin-left: 16px;
+                }
+                &:hover{
+                    opacity: .6;
+                }
+            }
+        }
+    }
+    .btns {
+		display: flex;
+		justify-content: flex-end;
+		gap: 16px;
+		margin-top: 16px;
+		padding-top: 16px;
+		border-top: 1px solid $color-border-secondary;
+	}
+    .noData {
+        // height: 480px;
+        margin: auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        border: 1px solid #d9d7e4;
+        border-radius: 8px;
+        padding: 16px
+    }
+}
+
+.card{
+    box-shadow: 0 0 22px #8a9196;
+    margin: 0 20px;
+}

@@ -1,0 +1,55 @@
+.pay-result {
+    // width: 960px;
+    margin: auto;
+
+    .order {
+        width: 360px;
+        padding: 16px 40px;
+        width: 400px;
+        background: #f5f4fb;
+        border-radius: 8px;
+        margin-top: 28px;
+
+        &-item {
+            line-height: 22px;
+            font-size: 16px;
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+
+            >i {
+                width: 80px;
+                text-align: right;
+            }
+
+            .money {
+                font-size: 24px;
+                color: #F1761C;
+            }
+
+            i {
+                font-style: inherit;
+            }
+        }
+    }
+
+    .tips {
+        position: absolute;
+        left: 0;
+        bottom: -6px;
+        display: flex;
+        align-items: center;
+        color: #FF0000;
+        font-size: 12px;
+
+        i {
+            font-style: initial;
+            width: 100%;
+            overflow: hidden; //超出的文本隐藏
+            text-overflow: ellipsis; //溢出用省略号显示
+            white-space: nowrap; // 默认不换行；
+        }
+    }
+}

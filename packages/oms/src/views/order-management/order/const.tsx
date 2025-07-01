@@ -1,0 +1,240 @@
+import { Space } from 'antd'
+import { Schema } from 'form-render'
+import { showStringByLength } from '@/utils'
+import { CN_BOOLEAN } from '@/const'
+import AuthWrapper from '@/components/auth-wrapper'
+import dayjs from 'dayjs'
+import { toPrice } from '@/utils'
+import { ColumnsType } from 'antd/lib/table'
+
+export interface DataType {
+	id: number
+	code: string | number
+	totalAmount?: string | number | null
+	orderType: string | number
+	orderStatus: number
+	customerName?: string
+	createdName?: string
+	createdTime: string
+	processInstanceId: string
+	taskId?: string
+	permisson?: boolean
+	noPriceAvailable: boolean
+	isNeedPay?: boolean
+	todoTasks?: TodoTask[]
+    showApprove?: boolean
+}
+interface TodoTask {  
+    assignee: number
+}  
+
+export const getOrderStatusColor = (status: number) => {
+	const obj: { [key: number]: string } = {
+		77: '#503FA6', //待付款77
+		124: '#503FA6', //待接单124
+		127: '#503FA6', //待提货127
+		80: '#503FA6', //待发货80
+
+		121: '#F3B617', //部分付款121
+		125: '#F3B617', //接单审批中125
+		128: '#F3B617', //部分提货128
+		81: '#F3B617', //部分发货81
+		83: '#F3B617', //部分签收83
+
+		122: '#F1761C', //已付款122
+		130: '#F1761C', //已接单130
+		129: '#F1761C', //已提货129
+		82: '#F1761C', //已发货82
+
+		126: '#F03C3C', //已拒单126
+		17: '#45AF2E', //已完成17
+		84: '#B0AEB9', //已取消84
+		163: '#B0AEB9' //取消处理中163
+	}
+	return obj[status]
+}
+
+export const formInputList = (dict: Record<string, any>, listType?: number) => {
+	const inputList: Schema = {
+		orderStatusList: {
+			type: 'array',
+			widget: 'multiSelect',
+			title: '订单状态',
+			placeholder: '请选择订单状态',
+			props: {
+				allowClear: true,
+				// 过滤掉 部分付款121 已付款122 已接单130
+				options: dict.order_status?.filter(
+					(i: { value: string }) => i.value != '121' && i.value != '122' && i.value != '130'
+				)
+			}
+		},
+		code: {
+			type: 'string',
+			title: '订单编号',
+			placeholder: '请输入订单编号',
+			max: 15,
+			props: {
+				allowClear: true
+			}
+		},
+		customerNameLike: {
+			type: 'string',
+			title: '客户名称',
+			placeholder: '请输入客户名称',
+			max: listType == 2 ? 255 : 100,
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true
+			}
+		},
+		createdName: {
+			type: 'string',
+			title: '创建人',
+			placeholder: '请输入创建人',
+			max: 32,
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true
+			}
+		},
+		createdTime: {
+			title: '创建时间',
+			type: 'array',
+			widget: listType == 2 ? 'dateRangePlus' : 'dateRange',
+			props: {
+				cycle: 6,
+				cycleUnit: 'month'
+			}
+		}
+	}
+	return inputList
+}
+
+export const getColumns = (
+	{
+		goAction,
+		goApprove,
+		approveProgress,
+		permission,
+		activePane
+	}: {
+		goAction: (id: number) => void
+		goApprove: (e: DataType) => void
+		approveProgress: (e: DataType) => void
+		permission: string
+		activePane: string
+	},
+	dict: Record<string, any>
+) => {
+	const cloumns: ColumnsType<DataType> = [
+		{
+			title: '序号',
+			dataIndex: 'id',
+			width: '70px',
+			render: (text: string, record: DataType, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '操作',
+			dataIndex: 'id',
+			render: (text: string, record: DataType) => (
+				<Space size="middle">
+					<AuthWrapper permissionId={`/${permission}order-management/${permission}order/detail`}>
+						<a onClick={() => goAction(record.id)}>查看</a>
+					</AuthWrapper>
+					{+record.orderStatus === 124 || +record.orderStatus === 125 ? (
+						<>
+							<AuthWrapper
+								permissionId={`/${permission}order-management/${permission}order/approve-progress`}
+							>
+								<a onClick={() => approveProgress(record)}>审批进度</a>
+							</AuthWrapper>
+							{record.processInstanceId && activePane &&
+								(+activePane < 4 ? (
+									record.showApprove && <a onClick={() => goApprove(record)}>审批</a>//订单 showApprove
+								) : (
+							
+									<a onClick={() => goApprove(record)}>审批</a>  //二类订单
+								))}
+						</>
+					) : (
+						<></>
+					)}
+				</Space>
+			)
+		},
+		{
+			width: 160,
+			title: '订单号',
+			dataIndex: 'code',
+			render: (text: string, record: DataType) => text
+		},
+		{
+			title: '订单金额(元)',
+			dataIndex: 'totalAmount',
+			width: 140,
+			align: 'right',
+			render: (text: number | null, record: DataType) => (
+				<div style={{ color: '#f1761c', fontWeight: 600 }}>
+					{!record.isNeedPay && permission?.length == 0 ? (
+						'--'
+					) : text == null ? (
+						'￥--.--'
+					) : (
+						<span>￥{toPrice(Number(text))} </span>
+					)}
+				</div>
+			)
+		},
+		...(permission?.length > 0
+			? []
+			: [
+					{
+						title: '产品线',
+						dataIndex: 'productLine',
+						render: (text: string, record: DataType) => (
+							<>{dict?.commodity_product_line_value?.find((i: any) => i.value == text)?.label} </>
+						)
+					},
+					{
+						title: '订单类型',
+						dataIndex: 'orderType',
+						render: (text: string, record: DataType) =>
+							dict.order_type?.find((i: any) => i.value == text)?.label
+					}
+			  ]),
+		{
+			title: '订单状态',
+			dataIndex: 'orderStatus',
+			render: (text: number, record: DataType) => (
+				<span style={{ color: getOrderStatusColor(+text), fontWeight: 'bold' }}>
+					{dict.order_status?.find((i: any) => +i.value === text)?.label}
+				</span>
+			)
+		},
+		{
+			title: '客户名称',
+			dataIndex: 'customerName',
+			render: (text: string, record: DataType) => text
+		},
+		{
+			title: '创建人',
+			dataIndex: 'createdName',
+			render: (text: string, record: DataType) => text
+		},
+		{
+			title: '创建时间',
+			dataIndex: 'createdTime',
+			render: (_: any, record: DataType) => (
+				<>{record.createdTime ? dayjs(record.createdTime).format('YYYY-MM-DD HH:mm:ss') : '-'}</>
+			),
+			sorter: (a: any, b: any) => {
+				const aTime = +new Date(a.createdTime)
+				const bTime = +new Date(b.createdTime)
+				return aTime - bTime
+			}
+		}
+	]
+	return cloumns
+}
+

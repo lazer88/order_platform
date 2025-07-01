@@ -1,0 +1,33 @@
+.customized-radio:before {
+	margin-right: 4px;
+	color: #ff4d4f;
+	font-size: 14px;
+	content: '*';
+}
+
+.customized-radio:after {
+	content: ':';
+	position: relative;
+	top: -0.5px;
+	margin: 0 8px 0 2px;
+}
+
+
+
+.customer {
+	:global {
+		.inline-upload {
+			display: block
+		}
+		.title_content{
+			margin-bottom: 0;
+		}
+		.customized-radio {
+			flex: unset !important;
+			margin-right: 4px;
+		}
+		.ant-btn-primary{
+			flex: unset !important;
+		}
+	}
+}

@@ -1,0 +1,14 @@
+.commodity_select_footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.fail_message_content {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	.fail_message_icon {
+		height: 20px;
+	}
+}

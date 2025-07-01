@@ -1,0 +1,192 @@
+.header {
+	width: 100%;
+	height: 60px;
+	position: sticky;
+	left: 0;
+	top: 0;
+	color: #503fa6;
+	background-image: linear-gradient(180deg, #f3f0ff 0%, white 100%);
+	z-index: 999;
+	:global {
+		.contenter {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			height: 60px
+		}
+		.logo {
+			display: flex;
+			align-items: center;
+			font-weight: 600;
+			line-height: 30px;
+			font-size: 16px;
+			.project-name {
+				margin: 0 0 0 8px;
+			}
+			.dropbg {
+				display: flex;
+				align-items: center;
+				padding: 4px;
+				border-radius: 8px;
+				transition: 0.3s;
+				&:hover {
+					background-color: #edecf6;
+					// background-color: #503fa6, rgba(255,255,255,0.90);
+					// background: linear-gradient(#503fa6, rgba(255,255,255,0.90));
+				}
+			}
+			.dropclick {
+				background-color: #e5e2f2;
+			}
+		}
+		.iconbg {
+			display: flex;
+			align-items: center;
+			// margin: 0 0 0 30px;
+			padding: 8px 6px;
+			border-radius: 8px;
+			transition: 0.3s;
+			cursor: pointer;
+			&:hover {
+				background-color: #edecf6;
+			}
+		}
+		.search-input {
+			width: 320px;
+			background-color: #ffffff80;
+			border: 1px solid #d3cfe9;
+			border-radius: 16px;
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			transform: translate(-50%, -50%);
+			.ant-input-wrapper {
+				.ant-input-affix-wrapper,
+				.ant-input:focus {
+					background-color: transparent;
+					border-color: transparent;
+					box-shadow: none;
+					&::placeholder {
+						color: #503fa6;
+					}
+				}
+				& > .ant-input-group-addon:last-child {
+					left: 0;
+					background-color: transparent;
+				}
+				& > .ant-input-group-addon:last-child .ant-input-search-button {
+					border: 1px solid #f2f4fa;
+					background-image: linear-gradient(110deg, #423a9e 0%, #745ea5 100%);
+					border-radius: 16px;
+				}
+			}
+		}
+		.operate-content {
+			display: flex;
+			align-items: center;
+			& > div {
+				margin-left: 38px;
+			}
+			.operate-item {
+				display: flex;
+				align-items: center;
+				height: 18px;
+				color: $color-primary;
+				cursor: pointer;
+				.icon {
+					display: inline-flex;
+					justify-content: center;
+					align-items: center;
+					width: 32px;
+					height: 32px;
+					border-radius: 50%;
+					background-color: #d3cfe9;
+					color: #3943ba;
+				}
+				.name {
+					margin-left: 8px;
+				}
+				.anticon.anticon-down {
+					margin-left: 6px;
+					font-size: 12px;
+				}
+			}
+		}
+		.textag {
+			background: #e67a16;
+			// height: 16px;
+			height: 16px;
+			color: white;
+			// font-size: 16px;
+			font-size: 10px;
+			font-weight: normal;
+			border-radius: 8px 8px 8px 0;
+			// padding: 7px 10px;
+			padding: 3px 6px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-left: 2px;
+			position: absolute;
+			top: 30%;
+			// margin-top: 5px;
+		}
+	}
+}
+
+.form {
+	:global {
+		.fr-field-password-strength {
+			margin-bottom: 0;
+		}
+		.password-strength {
+			width: 100%;
+			padding-left: 20.83333333%;
+			display: flex;
+			margin-top: 5px;
+			.item {
+				flex: auto;
+				text-align: center;
+				color: #ccc;
+				&.active {
+					// color: $primary-color;
+					color: $color-primary;
+				}
+				&:not(.is-through)::before {
+					background-color: #d8d8d8;
+				}
+				&.is-through.item-1::before {
+					background-color: #ff5f67;
+				}
+				&.is-through.item-2::before {
+					background-color: #ffa607;
+				}
+				&.is-through.item-3::before {
+					background-color: #45af2e;
+				}
+				&::before {
+					content: '';
+					display: block;
+					width: 100%;
+					height: 4px;
+					border-radius: 2px;
+				}
+				& + .item {
+					margin-left: 8px;
+				}
+			}
+		}
+	}
+}
+
+:global {
+	.popcascc {
+		.ant-dropdown-menu-item {
+			margin: 3px 4px;
+			border-radius: 3px;
+		}
+		.ant-dropdown-menu-item:hover {
+			background: #edecf6 !important;
+		}
+	}
+}

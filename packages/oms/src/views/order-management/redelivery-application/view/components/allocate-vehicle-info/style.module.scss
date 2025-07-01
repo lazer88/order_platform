@@ -1,0 +1,7 @@
+.table {
+	:global {
+		.ant-form-item-control:not(.ant-col-24) {
+			max-width: 100% !important;
+		}
+	}
+}

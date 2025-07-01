@@ -1,0 +1,9 @@
+.monthly {
+    :global {
+        .ant-progress {
+            .ant-progress-text {
+                display: none;
+            }
+        }
+    }
+}

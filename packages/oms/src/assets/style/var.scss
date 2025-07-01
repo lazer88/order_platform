@@ -1,0 +1,25 @@
+@use "sass:color";
+
+$color-primary: #503fa6;
+$color-primary-bg: #e8e4f2;
+$color-primary-active: color.scale($color-primary-bg,$lightness: 5%);
+$color-link: $color-primary;
+$color-link-hover: color.scale($color-link,$lightness: 20%);
+$color-placeholder: #c4c4c4;
+$color-success: #45af2e;
+$color-error: #f03c3c;
+$color-warning: #faad14;
+$color-border: #d9d9d9;
+$color-border-secondary: #f0f0f0;
+$color-warning-text: #ff0000;
+$color-warning-background: #ffe0e0;
+$color-grey: #9d9d9d;
+$color-font-disabled: rgba(0, 0, 0, 0.25);
+$heading-color: rgba(0, 0, 0, 0.85); // 标题色
+$warning-color: #faad14;
+$space-size: 16px;
+$border-radius: 8px;
+$scrollbar-width: 8px;
+$scrollbar-color: #c7c7c7;
+$spacing-lg: 16px;
+$spacing-sm: 8px;

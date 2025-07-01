@@ -1,0 +1,30 @@
+.create-adjust{
+    .steps-content{
+        margin-top: 30px;
+    }
+    :global {
+        .top {
+            display: flex;
+            justify-content: space-between;
+
+            .item {
+                width: 49%;
+                font-size: 12px;
+                padding: 8px 0 0 8px;
+                display: flex;
+                border-radius: 8px;
+                margin-bottom: 4px;
+
+                .txt {
+                    margin-left: 4px;
+
+                }
+            }
+
+            .left {
+                color: #F1761C;
+                background-color: #fef1e8;
+            }
+        }
+    }
+}

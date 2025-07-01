@@ -1,0 +1,21 @@
+.limit_application {
+	:global {
+		.ant-tabs-tab {
+			padding-top: 0;
+			padding-bottom: 10px;
+			&.ant-tabs-tab-active {
+				.ant-tabs-tab-btn {
+					color: rgba(0, 0, 0, 0.85);
+				}
+			}
+		}
+		.ant-table-wrapper {
+			&.table-project .ant-table {
+				min-height: calc(100vh - 349px);
+			}
+			&.table-company .ant-table {
+				min-height: calc(100vh - 301px);
+			}
+		}
+	}
+}

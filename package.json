@@ -1,0 +1,29 @@
+{
+    "name": "gree-monorepo",
+    "private": true,
+    "scripts": {
+        "dev:oms": "pnpm --filter gree-oms dev",
+        "qa:oms": "pnpm --filter gree-oms qa",
+        "uat:oms": "pnpm --filter gree-oms uat",
+        "prod:oms": "pnpm --filter gree-oms prod",
+        "dev:shopping": "pnpm --filter gree-shopping dev",
+        "qa:shopping": "pnpm --filter gree-shopping qa",
+        "uat:shopping": "pnpm --filter gree-shopping uat",
+        "prod:shopping": "pnpm --filter gree-shopping prod",
+        "build:dev": "pnpm -r --filter \"./packages/*\" run build:dev",
+        "build:qa": "pnpm -r --filter \"./packages/*\" run build:qa",
+        "build:uat": "pnpm -r --filter \"./packages/*\" run build:uat",
+        "build:prod": "pnpm -r --filter \"./packages/*\" run build:prod",
+        "test": "pnpm --filter {gree-oms,gree-shopping} test",
+        "lint": "eslint . --ext .ts,.tsx --fix",
+        "prepare": "husky install"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-react": "^4.6.0",
+        "eslint": "^8.0.0",
+        "husky": "^8.0.0",
+        "typescript": "^5.8.3",
+        "vite": "^6.3.5",
+        "vitest": "^3.2.4"
+    }
+}

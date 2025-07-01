@@ -1,0 +1,19 @@
+.card-style {
+	.btn {
+		width: 32px;
+		height: 32px;
+		background: #f5f4fb;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+}
+:global(.ant-input-number-input) {
+	padding: 0;
+	text-align: center;
+}
+:global(.flex-v-center) {
+	:global(.ant-input-number-input) {
+		padding: 0;
+		text-align: center;
+	}
+}

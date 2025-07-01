@@ -1,0 +1,57 @@
+.spin {
+	height: auto !important;
+}
+
+.header {
+	padding-left: 16px;
+	.title {
+		display: flex;
+		justify-content: space-between;
+		&_text {
+			display: flex;
+			gap: 8px;
+		}
+	}
+	.info {
+		display: flex;
+		gap: 50px;
+		margin-top: 16px;
+		&_item {
+			max-width: 20%;
+			position: relative;
+			&:not(:first-child)::before {
+				content: '';
+				width: 1px;
+				height: 40px;
+				background-color: #ecebf0;
+				position: absolute;
+				left: -25px;
+				top: 50%;
+				transform: translateY(-50%);
+			}
+			&_label {
+				display: block;
+				color: #666;
+			}
+			&_value {
+				display: block;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				word-break: keep-all;
+				margin-top: 16px;
+				line-height: 22px;
+				font-size: 16px;
+				color: #333;
+			}
+		}
+	}
+}
+
+.form {
+	:global {
+		.ant-form-item-label > label {
+			color: #9d9d9d;
+		}
+	}
+}

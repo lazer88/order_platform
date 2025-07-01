@@ -1,0 +1,15 @@
+.manage {
+	:global {
+		.ant-table-wrapper .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+			height: 32px;
+		}
+	}
+}
+.address-type{
+	border: 1px solid $color-border;
+	border-radius: 2px;
+	padding-left: 5px;
+	padding-right: 5px;
+	background-color: $color-primary-bg;
+	color: $color-border;
+}

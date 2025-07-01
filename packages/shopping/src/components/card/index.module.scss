@@ -1,0 +1,160 @@
+.card {
+	width: 314px;
+	height: 404px;
+	padding: 8px;
+	font-weight: 400;
+	// margin: 0 16px 16px 0;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	.info-container {
+		> * {
+			margin-bottom: 8px;
+		}
+		h5 {
+			font-size: 14px;
+			font-weight: 400;
+			line-height: 1.4;
+		}
+		.month-plan {
+			color: #503fa6;
+			position: absolute;
+			top: 8px;
+			right: 8px;
+			width: 80px;
+			height: 25px;
+			font-size: 12px;
+			background: #f5f4fb;
+			padding: 4px 0 0 16px;
+			border-bottom-left-radius: 64px;
+		}
+		img {
+			object-fit: contain;
+		}
+		.model {
+			height: 25px;
+			background: #f5f4fb;
+			border: 1px solid #d9d7e4;
+			border-radius: 5px;
+			padding: 4px;
+			font-size: 12px;
+			font-weight: 400;
+			color: #503fa6;
+		}
+
+		.price {
+			color: #f1761c;
+			font-weight: 600;
+			font-size: 16px;
+		}
+
+		.deliveryPeriod {
+			color: #666;
+			span {
+				color: $color-primary;
+				font-weight: bold;
+			}
+		}
+
+		.del {
+			color: rgba(0, 0, 0, 0.25);
+			font-size: 16px;
+			margin-right: 16px;
+			font-weight: 400;
+			text-decoration: line-through;
+		}
+
+		.attribute-tag1 {
+			width: 32px;
+			height: 18px;
+			opacity: 1;
+			background: #503fa6;
+			border: 1px solid #503fa6;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 5px;
+			color: #fff;
+			font-size: 12px;
+			text-align: center;
+		}
+		.attribute-tag2 {
+			width: 32px;
+			height: 18px;
+			opacity: 1;
+			background: #f1761c;
+			border: 1px solid #f1761c;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 5px;
+			color: #fff;
+			font-size: 12px;
+			text-align: center;
+		}
+	}
+	.button {
+		width: 32px;
+		height: 32px;
+		border: none;
+		color: #ffffff;
+		border-radius: 27px;
+		padding: 0 0 0 10px;
+		overflow: hidden;
+	}
+
+	.purchase-btn {
+		margin-right: 4px;
+	}
+
+	.button-orange {
+		background: linear-gradient(111deg, #ffc46b 0%, #ff9d2a 100%);
+	}
+	.button-lg {
+		width: 72px;
+		padding-left: 6px;
+	}
+	.button:hover {
+		color: #fff;
+	}
+	:global {
+        .ant-btn:not(:disabled):not(.ant-btn-disabled):hover,
+        .ant-btn:not(:disabled):not(.ant-btn-disabled):focus,
+        .ant-btn:not(:disabled):not(.ant-btn-disabled):active {
+			color: #fff;
+			background: linear-gradient(111deg, #ffc46b 0%, #ff9d2a 100%);
+		}
+		.ant-input-number {
+			border: none;
+		}
+	}
+	.button-sm:hover {
+		width: 72px;
+		transition: all 0.4s cubic-bezier(0.645, 0.045, 0.355, 1);
+		padding-left: 6px;
+	}
+	.stock {
+		color: #666666;
+	}
+	&-spec {
+		color: #666666;
+		display: flex;
+		align-items: center;
+		&-select {
+			flex: 1;
+		}
+	}
+	&-num {
+		color: #666;
+	}
+}
+.flex {
+	display: flex;
+}
+
+.flex-between {
+	@extend .flex;
+	justify-content: space-between;
+}
+
+.flex-end {
+	@extend .flex;
+	justify-content: flex-end;
+}

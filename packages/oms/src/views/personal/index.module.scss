@@ -1,0 +1,105 @@
+.personal {
+	:global {
+		.content-box {
+			width: 467px;
+			height: 124px;
+			padding: 24px 16px;
+			margin-bottom: 16px;
+			border-radius: 5px;
+			border: 1px solid #e9e8ed;
+			&.user-info {
+				display: flex;
+				align-items: center;
+				margin-bottom: 60px;
+				.avatar {
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					width: 76px;
+					height: 76px;
+					margin-bottom: 0;
+					border-radius: 50%;
+					background-color: #f2f2f2;
+					font-size: 30px;
+					color: #333333;
+				}
+				.info-text {
+					display: flex;
+					flex-wrap: wrap;
+					justify-content: space-between;
+					height: 100%;
+					margin-left: 16px;
+					width: 75%;
+					p {
+						display: flex;
+						align-items: center;
+						width: 100%;
+						margin-bottom: 0;
+						font-size: 12px;
+						.nickname {
+							margin-right: 16px;
+							font-size: 16px;
+						}
+					}
+				}
+			}
+			.title {
+				display: flex;
+				justify-content: space-between;
+				font-size: 16px;
+			}
+			.user-info-label {
+				margin-right: 8px;
+				color: #666;
+			}
+			.item-text {
+				font-size: 12px;
+				color: #666;
+			}
+		}
+	}
+}
+.form {
+	:global {
+		.fr-field-password-strength {
+			margin-bottom: 0;
+		}
+		.password-strength {
+			width: 100%;
+			padding-left: 20.83333333%;
+			display: flex;
+			margin-top: 5px;
+			.item {
+				flex: auto;
+				text-align: center;
+				color: #ccc;
+				&.active {
+					// color: $primary-color;
+					color: $color-primary;
+				}
+				&:not(.is-through)::before {
+					background-color: #d8d8d8;
+				}
+				&.is-through.item-1::before {
+					background-color: #ff5f67;
+				}
+				&.is-through.item-2::before {
+					background-color: #ffa607;
+				}
+				&.is-through.item-3::before {
+					background-color: #45af2e;
+				}
+				&::before {
+					content: '';
+					display: block;
+					width: 100%;
+					height: 4px;
+					border-radius: 2px;
+				}
+				& + .item {
+					margin-left: 8px;
+				}
+			}
+		}
+	}
+}

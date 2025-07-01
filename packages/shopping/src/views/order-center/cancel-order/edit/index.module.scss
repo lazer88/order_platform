@@ -1,0 +1,24 @@
+.submit-box {
+
+    width: 100%;
+    height: 50px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    background-color: #fff;
+    border-top: 1px solid $color-border;
+
+    .money-box {
+        margin-right: 64px;
+        display: flex;
+        align-items: baseline;
+        color: #666;
+        font-size: 14px;
+
+        span {
+            color: $color-primary;
+            font-weight: bold;
+        }
+
+    }
+}

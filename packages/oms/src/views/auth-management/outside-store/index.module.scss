@@ -1,0 +1,17 @@
+.header-search {
+	border-bottom: 1px solid $color-border-secondary;
+
+	:global {
+		.ant-form-item {
+			margin-bottom: 18px;
+		}
+	}
+}
+
+.form_render {
+	:global {
+		.ant-form-item-address {
+			margin-bottom: 0;
+		}
+	}
+}

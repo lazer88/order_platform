@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react'
+import { Tabs, message } from 'antd'
+import { PlusOutlined } from '@/assets/images/icons'
+import { getDictInfo } from '@/utils'
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { CateNode, State, formInputList, getColumns } from './const'
+import TableRender, { TableRefProps } from '@/components/table-render'
+import dayjs from 'dayjs'
+import {
+	downloadOrderDeliveryInfoSalesReportFilesByUniqueId,
+	downloadOrderDeliveryInfoSalesReportFormsKey,
+	getCategoryTreeWithinUserProductLinePermissions,
+	getOrderDownloadProgress,
+	pageList
+} from '@/api/report-center/sales-report'
+import { useLocation } from 'react-router-dom'
+
+let downTimer: NodeJS.Timeout
+
+const dict = await getDictInfo(
+	'order_delivery_status,commodity_price_type,order_delivery_detail_status',
+	false,
+	void 0,
+	false
+)
+
+export default function Index() {
+	const { pathname } = useLocation()
+	const tableForm = useRef<TableRefProps>(null)
+	const [cateOptions, setCateOptions] = useState<CateNode[]>([])
+	const [state, setState] = useSetState<Partial<State>>({
+		loading: false,
+		total: 0
+	})
+
+	useEffect(() => {
+		getCategoryTrees()
+	}, [])
+	const getCategoryTrees = async () => {
+		const res = await getCategoryTreeWithinUserProductLinePermissions()
+		let tempData = res.data
+		setCateOptions(tempData)
+	}
+
+	const onRequest = useMemoizedFn(async params => {
+		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
+			const { categoryList, erpTime, ...rest } = params
+			const [timeStart, timeEnd] = erpTime ?? []
+			const newParams = {
+				...rest,
+				categoryList: categoryList?.map((i: any) => {
+					return i[i.length - 1]
+				}),
+				...(timeStart
+					? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
+					: {}),
+				...(timeEnd ? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' } : {})
+			}
+			setState({ loading: true })
+			pageList(newParams)
+				.then(({ data }) => {
+					setState({ total: data.total })
+
+					resolve(data)
+				})
+				.catch(reject)
+				.finally(() => {
+					setState({ loading: false })
+				})
+		})
+	})
+
+	const onExport = () => {
+		return new Promise<void>((resolve, reject) => {
+			if (state.total) {
+				setState({ loading: true })
+				const formData = tableForm.current?.getParams()
+				const { settleTime, page, size, ...rest } = formData
+				const [timeStart, timeEnd] = settleTime ?? []
+				const newFormData = {
+					...rest,
+					...(timeStart
+						? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
+						: {}),
+					...(timeEnd
+						? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' }
+						: {})
+				}
+				downloadOrderDeliveryInfoSalesReportFormsKey(newFormData)
+					.then(res => {
+						const { data: key } = res
+						getDownloadProgress(key, resolve)
+					})
+					.catch(() => {
+						setState({ loading: false })
+						reject()
+					})
+			} else {
+				message.error('暂无可导出数据')
+				reject()
+			}
+		})
+	}
+	const getDownloadProgress = useMemoizedFn(async (key: string, resolve) => {
+		downTimer = setTimeout(async () => {
+			try {
+				let { data } = await getOrderDownloadProgress()
+				if (data.percentage == 100) {
+					resolve()
+					setState({ loading: false })
+					clearTimeout(downTimer)
+					//根据uniqueIds唯一标识下载文件
+					data.uniqueIds?.map(async (ids: string) => {
+						try {
+							let res = await downloadOrderDeliveryInfoSalesReportFilesByUniqueId({ key: ids })
+							const { data, headers } = res
+							const blob = new Blob([data])
+							const url = window.URL.createObjectURL(blob)
+							const a = document.createElement('a')
+							a.href = url
+							a.download = `销售报表-导出-${dayjs(headers?.date ?? '').format('YYYY-MM-DD-HHmm')}.xlsx`
+							a.click()
+							a.remove()
+						} catch (error) {
+							message.error(`导出发生错误、请联系管理员`)
+						}
+					})
+				} else {
+					getDownloadProgress(key, resolve)
+				}
+			} catch (error) {
+				setState({ loading: false })
+			}
+		}, 1000)
+	})
+	return (
+		<>
+			<TableRender
+				tableId="apply"
+				ref={tableForm}
+				query={{ properties: formInputList(dict, cateOptions) }}
+				actions={[
+					{
+						src: pathname + '/export',
+						type: 'primary',
+						loading: state.loading,
+						onClick: () => onExport(),
+						text: '导出'
+					}
+				]}
+				scroll={{ x: 1600 }}
+				columns={getColumns(dict)}
+				rowKey={record => JSON.stringify(record)}
+				onRequest={onRequest}
+			/>
+		</>
+	)
+}

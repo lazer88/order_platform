@@ -1,0 +1,360 @@
+import { Schema, SchemaBase } from '@/components/form-render'
+import { Link } from 'react-router-dom'
+import { CN_BOOLEAN } from '@/const'
+import { rootOrgTree } from '@/const/async-resources'
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import { ColumnsType } from 'antd/es/table'
+import { Columns } from './interface'
+import { Popover, Typography } from 'antd'
+import Template from '@/components/template'
+import dayjs from 'dayjs'
+import _ from 'lodash'
+import { getBtnJurisdiction } from '@/utils/common'
+import { statusColor } from '../order/detail/components/head'
+import { BaseType } from 'antd/lib/typography/Base'
+
+const keys = `order_warehouse_info,order_type,order_status`
+const dict = await DictHandler(keys, { structure: ObjectMapStructure })
+
+const properties: Record<string, SchemaBase> = {
+	batchLike: {
+		type: 'string',
+		title: '批次号',
+		placeholder: '请输入批次号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 8
+		}
+	},
+	codeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 15
+		}
+	},
+	orderType: {
+		type: 'string',
+		title: '订单类型',
+		placeholder: '请选择订单类型',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict.map.order_type
+		}
+	},
+	orderStatus: {
+		type: 'string',
+		title: '订单状态',
+		placeholder: '请选择订单状态',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict.map.order_status
+		}
+	},
+	commodityModelLike: {
+		type: 'string',
+		title: '型号',
+		placeholder: '请输入型号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	customerNameLike: {
+		type: 'string',
+		title: '客户名称',
+		placeholder: '请输入客户名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 128
+		}
+	},
+	createTime: {
+		type: 'array',
+		title: '下单时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
+		}
+	},
+	plannedDeliveryTime: {
+		type: 'array',
+		title: '计划发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
+		}
+	},
+	projectCodeLike: {
+		type: 'string',
+		title: '项目编号',
+		placeholder: '请输入项目编号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	rootOrgId: {
+		type: 'string',
+		title: '所属公司',
+		placeholder: '请选择所属公司',
+		widget: 'treeSelect',
+		props: {
+			allowClear: true,
+			showSearch: true,
+			fieldNames: {
+				value: 'rootOrgId',
+				label: 'name',
+				children: 'children'
+			},
+			treeNodeFilterProp: 'name',
+			popupMatchSelectWidth: false,
+			treeData: rootOrgTree
+		}
+	},
+	searchBtn: {
+		type: 'html',
+		widget: 'searchBtn',
+		span: 12,
+		fieldCol: 24
+	}
+}
+
+// 分页默认配置
+const pagination = { page: 1, size: 20 }
+
+const orderInfoLineStatusColorMap: Record<string, BaseType> = {
+	17: 'success',
+	77: 'warning',
+	80: 'secondary',
+	81: 'warning',
+	82: 'secondary',
+	83: 'warning',
+	84: 'danger',
+	121: 'warning',
+	122: 'success',
+	126: 'danger',
+	128: 'secondary',
+	129: 'success',
+	163: 'secondary'
+}
+
+const columns: ColumnsType<Columns> = [
+	{
+		width: 70,
+		fixed: 'left',
+		title: '序号',
+		dataIndex: 'index',
+		render: (value, record, index) => {
+			return index + 1
+		}
+	},
+	{
+		width: 180,
+		fixed: 'left',
+		title: '订单号',
+		dataIndex: 'orderInfoCode',
+		render: (value, record) => {
+			const { orderInfoId } = record
+			const url = '/order-center/order/detail'
+			return (
+				<Template type="btn" src={url} fillers={<Typography.Link>{value}</Typography.Link>}>
+					<Link to={url} state={{ id: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						{value}
+					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		title: '订单状态',
+		fixed: 'left',
+		dataIndex: 'orderStatus',
+		render: value => {
+			return <span style={{ color: statusColor(value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
+		}
+	},
+	{
+		width: 180,
+		title: '订单行号',
+		dataIndex: 'code'
+	},
+	{
+		width: 160,
+		title: '订单行状态',
+		dataIndex: 'orderInfoLineStatusName',
+		render: (value, record) => {
+			const { orderInfoLineStatus } = record
+			return (
+				<Typography.Link type={orderInfoLineStatusColorMap[orderInfoLineStatus]} strong>
+					{value || '--'}
+				</Typography.Link>
+			)
+		}
+	},
+	{
+		width: 160,
+		title: '型号',
+		dataIndex: 'commodityModel'
+	},
+	{
+		width: 160,
+		title: '成品码',
+		dataIndex: 'commodityCode'
+	},
+	{
+		width: 120,
+		title: '批次号',
+		dataIndex: 'batchNum'
+	},
+	{
+		title: '下单数量',
+		dataIndex: 'commodityTotalQty',
+		align: 'right'
+	},
+	{
+		title: '订单行备注',
+		dataIndex: 'notes'
+	},
+	{
+		title: '已取消数量',
+		dataIndex: 'canceledQty',
+		align: 'right'
+	},
+	{
+		width: 180,
+		title: '下单时间',
+		dataIndex: 'createdTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		width: 180,
+		title: '销售要求交货时间',
+		dataIndex: 'plannedDeliveryTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '客户名称',
+		dataIndex: 'customerName'
+	},
+	{
+		title: '所属公司',
+		dataIndex: 'rootOrgName'
+	},
+	{
+		title: '项目编号',
+		dataIndex: 'projectCode'
+	},
+	{
+		title: '项目名称',
+		dataIndex: 'projectName'
+	},
+	{
+		title: '项目执行单位',
+		dataIndex: 'executiveSubjectName',
+		width: 120
+	},
+	{
+		title: '产地',
+		dataIndex: 'productionPlace'
+	},
+	{
+		width: 180,
+		title: '排产时间',
+		dataIndex: 'productionScheduleDate',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '完工数量',
+		dataIndex: 'completionQty',
+		align: 'right'
+	},
+
+	{
+		width: 180,
+		title: '完工时间',
+		dataIndex: 'completionDate',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '已申请发货数量',
+		dataIndex: 'requestedShipmentQty',
+		width: 140,
+		align: 'right'
+	},
+	{
+		align: 'right',
+		title: '未申请发货数量',
+		width: 140,
+		dataIndex: 'noRequestedShipmentQty'
+	},
+	{
+		title: '实发数量',
+		dataIndex: 'shippedQty',
+		align: 'right'
+	},
+	// {
+	// 	align: 'right',
+	// 	title: (
+	// 		<Space>
+	// 			未发订单总量
+	// 			<Popover content="当前商品（型号+成品码）在订单系统各订单的总未发商品数量">
+	// 				<ExclamationCircleOutlined />
+	// 			</Popover>
+	// 		</Space>
+	// 	),
+	// 	dataIndex: 'notShippedQty',
+	// 	render: value => {
+	// 		return value ?? '--'
+	// 	}
+	// },
+	{
+		align: 'right',
+		title: 'ERP未发数量',
+		dataIndex: 'erpUnshippedQty',
+		render: value => {
+			return value ?? '--'
+		}
+	},
+	{
+		width: 180,
+		title: '实发时间',
+		dataIndex: 'actualDeliveryTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '未发数量',
+		dataIndex: 'notShippedQtySum',
+		align: 'right'
+	}
+	// {
+	// 	title: '总库存',
+	// 	dataIndex: 'stockAllQuantity',
+	// 	align: 'right'
+	// }
+]
+
+export { properties, pagination, columns }

@@ -1,0 +1,56 @@
+.process_title {
+	display: flex;
+	gap: 16px;
+}
+
+.process_task_list {
+	min-height: calc(100vh - 87px);
+	.process_task_item {
+		display: flex;
+		gap: 16px;
+		&_line {
+			position: relative;
+			&_radio {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 16px;
+				height: 16px;
+				border-radius: 50%;
+				background-color: $color-primary;
+				border: 3px solid $color-primary-bg;
+				color: white;
+				transform: translateY(3px);
+			}
+		}
+		&.process_task_item_primary .process_task_item_line_radio {
+			background-color: $color-primary;
+		}
+		&.process_task_item_error .process_task_item_line_radio {
+			background-color: $color-error;
+		}
+		&:not(&:last-child) {
+			.process_task_item_line {
+				&::before {
+					content: '';
+					display: block;
+					width: 1px;
+					height: 100%;
+					background-color: $color-border;
+					position: absolute;
+					left: 50%;
+					top: 0;
+					transform: translateX(-50%) translateY(3px);
+				}
+			}
+			.process_task_item_content {
+				margin-bottom: 32px;
+			}
+		}
+		.process_create_info {
+			label {
+				color: #c9c9c9;
+			}
+		}
+	}
+}

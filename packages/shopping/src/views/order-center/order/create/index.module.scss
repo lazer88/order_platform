@@ -1,0 +1,220 @@
+.order-create {
+    position: relative;
+
+    :global {
+        .create-table {
+
+            .ant-input {
+                text-align: center;
+            }
+
+            .ant-input-number-group-addon {
+                background-color: transparent;
+                border: none;
+                padding: 0;
+            }
+
+
+
+        }
+
+        .ant-form-item {
+            margin-bottom: 16px;
+
+            .ant-form-item-label>label {
+                width: 130px;
+                justify-content: flex-end;
+            }
+        }
+    }
+
+
+
+    .handleIcon {
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+    }
+
+    .orderType {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+
+        >span {
+            position: relative;
+        }
+
+        >span::after {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            width: 8px;
+            height: 8px;
+            background-color: $color-primary;
+            border-radius: 50%;
+        }
+    }
+
+    .productList {
+        border: 1px solid $color-border;
+        border-radius: 9px;
+        margin-bottom: 32px;
+        margin-top: 16px;
+
+        .header {
+            height: 40px;
+            line-height: 40px;
+            font-weight: bold;
+            padding-left: 16px;
+            border-radius: 9px 9px 0 0;
+            background-color: #f5f4fb;
+        }
+
+        .summarize {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .orderData {
+                display: flex;
+                align-items: center;
+
+                >div {
+                    margin-left: 64px;
+                    color: #666;
+                    font-size: 14px;
+
+                    span {
+                        color: $color-primary;
+                        font-weight: bold;
+                    }
+
+                    em {
+                        color: #F1761C;
+                        font-size: 20px;
+                        font-style: initial;
+                        font-weight: bold;
+                    }
+
+                    // .tips {
+                    //     position: absolute;
+                    //     right: 0;
+                    //     bottom: -16px;
+                    //     display: flex;
+                    //     align-items: center;
+                    //     color: #FF0000;
+                    //     font-size: 12px;
+                    // }
+                }
+            }
+        }
+
+        .errTips {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 0;
+        }
+
+        :global {
+            .title-bar {
+                margin-top: 16px !important;
+            }
+        }
+    }
+
+    .flex-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .flex {
+        display: flex;
+        align-items: center;
+    }
+}
+
+.nature {
+    font-size: 12px;
+    color: #F03C3C;
+    padding: 0 6px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: #fdebeb;
+    border: 1px solid #f03c3c;
+    border-radius: 20px;
+    margin-right: 5px;
+}
+
+.tips {
+    position: absolute;
+    right: 0;
+    bottom: -16px;
+    display: flex;
+    align-items: center;
+    color: #FF0000;
+    font-size: 12px;
+    width: 190px;
+
+    i {
+        font-style: initial;
+        width: 100%;
+        overflow: hidden; //超出的文本隐藏
+        text-overflow: ellipsis; //溢出用省略号显示
+        white-space: nowrap; // 默认不换行；
+    }
+
+}
+
+.submit-box {
+
+    width: 100%;
+    height: 50px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    background-color: #fff;
+    border-top: 1px solid $color-border;
+
+    .money-box {
+        margin-right: 64px;
+        display: flex;
+        align-items: baseline;
+        color: #666;
+        font-size: 14px;
+
+        span {
+            color: $color-primary;
+            font-weight: bold;
+        }
+
+    }
+}
+
+.marBtm16 {
+    margin-bottom: 16px;
+}
+
+.displayName {
+    display: flex;
+    flex-direction: column;
+
+    >div {
+        height: 28px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #ecebf0;
+    }
+
+}

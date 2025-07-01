@@ -1,0 +1,27 @@
+.container {
+	$label-width: 120px;
+	.main {
+		height: calc(var(--content-scroll-height) - 65px);
+		.form {
+			:global {
+				.ant-col:last-child {
+					.ant-form-item {
+						margin-bottom: 0;
+					}
+				}
+				.ant-form-item {
+					&:has(.ant-form-item-control-input-content > *:not([class*='ant-'])) .ant-form-item-label > label {
+						color: #9d9d9d;
+					}
+					.ant-form-item-label {
+						flex: 0 0 $label-width;
+						max-width: $label-width;
+					}
+					.ant-col-18.ant-form-item-control {
+						max-width: calc(100% - $label-width);
+					}
+				}
+			}
+		}
+	}
+}

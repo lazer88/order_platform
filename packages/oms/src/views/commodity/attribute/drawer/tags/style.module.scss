@@ -1,0 +1,45 @@
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	position: relative;
+	:global {
+		.ant-tag {
+			display: block;
+			margin: 0;
+			user-select: none;
+		}
+		.ant-input {
+			height: 22px;
+			line-height: 18px;
+		}
+		.tag-input {
+			width: 78px;
+			margin-right: 8px;
+			vertical-align: top;
+		}
+		.create-tag {
+			background: #fff;
+			border-style: dashed;
+		}
+	}
+	.tag {
+		display: flex;
+		overflow: hidden;
+		:global {
+			.tag-move {
+				transition: opacity 300ms;
+			}
+			.handler {
+				opacity: 0;
+			}
+			.is-move {
+				opacity: 0.5;
+			}
+		}
+	}
+}
+.helper {
+	z-index: 1000000;
+	cursor: pointer;
+}

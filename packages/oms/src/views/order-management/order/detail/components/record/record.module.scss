@@ -1,0 +1,38 @@
+.record{
+    padding-left: 8px;
+    .title{
+       
+        .pic{
+            width: 16px;
+            height: 16px;
+        }
+        .txt{
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+            line-height: 20px;
+        }
+    }
+    .body{
+        padding: 14px 0 0 30px;
+        width: 340px;
+        .dot{
+            background-color: #503FA6;
+            border-radius: 50%;
+            color: #fff
+        }
+        .err {
+            background-color: #f03c3c;
+            border-radius: 50%;
+            color: #fff
+        }
+        :global{
+            .ant-timeline .ant-timeline-item .ant-timeline-item-tail{
+                border-left: 2px solid #D9D7E4;
+            }
+            
+          }
+    }
+}

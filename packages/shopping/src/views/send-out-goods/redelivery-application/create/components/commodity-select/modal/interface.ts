@@ -1,0 +1,35 @@
+import React from 'react'
+import { Dependent } from '../../order-redelivery-apply-list/interface'
+import { DrawerProps } from '@/components/drawer'
+import { ErpDTO } from '@/views/send-out-goods/redelivery-application/update/interface'
+
+interface FCP extends DrawerProps {
+	dependent: Partial<Dependent<Partial<Columns>[]>>
+	onUpdate: (values?: Partial<Columns>[]) => void
+}
+
+interface State {
+	loading: boolean
+	fromRenderStatus: boolean
+	dataSource: Partial<Columns>[]
+	selectedRowKeys: React.Key[]
+}
+
+interface Columns {
+	id: number
+	code: string
+	deliveryType: string
+	deliveryMethod: string
+	warehouseCode: string
+	canRedevelopmentQty: number
+	orderDeliveryInfoCode: string
+	canApplyQty: number
+	currentApplyQty: number
+	initCanApplyQty: number
+	updateTime: number
+	originalDeliveryPlanItemId: number
+	erpDTOList: Partial<ErpDTO>[]
+	deliveryPlanItemStatus: number
+}
+
+export type { FCP, State, Columns }

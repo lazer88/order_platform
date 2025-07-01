@@ -1,0 +1,29 @@
+.choose-table {
+    :global{
+        .ant-form-item {
+            margin-bottom: 16px;
+        }
+        .ant-modal-body {
+            max-height: 700px;
+            overflow-y: scroll;
+        }
+        .ant-modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+                .ant-select-dropdown {
+                    .ant-cascader-menu {
+                        height: 260px;
+                    }
+        
+                    .ant-cascader-menu-item-content {
+                        max-width: 130px;
+                        overflow: hidden;
+                        white-space: no-wrap;
+                        text-overflow: ellipsis;
+                    }
+                }
+        
+    }
+}

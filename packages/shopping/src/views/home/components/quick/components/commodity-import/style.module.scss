@@ -1,0 +1,51 @@
+.commodity_import {
+	display: flex;
+	gap: 32px;
+	&_item {
+		flex: 1;
+		&_content {
+			height: 164px;
+			border-radius: 2px;
+			border: 1px solid $color-border;
+			margin-top: 16px;
+		}
+		&_description {
+			margin-top: 6px;
+			color: #9d9d9d;
+		}
+	}
+	&_title {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+	&_upload_btn_page {
+		flex: auto;
+		display: flex;
+		justify-content: space-between;
+	}
+	&_upload {
+		.commodity_import_item_content {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			.file_content {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+				padding: 2px 4px;
+				background: #edebf6;
+				border-radius: 2px;
+				color: #333;
+				&_text_type {
+					color: #999;
+				}
+				:global {
+					.anticon {
+						cursor: pointer;
+					}
+				}
+			}
+		}
+	}
+}

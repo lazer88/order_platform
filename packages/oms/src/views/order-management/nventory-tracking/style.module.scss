@@ -1,0 +1,7 @@
+.app {
+	:global {
+		.ant-table {
+			min-height: calc(100vh - 287px);
+		}
+	}
+}

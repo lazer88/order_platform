@@ -1,0 +1,10 @@
+.actions {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	&:has(:global .ant-btn),
+	&:has(:global .ant-typography) {
+		margin-bottom: 16px;
+	}
+}

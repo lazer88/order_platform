@@ -1,0 +1,456 @@
+@use 'sass:color';
+@use 'sass:list';
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	&::-webkit-scrollbar {
+		width: $scrollbar-width;
+		height: $scrollbar-width;
+	}
+	&::-webkit-scrollbar-corner {
+		background-color: transparent;
+	}
+	&::-webkit-scrollbar-track {
+		background-color: transparent;
+	}
+	&::-webkit-scrollbar-thumb {
+		width: $scrollbar-width;
+		height: $scrollbar-width;
+		border-radius: $scrollbar-width;
+		background-color: $scrollbar-color;
+		cursor: move;
+	}
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+		Helvetica Neue, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
+	font-size: 14px;
+	color: #333;
+	background-color: white;
+	ol,
+	ul,
+	dl {
+		padding-left: 0;
+		margin-bottom: 0;
+	}
+	li {
+		list-style: none;
+	}
+	#app {
+		width: 100vw;
+		height: 100vh;
+		overflow: hidden;
+		.ant-app {
+			width: 100%;
+			height: 100%;
+		}
+		.ant-spin-nested-loading {
+			height: 100%;
+			// & > div{
+			//     width: 100%;
+			//     height: 100%;
+			//     // position: absolute;
+			// }
+			.ant-spin,
+			.ant-spin-container {
+				height: 100%;
+				max-height: none;
+			}
+			& > div > .ant-spin-lg .ant-spin-text {
+				padding-top: 30px;
+			}
+		}
+	}
+	.ant-form-item {
+		margin-bottom: 16px;
+		&.read-only {
+			margin-bottom: 6px;
+			.ant-form-item-label > label {
+				color: $color-grey;
+			}
+		}
+	}
+	// table组件样式统一调整
+	.ant-table-wrapper {
+		.ant-table-container {
+			border: 1px solid #f0f0f0;
+			// border-bottom-style: none;
+			border-radius: 8px;
+			overflow: hidden;
+			.ant-table-content {
+				// overflow: scroll;
+				overflow: auto;
+				&::-webkit-scrollbar {
+					width: 8px;
+					height: 8px;
+					background-color: transparent;
+				}
+				&::-webkit-scrollbar-thumb {
+					background-color: rgba(100, 100, 100, 0.3);
+					border-radius: 8px;
+					background-clip: content-box;
+				}
+			}
+			.ant-table-body,
+			.ant-table-tbody {
+				// overflow: scroll;
+				overflow: auto;
+				.ant-table-row:not(.ant-table-row:first-child) {
+					&:last-child {
+						.ant-table-cell {
+							border-bottom-width: 0;
+						}
+					}
+				}
+				.ant-table-selection-column {
+					padding-inline-start: $spacing-sm;
+					padding-inline-end: $spacing-sm;
+				}
+				&::-webkit-scrollbar {
+					width: 8px;
+					height: 8px;
+					background-color: transparent;
+				}
+				&::-webkit-scrollbar-thumb {
+					background-color: rgba(100, 100, 100, 0.3);
+					border-radius: 8px;
+					background-clip: content-box;
+				}
+				tr:last-child {
+					td {
+						border-bottom-width: 0;
+					}
+				}
+			}
+			&:has(table[style*='width']) {
+				.ant-table-body,
+				.ant-table-tbody {
+					tr:last-child {
+						td {
+							border-bottom-width: 1px;
+						}
+					}
+				}
+			}
+		}
+		// .ant-table-thead > tr > th,
+		// .ant-table-tbody > tr > td,
+		// .ant-table tfoot > tr > th,
+		// .ant-table tfoot > tr > td {
+		// 	padding: 10px 16px;
+		// }
+		.ant-table-tbody > tr > td {
+			& > .ant-table-wrapper:only-child .ant-table,
+			& > .ant-table-expanded-row-fixed > .ant-table-wrapper:only-child .ant-table {
+				margin: -10px -16px -10px 33px;
+				.ant-table-container {
+					border-right-width: 0;
+				}
+			}
+		}
+		.ant-table-summary > tr > td {
+			background: #fafafa;
+		}
+		.ant-table-thead > tr > th,
+		.ant-table-thead
+			> tr
+			> th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan]) {
+			font-weight: bold;
+			&::before {
+				background-color: transparent; // 表格表头横线统一去除
+			}
+		}
+		.ant-table-pagination.ant-pagination {
+			margin-bottom: 0;
+		}
+		.ant-table-cell .ant-form-item {
+			margin-bottom: 0;
+		}
+		.ant-pagination {
+			.ant-pagination-total-text,
+			.ant-pagination-prev,
+			.ant-pagination-next,
+			.ant-pagination-jump-prev,
+			.ant-pagination-jump-next,
+			.ant-pagination-item,
+			.ant-select-single:not(.ant-select-customize-input) .ant-select-selector,
+			.ant-pagination-options-quick-jumper,
+			.ant-pagination-options-quick-jumper input {
+				min-width: 28px;
+				height: 28px;
+				line-height: 26px;
+				&::after {
+					line-height: 26px;
+				}
+			}
+			.ant-select-single.ant-select-show-arrow .ant-select-selection-item {
+				line-height: 26px;
+			}
+			.ant-pagination-options-size-changer.ant-select-single
+				.ant-select-selector
+				.ant-select-selection-search-input {
+				min-width: 28px;
+				height: 26px;
+				line-height: 26px;
+			}
+			.ant-pagination-item,
+			.ant-pagination-prev .ant-pagination-item-link,
+			.ant-pagination-next .ant-pagination-item-link {
+				background-color: #f2f2f2;
+				border-style: none;
+				line-height: 28px;
+				color: #333333;
+				&.ant-pagination-item-active {
+					background-color: $color-primary;
+					a {
+						color: white;
+					}
+				}
+			}
+		}
+	}
+	.ant-space-gap-col-small {
+		column-gap: 8px;
+	}
+	.ant-form-item .ant-form-item-label-wrap {
+		white-space: nowrap;
+	}
+	.ant-tabs {
+		.ant-tabs-tab {
+			line-height: 20px;
+			padding: 13px 0;
+			&.ant-tabs-tab-active .ant-tabs-tab-btn {
+				font-weight: 600;
+				color: #333;
+				text-shadow: none;
+			}
+		}
+		&.tabs-not-top {
+			.ant-tabs-tab {
+				line-height: 14px;
+				padding-top: 0;
+				padding-bottom: 16px;
+			}
+		}
+	}
+	.drawers {
+		.drawers-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.drawers-footer {
+			display: flex;
+			justify-content: flex-end;
+			.ant-btn {
+				& + .ant-btn {
+					margin-left: 20px;
+				}
+			}
+		}
+	}
+	.ant-btn {
+		border-radius: 2px;
+	}
+
+	.ant-btn-variant-solid {
+		background-color: $color-primary;
+	}
+
+	.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):hover {
+		background-color: #7160b3;
+	}
+
+	.ant-btn-variant-outlined:not(:disabled):not(.ant-btn-disabled):hover,
+	.ant-btn-variant-dashed:not(:disabled):not(.ant-btn-disabled):hover {
+		color: #7160b3;
+		border-color: #7160b3;
+	}
+	.ant-input-group .ant-form-item {
+		margin-bottom: 0;
+	}
+	.crm-d-title {
+		display: flex;
+		justify-content: space-between;
+		.title-left {
+			display: flex;
+		}
+	}
+	.row-dragging {
+		background: #fafafa;
+		border: 1px solid #ccc;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-evenly;
+		td {
+			// padding: 16px;
+			background-color: transparent;
+			display: flex;
+			align-items: center;
+		}
+		.drag-visible {
+			visibility: visible;
+		}
+	}
+	.ant-form-item-has-feedback .ant-switch {
+		margin: 0;
+	}
+	.ant-modal {
+		.ant-modal-header {
+			padding: 16px;
+			background: #fff;
+			border-bottom: 1px solid #f0f0f0;
+			border-radius: 2px 2px 0 0;
+			font-size: 16px;
+			margin-bottom: 0;
+
+			.ant-modal-title {
+				margin: 0;
+				color: #333;
+				font-weight: 500;
+				font-size: 16px;
+				line-height: 22px;
+				word-wrap: break-word;
+			}
+		}
+
+		.ant-modal-body {
+			padding: 16px;
+		}
+
+		.ant-modal-footer {
+			padding: 10px 16px;
+			text-align: right;
+			background: transparent;
+			border-top: 1px solid #f0f0f0;
+			border-radius: 0 0 2px 2px;
+		}
+
+		.ant-modal-content {
+			padding: 0;
+			border-radius: 2px;
+		}
+	}
+	.ant-switch {
+		--antd-wave-shadow-color: #45af2e;
+		&.ant-switch-checked,
+		&.ant-switch-checked:hover:not(.ant-switch-disabled) {
+			background-color: #45af2e;
+		}
+	}
+	.modal-bar {
+		.ant-modal-content {
+			.ant-modal-close-x {
+				width: 42px;
+				height: 42px;
+				line-height: 42px;
+			}
+			.ant-modal-header {
+				padding: 9.5px 24px;
+			}
+			.ant-modal-footer {
+				border-top-width: 0;
+			}
+		}
+	}
+	.ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+		background-color: $color-primary-active;
+	}
+	.ant-table-column-sorters {
+		justify-content: start;
+		.ant-table-column-title {
+			flex: unset;
+			margin-right: 6px;
+		}
+	}
+	.ant-table-filter-column {
+		justify-content: start;
+		.ant-table-column-title {
+			flex: unset;
+			margin-right: 6px;
+		}
+	}
+	.ant-drawer-header,
+	.ant-drawer-body,
+	.ant-modal-header,
+	.ant-modal-body {
+		padding: 16px;
+	}
+	.ant-select-status-error.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+		border-color: #ff4d4f;
+	}
+	.fr-container .fr-field {
+		padding-right: 0 !important;
+		.ant-select-selection-overflow-item {
+			max-width: 134px;
+		}
+	}
+	.ant-picker-range-wrapper {
+		min-width: auto !important;
+	}
+
+	.ant-pagination {
+		.ant-pagination-total-text,
+		.ant-pagination-prev,
+		.ant-pagination-next,
+		.ant-pagination-jump-prev,
+		.ant-pagination-jump-next,
+		.ant-pagination-item,
+		.ant-select-single:not(.ant-select-customize-input) .ant-select-selector,
+		.ant-pagination-options-quick-jumper,
+		.ant-pagination-options-quick-jumper input {
+			min-width: 28px;
+			height: 28px;
+			line-height: 26px;
+
+			&::after {
+				line-height: 26px;
+			}
+		}
+
+		.ant-select-single.ant-select-show-arrow .ant-select-selection-item {
+			line-height: 26px;
+		}
+
+		.ant-pagination-options-size-changer.ant-select-single .ant-select-selector .ant-select-selection-search-input {
+			min-width: 28px;
+			height: 26px;
+			line-height: 26px;
+		}
+
+		.ant-pagination-item,
+		.ant-pagination-prev .ant-pagination-item-link,
+		.ant-pagination-next .ant-pagination-item-link {
+			background-color: #f2f2f2;
+			border-style: none;
+			line-height: 28px;
+			color: #333333;
+
+			&.ant-pagination-item-active {
+				background-color: $color-primary;
+
+				a {
+					color: white;
+				}
+			}
+		}
+	}
+}
+
+$pixel: 0, 4, 8, 16, 32, 48, 64, 80, 96, 112, 128, 144;
+$position: top, right, bottom, left;
+$position-class: 't', 'r', 'b', 'l';
+@each $item in $pixel {
+	@each $p in $position {
+		$index: list.index($position, $p);
+		$class: list.nth($position-class, $index);
+		.m#{$class}-#{$item} {
+			margin-#{$p}: $item + px;
+		}
+		.p#{$class}-#{$item} {
+			padding-#{$p}: $item + px;
+		}
+	}
+}

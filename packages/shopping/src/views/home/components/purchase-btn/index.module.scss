@@ -1,0 +1,82 @@
+.purchase-btn {
+	&-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		width: 32px;
+		border: 1px solid $color-primary;
+		color: $color-primary;
+		text-align: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: 0.3s;
+		&-active {
+			background: $color-primary;
+			color: #fff;
+		}
+		&-disabled {
+			background: #ebebed;
+			border: none;
+			color: #666;
+			cursor: not-allowed;
+		}
+	}
+	&-text {
+		cursor: pointer;
+		color: $color-primary;
+		&-disabled {
+			color: rgba(0, 0, 0, 0.25);
+			cursor: not-allowed;
+		}
+	}
+	&-btn {
+		// border: none;
+		transition: 0.5s;
+		color: $color-primary;
+		border: 1px solid $color-primary;
+		&-disabled {
+			cursor: not-allowed;
+			border: 1px solid #ebebed;
+			&:hover {
+				border: 1px solid #ebebed;
+			}
+		}
+		&-active {
+			background: linear-gradient(108deg, #e9e5ff 0%, #cbc7fe 100%);
+			color: #6c5acb;
+			&:hover {
+				background: linear-gradient(108deg, #e9e5ff 0%, #cbc7fe 100%) !important;
+				color: #6c5acb !important;
+				border: 1px solid $color-primary;
+			}
+		}
+	}
+}
+
+.tooltip-color {
+    font-size: 14px;
+    cursor: pointer;
+    color: $color-primary;
+	&-wrapper {
+		width: 180px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	
+	:global {
+		.ant-tooltip-inner {
+			color: $color-primary !important;
+			border: 1px solid $color-primary;
+			padding: 4px;
+			border-radius: 3px;
+		}
+	}
+	&-add {
+		color: #666;
+	}
+	&-remove {
+		color: $color-primary;
+	}
+}

@@ -1,0 +1,36 @@
+.upload {
+    width:200px;
+    .file-page {
+        background: #edebf6;
+        border-radius: 2px;
+        display: flex;
+        height: 20px;
+        line-height: 20px;
+        padding: 0 4px;
+        margin: 4px;
+        width: 74%;
+    }
+    .file-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        width: 90%;
+    }
+    
+}
+.upload-input {
+    display: flex;
+    border: 1px solid #d7dce4;
+    border-radius: 3px;
+    height: 28px;
+    font-size: 12px;
+    width: 320px;
+}
+.upload-action {
+        display: flex;
+        cursor: pointer;
+        justify-content: space-between;
+        width: 100%;
+        align-items: center;
+        padding: 0 8px;
+    }

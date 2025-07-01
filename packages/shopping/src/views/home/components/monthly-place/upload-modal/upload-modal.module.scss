@@ -1,0 +1,11 @@
+.upload-modal {
+   :global {
+    .ant-steps-item-content {
+        width: 130px;
+    }
+    .ant-steps-item-title {
+        font-size: 14px;
+        font-weight: 500;
+    }
+   }
+}

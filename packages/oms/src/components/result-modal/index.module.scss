@@ -1,0 +1,12 @@
+.result-modal {
+    :global {
+        .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+            color: unset;
+            text-shadow: unset;
+        }
+        .ant-modal-body {
+            max-height: 700px;
+            overflow-y: scroll;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+.line_config_see {
+	:global {
+		.title {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-bottom: 16px;
+			margin-bottom: 16px;
+			border-bottom: 1px solid $color-border-secondary;
+			.name {
+				margin-bottom: 0;
+				font-weight: 600;
+				font-size: 18px;
+			}
+		}
+		.line-config-title-bar {
+			margin-bottom: 8px;
+		}
+		#container {
+			border-radius: 6px;
+			border: 1px solid #f0f0f0;
+		}
+	}
+}

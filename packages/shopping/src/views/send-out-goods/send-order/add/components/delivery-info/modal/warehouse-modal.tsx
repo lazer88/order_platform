@@ -1,0 +1,79 @@
+import { Modal, Table } from 'antd'
+import { ColumnsType } from 'antd/lib/table'
+import index from '@/components/card-customer-add'
+import { useSetState } from 'ahooks'
+import { useEffect, useState } from 'react'
+import { getOrderDeliveryExternalWarehouse } from '@/api/send-out-goods/send-order/add'
+import { columnsConfig } from '../config'
+import { ISelfReceiveTable } from '../interface'
+
+interface Props {
+	open: boolean
+	onClose: () => void
+	selectedId: number
+	onConfirm: (data: ISelfReceiveTable[]) => void
+}
+
+const WareHouseModal = (props: Props) => {
+	const { open, onClose, selectedId, onConfirm } = props
+	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
+	const [tableData, setTableData] = useSetState<{ loading: boolean; data: ISelfReceiveTable[] }>({
+		loading: false,
+		data: []
+	})
+
+	const closeModal = () => {
+		onClose()
+	}
+
+	useEffect(() => {
+		if (open) getData()
+	}, [open])
+
+	useEffect(() => {
+		if (selectedId) setSelectedRowKey([selectedId])
+	}, [selectedId])
+
+	const getData = () => {
+		setTableData({ loading: true })
+		getOrderDeliveryExternalWarehouse()
+			.then(({ data }) => {
+				setTableData({
+					data: data.map((i: { warehouseCode: string; warehouseName: string }) => {
+						return { ...i, externalWarehouseCode: i.warehouseCode, externalWarehouseName: i.warehouseName }
+					})
+				})
+			})
+			.finally(() => {
+				setTableData({ loading: false })
+			})
+	}
+
+	const rowSelection = {
+		selectedRowKeys: selectedRowKey,
+		onChange: (selectedRowKey: React.Key[]) => {
+			setSelectedRowKey(selectedRowKey)
+		}
+	}
+
+	const onOk = () => {
+		const chooseData = tableData.data.filter(i => selectedRowKey.includes(i.id))
+		onConfirm(chooseData)
+		closeModal()
+	}
+
+	return (
+		<Modal open={open} title="选择外仓" onCancel={closeModal} width={1200} onOk={onOk}>
+			<Table
+				columns={columnsConfig[4]}
+				dataSource={tableData.data}
+				loading={tableData.loading}
+				rowKey="id"
+				rowSelection={{ type: 'radio', ...rowSelection }}
+				pagination={false}
+			></Table>
+		</Modal>
+	)
+}
+
+export default WareHouseModal

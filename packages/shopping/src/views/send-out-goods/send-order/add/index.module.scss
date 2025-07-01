@@ -1,0 +1,19 @@
+.add {
+	position: relative;
+	.modal {
+		:global {
+			.ant-input-group.ant-input-group-compact {
+				display: flex;
+			}
+		}
+	}
+
+	.address-type {
+		border: 1px solid #503fa6;
+		border-radius: 2px;
+		padding-left: 5px;
+		padding-right: 5px;
+		background-color: #edecf6;
+		color: #503fa6;
+	}
+}

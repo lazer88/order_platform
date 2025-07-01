@@ -1,0 +1,14 @@
+import { getBtnJurisdiction } from '@/utils/common'
+import { Tabs } from 'antd'
+import React, { useEffect, useState } from 'react'
+import OrderDelivery from './delivery'
+import ReactBus from '@/utils/react-bus'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { CONSULT_LIST_TYPE } from './delivery/order-delivery/config'
+export default function index() {
+	const { state }: any = useLocation()
+	
+	return (
+		<OrderDelivery listType={CONSULT_LIST_TYPE.CONSULT_ORDER} />
+	)
+}

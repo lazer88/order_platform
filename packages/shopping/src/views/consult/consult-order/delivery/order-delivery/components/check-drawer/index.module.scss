@@ -1,0 +1,49 @@
+.title {
+	&-wrapper {
+		padding: 0 16px 16px;
+		border-bottom: 1px solid #ecebf0;
+        margin-bottom: 16px;
+	}
+	&-code {
+		font-size: 16px;
+		font-weight: 600;
+		color: #333;
+		margin-bottom: 8px;
+	}
+	&-info {
+		display: flex;
+		&-item {
+			margin-right: 24px;
+			padding-right: 24px;
+			&:first-of-type {
+				position: relative;
+				&::after {
+					content: '';
+					position: absolute;
+					right: 0;
+					top: 50%;
+					transform: translateY(-50%);
+					width: 1px;
+					height: 40px;
+					background-color: #ecebf0;
+				}
+			}
+			&-label {
+				font-size: 14px;
+				color: #666;
+			}
+			&-value {
+				color: #666;
+				font-size: 16px;
+			}
+		}
+	}
+}
+
+.consult {
+	&-wrapper {
+		border: 1px solid #d9d7e4;
+		border-radius: 8px;
+        padding: 16px;
+	}
+}

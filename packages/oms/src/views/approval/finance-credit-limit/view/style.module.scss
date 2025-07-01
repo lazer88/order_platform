@@ -1,0 +1,58 @@
+.btn_page {
+	display: flex;
+	justify-content: center;
+	gap: 16px;
+	padding-top: 16px;
+	margin-top: 16px;
+	border-top: 1px solid $color-border-secondary;
+}
+.operation {
+	margin-bottom: 16px;
+}
+.head_name {
+	font-size: 16px;
+	font-family: PingFang SC, PingFang SC-Regular;
+	font-weight: bold;
+	color: #000000;
+	margin-right: 5px;
+}
+.info {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 64px;
+	margin-left: 16px;
+	margin-bottom: 16px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid #f4f4f4;
+}
+
+.layout {
+	display: flex;
+	flex-direction: column;
+	position: relative;
+
+	& + &::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: -32px;
+		width: 1px;
+		height: 40px;
+		background-color: #f4f4f4;
+		transform: translate(0, -50%);
+	}
+}
+
+.info_name {
+	height: 36px;
+	font-size: 14px;
+	color: #666666;
+	line-height: 14px;
+	min-width: 100px;
+}
+
+.value {
+	font-size: 16px;
+	color: #333333;
+	line-height: 20px;
+}

@@ -1,0 +1,23 @@
+.content {
+	width: 100%;
+	height: calc(100% - 65px);
+	padding: 16px;
+	overflow: hidden;
+	.scroll {
+		height: 100%;
+		& > div[class*='scroll_inner'] {
+			&:has(*[data-content-scroll-hide]) {
+				overflow: hidden;
+			}
+			&:has(*[data-content-scroll-hide-x]) {
+				overflow-x: hidden;
+			}
+			&:has(*[data-content-scroll-hide-y]) {
+				overflow-y: hidden;
+			}
+			& > * {
+				min-width: calc(1440px - var(--menu-width) - 16px);
+			}
+		}
+	}
+}

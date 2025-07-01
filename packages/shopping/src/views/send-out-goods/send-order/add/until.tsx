@@ -1,0 +1,423 @@
+import {
+	getInEffectStandardPriceList,
+	getOrderCommodityStock,
+	getOrderDeliveryTypeConfig
+} from '@/api/send-out-goods/send-order/add'
+import { ICommodityTableItem, IGetDeliveryTypeParams } from './interface'
+import { RefObject } from 'react'
+import { FormInstance } from '@/components/form-render'
+import { ConfirmProps } from '@/components/confirm-modal'
+import { Button, message } from 'antd'
+import { CHOOSE_PRICE_TYPE_ENUM, dict, FIRST_POSTAGE_GROUP, SECOND_POSTAGE_GROUP } from './config'
+
+//  商品明细列表唯一值判断逻辑
+/*
+	非外仓提货发货单：code是唯一标识
+	外仓提货：创建时，deliveryInfoDetailCode是唯一标识，
+	编辑时，回填的商品，代表是外仓提货商品，外仓提货商品才有externalWarehouseDeliveryDetailCode字段，则externalWarehouseDeliveryDetailCode是唯一标识。
+	如果编辑时换了新的商品，新的商品deliveryInfoDetailCode是唯一标识，
+	但是如果新的发货单商品包含回填的发货单商品，代表也是旧商品明细（外仓提货），需要将回填的部分字段存进去，获取新商品的方法有处理。
+	外仓提货，新数据和旧数据的区别在于，旧数据才有externalWarehouseDeliveryDetailCode字段
+*/
+export const getTableKey = (record: ICommodityTableItem, deliveryType: string, deliveryId?: number) => {
+	let key = ''
+	if (deliveryType === '6') {
+		if (deliveryId && record?.externalWarehouseDeliveryDetailCode) {
+			key = 'externalWarehouseDeliveryDetailCode'
+		} else {
+			key = 'deliveryInfoDetailCode'
+		}
+	} else {
+		key = 'code'
+	}
+	return key as keyof ICommodityTableItem
+}
+
+//  获取当前时间下一刻钟时间
+export const roundToNearestQuarterHour = (timestamp: number) => {
+	// 将时间戳转换为Date对象
+	var date = new Date(timestamp)
+	var minutes = date.getMinutes()
+	var hours = date.getHours()
+	var day = date.getDate()
+	var month = date.getMonth()
+	var year = date.getFullYear()
+
+	// 计算最接近的15分钟、30分钟、45分钟或00分钟的时间
+	if (minutes < 15) {
+		minutes = 15
+	} else if (minutes < 30) {
+		minutes = 30
+	} else if (minutes < 45) {
+		minutes = 45
+	} else {
+		minutes = 0
+	}
+	// 如果分钟是0，小时数加1，如果小时数是24，日期加1，小时数重置为0
+	if (minutes === 0) {
+		hours++
+		if (hours === 24) {
+			day++
+			hours = 0
+			// 如果日期是月份的最后一天，进位到下个月
+			var nextDay = new Date(year, month, day, hours, minutes)
+			if (nextDay.getDate() !== day) {
+				day = 1
+				month++
+				if (month === 12) {
+					month = 0
+					year++
+				}
+			}
+		}
+	}
+	var roundedDate = new Date(year, month, day, hours, minutes, 0, 0)
+	return roundedDate.getTime()
+}
+
+//  根据两个属性数组去重
+export const uniqueByTwoProperties = (array: [], prop1: string, prop2: string) => {
+	const seen = new Map()
+	return array.filter(item => {
+		const key = `${item[prop1]}:${item[prop2]}`
+		return !seen.has(key) && seen.set(key, true)
+	})
+}
+
+//  获取库存数据
+export const getStock = (tableData: ICommodityTableItem[]) => {
+	return new Promise<ICommodityTableItem[]>((resolve, reject) => {
+		const codeList = tableData?.map(i => i.code)
+		getOrderCommodityStock(codeList)
+			.then(({ data }) => {
+				let dataMap: Record<string, any> = {}
+				data.forEach((i: { orderInfoLineCode: string; orderCommodityStockWareHouseDTOList: [] }) => {
+					dataMap[i.orderInfoLineCode] = i.orderCommodityStockWareHouseDTOList
+				})
+				const newData = tableData.map(i => {
+					const inventoryObj: Record<string, string> = {}
+					dataMap[i.code]?.forEach((i: { warehouseCode: string; erpStockDisplayContent: string }) => {
+						inventoryObj[i.warehouseCode] = i.erpStockDisplayContent
+					})
+					return { ...i, ...inventoryObj }
+				})
+				resolve(newData ?? tableData)
+			})
+			.catch(() => {
+				reject(tableData)
+			})
+	})
+}
+
+//  检查是否存在基准价
+export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
+	return new Promise<ICommodityTableItem[]>((resolve, reject) => {
+		const commodityIdAndProductionCodeIdQueries = tableData?.map((i: ICommodityTableItem) => {
+			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
+		})
+		const params = {
+			outletsId: tableData[0]?.supplierOutletsId,
+			commodityKeyList: commodityIdAndProductionCodeIdQueries,
+			orderType: tableData[0]?.orderType
+		}
+		getInEffectStandardPriceList(params)
+			.then(({ data }) => {
+				const newData = tableData.map(i => {
+					const commodityIdFind = data.findIndex(
+						(j: { commodityId: number; productionCodeId: number }) =>
+							//  匹配商品
+							j.commodityId === i.commodityId &&
+							j.productionCodeId === i.productionCodeId &&
+							i.isCustomize !== 1 && //  定制商品没有基准价
+							i.isShowPriceTypeOptions === true && //  不能修改价格类型不用默认基准价
+							i.orderType !== 4
+					)
+					if (commodityIdFind > -1) {
+						//  创建时默认选择基准价
+						const price = data[commodityIdFind]?.price
+						const type = data[commodityIdFind]?.type
+						return {
+							...i,
+							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPriceType: type,
+							commodityQty: i.commodityQty,
+							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
+							//  切换到基准价时，需置空以下字段
+							specifiedPriceId: void 0,
+							priceApplicationPriceListId: void 0,
+							priceApplicationId: void 0,
+							isEstimatedPrice: void 0,
+							noPriceAvailable: void 0,
+							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
+						}
+					} else {
+						return i
+					}
+				})
+				resolve(newData)
+			})
+			.catch(() => {
+				reject(tableData)
+			})
+	})
+}
+
+/**
+ * 设置配送方式选项
+ * @param deliveryType 配送类型
+ * @param configTypeMethod 配置的配送类型与方式
+ * @param formRef 表单实例
+ * @param type change: 改变配送类型，backfill: 编辑回填
+ * @param deliveryId  发货单id
+ */
+export const setDeliveryMethodOptions = (
+	deliveryType: string,
+	configTypeMethod: Record<string, string[]>,
+	formRef: RefObject<FormInstance>,
+	type: 'change' | 'backfill',
+	deliveryId?: number
+) => {
+	const methodArr = configTypeMethod[deliveryType]
+	const methodOptions = dict.map.order_delivery_method.filter(
+		(i: { value: string }) => methodArr?.includes(i.value) && !['3', '4'].includes(i.value) //  筛选掉零担和中小车
+	)
+	formRef.current?.setSchemaByPath('deliveryMethod', {
+		disabled: methodOptions.length === 1,
+		props: {
+			options: methodOptions
+		}
+	})
+	if (type === 'change') {
+		//  只有一个选项时自动回填，否则清空选项
+		formRef.current?.setValues({ deliveryMethod: methodOptions.length === 1 ? methodOptions[0].value : null })
+	}
+	if (type === 'backfill') {
+		if (
+			deliveryId &&
+			!methodOptions.some((i: { value: string }) => i.value === formRef.current?.getValues().deliveryMethod)
+		) {
+			//  编辑回显时，如果回填的配送方式不存在配置中，则给出提示且变更原有的配送方式
+			if (methodOptions.length === 0) message.error('无可用的配送方式，无法提交发货单')
+			formRef.current?.setValues({
+				deliveryMethod: methodOptions.length === 1 ? methodOptions[0].value : null
+			})
+		}
+	}
+}
+
+/**
+ *  获取配送方式和配送类型配置
+ * @param paramsObj 接口传参商品相关数据，初始化时未获取商品时不需要传，选择商品后需要传
+ * @param formRef  表单实例
+ * @param HistoryState 路由
+ * @param orderType 订单类型
+ * @param setModalData  弹窗函数
+ * @param setConfigTypeMethod 配送类型方式配置函数
+ */
+export const getDeliveryType = (
+	paramsObj: IGetDeliveryTypeParams,
+	formRef: RefObject<FormInstance>,
+	HistoryState: { deliveryId: number; source: string },
+	setModalData: React.Dispatch<React.SetStateAction<ConfirmProps>>,
+	setConfigTypeMethod: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
+	orderType?: number
+) => {
+	getOrderDeliveryTypeConfig({ ...paramsObj, businessType: 2 })
+		.then(({ data }) => {
+			const { deliveryType, deliveryMethod } = formRef.current?.getValues() ?? {}
+			let configMethod: Record<string, string[]> = {}
+			//  获取所有配送类型的配置
+			const configType = data.map((i: { deliveryType: string; deliveryMethodList: string[] }) => {
+				configMethod[i.deliveryType] = i.deliveryMethodList //  获取不同配送类型下的配置的配送方式
+				return i.deliveryType
+			})
+			let deliveryTypeOptions = dict.map?.order_delivery_type?.filter(
+				(
+					i: { value: string } //  获取配置配送类型options
+				) => {
+					const isExist = configType.includes(i.value)
+					const isSecondOrder = !HistoryState?.deliveryId && orderType === 4 //  如发货单选择的订单类型是二类订单，需要将配送类型进行更新：
+					const isMonthlyPlan = HistoryState?.source === 'monthlyPlan' // 月计划跳转提交发货单，过滤掉外仓提货选项
+					if (!isExist) {
+						return false
+					}
+					if (isSecondOrder) {
+						return !['4', '3', '6'].includes(i.value)
+					}
+					if (isMonthlyPlan) {
+						return i.value !== '6'
+					}
+					return true
+				}
+			)
+
+			if (HistoryState?.deliveryId) {
+				//  编辑时，外仓提货全部禁选，非外仓提货禁选外仓提货选项和外仓选项
+				deliveryTypeOptions = deliveryTypeOptions?.map((i: { value: string; disabled: boolean }) => {
+					const isWarehouse = deliveryType === '6'
+					if (isWarehouse) {
+						return { ...i, disabled: true }
+					} else {
+						return { ...i, disabled: ['6', '4'].includes(i.value) ? true : false }
+					}
+				})
+			}
+
+			/*
+                如发货单选择的订单类型是二类订单，需要将配送类型进行更新：
+                如配送类型中有：外仓、外仓提货、自提，则需要隐藏，并提示用户配送类型变化。此处无需处理用户是否已经选择了配送类型
+                如配送类型没有 外仓和外仓提货，自提，则不做提示
+                */
+			if (
+				!HistoryState?.deliveryId &&
+				configType.some((i: string) => ['4', '3', '6'].includes(i)) &&
+				orderType === 4
+			)
+				message.info('配送类型有调整，请重新选择')
+
+			if (!HistoryState?.deliveryId) {
+				const deliveryTypeChange =
+					deliveryType &&
+					deliveryTypeOptions.findIndex((i: { value: string }) => i.value === deliveryType) === -1
+				const deliveryMethodChange = deliveryMethod && !configMethod?.[deliveryType]?.includes(deliveryMethod)
+				//  创建时，如果已选了配送类型,选择商品后,获取的配送类型或配送方式配置不包括原选选项,则提示且重置配送类型表单项
+				if (deliveryTypeChange || deliveryMethodChange) {
+					formRef.current?.setValues({ deliveryType: '', deliveryMethod: '' })
+					setModalData({
+						title: '配送信息有更新',
+						visible: true,
+						description: '当前配送信息已变化',
+						warningMsg: '配送信息已更新，请重新填写！',
+						footer: [
+							<Button type="primary" onClick={() => setModalData({ visible: false, title: '' })}>
+								确定
+							</Button>
+						]
+					})
+				}
+			}
+
+			formRef.current?.setSchemaByPath('deliveryType', {
+				props: {
+					options: deliveryTypeOptions
+				}
+			})
+			setConfigTypeMethod(configMethod)
+		})
+		.catch(err => {
+			if (err.response?.data?.msg && err.response?.data?.popupType === 2) {
+				setModalData({
+					title: '未找到配送信息设置',
+					visible: true,
+					description: `${err.response.data.msg}`,
+					warningMsg: '无法提交发货单，请联系管理员！',
+					footer: [
+						<Button type="primary" onClick={() => setModalData({ visible: false, title: '' })}>
+							确定
+						</Button>
+					]
+				})
+			}
+			// setSubmitLoading(false)
+		})
+}
+
+/**
+ * 是否展示直发函文件字段
+ * @param contractInfoId 合同id（是否合同下单）
+ * @param deliveryType 配送类型
+ * @param orderType 订单类型
+ * @param formRef 表单实例
+ */
+export const setDirectFileDisplay = (
+	deliveryType: string,
+	orderType: number,
+	formRef: RefObject<FormInstance>,
+	contractInfoId?: number
+) => {
+	const directFileDisplay = !!(contractInfoId && deliveryType === '2' && [1, 2, 4].includes(orderType))
+	formRef.current?.setSchemaByPath('directFile', { hidden: !directFileDisplay })
+}
+
+//  获取重复对象
+export const filterDuplicateObjects = (arr: ICommodityTableItem[], property: keyof ICommodityTableItem) => {
+	const map = new Map()
+	for (const obj of arr) {
+		const value = obj[property]
+		if (map.has(value)) {
+			map.get(value).push(obj)
+		} else {
+			map.set(value, [obj])
+		}
+	}
+	const duplicates = []
+	for (const [key, value] of map) {
+		if (value.length > 1) {
+			duplicates.push(...value)
+		}
+	}
+	return duplicates
+}
+
+//  包邮地区校验
+/**
+ * 包邮地区校验
+ * first,second,third分别代表一二三级包邮地区
+ * 一级包邮地区：西藏，新疆
+ * 二级包邮地区：青海，海南
+ * 三级包邮地区：其他
+ * @param arr
+ * @param deliveryDetails
+ * @returns
+ */
+export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails: any) => {
+	let result: 'fail' | 'confirm' | 'none' = 'none' //  fail：失败，confirm：二次确认，none：不校验
+	const deliveryProvinceCode = deliveryDetails[0].provinceCode.toString() //  两边接口返回类型不一致
+	const orderGradeProvinceCode = arr.find(i => i.orderEquipmentDeliveryAddressDTO?.provinceCode)
+		?.orderEquipmentDeliveryAddressDTO?.provinceCode
+	const deliveryGrade = FIRST_POSTAGE_GROUP.includes(deliveryProvinceCode)
+		? 'first'
+		: SECOND_POSTAGE_GROUP.includes(deliveryProvinceCode)
+		? 'second'
+		: 'third'
+	const orderGrade = arr.some(
+		i =>
+			![...SECOND_POSTAGE_GROUP, ...FIRST_POSTAGE_GROUP].includes(
+				i?.orderEquipmentDeliveryAddressDTO?.provinceCode ?? ''
+			)
+	)
+		? 'third'
+		: arr.some(i => ![...FIRST_POSTAGE_GROUP].includes(i?.orderEquipmentDeliveryAddressDTO?.provinceCode ?? ''))
+		? 'second'
+		: 'first'
+	if (deliveryGrade === 'first') {
+		//  发货单配送地址在西藏，新疆
+		if (orderGrade === 'first') {
+			//	订单地址在西藏，新疆
+			if (deliveryProvinceCode !== orderGradeProvinceCode) {
+				//  不是同一个省份
+				result = 'confirm'
+			}
+		} else {
+			result = 'fail'
+		}
+	} else if (deliveryGrade === 'second') {
+		//  发货单配送地址在青海，海南
+		if (orderGrade === 'first') {
+			//  订单地址在西藏，新疆
+			result = 'confirm'
+		} else if (orderGrade === 'second') {
+			//  发货单配送地址和订单地址都是二级包邮
+			if (deliveryProvinceCode !== orderGradeProvinceCode) {
+				result = 'confirm'
+			}
+		} else if (orderGrade === 'third') {
+			result = 'fail'
+		}
+	} else if (deliveryGrade === 'third') {
+		if (deliveryProvinceCode !== orderGradeProvinceCode) {
+			result = 'confirm'
+		}
+	}
+	return result
+}

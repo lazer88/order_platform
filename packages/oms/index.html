@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" type="image/svg+xml" href="/src/assets/images/favicon/prod.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>GREE-订单管理系统</title>
+	</head>
+	<body>
+		<div id="app"></div>
+		<script type="module" src="/src/App.tsx"></script>
+	</body>
+	<script>
+		// 错误监听
+		window.addEventListener(
+			'error',
+			e => {
+				// alert(e.target.outerHTML)
+				// 类似manifest.js和app.js等静态资源报错
+				if (e.target.outerHTML?.includes('/static/js/')) {
+					let errorTime = sessionStorage.getItem('mainAppErrorTime')
+					if (errorTime && errorTime > 0) {
+						errorTime++
+					} else {
+						errorTime = 1
+					}
+					let timer = setTimeout(() => {
+						// 错误次数存在缓存，刷新超过3次不会继续刷新。退出页面重进后，次数重置
+						sessionStorage.setItem('mainAppErrorTime', errorTime)
+						window.location.reload()
+					}, 1000)
+					if (errorTime && errorTime > 3) {
+						sessionStorage.removeItem('mainAppErrorTime')
+						clearTimeout(timer) // 清空定时器
+					}
+				}
+			},
+			true
+		)
+        window._AMapSecurityConfig = {
+			securityJsCode: '727956ad60887efab3e417c6c598c7c7'
+		}
+	</script>
+</html>

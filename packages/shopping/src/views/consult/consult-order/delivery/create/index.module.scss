@@ -1,0 +1,186 @@
+.create-consult {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	&-content {
+		flex: 1;
+		height: 100%;
+	}
+	&-footer {
+		height: 52px;
+		border-top: 1px solid #ecebf0;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding-top: 16px;
+	}
+	&-desc-empty {
+		border: 1px solid #d9d7e4;
+		border-radius: 8px;
+		padding: 16px;
+		text-align: center;
+		&-img {
+			display: flex;
+			align-items: center;
+			flex-direction: column;
+			margin-bottom: 16px;
+		}
+		:global {
+			.ant-empty-description {
+				color: #666;
+			}
+		}
+	}
+	.form-list-item {
+		margin: 16px 5px 16px 6px;
+		padding: 0 0 16px;
+		border-radius: 8px;
+		box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.15);
+		&-title {
+			padding: 8px 28px;
+			color: #333333;
+			font-weight: 600;
+			background: #f3f0ff;
+			border-radius: 8px 8px 0px 0px;
+            &-even {
+                background-color: #fef9ec;
+            }
+		}
+		&-btn {
+			text-align: center;
+		}
+		&-empty {
+			border: 1px solid #ecebf0;
+			border-radius: 8px;
+			padding: 32px 0;
+			margin: 0 0 16px;
+		}
+	}
+
+	.form-item-spread {
+		:global {
+			.ant-form-item-label {
+				flex: 0 0 11%;
+				max-width: 11%;
+			}
+			.ant-form-item-control {
+				flex: 0 0 89%;
+				max-width: 89%;
+			}
+		}
+	}
+	:global {
+		.inline-upload {
+			width: 100%;
+			display: flex;
+			flex-direction: column;
+			.upload-body {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				height: 32px;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+				:global {
+					.file-tag {
+						flex: auto;
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						margin: 5px 0;
+						background-color: #f5f4fb;
+						padding: 0 8px;
+						border-radius: 3px;
+						line-height: 20px;
+						color: #333;
+						max-width: 96%;
+						span {
+							text-overflow: ellipsis;
+							overflow: hidden;
+							white-space: nowrap;
+						}
+
+						.anticon-close {
+							margin-left: 16px;
+							font-size: 14px;
+							color: #666;
+						}
+					}
+					.upload-btn {
+						font-size: 14px;
+						cursor: pointer;
+					}
+				}
+			}
+			.upload-tiled {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+				transition: all .3s;
+				.upload-son{
+					display: flex;
+					flex-wrap: wrap;
+					// width: auto;
+					width: calc(100% - 30px);
+					margin-right: 60px;
+					:global {
+						.file-tag {
+							// flex: auto;
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							margin: 5px 0;
+							background-color: #f5f4fb;
+							padding: 0 8px;
+							border-radius: 3px;
+							line-height: 20px;
+							color: #333;
+							max-width: 95%;
+							span {
+								overflow: hidden; /* 确保超出容器的文本被隐藏 */
+								white-space: nowrap; /* 确保文本在一行内显示，不换行 */
+								text-overflow: ellipsis; /* 使用省略符号表示被截断的文本 */
+								display: flex;
+								align-items: center;
+							}
+							.file-name{
+								width: calc(100% - 20px);
+								overflow: hidden;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+							}
+							.anticon-close {
+								width: 14px;
+								margin-left: 8px;
+								font-size: 14px;
+								color: #666;
+							}
+						}
+						.upload-btn {
+							font-size: 14px;
+							cursor: pointer;
+						}
+					}
+				}
+				
+			}
+			.upload-desc {
+				margin-top: 6px;
+				color: #9d9d9d;
+				font-size: 12px;
+				& > p {
+					margin-bottom: 0;
+					white-space: nowrap;
+				}
+			}
+		}
+	}
+}

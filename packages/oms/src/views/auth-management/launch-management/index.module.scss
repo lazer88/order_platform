@@ -1,0 +1,22 @@
+.header-search {
+    border-bottom: 1px solid $color-border-secondary;
+
+    :global {
+        .ant-form-item {
+            margin-bottom: 18px;
+        }
+    }
+}
+
+.launch-management {
+    padding-right: 4px;
+
+    :global {
+        .my-table {
+            .ant-table {
+                min-height: calc(100vh - 357px);
+            }
+        }
+    }
+
+}

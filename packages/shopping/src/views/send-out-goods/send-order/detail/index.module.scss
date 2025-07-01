@@ -1,0 +1,32 @@
+.content {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	.box {
+		display: flex;
+		flex: 1;
+		.ero_msg {
+			width: 0px;
+			// height: 100%;
+			margin-left: 16px;
+			border-radius: 8px;
+			transition: width 300ms;
+			background: #ffffff;
+			box-shadow: 0px 2px 4px -1px rgba(0, 0, 0, 0.12), 0px 4px 5px 0px rgba(0, 0, 0, 0.08),
+				0px 1px 10px 0px rgba(0, 0, 0, 0.05);
+			&.open {
+				width: 400px;
+			}
+			.title {
+				height: 40px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 20px;
+			}
+			.reason {
+				padding: 20px;
+			}
+		}
+	}
+}

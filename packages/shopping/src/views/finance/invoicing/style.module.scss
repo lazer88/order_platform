@@ -1,0 +1,8 @@
+.actions {
+	&:has(:global .ant-btn),
+	&:has(:global .ant-typography) {
+		margin-bottom: 16px;
+	}
+	display: flex;
+	justify-content: space-between;
+}

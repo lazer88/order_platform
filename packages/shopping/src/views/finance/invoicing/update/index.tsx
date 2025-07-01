@@ -1,0 +1,107 @@
+import React, { useEffect } from 'react'
+import Create from '../create'
+import { getInvoiceInfo, getInvoiceOfCommodityInfo, getInvoiceOfCustomerInfo } from '@/api/finance/invoicing'
+import { useLocation } from 'react-router-dom'
+import { Columns, Locations } from '../view/interface'
+import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
+import { useSetState } from 'ahooks'
+import { fromDataHandler } from '../create/components/invoicing-info/utils'
+import { Spin } from 'antd'
+import ReactBus from '@/utils/react-bus'
+import { CURRENT } from '../create/config'
+import Template from '@/components/template'
+
+const Index: React.FC = () => {
+	const { state: HistoryState } = useLocation() as Locations
+	const [state, setState] = useSetState({ loading: false })
+
+	const init = () => {
+		if (HistoryState?.updateInit) return
+		const list = [
+			getInvoiceOfCustomerInfo(HistoryState?.id ?? 0),
+			getInvoiceInfo<Partial<InvoiceColumns>>({ id: HistoryState?.id, isDataMask: false }),
+			getInvoiceOfCommodityInfo<Partial<Columns>[]>(HistoryState?.id ?? 0)
+		]
+		setState({ loading: true })
+		Promise.all(list)
+			.then(result => {
+				const { sellerSubject, sellerSubjectName, productLine = 1 } = HistoryState ?? {}
+				const [{ data: invoiceOfCustomerInfo }, { data: invoice }, { data: commodityList }] =
+					result as unknown as [
+						{ data?: { purchaserOutletsId: number; purchaserOutletsName: string } },
+						{ data?: Partial<InvoiceColumns> },
+						{ data?: Partial<Columns>[] }
+					]
+				const { purchaserOutletsId, purchaserOutletsName } = invoiceOfCustomerInfo ?? {}
+
+				const { invoiceId } = invoice ?? {}
+
+				const list = commodityList?.map(item => {
+					const {
+						applyDeliveryQty,
+						applyInvoiceQty,
+						currentInvoiceQty,
+						taxPrice,
+						priceType,
+						priceCode,
+						deliveryTime,
+						deliveryInfoDetailId,
+						actualShippedQty,
+						applyInvoiceQtyExcludingCurrent
+					} = item
+					return {
+						id: deliveryInfoDetailId,
+						...item,
+						customerName: purchaserOutletsName,
+						channelOutletsId: purchaserOutletsId,
+						supplier: sellerSubject,
+						supplierOutletsId: sellerSubject,
+						productLine,
+						supplierName: sellerSubjectName,
+						commodityPrice: taxPrice,
+						commodityQty: applyDeliveryQty,
+						appliedInvoicesQty: applyInvoiceQtyExcludingCurrent,
+						currentInvoiceQuantity: currentInvoiceQty,
+						commodityPriceType: priceType,
+						priceApplicationCode: priceCode,
+						actualDeliveryTime: deliveryTime,
+						releaseQty: actualShippedQty
+					}
+				})
+
+				ReactBus.$emit('update-sub-menu', {
+					...HistoryState,
+					updateInit: true,
+					currentCommodityList: list, // 已申请开票商品数量计算依赖
+					[CURRENT.SELECT_COMMODITY]: {
+						selectedRowKeys: list?.map(item => item.id),
+						selectedRows: list
+					},
+					[CURRENT.INVOICING_INFO]: {
+						invoiceSelect: true,
+						invoiceId,
+						formData: {
+							customerName: purchaserOutletsName,
+							supplierName: sellerSubjectName,
+							...fromDataHandler(invoice ?? {}),
+							commodityList: list
+						}
+					}
+				})
+			})
+			.finally(() => {
+				setState({ loading: false })
+			})
+	}
+
+	useEffect(init, [])
+	return (
+		<Spin spinning={state.loading}>
+			<Template open={!state.loading}>
+				<Create status="update" />
+			</Template>
+		</Spin>
+	)
+}
+
+export default Index

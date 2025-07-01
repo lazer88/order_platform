@@ -1,0 +1,29 @@
+.customization-switch {
+	display: flex;
+	align-items: center;
+	margin-bottom: 16px;
+	&-text:before {
+		display: inline-block;
+		margin-inline-end: 4px;
+		color: #ff4d4f;
+		font-size: 14px;
+		font-family: SimSun, sans-serif;
+		line-height: 1;
+		content: '*';
+	}
+}
+.non-stand-table {
+    min-height: 500px;
+}
+.non-stand-btn{
+    height: 52px;
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}

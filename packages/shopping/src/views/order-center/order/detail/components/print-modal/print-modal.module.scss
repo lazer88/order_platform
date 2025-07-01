@@ -1,0 +1,47 @@
+@media print {
+	@page {
+		size: A4 landscape;
+		margin-top: 70px;
+		// margin-left: 20px;
+		// margin-right: 20px;
+	}
+	body {
+		margin-top: 0; /* 必须大于页眉高度 */
+	}
+}
+.print-modal {
+	.print-header {
+		display: none;
+	}
+	.print-content {
+		margin-top: 10px;
+	}
+}
+
+@media print {
+	.print-modal {
+		.print-header {
+			display: flex;
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 60px;
+			background: #fff;
+			z-index: 1000;
+			width: 100%;
+			border-bottom: 1px solid #000;
+			align-items: center;
+		}
+		.print-content {
+			margin-top: 80px;
+			position: relative;
+			z-index: 1; /* 确保内容在页眉下方 */
+			padding: 0 20px;
+		}
+		/* 分页控制 */
+		.print-content > * {
+			page-break-inside: avoid; /* 禁止元素内部分页 */
+		}
+	}
+}

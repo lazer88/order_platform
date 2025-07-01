@@ -1,0 +1,37 @@
+.home {
+	height: 100vh;
+	overflow: auto;
+	&[scroll] {
+		:global {
+			.search-page {
+				box-shadow: 0px 8px 16px 0px rgba(3, 13, 44, 0.1);
+			}
+		}
+	}
+	.page {
+		min-width: $container-width;
+		:global {
+			.contenter {
+				@include container;
+			}
+			.commodity-list {
+				margin-top: 16px;
+				ul {
+					display: flex;
+					flex-wrap: wrap;
+				}
+			}
+		}
+	}
+}
+
+@keyframes show {
+	from {
+		opacity: 0;
+		transform: translateY(-100%);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}

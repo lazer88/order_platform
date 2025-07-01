@@ -1,0 +1,158 @@
+export interface ICreateConsultItem {
+    acquirerId: number //受理方id
+    applyId: number //申请方
+    code?: string //价格咨询单 申请编码	
+    inquiryCommodityDTOList: InquiryCommodityItem[]
+    opptyProjectId?: number
+}
+export interface InquiryCommodityItem {
+    categoryId: number
+    code?: string //询价单号
+    commodityCode: string
+    commodityId: number
+    commodityProductionCode: string
+    consultCode: string
+    consultId: number
+    consultOrderPriceId?: number //订单咨询-价格咨询id
+    customItemList: CustomItem[]
+    id: number
+    isCustomize: number //1-定制，0-非定制
+    materialDetailList: MenuaterialDetailItem[]
+    model: string
+    qty: number
+    sourceType: number //1:在库商品2:手动填写2:技术咨询单3:货期咨询单
+}
+interface CustomItem {
+    commodityNonstandardPointItemId: number
+    id: number
+    instruction: string
+    name: string
+}
+interface MenuaterialDetailItem {
+    commodityCode: string
+    commodityProductionCode?: string
+    consultOrderPriceId?: number //订单咨询-价格咨询id
+    consultOrderPriceItemId?: number //订单咨询-价格咨询表-条目表id
+    id?: number
+    modelOrName?: string
+    qty: number
+    type: number
+}
+
+export interface IConsultTableItem {
+    acquirerId: number
+    acquirerName: string
+    applicationTime: string
+    code: string
+    createdBy: number
+    createdByName: string
+    createdTime: string
+    id: number
+    inquiryResultsPrice: number
+    itemCode: string[]
+    opptyProjectId: number
+    orgId: number
+    orgTreePathName: string
+    priceItemPageResultDTOList: PriceItemPageResultDTO[]
+    processInstanceId: string
+    processInstanceName: string
+    projectCode: string
+    projectName: string
+    remark: string
+    rootOrgId: number
+    rootOrgName: string
+    status: number
+    statusActionList: string[]
+    taskId?: string
+    updatedBy: number
+    updatedTime: number
+    todoTasks?: {
+        id: number
+        taskId: string
+        taskKey: string
+        taskName: string
+        processInstanceId: string
+        assignee:number
+        assigneeName: string
+        formKey: string
+    } []
+}
+export interface PriceItemPageResultDTO {
+    commodityCode: string
+    commodityProductionCode: string
+    consultOrderPriceId: number
+    createdBy: number
+    createdTime: string
+    inquiryResultsPrice: number
+    isCustomize: number
+    itemCode: string
+    model: string
+    qty: number
+    remark: string
+    updatedBy: number
+    updatedTime: number
+}
+
+export interface PriceConsultDetailHeader {
+    acquireName: string
+    acquirerId: number
+    acquirerChannelId?: number
+    applicationTime: string
+    applyId: number
+    applyName: string
+    code: string
+    createdBy: number
+    createdTime: number
+    hasApprovalButton: boolean
+    id: number
+    opptyProjectId: number
+    opptyProjectName: string
+    opptyProjectCode: string
+    orgId: string
+    orgName: string
+    ownName: string
+    priceItemCode: string
+    priceItemId: number
+    processInstanceId?: string
+    status: number
+}
+
+export interface PriceConsultCommodityItem {
+    businessDeptBusinessRepliedPrice: number
+    businessDeptFinanceRepliedPrice: number
+    categoryId: number
+    categoryPathName: string
+    code: string
+    commodityCode: string
+    commodityId: number
+    commodityProductionCode: string
+    consultCode: string
+    consultId: number
+    consultOrderPriceId: number
+    customItemList: 
+        {
+            commodityNonstandardPointItemId: number
+            id: number
+            instruction: string
+            name: string
+        }[],
+    financeDeptRepliedPrice: number
+    hasPricingFlag: boolean
+    id: number
+    inquiryResultsPrice: number
+    isCustomize: number
+    materialDetailList: {
+        commodityCode: string
+        commodityProductionCode: string
+        consultOrderPriceId: number
+        consultOrderPriceItemId: number
+        id: number
+        modelOrName: string
+        qty: number
+        type: number
+    }[],
+    model: string
+    qty: number
+    status: number
+    sourceType: number
+}

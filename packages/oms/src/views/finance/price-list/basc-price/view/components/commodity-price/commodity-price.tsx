@@ -1,0 +1,234 @@
+import { useEffect, useRef, useState } from 'react'
+import { Form, Table } from 'antd'
+import { useMemoizedFn, useResetState, useSetState, useUpdateEffect } from 'ahooks'
+import HeaderForm from '@/components/header-form'
+import { getListCommodityPriceRelationVersions, getRelationList } from '@/api/finance/price-list'
+import { useLocation } from 'react-router-dom'
+import { IBasicCommodityItem } from '../../../interface'
+import { PRICE_TYPE_ENUM } from '../../../../config'
+import { FormInstance } from 'form-render'
+
+interface Props {
+	cateOptions: any
+	businessClassification: number
+}
+
+type state = {
+	categoryIdList?: number[][]
+	model?: string
+	code?: string
+	version?: number
+	size: number
+	page: number
+}
+
+const CommodityPrice = (props: Props) => {
+	const { cateOptions, businessClassification } = props
+	const [form] = Form.useForm()
+	const [stateData, setStateData, resetStateData] = useResetState<state>({ size: 10, page: 1 })
+	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; total: number; loading: boolean }>({
+		data: [],
+		total: 0,
+		loading: false
+	})
+	const { state } = useLocation()
+	const [versionOptions, setVersionOptions] = useState<{ label: string; value: string }[]>([])
+
+	const selectSchema = {
+		categoryIdList: {
+			title: '商品类目',
+			type: 'array',
+			widget: 'cascader',
+			cellSpan: 2,
+			placeholder: '请选择商品类目',
+			props: {
+				multiple: true,
+				fieldNames: {
+					label: 'name',
+					value: 'id',
+					children: 'children'
+				},
+				options: cateOptions,
+				style: { width: '100%' },
+				showCheckedStrategy: 'SHOW_CHILD',
+				maxTagCount: 'responsive',
+				displayRender: (label: string[]) => label.join('/'),
+				showArrow: true,
+				showSearch: true
+			}
+		},
+		model: {
+			title: '型号',
+			type: 'string',
+			placeholder: '请输入型号'
+		},
+		code: {
+			title: '商品编码',
+			type: 'string',
+			placeholder: '请输入商品编码'
+		},
+		version: {
+			title: '版本',
+			type: 'number',
+			widget: 'select',
+			props: {
+				options: versionOptions
+			}
+		}
+	}
+
+	const tabColumns: any = [
+		{
+			title: '序号',
+			render: (text: string, record: IBasicCommodityItem, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '商品类目',
+			dataIndex: 'category'
+		},
+		{
+			title: '型号',
+			dataIndex: 'model'
+		},
+		{
+			title: '商品编码',
+			dataIndex: 'code'
+		},
+		{
+			title: '单位',
+			dataIndex: 'unit',
+			render: (value: string) => <>{value ? value : '--'}</>
+		},
+		{
+			title: '生产用编码',
+			dataIndex: 'productionCode',
+			render: (text: string) => (text === null ? '--' : text)
+		},
+		{
+			title: '商品单价（元）',
+			align: 'right',
+			dataIndex: 'price'
+		},
+		...(businessClassification === 2
+			? [
+					{
+						title: '采购单价（元）',
+						align: 'right',
+						dataIndex: 'purchasePrice'
+					}
+			  ]
+			: [])
+	]
+
+	useUpdateEffect(() => {
+		getData()
+	}, [stateData])
+
+	useEffect(() => {
+		if (state?.id) getVersionOptions()
+	}, [state?.id])
+
+	//  获取版本号下拉数据
+	const getVersionOptions = useMemoizedFn(() => {
+		getListCommodityPriceRelationVersions({ priceId: state.id }).then(({ data }) => {
+			const handleData = data.map((i: string, index: number) => {
+				if (index === 0) {
+					return { label: `${i}(最新)`, value: i }
+				} else {
+					return { label: i, value: i }
+				}
+			})
+			setVersionOptions(handleData)
+			setStateData({ ...stateData, version: handleData?.length > 0 ? handleData[0].value : void 0 })
+		})
+	})
+
+	const getData = () => {
+		if (state?.id) {
+			setTableData({ loading: true })
+			const ids: number[] =
+				stateData.categoryIdList?.map((item: number[]) => {
+					return item[item.length - 1]
+				}) || []
+			const params = {
+				...stateData,
+				categoryIdList: ids,
+				priceId: state?.id,
+				type: PRICE_TYPE_ENUM.BASIC
+			}
+			getRelationList(params)
+				.then((res: any) => {
+					if (res.code == '00000') {
+						setTableData({ data: res.data.records, total: res.data.total })
+					}
+				})
+				.finally(() => {
+					setTableData({ loading: false })
+				})
+		}
+	}
+
+	const reset = () => {
+		resetStateData()
+	}
+
+	const submit = (e: state) => {
+		setStateData(prev => ({
+			...prev,
+			...e,
+			page: 1,
+			size: 10
+		}))
+	}
+
+	const sizeChangeHandle = (page: number, size: number) => {
+		setStateData((state: state) => ({
+			...state,
+			page,
+			size
+		}))
+	}
+
+	const pageChangeHandler = (page: number, pageSize: number) => {
+		setStateData((state: state) => ({
+			...state,
+			page
+		}))
+	}
+
+	return (
+		<>
+			{cateOptions && cateOptions.length > 0 && (
+				<HeaderForm
+					schema={selectSchema}
+					submit={(e: state) => submit(e)}
+					reset={reset}
+					hasDivider={false}
+					colon={false}
+					initialValues={{ version: versionOptions?.length > 0 ? versionOptions[0].value : undefined }}
+				/>
+			)}
+			<Form form={form}>
+				<Table
+					columns={tabColumns}
+					dataSource={tableData.data}
+					rowKey="relationId"
+					loading={tableData.loading}
+					pagination={{
+						showQuickJumper: true,
+						showSizeChanger: true,
+						pageSize: stateData.size,
+						current: stateData.page,
+						total: tableData.total,
+						showTotal: () => `共 ${tableData.total} 条记录`,
+						pageSizeOptions: [10, 20, 30, 50, 100],
+						onShowSizeChange: sizeChangeHandle,
+						onChange: pageChangeHandler
+					}}
+				></Table>
+			</Form>
+		</>
+	)
+}
+
+export default CommodityPrice

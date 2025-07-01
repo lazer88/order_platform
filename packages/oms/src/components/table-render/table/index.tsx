@@ -1,0 +1,328 @@
+import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from 'react'
+import { Button, Form, Space, Typography, FormInstance as AntFormInstance, Divider, Alert, AlertProps } from 'antd'
+import type { Reference } from 'rc-table'
+import { DownOutlined, UpOutlined } from '@ant-design/icons'
+import { TableRest, State, TableProps, TableRefProps, Actions } from './interface'
+import { useMemoizedFn, useSize } from 'ahooks'
+import { actionsFactory, TableContext } from './config'
+import { useAsyncState } from '@/hooks'
+import { pagination } from '@/const'
+import { MainContext } from '@/components/layouts'
+import { getSchemaCount } from './utils'
+import Template from '@/components/template'
+import TableConfig from '@/components/table-config'
+import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
+import style from './style.module.scss'
+import cx from 'classnames'
+
+const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((props, ref) => {
+	const form = useRef<FormInstance>(null)
+	const foldRef = useRef<HTMLDivElement>(null)
+	const actionsRef = useRef<HTMLDivElement>(null)
+	const actionsFormRef = useRef<AntFormInstance>(null)
+	const tableRef = useRef<Reference>(null)
+	const tableHeaderRef = useRef<HTMLTableSectionElement>(null)
+	const { scrollSize } = useContext(MainContext)
+	const { history = {}, query = {}, dependencies, alert, actions: defaultActions, virtual = true, setHistory, ...rest } = props
+	const [state, setState] = useAsyncState<Partial<State>>({ loading: false })
+
+	// 获取表格列宽配置
+	const schemaInfo = useMemo(() => {
+		return getSchemaCount(form, history, query.properties)
+	}, [history?.formData, query.properties])
+
+	const formRowSize = useMemo(() => {
+		const { properties = {} } = query
+		return Math.floor((Object.keys(properties).length + 1) / 4)
+	}, [query.properties])
+
+	const schema: Schema = useMemo(() => {
+		const { properties = {} } = query
+		const { fold } = history
+		const { ACTION_SPAN, FOLD_ACTION_SPAN } = schemaInfo
+		return {
+			type: 'object',
+			displayType: 'row',
+			labelCol: 7,
+			fieldCol: 17,
+			column: 4,
+			colon: false,
+			properties: {
+				...properties,
+				actions: {
+					type: 'html',
+					className: 'form-actions',
+					widget: 'formActions',
+					span: fold ? FOLD_ACTION_SPAN : ACTION_SPAN,
+					fieldCol: 24
+				}
+			}
+		}
+	}, [query.properties, history.fold, schemaInfo])
+
+	const onReset = useMemoizedFn(async () => {
+		form?.current?.resetFields?.()
+		const actions = await actionsFormRef?.current?.validateFields()
+		form?.current?.validateFields?.().then(values => {
+			const params = { ...values, ...actions, ...pagination }
+			setHistory?.({ formData: {}, pagination, params })
+			onRequest(params)
+		})
+	})
+
+	const onSearch = useMemoizedFn(async () => {
+		try {
+			const values = await form?.current?.validateFields()
+			const actions = await actionsFormRef?.current?.validateFields()
+			const params = { ...values, ...actions, ...pagination }
+			setHistory?.({ pagination, params })
+			onRequest(params)
+		} catch {}
+	})
+
+	const onFold = useMemoizedFn(() => {
+		setHistory?.({ fold: !history?.fold })
+	})
+
+	const formActions: React.FC = useCallback(() => {
+		return (
+			<div className={style.form_actions}>
+				<Button type="primary" ghost onClick={onReset}>
+					重置
+				</Button>
+				<Button type="primary" htmlType="submit" onClick={onSearch}>
+					查询
+				</Button>
+				<Typography.Link className={style.fold_btn} onClick={onFold}>
+					<Template
+						open={history?.fold}
+						fillers={
+							<Space>
+								收起
+								<UpOutlined />
+							</Space>
+						}
+					>
+						<Space>
+							展开
+							<DownOutlined />
+						</Space>
+					</Template>
+				</Typography.Link>
+			</div>
+		)
+	}, [history?.fold])
+
+	const foldSize = useSize(foldRef)
+	const actionsSize = useSize(actionsRef)
+	const tableHeaderSize = useSize(tableHeaderRef)
+
+	const tableHeaderWrapper = useMemo(() => {
+		return (props: object) => <thead ref={tableHeaderRef} {...props} />
+	}, [rest.columns])
+
+	const contentStyle = useMemo(() => {
+		const { height: headerHeight = 0 } = tableHeaderSize ?? {}
+		return {
+			width: '100%',
+			'--fold-height': foldSize?.height + 'px',
+			'--actions-height': (actionsSize?.height ? actionsSize.height + 16 : 0) + 'px',
+			'--table-header-height': headerHeight + 'px'
+		} as React.CSSProperties
+	}, [foldSize?.height, actionsSize?.height, tableHeaderSize?.height])
+
+	const watch: WatchProperties = useMemo(() => {
+		return {
+			...query?.watch,
+			'#': (formData: any) => {
+				if (typeof query?.watch?.['#'] === 'function') {
+					query?.watch?.['#']?.(formData)
+				}
+				setHistory?.({ formData })
+			}
+		}
+	}, [query?.watch, history])
+
+	const widgets = useMemo(() => {
+		return {
+			...query?.widgets,
+			formActions
+		}
+	}, [query?.widgets, formActions])
+
+	const actions = useMemo(() => {
+		return actionsFactory(defaultActions)
+	}, [defaultActions])
+
+	const scrollHeight = useMemo(() => {
+		const { type = 'table' } = props
+		const { height: scrollHeight = 0 } = scrollSize ?? {}
+		const { height: foldHeight = 0 } = foldSize ?? {}
+		const { height: actionsHeight = 0 } = actionsSize ?? {}
+		const { height: tableHeaderHeight = 0 } = tableHeaderSize ?? {}
+		return (
+			scrollHeight -
+			foldHeight -
+			(actionsHeight ? actionsHeight + 16 : 0) -
+			tableHeaderHeight -
+			(79 + (type === 'tab' ? 49 : 0))
+		)
+	}, [scrollSize?.height, foldSize?.height, actionsSize?.height, tableHeaderSize?.height])
+
+	const onActionsChange = useMemoizedFn((actions: object) => {
+		const params = { ...history?.params, ...actions }
+		setHistory?.({ actions, params })
+		onRequest(params)
+	})
+
+	const columns = useMemo(() => {
+		const { field, order } = history ?? {}
+		return props.columns?.map(item => {
+			const { dataIndex } = item as any
+			return {
+				...item,
+				sortOrder: field === dataIndex ? order : void 0
+			}
+		})
+	}, [props.columns, history?.field, history?.order])
+
+	const onTableChange = useMemoizedFn((paginationInfo, filters, sorter) => {
+		const { current, pageSize } = paginationInfo
+		const { field, order } = sorter
+		const pagination = { page: history?.pagination?.size === pageSize ? current : 1, size: pageSize }
+		const params = {
+			...history?.params,
+			...pagination,
+			sort: order ? field : void 0,
+			order
+		}
+		setHistory?.({ params, pagination, field, order })
+		onRequest(params)
+	})
+
+	const onRequest = useMemoizedFn((params: object) => {
+		return new Promise((resolve, reject) => {
+			setState({ loading: true, records: [], total: 0 })
+			props
+				.onRequest?.(params)
+				.then(value => {
+					setState(value)
+					resolve(value)
+				})
+				.catch(reject)
+				.finally(() => {
+					setState({ loading: false })
+				})
+		})
+	})
+
+	const tableInit = useMemoizedFn((parentParams?: object) => {
+		return new Promise<any>(async (resolve, reject) => {
+			try {
+				const values = await form?.current?.validateFields?.()
+				const actions = await actionsFormRef.current?.validateFields?.()
+				const params = history?.params || { ...values, ...actions, ...history?.pagination, ...parentParams }
+				setHistory?.({ params })
+				onRequest(params).then(resolve).catch(reject)
+			} catch (error) {
+				reject(error)
+			}
+		})
+	})
+
+	const init = useMemoizedFn(() => {
+		props.query?.onMount?.()
+		form?.current?.setValues?.(history?.formData)
+		actionsFormRef.current?.setFieldsValue?.(history?.actions)
+		tableInit()
+	})
+
+	useImperativeHandle(ref, () => ({
+		...form.current,
+		total: state.total,
+		tableInit,
+		getParams: () => history?.params
+	}))
+
+	return (
+		<div className={style.content} style={contentStyle}>
+			<TableContext.Provider value={{ tableInit }}>
+				<div ref={foldRef} className={cx(style.fold, { [style.fold_show]: history?.fold })}>
+					<FormRender
+						{...props.query}
+						ref={form}
+						className={cx(style.form, {
+							[style[`form_has_actions_${schemaInfo.FOLD_ACTION_INDEX}`]]: schemaInfo.FOLD_ACTION_INDEX,
+							[style[`form_row_${formRowSize}`]]: formRowSize
+						})}
+						disabled={state.loading}
+						schema={schema}
+						watch={watch}
+						widgets={widgets}
+						onMount={init}
+					/>
+				</div>
+				<Divider style={{ margin: '16px 0' }} />
+				<div className={style.table_wrapper}>
+					<Template open={!!(actions || dependencies || alert)}>
+						<div ref={actionsRef}>
+							<Space direction="vertical" style={{ width: '100%' }}>
+								<Form
+									ref={actionsFormRef}
+									disabled={state.loading}
+									className={style.actions}
+									onValuesChange={onActionsChange}
+								>
+									<div className={style.actions_content}>{actions}</div>
+									<div className={style.dependencies}>{dependencies}</div>
+								</Form>
+								<Template open={!!alert}>
+									<Template open={!React.isValidElement(alert)} fillers={alert}>
+										<Alert {...(alert as AlertProps)} />
+									</Template>
+								</Template>
+							</Space>
+						</div>
+					</Template>
+					<TableConfig
+						rowKey={'id'}
+						ref={tableRef}
+						{...rest}
+						loading={state.loading}
+						columns={columns}
+						dataSource={state.records}
+						components={{
+							...rest.components,
+							header: {
+								...rest.components?.header,
+								wrapper: tableHeaderWrapper
+							}
+						}}
+						pagination={{
+							current: history?.pagination?.page,
+							pageSize: history?.pagination?.size,
+							total: state.total,
+							pageSizeOptions: [10, 20, 50, 100].concat(props.virtual ? [500] : []),
+							// hideOnSinglePage: true,
+							showSizeChanger: true,
+							showQuickJumper: true,
+							showTotal: total => `共 ${total} 条`
+						}}
+						virtual={virtual}
+						scroll={{
+							...props.scroll,
+							y: scrollHeight
+						}}
+						onChange={onTableChange}
+					/>
+				</div>
+			</TableContext.Provider>
+		</div>
+	)
+})
+
+export { TableContext }
+
+export type { TableRest, Actions }
+
+export default React.memo(Index)

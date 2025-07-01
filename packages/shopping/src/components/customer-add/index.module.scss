@@ -1,0 +1,21 @@
+.customer-add {
+    :global {
+        .inline-upload {
+            display: block
+        }
+
+        .title_content {
+            margin-bottom: 0;
+        }
+
+        .customized-radio {
+            flex: unset !important;
+            margin-right: 4px;
+        }
+
+        .ant-btn-primary {
+            flex: unset !important;
+        }
+
+    }
+}

@@ -1,0 +1,18 @@
+.drawer {
+	:global {
+		.header-node {
+			display: flex;
+			justify-content: space-between;
+			.anticon {
+				cursor: pointer;
+			}
+		}
+		.footer-node {
+			display: flex;
+			justify-content: flex-end;
+			.ant-btn + .ant-btn {
+				margin-left: 16px;
+			}
+		}
+	}
+}

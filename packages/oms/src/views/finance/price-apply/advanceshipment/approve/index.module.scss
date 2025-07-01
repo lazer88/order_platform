@@ -1,0 +1,158 @@
+.operation {
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+
+    .status {
+        height: 25px;
+        padding-right: 5px;
+        padding-left: 5px;
+        border-radius: 2px;
+        text-align: center;
+        line-height: 24px;
+    }
+
+    .headName {
+        font-size: 16px;
+        font-family: PingFang SC, PingFang SC-Regular;
+        font-weight: bold;
+        color: #000000;
+        margin-right: 5px;
+    }
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    &+&::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -32px;
+        width: 1px;
+        height: 40px;
+        background-color: #F0F0F0;
+        transform: translate(0, -50%);
+    }
+}
+
+.info {
+    border-bottom: 1px solid #F0F0F0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 64px;
+    margin-left: 16px;
+    padding-bottom: 16px;
+
+    .value {
+        font-size: 16px;
+        color: #333333;
+        line-height: 20px;
+    }
+
+    .info-name {
+        height: 36px;
+        font-size: 14px;
+        color: #666666;
+        line-height: 14px;
+        min-width: 100px;
+
+        .value {
+            font-size: 16px;
+            color: #333333;
+            line-height: 20px;
+        }
+    }
+}
+
+.details-content {
+
+    // border-top: 1px solid rgb(230, 230, 230);
+    :global {
+        .ant-tabs-tab {
+            width: 100px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .ant-table-wrapper .ant-table-summary>tr>td {
+            background: #ffffff;
+        }
+
+        .no_summary_bottom {
+            border-bottom: 1px solid transparent;
+        }
+
+    }
+
+}
+
+:global {
+    .approve_price_calss .ant-table-body .ant-table-cell .ant-form-item .ant-select-selector {
+        height: 32px;
+
+        .ant-select-selection-search {
+            height: 30px;
+            line-height: 30px;
+        }
+
+        .ant-select-selection-placeholder {
+            line-height: 30px;
+            line-height: 30px;
+        }
+
+        .ant-select-selection-item {
+            line-height: 30px;
+            line-height: 30px;
+        }
+    }
+
+    .ant-dropdown-menu {
+        padding: 4px 4px;
+        border-radius: 4px;
+    }
+}
+
+.details-advance {
+    .priceApply_DescriptionsItem_after {
+        :global {
+            .ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+                content: ':';
+                position: relative;
+                top: -0.5px;
+                margin: 0 8px 0 2px;
+            }
+        }
+    }
+}
+
+.approves {
+    :global {
+        // .approval_class .title-left {
+        //     margin-top: 64px;
+        // }
+
+        .title-left .name {
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .inline-upload {
+            :global {
+                .file-tag {
+                    background-color: #f5f4fb;
+
+                    >div:first-child {
+                        display: inline !important;
+                    }
+
+                    >span {
+                        margin-left: 8px;
+                    }
+                }
+            }
+        }
+    }
+}

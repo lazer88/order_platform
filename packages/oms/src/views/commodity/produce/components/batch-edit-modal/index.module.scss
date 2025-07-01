@@ -1,0 +1,29 @@
+.batch-edit {
+	&-wrapper {
+		padding: 8px;
+	}
+	&-selected {
+		display: flex;
+		justify-content: flex-end;
+        font-size: 13px;
+		&-color {
+			color: $color-primary;
+		}
+	}
+	&-title {
+		color: #333;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+	}
+    &-desc {
+        margin-bottom: 8px;
+    }
+    &-warning {
+        color: #FF5F67;
+        margin-bottom: 8px;
+    }
+    &-icon {
+        margin-right: 4px;
+    }
+}

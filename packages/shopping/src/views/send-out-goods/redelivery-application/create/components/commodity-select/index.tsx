@@ -1,0 +1,138 @@
+import React, { useEffect, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { FCP, Locations, State } from './interface'
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { Button, Popconfirm, Space, Typography } from 'antd'
+import { space } from '@/const'
+import { getColumnsHandler } from './utils'
+import { Columns } from './modal/interface'
+import { ColumnsType } from 'antd/lib/table'
+import Modal from './modal'
+import ReactBus from '@/utils/react-bus'
+import Template from '@/components/template'
+import EditableCell from './editable-cell'
+import { COMPONENT_STATUS } from '../../config'
+import Table from '@/components/table-config'
+
+const Index: React.FC<Partial<FCP>> = props => {
+	console.log(props);
+
+	const { id = '', dependent = {} } = props
+	const { state: History } = useLocation() as Locations
+	const [state, setState] = useSetState<Partial<State>>({})
+
+	const onItemRemove = useMemoizedFn((id?: number) => {
+		const list = props.value?.filter(item => item?.id !== id)
+		const selectedRowKeys = state.selectedRowKeys?.filter(item => item !== id)
+		props.onChange?.(list?.filter(Boolean))
+		setState({ selectedRowKeys })
+	})
+
+	const actions: React.FC<Partial<Columns>> = React.memo(record => {
+		return (
+			<Typography.Text type="danger" style={{ cursor: 'pointer' }} onClick={() => onItemRemove(record.id)}>
+				移除
+			</Typography.Text>
+		)
+	})
+
+	const columns = useMemo(() => {
+		const { index = 0 } = dependent
+		return getColumnsHandler({ Actions: actions }).map(item => {
+			const { dataIndex } = item
+			return {
+				...item,
+				onCell: (record: Partial<Columns>, currentIndex: number) => ({
+					id,
+					parentIndex: index,
+					index: currentIndex,
+					record,
+					dataIndex
+				})
+			}
+		}) as ColumnsType<Partial<Columns>>
+	}, [props.id, props.value, props.dependent])
+
+	const onUpdate = (data?: Partial<Columns>[]) => {
+		const list = data?.map(item => {
+			const { id = '', deliveryPlanItemStatus, initCanApplyQty } = item
+			const { currentApplyQty } = props.value?.find(cur => cur.id === id) ?? {}
+			return {
+				...item,
+				currentApplyQty: [81, 83].includes(deliveryPlanItemStatus ?? 0) ? initCanApplyQty : currentApplyQty
+			}
+		})
+		props.onChange?.(list)
+		setState({ open: false })
+	}
+
+	const onRemove = useMemoizedFn(() => {
+		const list = props.value?.filter(item => !state.selectedRowKeys?.includes(item.id ?? ''))
+		props.onChange?.(list?.filter(Boolean))
+		setState({ selectedRowKeys: [] })
+	})
+
+	const onRowSelection = (selectedRowKeys: React.Key[]) => {
+		setState({ selectedRowKeys })
+	}
+
+	const init = () => {
+		const { status = COMPONENT_STATUS.CREATE, commoditySelectOpen } = History ?? {}
+		if (status === COMPONENT_STATUS.CREATE && !commoditySelectOpen) {
+			setState({ open: true })
+			ReactBus.$emit('update-sub-menu', { ...History, commoditySelectOpen: true })
+		}
+		ReactBus.$on('setRedeliveryApplicationQtyError', (list: Partial<{ code: string }>[]) => {
+			if (props.value?.some(item => list.some(cur => cur.code === item.code))) {
+				setState({ open: true })
+			}
+		})
+	}
+
+	useEffect(init, [])
+
+	return (
+		<div style={{ maxWidth: '100%', overflow: 'hidden' }}>
+			<Space direction="vertical" size={space.size} style={{ width: '100%' }}>
+				<Space size={space.size}>
+					<Button type="primary" ghost onClick={() => setState({ open: true })}>
+						添加改发商品
+					</Button>
+					<Template open={!!state.selectedRowKeys?.length}>
+						<Popconfirm title="请确认移除选中的商品" onConfirm={onRemove}>
+							<Button danger>移除</Button>
+						</Popconfirm>
+					</Template>
+				</Space>
+
+				<Table
+					rowKey={'id'}
+					tableId={props.id}
+					dataSource={props.value?.filter(Boolean)}
+					rowSelection={{
+						type: 'checkbox',
+						fixed: 'left',
+						selectedRowKeys: state.selectedRowKeys,
+						onChange: onRowSelection
+					}}
+					components={{
+						body: {
+							cell: EditableCell
+						}
+					}}
+					columns={columns}
+					pagination={false}
+					scroll={{ x: 2100, y: 500 }}
+				/>
+				<Modal
+					open={state.open}
+					dependent={{ ...dependent, value: props.value?.filter(Boolean) }}
+					onClose={() => setState({ open: false })}
+					onUpdate={onUpdate}
+				/>
+			</Space>
+		</div>
+	)
+}
+
+export default Index

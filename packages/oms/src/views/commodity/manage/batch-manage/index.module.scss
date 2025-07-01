@@ -1,0 +1,84 @@
+.drawer {
+	&-btn {
+		margin-bottom: 16px;
+		display: flex;
+		align-items: center;
+
+        &>span:first-of-type {
+			font-size: 9px;
+		}
+	}
+
+	&-category {
+		display: flex;
+		gap: 8px;
+
+		&-select {
+            flex: auto
+		}
+
+		&-category {
+			width: 646px;
+		}
+
+		:global {
+			.ant-select-dropdown {
+				.ant-cascader-menu {
+					height: 260px;
+				}
+				.ant-cascader-menu-item-content {
+					overflow: hidden;
+					white-space: no-wrap;
+					text-overflow: ellipsis;
+				}
+			}
+		}
+
+		&-icon {
+			margin-top: 10px;
+			color: #9d9d9d;
+			cursor: pointer;
+
+			&:hover {
+				color: $color-primary;
+			}
+		}
+
+		&-tooltip {
+			&:hover {
+                &>svg {
+					color: $color-primary !important;
+				}
+			}
+
+			text-wrap: nowrap;
+
+            &>span {
+				color: #333333;
+			}
+		}
+	}
+
+	&-primary-color {
+		color: $color-primary !important;
+		cursor: pointer;
+	}
+
+	&-category-icon-wrapper {
+		&:hover {
+            &>.drawer-category-icon {
+				color: $color-primary !important;
+			}
+		}
+	}
+}
+.bottom-btn {
+	position: fixed;
+	bottom: 0;
+	display: flex;
+	padding-top: 12px;
+	justify-content: center;
+	background-color: #fff;
+	width: 100%;
+	z-index: 99;
+}

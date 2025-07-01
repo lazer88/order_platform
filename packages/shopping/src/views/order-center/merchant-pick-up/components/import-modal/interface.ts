@@ -1,0 +1,57 @@
+import { IResponseData } from '@/interface/api'
+import { ColumnsType } from 'antd/lib/table'
+
+export interface File {
+    failKey: string
+    failNum: number
+    successDataKey: string
+    successNum: number
+    totalNum: number
+    id?: number
+    matchInfos?: any
+}
+
+export interface IProps {
+    visible: boolean
+    hasTip?: boolean
+    title: string
+    textData?: TextData
+    template: TemplateInfo
+    getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
+    handleFile: (data: object) => Promise<IResponseData<any>>
+    downloadFailedFile: (data: object) => Promise<IResponseData<any>>
+    uploadConfig: UploadConfig
+    onClose: Function
+    columns?: ColumnsType<FailList>
+}
+
+export interface TextData {
+    labelText: string
+    stepsTitle: string[]
+}
+export interface TemplateInfo {
+    name?: string
+    api?: Function
+    url?: string
+}
+export interface UploadConfig {
+    accept: string
+    postName: string
+    max: number
+    importFile: (data: object) => Promise<IResponseData<any>>
+}
+
+export interface FailList {
+    number: number
+
+    orderDeliveryInfoCode: number
+    commodityCode: string
+    errorMessage?: string
+}
+
+export interface ImportNum {
+    importingNum: number
+    successNum: number
+    failNum: number
+    isFinish: boolean
+}

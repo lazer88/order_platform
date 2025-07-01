@@ -1,0 +1,27 @@
+.invoicing_create {
+	:global {
+		.ant-steps {
+			width: 800px;
+			margin: 0 auto;
+		}
+	}
+	.content {
+		margin-top: 32px;
+		&_1 {
+			:global {
+				.ant-form-item-label > label {
+					color: #9d9d9d;
+				}
+			}
+		}
+	}
+	.footer {
+		display: flex;
+		justify-content: center;
+		gap: 16px;
+		border-top: 1px solid $color-border-secondary;
+		padding-top: 16px;
+		margin-top: 16px;
+		position: relative;
+	}
+}

@@ -1,0 +1,292 @@
+import { Form, Popover, Select, Spin } from 'antd'
+import { FC, RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { ICommodityInfo, ICommodityTableItem } from '../interface'
+import {
+	getListForDelivery,
+	getInEffectStandardPriceList,
+	listSpecifiedPrice4OrderWithBatch
+} from '@/api/send-out-goods/send-order/add'
+import { useMemoizedFn } from 'ahooks'
+import { FormInstance, WidgetProps } from '@/components/form-render'
+import { CHOOSE_PRICE_TYPE_ENUM, dict } from '../config'
+import { useLocation } from 'react-router-dom'
+import { getTableKey } from '../until'
+import React from 'react'
+
+interface IProps {
+	record: ICommodityTableItem
+	commodityInfo: ICommodityInfo
+	deliveryId: number
+	getPayableAmount: () => void
+	rowIndex: number
+}
+
+interface IOptions {
+	label: string
+	value: string
+	data: any
+}
+
+const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, deliveryId, getPayableAmount, rowIndex }) => {
+	const [options, setOptions] = useState<IOptions[]>()
+	const [value, setValue] = useState<string>()
+	const [loading, setLoading] = useState(false)
+
+	useEffect(() => {
+		getVal()
+	}, [record?.customizeType])
+
+	const form = Form.useFormInstance()
+
+	const getOptions = useMemoizedFn(async () => {
+		setLoading(true)
+		try {
+			const { customerSource, channelOutletsId, customerArchivesId } = commodityInfo
+			//  定制商品没有价格表
+			const basicPrice =
+				record?.isCustomize === 1
+					? { data: [] }
+					: await getInEffectStandardPriceList({
+							outletsId: record?.supplierOutletsId,
+							commodityKeyList: [
+								{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }
+							],
+							orderType: record?.orderType
+					  })
+			const params = {
+				channelOutletsId: channelOutletsId,
+				parentChannelOutletsId: record?.supplierOutletsId,
+				orderType: record?.orderType,
+				commodityKeyList: [{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }]
+			}
+			const designPrice =
+				record?.isCustomize === 1 ? { data: [] } : await listSpecifiedPrice4OrderWithBatch(params)
+			const priceApply = await getListForDelivery({
+				applicantId: customerSource === 1 ? channelOutletsId : customerArchivesId,
+				applicantType: customerSource === 1 ? 1 : 2,
+				excludeDeliveryId: deliveryId,
+				orderInfoLineId: record?.id,
+				orderType: record?.orderType,
+				projectId: record?.opptyProjectId,
+				receiverCompanyId: record?.supplier
+			})
+			const optionsOne = basicPrice?.data?.map((i: any) => {
+				return {
+					label: (
+						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+							<Popover content="基准价" placement="left" zIndex={9999}>
+								<span>基准价</span>
+							</Popover>
+							<span>可用数量：--</span>
+						</div>
+					),
+					value: `1_`,
+					data: i
+				}
+			})
+
+			const optionsTwo = designPrice?.data?.map((i: any) => {
+				const content = `${i.name}`
+				return {
+					label: (
+						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+							<Popover content={content} placement="left" zIndex={9999}>
+								<span
+									style={{
+										textOverflow: 'ellipsis',
+										overflow: 'hidden',
+										width: '100%',
+										marginRight: 16
+									}}
+								>
+									{content}
+								</span>
+							</Popover>
+							<span>可用数量：--</span>
+						</div>
+					),
+					value: `2_${i.priceId}`,
+					data: i
+				}
+			})
+			const optionsThree = priceApply?.data?.map((i: any) => {
+				const content = `${i?.priceCode}`
+				return {
+					label: (
+						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+							<Popover content={content} placement="left" zIndex={9999}>
+								<span
+									style={{
+										textOverflow: 'ellipsis',
+										overflow: 'hidden',
+										width: '100%',
+										marginRight: 16
+									}}
+								>
+									{content}
+								</span>
+							</Popover>
+							<span>{`可用数量：${i.availableQuantity}`}</span>
+						</div>
+					),
+					value: `3_${i.priceListId}`,
+					data: i
+				}
+			})
+			const options = [...optionsOne, ...optionsTwo, ...optionsThree]
+			setOptions(options)
+		} finally {
+			setLoading(false)
+		}
+	})
+
+	const getVal = useMemoizedFn(() => {
+		let val = undefined
+		if (record?.priceApplicationPriceListId) {
+			val = `3_${record?.priceApplicationPriceListId}`
+		} else if (record?.specifiedPriceId) {
+			val = `2_${record?.specifiedPriceId}`
+		} else {
+			//  默认选中基准价
+			val = `1_`
+		}
+		// //  没有价格时，价格类型暂无的情况，则为空
+		if (record?.noPriceAvailable === true) val = undefined
+		if (!record?.customizeType) val = undefined //  初始化不赋值
+		setValue(val)
+	})
+	const _onChange = useMemoizedFn((val: { label: string; value: string }) => {
+		setValue(val?.value)
+		const chooseData = options?.find(i => i.value === val?.value)
+		const type = val?.value?.split('_')[0]
+		const rowPath = ['commodityDetails', rowIndex]
+		form.setFieldValue(
+			['commodityDetails', rowIndex],
+			getUpdatedRow(form.getFieldValue(rowPath), type, chooseData?.data)
+		)
+		getPayableAmount()
+	})
+
+	const getUpdatedRow = useMemoizedFn((currentRow: any, type: string, data: any) => {
+		if (type === '1') {
+			return {
+				...currentRow,
+				commodityPrice: data?.priceTmp,
+				commodityPriceType: data?.type,
+				isShowPrice: data?.price === '' ? true : false, //  price返回空字符串时表示无价格权限
+				//  切换到基准价时，需置空以下字段
+				specifiedPriceId: void 0,
+				priceApplicationPriceListId: void 0,
+				priceApplicationId: void 0,
+				isEstimatedPrice: void 0,
+				noPriceAvailable: void 0,
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
+			}
+		} else if (type === '2') {
+			//  根据商品id和生产用编码id匹配找到对应的商品价格
+			const price = data?.priceCommodityVOList.find(
+				(j: { commodityId: number; price: string; productionCodeId: number }) =>
+					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
+			)?.price
+			const priceTmp = data?.priceCommodityVOList.find(
+				(j: { commodityId: number; price: string; productionCodeId: number }) =>
+					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
+			)?.priceTmp
+			return {
+				...currentRow,
+				commodityPriceType: 3,
+				specifiedPriceName: data?.name,
+				commodityPrice: priceTmp,
+				specifiedPriceId: data?.priceId,
+				isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
+				//  切换到基准价时，需置空以下字段
+				priceApplicationPriceListId: void 0,
+				priceApplicationId: void 0,
+				isEstimatedPrice: void 0,
+				noPriceAvailable: void 0,
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
+			}
+		} else if (type === '3') {
+			const priceTypeObj: Record<number, string> = {
+				1: data?.approvedUnitPrice,
+				2: data?.estimatedUnitPrice
+			}
+			const priceTemTypeObj: Record<number, string> = {
+				1: data?.approvedUnitPriceTmp,
+				2: data?.estimatedUnitPriceTmp
+			}
+			const price = priceTypeObj[data?.priceApplicationNature]
+			const priceTem = priceTemTypeObj[data?.priceApplicationNature]
+			return {
+				...currentRow,
+				priceApplicationPriceListId: data?.priceListId,
+				priceApplicationId: data?.id,
+				commodityPrice: priceTem,
+				availableQty: data?.availableQuantity,
+				//  若【价格申请单可用数量 < 本次申请数量】，需自动更新【本次申请数量】的值为【可用数量】的值
+				commodityQty:
+					Number(currentRow.commodityQty) > data?.availableQuantity
+						? data?.availableQuantity
+						: currentRow.commodityQty,
+				priceType: `(${data?.priceCode})`,
+				isEstimatedPrice: data?.priceApplicationNature === 2, //  预估价展示预估标签
+				specifiedPriceId: void 0,
+				noPriceAvailable: void 0,
+				commodityPriceType: 0,
+				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
+			}
+		}
+	})
+
+	const selectValue = useMemo<any>(() => {
+		const type = value?.split('_')?.[0]
+		const data = options?.find(i => i.value === value)?.data
+		let label = <></>
+		if (type === '1') {
+			label = (
+				<Popover content="基准价" placement="top">
+					基准价
+				</Popover>
+			)
+		} else if (type === '2') {
+			const content = `${data?.name ?? record?.specifiedPriceName}`
+			label = (
+				<Popover content={content} placement="top">
+					<span>{content}</span>
+				</Popover>
+			)
+		} else if (type === '3') {
+			const priceApplyCode = record?.priceType?.replace('(', ',')?.replace(')', ',')?.split(',')?.[1]
+			const content = `${data?.priceCode ?? priceApplyCode}`
+			label = (
+				<Popover content={content} placement="top">
+					<span>{content}</span>
+				</Popover>
+			)
+		}
+		return { label: label, value: value }
+	}, [value])
+
+	return (
+		<Spin spinning={loading}>
+			<Select
+				labelInValue
+				value={selectValue}
+				options={options}
+				onChange={_onChange}
+				onOpenChange={open => {
+					if (open) {
+						getOptions()
+					}
+				}}
+				loading={loading}
+				style={{ width: '100%' }}
+			/>
+		</Spin>
+	)
+}
+
+export default React.memo(PriceTypeSelect, (oldProps, newProps) => {
+	return JSON.stringify(oldProps) === JSON.stringify(newProps)
+})

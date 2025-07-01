@@ -1,0 +1,63 @@
+.span::after {
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    line-height: 1;
+    content: '*';
+}
+
+.content {
+    :global {
+        .ant-form-item {
+            margin-bottom: 16px;
+        }
+    }
+}
+.Table{
+    :global {
+        .ant-select-in-form-item {
+            width: unset
+        }
+    }
+}
+.bottom-bth {
+    position: fixed;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    z-index: 99;
+}
+
+.warning {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    width: 100%;
+
+    >div {
+        width: 100%;
+        height: 24px;
+        line-height: 24px;
+        // background-color: #FFE0E0;
+        color: #FF5F5F;
+        // border: 1px solid #FF5F5F;
+        margin-bottom: 8px;
+
+        >img {
+            width: 12px;
+            height: 12px;
+            margin-left: 8px;
+            margin-right: 4px;
+            margin-top: -4px;
+        }
+    }
+}
+
+:global {
+    .ant-table-summary {
+        z-index: 0;
+    }
+}

@@ -1,0 +1,425 @@
+import { SchemaBase } from '@/components/form-render'
+import { CN_BOOLEAN } from '@/const'
+import { dict, WAREHOUSE_INFO, WAREHOUSE_INFO_MAP } from '../index'
+import { rootOrgTree } from '@/const/async-resources'
+import { ColumnsType } from 'antd/es/table'
+import { Columns } from './interface'
+import Template from '@/components/template'
+import { Link } from 'react-router-dom'
+import { Typography } from 'antd'
+import dayjs from 'dayjs'
+
+const properties: Record<string, SchemaBase> = {
+	orderCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	codeLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	deliveryPlanItemStatusList: {
+		type: 'array',
+		title: '发货计划明细行状态',
+		placeholder: '请选择发货计划明细行状态',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 1,
+
+			options: dict.map.order_delivery_plan_item_status
+		}
+	},
+	deliveryPlanItemCode: {
+		type: 'string',
+		title: '发货计划明细行号',
+		placeholder: '请输入',
+		props: {
+			allowClear: true,
+			maxLength: 21
+		}
+	},
+	commodityCodeLike: {
+		type: 'string',
+		title: '商品编码（成品码）',
+		placeholder: '请输入',
+		props: {
+			allowClear: true
+		}
+	},
+	commodityModelLike: {
+		type: 'string',
+		title: '型号',
+		placeholder: '请输入商品型号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	deliveryTypeList: {
+		type: 'array',
+		title: '配送类型',
+		placeholder: '请选择配送类型',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 1,
+
+			options: dict.map.order_delivery_type
+		}
+	},
+	customerNameLike: {
+		type: 'string',
+		title: '客户名称',
+		placeholder: '请输入客户名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	erpOrderCodeLike: {
+		type: 'string',
+		title: '销售单号',
+		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	plannedDeliveryTime: {
+		type: 'array',
+		title: '计划发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
+		}
+	},
+	warehouseCode: {
+		type: 'string',
+		title: '发货仓库',
+		placeholder: '请选择发货仓库',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: WAREHOUSE_INFO
+		}
+	},
+	notificationNumLike: {
+		type: 'string',
+		title: '发货通知单号',
+		placeholder: '请输入发货通知单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	rootOrgId: {
+		type: 'number',
+		title: '所属公司',
+		placeholder: '请选择所属公司',
+		widget: 'treeSelect',
+		props: {
+			allowClear: true,
+			showSearch: true,
+			fieldNames: {
+				value: 'rootOrgId',
+				label: 'name',
+				children: 'children'
+			},
+			treeNodeFilterProp: 'name',
+			popupMatchSelectWidth: false,
+			treeData: rootOrgTree
+		}
+	},
+	isBilling: {
+		type: 'boolean',
+		title: '是否开单',
+		placeholder: '请选择是否开单',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: [
+				{
+					label: '是',
+					value: true
+				},
+				{
+					label: '否',
+					value: false
+				}
+			]
+		}
+	}
+}
+
+enum ORDER_DELIVERY_STATUS_TYPE {
+	WARNING = 'warning',
+	DANGER = 'danger',
+	SUCCESS = 'success',
+	SECONDARY = 'secondary'
+}
+
+const ORDER_DELIVERY_STATUS_MAP: [ORDER_DELIVERY_STATUS_TYPE, number[]][] = [
+	[ORDER_DELIVERY_STATUS_TYPE.WARNING, [77, 81, 82, 83, 121]],
+	[ORDER_DELIVERY_STATUS_TYPE.DANGER, [23, 84]],
+	[ORDER_DELIVERY_STATUS_TYPE.SUCCESS, [17, 121]],
+	[ORDER_DELIVERY_STATUS_TYPE.SECONDARY, []]
+]
+
+const ORDER_DELIVERY_DETAIL_STATUS_MAP: [ORDER_DELIVERY_STATUS_TYPE, number[]][] = [
+	[ORDER_DELIVERY_STATUS_TYPE.WARNING, [73, 81, 82, 83, 133]],
+	[ORDER_DELIVERY_STATUS_TYPE.DANGER, []],
+	[ORDER_DELIVERY_STATUS_TYPE.SUCCESS, [134, 137]],
+	[ORDER_DELIVERY_STATUS_TYPE.SECONDARY, []]
+]
+
+const columns: ColumnsType<Partial<Columns>> = [
+	{
+		fixed: 'left',
+		width: 60,
+		title: '序号',
+		dataIndex: 'index',
+		render: (value, record, index) => {
+			return index + 1
+		}
+	},
+	{
+		fixed: 'left',
+		width: 180,
+		title: '发货单号',
+		dataIndex: 'orderDeliveryInfoCode',
+		ellipsis: { showTitle: true },
+		render: (value, record) => {
+			const { orderDeliveryInfoId } = record
+			const url = '/send-out-goods/send-order/detail'
+			return (
+				<Template type="link" src={url} fillers={value}>
+					<Link to={`${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						{value}
+					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
+		width: 170,
+		title: '订单号',
+		dataIndex: 'orderInfoCode',
+		ellipsis: { showTitle: true },
+		render: (value, record) => {
+			const { orderInfoId } = record
+			const url = '/order-center/order/detail'
+			return (
+				<Template type="link" src={url} fillers={value}>
+					<Link to={url} state={{ id: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						{value}
+					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
+		width: 120,
+		title: '发货单状态',
+		dataIndex: 'deliveryStatus',
+		render: value => {
+			const [type] = ORDER_DELIVERY_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
+			return <Typography.Link type={type}>{dict.order_delivery_status?.[value]}</Typography.Link>
+		}
+	},
+	{
+		width: 120,
+		title: '开单状态',
+		dataIndex: 'billingStatusName',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		width: 180,
+		title: '发货计划明细行号',
+		dataIndex: 'code'
+	},
+	{
+		width: 120,
+		title: '发货计划明细行状态',
+		dataIndex: 'deliveryPlanItemStatus',
+		render: value => {
+			const [type] = ORDER_DELIVERY_DETAIL_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
+			return <Typography.Link type={type}>{dict.order_delivery_plan_item_status?.[value]}</Typography.Link>
+		}
+	},
+	{
+		width: 120,
+		title: '配送类型',
+		dataIndex: 'deliveryType',
+		render: value => {
+			return dict.order_delivery_type?.[value]
+		}
+	},
+	{
+		title: '配送信息',
+		dataIndex: 'consigneeInfoStr'
+	},
+	{
+		title: '型号',
+		dataIndex: 'commodityModel'
+	},
+	{
+		title: '成品码',
+		dataIndex: 'commodityCode'
+	},
+	{
+		title: '排产-批次号',
+		width: 120,
+		dataIndex: 'batchNum'
+	},
+	{
+		title: '发货-批次号',
+		width: 120,
+		dataIndex: 'deliveryBatchNum'
+	},
+	{
+		title: '客户名称',
+		dataIndex: 'customerName'
+	},
+	{
+		title: '所属公司',
+		dataIndex: 'rootOrgName'
+	},
+	{
+		title: '发货仓库',
+		dataIndex: 'warehouseCode',
+		render: value => {
+			return WAREHOUSE_INFO_MAP?.[value]
+		}
+	},
+	{
+		title: '下单时间',
+		dataIndex: 'createdTime',
+		width: 180,
+		sorter: (a, b) => a.createdTime! - b.createdTime!,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		align: 'right',
+		title: '下单数量',
+		dataIndex: 'commodityTotalQty'
+	},
+	{
+		title: '申请发货时间',
+		dataIndex: 'planItemCreatedTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	// {
+	// 	title: '已申请发货数量',
+	// 	dataIndex: 'requestedShipmentQty',
+	// 	width: 140,
+	// 	align: 'right'
+	// },
+	// {
+	// 	align: 'right',
+	// 	title: ' 未申请发货数量',
+	// 	width: 140,
+	// 	dataIndex: 'noRequestedShipmentQty'
+	// },
+	{
+		align: 'right',
+		title: '申请发货数量',
+		dataIndex: 'applyDeliveryQty'
+	},
+	// {
+	// 	align: 'right',
+	// 	title: '未申请发货数量',
+	// 	dataIndex: 'unApplyDeliveryQty'
+	// },
+	{
+		title: '价格类型',
+		dataIndex: 'commodityPriceType',
+		// ellipsis: {
+		// 	showTitle: true
+		// },
+		render: (value, record) => {
+			const { priceType } = record
+			const fillers = value != 0 ? dict?.commodity_price_type?.[value] : '--'
+			return (
+				<Template open={!!priceType} fillers={fillers}>
+					{priceType}
+				</Template>
+			)
+		}
+	},
+	{
+		align: 'right',
+		title: '实际发货数量',
+		dataIndex: 'shippedQty'
+	},
+	{
+		title: '实际发货时间',
+		dataIndex: 'deliveryTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '销售单号',
+		dataIndex: 'saleCode'
+	},
+	{
+		align: 'right',
+		title: 'ERP未发数量',
+		dataIndex: 'erpUnshippedQty',
+		render: value => {
+			return value ?? '--'
+		}
+	},
+	{
+		title: '发货通知单号',
+		dataIndex: 'notificationNum'
+	},
+	{
+		align: 'right',
+		title: '已申请但未发数量',
+		dataIndex: 'applyNoShippedQty'
+	},
+	{
+		align: 'right',
+		title: '已排车数量',
+		dataIndex: 'allocatedQty'
+	},
+	{
+		align: 'right',
+		title: '已签收数量',
+		dataIndex: 'signedQty'
+	}
+]
+
+export { properties, columns }

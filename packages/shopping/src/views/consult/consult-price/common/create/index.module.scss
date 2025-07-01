@@ -1,0 +1,20 @@
+.consult-create {
+        :global {
+            .ant-cascader .ant-select-selection-placeholder  {
+                color: #333333;
+            }
+            .ant-form-horizontal .ant-form-item-label {
+                width: 130px;
+            }
+    }
+    &-footer {
+        padding-top: 12px;
+        display: flex;
+        justify-content: center;
+        position: sticky;
+        bottom: 0;
+        width: 100%;
+        background: #fff;
+        border-top: 1px solid #ECEBF0;
+    }
+}

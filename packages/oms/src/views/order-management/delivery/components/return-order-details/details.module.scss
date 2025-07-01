@@ -1,0 +1,38 @@
+.modal {
+	.head {
+		display: flex;
+		margin-bottom: 16px;
+		height: 64px;
+		.head-amount {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding-left: 16px;
+			padding-right: 16px;
+			.status {
+				padding-left: 6px;
+				padding-right: 6px;
+				color: #ffffff;
+				// border-radius: 3px;
+				margin-right: 5px;
+				font-size: 12px;
+			}
+			.amount {
+				font-weight: 600;
+				color: #9d9d9d;
+				margin-right: 16px;
+			}
+			.sign {
+				padding: 3px 7px;
+				border-radius: 16px;
+				margin-left: 10px;
+			}
+		}
+		.head-info {
+			flex: 2;
+			margin-top: 2px;
+			margin-left: 32px;
+		}
+	}
+}

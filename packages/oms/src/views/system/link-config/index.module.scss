@@ -1,0 +1,78 @@
+.link_config {
+	:global {
+		.ant-table-wrapper {
+			&.is-create-btn-show {
+				.ant-table {
+					min-height: calc(100vh - 295px);
+				}
+			}
+			.ant-table {
+				min-height: calc(100vh - 247px);
+				.table-operate-content {
+					display: flex;
+					gap: 8px;
+					.operate-btn {
+						border: none;
+						background-color: transparent;
+						color: $color-link;
+						cursor: pointer;
+						&:hover,
+						&:active {
+							color: $color-link-hover;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+.drawer_table {
+	min-height: calc(100vh - 131px);
+}
+.pagination {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16px;
+	line-height: 28px;
+	:global {
+		.pagination-item {
+			display: flex;
+			.pagination-page {
+				display: flex;
+				width: 104px;
+				margin-left: 8px;
+				border: 1px solid $color-border-secondary;
+				text-align: center;
+				line-height: 26px;
+				.page-value {
+					width: 50%;
+					border: none;
+					outline: none;
+					text-align: center;
+				}
+				.page-whole {
+					width: 50%;
+					background-color: #f5f4fb;
+				}
+			}
+		}
+		.ant-btn {
+			width: 28px;
+			height: 28px;
+			margin: 0 8px;
+			border-radius: 2px;
+			background-color: #f5f4fb;
+		}
+		.ant-select {
+			.ant-select-selector {
+				height: 28px;
+				.ant-select-selection-search-input {
+					height: 26px;
+				}
+				.ant-select-selection-item {
+					line-height: 26px;
+				}
+			}
+		}
+	}
+}

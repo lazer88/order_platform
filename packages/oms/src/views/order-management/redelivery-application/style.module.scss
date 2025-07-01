@@ -1,0 +1,22 @@
+.content {
+	position: relative;
+	.search_form {
+		:global {
+			.ant-form-item {
+				.ant-col-7 {
+					flex: auto;
+					max-width: max-content;
+					min-width: 29.16666667%;
+				}
+			}
+		}
+	}
+	:global {
+		.ant-table {
+			min-height: calc(var(--content-scroll-height) - var(--fold-height) - 45px);
+			.ant-table-body {
+				max-height: calc(var(--content-scroll-height) - var(--fold-height) - 89px) !important;
+			}
+		}
+	}
+}

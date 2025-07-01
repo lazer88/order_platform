@@ -1,0 +1,41 @@
+.body {
+    padding: 14px 0 0 30px;
+
+    .dot {
+        background-color: #503FA6;
+        border-radius: 50%;
+        color: #fff
+    }
+
+    :global {
+
+        .ant-timeline .ant-timeline-item .ant-timeline-item-tail {
+            border-left: 2px solid #D9D7E4;
+        }
+
+    }
+
+    .myTimeLine {
+        margin-top: 20px;
+
+        :global {
+            .ant-timeline-item {
+                .ant-timeline-item-label {
+                    width: 130px;
+                }
+
+                .ant-timeline-item-tail {
+                    left: 150px;
+                }
+
+                .ant-timeline-item-head {
+                    left: 150px;
+                }
+
+                .ant-timeline-item-content {
+                    left: 150px;
+                }
+            }
+        }
+    }
+}

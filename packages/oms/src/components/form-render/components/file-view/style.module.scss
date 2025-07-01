@@ -1,0 +1,46 @@
+.file_view {
+	max-width: 100%;
+	display: flex;
+	justify-content: flex-start;
+	gap: 8px;
+	&_xlsx {
+		:global {
+			.x-spreadsheet-toolbar {
+				width: 100% !important;
+			}
+			.x-spreadsheet-sheet {
+				width: 100% !important;
+				max-height: calc(100vh - 187px);
+			}
+		}
+	}
+	.file_tag {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 2px 8px;
+		background-color: $color-primary-bg;
+		border-radius: 2px;
+		overflow: hidden;
+		&_other {
+			color: $color-primary;
+			overflow: initial;
+		}
+		&_info {
+			max-width: calc(100% - 46px);
+			display: flex;
+			white-space: nowrap;
+			font-size: 12px;
+			&_name {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				word-break: keep-all;
+			}
+		}
+		:global {
+			.anticon {
+				color: $color-primary;
+			}
+		}
+	}
+}

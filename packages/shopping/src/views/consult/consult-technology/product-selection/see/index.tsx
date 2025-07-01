@@ -1,0 +1,230 @@
+import DrawerView from "@/components/drawer-view"
+import TitleBar from "@/components/title-bar";
+import { Descriptions, Table } from "antd";
+import { getShowByValue, productModelColumns, projectInfo, ProjectValue } from "../config";
+import modules from './index.module.scss'
+import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "./config";
+import { downloadFileFromUrl, getDictDetails } from "@/utils/common";
+
+import { useEffect, useMemo, useState } from "react";
+import { ObjectMapStructure } from "@/utils/dict.handler";
+import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from "@/api/consult/technical";
+import dayjs from "dayjs";
+// import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
+import { searchTreeById } from "../cards/config";
+import { FormDetail } from "../../components/form-detail";
+import { orderDeliveryApprovalColumns } from "@/views/consult/consult-order/delivery/order-delivery/components/check-drawer/config";
+import Template from "@/components/template";
+import { useSelector } from "react-redux";
+import { StoreState } from "@/store";
+import { getTaskListPage } from "@/api/approval";
+import { IDetailValue } from "../interface";
+
+type IProps = {
+    projectOpen: { open: boolean; detailValue: IDetailValue | null, type: 'see' | 'approve' }
+    setProjectOpen: any
+    dict: any
+}
+
+// const dict = await getDictDetails(
+// 	`oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency`,
+// 	false,
+// 	ObjectMapStructure
+// )
+
+export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
+    const { detailValue } = projectOpen
+    const [dataSource, setDataSource] = useState<Columns[]>([])
+    const [projectDetail, setProjectDetail] = useState<ProjectValue>()
+    const { user } = useSelector((store: StoreState) => store.counter)
+    const [approvalList, setApprovalList] = useState<any>([])
+
+    const showApprovalTable = useMemo(() => {
+        // 在待接单，以及后面的状态，可以查看 内部审批记录+总部接单流程的审批记录
+        // if(detailValue?.status && [31,192].includes(detailValue?.status)){
+        //     return false
+        // }
+        if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
+			return false
+		}
+        
+        // if (!detailValue?.processInstanceId) {
+        //     return false
+        // }
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
+    }, [detailValue, dict])
+
+    useEffect(() => {
+        detailValue?.opptyProjectId && getOpptyProjectInfoDetail({ id: detailValue?.opptyProjectId }).then(({ data }) => {
+            setProjectDetail(data)
+        })
+    }, [detailValue])
+
+    useEffect(() => {
+        if (showApprovalTable) {
+            // getTaskListPage({ processInstanceId: detailValue?.processInstanceId }).then(({ data }) => {
+            //     setApprovalList(data)
+            // })
+            // detailValue?.processInstanceIdList && getHistoryListPage(detailValue?.processInstanceIdList).then(({ data }) => {
+            //     setApprovalList(data)
+            // })
+            getConsultListPage({
+                processKeyList: [
+                    'consult_technology_inner', 'consult_technology'
+                ],
+                businessId: detailValue?.id
+            }).then(({ data }) => {
+                setApprovalList(data)
+            })
+        }
+    }, [detailValue, showApprovalTable])
+
+    useEffect(() => {
+        getReplyList({ consultTechnologyId: detailValue?.id }).then(({ data }) => {
+            // console.log(data);
+            let list = data.map((item: { action: string | undefined; actionType: string | number; }) => {
+                item.action = dict?.consult_action_type?.[item.actionType]
+                return item
+            })
+            setDataSource(list)
+        })
+    }, [detailValue?.id])
+
+    return (
+        <DrawerView
+            width={1232}
+            open={projectOpen.open}
+            // ref={drawerRef}
+            title={'查看'}
+            onClose={() => setProjectOpen({ open: false })}
+        >
+            <div style={{ width: 1232 }}>
+                <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <div style={{ color: '#666666' }}>
+                            <div style={{ marginBottom: '16px' }}>申请人</div>
+                            <div>{detailValue?.applicationPerson ?? '--'}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                        <div style={{ color: '#666666' }}>
+                            <div style={{ marginBottom: '16px' }}>申请时间</div>
+                            <div>{detailValue?.applicationTime ? dayjs(detailValue?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
+                        </div>
+                    </div>
+                </div>
+                <TitleBar label={'项目信息'}></TitleBar>
+                <div style={{ margin: '0 16px' }}>
+                    {projectInfo(projectDetail, dict)}
+                    <Descriptions column={3} colon={false}>
+                        <Descriptions.Item
+                            styles={{
+                                label: {
+                                    color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 130
+                                }
+                            }}
+                            label={'工程详细说明:'}
+                        >
+                            {detailValue?.engineeringDescription ?? '--'}
+                        </Descriptions.Item>
+                    </Descriptions>
+                </div>
+
+                <TitleBar label={'咨询信息'} className="mt-64"></TitleBar>
+                <div className={modules['card']}>
+                    <TitleBar label={'产品信息'}></TitleBar>
+                    <Descriptions column={3}>
+                        {/* {cateOptions && DescripItem('产品系列', <>{searchTreeById({id: 1, children: cateOptions}, detailValue.categoryId)?.name}</>)} */}
+                        {/* {DescripItem('产品系列', <>{detailValue?.categoryId}</>)} */}
+                        {DescripItem('产品系列', <>{detailValue?.technologyItemDTOS?.[0]?.categoryName ? detailValue?.technologyItemDTOS?.[0]?.categoryName : '/'}</>)}
+
+                        {DescripItem('产品机型', <>{detailValue?.technologyItemDTOS?.[0]?.model ? detailValue?.technologyItemDTOS?.[0]?.model : '/'}</>)}
+                    </Descriptions>
+                    <TitleBar label={'咨询内容'}></TitleBar>
+                    <Descriptions column={3}>
+                        {DescripItem('选型需求', <>{detailValue?.technologyItemDTOS?.[0]?.selectionRequirement}</>)}
+                    </Descriptions>
+                    <Descriptions column={3}>
+                        {DescripItem('附件', <div>{detailValue?.technologyItemDTOS?.[0]?.file ? getShowByValue(detailValue?.technologyItemDTOS?.[0]?.file) : '--'}</div>)}
+                    </Descriptions>
+                    <Descriptions column={3}>
+                        {
+                            detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo === true && DescripItem('同时咨询', <>核价信息</>)
+                        }
+                    </Descriptions>
+                    {/* 以下内容完结了才会展示 */}
+
+                    {
+                        // 已完结才能看答复内容
+                        detailValue?.technologyReply && detailValue?.status === 90 &&
+                        <div>
+                            <TitleBar label={'答复内容'}></TitleBar>
+                            <FormDetail columns={productModelColumns(
+                                // selectionReport
+                                {
+                                    productType: { check: true, edit: true }, //产品类型
+                                    referenceModel: { check: true, edit: true }, //参考型号
+                                    referenceModelMaterialCode: { check: true, edit: true }, //参考型号物料编码
+                                    applicationModel: { check: true, edit: true }, //申请型号
+                                    series: { check: true, edit: true }, //产品系列
+                                    selectionReport: { check: true, edit: true }, //选型报告/参数表文件
+                                    instruction: { check: true, edit: true }, // 说明
+                                    deliveryCycle: { check: true, edit: true }, // 交货周期日
+                                    financialQuotation: { check: true, edit: true } //财务报价
+                                }, dict
+                            )} datas={detailValue?.technologyReply}></FormDetail>
+                            {
+                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && <div style={{ display: 'flex' }}>
+                                    <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999' }}>核价物料信息：</div>
+                                    <Table
+                                        style={{ maxWidth: 'calc(100% - 140px)' }}
+                                        columns={pricingRepliesColumns(dict)}
+                                        rowKey={(record: any) => record.id}
+                                        dataSource={detailValue?.pricingReplies}
+                                        pagination={false}
+                                    ></Table>
+                                </div>
+                            }
+
+                        </div>}
+                </div>
+                {
+                    dataSource && dataSource?.length > 0 &&
+                    <div className="mt-64">
+                        <TitleBar label={'答复进度'}></TitleBar>
+                        <Table
+                            rowKey={'id'}
+                            pagination={false}
+                            columns={tabColumns}
+                            dataSource={dataSource}
+                        />
+                    </div>
+                }
+                <Template open={showApprovalTable}>
+                    <div className="mt-64">
+                        <TitleBar label="审批记录" />
+                        <Table
+                            rowKey={'id'}
+                            pagination={false}
+                            columns={approvalColumns}
+                            dataSource={approvalList}
+                        />
+                    </div>
+                </Template>
+                {/* <Template open={true}> */}
+                {/* <div className="mt-64">
+                        <TitleBar label="审批记录" />
+                        <Table
+                            pagination={false}
+                            columns={orderDeliveryApprovalColumns}
+                            dataSource={[]}
+                        />
+                    </div> */}
+                {/* </Template> */}
+            </div>
+        </DrawerView>
+    )
+}

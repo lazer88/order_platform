@@ -1,0 +1,50 @@
+.submit-bottom {
+    .form {
+		:global {
+			.ant-form-item {
+				margin-bottom: 0;
+			}
+		}
+	}
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #edecf1;
+    .submit-content {
+        justify-content: space-between;
+        display: flex;
+        align-items: baseline;
+        width: 100%;
+        .price-layout {
+            min-width: 600px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            justify-content: end;
+            margin-right: 32px;
+            .num {
+                color: #503fa6;
+                font-weight: 700;
+            }
+            .price {
+                margin-left: 64px;
+                display: flex;
+                align-items: baseline;
+                flex-direction: column;
+                .tip {
+                    color: #ff0000;
+                    top: 30px;
+                    right: 256px;
+                }
+                .money {
+                    color: #f1761c;
+                    font-weight: 600;
+                    font-size: 20px;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,59 @@
+import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
+import React, { useMemo, useRef } from 'react'
+import * as standard from './config'
+import { useSetState } from 'ahooks'
+import { State } from './interface'
+import { Tabs } from 'antd'
+import { getBtnJurisdiction, ReactBus } from '@/utils'
+import { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION } from './config'
+import ProductTask from './produceTask'
+import NoPermission from '@/components/no-permission'
+import Maintenance from './maintenance'
+import { useLocation } from 'react-router-dom'
+interface HistoryState {
+    tabKey: string
+    id?: number
+}
+export default function index() {
+    const standardRef = useRef<TableRefProps>(null)
+    const [state, setState] = useSetState<Partial<State>>({})
+    const { state: HistoryState } = useLocation() as { state: HistoryState | null }
+
+    const batchSubmit = () => {
+        console.log('批量提交');
+
+    }
+    const busTabs = useMemo(() => {
+        return [
+            ...(getBtnJurisdiction(PRODUCE_TASK_PERMISSION.PRODUCETASK)
+                ? [
+                    {
+                        label: '生产任务',
+                        key: 'productTask',
+                        children: <ProductTask />
+                    }
+                ]
+                : []),
+            ...(getBtnJurisdiction(MAINTENANCE_PERMISSION.MAINTENANCE)
+                ? [
+                    {
+                        label: '返包维护',
+                        key: 'maintenance',
+                        children: <Maintenance />
+                    }
+                ]
+                : [])
+        ]
+    }, [])
+    return (
+        busTabs?.length ?
+            <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+                console.log(e, HistoryState);
+                ReactBus.$emit('update-sub-menu', {
+                    ...HistoryState,
+                    tabKey: e
+                })
+            }
+            } ></Tabs> : <NoPermission></NoPermission>
+    )
+}

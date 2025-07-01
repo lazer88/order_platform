@@ -1,0 +1,67 @@
+.descriptions {
+	:global {
+		.ant-col {
+			display: flex;
+			flex-wrap: wrap;
+			margin-bottom: 16px;
+			line-height: 32px;
+			.descriptions-label {
+				position: relative;
+				padding-right: 14px;
+				text-align: right;
+				color: $color-grey;
+				&::after {
+					content: ':';
+					position: absolute;
+					right: 8px;
+					top: 0;
+				}
+			}
+		}
+	}
+	.price {
+		color: $color-warning;
+	}
+	.file {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		height: 24px;
+		margin: 4px 0;
+		line-height: 24px;
+		color: $color-link;
+		:global {
+			.file-content {
+				flex: auto;
+				width: 0;
+			}
+			.file-tag {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+				padding: 0 8px;
+				border-radius: 6px;
+				background-color: $color-primary-active;
+				.file-name {
+					display: block;
+					max-width: 100%;
+					height: 24px;
+					user-select: none;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+					overflow: hidden;
+				}
+				.anticon {
+					cursor: pointer;
+				}
+			}
+			.ant-popover {
+				.file-tag + .file-tag {
+					margin-top: 8px;
+				}
+			}
+		}
+	}
+}

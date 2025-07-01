@@ -1,0 +1,25 @@
+.product-auth {
+    padding-right: 4px;
+}
+
+.span::after {
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    line-height: 1;
+    content: '*';
+}
+
+.table-global {
+    :global {
+        .ant-input-group-addon {
+            border: none;
+            background-color: transparent;
+            padding: 0 8px;
+            color: #000000d9;
+        }
+
+    }
+}

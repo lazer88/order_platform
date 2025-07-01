@@ -1,0 +1,91 @@
+[
+	{
+		"position": {
+			"x": 150,
+			"y": 0
+		},
+		"label": "接单审核",
+		"shape": "activity",
+		"id": "bf7d960c-c2a7-4418-b5a7-122525b42d7b",
+		"data": {
+			"code": "takeOrderApproval"
+		}
+	},
+	{
+		"position": {
+			"x": 300,
+			"y": 0
+		},
+		"label": "支付",
+		"shape": "activity",
+		"id": "d192c950-51fb-49a0-8ca6-ede691350795",
+		"data": {
+			"code": "pay"
+		}
+	},
+	{
+		"position": {
+			"x": 450,
+			"y": 0
+		},
+		"label": "发货",
+		"shape": "activity",
+		"id": "5157989e-41bb-4ecd-b206-6a20dd62c64a",
+		"data": {
+			"code": "delivery"
+		}
+	},
+	{
+		"position": {
+			"x": 600,
+			"y": 0
+		},
+		"label": "收货",
+		"attrs": {
+			"body": {
+				"strokeWidth": 4
+			}
+		},
+		"shape": "event",
+		"id": "9866e3a5-edbf-412b-bcf4-f9dbb834382e",
+		"data": {
+			"code": "receive"
+		}
+	},
+	{
+		"position": {
+			"x": 0,
+			"y": 0
+		},
+		"label": "发起订单",
+		"shape": "event",
+		"id": "d9b14158-c642-4035-bce6-dbe88f5ef45b",
+		"data": {
+			"code": "start"
+		}
+	},
+	{
+		"shape": "bpmn-edge",
+		"id": "9c103f50-8d1d-4fee-a8af-98d386b973bb",
+		"source": "d9b14158-c642-4035-bce6-dbe88f5ef45b",
+		"target": "bf7d960c-c2a7-4418-b5a7-122525b42d7b"
+	},
+	{
+		"shape": "bpmn-edge",
+		"id": "1c2b200b-ce32-444b-9079-26c188be1d54",
+		"source": "bf7d960c-c2a7-4418-b5a7-122525b42d7b",
+		"target": "d192c950-51fb-49a0-8ca6-ede691350795"
+	},
+	{
+		"shape": "bpmn-edge",
+		"id": "df897ce0-da6b-41bd-bdd1-83f9f8f7457e",
+		"source": "d192c950-51fb-49a0-8ca6-ede691350795",
+		"target": "5157989e-41bb-4ecd-b206-6a20dd62c64a"
+	},
+	{
+		"shape": "bpmn-edge",
+		"id": "0cac78e7-e4e0-4ce4-bd40-1bcfb0b2cdd0",
+		"source": "5157989e-41bb-4ecd-b206-6a20dd62c64a",
+		"target": "9866e3a5-edbf-412b-bcf4-f9dbb834382e"
+	}
+]

@@ -1,0 +1,30 @@
+@use "sass:color";
+
+$color-primary: #503fa6;
+$color-primary-bg: #edebf6;
+$color-primary-active: color.scale($color-primary-bg, $lightness: 5%);
+$color-primary-bg-active: color.scale($color-primary-bg, $lightness: 3%);
+$color-link: $color-primary;
+$color-link-hover: color.scale($color-primary, $lightness: 20%);
+$color-success: #45af2e;
+$color-warning: #f5a623;
+$color-text-label: #9d9d9d;
+$color-error: #f03c3c;
+$color-border: #d9d9d9;
+$color-grey: #9d9d9d;
+$color-border-secondary: #f0f0f0;
+$space-size: 16px;
+$border-radius: 8px;
+$scrollbar-width: 8px;
+$scrollbar-color: #c7c7c7;
+$spacing-lg: 16px;
+$spacing-sm: 8px;
+$container-width: 1300px + 32px;
+
+@mixin container {
+	width: $container-width;
+	max-width: 100%;
+	height: 100%;
+	padding: 0 16px;
+	margin: 0 auto;
+}

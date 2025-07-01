@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react'
+import { useSetState } from 'ahooks'
+import { DownloadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { FormDatas, FormDatasColumns } from '../common'
+import { getOrderLinkOppty, downloadOrderLinkOpptyFile } from '@/api/order/detail'
+import { downLoadFileFromID, downloadFileFromUrl, showFileStringByLength, showStringByLength } from '@/utils/common'
+import NoData from '@/components/no-data'
+import { useBoolean } from '@/hooks'
+import { Spin, Tooltip, Typography } from 'antd'
+import PrintModal from '../print-modal'
+
+type props = {
+	id: number
+	detail: any
+}
+export default function index(props: props) {
+	const { id, detail } = props
+	console.log('detail', detail)
+
+	const [oppData, setOppData] = useSetState<any>({})
+	const [loading, onLoading] = useBoolean(false)
+	const [printVisible, setPrintVisible] = useState(false)
+
+	useEffect(() => {
+		if (id) {
+			init()
+		}
+	}, [id])
+	const init = () => {
+		onLoading.on()
+		getOrderLinkOppty(id)
+			.then((res: any) => {
+				const { code, data } = res
+				if (code === '00000') {
+					setOppData(data)
+					onLoading.off()
+				}
+			})
+			.finally(() => {
+				onLoading.off()
+			})
+	}
+	const getShowByValue = (value: string, fileType: string) => {
+		return value ? (
+			<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
+				{showFileStringByLength(value, 12)}
+				<span
+					style={{ marginLeft: ' 6px', color: '#503fa6' }}
+					onClick={() =>
+						downLoadFileFromID(
+							{ fileName: value, fileType, orderId: props?.id },
+							value,
+							downloadOrderLinkOpptyFile
+						)
+					}
+				>
+					<DownloadOutlined />
+				</span>
+			</span>
+		) : (
+			'/'
+		)
+	}
+	const oppColumns: FormDatasColumns = [
+		{
+			value: 'opptyInfoName',
+			label: '关联商机：',
+			span: 12,
+			render: (value: string) => {
+				return showStringByLength(value, 12)
+			}
+		},
+		{
+			value: 'projectCode',
+			label: '项目编号：',
+			span: 12,
+			render: (value: string) => {
+				return <span>{value}</span>
+			}
+		},
+		{
+			value: 'isBidding',
+			label: '是否需要招投标：',
+			span: 12,
+			render: (value: boolean) => {
+				return <span>{value ? '是' : '否'}</span>
+			}
+		},
+		...(oppData?.isBidding && (detail?.orderType == 2 || detail?.orderType == 4)
+			? [
+				{
+					value: 'biddingFile',
+					label: '解读函：',
+					span: 12,
+					render: (value: string) => getShowByValue(value, 'bidding_file')
+				}
+			]
+			: []),
+		...(detail?.orderType == 2 || detail?.orderType == 4
+			? [
+				{
+					value: 'nonStandardFile',
+					label: '非标说明函：',
+					span: 12,
+					render: (value: string) => getShowByValue(value, 'non_standard_file')
+				},
+				{
+					value: 'selectionReport',
+					label: '选型报告：',
+					span: 12,
+					render: (value: string) => getShowByValue(value, 'selection_report')
+				},
+				{
+					value: 'drawingFile',
+					label: '图纸：',
+					span: 12,
+					render: (value: string) => getShowByValue(value, 'drawing_file')
+				},
+
+				{
+					value: 'isFactoryTestReport',
+					label: '出厂检测报告：',
+					span: 12,
+					render: (value: boolean) => {
+						return <span>{value ? '需要' : '不需要'}</span>
+					}
+				}
+			]
+			: []),
+		...(oppData?.isFactoryTestReport && (detail?.orderType == 2 || detail?.orderType == 4)
+			? [
+				{
+					value: 'reportContentSpecialRequest',
+					label: '报告内容特殊要求：',
+					span: 12,
+					render: (value: string) => getShowByValue(value, 'report_content_special_request')
+				}
+			]
+			: []),
+		// ...(detail?.orderType == 4
+		// 	? [
+		// 		{
+		// 			value: 'orderProxyContractFile',
+		// 			label: '订单代合同文件：',
+		// 			span: 8,
+		// 			render: (value: string) => !value ? <Tooltip
+		// 				placement="topLeft"
+		// 				title={'点击查看可预览和保存成pdf文件'}
+		// 				color="#fff"
+		// 				styles={{
+                            //     body: { color: '#333' }
+                            // }}
+		// 			>
+		// 				<Typography.Link
+		// 					onClick={() => {
+		// 						setPrintVisible(true)
+		// 					}}
+		// 				>
+		// 					<span style={{ marginRight: ' 6px' }}>
+		// 						<QuestionCircleOutlined />
+		// 					</span>
+		// 					点击查看
+		// 				</Typography.Link>
+		// 			</Tooltip> : <>/</>
+		// 		}
+		// 	]
+		// 	: [])
+		...(detail?.orderType == 4
+			? [
+					{
+						value: 'equipmentDeliveryAddress',
+						label: '设备运达地点：',
+						span: 12,
+						render: (value: any) => {
+							return (
+								<>
+									{value?.provinceName}
+									{value?.cityName}
+									{value?.areaName}
+									{value?.townName}
+									{value?.detailedAddress}
+								</>
+							)
+						}
+					}
+			  ]
+			: [])
+
+	]
+	return (
+		<>
+			{loading ? (
+				<div style={{ width: '100%', textAlign: 'center', marginTop: '80px' }}>
+					<Spin size="large" />
+				</div>
+			) : oppData?.id ? (
+				<div>
+					<FormDatas columns={oppColumns} datas={oppData} />
+					{printVisible && <PrintModal visible={printVisible} orderId={id} onClose={() => setPrintVisible(false)} />}
+				</div>
+			) : (
+				<NoData style={{ height: '500px' }}></NoData>
+			)}
+
+		</>
+	)
+}

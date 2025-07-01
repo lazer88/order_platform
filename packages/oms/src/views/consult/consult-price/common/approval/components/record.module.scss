@@ -1,0 +1,111 @@
+.record {
+    background:#edebf6;
+    border-radius: 8px;
+    padding: 16px 16px 8px 18px;
+    display: flex;
+    color: #666;
+    margin-bottom: 16px;
+    font-size: 14px;
+    &-item {
+        display: flex;
+
+        &::not(::first-of-type) {
+            margin-left: 40px;
+        }
+
+        &-danger {
+            .line {
+                background-color: #F03C3C;
+            }
+            .record-title {
+                color: #F03C3C;
+            }
+        }
+        &-gray {
+            display: flex;
+            .line {
+                background-color: #bcbcbc;
+            }
+        }
+        &-active {
+            .record-title {
+                color: #333333;
+            }
+            .status {
+                &::after {
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: rgba(115, 87, 255, 0.2);
+                    left: -3px;
+                    border: none;
+                    top: -3px;
+                }
+                }
+            }
+        }
+    &-title {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+}
+.line {
+    width: 32px;
+    height: 1.5px;
+    background: #503fa6;
+    margin: 10px 8px;
+}
+.status {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #503fa6;
+    margin-right: 6px;
+    margin-top: 5px;
+    position: relative;
+    &-gray {
+        background: #bcbcbc;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 6px;
+        margin-top: 5px;
+        
+    }
+    &::after {
+        content: '';
+        display: inline-block;
+        width: 5px;
+        height: 9px;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(40deg);
+        position: absolute;
+        left: 4px;
+    }
+    &-danger {
+        background-color: #F03C3C;
+        position: relative; 
+
+        &::before,
+        &::after{
+            content: "";
+            position: absolute;
+            height: 12px;
+            width: 1.5px;
+            top: 0px;
+            right: 7px;
+            background: #fff;
+            border: none;
+        }
+        &::before{
+        transform: rotate(45deg);  /*进行旋转*/
+        }
+        &::after{
+        transform: rotate(-45deg);
+        }
+    }
+}
+.status-danger {
+    background-color: #F03C3C;
+}

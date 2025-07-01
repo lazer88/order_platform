@@ -1,0 +1,144 @@
+import { CheckOutlined, CloseOutlined, DownOutlined, RightOutlined, UpOutlined } from '@ant-design/icons'
+import { Descriptions, Modal, Table, Tooltip } from 'antd'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import modules from './index.module.scss'
+import TitleBar from '@/components/title-bar'
+import OverLine from '@/components/overLine'
+import { useBoolean } from '@/hooks'
+import Timeline from './timeline'
+import { getSendOrderLogisticsList } from '@/api/order-mangement/delivery/index'
+import { getShowByValue } from '@/views/consult/technical/product-selection/config'
+import LogisticsModal from './modal'
+
+type TTable = {
+	commodityModel: string
+	commodityQty: number
+}
+type TList = {
+	carrierName?: string
+	commodityModelList?: string[]
+	nodeName?: string
+	waybillNum?: number
+	allQty?: number
+}
+type props = {
+	trendData: any
+	detail: any
+	listType?: 'secondDelivery'
+}
+export default function index(props: props) {
+	const { trendData, detail } = props
+	const isSecondDelivery = useMemo(() => {
+		return props?.listType === 'secondDelivery'
+	}, [props?.listType])
+	const [expand, setExpand] = useBoolean(false)
+	const [open, setOpen] = useBoolean(false)
+	const [list, setList] = useState<TList[]>([])
+	const [logisticsArr, setLogisticsArr] = useState([])
+	const [currentItem, setCurrentItem] = useState<TList>()
+
+
+	useEffect(() => {
+		if (detail?.code) {
+			getList()
+		}
+	}, [detail])
+
+	// 获取列表
+	const getList = async () => {
+		let res: any = await getSendOrderLogisticsList({ orderDeliveryInfoCode: detail?.code ?? '' })
+		let data = res?.data?.map((v: TList) => {
+			v.allQty = v?.commodityModelList?.length
+			v.commodityModelList = Array.from(new Set(v?.commodityModelList ?? []))
+			return v
+		})
+		setList(data)
+	}
+
+
+	return (
+		<div className={modules.record}>
+			{/* 满足两个条件：1.发货单状态 = 已完成 2、发货单关联的订单类型 = 二类订单 */}
+			{detail?.deliveryStatus === 17 && isSecondDelivery && (
+				<div>
+					<TitleBar label={<span style={{ fontWeight: 600 }}>收货信息</span>}></TitleBar>
+					<Descriptions>
+						<Descriptions.Item
+							styles={{
+                                label: {
+                                    // color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 120
+                                }
+							}}
+							label={'收货确认函'}
+						>
+							{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
+							{detail?.receiptConfirmationFile ? getShowByValue(detail?.receiptConfirmationFile) : '--'}
+						</Descriptions.Item>
+					</Descriptions>
+				</div>
+			)}
+			<div style={{ position: 'relative' }}>
+				<TitleBar label={<span style={{ fontWeight: 600 }}>物流轨迹</span>}></TitleBar>
+				<div className={modules.open} onClick={expand ? setExpand.off : setExpand.on}>
+					{expand ? '收起' : '展开'}（{list?.length}） {expand ? <UpOutlined /> : <DownOutlined />}{' '}
+				</div>
+				<div className={`${modules.box} ${expand ? modules.active : ''}`}>
+					{list?.map((item, index) => (
+						<div
+							className={modules.item}
+							onClick={() => {
+								setCurrentItem(item)
+								setOpen.on()
+							}}
+							key={index}
+						>
+							<p>发运单：</p>
+							<div className={modules['item-head']}>
+								<OverLine overLine={1}>{item?.waybillNum?.toString()}</OverLine>
+								<i style={{ marginLeft: '8px' }}>
+									{item?.nodeName && item?.nodeName.length > 6 ? (
+										<Tooltip
+											placement="topLeft"
+											title={item?.nodeName ?? ''}
+											color="#fff"
+											styles={{ body: { color: '#333' } }}
+										>
+											<i>{item?.nodeName?.slice(0, 6)}...</i>
+										</Tooltip>
+									) : (
+										item?.nodeName ?? ''
+									)}
+									<RightOutlined style={{ color: '#fff', lineHeight: '20px', fontSize: '12px' }} />
+								</i>
+							</div>
+							<div className={modules['item-body']}>
+								<div className={modules['item-body-left']}>
+									<span>型号：</span>
+									<div>
+										<OverLine overLine={1}>{item?.commodityModelList?.join('/')}</OverLine>
+									</div>
+								</div>
+								<span className={modules['item-body-right']}>
+									共<i>{item?.commodityModelList?.length}</i>个型号
+									<RightOutlined style={{ color: '#333', lineHeight: '20px', fontSize: '12px' }} />
+								</span>
+							</div>
+							{/* <div className={modules['item-foot']}>
+							<span>总数量：</span>
+							<i>{item?.allQty}</i>
+						</div> */}
+						</div>
+					))}
+				</div>
+			</div>
+
+			<TitleBar label={<span style={{ fontWeight: 600 }}>发货单轨迹</span>}></TitleBar>
+			<div className={modules.body}>
+				<Timeline trendData={trendData}></Timeline>
+			</div>
+			{open && <LogisticsModal item={currentItem} open={open} onClose={() => setOpen.off()} />}
+		</div>
+	)
+}

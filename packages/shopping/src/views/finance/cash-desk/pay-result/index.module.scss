@@ -1,0 +1,31 @@
+.pay-result {
+    width: 960px;
+    margin: auto;
+    .result-msg{
+        font-size: 16px;
+        color: #333;
+        font-weight: bold;
+    }
+    .order {
+        width: 360px;
+        padding: 32px;
+        background: linear-gradient(180deg, #fef6f0 0%, rgba(241, 118, 28, 0.00) 100%);
+        border-radius: 8px;
+
+        &-item {
+            line-height: 22px;
+            font-size: 16px;
+            display: flex;
+            align-items: baseline;
+
+            .money {
+                font-size: 24px;
+                color: #F1761C;
+            }
+
+            i {
+                font-style: inherit;
+            }
+        }
+    }
+}

@@ -1,0 +1,342 @@
+import { useState, useEffect, ReactNode } from 'react'
+import { Typography, Table, Form, Tooltip } from 'antd'
+import { useSetState, useResetState } from 'ahooks'
+import TitleBar from '@/components/title-bar'
+import { editOrderGoods, getCustomizedByOrderLineId, pageList } from '@/api/order/detail'
+import { ColumnsType } from 'antd/es/table'
+import { getDictDetails, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils/common'
+import CustomerAdd from '@/components/customer-add'
+import { useBoolean } from '@/hooks'
+import CustomizedModal from '@/views/order-center/order/components/customized-modal'
+import { customizedObj } from '@/views/order-center/order/create/interface'
+import { ObjectStructure } from '@/utils/dict.handler'
+import modules from './index.module.scss'
+import { beautySpecification } from '../../const'
+import TableConfig from '@/components/table-config'
+
+type Data = {
+	loading: boolean
+	data: any[]
+	total: number
+}
+type State = {
+	commodityModel: string
+	commodityCode: string
+}
+
+type props = {
+	id: number
+	detail: any
+}
+
+const dict = await getDictDetails(
+	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
+	false,
+	ObjectStructure
+)
+
+export default function index(props: props) {
+	const { id, detail } = props
+	const [form] = Form.useForm()
+	const [edit, setEdit] = useState(false)
+	const [delIds, setDelIds] = useState<number[]>([])
+	const [open, onOpen] = useBoolean(false)
+	const [showColumn, onShowColumn] = useBoolean(false)
+	const [state, setState] = useResetState<customizedObj>(undefined)
+
+	const [params, setParams, resetParams] = useResetState({
+		page: 1,
+		size: 10
+	})
+	const [tableData, setTableData] = useSetState<Data>({
+		loading: false,
+		data: [],
+		total: 0
+	})
+
+	useEffect(() => {
+		setEdit(false)
+		form.resetFields()
+	}, [])
+	useEffect(() => {
+		if (id) {
+			init()
+		}
+	}, [params, id])
+
+	const init = () => {
+		setTableData({
+			loading: true
+		})
+		const obj = {
+			orderInfoId: id,
+			...params
+		}
+		pageList(obj)
+			.then((res: any) => {
+				const { code, data } = res
+				const { records, total } = data
+				if (code === '00000') {
+					setTableData({
+						loading: false,
+						data: records,
+						total
+					})
+					let show = records?.some((i: any) => i.isCustomize == 1)
+					show && detail.orderType !== 4 ? onShowColumn.on() : onShowColumn.off()
+				}
+			})
+			.finally(() => {
+				setTableData({
+					loading: false
+				})
+			})
+	}
+
+	const openModal = async (record: any) => {
+		// if(detail?.)
+		let res: any = await getCustomizedByOrderLineId(record.id)
+		if (res.code == '00000') {
+			let { data } = res
+			let obj = {
+				commodityModel: record.commodityModel,
+				commodityCode: record.commodityCode,
+				infoVO: data?.orderInfoLineCustomizedItemDTOS,
+				relatedFileList: data?.orderInfoLineCustomizedFileDTOS?.map((v: { fileName: string }) => ({
+					...v,
+					name: v.fileName
+				})),
+				isUserCustomization: data?.orderInfoLineCustomizedDTO?.isUserCustomization, // 是否用户自定义1是0否
+				userCustomizationContent: data?.orderInfoLineCustomizedDTO?.userCustomizationContent // 用户自定义内容
+			}
+			setState(obj)
+			onOpen.on()
+		}
+		// setState({
+		// 	commodityId: record.id,
+		// 	commodityModel: record.commodityModel,
+		// 	commodityCode: record.commodityCode
+		// })
+		// onOpen.on()
+	}
+
+	const columns: ColumnsType<any> = [
+		{
+			title: '序号',
+			dataIndex: 'id',
+			align: 'center',
+			width: 80,
+			fixed: 'left',
+			render: (text: string, record: any, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '操作',
+			dataIndex: 'operation',
+			width: 100,
+			fixed: 'left',
+			render: (text: string, record: any, index: number) => (
+				<>
+					{/* <Typography.Link style={{ marginLeft: 8 }}>关联申请单</Typography.Link> */}
+					{record?.isCustomize == 1 && detail.orderType !== 4 ? (
+						<Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>
+					) : (
+						'--'
+					)}
+				</>
+			)
+		},
+		{
+			title: '商品型号',
+			dataIndex: 'commodityModel'
+		},
+		{
+			title: '商品编码',
+			dataIndex: 'commodityCode'
+		},
+		{
+			title: '规格',
+			dataIndex: 'commoditySpecifications',
+			render: (text: string, record: any) => (
+				<>
+					{text ? (
+						<span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span>
+					) : (
+						'--'
+					)}
+				</>
+			)
+		},
+		{
+			title: '生产用编码',
+			dataIndex: 'productionCode',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		...(detail?.orderType == 2
+			? [
+				{
+					title: '是否标品',
+					dataIndex: 'attribute',
+					render: (text: number, record: any) => (
+						<span
+							style={{
+								color: text && text == 2 ? '#F1761C' : '#503FA6',
+								fontWeight: 600
+							}}
+						>
+							{text && dict?.commodity_attribute[text + '']}
+						</span>
+					)
+				}
+			]
+			: []),
+		{
+			title: '下单数量',
+			align: 'right',
+			dataIndex: 'commodityTotalQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			title: '已取消数量',
+			align: 'right',
+			dataIndex: 'canceledQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			title: '价格(元)',
+			align: 'right',
+			dataIndex: 'commodityPrice',
+			render: (text: number | null, record: any) => {
+				let { refundedSupplemented, isEstimatedPrice, estimatedPrice } = record
+				const config: Record<string, boolean> = {
+					1: refundedSupplemented,
+					2: isEstimatedPrice
+				}
+				const values: Record<string, ReactNode> = {
+					1: (
+						<span className={modules.nature2}>
+							<Tooltip title={`预估价：￥${estimatedPrice ? toPrice(estimatedPrice) : ''}`}>
+								已退补
+							</Tooltip>
+						</span>
+					),
+					2: <span className={modules.nature}>预估</span>
+				}
+				return (
+					<div>
+						{Object.keys(config)
+							.map(key => config[key] && values[key])
+							.find(e => e) ?? ''}
+						<span style={{ color: '#F1761C' }}>
+							{record?.noNeedToPayed && !(detail?.orderType == 4) ? '--' : text ? toPrice(+text) : '￥--.--'}
+						</span>
+					</div>
+				)
+			}
+		},
+		{
+			title: '价格类型',
+			dataIndex: 'commodityPriceType',
+			render: (text: string, record: any) => (
+				<>
+					{record.noNeedToPayed && !(detail?.orderType == 4) ? (
+						'--'
+					) : (
+						<>
+							{record?.sceneType && record?.priceApplicationPriceCode ? (
+								<span>
+									{dict?.finance_price_application_scene_type[record?.sceneType]}
+									申请单({record?.priceApplicationPriceCode})
+								</span>
+							) : (
+								<>
+									{record?.commodityPriceType == 1 ? (
+										<span>{dict?.commodity_price_type[record?.commodityPriceType]}</span>
+									) : (
+										<span>
+											{dict?.commodity_price_type[record?.specifiedPriceType]}(
+											{showStringByLength(record?.specifiedPriceName, 6)})
+										</span>
+									)}
+								</>
+							)}
+						</>
+					)}
+				</>
+			)
+		},
+		{
+			title: '供货期(天)',
+			dataIndex: 'deliveryPeriod',
+			align: 'right',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		...(detail?.orderType == 2
+			? [
+				{
+					title: '特殊咨询单号',
+					dataIndex: 'specialInquiryNumber',
+					render: (text: number, record: any) => <>{text || '-'}</>
+				}
+			]
+			: []),
+		{
+			title: '备注',
+			dataIndex: 'notes',
+			render: (text: string, record: any) => <>{text ? text : '--'}</>
+		}
+	]
+	const pageChangeHandler = (page: number, pageSize: number) => {
+		setParams((res: any) => ({
+			...res,
+			page
+		}))
+	}
+	const sizeChangeHandle = (current: number, size: number) => {
+		setParams((res: any) => ({
+			...res,
+			page: current,
+			size
+		}))
+	}
+	return (
+		<>
+			{/* <TitleBar label="商品明细" /> */}
+			<Form form={form} component={false}>
+				<TableConfig
+					tableId={detail?.orderType + 'orderDetailCommodityDetail'}
+					columns={showColumn ? columns : columns.filter((i: any) => i.dataIndex != 'operation')}
+					rowKey={record => record.id}
+					dataSource={tableData.data}
+					loading={tableData.loading}
+					pagination={{
+						disabled: edit,
+						showQuickJumper: true,
+						showSizeChanger: true,
+						pageSize: params.size,
+						current: params.page,
+						total: tableData.total,
+						showTotal: () => `共 ${tableData.total} 条记录`,
+						pageSizeOptions: [10, 20, 30, 50, 100],
+						onShowSizeChange: sizeChangeHandle,
+						onChange: pageChangeHandler
+					}}
+				/>
+			</Form>
+			{/* <CustomerAdd
+				open={open}
+				disable={true}
+				commodityId={state.commodityId}
+				commodityModel={state.commodityModel}
+				commodityCode={state.commodityCode}
+				onClose={() => onOpen.off()}
+			></CustomerAdd> */}
+			<CustomizedModal
+				customizedDetail={state}
+				open={open}
+				onCancel={onOpen.off}
+				onOk={onOpen.off}
+				closeButtonProps={{ show: false }}
+			></CustomizedModal>
+		</>
+	)
+}

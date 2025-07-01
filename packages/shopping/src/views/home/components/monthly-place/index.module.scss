@@ -1,0 +1,56 @@
+.montyly_place {
+	width: 100%;
+	min-height: 78px;
+	background-color: white;
+	// position: sticky;
+	// left: 0;
+	// top: 60px;
+	transition: box-shadow 300ms;
+	z-index: 998;
+
+	:global {
+		.top {
+			display: flex;
+			justify-content: space-between;
+
+			.item {
+				width: 641px;
+				font-size: 12px;
+				padding: 8px 0 0 8px;
+				display: flex;
+				border-radius: 8px;
+				margin-bottom: 4px;
+
+				.txt {
+					margin-left: 4px;
+
+				}
+			}
+
+			.left {
+				color: #F1761C;
+				background-color: #fef1e8;
+			}
+
+			.right {
+				color: #F03C3C;
+				background-color: #fdebeb;
+			}
+		}
+
+		.bot {
+			display: flex;
+			justify-content: space-between;
+		}
+		.ant-form-item{
+			margin-bottom: 16px;
+		}
+		.ant-pagination-options{
+			.ant-pagination-options-size-changer{
+				width: 100px;
+			}
+
+		}
+	}
+
+}

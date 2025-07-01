@@ -1,0 +1,109 @@
+.tabs {
+	:global {
+		.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn,
+		.ant-tabs-tab .ant-tabs-tab-btn:hover {
+			.ant-badge {
+				color: $color-primary;
+			}
+			.approval-top-title {
+				color: $color-primary;
+				.anticon {
+					background-color: $color-primary-bg;
+					color: $color-primary;
+				}
+			}
+		}
+		.approval-top-title {
+			text-align: center;
+			color: #999;
+			transition: color 300ms;
+			.anticon {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 36px;
+				height: 36px;
+				margin: 0 auto 10px;
+				border-radius: 50%;
+				background-color: #d9d9d9;
+				font-size: 18px;
+				color: white;
+				transition: all 300ms;
+			}
+			& + .nav-item {
+				margin-top: 32px;
+			}
+		}
+		.ant-form-inline {
+			.ant-form-item {
+				margin-right: 0;
+				& + .ant-form-item {
+					margin-left: 16px;
+				}
+			}
+			.ant-form-item-with-help {
+				margin-bottom: auto;
+			}
+		}
+		.ant-table-wrapper {
+			.ant-table {
+				min-height: calc(var(--content-scroll-height) - 154px);
+				transition: min-height 300ms;
+				.ant-table-body {
+					max-height: calc(var(--content-scroll-height) - 199px) !important;
+				}
+			}
+		}
+		.ant-tabs-content:has(.ant-form-item-has-error) {
+			.ant-table-wrapper {
+				.ant-table {
+					min-height: calc(var(--content-scroll-height) - 160px);
+					.ant-table-body {
+						max-height: calc(var(--content-scroll-height) - 210px) !important;
+					}
+				}
+			}
+		}
+	}
+	.badge_title {
+		padding: 0 16px;
+	}
+	.form {
+		display: flex;
+		justify-content: space-between;
+		height: calc(32px + 16px);
+		transition: height 300ms;
+		&:has(:global .ant-form-item-has-error) {
+			height: calc(32px + 22px);
+		}
+		.status {
+			:global {
+				.ant-radio-button-wrapper {
+					padding: 2px 22px;
+					border-width: 0 !important;
+					color: #999999;
+					&::before {
+						display: none !important;
+					}
+					&:not(.ant-radio-button-wrapper-disabled) {
+						&.ant-radio-button-wrapper-checked,
+						&:hover {
+							background-color: $color-primary-bg;
+							color: $color-primary;
+						}
+					}
+					& + .ant-radio-button-wrapper {
+						margin-left: 6px;
+					}
+					&:focus-within {
+						box-shadow: none;
+					}
+				}
+			}
+		}
+	}
+	.actions {
+		display: flex;
+		gap: 8px;
+	}
+}

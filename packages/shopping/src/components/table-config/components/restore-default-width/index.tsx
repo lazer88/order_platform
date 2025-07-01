@@ -1,0 +1,24 @@
+import { Button, Popover } from 'antd'
+import { RedoOutlined } from '@ant-design/icons'
+import { ColumnType } from 'antd/es/table'
+import React, { useMemo } from 'react'
+
+interface FCP<RecordType extends object = any> {
+	value: number
+	originalWidth: ColumnType<RecordType>['width']
+	onChange: (value: ColumnType<RecordType>['width']) => void
+}
+
+const Index: React.FC<Partial<FCP>> = props => {
+	const type = useMemo(() => {
+		const { originalWidth } = props
+		return originalWidth ? `${originalWidth}px` : '自适应'
+	}, [props.originalWidth])
+	return (
+		<Popover content={`恢复默认值（${type}）`}>
+			<Button icon={<RedoOutlined />} onClick={() => props.onChange?.(props.originalWidth)} />
+		</Popover>
+	)
+}
+
+export default React.memo(Index)

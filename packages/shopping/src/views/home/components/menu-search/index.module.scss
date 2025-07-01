@@ -1,0 +1,31 @@
+.menu_search {
+	width: 100%;
+	min-height: 78px;
+	background-color: white;
+	position: sticky;
+	left: 0;
+	top: 60px;
+	transition: box-shadow 300ms;
+	z-index: 999;
+	:global {
+		.contenter {
+			display: flex;
+			.classification {
+				margin-top: 16px;
+				position: relative;
+				.ant-select {
+					width: 100%;
+					position: absolute;
+					left: 0;
+					top: 0;
+					opacity: 0;
+				}
+			}
+			.ant-tabs {
+				flex: auto;
+				width: 100%;
+				// margin-left: 32px;
+			}
+		}
+	}
+}

@@ -1,0 +1,91 @@
+.cash-desk {
+    min-height: 100%;
+    &-title{
+        height: 32px;
+        line-height: 32px;
+        padding: 0 16px;
+        color: #333;
+        font-size: 12px;
+        border-bottom: 1px solid $color-border;
+    }
+    .chooseBox {
+        margin: auto;
+        width: 960px;
+        padding: 32px;
+        background: linear-gradient(180deg, #f3e2d6 0%, rgba(241, 118, 28, 0.00) 100%);
+        border-radius: 8px;
+        margin-top: 32px;
+        >div{
+            font-size: 16px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 16px;
+            span{
+                color: #333;
+            }
+            i{
+                font-style: inherit;
+                color: #9D9D9D;
+            }
+        }
+    }
+
+    .pay {
+        border-top: 1px solid $color-border;
+        position: relative;
+        .handle {
+            margin: auto;
+            width: 960px;
+
+            >p {
+                margin-top: 20px;
+                color: #666;
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+
+            :global {
+                .ant-input {
+                    letter-spacing: 10px;
+                }
+            }
+
+        }
+        .giveUp{
+            position: absolute;
+            right: 0;
+            bottom: -32px;
+            color: $color-primary;
+        }
+    }
+
+    :global {
+        .pay-way {
+            width: 100%;
+
+            .ant-radio-wrapper {
+                width: 100%;
+                height: 64px;
+                border: 1px solid $color-border;
+                border-radius: 4px;
+                line-height: 64px;
+                padding: 0 16px;
+                border-radius: 5px;
+
+                >span:last-child {
+                    width: 100%;
+                }
+
+                .pay-item {
+                    display: flex;
+                    justify-content: space-between;
+                }
+            }
+
+            .ant-radio-wrapper-checked {
+                background-color: #edebf6;
+                border-color: #503FA6;
+            }
+        }
+    }
+}

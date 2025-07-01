@@ -1,0 +1,22 @@
+.invest-form {
+    margin-bottom: 16px;
+    :global {
+        .ant-form-item {
+            margin-bottom: 0;
+
+            .ant-form-item {
+                align-items: baseline;
+              
+            }
+        }
+    }
+}
+.handle-tool{
+    width: 100%;
+    height: auto;
+    border-top: 1px solid $color-border-secondary;
+    justify-content: center;
+    padding-top: 16px;
+    background-color: #fff;
+    z-index: 66;
+}

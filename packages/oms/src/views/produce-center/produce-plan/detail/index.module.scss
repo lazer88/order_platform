@@ -1,0 +1,63 @@
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .titleDom {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+
+        .title {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .status {
+            margin-left: 10px;
+            font-size: 12px;
+            padding: 0 8px;
+            height: 20px;
+            line-height: 20px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+    }
+
+}
+
+.desc {
+    display: flex;
+    align-items: center;
+    padding-bottom: 16px;
+
+    &-item {
+        width: 200px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        position: relative;
+
+        .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .value {
+            color: #333;
+            font-size: 16px;
+        }
+    }
+
+    .line::after {
+        content: '';
+        width: 1px;
+        background-color: #ECEBF0;
+        position: absolute;
+        height: 40px;
+        right: 0px;
+        top: 10px;
+    }
+}

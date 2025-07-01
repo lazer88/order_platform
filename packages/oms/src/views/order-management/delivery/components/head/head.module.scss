@@ -1,0 +1,89 @@
+.operation {
+    display: flex;
+    align-items: center;
+    margin-bottom: 22px;
+    justify-content: space-between;
+    min-width: 1000px;
+}
+
+.name {
+    font-size: 16px;
+    font-family: PingFang SC, PingFang SC-Regular;
+    font-weight: bold;
+    color: #000000;
+    margin-right: 5px;
+}
+
+.status {
+    height: 25px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 12px;
+}
+
+.info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 64px;
+    margin-bottom: 16px;
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    & + &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -32px;
+        width: 1px;
+        height: 40px;
+        background-color: #F4F4F4;
+        transform: translate(0, -50%);
+    }
+}
+
+
+.layoutLast::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -37px;
+    width: 1px;
+    height: 40px;
+    background-color: #F4F4F4;
+    transform: translate(0, -50%);
+}
+
+.info-name {
+    height: 36px;
+    font-size: 14px;
+    color: #666666;
+    line-height: 14px;
+    min-width: 100px;
+}
+
+.value {
+    font-size: 16px;
+    color: #333333;
+    line-height: 20px;
+    font-weight: 400;
+    .span {
+        font-weight: 600;
+        font-size: 20px;
+        color: #503FA6;
+    }
+}
+.lastTime{
+    margin-left: 10px;
+    font-size: 14px;
+    line-height: 20px;
+    height: 20px;
+    color: #9D9D9D;
+    > span {
+        color: #F03C3C;
+    }
+}

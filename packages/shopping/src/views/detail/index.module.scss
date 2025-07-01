@@ -1,0 +1,66 @@
+.home {
+	// 商详测试先用
+	min-width: 1344px;
+	&[data-fixed] {
+		.header {
+			position: fixed;
+			background-image: linear-gradient(180deg, #f3f0ff 0%, white 100%);
+			animation: show 500ms;
+			:global {
+				.ant-input-group-wrapper {
+					display: block;
+				}
+			}
+		}
+		.menu_search {
+			position: fixed;
+			top: 60px;
+			box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
+		}
+		:global {
+			.ant-input-group-wrapper {
+				position: fixed;
+				top: 30px;
+				z-index: 99;
+				animation: show 500ms;
+			}
+			.commodity-list {
+				margin-top: 78px;
+			}
+		}
+	}
+	:global {
+		.contenter {
+			@include container;
+		}
+		.commodity-list {
+			height: 1800px;
+			ul {
+				display: flex;
+				flex-wrap: wrap;
+				li {
+					width: calc(calc(100% - 32px * 3) / 4);
+					height: 320px;
+					border-radius: 5px;
+					border: 1px solid #ccc;
+					margin-right: 32px;
+					&:nth-child(n + 5) {
+						margin-top: 32px;
+					}
+				}
+				li:nth-child(4n) {
+					margin-right: 0;
+				}
+			}
+		}
+	}
+}
+
+@keyframes show {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}

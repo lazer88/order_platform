@@ -1,0 +1,47 @@
+import { createDelivery, createSelf, editDelivery, editSelf } from '@/api/send-out-goods/send-order/add'
+
+enum STATUS {
+	CREATE = '1',
+	UPDATE = '2'
+}
+
+enum INFO_UPDATE_STATUS {
+	INIT = 1,
+	UPDATE = 2
+}
+
+enum DELIVERY_TYPE {
+	SMALL_WAREHOUSE = '1', // 小库
+	CONSTRUCTION_SITEADDRESS = '2', // 工地
+	SELF_PICKUP = '3' // 自提
+}
+
+const STATUS_NAME_MAP = {
+	[STATUS.CREATE]: '新增',
+	[STATUS.UPDATE]: '编辑'
+}
+
+const CREATE_REQUST_ENUM = {
+	[DELIVERY_TYPE.CONSTRUCTION_SITEADDRESS]: createDelivery,
+	[DELIVERY_TYPE.SELF_PICKUP]: createSelf
+}
+
+const UPDATE_REQUST_ENUM = {
+	[DELIVERY_TYPE.CONSTRUCTION_SITEADDRESS]: editDelivery,
+	[DELIVERY_TYPE.SELF_PICKUP]: editSelf
+}
+
+const REQUST_ENUM = {
+	[STATUS.CREATE]: CREATE_REQUST_ENUM,
+	[STATUS.UPDATE]: UPDATE_REQUST_ENUM
+}
+
+export {
+	STATUS,
+	INFO_UPDATE_STATUS,
+	DELIVERY_TYPE,
+	STATUS_NAME_MAP,
+	CREATE_REQUST_ENUM,
+	UPDATE_REQUST_ENUM,
+	REQUST_ENUM
+}

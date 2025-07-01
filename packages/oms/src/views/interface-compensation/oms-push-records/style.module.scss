@@ -1,0 +1,21 @@
+.oms_push_records {
+	:global {
+		.search-form {
+			border-bottom: 1px solid $color-border-secondary;
+		}
+		.manual-push-btn {
+			margin-top: 16px;
+		}
+		.ant-table-wrapper {
+			margin-top: 16px;
+			.ant-table {
+				min-height: calc(100vh - 304px);
+			}
+			&.is-manual-push {
+				.ant-table {
+					min-height: calc(100vh - 352px);
+				}
+			}
+		}
+	}
+}

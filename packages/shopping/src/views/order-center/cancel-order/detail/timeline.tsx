@@ -1,0 +1,53 @@
+import React from 'react'
+import modules from './index.module.scss'
+import { Timeline } from 'antd'
+import dayjs from 'dayjs'
+import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
+type props = {
+	trendData: any
+	hiddenDesc?: boolean
+}
+export default function timeline({ trendData, hiddenDesc }: props) {
+	return (
+		<div className={modules.body}>
+			<Timeline mode={'left'} className={modules.myTimeLine}>
+				{trendData?.map((item: any, index: number) => {
+					return (
+						<Timeline.Item
+							key={index}
+							label={
+								<span style={{ width: '130px' }}>
+									{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}
+								</span>
+							}
+							dot={
+								// <CheckCircleFilled  />
+								['已拒单', '已驳回', '已取消'].includes(item?.trajectoryContent) ? (
+									<CloseOutlined
+										className={modules.dot}
+										style={{
+											backgroundColor: '#f03c3c',
+											padding: '5px',
+											transform: item.trajectoryType != 1 ? 'scale(0.7)' : 'scale(1)'
+										}}
+									/>
+								) : (
+									<CheckOutlined
+										className={modules.dot}
+										style={{
+											padding: '5px',
+											transform: item.trajectoryType != 1 ? 'scale(0.7)' : 'scale(1)'
+										}}
+									/>
+								)
+							}
+						>
+							<div style={{ fontWeight: 600, color: '#666' }}> {item.content}</div>
+							{hiddenDesc ? '' : <p style={{ color: '#666' }}> {item?.nodeDescription}</p>}
+						</Timeline.Item>
+					)
+				})}
+			</Timeline>
+		</div>
+	)
+}

@@ -1,0 +1,33 @@
+import { Schema } from '@/components/form-render'
+
+interface FCP {
+	preview?: boolean
+	formKey?: string
+	assignOrg?: number
+	assignPost?: number
+	conditionExpressionMap?: Record<string, string>
+	variablesMap?: Record<string, any>
+	onAsyncEffect?: (config: AsyncEffectConfig) => void
+}
+
+interface AsyncEffectConfig {
+	options?: ({ label?: string; value: number } & Columns)[]
+}
+
+interface ForwardedRef {
+	updateConfig: () => Promise<void>
+}
+
+interface Columns {
+	id?: React.Key
+	name?: string
+	type: number
+	isUploadFile?: boolean
+	approvalCommentIsRequired?: boolean
+	defaultApprovalComments?: string
+	uploadFileIsRequired?: boolean
+}
+
+type SchemaHandler = (config: { formKey?: string; needToAppointNextNodeAssignee?: boolean }) => Schema
+
+export type { FCP, AsyncEffectConfig, ForwardedRef, Columns, SchemaHandler }

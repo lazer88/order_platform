@@ -1,0 +1,22 @@
+.redelivery_application {
+	.actions:has(:global .ant-btn) {
+		margin-bottom: 16px;
+	}
+	:global {
+		.ant-table {
+			min-height: calc(var(--content-scroll-height) - 403px);
+		}
+	}
+	&:has(.actions :global .ant-btn) {
+		:global {
+			.ant-table {
+				min-height: calc(var(--content-scroll-height) - 304px);
+			}
+		}
+	}
+	:global {
+		.ant-table {
+			min-height: calc(100vh - 435px);
+		}
+	}
+}

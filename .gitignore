@@ -1,0 +1,30 @@
+# 基础忽略
+node_modules/
+dist/
+.DS_Store
+*.log
+.gitmodules
+# PNPM 特定
+.pnpm-store/
+.pnpm-debug.log
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 构建产物
+**/build/
+**/out/
+**/.cache/
+**/.vite/
+**/coverage/
+
+# 编辑器/IDE
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

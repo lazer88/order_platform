@@ -1,0 +1,154 @@
+import React, { useEffect, useRef } from 'react'
+import Approval, { ACP } from '@/components/approval'
+import {
+	getInvoicingApprovalInfo,
+	getInvoiceApprovalInfo,
+	getInvoiceOfCommodityApprovalInfo
+} from '@/api/finance/invoicing'
+import { useLocation } from 'react-router-dom'
+import { Locations, Columns, State } from '../view/interface'
+import ReactBus from '@/utils/react-bus'
+import Template from '@/components/template'
+import { Divider, Popover, Tag, Typography } from 'antd'
+import style from '../view/style.module.scss'
+import FormRender, { FormInstance } from '@/components/form-render'
+import { useBoolean, useSetState } from 'ahooks'
+import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
+import { fromDataHandler } from '../create/components/invoicing-info/utils'
+import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
+import { dict } from '../config'
+import {
+	financeInvoiceApplicationInvoiceStatusColorMap,
+	financeInvoiceApplicationStatusColorMap,
+	schema
+} from '../view/config'
+import dayjs from 'dayjs'
+
+const Index: React.FC = () => {
+	const aref = useRef<ACP>(null)
+	const form = useRef<FormInstance>(null)
+	const { state: HistoryState } = useLocation() as Locations
+	const [sensitive, setSensitive] = useBoolean(true)
+	const [state, setState] = useSetState<Partial<State>>({})
+
+	const suffix: React.FC = () => {
+		return (
+			<span onClick={setSensitive.toggle} style={{ cursor: 'pointer' }}>
+				<Template open={sensitive} fillers={<EyeOutlined />}>
+					<EyeInvisibleOutlined />
+				</Template>
+			</span>
+		)
+	}
+
+	const init = () => {
+		const { businessKey, id } = HistoryState ?? {}
+		const list = [
+			getInvoicingApprovalInfo(businessKey ?? id?.toString() ?? ''),
+			getInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: businessKey ?? id, isDataMask: false }),
+			getInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(businessKey ?? id?.toString() ?? '')
+		]
+		aref.current?.toggle?.()
+		Promise.all(list)
+			.then(result => {
+				const [{ data: invoiceOfCustomerInfo }, { data: invoice }, { data: commodityList }] =
+					result as unknown as [
+						{ data?: State['data'] },
+						{ data?: Partial<InvoiceColumns> },
+						{ data?: Partial<Columns>[] }
+					]
+				const { applicationTime } = invoiceOfCustomerInfo ?? {}
+
+				form.current?.setValues({
+					...fromDataHandler(invoice ?? {}),
+					commodityList
+				})
+				setState({
+					data: {
+						...invoiceOfCustomerInfo,
+						applicationTime: applicationTime
+							? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss')
+							: '--'
+					}
+				})
+				ReactBus.$emit('update-sub-menu', { ...HistoryState })
+				aref.current?.onAsyncInit?.().then(taskInfo => {
+					if (!taskInfo) {
+						aref.current?.setApprovalProps?.('okButtonProps', { show: false })
+					}
+					aref.current?.toggle?.()
+				})
+			})
+			.catch(() => {
+				aref.current?.toggle?.()
+			})
+	}
+
+	useEffect(init, [])
+
+	return (
+		<Approval ref={aref}>
+			<header className={style.header}>
+				<div className={style.title}>
+					<div className={style.title_text}>
+						<Typography.Text strong>申请单号: {state.data?.code}</Typography.Text>
+						<Template open={!!state.data?.applicationStatus}>
+							<Tag color={financeInvoiceApplicationStatusColorMap[state.data?.applicationStatus ?? '']}>
+								{dict.finance_invoice_application_status?.[state.data?.applicationStatus ?? '']}
+							</Tag>
+						</Template>
+						<Template open={!!state.data?.invoiceStatus}>
+							<Tag
+								color={financeInvoiceApplicationInvoiceStatusColorMap[state.data?.invoiceStatus ?? '']}
+							>
+								{dict.finance_invoice_application_invoice_status?.[state.data?.invoiceStatus ?? '']}
+							</Tag>
+						</Template>
+					</div>
+				</div>
+				<div className={style.info}>
+					<div className={style.info_item}>
+						<label className={style.info_item_label}>购买方</label>
+						<span className={style.info_item_value}>
+							<Popover content={state.data?.purchaserOutletsName} placement="topLeft">
+								{state.data?.purchaserOutletsName ?? '--'}
+							</Popover>
+						</span>
+					</div>
+					<div className={style.info_item}>
+						<label className={style.info_item_label}>销售方主体</label>
+						<span className={style.info_item_value}>
+							<Popover content={state.data?.sellerSubjectName} placement="topLeft">
+								{state.data?.sellerSubjectName ?? '--'}
+							</Popover>
+						</span>
+					</div>
+					<div className={style.info_item}>
+						<label className={style.info_item_label}>申请人</label>
+						<span className={style.info_item_value}>
+							<Popover content={state.data?.applicantName} placement="topLeft">
+								{state.data?.applicantName ?? '--'}
+							</Popover>
+						</span>
+					</div>
+					<div className={style.info_item}>
+						<label className={style.info_item_label}>申请人组织</label>
+						<span className={style.info_item_value}>
+							<Popover content={state.data?.applicantOwnerOrgPath} placement="topLeft">
+								{state.data?.applicantOwnerOrgPath ?? ''}
+							</Popover>
+						</span>
+					</div>
+					<div className={style.info_item}>
+						<label className={style.info_item_label}>申请时间</label>
+						<span className={style.info_item_value}>{state.data?.applicationTime}</span>
+					</div>
+				</div>
+			</header>
+			<Divider />
+			<FormRender ref={form} className={style.form} schema={schema({ suffix, sensitive })} />
+		</Approval>
+	)
+}
+
+export default Index

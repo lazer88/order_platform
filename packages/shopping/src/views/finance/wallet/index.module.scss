@@ -1,0 +1,51 @@
+.wallet {
+	.title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #333;
+	}
+
+	.noData {
+		height: 480px;
+		margin: auto;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-direction: column;
+	}
+
+	.list-box {
+		display: flex;
+		align-items: center;
+		.walletItem {
+			position: relative;
+			width: 296px;
+			height: 120px;
+			margin-right: 16px;
+			border-radius: 3px;
+			border: 1px solid $color-border;
+			overflow: hidden;
+			.bg {
+				position: absolute;
+				left: 0;
+				top: 1;
+				width: 296px;
+				height: 120px;
+				z-index: 1;
+			}
+
+			&-cont {
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 296px;
+				height: 120px;
+				z-index: 2;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+	}
+}

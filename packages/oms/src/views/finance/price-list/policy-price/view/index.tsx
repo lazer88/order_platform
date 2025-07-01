@@ -1,0 +1,152 @@
+import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
+import TitleBar from '@/components/title-bar'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import dayjs from 'dayjs'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import modules from './index.module.scss'
+import { dict, STATUS_COLOR } from '../../config'
+import OverLine from '@/components/overLine'
+import { Tabs, Typography } from 'antd'
+import { useMount } from 'ahooks'
+import CommodityPrice from './components/commodity-price'
+import AdjustRecord from './components/adjust-record'
+import CustomerScope from './components/customer-scope'
+import UseSituation from './components/use-situation'
+import Template from '@/components/template'
+
+interface Props {}
+
+const Index: React.FC<Props> = props => {
+	const [activePane, setActivePane] = useState('1')
+	const { state } = useLocation()
+	const [data, setData] = useState<any>({})
+	const [cateOptions, setCateOptions] = useState([])
+	const navigate = useNavigate()
+
+	useEffect(() => {
+		getDetails()
+	}, [])
+
+	useMount(() => {
+		getCateData()
+	})
+	const getCateData = async () => {
+		const res = await getAuthorizationCategoryTree()
+		setCateOptions(res.data)
+	}
+
+	const basicInfoConfig: { label: string; value: string; render: (val?: any) => void }[] = [
+		{ label: '负责人', value: 'responsiblePersonName', render: (val: string) => <>{showStringByLength(val, 5)}</> },
+		{
+			label: '产品线',
+			value: 'productLineValue',
+			render: (val: number) => <>{val ? dict.commodity_product_line_value[val] : '/'}</>
+		},
+		{
+			label: '开始时间',
+			value: 'beginTime',
+			render: (val: number) => <>{val ? dayjs(val).format('YYYY-MM-DD') : '/'}</>
+		},
+		{
+			label: '结束时间',
+			value: 'endTime',
+			render: (val: number) => <>{val ? dayjs(val).format('YYYY-MM-DD') : '/'}</>
+		},
+		{
+			label: '备注说明',
+			value: 'remark',
+			render: (val: string) => <OverLine overLine={1}>{val || '/'}</OverLine>
+		}
+	]
+
+	//  获取详情信息
+	const getDetails = () => {
+		getPriceDetails({
+			priceId: state?.id,
+			type: 2
+		}).then((res: any) => {
+			if (res.code == '00000') {
+				setData(res.data)
+			}
+		})
+	}
+
+	//  tabs页
+	const tabsItems = [
+		{
+			key: '1',
+			label: '商品价格',
+			children: <CommodityPrice cateOptions={cateOptions} numConfig={data.numConfig} />
+		},
+		{
+			key: '2',
+			label: '调整记录',
+			disabled: ![67, 68, 69, 70, 33, 39].includes(data.status),
+			children: <AdjustRecord dict={dict} priceStatus={data.status} id={state?.id} />
+		},
+		{
+			key: '3',
+			label: '客户范围',
+			children: <CustomerScope id={state?.id} customerScopeConfig={data.customerScopeConfig} dict={dict} />
+		},
+		{
+			key: '4',
+			label: '使用情况',
+			disabled: ![67, 68, 69, 70, 33, 39].includes(data.status),
+			children: <UseSituation id={state?.id} />
+		}
+	]
+
+	return (
+		<>
+			<div className={modules.title}>
+				<span className={modules['title-name']}>{showStringByLength(`政策价格表：${data.name}`, 30)}</span>
+				<span
+					className={modules['title-status']}
+					style={{ backgroundColor: STATUS_COLOR[data.status] || '#503FA6' }}
+				>
+					{dict.commodity_price_status[data.status]}
+				</span>
+				<Template open={data.approvalFlag && getBtnJurisdiction(`/finance/price-list/policy-price/approve`)}>
+					<Typography.Link
+						style={{ marginLeft: 'auto', marginRight: 16 }}
+						onClick={() =>
+							navigate('/admin/finance/price-list/policy-price/approve', {
+								state: {
+									businessKey: data.id,
+									processInstanceId: data.processInstanceId,
+									path: '/finance/price-list'
+								}
+							})
+						}
+					>
+						审批单
+					</Typography.Link>
+				</Template>
+			</div>
+			<div className={modules.info}>
+				{basicInfoConfig.map((i: { label: string; value: string; render: (val: any) => void }, index) => {
+					return (
+						<div
+							className={
+								index == basicInfoConfig.length - 1
+									? modules['info-singleLast']
+									: modules['info-single']
+							}
+							key={index}
+						>
+							<span className={modules['info-label']}>{i.label}</span>
+							<span className={modules['info-value']}>
+								{i?.render ? i.render(data[i.value]) : data[i.value]}
+							</span>
+						</div>
+					)
+				})}
+			</div>
+			<Tabs activeKey={activePane} onChange={(key: string) => setActivePane(key)} items={tabsItems}></Tabs>
+		</>
+	)
+}
+
+export default Index

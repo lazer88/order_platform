@@ -1,0 +1,17 @@
+.categoryBox {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    .categoryItem {
+        position: relative;
+        top: -3px;
+        height: 27px;
+        line-height: 27px;
+        padding: 0 8px;
+        color: #333;
+        background: #e5e2f2;
+        border: 1px solid #d9d7e4;
+        border-radius: 3px;
+    }
+}

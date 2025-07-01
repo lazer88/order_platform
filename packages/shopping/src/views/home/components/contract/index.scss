@@ -1,0 +1,49 @@
+.select-contract {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: rgba(0, 0, 0, 0.85);
+	width: 100%;
+	padding-left: 15px;
+	font-size: 14px;
+	line-height: 1.5715;
+	background-color: #fff;
+	border: 1px solid #d9d9d9;
+	border-radius: 2px;
+	transition: all 0.3s;
+}
+
+.unable-order {
+	display: flex;
+	align-items: center;
+	background: #fef1e8;
+	padding: 4px 8px;
+
+	.unable-order-icon {
+		color: #f1761c;
+		font-size: 12px;
+		margin-right: 4px;
+	}
+
+	.unable-order-text {
+		font-size: 12px;
+		font-weight: 400;
+		color: #f1761c;
+	}
+}
+
+
+.descript {
+	label {
+		font-weight: bold;
+		color: #9d9d9d
+	}
+
+}
+
+
+
+
+.contract-goods-wrapper {
+	@include container;
+}

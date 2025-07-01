@@ -1,0 +1,22 @@
+import React, { useImperativeHandle } from 'react'
+import { Columns, Locations } from '../../interface'
+import { useLocation } from 'react-router-dom'
+// import ConsultOrderPriceChannelSubmit from '../consult-order-price-submit'
+import ConsultTechnology from '../consult-technology'
+import CunsultOrderPriceSubmit from '@/views/consult/consult-price/common/approval'
+
+
+interface myColumns extends Columns {
+	ref?: any
+}
+const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
+    const { state: HistoryState } = useLocation() as Locations
+
+    const viewObj: Record<string, JSX.Element> = {
+		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL')? 'coded': 'device'}></CunsultOrderPriceSubmit>,
+		consult_order_price_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL')? 'coded': 'device'}></CunsultOrderPriceSubmit>
+		// consult_technology: <ConsultTechnology></ConsultTechnology>
+	}
+	return <>{viewObj[HistoryState?.processKey!]}</>
+})
+export default Index

@@ -1,0 +1,68 @@
+.wrapper {
+	height: auto !important;
+}
+.header {
+	padding-left: 16px;
+	&_info {
+		display: flex;
+		&_item {
+			min-width: 120px;
+			max-width: 300px;
+			padding: 0 16px;
+			position: relative;
+			&::before {
+				content: '';
+				width: 1px;
+				height: calc(100% - 32px);
+				background-color: $color-border;
+				position: absolute;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+			}
+			&:first-child {
+				padding-left: 0;
+			}
+			&:last-child {
+				padding-right: 0;
+				&::before {
+					display: none;
+				}
+			}
+			&_value {
+				display: block;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				word-break: keep-all;
+			}
+		}
+	}
+}
+.form {
+	:global {
+		.ant-form-item {
+			$label-max-width: 154px;
+			&:has(.ant-form-item-control-input-content > *:not([class*='ant-'])) .ant-form-item-label > label {
+				color: #9d9d9d;
+			}
+			.ant-form-item-label {
+				flex: auto;
+				max-width: $label-max-width;
+			}
+			.ant-form-item-control:not(.ant-col-24) {
+				max-width: calc(100% - $label-max-width);
+			}
+			.ant-table {
+				&:has(.ant-table-selection-column .ant-radio-disabled) {
+					.ant-table-tbody > tr.ant-table-row-selected > td {
+						background-color: white;
+					}
+				}
+				.ant-form-item-control:not(.ant-col-24) {
+					max-width: 100%;
+				}
+			}
+		}
+	}
+}

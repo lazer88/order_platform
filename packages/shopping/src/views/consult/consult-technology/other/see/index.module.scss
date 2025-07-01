@@ -1,0 +1,31 @@
+.right{
+    // height: 100vh;
+    // position: absolute;
+}
+.card{
+    // box-shadow: 0 0 22px #8a9196;
+    margin: 10px 0px;
+    padding: 16px;
+    border: 1px solid #d9d7e4;
+    border-radius: 8px;
+    // height: 100vh;
+}
+.headinfo{
+    display: flex;
+}
+:global{
+    .righttec{
+        // height: 2000px;
+        
+    }
+}
+.editable-row{
+    :global{
+        .ant-form-item-explain{
+            position: absolute;
+        }
+        .ant-table-cell{
+            padding: 18px 16px !important;
+        }
+    }
+}

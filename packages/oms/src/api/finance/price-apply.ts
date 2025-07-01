@@ -1,0 +1,226 @@
+import { get, post, del, put, COMMODITY_API, FINANCE_API, CHANNEL_API, ACTIVITI_API, OPPTY_API, CONTRACT_API } from '@/api/request'
+
+const FINANCE_API_FIN = `${FINANCE_API}/financePriceApplicationManager`
+const FINANCE_API_EXT = `${FINANCE_API}/financePriceApplicationExtensionApplicationManager`
+
+// 价格申请-分页查询
+export const getPage = (data: object) => post(`${FINANCE_API_FIN}/page`, { data })
+
+// 延期申请-分页列表
+export const getExtensionPage = (data: object) => post(`${FINANCE_API_EXT}/page`, { data })
+
+// 提前发货申请-分页列表
+export const getAdvancePage = (data: object) => post(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/page`, { data })
+
+// 创建价格申请单
+export const getCreate = (data: object) => post(`${FINANCE_API_FIN}/create`, { data })
+
+// 价格申请-删除
+export const getDelete = (id: number) => del(`${FINANCE_API_FIN}/delete/${id}`)
+
+// 价格申请-提交
+export const getSubmit = (id: number) => put(`${FINANCE_API_FIN}/submit/${id}`)
+
+// 编辑价格申请单
+export const getUpdate = (data: object) => put(`${FINANCE_API_FIN}/update`, { data })
+
+// 价格申请-查看-简要信息
+export const getSummary = (id: number) => get(`${FINANCE_API_FIN}/summary/${id}`)
+
+// 价格申请-审批页-简要信息
+export const getApprovalSummary = (id: number) => get(`${FINANCE_API_FIN}/approval/summary/${id}`)
+
+// 价格申请-查看-价格清单
+export const getPriceList = (id: number) => get(`${FINANCE_API_FIN}/price-list/${id}`)
+
+//价格申请-查看-修改记录
+export const getModificationHistory = (id: number) => get(`${FINANCE_API_FIN}/modification-history/${id}`)
+
+// 价格申请-查看-详细信息
+export const getDetail = (id: number) => get(`${FINANCE_API_FIN}/detail/${id}`)
+
+// 账号的所属公司在渠道网点的上级公司 不传递顶级组织id默认取上下文-- 受理方
+export const getReceiverCompanyName = () => get(`${CHANNEL_API}/channelOutlets/getParentOutlets`)
+
+// 根据文件id下载文件
+export const financeFileDownLoad = (id: number) => get(`${FINANCE_API}/financeFile/downloadByFileId/${id}`, { responseType: 'blob' })
+
+// 获取当前渠道在其上级渠道商城配置的商品对应的产品线列表
+export const ProductLineValue = () => get(`${COMMODITY_API}/mallCommoditySearch/listMallCommodityProductLineValue`)
+
+// 商城数据搜索
+export const mallCommoditySearch = (params: object) => get(`${COMMODITY_API}/mallCommoditySearch/search`, { params })
+
+// 根据流程实例id查询待办任务
+export const getTodoTask = (params: object) => get(`${ACTIVITI_API}/activitiFlow/listUserTodoTasks`, { params })
+
+// 办结任务
+export const completeTask = (data: object) => post(`${ACTIVITI_API}/activitiFlow/completeTask`, { data })
+
+// 根据流程key和业务表id分页查询任务处理记录
+export const getTaskListPage = (params: object) => get(`${ACTIVITI_API}/activitiFlow/listTasksByInstance`, { params })
+
+// 价格申请-禁用
+export const getDisable = (id: number) => put(`${FINANCE_API_FIN}/disable/${id}`)
+
+// 价格申请-启用
+export const getEnable = (id: number) => put(`${FINANCE_API_FIN}/enable/${id}`)
+
+// 价格申请-作废
+export const getCancel = (id: number) => put(`${FINANCE_API_FIN}/cancel/${id}`)
+
+// 根据商机id查询项目信息(订单用)
+export const getProjectInfoByParam = (data: object) => post(`${OPPTY_API}/pc/opptyProjectInfo/getProjectInfoByParam`, { data })
+
+// 查看合同详细信息
+export const getContractInfo = (id: number) => get(`${CONTRACT_API}/ContractInfo/detail/${id}`)
+
+// 获取合同履约信息（履约条款）
+export const getContractInfoDetails = (id: number) => get(`${CONTRACT_API}/contractPerformanceClause/details/${id}`)
+
+// 价格申请-查看-使用情况
+export const getPriceApplicationUsage = (id: number) => get(`${FINANCE_API_FIN}/getPriceApplicationUsage/${id}`)
+
+// 价格申请-查看-关联项目信息
+export const associations = (id: number) => get(`${FINANCE_API_FIN}/projects/${id}/associations`)
+
+// 审批 编辑、查看权限
+export const queryTaskFormFieldPermission = (data: object) => post(`${ACTIVITI_API}/actFormFieldPermission/queryTaskFormFieldPermission`, { data })
+
+// 授予预估价-提交
+export const estimateAward = (data: Object) => post(`${FINANCE_API}/financePriceApplication/estimate/award`, { data })
+
+// 授予预估价-提交
+export const editEstimateAward = (data: Object) => put(`${FINANCE_API}/financePriceApplication/estimate/edit`, { data })
+
+// 价格申请-授予预估价-价格清单
+export const getAwardEstimatePriceList = (id: number) => get(`${FINANCE_API_FIN}/awardEstimate/price-list/${id}`)
+
+// 价格申请-审批页-详细信息
+export const getApprovalDetail = (id: number) => get(`${FINANCE_API_FIN}/approval/detail/${id}`)
+
+// 价格申请-审批页-价格清单
+export const getApprovalPriceList = (id: number) => get(`${FINANCE_API_FIN}/approval/price-list/${id}`)
+
+// 价格申请-导出
+export const getExport = (data: Object) => post(`${FINANCE_API_FIN}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
+
+// 延期申请-导出
+export const getExportEXT = (data: Object) => post(`${FINANCE_API_EXT}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
+
+// 获取登录账号所在组织路径中【组织类型=部门】的组织及其所有下级组织进行选择
+export const getDeptOrgTree = () => get(`/gree-business-order-admin/admin-api/v1/org/getDeptOrgTree`)
+
+// 延期申请-查看
+export const getExtensionView = (id: number) => get(`${FINANCE_API_EXT}/view/${id}`)
+
+// 延期申请-审批
+export const getExtensionViewForApproval = (id: number) => get(`${FINANCE_API_EXT}/viewForApproval/${id}`)
+
+// 价格申请-提前发货申请-查看
+export const getAdvanceDeliveryView = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/view/${id}`)
+
+// 价格申请-提前发货申请-审批单
+export const getAdvanceDeliveryViewApproval = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApproval/${id}`)
+
+// 价格清单-启用
+export const getPriceListEnable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/enable/${id}`)
+
+// 价格清单-启用
+export const getPriceListDisable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/disable/${id}`)
+
+// 审批页校验价格清单
+export const approvalsCheck = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/approvals/price-list/check`, { data })
+
+// 价格申请-调价记录列表
+export const listAdjustPriceInfos = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPrice/listAdjustPriceInfos`, { params })
+
+// 价格申请-查看-合同信息记录
+export const getContractRecords = (id: number) => get(`${FINANCE_API}/financePriceApplicationManager/contract-records/${id}`)
+
+// 价格申请-提前发货申请-审批单
+export const viewApproval = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApproval/${id}`)
+
+// 审批单-授予预估价-价格清单
+export const viewApprovalPriceList = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApproval/priceList/${id}`)
+
+// 提前发货申请-预估价校验
+export const checkEstimate = (data: object) => post(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/checkEstimate`, { data })
+
+// 提前发货申请-禁用预估价
+export const disableEstimate = (id: number) => put(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/disableEstimate/${id}`)
+
+// 提前发货申请-启用预估价
+export const enableEstimate = (id: number) => put(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/enableEstimate/${id}`)
+
+// 提前发货申请-作废预估价
+export const cancelEstimate = (id: number) => put(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/cancelEstimate/${id}`)
+
+// 延期申请-导入审批-下载模板
+export const getTemplate = () => get(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/template`)
+
+// 延期申请-导入审批-执行导入
+export const importApproval = (data: object) => post(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval`, { data })
+
+// 延期申请-导入审批-下载失败记录
+export const downloadFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/downloadFailRecord`, { params, responseType: 'blob' })
+
+// 延期申请-导入审批-导入文件
+export const handleApproval = (key: string) => post(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/handleApproval?successDataKey=${key}`)
+
+// 延期申请-导入审批-终止导入
+export const importApprovalStop = (key: string) => post(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/stop?successDataKey=${key}`)
+
+// 延期申请-导入审批-获取导入进度
+export const progressSummary = (params: object) => get(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/progressSummary`, { params })
+
+// 延期申请-导入审批-获取导入结果
+export const importApprovalResult = (params: object) => get(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/importApproval/result`, { params })
+
+// 获取登录账号【产品线权限】范围内的类目树
+export const getCategoryTreeWithinUserProductLinePermissions = () => get(`/gree-cos-commodity/admin-api/v1/commodityCategory/getCategoryTreeWithinUserProductLinePermissions`)
+
+// 价格清单列表-批量禁用商品适用
+export const priceListForDisable = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/priceListForDisable`, { data })
+
+// 价格申请管理-价格清单-批量禁用商品
+export const batchDisable = (data: object) => put(`${FINANCE_API}/financePriceApplicationPriceList/batchDisable`, { data })
+
+// 价格申请-导入审批-下载模板
+export const getPriceTemplate = () => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/template`)
+
+// 价格申请-导入审批-导入文件
+export const priceImportApproval = (data: object) => post(`${FINANCE_API}/financePriceApplicationManager/importApprovalFile`, { data })
+
+// 价格申请-导入审批-下载失败记录
+export const priceDownloadFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/downloadFailRecord`, { params, responseType: 'blob' })
+
+// 价格申请-导入审批-执行导入
+export const priceHandleApproval = (id: string) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/handleApproval?id=${id}`)
+
+// 价格申请-导入审批-终止导入
+export const priceImportApprovalStop = (id: string) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/stop?id=${id}`)
+
+// 价格申请-导入审批-获取导入进度
+export const priceProgressSummary = (params: object) => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/progressSummary`, { params })
+
+// 价格申请-导入审批-获取导入结果
+export const priceImportApprovalResult = (params: object) => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/result`, { params })
+
+// 价格申请-导入审批-业务科室变更校验（执行导入）
+export const checkCorrespondingBusinessDeptChange = (id: number) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/checkCorrespondingBusinessDeptChange?id=${id}`)
+
+// 是否调价
+export const getIsAdjustPrice = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/getIsAdjustPrice`, { data })
+
+// 价格申请-二类商品-采购价导入模板下载
+export const getSecondClassCommodityPurchasePriceImportTemplate = () => get(`${FINANCE_API}/financePriceApplicationPriceList/import/template/getSecondClassCommodityPurchasePriceImportTemplate`)
+
+// 价格申请-二类商品-采购价导入-执行导入
+export const executeSecondClassCommodityPurchasePriceImport = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/import/executeSecondClassCommodityPurchasePriceImport`, { data })
+
+// 价格申请-二类商品-采购价导入-下载失败记录
+export const downloadSecondClassCommodityPurchasePriceImportFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/downloadSecondClassCommodityPurchasePriceImportFailRecord`, { params, responseType: 'blob' })
+
+// 价格申请-二类商品-采购价导入-获取导入成功数据
+export const getSecondClassCommodityPurchasePriceImportList = (key: string) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${key}`)
