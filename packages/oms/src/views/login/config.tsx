@@ -52,12 +52,14 @@ const regexp = {
 	phoneCode: REG_EXP[1]
 }
 
+const passwordExp = /[^\da-zA-Z!$#=%&{}()''""*,-.:;[\]<>?@~]/g
+
 const characterLevel = (e: string) => {
 	return [
 		e?.match(/\d/g),
 		e?.match(/[a-z]/g),
 		e?.match(/[A-Z]/g),
-		e?.match(/[!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+		e?.match(/[!$#=%&{}()''""*,-.:;[\]<>?@~]/g)
 	].filter(Boolean).length
 }
 
@@ -1264,6 +1266,6 @@ export const privacyPolicy = `
 	</p>
 </section>`
 
-export { tagColor, regexp, PasswordStrength, passwordStrengthValidator, setEncrypt, logo, characterLevel, guid }
+export { tagColor, regexp, PasswordStrength, passwordStrengthValidator, setEncrypt, logo, characterLevel, guid, passwordExp }
 export type { CodeObject, ISendType };
 

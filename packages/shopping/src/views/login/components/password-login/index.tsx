@@ -3,7 +3,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } 
 import { ChangeEvent } from "react"
 import { customRegExp } from "@/utils/common"
 import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
-import { CodeObject } from "../../config"
+import { CodeObject, passwordExp } from "../../config"
 import { SetState } from "ahooks/lib/useSetState"
 
 interface props {
@@ -64,7 +64,7 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>
