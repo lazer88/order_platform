@@ -31,6 +31,7 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 		setStateData({ page: 1, size: 10 })
 		setSelectedRowKey([])
 		form.resetFields()
+		reset()
 		onClose()
 	})
 	const [cateOptions, setCateOptions] = useState([])
@@ -162,7 +163,8 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 
 	//  批量/全量设置是否可见，可直接下单，价格系数
 	const batchSet = useMemoizedFn((values: any) => {
-		const newFormData = batchSetData(form.getFieldValue('setPrice') ?? [], values, modalData.setType)
+		const tableKeys = tableData.data?.map(i => i.key)
+		const newFormData = batchSetData(form.getFieldValue('setPrice') ?? [], values, modalData.setType, tableKeys)
 		const newTableData = batchSetData(tableData.data, values, modalData.setType)
 		form.setFieldsValue({ setPrice: newFormData })
 		setTableData({ data: newTableData })
@@ -170,7 +172,7 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 
 	//  批量/全量设置数据处理
 	const batchSetData = useMemoizedFn(
-		(currentData: ISetPriceData[], values: any, setType: CUSTOMER_BATCH_SET_ENUM) => {
+		(currentData: ISetPriceData[], values: any, setType: CUSTOMER_BATCH_SET_ENUM, tableKeys?: string[]) => {
 			const _handleData = (data: ISetPriceData[]) => {
 				const newData = data?.map((i: ISetPriceData) => {
 					if (setType === CUSTOMER_BATCH_SET_ENUM.BATCH) {
@@ -181,7 +183,12 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 							return i
 						}
 					} else {
-						return { ...i, ...values }
+						if (tableKeys && tableKeys?.length > 0 && tableKeys.includes(i.key)) {
+							//  全部设置时，若有筛选条件，只设置当前筛选数据
+							return { ...i, ...values }
+						} else {
+							return i
+						}
 					}
 				})
 				return newData

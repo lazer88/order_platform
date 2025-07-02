@@ -1,6 +1,6 @@
 import { showStringByLength } from '@/utils'
 import { Form, Select, Space, Typography } from 'antd'
-import { IAdjustCustomerData } from './interface'
+import { COEFFICIENT_DISPLAY, COMMODITY_PRICE_DISPLAY, IAdjustCustomerData } from './interface'
 
 export const getAdjustCustomerColumns = (
 	_removerData: (index: number | number[], id: number) => void,
@@ -66,14 +66,12 @@ export const getAdjustCustomerColumns = (
 					rules={[
 						({ getFieldValue }) => ({
 							validator(_, value) {
-								const existNotSet = //  是否未设置价格
-									!getFieldValue('customerScope')?.[index].priceConfigList?.every(
-										(j: IAdjustCustomerData) =>
-											j.directOrder !== void 0 &&
-											j.coefficient !== void 0 &&
-											j.isPriceVisible !== void 0
-									)
-								if (existNotSet && [6, 12].includes(getFieldValue('customerScope')?.[index]?.type)) {
+								const customerScope = getFieldValue('customerScope')?.[index]
+								const existNotSet =
+									!customerScope?.directOrderStatus ||
+									!customerScope?.coefficientStatus ||
+									!customerScope?.priceVisibilityStatus
+								if (existNotSet && [6, 12].includes(customerScope?.type)) {
 									return Promise.reject('存在商品未设置价格')
 								} else {
 									return Promise.resolve()
@@ -88,69 +86,44 @@ export const getAdjustCustomerColumns = (
 		},
 		{
 			title: '价格可见',
-			dataIndex: 'isPriceVisible',
+			dataIndex: 'priceVisibilityStatus',
 			width: 150,
-			render: (value: string, record: IAdjustCustomerData) => {
-				const { priceConfigList } = record
-				const existNotSet =
-					priceConfigList?.findIndex(i => i.isPriceVisible === undefined) > -1 ||
-					!(priceConfigList?.length > 0)
-				const allSetTrue = priceConfigList?.every(i => i.isPriceVisible === 1)
-				return (
-					<>
-						{existNotSet ? (
-							'--'
-						) : allSetTrue ? (
-							<span>全部商品=是</span>
-						) : (
-							<span style={{ color: '#F1761C' }}>存在商品=否</span>
-						)}
-					</>
-				)
+			render: (value: number) => {
+				let displayValue = <span>--</span>
+				if (value === 1) {
+					displayValue = <span>{COMMODITY_PRICE_DISPLAY.ALL_SET_TRUE}</span>
+				} else if (value === 2) {
+					displayValue = <span style={{ color: '#F1761C' }}>{COMMODITY_PRICE_DISPLAY.EXIST_IS_NO}</span>
+				}
+				return displayValue
 			}
 		},
 		{
 			title: '可用于直接下单',
-			dataIndex: 'directOrder',
+			dataIndex: 'directOrderStatus',
 			width: 150,
-			render: (value: string, record: IAdjustCustomerData) => {
-				const { priceConfigList } = record
-				const existNotSet =
-					priceConfigList?.findIndex(i => i.directOrder === undefined) > -1 || !(priceConfigList?.length > 0)
-				const allSetTrue = priceConfigList?.every(i => i.directOrder === 1)
-				return (
-					<>
-						{existNotSet ? (
-							'--'
-						) : allSetTrue ? (
-							<span>全部商品=是</span>
-						) : (
-							<span style={{ color: '#F1761C' }}>存在商品=否</span>
-						)}
-					</>
-				)
+			render: (value: number) => {
+				let displayValue = <span>--</span>
+				if (value === 1) {
+					displayValue = <span>{COMMODITY_PRICE_DISPLAY.ALL_SET_TRUE}</span>
+				} else if (value === 2) {
+					displayValue = <span style={{ color: '#F1761C' }}>{COMMODITY_PRICE_DISPLAY.EXIST_IS_NO}</span>
+				}
+				return displayValue
 			}
 		},
 		{
 			title: '价格系数',
-			dataIndex: 'coefficient',
+			dataIndex: 'coefficientStatus',
 			width: 150,
-			render: (value: string, record: IAdjustCustomerData) => {
-				const { priceConfigList } = record
-				const existNotSet =
-					priceConfigList?.findIndex(i => i.coefficient === undefined) > -1 || !(priceConfigList?.length > 0)
-				const allSetTrue = priceConfigList?.every(i => Number(i.coefficient) === 1)
-				return (
-					<>
-						{existNotSet ? (
-							'--'
-						) : allSetTrue ? (
-							<span>全部商品=1.00</span>
-						) : (
-							<span style={{ color: '#F1761C' }}>存在商品!=1.00</span>
-						)}
-					</>
-				)
+			render: (value: number) => {
+				let displayValue = <span>--</span>
+				if (value === 1) {
+					displayValue = <span>{COEFFICIENT_DISPLAY.ALL_SET_TRUE}</span>
+				} else if (value === 2) {
+					displayValue = <span style={{ color: '#F1761C' }}>{COEFFICIENT_DISPLAY.EXIST_IS_NO}</span>
+				}
+				return displayValue
 			}
 		}
 	]
