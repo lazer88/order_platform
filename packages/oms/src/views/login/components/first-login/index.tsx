@@ -118,7 +118,7 @@ export default (props: props) => {
                     maxLength={24}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z,.();:=\[\]{}<>?!…-]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>

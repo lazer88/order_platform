@@ -4,6 +4,8 @@ dist/
 .DS_Store
 *.log
 .gitmodules
+.eslintrc.js
+
 # PNPM 特定
 .pnpm-store/
 .pnpm-debug.log
