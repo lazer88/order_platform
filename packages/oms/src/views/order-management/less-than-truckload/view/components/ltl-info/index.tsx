@@ -17,10 +17,6 @@ const Index: React.FC<FCP> = props => {
 	const { state: History } = useLocation() as Locations
 	const [state, setState] = useSetState({ logisticsCompany: '' })
 
-	const CREATE_SHOW = useMemo(() => {
-		return props.taskName === TASK_NAME.JD && state.logisticsCompany !== 'SF'
-	}, [props.taskName, state.logisticsCompany])
-
 	const selectedRowKeys = useMemo(() => {
 		const index = props.value?.findIndex(item => item.isSelected)
 		return [index]
@@ -59,28 +55,30 @@ const Index: React.FC<FCP> = props => {
 			const { status } = History ?? {}
 			const { id, taskName } = props
 			const { logisticsCompany } = state
-			return columns({ status, taskName, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(item => {
-				const { editable, dataIndex, ...restProps } = item
-				if (editable) {
-					return {
-						...restProps,
-						editable,
-						onCell: (record: Partial<Columns>, index: number) => {
-							const { isSelected, paymentMethod } = record
-							return {
-								id,
-								editable,
-								dataIndex,
-								index,
-								logisticsCompany,
-								isSelected,
-								paymentMethod
+			return columns({ status, taskName, logisticsCompany, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(
+				item => {
+					const { editable, dataIndex, ...restProps } = item
+					if (editable) {
+						return {
+							...restProps,
+							editable,
+							onCell: (record: Partial<Columns>, index: number) => {
+								const { isSelected, paymentMethod } = record
+								return {
+									id,
+									editable,
+									dataIndex,
+									index,
+									logisticsCompany,
+									isSelected,
+									paymentMethod
+								}
 							}
 						}
 					}
+					return item
 				}
-				return item
-			}) as ColumnsType<FormListFieldData>
+			) as ColumnsType<FormListFieldData>
 		},
 		[ALL_QUOTATION_REQUIRED, removeDisabled]
 	)
@@ -97,8 +95,8 @@ const Index: React.FC<FCP> = props => {
 
 	const init = useMemoizedFn(() => {
 		if (!props.value?.length) {
-			const logisticsCompany = props.addons.getSchemaByPath('logisticsCompany')
-			const value = [logisticsCompany === 'SF' ? { logisticsCompany: 2, type: 4 } : {}]
+			const logisticsCompany = props.addons.getValueByPath('logisticsCompany')
+			const value = [logisticsCompany === 'SF' ? { logisticsCompany: '2', type: '4' } : {}]
 			props.onChange?.(value)
 			setState({ logisticsCompany })
 		}
@@ -125,7 +123,7 @@ const Index: React.FC<FCP> = props => {
 							scroll={{ y: 300 }}
 							pagination={false}
 						/>
-						<Template open={true}>
+						<Template open={state.logisticsCompany !== 'SF'}>
 							<Button type="dashed" block onClick={() => add({})}>
 								新增
 							</Button>

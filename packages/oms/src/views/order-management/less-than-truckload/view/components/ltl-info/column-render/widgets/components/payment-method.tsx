@@ -1,9 +1,13 @@
 import { Form, Radio } from 'antd'
-import React from 'react'
+import React, { useMemo } from 'react'
 
 const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsCompany: string }> = props => {
+	const logisticsCompany = Form.useWatch([props.id, props.index, 'logisticsCompany'])
+	const required = useMemo(() => {
+		return !(props.logisticsCompany === 'SF' || logisticsCompany === '2')
+	}, [props.logisticsCompany, logisticsCompany])
 	return (
-		<Form.Item name={[props.index, props.dataIndex]} rules={[{ required: true, message: '请选择付款方式' }]}>
+		<Form.Item name={[props.index, props.dataIndex]} rules={[{ required, message: '请选择付款方式' }]}>
 			<Radio.Group
 				options={[
 					{ label: '现付', value: 1 },

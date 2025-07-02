@@ -420,14 +420,13 @@ export default () => {
 					}
 				],
 				props: {
-					options: dict.map?.finance_price_application_scene_type?.flatMap((i: { label: string, value: string }) => i.label === '合同生成价' ? [] : [{ ...i, value: Number(i.value) }]) ?? []
-					// options: [
-					// 	{ label: '备货价', value: 1 },
-					// 	{ label: '项目价', value: 2 },
-					// 	{ label: '指定价', value: 3 },
-					// 	{ label: '二类商品', value: 5 }
-					// ]
-
+					// options: dict.map?.finance_price_application_scene_type ?? []
+					options: [
+						{ label: '备货价', value: 1 },
+						{ label: '项目价', value: 2 },
+						{ label: '指定价', value: 3 },
+						{ label: '二类商品', value: 5 }
+					]
 				}
 			},
 			blank: {
