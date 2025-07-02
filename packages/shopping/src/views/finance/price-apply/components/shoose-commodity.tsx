@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, Space, Table, message } from 'antd'
-import { ChangeEvent, useEffect, useRef, useState } from 'react'
+import { Button, Dropdown, Form, FormInstance, FormListFieldData, Input, Space, Table, message } from 'antd'
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	ModalTypeEnum,
 	formHead,
@@ -11,7 +11,8 @@ import {
 	menuBtnFillType,
 	getTabColumns,
 	getSummary,
-	exportFlie
+	exportFlie,
+	calculateSummary
 } from './const'
 import { useBoolean, useMemoizedFn, useRequest, useSetState } from 'ahooks'
 import { useLocation } from 'react-router-dom'
@@ -24,16 +25,19 @@ import { IConsultFobListItem } from '@/interface/consult-order'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import PriceUploadModal from './price-upload-modal'
 import TableConfig from '@/components/table-config'
+// import UploadApproval from './upload-approval'
+import dayjs from 'dayjs'
+import ColumnRender from './column-render'
 import UploadApproval from './upload-approval'
 
 type props = {
 	dict?: any
-	setChooseVisible: Function
-	productType: string
+	setChooseVisible?: Function
+	productType?: string
 	rowSelect: PAItem[]
 	setRowSelect: Function
 	status?: number
-	form?: any
+	form?: FormInstance
 	querySelect: { showQuery: boolean; rowList: PAItem[]; reset?: boolean; params?: Record<string, string> }
 	setQuerySelect: Function
 	sceneType?: number // 新增/编辑/导入 时传入
@@ -43,6 +47,7 @@ type props = {
 	todoTask?: todoTaskType
 	outletsList?: number[]
 	projectDetailState?: any
+	updateTableRow?: string // 更新
 }
 
 export default (props: props) => {
@@ -62,7 +67,8 @@ export default (props: props) => {
 		detail,
 		todoTask,
 		outletsList,
-		projectDetailState
+		projectDetailState,
+		updateTableRow
 	} = props
 	const { state } = useLocation()
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
@@ -80,10 +86,7 @@ export default (props: props) => {
 			warningMsg: '保存失败，请检查！'
 		}
 	})
-	const [priceTableInfo, setPriceTableInfo] = useSetState({
-		row: [],
-		scroll: { x: 2050, y: 250 }
-	})
+	const [formValuesChangeAll, setFormValuesChangeAll] = useState<Record<string, PAItem>>({})
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
 		data: Pick<IConsultFobListItem, 'id' | 'consultType'> | undefined
@@ -94,27 +97,7 @@ export default (props: props) => {
 	const { menuBtnList, menuBtnFillList } = getMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 
 	const [showUpload, upload] = useBoolean()
-	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
-	const uploadApprovalChange = (val: { id: number, purchasePrice: number }[]) => {
-		const formObject: Record<number, Record<string, number>> = {}
-		const idList: number[] = []
-		val?.map((e) => {
-			formObject[e.id] = { purchasePrice: e.purchasePrice }
-			idList.push(e.id)
-		})
-		setRowSelect(
-			rowSelect?.map((i: any) => {
-				if (idList.includes(i.key)) {
-					return {
-						...i,
-						purchasePrice: formObject[i.key].purchasePrice,
-						formalPurchasePrice: formObject[i.key].purchasePrice,
-					}
-				} else return i
-			})
-		)
-		form?.setFieldsValue(formObject)
-	}
+
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
 		onChange: (selectedRowKeys: React.Key[], selectedRows: PAItem[]) => {
@@ -172,50 +155,37 @@ export default (props: props) => {
 			setModalData({ visible: false, operateType: '' })
 		}
 	})
+
 	// 同步数据
-	const changeValues = useMemoizedFn((name: string, values: string, records: PAItem, other: Record<string, string>) => {
-		setRowSelect(
-			rowSelect?.map((i: PAItem) => {
-				if (i.key === records.key) {
+	const getSummaryVal = async () => {
+		const list = rowSelect?.map((i) => {
+			if (formValuesChangeAll[i.key]) {
+				if (formValuesChangeAll[i.key].purchasePrice) {
 					return {
 						...i,
-						...other,
-						[name]: values
+						...formValuesChangeAll[i.key],
+						estimatePurchasePrice: formValuesChangeAll[i.key].purchasePrice,
+						formalPurchasePrice: formValuesChangeAll[i.key].purchasePrice
 					}
-				} else return i
-			})
-		)
-		if (querySelect.showQuery) {
-			submit(querySelect.params ?? {}, rowSelect)
-		}
-	})
-
-	// 格式为两位小数
-	const inputOnBlur = useMemoizedFn((name: string, i: ChangeEvent<HTMLInputElement>, records: PAItem, other: Record<string, string>) => {
-		form?.validateFields([[records.key, name]]).then(() => {
-			if (i.target.value.length && Number(i.target.value) > 0) {
-				let values = lodashToFixed(i.target.value)
-				const list: PAItem[] = []
-				const lists: Record<string, PAItem> = {}
-				rowSelect?.map(i => {
-					if (i.key === records.key) {
-						let item = {
-							...i,
-							...other,
-							[name]: values
-						}
-						lists[i.key] = item
-						list.push(item)
-					} else {
-						lists[i.key] = i
-						list.push(i)
+				} else {
+					return {
+						...i,
+						...formValuesChangeAll[i.key],
 					}
-				})
-				form?.setFieldsValue(lists)
-				setRowSelect(list)
+				}
+			} else {
+				return i
 			}
 		})
+		setFormValuesChangeAll({})
+		setRowSelect(list)
+	}
+
+	const { runAsync } = useRequest(getSummaryVal, {
+		debounceWait: 500,
+		manual: true
 	})
+
 	// 弹窗组件
 	const onClose = useMemoizedFn(() => {
 		setModalData({ visible: false, operateType: '' })
@@ -224,14 +194,8 @@ export default (props: props) => {
 	const [operateRowId, setOperateRowId] = useState<React.Key[]>([])
 	// 删除
 	const delSelect = useMemoizedFn(() => {
-		const lista: any = {}
-		let list = rowSelect?.filter((i: { key: string }) => {
-			lista[i.key] = operateRowId.includes(i.key)
-				? { ...i, applicationUnitPrice: undefined, applicationQuantity: undefined }
-				: i
-			return !operateRowId.includes(i.key)
-		})
-		form?.setFieldsValue(lista)
+		let list = rowSelect?.filter((i: { key: string }) => !operateRowId.includes(i.key))
+		form?.resetFields(operateRowId)
 		setRowSelect(_.cloneDeep(list))
 		if (querySelect.rowList.length) {
 			let lists = querySelect.rowList?.filter((i: { key: string }) => !operateRowId.includes(i.key))
@@ -301,8 +265,31 @@ export default (props: props) => {
 		})
 	})
 
-	useEffect(() => {
-		const param: {} = getTabColumns({
+	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
+
+	const uploadApprovalChange = (val: { id: number, purchasePrice: number }[]) => {
+		const formObject: Record<number, Record<string, number>> = {}
+		const idList: number[] = []
+		val?.map((e) => {
+			formObject[e.id] = { purchasePrice: e.purchasePrice }
+			idList.push(e.id)
+		})
+		setRowSelect(
+			rowSelect?.map((i: any) => {
+				if (idList.includes(i.key)) {
+					return {
+						...i,
+						purchasePrice: formObject[i.key].purchasePrice,
+						formalPurchasePrice: formObject[i.key].purchasePrice,
+					}
+				} else return i
+			})
+		)
+		form?.setFieldsValue(formObject)
+	}
+
+	const columnsMerge = useCallback(() => {
+		const param = {
 			rowSelect,
 			sceneType: sceneType ?? detail.sceneType,
 			status,
@@ -314,25 +301,46 @@ export default (props: props) => {
 			projectDetailState,
 			setOperateRowId,
 			setModalData,
-			changeValues,
-			inputOnBlur,
 			setCheckState,
 			setSelectModal
+		}
+		const columns = getTabColumns(param)?.map((item: any) => {
+			const { editTable, dataIndex, ...restProps } = item
+			if (editTable) {
+				return {
+					...restProps,
+					editTable,
+					dataIndex,
+					onCell: (record: Partial<any>, index: number) => {
+						return {
+							index,
+							dataIndex,
+							editTable,
+							record,
+							state,
+							detail,
+							dict,
+							status,
+							sceneType
+						}
+					}
+				}
+			}
+			return item
 		})
-		setPriceTableInfo(param)
-	}, [rowSelect, sceneType, status, detail, dict, state, todoTask, outletsList, projectDetailState, querySelect])
+
+		return columns ?? []
+	}, [sceneType, detail, todoTask, dict, status, projectDetailState])
 
 	useEffect(() => {
 		if (querySelect.reset) {
 			resetParams()
 		}
-	}, [querySelect.reset])
-
-	useEffect(() => {
-		if (state?.cachesData?.querySelect_c?.showQuery) {
-			headFormRef.current?.current.setValues({ ...state?.cachesData?.querySelect_c?.params })
+		if (sceneType) {
+			setSelectedRowKey([])
 		}
-	}, [])
+	}, [querySelect.reset, sceneType])
+
 	return (
 		<>
 			<HeadForm
@@ -345,7 +353,6 @@ export default (props: props) => {
 				colon={false}
 				hasDivider={false}
 			></HeadForm>
-			{/* <Divider style={{ marginTop: 0, marginBottom: 16 }} /> */}
 			{['add', 'edit', 'import'].includes(state?.type) ? (
 				<>
 					<div style={{ display: 'flex' }}>
@@ -357,7 +364,7 @@ export default (props: props) => {
 									if (!projectDetailState?.projectSetId && [2, 5].includes(sceneType ?? 0)) {
 										message.error('请先选择关联项目')
 									} else {
-										setChooseVisible(true)
+										setChooseVisible && setChooseVisible(true)
 									}
 								}}
 								type="primary"
@@ -461,7 +468,7 @@ export default (props: props) => {
 							<div style={{ color: '#9D9D9D' }}>
 								产品线:{' '}
 								<span style={{ color: '#333333' }}>
-									{dict.commodity_product_line_value[productType]}
+									{dict.commodity_product_line_value[productType ?? '']}
 								</span>
 							</div>
 							<div style={{ marginLeft: 'auto', color: '#666666' }}>
@@ -550,7 +557,7 @@ export default (props: props) => {
 						) : (
 							<></>
 						)}
-						{['approve'].includes(state?.type) && detail?.sceneType === 5 && todoTask?.visibleFieldTags?.includes('purchasePrice')
+						{detail?.sceneType === 5 && todoTask?.visibleFieldTags?.includes('purchasePrice')
 							? <Button type="primary"
 								loading={purchaseExportLoading}
 								disabled={rowSelect.length > 0 ? false : true}
@@ -586,12 +593,27 @@ export default (props: props) => {
 					</div>
 				</div>
 			) : null}
-			<Form form={form}>
+			{/* <Button onClick={() => {
+				console.log(form?.getFieldsValue());
+				form?.validateFields()
+				// console.log("** ~~ formconsloe:", rowSelect)
+			}}>formconsloe</Button> */}
+			<Form
+				form={form}
+				onValuesChange={(changedValues, allValues) => {
+					setFormValuesChangeAll({
+						...formValuesChangeAll,
+						...allValues
+					})
+					runAsync()
+				}}
+			>
 				<TableConfig
 					rowKey={'key'}
 					loading={loading}
-					columns={priceTableInfo.row}
-					tableId={`${state?.type ?? ''}-${HistoryId}-${todoTask?.taskKey ?? ''}`}
+					columns={columnsMerge()}
+					virtual={rowSelect.length > 20}
+					tableId={`${state?.type ?? ''}-${state?.id ?? ''}-${todoTask?.taskKey ?? ''}`}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
 					rowSelection={
 						// 调整单价 || 预估价
@@ -610,8 +632,15 @@ export default (props: props) => {
 					}
 					pagination={false}
 					style={{ marginBottom: '10px' }}
-					scroll={priceTableInfo.scroll}
-					summary={(currentData, columns) => getSummary({ columns, state, todoTask, detail, currentData })}
+					scroll={{ y: window.innerHeight - 350 }}
+					components={{
+						body: {
+							cell: ColumnRender
+						}
+					}}
+					summary={(currentData, columns) => {
+						return getSummary({ columns, state, todoTask, detail, currentData })
+					}}
 				></TableConfig>
 			</Form >
 			<OperateModal
@@ -668,7 +697,7 @@ export default (props: props) => {
 						list[`${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`] = i
 					})
 					setRowSelect(lists)
-					form.setFieldsValue(list)
+					form?.setFieldsValue(list)
 					upload.setFalse()
 				}} // 成功
 				dict={dict}

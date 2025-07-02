@@ -1,6 +1,7 @@
 import { Location as Locations } from 'react-router-dom'
 import type { FCP as AFCP } from '@/components/approval'
 import { SetState } from 'ahooks/es/useSetState'
+import { FailData, PAItem } from '@/views/finance/price-apply/components/interface';
 
 interface Location extends Locations {
 	state: { id: number; processInstanceId: string }
@@ -36,4 +37,46 @@ interface tableDataType {
 	current: number,
 	total: number
 }
-export type { Location, todoTaskType, taskParamsType, PContextProps, tableDataType }
+
+interface valInputType {
+	validityDuration: number,
+	correspondingBusinessDept: number,
+	contractOption: number
+}
+
+interface modalDataType {
+	visible: boolean
+	operateType: string
+	num?: number
+	id?: number
+	type?: string
+	width?: number
+	failData?: FailData
+	delOperate?: Function
+	loading?: boolean
+}
+
+interface querySelectType {
+	showQuery: boolean; rowList: PAItem[]
+}
+
+interface statusDataType {
+	valInput: valInputType
+	modalData: modalDataType
+	submitLoading: boolean
+	querySelect: querySelectType
+	paramsForSubmit: object
+}
+
+
+export type {
+	Location,
+	todoTaskType,
+	taskParamsType,
+	PContextProps,
+	tableDataType,
+	valInputType,
+	modalDataType,
+	querySelectType,
+	statusDataType,
+}

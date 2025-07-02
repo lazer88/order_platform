@@ -1,0 +1,32 @@
+import { Form, InputNumber, Select } from 'antd'
+import React, { useMemo } from 'react'
+import { editRowProps } from '../interface';
+
+const Index: React.FC<editRowProps> = props => {
+	const { record, dataIndex,  dict,  } = props
+	const declarationType = Form.useWatch([record.key, 'declarationType'])
+	const required = useMemo(() => {
+		return [
+			{
+				required: true,
+				message: '请选择申报类型'
+			},
+		]
+	}, [record.declarationType, declarationType])
+
+
+	return (
+		<Form.Item
+			name={[record.key, dataIndex]}
+			initialValue={record.declarationType}
+			style={{ maxWidth: 120, textAlign: 'start' }}
+			rules={required}>
+			<Select
+				placeholder="请选择"
+				options={dict?.map?.finance_price_application_declaration_type ?? []}
+			/>
+		</Form.Item>
+	)
+}
+
+export default React.memo(Index)
