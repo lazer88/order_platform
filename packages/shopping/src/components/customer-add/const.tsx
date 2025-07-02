@@ -4,7 +4,7 @@ export const schema = (disable: boolean, showUserCustomizationFlag: boolean) => 
 	return {
 		type: 'object',
 		column: 1,
-		labelWidth: 80,
+		labelWidth: 90,
 		displayType: 'row',
 		properties: {
 			titleBar1: {
@@ -74,7 +74,7 @@ export const schema = (disable: boolean, showUserCustomizationFlag: boolean) => 
 					disable: disable,
 					upName: '上传文件',
 					multiple: true,
-					style: {width:'368px',flex:'initial'},
+					style: { width: '368px', flex: 'initial' },
 					maxNum: 10,
 					singleMaxSize: 10,
 					singleDocumentMaxSize: 10,
