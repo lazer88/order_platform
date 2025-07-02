@@ -23,7 +23,13 @@ import modules from './index.module.scss'
 import ReactBus from '@/utils/react-bus'
 import { schemaSearch, tabColumns } from './config'
 import type { orderColumns } from './config'
-import { cancleDelivery, getDeliveryList, sendOrderPaymentCreate } from '@/api/send-out-goods/send-order'
+import {
+	cancleDelivery,
+	checkDeliveryNode,
+	executeFullOrderCancel,
+	getDeliveryList,
+	sendOrderPaymentCreate
+} from '@/api/send-out-goods/send-order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import store from '@/store'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
@@ -32,6 +38,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { set } from 'lodash'
 // const { APP_ENV } = store.getState().counter
 type SearchProps = {
 	current?: number
@@ -101,84 +108,77 @@ export default function index() {
 		// console.log(e)
 		navigate('/send-out-goods/send-order/detail', { state: { id: e.id } })
 	}
-	//取消订单
-	const cancelOrder = (record: orderColumns) => {
-		// console.log('订单取消', record)
-		setModalData({
-			visible: true,
-			title: '取消确认',
-			width: 360,
-			description: (
-				<>
-					<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-					<div style={{ fontWeight: 'normal', padding: '8px 0' }}>取消后，发货单将失效，不可用</div>
-				</>
-			),
-			warningMsg: '请确认，是否继续？',
-			footer: [
-				<>
-					<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-						我再想想
-					</Button>
-					<Button
-						style={{ borderColor: 'red', color: 'red' }}
-						loading={modalData?.loading}
-						onClick={() => cancleSend(record)}
-					>
-						取消发货单
-					</Button>
-				</>
-			]
-		})
-	}
-	const cancleSend = (record: orderColumns) => {
-		setModalData({
-			footer: [
-				<>
-					<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-						我再想想
-					</Button>
-					<Button style={{ borderColor: 'red', color: 'red' }} loading={true}>
-						取消发货单
-					</Button>
-				</>
-			]
-		})
-		cancleDelivery({ id: record?.id, code: record?.code })
-			.then((res: any) => {
-				if (res.code == '00000') {
-					// getList()
-					tableForm.current?.tableInit()
-					message.success('发货单取消成功')
-
-					setModalData({ visible: false, loading: false })
-				}
-			})
-			.catch(err => {
-				console.log(err)
-				setModalData({ visible: false, loading: false })
-				if (err?.response?.data?.popupType == 1) return
+	
+	//  取消发货单
+	const cancelSend = (record: orderColumns) => {
+		checkDeliveryNode(record?.id).then(({ data }) => {
+			if (data === false) {
 				setModalData({
 					visible: true,
-					title: '操作失败',
+					title: '取消确认',
 					width: 360,
 					description: (
 						<>
 							<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>{err?.response?.data?.msg}</div>
+							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>取消后，发货单将失效，不可用</div>
 						</>
 					),
-					warningMsg: '操作失败，请检查！',
+					warningMsg: '请确认，是否继续？',
 					footer: [
 						<>
-							<Button type="primary" onClick={() => setModalData({ visible: false })}>
-								确认
+							<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
+								我再想想
+							</Button>
+							<Button
+								style={{ borderColor: 'red', color: 'red' }}
+								loading={modalData?.loading}
+								onClick={() => cancelWhole(record?.id)}
+							>
+								取消发货单
 							</Button>
 						</>
 					]
 				})
-			})
+			}
+			if (data === true) navigate('/send-out-goods/cancel-delivery/add')
+		})
 	}
+
+	//  整单取消
+	const cancelWhole = useMemoizedFn((id: number) => {
+		setModalData({ visible: false })
+		executeFullOrderCancel(id)
+			.then(({ data }) => {
+				if (data) {
+					tableForm.current?.tableInit()
+					message.success('发货单取消成功')
+				}
+			})
+			.catch(err => {
+				if (err?.response?.data?.popupType === 2) {
+					setModalData({
+						visible: true,
+						title: '操作失败',
+						width: 360,
+						description: (
+							<>
+								<div style={{ fontWeight: 'bold' }}>取消发货单</div>
+								<div style={{ fontWeight: 'normal', padding: '8px 0' }}>{err?.response?.data?.msg}</div>
+							</>
+						),
+						warningMsg: '操作失败，请检查！',
+						footer: [
+							<>
+								<Button type="primary" onClick={() => setModalData({ visible: false })}>
+									确认
+								</Button>
+							</>
+						]
+					})
+				}
+			})
+	})
+
 	const goPay = (key: string, deliveryId: number) => {
 		console.log('去支付', key, deliveryId)
 		// let callbackUrl = ''
@@ -251,7 +251,7 @@ export default function index() {
 						</Button>
 					</Template>
 				}
-				columns={tabColumns({ seeDetail, cancelOrder, goPay, openApprovalProgress }, dict)}
+				columns={tabColumns({ seeDetail, cancelSend, goPay, openApprovalProgress }, dict)}
 				scroll={{ x: 1830, y: 500 }}
 				onRequest={onRequest}
 				rowKey={'id'}

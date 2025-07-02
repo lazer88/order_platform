@@ -191,12 +191,12 @@ export const schemaSearch: Record<string, Schema> = {
 export const tabColumns = (
 	{
 		seeDetail,
-		cancelOrder,
+		cancelSend,
 		goPay,
 		openApprovalProgress
 	}: {
 		seeDetail: (e: orderColumns) => void
-		cancelOrder: (e: orderColumns) => void
+		cancelSend: (e: orderColumns) => void
 		goPay: (key: string, deliveryId: number) => void
 		openApprovalProgress: (processInstanceId: string) => void
 	},
@@ -295,7 +295,7 @@ export const tabColumns = (
 					<Typography.Link
 						style={{ color: 'red' }}
 						onClick={() => {
-							cancelOrder(record)
+							cancelSend(record)
 						}}
 					>
 						取消发货单
