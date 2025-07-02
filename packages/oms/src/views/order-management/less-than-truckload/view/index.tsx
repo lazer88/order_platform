@@ -75,15 +75,11 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 		})
 	})
 
-	useImperativeHandle(
-		ref,
-		() => ({
-			...form.current,
-			visibleFieldTags: state.visibleFieldTags,
-			uneditableFieldTags: state.uneditableFieldTags
-		}),
-		[]
-	)
+	useImperativeHandle(ref, () => ({
+		...form.current,
+		visibleFieldTags: state.visibleFieldTags,
+		uneditableFieldTags: state.uneditableFieldTags
+	}))
 
 	return (
 		<Spin wrapperClassName={style.wrapper} spinning={state.loading}>
