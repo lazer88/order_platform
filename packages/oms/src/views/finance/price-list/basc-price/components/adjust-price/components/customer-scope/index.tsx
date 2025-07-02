@@ -74,7 +74,6 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 			return newData
 		}
 		const newFormData = _handleData(form.getFieldValue('customerScope') ?? [])
-		console.log(newFormData)
 		form.setFieldsValue({ customerScope: newFormData })
 		setSetPriceDrawer({ open: false, ids: [] })
 	})
