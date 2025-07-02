@@ -65,15 +65,20 @@ const Index: React.FC = () => {
 			getDownloadOrderInfoTrackFormsKey(params)
 				.then(() => {
 					const timer = setInterval(() => {
-						getTrackDownProgressByKey().then(({ data }) => {
-							const { percentage = 0, uniqueIds = [] } = data
-							if (percentage == 100) {
+						getTrackDownProgressByKey()
+							.then(({ data }) => {
+								const { percentage = 0, uniqueIds = [] } = data
+								if (percentage == 100) {
+									clearInterval(timer)
+									setFalse()
+									setTargetDate(Date.now() + 60 * 1000)
+									getFile(uniqueIds)
+								}
+							})
+							.catch(() => {
 								clearInterval(timer)
 								setFalse()
-								setTargetDate(Date.now() + 60 * 1000)
-								getFile(uniqueIds)
-							}
-						})
+							})
 					}, 1000)
 				})
 				.catch(setFalse)

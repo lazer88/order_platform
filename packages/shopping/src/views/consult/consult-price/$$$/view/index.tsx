@@ -3,5 +3,5 @@ import View from '../../common/view'
 
 export default () => {
     const { state }: any = useLocation()
-    return <View tabName={state.tabName} />
+    return <View tabName={state?.tabName || 'device'} />
 }

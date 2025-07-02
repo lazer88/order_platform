@@ -12,6 +12,7 @@ const columns = (
 	config: Partial<{
 		status: VIEW_STATUS
 		taskName: string
+		logisticsCompany: string
 		ALL_QUOTATION_REQUIRED: boolean
 		removeDisabled: boolean
 		remove: (index: number) => void
@@ -83,7 +84,8 @@ const columns = (
 		}
 	},
 	{
-		title: <RequiredTitle required={config.taskName === TASK_NAME.JD} name="付款方式" />,
+		width: 160,
+		title: <RequiredTitle required={config.ALL_QUOTATION_REQUIRED} name="付款方式" />,
 		dataIndex: 'paymentMethod',
 		editable: config.taskName === TASK_NAME.JD,
 		render: (value: string) => {

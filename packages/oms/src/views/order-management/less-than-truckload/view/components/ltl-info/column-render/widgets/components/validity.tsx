@@ -5,7 +5,7 @@ const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsC
 	const logisticsCompany = Form.useWatch([props.id, props.index, 'logisticsCompany'])
 
 	const required = useMemo(() => {
-		return props.logisticsCompany !== 'SF' && logisticsCompany !== '2'
+		return !(props.logisticsCompany === 'SF' || logisticsCompany === '2')
 	}, [props.logisticsCompany, logisticsCompany])
 
 	return (
