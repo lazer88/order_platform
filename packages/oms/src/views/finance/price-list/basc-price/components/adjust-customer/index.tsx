@@ -136,6 +136,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 							[modifyCustomerInfo?.channelOutletsId]: config
 						}
 						customerScope.push({
+							id: modifyCustomerInfo?.id,
 							channelOutletsId: modifyCustomerInfo?.channelOutletsId,
 							name: modifyCustomerInfo?.channelOutletsName,
 							coefficientStatus: modifyCustomerInfo?.coefficientStatus,
