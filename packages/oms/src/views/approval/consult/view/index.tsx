@@ -9,11 +9,10 @@ interface myColumns extends Columns {
 	ref?: any
 }
 const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
-	console.log('props', props)
     const { state: HistoryState } = useLocation() as Locations
     const viewObj: Record<string, JSX.Element> = {
-		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL')? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
-        consult_order_price_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL')? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
+		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL') as number > -1? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
+        consult_order_price_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL') as number > -1? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
 		// consult_technology: <ConsultTechnology></ConsultTechnology>
 	}
 	return <>{viewObj[props?.processKey!]}</>

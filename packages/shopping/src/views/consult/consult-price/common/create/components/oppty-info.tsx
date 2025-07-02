@@ -15,7 +15,7 @@ export default ({ id, dict }: { id: number; dict: any}) => {
     }, [id])
     return (
 		<>
-			<Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block',color: '#9D9D9D'}}>
+			<Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block',color: '#9D9D9D',  fontWeight: 600}}>
 				{!!state &&
 					ProjectInfo.map(i => {
 						return (

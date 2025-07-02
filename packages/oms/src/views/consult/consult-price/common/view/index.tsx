@@ -171,15 +171,17 @@ export default () => {
         return (
             <>
                 {state?.type == 'consult' ? (
-                    <b>申请单号：{data?.code}</b>
+                    <Typography.Title level={5} style={{ marginBottom: '32px' }}>
+                        申请单号：{data?.code}
+                    </Typography.Title>
                 ) : (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <div>
-                            <b>询价单号：{data?.priceItemCode}</b>
-                            <Tag style={{marginLeft: '16px'}} color={StatusColorConfig[data?.status || 0]}>
+                        <Space size={16}>
+                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode}</b>
+                            <Tag  color={StatusColorConfig[data?.status || 0]}>
                                 {dict['consult_order_price_status']?.[data?.status as number]}
                             </Tag>
-                        </div>
+                        </Space>
                         {data?.hasApprovalButton && getBtnJurisdiction(`/consult/consult-price/${tabName}/approval`) && (
                             <Typography.Link onClick={toApprove}>审批单</Typography.Link>
                         )}

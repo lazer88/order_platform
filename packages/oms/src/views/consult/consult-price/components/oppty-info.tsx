@@ -7,7 +7,7 @@ export default ({  dict, data }: { data: any; dict: any}) => {
 
     return (
 		<>
-            <Descriptions labelStyle={{ width: '140px', textAlign: 'right',justifyContent: 'end'}}>
+            <Descriptions labelStyle={{ width: '140px', textAlign: 'right',justifyContent: 'end',color: '#9D9D9D', fontWeight: 600}}>
 				{!!data.projectInfo &&
 					ProjectInfo.map(i => {
 						return (
