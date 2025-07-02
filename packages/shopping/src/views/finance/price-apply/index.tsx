@@ -40,10 +40,10 @@ export default () => {
 
 	const [loading, setLoading] = useState(false)
 	const [exportLoading, setExportLoading] = useState(false)
-	const [params, setParams] = useState({
-		page: 1,
-		size: customePageSize ?? 10
-	})
+	// const [params, setParams] = useState({
+	// 	page: 1,
+	// 	size: customePageSize ?? 10
+	// })
 	const [tableData, setTableData] = useState({
 		data: [],
 		total: 0
