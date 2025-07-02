@@ -86,10 +86,12 @@ export default function index(props: Iprops) {
 	const [tableData, setTableData] = useState<DataType[]>([])
 	const [submitLoading, setSubmitLoading] = useBoolean(false)
 	useEffect(() => {
+
 		if (isShoppingCart) {
 			userCustomizableCheck({ commodityId })
 				.then((res: { data: boolean }) => {
 					const { data } = res
+
 					formRef.current?.setValues({ customizableCheck: !data })
 				})
 				.catch((err: { data: boolean }) => {
@@ -293,7 +295,7 @@ export default function index(props: Iprops) {
 				{
 					title: '操作',
 					dataIndex: 'operation',
-					width: 100,
+					width: 110,
 					render: (text: string, record: DataType, index: number) => {
 						const editable = isEditing(record)
 						return editable ? (
