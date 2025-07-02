@@ -3,7 +3,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } 
 import { ChangeEvent } from "react"
 import { customRegExp } from "@/utils/common"
 
-import { characterLevel, CodeObject, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
+import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"
 import { SetState } from "ahooks/lib/useSetState"
 import { User } from "@/store/features/counter"
@@ -123,7 +123,7 @@ export default (props: props) => {
                     maxLength={24}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>
@@ -166,7 +166,7 @@ export default (props: props) => {
                         maxLength={16}
                         prefix={<LockOutlined />}
                         onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                            customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                            customRegExp(e, passwordExp)
                         }
                     />
                 </Form.Item>
@@ -198,7 +198,7 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>
