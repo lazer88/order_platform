@@ -189,7 +189,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					ghost
 					onClick={() => {
 						downloadFileTemplate(sceneType ? '' + sceneType : '').then(({ data }) => {
-							downloadFileFromUrl(data, `【${dict?.finance_price_application_import_scene_type?.[sceneType ?? 0]}】价格清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+							downloadFileFromUrl(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? 0]}】价格清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 						})
 					}}
 				>
@@ -299,7 +299,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 								onClick={() => {
 									downloadPriceFailRecord({ failKey: file.failKey, sceneType }).then((res: any) => {
 										const { data, headers } = res
-										downloadFileFromStream(data, `【${dict?.finance_price_application_import_scene_type?.[sceneType ?? '']}】价格清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+										downloadFileFromStream(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? '']}】价格清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 									})
 								}}>
 								<DownloadOutlined />

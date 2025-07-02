@@ -1,0 +1,35 @@
+import { Form, InputNumber } from 'antd'
+import React, { useMemo } from 'react'
+import { editRowProps } from '../interface'
+
+
+const Index: React.FC<editRowProps> = props => {
+	const { record, dataIndex, state, status, detail, sceneType } = props
+	const purchasePrice = Form.useWatch([record.key, 'purchasePrice'])
+
+	const required = useMemo(() => {
+		return [
+			{
+				required: true,
+				message: '请输入采购价'
+			},
+		]
+	}, [record.purchasePrice, purchasePrice])
+
+
+	return (
+		<Form.Item
+			name={[record.key, dataIndex]}
+			initialValue={record.purchasePrice}
+			rules={required}>
+			<InputNumber
+				controls={false}
+				precision={2}
+				min={0.01}
+				max={99999999.99}
+			/>
+		</Form.Item>
+	)
+}
+
+export default React.memo(Index)

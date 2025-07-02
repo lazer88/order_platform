@@ -1,4 +1,4 @@
-import { Button, Space, Table, Tabs, Tooltip } from 'antd'
+import { Button, Form, Space, Table, Tabs, Tooltip } from 'antd'
 import { formHead, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
@@ -15,14 +15,7 @@ import ContractInformation from "../components/contract-information"
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ConstModules from '../components/const.module.scss'
 import { PAItem } from '../components/interface'
-
-const dict = await getDictDetails(`
-finance_price_application_scene_type,finance_price_application_status,commodity_attribute,
-finance_price_application_modification_type,commodity_product_line_value,order_type,oppty_cross_regional_approval_result,
-oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
-finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,finance_price_application_declaration_type,
-finance_price_application_resource_category,finance_price_application_contract_record_operation
-`, false, ObjectMapStructure)
+import { detailsInfo, dict } from './const'
 
 export default () => {
     const { state } = useLocation()
@@ -36,23 +29,14 @@ export default () => {
     const [chooseVisible, setChooseVisible] = useState<boolean>(false)
 
     const [summary, setSummary] = useState<any>({})
-    // 简要信息
-    const detailsInfo = [
-        { name: '价格编号', value: 'priceCode', type: 0 },
-        { name: '所属人', value: 'ownerName', type: 1 },
-        { name: '所属组织', value: 'ownerOrgName', type: 2 },
-        { name: '申请方', value: 'applicantName', type: 2 },
-        { name: '受理方', value: 'receiverCompanyName', type: 2 },
-        { name: '产品线', value: 'productLineValue', type: 3 },
-        { name: '开始时间', value: 'startTime', type: 4 },
-        { name: '结束时间', value: 'endTime', type: 4 },
-    ]
+
     // 项目信息
     const [projectDetailState, setProjectDetailState] = useState({})
     // 合同信息
     const [contractDetailState, setContractDetailState] = useState({})
     // 合同履约条款
     const [contractTable, setContractTable] = useState<any>([])
+
     const tabColumnsOne = useMemoizedFn(() => {
         const colList: any = {
             col_a: [
@@ -146,6 +130,7 @@ export default () => {
         ]
 
     })
+
     const submits = useMemoizedFn((e: { [key: string]: string }) => {
         let list: PAItem[] = []
 
@@ -172,24 +157,26 @@ export default () => {
         showQuery: false,
         rowList: []
     })
-    const itemsTabs = useMemo(() => {
+    const itemsTabs = () => {
+        const children_ShooseCommodity = useMemo(() => {
+            return <ShooseCommodity
+                dict={dict}
+                setRowSelect={setRowSelect}
+                rowSelect={rowSelect}
+                setChooseVisible={setChooseVisible}
+                status={status}
+                querySelect={querySelect}
+                setQuerySelect={setQuerySelect}
+                detail={summary}
+            />
+        }, [rowSelect, status, querySelect, summary])
         const list = [
             {
                 key: '1',
                 label: '价格清单',
                 children: (
                     <div>
-                        <ShooseCommodity
-                            dict={dict}
-                            setRowSelect={setRowSelect}
-                            rowSelect={rowSelect}
-                            productType={productType}
-                            setChooseVisible={setChooseVisible}
-                            status={status}
-                            querySelect={querySelect}
-                            setQuerySelect={setQuerySelect}
-                            detail={summary}
-                        />
+                        {children_ShooseCommodity}
                     </div>
                 )
             },
@@ -253,7 +240,8 @@ export default () => {
             list.push(list_D)
         }
         return list
-    }, [summary, recordData, detailState, rowSelect, status, productType, projectDetailState, contractDetailState, contractTable, usageQuerySelect, tabDatas, querySelect])
+    }
+    // [summary, recordData, detailState, rowSelect, status, projectDetailState, contractDetailState, contractTable, usageQuerySelect, tabDatas, querySelect])
     const getHeadBtn = useMemoizedFn(() => {
         const keys = {
             1: summary.naturePriceApplicationId && summary.nature === 1,
@@ -338,8 +326,8 @@ export default () => {
             setRowSelect(data?.map((i: any) => {
                 return {
                     ...i,
-                    totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                    totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+                    // totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
+                    // totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
                     key: i.id,
                     orderInfoId: i.orderLineId ?? null,
                     orderInfoCode: i.orderCode ?? null,
@@ -402,7 +390,7 @@ export default () => {
                 })}
             </div>
             <div className={modules['details-content']}>
-                <Tabs defaultActiveKey="1" items={itemsTabs}></Tabs>
+                <Tabs defaultActiveKey="1" items={itemsTabs()}></Tabs>
             </div>
         </>
     )

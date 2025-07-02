@@ -244,8 +244,8 @@ const applyDrawer = (props: {
 			title: '操作',
 			width: 160,
 			render: (text: string, record: DataType, index: number) => {
-				const editable = isEditing(record)
-				return editable ? (
+				const editTable = isEditing(record)
+				return editTable ? (
 					<Space>
 						<a onClick={() => goCancel(record)}>取消</a>
 						<a
