@@ -4,7 +4,7 @@ import { editRowProps } from '../interface'
 
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType } = props
+	const { record, dataIndex, state,  detail } = props
 	const purchasePrice = Form.useWatch([record.key, 'purchasePrice'])
 
 	const required = useMemo(() => {
