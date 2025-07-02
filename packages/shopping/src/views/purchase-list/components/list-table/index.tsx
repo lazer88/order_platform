@@ -426,7 +426,7 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 		selectedRowKeys,
 		checkStrictly: false,
 		hideSelectAll: true,
-		preserveSelectedRowKeys: true,
+		preserveSelectedRowKeys: false, // 设置为true会白屏
 		renderCell(value, record, index, originNode) {
 			if (record.empty) {
 				return null
