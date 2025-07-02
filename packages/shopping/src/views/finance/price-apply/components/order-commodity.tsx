@@ -470,7 +470,7 @@ export default (props: props) => {
 	// 价格清单商品限制1000
 	const getCurtailList = useMemoizedFn((curtailList: any) => {
 		return new Promise<void>((resolve) => {
-			if (curtailList.length > 100) {
+			if (curtailList.length > 1000) {
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
