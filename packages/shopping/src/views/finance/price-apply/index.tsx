@@ -207,8 +207,8 @@ export default () => {
 							table:
 								code === 'G2664'
 									? data?.map((i: any, index: number) => {
-											return { ...i, id: index }
-									  })
+										return { ...i, id: index }
+									})
 									: ''
 						}
 					})
@@ -268,6 +268,7 @@ export default () => {
 			getSummary(record?.id)
 				.then(res => {
 					navigate('/finance/price-apply/edit', { state: { id: record.id, type: 'edit', newOpen: true } })
+					localStorage.removeItem(`price_apply_edit_cachesData`)
 				})
 				.catch(({ msg, code, data }) => {
 					if (msg) {
@@ -282,8 +283,8 @@ export default () => {
 								table:
 									code === 'G2664'
 										? data?.map((i: any, index: number) => {
-												return { ...i, id: index }
-										  })
+											return { ...i, id: index }
+										})
 										: ''
 							}
 						})
@@ -422,13 +423,13 @@ export default () => {
 
 	const onRequest = useMemoizedFn(values => {
 		const newParams: any = values
-		;['startTime', 'endTime'].map(i => {
-			if (newParams[i]) {
-				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
-				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
-				delete newParams[i]
-			}
-		})
+			;['startTime', 'endTime'].map(i => {
+				if (newParams[i]) {
+					newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
+					newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
+					delete newParams[i]
+				}
+			})
 		return new Promise<Partial<{}>>((resolve, reject) => {
 			getPage({ ...newParams })
 				.then(({ data }) => {
@@ -472,6 +473,7 @@ export default () => {
 										navigate('/finance/price-apply/add', {
 											state: { type: 'add', name: data.name, receiverOutletsId: data.id }
 										})
+										localStorage.removeItem(`price_apply_add_cachesData`)
 									} else {
 										message.error('不存在受理方，无法新增！')
 									}
@@ -516,7 +518,7 @@ export default () => {
 						</Button>
 					)}
 					{
-						getBtnJurisdiction(`/finance/price-apply/export`)  &&
+						getBtnJurisdiction(`/finance/price-apply/export`) &&
 						<Dropdown
 							overlayClassName={'popcascc'}
 							menu={{
@@ -533,8 +535,6 @@ export default () => {
 										}
 									} else if (v.key === '2') {
 										const formData = form.current?.getParams()
-										console.log(formData)
-
 										getExprotFile({ exportType: 2, ...formData })
 									}
 								}
