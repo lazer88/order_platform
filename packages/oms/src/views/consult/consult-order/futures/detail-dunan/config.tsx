@@ -572,7 +572,7 @@ const productColumns = (
 						dataIndex: 'totalUnitPriceInclTax',
 						render: (text: string, record: any, index: number) => {
 							return checkEditPermission?.totalUnitPriceInclTax?.edit || isAdjust
-								? getFormItem(index, 'totalUnitPriceInclTax', 1, 1000000000, text)
+								? getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text)
 								: text
 						}
 					}
@@ -585,7 +585,7 @@ const productColumns = (
 						dataIndex: 'subtotalInclTax',
 						render: (text: string, record: any, index: number) => {
 							return checkEditPermission?.subtotalInclTax?.edit || isAdjust
-								? getFormItem(index, 'subtotalInclTax', 1, 1000000000, text)
+								? getFormItem(index, 'subtotalInclTax', 0, 1000000000, text)
 								: text
 						}
 					}
@@ -598,7 +598,7 @@ const productColumns = (
 						dataIndex: 'assemblyFeeTotalInclTax',
 						render: (text: string, record: any, index: number) => {
 							return checkEditPermission?.assemblyFeeTotalInclTax?.edit || isAdjust
-								? getFormItem(index, 'assemblyFeeTotalInclTax', 1, 10000000, text)
+								? getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text)
 								: text
 						}
 					}
