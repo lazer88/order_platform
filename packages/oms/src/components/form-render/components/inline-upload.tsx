@@ -5,7 +5,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import uploadHandle from './config/upload-handle'
 import { downloadFileFromUrl } from '@/utils'
 import Template from '@/components/template'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 /*
 	API

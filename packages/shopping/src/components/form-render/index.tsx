@@ -13,7 +13,7 @@ import dateRangePlus from './components/date-range-plus'
 import sensitive from './components/sensitive'
 import fileView from './components/file-view'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const FormRender = formRender as React.FC<FRProps>
 

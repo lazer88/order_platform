@@ -15,7 +15,7 @@ import NoSrc from '@/assets/images/no-src.svg'
 import { customCheck } from '@/api/detail'
 import PurchaseBtn, { changeToSaleType } from '@/views/home/components/purchase-btn'
 import { isNull } from '@shared/deps/lodash'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import { BUSINESS_CLASSIFICATION, IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import SpecSelect from '@/views/home/components/spec-select'
 import { useMemoizedFn } from '@shared/deps/ahooks'
@@ -188,7 +188,7 @@ export default ({ item }: { item: DataType }) => {
 				</div>
 			</div>
 			<div className="flex-between">
-				<div className={cls('flex-between flex-v-center', modules['card-num'])}>
+				<div className={cx('flex-between flex-v-center', modules['card-num'])}>
 					数量：
 					<NumberControl
 						value={1}

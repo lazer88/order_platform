@@ -5,7 +5,7 @@ import { onMouseDown } from './utils'
 import { FCP, FoldRef, State } from './interface'
 import React, { useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import _ from '@shared/deps/lodash'
 
 // 防抖时间

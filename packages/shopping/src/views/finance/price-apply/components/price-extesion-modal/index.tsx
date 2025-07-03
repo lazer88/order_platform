@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from '@shared/deps/react'
 import { Modal, Button, Space, Input, Table, Radio, Select, Form } from '@shared/deps/antd'
 import modules from './upload-modal.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import InlineUpload from '@/components/form-render/components/inline-upload'

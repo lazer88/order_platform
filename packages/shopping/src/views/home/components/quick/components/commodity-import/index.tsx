@@ -1,7 +1,7 @@
 import React, { ChangeEvent, useContext, useEffect } from '@shared/deps/react'
 import style from './style.module.scss'
 import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { AppointPriceParams, AppointPriceResult, Countdown, Results, State, RepeatRowKeys } from './interface'
 import Template from '@/components/template'

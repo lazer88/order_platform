@@ -8,7 +8,7 @@ import Template from '@/components/template'
 import Drawer from '@/components/drawer'
 import dayjs from '@shared/deps/dayjs'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { processInstanceId, showProgressName = false } = props

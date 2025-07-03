@@ -51,7 +51,7 @@ import { ICategoryListItem, IOrderDeliveryReplyVO } from '@/interface/consult-or
 import Template from '@/components/template'
 import { secondaryConsultFormConfig } from '../order-delivery/second.config'
 import noData from '@/assets/images/nodata.png'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 interface ILocationProps {
 	state?: {
 		type?: 'reConsult'
@@ -612,7 +612,7 @@ const CreateConsult = () => {
 										return (
 											<div className={Style['form-list-item']} key={index}>
 												<div
-													className={cls(Style['form-list-item-title'], {
+													className={cx(Style['form-list-item-title'], {
 														[Style['form-list-item-title-even']]: index % 2 === 1
 													})}
 												>

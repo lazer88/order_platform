@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from '@shared/deps/react'
 import { useDebounceEffect, useDebounceFn, useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { FCP } from './interface'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>((props, wrapperRef) => {

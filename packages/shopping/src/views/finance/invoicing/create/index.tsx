@@ -14,7 +14,7 @@ import Template from '@/components/template'
 import ScrollBar from '@/components/scroll-bar'
 import style from './style.module.scss'
 import ReactBus from '@/utils/react-bus'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import _ from '@shared/deps/lodash'
 import { dict } from '../config'
 

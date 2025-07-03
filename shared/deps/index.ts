@@ -1,6 +1,8 @@
 
 export { default as ReactDOM } from 'react-dom';
 export { default as _ } from 'lodash';
+export { default as FlipMove } from 'react-flip-move'
+export { default as cx } from 'classnames'
 import 'dayjs/locale/zh-cn'
 
 // 可选：antd 统一配置

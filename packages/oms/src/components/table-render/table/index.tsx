@@ -13,7 +13,7 @@ import Template from '@/components/template'
 import TableConfig from '@/components/table-config'
 import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((props, ref) => {
 	const form = useRef<FormInstance>(null)

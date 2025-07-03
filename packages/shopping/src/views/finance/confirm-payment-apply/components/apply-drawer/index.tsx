@@ -22,7 +22,7 @@ import {
 	updateConfirmPaymentApply
 } from '@/api/finance/confirm-payment'
 import dayjs from '@shared/deps/dayjs'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 interface IProps {
 	open: boolean
 	onClose?: (refresh?: boolean) => void
@@ -291,7 +291,7 @@ const ApplyDrawer: FC<IProps> = ({ open, onClose, isCheck = false, id }) => {
 			>
 				<ScrollBar>
 					<FormRender
-						className={cls({
+						className={cx({
 							[Style['drawer-form']]: isCheck
 						})}
 						colon={isCheck}

@@ -9,7 +9,7 @@ import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import _ from '@shared/deps/lodash'
 
 type FCP = {

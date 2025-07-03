@@ -14,7 +14,7 @@ import { get, isFunction, pick } from '@shared/deps/lodash'
 import React from '@shared/deps/react'
 import ProductSelect from './components/product-select'
 import ProductType from '../../../consult-technology/other/components/product-type'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import Styles from './index.module.scss'
 import { ICategoryListItem, IConsultDeliveryVOListItem, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import HistoryOrderTable from './components/history-order-table'
@@ -351,7 +351,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 					<Col key={item.key} span={item.span ?? 24}>
 						<Form.Item
 							{...formProps}
-							className={cls({
+							className={cx({
 								[Styles['form-item-spread']]: item.spread
 							})}
 							required={item.required as boolean}
@@ -416,7 +416,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 									<Col key={item.key} span={item.span ?? 24}>
 										<Form.Item
 											{...formProps}
-											className={cls({
+											className={cx({
 												[Styles['form-item-spread']]: item.spread
 											})}
 											required={isFunction(item.required) ? item.required(value) : item.required}

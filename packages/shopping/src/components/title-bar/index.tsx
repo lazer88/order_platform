@@ -2,7 +2,7 @@ import React, { ChangeEvent, useEffect, CSSProperties, useState } from '@shared/
 import { useBoolean } from '@shared/deps/ahooks'
 import { Form, Input } from '@shared/deps/antd'
 import { CN_RULES } from '@/const'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import modules from './title-bar.module.scss'
 
 interface FCP {

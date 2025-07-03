@@ -12,7 +12,7 @@ import OverLine from '@/components/overLine'
 import Drawer from '@/components/drawer'
 import { getPropertyByConfigId } from '@/api/commodity-management'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 interface props {
 	state: State

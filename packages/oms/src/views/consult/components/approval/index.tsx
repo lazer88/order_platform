@@ -11,7 +11,7 @@ import Template from '@/components/template'
 import ApprovalTemplate, { FCP as TFCP } from '@/components/approval/components/template'
 import ScrollBar from '@/components/scroll-bar'
 import ReactBus from '@/utils/react-bus'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import style from './style.module.scss'
 
 const Index = React.forwardRef<ACP, FCP>((props, ref) => {

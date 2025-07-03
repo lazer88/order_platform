@@ -7,7 +7,7 @@ import React, { ChangeEvent, RefObject, useEffect, useImperativeHandle, useRef, 
 import { DndProvider } from '@shared/deps/react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import update from 'immutability-helper'
-import FlipMove from 'react-flip-move'
+import { FlipMove } from '@shared/deps'
 import modules from './style.module.scss'
 import SortMove from './sort-move'
 

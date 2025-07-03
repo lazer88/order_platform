@@ -6,7 +6,7 @@ import { columns, dict, refundAdjustmentStatusColorMap, transactionBillStatusCol
 import TableConfig from '@/components/table-config'
 import style from './style.module.scss'
 import dayjs from '@shared/deps/dayjs'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { refundAdjustment, transactionBill } = props.value ?? {}

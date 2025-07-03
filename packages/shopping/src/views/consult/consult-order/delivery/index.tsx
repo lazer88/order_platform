@@ -35,7 +35,7 @@ import { getBtnJurisdiction } from '@/utils/common'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import AuthWrapper from '@/components/auth-wrapper'
 import Template from '@/components/template'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import { omit } from '@shared/deps/lodash'
 import { checkOrderSubmit } from './order-delivery/util'
 import TableRender, { TableRefProps } from '@/components/table-render'
@@ -546,7 +546,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 							<Button type="primary">
 								新建咨询单
 								<span
-									className={cls([Style['arrow-icon']], {
+									className={cx([Style['arrow-icon']], {
 										[Style['arrow-icon-up']]: dropdownOpen
 									})}
 								>

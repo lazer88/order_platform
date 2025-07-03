@@ -4,7 +4,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import { FCP, State } from './interface'
 import style from './style.module.scss'
 import dayjs from '@shared/deps/dayjs'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const [state, setState] = useSetState<Partial<State>>({})

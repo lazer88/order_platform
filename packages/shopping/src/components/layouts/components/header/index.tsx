@@ -14,7 +14,7 @@ import { getUserDetail } from '@/api/personal'
 import { passwordInspect, updatePasswordSchema } from './config'
 import { setEncrypt, tagColor } from '@/views/login/config'
 import { crossSystem } from '@/utils/common'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import TimeoutLogout from './compoents/timeout-logout'
 
 interface FCP {

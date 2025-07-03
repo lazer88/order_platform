@@ -3,7 +3,7 @@ import { SummaryArrayHandlerProps, SummaryColumnType } from './interface'
 import { getColumnKey } from '../config-modal/utils'
 import { getColumn } from '../../utils'
 import Template from '@/components/template'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const { Summary } = Table
 

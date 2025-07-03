@@ -12,7 +12,7 @@ import Template from '@/components/template'
 import ApprovalTemplate, { FCP as TFCP } from './components/template'
 import ScrollBar from '../scroll-bar'
 import ReactBus from '@/utils/react-bus'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import style from './style.module.scss'
 
 const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {

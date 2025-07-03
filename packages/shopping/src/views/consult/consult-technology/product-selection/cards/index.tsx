@@ -2,7 +2,7 @@ import { Button, Checkbox, Col, Descriptions, Empty, Form, FormInstance, Input, 
 import Icon, { HomeOutlined, PlusOutlined, DeleteOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { memo, useEffect, useRef, useState } from "react";
 import modules from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import TitleBar from "@/components/title-bar";
 import { useBoolean } from "@/hooks";
 import { useMemoizedFn, useSetState } from "ahooks";
@@ -189,7 +189,7 @@ export default function Index(props: IProps) {
                             {fields.map(({ key, name, ...restField }, index) => (
                                 <div className={modules['card']} key={key}>
                                     <div
-                                        className={cls(modules['form-list-item-title'], {
+                                        className={cx(modules['form-list-item-title'], {
                                             [modules['form-list-item-title-even']]: index % 2 === 1
                                         })}
                                     >

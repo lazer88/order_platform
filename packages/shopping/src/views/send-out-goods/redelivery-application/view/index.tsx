@@ -9,7 +9,7 @@ import widgets from './widgets'
 import style from './style.module.scss'
 import { useLocation } from 'react-router-dom'
 import { getRedeliveryApplicationInfoValues } from './utils'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const form = ref === null || typeof ref === 'function' ? useRef(null) : ref

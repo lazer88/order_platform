@@ -1,4 +1,4 @@
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import style from './../../index.module.scss'
 import { CloseOutlined } from '@ant-design/icons'
 import ScrollBar from '@/components/scroll-bar'
