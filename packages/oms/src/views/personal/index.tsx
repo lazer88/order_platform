@@ -76,6 +76,7 @@ const Index: React.FC = () => {
 					oldPassword: setEncrypt(oldPassword),
 					newPassword: setEncrypt(newPassword),
 					newPasswordConfirm: setEncrypt(newPasswordConfirm),
+					updatePasswordType: 1,
 					...obj
 				}
 				// const params = {
