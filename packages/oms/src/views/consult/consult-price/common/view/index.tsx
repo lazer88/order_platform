@@ -39,7 +39,7 @@ interface PriceDetail extends PriceConsultDetailHeader {
 export default () => {
     const searchParams = new URLSearchParams(location.search)
     const { state }: any = useLocation()
-    const { tabName} = state
+    const tabName = state?.tabName
     const navigate = useNavigate()
     const [data, setData] = useState<PriceDetail>()
     const [commodityList, setCommodityList] = useState<PriceConsultCommodityItem[]>()
