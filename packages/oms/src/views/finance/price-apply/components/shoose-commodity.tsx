@@ -16,7 +16,7 @@ import {
 import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
-import _, { isNumber } from 'lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'
 import { Item, ModalData, TabColumnsType, excelRoundType, props } from './interface'
 import { getPriceListDisable, getPriceListEnable } from '@/api/finance/price-apply'

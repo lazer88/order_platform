@@ -9,7 +9,7 @@ import { useBoolean } from '@/hooks'
 import GoodsTable, { CommodityItem } from '../goods-table'
 import chooseOpp from './components/choose-opp'
 import chooseCon from './components/choose-con'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 
 // const dict = await getDictDetails(
 // 	'order_month_plan_adjust_relation_contract_info,commodity_product_line_value,',

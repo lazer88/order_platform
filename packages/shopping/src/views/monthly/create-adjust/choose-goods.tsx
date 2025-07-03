@@ -9,7 +9,7 @@ import { useResetState, useSetState } from '@shared/deps/ahooks'
 import NumberControl from '@/components/number-control'
 import { adjustCommodityPage, newCommodityPage } from '@/api/monthly'
 import { dayjs } from '@shared/deps'
-import lodash, { isNull } from 'lodash'
+import lodash, { isNull } from '@shared/deps/lodash'
 
 interface props {
 	formRef: any

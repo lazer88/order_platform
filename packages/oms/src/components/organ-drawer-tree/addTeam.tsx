@@ -4,7 +4,7 @@ import CompDrawer from '@/components/drawer'
 import { SearchOutlined } from '@ant-design/icons'
 import React, { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
 import themeConfigToken from '@/const/theme-config-token'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 
 interface IPeoples {
 	nickname?: string

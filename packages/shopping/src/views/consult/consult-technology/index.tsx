@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom'
 import ProdectSelectDraw from './product-selection/see'
 import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
-import { cloneDeep } from 'lodash'
+import { cloneDeep } from '@shared/deps/lodash'
 import { getCategoryTree } from '@/api/consult/other-consult'
 
 type SingleValueType = (string | number)[]

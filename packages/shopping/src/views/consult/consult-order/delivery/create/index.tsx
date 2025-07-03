@@ -31,7 +31,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IResponseData } from '@/interface/api'
 import { useLocation } from 'react-router-dom'
 import reactBus from '@/utils/react-bus'
-import { get } from 'lodash'
+import { get } from '@shared/deps/lodash'
 import { DefaultOptionType } from 'antd/lib/select'
 import {
 	genConfigFormItem,

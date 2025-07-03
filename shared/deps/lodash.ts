@@ -1,8 +1,18 @@
 import _ from 'lodash';
-export  {
+export {
     isNumber,
-    pick, uniq, omit,
-    isNull
+    pick,
+    round,
+    uniq,
+    omit,
+    debounce,
+    throttle,
+    cloneDeep,
+    get,
+    isFunction,
+    isNull,
+    isArray,
+    isBoolean
 } from 'lodash';
 export { default as lodash } from 'lodash';
 export default _;

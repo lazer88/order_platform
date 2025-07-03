@@ -6,7 +6,7 @@ import Template from '@/components/template'
 import SearchCode from '../approval/components/search-code'
 import { dayjs } from '@shared/deps'
 import Decimal from 'decimal.js'
-import { debounce } from 'lodash'
+import { debounce } from '@shared/deps/lodash'
 
 export const ProjectInfo = [
 	{

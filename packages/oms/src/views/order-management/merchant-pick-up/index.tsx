@@ -16,7 +16,7 @@ import { Columns, PageState, Params } from './interface'
 import { pagination } from '@/const'
 import { dayjs } from '@shared/deps'
 import useCountDown from '@/hooks/use-count-down'
-import { cloneDeep } from 'lodash'
+import { cloneDeep } from '@shared/deps/lodash'
 import productRange from './components/productRange'
 import { exportMerchantData, getCategoryTree, getlistSaleCompanies, getMerchantList } from '@/api/order-management/merchant-pick-up'
 

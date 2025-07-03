@@ -5,7 +5,7 @@ import { toPrice } from '@/utils/common'
 import { FormDatasColumns } from '@/views/order-center/order/detail/components/common'
 import { Form } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 import { dayjs } from '@shared/deps'
 export const baseColumns: FormDatasColumns = [
 	{

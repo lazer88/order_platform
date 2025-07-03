@@ -6,7 +6,7 @@ import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
 import ChooseModal from '@/components/choose-modal'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { omit } from 'lodash'
+import { omit } from '@shared/deps/lodash'
 import {
 	getChannelName,
 	getOpptyList,

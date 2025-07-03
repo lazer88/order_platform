@@ -12,7 +12,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { get } from 'lodash'
+import { get } from '@shared/deps/lodash'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import { getEditOrderDetail, getOrderSettleData, orderEditPost } from '@/api/order'
 import {
