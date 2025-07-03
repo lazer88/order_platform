@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ColumnsProps } from './interface'
 import { toPrice } from '@/utils/common'
 import { Popover, Typography } from '@shared/deps/antd'

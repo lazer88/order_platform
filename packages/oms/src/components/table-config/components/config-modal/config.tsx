@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Form, InputNumber, Radio, Space, Switch } from '@shared/deps/antd'
 import ConfigModalItem from '../config-modal-item'
 import { DragHandle } from '../sort-row'

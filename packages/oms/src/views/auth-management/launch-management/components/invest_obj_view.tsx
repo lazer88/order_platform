@@ -5,7 +5,6 @@ import { customColumns, customTabColumns, customSchema, TabColumns } from '../co
 import FormRender from '@/components/form-render'
 import { useSetState } from '@shared/deps/ahooks'
 import { FilterByName, getDictInfo } from '@/utils'
-import { CheckboxChangeEvent } from 'antd/lib/checkbox'
 import modules from './commont.module.scss'
 import ReactBus from '@/utils/react-bus'
 import ScrollBar from 'react-custom-scrollbars'

@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ACP, Columns } from './interface'
 import { Tooltip } from '@shared/deps/antd'
 import { createContext } from '@shared/deps/react'

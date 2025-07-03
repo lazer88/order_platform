@@ -3,7 +3,7 @@ import Drawer, { DrawerProps } from '@/components/drawer'
 import { Button, Form, Input, message, Modal } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import {
 	assignReceiveOrder,

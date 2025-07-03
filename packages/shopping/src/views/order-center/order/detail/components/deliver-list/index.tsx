@@ -1,6 +1,6 @@
 import { useEffect, useState } from '@shared/deps/react'
 import { Table, Typography, Button, Space } from '@shared/deps/antd'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { getDictDetails } from '@/utils/common'

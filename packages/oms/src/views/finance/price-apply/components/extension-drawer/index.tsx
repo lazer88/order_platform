@@ -1,7 +1,7 @@
 import { drawerStateType } from "../interface"
-import { useEffect, useState } from "react"
+import { useEffect, useState } from '@shared/deps/react'
 import Drawer from "@/components/drawer"
-import { useSetState } from "ahooks"
+import { useSetState } from '@shared/deps/ahooks'
 import Approval from "@/components/approval"
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import Children from "./children"

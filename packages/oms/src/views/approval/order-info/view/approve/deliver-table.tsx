@@ -3,7 +3,7 @@ import TitleBar from '@/components/title-bar'
 import { downloadFileFromUrl, getDictInfo,  showFileStringByLength, showStringByLength } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import SensitiveData from './sensitive-data'
 import {ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons' 
 

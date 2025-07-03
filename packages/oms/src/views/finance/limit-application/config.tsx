@@ -1,5 +1,5 @@
 import { ChangeEvent } from '@shared/deps/react'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 import { formatTime, toPrice, DictHandler } from '@/utils'
 import { Columns, ColumnsConfig } from './interface'

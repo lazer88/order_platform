@@ -4,7 +4,7 @@ import TitleBar from '@/components/title-bar'
 import { DownloadOutlined } from '@ant-design/icons'
 import { getCommodityCustom, downloadByFileId } from '@/api/home'
 import { downLoadFileFromID } from '@/utils/common'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 
 interface Props {
 	id: number

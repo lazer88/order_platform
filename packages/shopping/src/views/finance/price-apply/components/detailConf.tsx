@@ -9,7 +9,7 @@ import { financeFileDownLoad, getDeptOrgTree } from "@/api/finance/price-apply";
 import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import { CheckboxOptionType } from 'antd/es/checkbox/Group'
+import { CheckboxOptionType } from '@shared/deps/antd'
 import { visibleFieldTags } from './const'
 
 interface props {

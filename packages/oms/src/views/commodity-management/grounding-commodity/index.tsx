@@ -4,7 +4,7 @@ import { Button, Image, Table, Space, Popover, Modal, message, Typography, Dropd
 import modules from './components/create.module.scss'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictInfo, getBtnJurisdiction } from '@/utils'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ResultModal, { IProps } from '@/components/result-modal'
 import {

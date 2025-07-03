@@ -4,7 +4,7 @@ import { Popconfirm, Space, TableColumnProps, Typography } from '@shared/deps/an
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import dayjs from '@shared/deps/dayjs'
-import { DefaultOptionType } from 'antd/lib/select'
+import { DefaultOptionType } from '@shared/deps/antd'
 import { optionsToMap } from './util'
 import FileShow from '@/components/file-show'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from '../create/config'

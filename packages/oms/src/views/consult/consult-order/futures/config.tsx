@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { Columns } from './interface'
 import { DictHandler } from '@/utils'

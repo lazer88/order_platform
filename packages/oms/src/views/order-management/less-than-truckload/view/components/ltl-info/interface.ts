@@ -1,6 +1,6 @@
 import { WidgetProps } from '@/components/form-render'
 import { FormListFieldData } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface FCP extends WidgetProps {
 	value: Partial<Columns>[]

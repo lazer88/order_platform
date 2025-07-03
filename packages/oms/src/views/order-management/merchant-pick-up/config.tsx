@@ -1,7 +1,7 @@
 import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ICustomerValue, Params } from './interface'
 import { Popover } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'

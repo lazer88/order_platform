@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { ReactBus, formatTime, getDictInfo } from '@/utils'
 import { Location, Columns, DP } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'

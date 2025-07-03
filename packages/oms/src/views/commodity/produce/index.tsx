@@ -13,7 +13,6 @@ import {
 	Checkbox,
 	Button,
 	Dropdown,
-	Input
 } from '@shared/deps/antd'
 
 import { batchEditProduce, getCommodityDetail, getCommodityPage, updateCommodity } from '@/api/commodity/produce'
@@ -31,7 +30,6 @@ import { useSelector } from 'react-redux'
 import { CounterState } from '@/store'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Template from '@/components/template'
-import Link from 'antd/lib/typography/Link'
 interface Param {
 	brandAllLike?: string
 	codeAllLike?: string
@@ -402,7 +400,7 @@ export default () => {
 		return (
 			<>
 				<Template open={!!tableSelectedRowKeys?.length && hasRoleToBatchEdit}>
-					已选择 <Link>{tableSelectedRowKeys?.length} </Link>项
+                    已选择 <Typography.Link>{tableSelectedRowKeys?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isOnlyUnmaintained'} valuePropName="checked">
 					<Checkbox

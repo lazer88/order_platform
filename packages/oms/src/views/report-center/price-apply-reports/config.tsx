@@ -1,10 +1,10 @@
 import { Schema, } from "@/components/form-render"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { showStringByLength } from "@/utils"
-import _, { isBoolean, isNumber } from "lodash"
+import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 const dict = await getDictInfo(

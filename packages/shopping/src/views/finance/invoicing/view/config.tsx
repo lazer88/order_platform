@@ -1,5 +1,5 @@
 import themeConfigToken from '@/const/theme-config-token'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Button, Popover, Space, Table, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'

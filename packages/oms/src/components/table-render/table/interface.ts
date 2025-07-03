@@ -1,11 +1,10 @@
-import { SortOrder } from 'antd/es/table/interface'
 import { FRProps, FormInstance, SchemaBase } from '@/components/form-render'
 import { AlertProps, ButtonProps } from '@shared/deps/antd'
 import type { Reference } from 'rc-table'
 import { SetState } from '@shared/deps/ahooks'
 import { TableConfigProps } from '@/components/table-config'
 import React from '@shared/deps/react'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject, SortOrder } from '@shared/deps/antd'
 
 interface TableHistory {
 	fold: boolean

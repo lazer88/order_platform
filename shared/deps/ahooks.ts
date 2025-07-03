@@ -1,2 +1,2 @@
 export * from 'ahooks';
-export type { SetState } from 'ahooks/es/useSetState'
+export type { SetState } from 'ahooks/lib/useSetState'

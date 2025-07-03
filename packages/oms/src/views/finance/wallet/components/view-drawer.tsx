@@ -4,7 +4,6 @@ import { useSetState } from '@shared/deps/ahooks'
 import ComDawer from '@/components/drawer'
 import { getFinanceToken, getFinanceUrl, getWalletDetails, openAccount } from '@/api/finance/customer-wallet'
 import store from '@/store'
-import Title from 'antd/lib/skeleton/Title'
 import TitleBar from '@/components/title-bar'
 
 interface Props {

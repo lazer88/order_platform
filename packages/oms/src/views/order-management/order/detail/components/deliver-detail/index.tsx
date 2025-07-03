@@ -1,6 +1,6 @@
 import { useEffect } from '@shared/deps/react'
 import { Space, Table, Tag, Typography } from '@shared/deps/antd'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { pageOrderGoods } from '@/api/order-management/order/order-detail'

@@ -1,8 +1,8 @@
 
 import { DownloadOutlined } from "@ant-design/icons"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { TProduct } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 import FileShow from "@/components/file-show"
 type TFile = {

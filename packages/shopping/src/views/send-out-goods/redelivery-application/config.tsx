@@ -1,10 +1,9 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns, TableContextProps } from './interface'
 import { message, Popconfirm, Space, Tag, Typography } from '@shared/deps/antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { BaseType } from 'antd/lib/typography/Base'
 import {
 	CREATE_BTN_LIST,
 	DELIVERY_CONFIG,

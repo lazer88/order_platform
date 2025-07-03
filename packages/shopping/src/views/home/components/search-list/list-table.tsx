@@ -11,7 +11,7 @@ import { addCartBesidesCart, addCartMultiBesidesCart } from '@/api/shopping-cart
 import { showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
 import NoSrc from '@/assets/images/no-src.svg'
-import type { TableRowSelection } from 'antd/es/table/interface'
+import type { TableRowSelection } from '@shared/deps/antd'
 import modules from './list-table.module.scss'
 import PurchaseBtn, { changeToSaleType } from '../purchase-btn'
 import { isNull } from '@shared/deps/lodash'

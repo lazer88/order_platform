@@ -3,7 +3,7 @@ import HeaderForm from '@/components/header-form'
 import { useResetState, useMount, useUnmount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { Table, Modal, Button, Space, Badge } from '@shared/deps/antd'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { getDictInfo, showStringByLength } from '@/utils'
 import { getNonStandardList } from '@/api/commodity/non-standard'
 

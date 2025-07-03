@@ -11,7 +11,7 @@ import { getDetailForUpdate, getTabDetailInfo, produceSubmit, updateOrderProduct
 import { useLocation } from 'react-router-dom'
 import { DetailInfo } from '../../detail/interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
 type Props = {
     submitOpen: { open: boolean, id: number, orderType: number, isEdit: boolean }

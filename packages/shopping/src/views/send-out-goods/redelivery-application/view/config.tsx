@@ -3,7 +3,7 @@ import { dict } from '../config'
 import { map } from '../create/config'
 import React, { createContext } from '@shared/deps/react'
 import { RedevelopmentFailRecord, State } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface SchemaHandlerProps {
 	status: VIEW_STATUS

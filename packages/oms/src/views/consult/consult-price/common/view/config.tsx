@@ -1,6 +1,6 @@
 import { showStringByLength } from "@/utils/index"
-import { Space, Typography, Tooltip, Table } from "antd"
-import { ColumnsType } from "antd/es/table"
+import { Space, Typography, Tooltip, Table } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
 
 export const StatusColorConfig: { [key: number]: string } = {
     21: '#F3B617', // 待提交

@@ -1,6 +1,5 @@
-import { Form, Input, InputNumber, Select } from '@shared/deps/antd'
+import { Form, Input, InputNumber, Select, Rule } from '@shared/deps/antd'
 import { Item } from './interface'
-import { FormInstance, Rule } from 'antd/lib/form'
 import { debounce } from '@shared/deps/lodash'
 import React from '@shared/deps/react'
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {

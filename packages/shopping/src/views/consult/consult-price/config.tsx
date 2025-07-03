@@ -1,4 +1,4 @@
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { IConsultTableItem, PriceItemPageResultDTO } from '@/interface/price-consult'
 import { Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'

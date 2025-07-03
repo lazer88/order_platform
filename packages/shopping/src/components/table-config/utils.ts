@@ -1,8 +1,8 @@
-import { ColumnGroupType, ColumnsType } from 'antd/es/table'
+import { ColumnGroupType, ColumnsType } from '@shared/deps/antd'
 import { getColumnKey, getTextContent } from './components/config-modal/utils'
 import { TableConfigColumns } from './interface'
 import { ColumnType } from '@shared/deps/antd'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject } from '@shared/deps/antd'
 import style from './style.module.scss'
 import _ from '@shared/deps/lodash'
 

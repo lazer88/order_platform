@@ -1,8 +1,7 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Location } from 'react-router-dom'
 import { Fail } from './create/interface'
 import React from '@shared/deps/react'
-import { BaseType } from 'antd/lib/typography/Base'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null

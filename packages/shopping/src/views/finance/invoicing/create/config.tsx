@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { FailCommodityColumns } from './interface'
 import { setCreateOrderInvoice, setUpdateOrderInvoice } from '@/api/finance/invoicing'
 import { IResponseData } from '@/interface/api'

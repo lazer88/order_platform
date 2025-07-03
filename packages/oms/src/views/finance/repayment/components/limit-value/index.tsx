@@ -1,4 +1,4 @@
-import { Tooltip } from "antd"
+import { Tooltip } from '@shared/deps/antd'
 
 export const limitValue = (value: string, num: number) => {
 	return (

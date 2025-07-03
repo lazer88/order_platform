@@ -1,6 +1,6 @@
 import { showStringByLength, toPrice } from "@/utils/common"
 import { FormDatasColumns } from "@/views/order-center/order/detail/components/common"
-import { Schema } from "form-render"
+import { Schema } from '@shared/deps/form-render'
 import { PROJECT_PROCESS_STATUS_MAP } from "../../consult-order/delivery/order-delivery/config"
 import dayjs from '@shared/deps/dayjs'
 import { getOpptyInfoById, getProjectInfoByParam } from "@/api/consult/other-consult"

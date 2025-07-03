@@ -5,7 +5,7 @@ import { FCP, FileItem } from './interface'
 import FileTag from './file-tag'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
-import { TooltipRef } from 'antd/es/tooltip'
+import type { TooltipRef } from '@shared/deps/antd'
 
 const Index: React.FC<FCP> = props => {
 	const pr = useRef<TooltipRef>(null)

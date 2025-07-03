@@ -1,9 +1,7 @@
-import { Button, Cascader, Form, Input, InputNumber, Select, Space, Tooltip } from '@shared/deps/antd'
-import { ColumnsType } from '@shared/deps/antd'
-import Link from 'antd/lib/typography/Link'
+import { Button, Cascader, Form, Input, InputNumber, Typography, Space, Tooltip } from '@shared/deps/antd'
+import { ColumnsType, FormInstance } from '@shared/deps/antd'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
-import { FormInstance } from 'antd/es/form'
-import get from 'lodash/get'
+import { get } from '@shared/deps/lodash'
 import modules from './index.module.scss'
 import { REG_EXP } from '@/const'
 
@@ -35,9 +33,9 @@ export const inputDrawerColumns = (params: {
 			width: 70,
 			render: (_, record, index) => {
 				return (
-					<Link type="danger" onClick={() => delFn?.(index)}>
+					<Typography.Link type="danger" onClick={() => delFn?.(index)}>
 						删除
-					</Link>
+					</Typography.Link>
 				)
 			}
 		},

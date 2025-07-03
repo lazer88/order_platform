@@ -19,7 +19,7 @@ import CheckDrawer from './order-delivery/components/check-drawer'
 import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import { useBoolean } from '@/hooks'
-import { TableRowSelection } from 'antd/lib/table/interface'
+import { TableRowSelection } from '@shared/deps/antd'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import {

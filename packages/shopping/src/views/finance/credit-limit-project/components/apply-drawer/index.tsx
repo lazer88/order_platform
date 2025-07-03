@@ -8,7 +8,7 @@ import ChooseContractWidget from '../choose-contract-widget'
 import ScrollBar from '@/components/scroll-bar'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { DefaultOptionType } from 'antd/lib/select'
+import { DefaultOptionType } from '@shared/deps/antd'
 import {
 	addProjectCreditLimit,
 	checkProjectApplicationType,
@@ -17,7 +17,7 @@ import {
 	editProjectCreditLimit,
 	getContractSignTypeList
 } from '@/api/finance/project-credit-limit'
-import pick from 'lodash/pick'
+import { pick } from '@shared/deps/lodash'
 import { Button, message } from '@shared/deps/antd'
 import { getListCreditAccountDetails } from '@/api/finance/company-credit-limit'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'

@@ -1,7 +1,7 @@
 import { getOpptyDetail } from "@/api/consult/price"
-import { Descriptions } from "antd"
+import { Descriptions } from '@shared/deps/antd'
 import { ProjectInfo } from "../config"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 
 export default ({ id, dict }: { id: number; dict: any}) => {
     const [state, setState] = useState()

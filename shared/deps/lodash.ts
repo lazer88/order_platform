@@ -10,6 +10,7 @@ export {
     cloneDeep,
     get,
     isFunction,
+    isString,
     isNull,
     isArray,
     isBoolean

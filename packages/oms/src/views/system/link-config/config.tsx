@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { formatTime, getDictInfo } from '@/utils'
 import { Link } from 'react-router-dom'
 import AuthWrapper from '@/components/auth-wrapper'

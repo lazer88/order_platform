@@ -1,7 +1,7 @@
 import { DatePicker, Space, DatePickerProps, Tooltip } from '@shared/deps/antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import dayjs from '@shared/deps/dayjs'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import { RangePickerProps } from '@shared/deps/antd'
 
 interface Props {
 	addons: any

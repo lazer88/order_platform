@@ -1,6 +1,6 @@
 import { downloadFileFromStream } from "@/utils"
-import { Button, Typography } from "antd"
-import dayjs from "dayjs"
+import { Button, Typography } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { DownloadOutlined } from '@ant-design/icons'
 import { IResponseData } from '@/interface/api'
 import {File} from './interface'

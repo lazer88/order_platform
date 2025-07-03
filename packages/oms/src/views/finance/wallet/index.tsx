@@ -11,7 +11,7 @@ import { getDictInfo, showStringByLength } from '@/utils'
 import { getWalletList } from '@/api/finance/customer-wallet'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 
 type state = {

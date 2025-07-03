@@ -3,7 +3,7 @@ import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Button, DatePicker, Form, Table } from '@shared/deps/antd'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
-import { DatePickerProps, RangePickerProps } from 'antd/lib/date-picker'
+import { DatePickerProps, RangePickerProps } from '@shared/deps/antd'
 import {
 	getCommodityList,
 	getMallMonthPlanConfig,

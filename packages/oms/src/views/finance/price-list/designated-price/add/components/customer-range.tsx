@@ -1,6 +1,6 @@
 import { Button, Form, Space, Table, Typography } from '@shared/deps/antd'
 import { WidgetProps } from '@shared/deps/form-render'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import ChooseCustomer from '../../components/choose-customer'

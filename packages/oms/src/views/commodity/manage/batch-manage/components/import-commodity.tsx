@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useMemo, useState } from '@shared/deps/
 import { useUnmount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { Table, Button, Typography } from '@shared/deps/antd'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { showStringByLength } from '@/utils'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import Import from './import'

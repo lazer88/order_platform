@@ -22,7 +22,6 @@ import AuthWrapper from '@/components/auth-wrapper'
 import modules from './head.module.scss'
 
 import { showStringByLength, getDictDetails, toPrice, getBtnJurisdiction } from '@/utils/common'
-import Item from 'antd/lib/list/Item'
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import EditDelivery from './edit-delivery'
 import FormRender, { FormInstance } from '@/components/form-render'

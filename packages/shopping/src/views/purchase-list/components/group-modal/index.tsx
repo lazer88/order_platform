@@ -4,7 +4,7 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import { Modal } from '@shared/deps/antd'
 import { FC, useEffect, useMemo, useRef } from '@shared/deps/react'
 import { PURCHASE_MODAL_TYPE } from '../../config'
-import { BaseOptionType } from 'antd/lib/select'
+import { BaseOptionType } from '@shared/deps/antd'
 
 interface IProps {
 	open?: boolean

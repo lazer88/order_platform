@@ -1,4 +1,4 @@
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { TConsultOpen, TFinancePriceOpen, TProduct, TOrderState } from '../../interface'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
 import { ColumnsType } from '@shared/deps/antd'

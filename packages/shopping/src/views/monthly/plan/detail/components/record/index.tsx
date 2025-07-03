@@ -1,7 +1,7 @@
 import { useEffect } from '@shared/deps/react'
 import {  Collapse, Descriptions, Table } from '@shared/deps/antd'
 import { useSetState } from '@shared/deps/ahooks'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { viewAdjustRecordList } from '@/api/monthly'
 import dayjs from '@shared/deps/dayjs'
 import modules from '../../index.module.scss'

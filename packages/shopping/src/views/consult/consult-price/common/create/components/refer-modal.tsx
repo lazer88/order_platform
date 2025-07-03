@@ -1,7 +1,7 @@
 import HeaderForm from "@/components/header-form"
-import { Button, Modal, Space, Table } from "antd"
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { chooseConsultList, referConsultColumn } from "../config"
-import { useDebounceFn, useResetState, useSafeState } from "ahooks"
+import { useDebounceFn, useResetState, useSafeState } from '@shared/deps/ahooks'
 import { useEffect, useState, memo } from '@shared/deps/react'
 import { getDeliveryList, getDeliveryReplyList, getTechList } from "@/api/consult/price"
 import { omit } from '@shared/deps/lodash'

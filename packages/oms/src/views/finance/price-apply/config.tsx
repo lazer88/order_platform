@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
 import { getAdvancePage, getExtensionPage, getPage } from '@/api/finance/price-apply'

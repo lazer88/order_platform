@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null

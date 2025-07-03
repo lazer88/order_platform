@@ -1,6 +1,6 @@
 import { TableProps, ColumnType } from '@shared/deps/antd'
 import React from '@shared/deps/react'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject } from '@shared/deps/antd'
 import { EXPAND_COLUMN, Reference, Summary } from 'rc-table'
 import { SELECTION_ALL, SELECTION_COLUMN, SELECTION_INVERT, SELECTION_NONE } from 'antd/es/table/hooks/useSelection'
 import { SummaryProps } from './components/summary/interface'

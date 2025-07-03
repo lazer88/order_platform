@@ -17,7 +17,7 @@ import {
 	batchDimension,
 	batchAttribute
 } from '@/api/commodity'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType, TableRowSelection } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
@@ -38,7 +38,6 @@ import SettingDrawer from './components/setting-drawer'
 import PropertyDrawer from './components/property-drawer'
 import InputGoodsDrawers from './components/input-goods-drawer'
 import Styles from './index.module.scss'
-import { TableRowSelection } from 'antd/lib/table/interface'
 import DimensionDrawer from './components/dimension-drawer'
 import { getProductionStateOptions } from '@/api/commodity-management'
 import TableRender, { TableRefProps } from '@/components/table-render'

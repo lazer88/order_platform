@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { FailCommodity } from './interface'
 import { DictHandler } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'

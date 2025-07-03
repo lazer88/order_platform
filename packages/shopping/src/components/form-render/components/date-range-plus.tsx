@@ -1,6 +1,6 @@
 import React, { useState } from '@shared/deps/react'
 import { DatePicker } from '@shared/deps/antd'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import { RangePickerProps } from '@shared/deps/antd'
 import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
 import { useDebounceFn } from '@shared/deps/ahooks'
 import type { DatePickerProps } from '@shared/deps/antd'

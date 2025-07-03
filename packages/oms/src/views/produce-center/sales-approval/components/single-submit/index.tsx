@@ -7,7 +7,7 @@ import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getBaseSchema, getSchema } from './config'
 import CommonForm from '../commonForm'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getDetailForSingleSubmit, getDetailForUpdate, produceSingleSubmit, updateOrderProductionTask } from '@/api/produce-center/sales-approval'
 import ScrollBar from '@/components/scroll-bar'

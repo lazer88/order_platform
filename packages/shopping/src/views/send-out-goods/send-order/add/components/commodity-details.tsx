@@ -26,7 +26,7 @@ import ChoosePrice from './choose-price'
 import ChooseOrderCommodity from './choose-order-commodity'
 import TableConfig from '@/components/table-config'
 import React from '@shared/deps/react'
-import { TableRowSelection } from 'antd/es/table/interface'
+import { TableRowSelection } from '@shared/deps/antd'
 interface Props {
 	baseForm: RefObject<FormInstance>
 	commodityInfo: ICommodityInfo

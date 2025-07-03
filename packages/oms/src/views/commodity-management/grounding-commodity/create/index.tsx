@@ -10,7 +10,7 @@ import { FormInstance, WidgetProps, Schema } from '@shared/deps/form-render'
 import GetFromData from '../components/form'
 import { useSetState } from '@shared/deps/ahooks'
 import { create } from '@/api/commodity-management'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 
 interface Item {
 	id: number

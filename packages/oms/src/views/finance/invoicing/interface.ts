@@ -1,5 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
-import { BaseType } from 'antd/lib/typography/Base'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import React from '@shared/deps/react'
 import { Location } from 'react-router-dom'
 

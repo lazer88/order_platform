@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { getDeliveryCategoryTreeInfo } from './utils'
 import { Cascader, Popover, Table, Tooltip, Typography } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, FailCommodity, Property, Speci } from './interface'
 import Template from '@/components/template'
 

@@ -2,7 +2,6 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
 import { Space, Tooltip } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import Link from 'antd/lib/typography/Link'
 import dayjs from '@shared/deps/dayjs'
 import { limitValue } from '../../repayment/components/limit-value'
 

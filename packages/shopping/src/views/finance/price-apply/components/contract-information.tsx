@@ -1,15 +1,15 @@
 import TitleBar from "@/components/title-bar"
 import { downloadFileFromStream, showStringByLength } from "@/utils/common"
-import { Descriptions, Table } from "antd"
-import { useEffect, useState } from "react"
-import type { ColumnsType } from 'antd/es/table'
+import { Descriptions, Table } from '@shared/deps/antd'
+import { useEffect, useState } from '@shared/deps/react'
+import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from "@/components/form-render/components/inline-upload"
 import { financeFileDownLoad, getContractRecords } from "@/api/finance/price-apply"
 import dayjs from '@shared/deps/dayjs'
 import modules from "./const.module.scss"
 import { getFileCustomName } from "./const"
 import { useLocation } from "react-router-dom"
-import { useMemoizedFn } from "ahooks"
+import { useMemoizedFn } from '@shared/deps/ahooks'
 
 interface props {
     detail?: any

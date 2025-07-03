@@ -9,7 +9,7 @@ import { financeFileDownLoad, getDeptOrgTree } from "@/api/finance/price-apply";
 import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
-import { CheckboxOptionType } from 'antd/es/checkbox/Group'
+import type { CheckboxOptionType } from '@shared/deps/antd'
 
 interface props {
     detailState: { [key: string]: any }

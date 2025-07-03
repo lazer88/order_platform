@@ -1,9 +1,9 @@
 import FormRender, { FormInstance, Schema, WidgetProps } from "@/components/form-render"
 // import modules from '../const.module.scss'
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
-import { Button, Space, Tooltip, message } from "antd"
-import { SetState } from "ahooks/lib/useSetState"
+import { Button, Space, Tooltip, message } from '@shared/deps/antd'
+import { SetState } from '@shared/deps/ahooks'
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { AContext } from "@/components/approval"
 import { TaskInfo } from "@/components/approval/interface"
@@ -11,7 +11,7 @@ import { ObjectMapStructure } from "@/utils/dict.handler"
 import { getDictInfo } from "@/utils"
 // import OperateModal from "../operate-modal"
 import { useSetState } from '@shared/deps/ahooks'
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { getStatusColor } from "./const"
 import { completeTask } from "@/api/finance/price-apply"
 import { drawerStateType, modalDataType } from "@/views/finance/price-apply/components/interface"

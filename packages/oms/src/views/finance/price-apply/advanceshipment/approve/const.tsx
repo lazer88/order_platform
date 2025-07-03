@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar"
 import { detailConfigType } from "../../components/interface"
-import { Descriptions } from "antd"
+import { Descriptions } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { showStringByLength } from "@/utils"
 

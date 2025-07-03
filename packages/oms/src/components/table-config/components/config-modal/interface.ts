@@ -1,7 +1,7 @@
 import { ModalProps } from '@shared/deps/antd'
-import { TableProps, ColumnsType } from 'antd/es/table'
+import { TableProps, ColumnsType } from '@shared/deps/antd'
 import { TableConfigColumns } from '../../interface'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject } from '@shared/deps/antd'
 
 interface FCP<RecordType = AnyObject> {
 	open: boolean

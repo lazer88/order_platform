@@ -32,7 +32,7 @@ import { IResponseData } from '@/interface/api'
 import { useLocation } from 'react-router-dom'
 import reactBus from '@/utils/react-bus'
 import { get } from '@shared/deps/lodash'
-import { DefaultOptionType } from 'antd/lib/select'
+import { DefaultOptionType } from '@shared/deps/antd'
 import {
 	genConfigFormItem,
 	getCategoryMachineType,

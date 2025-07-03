@@ -1,5 +1,5 @@
 import { Columns } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { getCompanyLimitApprovalInfo, getProjectLimitApprovalInfo } from '@/api/finance/limit-application'
 import { AxiosResponse } from 'axios'
 import { TEXT_INFO_FCP } from '@/components/descriptions'

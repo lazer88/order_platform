@@ -23,6 +23,7 @@ export type {
     FC,
     Ref,
     Key,
+    SetStateAction,
     ReactNode,
     CSSProperties,
     ComponentType,

@@ -1,16 +1,16 @@
 import AuthWrapper from "@/components/auth-wrapper"
 import FormView from '@/components/header-form'
-import { useResetState, useSetState } from "ahooks"
-import { Button, Divider, Space, Switch, Table, Typography, message } from "antd"
-import { ColumnsType } from "antd/es/table"
-import { useEffect, useRef, useState } from "react"
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, Space, Switch, Table, Typography, message } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import CompDrawer from '@/components/drawer'
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import CreateWarehouse from './create-store'
 import { PlusOutlined } from "@/assets/images/icons"
 import OverLine from "@/components/overLine"
-import _, { isNumber, isString } from "lodash"
+import _, { isNumber, isString } from '@shared/deps/lodash'
 import { warehouseConfigPage, warehouseConfigUpdate } from "@/api/system/warehouse-config"
 import modules from './index.module.scss'
 import DetailStore from "./detail-store"

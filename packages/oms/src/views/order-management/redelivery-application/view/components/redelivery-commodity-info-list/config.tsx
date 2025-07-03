@@ -1,7 +1,6 @@
 import { Space, Table, Typography } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType} from '@shared/deps/antd'
 import { Columns } from './interface'
-import { BaseType } from 'antd/lib/typography/Base'
 import Template from '@/components/template'
 import { DictHandler } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'

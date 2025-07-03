@@ -1,6 +1,5 @@
 import { Columns } from './modal/interface'
-import { Popover, Space, Typography } from '@shared/deps/antd'
-import { BaseType } from 'antd/lib/typography/Base'
+import { Popover, Space, Typography, BaseType } from '@shared/deps/antd'
 import { dict } from './modal/config'
 import React from '@shared/deps/react'
 import Template from '@/components/template'

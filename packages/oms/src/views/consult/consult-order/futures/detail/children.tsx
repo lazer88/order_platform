@@ -30,7 +30,7 @@ import {
 	DeliveryCycleTxt
 } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '..'
 import ProductType from '../../../components/product-type'
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'

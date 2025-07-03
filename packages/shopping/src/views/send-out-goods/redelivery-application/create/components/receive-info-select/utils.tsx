@@ -1,5 +1,5 @@
 import { Popover } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './modal/interface'
 import { DELIVERY_TYPE } from './modal/config'
 

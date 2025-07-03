@@ -1,5 +1,5 @@
 import { Form, Input, message, Tree } from '@shared/deps/antd'
-import type { DirectoryTreeProps, TreeProps } from 'antd/es/tree'
+import type { DirectoryTreeProps, TreeProps } from '@shared/deps/antd'
 import CompDrawer from '@/components/drawer'
 import { SearchOutlined } from '@ant-design/icons'
 import React, { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'

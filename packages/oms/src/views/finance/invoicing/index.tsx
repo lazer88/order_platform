@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { Button, Dropdown, message } from '@shared/deps/antd'
+import { Button, Dropdown, message, Typography } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
 import { useSetState } from '@shared/deps/ahooks'
@@ -10,7 +10,6 @@ import { getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
 import Download from './view/download/modal'
 import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
-import Link from 'antd/lib/typography/Link'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import _ from '@shared/deps/lodash'
@@ -105,7 +104,7 @@ const Index: React.FC = () => {
 	const dependencies = useMemo(() => {
 		return (
 			<Template open={!!state.selectedRowKeys?.length}>
-				已选择 <Link>{state.selectedRowKeys?.length} </Link>项
+				已选择 <Typography.Link>{state.selectedRowKeys?.length} </Typography.Link>项
 			</Template>
 		)
 	}, [state.selectedRowKeys])

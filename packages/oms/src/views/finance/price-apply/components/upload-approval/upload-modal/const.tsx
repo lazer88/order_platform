@@ -3,8 +3,7 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { downloadFailRecord, downloadSecondClassCommodityPurchasePriceImportFailRecord, getPriceTemplate, getSecondClassCommodityPurchasePriceImportTemplate, getTemplate, priceDownloadFailRecord } from '@/api/finance/price-apply'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
-import { ColumnsType } from '@shared/deps/antd'
-import { BaseType } from 'antd/lib/typography/Base'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { IResponseData } from '@/interface/api'
 
 export interface IProps {

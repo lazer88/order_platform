@@ -1,6 +1,6 @@
 import { Columns, ColumnsFactoryConfig } from './interface'
 import { dict } from '../../config'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { getPaymentAccount } from '@/api/send-out-goods/redelivery-application'
 import { Columns as PaymentAccountColumns } from '../../../../redelivery-application/view/components/payment-account-info/interface'
 import Template from '@/components/template'

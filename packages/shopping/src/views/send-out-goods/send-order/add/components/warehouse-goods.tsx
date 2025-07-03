@@ -1,19 +1,18 @@
 import TitleBar from "@/components/title-bar";
-import { Button, Col, Form, Input, Modal, PaginationProps, Row, Select, Space, Table, message } from "antd";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { Button, Col, Form, Input, Modal, PaginationProps, Row, NamePath, Space, Table, message } from '@shared/deps/antd';
+import { ChangeEvent, useEffect, useRef, useState } from '@shared/deps/react';
 import { ICommodityInfo, ICommodityTableItem, IOrderTableItem } from '../interface'
 import { useLocation } from "react-router-dom";
 import { getExternalWarehouseCustomerList, getExternalWarehouseCommodityList, getSelectedExternalWarehouseCommodityList, getExternalWarehouseCommodityListForUpdate } from "@/api/send-out-goods/send-order/add";
 import { FormInstance } from '@shared/deps/form-render'
 import { Schema } from '@/components/form-render/interface'
 import { dict } from '../config'
-import { useResetState, useSetState } from "ahooks";
+import { useResetState, useSetState } from '@shared/deps/ahooks';
 import FormRender from "@/components/form-render";
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import warningIcon from '@/assets/images/icons/warning.png'
-import { NamePath } from "antd/lib/form/interface";
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";
 import { checkBasicPrice, getStock } from "../until";
 // import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";

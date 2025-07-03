@@ -26,7 +26,6 @@ import {
 import FormRender from '@/components/form-render'
 import { FilterByName, getDictInfo } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
-import { DefaultOptionType } from 'antd/lib/select'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './commont.module.scss'
 import themeConfigToken from '@/const/theme-config-token'

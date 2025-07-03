@@ -1,7 +1,7 @@
 import { ReactNode, RefObject } from '@shared/deps/react'
 import { Location } from 'react-router-dom'
 import { SetState } from '@shared/deps/ahooks'
-import { ButtonProps as DefaultButtonProps } from 'antd/es/button'
+import { ButtonProps as DefaultButtonProps } from '@shared/deps/antd'
 import { FormInstance } from '@shared/deps/form-render'
 import { AsyncEffectConfig } from '@/components/approval/components/template/interface'
 

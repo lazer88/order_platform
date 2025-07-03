@@ -4,7 +4,7 @@ import { WidgetProps } from '@shared/deps/form-render'
 import { Input, Cascader, Form, Row, Col } from '@shared/deps/antd'
 import type { StoreState } from '@/store'
 import { getFourLevelAddress } from '@/api/request'
-import { DefaultOptionType } from 'antd/es/select'
+import type { DefaultOptionType } from '@shared/deps/antd'
 
 interface FCP extends Omit<WidgetProps, 'value'> {
 	value?: {

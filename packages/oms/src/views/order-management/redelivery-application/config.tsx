@@ -1,6 +1,6 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Space, Tag, Typography } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'

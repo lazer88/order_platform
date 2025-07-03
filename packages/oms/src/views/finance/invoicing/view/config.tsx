@@ -1,5 +1,5 @@
 import React from '@shared/deps/react'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { useBoolean } from '@shared/deps/ahooks'
 import type { RefundAdjustmentInfo } from './refund-adjustment-info/interface'

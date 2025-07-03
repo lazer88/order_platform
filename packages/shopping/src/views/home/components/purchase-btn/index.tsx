@@ -19,7 +19,7 @@ import {
 } from '@/interface/purchase-list'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import { PURCHASE_FAIL_TYPE } from '@/views/purchase-list/config'
-import { ItemType } from 'antd/es/menu/interface'
+import { ItemType } from '@shared/deps/antd'
 
 interface IData extends Omit<Partial<IPurchaseGoodsListItemParams>, 'num'> {
 	saleType?: any

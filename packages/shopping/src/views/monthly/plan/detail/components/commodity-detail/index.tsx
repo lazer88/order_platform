@@ -1,7 +1,7 @@
 import { useEffect } from '@shared/deps/react'
 import { Table } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { viewCommodityPage } from '@/api/monthly'
 
 type Data = {

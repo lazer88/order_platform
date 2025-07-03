@@ -1,5 +1,5 @@
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal"
-import { Cascader, Form, Input, Tooltip, FormInstance } from "antd"
+import { Cascader, Form, Input, Tooltip, FormInstance } from '@shared/deps/antd'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
 import type { CascaderProps, GetProp } from '@shared/deps/antd';
 import modules from '../index.module.scss'

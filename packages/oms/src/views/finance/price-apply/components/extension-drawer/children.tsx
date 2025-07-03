@@ -1,9 +1,10 @@
 import FormRender, { FormInstance, Schema, WidgetProps } from "@/components/form-render"
 import modules from '../const.module.scss'
-import { useContext, useEffect, useRef } from "react"
+import { useContext, useEffect, useRef } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
-import { Button, Space, Tooltip, message } from "antd"
-import { SetState } from "ahooks/lib/useSetState"
+import { Button, Space, Tooltip, message, Typography } from '@shared/deps/antd'
+import type {RangePickerProps} from '@shared/deps/antd'
+import { SetState } from '@shared/deps/ahooks'
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { drawerStateType, modalDataType, todoTaskType } from "../interface"
 import { AContext } from "@/components/approval"
@@ -11,15 +12,13 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import OperateModal from "../operate-modal"
 import { getFileCustomName, ModalTypeEnum } from "../const"
 import { completeTask, financeFileDownLoad, getTaskListPage, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { getUserTaskState } from "@/api/approval"
-import _ from "lodash"
+import _ from '@shared/deps/lodash'
 import { downloadFileFromStream, getDictInfo, showStringByLength } from "@/utils"
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import Link from "antd/lib/typography/Link"
 import { REG_EXP } from "@/const"
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { RangePickerProps } from "antd/lib/date-picker"
 
 const dict = await getDictInfo(
     `finance_price_application_extension_classification,finance_price_application_scene_type,finance_price_application_extension_application_extension_mode`,
@@ -89,7 +88,7 @@ const drawerFormRender = (props: props) => {
                 hidden: props?.drawerState?.type !== 'approve',
                 props: {
                     render: () =>
-                        <Link
+                        <Typography.Link
                             onClick={() => {
                                 const p = btoa(
                                     encodeURIComponent(
@@ -106,7 +105,7 @@ const drawerFormRender = (props: props) => {
                                 )
                                 window.open(`/admin/url-handler?p=${p}`)
                             }}
-                        >{extensionState?.priceCode ?? ''}</Link>
+                        >{extensionState?.priceCode ?? ''}</Typography.Link>
                 }
             },
             sceneType: {

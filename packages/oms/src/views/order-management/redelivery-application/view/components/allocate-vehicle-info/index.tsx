@@ -1,6 +1,6 @@
 import { WidgetProps } from '@/components/form-render'
 import { Button, Form, InputNumber, Select, Space, Table, Typography } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { map } from '../../config'
 import React, { useMemo } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'

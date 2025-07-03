@@ -1,6 +1,6 @@
 import { Button, Popover } from '@shared/deps/antd'
 import { RedoOutlined } from '@ant-design/icons'
-import { ColumnType } from 'antd/es/table'
+import type { ColumnType } from '@shared/deps/antd'
 import React, { useMemo } from '@shared/deps/react'
 
 interface FCP<RecordType extends object = any> {

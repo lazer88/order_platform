@@ -1,6 +1,6 @@
 import { FormInstance, Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import { RangePickerProps } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { RefObject } from '@shared/deps/react'
 

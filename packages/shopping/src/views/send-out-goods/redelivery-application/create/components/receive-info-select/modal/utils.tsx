@@ -1,5 +1,5 @@
 import { Form, Input, Switch } from '@shared/deps/antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import {
 	CityDifferentProps,
 	Columns,

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
 import type { FCP as AFCP } from '@/components/approval'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '..'
 import { Button, Form, Spin, Table, Space, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
