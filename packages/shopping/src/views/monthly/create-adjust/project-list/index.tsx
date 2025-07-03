@@ -1,6 +1,6 @@
-import { Row, Space, Button, Table } from 'antd'
+import { Row, Space, Button, Table } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
-import { useRef, useState } from 'react'
+import { useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import { DictHandler, getDictDetails, toPrice } from '@/utils/common'

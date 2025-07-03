@@ -13,7 +13,6 @@
 		"build:uat": "tsc && VITE_APP_ENV=uat vite build",
 		"build:prod": "tsc && VITE_APP_ENV=prod vite build",
 		"preview": "vite preview",
-		"prepare": "husky install",
 		"test": "vitest"
 	},
 	"dependencies": {

@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { Form, Input, Select, Spin } from 'antd'
+import React, { useEffect, useState } from '@shared/deps/react'
+import { Form, Input, Select, Spin } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import { getAttributes } from '@/api/commodity'
-import { useBoolean } from 'ahooks'
+import { useBoolean } from '@shared/deps/ahooks'
 import type { FormInstance } from 'antd/es/form'
 
 // 商品属性

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Button, Image, Popconfirm } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { Button, Image, Popconfirm } from '@shared/deps/antd'
 import { EyeOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
 import { FormInstance, Schema } from '../index'
 import uploadHandle from './config/upload-handle'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 
 type UploadProps = {

@@ -2,14 +2,14 @@ import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from 'antd/es/table'
 import { AdvanceBillFailColumns, Columns } from './interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })

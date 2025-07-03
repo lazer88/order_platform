@@ -1,5 +1,5 @@
-import { ChangeEvent } from 'react'
-import { Popover, Tooltip } from 'antd'
+import { ChangeEvent } from '@shared/deps/react'
+import { Popover, Tooltip } from '@shared/deps/antd'
 import { round } from 'lodash'
 // import DictHandler from './dict.handler'
 import DictHandler, { getDictDetails } from './dict.handler'

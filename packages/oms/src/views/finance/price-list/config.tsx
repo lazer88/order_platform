@@ -1,11 +1,11 @@
 import { Schema } from '@/components/form-render'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ITableItem } from './interface'
-import { Dropdown, Popover, Space, Typography } from 'antd'
+import { Dropdown, Popover, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 const dict = await getDictInfo(
 	'commodity_price_type,commodity_price_status,commodity_price_adjust_detail_type_drop_down_data,commodity_product_line_value,commodity_price_adjust_status,commodity_price_specified_type_config,commodity_price_customer_scope_config,commodity_price_adjust_detail_type,commodity_price_adjust_specified_point_drop_down,commodity_price_adjust_specified_price_drop_down,commodity_attribute,commodity_price_num_config',

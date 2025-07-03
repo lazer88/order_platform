@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
 	getInvoicingApprovalInfo,
@@ -9,10 +9,10 @@ import { useLocation } from 'react-router-dom'
 import { Locations, Columns, InvoiceColumns, State } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
-import { Divider, Popover, Tag, Typography } from 'antd'
+import { Divider, Popover, Tag, Typography } from '@shared/deps/antd'
 import style from '../view/style.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { fromDataHandler, getRefundAdjustmentInfo } from '../view/utils'
 import { dict } from '../config'
@@ -22,7 +22,7 @@ import {
 	schema
 } from '../view/config'
 import refundAdjustmentInfo from '../view/refund-adjustment-info'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 const Index: React.FC = () => {
 	const aref = useRef<ACP>(null)

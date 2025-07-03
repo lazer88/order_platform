@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-import { Modal, Button, Descriptions, Col, Row, Table, Input } from 'antd'
+import { useState, useEffect, useRef } from '@shared/deps/react'
+import { Modal, Button, Descriptions, Col, Row, Table, Input } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import { DownloadOutlined } from '@ant-design/icons'
 import { getCommodityCustom, downloadByFileId } from '@/api/home'

@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { TreeSelectProps } from 'antd/lib/tree-select'
-import React from 'react'
+import React from '@shared/deps/react'
 
 type Menus = {
 	key: string

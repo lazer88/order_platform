@@ -1,6 +1,6 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { TaskCompletedResult } from './interface'
-import { Alert, Modal, ModalProps, Space, Table } from 'antd'
+import { Alert, Modal, ModalProps, Space, Table } from '@shared/deps/antd'
 import { errorErpCodeColumns, noRedevelopmentQtyColumns, redevelopmentFailListColumns } from './config'
 import Template from '@/components/template'
 

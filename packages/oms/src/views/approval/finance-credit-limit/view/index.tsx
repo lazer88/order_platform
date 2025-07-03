@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { Locations } from '@/views/approval/components/interface'
 import { State } from './interface'
 import Approval, { ACP } from '@/components/approval'

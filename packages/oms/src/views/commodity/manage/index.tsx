@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useMount } from 'ahooks'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
-import { Table, Switch, Button, message, Space, Typography, Badge, Tag, Form, Select, Dropdown, Tooltip } from 'antd'
+import { Table, Switch, Button, message, Space, Typography, Badge, Tag, Form, Select, Dropdown, Tooltip } from '@shared/deps/antd'
 import {
 	getCategoryTree,
 	getCommodityPage,
@@ -23,7 +23,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
 import { CounterState } from '@/store'
 import { useSelector } from 'react-redux'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ChooseTable from './components/choose-table'
 import {

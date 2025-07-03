@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin } from 'antd'
+import { ReactNode } from '@shared/deps/react'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'

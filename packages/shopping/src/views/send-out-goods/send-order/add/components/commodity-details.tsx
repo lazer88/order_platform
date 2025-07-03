@@ -1,9 +1,9 @@
 import { FormInstance } from '@/components/form-render'
-import { Button, Descriptions, Form, Space, message } from 'antd'
+import { Button, Descriptions, Form, Space, message } from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem } from '../interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { dict, getCommodityColumns } from '../config'
-import { RefObject, useEffect, useMemo, useState } from 'react'
+import { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
 import decimal from 'decimal.js'
 import {
 	calculateTheTotalAmountPayable,
@@ -25,7 +25,7 @@ import ChooseCommodity from '@/components/choose-commodity'
 import ChoosePrice from './choose-price'
 import ChooseOrderCommodity from './choose-order-commodity'
 import TableConfig from '@/components/table-config'
-import React from 'react'
+import React from '@shared/deps/react'
 import { TableRowSelection } from 'antd/es/table/interface'
 interface Props {
 	baseForm: RefObject<FormInstance>

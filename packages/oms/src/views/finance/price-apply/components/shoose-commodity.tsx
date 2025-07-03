@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, Space, Table, message } from 'antd'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
 	formHead,
@@ -13,7 +13,7 @@ import {
 	visibleFieldTags,
 	exportFlie
 } from './const'
-import { useMemoizedFn, useRequest, useSetState } from 'ahooks'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
 import _, { isNumber } from 'lodash'

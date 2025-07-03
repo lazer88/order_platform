@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import type { ColumnsType } from 'antd/es/table'
 import InlineUpload from "@/components/form-render/components/inline-upload"
 import { financeFileDownLoad, getContractRecords } from "@/api/finance/price-apply"
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import modules from "./const.module.scss"
 import { getFileCustomName } from "./const"
 import { useLocation } from "react-router-dom"

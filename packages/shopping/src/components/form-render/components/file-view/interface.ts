@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { WidgetProps } from '../../'
 
 interface FCP extends WidgetProps {

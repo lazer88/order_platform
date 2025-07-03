@@ -1,6 +1,6 @@
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { renderAsync } from 'docx-preview'
-import React, { createRef } from 'react'
+import React, { createRef } from '@shared/deps/react'
 import Spreadsheet from 'x-data-spreadsheet'
 import 'x-data-spreadsheet/dist/locale/zh-cn'
 import * as XLSX from 'xlsx'

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from '@shared/deps/react'
 import {
     Table,
     Button
-} from 'antd'
+} from '@shared/deps/antd'
 import Drawer from '@/components/drawer'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { getOperationRecords } from '@/api/commodity-management'
 
 interface Item {

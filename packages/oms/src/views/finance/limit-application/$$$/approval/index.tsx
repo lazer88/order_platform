@@ -1,6 +1,6 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext, useEffect } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { schema, limitApproval } from './config'
@@ -10,7 +10,7 @@ import Approval, { FCP as AFCP, AContext } from '@/components/approval'
 import ReactBus from '@/utils/react-bus'
 import modules from './style.module.scss'
 import dayjs, { ConfigType } from 'dayjs'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 
 const Children: React.FC<{ setApprovalProps: SetState<AFCP> }> = props => {
 	const { toggle, onAsyncInit } = useContext(AContext)

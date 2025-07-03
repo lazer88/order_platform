@@ -1,5 +1,5 @@
-import type { Ref } from 'react'
-import type { ButtonProps as ButtonOriginalProps, DrawerProps as DrawerOriginalProps } from 'antd'
+import type { Ref } from '@shared/deps/react'
+import type { ButtonProps as ButtonOriginalProps, DrawerProps as DrawerOriginalProps } from '@shared/deps/antd'
 interface ButtonProps extends ButtonOriginalProps {
 	show?: boolean
 }

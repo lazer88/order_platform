@@ -1,9 +1,9 @@
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
-import { Timeline } from 'antd'
-import { useState, useEffect, useRef } from 'react'
+import { Timeline } from '@shared/deps/antd'
+import { useState, useEffect, useRef } from '@shared/deps/react'
 import timeline from '@/assets/images/icons/timeline.png'
 import modules from './record.module.scss'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { listOrderInfoTrajectory } from '@/api/order-management/order/order-detail'
 
 type props = {

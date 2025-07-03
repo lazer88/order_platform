@@ -12,7 +12,7 @@ import { ModalTypeEnum, getOrderStatusColor } from "../const"
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import { getDictInfo, showStringByLength } from "@/utils"
 import OperateModal from "../operate-modal"
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from "dayjs"
 import { getStatusColor } from "./const"
 import { completeTask, getTaskListPage } from "@/api/finance/price-apply"

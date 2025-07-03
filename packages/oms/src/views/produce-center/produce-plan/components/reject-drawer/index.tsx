@@ -7,8 +7,8 @@ import { useBoolean } from '@/hooks'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { SetState } from 'ahooks/lib/useSetState'
-import { Drawer, Form, message, Table } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { Drawer, Form, message, Table } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 const dict = await DictHandler(
     'order_type,order_production_task_detail_reject_handle_type',
     {

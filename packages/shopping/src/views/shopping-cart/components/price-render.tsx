@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
-import { Select, Tooltip } from 'antd'
-import { isNull } from 'lodash'
+import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
+import { Select, Tooltip, FormInstance} from '@shared/deps/antd'
+import { isNull } from 'import { _ as lodash } from '@shared/deps'
 import { toPrice } from '@/utils/common'
 import { useBoolean } from '@/hooks'
 import {
@@ -13,7 +13,6 @@ import {
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import modules from '@/views/shopping-cart/components/price-render.module.scss'
 import type { DataType } from '@/views/shopping-cart/components/list-table'
-import type { FormInstance } from 'antd/lib/form'
 import { updatePurchaseGoodsPrice } from '@/api/purchase-list'
 import { COMMODITY_SPEC_DISPLAY_TYPE } from '@/views/purchase-list/config'
 

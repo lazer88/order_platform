@@ -1,6 +1,6 @@
-import ReactDOM from 'react-dom'
+import { ReactDOM } from '@shared/deps'
 import { Provider } from 'react-redux'
-import { ConfigProvider } from 'antd'
+import { ConfigProvider } from '@shared/deps/antd'
 import zhCN from 'antd/lib/locale/zh_CN'
 import store from '@/store'
 import Router from '@/router'

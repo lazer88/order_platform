@@ -1,5 +1,5 @@
-import axios, { AxiosError, AxiosRequestHeaders } from 'axios'
-import { notification } from 'antd'
+import { axios, AxiosError, AxiosRequestHeaders } from '@shared/deps/axios'
+import { notification } from '@shared/deps/antd'
 import { setToken } from '@/store/features/counter'
 import store from '@/store'
 import { IResponseData } from '@/interface/api'

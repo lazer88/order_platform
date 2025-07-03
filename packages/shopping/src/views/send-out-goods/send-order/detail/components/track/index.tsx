@@ -6,15 +6,15 @@ import {
 	RightOutlined,
 	UpOutlined
 } from '@ant-design/icons'
-import { Button, message, Modal, Table, Tooltip, Typography } from 'antd'
-import { useState, useEffect, useRef } from 'react'
+import { Button, message, Modal, Table, Tooltip, Typography } from '@shared/deps/antd'
+import { useState, useEffect, useRef } from '@shared/deps/react'
 import recordIcon from '@/assets/images/icons/recordIcon.png'
 import modules from './index.module.scss'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import Timeline from './timeline'
 import {
 	getDetailList,
@@ -22,7 +22,7 @@ import {
 	getSendOrderLogisticsList,
 	uploadDeliveryConfirmFile
 } from '@/api/send-out-goods/send-order'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import NoData from '@/components/no-data'
 import { downloadFileFromUrl, showStringByLength } from '@/utils/common'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'

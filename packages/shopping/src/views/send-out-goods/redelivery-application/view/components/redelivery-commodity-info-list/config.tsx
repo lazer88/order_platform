@@ -1,4 +1,4 @@
-import { Space, Table, Typography } from 'antd'
+import { Space, Table, Typography } from '@shared/deps/antd'
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
 import { BaseType } from 'antd/lib/typography/Base'

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Table, Space, Button, Form, Input, Descriptions, Popconfirm, Typography, message, Spin } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { Table, Space, Button, Form, Input, Descriptions, Popconfirm, Typography, message, Spin } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { deepCopy, getDictDetails, showStringByLength } from '@/utils/common'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getMonthPlanPrompt, getMonthPlanSplitResult, monthPlanEdit, monthPlanSubmit, planForEdit } from '@/api/monthly'
 import ScrollBar from 'react-custom-scrollbars'
@@ -21,7 +21,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import ChooseModal from '@/components/choose-modal'
 import { commoditySearchPageList } from '@/api/purchase-list'
 import { getMallMonthPlanPrompt } from '@/api/home'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 type DataType = {
 	commodityId: number

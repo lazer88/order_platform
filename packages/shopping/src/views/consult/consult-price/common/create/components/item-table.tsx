@@ -1,15 +1,15 @@
-import { Button, Form, Input, Select, Space, Table, Typography } from 'antd'
+import { Button, Form, Input, Select, Space, Table, Typography } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { chooseConsultList, createConsultColumn, referConsultColumn } from '../config'
 import ChooseModal from '@/components/choose-modal'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import { InquiryCommodityItem } from '@/interface/price-consult'
 import { checkRepeat, getCategoryTree, getDeliveryList, getTechList, getDeliveryReplyList } from '@/api/consult/price'
 import NonStandModal from './non-stand-modal'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ReferModal from './refer-modal'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 interface Item extends InquiryCommodityItem {
 	key: number

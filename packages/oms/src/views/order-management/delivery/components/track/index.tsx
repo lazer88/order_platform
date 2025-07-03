@@ -1,6 +1,6 @@
 import { CheckOutlined, CloseOutlined, DownOutlined, RightOutlined, UpOutlined } from '@ant-design/icons'
-import { Descriptions, Modal, Table, Tooltip } from 'antd'
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { Descriptions, Modal, Table, Tooltip } from '@shared/deps/antd'
+import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import modules from './index.module.scss'
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'

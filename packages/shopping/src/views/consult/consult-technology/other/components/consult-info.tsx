@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from 'antd'
+import { useEffect } from '@shared/deps/react'
+import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from '@shared/deps/antd'
 import modules from '../consult-order.module.scss'
 import cls from 'classnames'
 import TitleBar from '@/components/title-bar'

@@ -1,9 +1,8 @@
 import { checkNonstandPoint, getNonStandDotList } from '@/api/consult/price'
-import { Button, Form, Modal, Select, Space, Table, Typography, Input, message } from 'antd'
-import { useEffect, useState, memo } from 'react'
+import { Button, Form, Modal, Select, Space, Table, Typography, Input, message } from '@shared/deps/antd'
+import { useEffect, useState, memo } from '@shared/deps/react'
 import { PlusCircleOutlined } from '@ant-design/icons'
-import { render } from 'react-dom'
-import { omit } from 'lodash'
+import { omit } from 'import { _ as lodash } from '@shared/deps'
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	editing: boolean
 	dataIndex: string

@@ -1,11 +1,11 @@
-import React, { useImperativeHandle } from 'react'
-import { Button, Tabs, DatePicker, Space, Spin, Modal, Table, message, Tag, Popover } from 'antd'
-import { useState, useEffect, useRef } from 'react'
+import React, { useImperativeHandle } from '@shared/deps/react'
+import { Button, Tabs, DatePicker, Space, Spin, Modal, Table, message, Tag, Popover } from '@shared/deps/antd'
+import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import { getPaymentRecord } from '@/api/order/detail'
 import NoData from '@/components/no-data'
 import { getDictDetails } from '@/utils/common'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 type Props = {
 	id: number

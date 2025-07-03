@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react'
-import { Modal, Button, Table, Space, Descriptions, message } from 'antd'
+import React, { useState, useEffect } from '@shared/deps/react'
+import { Modal, Button, Table, Space, Descriptions, message } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import {

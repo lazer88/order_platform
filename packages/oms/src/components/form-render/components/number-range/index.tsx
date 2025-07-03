@@ -1,8 +1,8 @@
-import { InputNumber, InputNumberProps } from 'antd'
-import { FC, useState } from 'react'
+import { InputNumber, InputNumberProps } from '@shared/deps/antd'
+import { FC, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
 import cls from 'classnames'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 
 interface IProps extends Omit<InputNumberProps, 'value'> {
 	addons?: any

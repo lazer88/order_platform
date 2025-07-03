@@ -3,7 +3,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import type { ColumnsType } from 'antd/es/table'
 import { EyeOutlined, EyeInvisibleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { SetState } from 'ahooks/lib/useSetState'
-import { Button, Col, Divider, Popover, Row, Spin, Tooltip, Typography } from 'antd'
+import { Button, Col, Divider, Popover, Row, Spin, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 import {
 	getOrderInfoConsigneeDesensitizationInfo,
@@ -13,7 +13,7 @@ import {
 import { showFileStringByLength, showStringByLength, toPrice } from '@/utils/common'
 import OverLine from '@/components/overLine'
 import { isNumber } from 'lodash'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 export interface DataType {
 	deliveryBatchNum: number

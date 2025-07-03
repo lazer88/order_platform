@@ -1,4 +1,4 @@
-import { Button, Dropdown, Empty, Form, Input, InputNumber, Space, Table, Typography, message, Select } from 'antd'
+import { Button, Dropdown, Empty, Form, Input, InputNumber, Space, Table, Typography, message, Select } from '@shared/deps/antd'
 import {
 	FC,
 	ForwardRefRenderFunction,
@@ -8,10 +8,10 @@ import {
 	useMemo,
 	useRef,
 	useState
-} from 'react'
+} from '@shared/deps/react'
 import Styles from './index.module.scss'
 import PurchaseGroupModal from '../group-modal'
-import { useMemoizedFn, useSetState, useVirtualList } from 'ahooks'
+import { useMemoizedFn, useSetState, useVirtualList } from '@shared/deps/ahooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { TableRowSelection } from 'antd/lib/table/interface'
 import { ColumnsType } from 'antd/es/table'
@@ -55,7 +55,7 @@ import ChooseModal from '@/components/choose-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ResultModal, { IProps as IResultProps } from '@/components/result-modal'
 import NoData from '@/assets/images/nodata.png'
-import { pick, uniq } from 'lodash'
+import { pick, uniq } from 'import { _ as lodash } from '@shared/deps'
 import SpecSelect, { ISpecSelectChangeValue } from '@/views/home/components/spec-select'
 import CommiditySelect from '../commodity-select'
 import { LinkPrecise } from '@/router'

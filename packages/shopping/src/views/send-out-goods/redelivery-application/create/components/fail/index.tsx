@@ -1,5 +1,5 @@
-import React from 'react'
-import { Alert, Modal, Space, Table, Typography } from 'antd'
+import React from '@shared/deps/react'
+import { Alert, Modal, Space, Table, Typography } from '@shared/deps/antd'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import { Fail } from './interface'
 import { commodityQtyErrorColumns, commodityStatusErrorColumns, errorErpCodeColumns, notExistColumns } from './config'

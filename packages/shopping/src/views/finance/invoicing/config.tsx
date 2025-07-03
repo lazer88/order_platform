@@ -1,11 +1,11 @@
 import { Schema, SchemaBase } from '@/components/form-render'
 import { ACTION, ColumnsHandlerProps } from './interface'
-import { Popover, Space, Typography } from 'antd'
+import { Popover, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { financeInvoiceApplicationStatusColorMap } from './view/config'
 import themeConfigToken from '@/const/theme-config-token'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import Template from '@/components/template'
 import { CN_BOOLEAN } from '@/const'
 

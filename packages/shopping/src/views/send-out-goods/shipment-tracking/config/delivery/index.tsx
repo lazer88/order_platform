@@ -6,8 +6,8 @@ import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
-import { Typography } from 'antd'
-import dayjs from 'dayjs'
+import { Typography } from '@shared/deps/antd'
+import { dayjs } from '@shared/deps'
 
 const properties: Record<string, SchemaBase> = {
 	orderCodeLike: {

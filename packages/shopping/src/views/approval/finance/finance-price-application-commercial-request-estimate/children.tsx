@@ -10,7 +10,7 @@ import { TaskInfo } from "@/components/approval/interface"
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import { getDictInfo } from "@/utils"
 // import OperateModal from "../operate-modal"
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import dayjs from "dayjs"
 import { getStatusColor } from "./const"
 import { completeTask } from "@/api/finance/price-apply"

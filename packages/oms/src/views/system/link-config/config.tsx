@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { formatTime, getDictInfo } from '@/utils'
 import { Link } from 'react-router-dom'
 import AuthWrapper from '@/components/auth-wrapper'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { ObjectStructure } from '@/utils/dict.handler'
 
 type ColumnsProps = {

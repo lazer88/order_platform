@@ -1,7 +1,7 @@
 import ComDrawer from '@/components/drawer'
-import React, { useEffect, useMemo, useState } from 'react'
-import { Form, Table, Space, Typography, Button, DatePicker, message, Row, Col, Dropdown } from 'antd'
-import dayjs from 'dayjs'
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
+import { Form, Table, Space, Typography, Button, DatePicker, message, Row, Col, Dropdown } from '@shared/deps/antd'
+import { dayjs } from '@shared/deps'
 import {
 	adjustBasic,
 	adjustPrice,
@@ -9,7 +9,7 @@ import {
 	getBasicAdjustDetail,
 	getPriceAdjustDetail
 } from '@/api/finance/price-list'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { PRICE_TYPE_ENUM } from '../../../config'
 import CommodityFailModal from '../../../components/commodity-fail-modal'
 import OperateModal from '../../../components/operate-modal'

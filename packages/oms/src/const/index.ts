@@ -1,5 +1,5 @@
 import { RuleItem, Rules } from '@/components/form-render'
-import { Rule } from 'antd/lib/form'
+import { Rule } from '@shared/deps/antd'
 
 const n = `0-9`
 

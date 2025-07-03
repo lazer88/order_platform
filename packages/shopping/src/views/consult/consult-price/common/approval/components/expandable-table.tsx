@@ -1,9 +1,9 @@
-import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from 'antd'
+import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from '@shared/deps/antd'
 import { PlusCircleOutlined } from '@ant-design/icons'
 import { getDictDetails, inputLimitedReg } from '@/utils/common'
 import SearchCode from './search-code'
-import { useState } from 'react'
-import dayjs from 'dayjs'
+import { useState } from '@shared/deps/react'
+import { dayjs } from '@shared/deps'
 import UploadModal from '@/components/import-modal'
 import {
 	uploadMaterialImportFile,

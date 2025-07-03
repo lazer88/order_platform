@@ -1,5 +1,5 @@
 import { getBtnJurisdiction } from '@/utils/common'
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface FCP {
 	open?: boolean

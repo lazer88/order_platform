@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo, useImperativeHandle } from 'react'
-import { Table, Form, Button, Popover } from 'antd'
+import React, { useEffect, useState, useMemo, useImperativeHandle } from '@shared/deps/react'
+import { Table, Form, Button, Popover } from '@shared/deps/antd'
 import { getContractOrderCommodity, orderSettleContract } from '@/api/home'
 import { useNavigate } from 'react-router-dom'
 import { toPrice, getDictDetails } from '@/utils/common'

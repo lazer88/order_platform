@@ -4,7 +4,7 @@ import { useResetState, useSetState } from "ahooks"
 import { Button, Divider, Space, Switch, Table, Typography, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { useEffect, useRef, useState } from "react"
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import CompDrawer from '@/components/drawer'
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import CreateWarehouse from './create-store'

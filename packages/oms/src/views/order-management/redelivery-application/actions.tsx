@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import { Columns } from './interface'
 import { useNavigate } from 'react-router-dom'
 import { VIEW_STATUS } from './view/config'
-import { Space, Typography } from 'antd'
+import { Space, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
 
 enum ACTION_TYPE {

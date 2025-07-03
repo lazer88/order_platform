@@ -1,5 +1,5 @@
-import React, { createContext } from 'react'
-import { useSetState } from 'ahooks'
+import React, { createContext } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import Approval from '@/components/approval'
 import  modules from './index.module.scss';
 import { PContextProps } from '@/views/approval/finance-price-application/view/interface';

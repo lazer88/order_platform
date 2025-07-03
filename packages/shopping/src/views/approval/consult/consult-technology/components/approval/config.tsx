@@ -1,8 +1,8 @@
 import { ColumnsType } from 'antd/es/table'
 import { ACP, Columns } from './interface'
-import { Tooltip } from 'antd'
-import { createContext } from 'react'
-import dayjs from 'dayjs'
+import { Tooltip } from '@shared/deps/antd'
+import { createContext } from '@shared/deps/react'
+import { dayjs } from '@shared/deps'
 import FileShow from '@/components/file-show'
 import themeConfigToken from '@/const/theme-config-token'
 

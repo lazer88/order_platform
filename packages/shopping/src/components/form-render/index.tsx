@@ -1,5 +1,5 @@
-import React, { useImperativeHandle } from 'react'
-import formRender, { FormInstance, useForm, WidgetProps, WatchProperties } from 'form-render'
+import React, { useImperativeHandle } from '@shared/deps/react'
+import formRender, { FormInstance, useForm, WidgetProps, WatchProperties } from '@shared/deps/form-render'
 import type { RuleItem, FRProps, NFRP, Schema, SchemaBase } from './interface'
 import inlineUpload from './components/inline-upload'
 import uploadBlock from './components/upload-block'

@@ -1,6 +1,6 @@
 import loginClose from './login.close'
 import DictHandler from './dict.handler'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 import { NavigateOptions, To } from 'react-router-dom'
 import { getBtnJurisdiction, downloadFileFromStream, formatTime, toPrice } from './common'
 import eventBus from './react-bus'

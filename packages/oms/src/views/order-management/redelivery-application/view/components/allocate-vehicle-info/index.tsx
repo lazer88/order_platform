@@ -1,9 +1,9 @@
 import { WidgetProps } from '@/components/form-render'
-import { Button, Form, InputNumber, Select, Space, Table, Typography } from 'antd'
+import { Button, Form, InputNumber, Select, Space, Table, Typography } from '@shared/deps/antd'
 import { ColumnsType } from 'antd/es/table'
 import { map } from '../../config'
-import React, { useMemo } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useMemo } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import style from './style.module.scss'
 
 interface FCP extends WidgetProps {}

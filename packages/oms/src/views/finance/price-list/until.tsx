@@ -1,6 +1,6 @@
 import { priceExport } from '@/api/finance/price-list'
 import { downloadFileFromStream } from '@/utils'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { EXPORT_TEMPLATE_FILE_NAME } from './config'
 
 //  价格表导出方法

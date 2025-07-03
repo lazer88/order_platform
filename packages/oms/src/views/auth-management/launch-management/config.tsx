@@ -1,10 +1,10 @@
 import { Schema } from '@/components/form-render'
-import { ChangeEvent } from 'react'
-import { ColumnsType } from 'antd/lib/table'
-import { Button, Popover, Space, Typography, message } from 'antd'
+import { ChangeEvent } from '@shared/deps/react'
+import { ColumnsType } from '@shared/deps/antd'
+import { Button, Popover, Space, Typography, message } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import OverLine from '@/components/overLine'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { isNumber } from 'lodash'
 const { Text, Link } = Typography
 

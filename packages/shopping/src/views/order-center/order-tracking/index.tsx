@@ -1,6 +1,6 @@
-import React, { useMemo, useRef } from 'react'
-import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from 'ahooks'
-import { message } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
+import { message } from '@shared/deps/antd'
 import { properties, columns } from './config'
 import { Columns } from './interface'
 import {
@@ -9,8 +9,8 @@ import {
 	getOrderTrackingTableInfo,
 	getTrackDownProgressByKey
 } from '@/api/order/order-tracking'
-import dayjs from 'dayjs'
-import _ from 'lodash'
+import { dayjs } from '@shared/deps'
+import { _ } from '@shared/deps'
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
 
 const Index: React.FC = () => {

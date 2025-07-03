@@ -1,11 +1,11 @@
 import { pageViewPrice } from '@/api/finance/price-list'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import _ from 'lodash'
-import { useEffect } from 'react'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { _ } from '@shared/deps'
+import { useEffect } from '@shared/deps/react'
 
 interface IProps {
 	open: boolean

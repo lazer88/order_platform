@@ -1,9 +1,9 @@
-import { useEffect } from 'react'
-import { Table } from 'antd'
-import { useSetState } from 'ahooks'
+import { useEffect } from '@shared/deps/react'
+import { Table } from '@shared/deps/antd'
+import { useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { showStringByLength } from '@/utils'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { getApproveList } from '@/api/order-management/order/approve'
 
 type Data = {

@@ -1,7 +1,7 @@
 import { showStringByLength } from '@/utils'
 import modules from './header-info.module.scss'
 import OverLine from '@/components/overLine'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { dict } from '../config'
 import { PRICE_TYPE_NAME } from '../../config'
 

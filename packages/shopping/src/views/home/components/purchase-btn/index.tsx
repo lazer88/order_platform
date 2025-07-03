@@ -1,9 +1,9 @@
-import { Button, Dropdown, Tooltip, message } from 'antd'
-import React, { CSSProperties, FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Dropdown, Tooltip, message } from '@shared/deps/antd'
+import React, { CSSProperties, FC, ReactNode, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import cls from 'classnames'
 import { UnorderedListOutlined } from '@ant-design/icons'
-import { useBoolean, useDebounce, useDebounceFn, useMemoizedFn, useSet, useUpdate } from 'ahooks'
+import { useBoolean, useDebounce, useDebounceFn, useMemoizedFn, useSet, useUpdate } from '@shared/deps/ahooks'
 import {
 	addCommodityToRegularGroup,
 	addPurchaseToGroup,

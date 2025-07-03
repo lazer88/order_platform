@@ -1,12 +1,12 @@
-import { Button, Col, Descriptions, Modal, Row, Space, Table } from 'antd'
-import { useEffect, useState } from 'react'
+import { Button, Col, Descriptions, Modal, Row, Space, Table } from '@shared/deps/antd'
+import { useEffect, useState } from '@shared/deps/react'
 import modules from './details.module.scss'
 import { ReturnOrderType } from '..'
 import { getRefundSupplementDetail } from '@/api/send-out-goods/send-order'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import { getReturnOrderStatusColor, returnOrderTypeArr } from '../config'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface Props {
 	open: boolean

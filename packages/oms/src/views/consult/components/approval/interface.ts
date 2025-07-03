@@ -1,8 +1,8 @@
-import React, { ReactNode, RefObject } from 'react'
+import { ReactNode, RefObject } from '@shared/deps/react'
 import { Location } from 'react-router-dom'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { ButtonProps as DefaultButtonProps } from 'antd/es/button'
-import { FormInstance } from 'form-render'
+import { FormInstance } from '@shared/deps/form-render'
 import { AsyncEffectConfig } from '@/components/approval/components/template/interface'
 import { TShowType } from '../../consult-order/futures'
 

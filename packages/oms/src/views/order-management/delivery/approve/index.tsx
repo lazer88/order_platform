@@ -1,5 +1,5 @@
-import { createContext } from 'react'
-import { useSetState } from 'ahooks'
+import { createContext } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { getDictInfo, showFileStringByLength } from '@/utils'
 import Approval from '@/components/approval'
 import Children from './children'

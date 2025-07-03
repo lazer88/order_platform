@@ -1,15 +1,15 @@
 import FormRender from '@/components/form-render'
-import React, { useState, useRef, useEffect } from 'react'
-import type { FormInstance } from 'form-render'
-import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } from 'antd'
+import React, { useState, useRef, useEffect } from '@shared/deps/react'
+import type { FormInstance } from '@shared/deps/form-render'
+import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import ScrollBar from 'react-custom-scrollbars'
-import { useMount, useResetState, useSetState } from 'ahooks'
+import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import {
 	getProductLineAuthorizationCategoryTree,
 	getPriceDetails,

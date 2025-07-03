@@ -1,6 +1,6 @@
 import { WidgetProps } from '@/components/form-render'
-import { Tag } from 'antd'
-import React from 'react'
+import { Tag } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 import { dict } from '../../config'
 
 const Index: React.FC<WidgetProps> = props => {

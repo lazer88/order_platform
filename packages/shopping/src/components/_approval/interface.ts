@@ -1,5 +1,5 @@
 import { IResponseData } from '@/interface/api'
-import { CSSProperties } from 'react'
+import { CSSProperties } from '@shared/deps/react'
 
 interface FCP {
 	id?: string

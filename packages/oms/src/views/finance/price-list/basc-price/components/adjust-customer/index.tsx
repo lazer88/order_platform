@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Col, Drawer, Dropdown, Form, message, Row, Space, Table } from 'antd'
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Col, Drawer, Dropdown, Form, message, Row, Space, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import styles from './styles.module.scss'
 import { dict, PRICE_TYPE_ENUM } from '../../../config'
 import {
@@ -11,7 +11,7 @@ import {
 	getPriceListCommodity,
 	getPriceScope
 } from '@/api/finance/price-list'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import TitleBar from '@/components/title-bar'
 import { getAdjustCustomerColumns } from './config'
 import ChooseCustomer from '../../../components/choose-customer'

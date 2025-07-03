@@ -1,14 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'
 import { State, FormData, Columns } from './interface'
 import { CANCEL_ORDER_PERMISSION, getColumns, schema } from './config'
-import { Button, Divider, message, PaginationProps, Space, Table } from 'antd'
+import { Button, Divider, message, PaginationProps, Space, Table } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { delOrderCancelById, getCancelOrderList } from '@/api/cancel-order'
 import { getBtnJurisdiction } from '@/utils/common'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import TableConfig from '@/components/table-config'
 type LocationState = {
 	formData: FormData
@@ -219,7 +219,7 @@ export default function index() {
 					total: state.total,
 					showSizeChanger: true,
 					showQuickJumper: true,
-					showTotal: total => `共 ${total} 条`,
+					showTotal: (total: number) => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
 				scroll={{ x: 1830 }}

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react'
-import { Modal, Button, Table, Space, Form } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
+import React, { useState, useEffect } from '@shared/deps/react'
+import { Modal, Button, Table, Space, Form } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import HeadForm from '@/components/header-form'
 import NumberControl from '@/components/number-control'
@@ -8,7 +8,7 @@ import { newCommodityPage } from '@/api/monthly'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
 import lodash from 'lodash'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 interface Props {
 	title: string

@@ -1,6 +1,6 @@
-import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Form, message, Modal, Space, Table, Typography } from 'antd'
+import React, { useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Form, message, Modal, Space, Table, Typography } from '@shared/deps/antd'
 import { getCityDifferent, getColumnsHandler, getConsigneeInfo, getEqualStatus, getSameRegionList } from './utils'
 import { Columns, FCP, RFP, State } from './interface'
 import { DELIVERY_TYPE, INFO_UPDATE_STATUS, STATUS_NAME_MAP, REQUST_ENUM, STATUS } from './config'
@@ -9,7 +9,7 @@ import { StoreState } from '@/store'
 import { getStreet } from './address/utils'
 import { space } from '@/const'
 import Template from '@/components/template'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const { SMALL_WAREHOUSE, CONSTRUCTION_SITEADDRESS, SELF_PICKUP } = DELIVERY_TYPE
 

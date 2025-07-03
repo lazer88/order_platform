@@ -7,7 +7,7 @@ import { SetState } from "ahooks/lib/useSetState"
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { AContext } from "@/components/approval"
 import { TaskInfo } from "@/components/approval/interface"
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import OperateModal from "@/views/finance/price-apply/components/operate-modal"
 import { completeTask, financeFileDownLoad, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
 import dayjs from "dayjs"

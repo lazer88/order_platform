@@ -1,5 +1,5 @@
-import { ModalProps } from 'antd'
-import React from 'react'
+import { ModalProps } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 interface FCP extends ModalProps {
 	disabledIds: React.Key[] // 禁用id

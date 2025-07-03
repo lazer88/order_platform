@@ -1,8 +1,8 @@
-import { Form, Input, InputNumber, Select } from 'antd'
+import { Form, Input, InputNumber, Select } from '@shared/deps/antd'
 import { Item } from './interface'
 import { FormInstance, Rule } from 'antd/lib/form'
 import { debounce } from 'lodash'
-import React from 'react'
+import React from '@shared/deps/react'
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	editing: boolean
 	dataIndex: string

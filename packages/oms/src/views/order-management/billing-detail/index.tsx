@@ -1,7 +1,7 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { columns, formInputList } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Columns, ICustomerValue, IOptions, PageState, Params } from './interface'
 import {
 	getBillingDetail,
@@ -10,10 +10,10 @@ import {
 	getDownloadBillingKey,
 	getDownloadProgressManager
 } from '@/api/order-management/billing-detail'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { getBtnJurisdiction } from '@/utils'
 import useCountDown from '@/hooks/use-count-down'
-import { message, Spin } from 'antd'
+import { message, Spin } from '@shared/deps/antd'
 import { pagination } from '@/const'
 
 // 定时器

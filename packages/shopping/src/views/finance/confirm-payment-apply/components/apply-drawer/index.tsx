@@ -1,14 +1,14 @@
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 
 import ScrollBar from '@/components/scroll-bar'
 import { DefaultOptionType } from 'antd/lib/select'
 import { downloadProjectCreditLimitFile, getContractSignTypeList } from '@/api/finance/project-credit-limit'
 import pick from 'lodash/pick'
-import { Button, message } from 'antd'
+import { Button, message } from '@shared/deps/antd'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IAuthContractOpptyInfoItem } from '@/interface/credit-limit'
 import { downLoadFileFromID } from '@/utils/common'
@@ -21,7 +21,7 @@ import {
 	getContractSignCustomerTypeList,
 	updateConfirmPaymentApply
 } from '@/api/finance/confirm-payment'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import cls from 'classnames'
 interface IProps {
 	open: boolean

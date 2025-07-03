@@ -1,8 +1,8 @@
-import React, { ChangeEvent, useEffect } from 'react'
+import React, { ChangeEvent, useEffect } from '@shared/deps/react'
 import style from './style.module.scss'
-import { Button, Input, Modal, Popover, Space, Table, Typography, message } from 'antd'
+import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
 import cx from 'classnames'
-import { useLocalStorageState, useSetState } from 'ahooks'
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import { CloseOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
@@ -12,7 +12,7 @@ import {
 } from './utils'
 import { getListById, setImportText, setUploadFile } from '@/api/commodity/batch'
 // import { failCommodityColumns } from './config'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 import { Countdown, Results } from '../../interface'
 
 interface Props {

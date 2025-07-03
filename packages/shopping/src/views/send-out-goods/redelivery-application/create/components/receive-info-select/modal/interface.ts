@@ -1,6 +1,6 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { DELIVERY_TYPE, INFO_UPDATE_STATUS, STATUS } from './config'
-import { ModalProps } from 'antd'
+import { ModalProps } from '@shared/deps/antd'
 import { Dependent } from '../../order-redelivery-apply-list/interface'
 
 interface FCP extends ModalProps {

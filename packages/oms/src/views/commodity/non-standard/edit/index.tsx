@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	createNonStandard,
 	editNonStandard,
@@ -9,7 +9,7 @@ import {
 import { NonStandardDetail, NonStandardJustifyItem } from '../types'
 import { PlusOutlined } from '@/assets/images/icons'
 import TitleBar from '@/components/title-bar'
-import { Cascader, Button, Table, message, Form } from 'antd'
+import { Cascader, Button, Table, message, Form } from '@shared/deps/antd'
 import EditTable from '../components/edit-table'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'

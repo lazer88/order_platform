@@ -5,7 +5,7 @@ import {
 	getRedeliveryApplicationInfoById,
 	getRedevelopmentFailRecordById
 } from '@/api/send-out-goods/redelivery-application'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 import { toPrice } from '@/utils'
 import { getCommodityInfo } from '../../redelivery-application/view/utils'
 import { getLtlInfo } from '@/api/send-out-goods/less-than-truckload'

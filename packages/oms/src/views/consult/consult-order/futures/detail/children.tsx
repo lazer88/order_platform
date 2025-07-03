@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useContext, useMemo } from 'react'
-import { Button, Form, message, Space, Spin } from 'antd'
+import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
+import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -29,13 +29,13 @@ import {
 	pricingColumns,
 	DeliveryCycleTxt
 } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SetState } from 'ahooks/lib/useSetState'
 import { MyDrawerProps, TShowType } from '..'
 import ProductType from '../../../components/product-type'
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
 import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail } from '@/api/consult/order'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
 import useCategoryOptions from '../hooks'
 import pricingRepliesDom from '@/views/consult/consult-order/futures/detail/pricingReplies'

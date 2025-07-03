@@ -1,11 +1,11 @@
 import Template from '@/components/template'
-import { Divider, Popover, Spin, Tag, Typography } from 'antd'
-import React, { useRef } from 'react'
+import { Divider, Popover, Spin, Tag, Typography } from '@shared/deps/antd'
+import React, { useRef } from '@shared/deps/react'
 import { Link, useLocation } from 'react-router-dom'
 import style from './style.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { schema } from './config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { getInvoiceInfo, getInvoiceOfCommodityInfo, getInvoiceOfCustomerInfo } from '@/api/finance/invoicing'
 import { Locations, Columns, InvoiceColumns, State } from './interface'
@@ -15,7 +15,7 @@ import { financeInvoiceApplicationInvoiceStatusColorMap, financeInvoiceApplicati
 import { ACTION } from '../interface'
 import Download from './download'
 import refundAdjustmentInfo from './refund-adjustment-info'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 const Index: React.FC = () => {
 	const { state: HistoryState } = useLocation() as Locations

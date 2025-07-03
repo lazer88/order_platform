@@ -12,12 +12,12 @@ import {
 	Table,
 	Typography,
 	message
-} from 'antd'
+} from '@shared/deps/antd'
 import { returnFloat, STATUS_COLOR } from '../../config'
-import { useEffect, useState } from 'react'
-import dayjs from 'dayjs'
+import { useEffect, useState } from '@shared/deps/react'
+import { dayjs } from '@shared/deps'
 import TitleBar from '@/components/title-bar'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import {
 	adjustBasic,
@@ -26,7 +26,7 @@ import {
 	getPriceAdjustDetail,
 	getPriceScope
 } from '@/api/finance/price-list'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import CommodityFailModal from '../../components/commodity-fail-modal'
 import { IConfirmModalData, IFailModalData } from '../../interface'
 import { ModalTypeEnum } from '../../modal-type.enum'

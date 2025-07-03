@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react'
-import { Button, Divider, Spin, Table, message } from 'antd'
+import React, { useRef, useState } from '@shared/deps/react'
+import { Button, Divider, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSearchSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getAuthOrgTree } from '@/api/auth-management'
 import {

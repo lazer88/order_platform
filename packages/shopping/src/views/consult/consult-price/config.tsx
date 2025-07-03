@@ -1,11 +1,11 @@
 import type { ColumnsType } from 'antd/es/table'
 import { IConsultTableItem, PriceItemPageResultDTO } from '@/interface/price-consult'
-import { Space, Tooltip, Typography } from 'antd'
+import { Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { StatusColorConfig } from './common/create/config'
 import { getDictDetails, showStringByLength } from '@/utils/common'
-import dayjs from 'dayjs'
-import { Schema } from 'form-render'
+import { dayjs } from '@shared/deps'
+import { Schema } from '@shared/deps/form-render'
 const dict = await getDictDetails('consult_order_price_status')
 
 const showFirstComm = (

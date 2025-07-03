@@ -1,11 +1,11 @@
 import { Schema } from '@/components/form-render'
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import themeConfigToken from '@/const/theme-config-token'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { CN_BOOLEAN } from '@/const'
 
 const keys = `order_delivery_status,order_product_line,finance_price_application_scene_type,commodity_price_type,order_delivery_detail_status,commodity_price_type,finance_invoice_type,global_bank,order_sale_order_type`

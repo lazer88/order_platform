@@ -1,10 +1,10 @@
 import TitleBar from '@/components/title-bar'
 import { ICategoryListItem } from '@/interface/consult-order'
-import { Form } from 'antd'
-import { FC, useEffect, useMemo } from 'react'
+import { Form } from '@shared/deps/antd'
+import { FC, useEffect, useMemo } from '@shared/deps/react'
 import Style from './index.module.scss'
 import cls from 'classnames'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 interface IProps {
 	formName: string
 	dataList?: ICategoryListItem[]

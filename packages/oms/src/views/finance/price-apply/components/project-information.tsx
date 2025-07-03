@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
 import { showStringByLength } from '@/utils'
-import { useEffect } from 'react'
-import { Descriptions, Table } from 'antd'
+import { useEffect } from '@shared/deps/react'
+import { Descriptions, Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 	const { state } = useLocation()

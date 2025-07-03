@@ -1,4 +1,4 @@
-import React, { useState, MouseEvent, useEffect, useRef } from 'react'
+import React, { useState, MouseEvent, useEffect, useRef } from '@shared/deps/react'
 import { Graph, Node } from '@antv/x6'
 import { Dnd } from '@antv/x6-plugin-dnd'
 import { Icons, list } from './config'

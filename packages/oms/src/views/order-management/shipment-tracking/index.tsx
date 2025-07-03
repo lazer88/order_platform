@@ -1,5 +1,5 @@
-import React, { useMemo, useRef } from 'react'
-import { message, Modal, Typography } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { message, Modal, Typography } from '@shared/deps/antd'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
@@ -8,12 +8,12 @@ import {
 	getDownloadKey,
 	getDownloadTrackDownProgress
 } from '@/api/order-management/shipment-tracking'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { State } from './interface'
 import useCountDown from '@/hooks/use-count-down'
 import * as delivery from './compoents/delivery'
 import * as carArrangement from './compoents/car-arrangement'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 const Index: React.FC = () => {
 	const tabsRef = useRef<TableRefProps>(null)

@@ -8,7 +8,7 @@ import {
 	getVehicleAllocationPlan,
 	getVehicleModelSpecificationInfo
 } from '@/api/send-out-goods/redelivery-application'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 import { PayPriceDifferenceInfo, Values, CommodityInfo } from './interface'
 
 const getSelfPickupFile = (value?: string) => {

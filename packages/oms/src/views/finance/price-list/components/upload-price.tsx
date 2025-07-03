@@ -1,14 +1,14 @@
 import { WidgetProps } from '@/components/form-render'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { Button, message, Popover, Space } from 'antd'
-import { FC, useEffect, useMemo, useRef } from 'react'
+import { Button, message, Popover, Space } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useRef } from '@shared/deps/react'
 import { getPriceTemplate } from '@/api/finance/price-list'
 import { downloadFileFromUrl } from '@/utils'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { IMPORT_TEMPLATE_FILE_NAME } from '../config'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
 import module from './upload-price.module.scss'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 
 // interface states {
 // 	key: number

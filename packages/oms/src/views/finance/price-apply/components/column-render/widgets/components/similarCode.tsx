@@ -1,5 +1,5 @@
-import { Form, Input, InputNumber } from 'antd'
-import React, { useMemo } from 'react'
+import { Form, Input, InputNumber } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
 import { Rule } from 'antd/es/form';
 import { editRowProps } from '../interface';
 

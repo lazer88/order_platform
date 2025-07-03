@@ -1,11 +1,11 @@
-import { FC, useEffect, useRef } from 'react'
+import { FC, useEffect, useRef } from '@shared/deps/react'
 
 import FormRender, { FormInstance } from '@/components/form-render'
 import { applySchema } from '../../config'
 import TitleBar from '@/components/title-bar'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 
 const ConfirmPaymentApprovalDrawer: FC<any> = props => {

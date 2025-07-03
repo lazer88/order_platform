@@ -1,8 +1,8 @@
-import { useMemo, useRef } from 'react'
-import { Button, Dropdown, Typography, message } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemo, useRef } from '@shared/deps/react'
+import { Button, Dropdown, Typography, message } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import lodash from 'lodash'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { useBoolean } from '@/hooks'
 import {
 	DownloadFunction,

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { properties, columns } from './config'
 import { Columns } from './interface'

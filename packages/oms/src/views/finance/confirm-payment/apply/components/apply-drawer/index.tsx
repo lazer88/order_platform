@@ -1,15 +1,15 @@
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
-import { useMemoizedFn } from 'ahooks'
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 
 import ScrollBar from '@/components/scroll-bar'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import Style from './index.module.scss'
 import { getConfirmPaymentDetail } from '@/api/finance/confirm-payment'
 import { applySchema } from '../../config'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 
 interface IProps {
 	open: boolean

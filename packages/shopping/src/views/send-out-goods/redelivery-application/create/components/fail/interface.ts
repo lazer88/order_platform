@@ -1,4 +1,4 @@
-import { ModalProps } from 'antd'
+import { ModalProps } from '@shared/deps/antd'
 
 interface Fail extends ModalProps {
 	commodityStatusError: Partial<FailCommodityStatus>[]

@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { Button, Form, Input, Table, Col, Row, Modal, Cascader, message } from 'antd'
-import { useLocalStorageState, useResetState, useSetState } from 'ahooks'
+import React, { useEffect, useState, useRef } from '@shared/deps/react'
+import { Button, Form, Input, Table, Col, Row, Modal, Cascader, message } from '@shared/deps/antd'
+import { useLocalStorageState, useResetState, useSetState } from '@shared/deps/ahooks'
 import { pageAuthorizationCommodity, getAuthorizationCategoryTree, listFailCommodity, commodityShelf } from '@/api/commodity-management'
 import lodash from 'lodash'
 import close from '@/assets/images/icons/close.png'
 import HeaderForm from '@/components/header-form'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 interface props {
     setRowSelect: Function

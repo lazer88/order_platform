@@ -1,9 +1,9 @@
-import { Space, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Space, Typography } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import { dayjs } from '@shared/deps'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface DataType {
 	id: number

@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useMemo, useRef } from 'react'
-import { useLocalStorageState, useSize } from 'ahooks'
+import React, { useContext, useEffect, useMemo, useRef } from '@shared/deps/react'
+import { useLocalStorageState, useSize } from '@shared/deps/ahooks'
 import { RouterContext } from '@/router'
 import { FCP, MainContextProps, SubmenuProps } from './interface'
 import Header from './components/header'
@@ -8,7 +8,7 @@ import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const MainContext = React.createContext<Partial<MainContextProps>>({})
 

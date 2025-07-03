@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from 'antd'
+import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -14,9 +14,9 @@ import {
 	getProjectIsRequired
 } from '@/api/consult/price'
 import { chooseOpptyList, opptyListColumns } from './config'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import OpptyInfo from './components/oppty-info'
-import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import modules from './index.module.scss'

@@ -1,10 +1,10 @@
 import { DrawerFormState } from '.'
-import { ChangeEvent } from 'react'
-import { ColumnsType } from 'antd/lib/table'
-import { Button, Popover, Space, Tooltip, Typography } from 'antd'
+import { ChangeEvent } from '@shared/deps/react'
+import { ColumnsType } from '@shared/deps/antd'
+import { Button, Popover, Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import OverLine from '@/components/overLine'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { Schema } from '@/components/form-render/interface'
 const { Text, Link } = Typography
 

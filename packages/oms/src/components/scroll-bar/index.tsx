@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react'
-import { useDebounceEffect, useDebounceFn, useMemoizedFn, useSize } from 'ahooks'
+import React, { useEffect, useRef } from '@shared/deps/react'
+import { useDebounceEffect, useDebounceFn, useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { FCP } from './interface'
 import style from './style.module.scss'
 import cx from 'classnames'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>((props, wrapperRef) => {
 	const innerRef = useRef<HTMLDivElement>(null)

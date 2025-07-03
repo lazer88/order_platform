@@ -1,11 +1,11 @@
-import { ChangeEvent } from 'react'
+import { ChangeEvent } from '@shared/deps/react'
 import { ColumnsType } from 'antd/es/table'
 import { Schema } from '@/components/form-render'
 import { formatTime, toPrice, DictHandler } from '@/utils'
 import { Columns, ColumnsConfig } from './interface'
 import { CN_BOOLEAN } from '@/const'
 import { getCompanyLimitPage, getProjectLimitPage } from '@/api/finance/limit-application'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import {
 	getCompanyLimitFileDownload,
 	setCompanyLimitUpdate,

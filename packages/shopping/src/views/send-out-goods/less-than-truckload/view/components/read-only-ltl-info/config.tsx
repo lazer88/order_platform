@@ -4,7 +4,7 @@ import { ColumnsType } from 'antd/es/table'
 import { getPaymentAccount } from '@/api/send-out-goods/redelivery-application'
 import { Columns as PaymentAccountColumns } from '../../../../redelivery-application/view/components/payment-account-info/interface'
 import Template from '@/components/template'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 
 const paymentMethodOptions: Record<string, string> = {
 	1: '现付',

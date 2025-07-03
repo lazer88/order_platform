@@ -1,10 +1,10 @@
 import ComDrawer from '@/components/drawer'
-import { Button, Col, DatePicker, Form, message, Row, Space, Table, Typography } from 'antd'
+import { Button, Col, DatePicker, Form, message, Row, Space, Table, Typography } from '@shared/deps/antd'
 import styles from './styles.module.scss'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { dict, PRICE_TYPE_ENUM } from '../../../config'
-import { useEffect, useState } from 'react'
-import dayjs from 'dayjs'
+import { useEffect, useState } from '@shared/deps/react'
+import { dayjs } from '@shared/deps'
 import {
 	adjustBasic,
 	adjustPrice,

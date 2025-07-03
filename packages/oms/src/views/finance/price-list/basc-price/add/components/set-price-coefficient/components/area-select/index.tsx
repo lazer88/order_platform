@@ -1,7 +1,7 @@
 import { StoreState } from '@/store'
-import { useMemoizedFn } from 'ahooks'
-import { Form, Select, Typography } from 'antd'
-import { useState } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Form, Select, Typography } from '@shared/deps/antd'
+import { useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 
 interface IProps {

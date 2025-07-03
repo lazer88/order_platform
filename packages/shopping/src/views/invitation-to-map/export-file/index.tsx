@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { Button, message, Space } from 'antd'
+import React, { useEffect, useState } from '@shared/deps/react'
+import { Button, message, Space } from '@shared/deps/antd'
 import { exportSummitFile, exportSummitFile618 } from '@/api/invitation-to-map'
-import dayjs from 'dayjs'
-import { useDebounceFn } from 'ahooks'
+import { dayjs } from '@shared/deps'
+import { useDebounceFn } from '@shared/deps/ahooks'
 
 enum PRIZE_TYPE {
 	HOME = 1, // 家装节

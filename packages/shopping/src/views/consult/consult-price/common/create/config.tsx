@@ -1,10 +1,10 @@
-import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, Tooltip, DatePicker } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, Tooltip, DatePicker } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import SelectInput from './components/product-type'
 import Template from '@/components/template'
 import SearchCode from '../approval/components/search-code'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import Decimal from 'decimal.js'
 import { debounce } from 'lodash'
 

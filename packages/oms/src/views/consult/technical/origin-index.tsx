@@ -1,5 +1,5 @@
 // 未接入通用模板代码
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CONSULT_TECHNICAL_PERMISSION, Columns, LocationState, searchSchema, tabColumns } from './config'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -15,9 +15,9 @@ import {
 	Table,
 	Tooltip,
 	message
-} from 'antd'
+} from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ProductSelection from './product-selection'
 import { getCategoryTree } from '@/api/commodity'
@@ -29,7 +29,7 @@ import { useBoolean } from '@/hooks'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import { dict } from './product-selection/config'
 import TableConfig from '@/components/table-config'
 // import Right from './right'

@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState, useSize } from 'ahooks'
-import { Alert, Button, Form, Modal, Table, Typography } from 'antd'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
+import { Alert, Button, Form, Modal, Table, Typography } from '@shared/deps/antd'
 import { toPrice } from '@/utils/common'
 import { NAME_KEY_ENUM, PriceIcon, failCommondityColumns } from './config'
 import { CheckResult, QuickContextProps, State, SubmitOrderResult } from './interface'
@@ -15,7 +15,7 @@ import ScrollBar from '@/components/scroll-bar'
 import CommodityImport from './components/commodity-import'
 import CommodityTabs from './components/commodity-tabs'
 import style from './style.module.scss'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const QuickContext = React.createContext<Partial<QuickContextProps>>({})
 

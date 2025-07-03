@@ -1,7 +1,7 @@
 import { FormData } from './interface'
 import { getTextHash } from '@/utils'
 import { ColumnGroupType, ColumnsType, ColumnType } from 'antd/es/table'
-import React from 'react'
+import React from '@shared/deps/react'
 import { TableConfigColumns } from '../../interface'
 import { AnyObject } from 'antd/es/_util/type'
 import { SummaryColumnType } from '../summary/interface'

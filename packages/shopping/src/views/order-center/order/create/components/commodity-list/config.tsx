@@ -1,7 +1,7 @@
 import { SetState } from 'ahooks/lib/useSetState'
 import { TConsultOpen, TFinancePriceOpen, TProduct, TOrderState } from '../../interface'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import {
 	Button,
 	Form,
@@ -14,13 +14,13 @@ import {
 	Popover,
 	Space,
 	Typography
-} from 'antd'
+} from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import OverLine from '@/components/overLine'
 import modules from '../../index.module.scss'
 import { ExclamationCircleOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
 import { downloadFileFromUrl, showStringByLength, toPrice } from '@/utils/common'
-import { memo, ReactNode, useMemo } from 'react'
+import { memo, ReactNode, useMemo } from '@shared/deps/react'
 import NewInlineUpload from '../new-inline-upload'
 import { WidgetAddonsType } from 'form-render/lib/type'
 import InputNumberCard from './myInputNumber'

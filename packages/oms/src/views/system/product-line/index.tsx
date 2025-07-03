@@ -1,7 +1,7 @@
-import { useEffect, useState, useMemo } from 'react'
-import { Button, Table, Space, Modal, Form, Select, Cascader, Typography, message } from 'antd'
+import { useEffect, useState, useMemo } from '@shared/deps/react'
+import { Button, Table, Space, Modal, Form, Select, Cascader, Typography, message } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { Schema, FormInstance } from 'form-render'
+import { Schema, FormInstance } from '@shared/deps/form-render'
 import {
 	ProductLineList,
 	addProductLine,
@@ -9,13 +9,13 @@ import {
 	getCategoryTreeOfProductLine
 } from '@/api/system/product-line'
 import Detail from './detail'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { PlusOutlined } from '@/assets/images/icons'
 import { showStringByLength, getDictInfo } from '@/utils'
-import { useResetState } from 'ahooks'
+import { useResetState } from '@shared/deps/ahooks'
 import AuthWrapper from '@/components/auth-wrapper'
 import HeadForm from '@/components/header-form'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import OverLine from '@/components/overLine'
 import lodash from 'lodash'
 import ScrollBar from 'react-custom-scrollbars'

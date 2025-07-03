@@ -11,9 +11,9 @@ import {
 	productionSelectionFormConfig
 } from '../order-delivery/config'
 import Description from '../order-delivery/components/description'
-import { Button, Col, Empty, Form, Input, Space, Spin, message } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { useEffect, useMemo, useState } from 'react'
+import { Button, Col, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
 import ScrollBar from '@/components/scroll-bar'
 import ChooseModal from '@/components/choose-modal'

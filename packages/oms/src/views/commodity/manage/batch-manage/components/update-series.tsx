@@ -3,7 +3,7 @@ import { FormInstance, Form, Input, Cascader, Tooltip, Table, Typography, Button
 import { ColumnsType } from "antd/lib/table"
 import { ExclamationCircleFilled } from '@ant-design/icons';
 import get from 'lodash/get'
-import type { CascaderProps, GetProp } from 'antd';
+import type { CascaderProps, GetProp } from '@shared/deps/antd';
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
 import { INPUT_GOODS_FORM_LIST_KEY } from "../../components/input-goods-drawer/config"
 import { useEffect, useImperativeHandle, useState } from "react"

@@ -1,9 +1,9 @@
-import { Button, Typography } from 'antd'
+import { Button, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { downloadFailRecord, downloadSecondClassCommodityPurchasePriceImportFailRecord, getPriceTemplate, getSecondClassCommodityPurchasePriceImportTemplate, getTemplate, priceDownloadFailRecord } from '@/api/finance/price-apply'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import { dayjs } from '@shared/deps'
+import { ColumnsType } from '@shared/deps/antd'
 import { BaseType } from 'antd/lib/typography/Base'
 import { IResponseData } from '@/interface/api'
 

@@ -1,12 +1,12 @@
-import { useSetState, useSize, useUpdateLayoutEffect } from 'ahooks'
-import { Button, Dropdown } from 'antd'
+import { useSetState, useSize, useUpdateLayoutEffect } from '@shared/deps/ahooks'
+import { Button, Dropdown } from '@shared/deps/antd'
 import { ToTopOutlined } from '@ant-design/icons'
 import { onMouseDown } from './utils'
 import { FCP, FoldRef, State } from './interface'
-import React, { useImperativeHandle, useMemo, useRef } from 'react'
+import React, { useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import style from './style.module.scss'
 import cx from 'classnames'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 // 防抖时间
 const wait = 100

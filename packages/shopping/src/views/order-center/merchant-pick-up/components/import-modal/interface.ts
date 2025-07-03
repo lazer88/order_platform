@@ -1,5 +1,5 @@
 import { IResponseData } from '@/interface/api'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface File {
     failKey: string

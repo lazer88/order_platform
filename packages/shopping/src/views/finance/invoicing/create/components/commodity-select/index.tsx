@@ -1,6 +1,6 @@
-import React, { useContext, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, Space, Table, Typography } from 'antd'
+import React, { useContext, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, Space, Table, Typography } from '@shared/deps/antd'
 import { Columns, FCP, State } from './interface'
 import { pagination } from '@/const'
 import { columns, schema } from './config'
@@ -12,7 +12,7 @@ import { InvoiceContext } from '../..'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import TableConfig from '@/components/table-config'
 import ReactBus from '@/utils/react-bus'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const Index: React.FC<FCP> = props => {
 	const form = useRef<FormInstance>(null)
@@ -175,7 +175,7 @@ const Index: React.FC<FCP> = props => {
 					total: state.total,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					showTotal: total => `共 ${total} 条`,
+					showTotal: (total: number) => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
 				scroll={{ x: 2800 }}

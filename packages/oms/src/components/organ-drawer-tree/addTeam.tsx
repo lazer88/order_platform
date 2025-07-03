@@ -1,8 +1,8 @@
-import { Form, Input, message, Tree } from 'antd'
+import { Form, Input, message, Tree } from '@shared/deps/antd'
 import type { DirectoryTreeProps, TreeProps } from 'antd/es/tree'
 import CompDrawer from '@/components/drawer'
 import { SearchOutlined } from '@ant-design/icons'
-import React, { RefObject, useEffect, useMemo, useState } from 'react'
+import React, { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
 import themeConfigToken from '@/const/theme-config-token'
 import { isNull } from 'lodash'
 

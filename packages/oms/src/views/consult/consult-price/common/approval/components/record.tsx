@@ -1,7 +1,7 @@
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import modules from './record.module.scss'
-import { useEffect, useState } from 'react'
-import _ from 'lodash'
+import { useEffect, useState } from '@shared/deps/react'
+import { _ } from '@shared/deps'
 import { getReplyRecord, getTaskFieldsPermission } from '@/api/consult/price'
 interface RecordItem {
 	stage: number

@@ -1,11 +1,11 @@
 import FormRender, { FormInstance } from '@/components/form-render'
 import style from './style.module.scss'
 import { addSchema2 } from '../../config'
-import { RefObject } from 'react'
+import { RefObject } from '@shared/deps/react'
 import { ICommodityInfo, IMount } from '../../interface'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { toPrice } from '@/utils'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
 
 interface IProps {

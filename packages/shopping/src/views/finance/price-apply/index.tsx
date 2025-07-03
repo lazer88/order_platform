@@ -1,9 +1,9 @@
 import { ModalTypeEnum, formInputList, getColumns } from './components/const'
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
-import { useMemo, useRef, useState } from 'react'
-import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import dayjs from 'dayjs'
-import { Button, Dropdown, MenuProps, Space, Table, message, Typography } from 'antd'
+import { useMemo, useRef, useState } from '@shared/deps/react'
+import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { dayjs } from '@shared/deps'
+import { Button, Dropdown, MenuProps, Space, Table, message, Typography } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
 import {
 	batchCreate,

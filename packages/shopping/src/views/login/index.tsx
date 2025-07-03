@@ -1,8 +1,8 @@
-import { ChangeEvent, useContext, useEffect, useState } from 'react'
+import { ChangeEvent, useContext, useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { useLocalStorageState, useSetState } from 'ahooks'
-import { Form, FormInstance, Modal, Spin, Tabs, TabsProps, message } from 'antd'
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
+import { Form, FormInstance, Modal, Spin, Tabs, TabsProps, message } from '@shared/deps/antd'
 import { getAddress } from '@/api/request'
 import { setUser, setToken, setAddress, User, CounterState } from '@/store/features/counter'
 import {

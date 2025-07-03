@@ -8,7 +8,7 @@ import {
 	getSelfList
 } from '@/api/send-out-goods/send-order/add'
 import OverLine from '@/components/overLine'
-import { Form, Space, Switch, Typography } from 'antd'
+import { Form, Space, Switch, Typography } from '@shared/deps/antd'
 export interface Item {
 	id: number
 	name: string //收货人

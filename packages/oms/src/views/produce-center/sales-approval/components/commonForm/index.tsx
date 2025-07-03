@@ -1,8 +1,8 @@
 import { REG_EXP } from '@/const'
-import { DatePicker, Form, Input, InputNumber, Select } from 'antd'
+import { DatePicker, Form, Input, InputNumber, Select } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs from 'dayjs'
-import React from 'react'
+import { dayjs } from '@shared/deps'
+import React from '@shared/deps/react'
 type Props = {
     formKey: number
     orderType: number

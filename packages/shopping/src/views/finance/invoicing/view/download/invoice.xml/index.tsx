@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import { qrCode, xmlToJson } from './utils'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { FCP, State } from './interface'
 import style from './style.module.scss'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import cx from 'classnames'
 
 const Index: React.FC<Partial<FCP>> = props => {

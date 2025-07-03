@@ -11,13 +11,13 @@ import {
 	Space,
 	Table,
 	Typography
-} from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { WidgetProps } from 'form-render'
-import { useEffect, useRef, useState } from 'react'
+} from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { WidgetProps } from '@shared/deps/form-render'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import ChooseCommodity from './choose-commodity'
 import { useLocation } from 'react-router-dom'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import decimal from 'decimal.js'
 import { ModalTypeEnum } from '../../../modal-type.enum'
 import { CommodityItem, IConfirmModalData } from '../../../interface'

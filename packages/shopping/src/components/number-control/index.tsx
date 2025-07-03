@@ -1,8 +1,8 @@
-import { Input, InputNumber } from 'antd'
+import { Input, InputNumber } from '@shared/deps/antd'
 import { PlusOutlined, MinusOutlined } from '@ant-design/icons'
 import modules from './index.module.scss'
-import { useCounter } from 'ahooks'
-import { useEffect } from 'react'
+import { useCounter } from '@shared/deps/ahooks'
+import { useEffect } from '@shared/deps/react'
 export default ({
 	value,
 	onChange,

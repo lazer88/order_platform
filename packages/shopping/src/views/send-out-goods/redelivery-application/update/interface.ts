@@ -1,6 +1,6 @@
 import { Location } from 'react-router-dom'
 import { DELIVERY_TYPE } from '../create/components/receive-info-select/modal/config'
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null

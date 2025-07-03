@@ -1,4 +1,4 @@
-import { Table } from 'antd'
+import { Table } from '@shared/deps/antd'
 import { SummaryArrayHandlerProps, SummaryColumnType } from './interface'
 import { getColumnKey } from '../config-modal/utils'
 import { getColumn } from '../../utils'

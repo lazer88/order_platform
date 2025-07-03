@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useContext, useMemo } from 'react'
-import { message, Space } from 'antd'
+import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
+import { message, Space } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -14,7 +14,7 @@ import { AContext } from '@/components/approval'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { setUserTaskComplete } from '@/api/approval'
 import { PContextProps } from './interface'
-import dayjs from 'dayjs'
+import { dayjs } from '@shared/deps'
 import PrintModal from './print-modal'
 
 interface Item {

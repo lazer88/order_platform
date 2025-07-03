@@ -1,14 +1,14 @@
-import React, { useRef } from 'react'
+import React, { useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { useSetState } from 'ahooks'
-import { Button, Modal, Table } from 'antd'
+import { useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Table } from '@shared/deps/antd'
 import { columns, pagination, scheduledQuantityColumns, schema } from './config'
 import { Columns, GetTableDataParams, Locations, State } from './interface'
 import { ReactBus } from '@/utils'
 import { getTableData } from '@/api/order-management/nventory-tracking'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import _ from 'lodash'
+import { _ } from '@shared/deps'
 
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)

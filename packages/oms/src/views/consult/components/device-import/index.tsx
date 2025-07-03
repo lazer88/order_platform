@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { useResetState, useSetState } from 'ahooks'
-import { Modal, Steps, Button, Row, Col, message, Popover, Typography } from 'antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Modal, Steps, Button, Row, Col, message, Popover, Typography } from '@shared/deps/antd'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import {

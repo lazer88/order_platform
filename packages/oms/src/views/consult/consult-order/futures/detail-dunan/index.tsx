@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import Drawer, { DrawerProps } from '@/components/drawer'
-import { Button, Form, Input, message, Modal } from 'antd'
+import { Button, Form, Input, message, Modal } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SetState } from 'ahooks/lib/useSetState'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import {
