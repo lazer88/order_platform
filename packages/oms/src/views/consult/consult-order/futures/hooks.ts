@@ -1,5 +1,5 @@
 import { getCategoryTree } from '@/api/commodity'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 
 // 获取产品系列类目
 const useCategoryOptions = (api = getCategoryTree) => {

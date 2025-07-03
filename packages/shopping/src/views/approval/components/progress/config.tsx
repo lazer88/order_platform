@@ -1,6 +1,6 @@
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import { QuestionOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ProgressProps } from './interface'
 import themeConfigToken from '@/const/theme-config-token'
 import FileShow from '@/components/file-show'

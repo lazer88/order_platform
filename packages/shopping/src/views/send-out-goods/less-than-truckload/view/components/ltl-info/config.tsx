@@ -1,5 +1,5 @@
 import { ColumnsHandlerProps } from './interface'
-import { Form, Input, Popover, Radio, Space, Typography } from 'antd'
+import { Form, Input, Popover, Radio, Space, Typography } from '@shared/deps/antd'
 import { dict } from '../../config'
 import Template from '@/components/template'
 

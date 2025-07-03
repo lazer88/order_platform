@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import View from '../detail'
 export default function index() {
     return (

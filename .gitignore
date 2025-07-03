@@ -12,8 +12,14 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+.hoist-record.json
 .gitmodules
 .eslintrc.js
+
+# 禁止所有子包 lock 文件
+packages/*/package-lock.json
+packages/*/yarn.lock
+packages/*/pnpm-lock.yaml  # 防止误生成
 
 # PNPM 特定
 .pnpm-store/

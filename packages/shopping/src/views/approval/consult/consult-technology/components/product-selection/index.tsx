@@ -1,8 +1,8 @@
 import DrawerView from "@/components/drawer";
 import { useBoolean } from "@/hooks";
-import { SetState } from "ahooks/es/useSetState";
-import { Button } from "antd";
-import { useMemo } from "react";
+import { SetState } from '@shared/deps/ahooks';
+import { Button } from '@shared/deps/antd';
+import { useMemo } from '@shared/deps/react';
 import ApprpvalDetail from './components/approval'
 import modules from './index.module.scss'
 

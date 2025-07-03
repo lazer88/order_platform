@@ -1,9 +1,9 @@
 import { batchDisable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
-import { useLocalStorageState, useMemoizedFn, useSetState } from "ahooks"
-import { Button, Modal, Space, Table } from "antd"
-import { useEffect, useRef, useState } from "react"
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface props {
 	onClose: Function

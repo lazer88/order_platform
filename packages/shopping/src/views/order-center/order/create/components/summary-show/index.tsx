@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import modules from '../../index.module.scss'
-import { DatePicker, Form } from 'antd'
+import { DatePicker, Form } from '@shared/deps/antd'
 import { WidgetProps } from '@/components/form-render'
 import { disabledDate } from '../../handle'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { TProduct } from '../../interface'
 import { toPrice } from '@/utils/common'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 const Index: React.FC<WidgetProps> = props => {
 	let { addons, productLine, state, detail, linkInfo } = props ?? {}
 	// console.log(props)

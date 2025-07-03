@@ -1,5 +1,5 @@
-import { FormInstance } from 'antd'
-import { Key } from 'react'
+import { FormInstance } from '@shared/deps/antd'
+import { Key } from '@shared/deps/react'
 
 export type TabState = {
 	loading: boolean

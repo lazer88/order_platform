@@ -8,13 +8,13 @@ import {
 import { CONSULT_ORDER_TEMPLATE_TYPE, CONSULT_SOURCE_TYPE } from '../order-delivery/config'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from './config'
 import { IFormConfigItem, IOrderHistoryConsultListItem } from '../order-delivery/interface'
-import { Col, Form, Input, InputNumber, Row, Select, Switch } from 'antd'
+import { Col, Form, Input, InputNumber, Row, Select, Switch } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { get, isFunction, pick } from 'lodash'
-import React from 'react'
+import { get, isFunction, pick } from '@shared/deps/lodash'
+import React from '@shared/deps/react'
 import ProductSelect from './components/product-select'
 import ProductType from '../../../consult-technology/other/components/product-type'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import Styles from './index.module.scss'
 import { ICategoryListItem, IConsultDeliveryVOListItem, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import HistoryOrderTable from './components/history-order-table'
@@ -351,7 +351,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 					<Col key={item.key} span={item.span ?? 24}>
 						<Form.Item
 							{...formProps}
-							className={cls({
+							className={cx({
 								[Styles['form-item-spread']]: item.spread
 							})}
 							required={item.required as boolean}
@@ -416,7 +416,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 									<Col key={item.key} span={item.span ?? 24}>
 										<Form.Item
 											{...formProps}
-											className={cls({
+											className={cx({
 												[Styles['form-item-spread']]: item.spread
 											})}
 											required={isFunction(item.required) ? item.required(value) : item.required}

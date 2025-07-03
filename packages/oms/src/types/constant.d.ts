@@ -1,4 +1,4 @@
-import { SelectProps } from 'antd/lib/select'
+import { SelectProps } from '@shared/deps/antd'
 
 export type ADDRESSPROPS = {
     whole: Record<string, string>;

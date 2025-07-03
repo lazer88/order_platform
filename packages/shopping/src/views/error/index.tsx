@@ -1,6 +1,6 @@
-import React, { useContext } from 'react'
+import React, { useContext } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import { RouterContext } from '@/router'
 import Template from '@/components/template'
 import modules from './error.module.scss'

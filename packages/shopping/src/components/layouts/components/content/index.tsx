@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, useRef } from 'react'
+import React, { useState, useEffect, lazy, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { FCP } from './interface'
 import { Error, modules } from './config'

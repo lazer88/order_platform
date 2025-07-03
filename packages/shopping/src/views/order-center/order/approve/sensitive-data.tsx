@@ -1,7 +1,7 @@
-import { Space } from 'antd'
+import { Space } from '@shared/deps/antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import { useBoolean } from '@/hooks'
-import { useState } from 'react'
+import { useState } from '@shared/deps/react'
 import { getOrderInfoConsigneeDesensitizationInfo } from '@/api/order'
 import { DataType } from './deliver-table'
 

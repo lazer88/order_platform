@@ -1,7 +1,6 @@
 import { REG_EXP, RULES } from '@/const'
-import { Form, Input, InputNumber, Space, Table, Typography, message } from 'antd'
-import Item from 'antd/lib/descriptions/Item'
-import { useEffect, useState } from 'react'
+import { Form, Input, InputNumber, Space, Table, Typography, message } from '@shared/deps/antd'
+import { useEffect, useState } from '@shared/deps/react'
 import modules from './create.module.scss'
 interface Item {
 	message?: string

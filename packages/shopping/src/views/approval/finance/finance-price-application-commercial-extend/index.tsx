@@ -1,7 +1,7 @@
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { drawerStateType } from '@/views/finance/price-apply/components/interface'
 import { DFCP } from '../../components/drawer-map/interface'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import Drawer from "@/components/drawer"
 import Approval from "@/components/approval"
 import { PContextProps } from '../../finance-price-application/view/interface'

@@ -1,9 +1,9 @@
 import { Schema, SchemaBase } from "@/components/form-render"
 import { CN_BOOLEAN, CN_DEFAULT, REG_EXP } from "@/const"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from "./interface"
-import dayjs from "dayjs"
-import { DatePicker, Form, Input, InputNumber, Select, Space, Typography } from "antd"
+import dayjs from '@shared/deps/dayjs'
+import { DatePicker, Form, Input, InputNumber, Select, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from "@/components/auth-wrapper"
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"

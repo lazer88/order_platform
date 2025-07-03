@@ -1,5 +1,5 @@
 import { getCategoryTree, getCommodityCategoryTree } from '@/api/consult/order-fob'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 
 // 获取产品系列类目
 interface IProps<T> {

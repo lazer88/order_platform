@@ -7,7 +7,7 @@ import {
 	DELIVERY_TYPE_LIST,
 	CREATE_BTN_LIST
 } from '@/views/send-out-goods/redelivery-application/create/config'
-import { ChangeEvent } from 'react'
+import { ChangeEvent } from '@shared/deps/react'
 import { isValidID } from '../../redelivery-application/create/components/receive-info-select/modal/utils'
 
 const schema: Schema = {

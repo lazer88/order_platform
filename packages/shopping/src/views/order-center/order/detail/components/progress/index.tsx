@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import modules from './index.module.scss'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 

@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { Location } from 'react-router-dom'
 import { Columns } from '@/views/send-out-goods/redelivery-application/create/components/commodity-select/modal/interface'
 import { FailCommodityQty, FailCommodityStatus } from '../../redelivery-application/create/components/fail/interface'

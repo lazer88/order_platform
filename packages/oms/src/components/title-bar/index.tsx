@@ -1,6 +1,6 @@
-import { ChangeEvent, useEffect, CSSProperties, useState } from 'react'
-import { useBoolean } from 'ahooks'
-import { Form, Input } from 'antd'
+import { ChangeEvent, useEffect, CSSProperties, useState } from '@shared/deps/react'
+import { useBoolean } from '@shared/deps/ahooks'
+import { Form, Input } from '@shared/deps/antd'
 import { CN_DEFAULT } from '@/const'
 import modules from './title-bar.module.scss'
 

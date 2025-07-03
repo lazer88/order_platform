@@ -1,16 +1,15 @@
-import axios, { AxiosError, AxiosRequestConfig } from 'axios'
-import { notification } from 'antd'
+import { axios, AxiosError, AxiosRequestConfig } from '@shared/deps/axios'
 import { setToken } from '@/store/features/counter'
 import { OAUTH } from './request'
 import store from '@/store'
 import { deepReplace, getCurrentTime } from './utils'
+import { notification } from '@shared/deps/antd'
 
 // 创建服务
 const service = axios.create({
 	baseURL: `/gateway`,
 	timeout: 30000
 })
-
 // 错误提示
 const setError = (value: string) => {
 	notification.error({

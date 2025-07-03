@@ -1,8 +1,8 @@
 import { getPolicyUsage } from '@/api/finance/price-list'
 import { showStringByLength, toPrice } from '@/utils'
-import { useResetState, useSetState } from 'ahooks'
-import Table, { ColumnsType } from 'antd/lib/table'
-import { useEffect } from 'react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Table, ColumnsType } from '@shared/deps/antd'
+import { useEffect } from '@shared/deps/react'
 
 interface Props {
 	id: number

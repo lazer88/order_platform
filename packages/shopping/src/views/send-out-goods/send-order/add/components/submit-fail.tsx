@@ -1,5 +1,5 @@
-import { Button, Modal, Popover, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { Button, Modal, Popover, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import { showStringByLength } from '@/utils/common'
 import { IFailTableItem } from '../interface'

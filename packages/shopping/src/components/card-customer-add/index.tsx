@@ -15,8 +15,8 @@ import {
 	Table,
 	Typography,
 	Radio
-} from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+} from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '../form-render'
 import TitleBar from '../title-bar'
 import { schema } from './const'
@@ -25,7 +25,7 @@ import { useDispatch } from 'react-redux'
 import { setShoppingCartNum } from '@/store/features/counter'
 import { editCustom, getCateNum, getCustomDetail } from '@/api/shopping-cart'
 import { getOrderLineCustomized } from '@/api/order/detail'
-import type { RadioChangeEvent } from 'antd'
+import type { RadioChangeEvent } from '@shared/deps/antd'
 import modules from './index.module.scss'
 
 export interface Iprops {

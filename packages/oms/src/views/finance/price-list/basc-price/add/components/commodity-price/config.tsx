@@ -1,4 +1,4 @@
-import { Form, Input, InputNumber, Popover, Switch, Typography } from 'antd'
+import { Form, Input, InputNumber, Popover, Switch, Typography } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '../../../interface'
 
 export const getSelectSchema = (cateOptions: any) => {

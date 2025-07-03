@@ -1,12 +1,12 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { useEffect, useRef, useMemo, ForwardRefRenderFunction, useImperativeHandle, forwardRef } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useRef, useMemo, ForwardRefRenderFunction, useImperativeHandle, forwardRef } from '@shared/deps/react'
 
 import Approval, { ACP } from '@/components/approval'
 import { State, TaskInfo } from '@/components/approval/interface'
 import Drawer from '@/components/drawer'
 import { DFCP } from '@/views/approval/components/drawer-map/interface'
 import Template from '@/components/template'
-import { Button, ButtonProps, message } from 'antd'
+import { Button, ButtonProps, message } from '@shared/deps/antd'
 import { setUserTaskComplete } from '@/api/approval'
 import { IResponseData } from '@/interface/api'
 

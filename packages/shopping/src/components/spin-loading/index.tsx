@@ -1,4 +1,4 @@
-import { Spin } from 'antd'
+import { Spin } from '@shared/deps/antd'
 import modules from './index.module.scss'
 
 interface props {

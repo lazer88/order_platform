@@ -1,4 +1,4 @@
-import { Form, FormInstance, InputNumber, Space, Typography } from 'antd'
+import { Form, FormInstance, InputNumber, Space, Typography } from '@shared/deps/antd'
 import { IPriceCoefficient } from './interface'
 import AreaSelect from './components/area-select'
 

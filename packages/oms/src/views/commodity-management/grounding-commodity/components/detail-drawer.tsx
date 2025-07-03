@@ -1,8 +1,8 @@
 import Drawer from '@/components/drawer'
-import { Button, message } from 'antd'
+import { Button, message } from '@shared/deps/antd'
 import GetFromData from './form'
-import { FormInstance } from 'form-render'
-import React, { useEffect, useRef, useState } from 'react'
+import { FormInstance } from '@shared/deps/form-render'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { commodityDetail, detail, multiUpdateAll, multiUpdateBaseInfo, multiUpdatePic, update } from '@/api/commodity-management'
 import noPicturePng from '@/assets/images/icons/noPicturePng.png'
 

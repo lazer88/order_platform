@@ -1,8 +1,8 @@
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import Approve from '@/views/finance/price-apply/components/extension-drawer/index'
 import { drawerStateType } from '@/views/finance/price-apply/components/interface'
 import { DFCP } from '../../components/drawer-map/interface'
-import { useEffect } from 'react'
+import { useEffect } from '@shared/deps/react'
 
 const Index: React.FC<DFCP> = props => {
 

@@ -1,8 +1,8 @@
 // import InlineUpload from "@/components/form-render/components/inline-upload-second";
 
-import { useLocalStorageState, useSetState } from "ahooks";
-import { Button, Form, message, Modal, Steps } from "antd"
-import { useEffect, useMemo, useState } from "react";
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks';
+import { Button, Form, message, Modal, Steps } from '@shared/deps/antd'
+import { useEffect, useMemo, useState } from '@shared/deps/react';
 import modules from './index.module.scss'
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal";
 import { DELIVERY_PERMISSION_URL } from "@/views/order-management/delivery/components/const";

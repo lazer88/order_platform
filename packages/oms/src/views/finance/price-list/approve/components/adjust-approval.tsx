@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import HeaderInfo from './header-info'
 import { getApprovalAdjust, getPriceAdjustApprovalDetail, getPriceTypeByAdjustId } from '@/api/finance/price-list'
 import { showStringByLength, toPrice } from '@/utils'
@@ -6,8 +6,8 @@ import { dict } from '../config'
 import BasicAdjustApproval from './basic-adjust-approval'
 import OtherAdjustApproval from './other-adjust-approval'
 import { PRICE_TYPE_ENUM } from '../../config'
-import { useMemoizedFn } from 'ahooks'
-import { Spin } from 'antd'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Spin } from '@shared/deps/antd'
 
 interface Props {
 	adjustId: number

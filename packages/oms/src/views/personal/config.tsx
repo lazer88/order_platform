@@ -1,5 +1,5 @@
 import { FormInstance, Schema } from '@/components/form-render'
-import React, { ChangeEvent, RefObject } from 'react'
+import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { characterLevel, passwordExp, passwordStrengthValidator } from '../login/config';
 import { REG_EXP } from '@/const';
 

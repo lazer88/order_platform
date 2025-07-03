@@ -1,7 +1,7 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Space, Tabs } from 'antd'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Space, Tabs } from '@shared/deps/antd'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, ReactBus } from '@/utils'
 import { useLocation } from 'react-router-dom'
 import { getColumns, getProperties, priceApplyReportsTabs } from './config'
@@ -9,7 +9,7 @@ import { getParamsTime, } from '@/views/finance/price-apply/config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)

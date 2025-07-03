@@ -1,7 +1,7 @@
-import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from 'react'
+import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import FormRender from '@/components/form-render'
-import type { FormInstance, Schema } from 'form-render'
+import type { FormInstance, Schema } from '@shared/deps/form-render'
 import {
 	Button,
 	ButtonProps,
@@ -13,10 +13,10 @@ import {
 	Space,
 	Table,
 	message
-} from 'antd'
+} from '@shared/deps/antd'
 import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { PlusOutlined } from '@/assets/images/icons'
 import DrawerView from '@/components/drawer'
 import modules from './index.module.scss'

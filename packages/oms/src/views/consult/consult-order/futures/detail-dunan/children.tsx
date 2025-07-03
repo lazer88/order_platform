@@ -1,15 +1,15 @@
-import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
 import type { FCP as AFCP } from '@/components/approval'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '..'
-import { Button, Form, Spin, Table, Space, message } from 'antd'
+import { Button, Form, Spin, Table, Space, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import { useBoolean } from '@/hooks'
 import modules from './index.module.scss'
 import { ConsultData, IOpptyPermissionKeyRes, THistoryColumns, TProductColumns } from './interface'
 import { FormDetail } from '@/views/auth-management/common-components/form-detail'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getProjectColumns, goodsColumns } from '../detail/config'
 import {
 	getConsultColumns,
@@ -21,7 +21,7 @@ import {
 	scoreFormConfig,
 	ortherFormColumns
 } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { AContext } from '@/views/consult/components/approval'
 import {
 	consultApprove,

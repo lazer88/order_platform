@@ -2,7 +2,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import { OptionType } from '@/store/features/counter'
 import { TFile } from './components/new-inline-upload'
 import { TProject } from './components/select-oppty'
-import { Dayjs } from 'dayjs'
+import { Dayjs } from '@shared/deps/dayjs'
 export type TProduct = {
 	externalResidualPressure?: number
 	externalResidualPressureMax: number

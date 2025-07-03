@@ -1,8 +1,8 @@
-import { InputNumber, InputNumberProps } from 'antd'
-import { FC, useState } from 'react'
+import { InputNumber, InputNumberProps } from '@shared/deps/antd'
+import { FC, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
-import cls from 'classnames'
-import { useMemoizedFn } from 'ahooks'
+import { cx } from '@shared/deps'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 
 interface IProps extends Omit<InputNumberProps, 'value'> {
 	addons?: any
@@ -34,7 +34,7 @@ const NumberRange: FC<IProps> = ({ addons, value, ...props }) => {
 
 	return (
 		<div
-			className={cls(Style['number-range'], {
+			className={cx(Style['number-range'], {
 				[Style['number-range-focus']]: isFocus
 			})}
 		>

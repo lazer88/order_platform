@@ -1,10 +1,10 @@
 import NumberControl from '@/components/number-control'
 import OverLine from '@/components/overLine'
 import { getDictDetails, toPrice } from '@/utils/common'
-import { Table, Form, InputNumber, Input, Typography, Button, message, Space, Spin, Select } from 'antd'
-import React, { useMemo, useState, useImperativeHandle, RefObject, useEffect } from 'react'
-import type { TableRowSelection } from 'antd/es/table/interface'
-import { changeNum, deleteItemFromCart, updateShoppingCarCommoditySpec } from '@/api/shopping-cart'
+import { Table, Form, InputNumber, Input, Typography, Button, message, Space, Spin, Select } from '@shared/deps/antd'
+import React, { useMemo, useState, useImperativeHandle, RefObject, useEffect } from '@shared/deps/react'
+import type { TableRowSelection } from '@shared/deps/antd'
+import { changeNum, deleteItemFromCart, getCateNum, updateShoppingCarCommoditySpec } from '@/api/shopping-cart'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ResultModal, { IProps } from '@/components/result-modal'
 import modules from './list-table.module.scss'
@@ -16,12 +16,14 @@ import NoSrc from '@/assets/images/no-src.svg'
 import { customCheck } from '@/api/detail'
 import PriceRender from './price-render'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { isNull, pick } from 'lodash'
-import { useMemoizedFn } from 'ahooks'
+import { isNull, pick } from '@shared/deps/lodash'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { COMMODITY_SPEC_DISPLAY_TYPE } from '@/views/purchase-list/config'
 import { IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import SpecSelect, { ISpecSelectChangeValue } from '@/views/home/components/spec-select'
 import { LinkPrecise } from '@/router'
+import { setShoppingCartNum } from '@/store/features/counter'
+import { useDispatch } from 'react-redux'
 
 export interface DataType {
 	key?: React.Key
@@ -308,6 +310,8 @@ export default ({
 		return chosenList.map((o: formItem) => o.total).reduce((prev: number, cur: number) => prev + cur, 0)
 	}, [selectedRowKeys, totalPrice, flag])
 
+    const dispatch = useDispatch()
+
 	const handleTotalPrice = (): JSX.Element => {
 		const formArr = Object.values(form.getFieldsValue()).filter((i: any) =>
 			selectedRowKeys.includes(i.commodityKey)
@@ -371,6 +375,12 @@ export default ({
 		)
 	}
 
+    const getCarNum = useMemoizedFn(() => {
+		getCateNum().then((res: { data: any }) => {
+			dispatch(setShoppingCartNum(res.data.total))
+		})
+	})
+
 	const confirmDel = (items: formItem[], type: string) => {
 		setConfirmData({
 			title: type !== 'single' ? '批量删除确认' : '删除确认',
@@ -410,6 +420,7 @@ export default ({
 			message.success('商品删除成功')
 			setConfirmData(null)
 			onRefresh?.()
+            getCarNum()
 			if (isMulti) {
 				setSelectedRowKeys([])
 			} else {
@@ -494,7 +505,7 @@ export default ({
 
 	return (
 		<div className={modules['list-table']}>
-			{selectedRowKeys.length > 0 && (
+			{selectedRowKeys.length > 0 && chosenList.length > 0 && (
 				<div style={{ marginBottom: 12 }}>
 					<Button danger onClick={() => confirmDel(chosenList, 'multi')}>
 						<Icon component={IconDelete} />

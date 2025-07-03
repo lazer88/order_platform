@@ -1,7 +1,7 @@
-import { Modal, Button } from 'antd'
-import React from 'react'
+import { Modal, Button } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
-import type { ButtonProps } from 'antd/es/button'
+import type { ButtonProps } from '@shared/deps/antd'
 import modules from './confirm-modal.module.scss'
 
 interface iButtonType extends ButtonProps {

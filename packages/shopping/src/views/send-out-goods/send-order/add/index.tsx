@@ -1,13 +1,13 @@
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema } from './config'
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
 import CommodityDetails from './components/commodity-details'
 import modules from './index.module.scss'
-import { Button, Descriptions, Form, Modal, Popconfirm, Popover, RadioChangeEvent, Spin, message } from 'antd'
+import { Button, Descriptions, Form, Modal, Popconfirm, Popover, RadioChangeEvent, Spin, message } from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem, IFailTableItem, IMount } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -17,7 +17,7 @@ import {
 	getSelectedExternalWarehouseCommodityListForEditEcho,
 	updateDeliver
 } from '@/api/send-out-goods/send-order/add'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'

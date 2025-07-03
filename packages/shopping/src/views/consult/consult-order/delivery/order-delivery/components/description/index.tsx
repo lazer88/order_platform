@@ -1,9 +1,9 @@
-import { Col, Row, Typography } from 'antd'
-import { FC } from 'react'
+import { Col, Row, Typography } from '@shared/deps/antd'
+import { FC } from '@shared/deps/react'
 import { IListConfigListItem } from '../../interface'
 import Style from './index.module.scss'
 import TitleBar from '@/components/title-bar'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 interface IProps {
 	data?: any
 	configList: IListConfigListItem[]

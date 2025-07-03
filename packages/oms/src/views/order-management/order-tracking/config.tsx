@@ -1,16 +1,15 @@
 import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import type { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { Link } from 'react-router-dom'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
-import { BaseType } from 'antd/es/typography/Base'
 
 const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
 

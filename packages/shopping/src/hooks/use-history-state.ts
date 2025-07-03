@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { eventBus } from '@/utils'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 
 const useHistoryState = <T extends object>(history: T) => {

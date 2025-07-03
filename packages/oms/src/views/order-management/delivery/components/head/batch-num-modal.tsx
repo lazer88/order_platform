@@ -1,12 +1,12 @@
-import { Alert, Button, Form, Input, message, Modal, Popover, Space, Table } from 'antd'
-import { FC, useEffect, useRef, useState } from 'react'
+import { Alert, Button, Form, Input, message, Modal, Popover, Space, Table } from '@shared/deps/antd'
+import { FC, useEffect, useRef, useState } from '@shared/deps/react'
 import BatchEditNumModal from '../../approve/components/batch-edit-num-modal'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import {
 	getSourceToBeSoughtPlanItemList,
 	updateOrderDeliveryPlanBatchNumPushToOms
 } from '@/api/order-mangement/delivery'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 
 interface IProps {

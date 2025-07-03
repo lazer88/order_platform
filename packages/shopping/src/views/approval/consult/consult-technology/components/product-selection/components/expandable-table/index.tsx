@@ -1,8 +1,8 @@
-import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from 'antd'
+import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from '@shared/deps/antd'
 import { PlusCircleOutlined } from '@ant-design/icons'
 import { getDictInfo } from '@/utils'
 // import SearchCode from './search-code'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import SearchCode from '../search-code'
 // import SearchCode from '@/views/consult/consult-order/price/approval/components/search-code'
 interface ExpandedDataType {

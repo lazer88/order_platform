@@ -1,7 +1,7 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import modules from './index.module.scss'
-import { useState, useEffect, useContext } from 'react'
-import { Form, Tabs, message } from 'antd'
+import { useState, useEffect, useContext } from '@shared/deps/react'
+import { Form, Tabs, message } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
     associations,
@@ -17,7 +17,7 @@ import {
     viewApprovalPriceList
 } from '@/api/finance/price-apply'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { Item, modalDataType, todoTaskType } from '../../components/interface'
 import { getOrderStatusColor, lodashToFixed, ModalTypeEnum } from '../../components/const'

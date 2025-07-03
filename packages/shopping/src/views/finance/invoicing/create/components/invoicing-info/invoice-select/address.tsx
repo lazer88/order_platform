@@ -1,7 +1,7 @@
 import { WidgetProps } from '@/components/form-render'
 import { StoreState } from '@/store'
-import { Cascader, Form, Input, Space } from 'antd'
-import React from 'react'
+import { Cascader, Form, Input, Space } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 
 interface FCP extends Omit<WidgetProps, 'value'> {

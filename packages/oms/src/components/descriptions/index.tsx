@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import React, { ReactNode } from '@shared/deps/react'
 import { FCP, ChildrenFCP, Schema } from './interface'
 import { formatTime, toPrice } from '@/utils'
 import file from './components/file'
