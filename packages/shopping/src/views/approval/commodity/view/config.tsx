@@ -1,5 +1,5 @@
 import { ColumnsType } from 'antd/es/table'
-import { Tooltip } from 'antd'
+import { Tooltip } from '@shared/deps/antd'
 
 const goodsColumn = (): ColumnsType<any> => {
 	return [

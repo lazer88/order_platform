@@ -3,10 +3,10 @@ import NumberControl from '@/components/number-control'
 import OverLine from '@/components/overLine'
 import { toPrice } from '@/utils/common'
 import { FormDatasColumns } from '@/views/order-center/order/detail/components/common'
-import { Form } from 'antd'
+import { Form } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import { isNull } from 'lodash'
-import dayjs from 'dayjs'
+import { isNull } from '@shared/deps/lodash'
+import dayjs from '@shared/deps/dayjs'
 export const baseColumns: FormDatasColumns = [
 	{
 		value: 'create_user',

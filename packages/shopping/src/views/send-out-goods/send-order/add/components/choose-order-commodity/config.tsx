@@ -1,12 +1,12 @@
 import { Schema } from '@/components/form-render'
 import { title } from 'process'
 import { dict } from '../../config'
-import { Form, FormInstance, Input, Popover, Typography } from 'antd'
+import { Form, FormInstance, Input, Popover, Typography } from '@shared/deps/antd'
 import { ICommodityTableItem } from '../../interface'
 import { toPrice } from '@/utils'
-import { ChangeEvent, Key } from 'react'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import { ChangeEvent, Key } from '@shared/deps/react'
+import dayjs from '@shared/deps/dayjs'
+import { ColumnsType } from '@shared/deps/antd'
 
 /**
  * 搜索表单配置

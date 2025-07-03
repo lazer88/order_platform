@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { CommodityInfo, ErpDTO, PayPriceDifferenceInfo, Result, Values } from './interface'
 import {
 	getPaymentProofInfo,
@@ -8,7 +8,7 @@ import {
 	getVehicleAllocationPlan,
 	getVehicleModelSpecificationInfo
 } from '@/api/order-management/redelivery-application'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { VIEW_STATUS } from './config'
 
 const getSelfPickupFile = (value?: string) => {

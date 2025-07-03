@@ -1,7 +1,7 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downLoadFileFromID, toPrice } from '@/utils/common'
-import { Descriptions } from 'antd'
+import { Descriptions } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 import { ICompanyCreditApproveDetail } from '@/interface/credit-limit'
 import { downloadCompanyCreditLimitFile } from '@/api/finance/company-credit-limit'

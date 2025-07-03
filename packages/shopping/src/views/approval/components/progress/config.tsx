@@ -1,4 +1,4 @@
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import { QuestionOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import { ColumnsType } from 'antd/es/table'
 import { Columns, ProgressProps } from './interface'

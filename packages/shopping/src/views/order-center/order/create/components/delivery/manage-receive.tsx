@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
-import { Select, Button, Input, Table, Space, Form, Typography, Switch, message, Cascader } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useState, useRef, useEffect, useImperativeHandle } from '@shared/deps/react'
+import { Select, Button, Input, Table, Space, Form, Typography, Switch, message, Cascader } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { checkIdCard, deepCopy, inputLimitedReg } from '@/utils/common'
 import {
 	createDelivery,
@@ -15,7 +15,7 @@ import {
 import { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
 import modules from './manage-receive.module.scss'
-import { FormInstance } from 'form-render'
+import { FormInstance } from '@shared/deps/form-render'
 import OverLine from '@/components/overLine'
 import { OptionType } from '@/store/features/counter'
 import { getFourLevelAddress } from '@/api/request'

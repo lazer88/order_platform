@@ -1,12 +1,12 @@
-import { Form, Input, Select, Space, Switch, Tooltip, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Form, Input, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
-import _, { isBoolean, isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 import modules from './const.module.scss'
 import { DataType, excelRoundType, Item, TabColumnsProps, todoTaskType } from './interface'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { MenuItemType } from 'antd/lib/menu/interface'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
 import { getSystemToken } from '@/api/login'
@@ -1234,7 +1234,7 @@ const getCol = ({
 			width: 100,
 			dataIndex: 'isCustomizable',
 			render: (text: boolean, record: any) => {
-				const showCustomize = isBoolean(record?.isCustomizable) || isBoolean(record?.customization) || isBoolean(record?.isCustomize) || isNumber(record?.isCustomize)
+				const showCustomize = _.isBoolean(record?.isCustomizable) || _.isBoolean(record?.customization) || _.isBoolean(record?.isCustomize) || _.isNumber(record?.isCustomize)
 				const customize = record?.isCustomizable || record?.customization || record?.isCustomize
 				return showCustomize ? customize ? '定制' : '非定制' : '--'
 			}

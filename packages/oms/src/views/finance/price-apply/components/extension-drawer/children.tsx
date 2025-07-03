@@ -7,7 +7,7 @@ import { SetState } from "ahooks/lib/useSetState"
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { drawerStateType, modalDataType, todoTaskType } from "../interface"
 import { AContext } from "@/components/approval"
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import OperateModal from "../operate-modal"
 import { getFileCustomName, ModalTypeEnum } from "../const"
 import { completeTask, financeFileDownLoad, getTaskListPage, queryTaskFormFieldPermission } from "@/api/finance/price-apply"

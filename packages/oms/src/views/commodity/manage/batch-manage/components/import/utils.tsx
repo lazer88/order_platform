@@ -1,7 +1,7 @@
 import { getUploadTemplate } from '@/api/commodity/batch'
-import dayjs from 'dayjs'
-import { message } from 'antd'
-import _ from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import { message } from '@shared/deps/antd'
+import _ from '@shared/deps/lodash'
 interface Countdown {
 	timeStart: number
 	timeEnd: number

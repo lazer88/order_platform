@@ -1,10 +1,10 @@
 import { Columns } from './modal/interface'
-import { Popover, Space, Typography } from 'antd'
+import { Popover, Space, Typography } from '@shared/deps/antd'
 import { BaseType } from 'antd/lib/typography/Base'
 import { dict } from './modal/config'
-import React from 'react'
+import React from '@shared/deps/react'
 import Template from '@/components/template'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 interface ColumnsHandlerProps {
 	Actions: React.FC<Partial<Columns>>

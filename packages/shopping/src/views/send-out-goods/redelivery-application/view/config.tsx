@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { dict } from '../config'
 import { map } from '../create/config'
-import React, { createContext } from 'react'
+import React, { createContext } from '@shared/deps/react'
 import { RedevelopmentFailRecord, State } from './interface'
 import { ColumnsType } from 'antd/es/table'
 

@@ -17,7 +17,7 @@ import { useMemoizedFn } from "ahooks"
 import { IConsultTechnology, IProjectDetail, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS, PContextProps } from "./interface"
 import { SetState } from "ahooks/es/useSetState"
 import type { FCP as AFCP } from '@/components/approval'
-import { debounce, throttle } from 'lodash'
+import { debounce, throttle } from '@shared/deps/lodash'
 
 interface Item {
     key: string;

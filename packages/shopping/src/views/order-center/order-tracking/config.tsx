@@ -5,13 +5,13 @@ import { rootOrgTree } from '@/const/async-resources'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
-import dayjs from 'dayjs'
-import _ from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 import { getBtnJurisdiction } from '@/utils/common'
 import { statusColor } from '../order/detail/components/head'
-import { BaseType } from 'antd/lib/typography/Base'
+import { BaseType } from '@shared/deps/antd'
 
 const keys = `order_warehouse_info,order_type,order_status`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })

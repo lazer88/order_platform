@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { TreeSelectProps } from 'antd/lib/tree-select'
+import { TreeSelectProps } from '@shared/deps/antd'
 import { DefaultOptionType } from 'antd/lib/select'
 type Menus = {
 	key: string

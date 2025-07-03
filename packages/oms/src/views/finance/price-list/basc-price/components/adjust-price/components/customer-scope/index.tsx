@@ -1,12 +1,12 @@
 import TitleBar from '@/components/title-bar'
-import { Alert, Button, Form, message, Table } from 'antd'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { Alert, Button, Form, message, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import { ICustomerData, ISetPriceData } from '../../../../add/components/customer-scope/interface'
 import { getCustomerColumns } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import SetPrice from '../../../../add/components/customer-scope/components/set-price'
 import { getPriceScope } from '@/api/finance/price-list'
-import React from 'react'
+import React from '@shared/deps/react'
 import { IBasicAdjustTableItem } from '../../../../interface'
 
 interface IProps {

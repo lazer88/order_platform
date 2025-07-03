@@ -28,7 +28,7 @@
 ### 使用示例
 
 ```tsx
-import React, { useState } from 'react'
+import React, { useState } from '@shared/deps/react'
 import AddTeam from '@/components/organ-drawer-tree/addTeam'
 
 const Index: React.FC = () => {

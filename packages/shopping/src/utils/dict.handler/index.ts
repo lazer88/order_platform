@@ -1,6 +1,6 @@
 import { dictDetails } from '@/api/system/dict'
 import { DictConfigProps, DictItemProps, DictProps, InterStructure } from './interface'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 const dict: DictProps = {}
 

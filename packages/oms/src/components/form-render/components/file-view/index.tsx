@@ -1,10 +1,10 @@
-import { Popover, Space, Tag } from 'antd'
-import React, { RefObject, useMemo, useRef } from 'react'
+import { Popover, Space, Tag } from '@shared/deps/antd'
+import React, { RefObject, useMemo, useRef } from '@shared/deps/react'
 import Template from '@/components/template'
 import { FCP, FileItem } from './interface'
 import FileTag from './file-tag'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { TooltipRef } from 'antd/es/tooltip'
 
 const Index: React.FC<FCP> = props => {

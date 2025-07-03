@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Modal, Steps, Button, Row, Col, message, Popover } from 'antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Modal, Steps, Button, Row, Col, message, Popover } from '@shared/deps/antd'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -8,7 +8,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import { useLocation, useNavigate } from 'react-router-dom'
 import store, { StoreState } from '@/store'
 import { downloadFailRecord, downloadFile, getCurrentOrgProductLine, getLineValue, getReceiverCompanyName, getSuccessData, getSuperiorChannelOutletsRootOrgInfo, importFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { useSelector } from 'react-redux'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 

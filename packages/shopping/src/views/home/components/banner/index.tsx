@@ -1,5 +1,5 @@
-import { ChangeEvent } from 'react'
-import { Button, Input } from 'antd'
+import { ChangeEvent } from '@shared/deps/react'
+import { Button, Input } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { useLocation } from 'react-router-dom'
 

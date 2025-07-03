@@ -1,5 +1,5 @@
 import { Space, TableColumnsType, Typography } from "antd";
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from "antd/lib/table";
 import { lodashToFixed } from "@/views/finance/price-apply/components/const";
 

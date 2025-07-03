@@ -1,6 +1,6 @@
-import { Tooltip } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import { useSize, useDebounceEffect } from 'ahooks'
+import { Tooltip } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useSize, useDebounceEffect } from '@shared/deps/ahooks'
 import modules from './overLine.module.scss'
 import { TooltipPlacement } from 'antd/lib/tooltip'
 interface ITxt {

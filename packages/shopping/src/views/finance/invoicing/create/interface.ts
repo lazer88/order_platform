@@ -1,6 +1,6 @@
 import { Location } from 'react-router-dom'
 import { Columns } from './components/commodity-select/interface'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 
 interface Locations extends Location {
 	state: Partial<HistoryState & { id: number; current: number; currentCommodityList: Partial<Columns>[] }> | null

@@ -1,5 +1,5 @@
 import { WidgetProps } from '@/components/form-render'
-import { FormListFieldData } from 'antd'
+import { FormListFieldData } from '@shared/deps/antd'
 import { ColumnsType } from 'antd/es/table'
 
 interface FCP extends WidgetProps {

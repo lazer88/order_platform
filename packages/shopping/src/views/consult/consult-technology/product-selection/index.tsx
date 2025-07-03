@@ -22,7 +22,7 @@ import { StoreState } from "@/store";
 import dayjs from "dayjs";
 import noData from '@/assets/images/nodata.png'
 import { ITechnologyItemDTOS } from "./interface";
-import { debounce, throttle } from 'lodash'
+import { debounce, throttle } from '@shared/deps/lodash'
 
 interface Props {
     type: 'add' | 'edit' | 'see'

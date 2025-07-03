@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react'
-import { useLocalStorageState, useSize } from 'ahooks'
+import React,{ createContext, useContext, useEffect, useMemo, useRef } from '@shared/deps/react'
+import { useLocalStorageState, useSize } from '@shared/deps/ahooks'
 import type { Routes } from '@/router'
 import { RouterContext } from '@/router'
 import { MainContextProps, SubmenuProps } from './interface'
@@ -9,8 +9,8 @@ import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
-import cx from 'classnames'
-import _ from 'lodash'
+import { cx } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 type FCP = {
 	path: string

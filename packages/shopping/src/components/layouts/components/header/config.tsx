@@ -1,4 +1,4 @@
-import React, { ChangeEvent, RefObject } from 'react'
+import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { FormInstance, Schema } from '@/components/form-render'
 import { characterLevel, passwordExp, passwordStrengthValidator } from '@/views/login/config'
 

@@ -1,5 +1,5 @@
-import React from 'react'
-import { Popover, Tooltip } from 'antd'
+import React from '@shared/deps/react'
+import { Popover, Tooltip } from '@shared/deps/antd'
 import { DownloadOutlined, CloseOutlined } from '@ant-design/icons'
 import { downloadFileFromStream } from '@/utils/common'
 // import { downloadFile } from '@/api/opportunity/detail'

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react'
-import { Row, Typography } from 'antd'
+import React, { useMemo } from '@shared/deps/react'
+import { Row, Typography } from '@shared/deps/antd'
 import { FCP } from '../../../create/components/order-redelivery-apply-list/interface'
 import sortProperties from 'form-render/es/models/sortProperties'
 import style from '../../../create/components/order-redelivery-apply-list/style.module.scss'

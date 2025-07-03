@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 // import { TFinancePriceOpen, TProduct, TState, productColumns } from '../../config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import { getFinancePriceApplication, getPriceListForOrder } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'

@@ -1,7 +1,7 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { useMemoizedFn } from 'ahooks'
-import { Button, Modal, Space } from 'antd'
-import { FC, useMemo, useRef } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Button, Modal, Space } from '@shared/deps/antd'
+import { FC, useMemo, useRef } from '@shared/deps/react'
 import modules from './index.module.scss'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 interface IProps {

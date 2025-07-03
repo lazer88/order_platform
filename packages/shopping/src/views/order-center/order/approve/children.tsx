@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useContext, useMemo } from 'react'
-import { message, Space } from 'antd'
+import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
+import { message, Space } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -14,9 +14,9 @@ import { useBoolean } from '@/hooks'
 import { PContextProps } from './interface'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import { getOrderList, orderApproveDetail, queryTaskFormFieldPermission } from '@/api/order'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 interface Item {
 	id: number

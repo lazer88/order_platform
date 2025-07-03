@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
-import { useSetState } from 'ahooks'
+import { useEffect, useState } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { DownloadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { FormDatas, FormDatasColumns } from '../common'
 import { getOrderLinkOppty, downloadOrderLinkOpptyFile } from '@/api/order/detail'
 import { downLoadFileFromID, downloadFileFromUrl, showFileStringByLength, showStringByLength } from '@/utils/common'
 import NoData from '@/components/no-data'
 import { useBoolean } from '@/hooks'
-import { Spin, Tooltip, Typography } from 'antd'
+import { Spin, Tooltip, Typography } from '@shared/deps/antd'
 import PrintModal from '../print-modal'
 
 type props = {

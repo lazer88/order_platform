@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { showStringByLength } from '@/utils/common'
-import { TableColumnType } from 'antd'
+import { TableColumnType } from '@shared/deps/antd'
 import { CONSULT_PROJECT_STATUS_COLOR } from '../order-delivery/config'
 
 export const deliveryProjectSearchSchema: Schema = {

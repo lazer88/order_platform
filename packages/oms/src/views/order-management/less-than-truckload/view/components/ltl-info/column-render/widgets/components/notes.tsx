@@ -1,5 +1,5 @@
-import { Form, Input } from 'antd'
-import React from 'react'
+import { Form, Input } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsCompany: string }> = props => {
 	return (

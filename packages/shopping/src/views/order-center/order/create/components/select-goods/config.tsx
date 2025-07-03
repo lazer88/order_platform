@@ -1,6 +1,6 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render/interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 export type opptyType = {
 	commodityCustomType: number

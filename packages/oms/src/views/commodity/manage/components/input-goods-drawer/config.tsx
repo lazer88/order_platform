@@ -1,5 +1,5 @@
-import { Button, Cascader, Form, Input, InputNumber, Select, Space, Tooltip } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { Button, Cascader, Form, Input, InputNumber, Select, Space, Tooltip } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import Link from 'antd/lib/typography/Link'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
 import { FormInstance } from 'antd/es/form'

@@ -1,9 +1,9 @@
-import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from 'react'
-import { Button, Form, Space, Typography, FormInstance as AntFormInstance, Divider, Alert, AlertProps } from 'antd'
+import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import { Button, Form, Space, Typography, FormInstance as AntFormInstance, Divider, Alert, AlertProps } from '@shared/deps/antd'
 import type { Reference } from 'rc-table'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { TableRest, State, TableProps, TableRefProps, Actions } from './interface'
-import { useMemoizedFn, useSize } from 'ahooks'
+import { useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { actionsFactory, TableContext } from './config'
 import { useAsyncState } from '@/hooks'
 import { pagination } from '@/const'
@@ -13,7 +13,7 @@ import Template from '@/components/template'
 import TableConfig from '@/components/table-config'
 import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((props, ref) => {
 	const form = useRef<FormInstance>(null)

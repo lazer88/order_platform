@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Table, Tooltip, Row, Col, Collapse, Descriptions, Button, Space, message } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { useEffect, useRef, useState } from '@shared/deps/react'
+import { Table, Tooltip, Row, Col, Collapse, Descriptions, Button, Space, message } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../plan/detail/index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import {
@@ -10,10 +10,10 @@ import {
 	showStringByLength,
 	downLoadFileFromID
 } from '@/utils'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { completeTask, getTodoTask } from '@/api/order-mangement/delivery'
 import { useLocation, useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { adjustDetail, downLoadFile, viewCommodityPage } from '@/api/order-management/monthly'
 import { getAdjustStatusColor } from '@/views/order-management/monthly/const'
 import TitleBar from '@/components/title-bar'

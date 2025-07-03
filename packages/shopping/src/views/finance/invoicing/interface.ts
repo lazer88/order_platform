@@ -1,7 +1,7 @@
 import { ColumnsType } from 'antd/es/table'
 import { Location } from 'react-router-dom'
 import { Fail } from './create/interface'
-import React from 'react'
+import React from '@shared/deps/react'
 import { BaseType } from 'antd/lib/typography/Base'
 
 interface Locations extends Location {

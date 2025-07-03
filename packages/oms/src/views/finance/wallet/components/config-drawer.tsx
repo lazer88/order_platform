@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { message, Button } from 'antd'
+import { message, Button } from '@shared/deps/antd'
 import ComDawer from '@/components/drawer'
 import modules from './config.module.scss'
 import { configWallet } from '@/api/finance/customer-wallet'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 interface Props {
 	open: boolean
 	onClose: Function

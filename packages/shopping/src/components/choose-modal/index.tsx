@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Modal, Table, Input, Form, Row, Button, Col, Radio, Divider, message, Space } from 'antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { Modal, Table, Input, Form, Row, Button, Col, Radio, Divider, message, Space } from '@shared/deps/antd'
 import type { ColumnsType, TableProps } from 'antd/es/table'
 import HeaderForm from '@/components/header-form'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import modules from './choose.module.scss'
-import { useResetState, useSafeState } from 'ahooks'
+import { useResetState, useSafeState } from '@shared/deps/ahooks'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { ButtonProps } from 'antd/es/button'
 

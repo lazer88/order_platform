@@ -1,4 +1,4 @@
-import React, { forwardRef, memo, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, memo, useCallback, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
 import ConfirmModal, { ConfirmProps as ModalProps } from '@/components/confirm-modal'
 
 type IProps = Omit<ModalProps, 'visible'>

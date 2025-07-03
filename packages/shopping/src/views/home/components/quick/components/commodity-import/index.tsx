@@ -1,8 +1,8 @@
-import React, { ChangeEvent, useContext, useEffect } from 'react'
+import React, { ChangeEvent, useContext, useEffect } from '@shared/deps/react'
 import style from './style.module.scss'
-import { Button, Input, Modal, Popover, Space, Table, Typography, message } from 'antd'
-import cx from 'classnames'
-import { useLocalStorageState, useSetState } from 'ahooks'
+import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
+import { cx } from '@shared/deps'
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { AppointPriceParams, AppointPriceResult, Countdown, Results, State, RepeatRowKeys } from './interface'
 import Template from '@/components/template'
 import { CloseOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
@@ -18,7 +18,7 @@ import {
 import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { ADD_INDEX } from '@/utils'
 
 const Index: React.FC = () => {

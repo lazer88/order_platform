@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Typography, Button, InputNumber, message, Form, Space } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { Typography, Button, InputNumber, message, Form, Space } from '@shared/deps/antd'
 import { PlusOutlined, MinusOutlined, EditOutlined, PayCircleOutlined, ShoppingCartOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import modules from './header.module.scss'

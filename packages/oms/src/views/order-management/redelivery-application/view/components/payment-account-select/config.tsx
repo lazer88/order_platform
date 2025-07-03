@@ -1,6 +1,6 @@
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 
 const columns: ColumnsType<Partial<Columns>> = [
 	{

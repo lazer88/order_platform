@@ -1,5 +1,5 @@
-import React, { createContext } from 'react'
-import { useSetState } from 'ahooks'
+import React, { createContext } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { PContextProps } from './interface'
 import Approval from '@/components/approval'
 import Children from './children'

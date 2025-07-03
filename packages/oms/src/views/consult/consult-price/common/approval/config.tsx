@@ -1,9 +1,9 @@
 import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from "antd"
 import SearchCode from "./components/search-code"
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { debounce } from "lodash"
 import Template from "@/components/template"
-import Decimal from "decimal.js"
+import { Decimal } from "@shared/deps"
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,

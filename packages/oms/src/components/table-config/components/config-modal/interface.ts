@@ -1,4 +1,4 @@
-import { ModalProps } from 'antd'
+import { ModalProps } from '@shared/deps/antd'
 import { TableProps, ColumnsType } from 'antd/es/table'
 import { TableConfigColumns } from '../../interface'
 import { AnyObject } from 'antd/es/_util/type'

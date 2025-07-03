@@ -1,9 +1,9 @@
 import { ColumnsType } from 'antd/es/table'
 import { Columns, ColumnsProps } from './interface'
 import { toPrice } from '@/utils/common'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
-import { useMemo } from 'react'
+import { useMemo } from '@shared/deps/react'
 
 const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config => {
 	const { type, Operate, Commodity, NumUpdate, PriceRender } = config

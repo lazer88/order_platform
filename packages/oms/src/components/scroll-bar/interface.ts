@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface FCP {
 	className: string

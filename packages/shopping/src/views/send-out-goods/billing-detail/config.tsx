@@ -3,9 +3,9 @@ import { CN_BOOLEAN } from '@/const'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import { Columns, Params } from './interface'
-import { Popover } from 'antd'
-import dayjs from 'dayjs'
-import _ from 'lodash'
+import { Popover } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 
 const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
 

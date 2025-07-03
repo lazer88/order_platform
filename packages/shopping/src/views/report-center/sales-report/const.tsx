@@ -1,8 +1,8 @@
-import { Button, Space, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Button, Space, Typography } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { toPrice } from '@/utils'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import dayjs from '@shared/deps/dayjs'
+import { ColumnsType } from '@shared/deps/antd'
 import { showStringByLength } from '@/utils/common'
 
 export interface CateNode {

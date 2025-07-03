@@ -2,8 +2,8 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/lib/table'
-import dayjs from 'dayjs'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 // import { Schema } from "form-render";
 
 type LocationState = {

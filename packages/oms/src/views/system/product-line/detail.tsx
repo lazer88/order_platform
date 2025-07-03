@@ -1,5 +1,5 @@
-import { Row, Col, Descriptions } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { Row, Col, Descriptions } from '@shared/deps/antd'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Drawer from '@/components/drawer'
 import { lookProductLine } from '@/api/system/product-line'
 

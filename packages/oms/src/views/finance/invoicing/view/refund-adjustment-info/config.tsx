@@ -1,7 +1,7 @@
 import { toPrice } from '@/utils'
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import { dict } from '../config'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'

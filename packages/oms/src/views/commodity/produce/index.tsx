@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useAntdTable, useMemoizedFn, useMount, useResetState, useSetState } from 'ahooks'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useAntdTable, useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import {
 	Table,
@@ -14,7 +14,7 @@ import {
 	Button,
 	Dropdown,
 	Input
-} from 'antd'
+} from '@shared/deps/antd'
 
 import { batchEditProduce, getCommodityDetail, getCommodityPage, updateCommodity } from '@/api/commodity/produce'
 import { getCategoryTree } from '@/api/commodity'
@@ -22,7 +22,7 @@ import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import CompDrawer from '@/components/drawer'
 import CompConfirmModal from '@/components/confirm-modal'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { formInputList, detailConf } from './config'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import BatchEditModal, { PRODUCE_MODAL_NUMBER, PRODUCE_MODAL_NUMBER_MAP } from './components/batch-edit-modal'

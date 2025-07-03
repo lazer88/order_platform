@@ -2,7 +2,7 @@ import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from 'antd/es/table'
 import { Columns, TableContextProps } from './interface'
-import { message, Popconfirm, Space, Tag, Typography } from 'antd'
+import { message, Popconfirm, Space, Tag, Typography } from '@shared/deps/antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BaseType } from 'antd/lib/typography/Base'
 import {
@@ -16,11 +16,11 @@ import {
 	COMPONENT_STATUS
 } from './create/config'
 import { VIEW_STATUS } from './view/config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
-import dayjs from 'dayjs'
-import { createContext, useContext } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import { createContext, useContext } from '@shared/deps/react'
 import { setApplicationDelete } from '@/api/send-out-goods/redelivery-application'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 

@@ -11,9 +11,9 @@ import {
 	productionSelectionFormConfig
 } from '../order-delivery/config'
 import Description from '../order-delivery/components/description'
-import { Button, Col, Empty, Form, Input, Space, Spin, message } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { useEffect, useMemo, useState } from 'react'
+import { Button, Col, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
 import ScrollBar from '@/components/scroll-bar'
 import ChooseModal from '@/components/choose-modal'
@@ -31,7 +31,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IResponseData } from '@/interface/api'
 import { useLocation } from 'react-router-dom'
 import reactBus from '@/utils/react-bus'
-import { get } from 'lodash'
+import { get } from '@shared/deps/lodash'
 import { DefaultOptionType } from 'antd/lib/select'
 import {
 	genConfigFormItem,
@@ -51,7 +51,7 @@ import { ICategoryListItem, IOrderDeliveryReplyVO } from '@/interface/consult-or
 import Template from '@/components/template'
 import { secondaryConsultFormConfig } from '../order-delivery/second.config'
 import noData from '@/assets/images/nodata.png'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 interface ILocationProps {
 	state?: {
 		type?: 'reConsult'
@@ -612,7 +612,7 @@ const CreateConsult = () => {
 										return (
 											<div className={Style['form-list-item']} key={index}>
 												<div
-													className={cls(Style['form-list-item-title'], {
+													className={cx(Style['form-list-item-title'], {
 														[Style['form-list-item-title-even']]: index % 2 === 1
 													})}
 												>

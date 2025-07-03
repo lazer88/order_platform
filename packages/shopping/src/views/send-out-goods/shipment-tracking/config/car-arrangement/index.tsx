@@ -4,7 +4,7 @@ import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const properties = {
 	deliveryInfoCode: {

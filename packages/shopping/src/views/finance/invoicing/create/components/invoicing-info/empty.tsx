@@ -1,6 +1,6 @@
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
-import { Empty, Space, Typography } from 'antd'
-import React from 'react'
+import { Empty, Space, Typography } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 const Index: React.FC = () => {
 	return (

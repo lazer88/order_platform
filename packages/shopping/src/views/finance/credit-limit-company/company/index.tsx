@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, PaginationProps, Table, message } from 'antd'
-import { FC, useRef, useState, useEffect, MouseEvent } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, PaginationProps, Table, message } from '@shared/deps/antd'
+import { FC, useRef, useState, useEffect, MouseEvent } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	COMPANY_CREDIT_LIMIT_PERMISSION,

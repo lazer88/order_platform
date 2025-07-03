@@ -1,11 +1,11 @@
-import { Select, Typography } from 'antd'
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { Select, Typography } from '@shared/deps/antd'
+import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 
 import { pageByCondition } from '@/api/monthly'
 import { BaseSelectRef } from 'rc-select'
 
 import qs from 'qs';
-import type { SelectProps } from 'antd';
+import type { SelectProps } from '@shared/deps/antd';
 import { commodityPageForConsult } from '@/api/consult/technical';
 
 interface Props {

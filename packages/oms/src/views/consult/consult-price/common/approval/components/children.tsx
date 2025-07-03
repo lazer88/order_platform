@@ -1,6 +1,6 @@
 import TitleBar from '@/components/title-bar'
-import { Descriptions, Form, Table, Tabs, Typography, message } from 'antd'
-import { useState, useEffect, useContext } from 'react'
+import { Descriptions, Form, Table, Tabs, Typography, message } from '@shared/deps/antd'
+import { useState, useEffect, useContext } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AContext } from '@/components/approval'
 import { approveConsultColumn } from '../config'
@@ -8,9 +8,9 @@ import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface
 import { getDictInfo, ReactBus, showStringByLength } from '@/utils'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
 import OpptyInfo from '../../../components/oppty-info'
@@ -28,7 +28,7 @@ interface PriceDetail extends PriceConsultDetailHeader {
 }
 export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
-    const tabName = state.tabName || tabType
+    const tabName = state?.tabName || tabType
 	const navigate = useNavigate()
 	const { taskId, toggle, onAsyncInit, onParamsHandler, processInstanceId, taskKey, taskName } = useContext(AContext)
 	const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})

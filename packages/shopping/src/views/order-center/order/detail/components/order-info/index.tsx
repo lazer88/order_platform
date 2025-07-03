@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { useSetState } from 'ahooks'
+import { useState, useEffect } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'

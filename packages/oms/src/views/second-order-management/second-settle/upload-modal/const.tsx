@@ -1,8 +1,8 @@
-import { Button, Typography } from 'antd'
+import { Button, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import dayjs from '@shared/deps/dayjs'
+import { ColumnsType } from '@shared/deps/antd'
 import { IResponseData } from '@/interface/api'
 
 export interface IProps {

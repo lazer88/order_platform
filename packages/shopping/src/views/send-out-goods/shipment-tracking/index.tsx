@@ -1,10 +1,10 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef } from '@shared/deps/react'
 import { Columns as DeliveryColumns } from './config/delivery/interface'
 import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
 import * as delivery from './config/delivery'
 import * as carArrangement from './config/car-arrangement'
-import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from 'ahooks'
+import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
 	getCarArrangementInfo,
@@ -12,8 +12,8 @@ import {
 	getDownloadKey,
 	getDownloadTrackDownProgress
 } from '@/api/send-out-goods/shipment-tracking'
-import { message } from 'antd'
-import dayjs from 'dayjs'
+import { message } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)

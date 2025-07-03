@@ -1,5 +1,5 @@
-import { Table } from 'antd'
-import dayjs from 'dayjs'
+import { Table } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 
 type Data = {
 	loading: boolean

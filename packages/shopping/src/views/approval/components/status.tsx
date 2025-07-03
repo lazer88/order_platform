@@ -1,9 +1,9 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../interface'
 import Template from '@/components/template'
 import { dict, STATUS_FONT_TEXT, TABS_CODE } from '../config'
-import { Typography } from 'antd'
+import { Typography } from '@shared/deps/antd'
 import { BaseType } from 'antd/lib/typography/Base'
 
 const { Link, Text } = Typography

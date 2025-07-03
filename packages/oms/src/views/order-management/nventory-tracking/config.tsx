@@ -3,7 +3,7 @@ import { CN_BOOLEAN } from '@/const'
 import DictHandler from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import { ColumnHandler, Columns } from './interface'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 
 const order_warehouse_info = await DictHandler('order_warehouse_info')
 

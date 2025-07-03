@@ -1,8 +1,8 @@
 import { FormInstance, Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs from 'dayjs'
-import { RefObject } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import { RefObject } from '@shared/deps/react'
 
 const disabledDate: RangePickerProps['disabledDate'] = current => {
 	return current && current < dayjs().subtract(1, 'days').endOf('day')

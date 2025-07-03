@@ -1,11 +1,11 @@
-import { useEffect } from 'react'
-import { Table, Typography } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
+import { useEffect } from '@shared/deps/react'
+import { Table, Typography } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import TitleBar from '@/components/title-bar'
 // import { roleList } from '@/api/system/product-line'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 type Data = {
 	loading: boolean
