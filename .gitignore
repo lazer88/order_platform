@@ -1,8 +1,17 @@
 # 基础忽略
 node_modules/
 dist/
+dist-ssr
 .DS_Store
 *.log
+*.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
 .gitmodules
 .eslintrc.js
 
@@ -12,6 +21,7 @@ dist/
 
 # 环境变量
 .env
+.env.*
 .env.local
 .env.*.local
 
@@ -25,6 +35,7 @@ dist/
 # 编辑器/IDE
 .idea/
 .vscode/
+!.vscode/extensions.json
 *.suo
 *.ntvs*
 *.njsproj
