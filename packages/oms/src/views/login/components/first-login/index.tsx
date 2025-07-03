@@ -1,11 +1,11 @@
-import { Button, Form, Input, FormInstance, message } from "antd"
+import { Button, Form, Input, FormInstance, message } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
-import { ChangeEvent } from "react"
+import { ChangeEvent } from '@shared/deps/react'
 import { customRegExp } from '@/utils'
 
-import { characterLevel, CodeObject, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
+import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"
-import { SetState } from "ahooks/lib/useSetState"
+import { SetState } from '@shared/deps/ahooks'
 import { User } from "@/store/features/counter"
 
 interface props{
@@ -118,7 +118,7 @@ export default (props: props) => {
                     maxLength={24}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z,.();:=\[\]{}<>?!…-]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>
@@ -161,7 +161,7 @@ export default (props: props) => {
                         maxLength={16}
                         prefix={<LockOutlined />}
                         onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                            customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                            customRegExp(e, passwordExp)
                         }
                     />
                 </Form.Item>
@@ -193,7 +193,7 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>

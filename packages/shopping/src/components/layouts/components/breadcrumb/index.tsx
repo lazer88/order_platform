@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
-import { Breadcrumb } from 'antd'
+import { Breadcrumb } from '@shared/deps/antd'
 import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
-import { useLocalStorageState, useMemoizedFn } from 'ahooks'
+import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 import style from './style.module.scss'
 
 interface BreadcrumbItem {

@@ -1,5 +1,5 @@
-import React from 'react'
-import { Button } from 'antd'
+import React from '@shared/deps/react'
+import { Button } from '@shared/deps/antd'
 import { getBtnJurisdiction } from '@/utils'
 import { useBoolean } from '@/hooks'
 import UploadModal from './upload-modal'

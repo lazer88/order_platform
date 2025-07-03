@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useMemo } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getApplicationPage } from '@/api/order-management/redelivery-application'
 import { properties, columns } from './config'
 import TableRender, { TableRest } from '@/components/table-render'

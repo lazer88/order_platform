@@ -1,4 +1,4 @@
-import React, { useEffect, createRef, memo } from 'react'
+import React, { useEffect, createRef, memo } from '@shared/deps/react'
 import { getUserTree, schema } from './config'
 import { Columns, FCP, ForwardedRef } from './interface'
 import { getTemplateInfo } from '@/api/approval'
@@ -53,9 +53,9 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 
 				// 根据审批变量判断是否需要选择下一节点审批处理人
 				const nextNodeAssigneeListHide = getNextNodeAssigneeListHide(props.conditionExpressionMap, {
+					...props.variablesMap,
 					actionName: name,
-					actionType: Math.floor(value),
-					...props.variablesMap
+					actionType: Math.floor(value)
 				})
 				setSchemaByPath?.('nextNodeAssigneeList', {
 					hidden: nextNodeAssigneeListHide

@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, Space, Table, message } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
 	formHead,
@@ -13,10 +13,10 @@ import {
 	visibleFieldTags,
 	exportFlie
 } from './const'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
-import _, { isNumber } from 'lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'
 import { Item, ModalData, TabColumnsType, excelRoundType, props } from './interface'
 import { getPriceListDisable, getPriceListEnable } from '@/api/finance/price-apply'
@@ -26,6 +26,7 @@ import { getBtnJurisdiction } from '@/utils'
 import ResultModal, { IProps } from '@/components/result-modal'
 import TableConfig from '@/components/table-config'
 import UploadApproval from './upload-approval'
+import ColumnRender from './column-render'
 
 export default (props: props) => {
 	const {
@@ -72,6 +73,75 @@ export default (props: props) => {
 			table: undefined
 		}
 	})
+
+	const [formValuesChangeAll, setFormValuesChangeAll] = useState<Record<string, Item>>({})
+
+	const getSummaryVal = async () => {
+		const list = rowSelect?.map((i) => {
+			if (formValuesChangeAll[i.key]) {
+				if (formValuesChangeAll[i.key].purchasePrice) {
+					return {
+						...i,
+						...formValuesChangeAll[i.key],
+						estimatePurchasePrice: formValuesChangeAll[i.key].purchasePrice,
+						formalPurchasePrice: formValuesChangeAll[i.key].purchasePrice
+					}
+				} else {
+					return {
+						...i,
+						...formValuesChangeAll[i.key],
+					}
+				}
+			} else {
+				return i
+			}
+		})
+		setFormValuesChangeAll({})
+		setRowSelect(list)
+	}
+	const { runAsync } = useRequest(getSummaryVal, {
+		debounceWait: 500,
+		manual: true
+	})
+
+	const columnsMerge = useCallback(() => {
+		const param = {
+			state,
+			dict,
+			detail,
+			todoTask,
+			rowSelect,
+			toNavigate,
+			changeStatus,
+			changeValues,
+			inputOnBlur,
+		}
+		const columns = getTabColumns(param)?.map((item: any) => {
+			const { editTable, dataIndex, ...restProps } = item
+			if (editTable) {
+				return {
+					...restProps,
+					editTable,
+					dataIndex,
+					onCell: (record: Partial<any>, index: number) => {
+						return {
+							index,
+							dataIndex,
+							editTable,
+							record,
+							state,
+							dict,
+							detail,
+							todoTask,
+						}
+					}
+				}
+			}
+			return item
+		})
+
+		return columns ?? []
+	}, [detail, todoTask, dict, status])
 
 	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
 	const grossMarginTitle: Record<string, { [key: string]: string }> = {
@@ -507,19 +577,19 @@ export default (props: props) => {
 					</div>
 				</div>
 			) : null}
-			<Form form={form}>
+			<Form
+				form={form}
+				onValuesChange={(changedValues, allValues) => {
+					setFormValuesChangeAll({
+						...formValuesChangeAll,
+						...allValues
+					})
+					runAsync()
+				}}
+			>
 				<TableConfig
-					columns={getTabColumns({
-						state,
-						changeValues,
-						changeStatus,
-						toNavigate,
-						inputOnBlur,
-						dict,
-						detail,
-						todoTask,
-						rowSelect
-					})}
+					columns={columnsMerge()}
+					virtual={rowSelect.length > 20}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
 					rowKey="key"
 					rowSelection={
@@ -544,7 +614,12 @@ export default (props: props) => {
 					loading={loading}
 					scroll={getTableScroll()}
 					className="approve_price_calss"
-					tableId={`${state?.type ?? ''}-${HistoryId ?? ''}-${todoTask?.taskKey ?? ''}`}
+					tableId={`${state?.type ?? ''}-${state?.id ?? ''}-${todoTask?.taskKey ?? ''}`}
+					components={{
+						body: {
+							cell: ColumnRender
+						}
+					}}
 					summary={(currentData, columns) => {
 						const keyList: {
 							align?: 'right' | undefined

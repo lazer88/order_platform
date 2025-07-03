@@ -1,5 +1,5 @@
 import { loadTrackingSDK } from '@/utils/tracking'
-import React from 'react'
+import React from '@shared/deps/react'
 
 class ErrorBoundary extends React.Component {
 	constructor(props: any) {

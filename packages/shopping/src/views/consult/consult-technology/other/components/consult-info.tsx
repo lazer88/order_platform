@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
-import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from 'antd'
+import { useEffect } from '@shared/deps/react'
+import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from '@shared/deps/antd'
 import modules from '../consult-order.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import TitleBar from '@/components/title-bar'
 import ProductType from './product-type'
 import ProductSelect from '@/views/consult/consult-order/delivery/create/components/product-select'
@@ -80,7 +80,7 @@ export default function index(props: Props) {
                             {fields.map(({ key, name, ...restField }, index) => {
                                 return <div className={modules.item} key={key}>
                                     <div
-                                        className={cls(modules['form-list-item-title'], {
+                                        className={cx(modules['form-list-item-title'], {
                                             [modules['form-list-item-title-even']]: index % 2 === 1
                                         })}
                                     >

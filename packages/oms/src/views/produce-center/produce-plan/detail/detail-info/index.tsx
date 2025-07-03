@@ -3,8 +3,8 @@ import TitleBar from '@/components/title-bar'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { FormDatas, FormDatasColumns } from '@/views/order-management/delivery/components/order-info/approve/const'
-import { useMemoizedFn } from 'ahooks'
-import React, { useEffect, useState } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import React, { useEffect, useState } from '@shared/deps/react'
 import { DetailInfo } from './interface'
 type Props = {
     id: number

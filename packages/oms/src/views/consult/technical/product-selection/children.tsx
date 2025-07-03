@@ -1,7 +1,7 @@
 import TitleBar from "@/components/title-bar"
-import { Button, Descriptions, Form, Space, message } from "antd"
+import { Button, Descriptions, Form, Space, message } from '@shared/deps/antd'
 import { DescripItem, IOpptyPermissionKeyRes, consultFormConfig, dict, getShowByValue, pricingColumns, productModelColumns, projectInfo, searchTreeById } from "./config"
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { AContext } from '@/views/consult/components/approval'
 import { useLocation } from "react-router-dom"
 import { queryTaskFormFieldPermission } from "@/api/order-management/order/approve"
@@ -9,15 +9,15 @@ import modules from './index.module.scss'
 import FormRender, { FormInstance } from "@/components/form-render"
 import ProductType from './compoments/product-type'
 import { getCommodityCategoryTree, getOpptyProjectInfoDetail, technologyApprovalCompleteTask, viewTechnologicalConsult, checkTechnologicalConsult } from "@/api/consult/technical"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { FormDetail } from "@/views/auth-management/common-components/form-detail"
-import { cloneDeep } from "lodash"
+import { cloneDeep } from '@shared/deps/lodash'
 import ExpandableTable from "./compoments/pricing-dom"
-import { useMemoizedFn } from "ahooks"
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { IConsultTechnology, IProjectDetail, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS, PContextProps } from "./interface"
-import { SetState } from "ahooks/es/useSetState"
+import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
-import { debounce, throttle } from 'lodash'
+import { debounce, throttle } from '@shared/deps/lodash'
 
 interface Item {
     key: string;

@@ -1,5 +1,5 @@
-import React, { ExoticComponent, Suspense, SuspenseProps } from 'react'
-import { Spin } from 'antd'
+import React, { ExoticComponent, Suspense, SuspenseProps } from '@shared/deps/react'
+import { Spin } from '@shared/deps/antd'
 
 const Index: React.FC<{ children?: React.ReactNode }> = props => {
 	return (

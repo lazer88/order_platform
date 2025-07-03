@@ -1,5 +1,5 @@
-import React, { ChangeEvent, useEffect, useState } from 'react'
-import { Modal, Table, Form, Input, Button, Row, Col } from 'antd'
+import React, { ChangeEvent, useEffect, useState } from '@shared/deps/react'
+import { Modal, Table, Form, Input, Button, Row, Col } from '@shared/deps/antd'
 import { getContractInfoByOrderPage } from '@/api/home'
 import { customRegExp, getDictDetails } from '@/utils/common'
 import './modal.scss'

@@ -1,5 +1,5 @@
 import { downloadFileFromStream } from "@/utils"
-import { Button, Typography } from "antd"
+import { Button, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { IResponseData } from '@/interface/api'
 import {File} from './interface'

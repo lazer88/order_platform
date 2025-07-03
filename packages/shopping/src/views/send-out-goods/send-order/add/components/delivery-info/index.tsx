@@ -1,6 +1,6 @@
 import { WidgetProps } from '@/components/form-render'
-import { Button, ConfigProvider, Table, Typography } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { Button, ConfigProvider, Table, Typography } from '@shared/deps/antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import { ISelfReceiveTable, TypeDeliveryType } from './interface'
 import { columns, BthName, columnsConfig } from './config'
 import SelfReceiveModal from './modal/self-receive-modal'

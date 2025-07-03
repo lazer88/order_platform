@@ -1,5 +1,5 @@
-import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from 'ahooks'
-import { useEffect, useMemo } from 'react'
+import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useMemo } from '@shared/deps/react'
 
 interface Options {
 	targetDate?: number

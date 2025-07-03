@@ -1,6 +1,6 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { Actions, TableContextProps } from './interface'
-import { Button, ButtonProps, Space } from 'antd'
+import { Button, ButtonProps, Space } from '@shared/deps/antd'
 import { getBtnJurisdiction } from '@/utils'
 
 const TableContext = React.createContext<Partial<TableContextProps>>({})

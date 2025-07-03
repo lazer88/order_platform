@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { Tabs, message } from 'antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
+import { Tabs, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { getDictInfo } from '@/utils'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { CateNode, State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getCategoryTreeWithinUserProductLinePermissions } from '@/api/finance/price-apply'
 import {
 	pageList,

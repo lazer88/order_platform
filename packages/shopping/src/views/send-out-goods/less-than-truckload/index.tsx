@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import { properties, columns, CREATE_BTN_HIDDEN } from './config'
 import { Columns } from './interface'
 import { getApplicationPage } from '@/api/send-out-goods/less-than-truckload'

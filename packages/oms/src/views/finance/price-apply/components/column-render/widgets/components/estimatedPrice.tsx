@@ -1,0 +1,45 @@
+import { Form, InputNumber } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
+import { editRowProps } from '../interface'
+
+
+const Index: React.FC<editRowProps> = props => {
+	const { record, dataIndex,  detail } = props
+	const estimatedPrice = Form.useWatch([record.key, 'estimatedPrice'])
+	const required = useMemo(() => {
+		return [
+			{
+				required: true,
+				message: '请输入预估单价'
+			},
+			{
+				validator: async () => {
+					const price =
+						detail?.nature === 1
+							? record.formalFactoryPrice ?? 0
+							: record.estimateFactoryPrice ?? 0
+					if (estimatedPrice && detail?.specialApproval !== true && detail?.sceneType === 5 && estimatedPrice < price) {
+						throw new Error('不能小于出厂价')
+					}
+				}
+			}
+		]
+	}, [record.estimatedPrice, estimatedPrice])
+
+
+	return (
+		<Form.Item
+			name={[record.key, dataIndex]}
+			initialValue={record.estimatedPrice}
+			rules={required}>
+			<InputNumber
+				controls={false}
+				precision={2}
+				min={0.01}
+				max={99999999.99}
+			/>
+		</Form.Item>
+	)
+}
+
+export default React.memo(Index)

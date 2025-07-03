@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react'
+import { FC, useMemo } from '@shared/deps/react'
 import { DFCP } from '../../components/drawer-map/interface'
 import OrderConsultApprovalDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/approval-drawer'
 import { CREATE_CONSULT_STATUS } from '@/views/consult/consult-order/delivery/order-delivery/config'

@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Col, Drawer, Dropdown, Form, message, Row, Space, Table } from 'antd'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Col, Drawer, Dropdown, Form, message, Row, Space, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import styles from './styles.module.scss'
 import { dict, PRICE_TYPE_ENUM } from '../../../config'
 import {
@@ -11,7 +11,7 @@ import {
 	getPriceListCommodity,
 	getPriceScope
 } from '@/api/finance/price-list'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import TitleBar from '@/components/title-bar'
 import { getAdjustCustomerColumns } from './config'
 import ChooseCustomer from '../../../components/choose-customer'
@@ -23,7 +23,6 @@ import CommodityFailModal from '../../../components/commodity-fail-modal'
 import { ModalTypeEnum } from '../../../modal-type.enum'
 import OperateModal from '../../../components/operate-modal'
 import { IAdjustCustomerData, ISetPriceData } from './interface'
-import { cp } from 'fs'
 
 interface IProps {
 	openDrawer: boolean
@@ -79,6 +78,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 	})
 	const customerScopeWatch = Form.useWatch('customerScope', form)
 	const [loading, setLoading] = useState(false)
+	const priceConfigMap = useRef<Record<number, any>>({}) //  每个客户下配置的价格配置数据,单独存起来，不存在table里面
 	useEffect(() => {
 		if (openDrawer) {
 			getCustomerData()
@@ -104,11 +104,17 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 								key: `${j?.commodityId}+${j?.productionCodeId}`
 							}
 						})
+						priceConfigMap.current = {
+							...priceConfigMap.current,
+							[addCustomerInfo?.channelOutletsId]: config
+						}
 						customerScope.push({
-							...addCustomerInfo,
+							channelOutletsId: addCustomerInfo?.channelOutletsId,
 							name: addCustomerInfo?.channelOutletsName,
-							type: j?.type,
-							priceConfigList: config
+							coefficientStatus: addCustomerInfo?.coefficientStatus,
+							directOrderStatus: addCustomerInfo?.directOrderStatus,
+							priceVisibilityStatus: addCustomerInfo?.priceVisibilityStatus,
+							type: j?.type
 						})
 					} else if (j?.type === 7) {
 						//  删除客户
@@ -125,11 +131,18 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 								key: `${j?.commodityId}+${j?.productionCodeId}`
 							}
 						})
+						priceConfigMap.current = {
+							...priceConfigMap.current,
+							[modifyCustomerInfo?.channelOutletsId]: config
+						}
 						customerScope.push({
-							...modifyCustomerInfo,
+							id: modifyCustomerInfo?.id,
+							channelOutletsId: modifyCustomerInfo?.channelOutletsId,
 							name: modifyCustomerInfo?.channelOutletsName,
-							type: j?.type,
-							priceConfigList: config
+							coefficientStatus: modifyCustomerInfo?.coefficientStatus,
+							directOrderStatus: modifyCustomerInfo?.directOrderStatus,
+							priceVisibilityStatus: modifyCustomerInfo?.priceVisibilityStatus,
+							type: j?.type
 						})
 					}
 				})
@@ -176,6 +189,19 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 	//  选择客户
 	const onConfirmCustomer = useMemoizedFn((data: ICustomerTable[]) => {
 		const currentData = form.getFieldValue('customerScope') ?? []
+		data?.forEach(i => {
+			if (i?.priceConfigList) {
+				priceConfigMap.current = {
+					...priceConfigMap.current,
+					[i.channelOutletsId]: i.priceConfigList.map((j: any) => {
+						return {
+							...j,
+							key: `${j?.commodityId}+${j?.productionCodeId}`
+						}
+					})
+				}
+			}
+		})
 		form.setFieldsValue({ customerScope: [...currentData, ...data] })
 	})
 
@@ -189,7 +215,23 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 	const confirmSetPrice = useMemoizedFn((values: ISetPriceData[]) => {
 		const _handleData = (data: IAdjustCustomerData[]) => {
 			const newData = data?.map((i: IAdjustCustomerData) => {
-				return { ...i, priceConfigList: setPriceDrawer.ids.includes(i.id) ? values : i.priceConfigList }
+				if (setPriceDrawer.ids.includes(i.channelOutletsId)) {
+					const priceVisibilityStatus = values?.every(j => j.isPriceVisible === 1) ? 1 : 2
+					const directOrderStatus = values?.every(j => j.directOrder === 1) ? 1 : 2
+					const coefficientStatus = values?.every(j => Number(j.coefficient) === 1) ? 1 : 2
+					priceConfigMap.current = {
+						...priceConfigMap.current,
+						[i.channelOutletsId]: values
+					}
+					return {
+						...i,
+						priceVisibilityStatus,
+						directOrderStatus,
+						coefficientStatus
+					}
+				} else {
+					return i
+				}
 			})
 			return newData
 		}
@@ -200,15 +242,16 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 
 	//  打开设置价格弹窗
 	const openSetPriceDrawer = useMemoizedFn(async (record: IAdjustCustomerData) => {
-		const { name, id, priceConfigList } = record
+		const { name, channelOutletsId } = record
 		//  如果有priceConfigList说明已经设置过了，则回显已设置数据
 		//  没有priceConfigList，修改客户价格则回显当前价格表的设置数据，新增客户则回显当前价格表商品数据
+		const priceConfigList = priceConfigMap.current?.[channelOutletsId]
 		const list = priceConfigList ?? commodityData
 		setSetPriceDrawer({
 			open: true,
 			customerNameList: [name],
 			priceConfigList: list,
-			ids: [id]
+			ids: [channelOutletsId]
 		})
 	})
 
@@ -222,9 +265,9 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 		let customerNameList: string[] = []
 		let ids: number[] = []
 		form.getFieldValue('customerScope').forEach((i: IAdjustCustomerData) => {
-			if (selectedRowKey.includes(i.id)) {
+			if (selectedRowKey.includes(i.channelOutletsId)) {
 				customerNameList.push(i.name)
-				ids.push(i.id)
+				ids.push(i.channelOutletsId)
 			}
 		})
 		setSetPriceDrawer({
@@ -241,10 +284,16 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 		form.validateFields().then(async () => {
 			const detailDTOList =
 				customerScope?.map((i: IAdjustCustomerData) => {
-					const { name, priceConfigList, id, type, channelOutletsId } = i
-					const priceVisibilityStatus = priceConfigList?.every(j => j.isPriceVisible === 1) ? 1 : 2
-					const directOrderStatus = priceConfigList?.every(j => j.directOrder === 1) ? 1 : 2
-					const coefficientStatus = priceConfigList?.every(j => Number(j.coefficient) === 1) ? 1 : 2
+					const {
+						name,
+						id,
+						type,
+						channelOutletsId,
+						priceVisibilityStatus,
+						directOrderStatus,
+						coefficientStatus
+					} = i
+					const priceConfigList = priceConfigMap.current?.[channelOutletsId]
 					const handlePriceConfigList = priceConfigList?.map((j: ISetPriceData) => {
 						const {
 							category,
@@ -434,7 +483,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 									dataSource={value}
 									columns={getAdjustCustomerColumns(_removerData, openSetPriceDrawer)}
 									pagination={false}
-									rowKey="id"
+									rowKey="channelOutletsId"
 									scroll={{ x: 1100 }}
 									loading={loading}
 									rowSelection={{

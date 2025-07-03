@@ -1,14 +1,14 @@
-import React, { useEffect } from 'react'
-import { Space, Spin, Table, Tag, Typography } from 'antd'
+import React, { useEffect } from '@shared/deps/react'
+import { Space, Spin, Table, Tag, Typography } from '@shared/deps/antd'
 import { dict } from '../../config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { FCP, State, TaskInfo } from './interface'
 import { columns, getProgress, STATUS_ICON, STATUS_TAG_COLOR } from './config'
 import Template from '@/components/template'
 import Drawer from '@/components/drawer'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import style from './style.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { processInstanceId, showProgressName = false } = props

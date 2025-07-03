@@ -1,16 +1,16 @@
-import { Button, Col, Row, Steps, Space, message, Table } from 'antd'
-import React, { useState, useEffect, useRef } from 'react'
+import { Button, Col, Row, Steps, Space, message, Table } from '@shared/deps/antd'
+import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from '../components/create.module.scss'
 import ModelSelectCommodity from '../components/model-select-commodity'
 import { getDictInfo } from '@/utils'
 import { useLocation, useNavigate } from 'react-router-dom'
 import warningIcon from '@/assets/images/icons/warning.png'
 import addSuccess from '@/assets/images/icons/addSuccess.png'
-import { FormInstance, WidgetProps, Schema } from 'form-render'
+import { FormInstance, WidgetProps, Schema } from '@shared/deps/form-render'
 import GetFromData from '../components/form'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { create } from '@/api/commodity-management'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 
 interface Item {
 	id: number

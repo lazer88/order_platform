@@ -1,13 +1,13 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { DictHandler } from '@/utils'
-import { Popover } from 'antd'
-import { isNumber } from 'lodash'
+import { Popover } from '@shared/deps/antd'
+import { isNumber }  from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
 import Template from '@/components/template'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const order_warehouse_info = await DictHandler('order_warehouse_info')
 

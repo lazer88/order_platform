@@ -1,4 +1,4 @@
-import { ColumnTitle } from 'antd/es/table/interface'
+import { ColumnTitle } from '@shared/deps/antd'
 import { TableConfigColumns } from '../../interface'
 
 interface FCP<RecordType extends object = any> {

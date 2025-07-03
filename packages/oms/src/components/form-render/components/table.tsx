@@ -1,6 +1,6 @@
-import React from 'react'
-import { Table } from 'antd'
-import { WidgetProps } from 'form-render'
+import React from '@shared/deps/react'
+import { Table } from '@shared/deps/antd'
+import { WidgetProps } from '@shared/deps/form-render'
 import TableConfig from '@/components/table-config'
 
 interface FCP extends WidgetProps {}

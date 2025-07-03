@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback } from '@shared/deps/react'
 import useHistoryState from './use-history-state'
 import useAsyncState from './use-async-state'
 

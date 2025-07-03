@@ -1,6 +1,6 @@
-import { Row, Space, Button, Table } from 'antd'
+import { Row, Space, Button, Table } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
-import { useRef, useState } from 'react'
+import { useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import { DictHandler, getDictDetails, toPrice } from '@/utils/common'
@@ -9,7 +9,7 @@ import { useBoolean } from '@/hooks'
 import GoodsTable, { CommodityItem } from '../goods-table'
 import chooseOpp from './components/choose-opp'
 import chooseCon from './components/choose-con'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 
 // const dict = await getDictDetails(
 // 	'order_month_plan_adjust_relation_contract_info,commodity_product_line_value,',

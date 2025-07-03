@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState } from '@shared/deps/react'
 import { columns as paymentAccountColumns } from '../../../../redelivery-application/view/components/payment-account-info/config'
 import { FCP, State } from './interface'
-import { Modal, Table } from 'antd'
+import { Modal, Table } from '@shared/deps/antd'
 import { columnsFactory, paymentAccountList } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 
 const Index: React.FC<FCP> = props => {
 	const [state, setState] = useSetState<Partial<State>>({ open: false, paymentAccountList: [] })

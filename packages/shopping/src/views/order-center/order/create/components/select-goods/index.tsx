@@ -1,8 +1,8 @@
 import ChooseModal from '@/components/choose-modal'
 import { useBoolean } from '@/hooks'
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, Modal, Space, Table } from 'antd'
-import React, { useEffect, useMemo, useState } from 'react'
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { getColumns, opptyType } from './config'
 import { shoppingCartList } from '@/api/order/detail'
 import { deepCopy, getDictDetails } from '@/utils/common'
@@ -10,10 +10,10 @@ import { productColumns } from '../../interface'
 import { getCustomList } from '@/api/shopping-cart'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import modules from './index.module.scss'
-import { useMemoizedFn, useResetState, useSafeState, useSetState } from 'ahooks'
+import { useMemoizedFn, useResetState, useSafeState, useSetState } from '@shared/deps/ahooks'
 import { TProduct } from '../../interface'
 import { getCommodityNodesList } from '@/api/order'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 type Props = {
 	productLine?: number
 	standardOrder?: boolean

@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface ICreateConsultItem {
     acquirerId: number //受理方id

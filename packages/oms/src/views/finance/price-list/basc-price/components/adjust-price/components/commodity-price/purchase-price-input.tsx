@@ -1,6 +1,6 @@
-import { Form, InputNumber } from 'antd'
-import React from 'react'
-import { FC } from 'react'
+import { Form, InputNumber } from '@shared/deps/antd'
+import React from '@shared/deps/react'
+import { FC } from '@shared/deps/react'
 
 interface IProps {
 	currentPage: number

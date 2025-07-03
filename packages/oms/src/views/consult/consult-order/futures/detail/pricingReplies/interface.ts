@@ -1,5 +1,4 @@
-import { FormInstance, Rule } from "antd/lib/form"
-import { ColumnGroupType, ColumnType } from "antd/lib/table"
+import { ColumnGroupType, ColumnType, Rule } from "@shared/deps/antd"
 
 export type Item={
     id?: number

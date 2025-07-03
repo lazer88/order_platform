@@ -1,5 +1,5 @@
-import React, { useRef } from 'react'
-import { Popover } from 'antd'
+import React, { useRef } from '@shared/deps/react'
+import { Popover } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import type { Schema } from '../../interface'
 import modules from '../../style.module.scss'

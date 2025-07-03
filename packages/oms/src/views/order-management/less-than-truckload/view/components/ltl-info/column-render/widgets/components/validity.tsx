@@ -1,11 +1,11 @@
-import { Form, Input } from 'antd'
-import React, { useMemo } from 'react'
+import { Form, Input } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
 
 const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsCompany: string }> = props => {
 	const logisticsCompany = Form.useWatch([props.id, props.index, 'logisticsCompany'])
 
 	const required = useMemo(() => {
-		return props.logisticsCompany !== 'SF' && logisticsCompany !== '2'
+		return !(props.logisticsCompany === 'SF' || logisticsCompany === '2')
 	}, [props.logisticsCompany, logisticsCompany])
 
 	return (

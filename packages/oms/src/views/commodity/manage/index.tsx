@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useMount } from 'ahooks'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
-import { Table, Switch, Button, message, Space, Typography, Badge, Tag, Form, Select, Dropdown, Tooltip } from 'antd'
+import { Table, Switch, Button, message, Space, Typography, Badge, Tag, Form, Select, Dropdown, Tooltip } from '@shared/deps/antd'
 import {
 	getCategoryTree,
 	getCommodityPage,
@@ -17,13 +17,13 @@ import {
 	batchDimension,
 	batchAttribute
 } from '@/api/commodity'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType, TableRowSelection } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
 import { CounterState } from '@/store'
 import { useSelector } from 'react-redux'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ChooseTable from './components/choose-table'
 import {
@@ -38,7 +38,6 @@ import SettingDrawer from './components/setting-drawer'
 import PropertyDrawer from './components/property-drawer'
 import InputGoodsDrawers from './components/input-goods-drawer'
 import Styles from './index.module.scss'
-import { TableRowSelection } from 'antd/lib/table/interface'
 import DimensionDrawer from './components/dimension-drawer'
 import { getProductionStateOptions } from '@/api/commodity-management'
 import TableRender, { TableRefProps } from '@/components/table-render'

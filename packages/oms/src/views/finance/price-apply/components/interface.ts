@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface FailData {
 	type?: string

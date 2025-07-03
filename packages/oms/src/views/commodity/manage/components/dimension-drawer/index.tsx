@@ -1,10 +1,10 @@
 import CompDrawer from '@/components/drawer'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getCommodityApplicationDimension } from '@/api/commodity'
 import { ICommodityDimension } from '@/interface/commodity'
-import { Col, Row, Space, Switch, Typography } from 'antd'
+import { Col, Row, Space, Switch, Typography } from '@shared/deps/antd'
 import Style from './index.module.scss'
 import TitleBar from '@/components/title-bar'
 

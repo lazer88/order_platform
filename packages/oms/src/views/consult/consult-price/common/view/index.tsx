@@ -1,13 +1,12 @@
 import HeaderForm from '@/components/header-form'
-import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Tooltip, Typography } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
-import { getCommodityListByConsultCode, getCommodityListByInquiryId, getOrderConsultDetail } from '@/api/consult/price'
-import { useEffect, useState } from 'react'
+import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Tooltip, Typography } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import type { TableColumnsType } from 'antd'
+import type { TableColumnsType } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { querySchema, StatusColorConfig, viewConsultColumn } from './config'
@@ -40,7 +39,7 @@ interface PriceDetail extends PriceConsultDetailHeader {
 export default () => {
     const searchParams = new URLSearchParams(location.search)
     const { state }: any = useLocation()
-    const { tabName} = state
+    const tabName = state?.tabName
     const navigate = useNavigate()
     const [data, setData] = useState<PriceDetail>()
     const [commodityList, setCommodityList] = useState<PriceConsultCommodityItem[]>()

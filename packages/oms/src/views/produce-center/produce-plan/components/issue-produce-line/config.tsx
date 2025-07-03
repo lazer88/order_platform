@@ -1,8 +1,7 @@
 import { Schema } from "@/components/form-render"
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
-import { RangePickerProps } from "antd/es/date-picker"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 const dict = await DictHandler(
     'order_type,order_production_task_detail_production_type,order_production_task_detail_designated_base',
     {

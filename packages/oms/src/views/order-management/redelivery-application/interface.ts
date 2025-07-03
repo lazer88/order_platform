@@ -1,4 +1,4 @@
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { Location } from 'react-router-dom'
 import { ErpDTO } from './view/interface'
 import { ACTION_TYPE } from './actions'

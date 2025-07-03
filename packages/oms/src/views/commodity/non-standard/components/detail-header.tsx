@@ -1,4 +1,4 @@
-import { Divider, Tag } from "antd"
+import { Divider, Tag } from '@shared/deps/antd'
 import { NonStandardDetail } from '../types'
 import { colorConf } from "../config";
 const DetailHeader = ({ detail, options }: { detail: NonStandardDetail; options: any[] }) => {

@@ -1,11 +1,11 @@
-import { Button, Form, Input, FormInstance, message, Divider } from "antd"
+import { Button, Form, Input, FormInstance, message, Divider } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
 import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
-import { characterLevel, CodeObject, ISendType, PasswordStrength, passwordStrengthValidator, regexp, setEncrypt } from "../../config"
-import { ChangeEvent, useEffect } from "react"
+import { characterLevel, CodeObject, ISendType, passwordExp, PasswordStrength, passwordStrengthValidator, regexp, setEncrypt } from "../../config"
+import { ChangeEvent, useEffect } from '@shared/deps/react'
 import { customRegExp } from "@/utils/common"
 import { retrievePassword } from "@/api/login"
-import { SetState } from "ahooks/lib/useSetState"
+import { SetState } from '@shared/deps/ahooks'
 
 interface props{
     forgotPasswordForm: FormInstance<any>
@@ -110,7 +110,7 @@ export default (props: props) => {
                         maxLength={16}
                         prefix={<LockOutlined />}
                         onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                            customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                            customRegExp(e, passwordExp)
                         }
                     />
                 </Form.Item>
@@ -142,7 +142,7 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>

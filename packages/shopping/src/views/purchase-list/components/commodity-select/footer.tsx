@@ -1,5 +1,5 @@
-import { Button, ButtonProps, Typography } from 'antd'
-import React, { MouseEvent } from 'react'
+import { Button, ButtonProps, Typography } from '@shared/deps/antd'
+import React, { MouseEvent } from '@shared/deps/react'
 import style from './style.module.scss'
 
 interface FCP {

@@ -1,7 +1,7 @@
-import { SetState } from "ahooks/lib/useSetState";
-import { Button, Form, FormInstance, Input, Modal } from "antd"
+import { SetState } from '@shared/deps/ahooks';
+import { Button, Form, FormInstance, Input, Modal } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
-import { ChangeEvent } from "react";
+import { ChangeEvent } from '@shared/deps/react';
 import { customRegExp } from "@/utils/common";
 import { CodeObject, ISendType } from "../../config";
 

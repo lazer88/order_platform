@@ -1,7 +1,7 @@
-import { Select } from 'antd'
-import { FC, useRef } from 'react'
+import { Select } from '@shared/deps/antd'
+import { FC, useRef } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseModal, { IChooseModalProps } from '@/components/choose-modal'
 import { deliverySelectProductKeys } from '../../config'
 

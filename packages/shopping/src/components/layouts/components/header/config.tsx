@@ -1,6 +1,6 @@
-import React, { ChangeEvent, RefObject } from 'react'
+import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { FormInstance, Schema } from '@/components/form-render'
-import { characterLevel, passwordStrengthValidator } from '@/views/login/config'
+import { characterLevel, passwordExp, passwordStrengthValidator } from '@/views/login/config'
 
 const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => Schema = (ref, username) => {
 	return {
@@ -22,7 +22,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 				rules: [{ required: true, min: 6, message: '请输入原密码' }],
 				props: {
 					maxLength: 24,
-					replace: /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g
+					replace: passwordExp
 				}
 			},
 			newPassword: {
@@ -67,7 +67,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 				],
 				props: {
 					maxLength: 16,
-					replace: /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g
+					replace: passwordExp
 				}
 			},
 			passwordStrength: {
@@ -105,7 +105,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 				],
 				props: {
 					maxLength: 16,
-					replace: /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g
+					replace: passwordExp
 				}
 			}
 		}

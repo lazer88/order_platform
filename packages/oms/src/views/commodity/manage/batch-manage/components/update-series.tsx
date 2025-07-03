@@ -1,12 +1,11 @@
 import { REG_EXP } from "@/const"
-import { FormInstance, Form, Input, Cascader, Tooltip, Table, Typography, Button, Alert } from "antd"
-import { ColumnsType } from "antd/lib/table"
+import { FormInstance, Form, Input, Cascader, Tooltip, Table, Typography, Button, Alert } from '@shared/deps/antd'
 import { ExclamationCircleFilled } from '@ant-design/icons';
-import get from 'lodash/get'
-import type { CascaderProps, GetProp } from 'antd';
+import { get } from '@shared/deps/lodash'
+import type { CascaderProps, GetProp, ColumnsType } from '@shared/deps/antd';
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
 import { INPUT_GOODS_FORM_LIST_KEY } from "../../components/input-goods-drawer/config"
-import { useEffect, useImperativeHandle, useState } from "react"
+import { useEffect, useImperativeHandle, useState } from '@shared/deps/react'
 import { getCategoryTree, getMiddlePlatformCategoryTree } from "@/api/commodity"
 import SetCategoryModal from "./set-category-modal"
 import modules from '../index.module.scss'

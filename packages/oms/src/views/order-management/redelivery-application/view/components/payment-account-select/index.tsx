@@ -1,9 +1,9 @@
 import { getPaymentAccount } from '@/api/order-management/redelivery-application'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { message, Modal, Space, Table, Typography } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { message, Modal, Space, Table, Typography } from '@shared/deps/antd'
 import { columns } from './config'
 import { FCP, State } from './interface'
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import Template from '@/components/template'
 
 const Index: React.FC<FCP> = props => {

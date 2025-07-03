@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
-import { WidgetProps } from 'form-render'
-import { Input, Cascader, Form, Row, Col } from 'antd'
+import { WidgetProps } from '@shared/deps/form-render'
+import { Input, Cascader, Form, Row, Col } from '@shared/deps/antd'
 import type { StoreState } from '@/store'
 import { getFourLevelAddress } from '@/api/request'
-import { DefaultOptionType } from 'antd/es/select'
+import type { DefaultOptionType } from '@shared/deps/antd'
 
 interface FCP extends Omit<WidgetProps, 'value'> {
 	value?: {

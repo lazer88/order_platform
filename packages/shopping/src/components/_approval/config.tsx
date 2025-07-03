@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '../form-render/interface'
 import { Columns, SchemaConfig } from './interface'
 import { formatTime } from '@/utils/common'

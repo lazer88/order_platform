@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback } from '@shared/deps/react'
 import { useLocation as useLocations, Location } from 'react-router-dom'
 import useCountDown from './use-count-down'
 import useHistoryState from './use-history-state'

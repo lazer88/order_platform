@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo } from '@shared/deps/react'
 import { AContext, columns, BusinessSectorList, TABS_CODE, TABS_LIST } from './config'
-import { Badge, Tabs, Table, Radio, Form, Input, Button, RadioChangeEvent, message, Space } from 'antd'
-import { useMemoizedFn, useRequest, useSetState } from 'ahooks'
+import { Badge, Tabs, Table, Radio, Form, Input, Button, RadioChangeEvent, message, Space } from '@shared/deps/antd'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { Columns, List, Locations, State } from './interface'
 import { CN_DEFAULT, pagination as paginationDefault, tenantId } from '@/const'
 import { useLocation } from 'react-router-dom'
@@ -12,7 +12,7 @@ import ReactBus from '@/utils/react-bus'
 import Progress from './components/progress'
 import DrawerMap from './components/drawer-map'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 let timer: NodeJS.Timeout | null = null
 

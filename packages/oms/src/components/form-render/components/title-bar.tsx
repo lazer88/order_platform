@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect } from '@shared/deps/react'
 import { WidgetProps } from '../index'
 
 const Index: React.FC<WidgetProps> = props => {

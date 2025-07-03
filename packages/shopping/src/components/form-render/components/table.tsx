@@ -1,8 +1,8 @@
-import { Button, ButtonProps, Modal, Space, Typography } from 'antd'
-import { WidgetProps } from 'form-render'
-import React, { createContext } from 'react'
+import { Button, ButtonProps, Modal, Space, Typography } from '@shared/deps/antd'
+import { WidgetProps } from '@shared/deps/form-render'
+import React, { createContext } from '@shared/deps/react'
 import Template from '@/components/template'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import TableConfig, { TableConfigProps } from '@/components/table-config'
 interface FCP<T extends object = any> extends Omit<WidgetProps, 'value'>, Omit<TableConfigProps<T>, 'onChange'> {
 	value?: T[]

@@ -1,11 +1,11 @@
-import { Button, Space, Tabs } from 'antd'
-import React, { useEffect, useMemo, useState } from 'react'
+import { Button, Space, Tabs } from '@shared/deps/antd'
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
 import { DictHandler, getBtnJurisdiction } from '@/utils'
 import { getBusTabs } from './config'
 import Submit from '../../sales-approval/components/submit'
 import { useLocation } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getProductionTaskBriefDetailById, getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -15,7 +15,7 @@ import { issuanceStatusColor } from '../produceTask/config'
 import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
 import IssueProduceLine from '../components/issue-produce-line'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 interface IHead {
     label: string
     value?: string | number

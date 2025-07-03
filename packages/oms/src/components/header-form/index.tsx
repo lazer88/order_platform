@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useImperativeHandle } from 'react'
-import { Form, Button, Divider } from 'antd'
+import React, { useEffect, useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
+import { Form, Button, Divider } from '@shared/deps/antd'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import Range from '@/views/commodity/produce/components/range'
 import modules from './index.module.scss'
-import { WatchProperties } from 'form-render'
+import { WatchProperties } from '@shared/deps/form-render'
 
 type CompProps = {
 	schema: object

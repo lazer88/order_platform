@@ -1,10 +1,10 @@
-import { ReactNode } from 'react'
-import { Button, ButtonProps, Modal, ModalProps, Table } from 'antd'
+import { ReactNode } from '@shared/deps/react'
+import { Button, ButtonProps, Modal, ModalProps, Table } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import modules from './index.module.scss'
-import React from 'react'
+import React from '@shared/deps/react'
 import OverLine from '@/components/overLine'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 // 用于接口返回错误时候的各类弹窗，包括普通，表格，普通列项
 interface iButtonType extends ButtonProps {

@@ -1,10 +1,10 @@
-import { Button, Checkbox, Form, FormInstance, Input, Spin } from "antd"
+import { Button, Checkbox, Form, FormInstance, Input, Spin } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
-import { ChangeEvent } from "react"
+import { ChangeEvent } from '@shared/deps/react'
 import { customRegExp } from "@/utils"
 import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
-import { CodeObject } from "../../config"
-import { SetState } from "ahooks/lib/useSetState"
+import { CodeObject, passwordExp } from "../../config"
+import { SetState } from '@shared/deps/ahooks'
 
 interface props {
     nameAndPasswordForm: FormInstance<any>
@@ -64,7 +64,7 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<LockOutlined />}
                     onInput={(e: ChangeEvent<HTMLInputElement>) =>
-                        customRegExp(e, /[^\da-zA-Z!#%&()*+,-./:;<>?@[\]^_`|~\u005c]/g)
+                        customRegExp(e, passwordExp)
                     }
                 />
             </Form.Item>

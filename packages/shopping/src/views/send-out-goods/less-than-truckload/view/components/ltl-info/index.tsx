@@ -1,8 +1,8 @@
-import { Button, Space, Table, Typography } from 'antd'
-import React, { useCallback, useContext, useMemo } from 'react'
+import { Button, Space, Table, Typography } from '@shared/deps/antd'
+import React, { useCallback, useContext, useMemo } from '@shared/deps/react'
 import { Columns, FCP, State } from './interface'
 import { columnsFactory } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import style from './style.module.scss'
 import { AContext } from '@/components/approval'
 

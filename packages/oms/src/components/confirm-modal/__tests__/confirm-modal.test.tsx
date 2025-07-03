@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ConfirmModal from '..'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import { describe, expect, it, vi } from 'vitest'
 
 // Mock props for common test cases

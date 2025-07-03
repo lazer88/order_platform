@@ -1,5 +1,5 @@
-import { AnyObject } from 'antd/es/_util/type'
-import { ColumnsType, ColumnType } from 'antd/es/table'
+import type { AnyObject } from '@shared/deps/antd'
+import { ColumnsType, ColumnType } from '@shared/deps/antd'
 
 interface SummaryColumnType<RecordType = AnyObject> extends Omit<ColumnType<RecordType>, 'render' | 'key'> {
 	colSpan: number

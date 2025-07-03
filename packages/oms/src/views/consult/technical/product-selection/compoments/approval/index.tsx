@@ -1,6 +1,6 @@
 import Approval from '@/views/consult/components/approval'
-import { useSetState } from 'ahooks'
-import { SetState } from 'ahooks/es/useSetState'
+import { useSetState } from '@shared/deps/ahooks'
+import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 import Children from '@/views/consult/technical/product-selection/children'
 
