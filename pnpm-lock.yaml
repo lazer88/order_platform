@@ -281,9 +281,6 @@ importers:
       x-data-spreadsheet:
         specifier: ^1.1.9
         version: 1.1.9
-      xlsx:
-        specifier: ^0.18.5
-        version: 0.18.5
       xss:
         specifier: ^1.0.14
         version: 1.0.15
@@ -462,9 +459,6 @@ importers:
       x-data-spreadsheet:
         specifier: ^1.1.9
         version: 1.1.9
-      xlsx:
-        specifier: ^0.18.5
-        version: 0.18.5
       xss:
         specifier: ^1.0.14
         version: 1.0.15

@@ -3,7 +3,7 @@ import { renderAsync } from 'docx-preview'
 import React, { createRef } from '@shared/deps/react'
 import Spreadsheet from 'x-data-spreadsheet'
 import 'x-data-spreadsheet/dist/locale/zh-cn'
-import * as XLSX from 'xlsx'
+import { XLSX } from '@shared/deps'
 
 const x_spreadsheet = window.x_spreadsheet as any
 x_spreadsheet.locale('zh-cn')
