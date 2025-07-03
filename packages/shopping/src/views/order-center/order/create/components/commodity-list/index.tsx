@@ -638,9 +638,10 @@ const Index: React.FC<Props> = props => {
 							}
 							return item
 						})
-						console.log('修改form', list);
-						updateForm(list)
 					}
+					console.log('修改form', list);
+					updateForm(list)
+
 				}}
 			></CustomerAdd>}
 			{/* 指定价批量选择 */}

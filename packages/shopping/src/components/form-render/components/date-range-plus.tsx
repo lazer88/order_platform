@@ -3,6 +3,7 @@ import { DatePicker } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
 import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
 import { useDebounceFn } from '@shared/deps/ahooks'
+import type { DatePickerProps } from '@shared/deps/antd'
 
 interface FCP {
 	cycle: number // 周期
@@ -16,13 +17,33 @@ const Index: React.FC<Omit<RangePickerProps, 'onChange'> & FCP> = props => {
 	const { value, cycle, cycleUnit, disabled, allowClear, format = 'YYYY-MM-DD', onChange, ..._props } = props
 	const [startDate, endDate] = value ?? []
 	const [dates, setDates] = useState<RangeValue>(null)
+	const [firstOpen, setFirstOpen] = useState<'start' | 'end' | undefined>()
 
-	const disabledDate = (current: Dayjs) => {
+	const disabledDate: DatePickerProps['disabledDate'] = (current: Dayjs, { from }) => {
+		let d: any = dates ?? []
 		if (!dates) {
 			return false
 		}
-		const tooLate = dates[0] && current.diff(dates[0], cycleUnit) >= cycle
-		const tooEarly = dates[1] && dates[1].diff(current, cycleUnit) >= cycle
+		if (from) {
+			if (firstOpen === 'start' && !d[0]) {
+				d[0] = from
+			} else if (firstOpen === 'end' && !d[1]) {
+				d[1] = from
+			}
+		}
+		if (!dates || (!dates[0] && !dates[1])) {
+			return false
+		}
+		if (firstOpen === 'start' && current.isBefore(d[0])) {
+			return true
+		}
+		if (firstOpen === 'end' && current.isAfter(d[1])) {
+			return true
+		}
+
+		const tooLate = d[0] && current.diff(d[0], cycleUnit) >= cycle
+		const tooEarly = d[1] && d[1].diff(current, cycleUnit) >= cycle
+
 		return !!tooEarly || !!tooLate
 	}
 
@@ -40,13 +61,11 @@ const Index: React.FC<Omit<RangePickerProps, 'onChange'> & FCP> = props => {
 	}
 
 	const { run: onCalendarChange } = useDebounceFn(
-		(dates, _, info) => {
+		(dates: RangeValue, _, info) => {
 			// 防止二次点击会超出范围的情况
 			if (dates) {
 				const overRange =
-					dates[1] && dates[1].diff(dates[0], cycleUnit) > 0
-						? dates[1].diff(dates[0], cycleUnit) >= cycle
-						: true
+					dates[1] && dates[1].diff(dates[0], 'D') >= 0 ? dates[1].diff(dates[0], cycleUnit) >= cycle : true
 				if (dates[1] && overRange) {
 					if (info.range === 'end') {
 						dates[0] = dates[1]!.clone().subtract(cycle, cycleUnit).add(1, 'day')
@@ -81,6 +100,12 @@ const Index: React.FC<Omit<RangePickerProps, 'onChange'> & FCP> = props => {
 			disabledDate={disabledDate}
 			onCalendarChange={onCalendarChange}
 			onOpenChange={onOpenChange}
+			onBlur={(e, info) => {
+				// 记录第一次点击的输入框
+				if (!dates || !dates[0]) {
+					setFirstOpen(info.range)
+				}
+			}}
 			// onChange={onRangeChange}
 			style={{ width: '100%' }}
 			{..._props}

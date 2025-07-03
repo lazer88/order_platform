@@ -1042,6 +1042,7 @@ export default () => {
 					editStatusData.sceneType = Number(data.sceneType) // 产品线
 					editRequestData.summary = summarydata
 					formRef.current?.setValues(formRefValue_c || formRefValues)
+					setCachesData({formRefValue_c: formRefValue_c || formRefValues})
 
 					if (rowSelect_c) {
 						const list = rowSelect_c?.map((i: PAItem, index: number) => {
