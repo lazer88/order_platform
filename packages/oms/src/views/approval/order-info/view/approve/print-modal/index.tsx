@@ -7,7 +7,6 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import modules from './print-modal.module.scss'
 import { getOrderProxyContractFileInfo } from '@/api/order-management/order/approve'
 import dayjs from '@shared/deps/dayjs'
-import Decimal from 'decimal.js'
 import { useBoolean } from '@/hooks'
 import greePrintPic from '@/assets/images/gree-print.png'
 

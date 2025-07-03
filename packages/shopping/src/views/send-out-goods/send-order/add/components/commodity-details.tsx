@@ -4,7 +4,7 @@ import { ICommodityInfo, ICommodityTableItem } from '../interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { dict, getCommodityColumns } from '../config'
 import { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
-import decimal from 'decimal.js'
+import { Decimal } from "@shared/deps"
 import {
 	calculateTheTotalAmountPayable,
 	getChannelOutletsCodeById,
@@ -251,7 +251,7 @@ const CommodityDetails = (props: Props) => {
 			let mount = 0
 			formData?.forEach((item: any) => {
 				if (item && item.commodityQty) {
-					mount = new decimal(Number(item.commodityQty)).add(new decimal(mount)).toNumber()
+					mount = new Decimal(Number(item.commodityQty)).add(new Decimal(mount)).toNumber()
 				}
 			})
 			if (

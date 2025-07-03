@@ -1,4 +1,3 @@
-import Decimal from 'decimal.js'
 import dayjs from '@shared/deps/dayjs'
 export interface MergeInfo {
 	[key: string]: {

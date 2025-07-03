@@ -233,24 +233,15 @@ importers:
       crypto-js:
         specifier: ^4.2.0
         version: 4.2.0
-      decimal.js:
-        specifier: ^10.4.3
-        version: 10.5.0
       docx-preview:
         specifier: ^0.3.4
         version: 0.3.5
-      echarts:
-        specifier: ^5.4.0
-        version: 5.6.0
       immutability-helper:
         specifier: ^3.1.1
         version: 3.1.1
       jsencrypt:
         specifier: ^3.2.1
         version: 3.3.2
-      qrcode:
-        specifier: ^1.5.4
-        version: 1.5.4
       rc-overflow:
         specifier: ^1.2.6
         version: 1.4.1(react-dom@17.0.2(react@17.0.2))(react@17.0.2)
@@ -408,18 +399,9 @@ importers:
       crypto-js:
         specifier: ^4.2.0
         version: 4.2.0
-      decimal.js:
-        specifier: ^10.4.3
-        version: 10.5.0
       docx-preview:
         specifier: ^0.3.3
         version: 0.3.5
-      echarts:
-        specifier: ^5.4.0
-        version: 5.6.0
-      form-render:
-        specifier: ^2.1.27
-        version: 2.5.3(@types/react@17.0.87)(antd@5.26.3(moment@2.30.1)(react-dom@17.0.2(react@17.0.2))(react@17.0.2))(immer@9.0.21)(react-dom@17.0.2(react@17.0.2))(react@17.0.2)
       html2canvas:
         specifier: ^1.4.1
         version: 1.4.1
@@ -432,9 +414,6 @@ importers:
       jspdf:
         specifier: ^3.0.1
         version: 3.0.1
-      qrcode:
-        specifier: ^1.5.4
-        version: 1.5.4
       qs:
         specifier: ^6.11.1
         version: 6.14.0

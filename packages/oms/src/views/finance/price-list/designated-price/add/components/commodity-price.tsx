@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import ChooseCommodity from './choose-commodity'
 import { useLocation } from 'react-router-dom'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import decimal from 'decimal.js'
+import { Decimal } from "@shared/deps"
 import { ModalTypeEnum } from '../../../modal-type.enum'
 import { CommodityItem, IConfirmModalData } from '../../../interface'
 import OperateModal from '../../../components/operate-modal'
@@ -178,13 +178,13 @@ const CommodityPrice = (props: Props) => {
 												record.specifiedPoint.toString()
 											)
 										) {
-											const curNum = new decimal(record.standardPrice)
+											const curNum = new Decimal(record.standardPrice)
 											const newPrice = returnFloat(
 												lodash.round(
 													Number(
 														value === 1
-															? curNum.mul(new decimal(1 + record.specifiedPoint / 100))
-															: curNum.mul(new decimal(1 - record.specifiedPoint / 100))
+															? curNum.mul(new Decimal(1 + record.specifiedPoint / 100))
+															: curNum.mul(new Decimal(1 - record.specifiedPoint / 100))
 													),
 													2
 												)
@@ -206,13 +206,13 @@ const CommodityPrice = (props: Props) => {
 								const key = getKey(record.key)
 								tabData[key].specifiedPoint = returnFloat(lodash.round(val, 2))
 								if (record.standardPrice) {
-									const curNum = new decimal(record.standardPrice)
+									const curNum = new Decimal(record.standardPrice)
 									const newPrice = returnFloat(
 										lodash.round(
 											Number(
 												tabData[key].sign === 1
-													? curNum.mul(new decimal(1 + e.target.value / 100))
-													: curNum.mul(new decimal(1 - e.target.value / 100))
+													? curNum.mul(new Decimal(1 + e.target.value / 100))
+													: curNum.mul(new Decimal(1 - e.target.value / 100))
 											),
 											2
 										)
@@ -260,9 +260,9 @@ const CommodityPrice = (props: Props) => {
 								const key = getKey(record.key)
 								tabData[key].specifiedUnitPrice = val
 								if (record.standardPrice) {
-									const curNum = new decimal(record.standardPrice)
+									const curNum = new Decimal(record.standardPrice)
 									const pointNum = lodash.round(
-										Number(new decimal(val).div(curNum).sub(new decimal(1)).mul(new decimal(100))),
+										Number(new Decimal(val).div(curNum).sub(new Decimal(1)).mul(new Decimal(100))),
 										2
 									)
 									tabData[key].specifiedPoint = Math.abs(Number(pointNum))
@@ -316,13 +316,13 @@ const CommodityPrice = (props: Props) => {
 		selectedRowKey.forEach((i: React.Key) => {
 			const key = getKey(i.toString())
 			console.log(key)
-			const curNum = new decimal(tabData[key].standardPrice)
+			const curNum = new Decimal(tabData[key].standardPrice)
 			const newPrice = returnFloat(
 				lodash.round(
 					Number(
 						obj.sign === 1
-							? curNum.mul(new decimal(1 + obj.point / 100))
-							: curNum.mul(new decimal(1 - obj.point / 100))
+							? curNum.mul(new Decimal(1 + obj.point / 100))
+							: curNum.mul(new Decimal(1 - obj.point / 100))
 					),
 					2
 				)

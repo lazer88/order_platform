@@ -5,7 +5,7 @@ import SelectInput from './components/product-type'
 import Template from '@/components/template'
 import SearchCode from '../approval/components/search-code'
 import dayjs from '@shared/deps/dayjs'
-import Decimal from 'decimal.js'
+import { Decimal } from "@shared/deps"
 import { debounce } from '@shared/deps/lodash'
 
 export const ProjectInfo = [

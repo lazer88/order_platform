@@ -1,4 +1,4 @@
-import QRCode from 'qrcode'
+import { QRCode } from '@shared/deps'
 
 const xmlToJson = (xml: Document | ChildNode) => {
 	let obj: any = {}
