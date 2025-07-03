@@ -270,19 +270,22 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						: `申请单号：${data?.code}`
 					: ''}
 			</Typography.Title>
-			<Form form={form} validateTrigger="onChange">
-				<TitleBar label="基本信息" />
-				<Descriptions
-					column={3}
-					colon
-					labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
-				>
-					<Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
-					<Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
-					<Descriptions.Item label="受理方">{showStringByLength(data.acquireName, 12)}</Descriptions.Item>
-				</Descriptions>
+            <Form form={form} validateTrigger="onChange">
+                <div style={{marginBottom: 64}}>
+                    <TitleBar label="基本信息" />
+                    <Descriptions
+                        column={3}
+                        colon
+                        labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
+                    >
+                        <Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
+                        <Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
+                        <Descriptions.Item label="受理方">{showStringByLength(data.acquireName, 12)}</Descriptions.Item>
+                    </Descriptions>
+                </div>
+                <div style={{marginBottom: 24}}>
 				<TitleBar label="咨询信息" />
-				<Descriptions column={3} colon>
+				<Descriptions column={3} colon >
 					<Descriptions.Item label="">
 						<Form.Item
 							label="关联项目"
@@ -316,7 +319,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                             {opptyProjectId ? <Input style={{ width: '200px' }} disabled /> : '--'}
 						</Form.Item>
 					</Descriptions.Item>
-				</Descriptions>
+                    </Descriptions>
+                    </div>
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"

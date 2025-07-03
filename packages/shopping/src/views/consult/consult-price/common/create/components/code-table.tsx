@@ -53,15 +53,14 @@ export default ({
                     const fieldsData: Item[] = form.getFieldValue('inquiryCommodityDTOList')
                     return (
                         <>
-                            <Space direction="vertical">
+                            <div>
                                 {consultType == 23 ? (
                                     <></>
                                 ) : (
-                                    <Space>
+                                    <Space style={{marginBottom: 16}}>
                                         <Button
                                             type="primary"
                                             disabled={form.getFieldValue('inquiryCommodityDTOList')?.length >= MAX_LENGTH}
-                                            icon={<PlusOutlined />}
                                             onClick={() => {
                                                 add({
                                                     key: Math.random(),
@@ -72,7 +71,7 @@ export default ({
                                         >
                                             添加商品
                                         </Button>
-                                        <Button type="primary" icon={<PlusOutlined />} onClick={() => setShowImportModal(true)}>
+                                        <Button type="primary" onClick={() => setShowImportModal(true)}>
                                             导入
                                         </Button>
                                     </Space>
@@ -89,7 +88,7 @@ export default ({
                                     pagination={false}
                                     rowClassName="editable-row"
                                 />
-                            </Space>
+                            </div>
                             {/* <Form.Item shouldUpdate>
                                 {() => {
                                     return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

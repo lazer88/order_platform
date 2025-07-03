@@ -115,14 +115,13 @@ export default ({
 					const fieldsData: Item[] = form.getFieldValue('inquiryCommodityDTOList')
 					return (
 						<>
-							<Space direction="vertical">
+							<div>
 								{consultType == 23 ? (
 									<></>
 								) : (
-									<Space>
+									<Space style={{marginBottom: 16}}>
 										<Button
 											type="primary"
-											icon={<PlusOutlined />}
 											onClick={() => {
 												add({
 													key: Math.random(),
@@ -133,12 +132,12 @@ export default ({
 										>
 											添加商品
 										</Button>
-										<Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>
+										<Button type="primary" onClick={() => open()}>
 											引用技术咨询单/货期咨询单
 										</Button>
 									</Space>
 								)}
-								<Table
+                                <Table
 									rowKey={'key'}
 									dataSource={fieldsData}
 									columns={createConsultColumn({
@@ -162,7 +161,7 @@ export default ({
 										rowExpandable: record => !!record.isCustomize
 									}}
 								/>
-							</Space>
+							</div>
 							{/* <Form.Item shouldUpdate>
 								{() => {
 									return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

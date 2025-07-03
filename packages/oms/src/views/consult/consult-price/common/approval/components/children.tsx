@@ -219,29 +219,34 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				dict={dict['consult_order_price_stage']}
 				processInstanceId={processInstanceId}
 				id={state?.businessKey}
-			/>
-			<TitleBar label="基本信息" />
-			<Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>
-				<Descriptions.Item label="创建人">{showStringByLength(data?.ownName as string, 12)}</Descriptions.Item>
-				<Descriptions.Item label="咨询单位">
-					{showStringByLength(data?.applyName as string, 12)}
-				</Descriptions.Item>
-				<Descriptions.Item label="受理方">
-					{showStringByLength(data?.acquireName as string, 12)}
-				</Descriptions.Item>
-				<Descriptions.Item label="创建时间">
-					{data?.createdTime && dayjs(data?.createdTime).format('YYYY-MM-DD HH:mm:ss')}
-				</Descriptions.Item>
-				<Descriptions.Item label="申请时间">
-					{data?.applicationTime && dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}
-				</Descriptions.Item>
-			</Descriptions>
-			<TitleBar label="咨询信息" />
-			<Descriptions column={3} colon labelStyle={{ width: '150px', textAlign: 'right', justifyContent: 'end' }}>
-				<Descriptions.Item label="项目名称">{data?.projectInfo?.name}</Descriptions.Item>
-				<Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode}</Descriptions.Item>
-			</Descriptions>
-			<Tabs
+            />
+            <div style={{ marginBottom: 48 }}>
+                <TitleBar label="基本信息" />
+                <Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>
+                    <Descriptions.Item label="创建人">{showStringByLength(data?.ownName as string, 12)}</Descriptions.Item>
+                    <Descriptions.Item label="咨询单位">
+                        {showStringByLength(data?.applyName as string, 12)}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="受理方">
+                        {showStringByLength(data?.acquireName as string, 12)}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="创建时间">
+                        {data?.createdTime && dayjs(data?.createdTime).format('YYYY-MM-DD HH:mm:ss')}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="申请时间">
+                        {data?.applicationTime && dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}
+                    </Descriptions.Item>
+                </Descriptions>
+            </div>
+            <div style={{ marginBottom: 51 }}>
+			    <TitleBar label="咨询信息" />
+                <Descriptions column={3} colon labelStyle={{ width: '150px', textAlign: 'right', justifyContent: 'end' }}>
+                    <Descriptions.Item label="项目名称">{data?.projectInfo?.name}</Descriptions.Item>
+                    <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode}</Descriptions.Item>
+                </Descriptions>
+            </div>
+            <div style={{ marginBottom: 64 }}>
+			    <Tabs
 				defaultActiveKey="1"
 				items={[
 					{
@@ -307,7 +312,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 						  ]
 						: [])
 				]}
-			/>
+                />
+            </div>
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
 		</>
 	)
