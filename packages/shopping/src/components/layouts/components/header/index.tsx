@@ -91,6 +91,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					oldPassword: setEncrypt(oldPassword),
 					newPassword,
 					newPasswordConfirm: newPassword,
+					updatePasswordType: 1,
 					...obj
 				}
 				// const params = {
