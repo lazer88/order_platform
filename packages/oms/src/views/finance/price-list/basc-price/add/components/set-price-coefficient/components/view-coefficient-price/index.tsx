@@ -1,6 +1,6 @@
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Table } from '@shared/deps/antd'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import HeaderForm from '@/components/header-form'
 import { Schema } from '@shared/deps/form-render'
 import { useEffect, useState } from '@shared/deps/react'

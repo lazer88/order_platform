@@ -5,7 +5,7 @@ import {
 	getRedeliveryApplicationInfoById,
 	getRedevelopmentFailRecordById
 } from '@/api/order-management/redelivery-application'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { deepOmitBy, toPrice } from '@/utils'
 import { getCommodityInfo } from '../../redelivery-application/view/utils'
 import { getLtlInfo } from '@/api/order-management/less-than-truckload'

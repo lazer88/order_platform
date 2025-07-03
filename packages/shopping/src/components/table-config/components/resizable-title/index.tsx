@@ -3,7 +3,7 @@ import { FC, memo, useContext, useMemo, useRef, useState } from '@shared/deps/re
 import { Resizable, ResizeCallbackData } from 'react-resizable'
 import { TableContext } from '../..'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import 'react-resizable/css/styles.css'
 
 interface FCP {

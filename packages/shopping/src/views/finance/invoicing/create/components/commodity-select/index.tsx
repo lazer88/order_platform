@@ -12,7 +12,7 @@ import { InvoiceContext } from '../..'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import TableConfig from '@/components/table-config'
 import ReactBus from '@/utils/react-bus'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const form = useRef<FormInstance>(null)

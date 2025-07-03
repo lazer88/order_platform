@@ -7,7 +7,7 @@ import CommodityFailModal from './commodity-fail-modal'
 import { useSetState } from '@shared/deps/ahooks'
 import { IFailModalData } from '../interface'
 import { PRICE_TYPE_ENUM, PRICE_TYPE_NAME, returnFloat } from '../config'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 interface Props {
 	visible: boolean

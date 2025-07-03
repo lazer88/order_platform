@@ -4,7 +4,7 @@ import { TableConfigColumns } from './interface'
 import { ColumnType } from '@shared/deps/antd'
 import { AnyObject } from 'antd/es/_util/type'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 // 如果存在多个相同的 dataIndex，则使用title作为唯一标识
 const getColumn = <RecordType = AnyObject>(

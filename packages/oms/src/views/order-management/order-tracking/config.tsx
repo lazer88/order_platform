@@ -8,7 +8,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { dayjs } from '@shared/deps'
 import { Link } from 'react-router-dom'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
 import { BaseType } from 'antd/es/typography/Base'
 

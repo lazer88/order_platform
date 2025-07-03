@@ -18,7 +18,7 @@ import {
 import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { ADD_INDEX } from '@/utils'
 
 const Index: React.FC = () => {

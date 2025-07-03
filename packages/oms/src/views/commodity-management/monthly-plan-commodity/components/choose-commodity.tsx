@@ -9,7 +9,7 @@ import {
 	addedProductionList,
 	comMonthlyCreate
 } from '@/api/commodity-management/monthly-plan-commodity'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 interface Props {
 	title: string

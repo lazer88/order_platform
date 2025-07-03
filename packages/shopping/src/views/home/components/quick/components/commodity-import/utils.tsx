@@ -5,7 +5,7 @@ import { message } from '@shared/deps/antd'
 import { Columns } from '../commodity-tabs/interface'
 import { dict } from './config'
 import { QuickContextProps } from '../../interface'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const getFileType = (fileName?: string) => {
 	const matches = fileName?.match(/\.(\w+)$/)

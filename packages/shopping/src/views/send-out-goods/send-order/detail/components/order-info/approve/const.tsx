@@ -4,7 +4,7 @@ import modules from './index.module.scss'
 import { ColumnsType } from '@shared/deps/antd'
 import { UpOutlined } from '@ant-design/icons'
 import { showStringByLength, toPrice } from '@/utils/common'
-import { isNumber } from 'import { _ as lodash } from '@shared/deps'
+import { isNumber } from '@shared/deps/lodash'
 import themeConfigToken from '@/const/theme-config-token'
 import OverLine from '@/components/overLine'
 export type FormDatasColumns = {

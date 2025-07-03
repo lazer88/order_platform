@@ -17,7 +17,7 @@ import {
     viewApprovalPriceList
 } from '@/api/finance/price-apply'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { Item, modalDataType, todoTaskType } from '../../components/interface'
 import { getOrderStatusColor, lodashToFixed, ModalTypeEnum } from '../../components/const'

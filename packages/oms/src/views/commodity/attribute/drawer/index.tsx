@@ -7,7 +7,7 @@ import type { FCP } from './interface'
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'
 import tags from './tags'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const { type, open, id } = props

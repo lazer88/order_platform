@@ -17,7 +17,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import HeadForm from '@/components/header-form'
 import { dayjs } from '@shared/deps'
 import OverLine from '@/components/overLine'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import ScrollBar from 'react-custom-scrollbars'
 
 interface DataType {

@@ -12,7 +12,7 @@ import ReactBus from '@/utils/react-bus'
 import Progress from './components/progress'
 import DrawerMap from './components/drawer-map'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 let timer: NodeJS.Timeout | null = null
 

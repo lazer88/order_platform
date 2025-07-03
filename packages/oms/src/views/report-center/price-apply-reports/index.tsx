@@ -9,7 +9,7 @@ import { getParamsTime, } from '@/views/finance/price-apply/config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)

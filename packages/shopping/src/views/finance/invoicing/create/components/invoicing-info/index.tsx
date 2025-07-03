@@ -17,7 +17,7 @@ import Template from '@/components/template'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import InvoiceSelect from './invoice-select'
 import empty from './empty'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 	const form = typeof ref === 'function' || ref === null ? useRef<FormInstance>(null) : ref

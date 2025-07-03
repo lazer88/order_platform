@@ -1,4 +1,4 @@
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 type OnePlusTaxRateProps = Partial<{ price: number; taxRate: number; precision: number; qty: number }>
 const getOnePlusTaxRate = (value: OnePlusTaxRateProps) => {

@@ -11,7 +11,7 @@ import DetailHeader from '../components/detail-header'
 import { getDictInfo } from '@/utils'
 import ChooseModal from '../components/choose-modal'
 import { NonStandardDetail, NonStandardItem, NonStandardJustifyItem } from '../types'
-import { isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const dict = await getDictInfo(
 	'commodity_nonstandard_point_status,commodity_nonstandard_point_adjust_status,commodity_nonstandard_point_adjust_detail_type',
@@ -48,7 +48,7 @@ export default () => {
 				type: o.type,
 				item: {
 					deliveryPeriod: o.deliveryPeriod,
-					id: isNumber(o.id) ? o.id : null,
+					id: _.isNumber(o.id) ? o.id : null,
 					instruction: o.instruction,
 					name: o.name,
 					note: o.note

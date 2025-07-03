@@ -17,7 +17,7 @@ import { CommodityItem, IConfirmModalData, IFailModalData } from '../../interfac
 import { ModalTypeEnum } from '../../modal-type.enum'
 import OperateModal from '../../components/operate-modal'
 import { dict, returnFloat } from '../../config'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)

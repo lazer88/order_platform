@@ -8,7 +8,7 @@ import {
 	getVehicleAllocationPlan,
 	getVehicleModelSpecificationInfo
 } from '@/api/order-management/redelivery-application'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { VIEW_STATUS } from './config'
 
 const getSelfPickupFile = (value?: string) => {

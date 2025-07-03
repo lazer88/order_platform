@@ -1,5 +1,5 @@
 import { createContext, lazy } from '@shared/deps/react'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { ContentContextProps } from './interface'
 
 const Error = lazy(() => import('@/views/error'))

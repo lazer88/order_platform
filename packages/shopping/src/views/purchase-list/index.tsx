@@ -21,7 +21,7 @@ import {
 } from '@/api/purchase-list'
 import { PurchaseOutlined } from '@/assets/images/icons'
 import { ICommodityCheckListItem } from '@/interface/purchase-list'
-import { isNull } from 'import { _ as lodash } from '@shared/deps'
+import { isNull } from '@shared/deps/lodash'
 import { PURCHASE_SPLIT } from './config'
 import ScrollBar from '@/components/scroll-bar'
 

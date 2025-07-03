@@ -11,7 +11,7 @@ import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
 import Progress from './components/progress'
 import DrawerMap from './components/drawer-map'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const [form] = Form.useForm()

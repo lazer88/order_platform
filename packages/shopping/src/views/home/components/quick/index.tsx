@@ -15,7 +15,7 @@ import ScrollBar from '@/components/scroll-bar'
 import CommodityImport from './components/commodity-import'
 import CommodityTabs from './components/commodity-tabs'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const QuickContext = React.createContext<Partial<QuickContextProps>>({})
 

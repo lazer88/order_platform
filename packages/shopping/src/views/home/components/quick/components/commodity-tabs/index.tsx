@@ -13,7 +13,7 @@ import { dict } from '../commodity-import/config'
 import { NAME_KEY_ENUM } from '../../config'
 import { SELECTED_ROW_KEYS_TYPE } from '../../interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { LinkPrecise } from '@/router'
 
 const Index: React.FC = () => {

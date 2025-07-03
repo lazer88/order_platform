@@ -25,7 +25,7 @@ import OperateModal from '../../../components/operate-modal'
 import HeaderForm from '@/components/header-form'
 import { getAuthorizationCategoryTree, getProductLineAuthorizationCategoryTree } from '@/api/finance/price-list'
 import { dict, returnFloat } from '../../../config'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 interface Props extends Omit<WidgetProps, 'value'> {
 	value?: any

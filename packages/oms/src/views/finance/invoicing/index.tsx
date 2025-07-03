@@ -13,7 +13,7 @@ import Template from '@/components/template'
 import Link from 'antd/lib/typography/Link'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)

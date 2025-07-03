@@ -10,7 +10,7 @@ import {
 	getTrackDownProgressByKey
 } from '@/api/order/order-tracking'
 import { dayjs } from '@shared/deps'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
 
 const Index: React.FC = () => {

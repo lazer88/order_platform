@@ -19,7 +19,7 @@ import { advanceCreate, advanceEdit, viewAdvanceDelivery } from '@/api/finance/p
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import OperateModal from '../operate-modal'
 import { getStatusColor } from '../extension-drawer/const'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 
 const dict = await getDictDetails(

@@ -5,7 +5,6 @@ import { useSetState } from '@shared/deps/ahooks'
 import { dayjs } from '@shared/deps'
 import { getDeliveryProductList } from '@/api/send-out-goods/send-order'
 import { downloadFileFromUrl, getDictDetails } from '@/utils/common'
-import lodash from 'import { _ as lodash } from '@shared/deps'
 import { ExpandedDataType } from '@/views/order-center/order/detail/components/deliver-detail'
 import TableConfig from '@/components/table-config'
 

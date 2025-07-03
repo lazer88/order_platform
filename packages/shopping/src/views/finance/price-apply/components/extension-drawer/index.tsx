@@ -23,7 +23,7 @@ import { dayjs } from '@shared/deps'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { EX_MODE } from '../../config'
 
 interface DataType {

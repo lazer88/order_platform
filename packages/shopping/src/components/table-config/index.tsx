@@ -32,7 +32,7 @@ import { tenantId } from '@/const'
 import ConfigModal from './components/config-modal'
 import ResizableTitle from './components/resizable-title'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const TableContext = createContext<Partial<TableContextProps>>({})
 

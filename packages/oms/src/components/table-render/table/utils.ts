@@ -1,7 +1,7 @@
 import { FormInstance, SchemaBase } from '@/components/form-render'
 import { RefObject } from '@shared/deps/react'
 import { TableHistory } from './interface'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const getSchemaHidden = (hidden: string, formData: any) => {
 	try {

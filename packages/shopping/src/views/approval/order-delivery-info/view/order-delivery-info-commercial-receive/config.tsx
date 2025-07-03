@@ -12,7 +12,7 @@ import {
 } from '@/api/send-out-goods/send-order/approve'
 import { showFileStringByLength, showStringByLength, toPrice } from '@/utils/common'
 import OverLine from '@/components/overLine'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import { dayjs } from '@shared/deps'
 
 export interface DataType {

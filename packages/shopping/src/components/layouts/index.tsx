@@ -8,7 +8,7 @@ import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const MainContext = React.createContext<Partial<MainContextProps>>({})
 

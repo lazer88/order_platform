@@ -8,7 +8,7 @@ import { ReactBus } from '@/utils'
 import { getTableData } from '@/api/order-management/nventory-tracking'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)

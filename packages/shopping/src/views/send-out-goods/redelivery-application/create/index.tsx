@@ -22,7 +22,7 @@ import FormRender, { FormInstance, WatchProperties } from '@/components/form-ren
 import Fail from './components/fail'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const form = ref === null || typeof ref === 'function' ? useRef<FormInstance>(null) : ref

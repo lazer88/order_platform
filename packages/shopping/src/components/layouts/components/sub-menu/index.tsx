@@ -11,7 +11,7 @@ import { MainContext } from '../..'
 import FlipMove from 'react-flip-move'
 import ReactBus from '@/utils/react-bus'
 import update from 'immutability-helper'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import style from './style.module.scss'
 import Draggable from './draggable'
 

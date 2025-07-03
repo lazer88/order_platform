@@ -6,7 +6,7 @@ import { FCP, FoldRef, State } from './interface'
 import React, { useImperativeHandle, useRef } from '@shared/deps/react'
 import style from './style.module.scss'
 import cx from 'classnames'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 // 防抖时间
 const wait = 100

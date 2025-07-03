@@ -14,7 +14,7 @@ import FormRender, { FormInstance, WatchProperties } from '@/components/form-ren
 import PreciseClick from '@/components/precise-click'
 import address from './address'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	let isRender = true

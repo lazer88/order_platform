@@ -9,7 +9,7 @@ import { StoreState } from '@/store'
 import { getStreet } from './address/utils'
 import { space } from '@/const'
 import Template from '@/components/template'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const { SMALL_WAREHOUSE, CONSTRUCTION_SITEADDRESS, SELF_PICKUP } = DELIVERY_TYPE
 

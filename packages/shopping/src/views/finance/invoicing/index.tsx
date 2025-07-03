@@ -17,7 +17,7 @@ import useCountDown from '@/hooks/use-count-down'
 import TableRender, { TableRefProps, Actions } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import Template from '@/components/template'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)

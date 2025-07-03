@@ -10,7 +10,7 @@ import { StoreState } from '@/store'
 import FlipMove from 'react-flip-move'
 import ReactBus from '@/utils/react-bus'
 import update from 'immutability-helper'
-import { _ as lodash } from '@shared/deps'
+import lodash from '@shared/deps/lodash'
 import style from '@/components/layouts/style.module.scss'
 import { MainContext } from '..'
 

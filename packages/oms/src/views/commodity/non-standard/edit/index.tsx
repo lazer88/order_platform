@@ -13,7 +13,7 @@ import { Cascader, Button, Table, message, Form } from '@shared/deps/antd'
 import EditTable from '../components/edit-table'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
-import { isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 type CateNode = {
     id: number
     name:string
@@ -77,7 +77,7 @@ const Index = () => {
 			if (state?.id) {
 				editNonStandard({
 					id: state.id,
-					itemList: ref?.current?.list.map((i: any) => ({ ...i, id: isNumber(i.id) ? i.id : null })),
+					itemList: ref?.current?.list.map((i: any) => ({ ...i, id: _.isNumber(i.id) ? i.id : null })),
 					isUserCustomization: Number(isUserCustomization),
 					categoryIdList: form.getFieldValue('categoryIdList')?.map((i: any) => {
 						return i[i.length - 1]

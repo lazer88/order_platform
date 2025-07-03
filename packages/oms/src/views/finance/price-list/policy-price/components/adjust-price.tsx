@@ -34,7 +34,7 @@ import { ModalTypeEnum } from '../../modal-type.enum'
 import OperateModal from '../../components/operate-modal'
 import { toPrice } from '@/utils'
 import RelateCommodity from './relate-commodity'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import styles from './styles.module.scss'
 
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {

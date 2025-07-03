@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
 import { Select, Tooltip, FormInstance} from '@shared/deps/antd'
-import { isNull } from 'import { _ as lodash } from '@shared/deps'
+import { isNull } from '@shared/deps/lodash'
 import { toPrice } from '@/utils/common'
 import { useBoolean } from '@/hooks'
 import {

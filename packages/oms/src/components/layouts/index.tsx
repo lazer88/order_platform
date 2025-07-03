@@ -10,7 +10,7 @@ import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
 import cx from 'classnames'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 type FCP = {
 	path: string

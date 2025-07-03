@@ -2,10 +2,10 @@ import React, { useEffect, useState, useRef } from '@shared/deps/react'
 import { Button, Form, Input, Table, Col, Row, Modal, Cascader, message } from '@shared/deps/antd'
 import { useLocalStorageState, useResetState, useSetState } from '@shared/deps/ahooks'
 import { pageAuthorizationCommodity, getAuthorizationCategoryTree, listFailCommodity, commodityShelf } from '@/api/commodity-management'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import close from '@/assets/images/icons/close.png'
 import HeaderForm from '@/components/header-form'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 interface props {
     setRowSelect: Function

@@ -12,7 +12,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ChooseGoods from './choose-goods'
 import { dayjs } from '@shared/deps'
 import ProjectList from './project-list'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import { adjustSplit, checkMonthPlanConfig4Adjust } from '@/api/monthly'
 import { ObjectStructure } from '@/utils/dict.handler'
 

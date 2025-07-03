@@ -17,7 +17,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Head from '../components/head'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import {
 	DataType,
 	IStockData,

@@ -6,7 +6,7 @@ import { setTaskHandler } from '@/api/order-management/redelivery-application'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../view/interface'
 import { ReactBus } from '@/utils'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { State, TaskCompletedResult } from './interface'
 import {

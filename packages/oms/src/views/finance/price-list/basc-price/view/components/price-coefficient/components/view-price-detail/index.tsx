@@ -4,7 +4,7 @@ import HeaderForm from '@/components/header-form'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Table } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { useEffect } from '@shared/deps/react'
 
 interface IProps {

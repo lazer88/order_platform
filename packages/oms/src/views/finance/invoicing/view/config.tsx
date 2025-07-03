@@ -10,7 +10,7 @@ import { Schema } from '@/components/form-render'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
 import { dayjs } from '@shared/deps'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { getOnePlusTaxRate } from '@/utils/finance'
 
 const { colorPrimary, colorSuccess, colorWarning, colorError } = themeConfigToken

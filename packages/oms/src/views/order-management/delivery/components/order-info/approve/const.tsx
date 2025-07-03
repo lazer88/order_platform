@@ -6,7 +6,7 @@ import { UpOutlined } from '@ant-design/icons'
 import { NavigateFunction, useNavigate } from 'react-router-dom'
 import { showStringByLength, toPrice } from '@/utils'
 import OverLine from '@/components/overLine'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import { ORDER_PERMISSION_URL } from '../../const'
 import themeConfigToken from '@/const/theme-config-token'
 export type FormDatasColumns = {

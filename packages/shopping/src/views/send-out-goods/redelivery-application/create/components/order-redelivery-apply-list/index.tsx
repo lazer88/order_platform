@@ -8,7 +8,7 @@ import { DELIVERY_TYPE } from '../receive-info-select/modal/config'
 import { DependentContext } from './config'
 import sortProperties from 'form-render/es/models/sortProperties'
 import style from './style.module.scss'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const { rootPath, fields, schema, renderCore, addItem, removeItem } = props

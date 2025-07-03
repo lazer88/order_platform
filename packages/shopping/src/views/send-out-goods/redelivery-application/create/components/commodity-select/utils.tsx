@@ -4,7 +4,7 @@ import { BaseType } from 'antd/lib/typography/Base'
 import { dict } from './modal/config'
 import React from '@shared/deps/react'
 import Template from '@/components/template'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 interface ColumnsHandlerProps {
 	Actions: React.FC<Partial<Columns>>

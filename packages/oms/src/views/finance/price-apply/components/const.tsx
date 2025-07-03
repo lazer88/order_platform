@@ -3,7 +3,7 @@ import { Schema } from '@shared/deps/form-render'
 import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import { dayjs } from '@shared/deps'
 import OverLine from '@/components/overLine'
-import _, { isBoolean, isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 import modules from './const.module.scss'
 import { DataType, excelRoundType, Item, TabColumnsProps, todoTaskType } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
@@ -1234,7 +1234,7 @@ const getCol = ({
 			width: 100,
 			dataIndex: 'isCustomizable',
 			render: (text: boolean, record: any) => {
-				const showCustomize = isBoolean(record?.isCustomizable) || isBoolean(record?.customization) || isBoolean(record?.isCustomize) || isNumber(record?.isCustomize)
+				const showCustomize = _.isBoolean(record?.isCustomizable) || _.isBoolean(record?.customization) || _.isBoolean(record?.isCustomize) || _.isNumber(record?.isCustomize)
 				const customize = record?.isCustomizable || record?.customization || record?.isCustomize
 				return showCustomize ? customize ? '定制' : '非定制' : '--'
 			}

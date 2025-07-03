@@ -12,7 +12,7 @@ import { projectProgessDict } from '@/views/consult/technical/config'
 import { Item as Columns } from '@/views/consult/consult-order/futures/detail/pricingReplies/interface'
 import { REG_EXP } from '@/const'
 import { DataNode } from 'antd/lib/tree'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 const dict = await DictHandler(
 	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type',
 	{

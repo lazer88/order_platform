@@ -7,7 +7,6 @@ import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '
 import { REG_EXP } from '@/const'
 import { TModelOrlData } from '../../consult-order/futures/detail/interface'
 import { SetState } from 'ahooks/lib/useSetState'
-import { debounce } from 'lodash'
 
 interface Props {
 	path: string | (string | number)[]

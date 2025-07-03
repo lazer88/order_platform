@@ -20,7 +20,7 @@ import { OptionType } from './address/interface'
 import { getMultiplePlacesUnloadWhiteLists } from '@/api/send-out-goods/redelivery-application'
 import Template from '@/components/template'
 import Address from './address'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 
 const { SMALL_WAREHOUSE, CONSTRUCTION_SITEADDRESS, SELF_PICKUP } = DELIVERY_TYPE ?? {}
 

@@ -4,7 +4,7 @@ import {
 	getRedeliveryApplicationInfoById,
 	getVehicleModelSpecificationInfo
 } from '@/api/send-out-goods/redelivery-application'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import React from '@shared/deps/react'
 
 const getSelfPickupFile = (value?: string) => {

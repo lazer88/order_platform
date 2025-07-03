@@ -12,7 +12,7 @@ import {
 } from './utils'
 import { getListById, setImportText, setUploadFile } from '@/api/commodity/batch'
 // import { failCommodityColumns } from './config'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { Countdown, Results } from '../../interface'
 
 interface Props {

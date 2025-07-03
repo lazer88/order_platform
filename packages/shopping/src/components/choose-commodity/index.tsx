@@ -8,7 +8,7 @@ import NumberControl from '../number-control'
 import { monthPlanOrderSplit, listCommodities4MonthPlanDelivery } from '@/api/monthly'
 import { useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import { dayjs } from '@shared/deps'
 
 interface Props {

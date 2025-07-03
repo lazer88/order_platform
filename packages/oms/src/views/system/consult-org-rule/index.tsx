@@ -19,7 +19,7 @@ import {
 	saveConsultSeriesMaintenance
 } from '@/api/system/consult-config'
 import { getAuthOrgTree } from '@/api/auth-management'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import { FormDetail } from '@/views/auth-management/common-components/form-detail'
 import AuthWrapper from '@/components/auth-wrapper'
 import { PlusOutlined } from '@/assets/images/icons'

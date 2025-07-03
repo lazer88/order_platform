@@ -15,7 +15,7 @@ import store from '@/store'
 import { OptionType } from '@/store/features/counter'
 import { getFourLevelAddress } from '@/api/request'
 import style from '../index.module.scss'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 type IProps = {
 	drawerObj: TDrawer
 	setDrawerObj: any

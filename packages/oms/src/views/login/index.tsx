@@ -17,7 +17,7 @@ import {
 } from './config'
 import modules from './index.module.scss'
 import drawWatermark from '@/utils/watermark'
-import { _ as lodash } from '@shared/deps'
+import lodash from '@shared/deps/lodash'
 import FirstLogin from './components/first-login'
 import ForgetPassword from './components/forget-password'
 import PasswordLogin from './components/password-login'

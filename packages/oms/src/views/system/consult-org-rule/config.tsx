@@ -5,8 +5,6 @@ import { ChangeEvent, ReactChild, ReactFragment, ReactPortal } from '@shared/dep
 import { Columns } from './interface'
 import { DictHandler, getDictInfo } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
-import { isNumber } from 'import { _ as lodash } from '@shared/deps'
-import Template from '@/components/template'
 import { dayjs } from '@shared/deps'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ObjectMapStructure } from '@/utils/dict.handler'

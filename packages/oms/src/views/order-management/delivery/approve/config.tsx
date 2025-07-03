@@ -7,7 +7,7 @@ import { Button, Col, Divider, Form, Input, Popover, Row, Spin, Tooltip, Typogra
 import { Schema } from '@/components/form-render'
 import { erpSingleStock, getOrderInfoConsigneeDesensitizationInfo, getscheduling, omsSingleStock, singleStockAndSchedule } from "@/api/order-mangement/delivery"
 import OverLine from "@/components/overLine"
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import dayjs from "dayjs"
 
 export interface DataType {

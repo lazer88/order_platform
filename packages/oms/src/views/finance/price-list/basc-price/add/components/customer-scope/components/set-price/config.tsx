@@ -1,6 +1,6 @@
 import { Form, Input, InputNumber, Popover, Switch } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import { ISetPriceData } from '../../interface'
 
 export const getSetPriceColumns = (setPriceData: ISetPriceData[]) => {

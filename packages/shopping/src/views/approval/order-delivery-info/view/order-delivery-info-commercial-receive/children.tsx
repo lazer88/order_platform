@@ -8,7 +8,7 @@ import { dayjs } from '@shared/deps'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'
-import { isNumber } from 'import { _ as lodash } from '@shared/deps'
+import { isNumber } from '@shared/deps/lodash'
 import {
 	DataType,
 	InfoType,

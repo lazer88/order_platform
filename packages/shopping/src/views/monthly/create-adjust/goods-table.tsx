@@ -7,7 +7,7 @@ import NumberControl from '@/components/number-control'
 import { newCommodityPage } from '@/api/monthly'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 import { dayjs } from '@shared/deps'
 
 interface Props {

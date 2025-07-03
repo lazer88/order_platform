@@ -7,7 +7,7 @@ import { toPrice } from '@/utils/common'
 import { Schema } from '@/components/form-render'
 import { dict } from '../create/components/commodity-select/config'
 import { dayjs } from '@shared/deps'
-import { _ } from '@shared/deps'
+import _ from '@shared/deps/lodash'
 import React from '@shared/deps/react'
 import { getOnePlusTaxRate } from '@/utils/finance'
 

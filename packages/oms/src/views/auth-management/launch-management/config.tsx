@@ -5,7 +5,6 @@ import { Button, Popover, Space, Typography, message } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import OverLine from '@/components/overLine'
 import { dayjs } from '@shared/deps'
-import { isNumber } from 'lodash'
 const { Text, Link } = Typography
 
 export type columns = {
