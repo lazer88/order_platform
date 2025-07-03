@@ -7,7 +7,7 @@ import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { customCheck } from '@/api/detail'
-import { addCartBesidesCart, addCartMultiBesidesCart } from '@/api/shopping-cart'
+import { addCartBesidesCart, addCartMultiBesidesCart, getCateNum } from '@/api/shopping-cart'
 import { showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
 import NoSrc from '@/assets/images/no-src.svg'
@@ -21,6 +21,8 @@ import { BUSINESS_CLASSIFICATION, IGoodsSpecificationListItem } from '@/interfac
 import { PRODUCTION_CODE_STATUS } from './config'
 import { FormSpecPriceWrapper } from '../form-item-spec-price-wrapper'
 import { LinkPrecise } from '@/router'
+import { useDispatch } from 'react-redux'
+import { setShoppingCartNum } from '@/store/features/counter'
 
 export interface DataType {
 	key?: React.Key
@@ -84,6 +86,7 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		setSelectedRowKeys(newSelectedRowKeys)
 		setTotal()
 	}
+    const dispatch = useDispatch()
 	const rowSelection: TableRowSelection<DataType> = {
 		selectedRowKeys,
 		checkStrictly: false,
@@ -136,11 +139,17 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 			}
 		}
 	}
+	const getCarNum = useMemoizedFn(() => {
+		getCateNum().then((res: { data: any }) => {
+			dispatch(setShoppingCartNum(res.data.total))
+		})
+	})
 	const addCart = async (item: formItem) => {
 		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1 }))
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
+            getCarNum()
 		} else {
 			message.error(res.data.failWarning)
 		}
@@ -156,6 +165,7 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
+            getCarNum()
 			setResultData(null)
 		} else {
 			setResultData({
