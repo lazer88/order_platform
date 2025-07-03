@@ -5,7 +5,7 @@ import { ChangeEvent, ReactChild, ReactFragment, ReactPortal } from '@shared/dep
 import { Columns } from './interface'
 import { DictHandler, getDictInfo } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { FormDatasColumns } from '@/views/auth-management/common-components/form-detail'

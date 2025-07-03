@@ -1,6 +1,6 @@
 import { Table, TableColumnProps, Tooltip } from '@shared/deps/antd'
 import { IListConfigListItem, IOrderDeliveryReplyRecordListItem } from '../../interface'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import Description from '../description'
 import { secondaryConsultFormConfig } from '../../second.config'
 import Template from '@/components/template'

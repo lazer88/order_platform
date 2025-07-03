@@ -8,7 +8,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import { useLocation, useNavigate } from 'react-router-dom'
 import store, { StoreState } from '@/store'
 import { downloadFailRecord, downloadFile, getCurrentOrgProductLine, getLineValue, getReceiverCompanyName, getSuccessData, getSuperiorChannelOutletsRootOrgInfo, importFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useSelector } from 'react-redux'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 

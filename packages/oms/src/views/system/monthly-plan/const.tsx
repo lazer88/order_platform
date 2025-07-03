@@ -2,7 +2,7 @@ import { Space } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 export type OptionType = {
 	label: string

@@ -21,7 +21,7 @@ import {
 	getContractSignCustomerTypeList,
 	updateConfirmPaymentApply
 } from '@/api/finance/confirm-payment'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import cls from 'classnames'
 interface IProps {
 	open: boolean

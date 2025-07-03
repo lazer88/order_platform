@@ -13,7 +13,7 @@ import {
 	getDownloadTrackDownProgress
 } from '@/api/send-out-goods/shipment-tracking'
 import { message } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)

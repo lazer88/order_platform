@@ -9,7 +9,7 @@ import modules from './index.module.scss'
 import { ConsultData, IOpptyPermissionKeyRes, THistoryColumns, TProductColumns } from './interface'
 import { FormDetail } from '@/views/auth-management/common-components/form-detail'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getProjectColumns, goodsColumns } from '../detail/config'
 import {
 	getConsultColumns,

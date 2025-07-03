@@ -1,6 +1,6 @@
 import React, { useState } from '@shared/deps/react'
 import { DatePicker, message, RangePickerProps } from '@shared/deps/antd'
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
+import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
 import { useDebounceFn } from '@shared/deps/ahooks'
 
 interface FCP extends Omit<RangePickerProps, 'value' | 'onChange'> {

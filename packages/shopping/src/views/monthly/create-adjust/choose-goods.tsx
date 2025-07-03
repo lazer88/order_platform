@@ -8,7 +8,7 @@ import HeadForm from '@/components/header-form'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import NumberControl from '@/components/number-control'
 import { adjustCommodityPage, newCommodityPage } from '@/api/monthly'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import lodash, { isNull } from '@shared/deps/lodash'
 
 interface props {

@@ -3,7 +3,7 @@ import { Timeline } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import recordIcon from '@/assets/images/icons/recordIcon.png'
 import modules from './record.module.scss'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 type props = {
 	trendData: any

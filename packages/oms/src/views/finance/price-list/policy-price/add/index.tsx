@@ -5,7 +5,7 @@ import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } 
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import ScrollBar from 'react-custom-scrollbars'

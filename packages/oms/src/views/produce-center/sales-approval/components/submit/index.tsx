@@ -12,7 +12,7 @@ import { useLocation } from 'react-router-dom'
 import { DetailInfo } from '../../detail/interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { SetState } from 'ahooks/lib/useSetState'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 type Props = {
     submitOpen: { open: boolean, id: number, orderType: number, isEdit: boolean }
     setSubmitOpen: SetState<{

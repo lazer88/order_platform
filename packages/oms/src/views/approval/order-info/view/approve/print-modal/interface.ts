@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 export interface MergeInfo {
 	[key: string]: {
 		rowSpan: number

@@ -9,7 +9,7 @@ import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })

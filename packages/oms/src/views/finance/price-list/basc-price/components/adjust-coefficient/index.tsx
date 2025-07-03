@@ -4,7 +4,7 @@ import styles from './styles.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { dict, PRICE_TYPE_ENUM } from '../../../config'
 import { useEffect, useState } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import {
 	adjustBasic,
 	adjustPrice,

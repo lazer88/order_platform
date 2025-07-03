@@ -1,6 +1,6 @@
 import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from "antd"
 import SearchCode from "./components/search-code"
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { debounce } from "lodash"
 import Template from "@/components/template"
 import Decimal from "decimal.js"

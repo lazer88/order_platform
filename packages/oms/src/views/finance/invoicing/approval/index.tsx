@@ -22,7 +22,7 @@ import {
 	schema
 } from '../view/config'
 import refundAdjustmentInfo from '../view/refund-adjustment-info'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const aref = useRef<ACP>(null)

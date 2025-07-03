@@ -7,7 +7,7 @@ import { Popover } from '@shared/deps/antd'
 import { isNumber }  from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
 import Template from '@/components/template'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const order_warehouse_info = await DictHandler('order_warehouse_info')
 

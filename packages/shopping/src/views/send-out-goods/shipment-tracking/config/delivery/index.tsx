@@ -7,7 +7,7 @@ import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
 import { Typography } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const properties: Record<string, SchemaBase> = {
 	orderCodeLike: {

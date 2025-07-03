@@ -11,7 +11,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
 import { CounterState } from '@/store'
 import { useSelector } from 'react-redux'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { colorConf, formInputList } from './config'
 import {

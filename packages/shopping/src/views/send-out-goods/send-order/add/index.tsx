@@ -17,7 +17,7 @@ import {
 	getSelectedExternalWarehouseCommodityListForEditEcho,
 	updateDeliver
 } from '@/api/send-out-goods/send-order/add'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'

@@ -15,7 +15,7 @@ import { financeInvoiceApplicationInvoiceStatusColorMap, financeInvoiceApplicati
 import { ACTION } from '../interface'
 import Download from './download'
 import refundAdjustmentInfo from './refund-adjustment-info'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const { state: HistoryState } = useLocation() as Locations

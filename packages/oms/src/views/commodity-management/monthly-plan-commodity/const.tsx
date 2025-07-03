@@ -2,7 +2,7 @@ import { Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 
 export interface DataType {

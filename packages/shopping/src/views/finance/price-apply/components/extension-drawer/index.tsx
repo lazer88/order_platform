@@ -19,7 +19,7 @@ import {
 import OperateModal from '../operate-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileCustomName, ModalTypeEnum } from '../const'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/components/inline-upload'

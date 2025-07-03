@@ -1,7 +1,7 @@
 import React, { useState } from '@shared/deps/react'
 import { DatePicker } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
+import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
 import { useDebounceFn } from '@shared/deps/ahooks'
 
 interface FCP {

@@ -2,7 +2,7 @@ import { useMemo, useRef } from '@shared/deps/react'
 import { Button, Dropdown, Typography, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import lodash from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import {
 	DownloadFunction,

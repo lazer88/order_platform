@@ -1,6 +1,6 @@
 import { getUploadTemplate } from '@/api/home/quick'
 import { AppointPriceResult, Countdown, RepeatRowKeys, Results } from './interface'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { message } from '@shared/deps/antd'
 import { Columns } from '../commodity-tabs/interface'
 import { dict } from './config'

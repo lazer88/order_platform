@@ -10,7 +10,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { ExpandedDataType } from '../deliver-detail'
 import { TypeDeliveryType } from '@/views/send-out-goods/send-order/add/components/delivery-info/interface'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 type Props = {
 	dict: any
 	// setEditDeliveryOpen:any

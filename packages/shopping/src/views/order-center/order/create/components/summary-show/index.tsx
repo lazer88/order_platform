@@ -6,7 +6,7 @@ import { disabledDate } from '../../handle'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { TProduct } from '../../interface'
 import { toPrice } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 const Index: React.FC<WidgetProps> = props => {
 	let { addons, productLine, state, detail, linkInfo } = props ?? {}
 	// console.log(props)

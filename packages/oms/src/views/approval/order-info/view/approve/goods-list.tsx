@@ -2,7 +2,7 @@ import { Table, Descriptions, Button, Modal, Form, Select, DatePicker, message, 
 import { useEffect, useMemo, useState, useImperativeHandle, forwardRef } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import CustomerAdd from '@/components/customer-add'
 import { useBoolean } from '@/hooks'
 import { downloadFileFromStream, getDictInfo } from '@/utils'

@@ -11,7 +11,7 @@ import {
 	getPriceListCommodity,
 	getPriceScope
 } from '@/api/finance/price-list'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import TitleBar from '@/components/title-bar'
 import { getAdjustCustomerColumns } from './config'
 import ChooseCustomer from '../../../components/choose-customer'

@@ -3,7 +3,7 @@ import { PlusCircleOutlined } from '@ant-design/icons'
 import { getDictInfo } from '@/utils'
 import SearchCode from './search-code'
 import { useEffect, useState } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getMaterialFailData, getMaterialImportFileTemplate, getMaterialImportSuccessData, uploadMaterialImportFile } from '@/api/consult/price'
 import ImportModal from '@/components/import-modal'
 interface ExpandedDataType {

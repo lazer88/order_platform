@@ -1,7 +1,7 @@
 import { Descriptions, Form, Space, Table, Tooltip } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromUrl, getDictInfo,  showFileStringByLength, showStringByLength } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import SensitiveData from './sensitive-data'

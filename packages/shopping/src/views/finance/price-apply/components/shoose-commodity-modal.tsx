@@ -13,7 +13,7 @@ import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons'
 import { modalDataType, PAItem } from './interface'
 import { useLocation } from 'react-router-dom'
 import { MainContext } from '@/components/layouts'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 type props = {
 	setChooseVisible: Function

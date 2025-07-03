@@ -5,7 +5,7 @@ import { getDictInfo } from '@/utils'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { CateNode, State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getCategoryTreeWithinUserProductLinePermissions } from '@/api/finance/price-apply'
 import {
 	pageList,

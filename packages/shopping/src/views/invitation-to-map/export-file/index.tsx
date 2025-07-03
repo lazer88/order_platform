@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from '@shared/deps/react'
 import { Button, message, Space } from '@shared/deps/antd'
 import { exportSummitFile, exportSummitFile618 } from '@/api/invitation-to-map'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useDebounceFn } from '@shared/deps/ahooks'
 
 enum PRIZE_TYPE {

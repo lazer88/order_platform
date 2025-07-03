@@ -2,7 +2,7 @@ import { ColumnsType } from 'antd/es/table'
 import { ACP, Columns } from './interface'
 import { Popover } from '@shared/deps/antd'
 import { createContext } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import FileShow from '@/components/file-show'
 import themeConfigToken from '@/const/theme-config-token'
 

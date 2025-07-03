@@ -9,7 +9,7 @@ import Descriptions from '@/components/descriptions'
 import Approval, { FCP as AFCP, AContext } from '@/components/approval'
 import ReactBus from '@/utils/react-bus'
 import modules from './style.module.scss'
-import dayjs, { ConfigType } from 'dayjs'
+import dayjs, { ConfigType } from '@shared/deps/dayjs'
 import { SetState } from '@shared/deps/ahooks'
 
 const Children: React.FC<{ setApprovalProps: SetState<AFCP> }> = props => {

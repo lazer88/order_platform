@@ -13,7 +13,7 @@ import { State } from './interface'
 import useCountDown from '@/hooks/use-count-down'
 import * as delivery from './compoents/delivery'
 import * as carArrangement from './compoents/car-arrangement'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const tabsRef = useRef<TableRefProps>(null)

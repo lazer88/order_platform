@@ -5,7 +5,7 @@ import { FCP } from './interface'
 import { columns, dict, refundAdjustmentStatusColorMap, transactionBillStatusColorMap } from './config'
 import TableConfig from '@/components/table-config'
 import style from './style.module.scss'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import cx from 'classnames'
 
 const Index: React.FC<Partial<FCP>> = props => {

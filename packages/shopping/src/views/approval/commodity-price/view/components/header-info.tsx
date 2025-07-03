@@ -1,6 +1,6 @@
 import modules from './header-info.module.scss'
 import OverLine from '@/components/overLine'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { dict, PRICE_TYPE_NAME } from '../config'
 import { showStringByLength } from '@/utils/common'
 

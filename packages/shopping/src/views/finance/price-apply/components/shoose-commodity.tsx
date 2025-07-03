@@ -26,7 +26,7 @@ import { todoTaskType } from '@/views/approval/finance-price-application/view/in
 import PriceUploadModal from './price-upload-modal'
 import TableConfig from '@/components/table-config'
 // import UploadApproval from './upload-approval'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import ColumnRender from './column-render'
 import UploadApproval from './upload-approval'
 

@@ -15,7 +15,7 @@ import { dict } from '../config'
 import { financeInvoiceApplicationInvoiceStatusColorMap, financeInvoiceApplicationStatusColorMap } from './config'
 import { ACTION } from '../interface'
 import Download from './download'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 interface FCP {
 	status: 'view' | 'approval'

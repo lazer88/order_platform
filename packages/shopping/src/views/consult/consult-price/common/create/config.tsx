@@ -4,7 +4,7 @@ import { FormInstance, Schema } from '@/components/form-render'
 import SelectInput from './components/product-type'
 import Template from '@/components/template'
 import SearchCode from '../approval/components/search-code'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import Decimal from 'decimal.js'
 import { debounce } from '@shared/deps/lodash'
 

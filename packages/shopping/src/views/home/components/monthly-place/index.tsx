@@ -11,7 +11,7 @@ import {
 	monthPlanSplit,
 	monthPlanSubmitCheck
 } from '@/api/home'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useNavigate } from 'react-router-dom'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'

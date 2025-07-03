@@ -9,7 +9,7 @@ import { monthPlanOrderSplit, listCommodities4MonthPlanDelivery } from '@/api/mo
 import { useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
 import lodash from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 interface Props {
 	title: string

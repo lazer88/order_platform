@@ -3,7 +3,7 @@ import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import { CN_BOOLEAN } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { toPrice } from '@/utils'
 import { ColumnsType } from '@shared/deps/antd'
 

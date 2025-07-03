@@ -9,7 +9,7 @@ import { editDeliveryInfo } from '@/api/send-out-goods/send-order'
 import { useSetState } from '@shared/deps/ahooks'
 import { ConfirmProps } from '@/components/confirm-modal'
 import ComModal from '@/components/confirm-modal'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils/common'
 

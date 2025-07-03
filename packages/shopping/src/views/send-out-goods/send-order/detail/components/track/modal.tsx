@@ -7,7 +7,7 @@ import van from '@/assets/images/icons/van.png'
 import Table from './table'
 import modules from './index.module.scss'
 import { getCurrentPosition, getDeliveryPath } from '@/api/send-out-goods/send-order'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 type TrackItem = {
 	address: string
 	longitude: number

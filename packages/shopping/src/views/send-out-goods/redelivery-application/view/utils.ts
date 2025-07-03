@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { Result } from '../update/interface'
 import {
 	getPaymentProofInfo,

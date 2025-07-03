@@ -1,7 +1,7 @@
 import { Form, Input, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import _ from '@shared/deps/lodash'
 import modules from './const.module.scss'

@@ -6,7 +6,7 @@ import { State } from './interface'
 import Approval, { ACP } from '@/components/approval'
 import style from './style.module.scss'
 import { ReactBus } from '@/utils'
-import dayjs, { ConfigType } from 'dayjs'
+import dayjs, { ConfigType } from '@shared/deps/dayjs'
 import Descriptions from '@/components/descriptions'
 import { LIMIT_TITLE, limitApproval, schema } from './config'
 

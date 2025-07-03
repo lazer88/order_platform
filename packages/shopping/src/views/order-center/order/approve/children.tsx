@@ -16,7 +16,7 @@ import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import { getOrderList, orderApproveDetail, queryTaskFormFieldPermission } from '@/api/order'
 import { useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 interface Item {
 	id: number

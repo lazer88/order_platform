@@ -11,7 +11,7 @@ import { NO_STANDARD_SALES_APPROVAL_PERMISSION, productionScheduleStatusColor, S
 import { DetailInfo, MainData, StockInfo, TechnologyInfo } from './interface'
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import SingleSubmit from '../components/single-submit'

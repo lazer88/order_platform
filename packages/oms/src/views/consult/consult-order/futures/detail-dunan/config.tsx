@@ -5,7 +5,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
 import { downloadFileFromUrl } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {
 	const columns: ColumnsType<THistoryColumns> = [

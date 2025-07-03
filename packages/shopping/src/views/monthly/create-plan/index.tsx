@@ -21,7 +21,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import ChooseModal from '@/components/choose-modal'
 import { commoditySearchPageList } from '@/api/purchase-list'
 import { getMallMonthPlanPrompt } from '@/api/home'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 type DataType = {
 	commodityId: number

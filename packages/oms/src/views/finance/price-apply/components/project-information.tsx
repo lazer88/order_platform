@@ -3,7 +3,7 @@ import { showStringByLength } from '@/utils'
 import { useEffect } from '@shared/deps/react'
 import { Descriptions, Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 	const { state } = useLocation()

@@ -4,7 +4,7 @@ import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, Input, Radio, TreeSelect } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { financeFileDownLoad, getDeptOrgTree } from "@/api/finance/price-apply";
 import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'

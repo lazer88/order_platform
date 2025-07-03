@@ -7,7 +7,7 @@ import { getDictDetails } from '@/utils/common'
 import TitleBar from '@/components/title-bar'
 import { PlusOutlined } from '@/assets/images/icons'
 import { getOrderStatusColor } from '../../const'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { pageListForOrder } from '@/api/order/detail'
 import TableConfig from '@/components/table-config'
 

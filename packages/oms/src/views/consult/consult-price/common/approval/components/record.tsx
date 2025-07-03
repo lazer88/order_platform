@@ -1,4 +1,4 @@
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import modules from './record.module.scss'
 import { useEffect, useState } from '@shared/deps/react'
 import _ from '@shared/deps/lodash'

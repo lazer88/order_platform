@@ -3,7 +3,7 @@ import { Timeline } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import timeline from '@/assets/images/icons/timeline.png'
 import modules from './record.module.scss'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { listOrderInfoTrajectory } from '@/api/order-management/order/order-detail'
 
 type props = {

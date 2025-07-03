@@ -15,7 +15,7 @@ import styles from './index.module.scss'
 import { ColumnsType } from '@shared/deps/antd'
 import { supportingColumns } from '../../detail/stock-detail/config'
 import noData from '@/components/no-data'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 type Props = {
     orderType: number
     openData: { open: boolean, id: number, isEdit: boolean, deliveryTime: number }

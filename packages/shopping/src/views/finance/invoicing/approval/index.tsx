@@ -22,7 +22,7 @@ import {
 	financeInvoiceApplicationStatusColorMap,
 	schema
 } from '../view/config'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const aref = useRef<ACP>(null)

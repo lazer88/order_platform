@@ -6,7 +6,7 @@ import { FormDatasColumns } from '@/views/order-center/order/detail/components/c
 import { Form } from '@shared/deps/antd'
 import { RangePickerProps } from 'antd/lib/date-picker'
 import { isNull } from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 export const baseColumns: FormDatasColumns = [
 	{
 		value: 'create_user',

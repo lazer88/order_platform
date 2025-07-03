@@ -5,7 +5,7 @@ import modules from './order.module.scss'
 import { getPaymentRecord } from '@/api/order/detail'
 import NoData from '@/components/no-data'
 import { getDictDetails } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 type Props = {
 	id: number

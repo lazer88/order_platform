@@ -8,7 +8,7 @@ import { newCommodityPage } from '@/api/monthly'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
 import lodash from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 interface Props {
 	title: string

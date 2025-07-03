@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Button, Image, Table, Space, Popover, Modal, message, Typography, Dropdown, Descriptions } from '@shared/deps/antd'
 import modules from './components/create.module.scss'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'

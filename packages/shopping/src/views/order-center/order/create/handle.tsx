@@ -6,7 +6,7 @@ import {
 } from '@/api/order'
 import { productColumns, TDeliveryType, TInfoVO, TOrderState, TProduct, TState, TSubmitData } from './interface'
 import { FormInstance } from '@/components/form-render'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { RangePickerProps } from 'antd/lib/date-picker'
 import { getCustomList } from '@/api/shopping-cart'
 import { getOpptyAddressList } from '@/api/order/detail'

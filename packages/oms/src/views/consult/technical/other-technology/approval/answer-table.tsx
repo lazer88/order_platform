@@ -3,7 +3,7 @@ import { Table } from '@shared/deps/antd'
 import { useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { showStringByLength } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getApproveList } from '@/api/order-management/order/approve'
 
 type Data = {

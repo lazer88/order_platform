@@ -1,7 +1,7 @@
 import { Form, Input, InputNumber, message, Select, Space, Table, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import modules from './const.module.scss'

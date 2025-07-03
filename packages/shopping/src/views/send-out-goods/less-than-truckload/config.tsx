@@ -15,7 +15,7 @@ import { DELIVERY_TYPE } from '../redelivery-application/create/components/recei
 import { TableContext } from '@/components/table-render'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import React, { useContext } from '@shared/deps/react'
 import { setApplicationDelete } from '@/api/send-out-goods/redelivery-application'
 import { setApplicationCancel } from '@/api/send-out-goods/less-than-truckload'

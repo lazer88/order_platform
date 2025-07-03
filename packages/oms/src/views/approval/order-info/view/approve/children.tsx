@@ -14,7 +14,7 @@ import { AContext } from '@/components/approval'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { setUserTaskComplete } from '@/api/approval'
 import { PContextProps } from './interface'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import PrintModal from './print-modal'
 
 interface Item {

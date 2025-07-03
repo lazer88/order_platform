@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { CommodityInfo, ErpDTO, PayPriceDifferenceInfo, Result, Values } from './interface'
 import {
 	getPaymentProofInfo,

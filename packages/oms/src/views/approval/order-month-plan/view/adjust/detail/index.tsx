@@ -13,7 +13,7 @@ import {
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { completeTask, getTodoTask } from '@/api/order-mangement/delivery'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { adjustDetail, downLoadFile, viewCommodityPage } from '@/api/order-management/monthly'
 import { getAdjustStatusColor } from '@/views/order-management/monthly/const'
 import TitleBar from '@/components/title-bar'

@@ -9,7 +9,7 @@ import {
 	getOrderTrackingTableInfo,
 	getTrackDownProgressByKey
 } from '@/api/order/order-tracking'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import _ from '@shared/deps/lodash'
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
 

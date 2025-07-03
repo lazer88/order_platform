@@ -16,7 +16,7 @@ import NumberControl from '@/components/number-control'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getOppColumns } from '../adjust/detail/const'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 

@@ -4,7 +4,7 @@ import { Descriptions, Table, Button, message, Modal, Tooltip, Spin } from '@sha
 import { DownloadOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'

@@ -1,6 +1,6 @@
 import React, { useRef, useMemo } from '@shared/deps/react'
 import { Space, Tooltip } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useSetState } from '@shared/deps/ahooks'
 import { getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
 import type { ColumnsType } from 'antd/es/table'

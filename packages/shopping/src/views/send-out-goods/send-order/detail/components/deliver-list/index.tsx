@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import TitleBar from '@/components/title-bar'
 // import { roleList } from '@/api/system/product-line'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 type Data = {
 	loading: boolean

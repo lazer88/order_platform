@@ -8,7 +8,7 @@ import { Button, Divider, message, PaginationProps, Space, Table } from '@shared
 import { useLocation, useNavigate } from 'react-router-dom'
 import { delOrderCancelById, getCancelOrderList } from '@/api/cancel-order'
 import { getBtnJurisdiction } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import TableConfig from '@/components/table-config'
 type LocationState = {
 	formData: FormData

@@ -4,7 +4,7 @@ import { Tooltip, Row, Col, Statistic, Space, Tag } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import modules from './head.module.scss'
 import { getDictInfo, hideNumber, showStringByLength, toPrice } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { getOrderStatusColor } from '@/views/order-management/order/const'
 

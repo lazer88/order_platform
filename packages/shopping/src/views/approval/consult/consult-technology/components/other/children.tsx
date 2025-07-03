@@ -4,7 +4,7 @@ import modules from './index.module.scss'
 import useCategoryOptions, { answerColumns, consultColumns, findLastLevel, IOpptyPermissionKeyRes, opptyColumns, productColumns, replySchema } from './config'
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import  { SetState } from '@shared/deps/ahooks'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
 import { Button, Space, message } from '@shared/deps/antd'

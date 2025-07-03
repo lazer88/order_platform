@@ -11,7 +11,7 @@ import {
 	getDeliveryInfoTrajectory,
 	getRefundSupplementInfoByBusinessId
 } from '@/api/order-mangement/delivery'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import NoData from '@/components/no-data'
 import NoPermission from '@/components/no-permission'
 import Head from '../components/head'

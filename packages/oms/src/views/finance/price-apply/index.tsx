@@ -2,7 +2,7 @@ import { ModalTypeEnum } from './components/const'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {

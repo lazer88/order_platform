@@ -4,7 +4,7 @@ import { Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { StatusColorConfig } from './common/create/config'
 import { getDictDetails, showStringByLength } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@shared/deps/form-render'
 const dict = await getDictDetails('consult_order_price_status')
 

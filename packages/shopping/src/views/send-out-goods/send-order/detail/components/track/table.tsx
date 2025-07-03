@@ -8,7 +8,7 @@ import modules from './index.module.scss'
 import NoData from '@/components/no-data'
 import { ColumnsType } from '@shared/deps/antd'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { on } from 'stream'
 
 type TTable = {

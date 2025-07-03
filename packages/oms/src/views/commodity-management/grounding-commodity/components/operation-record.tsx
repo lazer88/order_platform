@@ -4,7 +4,7 @@ import {
     Button
 } from '@shared/deps/antd'
 import Drawer from '@/components/drawer'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getOperationRecords } from '@/api/commodity-management'
 
 interface Item {

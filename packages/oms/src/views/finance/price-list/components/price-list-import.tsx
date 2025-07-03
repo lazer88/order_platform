@@ -11,7 +11,7 @@ import store from '@/store'
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
 import { CommodityItem, IImportInfo, IWholeData } from '../interface'
 import { downloadFileFromStream } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useNavigate } from 'react-router-dom'
 
 interface IProps {

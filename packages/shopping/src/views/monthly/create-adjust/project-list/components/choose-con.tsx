@@ -5,7 +5,7 @@ import { showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
 import ChooseModal from '@/components/choose-modal'
 import { useBoolean } from '@/hooks'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getContract } from '@/api/monthly'
 import { BaseSelectRef } from 'rc-select'
 

@@ -3,7 +3,7 @@ import { IFormConfigItem, IListConfigItem, IListConfigListItem } from './interfa
 import { Popconfirm, Space, TableColumnProps, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultFobListItem } from '@/interface/consult-order'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { DefaultOptionType } from 'antd/lib/select'
 import { optionsToMap } from './util'
 import FileShow from '@/components/file-show'

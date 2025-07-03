@@ -16,7 +16,7 @@ import { columns, formInputList } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Columns, PageState, Params } from './interface'
 import { pagination } from '@/const'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getBtnJurisdiction } from '@/utils/common'
 import useCountDown from '@/hooks/use-count-down'
 

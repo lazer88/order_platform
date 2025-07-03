@@ -15,7 +15,7 @@ import { issuanceStatusColor } from '../produceTask/config'
 import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
 import IssueProduceLine from '../components/issue-produce-line'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 interface IHead {
     label: string
     value?: string | number

@@ -5,7 +5,7 @@ import { FormDatas, FormDatasColumns, productColumns, tabColumns } from './appro
 import { useSetState } from '@shared/deps/ahooks'
 import { deliveryInfoDetail } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import modules from '../../index.module.scss'
 import { downloadFileFromUrl } from '@/utils'
 import TableConfig from '@/components/table-config'

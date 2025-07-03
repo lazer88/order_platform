@@ -4,7 +4,7 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import { Columns, ICustomerValue, Params } from './interface'
 import { Popover } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import _ from '@shared/deps/lodash'
 
 const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })

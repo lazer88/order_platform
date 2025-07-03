@@ -1,7 +1,7 @@
 import { Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { CN_RULES_BOOLEAN } from '@/const'
 import { useNavigate } from 'react-router-dom'
 

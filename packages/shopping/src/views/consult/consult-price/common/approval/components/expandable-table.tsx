@@ -3,7 +3,7 @@ import { PlusCircleOutlined } from '@ant-design/icons'
 import { getDictDetails, inputLimitedReg } from '@/utils/common'
 import SearchCode from './search-code'
 import { useState } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import UploadModal from '@/components/import-modal'
 import {
 	uploadMaterialImportFile,

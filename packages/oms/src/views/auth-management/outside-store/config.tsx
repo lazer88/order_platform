@@ -2,7 +2,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
 import { Popover, Space, Switch, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 const { Text, Link } = Typography
 export type Columns = {
 	id: number

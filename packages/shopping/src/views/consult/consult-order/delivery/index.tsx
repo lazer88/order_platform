@@ -29,7 +29,7 @@ import {
 	orderSettleDeliveryConsult
 } from '@/api/consult/order-fob'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import useCategoryOptions from './order-delivery/hooks'
 import { getBtnJurisdiction } from '@/utils/common'
 import { IConsultFobListItem } from '@/interface/consult-order'

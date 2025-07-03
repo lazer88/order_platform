@@ -6,7 +6,7 @@ import { Table, Modal, Button, Space, Badge } from '@shared/deps/antd'
 import type { ColumnsType } from 'antd/es/table'
 import { middleFormList } from '../config'
 import { getDictInfo, showStringByLength } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getMiddlePlatformCategoryTree, getMiddlePlatformCommodityPage } from '@/api/commodity'
 import module from './choose-table.module.scss'
 

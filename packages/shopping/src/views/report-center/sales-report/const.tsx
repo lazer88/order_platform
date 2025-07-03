@@ -1,7 +1,7 @@
 import { Button, Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { toPrice } from '@/utils'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import { showStringByLength } from '@/utils/common'
 

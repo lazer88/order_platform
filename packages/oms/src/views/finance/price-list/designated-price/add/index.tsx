@@ -1,7 +1,7 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { RangePickerProps } from 'antd/lib/date-picker'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import CustomerRange from './components/customer-range'
 import CommodityPrice from './components/commodity-price'

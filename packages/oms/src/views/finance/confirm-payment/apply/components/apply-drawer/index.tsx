@@ -9,7 +9,7 @@ import { Button } from '@shared/deps/antd'
 import Style from './index.module.scss'
 import { getConfirmPaymentDetail } from '@/api/finance/confirm-payment'
 import { applySchema } from '../../config'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 interface IProps {
 	open: boolean

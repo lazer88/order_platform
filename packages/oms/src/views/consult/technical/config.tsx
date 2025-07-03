@@ -5,7 +5,7 @@ import OverLine from '@/components/overLine'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Link } from 'react-router-dom'
 
 type LocationState = {

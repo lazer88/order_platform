@@ -4,7 +4,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { Button, Popover, Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import OverLine from '@/components/overLine'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render/interface'
 const { Text, Link } = Typography
 

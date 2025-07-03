@@ -10,7 +10,7 @@ import {
 	getDownloadBillingKey,
 	getDownloadProgressManager
 } from '@/api/order-management/billing-detail'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getBtnJurisdiction } from '@/utils'
 import useCountDown from '@/hooks/use-count-down'
 import { message, Spin } from '@shared/deps/antd'

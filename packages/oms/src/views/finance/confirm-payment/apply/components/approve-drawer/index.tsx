@@ -5,7 +5,7 @@ import { applySchema } from '../../config'
 import TitleBar from '@/components/title-bar'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 
 const ConfirmPaymentApprovalDrawer: FC<any> = props => {

@@ -7,7 +7,7 @@ import useCategoryOptions, { answerColumns, consultColumns, opptyColumns, produc
 import { ObjectMapStructure, getDictInfo } from "@/utils/dict.handler"
 // import { FormDetail } from "@/views/order-management/order/approve/const"
 import  {useSetState, SetState } from '@shared/deps/ahooks'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
 import { Button, Space, message } from '@shared/deps/antd'

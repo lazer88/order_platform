@@ -9,7 +9,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { Schema } from '@/components/form-render'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import _ from '@shared/deps/lodash'
 import { getOnePlusTaxRate } from '@/utils/finance'
 

@@ -5,7 +5,7 @@ import { Form, FormInstance, Input, Popover, Typography } from '@shared/deps/ant
 import { ICommodityTableItem } from '../../interface'
 import { toPrice } from '@/utils'
 import { ChangeEvent, Key } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 
 /**

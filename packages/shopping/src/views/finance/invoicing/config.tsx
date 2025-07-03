@@ -5,7 +5,7 @@ import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { financeInvoiceApplicationStatusColorMap } from './view/config'
 import themeConfigToken from '@/const/theme-config-token'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
 import { CN_BOOLEAN } from '@/const'
 

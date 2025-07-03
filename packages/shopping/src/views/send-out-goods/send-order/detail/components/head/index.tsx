@@ -36,7 +36,7 @@ import {
 	getDeliveryDetail,
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import store from '@/store'
 import { getDeliveryMethod, getDeliveryPaymentAccountTypeList } from '@/api/send-out-goods/send-order/add'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'

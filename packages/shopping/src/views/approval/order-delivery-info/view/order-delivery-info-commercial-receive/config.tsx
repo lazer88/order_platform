@@ -13,7 +13,7 @@ import {
 import { showFileStringByLength, showStringByLength, toPrice } from '@/utils/common'
 import OverLine from '@/components/overLine'
 import { isNumber } from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 
 export interface DataType {
 	deliveryBatchNum: number

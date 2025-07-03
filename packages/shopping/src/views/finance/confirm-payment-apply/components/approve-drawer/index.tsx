@@ -7,7 +7,7 @@ import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 import { DFCP } from '@/views/approval/components/drawer-map/interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import Style from '../apply-drawer/index.module.scss'
 
 const ConfirmPaymentApprovalDrawer: FC<Partial<DFCP>> = props => {

@@ -12,7 +12,7 @@ import {
 	deliveryApproval,
 	deliveryApprovalStock
 } from '@/api/order-mangement/delivery'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Head from '../components/head'
 import { AContext } from '@/components/approval'

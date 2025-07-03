@@ -3,7 +3,7 @@ import { Button, Tabs, DatePicker, Space, Spin, Modal, Table, message, Tag, Popo
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import NoData from '@/components/no-data'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getOrderCancelRecord } from '@/api/order-management/order/order-detail'

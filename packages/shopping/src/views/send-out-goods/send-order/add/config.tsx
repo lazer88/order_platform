@@ -1,6 +1,6 @@
 import { getDictDetails, showStringByLength, toPrice } from '@/utils/common'
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { RangePickerProps } from 'antd/lib/date-picker'
 import { ICommodityInfo, ICommodityTableItem } from './interface'
 import { Descriptions, Form, Input, Popover, RadioChangeEvent, Space, Typography } from '@shared/deps/antd'

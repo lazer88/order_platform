@@ -15,7 +15,7 @@ import {
 } from '@shared/deps/antd'
 import { returnFloat, STATUS_COLOR } from '../../config'
 import { useEffect, useState } from '@shared/deps/react'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import TitleBar from '@/components/title-bar'
 import { ColumnsType } from '@shared/deps/antd'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'

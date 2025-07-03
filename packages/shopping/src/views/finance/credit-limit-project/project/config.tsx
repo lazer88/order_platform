@@ -3,7 +3,7 @@ import { Schema } from '@/components/form-render'
 import { toPrice } from '@/utils/common'
 import { Popover, Space, Tooltip, Typography} from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { ApplicationStatusColor, handleStatusColor } from '../../credit-limit/config'
 
 export type LocationState = {

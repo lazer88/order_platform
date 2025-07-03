@@ -34,7 +34,7 @@ import { getFailType } from './detail/const'
 import MyModal, { ModalState } from './components/my-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Progress from '@/views/approval/components/progress'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { checkOrderCancelDirectly } from '@/api/cancel-order'
 import TableConfig from '@/components/table-config'
 

@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { Address, CommodityInfo, OrderRedeliveryApply, Result, Values } from './interface'
 import {
 	getRedeliveryApplicationInfoById,

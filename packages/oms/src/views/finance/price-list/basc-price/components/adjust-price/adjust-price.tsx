@@ -1,7 +1,7 @@
 import ComDrawer from '@/components/drawer'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Form, Table, Space, Typography, Button, DatePicker, message, Row, Col, Dropdown } from '@shared/deps/antd'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import {
 	adjustBasic,
 	adjustPrice,

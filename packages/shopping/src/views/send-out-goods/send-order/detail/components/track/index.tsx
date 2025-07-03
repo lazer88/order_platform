@@ -10,7 +10,7 @@ import { Button, message, Modal, Table, Tooltip, Typography } from '@shared/deps
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import recordIcon from '@/assets/images/icons/recordIcon.png'
 import modules from './index.module.scss'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'

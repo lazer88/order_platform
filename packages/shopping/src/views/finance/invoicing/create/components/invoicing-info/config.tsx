@@ -9,7 +9,7 @@ import { TableRowSelection } from 'antd/es/table/interface'
 import React, { useContext } from '@shared/deps/react'
 import { FormTableContext } from '@/components/form-render/components/table'
 import _ from '@shared/deps/lodash'
-import { dayjs } from '@shared/deps'
+import dayjs from '@shared/deps/dayjs'
 import { getOnePlusTaxRate } from '@/utils/finance'
 
 const { Summary } = Table
