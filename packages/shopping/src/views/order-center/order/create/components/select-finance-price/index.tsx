@@ -9,7 +9,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import modules from './index.module.scss'
 import { TFinancePriceOpen, TProduct, TState } from '../../interface'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 type props = {
 	financePriceOpen: TFinancePriceOpen
 	setFinancePriceOpen: any

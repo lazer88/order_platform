@@ -8,7 +8,7 @@ import { useBoolean } from '@/hooks'
 import { getContract } from '@/api/monthly'
 import { BaseSelectRef } from 'rc-select'
 import { getAuthContractOpptyInfo } from '@/api/finance/project-credit-limit'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 import { IAuthContractOpptyInfoItem } from '@/interface/credit-limit'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 

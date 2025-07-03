@@ -22,7 +22,7 @@ import { ExclamationCircleOutlined, MinusOutlined, PlusOutlined } from '@ant-des
 import { downloadFileFromUrl, showStringByLength, toPrice } from '@/utils/common'
 import { memo, ReactNode, useMemo } from '@shared/deps/react'
 import NewInlineUpload from '../new-inline-upload'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 import InputNumberCard from './myInputNumber'
 import PriceTypeSelect from '../price-type-select'
 import { TableType } from '../../../components/my-modal'

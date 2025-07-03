@@ -9,7 +9,7 @@ import { deepCopy, showStringByLength } from '@/utils/common'
 import { productColumns, TAppointPriceArr, TBasePriceArr, TOrderState, TProduct } from '../../interface'
 import style from './index.module.scss'
 import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 import { ORDER_TYPE } from '../../newConfig'
 interface Props {
 	record: TProduct
