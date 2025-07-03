@@ -157,7 +157,6 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 			const { priceConfigList: currentPriceConfigList = [] } = i
 			return { ...i, priceConfigList: [...currentPriceConfigList, ...chooseData] }
 		})
-		console.log([...commodityAdjust, ...chooseData])
 		const newData = [...commodityAdjust, ...chooseData]
 		form.setFieldsValue({ commodityAdjust: newData, customerScope: newCustomerScope })
 	})

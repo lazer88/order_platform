@@ -6,9 +6,9 @@ export interface IAdjustCustomerData {
     channelOutletsId: number,
     channelOutletsName: string
     priceConfigList: ISetPriceData[]
-    isPriceVisible: number
-    directOrder: number
-    coefficient: number
+    priceVisibilityStatus: number
+    directOrderStatus: number
+    coefficientStatus: number
     relationId: number
     type: number
 }
@@ -31,4 +31,14 @@ export interface ISetPriceData {
     id?: number
     key: string
 
+}
+
+export enum COMMODITY_PRICE_DISPLAY {
+    ALL_SET_TRUE = '全部商品=是',
+    EXIST_IS_NO = '存在商品=否'
+}
+
+export enum COEFFICIENT_DISPLAY {
+    ALL_SET_TRUE = '全部商品=1.00',
+    EXIST_IS_NO = '存在商品!=1.00'
 }
