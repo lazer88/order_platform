@@ -239,9 +239,6 @@ importers:
       immutability-helper:
         specifier: ^3.1.1
         version: 3.1.1
-      jsencrypt:
-        specifier: ^3.2.1
-        version: 3.3.2
       rc-overflow:
         specifier: ^1.2.6
         version: 1.4.1(react-dom@17.0.2(react@17.0.2))(react@17.0.2)
@@ -402,9 +399,6 @@ importers:
       immutability-helper:
         specifier: ^3.1.1
         version: 3.1.1
-      jsencrypt:
-        specifier: ^3.2.1
-        version: 3.3.2
       jspdf:
         specifier: ^3.0.1
         version: 3.0.1

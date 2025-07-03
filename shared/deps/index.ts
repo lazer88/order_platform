@@ -5,6 +5,7 @@ export { default as FlipMove } from 'react-flip-move'
 export { default as cx } from 'classnames'
 export { default as QRCode } from 'qrcode'
 export { default as Decimal } from 'decimal.js'
+export { default as JSEncrypt } from 'jsencrypt'
 import * as XLSX from 'xlsx';
 export { XLSX };
 import 'dayjs/locale/zh-cn'
