@@ -123,7 +123,7 @@ const Index: React.FC<FCP> = props => {
 							scroll={{ y: 300 }}
 							pagination={false}
 						/>
-						<Template open={state.logisticsCompany !== 'SF'}>
+						<Template open={state.logisticsCompany !== 'SF' && props.taskName === TASK_NAME.JD}>
 							<Button type="dashed" block onClick={() => add({})}>
 								新增
 							</Button>
