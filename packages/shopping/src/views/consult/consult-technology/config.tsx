@@ -300,7 +300,8 @@ const Operations: React.FC<OperationsProps> = props => {
                 setApprovalView({
                     open: true,
                     businessKey: record?.id,
-                    processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
+                    // processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
+                    processInstanceId: record?.innerProcessInstanceId,
                     innerProcessInstanceId: record?.innerProcessInstanceId,
                     todoTasks: record?.todoTasks,
                     VIEW_TEXT: '审批'
