@@ -113,11 +113,12 @@ const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 					}
 					resolve(info)
 				}
-				todoTasks
-					? setInfoData(
-							todoTasks?.filter((item: { assignee: number | undefined }) => item?.assignee === user?.id)
-					  )
-					: getUserTaskState({ processInstanceId })
+				// todoTasks
+				// 	? setInfoData(
+				// 			todoTasks?.filter((item: { assignee: number | undefined }) => item?.assignee === user?.id)
+				// 	  )
+				// 	: 
+					getUserTaskState({ processInstanceId })
 							.then(({ data }) => {
 								setInfoData(data)
 							})
