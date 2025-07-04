@@ -1,6 +1,9 @@
 import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { FormInstance, Schema } from '@/components/form-render'
 import { characterLevel, passwordExp, passwordStrengthValidator } from '@/views/login/config'
+import { getCateNum } from '@/api/shopping-cart'
+import store from '@/store'
+import { setShoppingCartNum } from '@/store/features/counter'
 
 const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => Schema = (ref, username) => {
 	return {
@@ -126,4 +129,10 @@ const passwordInspect: React.FC<{ value?: number }> = ({ value }) => {
 	)
 }
 
-export { updatePasswordSchema,passwordInspect }
+// 更新购物车数量
+const updateHeaderCartNum = () => {
+	getCateNum().then((res: { data: any }) => {
+		store.dispatch(setShoppingCartNum(res.data.total))
+	})
+}
+export { updatePasswordSchema,passwordInspect,updateHeaderCartNum }

@@ -15,6 +15,7 @@ import { DataType } from './components/list-table'
 import Styles from './index.module.scss'
 import { ShoppingCartOutlined } from '@/assets/images/icons'
 import { getPurchaseSpecifiedPricesListV2 } from '@/api/purchase-list'
+import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
 
 const dict = await getDictDetails('commodity_sale_type,commodity_product_line,commodity_attribute', false)
 
@@ -58,7 +59,10 @@ export default () => {
 			})
 		})
 	}
-	const { data, loading, refresh } = useRequest(() => getData(activeKey), {
+	const { data, loading, refresh } = useRequest(() => {
+        updateHeaderCartNum()
+        return getData(activeKey)
+    }, {
 		refreshOnWindowFocus: true,
 		refreshDeps: [activeKey]
 	})
