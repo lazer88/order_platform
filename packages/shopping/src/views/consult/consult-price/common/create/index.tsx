@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from '@shared/deps/antd'
+import { Button, Descriptions, Form, Input, InputNumber, Select, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -13,7 +13,7 @@ import {
 	getAcquireChannel,
 	getProjectIsRequired
 } from '@/api/consult/price'
-import { chooseOpptyList, opptyListColumns } from './config'
+import { chooseOpptyList, nonMaterialCreate, opptyListColumns } from './config'
 import { useEffect, useState } from '@shared/deps/react'
 import OpptyInfo from './components/oppty-info'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -25,6 +25,7 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { getProjectInfoByParam } from '@/api/consult/other-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
 import CodeTable from './components/code-table'
+import InlineUpload from '@/components/form-render/components/inline-upload'
 interface IData {
 	opptyProjectId?: number //关联项目
 	opptyProjectName?: string //项目名称
@@ -55,6 +56,10 @@ const dict = await getDictDetails(
 	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_project_status,oppty_cross_regional_approval_result',
 	false,
 	ObjectMapStructure
+)
+const dictList = await getDictDetails(
+	'consult_price_wbm_inquiry_type,',
+	false
 )
 export default ({ type = 'create', consultId, tabName = 'device' }: { type: string; consultId?: number; tabName: TabType; status?:number}) => {
 	const { user } = useSelector((store: StoreState) => store.counter)
@@ -286,37 +291,62 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                 <div style={{marginBottom: 24}}>
 				<TitleBar label="咨询信息" />
 				<Descriptions column={3} colon >
-					<Descriptions.Item label="">
-						<Form.Item
-							label="关联项目"
-							name={'opptyProjectName'}
-							rules={[
-								{
-									required: data.projectRequired
-								}
-							]}
-						>
-							<Input
-								disabled={type == 'edit'}
-								style={{ width: '200px' }}
-								addonAfter={
-									<Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
-										选择
-									</Typography.Link>
-								}
-								onChange={e =>
-									!e.target.value && clearOppo()
-								}
-								allowClear
-							/>
-						</Form.Item>
-						<Form.Item label="关联项目" name={'opptyProjectId'} hidden>
-							<Input style={{ visibility: 'hidden' }} />
-						</Form.Item>
-					</Descriptions.Item>
+					
 					<Descriptions.Item label="">
 						<Form.Item label="项目编号" name={'opptyProjectCode'}>
                             {opptyProjectId ? <Input style={{ width: '200px' }} disabled /> : '--'}
+						</Form.Item>
+                        </Descriptions.Item>
+                        {
+                            nonMaterialCreate(user.rootOrgId == 1,dictList).map((i) => {
+                                return <Descriptions.Item label="">
+                                    {i.name == 'opptyProjectName' ? <Form.Item
+                                        label="关联项目"
+                                        name={'opptyProjectName'}
+                                        rules={[
+                                            {
+                                                required: data.projectRequired
+                                            }
+                                        ]}
+                                    >
+                                        <Input
+                                            disabled={type == 'edit'}
+                                            style={{ width: '200px' }}
+                                            addonAfter={
+                                                <Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
+                                                    选择
+                                                </Typography.Link>
+                                            }
+                                            onChange={e =>
+                                                !e.target.value && clearOppo()
+                                            }
+                                            allowClear
+                                        />
+                                    </Form.Item> :
+                                        <Form.Item label={i.label} name={i.name} required={i.required}>
+                                            {
+                                                i.widget == 'select' ?
+                                                    <Select options={i.options} placeholder={`请选择${i.label}`} /> :
+                                                    i.widget == 'inputNumber' ?
+                                                        <InputNumber placeholder={`请输入${i.label}`} max={9999} min={1} precision={0} /> :
+                                                        i.widget == 'file' ? <InlineUpload
+                                                            accept={'.rar,.zip,.doc,.docx,.pdf,.jpg,.dwg,.dxf,.xlsx,.els,.xls,.ahus'}
+                                                            singleMaxSize={50}
+                                                            singleDocumentMaxSize={50}
+                                                            maxNum={1}
+                                                            multiple={false}
+                                                            allMaxSize={100}
+                                                            upName={'上传文件'} />:
+                                                        <Input placeholder={`请输入${i.label}`} maxLength={i.maxLength} />
+                                            }
+                                        </Form.Item>}
+                                </Descriptions.Item>
+                            })
+                        }
+                        <Descriptions.Item label="">
+						
+						<Form.Item label="关联项目" name={'opptyProjectId'} hidden>
+							<Input style={{ visibility: 'hidden' }} />
 						</Form.Item>
 					</Descriptions.Item>
                     </Descriptions>

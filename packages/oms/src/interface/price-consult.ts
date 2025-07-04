@@ -38,7 +38,19 @@ interface MenuaterialDetailItem {
     qty: number
     type: number
 }
-
+export interface PriceWbmItemPageResultDTO {
+    code: string
+    createdBy: number
+    createdTime: number
+    inquiryResultsPrice: number
+    materialName: string
+    priceWbmId: number
+    productParamsWarrantyAccessoryRequirements: string
+    qty: number
+    remark: string
+    updatedBy: number
+    updatedTime: number
+}
 export interface IConsultTableItem {
     acquirerId: number
     acquirerName: string
@@ -54,6 +66,7 @@ export interface IConsultTableItem {
     orgId: number
     orgTreePathName: string
     priceItemPageResultDTOList: PriceItemPageResultDTO[]
+    priceWbmItemPageResultDTOList: PriceWbmItemPageResultDTO[]
     processInstanceId: string
     processInstanceName: string
     projectCode: string

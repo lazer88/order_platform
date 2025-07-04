@@ -85,6 +85,9 @@ export default ({
                                         form,
                                         onSetModel: onset
                                     })}
+                                    scroll={{
+                                        x: 2500
+                                    }}
                                     pagination={false}
                                     rowClassName="editable-row"
                                 />
