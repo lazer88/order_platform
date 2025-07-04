@@ -19,8 +19,8 @@ type HandleProps = {
 }
 
 export default ({
-	accept = '',
-	singleMaxSize = 10,
+	accept,
+	singleMaxSize = 50,
 	singleDocumentMaxSize = 100,
 	allMaxSize = 100,
 	maxNum = 10,
@@ -36,7 +36,6 @@ export default ({
 	input.click()
 	input.onchange = ({ target }: any) => {
 		if (target) {
-			
 			const formData = new FormData()
 			const valueSize =
 				(props.value?.map(e => e.size).length && props.value.map(e => e.size).reduce((a, b) => a + b)) || 0
@@ -60,7 +59,7 @@ export default ({
 				} else if (documentType === 'image' && singleMaxSize * 1024 * 1024 < obj.size) {
 					singleMaxSizeError.push(obj.name)
 					continue
-                } else if (documentType === 'application' && (singleDocumentMaxSize || 100) * 1024 * 1024 < obj.size) {
+				} else if (documentType === 'application' && (singleDocumentMaxSize || 100) * 1024 * 1024 < obj.size) {
 					singleDocumentMaxSizeError.push(obj.name)
 					continue
 				} else {
@@ -82,7 +81,7 @@ export default ({
 			}
 			if (singleDocumentMaxSizeError.length) {
 				return message.error(
-                    `文档文件：${singleDocumentMaxSizeError.join(
+					`文档文件：${singleDocumentMaxSizeError.join(
 						'、'
 					)}，超过最大尺寸 ${singleDocumentMaxSize}MB 限制、上传失败！`,
 					5
@@ -103,10 +102,9 @@ export default ({
 						props.setValueByPath(props.dataPath || '', values)
 						if (props.dataPath && props.setValues) {
 							props.setValues({
-								[props.dataPath] : values
+								[props.dataPath]: values
 							})
 							props.onChange && props.onChange(values)
-							
 						}
 						props.setLoading(false)
 					})
