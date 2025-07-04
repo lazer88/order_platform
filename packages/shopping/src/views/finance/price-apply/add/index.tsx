@@ -5,7 +5,7 @@ import { Button, Form, Input, Select, Space, Table, Tabs, Tooltip, Typography, m
 import { ModalTypeEnum, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useLocalStorageState, useMount, useSetState, useUnmount } from '@shared/deps/ahooks'
+import { useLocalStorageState, useMemoizedFn, useMount, useSetState, useUnmount } from '@shared/deps/ahooks'
 import ShooseCommodity from '../components/shoose-commodity'
 import ShooseCommodityModal from '../components/shoose-commodity-modal'
 import ScrollBar from 'react-custom-scrollbars'
@@ -117,7 +117,7 @@ export default () => {
 		}
 	})
 
-	const modalAdd = async (val: any) => {
+	const modalAdd = useMemoizedFn(async (val: any) => {
 		if (val?.type === 1) {
 			if (val?.id) {
 				formRef?.current?.setValues({
@@ -206,13 +206,13 @@ export default () => {
 			setRowSelect(list)
 		}
 		selectModalClose()
-	}
+	})
 
-	const disabledDate: RangePickerProps['disabledDate'] = current => {
+	const disabledDate: RangePickerProps['disabledDate'] = useMemoizedFn(current => {
 		return current && current < dayjs().subtract(1, 'days').endOf('day')
-	}
+	})
 
-	const getTitleEdit = (props: any) => {
+	const getTitleEdit = useMemoizedFn((props: any) => {
 		return <div className={modules['info']} style={{ marginTop: '8px', marginLeft: '16px' }}>
 			{detailsInfo.map((item, index) => {
 				const val = requestData?.summary?.[item.value] ?? ''
@@ -228,11 +228,11 @@ export default () => {
 				)
 			})}
 		</div>
-	}
+	})
 
 	const blank = () => <></>
 
-	const chooseInput = () => {
+	const chooseInput = useMemoizedFn(() => {
 		const { label } = statusData?.chosenData
 		if (state?.type === 'edit') {
 			return <Input disabled value={label} />
@@ -257,9 +257,9 @@ export default () => {
 				)}
 			</div>
 		</div>
-	}
+	})
 
-	const paymentTable = () => {
+	const paymentTable = useMemoizedFn(() => {
 		return (
 			<div>
 				<Button
@@ -281,7 +281,7 @@ export default () => {
 				</Button>
 			</div>
 		)
-	}
+	})
 
 	const formList: Schema = {
 		type: 'object',
@@ -630,7 +630,7 @@ export default () => {
 		}
 	}
 
-	const itemsTabs = () => {
+	const itemsTabs = useMemoizedFn(() => {
 		const children_ShooseCommodity = useMemo(() => {
 			return <ShooseCommodity
 				setRowSelect={setRowSelect}
@@ -713,9 +713,9 @@ export default () => {
 			}
 		}
 		return list
-	}
+	})
 
-	const selectModalClose = () => {
+	const selectModalClose = useMemoizedFn(() => {
 		setModalStatus({
 			selectModal: {
 				...modalStatus.selectModal,
@@ -723,9 +723,9 @@ export default () => {
 				visible: false
 			}
 		})
-	}
+	})
 
-	const operateModalClose = () => {
+	const operateModalClose = useMemoizedFn(() => {
 		setModalStatus({
 			operateModal: {
 				...modalStatus.operateModal,
@@ -733,8 +733,9 @@ export default () => {
 				visible: false
 			}
 		})
-	}
-	const orderCommodityModalClose = () => {
+	})
+
+	const orderCommodityModalClose = useMemoizedFn(() => {
 		setModalStatus({
 			orderCommodityModal: {
 				...modalStatus.orderCommodityModal,
@@ -742,10 +743,10 @@ export default () => {
 				loading: false
 			}
 		})
-	}
+	})
 
 	// 项目-付款条件
-	const getPaymentTerm = (paymentTermVOList: any) => {
+	const getPaymentTerm = useMemoizedFn((paymentTermVOList: any) => {
 		const aa: any = []
 		const bb: any = {}
 		const cc: Record<string, string> = {}
@@ -767,10 +768,10 @@ export default () => {
 			conditionDataSource: aa,
 		}
 		setCondition(conditionList)
-	}
+	})
 
 	// 合同信息
-	const getContractData = async (contractId: number) => {
+	const getContractData = useMemoizedFn(async (contractId: number) => {
 		const requestDataObject = {
 			contractDetailState: {},
 			contractTable: {},
@@ -782,9 +783,9 @@ export default () => {
 			requestDataObject.contractTable = res.data.performanceClauseList ?? []
 		})
 		return { requestDataObject }
-	}
+	})
 
-	const setPriceList = async (setData: any, setPrice?: Record<string, { [key: string]: number }>) => {
+	const setPriceList = useMemoizedFn(async (setData: any, setPrice?: Record<string, { [key: string]: number }>) => {
 		const list: any = {}
 		const lists = deepCopy(
 			await setData?.map((i: any) => {
@@ -815,9 +816,9 @@ export default () => {
 		form.setFieldsValue(list)
 
 		setRowSelect(lists)
-	}
+	})
 
-	const getListCommodityPriceForPriceApplication = async (
+	const getListCommodityPriceForPriceApplication = useMemoizedFn(async (
 		receiverChannelOutletsId: number,
 		list: any,
 		regionCode: number
@@ -838,10 +839,10 @@ export default () => {
 			})
 			await setPriceList(list, setPrice)
 		})
-	}
+	})
 
 	// 项目信息
-	const getProjectData = async (projectId: number, paymentTerms_c?: conditionDataSourceType[]) => {
+	const getProjectData = useMemoizedFn(async (projectId: number, paymentTerms_c?: conditionDataSourceType[]) => {
 		const requestDataObject = {
 			projectDetailState: {},
 			contractOptionList: [],
@@ -878,9 +879,9 @@ export default () => {
 		}
 
 		return { requestDataObject, statusDataObject, projectInfoObject }
-	}
+	})
 
-	const getErrorData = (data: any) => {
+	const getErrorData = useMemoizedFn((data: any) => {
 		const PolicyErrList: string[] = []
 		const modelErrList: string[] = []
 		const applicationErrList: string[] = []
@@ -933,18 +934,18 @@ export default () => {
 			})
 		)
 		orderCommodityModalClose()
-	}
+	})
 
-	const setStateToMenu = (val?: boolean) => {
+	const setStateToMenu = useMemoizedFn((val?: boolean) => {
 		if (val) {
 			navigate('/finance/price-apply')
 		} else {
 			localStorage.removeItem(`price_apply_${state?.type}_cachesData`)
 			reactBus.$emit('closeCurrentPage')
 		}
-	}
+	})
 
-	const init = async () => {
+	const init = useMemoizedFn(async () => {
 		const editRequestData: any = {}
 		const editStatusData: any = {}
 		const stateCachesData = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
@@ -1225,9 +1226,9 @@ export default () => {
 			setRequestData(editRequestData)
 			setStatusData(editStatusData)
 		}
-	}
+	})
 
-	const onClickSubmit = () => {
+	const onClickSubmit = useMemoizedFn(() => {
 		setModalStatus({
 			orderCommodityModal: {
 				...modalStatus.orderCommodityModal,
@@ -1488,7 +1489,7 @@ export default () => {
 					orderCommodityModalClose()
 				})
 		}, 300)
-	}
+	})
 
 	const getOrderCommodity = useMemo(() => {
 		return <OrderCommodity
@@ -1514,12 +1515,12 @@ export default () => {
 		/>
 	}, [statusData, requestData, modalStatus.orderCommodityModal])
 
-	const setChangeCachesData = () => {
+	const setChangeCachesData = useMemoizedFn(() => {
 		if (Object.keys(cachesData).length !== 0) {
 			const submenu = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
 			localStorage.setItem(`price_apply_${state?.type}_cachesData`, JSON.stringify({ ...submenu, ...cachesData }))
 		}
-	}
+	})
 
 	const headTitle = useMemo(() => {
 		const { code, status } = requestData?.summary

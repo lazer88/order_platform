@@ -262,7 +262,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 						onMount={init}
 					/>
 				</div>
-				<Divider style={{ margin: '16px 0' }} />
+				<Divider style={{ marginBottom: '16px' }} />
 				<div className={style.table_wrapper}>
 					<Template open={!!actions || !!dependencies}>
 						<div ref={actionsRef}>
