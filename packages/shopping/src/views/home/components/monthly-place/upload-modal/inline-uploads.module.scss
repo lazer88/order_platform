@@ -17,16 +17,15 @@
         width: 90%;
     }
     
-}
-.upload-input {
-    display: flex;
-    border: 1px solid #d7dce4;
-    border-radius: 3px;
-    height: 28px;
-    font-size: 12px;
-    width: 320px;
-}
-.upload-action {
+    .upload-input {
+        display: flex;
+        border: 1px solid #d7dce4;
+        border-radius: 3px;
+        height: 28px;
+        font-size: 12px;
+        width: 300px;
+    }
+    .upload-action {
         display: flex;
         cursor: pointer;
         justify-content: space-between;
@@ -34,3 +33,4 @@
         align-items: center;
         padding: 0 8px;
     }
+}

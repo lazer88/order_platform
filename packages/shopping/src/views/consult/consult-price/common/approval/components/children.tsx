@@ -7,10 +7,9 @@ import { AContext } from '@/components/approval'
 import { approveConsultColumn, getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, showStringByLength } from '@/utils/common'
-import ReactBus from '@/utils/react-bus'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
-import { useSetState } from '@shared/deps/ahooks'
+import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
@@ -31,7 +30,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
     const navigate = useNavigate()
     const tabName = state?.tabName || tabType
-    const { taskId, toggle, onAsyncInit, onCancel, getApprovalParams, processInstanceId, taskKey, taskName } =
+    const { taskId, toggle, onAsyncInit, onCancel, setApprovalState, getApprovalParams, processInstanceId, taskKey, taskName } =
 		useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 	const { useForm } = Form
@@ -84,12 +83,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
     
     const onSubmit = () => {
         const fn = (data: object) => {
+            setApprovalState?.({ submit: true })
             typeApis.approvePriceConsult(data).then(res => {
 				if (res.data.result) {
 					message.success('提交成功')
-					ReactBus.$emit('closeCurrentPage')
+					onCancel?.()
 				}
-			})
+			}).catch(() => {
+                setApprovalState?.({ submit: false })
+            })
 		}
         getApprovalParams?.().then(async (value) => {
 			const { actionType } = value ?? {}
@@ -148,7 +150,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		onUpdateConfig?.(params)
 	}, [taskKey, todoTask])
 
-	useEffect(() => {
+    useEffect(() => {
+        let isMounted = true; // 组件挂载标志
         if (processInstanceId) {
 			queryTaskFormFieldPermission({
 				processInstanceId,
@@ -156,13 +159,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			})
 				.then(({ data }) => {
 					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
-					setTodoTask({
-						taskId,
-						visibleFieldTags,
-						invisibleFieldTags,
-						editableFieldTags,
-						uneditableFieldTags
-					})
+                    if (isMounted) {
+                        setTodoTask({
+                            taskId,
+                            visibleFieldTags,
+                            invisibleFieldTags,
+                            editableFieldTags,
+                            uneditableFieldTags
+                        })
+                    }
 				})
                 .finally(toggle)
             	
@@ -170,55 +175,62 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			toggle?.()
 			onAsyncInit?.()
 		}
-        
+        return () => {
+            isMounted = false; // 卸载时标记
+          };
     }, [processInstanceId])
     
-    const handleApplyPrice = () => {
-		typeApis.applyApprovalPricing({
-			id: state?.businessKey,
-			processInstanceIdList: [processInstanceId]
-		}).then(res => {
-			if (res.data.resultFlag) {
-				message.success('申请核价成功')
-				getConsultInfo(state?.businessKey)
-			} else {
-				if (res.data?.failReasonMsgVOList?.length > 0) {
-					setResultData({
-						tableColumns: [
-							{
-								title: '序号',
-								render: (v: string, record: any, index: number) => index + 1
-							},
-							{
-								title: '型号/名称',
-								dataIndex: 'modelOrName',
-								render: (v: string) => v || '--'
-							},
-							{
-								title: '生产用编码',
-								dataIndex: 'productionCode',
-								render: (v: string) => v || '--'
-							},
 
-							{
-								title: '失败原因',
-								dataIndex: 'failReason',
-								render: (v: string) => v || '--'
-							}
-						],
-						title: '操作失败',
-						single: true,
-						contentTitle: '申请核价',
-						description: '以下物料无法申请',
-						warnMsg: '操作失败，请检查！',
-						failList: res.data?.failReasonMsgVOList
-                    })
-                    setShowResult(true)
-				}
-			}
-		})
-	}
-
+    const { run:handleApplyPrice } = useDebounceFn(
+        () => {
+            typeApis.applyApprovalPricing({
+                id: state?.businessKey,
+                processInstanceIdList: [processInstanceId]
+            }).then(res => {
+                if (res.data.resultFlag) {
+                    message.success('申请核价成功')
+                    getConsultInfo(state?.businessKey)
+                } else {
+                    if (res.data?.failReasonMsgVOList?.length > 0) {
+                        setResultData({
+                            tableColumns: [
+                                {
+                                    title: '序号',
+                                    render: (v: string, record: any, index: number) => index + 1
+                                },
+                                {
+                                    title: '型号/名称',
+                                    dataIndex: 'modelOrName',
+                                    render: (v: string) => v || '--'
+                                },
+                                {
+                                    title: '生产用编码',
+                                    dataIndex: 'productionCode',
+                                    render: (v: string) => v || '--'
+                                },
+    
+                                {
+                                    title: '失败原因',
+                                    dataIndex: 'failReason',
+                                    render: (v: string) => v || '--'
+                                }
+                            ],
+                            title: '操作失败',
+                            single: true,
+                            contentTitle: '申请核价',
+                            description: '以下物料无法申请',
+                            warnMsg: '操作失败，请检查！',
+                            failList: res.data?.failReasonMsgVOList
+                        })
+                        setShowResult(true)
+                    }
+                }
+            })
+        },
+        {
+          wait: 500,
+        },
+      );
 	return (
 		<div>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
