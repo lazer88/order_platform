@@ -1,7 +1,6 @@
-import { Form, Input } from 'antd'
-import React from 'react'
-import { ChangeEvent, FC } from 'react'
-
+import { Form, Input } from '@shared/deps/antd'
+import { ChangeEvent, FC } from '@shared/deps/react'
+import React from '@shared/deps/react'
 interface IProps {
 	index: number
 	initialValue: string

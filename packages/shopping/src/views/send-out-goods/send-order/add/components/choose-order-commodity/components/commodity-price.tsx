@@ -1,6 +1,6 @@
 import { toPrice } from '@/utils'
-import React from 'react'
-import { FC } from 'react'
+import { FC } from '@shared/deps/react'
+import React from '@shared/deps/react'
 
 interface IProps {
 	isEstimatedPrice?: boolean

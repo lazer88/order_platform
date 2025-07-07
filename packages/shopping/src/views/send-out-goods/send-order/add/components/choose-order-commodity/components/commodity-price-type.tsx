@@ -1,7 +1,7 @@
-import { FC, useMemo } from 'react'
+import { FC, useMemo } from '@shared/deps/react'
 import { dict } from '../../../config'
-import { Popover } from 'antd'
-import React from 'react'
+import React from '@shared/deps/react'
+import { Popover } from '@shared/deps/antd'
 
 interface IProps {
 	noPriceAvailable?: boolean
