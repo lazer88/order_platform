@@ -133,7 +133,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         
         const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
         const url = (typeApis as UncodedApi).editMaterialInfo
-            url({ id: id, ...values }).then(res => {
+            url({ id: id, ...values,taskKey:taskKey, processInstanceId:state.processInstanceId }).then(res => {
             console.log(res)
             setEditingKey(null)
         })
