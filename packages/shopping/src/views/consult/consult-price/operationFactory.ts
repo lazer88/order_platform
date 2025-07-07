@@ -73,7 +73,7 @@ interface UncodedApi {
     getCommodityListByConsultCode: (payload?: any) => Promise<IResponseData<any>>;
     getCommodityListByInquiryId: (payload?: any) => Promise<IResponseData<any>>;
     getOrderConsultApprovalDetail: (payload?: any) => Promise<IResponseData<any>>;
-    approveCommodityList: (payload?: any) => Promise<IResponseData<any>>;
+    approveCommodityList: (id:number,payload?: any) => Promise<IResponseData<any>>;
     submitPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     delPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     getCreateTemplateFileTemplate: (payload?: any) => Promise<IResponseData<any>>;

@@ -4,7 +4,7 @@ import { useState, useEffect, useContext } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '../../create/components/oppty-info'
 import { AContext } from '@/components/approval'
-import { approveConsultColumn, getMaterialItem } from '../../create/config'
+import { approveConsultColumn, approveUncodedConsultColumn, getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -71,7 +71,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 
 	const getCommodityList = async () => {
 		let res: any = {}
-        res = await typeApis.approveCommodityList( state?.businessKey)
+        res = await typeApis.approveCommodityList(state?.businessKey, {processInstanceId: state.processInstanceId,status:  state.status})
 		return Promise.resolve(res.data)
 	}
     useEffect(() => {
@@ -280,7 +280,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 							children: data?.commodityList && (
 								<Form form={form}>
 									<Table
-										columns={
+                                        columns={
+                                            tabName != 'uncoded'?
 											approveConsultColumn({
                                                 tabName,
 												visibleFieldTags: todoTask.visibleFieldTags,
@@ -297,7 +298,18 @@ export default ({ onUpdateConfig, tabType }: any) => {
 													data?.commodityList[0].hasPricingFlag &&
 													data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
 												applyPrice: handleApplyPrice
-											}) as any
+                                            }) as any : approveUncodedConsultColumn({
+                                                tabName,
+												visibleFieldTags: todoTask.visibleFieldTags,
+												uneditableFieldTags: todoTask.uneditableFieldTags,
+												editableFieldTags: todoTask.editableFieldTags,
+                                                type: !!taskKey ? 'edit' : 'view',
+                                                status: data?.status,
+                                                hasPricingFlag:
+													data?.commodityList[0].hasPricingFlag &&
+													data?.commodityList[0].wbmPricingRecordFlag,
+												applyPrice: handleApplyPrice
+                                            })
 										}
 										dataSource={data?.commodityList}
 										scroll={{ x: 2500 }}

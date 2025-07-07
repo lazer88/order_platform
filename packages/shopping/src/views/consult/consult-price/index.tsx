@@ -55,7 +55,7 @@ export default () => {
 	}
 	const navigateToApprove = (tab: string,record: IConsultTableItem) => {
 		navigate(`/consult/consult-price/${tab}/approval`, {
-			state: { businessKey: record.id, processInstanceId: record?.processInstanceId, tabName: tab }
+			state: { businessKey: record.id, processInstanceId: record?.processInstanceId, tabName: tab,status: record.status }
 		})
 	}
     const handleImportItems = (data: any, activeTab: TabType) => {

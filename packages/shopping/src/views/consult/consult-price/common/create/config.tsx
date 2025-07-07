@@ -85,7 +85,7 @@ export const ProjectInfo = [
 		render: (val: any) => {
 			const value = val?.map((value: any) => !!value
 				? `${value?.provinceName} ${value?.cityName} ${value?.downtownName} ${value?.detailAdress}`: '/')
-			return value.join('、')
+			return value?.join('、')
 		}
 	},
 	{
@@ -881,7 +881,271 @@ export const approveConsultColumn = (params: any) => {
 			: [])
 	]
 }
+export const approveUncodedConsultColumn = (params: any) => {
+    const {
+        visibleFieldTags,
+        uneditableFieldTags,
+        editableFieldTags,
+        type,
+        status,
+        applyPrice,
+        hasPricingFlag,
+        tabName,
+        onSetEdit
+    } = params
 
+    return [
+        {
+            title: '序号',
+            width: 70,
+            render: (_: any, record: any, index: number) => {
+                return (
+                    <>
+                        <Form.Item name={'consultPriceItemId'} hidden initialValue={record.id}>
+                            <Input />
+                        </Form.Item>
+                        {index + 1}
+                    </>
+                )
+            }
+        },
+        {
+            width: 220,
+            title: '操作',
+            render: (_: any, record: any, index: number) => {
+				
+                return (
+                    <Space>
+                        {record.isCustomize == 1 && (
+                            <Typography.Link onClick={e => onSetEdit()}>
+                                {'收起'}
+                            </Typography.Link>
+                        )}
+					
+                        {editableFieldTags?.includes('applyPricing') &&
+                            !record.hasPricingFlag &&
+                            uneditableFieldTags?.includes('materialDetailList') && (
+                                <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
+                            )}
+                    </Space>
+                )
+            }
+        },
+        ...(hasPricingFlag
+            ? [{
+                title: '核价受理编码',
+                width: 180,
+                dataIndex: 'pricingAcceptanceCode',
+                render: (_: string) => _ || '--'
+            },
+            {
+                title: '核价申请时间',
+                dataIndex: 'pricingApplyTime',
+                render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+            },
+            {
+                title: '核价申请人',
+                dataIndex: 'pricingApplicationUserName'
+            },
+            {
+                title: '指派科室领导审批',
+                dataIndex: 'assignDeptLeaderUsername',
+                render: (_: string) => _ || '--'
+            },
+            {
+                title: '指定采购核价员邮箱号',
+                dataIndex: 'assignProcPricingUserEmail',
+                render: (_: string, record: any, index: number) => (
+                    tabName == 'device' ?
+                        <Form.Item shouldUpdate>
+                            {({ getFieldValue }) => {
+                                return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
+                                    <Form.Item
+                                        name={'commodityProductionCode'}
+                                        initialValue={_}
+                                        rules={[
+                                            { required: true, message: '请输入生产用编码' },
+                                            {
+                                                validator: async (_: any, value: string) => {
+                                                    const reg = /[^a-zA-Z0-9]/g
+                                                    if (value && reg.test(value)) {
+                                                        throw new Error('请输入英文或数字')
+                                                    }
+                                                    return true
+                                                }
+                                            },
+                                        ]}
+                                    >
+                                    
+                                    </Form.Item>
+                                ) : (
+                                    _ || '--'
+                                )
+                            }}
+                        </Form.Item>
+                        : _
+                )
+            },
+            {
+                title: '核价进度',
+                dataIndex: 'pricingTask'
+            },
+            {
+                title: '采购核价员核价说明',
+                width: 130,
+                dataIndex: 'qty'
+            },
+            ]
+            : []),
+        ...(visibleFieldTags
+            ? [
+                {
+                    title: '财务部答复单价（元）',
+                    dataIndex: 'financeDeptRepliedPrice'
+                },
+                {
+                    title: '业务部门财务答复单价（元）',
+                    dataIndex: 'businessDeptFinanceRepliedPrice'
+                },
+                {
+                    title: '业务部门业务答复单价（元）',
+                    dataIndex: 'businessDeptBusinessRepliedPrice'
+                },
+                // {
+                // 	title: '价格类型',
+                // 	dataIndex: 'priceType',
+                // 	widget: <Input maxLength={100} placeholder="请输入" />
+                // },
+                // {
+                // 	title: '核价日期',
+                // 	dataIndex: 'pricingFinishedDate',
+                // 	widget: (
+                // 		<DatePicker
+                // 			disabledDate={current => {
+                // 				return current && current > dayjs().endOf('day')
+                // 			}}
+                // 		/>
+                // 	)
+                // },
+            ]
+                .map(
+                    item =>
+                        visibleFieldTags?.includes(item.dataIndex) && {
+                            ...item,
+                            title: (
+                                <>
+                                    {type === 'edit' && editableFieldTags?.includes(item.dataIndex) && <span style={{ color: '#FF5F67' }}> * </span>}
+                                    {item.title}
+                                </>
+                            ),
+                            width: 190,
+                            render: (_: number, record: any) => {
+                                const allowEdit = type === 'edit' && editableFieldTags?.includes(item.dataIndex)
+                                return (
+                                    <Template
+                                        open={allowEdit}
+                                        fillers={
+                                            _ ? item.dataIndex == 'pricingFinishedDate'
+                                                ? dayjs(_)?.format('YYYY-MM-DD')
+                                                : 
+                                                    `${_} (总价：${new Decimal(_).mul(new Decimal(record.qty))})`
+                                                    : '--'
+                                        }
+                                    >
+                                        <Form.Item shouldUpdate>
+                                            {({ getFieldValue }) => {
+                                                const price = getFieldValue(item.dataIndex)
+                                                return (<><Form.Item
+                                                    name={item.dataIndex}
+                                                    rules={[
+                                                        {
+                                                            required: true,
+                                                            message: `请${item.dataIndex == 'pricingFinishedDate' ? '选择' : '输入'
+                                                                }${item.title}`
+                                                        }
+                                                    ]}
+                                                    initialValue={_}
+                                                >
+                                                        <InputNumber
+                                                            style={{ width: '150px' }}
+                                                            min={0.11}
+                                                            placeholder="请输入"
+                                                            max={99999999.99}
+                                                            precision={2}
+                                                            controls={false}
+                                                        />
+                                                </Form.Item>
+                                                    { !!price ? `(总价：${new Decimal(price).mul(new Decimal(record.qty))})` : '--' }
+                                                </>
+                                                )
+                                            }}
+                                        </Form.Item>
+                                    </Template>
+                                )
+                            }
+                        }
+                )
+                .filter(Boolean)
+            : []),
+        ...(status == 90 && visibleFieldTags?.includes('inquiryResultsPrice')
+            ? [
+                {
+                    title: '询价结果单价（元）',
+                    dataIndex: 'inquiryResultsPrice',
+                    render: (_: number, record: any) => _ ? `${_} (总价：${new Decimal(_).mul(new Decimal(record.qty))})` : '--'
+                }
+            ]
+            : []),
+        {
+            width: 200,
+            title: '物料名称',
+            dataIndex: 'materialName',
+        }, {
+            width: 200,
+            title: '标书品牌指定范围',
+            dataIndex: 'bidDocumentBrandScope',
+        }, {
+            width: 200,
+            title: '型号',
+            dataIndex: 'model',
+        }, {
+            width: 200,
+            title: '产地',
+            dataIndex: 'origin',
+        }, {
+            width: 200,
+            title: '单位',
+            dataIndex: 'unit',
+        }, {
+            width: 200,
+            title: '数量',
+            dataIndex: 'qty',
+        }, {
+            width: 400,
+            title: '产品参数、质保、配件要求',
+            dataIndex: 'productParamsWarrantyAccessoryRequirements',
+        }, {
+            width: 200,
+            title: '标书或答疑中对产品检测报告及厂家资质要求',
+            dataIndex: 'productTestingReportManufacturerQualification',
+        }, {
+            width: 200,
+            title: '同类项目使用的品牌及厂商及型号',
+            dataIndex: 'similarProjectUseBrandManufacturerModel',
+        }, {
+            title: '是否有货期要求及货期多久',
+            maxLength: 100,
+            dataIndex: 'deliveryRequirementsAndDeliveryCycle'
+        }, {
+            title: '配送地址',
+            maxLength: 100,
+            dataIndex: 'deliveryAddress'
+        }, {
+            title: '备注',
+            maxLength: 500,
+            dataIndex: 'materialRemark'
+        }]
+}
 export const referConsultColumn = ({ dict }: { dict: any }): ColumnsType<any> => {
 	return [
 		{
@@ -1079,9 +1343,6 @@ export const nonMaterialCreate = (isGree: boolean, dict: any) => {
             options: dict?.consult_price_wbm_inquiry_type,
             widget: 'select',
             required: true,
-        }, {
-            label: '附件',
-            name: 'attachmentFile',
-            widget: 'file'
+        
         }]
 }
