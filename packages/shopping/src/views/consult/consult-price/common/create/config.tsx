@@ -538,7 +538,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
                 title: '物料名称',
                 width: 180,
                 required: true,
-                dataIndex: 'consultCode',
+                dataIndex: 'materialName',
                 maxLength: 100
 
             }, {
