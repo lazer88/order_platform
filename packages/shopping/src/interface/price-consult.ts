@@ -56,6 +56,7 @@ export interface IConsultTableItem {
     orgId: number
     orgTreePathName: string
     priceItemPageResultDTOList: PriceItemPageResultDTO[]
+    priceWbmItemPageResultDTOList: PriceWbmItemPageResultDTO[]
     processInstanceId: string
     processInstanceName: string
     projectCode: string
@@ -84,7 +85,19 @@ export interface PriceItemPageResultDTO {
     updatedBy: number
     updatedTime: number
 }
-
+export interface PriceWbmItemPageResultDTO {
+    code: string
+    createdBy: number
+    createdTime: number
+    inquiryResultsPrice: number
+    materialName: string
+    priceWbmId: number
+    productParamsWarrantyAccessoryRequirements: string
+    qty: number
+    remark: string
+    updatedBy: number
+    updatedTime: number
+}
 export interface PriceConsultDetailHeader {
     acquireName: string
     acquirerId: number

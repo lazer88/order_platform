@@ -171,7 +171,7 @@ export default function index() {
 				},
 				current: 1
 			})
-		} catch {}
+		} catch { }
 	}
 	useEffect(() => {
 		console.log(state)
@@ -275,13 +275,14 @@ export default function index() {
 
 	//商品授权表单初始化
 	const onFormMount2 = async () => {
-		console.log('笑了')
 		let res: any = await getProductTree()
 		console.log(res)
 		// formRef2.current?.setSchemaByPath()
 		if (res.code === '00000') {
 			drawerForm.commodityName.options = res.data
 		}
+		console.log(drawerForm);
+
 		formRef2.current?.setValues(drawerForm)
 	}
 
@@ -306,8 +307,8 @@ export default function index() {
 					res.objectType?.type == 1
 						? res.objectType?.orgList.map((v: { id: any }) => v.id)
 						: res.objectType?.userList.map(
-								(v: { key: string; id: number }) => v?.key?.split('-')[1] || v?.id
-						  ),
+							(v: { key: string; id: number }) => v?.key?.split('-')[1] || v?.id
+						),
 				detailType: res.commodityName?.type,
 				detailIdList: res.commodityName?.type == 2 ? res.commodityName?.productList : undefined
 			}
@@ -472,7 +473,7 @@ export default function index() {
 			let res: any = await getAuthorizedOrgList()
 			console.log(res)
 			getOrgTree(res?.data ? res?.data : [])
-		} catch (error) {}
+		} catch (error) { }
 	}
 	// 先获取已经选择过的人员id
 	const getUserSelectIds = async () => {
@@ -482,18 +483,27 @@ export default function index() {
 	}
 	// 获取组织树
 	const getOrgTree = async (ids: number[]) => {
-		let data = formRef2.current?.getValues()
-		let res: any = await getAuthOrgTree({
-			orgIds: [
-				...data?.objectType.orgList?.map((v: { id: any }) => v?.id),
-				...ids.filter(v => {
-					return addTeamVisible.delOrgIds.findIndex(item => item.id == v || item.objectId == v) == -1
-				})
-			]
-		})
-		console.log(res)
-		if (res.code === '00000') {
-			setOrgTreeData(res.data)
+		console.log(ids);
+		try {
+
+			let data = formRef2.current?.getValues()
+			console.log(data);
+
+			let res: any = await getAuthOrgTree({
+				orgIds: [
+					...data?.objectType?.orgList?.map((v: { id: any }) => v?.id) ?? [],
+					...ids.filter(v => {
+						return addTeamVisible.delOrgIds.findIndex(item => item.id == v || item.objectId == v) == -1
+					})
+				]
+			})
+			console.log(res)
+			if (res.code === '00000') {
+				setOrgTreeData(res.data)
+			}
+		} catch (error) {
+			console.log(error);
+
 		}
 	}
 	// 获取组织人员树
@@ -503,7 +513,7 @@ export default function index() {
 
 		let res: any = await getAuthUserTree({
 			userIds: [
-				...data?.objectType.userList?.map((v: { key: string; id: any }) => v?.key?.split('-')[1] || v.id),
+				...data?.objectType?.userList?.map((v: { key: string; id: any }) => v?.key?.split('-')[1] || v.id) ?? [],
 				...ids.filter(v => {
 					return addUserVisible.delIds.findIndex(item => item.id == v || item.objectId == v) == -1
 				})
@@ -518,7 +528,7 @@ export default function index() {
 	const getOrgArr = (e: any) => {
 		console.log(e, formRef2.current?.getValues())
 		let formdata = formRef2.current?.getValues()
-		formdata.objectType.orgList = [...e, ...formdata.objectType.orgList!]
+		formdata.objectType.orgList = [...e, ...formdata.objectType.orgList ?? []]
 		formRef2.current?.setValues(formdata)
 		setDrawerForm(formdata)
 		setAddTeamVisible({ open: false })
@@ -526,7 +536,7 @@ export default function index() {
 	const getUserArr = (e: any) => {
 		console.log(e)
 		let formdata = formRef2.current?.getValues()
-		formdata.objectType.userList = [...e, ...formdata.objectType.userList!]
+		formdata.objectType.userList = [...e, ...formdata.objectType.userList ?? []]
 		formRef2.current?.setValues(formdata)
 		setDrawerForm(formdata)
 		setAddUserVisible({ open: false })
@@ -561,22 +571,22 @@ export default function index() {
 						userList:
 							data.objectType == 2
 								? data.objectInfoList.map(
-										(v: { id: any; objectId: any; label: any; objectName: any }) => {
-											v.id = v.objectId
-											v.label = v.objectName
-											return v
-										}
-								  )
+									(v: { id: any; objectId: any; label: any; objectName: any }) => {
+										v.id = v.objectId
+										v.label = v.objectName
+										return v
+									}
+								)
 								: [],
 						orgList:
 							data.objectType == 1
 								? data.objectInfoList.map(
-										(v: { id: any; objectId: any; label: any; objectName: any }) => {
-											v.id = v.objectId
-											v.label = v.objectName
-											return v
-										}
-								  )
+									(v: { id: any; objectId: any; label: any; objectName: any }) => {
+										v.id = v.objectId
+										v.label = v.objectName
+										return v
+									}
+								)
 								: []
 					},
 					commodityName: {
@@ -680,7 +690,7 @@ export default function index() {
 					ghost: drawerObj.type == 3 ? false : true
 				}}
 				width={720}
-				// maskClosable={addTeamVisible ? false : true}
+			// maskClosable={addTeamVisible ? false : true}
 			>
 				<p
 					style={{
