@@ -1,3 +1,5 @@
+import FileShow from "@/components/file-show"
+import Template from "@/components/template"
 import { showStringByLength } from "@/utils/common"
 import { Space, Typography, Tooltip, Table } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
@@ -275,16 +277,21 @@ export const ConsultInfo = [
 	{
 		label: '关联项目',
         key: 'projectInfo',
-        // render: (_: string, dict, obj) => showStringByLength(_?.name, 12)
+        render: (_: any)=> _.opptyInfoName
 	},
 	{
 		label: '项目编号',
         key: 'projectInfo',
-        // render: (_: string,dict, obj) => _?.opptyProjectInfoCode
+        render: (_: any)=> _.opptyInfoCode
 	},
 	{
 		label: '项目地址',
-		key: 'projectInfo'
+        key: 'projectInfo',
+        render: (_: any) => {
+            return _?.opptyProjectAddressVOS?.length> 0 ?
+                _.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+                : '--'
+        }
 	},
 	{
 		label: '询价周期（天）',
@@ -304,6 +311,22 @@ export const ConsultInfo = [
 	},
 	{
 		label: '附件',
-		key: 'ownerName'
-	}
+        key: 'attachmentFile',
+        render: (_: any) => {
+            return <Template open={!!_} fillers={'--'}>
+					<FileShow
+						showNum={1}
+						file={JSON.parse(_)?.map((obj: { fileName: string; fileUrl: string }, index: number) => ({
+							name: obj.fileName,
+							src: obj.fileUrl,
+							key: index
+						}))}
+					/>
+				</Template>
+        }
+    },
+    {
+		label: '',
+		key: 'inquiryCycle1',
+	},
 ]

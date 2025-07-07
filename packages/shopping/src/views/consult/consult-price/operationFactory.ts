@@ -86,6 +86,7 @@ interface UncodedApi {
     getMaterialFailData: (payload?: any) => Promise<IResponseData<any>>;
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    editMaterialInfo: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型

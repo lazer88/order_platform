@@ -4,7 +4,7 @@ import { useState, useEffect, useContext } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '../../create/components/oppty-info'
 import { AContext } from '@/components/approval'
-import { approveConsultColumn, approveUncodedConsultColumn, getMaterialItem } from '../../create/config'
+import { approveConsultColumn, approveUncodedConsultColumn, getMaterialItem, uncodedMaterialColumn } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -14,7 +14,7 @@ import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
 import { todoTaskType } from '@/views/finance/price-apply/components/interface'
-import OperationFactory from '../../../operationFactory'
+import OperationFactory, { UncodedApi } from '../../../operationFactory'
 
 const dict = await getDictDetails(
 	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -24,7 +24,6 @@ const dict = await getDictDetails(
 )
 interface PriceDetail extends PriceConsultDetailHeader {
 	commodityList: PriceConsultCommodityItem[]
-	projectInfo?: any
 }
 export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
@@ -36,6 +35,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	const { useForm } = Form
 	const [form] = useForm()
     const [data, setData] = useState<PriceDetail>()
+    const [editingKey, setEditingKey] = useState<React.Key | null>(null)
     const [tabs, setTabs] = useSetState<{
 		expandedRowKeys: number[]
     }>({ expandedRowKeys: [] })
@@ -127,7 +127,17 @@ export default ({ onUpdateConfig, tabType }: any) => {
         form.setFieldsValue({
             materialDetailList: items
         })
-	}
+    }
+    
+    const onSaveUncodedMaterial = (id: number) => {
+        
+        const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
+        const url = (typeApis as UncodedApi).editMaterialInfo
+            url({ id: id, ...values }).then(res => {
+            console.log(res)
+            setEditingKey(null)
+        })
+    }
     useEffect(() => {
 		const params = taskKey
 			? {
@@ -234,7 +244,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	return (
 		<div>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
-				询价单号: {data?.priceItemCode}
+				询价单号: {data?.priceItemCode || data?.priceWbmItemCode}
 			</Typography.Title>
 			<Record
 				dict={dict['consult_order_price_stage']}
@@ -260,7 +270,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				</Descriptions>
 			</div>
 			<div style={{ marginBottom: 48 }}>
-				<TitleBar label="咨询信息" />
+                <TitleBar label="咨询信息" myChildren={todoTask.editableFieldTags?.includes('consultInfo')? <>编辑</>:<></>} />
 				<Descriptions
 					column={3}
 					colon
@@ -306,13 +316,17 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 type: !!taskKey ? 'edit' : 'view',
                                                 status: data?.status,
                                                 hasPricingFlag:
-													data?.commodityList[0].hasPricingFlag &&
+													todoTask.editableFieldTags?.includes('pricingInfo') &&
 													data?.commodityList[0].wbmPricingRecordFlag,
-												applyPrice: handleApplyPrice
+                                                applyPrice: handleApplyPrice,
+                                                editingKey,
+                                                onSetEdit: setEditingKey,
+                                                save: onSaveUncodedMaterial,
+                                                onCancel:()=> setEditingKey(null)
                                             })
 										}
 										dataSource={data?.commodityList}
-										scroll={{ x: 2500 }}
+										scroll={{ x:tabName != 'uncoded' ? 2500: 3500 }}
 										pagination={false}
 										rowKey="id"
 										expandable={{

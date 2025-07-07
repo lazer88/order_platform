@@ -7,6 +7,7 @@ import SearchCode from '../approval/components/search-code'
 import dayjs from '@shared/deps/dayjs'
 import { Decimal } from "@shared/deps"
 import { debounce } from '@shared/deps/lodash'
+import OverLine from '@/components/overLine'
 
 export const ProjectInfo = [
 	{
@@ -419,7 +420,63 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 		}
 	]
 }
+export const uncodedMaterialColumn = [
+    {
+        title: '物料名称',
+        width: 180,
+        required: true,
+        dataIndex: 'materialName',
+        maxLength: 100
 
+    }, {
+        title: '标书品牌指定范围',
+        dataIndex: 'bidDocumentBrandScope',
+        maxLength: 100
+    }, {
+        title: '型号',
+        dataIndex: 'model',
+        maxLength: 100
+    }, {
+        title: '产地',
+        dataIndex: 'origin',
+        maxLength: 100
+    }, {
+        title: '单位',
+        required: true,
+        maxLength: 20,
+        dataIndex: 'unit'
+    }, {
+        title: '数量',
+        required: true,
+        widget: 'inputNumber',
+        dataIndex: 'qty',
+        max: 99999,
+        default: 1
+    }, {
+        title: '产品参数、质保、配件要求',
+        dataIndex: 'productParamsWarrantyAccessoryRequirements',
+        maxLength: 500,
+    }, {
+        title: '标书或答疑中对产品检测报告及厂家资质要求',
+        maxLength: 400,
+        dataIndex: 'productTestingReportManufacturerQualification'
+    }, {
+        title: '同类项目使用的品牌及厂商及型号',
+        maxLength: 100,
+        dataIndex: 'similarProjectUseBrandManufacturerModel'
+    }, {
+        title: '是否有货期要求及货期多久',
+        maxLength: 100,
+        dataIndex: 'deliveryRequirementsAndDeliveryCycle'
+    }, {
+        title: '配送地址',
+        maxLength: 100,
+        dataIndex: 'deliveryAddress'
+    }, {
+        title: '备注',
+        maxLength: 500,
+        dataIndex: 'materialRemark'
+    }]
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
     const { delFn, onSetModel, form, tabName, hasDel } =
         params
@@ -533,63 +590,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
                     )
                 }
             }
-        ] as ColumnsType<any> : [
-            {
-                title: '物料名称',
-                width: 180,
-                required: true,
-                dataIndex: 'materialName',
-                maxLength: 100
-
-            }, {
-                title: '标书品牌指定范围',
-                dataIndex: 'bidDocumentBrandScope',
-                maxLength: 100
-            }, {
-                title: '型号',
-                dataIndex: 'model',
-                maxLength: 100
-            }, {
-                title: '产地',
-                dataIndex: 'origin',
-                maxLength: 100
-            }, {
-                title: '单位',
-                required: true,
-                maxLength: 20,
-                dataIndex: 'unit'
-            }, {
-                title: '数量',
-                required: true,
-                widget: 'inputNumber',
-                dataIndex: 'qty',
-                max: 99999,
-                default: 1
-            }, {
-                title: '产品参数、质保、配件要求',
-                dataIndex: 'productParamsWarrantyAccessoryRequirements',
-                maxLength: 500,
-            }, {
-                title: '标书或答疑中对产品检测报告及厂家资质要求',
-                maxLength: 400,
-                dataIndex: 'productTestingReportManufacturerQualification'
-            }, {
-                title: '同类项目使用的品牌及厂商及型号',
-                maxLength: 100,
-                dataIndex: 'similarProjectUseBrandManufacturerModel'
-            }, {
-                title: '是否有货期要求及货期多久',
-                maxLength: 100,
-                dataIndex: 'deliveryRequirementsAndDeliveryCycle'
-            }, {
-                title: '配送地址',
-                maxLength: 100,
-                dataIndex: 'deliveryAddress'
-            }, {
-                title: '备注',
-                maxLength: 500,
-                dataIndex: 'materialRemark'
-            }].map(o => ({
+        ] as ColumnsType<any> :uncodedMaterialColumn.map(o => ({
                 title: o.required ? <>
                     <span style={{ color: '#FF5F67' }}> * </span>
                     {o.title}
@@ -887,6 +888,9 @@ export const approveUncodedConsultColumn = (params: any) => {
         uneditableFieldTags,
         editableFieldTags,
         type,
+        editingKey,
+        save,
+        onCancel,
         status,
         applyPrice,
         hasPricingFlag,
@@ -910,17 +914,22 @@ export const approveUncodedConsultColumn = (params: any) => {
             }
         },
         {
-            width: 220,
+            width: 180,
             title: '操作',
             render: (_: any, record: any, index: number) => {
-				
+				const editable = record.id == editingKey
                 return (
                     <Space>
-                        {record.isCustomize == 1 && (
-                            <Typography.Link onClick={e => onSetEdit()}>
-                                {'收起'}
-                            </Typography.Link>
-                        )}
+                        {record.wbmPricingRecordFlag && editableFieldTags?.includes('materialInfo') && (
+                            !editable ? (<Typography.Link onClick={e => onSetEdit(record.id)}>
+                                编辑
+                            </Typography.Link>)
+                        : (
+                            <Space>
+                                <Typography.Link onClick={() => save(record.id)}>保存</Typography.Link>
+                                <Typography.Link onClick={() => onCancel(record.id)}>取消</Typography.Link>
+                            </Space>
+                        ))}
 					
                         {editableFieldTags?.includes('applyPricing') &&
                             !record.hasPricingFlag &&
@@ -941,59 +950,38 @@ export const approveUncodedConsultColumn = (params: any) => {
             {
                 title: '核价申请时间',
                 dataIndex: 'pricingApplyTime',
-                render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+                width: 130,
+                render: (_: number) =>_? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
             },
             {
                 title: '核价申请人',
-                dataIndex: 'pricingApplicationUserName'
+                width: 180,
+                dataIndex: 'pricingApplicationUserName',
+                render: (_: string) => _ || '--'
             },
             {
                 title: '指派科室领导审批',
+                width: 180,
                 dataIndex: 'assignDeptLeaderUsername',
                 render: (_: string) => _ || '--'
             },
             {
                 title: '指定采购核价员邮箱号',
+                width: 220,
                 dataIndex: 'assignProcPricingUserEmail',
-                render: (_: string, record: any, index: number) => (
-                    tabName == 'device' ?
-                        <Form.Item shouldUpdate>
-                            {({ getFieldValue }) => {
-                                return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
-                                    <Form.Item
-                                        name={'commodityProductionCode'}
-                                        initialValue={_}
-                                        rules={[
-                                            { required: true, message: '请输入生产用编码' },
-                                            {
-                                                validator: async (_: any, value: string) => {
-                                                    const reg = /[^a-zA-Z0-9]/g
-                                                    if (value && reg.test(value)) {
-                                                        throw new Error('请输入英文或数字')
-                                                    }
-                                                    return true
-                                                }
-                                            },
-                                        ]}
-                                    >
-                                    
-                                    </Form.Item>
-                                ) : (
-                                    _ || '--'
-                                )
-                            }}
-                        </Form.Item>
-                        : _
-                )
+                render: (_: string) => _ || '--'
             },
             {
-                title: '核价进度',
-                dataIndex: 'pricingTask'
+                title: '核价进度', 
+                width: 180,
+                dataIndex: 'pricingProcess',
+                render: (_: string) => _ || '--'
             },
             {
                 title: '采购核价员核价说明',
                 width: 130,
-                dataIndex: 'qty'
+                dataIndex: 'procPricingUserComment',
+                render: (_: string) => _?<OverLine overLine={1}>{_}</OverLine>: '--'
             },
             ]
             : []),
@@ -1096,55 +1084,55 @@ export const approveUncodedConsultColumn = (params: any) => {
                 }
             ]
             : []),
-        {
-            width: 200,
-            title: '物料名称',
-            dataIndex: 'materialName',
-        }, {
-            width: 200,
-            title: '标书品牌指定范围',
-            dataIndex: 'bidDocumentBrandScope',
-        }, {
-            width: 200,
-            title: '型号',
-            dataIndex: 'model',
-        }, {
-            width: 200,
-            title: '产地',
-            dataIndex: 'origin',
-        }, {
-            width: 200,
-            title: '单位',
-            dataIndex: 'unit',
-        }, {
-            width: 200,
-            title: '数量',
-            dataIndex: 'qty',
-        }, {
-            width: 400,
-            title: '产品参数、质保、配件要求',
-            dataIndex: 'productParamsWarrantyAccessoryRequirements',
-        }, {
-            width: 200,
-            title: '标书或答疑中对产品检测报告及厂家资质要求',
-            dataIndex: 'productTestingReportManufacturerQualification',
-        }, {
-            width: 200,
-            title: '同类项目使用的品牌及厂商及型号',
-            dataIndex: 'similarProjectUseBrandManufacturerModel',
-        }, {
-            title: '是否有货期要求及货期多久',
-            maxLength: 100,
-            dataIndex: 'deliveryRequirementsAndDeliveryCycle'
-        }, {
-            title: '配送地址',
-            maxLength: 100,
-            dataIndex: 'deliveryAddress'
-        }, {
-            title: '备注',
-            maxLength: 500,
-            dataIndex: 'materialRemark'
-        }]
+        ...uncodedMaterialColumn.map(
+            item =>
+                ({
+                    ...item,
+                    title: (
+                        <>
+                            {type === 'edit' && editableFieldTags?.includes(item.dataIndex) && <span style={{ color: '#FF5F67' }}> * </span>}
+                            {item.title}
+                        </>
+                    ),
+                    width: 190,
+                    render: (_: number, record: any) => {
+                        const editable = record.id == editingKey
+                        return (
+                            <Template
+                                open={editable}
+                                fillers={
+                                    _ ? 
+                                            _
+                                            : '--'
+                                }
+                            >
+                                <Form.Item shouldUpdate>
+                                    {({ getFieldValue }) => {
+                                        const price = getFieldValue(item.dataIndex)
+                                        return (<><Form.Item
+                                            name={item.dataIndex}
+                                            rules={[
+                                                {
+                                                    required: true,
+                                                    message: `请输入${item.title}`
+                                                }
+                                            ]}
+                                            initialValue={_}
+                                        >
+                                            {
+                                                item.widget == 'inputNumber' ? <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" /> : <Input placeholder="请输入" maxLength={item.maxLength} />
+                                            }   
+                                        </Form.Item>
+                                        </>
+                                        )
+                                    }}
+                                </Form.Item>
+                            </Template>
+                        )
+                    }
+                }))
+            .filter(Boolean)
+    ]
 }
 export const referConsultColumn = ({ dict }: { dict: any }): ColumnsType<any> => {
 	return [

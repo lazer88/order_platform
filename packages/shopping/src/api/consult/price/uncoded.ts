@@ -73,3 +73,5 @@ export const getCreateMaterialFailData = (params: object) => get(`${CONSULT_API}
 // 审批核价
 export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyPricingForWbm`, { data })
+
+export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editMaterialInfo`, { data })
