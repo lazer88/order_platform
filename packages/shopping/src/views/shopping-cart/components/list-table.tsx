@@ -1,14 +1,13 @@
 import NumberControl from '@/components/number-control'
 import OverLine from '@/components/overLine'
 import { getDictDetails, toPrice } from '@/utils/common'
-import { Table, Form, InputNumber, Input, Typography, Button, message, Space, Spin, Select } from 'antd'
-import React, { useMemo, useState, useImperativeHandle, RefObject, useEffect } from 'react'
-import type { TableRowSelection } from 'antd/es/table/interface'
+import { Table, Form, InputNumber, Input, Typography, Button, message, Space } from '@shared/deps/antd'
+import React, { useMemo, useState, useImperativeHandle, RefObject, useEffect } from '@shared/deps/react'
+import type { TableRowSelection } from '@shared/deps/antd'
 import { changeNum, deleteItemFromCart, updateShoppingCarCommoditySpec } from '@/api/shopping-cart'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ResultModal, { IProps } from '@/components/result-modal'
 import modules from './list-table.module.scss'
-import { Link } from 'react-router-dom'
 import Icon from '@ant-design/icons'
 import { useBoolean } from '@/hooks'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
@@ -16,8 +15,8 @@ import NoSrc from '@/assets/images/no-src.svg'
 import { customCheck } from '@/api/detail'
 import PriceRender from './price-render'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { isNull, pick } from 'lodash'
-import { useMemoizedFn } from 'ahooks'
+import { isNull, pick } from '@shared/deps/lodash'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { COMMODITY_SPEC_DISPLAY_TYPE } from '@/views/purchase-list/config'
 import { IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import SpecSelect, { ISpecSelectChangeValue } from '@/views/home/components/spec-select'
@@ -226,16 +225,16 @@ export default ({
 			return unExpandedRowKeys.includes(record.commodityKey)
 				? { disabled: true }
 				: {
-						// 已下架，或非定制商品为月计划机型，或定制商品“不可定制”
-						disabled:
-							(!record.children && !record.onSale) ||
-							(saleType === '2'
-								? record.commodityCustomType === 2
-									? !record.isCustomizable
-									: record.isMonthPlanModel
-								: record.isMonthPlanModel) ||
-							(price === null && price !== '暂无价格')
-				  }
+					// 已下架，或非定制商品为月计划机型，或定制商品“不可定制”
+					disabled:
+						(!record.children && !record.onSale) ||
+						(saleType === '2'
+							? record.commodityCustomType === 2
+								? !record.isCustomizable
+								: record.isMonthPlanModel
+							: record.isMonthPlanModel) ||
+						(price === null && price !== '暂无价格')
+				}
 		}
 	}
 
@@ -323,7 +322,7 @@ export default ({
 		const conditionTwo = formArr.findIndex((i: any) => {
 			return i.price === '--.--' || !i.isPriceVisible
 		})
-        console.log('conditionOne', conditionOne, formArr)
+		console.log('conditionOne', conditionOne, formArr)
 		const conditionThree = formArr.findIndex((i: any) => !i.onSale && i.price === '--')
 		if (conditionOne > -1 || conditionThree > -1) {
 			return (
@@ -431,7 +430,8 @@ export default ({
 					...item,
 					commodityCode: item.code,
 					commodityModel: item.model,
-					type: type
+					type: type,
+					isShoppingCart: true
 				})
 				modal.on()
 			} else {
@@ -493,7 +493,7 @@ export default ({
 
 	return (
 		<div className={modules['list-table']}>
-			{selectedRowKeys.length > 0 && (
+			{selectedRowKeys.length > 0 && chosenList.length > 0 && (
 				<div style={{ marginBottom: 12 }}>
 					<Button danger onClick={() => confirmDel(chosenList, 'multi')}>
 						<Icon component={IconDelete} />
@@ -630,7 +630,7 @@ export default ({
 											name={[record.commodityKey, 'hasStandardPrice']}
 											initialValue={record.hasStandardPrice}
 										/>
-                                        <Form.Item
+										<Form.Item
 											noStyle
 											name={[record.commodityKey, 'hasSpecifiedPrice']}
 											initialValue={record.hasSpecifiedPrice}
@@ -915,19 +915,17 @@ export default ({
 														</Form.Item>
 
 														<div
-															className={`${
-																!record.onSale
+															className={`${!record.onSale
 																	? modules['price off-sailed']
 																	: modules['price']
-															}`}
+																}`}
 														>
-															{`${
-																record.onSale
+															{`${record.onSale
 																	? record.isPriceVisible
 																		? '￥' + toPrice(num)
 																		: '￥--.--'
 																	: '--'
-															}`}
+																}`}
 														</div>
 													</>
 												)

@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
-import { Typography, Table, Input, InputNumber, Form, Popconfirm } from 'antd'
-import { useSetState, useResetState } from 'ahooks'
+import { useState, useEffect, useMemo } from '@shared/deps/react'
+import { Typography, Table, Input, InputNumber, Form, Popconfirm } from '@shared/deps/antd'
+import { useSetState, useResetState } from '@shared/deps/ahooks'
 
 import TitleBar from '@/components/title-bar'
 // import { roleList } from '@/api/system/product-line'

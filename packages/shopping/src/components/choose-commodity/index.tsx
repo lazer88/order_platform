@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Modal, Button, Table, Space, Descriptions, message, Form, Input, InputNumber, Alert } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
+import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import { Modal, Button, Table, Space, Descriptions, message, Form, Input, InputNumber, Alert } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 // import { monthlyCreate } from '@/api/commodity-management/monthly-plan-commodity'
@@ -8,8 +8,8 @@ import NumberControl from '../number-control'
 import { monthPlanOrderSplit, listCommodities4MonthPlanDelivery } from '@/api/monthly'
 import { useNavigate } from 'react-router-dom'
 import { deepCopy } from '@/utils/common'
-import lodash from 'lodash'
-import dayjs from 'dayjs'
+import lodash from '@shared/deps/lodash'
+import dayjs from '@shared/deps/dayjs'
 
 interface Props {
 	title: string

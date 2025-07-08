@@ -1,6 +1,6 @@
-import { Form } from 'antd'
+import { Form } from '@shared/deps/antd'
 import { WidgetProps } from '../../interface'
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import PaymentAccountSelect from './payment-account-select'
 
 const Index: React.FC<WidgetProps> = props => {

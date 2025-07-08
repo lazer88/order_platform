@@ -1,10 +1,10 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import React, { ChangeEvent } from 'react'
+import React, { ChangeEvent } from '@shared/deps/react'
 import { formatTime, getDictInfo } from '@/utils'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 
 const dict = await getDictInfo('commodity_product_line_value,commodity_property_type', void 0, void 0, true)
 

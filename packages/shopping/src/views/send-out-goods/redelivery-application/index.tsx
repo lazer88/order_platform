@@ -1,7 +1,7 @@
-import React, { useContext, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useContext, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Button, Divider, Dropdown, Space } from 'antd'
+import { Button, Divider, Dropdown, Space } from '@shared/deps/antd'
 import { EllipsisOutlined } from '@ant-design/icons'
 import { getApplicationPage } from '@/api/send-out-goods/redelivery-application'
 import { schema, columns, pagination, CREATE_BTN_MAP, TableContext } from './config'
@@ -187,7 +187,7 @@ const Index: React.FC = () => {
 						current: state.pagination?.page,
 						pageSize: state.pagination?.size,
 						total: state.total,
-						showTotal: total => `共 ${total} 条`,
+						showTotal: (total: number) => `共 ${total} 条`,
 						onChange: onPaginationChange
 					}}
 					scroll={{

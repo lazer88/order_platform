@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Button, Space, message } from 'antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
+import { Button, Space, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { baseColumns, schema } from './const'
 import { FormDatas } from '@/views/order-center/order/detail/components/common'
@@ -7,7 +7,7 @@ import TitleBar from '@/components/title-bar'
 import opptyInfo from './components/oppty-info'
 import consultInfo from './components/consult-info'
 import { saveAndSubmitConsultTechnology, saveConsultTechnologyDraft } from '@/api/consult/other-consult'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getConsult } from '@/api/consult/technical'
 import { useNavigate } from 'react-router-dom'
 import { useBoolean } from '@/hooks'
@@ -28,6 +28,8 @@ export default function index(props: Iprops) {
     const [stashLoading, setStashLoading] = useBoolean(false)
     const [submitLoading, setSubmitLoading] = useBoolean(false)
     const [cateOptions] = useCategoryOptions()
+
+    const [copyDisabled, setCopyDisabled] = useState(false)
 
     useEffect(() => {
         if (props?.id) {
@@ -70,6 +72,7 @@ export default function index(props: Iprops) {
                 opptyInfo: [{ engineeringDescription: engineeringDescription }],
                 consultInfo: technologyItemDTOS?.map((i: any) => {
                     return {
+                        technologyItemId: i?.id,
                         category: {
                             value: i.categoryId,
                             label: getCategoryLabel(i.categoryId)
@@ -111,6 +114,9 @@ export default function index(props: Iprops) {
                 }]
                 setBaseData({ ...data, technologyItemDTOS })
             }
+            if(data.code && !props?.isReConsult){
+                setCopyDisabled(true)
+            }
         })
     }
 
@@ -125,6 +131,7 @@ export default function index(props: Iprops) {
             correspondingBusinessDept: values?.correspondingBusinessDept,
             productChooseTypeItemDTOList: values?.consultInfo?.map((i: any) => {
                 return {
+                    technologyItemId: i?.technologyItemId,
                     categoryId: i?.category?.value,
                     commodityId: i?.model?.label ? i?.model?.value : undefined,
                     model: i?.model?.label ? i?.model?.label : i?.model?.value,
@@ -222,7 +229,8 @@ export default function index(props: Iprops) {
             <div className={modules['other-create-footer']}>
                 <Space size={16} direction="horizontal" align='center'>
                     <Button key="back" onClick={() => navigate('/consult/consult-technology')}>取消</Button>
-                    <Button loading={stashLoading} onClick={onStash}>存草稿</Button>
+                    {/* 有单号的时候不能存草稿 */}
+                    {!copyDisabled && <Button loading={stashLoading} onClick={onStash}>存草稿</Button>}
                     <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
                         提交
                     </Button>

@@ -1,13 +1,11 @@
 import HeaderForm from "@/components/header-form"
 import { showStringByLength } from "@/utils"
-import { Table } from "antd"
-import pagination from "antd/lib/pagination"
-import { ColumnsType } from "antd/lib/table"
-import { Schema } from "form-render"
-import { useEffect, useState } from "react"
+import { ColumnsType, Table} from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useState } from '@shared/deps/react'
 import CompDrawer from '@/components/drawer-view'
 import { getCommodityPropertyPage } from "@/api/commodity"
-import { useBoolean } from "ahooks"
+import { useBoolean } from '@shared/deps/ahooks'
 // 属性
 interface Property {
 	id: number // 主键

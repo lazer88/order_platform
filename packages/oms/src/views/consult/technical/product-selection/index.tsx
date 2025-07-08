@@ -1,13 +1,13 @@
 import DrawerView from "@/components/drawer";
-import { useSetState } from "ahooks";
-import { Button, Descriptions, message } from "antd";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useSetState } from '@shared/deps/ahooks';
+import { Button, Descriptions, message } from '@shared/deps/antd';
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react';
 import Checkdom from "./checkdom";
 import { assignReceiverOrder, receiveOrder, rejectApprove, viewTechnologicalConsult } from "@/api/consult/technical";
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { useBoolean } from "@/hooks";
 import ApprpvalDetail from '@/views/consult/technical/product-selection/compoments/approval'
-import { SetState } from "ahooks/es/useSetState";
+import { SetState } from '@shared/deps/ahooks';
 import ReceivePeople from "./compoments/receive-people";
 import { listOrgUserTree } from "@/api/approval";
 import store from "@/store";

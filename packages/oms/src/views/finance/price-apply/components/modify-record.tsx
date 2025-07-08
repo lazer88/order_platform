@@ -1,4 +1,4 @@
-import { Table } from 'antd'
+import { Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 
 export default ({ recordData, dict }: { recordData: any, dict: any }) => {

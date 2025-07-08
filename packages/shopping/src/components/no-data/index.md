@@ -11,7 +11,7 @@
 ### 代码示例
 
 ```tsx
-import React from 'react'
+import React from '@shared/deps/react'
 import NoData from '@/components/no-data'
 
 const Index: React.FC = () => {

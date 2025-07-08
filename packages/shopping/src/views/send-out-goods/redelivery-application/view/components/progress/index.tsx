@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import { columns } from '@/components/approval/config'
-import { Table } from 'antd'
+import { Table } from '@shared/deps/antd'
 import { Locations } from '../../interface'
 import { useLocation } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getTaskListPage } from '@/api/approval'
 
 const Index: React.FC = () => {

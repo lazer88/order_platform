@@ -1,14 +1,14 @@
 import TitleBar from '@/components/title-bar'
-import { useState, useEffect, useRef, useContext, useMemo } from 'react'
-import { Descriptions, Table, Button, message, Modal, Tooltip, Spin } from 'antd'
+import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
+import { Descriptions, Table, Button, message, Modal, Tooltip, Spin } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useLocation, useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import dayjs from '@shared/deps/dayjs'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import {
 	DataType,
 	InfoType,
@@ -26,7 +26,7 @@ import { downloadFileFromUrl, toPrice } from '@/utils/common'
 import Head from '../componments/head'
 import ReactBus from '@/utils/react-bus'
 import { completeTask, deliveryApproval, deliveryApprovalStock } from '@/api/send-out-goods/send-order/approve'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 export default function index() {
 	const {
@@ -627,7 +627,7 @@ export default function index() {
 					style={{ paddingLeft: '42px', marginTop: '10px' }}
 					columns={newColumns}
 					dataSource={approvalConfig.approvalItemDTOList}
-					rowKey={record => record.id}
+					rowKey={(record: any) => record.id}
 					pagination={false}
 					rowSelection={{
 						selectedRowKeys,

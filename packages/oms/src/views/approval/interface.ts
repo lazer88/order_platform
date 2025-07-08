@@ -1,6 +1,6 @@
 import { Location } from 'react-router-dom'
 import { TABS_CODE } from './config'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { HistoryState as DFCHS } from './components/interface'
 import { DFCP } from './components/drawer-map/interface'
 

@@ -1,8 +1,8 @@
-import { Button, Checkbox, Divider, Form, FormInstance, Input, Spin } from "antd"
-import { ChangeEvent, useEffect } from "react"
+import { Button, Checkbox, Divider, Form, FormInstance, Input, Spin } from '@shared/deps/antd'
+import { ChangeEvent, useEffect } from '@shared/deps/react'
 // import { customRegExp } from "@/utils/common"
 import { CodeObject, ISendType, regexp } from "../../config"
-import { SetState } from "ahooks/lib/useSetState"
+import { SetState } from '@shared/deps/ahooks'
 import {
 	LockOutlined,
 	SafetyCertificateOutlined,

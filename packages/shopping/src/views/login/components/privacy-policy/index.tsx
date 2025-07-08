@@ -1,4 +1,4 @@
-import { Modal } from "antd"
+import { Modal } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 import ScrollBar from "@/components/scroll-bar"
 import { privacyPolicy } from "../../config"

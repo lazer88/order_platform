@@ -1,7 +1,7 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import modules from './index.module.scss'
-import { Timeline } from 'antd'
-import dayjs from 'dayjs'
+import { Timeline } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 type props = {
 	trendData: any

@@ -1,4 +1,4 @@
-import { Button, ButtonProps as ButtonOriginalProps, Drawer, DrawerProps as DrawerOriginalProps } from 'antd'
+import { Button, ButtonProps as ButtonOriginalProps, Drawer, DrawerProps as DrawerOriginalProps } from '@shared/deps/antd'
 import { CloseOutlined } from '@ant-design/icons'
 import modules from './index.module.scss'
 

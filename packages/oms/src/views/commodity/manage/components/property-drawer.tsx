@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Button, Form, message, Steps, Table } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { Button, Form, message, Steps, Table } from '@shared/deps/antd'
 import { PlusOutlined } from '@ant-design/icons'
 import CompDrawer from '@/components/drawer-view'
 import TitleBar from '@/components/title-bar'
 import MaintainProperty from './maintain-property'
-import { useBoolean } from 'ahooks'
+import { useBoolean } from '@shared/deps/ahooks'
 import { getPropertyListByCommodityId, setCommodityAttribute } from '@/api/commodity'
 import PropertyMiniDrawer from './property-mini-drawer'
 

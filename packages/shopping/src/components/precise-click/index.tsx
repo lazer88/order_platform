@@ -1,5 +1,5 @@
-import { useMemoizedFn } from 'ahooks'
-import React, { useRef } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import React, { useRef } from '@shared/deps/react'
 
 interface FCP extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onMouseDown'> {}
 

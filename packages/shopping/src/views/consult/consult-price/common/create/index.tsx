@@ -1,22 +1,22 @@
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from 'antd'
+import { Button, Descriptions, Form, Input, InputNumber, Select, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
 import ChooseModal from '@/components/choose-modal'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { omit } from 'lodash'
+import { omit } from '@shared/deps/lodash'
 import {
 	getChannelName,
 	getOpptyList,
 	getAcquireChannel,
 	getProjectIsRequired
 } from '@/api/consult/price'
-import { chooseOpptyList, opptyListColumns } from './config'
-import { useEffect, useState } from 'react'
+import { chooseOpptyList, nonMaterialCreate, opptyListColumns } from './config'
+import { useEffect, useState } from '@shared/deps/react'
 import OpptyInfo from './components/oppty-info'
-import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import modules from './index.module.scss'
@@ -25,6 +25,7 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { getProjectInfoByParam } from '@/api/consult/other-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
 import CodeTable from './components/code-table'
+import InlineUpload from '@/components/form-render/components/inline-upload'
 interface IData {
 	opptyProjectId?: number //关联项目
 	opptyProjectName?: string //项目名称
@@ -55,6 +56,10 @@ const dict = await getDictDetails(
 	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_project_status,oppty_cross_regional_approval_result',
 	false,
 	ObjectMapStructure
+)
+const dictList = await getDictDetails(
+	'consult_price_wbm_inquiry_type,',
+	false
 )
 export default ({ type = 'create', consultId, tabName = 'device' }: { type: string; consultId?: number; tabName: TabType; status?:number}) => {
 	const { user } = useSelector((store: StoreState) => store.counter)
@@ -98,17 +103,17 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 
 	const { run: handleSubmit } = useDebounceFn(
 		async type => {
-			const values = await form.validateFields()
+            const values = await form.validateFields()
 			try {
 				let res: any = {}
                 if (type == 'edit') {
-                    console.log(data)
 					res = await typeApis.updatePriceConsult({
 						...omit(values, ['opptyProjectName', 'opptyProjectCode']),
 						applyId: user.rootOrgId,
 						acquirerId: data.acquirerId,
                         id: consultId,
-                        status: data.status
+                        status: data.status,
+                        attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
 					})
 				} else {
                     res = await typeApis.submitCreatePriceConsult({
@@ -116,7 +121,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         applyId: user.rootOrgId,
                         acquirerId: data.acquirerId,
                         sourceType: state?.item ? 3 : 1,
-                        sourceId: state?.item ? state?.item?.consultId : null
+                        sourceId: state?.item ? state?.item?.consultId : null,
+                        attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
 					})
 				}
 				if (res?.data) {
@@ -209,7 +215,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				...i,
 				key: i.id,
 				opptyProjectId: res.data.opptyProjectId
-			})),
+            })),
+            attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
 			opptyProjectName: res.data.projectInfo?.name,
 			opptyProjectCode: res.data.projectInfo?.projectCode
 		})
@@ -260,6 +267,33 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         form.setFieldValue('opptyProjectCode', undefined)
         form.setFieldValue('opptyProjectName', undefined)
     }
+    const FormInlineUploadAdapter = (props: any) => {
+            const form = Form.useFormInstance()
+            const setValueByPath = (path: string | string[], value: any) => {
+                form.setFieldValue(path, value)
+                if (value) {
+                    form.setFields([{ name: path, errors: [] }])
+                }
+            }
+            const getFieldError = (path: string | string[]) => {
+                return form.getFieldError(path)
+            }
+            return (
+                <div>
+                    <InlineUpload
+                        addons={{
+                            dataPath: props.dataPath,
+                            setValueByPath: setValueByPath,
+                            getFieldError: getFieldError
+                        }}
+                        isTiled={true}
+                        {...props}
+                        // disable={true}
+                    />
+                </div>
+    
+            )
+        }
 	return (
 		<div className={modules['consult-create']}>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
@@ -270,53 +304,83 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						: `申请单号：${data?.code}`
 					: ''}
 			</Typography.Title>
-			<Form form={form} validateTrigger="onChange">
-				<TitleBar label="基本信息" />
-				<Descriptions
-					column={3}
-					colon
-					labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
-				>
-					<Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
-					<Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
-					<Descriptions.Item label="受理方">{showStringByLength(data.acquireName, 12)}</Descriptions.Item>
-				</Descriptions>
+            <Form form={form} validateTrigger="onChange">
+                <div style={{marginBottom: 64}}>
+                    <TitleBar label="基本信息" />
+                    <Descriptions
+                        column={3}
+                        colon
+                        labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
+                    >
+                        <Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
+                        <Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
+                        <Descriptions.Item label="受理方">{showStringByLength(data.acquireName, 12)}</Descriptions.Item>
+                    </Descriptions>
+                </div>
+                <div style={{marginBottom: 24}}>
 				<TitleBar label="咨询信息" />
-				<Descriptions column={3} colon>
-					<Descriptions.Item label="">
-						<Form.Item
-							label="关联项目"
-							name={'opptyProjectName'}
-							rules={[
-								{
-									required: data.projectRequired
-								}
-							]}
-						>
-							<Input
-								disabled={type == 'edit'}
-								style={{ width: '200px' }}
-								addonAfter={
-									<Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
-										选择
-									</Typography.Link>
-								}
-								onChange={e =>
-									!e.target.value && clearOppo()
-								}
-								allowClear
-							/>
+				<Descriptions column={3} colon >
+                        {
+                            nonMaterialCreate(user.rootOrgId == 1,dictList).map((i) => {
+                                return <Descriptions.Item label="">
+                                    {i.name == 'opptyProjectName' ? <Form.Item
+                                        label="关联项目"
+                                        name={'opptyProjectName'}
+                                        rules={[
+                                            {
+                                                required: data.projectRequired
+                                            }
+                                        ]}
+                                    >
+                                        <Input
+                                            disabled={type == 'edit'}
+                                            style={{ width: '200px' }}
+                                            addonAfter={
+                                                <Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
+                                                    选择
+                                                </Typography.Link>
+                                            }
+                                            onChange={e =>
+                                                !e.target.value && clearOppo()
+                                            }
+                                            allowClear
+                                        />
+                                    </Form.Item> :
+                                        <Form.Item label={i.label} name={i.name} required={i.required}>
+                                            {
+                                                i.widget == 'select' ?
+                                                    <Select style={{ width: '200px' }} options={i.options} placeholder={`请选择${i.label}`} /> :
+                                                    i.widget == 'inputNumber' ?
+                                                        <InputNumber style={{ width: '200px' }} placeholder={`请输入${i.label}`} max={9999} min={1} precision={0} /> :
+                                                    
+                                                        <Input style={{ width: '200px' }} placeholder={`请输入${i.label}`} maxLength={i.maxLength} />
+                                            }
+                                        </Form.Item>}
+                                </Descriptions.Item>
+                            })
+                        }
+                        <Descriptions.Item label="">
+						<Form.Item label="附件" name={'attachmentFile'}>
+                        <FormInlineUploadAdapter
+                            accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.cdr,.ahus'}
+                            singleMaxSize={10}
+                            dataPath={'attachmentFile'}
+                            maxNum={1}
+                            multiple={false}
+                            upName={'上传附件'}
+                            singleDocumentMaxSize={50}
+                            allMaxSize={500}
+                        />
 						</Form.Item>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="">
+						
 						<Form.Item label="关联项目" name={'opptyProjectId'} hidden>
 							<Input style={{ visibility: 'hidden' }} />
 						</Form.Item>
 					</Descriptions.Item>
-					<Descriptions.Item label="">
-						<Form.Item label="项目编号" name={'opptyProjectCode'}>
-                            {opptyProjectId ? <Input style={{ width: '200px' }} disabled /> : '--'}
-						</Form.Item>
-					</Descriptions.Item>
-				</Descriptions>
+                    </Descriptions>
+                    </div>
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"
@@ -368,7 +432,12 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					getList={getOpptyList}
 					onClose={() => setShowModal(false)}
 					type="radio"
-				/>
+                />
+                    {/* <Form.Item shouldUpdate>
+                                {() => {
+                                    return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>
+                                }}
+                            </Form.Item> */}
 			</Form>
 			<div className={modules['consult-create-footer']}>
 				<Space>

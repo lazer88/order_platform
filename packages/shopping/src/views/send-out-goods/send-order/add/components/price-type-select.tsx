@@ -1,17 +1,17 @@
-import { Form, Popover, Select, Spin } from 'antd'
-import { FC, RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { Form, Popover, Select, Spin } from '@shared/deps/antd'
+import { FC, RefObject, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { ICommodityInfo, ICommodityTableItem } from '../interface'
 import {
 	getListForDelivery,
 	getInEffectStandardPriceList,
 	listSpecifiedPrice4OrderWithBatch
 } from '@/api/send-out-goods/send-order/add'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
 import { CHOOSE_PRICE_TYPE_ENUM, dict } from '../config'
 import { useLocation } from 'react-router-dom'
 import { getTableKey } from '../until'
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface IProps {
 	record: ICommodityTableItem

@@ -1,7 +1,7 @@
-import { Form, Select, Typography } from 'antd'
-import { ReactNode, useRef, useState } from 'react'
+import { Form, Select, Typography } from '@shared/deps/antd'
+import { ReactNode, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
-import type { SelectProps } from 'antd'
+import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 

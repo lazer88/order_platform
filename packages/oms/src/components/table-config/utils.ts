@@ -1,10 +1,10 @@
-import { ColumnGroupType, ColumnsType } from 'antd/es/table'
+import { ColumnGroupType, ColumnsType } from '@shared/deps/antd'
 import { getColumnKey, getTextContent } from './components/config-modal/utils'
 import { TableConfigColumns } from './interface'
-import { ColumnType } from 'antd/lib/table'
-import { AnyObject } from 'antd/es/_util/type'
+import { ColumnType } from '@shared/deps/antd'
+import type { AnyObject } from '@shared/deps/antd'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 // 如果存在多个相同的 dataIndex，则使用title作为唯一标识
 const getColumn = <RecordType = AnyObject>(

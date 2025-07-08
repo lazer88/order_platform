@@ -1,10 +1,10 @@
-import React, { useState, ReactNode, useEffect, useRef, RefObject, createContext, Ref, useContext } from 'react'
-import { createPortal } from 'react-dom'
-import { Button, Drawer, Form, Modal } from 'antd'
+import React, { useState, ReactNode, useEffect, useRef, RefObject, createContext, Ref, useContext } from '@shared/deps/react'
+import { ReactDOM } from '@shared/deps'
+import { Button, Drawer, Form, Modal } from '@shared/deps/antd'
 import { CloseOutlined } from '@ant-design/icons'
 import ScrollBar from '@/components/scroll-bar'
 import modules from './style.module.scss'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 const ContentContext = createContext<Ref<HTMLDivElement> | null>(null)
 
@@ -211,7 +211,7 @@ Index.Item = ({ ref, open, title, width = 340, onClose, onOk, children }) => {
 		// const { parentNode } = ref?.current?.container.parentNode.parentNode.parentNode
 		setState({ dom: parentNode?.parentNode, fatherWidth: parentNode?.clientWidth })
 	}, [open])
-	return createPortal(
+	return ReactDOM.createPortal(
 		<div
 			className={`${modules.drawer}`}
 			style={{

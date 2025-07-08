@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react'
-import { Row, Typography } from 'antd'
+import React, { useMemo } from '@shared/deps/react'
+import { Row, Typography } from '@shared/deps/antd'
 import sortProperties from 'form-render/es/models/sortProperties'
 import style from './style.module.scss'
 import { Schema } from '@/components/form-render'

@@ -1,5 +1,5 @@
-import { Form, InputNumber } from 'antd'
-import React, { useMemo } from 'react'
+import { Form, InputNumber } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
 
 const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsCompany: string }> = props => {
 	const logisticsCompany = Form.useWatch([props.id, props.index, 'logisticsCompany'])

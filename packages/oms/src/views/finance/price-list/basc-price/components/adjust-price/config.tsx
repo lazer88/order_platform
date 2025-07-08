@@ -1,4 +1,4 @@
-import { Form, InputNumber, Popover, Select, Switch, Typography } from 'antd'
+import { Form, InputNumber, Popover, Select, Switch, Typography } from '@shared/deps/antd'
 import { IBasicAdjustTableItem } from '../../interface'
 import { ICustomerData } from '../../add/components/customer-scope/interface'
 import PriceInput from './components/commodity-price/price-input'

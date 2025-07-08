@@ -1,8 +1,9 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { message } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { message } from '@shared/deps/antd'
 import TableRender, { TableContext, TableRefProps, TabsProps } from '@/components/table-render'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
+import { PlusOutlined } from '@/assets/images/icons'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { getBtnJurisdiction } from '@/utils/common'
 import { IConsultTableItem } from '@/interface/price-consult'
@@ -54,7 +55,7 @@ export default () => {
 	}
 	const navigateToApprove = (tab: string,record: IConsultTableItem) => {
 		navigate(`/consult/consult-price/${tab}/approval`, {
-			state: { businessKey: record.id, processInstanceId: record?.processInstanceId, tabName: tab }
+			state: { businessKey: record.id, processInstanceId: record?.processInstanceId, tabName: tab,status: record.status }
 		})
 	}
     const handleImportItems = (data: any, activeTab: TabType) => {
@@ -65,7 +66,8 @@ export default () => {
 		return activeTab == 'device'?[{
             type: 'primary',
             src: `${location.pathname}/${activeTab}/create`,
-            children: '新增',
+            icon: <PlusOutlined />,
+            children: "新增",
             onClick: () => {
                 navigate(`${location.pathname}/${activeTab}/create`, {state: {tabName: activeTab}})
             }
@@ -73,7 +75,8 @@ export default () => {
 			{
 				type: 'primary',
 				src: `${location.pathname}/${activeTab}/create`,
-				children: '新增',
+				icon: <PlusOutlined />,
+                children: "新增",
 				onClick: () => {
 					navigate(`${location.pathname}/${activeTab}/create`,{state: {tabName: activeTab}})
 				}

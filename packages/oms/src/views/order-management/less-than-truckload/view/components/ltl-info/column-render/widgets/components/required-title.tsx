@@ -1,6 +1,6 @@
 import Template from '@/components/template'
-import { Space, Typography } from 'antd'
-import React from 'react'
+import { Space, Typography } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 const Index: React.FC<Partial<{ required: boolean; name: string }>> = props => {
 	const { required = true } = props

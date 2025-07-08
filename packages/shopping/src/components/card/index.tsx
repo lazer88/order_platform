@@ -1,5 +1,5 @@
-import { Button, Select, Tabs, message } from 'antd'
-import { useMemo, useState } from 'react'
+import { Button, Select, Tabs, message } from '@shared/deps/antd'
+import { useMemo, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import OverLine from '../overLine'
 import NumberControl from '../number-control'
@@ -14,11 +14,11 @@ import { useBoolean } from '@/hooks'
 import NoSrc from '@/assets/images/no-src.svg'
 import { customCheck } from '@/api/detail'
 import PurchaseBtn, { changeToSaleType } from '@/views/home/components/purchase-btn'
-import { isNull } from 'lodash'
-import cls from 'classnames'
+import { isNull } from '@shared/deps/lodash'
+import { cx } from '@shared/deps'
 import { BUSINESS_CLASSIFICATION, IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import SpecSelect from '@/views/home/components/spec-select'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { PRODUCTION_CODE_STATUS } from '@/views/home/components/search-list/config'
 import { LinkPrecise } from '@/router'
 export interface DataType {
@@ -188,7 +188,7 @@ export default ({ item }: { item: DataType }) => {
 				</div>
 			</div>
 			<div className="flex-between">
-				<div className={cls('flex-between flex-v-center', modules['card-num'])}>
+				<div className={cx('flex-between flex-v-center', modules['card-num'])}>
 					数量：
 					<NumberControl
 						value={1}

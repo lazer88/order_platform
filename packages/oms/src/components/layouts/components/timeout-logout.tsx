@@ -1,8 +1,8 @@
 import { closeLogin } from "@/api/login";
 import { setLayoutsLoading } from "@/store/features/counter";
-import { useMemoizedFn, useSetState } from "ahooks";
-import { Modal } from "antd";
-import { ReactNode, useEffect, useState } from "react";
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
+import { Modal } from '@shared/deps/antd';
+import { ReactNode, useEffect, useState } from '@shared/deps/react';
 import { useDispatch } from "react-redux";
 
 const myChannel = new BroadcastChannel('oms_channel')

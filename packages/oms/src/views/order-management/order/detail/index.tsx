@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react'
-import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Steps, Timeline } from 'antd'
+import React, { useEffect, useState, useCallback, useRef, useMemo } from '@shared/deps/react'
+import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Steps, Timeline } from '@shared/deps/antd'
 import Head from './components/head'
 import Record from './components/record'
 import MainRecord from './components/main-record'

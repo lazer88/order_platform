@@ -1,6 +1,5 @@
-import { Switch } from 'antd'
-import { SwitchProps } from 'antd/lib/switch'
-
+import { Switch } from '@shared/deps/antd'
+import type { SwitchProps } from '@shared/deps/antd' 
 export default (props: SwitchProps) => {
     return <Switch
         {...props}

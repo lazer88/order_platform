@@ -1,10 +1,10 @@
-import { useContext, useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { Button, Menu, MenuProps } from 'antd'
+import { Button, Menu, MenuProps } from '@shared/deps/antd'
 import { MenuUnfoldOutlined, MenuFoldOutlined } from '@ant-design/icons'
 import type { CounterState } from '@/store/features/counter'
-import { useLocalStorageState, useSetState } from 'ahooks'
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { MainContext } from '../..'
 import style from './style.module.scss'
 

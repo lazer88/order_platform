@@ -1,11 +1,11 @@
 import { getPriceApplication, getPriceListForDelivery } from '@/api/send-out-goods/send-order/add'
 import HeaderForm from '@/components/header-form'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
-import { useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Space, Table, message } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Table, message } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useState } from '@shared/deps/react'
 
 export interface IPriceApplyItem {
 	code: string

@@ -1,11 +1,11 @@
 import { Schema, SchemaBase } from "@/components/form-render"
 import { CN_BOOLEAN, CN_DEFAULT, REG_EXP } from "@/const"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { DictHandler, getDictInfo, } from "@/utils"
-import _, { isBoolean, isNumber } from "lodash"
+import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 import { showStringByLength } from "@/utils/common"

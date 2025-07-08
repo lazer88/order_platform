@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import useCountdownHook from '../use-count-down'
 import { act, renderHook } from '@testing-library/react-hooks'
-import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from 'ahooks'
+import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 let currentState = {
 	targetDate: 0,
 	loading: false

@@ -1,15 +1,15 @@
-import { Button, Form, Input, Select, Space, Table, Typography } from 'antd'
+import { Button, Form, Input, Select, Space, Table, Typography } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { chooseConsultList, createCodeConsultColumn, createConsultColumn, referConsultColumn } from '../config'
 import ChooseModal from '@/components/choose-modal'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import { InquiryCommodityItem } from '@/interface/price-consult'
 import { checkRepeat, getCategoryTree, getDeliveryList, getTechList, getDeliveryReplyList } from '@/api/consult/price'
 import NonStandModal from './non-stand-modal'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ReferModal from './refer-modal'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import UploadModal from '@/components/import-modal'
 import OperationFactory from '../../../operationFactory'
 
@@ -53,15 +53,14 @@ export default ({
                     const fieldsData: Item[] = form.getFieldValue('inquiryCommodityDTOList')
                     return (
                         <>
-                            <Space direction="vertical">
+                            <div>
                                 {consultType == 23 ? (
                                     <></>
                                 ) : (
-                                    <Space>
+                                    <Space style={{marginBottom: 16}}>
                                         <Button
                                             type="primary"
                                             disabled={form.getFieldValue('inquiryCommodityDTOList')?.length >= MAX_LENGTH}
-                                            icon={<PlusOutlined />}
                                             onClick={() => {
                                                 add({
                                                     key: Math.random(),
@@ -72,7 +71,7 @@ export default ({
                                         >
                                             添加商品
                                         </Button>
-                                        <Button type="primary" icon={<PlusOutlined />} onClick={() => setShowImportModal(true)}>
+                                        <Button type="primary" onClick={() => setShowImportModal(true)}>
                                             导入
                                         </Button>
                                     </Space>
@@ -86,10 +85,13 @@ export default ({
                                         form,
                                         onSetModel: onset
                                     })}
+                                    scroll={{
+                                        x: 2500
+                                    }}
                                     pagination={false}
                                     rowClassName="editable-row"
                                 />
-                            </Space>
+                            </div>
                             {/* <Form.Item shouldUpdate>
                                 {() => {
                                     return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

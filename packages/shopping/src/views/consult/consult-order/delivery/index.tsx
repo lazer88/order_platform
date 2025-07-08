@@ -1,6 +1,6 @@
-import { Button, Divider, Dropdown, PaginationProps, Popover, Table, Tooltip, message } from 'antd'
+import { Button, Divider, Dropdown, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
 	CONSULT_APPLY_CODE_LOCAL_KEY,
 	CONSULT_LIST_TYPE,
@@ -10,7 +10,7 @@ import {
 	orderFobSearchSchema,
 	orderFobTableColumns
 } from './order-delivery/config'
-import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { TabState } from './order-delivery/interface'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ReactBus from '@/utils/react-bus'
@@ -19,7 +19,7 @@ import CheckDrawer from './order-delivery/components/check-drawer'
 import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import { useBoolean } from '@/hooks'
-import { TableRowSelection } from 'antd/lib/table/interface'
+import { TableRowSelection } from '@shared/deps/antd'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import {
@@ -29,14 +29,14 @@ import {
 	orderSettleDeliveryConsult
 } from '@/api/consult/order-fob'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import useCategoryOptions from './order-delivery/hooks'
 import { getBtnJurisdiction } from '@/utils/common'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import AuthWrapper from '@/components/auth-wrapper'
 import Template from '@/components/template'
-import cls from 'classnames'
-import { omit } from 'lodash'
+import { cx } from '@shared/deps'
+import { omit } from '@shared/deps/lodash'
 import { checkOrderSubmit } from './order-delivery/util'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import OrderConsultApprovalDrawer from './order-delivery/components/approval-drawer'
@@ -546,7 +546,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 							<Button type="primary">
 								新建咨询单
 								<span
-									className={cls([Style['arrow-icon']], {
+									className={cx([Style['arrow-icon']], {
 										[Style['arrow-icon-up']]: dropdownOpen
 									})}
 								>

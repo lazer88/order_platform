@@ -1,5 +1,5 @@
-import { Button, message, Space, Steps } from "antd";
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { Button, message, Space, Steps } from '@shared/deps/antd';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react';
 import ImportCommodity from "./components/import-commodity";
 import UpdateSeries from "./components/update-series";
 import UpdateMiddlePlatform from "./components/update-middle-platform";

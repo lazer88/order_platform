@@ -1,4 +1,4 @@
-import { FormListFieldData, Typography } from 'antd'
+import { FormListFieldData, Typography } from '@shared/deps/antd'
 import RequiredTitle from './required-title'
 import { TASK_NAME, VIEW_STATUS, dict } from '../../config'
 import { toPrice } from '@/utils'
@@ -95,7 +95,7 @@ const columns = (
 	{
 		title: '销司备注',
 		dataIndex: 'salesCompanyNotes',
-		editable: config.taskName === TASK_NAME.JD,
+		editable: config.taskName === TASK_NAME.XS,
 		render: (value: string) => {
 			return value || '--'
 		}

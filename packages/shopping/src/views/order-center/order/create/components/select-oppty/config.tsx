@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render/interface'
 type opptyType = {
 	name: string

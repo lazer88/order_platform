@@ -5,8 +5,8 @@ import {
 	getInvoiceExport
 } from '@/api/finance/invoicing'
 import { EXPORT_TYPE, EXPORT_TYPE_MAP } from './config'
-import { message } from 'antd'
-import dayjs from 'dayjs'
+import { message } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 
 const tableExportHandler = <T extends object & { exportType: EXPORT_TYPE }>(params: T) => {
 	return new Promise<void>((resolve, reject) => {

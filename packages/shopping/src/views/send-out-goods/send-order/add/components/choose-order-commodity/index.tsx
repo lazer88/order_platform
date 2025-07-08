@@ -1,9 +1,9 @@
 import FormRender, { FormInstance } from '@/components/form-render'
-import { Button, Drawer, Form, message, Space, Spin, Table } from 'antd'
+import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/antd'
 import { getColumns, getSchema } from './config'
 import { CloseOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	checkBusinessLinkVerify,

@@ -1,5 +1,5 @@
-import { Form, Input } from 'antd'
-import React from 'react'
+import { Form, Input } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 import modules from '../../../../../index.module.scss'
 import { TOrderState, TProduct } from '@/views/order-center/order/create/interface';
 import { ORDER_TYPE } from '@/views/order-center/order/create/newConfig';

@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import TitleBar from '@/components/title-bar'
-import { Col, Descriptions, Row, Table } from 'antd'
-import dayjs from 'dayjs'
+import { Col, Descriptions, Row, Table } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import modules from './../adjust-approval.module.scss'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { useBoolean } from '@/hooks'
 import { UpOutlined, DownOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import {
 	IAddCommodityCustomerTable,
 	IAdjustCoefficientTable,

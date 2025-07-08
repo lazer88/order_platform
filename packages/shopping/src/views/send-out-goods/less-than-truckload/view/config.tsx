@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { VIEW_STATUS, failRecordColumns, headerSchema, ViewContext } from '../../redelivery-application/view/config'
 import { dict, map } from '../config'
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface SchemaHandlerProps {
 	status: VIEW_STATUS

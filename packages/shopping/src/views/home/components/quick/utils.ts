@@ -1,7 +1,7 @@
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { CheckCommondity, FailCommodity, QuickContextProps, SubmitOrderCommodity } from './interface'
 import { NAME_KEY_ENUM } from './config'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { changeToSaleType } from '../purchase-btn'
 
 const getCheckCommodityHandler = (value: Partial<QuickContextProps>) => {

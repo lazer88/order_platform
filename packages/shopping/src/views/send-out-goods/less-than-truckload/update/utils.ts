@@ -1,7 +1,7 @@
 import { CommodityInfo, Result, Values } from '../../redelivery-application/update/interface'
 import { getRedeliveryApplicationInfoById } from '@/api/send-out-goods/redelivery-application'
 import { getCommodityInfo } from '../../redelivery-application/update/utils'
-import React from 'react'
+import React from '@shared/deps/react'
 
 const getNumber = (value: string | number = '') => {
 	return isNaN(Number(value)) ? value : Number(value)

@@ -1,13 +1,13 @@
 import { SchemaBase } from '@/components/form-render'
 import { ACTION, ColumnsHandlerProps } from './interface'
-import { Popover, Space, Typography } from 'antd'
+import { Popover, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { financeInvoiceApplicationStatusColorMap } from './view/config'
 import { CN_BOOLEAN } from '@/const'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })

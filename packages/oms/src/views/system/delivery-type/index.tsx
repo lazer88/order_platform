@@ -1,4 +1,4 @@
-import { Key, useEffect, useRef, useState } from 'react'
+import { Key, useEffect, useRef, useState } from '@shared/deps/react'
 import { Columns, LocationState, detailSchema, dict, tabColumns, useConditionList } from './config'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -16,9 +16,9 @@ import {
 	Table,
 	TreeSelect,
 	message
-} from 'antd'
+} from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import { PlusOutlined } from '@/assets/images/icons'
 import DrawerView from '@/components/drawer-view'

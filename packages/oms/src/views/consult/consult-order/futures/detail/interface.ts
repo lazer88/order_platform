@@ -1,4 +1,4 @@
-import { FormInstance } from 'antd'
+import { FormInstance } from '@shared/deps/antd'
 
 export type TabState = {
 	loading: boolean

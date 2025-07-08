@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Typography, Button, InputNumber, message, Form, Space } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { Typography, Button, InputNumber, message, Form, Space } from '@shared/deps/antd'
 import { PlusOutlined, MinusOutlined, EditOutlined, PayCircleOutlined, ShoppingCartOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import modules from './header.module.scss'
@@ -10,6 +10,7 @@ import { useBoolean } from '@/hooks'
 import CustomerAdd from '@/components/customer-add'
 import { PriceInfo, Specification } from './header'
 import PurchaseBtn, { changeToSaleType } from '../home/components/purchase-btn'
+import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
 interface props {
 	data: any
 	priceInfo: PriceInfo | null
@@ -135,6 +136,7 @@ export default function Index(props: props) {
 				const { code, data, msg } = res
 				if (code === '00000') {
 					message.success('已成功加入购物车')
+					updateHeaderCartNum()
 				} else {
 					message.error(msg)
 				}

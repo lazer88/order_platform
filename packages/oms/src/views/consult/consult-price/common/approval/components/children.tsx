@@ -1,16 +1,16 @@
 import TitleBar from '@/components/title-bar'
-import { Descriptions, Form, Table, Tabs, Typography, message } from 'antd'
-import { useState, useEffect, useContext } from 'react'
+import { Descriptions, Form, Table, Tabs, Typography, message } from '@shared/deps/antd'
+import { useState, useEffect, useContext } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AContext } from '@/components/approval'
 import { approveConsultColumn } from '../config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { getDictInfo, ReactBus, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
-import { useSetState } from 'ahooks'
+import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
 import OpptyInfo from '../../../components/oppty-info'
@@ -28,9 +28,9 @@ interface PriceDetail extends PriceConsultDetailHeader {
 }
 export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
-    const tabName = state.tabName || tabType
+    const tabName = state?.tabName || tabType
 	const navigate = useNavigate()
-	const { taskId, toggle, onAsyncInit, onParamsHandler, processInstanceId, taskKey, taskName } = useContext(AContext)
+	const { taskId, toggle, onAsyncInit, onParamsHandler, processInstanceId, taskKey, taskName, onSetApprovalState,onCancel } = useContext(AContext)
 	const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 	const { useForm } = Form
 	const [form] = useForm()
@@ -76,13 +76,16 @@ export default ({ onUpdateConfig, tabType }: any) => {
     }, [state])
 
 	const onSubmit = () => {
-		const fn = (data: object) => {
+        const fn = (data: object) => {
+            onSetApprovalState?.({ submit: true })
 			typeApis.approvePriceConsult( data).then(res => {
 				if (res.data.result) {
 					message.success('提交成功')
-					ReactBus.$emit('closeCurrentPage')
+					onCancel?.()
 				}
-			})
+			}).catch(() => {
+                onSetApprovalState?.({ submit: false })
+            })
 		}
 		onParamsHandler?.().then(async value => {
 			const { actionType } = value ?? {}
@@ -166,51 +169,56 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		}
     }, [processInstanceId])
     
-    const handleApplyPrice = () => {
-		typeApis.applyApprovalPricing({
-			id: state?.businessKey,
-			processInstanceIdList: [processInstanceId]
-        }).then(res => {
-            if (res.data.resultFlag) {
-                message.success('申请核价成功')
-                getConsultInfo(state?.businessKey)
-            } else {
-                if (res.data?.failReasonMsgVOList?.length > 0) {
-                    setResultData({
-						tableColumns: [
-							{
-								title: '序号',
-								render: (v: string, record: any, index: number) => index + 1
-							},
-							{
-								title: '型号/名称',
-								dataIndex: 'modelOrName',
-								render: (v: string) => v || '--'
-							},
-							{
-								title: '生产用编码',
-								dataIndex: 'productionCode',
-								render: (v: string) => v || '--'
-							},
+    const { run:handleApplyPrice } = useDebounceFn(
+        () => {
+            typeApis.applyApprovalPricing({
+                id: state?.businessKey,
+                processInstanceIdList: [processInstanceId]
+            }).then(res => {
+                if (res.data.resultFlag) {
+                    message.success('申请核价成功')
+                    getConsultInfo(state?.businessKey)
+                } else {
+                    if (res.data?.failReasonMsgVOList?.length > 0) {
+                        setResultData({
+                            tableColumns: [
+                                {
+                                    title: '序号',
+                                    render: (v: string, record: any, index: number) => index + 1
+                                },
+                                {
+                                    title: '型号/名称',
+                                    dataIndex: 'modelOrName',
+                                    render: (v: string) => v || '--'
+                                },
+                                {
+                                    title: '生产用编码',
+                                    dataIndex: 'productionCode',
+                                    render: (v: string) => v || '--'
+                                },
 
-							{
-								title: '失败原因',
-								dataIndex: 'failReason',
-								render: (v: string) => v || '--'
-							}
-						],
-						title: '操作失败',
-                        single: true,
-                        contentTitle: '申请核价',
-                        description: '以下物料无法申请',
-						warnMsg: '操作失败，请检查！',
-						failList: res.data?.failReasonMsgVOList
-                    })
-                    setShowResult(true)
-                } 
-            }
-        })
-	}
+                                {
+                                    title: '失败原因',
+                                    dataIndex: 'failReason',
+                                    render: (v: string) => v || '--'
+                                }
+                            ],
+                            title: '操作失败',
+                            single: true,
+                            contentTitle: '申请核价',
+                            description: '以下物料无法申请',
+                            warnMsg: '操作失败，请检查！',
+                            failList: res.data?.failReasonMsgVOList
+                        })
+                        setShowResult(true)
+                    } 
+                }
+            })
+        },
+        {
+            wait: 500,
+        },
+    );
 
 	return (
 		<>
@@ -219,29 +227,34 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				dict={dict['consult_order_price_stage']}
 				processInstanceId={processInstanceId}
 				id={state?.businessKey}
-			/>
-			<TitleBar label="基本信息" />
-			<Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>
-				<Descriptions.Item label="创建人">{showStringByLength(data?.ownName as string, 12)}</Descriptions.Item>
-				<Descriptions.Item label="咨询单位">
-					{showStringByLength(data?.applyName as string, 12)}
-				</Descriptions.Item>
-				<Descriptions.Item label="受理方">
-					{showStringByLength(data?.acquireName as string, 12)}
-				</Descriptions.Item>
-				<Descriptions.Item label="创建时间">
-					{data?.createdTime && dayjs(data?.createdTime).format('YYYY-MM-DD HH:mm:ss')}
-				</Descriptions.Item>
-				<Descriptions.Item label="申请时间">
-					{data?.applicationTime && dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}
-				</Descriptions.Item>
-			</Descriptions>
-			<TitleBar label="咨询信息" />
-			<Descriptions column={3} colon labelStyle={{ width: '150px', textAlign: 'right', justifyContent: 'end' }}>
-				<Descriptions.Item label="项目名称">{data?.projectInfo?.name}</Descriptions.Item>
-				<Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode}</Descriptions.Item>
-			</Descriptions>
-			<Tabs
+            />
+            <div style={{ marginBottom: 48 }}>
+                <TitleBar label="基本信息" />
+                <Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>
+                    <Descriptions.Item label="创建人">{showStringByLength(data?.ownName as string, 12)}</Descriptions.Item>
+                    <Descriptions.Item label="咨询单位">
+                        {showStringByLength(data?.applyName as string, 12)}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="受理方">
+                        {showStringByLength(data?.acquireName as string, 12)}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="创建时间">
+                        {data?.createdTime && dayjs(data?.createdTime).format('YYYY-MM-DD HH:mm:ss')}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="申请时间">
+                        {data?.applicationTime && dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}
+                    </Descriptions.Item>
+                </Descriptions>
+            </div>
+            <div style={{ marginBottom: 51 }}>
+			    <TitleBar label="咨询信息" />
+                <Descriptions column={3} colon labelStyle={{ width: '150px', textAlign: 'right', justifyContent: 'end' }}>
+                    <Descriptions.Item label="项目名称">{data?.projectInfo?.name}</Descriptions.Item>
+                    <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode}</Descriptions.Item>
+                </Descriptions>
+            </div>
+            <div style={{ marginBottom: 64 }}>
+			    <Tabs
 				defaultActiveKey="1"
 				items={[
 					{
@@ -307,7 +320,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 						  ]
 						: [])
 				]}
-			/>
+                />
+            </div>
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
 		</>
 	)

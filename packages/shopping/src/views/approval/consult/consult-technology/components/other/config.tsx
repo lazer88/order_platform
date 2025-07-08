@@ -1,9 +1,9 @@
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 import { toPrice } from '@/utils'
 import { DownloadOutlined } from '@ant-design/icons'
 import { getCommodityCategoryTree } from '@/api/consult/technical'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import { downloadFileFromUrl, showStringByLength } from '@/utils/common'
 import { FormDatasColumns } from '@/views/consult/consult-technology/product-selection/config'
 

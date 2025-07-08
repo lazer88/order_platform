@@ -1,4 +1,4 @@
-import React, { useEffect, createRef, memo } from 'react'
+import React, { useEffect, createRef, memo } from '@shared/deps/react'
 import { getUserTree, schema } from './config'
 import { Columns, FCP, ForwardedRef } from './interface'
 import { getTemplateInfo } from '@/api/approval'

@@ -1,16 +1,16 @@
-import { Button, Checkbox, Col, Descriptions, Empty, Form, FormInstance, Input, InputNumber, Modal, PaginationProps, Row, Select, Space, Table, message } from "antd";
+import { Button, Checkbox, Col, Descriptions, Empty, Form, FormInstance, Input, InputNumber, Modal, PaginationProps, Row, Select, Space, Table, message } from '@shared/deps/antd';
 import Icon, { HomeOutlined, PlusOutlined, DeleteOutlined, MinusCircleOutlined } from '@ant-design/icons';
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from '@shared/deps/react';
 import modules from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import TitleBar from "@/components/title-bar";
 import { useBoolean } from "@/hooks";
-import { useMemoizedFn, useSetState } from "ahooks";
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import ProductType from "@/views/consult/consult-technology/other/components/product-type"
 import ProductSelect from "@/views/consult/consult-order/delivery/create/components/product-select";
 // import InlineUpload from "../../components/inline-upload";
 import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
-import lodash from "lodash";
+import lodash from '@shared/deps/lodash';
 import { delByIdAndItemId, getConvertDeliveryData } from "@/api/consult/technical";
 import reactBus from "@/utils/react-bus";
 import { useNavigate } from "react-router-dom";
@@ -189,7 +189,7 @@ export default function Index(props: IProps) {
                             {fields.map(({ key, name, ...restField }, index) => (
                                 <div className={modules['card']} key={key}>
                                     <div
-                                        className={cls(modules['form-list-item-title'], {
+                                        className={cx(modules['form-list-item-title'], {
                                             [modules['form-list-item-title-even']]: index % 2 === 1
                                         })}
                                     >

@@ -1,6 +1,6 @@
-import { useSetState } from 'ahooks'
-import { SetState } from 'ahooks/es/useSetState'
-import { useEffect, useRef } from 'react'
+import { useSetState } from '@shared/deps/ahooks'
+import { SetState } from '@shared/deps/ahooks'
+import { useEffect, useRef } from '@shared/deps/react'
 
 const useSetAsyncState = <T extends Record<string, any>>(value: T) => {
 	const renderRef = useRef(true)

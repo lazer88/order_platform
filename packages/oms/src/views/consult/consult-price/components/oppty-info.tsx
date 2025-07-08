@@ -1,6 +1,6 @@
-import { Descriptions } from "antd"
+import { Descriptions } from '@shared/deps/antd'
 import { ProjectInfo } from "../config"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 
 export default ({  dict, data }: { data: any; dict: any}) => {
     const [state, setState] = useState(data.projectInfo)

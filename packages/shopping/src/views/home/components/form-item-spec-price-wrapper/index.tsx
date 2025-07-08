@@ -1,5 +1,5 @@
-import { Form } from "antd"
-import { FC, FunctionComponent } from "react"
+import { Form } from '@shared/deps/antd'
+import { FC, FunctionComponent } from '@shared/deps/react'
 import { PRODUCTION_CODE_STATUS } from "../search-list/config"
 
 // 用于获取当前维度下是否有规格选项，导出对应价格

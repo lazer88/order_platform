@@ -3,9 +3,9 @@ import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
 // import { DictHandler } from "@/utils";
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { Button, Popover, Space, Typography } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import dayjs from 'dayjs'
+import { Button, Popover, Space, Typography } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { Link } from 'react-router-dom'
 
 type LocationState = {
