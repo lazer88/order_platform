@@ -3,6 +3,7 @@ import {
     post,
     CONSULT_API,
     put,
+    ADMIN_API,
 } from '@/api/request'
 
 // 定义类型
@@ -75,3 +76,7 @@ export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyPricingForWbm`, { data })
 
 export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editMaterialInfo`, { data })
+
+export const getMateralInfoAnswer = () => post(`${ADMIN_API}/orgUserTree/getDeptOrgUserTree`)
+
+export const editConsultInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editConsultInfo`, { data })

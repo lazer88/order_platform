@@ -298,7 +298,7 @@ export default ({
 						<Tooltip
 							title={
 								<div>
-									{props.value.map((e, i) => {
+									{props.value?.map((e, i) => {
 										if (i === 0) return
 										return (
 											<div className="file-tag" key={i}>

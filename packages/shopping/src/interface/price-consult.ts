@@ -122,6 +122,8 @@ export interface PriceConsultDetailHeader {
     processInstanceId?: string
     status: number
     projectInfo: ProjectInfoItem
+    wbmPriceItemId?: number
+    wbmPricingRecordFlag?: boolean
 }
 
 interface ProjectInfoItem {
