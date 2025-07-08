@@ -219,7 +219,7 @@ export default function Index(props: Props) {
                 } else {
                     modal.on()
                 }
-                if(data?.code){
+                if(data?.code && !props?.isReConsult){
                     setCopyDisabled(true)
                 }
             })
