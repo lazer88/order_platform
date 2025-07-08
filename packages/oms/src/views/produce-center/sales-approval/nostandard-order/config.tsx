@@ -67,6 +67,7 @@ const getSchema = (departmentOptions: any) => {
                 placeholder: '请选择下单单位',
                 props: {
                     mode: 'multiple',
+                    optionFilterProp: 'label',
                     options: departmentOptions ?? []
                 }
             },
