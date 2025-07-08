@@ -16,7 +16,6 @@ import React from '@shared/deps/react'
 interface IProps {
 	record: ICommodityTableItem
 	commodityInfo: ICommodityInfo
-	deliveryId: number
 	getPayableAmount: () => void
 	rowIndex: number
 }
@@ -27,10 +26,12 @@ interface IOptions {
 	data: any
 }
 
-const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, deliveryId, getPayableAmount, rowIndex }) => {
+const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, rowIndex }) => {
 	const [options, setOptions] = useState<IOptions[]>()
 	const [value, setValue] = useState<string>()
 	const [loading, setLoading] = useState(false)
+	const { state } = useLocation()
+	const { deliveryId } = state ?? {}
 
 	useEffect(() => {
 		getVal()

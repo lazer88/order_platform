@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema } from './config'
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
-import CommodityDetails from './components/commodity-details'
 import modules from './index.module.scss'
 import {
 	Button,
@@ -47,6 +46,7 @@ import Template from '@/components/template'
 import RejectReasonBth from './components/reject-reason-bth'
 import SubmitFooter from './components/submit-footer'
 import DuplicateCommodity from './components/duplicate-commodity'
+import CommodityList from './components/commodity-list/commodity-list'
 
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)
@@ -764,7 +764,10 @@ const Index = () => {
 	return (
 		<Spin spinning={loading}>
 			<div className={modules.add} ref={contentRef}>
-				<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 206px)' }}>
+				<ScrollBar
+					autoHide
+					style={{ width: 'calc(100% - 10px)', height: 'calc(var(--content-scroll-height) - 48px)' }}
+				>
 					<TitleBar name="基本信息" />
 					<Descriptions column={1}>
 						<Descriptions.Item
@@ -781,7 +784,7 @@ const Index = () => {
 					</Descriptions>
 					<FormRender ref={formRef} schema={schema} widgets={{ DeliveryDetails }} />
 					<Form form={form}>
-						<CommodityDetails
+						<CommodityList
 							baseForm={formRef}
 							commodityInfo={commodityInfo}
 							setCommodityInfo={setCommodityInfo}

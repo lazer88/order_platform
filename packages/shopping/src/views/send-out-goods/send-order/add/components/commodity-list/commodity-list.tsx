@@ -1,10 +1,10 @@
 import { FormInstance } from '@/components/form-render'
 import { Button, Descriptions, Form, Space, message } from '@shared/deps/antd'
-import { ICommodityInfo, ICommodityTableItem } from '../interface'
+import { ICommodityInfo, ICommodityTableItem } from '../../interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { dict, getCommodityColumns } from '../config'
-import { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
-import { Decimal } from "@shared/deps"
+import { dict } from '../../config'
+import { FC, RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
+import { Decimal } from '@shared/deps'
 import {
 	calculateTheTotalAmountPayable,
 	getChannelOutletsCodeById,
@@ -16,18 +16,20 @@ import {
 } from '@/api/send-out-goods/send-order/add'
 import { useLocation } from 'react-router-dom'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import ChooseOtherWarehouse, { IInfoObj } from './choose-other-warehouse'
-import WareHouseGoods from './warehouse-goods'
+import ChooseOtherWarehouse, { IInfoObj } from '../choose-other-warehouse'
+import WareHouseGoods from '../warehouse-goods'
 import TitleBar from '@/components/title-bar'
-import { getStock, getTableKey, setDirectFileDisplay } from '../until'
+import { getStock, getTableKey, setDirectFileDisplay } from '../../until'
 import { useBoolean } from '@/hooks'
 import ChooseCommodity from '@/components/choose-commodity'
-import ChoosePrice from './choose-price'
-import ChooseOrderCommodity from './choose-order-commodity'
+import ChoosePrice from '../choose-price'
+import ChooseOrderCommodity from '../choose-order-commodity'
 import TableConfig from '@/components/table-config'
 import React from '@shared/deps/react'
 import { TableRowSelection } from '@shared/deps/antd'
-interface Props {
+import { getCommodityColumns } from './config'
+import EditableCell from './editable-cell'
+interface IProps {
 	baseForm: RefObject<FormInstance>
 	commodityInfo: ICommodityInfo
 	setCommodityInfo: React.Dispatch<React.SetStateAction<ICommodityInfo>>
@@ -42,7 +44,7 @@ interface Props {
 	}) => void
 }
 
-const CommodityDetails = (props: Props) => {
+const CommodityList: FC<IProps> = (props: IProps) => {
 	const { getTotalMount, codeMap, commodityInfo, setCommodityInfo, getDeliveryTypeConfig, baseForm } = props
 	const { state } = useLocation()
 	const [openWarehouseModal, setOpenWarehouseModal] = useState(false)
@@ -53,7 +55,6 @@ const CommodityDetails = (props: Props) => {
 		title: '',
 		description: ''
 	})
-	console.log(11222333, 'commodityDetails')
 	const [otherWarehouseModal, setOtherWarehouseModal] = useSetState<{
 		open: boolean
 		infoObj: Partial<IInfoObj>
@@ -619,8 +620,18 @@ const CommodityDetails = (props: Props) => {
 			state?.deliveryId,
 			baseForm,
 			orderType,
-			getPayableAmount
-		)
+		).map((item: any) => {
+			const { dataIndex } = item
+			return {
+				...item,
+				onCell: (record: Partial<ICommodityTableItem>, currentIndex: number) => ({
+					index: currentIndex,
+					dataIndex,
+					commodityInfo,
+					getPayableAmount
+				})
+			}
+		})
 	}, [
 		commodityInfo,
 		removeData,
@@ -691,9 +702,15 @@ const CommodityDetails = (props: Props) => {
 								)
 								return record?.[key] as React.Key
 							}}
+							components={{
+								body: {
+									cell: EditableCell
+								}
+							}}
 							dataSource={formData}
 							pagination={false}
-							scroll={{ x: 1920 }}
+							scroll={{ x: 1920, y: 450 }}
+							virtual={formData?.length > 30}
 							rowSelection={{
 								...rowSelection
 							}}
@@ -747,4 +764,4 @@ const CommodityDetails = (props: Props) => {
 	)
 }
 
-export default CommodityDetails
+export default React.memo(CommodityList)

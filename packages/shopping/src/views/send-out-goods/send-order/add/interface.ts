@@ -64,6 +64,15 @@ interface ICommodityTableItem {
     purchasePrice?: string
     orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
     contractId?: number
+    opptyProjectInfoDTO?: {
+        projectCode: string,
+        name: string,
+        participationMode: string,
+        projectType: string,
+        contractUnitName: string,
+        executiveSubjectName: string,
+        opptyProjectAddressDTOS: { provinceName: string; cityName: string; downtownName: string; detailAdress: string }[]
+    }
 }
 
 //  商品明细信息
