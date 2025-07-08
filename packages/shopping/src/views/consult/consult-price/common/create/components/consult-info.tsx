@@ -183,7 +183,8 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     downLoad: true,
                     showDownload: true,
                     // isTiled:true,
-                    singleMaxSize: 10,
+                    singleDocumentMaxSize: 10,
+                    allMaxSize:10,
                     multiple: false,
                     downloadFileFromID: handleDownloadFile,
                     accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'

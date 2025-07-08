@@ -108,6 +108,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 		async type => {
             const values = await form.validateFields()
             const value = await formConsult?.current?.validateFields()
+            console.log(value,values)
 			try {
 				let res: any = {}
                 if (type == 'edit') {
@@ -119,7 +120,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         opptyProjectId: data.opptyProjectId,
                         id: consultId,
                         status: data.status,
-                        attachmentFile: JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
+                        attachmentFile:value.attachmentFile? JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src}))):''
 					})
 				} else {
                     res = await typeApis.submitCreatePriceConsult({
@@ -130,7 +131,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         acquirerId: data.acquirerId,
                         sourceType: state?.item ? 3 : 1,
                         sourceId: state?.item ? state?.item?.consultId : null,
-                        attachmentFile: JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
+                        attachmentFile: value.attachmentFile?JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src}))): ''
 					})
 				}
 				if (res?.data) {
