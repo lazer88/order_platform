@@ -424,7 +424,7 @@ const Index: React.FC<IProps> = ({
 											pageSize: tableState.size,
 											current: tableState.page,
 											total: tableState.total,
-											pageSizeOptions: [10, 20, 30, 50, 100],
+											pageSizeOptions: [10, 20, 30, 50],
 											showTotal: total => `共${total}条`,
 											onChange: onPaginationChange
 										}}

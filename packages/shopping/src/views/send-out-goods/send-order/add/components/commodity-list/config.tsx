@@ -86,52 +86,6 @@ export const getCommodityColumns = (
 			ellipsis: {
 				showTitle: false
 			},
-			// render: (text: any, record: ICommodityTableItem) => {
-			// 	if (text) {
-			// 		const {
-			// 			projectCode,
-			// 			name,
-			// 			participationMode,
-			// 			projectType,
-			// 			contractUnitName,
-			// 			executiveSubjectName,
-			// 			opptyProjectAddressDTOS
-			// 		} = text ?? {}
-			// 		let address: string[] = []
-			// 		opptyProjectAddressDTOS?.forEach(
-			// 			(i: { provinceName: string; cityName: string; downtownName: string; detailAdress: string }) => {
-			// 				const { provinceName, cityName, downtownName, detailAdress } = i
-			// 				address.push(`${provinceName}${cityName}${downtownName}${detailAdress}`)
-			// 			}
-			// 		)
-			// 		const Content = () => {
-			// 			return (
-			// 				<div style={{ width: '400px' }}>
-			// 					<Descriptions column={1}>
-			// 						<Descriptions.Item label="项目编号">{projectCode}</Descriptions.Item>
-			// 						<Descriptions.Item label="项目名称">{name}</Descriptions.Item>
-			// 						<Descriptions.Item label="总部参与方式">
-			// 							{dict.oppty_participation_mode[participationMode]}
-			// 						</Descriptions.Item>
-			// 						<Descriptions.Item label="项目类型">
-			// 							{dict.oppty_project_type[projectType]}
-			// 						</Descriptions.Item>
-			// 						<Descriptions.Item label="合同单位">{contractUnitName}</Descriptions.Item>
-			// 						<Descriptions.Item label="执行单位">{executiveSubjectName}</Descriptions.Item>
-			// 						<Descriptions.Item label="项目地址">{address.join(',')}</Descriptions.Item>
-			// 					</Descriptions>
-			// 				</div>
-			// 			)
-			// 		}
-			// 		return (
-			// 			<Popover content={<Content />} placement="topLeft">
-			// 				<span>{projectCode}</span>
-			// 			</Popover>
-			// 		)
-			// 	} else {
-			// 		return '--'
-			// 	}
-			// }
 		},
 		{
 			title: (
@@ -213,24 +167,6 @@ export const getCommodityColumns = (
 			title: '商品编码',
 			dataIndex: 'commodityCode',
 			width: 135,
-			// render: (text: string, record: ICommodityTableItem, index: number) => {
-			// 	return (
-			// 		<Form.Item
-			// 			name={[index, 'commodityCode']}
-			// 			rules={[
-			// 				{
-			// 					validator: async (rule, value) => {
-			// 						if (record?.commodityCode === null) {
-			// 							throw new Error('未有商品编码，无法发货，请移除')
-			// 						}
-			// 					}
-			// 				}
-			// 			]}
-			// 		>
-			// 			{text === null ? '暂无' : showStringByLength(text, 12)}
-			// 		</Form.Item>
-			// 	)
-			// }
 		},
 		{
 			title: '规格',
@@ -302,37 +238,6 @@ export const getCommodityColumns = (
 			dataIndex: 'commodityPrice',
 			width: 160,
 			align: 'right',
-			// render: (text: number, record: ICommodityTableItem) => {
-			// 	/*
-			// 			价格展示逻辑：
-			// 			1.noPriceAvailable为true，前端展示暂无二字
-			// 			2.noPriceAvailable为false，isShowPrice为true时,展示'--,--',
-			// 			3.isShowPrice为false或null时,展示commodityPrice
-			// 			*/
-			// 	return (
-			// 		<>
-			// 			{record?.isEstimatedPrice === true && (
-			// 				<span
-			// 					style={{
-			// 						border: '1px solid #f03c3c',
-			// 						borderRadius: '16px',
-			// 						padding: '2px 4px',
-			// 						color: '#F03C3C',
-			// 						background: '#fdebeb',
-			// 						marginRight: '6px'
-			// 					}}
-			// 				>
-			// 					预估
-			// 				</span>
-			// 			)}
-			// 			<span>
-			// 				{(record?.noPriceAvailable === true && '暂无') ||
-			// 					(record?.isShowPrice === true && '￥--.--') ||
-			// 					(text && toPrice(text))}
-			// 			</span>
-			// 		</>
-			// 	)
-			// }
 		},
 		{
 			title: '价格类型',
@@ -341,43 +246,6 @@ export const getCommodityColumns = (
 			ellipsis: {
 				showTitle: false
 			},
-			// render: (text: number, record: ICommodityTableItem, index: number) => {
-			// 	//  优先级：noPriceAvailable>isPriceTypeIsNone>priceType>specifiedPriceType>commodityPriceType
-			// 	const content = (
-			// 		<>
-			// 			{((record?.noPriceAvailable === true || record?.isPriceTypeIsNone === true) && '暂无') ||
-			// 				(record?.priceType && record?.priceType) || ( //  存在价格申请单时,要展示的价格类型
-			// 					<>
-			// 						<span>
-			// 							{dict.map.commodity_price_type.find(
-			// 								(i: { label: string; value: string }) => i.value === text?.toString()
-			// 							)?.label || ''}
-			// 						</span>
-			// 						{record?.specifiedPriceName && ( //  价格类型为指定价的展示
-			// 							<span>({record?.specifiedPriceName})</span>
-			// 						)}
-			// 					</>
-			// 				)}
-			// 		</>
-			// 	)
-			// 	return record?.isShowPriceTypeOptions === true &&
-			// 		!commodityInfo?.isOperate &&
-			// 		record?.orderType !== 4 ? (
-			// 		<Form.Item name={[index, 'customizeType']} rules={[{ message: '请选择价格类型', required: true }]}>
-			// 			<PriceTypeSelect
-			// 				record={record}
-			// 				commodityInfo={commodityInfo}
-			// 				deliveryId={deliveryId}
-			// 				rowIndex={index}
-			// 				getPayableAmount={getPayableAmount}
-			// 			/>
-			// 		</Form.Item>
-			// 	) : (
-			// 		<Popover content={content} placement="topLeft">
-			// 			{content}
-			// 		</Popover>
-			// 	)
-			// }
 		},
 		{
 			title: (
@@ -422,73 +290,6 @@ export const getCommodityColumns = (
 			title: '本次申请数量',
 			dataIndex: 'commodityQty',
 			width: 120,
-			// render: (text: string, record: ICommodityTableItem, index: number) => {
-			// 	return (
-			// 		<Form.Item
-			// 			name={[index, 'commodityQty']}
-			// 			initialValue={text}
-			// 			rules={[
-			// 				{
-			// 					required: true,
-			// 					validator: async (rule, value) => {
-			// 						if (value > record?.notShippedQtySum) {
-			// 							throw new Error('不能超过可申请数量')
-			// 						}
-			// 					}
-			// 				},
-			// 				({ getFieldValue }) => {
-			// 					const tableData = getFieldValue('commodityDetails')
-			// 					return {
-			// 						required: true,
-			// 						validator: async (rule, value) => {
-			// 							let totalCommodityQty = 0
-			// 							tableData?.forEach(
-			// 								(i: {
-			// 									commodityQty: string
-			// 									availableQty: number
-			// 									priceApplicationPriceListId?: number
-			// 								}) => {
-			// 									if (
-			// 										record?.priceApplicationPriceListId ===
-			// 										i?.priceApplicationPriceListId
-			// 									) {
-			// 										totalCommodityQty += Number(i.availableQty)
-			// 											? Number(i.commodityQty)
-			// 											: 0 //  将关联了价格申请单的申请数量加起来，注意是同一个价格申请清单priceApplicationPriceListId
-			// 									}
-			// 								}
-			// 							)
-			// 							if (
-			// 								totalCommodityQty &&
-			// 								record?.availableQty &&
-			// 								record?.priceApplicationPriceListId &&
-			// 								totalCommodityQty > record?.availableQty
-			// 							) {
-			// 								throw new Error('不能超过价格申请单可用数量')
-			// 							}
-			// 						}
-			// 					}
-			// 				},
-			// 				{
-			// 					validator: async (rule, value) => {
-			// 						if (/[^0-9]/.test(value)) {
-			// 							throw new Error('请输入数字')
-			// 						} else if (value && +value == 0) {
-			// 							throw new Error('最低数量不能小于1')
-			// 						}
-			// 					}
-			// 				},
-			// 				{ required: true, message: '请填写本次申请数量' }
-			// 			]}
-			// 		>
-			// 			<Input
-			// 				style={{ width: '80px' }}
-			// 				disabled={commodityInfo.isOperate}
-			// 				onBlur={getPayableAmount}
-			// 			></Input>
-			// 		</Form.Item>
-			// 	)
-			// }
 		},
 		{
 			title: '库存',

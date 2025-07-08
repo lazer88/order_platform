@@ -463,10 +463,10 @@ const Index = () => {
 		const [baseForm, footForm, commodityForm] = result
 		const { deliveryType, deliveryDetails } = baseForm ?? {}
 		const { commodityDetails } = commodityForm ?? {}
-		if (commodityDetails?.length == 0) {
+		if (commodityDetails?.length === 0) {
 			return message.error('请选择订单商品')
 		}
-		if (deliveryDetails?.length == 0) return message.error('请选择收货人或自提人')
+		if (deliveryDetails?.length === 0) return message.error('请选择收货人或自提人')
 		if (deliveryType === '4' && commodityDetails?.length > 8)
 			return message.error('单个外仓发货单，最多只能选择8个商品，请修改后提交')
 		if (deliveryType !== '6' && filterDuplicateObjects(commodityDetails, 'commodityId').length > 0) {
@@ -474,6 +474,9 @@ const Index = () => {
 			const failData = filterDuplicateObjects(commodityDetails, 'commodityId')
 			setDuplicateModal({ open: true, failData: failData })
 			return
+		}
+		if (commodityDetails?.some((i: ICommodityTableItem) => !i.commodityQty)) {
+			return message.error('存在未填写本次申请数量的商品')
 		}
 		if (
 			commodityDetails[0].orderType === 4 &&
