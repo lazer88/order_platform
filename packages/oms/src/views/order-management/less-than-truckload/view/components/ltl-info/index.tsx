@@ -23,7 +23,7 @@ const Index: React.FC<FCP> = props => {
 	}, [props.value])
 
 	const rowSelection = useMemo(() => {
-		if (History?.status === VIEW_STATUS.REPLY_LOGISTICS_INFO) {
+		if (History?.status === VIEW_STATUS.REPLY_LOGISTICS_INFO || props.value?.some(item => item.isSelected)) {
 			return {
 				columnWidth: 32,
 				type: 'radio',
