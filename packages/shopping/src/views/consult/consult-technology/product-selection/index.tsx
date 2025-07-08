@@ -55,6 +55,8 @@ export default function Index(props: Props) {
         setCardForm(v)
     }
 
+    const [copyDisabled, setCopyDisabled] = useState(false)
+
     const [editData, setEditData] = useState<{
         code: string
         applicationPerson?: string
@@ -217,6 +219,9 @@ export default function Index(props: Props) {
                 } else {
                     modal.on()
                 }
+                if(data?.code && !props?.isReConsult){
+                    setCopyDisabled(true)
+                }
             })
         } else {
             modal.on()
@@ -336,7 +341,7 @@ export default function Index(props: Props) {
                     >
                         取消
                     </Button>
-                    <Button loading={btnLoading} onClick={debounce(() => onSubmitData('draft'), 500)} ghost type="primary">存草稿</Button>
+                    {!copyDisabled && <Button loading={btnLoading} onClick={debounce(() => onSubmitData('draft'), 500)} ghost type="primary">存草稿</Button>}
                     <Button loading={btnLoading} onClick={debounce(() => onSubmitData('new'), 500)} type="primary">提交</Button>
                 </div>
             </Template>
