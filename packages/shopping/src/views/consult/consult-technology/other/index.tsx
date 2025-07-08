@@ -114,7 +114,7 @@ export default function index(props: Iprops) {
                 }]
                 setBaseData({ ...data, technologyItemDTOS })
             }
-            if(data.code){
+            if(data.code && !props?.isReConsult){
                 setCopyDisabled(true)
             }
         })
