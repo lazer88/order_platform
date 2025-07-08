@@ -156,7 +156,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const saveConsult = () => {
         formConsult?.current?.validateFields().then(values => {
         const url = (typeApis as UncodedApi).editConsultInfo
-            url({id: state?.businessKey, wbmPriceItemId: data?.wbmPriceItemId, ...values }).then(res => {
+            url({
+                id: state?.businessKey, wbmPriceItemId: data?.wbmPriceItemId, ...values,
+                attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
+             }).then(res => {
                 console.log(res)
                 setEdit(false)
             })
