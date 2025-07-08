@@ -1,10 +1,10 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
-import { Pagination, State, TFormData, HistoryState, Columns } from './interface'
+import { Pagination, State, TFormData, HistoryState, ProduceTaskColumns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils'
-import { Button, Divider, Drawer, Form, Table } from '@shared/deps/antd'
+import { Button, Divider, Drawer, Form, Space, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PRODUCE_TASK_PERMISSION } from '../config'
@@ -12,13 +12,22 @@ import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
 import IssueProduceLine from '../components/issue-produce-line'
 import TableConfig from '@/components/table-config'
-import { getProductionTaskList } from '@/api/produce-center/produce-plan'
-export default function index() {
+import { getAssignBaseList, getProductionTaskList } from '@/api/produce-center/produce-plan'
+import BatchIssueProduce from '../components/batch-issue-produce'
+import BatchAssignBase from '../components/batch-assign-base'
+
+type Props = {
+	tabKeyName: string
+}
+export default function index(props: Props) {
+	let { tabKeyName } = props
+	console.log('tabKeyName', tabKeyName);
+
 	let form = useRef<FormInstance>(null)
 	const navigate = useNavigate()
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
+	const [selectedRows, setSelectedRows] = useState<ProduceTaskColumns[]>([])
 	let [state, setState] = useSetState<Partial<State>>({
 		loading: false,
 		data: [],
@@ -37,7 +46,14 @@ export default function index() {
 		open: false,
 		id: 0
 	})
-
+	const [batchIssueOpen, setBatchIssueOpen] = useSetState<{ open: boolean, rows: ProduceTaskColumns[] }>({
+		open: false,
+		rows: []
+	})
+	const [batchAssignBaseOpen, setBatchAssignBaseOpen] = useSetState<{ open: boolean, rows: ProduceTaskColumns[] }>({
+		open: false,
+		rows: []
+	})
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
 			form.current?.resetFields()
@@ -46,7 +62,7 @@ export default function index() {
 				pagination,
 				tab: {
 					...HistoryState?.tab,
-					productTask: null
+					[tabKeyName]: null
 				}
 			})
 			getDataSource({ data: { pagination } })
@@ -59,12 +75,12 @@ export default function index() {
 					pagination,
 					tab: {
 						...HistoryState?.tab,
-						productTask: {
+						[tabKeyName]: {
 							params: {
 								...formData,
-								...pagination
+								...pagination,
 							},
-							formData
+							formData,
 						}
 					}
 				})
@@ -91,7 +107,8 @@ export default function index() {
 	const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
 		const { params, data } = value ?? {}
 		setState({ loading: true, ...data })
-		getProductionTaskList(params ?? pagination)
+		let apiFn = tabKeyName == 'productTask' ? getProductionTaskList : getAssignBaseList
+		apiFn(params ?? pagination)
 			.then(({ data }) => {
 				const { records, total } = data ?? {}
 				// records[0].statusActionList = ['查看', '审批']
@@ -116,10 +133,10 @@ export default function index() {
 			tabKey: HistoryState?.tabKey,
 			tab: {
 				...HistoryState?.tab,
-				productTask: {
+				[tabKeyName]: {
 					formData,
 					pagination,
-					params
+					params,
 				}
 			}
 		}
@@ -129,14 +146,14 @@ export default function index() {
 	const init = () => {
 		ReactBus.$emit('update-sub-menu', {
 			...HistoryState,
-			tabKey: 'productTask'
+			tabKey: tabKeyName
 		})
 		getPageList()
 	}
 	// 获取数据
 	const getPageList = useMemoizedFn(() => {
 		const { tab } = HistoryState ?? {}
-		let { formData, pagination: hisPagination, params } = tab?.productTask ?? {}
+		let { formData, pagination: hisPagination, params } = tab?.[tabKeyName] ?? {}
 		form.current?.setValues(formData)
 		setSelectedRowKeys([])
 		setSelectedRows([])
@@ -145,15 +162,15 @@ export default function index() {
 	const watch = {
 		'#': (formData: object) => {
 			const { tab } = HistoryState ?? {}
-			let { pagination: hisPagination, params } = tab?.productTask ?? {}
+			let { pagination: hisPagination, params } = tab?.[tabKeyName] ?? {}
 			ReactBus.$emit('update-sub-menu', {
 				...HistoryState,
 				tab: {
 					...tab,
-					productTask: {
+					[tabKeyName]: {
 						formData,
 						pagination: hisPagination ?? pagination,
-						params: { ...params, ...formData }
+						params: { ...params, ...formData },
 					}
 				}
 			})
@@ -163,12 +180,12 @@ export default function index() {
 		查看: {
 			key: 'check',
 			permissionId: PRODUCE_TASK_PERMISSION.DETAIL,
-			fn: (e: Columns) => see(e)
+			fn: (e: ProduceTaskColumns) => see(e)
 		},
 		下达产线: {
 			key: 'approval',
 			permissionId: PRODUCE_TASK_PERMISSION.BATCH_ISSUE,
-			fn: (e: Columns) => {
+			fn: (e: ProduceTaskColumns) => {
 				setIssueOpen({
 					open: true,
 					id: e?.id
@@ -178,7 +195,7 @@ export default function index() {
 		指派基地: {
 			key: 'approval',
 			permissionId: PRODUCE_TASK_PERMISSION.ASSIGN_BASE,
-			fn: (e: Columns) => {
+			fn: (e: ProduceTaskColumns) => {
 				setAssignOpenOpen({
 					open: true,
 					id: e.id
@@ -188,7 +205,7 @@ export default function index() {
 		驳回: {
 			key: 'approval',
 			permissionId: PRODUCE_TASK_PERMISSION.REJECT,
-			fn: (e: Columns) => {
+			fn: (e: ProduceTaskColumns) => {
 				setRejectOpen({
 					open: true,
 					id: e.id
@@ -196,7 +213,7 @@ export default function index() {
 			}
 		}
 	}
-	const see = (e: Columns) => {
+	const see = (e: ProduceTaskColumns) => {
 		navigate(`/admin/produce-center/produce-plan/detail`, {
 			state: { id: e.id, orderType: e.orderType }
 		})
@@ -206,12 +223,28 @@ export default function index() {
 		setSelectedRows([])
 		const { tab } = HistoryState ?? {}
 		const pagination = { ...state.pagination, page: size === state.pagination?.size ? page : 1, size }
-		const params = getParams({ formData: tab?.productTask?.formData, pagination })
+		const params = getParams({ formData: tab?.[tabKeyName]?.formData, pagination })
 		getDataSource({ params, data: { pagination } })
 	})
-	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
+	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: ProduceTaskColumns[]) => {
 		setSelectedRowKeys(newSelectedRowKeys)
 		setSelectedRows(newSelectedRows)
+	})
+	// 批量下达
+	const batchIssueFn = useMemoizedFn(() => {
+		console.log('批量下达');
+		setBatchIssueOpen({
+			open: true,
+			rows: selectedRows?.filter(v => v.actionList.includes('下达产线'))?.map((v, index) => ({ ...v, planTimeRequire: index === 0 }))
+		})
+	})
+	// 批量指派基地
+	const batchAssignBase = useMemoizedFn(() => {
+		console.log('批量指派');
+		setBatchAssignBaseOpen({
+			open: true,
+			rows: selectedRows?.filter(v => v.actionList.includes('指派基地'))
+		})
 	})
 	const rowSelection = {
 		selectedRowKeys,
@@ -228,13 +261,22 @@ export default function index() {
 				onMount={init}
 			/>
 			<Divider style={{ marginTop: '8px', marginBottom: '16px' }} />
-			{/* {selectedRowKeys?.length ? (
-				<Button type="primary" style={{ marginBottom: '16px' }}>
-					批量下达
-				</Button>
-			) : (
-				<></>
-			)} */}
+			<Space>
+				{selectedRowKeys?.length && selectedRows?.findIndex(v => v.actionList.includes('下达产线')) > -1 ? (
+					<Button type="primary" onClick={e => batchIssueFn()} style={{ marginBottom: '16px' }}>
+						批量下达
+					</Button>
+				) : (
+					<></>
+				)}
+				{selectedRowKeys?.length && selectedRows?.findIndex(v => v.actionList.includes('指派基地')) > -1 ? (
+					<Button type="primary" onClick={e => batchAssignBase()} style={{ marginBottom: '16px' }}>
+						批量指派基地
+					</Button>
+				) : (
+					<></>
+				)}
+			</Space>
 			<TableConfig
 				columns={getColumns(handleMap, selectedRowKeys)}
 				dataSource={state?.data}
@@ -263,6 +305,15 @@ export default function index() {
 				issueOpen={issueOpen}
 				setIssueOpen={setIssueOpen}
 			></IssueProduceLine>
+			<BatchIssueProduce
+				updataPage={getPageList}
+				openData={batchIssueOpen}
+				setOpenData={setBatchIssueOpen}
+			></BatchIssueProduce>
+			<BatchAssignBase
+				updataPage={getPageList}
+				openData={batchAssignBaseOpen}
+				setOpenData={setBatchAssignBaseOpen}></BatchAssignBase>
 		</div>
 	)
 }
