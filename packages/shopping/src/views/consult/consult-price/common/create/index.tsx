@@ -216,9 +216,13 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         const res = await typeApis.getOrderConsultDetail({ id ,status: state.status
         })
         const commodityList = await getCommodityList()
-        setData((data) => ({ ...data, ...res.data,    attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
-        opptyProjectName: res.data.projectInfo?.name,
-        opptyProjectCode: res.data.projectInfo?.projectCode, }))
+        setData((data) => ({
+            ...data, ...res.data,
+            opptyProjectId: res.data.opptyProjectId,
+            attachmentFile: res.data.attachmentFile ? JSON.parse(res.data.attachmentFile).map((o: any) => ({ name: o.fileName, src: o.fileUrl })) : [{}],
+            opptyProjectName: res.data.projectInfo?.name,
+            opptyProjectCode: res.data.projectInfo?.projectCode
+        }))
         // formConsult?.current?.setValues({
         //     ...res.data,
         //     attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
@@ -340,12 +344,12 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                             form={form}
                                             channelId={data.channelId || 1}
                                             consultType={data?.status}
-                                            oppoId={opptyProjectId}
+                                            oppoId={data.opptyProjectId}
                                         />
                                         : <CodeTable form={form} channelId={data.channelId || 1}
                                         tabName={tabName}
                                     consultType={data?.status}
-                                    oppoId={opptyProjectId}/>
+                                    oppoId={data.opptyProjectId}/>
 								)
 							},
 							...(data.opptyProjectId
@@ -353,7 +357,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 										{
 											label: `项目信息`,
 											key: '2',
-											children: <OpptyInfo id={opptyProjectId} dict={dict} />
+											children: <OpptyInfo id={data.opptyProjectId} dict={dict} />
 										}
 								  ]
 								: [])
@@ -369,7 +373,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						listTypeList: [1, 2],
 						projectStatusList: [4, 90, 93] //跟进中、已中标、已完结
 					}}
-					disabledIds={[form.getFieldValue('opptyProjectId')?.toString()]}
+					disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
 					columns={opptyListColumns(dict)}
 					onSubmit={(e: any) => onSetOppty(e)}
 					getList={getOpptyList}

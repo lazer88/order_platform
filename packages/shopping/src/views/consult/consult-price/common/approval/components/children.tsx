@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { Descriptions, Form, Table, Tabs, Typography, message, Space} from '@shared/deps/antd'
+import { Descriptions, Form, Table, Tabs, Typography, message, Space, Input} from '@shared/deps/antd'
 import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '../../create/components/oppty-info'
@@ -17,6 +17,8 @@ import { todoTaskType } from '@/views/finance/price-apply/components/interface'
 import OperationFactory, { UncodedApi } from '../../../operationFactory'
 import ConsultInfo from '../../create/components/consult-info'
 import { FormInstance } from '@/components/form-render'
+import useConfirmModal from '@/hooks/use-comfirm-modal'
+import AnswerSelect from '../../create/components/answer-select'
 
 const dict = await getDictDetails(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -30,6 +32,7 @@ interface PriceDetail extends PriceConsultDetailHeader {
 export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
     const navigate = useNavigate()
+    const [modal, ModalDOM] = useConfirmModal()
     const tabName = state?.tabName || tabType
     const { taskId, toggle, onAsyncInit, onCancel, setApprovalState, getApprovalParams, processInstanceId, taskKey, taskName } =
 		useContext(AContext)
@@ -116,6 +119,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 },
                 ...values,
                 id: state.businessKey,
+                processInstanceId: state.processInstanceId,
+                taskKey,
                 priceWbmItemId: dataq?.priceWbmItemId
             }: {
 				actTaskHandleDTO: {
@@ -269,7 +274,113 @@ export default ({ onUpdateConfig, tabType }: any) => {
         {
           wait: 500,
         },
-      );
+    );
+    const applyPrice = () => {
+        typeApis.applyApprovalPricing({
+            id: state?.businessKey,
+            processInstanceIdList: [processInstanceId]
+        }).then(res => {
+            if (res.data.resultFlag) {
+                message.success('申请核价成功')
+                getConsultInfo(state?.businessKey)
+            } else {
+                if (res.data?.failReasonMsgVOList?.length > 0) {
+                    setResultData({
+                        tableColumns: [
+                            {
+                                title: '序号',
+                                render: (v: string, record: any, index: number) => index + 1
+                            },
+                            {
+                                title: '型号/名称',
+                                dataIndex: 'modelOrName',
+                                render: (v: string) => v || '--'
+                            },
+                            {
+                                title: '生产用编码',
+                                dataIndex: 'productionCode',
+                                render: (v: string) => v || '--'
+                            },
+
+                            {
+                                title: '失败原因',
+                                dataIndex: 'failReason',
+                                render: (v: string) => v || '--'
+                            }
+                        ],
+                        title: '操作失败',
+                        single: true,
+                        contentTitle: '申请核价',
+                        description: '以下物料无法申请',
+                        warnMsg: '操作失败，请检查！',
+                        failList: res.data?.failReasonMsgVOList
+                    })
+                    setShowResult(true)
+                }
+            }
+        })
+    }
+    const {run: handleApplyWblPrice } = useDebounceFn(
+        () => {
+            modal.open({
+                title: '申请核价',
+                onCancel: () => modal.close(),
+                description: '无编码物料核价申请',
+                content: <div>申请后不可修改，</div>,
+                warningMsg: '请确认，是否继续？',
+                errList: (
+                    <Form form={form} layout="horizontal">
+                        <Form.Item
+                            label="核价申请人"
+                        >
+                            {}
+                        </Form.Item>
+                        <Form.Item
+                            label="物料信息答疑联系人"
+                            name="materialInfoAnsweringUserId"
+                            required
+                        >
+                        <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            label="指派科室领导审批"
+                            name="assignDeptLeaderUsername"
+                            required
+                        >
+                            <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            required
+                            name="assignProcPricingUserEmail"
+                            label="指定采购核价员邮箱号"
+                        >
+                        <Input maxLength={20}/>
+                        </Form.Item>
+                        
+                    </Form>
+                ),
+                footer: [
+                    {
+                        key: 'submit',
+                        type: 'default',
+                        onClick: () => modal.close(),
+                        btnText: '取消'
+                    },
+                    {
+                        key: 'submit',
+                        type: 'primary',
+                        onClick: () => applyPrice(),
+                        btnText: '申请核价'
+                    }
+                ]
+            }
+            )
+            
+        },
+        {
+          wait: 500,
+        },
+    );
 	return (
 		<div>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
@@ -319,7 +430,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					defaultActiveKey="1"
 					items={[
 						{
-							label: `询价商品`,
+							label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 							key: '1',
 							children: data?.commodityList && (
 								<Form form={form}>
@@ -350,9 +461,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 type: !!taskKey ? 'edit' : 'view',
                                                 status: data?.status,
                                                 hasPricingFlag:
-													todoTask.editableFieldTags?.includes('pricingInfo') &&
-													data?.commodityList[0].wbmPricingRecordFlag,
-                                                applyPrice: handleApplyPrice,
+                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
+													&&
+													data?.commodityList[0].hasWbmPricingRecord,
+                                                applyPrice: handleApplyWblPrice,
                                                 editingKey,
                                                 onSetEdit: setEditingKey,
                                                 save: onSaveUncodedMaterial,
@@ -403,7 +515,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 							: [])
 					]}
 				/>
-			</div>
+            </div>
+            {ModalDOM}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
 		</div>
 	)

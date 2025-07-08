@@ -4,6 +4,9 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shar
 import FormRender, { FormInstance } from "@/components/form-render"
 import { StoreState } from '@/store'
 import { useSelector } from "react-redux"
+import { useMemoizedFn } from "@shared/deps/ahooks"
+import { downLoadFileFromID } from "@/utils/common"
+import { downloadCompanyCreditLimitFile } from "@/api/finance/company-credit-limit"
 
 export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: { dict: any; data?: any; readonly: boolean; tabName: string; oppoInput?: any; refForm: any}) => {
     const { user } = useSelector((store: StoreState) => store.counter)
@@ -27,7 +30,13 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
     const typeRender = ({ value }:any) => <div>
         {dict?.consult_price_wbm_inquiry_type.find((i: any) => i.value ==value)?.label}
     </div>
-
+    const handleDownloadFile = useMemoizedFn(fileId => {
+        const id = 1
+		if (id) {
+			const file = form.current?.getValueByPath('attachmentFile')
+			downLoadFileFromID({ fileId, id }, file?.[0]?.name, downloadCompanyCreditLimitFile)
+		}
+	})
     const schema = useMemo(() => {
         return readonly ? {
             materialInfoAnsweringUserId: {
@@ -86,7 +95,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 materialInfoAnsweringUserName: {
                     type: 'html',
                     hidden: true
-            },
+                },
             materialInfoAnsweringUserId: {
                 title: '物料信息答疑联系人',
                 required: true,
@@ -171,10 +180,12 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 hidden: tabName != 'uncoded',
                 props: {
                     maxNum: 1,
+                    downLoad: true,
                     showDownload: true,
                     // isTiled:true,
                     singleMaxSize: 10,
                     multiple: false,
+                    downloadFileFromID: handleDownloadFile,
                     accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
                 }
             }

@@ -425,25 +425,30 @@ export const uncodedMaterialColumn = [
         title: '物料名称',
         width: 180,
         required: true,
+        line:2,
         dataIndex: 'materialName',
         maxLength: 100
 
     }, {
         title: '标书品牌指定范围',
+        line:2,
         dataIndex: 'bidDocumentBrandScope',
         maxLength: 100
     }, {
         title: '型号',
+        line:2,
         dataIndex: 'model',
         maxLength: 100
     }, {
         title: '产地',
+        line:2,
         dataIndex: 'origin',
         maxLength: 100
     }, {
         title: '单位',
         required: true,
         maxLength: 20,
+        line: 1,
         dataIndex: 'unit'
     }, {
         title: '数量',
@@ -456,25 +461,31 @@ export const uncodedMaterialColumn = [
         title: '产品参数、质保、配件要求',
         dataIndex: 'productParamsWarrantyAccessoryRequirements',
         maxLength: 500,
+        line: 3,
     }, {
         title: '标书或答疑中对产品检测报告及厂家资质要求',
         maxLength: 400,
+        line: 3,
         dataIndex: 'productTestingReportManufacturerQualification'
     }, {
         title: '同类项目使用的品牌及厂商及型号',
         maxLength: 100,
+        line: 2,
         dataIndex: 'similarProjectUseBrandManufacturerModel'
     }, {
         title: '是否有货期要求及货期多久',
         maxLength: 100,
+        line: 2,
         dataIndex: 'deliveryRequirementsAndDeliveryCycle'
     }, {
         title: '配送地址',
+        line: 2,
         maxLength: 100,
         dataIndex: 'deliveryAddress'
     }, {
         title: '备注',
         maxLength: 500,
+        line: 3,
         dataIndex: 'materialRemark'
     }]
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
@@ -914,7 +925,7 @@ export const approveUncodedConsultColumn = (params: any) => {
             }
         },
         {
-            width: 180,
+            width: 220,
             title: '操作',
             render: (_: any, record: any, index: number) => {
 				const editable = record.id == editingKey
@@ -932,8 +943,8 @@ export const approveUncodedConsultColumn = (params: any) => {
                         ))}
 					
                         {editableFieldTags?.includes('applyPricing') &&
-                            !record.hasPricingFlag &&
-                            uneditableFieldTags?.includes('materialDetailList') && (
+                            record.wbmPricingRecordFlag &&
+                             (
                                 <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
                             )}
                     </Space>
@@ -975,7 +986,10 @@ export const approveUncodedConsultColumn = (params: any) => {
                 title: '核价进度', 
                 width: 180,
                 dataIndex: 'pricingProcess',
-                render: (_: string) => _ || '--'
+                render: (_: string, record: any) => <>
+                    { }
+                    更新时间: {record.pricingApplyTime?dayjs(record.pricingApplyTime).format('YYYY-MM-DD hh:mm:ss'):'--'}
+                </>
             },
             {
                 title: '采购核价员核价说明',
@@ -1094,22 +1108,19 @@ export const approveUncodedConsultColumn = (params: any) => {
                             {item.title}
                         </>
                     ),
-                    width: 190,
-                    render: (_: number, record: any) => {
+                    width: 220,
+                    render: (_: string, record: any) => {
                         const editable = record.id == editingKey
                         return (
                             <Template
                                 open={editable}
                                 fillers={
-                                    _ ? 
-                                            _
+                                    _ ? item.line?
+                                    <OverLine overLine={item.line}>{_}</OverLine>:    _
                                             : '--'
                                 }
                             >
-                                <Form.Item shouldUpdate>
-                                    {({ getFieldValue }) => {
-                                        const price = getFieldValue(item.dataIndex)
-                                        return (<><Form.Item
+                                <Form.Item
                                             name={item.dataIndex}
                                             rules={[
                                                 {
@@ -1123,10 +1134,6 @@ export const approveUncodedConsultColumn = (params: any) => {
                                                 item.widget == 'inputNumber' ? <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" /> : <Input placeholder="请输入" maxLength={item.maxLength} />
                                             }   
                                         </Form.Item>
-                                        </>
-                                        )
-                                    }}
-                                </Form.Item>
                             </Template>
                         )
                     }

@@ -9,7 +9,6 @@ interface ListProps {
 }
 
 export default (props: any) => {
-    const [val, setVal] = useState(props.value)
     const [options, setOptions] = useState<ListProps[] | undefined>(undefined)
     const listHandle: (arr?: ListProps[]) => ListProps[] | undefined = arr => {
         const list = arr
@@ -41,23 +40,23 @@ export default (props: any) => {
         })
     }
     const onchange = (val: number) => {
-        setVal(val)
         props.onChange?.(val)
     }
     useEffect(() => {
         getOptions()
     }, [])
+
     return (
         <TreeSelect
             showSearch
-            value={val}
+            value={props.value}
             placeholder="请选择"
             treeData={options}
             onChange={onchange}
             fieldNames={{ label: 'name', value: 'id' }}
             treeNodeFilterProp='name'
             onSelect={(a, b) => {
-                props.onSelect(a, b)
+                props.onSelect?.(a, b)
             }}
         />
 )

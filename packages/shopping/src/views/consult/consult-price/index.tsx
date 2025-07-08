@@ -159,7 +159,8 @@ export default () => {
 		[key: string]: {
 			title: string
 			description: string
-			content: string
+            content: string
+            errList?: JSX.Element
 			warningMsg: string
 			onConfirm: Function
 		}
@@ -177,7 +178,16 @@ export default () => {
 			content: '提交后不可修改',
 			warningMsg: '请确认，是否继续？',
 			onConfirm: () => handleSubmit(id, status, tabType)
-		}
+        },
+        submitApply: {
+			title: '提交并申请核价确认',
+			description: '提交价格咨询单并申请核价',
+			content: '提交后不可修改，',
+            warningMsg: '请确认，是否继续？',
+            errList: <>
+            </>,
+			onConfirm: () => handleSubmit(id, status, tabType)
+        },
 	})
     const createActionRenderer = (tabType: TabType) => {
         return {
@@ -216,6 +226,18 @@ export default () => {
                     setStateModal({
                         visible: true,
                         ...actionConf(id, record.status, tabType)['submit'],
+                        id: id,
+                        actionName: 'submit',
+                        footer: undefined
+                    })
+            },
+            submitApply: {
+                title: '提交并申请核价',
+                permission: 'submit',
+                func: (id: number,record: IConsultTableItem) =>
+                    setStateModal({
+                        visible: true,
+                        ...actionConf(id, record.status, tabType)['submitApply'],
                         id: id,
                         actionName: 'submit',
                         footer: undefined

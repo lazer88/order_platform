@@ -258,7 +258,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				defaultActiveKey="1"
 				items={[
 					{
-						label: `询价商品`,
+						label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 						key: '1',
 						children: data?.commodityList && (
 							<Form form={form}>

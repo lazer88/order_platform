@@ -215,7 +215,7 @@ export default () => {
                 onChange={onChange}
                 items={[
                     {
-                        label: `询价商品`,
+                        label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
                         key: '1',
                         children: (
                             <>

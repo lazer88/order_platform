@@ -242,6 +242,7 @@ interface PriceConsultCommodityItem {
     status: number
     sourceType: number
     wbmPricingRecordFlag?: boolean
+    hasWbmPricingRecord?: boolean
 }
 
 enum ACTION {
