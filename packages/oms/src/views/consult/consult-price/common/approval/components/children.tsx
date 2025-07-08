@@ -61,9 +61,16 @@ export default ({ onUpdateConfig, tabType }: any) => {
         setTabs({ expandedRowKeys: [commodityList?.[0].id] })
         setData({
 			...res.data,
+			...res.data.projectInfo ?
+                {
+                    opptyProjectName: res.data.projectInfo.opptyInfoName,
+                    opptyProjectCode: res.data.projectInfo.opptyInfoCode,
+                    opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+                } : {},
+            attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
-				pricingFinishedDate: i.pricingFinishedDate?dayjs(i.pricingFinishedDate): undefined
+				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
 			}))
 		})
 		form.setFieldsValue({
@@ -73,7 +80,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 
 	const getCommodityList = async () => {
 		let res: any = {}
-		res = await typeApis.approveCommodityList(state?.businessKey, {processInstanceId: state.processInstanceId,status:  state.status})
+		res = await typeApis.approveCommodityList(state?.businessKey, {processInstanceId: state.processInstanceId,status: state.status})
 		return Promise.resolve(res.data)
 	}
 	useEffect(() => {

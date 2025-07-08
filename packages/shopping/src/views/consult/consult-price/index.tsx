@@ -233,7 +233,7 @@ export default () => {
             },
             submitApply: {
                 title: '提交并申请核价',
-                permission: 'submit',
+                permission: 'apply-submit',
                 func: (id: number,record: IConsultTableItem) =>
                     setStateModal({
                         visible: true,

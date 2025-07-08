@@ -20,7 +20,8 @@ import ConsultInfo from '@/views/consult/consult-price/common/create/components/
 import { FormInstance } from '@/components/form-render'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import AnswerSelect from '@/views/consult/consult-price/common/create/components/answer-select'
-
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
 const dict = await getDictDetails(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
 	undefined,
@@ -34,6 +35,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
     const navigate = useNavigate()
     const [modal, ModalDOM] = useConfirmModal()
+    const { user } = useSelector((store: StoreState) => store.counter)
     const tabName = state?.tabName || tabType
     const { taskId, toggle, onAsyncInit, onCancel, setApprovalState, getApprovalParams, processInstanceId, taskKey, taskName } =
 		useContext(AContext)
@@ -55,7 +57,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
     })
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
-        console.log(id)
         const res = await typeApis.getOrderConsultApprovalDetail(id)
 		const commodityList = await getCommodityList()
 	
@@ -340,7 +341,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         <Form.Item
                             label="核价申请人"
                         >
-                            {}
+                            {user.nickname}
                         </Form.Item>
                         <Form.Item
                             label="物料信息答疑联系人"

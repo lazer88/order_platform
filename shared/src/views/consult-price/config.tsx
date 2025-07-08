@@ -308,3 +308,4 @@ export const uncodedMaterialColumn = [
                 .filter(Boolean)
         ]
     }
+    

@@ -81,4 +81,6 @@ export const getMateralInfoAnswer = () => post(`${ADMIN_API}/orgUserTree/getDept
 
 export const editConsultInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editConsultInfo`, { data })
 
-export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, {data})
+export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, { data })
+
+export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/consultOrderPriceWbmExport`, { data, responseType: 'blob' })
