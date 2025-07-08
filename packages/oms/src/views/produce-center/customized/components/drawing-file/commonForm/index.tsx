@@ -1,8 +1,7 @@
 import { REG_EXP } from '@/const'
-import { Col, DatePicker, Form, Input, InputNumber, Row, Select } from 'antd'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs from 'dayjs'
-import React from 'react'
+import { Col, Form, InputNumber, Row } from "@shared/deps/antd"
+import { RangePickerProps } from "@shared/deps/antd"
+import dayjs from '@shared/deps/dayjs'
 import styles from './index.module.scss'
 type Props = {
     formKey: number

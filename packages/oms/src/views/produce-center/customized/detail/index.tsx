@@ -1,22 +1,19 @@
-import { Button, message, Space, Tabs } from 'antd'
-import React, { useEffect, useMemo, useState } from 'react'
+import { Button, Space, Tabs } from "@shared/deps/antd"
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
-import { getBtnJurisdiction, toPrice } from '@/utils'
 import { developmentStatusColor, getBusTabs } from './config'
 import { useLocation } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { getDetailMainInfo, getMatchingAndSingleStockInfo, getSummaryInfo, getTabDetailInfo, getTabTechnicalInfo, stockFull } from '@/api/produce-center/sales-approval'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { TECHNOLOGY_DEVELOP_PERMISSION, productionScheduleStatusColor, MATERIA_BUY_PERMISSION } from '../config'
 import { DetailInfo, MainData, StockInfo, TechnologyInfo } from './interface'
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import { materialProcurementBrief, techDevBrief } from '@/api/produce-center/customized'
 import DrawingFile from '../components/drawing-file'
 import LongTerm from '../components/long-term'
-import OverLine from '@/components/overLine'
 const dict = await DictHandler(
     'commodity_machine_type,order_production_task_development_status,order_type',
     {

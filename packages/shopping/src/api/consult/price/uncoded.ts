@@ -41,8 +41,8 @@ export const getCommodityListByConsultCode = ({ code, status }: { code: string, 
 
 
 //【审批单-查看】-询价商品列表(咨询单id)
-export const approveCommodityList = ( id: number) =>
-    get(`${CONSULT_API}/client/consult-price-wbm/approval/inquiryCommodityList/${id}`)
+export const approveCommodityList = (id: number, params: object) =>
+    get(`${CONSULT_API}/client/consult-price-wbm/approval/inquiryCommodityList/${id}`, {params})
 
 // 【审批单-查看】-概要信息(咨询单id)
 export const getOrderConsultApprovalDetail = ( id: number) => get(`${CONSULT_API}/client/consult-price-wbm/approval/summary/${id}`)
@@ -73,3 +73,5 @@ export const getCreateMaterialFailData = (params: object) => get(`${CONSULT_API}
 // 审批核价
 export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyPricingForWbm`, { data })
+
+export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editMaterialInfo`, { data })

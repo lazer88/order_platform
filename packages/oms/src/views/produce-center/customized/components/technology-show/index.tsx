@@ -1,7 +1,6 @@
-import React from 'react'
 import Drawer from '@/components/drawer'
 import { useBoolean } from '@/hooks'
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import Technology from '../../detail/technology'
 type Props = {
     openData: { id: number, open: boolean }

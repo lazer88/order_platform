@@ -1,20 +1,30 @@
 import { REG_EXP } from '@/const'
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { DatePicker, Form, Input, InputNumber, Select } from '@shared/deps/antd'
 import { RangePickerProps } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
-import React from '@shared/deps/react'
 type Props = {
     formKey: number
     orderType: number
     labelCol?: number
+    isEdit?: boolean
+    issuanceStatusDisable?: boolean
 }
+const dict = await DictHandler(
+    'commodity_production_info_prod_base_value,',
+    {
+        structure: ObjectMapStructure
+    }
+)
 export default function index(props: Props) {
     console.log(props);
 
     let { formKey, orderType, labelCol } = props
     const disabledDate: RangePickerProps['disabledDate'] = current => {
         // Can not select days before today and today
-        return current && current < dayjs().endOf('day')
+        console.log(dayjs().startOf('day').format(), current);
+
+        return current && current < dayjs().startOf('day')
     }
     return (
         <div>
@@ -37,6 +47,9 @@ export default function index(props: Props) {
             }
             <Form.Item labelCol={{ span: labelCol || 4 }} label='订单等级' name={[formKey, 'orderLevel']} initialValue={2}>
                 <Select options={[{ value: 1, label: 'A' }, { value: 2, label: 'B' }]} placeholder='请选择'></Select>
+            </Form.Item>
+            <Form.Item labelCol={{ span: labelCol || 4 }} label='生产基地' name={[formKey, 'productionBase']} >
+                <Select disabled={props?.isEdit && props?.issuanceStatusDisable} options={dict?.map?.commodity_production_info_prod_base_value ?? []} placeholder='请选择'></Select>
             </Form.Item>
             <Form.Item labelCol={{ span: labelCol || 4 }} label='交货日期' name={[formKey, 'deliveryTime']} >
                 <DatePicker disabledDate={disabledDate} />

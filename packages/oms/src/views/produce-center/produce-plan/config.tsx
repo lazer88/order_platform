@@ -10,6 +10,9 @@ const PRODUCE_TASK_PERMISSION = {
 const MAINTENANCE_PERMISSION = {
     MAINTENANCE: '/produce-center/produce-plan/maintenance',
     DETAIL: '/produce-center/produce-plan/maintenance/detail',
-    MAINTENANCE_BTN: '/produce-center/produce-plan/maintenance/maintenance',
+    MAINTENANCE_BTN: '/produce-center/produce-plan/maintenance/maintenance-btn',
 }
-export { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION }
+const ASSIGNBASE_PERMISSION = {
+    ASSIGNBASE: '/produce-center/produce-plan/assignbase'
+}
+export { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION, ASSIGNBASE_PERMISSION }

@@ -1,10 +1,10 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import React, { useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, MaterialColumns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils'
-import { Button, Divider, Drawer, Form, Table } from 'antd'
+import { Button, Divider } from "@shared/deps/antd"
 import { useLocation, useNavigate } from 'react-router-dom'
 import { TECHNOLOGY_DEVELOP_PERMISSION } from '../config'
 import TableConfig from '@/components/table-config'

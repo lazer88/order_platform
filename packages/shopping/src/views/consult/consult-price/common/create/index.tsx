@@ -103,17 +103,17 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 
 	const { run: handleSubmit } = useDebounceFn(
 		async type => {
-			const values = await form.validateFields()
+            const values = await form.validateFields()
 			try {
 				let res: any = {}
                 if (type == 'edit') {
-                    console.log(data)
 					res = await typeApis.updatePriceConsult({
 						...omit(values, ['opptyProjectName', 'opptyProjectCode']),
 						applyId: user.rootOrgId,
 						acquirerId: data.acquirerId,
                         id: consultId,
-                        status: data.status
+                        status: data.status,
+                        attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
 					})
 				} else {
                     res = await typeApis.submitCreatePriceConsult({
@@ -121,7 +121,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         applyId: user.rootOrgId,
                         acquirerId: data.acquirerId,
                         sourceType: state?.item ? 3 : 1,
-                        sourceId: state?.item ? state?.item?.consultId : null
+                        sourceId: state?.item ? state?.item?.consultId : null,
+                        attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
 					})
 				}
 				if (res?.data) {
@@ -214,7 +215,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				...i,
 				key: i.id,
 				opptyProjectId: res.data.opptyProjectId
-			})),
+            })),
+            attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
 			opptyProjectName: res.data.projectInfo?.name,
 			opptyProjectCode: res.data.projectInfo?.projectCode
 		})
@@ -265,6 +267,33 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         form.setFieldValue('opptyProjectCode', undefined)
         form.setFieldValue('opptyProjectName', undefined)
     }
+    const FormInlineUploadAdapter = (props: any) => {
+            const form = Form.useFormInstance()
+            const setValueByPath = (path: string | string[], value: any) => {
+                form.setFieldValue(path, value)
+                if (value) {
+                    form.setFields([{ name: path, errors: [] }])
+                }
+            }
+            const getFieldError = (path: string | string[]) => {
+                return form.getFieldError(path)
+            }
+            return (
+                <div>
+                    <InlineUpload
+                        addons={{
+                            dataPath: props.dataPath,
+                            setValueByPath: setValueByPath,
+                            getFieldError: getFieldError
+                        }}
+                        isTiled={true}
+                        {...props}
+                        // disable={true}
+                    />
+                </div>
+    
+            )
+        }
 	return (
 		<div className={modules['consult-create']}>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
@@ -291,12 +320,6 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                 <div style={{marginBottom: 24}}>
 				<TitleBar label="咨询信息" />
 				<Descriptions column={3} colon >
-					
-					<Descriptions.Item label="">
-						<Form.Item label="项目编号" name={'opptyProjectCode'}>
-                            {opptyProjectId ? <Input style={{ width: '200px' }} disabled /> : '--'}
-						</Form.Item>
-                        </Descriptions.Item>
                         {
                             nonMaterialCreate(user.rootOrgId == 1,dictList).map((i) => {
                                 return <Descriptions.Item label="">
@@ -326,23 +349,30 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                         <Form.Item label={i.label} name={i.name} required={i.required}>
                                             {
                                                 i.widget == 'select' ?
-                                                    <Select options={i.options} placeholder={`请选择${i.label}`} /> :
+                                                    <Select style={{ width: '200px' }} options={i.options} placeholder={`请选择${i.label}`} /> :
                                                     i.widget == 'inputNumber' ?
-                                                        <InputNumber placeholder={`请输入${i.label}`} max={9999} min={1} precision={0} /> :
-                                                        i.widget == 'file' ? <InlineUpload
-                                                            accept={'.rar,.zip,.doc,.docx,.pdf,.jpg,.dwg,.dxf,.xlsx,.els,.xls,.ahus'}
-                                                            singleMaxSize={50}
-                                                            singleDocumentMaxSize={50}
-                                                            maxNum={1}
-                                                            multiple={false}
-                                                            allMaxSize={100}
-                                                            upName={'上传文件'} />:
-                                                        <Input placeholder={`请输入${i.label}`} maxLength={i.maxLength} />
+                                                        <InputNumber style={{ width: '200px' }} placeholder={`请输入${i.label}`} max={9999} min={1} precision={0} /> :
+                                                    
+                                                        <Input style={{ width: '200px' }} placeholder={`请输入${i.label}`} maxLength={i.maxLength} />
                                             }
                                         </Form.Item>}
                                 </Descriptions.Item>
                             })
                         }
+                        <Descriptions.Item label="">
+						<Form.Item label="附件" name={'attachmentFile'}>
+                        <FormInlineUploadAdapter
+                            accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.cdr,.ahus'}
+                            singleMaxSize={10}
+                            dataPath={'attachmentFile'}
+                            maxNum={1}
+                            multiple={false}
+                            upName={'上传附件'}
+                            singleDocumentMaxSize={50}
+                            allMaxSize={500}
+                        />
+						</Form.Item>
+                        </Descriptions.Item>
                         <Descriptions.Item label="">
 						
 						<Form.Item label="关联项目" name={'opptyProjectId'} hidden>
@@ -402,7 +432,12 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					getList={getOpptyList}
 					onClose={() => setShowModal(false)}
 					type="radio"
-				/>
+                />
+                    {/* <Form.Item shouldUpdate>
+                                {() => {
+                                    return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>
+                                }}
+                            </Form.Item> */}
 			</Form>
 			<div className={modules['consult-create-footer']}>
 				<Space>

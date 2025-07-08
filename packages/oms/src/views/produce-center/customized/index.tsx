@@ -1,7 +1,7 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useMemo, useRef } from 'react'
-import { useSetState } from 'ahooks'
-import { Tabs } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Tabs } from "@shared/deps/antd"
 import { getBtnJurisdiction, ReactBus } from '@/utils'
 import MaterialBuy from './materialBuy'
 import NoPermission from '@/components/no-permission'
