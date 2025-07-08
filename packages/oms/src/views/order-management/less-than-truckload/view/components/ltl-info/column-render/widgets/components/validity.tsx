@@ -10,7 +10,7 @@ const Index: React.FC<{ id: string; index: number; dataIndex: string; logisticsC
 
 	return (
 		<Form.Item name={[props.index, props.dataIndex]} rules={[{ required, message: '请输入时效' }]}>
-			<Input placeholder="请输入时效" maxLength={12} />
+			<Input placeholder="请输入时效" maxLength={12} allowClear />
 		</Form.Item>
 	)
 }

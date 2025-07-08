@@ -95,7 +95,7 @@ const columns = (
 	{
 		title: '销司备注',
 		dataIndex: 'salesCompanyNotes',
-		editable: config.taskName === TASK_NAME.JD,
+		editable: config.taskName === TASK_NAME.XS,
 		render: (value: string) => {
 			return value || '--'
 		}
