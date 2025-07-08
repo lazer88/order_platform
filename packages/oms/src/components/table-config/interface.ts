@@ -15,7 +15,7 @@ interface TableConfigProps<RecordType = AnyObject> extends Omit<TableProps<Recor
 
 interface TableContextProps {
 	onTitleResize: (paths: string[], width: number) => void
-	onTitleResizeEnd: (differ: number) => void
+	onTitleResizeStop: (differ: number) => void
 }
 
 interface State {
