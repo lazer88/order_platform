@@ -9,7 +9,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { querySchema, StatusColorConfig, viewConsultColumn } from './config'
+import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
 import OpptyInfo from '../../components/oppty-info'
 import OperationFactory from '../../operationFactory'
 
@@ -176,7 +176,7 @@ export default () => {
                 ) : (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Space size={16}>
-                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode}</b>
+                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode || data?.priceWbmItemCode}</b>
                             <Tag  color={StatusColorConfig[data?.status || 0]}>
                                 {dict['consult_order_price_status']?.[data?.status as number]}
                             </Tag>
@@ -238,7 +238,7 @@ export default () => {
                                         setTabs: setTabs
                                     })}
                                     dataSource={commodityList}
-                                    scroll={{ x: 1500 }}
+                                    scroll={{ x: tabName=='uncoded'? 2100: 1200 }}
                                     rowKey="id"
                                     pagination={false}
                                     expandable={{
@@ -259,7 +259,24 @@ export default () => {
                                     children: <OpptyInfo data={data} dict={dict} />
                                 }
                           ]
-                        : [])
+                        : []),
+                        ...tabName=='uncoded'?[{
+                            label: `咨询信息`,
+                            key: '3',
+                            children: <>
+                                        <Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D', fontWeight: 500}}>
+                                            {!!data &&
+                                                ConsultInfo.map((i, index) => {
+                                                    const obj:any = (data as { [key: string]: any })?.[i.key]
+                                                    return (
+                                                        <Descriptions.Item key={i.key+index} label={i.label}>
+                                                            {i.render ? i.render(obj) :obj || '--'}
+                                                        </Descriptions.Item>
+                                                    )
+                                                })}
+                                        </Descriptions>
+                                    </>
+                        }]: []
                 ]}
             />
         </>

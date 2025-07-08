@@ -4,7 +4,8 @@ import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '../../create/components/oppty-info'
 import { AContext } from '@/components/approval'
-import { approveConsultColumn, approveUncodedConsultColumn, getMaterialItem, uncodedMaterialColumn } from '../../create/config'
+import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
+import { approveConsultColumn,  getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -15,10 +16,10 @@ import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
 import { todoTaskType } from '@/views/finance/price-apply/components/interface'
 import OperationFactory, { UncodedApi } from '../../../operationFactory'
-import ConsultInfo from '../../create/components/consult-info'
+import ConsultInfo from '@/views/consult/consult-price/common/create/components/consult-info'
 import { FormInstance } from '@/components/form-render'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
-import AnswerSelect from '../../create/components/answer-select'
+import AnswerSelect from '@/views/consult/consult-price/common/create/components/answer-select'
 
 const dict = await getDictDetails(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -158,7 +159,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
         const url = (typeApis as UncodedApi).editConsultInfo
             url({
                 id: state?.businessKey, wbmPriceItemId: data?.wbmPriceItemId, ...values,
-                attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src})))
+                processInstanceId: state.processInstanceId,
+                taskKey,
+                attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({ fileName: o.name, fileUrl: o.src })))
              }).then(res => {
                 console.log(res)
                 setEdit(false)
@@ -279,7 +282,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
         },
     );
     const applyPrice = () => {
-        typeApis.applyApprovalPricing({
+        const url = (typeApis as UncodedApi).applyAndSubmit
+        url({
             id: state?.businessKey,
             processInstanceIdList: [processInstanceId]
         }).then(res => {

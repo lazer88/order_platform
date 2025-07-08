@@ -8,6 +8,7 @@ import dayjs from '@shared/deps/dayjs'
 import { Decimal } from "@shared/deps"
 import { debounce } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
+import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
 
 export const ProjectInfo = [
 	{
@@ -420,74 +421,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 		}
 	]
 }
-export const uncodedMaterialColumn = [
-    {
-        title: '物料名称',
-        width: 180,
-        required: true,
-        line:2,
-        dataIndex: 'materialName',
-        maxLength: 100
 
-    }, {
-        title: '标书品牌指定范围',
-        line:2,
-        dataIndex: 'bidDocumentBrandScope',
-        maxLength: 100
-    }, {
-        title: '型号',
-        line:2,
-        dataIndex: 'model',
-        maxLength: 100
-    }, {
-        title: '产地',
-        line:2,
-        dataIndex: 'origin',
-        maxLength: 100
-    }, {
-        title: '单位',
-        required: true,
-        maxLength: 20,
-        line: 1,
-        dataIndex: 'unit'
-    }, {
-        title: '数量',
-        required: true,
-        widget: 'inputNumber',
-        dataIndex: 'qty',
-        max: 99999,
-        default: 1
-    }, {
-        title: '产品参数、质保、配件要求',
-        dataIndex: 'productParamsWarrantyAccessoryRequirements',
-        maxLength: 500,
-        line: 3,
-    }, {
-        title: '标书或答疑中对产品检测报告及厂家资质要求',
-        maxLength: 400,
-        line: 3,
-        dataIndex: 'productTestingReportManufacturerQualification'
-    }, {
-        title: '同类项目使用的品牌及厂商及型号',
-        maxLength: 100,
-        line: 2,
-        dataIndex: 'similarProjectUseBrandManufacturerModel'
-    }, {
-        title: '是否有货期要求及货期多久',
-        maxLength: 100,
-        line: 2,
-        dataIndex: 'deliveryRequirementsAndDeliveryCycle'
-    }, {
-        title: '配送地址',
-        line: 2,
-        maxLength: 100,
-        dataIndex: 'deliveryAddress'
-    }, {
-        title: '备注',
-        maxLength: 500,
-        line: 3,
-        dataIndex: 'materialRemark'
-    }]
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
     const { delFn, onSetModel, form, tabName, hasDel } =
         params

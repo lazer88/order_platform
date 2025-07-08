@@ -42,10 +42,14 @@ interface UncodedApi {
     getCommodityListByConsultCode: (payload?: any) => Promise<IResponseData<any>>;
     getCommodityListByInquiryId: (payload?: any) => Promise<IResponseData<any>>;
     getOrderConsultApprovalDetail: (payload?: any) => Promise<IResponseData<any>>;
-    approveCommodityList: (payload?: any) => Promise<IResponseData<any>>;
+    approveCommodityList: (id: number, payload?: any) => Promise<IResponseData<any>>;
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     exportPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
+    approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    editMaterialInfo: (payload?: any) => Promise<IResponseData<any>>;
+    editConsultInfo: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型

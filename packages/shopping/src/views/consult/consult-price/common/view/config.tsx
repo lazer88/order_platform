@@ -3,7 +3,7 @@ import Template from "@/components/template"
 import { showStringByLength } from "@/utils/common"
 import { Space, Typography, Tooltip, Table } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
-import { uncodedMaterialColumn } from "../create/config"
+import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
 import OverLine from "@/components/overLine"
 
 export const StatusColorConfig: { [key: number]: string } = {

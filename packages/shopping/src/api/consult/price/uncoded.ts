@@ -80,3 +80,5 @@ export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/client/con
 export const getMateralInfoAnswer = () => post(`${ADMIN_API}/orgUserTree/getDeptOrgUserTree`)
 
 export const editConsultInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editConsultInfo`, { data })
+
+export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, {data})

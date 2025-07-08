@@ -11,7 +11,8 @@ type ModuleProps = {
 	placeholder?: string
 	onSearch?: (e: string) => void
 	extra?: JSX.Element
-	style?: CSSProperties
+    style?: CSSProperties
+    myChildren?: JSX.Element
 }
 
 export default (props: ModuleProps) => {
@@ -43,7 +44,8 @@ export default (props: ModuleProps) => {
 							/>
 						</Form.Item>
 					</Form>
-				</span>
+                </span>
+                <span style={{ display: !!props.myChildren ? 'block' : 'none' }}>{props.myChildren}</span>
 			</div>
 			{props.extra ? <div className="title-right">{props.extra}</div> : null}
 		</div>
