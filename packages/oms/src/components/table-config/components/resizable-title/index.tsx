@@ -30,7 +30,7 @@ const ResizableTitle: FC<Partial<FCP>> = props => {
 
 	const thSize = useSize(thRef)
 	const [startWidth, setStartWidth] = useState(0) // 拖拽起始宽度
-	const { onTitleResize, onTitleResizeEnd } = useContext(TableContext)
+	const { onTitleResize, onTitleResizeStop } = useContext(TableContext)
 
 	const width = useMemo(() => {
 		return _width ?? thSize?.width ?? 200
@@ -51,7 +51,7 @@ const ResizableTitle: FC<Partial<FCP>> = props => {
 
 	const onResizeStop = (e: React.SyntheticEvent<Element, Event>, data: ResizeCallbackData) => {
 		const differ = data.size.width - startWidth
-		onTitleResizeEnd?.(differ)
+		onTitleResizeStop?.(differ)
 	}
 
 	return (

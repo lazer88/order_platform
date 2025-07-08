@@ -84,9 +84,9 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 	})
 
 	// 标题拖拽结束更新列表总宽度差值
-	const onTitleResizeEnd = useMemoizedFn((differ: number) => {
-		const { tableConfigScrollX: SCROLL_X_SIZE = scrollSize?.width || 0 } = state
-		const tableConfigScrollX = Math.floor(SCROLL_X_SIZE + differ)
+	const onTitleResizeStop = useMemoizedFn((differ: number) => {
+		const { tableConfigScrollX: SCROLL_X_SIZE } = state
+		const tableConfigScrollX = Math.floor((SCROLL_X_SIZE ?? scrollSize?.width ?? window.innerWidth) + differ)
 		onDebounceSubmit({ tableConfigScrollX, tableConfigColumns })
 		setState({ tableConfigScrollX })
 	})
@@ -156,7 +156,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 			tableConfigPath: pathname,
 			tableConfigPathName,
 			tableConfigColumns,
-			tableConfigScrollX
+			tableConfigScrollX: tableConfigScrollX ?? null
 		}
 		setState({ submit: true })
 		save(params)
@@ -193,7 +193,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 
 	return (
 		<div className={style.table_config}>
-			<TableContext.Provider value={{ onTitleResize, onTitleResizeEnd }}>
+			<TableContext.Provider value={{ onTitleResize, onTitleResizeStop }}>
 				<Table
 					ref={tableRef}
 					rowSelection={rowSelection}
