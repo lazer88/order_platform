@@ -371,8 +371,9 @@ const Operations: React.FC<OperationsProps> = props => {
         {
             title: '编辑',
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
+            // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id } })
+                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据
