@@ -1,14 +1,14 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
-import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space } from 'antd'
+import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
+import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import { getAdjustDetail } from '@/api/finance/price-list'
 import AdjustPrice from '../../components/adjust-price'
 import { ADJUST_STATUS_COLOR } from '../../../config'
 import { useNavigate } from 'react-router-dom'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { getBtnJurisdiction } from '@/utils'
 
 interface Props {

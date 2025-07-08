@@ -7,7 +7,7 @@ import * as dotenv from 'dotenv'
 
 const APP_ENV = process.env.VITE_APP_ENV
 
-dotenv.config({ path: `.env.${APP_ENV}` })
+dotenv.config({ path: `../../.env.${APP_ENV}` })
 
 const orderUrl = process.env.VITE_SYSTEM_URL_ORDER
 
@@ -22,7 +22,8 @@ export default defineConfig({
 	resolve: {
 		// 配置路径别名
 		alias: {
-			'@': join(__dirname, './src')
+            '@': join(__dirname, './src'),
+            '@shared/deps': join(__dirname, '../../shared/deps/'),
 		}
 	},
 	css: {

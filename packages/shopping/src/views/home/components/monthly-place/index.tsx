@@ -1,9 +1,9 @@
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
-import { useResetState, useSetState } from 'ahooks'
-import { Button, DatePicker, Form, Table } from 'antd'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Button, DatePicker, Form, Table } from '@shared/deps/antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
-import { DatePickerProps, RangePickerProps } from 'antd/lib/date-picker'
+import { DatePickerProps, RangePickerProps } from '@shared/deps/antd'
 import {
 	getCommodityList,
 	getMallMonthPlanConfig,
@@ -11,7 +11,7 @@ import {
 	monthPlanSplit,
 	monthPlanSubmitCheck
 } from '@/api/home'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { useNavigate } from 'react-router-dom'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'

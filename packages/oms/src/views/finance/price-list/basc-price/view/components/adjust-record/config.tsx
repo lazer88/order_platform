@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import {
 	IAddCommodityCustomerTable,
 	IAdjustCoefficientTable,
@@ -8,7 +8,7 @@ import {
 } from './interface'
 import { dict } from '@/views/finance/price-list/config'
 import { UpOutlined, DownOutlined } from '@ant-design/icons'
-import { Typography } from 'antd'
+import { Typography } from '@shared/deps/antd'
 
 //  调整价格列表
 export const getAdjustPriceColumns = (

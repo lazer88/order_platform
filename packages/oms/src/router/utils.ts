@@ -1,6 +1,6 @@
 import { OriginalMenus, StandardMenu, StandardMenus } from './interface'
 import { BASIC_FUNCTIONS_ROUTES } from './config'
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { setLayoutsLoading, setMenus, setBtnGatherer, setRoutes } from '@/store/features/counter'
 import { getMenus } from '@/api/login'
 import { RoutesProps } from './interface'

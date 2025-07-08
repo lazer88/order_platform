@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { CounterState } from '@/store/features/counter'
-import { Button, Spin } from 'antd'
+import { Button, Spin } from '@shared/deps/antd'
 import modules from './error.module.scss'
 
 export default () => {

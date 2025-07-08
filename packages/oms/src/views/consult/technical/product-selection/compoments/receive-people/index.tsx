@@ -1,7 +1,7 @@
 
-import { useSetState } from "ahooks";
-import { Form, message, Modal, TreeSelect } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { useSetState } from '@shared/deps/ahooks';
+import { Form, message, Modal, TreeSelect } from '@shared/deps/antd';
+import { useEffect, useRef, useState } from '@shared/deps/react';
 import { ListProps } from "@/views/consult/consult-order/futures/detail/config";
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import store from "@/store";

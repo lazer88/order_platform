@@ -1,5 +1,5 @@
-import { Space, Radio, RadioChangeEvent } from 'antd'
-import { useMemo } from 'react'
+import { Space, Radio, RadioChangeEvent } from '@shared/deps/antd'
+import { useMemo } from '@shared/deps/react'
 
 interface Props {
 	addons: any

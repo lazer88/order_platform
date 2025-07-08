@@ -1,9 +1,9 @@
 import FormRender, { FormInstance, WidgetProps, Schema } from '@/components/form-render'
-import React, { useState, useEffect, useRef, RefObject } from 'react'
+import React, { useState, useEffect, useRef, RefObject } from '@shared/deps/react'
 import {
 	Space,
 	InputNumber
-} from 'antd'
+} from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import Drawer from '@/components/drawer'
 import InventoryTable from './inventory-table'

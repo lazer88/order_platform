@@ -7,12 +7,12 @@ import React, {
 	useImperativeHandle,
 	useMemo,
 	useRef
-} from 'react'
-import { Button, Table } from 'antd'
+} from '@shared/deps/react'
+import { Button, Table } from '@shared/deps/antd'
 import type { Reference } from 'rc-table'
 import { SettingOutlined } from '@ant-design/icons'
 import { ForwardTable, State, TableConfigColumns, TableConfigProps, TableContextProps } from './interface'
-import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import {
 	buildNested,
 	getTableConfigColumns,
@@ -25,14 +25,14 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTextHash } from '@/utils'
 import { MainContext } from '../layouts'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject } from '@shared/deps/antd'
 import { findOne, save } from '@/api/common/compoents/table-config'
 import { summaryArrayHandler } from './components/summary'
 import { tenantId } from '@/const'
 import ConfigModal from './components/config-modal'
 import ResizableTitle from './components/resizable-title'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const TableContext = createContext<Partial<TableContextProps>>({})
 

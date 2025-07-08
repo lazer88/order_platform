@@ -1,7 +1,7 @@
-import { Button, Modal, Space, Table, TableColumnsType } from 'antd'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { Button, Modal, Space, Table, TableColumnsType } from '@shared/deps/antd'
+import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
-import { useMemoizedFn, useRequest, useSetState } from 'ahooks'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import modules from './const.module.scss'
 import { commodityPageForPriceApplication, getCurrentOrgProductLine, getLineValue, getProductLineDeliveryCategoryTree, getSecondClassCommodityCategoryTree, listEffectiveStandardPrice, mallCommoditySearch } from '@/api/finance/price-apply'
@@ -13,7 +13,7 @@ import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons'
 import { modalDataType, PAItem } from './interface'
 import { useLocation } from 'react-router-dom'
 import { MainContext } from '@/components/layouts'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 type props = {
 	setChooseVisible: Function

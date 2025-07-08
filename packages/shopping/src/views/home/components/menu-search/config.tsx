@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
-import { TabsProps } from 'antd'
+import { TabsProps } from '@shared/deps/antd'
 import Contract from '../contract/index'
 import { getBtnJurisdiction } from '@/utils/common'
 import Quick from '../quick'

@@ -1,6 +1,6 @@
 import TitleBar from '@/components/title-bar'
-import { Col, Descriptions, Row, Table } from 'antd'
-import dayjs from 'dayjs'
+import { Col, Descriptions, Row, Table } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import modules from './../adjust-approval.module.scss'
 import { showStringByLength, toPrice } from '@/utils'
 import { dict } from '../../config'

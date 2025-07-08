@@ -1,8 +1,8 @@
-import { ChangeEvent, useEffect } from 'react'
+import { ChangeEvent, useEffect } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
-import { useBoolean } from 'ahooks'
-import { FormInstance, Schema } from 'form-render'
-import { Input, Cascader, Space } from 'antd'
+import { useBoolean } from '@shared/deps/ahooks'
+import { FormInstance, Schema } from '@shared/deps/form-render'
+import { Input, Cascader, Space } from '@shared/deps/antd'
 import type { StoreState } from '@/store'
 
 type props = {

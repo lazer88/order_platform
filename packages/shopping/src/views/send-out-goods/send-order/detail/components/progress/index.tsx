@@ -1,8 +1,8 @@
-import React, { useContext } from 'react'
+import React, { useContext } from '@shared/deps/react'
 import modules from './index.module.scss'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import ScrollBar from 'react-custom-scrollbars'
-import { Typography } from 'antd'
+import { Typography } from '@shared/deps/antd'
 import { RejectReasonIconSvg } from '../../../config'
 
 type Props = {

@@ -1,8 +1,7 @@
-import { Tooltip } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import { useSize, useDebounceEffect } from 'ahooks'
+import { Tooltip, TooltipPlacement } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useSize, useDebounceEffect } from '@shared/deps/ahooks'
 import modules from './overLine.module.scss'
-import { TooltipPlacement } from 'antd/lib/tooltip'
 interface ITxt {
 	children?: string | JSX.Element //文字内容
 	overLine?: number //默认内容超出两行显示tips

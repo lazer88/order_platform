@@ -1,0 +1,7 @@
+.batchTable {
+    :global {
+        .ant-table-content {
+            overflow: hidden;
+        }
+    }
+}

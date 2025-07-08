@@ -1,9 +1,9 @@
 // import NoPermission from '@/components/no-permission'
 import TitleBar from '@/components/title-bar'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
-import { Descriptions, Divider, Space, Table, Tabs, Tag, Image } from 'antd'
+import { Descriptions, Divider, Space, Table, Tabs, Tag, Image } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import {
 	getCommodityDetail,
 	getCommodityBrief,
@@ -14,7 +14,7 @@ import {
 	getCommodityMachineInfo,
 	getCommodityTechInfo
 } from '@/api/commodity'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { afterSaleConf, detailConf, machineConf, pictureConf, produceConf, sizeConf, techConf } from '../config'
 import NoPer from '@/components/no-permission'
 import './index.scss'

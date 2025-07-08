@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from '../header-info'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from 'react'
-import { useMemoizedFn, useMount, useResetState, useSetState } from 'ahooks'
-import { Table, Typography } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Table, Typography } from '@shared/deps/antd'
 import {
 	getAuthorizationCategoryTree,
 	getCommodityPriceRegionPriceCoeff,

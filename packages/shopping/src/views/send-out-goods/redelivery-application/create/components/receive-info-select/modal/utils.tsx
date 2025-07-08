@@ -1,5 +1,5 @@
-import { Form, Input, Switch } from 'antd'
-import { ColumnsType } from 'antd/es/table'
+import { Form, Input, Switch } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import {
 	CityDifferentProps,
 	Columns,
@@ -20,7 +20,7 @@ import { OptionType } from './address/interface'
 import { getMultiplePlacesUnloadWhiteLists } from '@/api/send-out-goods/redelivery-application'
 import Template from '@/components/template'
 import Address from './address'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const { SMALL_WAREHOUSE, CONSTRUCTION_SITEADDRESS, SELF_PICKUP } = DELIVERY_TYPE ?? {}
 

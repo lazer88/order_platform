@@ -1,11 +1,11 @@
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 // import { FormDatasColumns } from '@/views/order-management/order/approve/const'
 import { downloadFileFromUrl, showStringByLength, toPrice } from '@/utils'
 import { DownloadOutlined } from '@ant-design/icons'
 import { processList } from '../../../consult-order/futures/config'
 import { getCommodityCategoryTree } from '@/api/consult/technical'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import { getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
 import { FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
 

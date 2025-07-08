@@ -1,4 +1,4 @@
-import { Form, FormInstance, Space, Typography } from 'antd'
+import { Form, FormInstance, Space, Typography } from '@shared/deps/antd'
 import { ICustomerData, ISetPriceData } from './interface'
 import { showStringByLength } from '@/utils'
 

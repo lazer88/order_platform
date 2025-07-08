@@ -1,10 +1,10 @@
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, useContext, useMemo } from '@shared/deps/react'
 import { CSS } from '@dnd-kit/utilities'
 import { RowContextProps } from './interface'
 import { useSortable } from '@dnd-kit/sortable'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import { MenuOutlined } from '@ant-design/icons'
-import React from 'react'
+import React from '@shared/deps/react'
 
 interface RowProps extends React.HTMLAttributes<HTMLTableRowElement> {
 	'data-row-key': string

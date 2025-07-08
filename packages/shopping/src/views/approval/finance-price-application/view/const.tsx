@@ -1,8 +1,8 @@
 import TitleBar from "@/components/title-bar"
 import { getDictDetails } from "@/utils/common"
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { Tooltip } from "antd"
-import { WidgetProps } from "form-render"
+import { Tooltip } from '@shared/deps/antd'
+import { WidgetProps } from '@shared/deps/form-render'
 
 const dict = await getDictDetails(
     `

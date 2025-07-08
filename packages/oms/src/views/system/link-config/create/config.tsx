@@ -1,9 +1,9 @@
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
 import { getTreesFromUsageScenario, getParentCustomerList } from '@/api/system/line-config'
 import { DictHandler } from '@/utils'
-import { Radio } from 'antd'
+import { Radio } from '@shared/deps/antd'
 import { CN_BOOLEAN } from '@/const'
-import { RefObject, createContext } from 'react'
+import { RefObject, createContext } from '@shared/deps/react'
 import { CLCP, DictProps } from './interface'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 

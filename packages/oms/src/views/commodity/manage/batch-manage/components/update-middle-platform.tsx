@@ -1,9 +1,9 @@
 import HeaderForm from '@/components/header-form'
-import { useEffect, useImperativeHandle, useMemo, useState } from 'react'
-import { useResetState, useMount, useUnmount, useLocalStorageState } from 'ahooks'
+import { useEffect, useImperativeHandle, useMemo, useState } from '@shared/deps/react'
+import { useResetState, useMount, useUnmount, useLocalStorageState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
-import { Table, Modal, Button, Space, Badge, Typography } from 'antd'
-import type { ColumnsType } from 'antd/es/table'
+import { Table, Modal, Button, Space, Badge, Typography } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
 import { getDictInfo, showStringByLength } from '@/utils'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 

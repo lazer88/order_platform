@@ -1,5 +1,5 @@
 import CompDrawer from '@/components/drawer'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 
 interface FCP {

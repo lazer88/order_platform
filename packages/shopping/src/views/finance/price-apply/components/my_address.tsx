@@ -1,11 +1,11 @@
-import { CSSProperties, useEffect, useState } from 'react'
-import { FormInstance, Schema } from 'form-render'
-import { Cascader } from 'antd'
+import { CSSProperties, useEffect, useState } from '@shared/deps/react'
+import { FormInstance, Schema } from '@shared/deps/form-render'
+import { Cascader } from '@shared/deps/antd'
 import { OptionType } from '@/store/features/counter'
 import { getOptionsHandler, getStreet } from '@/views/send-out-goods/redelivery-application/create/components/receive-info-select/modal/address/utils'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { useRequest } from 'ahooks'
+import { useRequest } from '@shared/deps/ahooks'
 
 type props = {
 	title?: string

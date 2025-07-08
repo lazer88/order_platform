@@ -1,5 +1,5 @@
-import { Suspense } from 'react'
-import { Spin } from 'antd'
+import { Suspense } from '@shared/deps/react'
+import { Spin } from '@shared/deps/antd'
 
 export default function Index(props: { children?: JSX.Element }) {
 	return (

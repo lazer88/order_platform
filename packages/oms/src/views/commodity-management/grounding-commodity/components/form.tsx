@@ -1,18 +1,18 @@
 import FormRender, { FormInstance, WidgetProps, Schema } from '@/components/form-render'
-import React, { useState, useEffect, useRef, RefObject, useMemo } from 'react'
-import { Button, Col, Row, Steps, Space, Radio, RadioChangeEvent, Select, Checkbox, Descriptions, Input, Typography } from 'antd'
+import React, { useState, useEffect, useRef, RefObject, useMemo } from '@shared/deps/react'
+import { Button, Col, Row, Steps, Space, Radio, RadioChangeEvent, Select, Checkbox, Descriptions, Input, Typography } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './create.module.scss'
 import { CloseOutlined } from '@ant-design/icons'
 import selectSuccess from '@/assets/images/icons/selectSuccess.svg'
 import { getDictInfo } from '@/utils'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import warningIcon from '@/assets/images/icons/warning.png'
 import OverLine from '@/components/overLine'
 import Drawer from '@/components/drawer'
 import { getPropertyByConfigId } from '@/api/commodity-management'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 interface props {
 	state: State

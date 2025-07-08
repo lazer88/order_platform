@@ -1,5 +1,5 @@
-import { Form, InputNumber, Select } from 'antd'
-import React, { useMemo } from 'react'
+import { Form, InputNumber, Select } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
 import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {

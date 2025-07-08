@@ -1,8 +1,8 @@
 import { getPriceScope } from '@/api/finance/price-list'
-import { useSetState } from 'ahooks'
-import { Table, Typography } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { useEffect } from 'react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Table, Typography } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { useEffect } from '@shared/deps/react'
 
 interface Props {
 	id: number

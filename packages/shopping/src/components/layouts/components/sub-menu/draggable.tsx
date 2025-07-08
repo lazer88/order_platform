@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { useDrag, useDrop } from 'react-dnd'
+import { useRef } from '@shared/deps/react'
+import { useDrag, useDrop } from '@shared/deps/react-dnd'
 
 const Draggable: React.FC<{ index: number; onUpdate?: (oldIndex: number, newIndex: number) => void }> = props => {
 	const ref = useRef<HTMLSpanElement>(null)

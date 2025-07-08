@@ -1,5 +1,5 @@
-import { Button, Space } from 'antd'
-import React, { useEffect, useState } from 'react'
+import { Button, Space } from '@shared/deps/antd'
+import React, { useEffect, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import themeConfigToken from '@/const/theme-config-token'
 import { useLocation, useNavigate } from 'react-router-dom'

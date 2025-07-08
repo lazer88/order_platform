@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render/interface'
-import type { MenuProps } from 'antd'
+import type { MenuProps } from '@shared/deps/antd'
 
 const menuItems: MenuProps['items'] = [
 	{

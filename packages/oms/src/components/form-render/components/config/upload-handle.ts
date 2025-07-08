@@ -1,4 +1,4 @@
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { upload } from '@/api/request'
 import { FormInstance } from '../../index'
 
@@ -18,8 +18,8 @@ type HandleProps = {
 }
 
 export default ({
-	accept = '',
-	singleMaxSize = 10,
+	accept,
+	singleMaxSize = 50,
 	singleDocumentMaxSize = 100,
 	allMaxSize = 100,
 	maxNum = 10,
@@ -99,9 +99,10 @@ export default ({
 							values.push({ name: obj.oldFileName, size: obj.fileSize, src: obj.url })
 						}
 						props.setValueByPath(props.dataPath || '', values)
-						props.dataPath && props.setValues({
-							[props.dataPath] : values
-						})
+						props.dataPath &&
+							props.setValues({
+								[props.dataPath]: values
+							})
 						props.setLoading(false)
 					})
 					.catch(() => {

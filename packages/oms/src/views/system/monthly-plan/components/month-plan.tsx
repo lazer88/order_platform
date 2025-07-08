@@ -1,5 +1,5 @@
-import { Select, Space } from 'antd'
-import { FormInstance } from 'form-render'
+import { Select, Space } from '@shared/deps/antd'
+import { FormInstance } from '@shared/deps/form-render'
 
 interface Props {
 	addons?: {

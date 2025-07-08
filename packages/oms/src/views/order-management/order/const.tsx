@@ -1,11 +1,11 @@
-import { Space } from 'antd'
-import { Schema } from 'form-render'
+import { Space } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import { CN_BOOLEAN } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { toPrice } from '@/utils'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface DataType {
 	id: number

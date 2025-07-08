@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import { FCP, History } from './interface'
 import { TableRefProps } from './table/interface'
 import { pagination } from '@/const'

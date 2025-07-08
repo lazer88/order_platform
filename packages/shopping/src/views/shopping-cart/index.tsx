@@ -1,5 +1,5 @@
-import { Button, Spin, Tabs } from 'antd'
-import { useEffect, useState, useRef } from 'react'
+import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { useEffect, useState, useRef } from '@shared/deps/react'
 import ListTable from './components/list-table'
 import { getCartDetail, getCateNum, submitCheck, getSpecifiedPricesList } from '@/api/shopping-cart'
 import { DictHandler, getDictDetails, showStringByLength, toPrice } from '@/utils/common'
@@ -9,12 +9,13 @@ import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'
 import modules from '@/components/layouts/style.module.scss'
 import ScrollBar from 'react-custom-scrollbars'
-import { useRequest, useUpdateEffect } from 'ahooks'
+import { useRequest, useUpdateEffect } from '@shared/deps/ahooks'
 import ShoppingCartEmpty from '@/assets/images/shopping-cart-empty.png'
 import { DataType } from './components/list-table'
 import Styles from './index.module.scss'
 import { ShoppingCartOutlined } from '@/assets/images/icons'
 import { getPurchaseSpecifiedPricesListV2 } from '@/api/purchase-list'
+import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
 
 const dict = await getDictDetails('commodity_sale_type,commodity_product_line,commodity_attribute', false)
 
@@ -58,7 +59,10 @@ export default () => {
 			})
 		})
 	}
-	const { data, loading, refresh } = useRequest(() => getData(activeKey), {
+	const { data, loading, refresh } = useRequest(() => {
+        updateHeaderCartNum()
+        return getData(activeKey)
+    }, {
 		refreshOnWindowFocus: true,
 		refreshDeps: [activeKey]
 	})

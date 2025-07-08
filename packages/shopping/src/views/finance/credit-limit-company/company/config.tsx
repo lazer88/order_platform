@@ -2,9 +2,9 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
 import { ICompanyCreditLimitPageItem } from '@/interface/credit-limit'
 import { toPrice } from '@/utils/common'
-import { Space, Tooltip, Typography } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import dayjs from 'dayjs'
+import { Space, Tooltip, Typography } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { ApplicationStatusColor, handleStatusColor } from '../../credit-limit/config'
 
 export type LocationState = {

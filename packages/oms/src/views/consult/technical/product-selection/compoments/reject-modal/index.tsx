@@ -1,6 +1,6 @@
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
-import Modal from "antd/lib/modal/Modal"
-import { useRef } from "react"
+import { Modal } from "@shared/deps/antd"
+import { useRef } from '@shared/deps/react'
 
 type IRejectData = {
     content: String

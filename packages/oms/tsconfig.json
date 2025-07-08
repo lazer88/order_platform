@@ -36,7 +36,7 @@
     "paths": {
       "@/*": ["src/*"],
       // 添加 monorepo 内部引用路径
-    //   "@shared/*": ["../shared/src/*"]
+      "@shared/*": ["../../shared/*"]
     }
   },
   "include": [

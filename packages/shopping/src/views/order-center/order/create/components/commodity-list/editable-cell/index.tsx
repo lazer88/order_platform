@@ -1,6 +1,6 @@
 import Template from '@/components/template'
-import { Form, Input, InputNumber, Typography } from 'antd'
-import { memo, useContext, useMemo } from 'react'
+import { Form, Input, InputNumber, Typography } from '@shared/deps/antd'
+import { memo, useContext, useMemo } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { TProduct } from '../../../interface'
 import { ColumnWidgetProps } from './widgets/interface'

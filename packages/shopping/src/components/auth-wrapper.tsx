@@ -1,4 +1,4 @@
-import React from 'react';
+import React from '@shared/deps/react';
 import { getBtnJurisdiction } from '@/utils/common'
 
 interface IProps {

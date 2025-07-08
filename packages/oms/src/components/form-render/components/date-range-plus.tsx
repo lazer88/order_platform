@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
-import { DatePicker, message } from 'antd'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
-import { useDebounceFn } from 'ahooks'
-
+import React, { useState } from '@shared/deps/react'
+import { DatePicker, message, RangePickerProps } from '@shared/deps/antd'
+import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
+import { useDebounceFn } from '@shared/deps/ahooks'
+import type { DatePickerProps } from '@shared/deps/antd'
 interface FCP extends Omit<RangePickerProps, 'value' | 'onChange'> {
 	value?: [number, number]
 	cycle: number
@@ -64,20 +63,32 @@ const Index: React.FC<FCP> = props => {
 	const [initDates, setInitDates] = useState<[number, number] | undefined>(void 0)
 	const [dates, setDates] = useState<RangeValue>(null)
 	const [firstOpen, setFirstOpen] = useState<'start' | 'end' | undefined>()
-	const disabledDate = (current: Dayjs) => {
+    
+	const disabledDate: DatePickerProps['disabledDate'] = (current: Dayjs, { from }) => {
+		let d: any = dates ?? []
+		if (!dates) {
+			return false
+		}
+		if (from) {
+			if (firstOpen === 'start' && !d[0]) {
+				d[0] = from
+			} else if (firstOpen === 'end' && !d[1]) {
+				d[1] = from
+			}
+		}
 		if (!dates || (!dates[0] && !dates[1])) {
 			return false
 		}
-
-		if (firstOpen === 'start' && current.isBefore(dates[0])) {
+		if (firstOpen === 'start' && current.isBefore(d[0])) {
 			return true
 		}
-		if (firstOpen === 'end' && current.isAfter(dates[1])) {
+		if (firstOpen === 'end' && current.isAfter(d[1])) {
 			return true
 		}
 
-		const tooLate = dates[0] && current.diff(dates[0], cycleUnit) >= cycle
-		const tooEarly = dates[1] && dates[1].diff(current, cycleUnit) >= cycle
+		const tooLate = d[0] && current.diff(d[0], cycleUnit) >= cycle
+		const tooEarly = d[1] && d[1].diff(current, cycleUnit) >= cycle
+
 		return !!tooEarly || !!tooLate
 	}
 

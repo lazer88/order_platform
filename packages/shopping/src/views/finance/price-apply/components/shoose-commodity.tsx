@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, FormInstance, FormListFieldData, Input, Space, Table, message } from 'antd'
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Dropdown, Form, FormInstance, FormListFieldData, Input, Space, Table, message } from '@shared/deps/antd'
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
 	formHead,
@@ -14,10 +14,10 @@ import {
 	exportFlie,
 	calculateSummary
 } from './const'
-import { useBoolean, useMemoizedFn, useRequest, useSetState } from 'ahooks'
+import { useBoolean, useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
-import _, { isNumber } from 'lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'
 import { excelRoundType, ModalData, PAItem } from './interface'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
@@ -26,7 +26,7 @@ import { todoTaskType } from '@/views/approval/finance-price-application/view/in
 import PriceUploadModal from './price-upload-modal'
 import TableConfig from '@/components/table-config'
 // import UploadApproval from './upload-approval'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import ColumnRender from './column-render'
 import UploadApproval from './upload-approval'
 

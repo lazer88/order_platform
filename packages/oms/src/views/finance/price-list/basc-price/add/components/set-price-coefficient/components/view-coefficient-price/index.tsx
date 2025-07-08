@@ -1,10 +1,10 @@
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Table } from 'antd'
-import _ from 'lodash'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Table } from '@shared/deps/antd'
+import _ from '@shared/deps/lodash'
 import HeaderForm from '@/components/header-form'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
-import { ColumnsType } from 'antd/lib/table'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useState } from '@shared/deps/react'
+import { ColumnsType } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '@/views/finance/price-list/basc-price/interface'
 
 interface IProps {

@@ -1,9 +1,9 @@
-import { Button, Cascader, Form, Space, Divider, message, Table } from 'antd'
-import { useDynamicList } from 'ahooks'
+import { Button, Cascader, Form, Space, Divider, message, Table } from '@shared/deps/antd'
+import { useDynamicList } from '@shared/deps/ahooks'
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons'
 import { useBoolean } from '@/hooks'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { addJustify, getNonStandardDetail } from '@/api/commodity/non-standard'
 import EditTable from '../components/edit-table'
@@ -11,7 +11,7 @@ import DetailHeader from '../components/detail-header'
 import { getDictInfo } from '@/utils'
 import ChooseModal from '../components/choose-modal'
 import { NonStandardDetail, NonStandardItem, NonStandardJustifyItem } from '../types'
-import { isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const dict = await getDictInfo(
 	'commodity_nonstandard_point_status,commodity_nonstandard_point_adjust_status,commodity_nonstandard_point_adjust_detail_type',
@@ -48,7 +48,7 @@ export default () => {
 				type: o.type,
 				item: {
 					deliveryPeriod: o.deliveryPeriod,
-					id: isNumber(o.id) ? o.id : null,
+					id: _.isNumber(o.id) ? o.id : null,
 					instruction: o.instruction,
 					name: o.name,
 					note: o.note

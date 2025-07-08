@@ -1,5 +1,5 @@
-import { Tabs } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { Tabs } from '@shared/deps/antd'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 
 import ReactBus from '@/utils/react-bus'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -9,7 +9,7 @@ import { CONFIRM_PAYMENT_STATEMENT_PERMISSION } from './statement/config'
 import ConfirmPaymentStatement from './statement'
 import ConfirmPaymentApply from './apply'
 import tabStyle from '@/components/table-render/tabs/style.module.scss'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 const ConfirmPayment = () => {
 	const { state }: any = useLocation()
 	const [search, setSearch] = useSearchParams()

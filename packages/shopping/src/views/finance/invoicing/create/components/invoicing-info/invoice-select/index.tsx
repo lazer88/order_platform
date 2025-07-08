@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from '@shared/deps/react'
 import { DownOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Popover, Space, Spin, Typography, message } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Popover, Space, Spin, Typography, message } from '@shared/deps/antd'
 import { FORM_TYPE, FORM_TITLE, schema, request } from './config'
 import { dict } from '../../commodity-select/config'
 import { Columns, FCP, FCR, State } from './interface'
@@ -14,7 +14,7 @@ import FormRender, { FormInstance, WatchProperties } from '@/components/form-ren
 import PreciseClick from '@/components/precise-click'
 import address from './address'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	let isRender = true

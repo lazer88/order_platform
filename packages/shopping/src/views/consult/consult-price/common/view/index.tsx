@@ -1,14 +1,14 @@
 import HeaderForm from '@/components/header-form'
-import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Typography } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
+import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import type { TableColumnsType } from 'antd'
+import type { TableColumnsType } from '@shared/deps/antd'
 import OpptyInfo from '../create/components/oppty-info'
 import { getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import modules from '@/views/monthly/plan/detail/index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
@@ -184,7 +184,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 				) : (
 					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
 						<Space size={16}>
-                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode}</b>
+                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode || data?.priceWbmItemCode}</b>
                             <Tag  color={StatusColorConfig[data?.status || 0]}>
                                 {dict['consult_order_price_status']?.[data?.status as number]}
                             </Tag>
@@ -272,18 +272,19 @@ export default ({ tabName }: { tabName: TabType }) => {
                         : []),
                     ...tabName=='uncoded'?[{
                         label: `咨询信息`,
-									key: '3',
+						key: '3',
                         children: <>
-                                    {/* <Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block',color: '#9D9D9D'}}>
+                                    <Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D', fontWeight: 500}}>
                                         {!!data &&
-                                            ConsultInfo.map(i => {
+                                            ConsultInfo.map((i, index) => {
+                                                const obj:any = (data as { [key: string]: any })?.[i.key]
                                                 return (
-                                                    <Descriptions.Item key={i.key} label={i.label}>
-                                                        {i.render ? i.render(data[i.key], dict, data) : data?.[i.key] || '--'}
+                                                    <Descriptions.Item key={i.key+index} label={i.label}>
+                                                        {i.render ? i.render(obj) :obj || '--'}
                                                     </Descriptions.Item>
                                                 )
                                             })}
-                                    </Descriptions> */}
+                                    </Descriptions>
                                 </>
                     }]: []
 				]}

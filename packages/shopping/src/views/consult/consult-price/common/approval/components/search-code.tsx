@@ -1,8 +1,8 @@
-import { Select, Spin, Typography } from 'antd'
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { Select, Spin, Typography } from '@shared/deps/antd'
+import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 
-import type { SelectProps } from 'antd'
+import type { SelectProps } from '@shared/deps/antd'
 import { getBaanCommodity, getBannForUncustomed, getBannForWl } from '@/api/consult/price'
 interface Props {
     value?: string

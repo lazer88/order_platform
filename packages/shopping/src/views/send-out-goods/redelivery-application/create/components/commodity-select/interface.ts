@@ -1,6 +1,6 @@
 import { Location } from 'react-router-dom'
 import { WidgetProps } from '@/components/form-render'
-import React from 'react'
+import React from '@shared/deps/react'
 import { Columns } from './modal/interface'
 import { Dependent } from '../order-redelivery-apply-list/interface'
 import { COMPONENT_STATUS } from '../../config'

@@ -1,8 +1,7 @@
 import Icon, { CloseOutlined, InfoCircleOutlined, SettingOutlined } from '@ant-design/icons'
-import { Button, Popover, Space } from 'antd'
-import { createPortal } from 'react-dom'
+import { Button, Popover, Space } from '@shared/deps/antd'
 import style from './style.module.scss'
-import { RefObject, useMemo } from 'react'
+import { RefObject, useMemo } from '@shared/deps/react'
 import { useBoolean } from '@/hooks'
 import { onMouseDown } from './until'
 

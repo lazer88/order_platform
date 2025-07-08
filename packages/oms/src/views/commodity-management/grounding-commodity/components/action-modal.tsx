@@ -1,7 +1,7 @@
-import { Button, Modal } from 'antd'
+import { Button, Modal } from '@shared/deps/antd'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { disable, enable, deleted, multiEnable, multiDisable } from '@/api/commodity-management'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance } from '@/components/form-render'
 interface State {
 	title?: string

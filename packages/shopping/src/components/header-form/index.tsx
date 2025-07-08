@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useImperativeHandle } from 'react'
-import { Form, Button, Divider } from 'antd'
+import React, { useEffect, useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
+import { Form, Button, Divider } from '@shared/deps/antd'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import modules from './index.module.scss'
 

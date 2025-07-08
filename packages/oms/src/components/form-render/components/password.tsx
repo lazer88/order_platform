@@ -1,5 +1,5 @@
-import React, { ChangeEvent } from 'react'
-import { Input } from 'antd'
+import React, { ChangeEvent } from '@shared/deps/react'
+import { Input } from '@shared/deps/antd'
 
 const Index: React.FC<{ replace: RegExp }> = props => {
 	const onInput = (e: ChangeEvent<HTMLInputElement>) => {

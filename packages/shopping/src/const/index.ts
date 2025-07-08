@@ -1,7 +1,7 @@
 // import { InternalRuleItem } from 'async-validator'
 import { RuleItem } from '@/components/form-render'
 import store from '@/store'
-import { Rule } from 'antd/lib/form'
+import type { Rule } from '@shared/deps/antd'
 import { getTreesFromUsageScenario } from '@/api/request'
 
 const n = `0-9`

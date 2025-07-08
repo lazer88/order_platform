@@ -1,4 +1,4 @@
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { CommodityInfo } from '../view/interface'
 
 const JD_NODE_NAME = '基地人员审批'

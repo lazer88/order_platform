@@ -1,4 +1,4 @@
-import { ThemeConfig } from 'antd'
+import { ThemeConfig } from '@shared/deps/antd'
 
 const colorPrimary = '#503fa6'
 

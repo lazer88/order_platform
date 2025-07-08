@@ -1,6 +1,6 @@
 import TitleBar from '@/components/title-bar'
-import { useState, useEffect, useRef, useContext, useMemo } from 'react'
-import { Descriptions, Table, Button, message, Tag, Modal, Tooltip, Space, Form, Row, Col, Select } from 'antd'
+import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
+import { Descriptions, Table, Button, message, Tag, Modal, Tooltip, Space, Form, Row, Col, Select } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
 import { downloadFileFromUrl, ReactBus, toPrice } from '@/utils'
@@ -12,12 +12,12 @@ import {
 	deliveryApproval,
 	deliveryApprovalStock
 } from '@/api/order-mangement/delivery'
-import dayjs from 'dayjs'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import dayjs from '@shared/deps/dayjs'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Head from '../components/head'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import {
 	DataType,
 	IStockData,
@@ -35,7 +35,7 @@ import {
 } from './config'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { OrderConfigType } from './interface'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 import BatchEditNumModal from './components/batch-edit-num-modal'
 export default function index() {

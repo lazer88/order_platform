@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, Table } from 'antd'
+import { Alert, Button, Modal, Table } from '@shared/deps/antd'
 import { ICommodityTableItem } from '../../interface'
 
 interface IProps {

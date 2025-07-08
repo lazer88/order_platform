@@ -26,7 +26,7 @@ interface HistoryState {
     tabKey: string
     id?: number
 }
-interface Columns {
+interface ProduceTaskColumns {
     orderProductionTaskId: number
     id: number
     commodityModel: string
@@ -44,5 +44,6 @@ interface Columns {
     taskIssuanceTime: number //下达任务日期
     orderTime: number // 接单日期
     actionList: string[]
+    planTimeRequire: boolean
 }
-export type { State, Pagination, TFormData, HistoryState, Columns }
+export type { State, Pagination, TFormData, HistoryState, ProduceTaskColumns }

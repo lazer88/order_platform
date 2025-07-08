@@ -1,5 +1,5 @@
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, InputNumber, InputNumberProps, Space } from 'antd'
+import { Button, InputNumber, InputNumberProps, Space } from '@shared/deps/antd'
 
 interface FCP extends InputNumberProps<number> {
 }
