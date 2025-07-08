@@ -5,7 +5,7 @@ import { useEffect, useRef } from '@shared/deps/react'
 const useSetAsyncState = <T extends Record<string, any>>(value: T) => {
 	const renderRef = useRef(true)
 	const [state, setState] = useSetState(value)
-	const setCurrentState: SetState<T> = (value: any) => {
+	const setCurrentState: SetState<T> = value => {
 		if (renderRef.current) {
 			setState(value)
 		}

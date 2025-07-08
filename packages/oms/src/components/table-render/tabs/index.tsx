@@ -24,7 +24,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<FCP>>((props, ref
 
 			const currentHistory = tab?.[key] ?? {}
 
-			const setHistory: SetState<Partial<TableHistory>> = (values: Partial<TableHistory>) => {
+			const setHistory: SetState<Partial<TableHistory>> = values => {
 				if (typeof values !== 'function') {
 					setCurrntHistory(key, values as Partial<TableHistory>)
 				}
