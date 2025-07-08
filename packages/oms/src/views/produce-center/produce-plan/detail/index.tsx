@@ -9,13 +9,14 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getProductionTaskBriefDetailById, getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { PRODUCE_TASK_PERMISSION } from '../config'
+import { MAINTENANCE_PERMISSION, PRODUCE_TASK_PERMISSION } from '../config'
 import type { MainData } from './interface'
 import { issuanceStatusColor } from '../produceTask/config'
 import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
 import IssueProduceLine from '../components/issue-produce-line'
 import dayjs from '@shared/deps/dayjs'
+import NoticeUpload from '../components/notice-upload'
 interface IHead {
     label: string
     value?: string | number
@@ -42,6 +43,10 @@ export default function index() {
     const [assignOpen, setAssignOpenOpen] = useSetState({
         open: false,
         id: 0,
+    })
+    const [noticeOpen, setNoticeOpen] = useSetState({
+        id: 0,
+        open: false
     })
     useEffect(() => {
         if (state?.id) {
@@ -105,6 +110,13 @@ export default function index() {
                 })
             }
         },
+        维护: {
+            key: 'maintenance',
+            permissionId: MAINTENANCE_PERMISSION.MAINTENANCE_BTN,
+            fn: () => {
+                setNoticeOpen({ open: true, id: state.id })
+            }
+        }
     }
     return (
         <div>
@@ -144,6 +156,8 @@ export default function index() {
             <RejectDrawer updataPage={getMainData} rejectOpen={rejectOpen} setRejectOpen={setRejectOpen}></RejectDrawer>
             <AssignBaseDrawer updataPage={getMainData} assignOpen={assignOpen} setAssignOpenOpen={setAssignOpenOpen}></AssignBaseDrawer>
             <IssueProduceLine updataPage={getMainData} issueOpen={issueOpen} setIssueOpen={setIssueOpen}></IssueProduceLine>
+            <NoticeUpload updataPage={getMainData} setOpenData={setNoticeOpen} openData={noticeOpen}></NoticeUpload>
+
         </div>
     )
 }

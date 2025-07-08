@@ -1,4 +1,4 @@
-import { get, post, put, CONSULT_API, ORDER_API } from '@/api/request'
+import { get, post, put, CONSULT_API, ORDER_API, ADMIN_API } from '@/api/request'
 //生产计划-生产任务列表
 export const getProductionTaskList = (data: any) => post(`${ORDER_API}/orderProductionTaskDetail/productionTaskList`, { data })
 
@@ -28,3 +28,21 @@ export const assignBase = (data: object) => post(`${ORDER_API}/orderProductionTa
 
 // 生产计划-下达产线回显
 export const getProductionLineView = (id: number) => get(`${ORDER_API}/orderProductionTaskDetail/productionLineView/${id}`)
+
+// 指派基地列表 
+export const getAssignBaseList = (data: object) => post(`${ORDER_API}/orderProductionTaskDetail/assignBaseList`, { data })
+
+// 批量下达产线
+export const batchProductionLineReach = (data: object) => post(`${ORDER_API}/orderProductionTaskDetail/batchProductionLineReach`, { data })
+
+// 批量指派基地
+export const batchAssginBase = (data: object) => post(`${ORDER_API}/orderProductionTaskDetail/batchAssignBase`, { data })
+
+// 生产计划-返包维护
+export const maintainUploadFile = (data: object) => post(`${ORDER_API}/orderProductionTaskDetail/maintain`, { data })
+
+// 文件下载，
+export const downLoadFileById = (data: object) => post(`${ORDER_API}/orderProductionTaskDetail/downloadFile`, { data, timeout: 1800000, responseType: 'blob' })
+
+// 获取组织信息列表
+export const getOrgInfoList = (data: object) => post(`${ADMIN_API}/org/getOrgInfoList`, { data })
