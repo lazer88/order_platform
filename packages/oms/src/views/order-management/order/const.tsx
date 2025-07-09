@@ -131,12 +131,12 @@ export const getColumns = (
 		{
 			title: '序号',
 			dataIndex: 'id',
-			width: '70px',
+			width: 70,
 			render: (text: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
-			dataIndex: 'id',
+			dataIndex: 'operate',
 			render: (text: string, record: DataType) => (
 				<Space size="middle">
 					<AuthWrapper permissionId={`/${permission}order-management/${permission}order/detail`}>
