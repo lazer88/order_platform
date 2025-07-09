@@ -35,7 +35,7 @@ const Index: React.FC<IProps> = ({ failData, open, onClose }) => {
 				type="error"
 				style={{ marginBottom: '16px' }}
 			/>
-			<Table columns={columns} dataSource={failData} pagination={false} />
+			<Table columns={columns} dataSource={failData} pagination={false} scroll={{ y: 350 }} />
 		</Modal>
 	)
 }

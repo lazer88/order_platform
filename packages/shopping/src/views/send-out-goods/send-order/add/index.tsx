@@ -186,8 +186,7 @@ const Index = () => {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
-					} else {
-						//  默认选中基准价
+					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
 					return { ...i, customizeType: val }
@@ -479,6 +478,19 @@ const Index = () => {
 			return message.error('存在未填写本次申请数量的商品')
 		}
 		if (
+			commodityDetails?.some(
+				(
+					i: ICommodityTableItem //  存在可选价格类型却没有选择的情况
+				) =>
+					!i.customizeType &&
+					i.isShowPriceTypeOptions === true &&
+					!commodityInfo?.isOperate &&
+					i.orderType !== 4
+			)
+		) {
+			return message.error('存在未选择价格类型的商品')
+		}
+		if (
 			commodityDetails[0].orderType === 4 &&
 			commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
 		) {
@@ -515,7 +527,6 @@ const Index = () => {
 				})
 			}
 		}
-
 		submit(result)
 	})
 

@@ -252,22 +252,24 @@ const Index: React.FC<IProps> = ({
 		)
 	})
 
-	//  校验勾选的数据是否填写本次申请发货数量
+	//  校验当前页勾选的数据是否填写本次申请发货数量
 	const validateSelectedRows = () => {
 		const values = form.getFieldValue('tableData')
 		let hasError = false
 
-		selectedRowKeys.forEach(code => {
-			const index = values?.findIndex((i: ICommodityTableItem) => i.code === code)
-			const fieldValue = values[index]?.commodityQty
-			if (!fieldValue) {
-				hasError = true
-				form.setFields([
-					{
-						name: ['tableData', index, 'commodityQty'],
-						errors: ['请填写本次申请发货数量']
-					}
-				])
+		values.forEach((i: ICommodityTableItem) => {
+			if (selectedRowKeys.includes(i.code)) {
+				const index = values?.findIndex((j: ICommodityTableItem) => j.code === i.code)
+				const fieldValue = values[index]?.commodityQty
+				if (!fieldValue) {
+					hasError = true
+					form.setFields([
+						{
+							name: ['tableData', index, 'commodityQty'],
+							errors: ['请填写本次申请发货数量']
+						}
+					])
+				}
 			}
 		})
 
