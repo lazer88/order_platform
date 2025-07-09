@@ -162,7 +162,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					}
 				],
 				props: {
-					options: dict.map?.finance_price_application_import_scene_type ?? []
+					options: dict.map?.finance_price_application_scene_type?.filter((i: { label: string }) => i.label !== '合同生成价') ?? []
 				}
 			},
 			productLineValue: {
