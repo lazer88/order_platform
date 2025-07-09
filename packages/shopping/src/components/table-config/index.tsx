@@ -86,7 +86,10 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 	// 标题拖拽结束更新列表总宽度差值
 	const onTitleResizeStop = useMemoizedFn((differ: number) => {
 		const { tableConfigScrollX: SCROLL_X_SIZE } = state
-		const tableConfigScrollX = Math.floor((SCROLL_X_SIZE ?? scrollSize?.width ?? window.innerWidth) + differ)
+		const tableConfigScrollX = Math.max(
+			1,
+			Math.floor((SCROLL_X_SIZE ?? scrollSize?.width ?? window.innerWidth) + differ)
+		)
 		onDebounceSubmit({ tableConfigScrollX, tableConfigColumns })
 		setState({ tableConfigScrollX })
 	})
