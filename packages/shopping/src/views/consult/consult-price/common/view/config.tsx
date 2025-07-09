@@ -258,17 +258,18 @@ export const ConsultInfo = [
             return <Template open={!!_} fillers={'--'}>
 					<FileShow
 						showNum={1}
-						file={JSON.parse(_)?.map((obj: { fileName: string; fileUrl: string }, index: number) => ({
+						file={_?JSON.parse(_)?.map((obj: { fileName: string; fileUrl: string }, index: number) => ({
 							name: obj.fileName,
 							src: obj.fileUrl,
 							key: index
-						}))}
+						})): []}
 					/>
 				</Template>
         }
     },
     {
 		label: '',
-		key: 'inquiryCycle1',
+        key: 'inquiryCycle1',
+        render: (_: any) => { }
 	},
 ]
