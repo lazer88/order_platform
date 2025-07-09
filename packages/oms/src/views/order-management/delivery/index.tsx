@@ -120,27 +120,27 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											onClick={() => {
 												i === '审批进度'
 													? setProcessValue({
-														open: true,
-														status: record?.deliveryStatus === 123 ? 0 : 1,
-														processInstanceId: record?.processInstanceId
-														// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
-												  })
+															open: true,
+															status: record?.deliveryStatus === 123 ? 0 : 1,
+															processInstanceId: record?.processInstanceId
+															// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
+													  })
 													: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
-														state: {
-															id: record.id,
-															// id: 422,
-															processInstanceId:
-																record?.todoTasks?.[0]?.processInstanceId,
-															path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
-															...(i === '审批'
-																? {
-																	businessKey: record.id,
-																	processKey:
-																		'order_delivery_info_commercial_receive'
-																}
-																: {})
-														}
-													})
+															state: {
+																id: record.id,
+																// id: 422,
+																processInstanceId:
+																	record?.todoTasks?.[0]?.processInstanceId,
+																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
+																...(i === '审批'
+																	? {
+																			businessKey: record.id,
+																			processKey:
+																				'order_delivery_info_commercial_receive'
+																	  }
+																	: {})
+															}
+													  })
 											}}
 										>
 											{i}
@@ -193,39 +193,40 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						<div style={{ width: '150px' }}>
 							{record?.orderInfoDTOList?.length
 								? record?.orderInfoDTOList.map((v: { code: number; id: number }, index: number) => {
-									return (
-										<div key={v.id}>
-											<span
-												onClick={() => {
-													if (
-														getBtnJurisdiction(
-															ORDER_PERMISSION_URL?.[
-															listType ? listType : 'normalDelivery'
-															]
-														)
-													) {
-														navigate(
-															`/admin${ORDER_PERMISSION_URL?.[
-															listType ? listType : 'normalDelivery'
-															]
-															}`,
-															{
-																state: {
-																	id: v.id,
-																	businessKey: v.id,
-																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+										return (
+											<div key={v.id}>
+												<span
+													onClick={() => {
+														if (
+															getBtnJurisdiction(
+																ORDER_PERMISSION_URL?.[
+																	listType ? listType : 'normalDelivery'
+																]
+															)
+														) {
+															navigate(
+																`/admin${
+																	ORDER_PERMISSION_URL?.[
+																		listType ? listType : 'normalDelivery'
+																	]
+																}`,
+																{
+																	state: {
+																		id: v.id,
+																		businessKey: v.id,
+																		path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+																	}
 																}
-															}
-														)
-													}
-												}}
-												style={{ color: '#333', cursor: 'pointer' }}
-											>
-												{v.code}
-											</span>
-										</div>
-									)
-								})
+															)
+														}
+													}}
+													style={{ color: '#333', cursor: 'pointer' }}
+												>
+													{v.code}
+												</span>
+											</div>
+										)
+								  })
 								: '--'}
 						</div>
 					}
@@ -251,7 +252,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 												)
 											) {
 												navigate(
-													`/admin${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']}`,
+													`/admin${
+														ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
+													}`,
 													{
 														state: {
 															id: v.id,
@@ -375,13 +378,13 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			width: 220,
 			title: '客户名称',
 			dataIndex: 'customerName',
-			render: (text: string, record: DataType) => text ? text : '--'
+			render: (text: string, record: DataType) => (text ? text : '--')
 		},
 		{
 			width: 120,
 			title: '创建人',
 			dataIndex: 'createdName',
-			render: (text: string, record: DataType) => text ? text : '--'
+			render: (text: string, record: DataType) => (text ? text : '--')
 		},
 		{
 			width: 180,
@@ -533,7 +536,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 	}
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={formHeader}
 				query={{ properties: formdata }}
@@ -555,6 +558,6 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					})
 				}
 			/>
-		</div>
+		</>
 	)
 }

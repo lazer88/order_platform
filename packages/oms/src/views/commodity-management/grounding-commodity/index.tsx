@@ -1,6 +1,17 @@
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
-import { Button, Image, Table, Space, Popover, Modal, message, Typography, Dropdown, Descriptions } from '@shared/deps/antd'
+import {
+	Button,
+	Image,
+	Table,
+	Space,
+	Popover,
+	Modal,
+	message,
+	Typography,
+	Dropdown,
+	Descriptions
+} from '@shared/deps/antd'
 import modules from './components/create.module.scss'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictInfo, getBtnJurisdiction } from '@/utils'
@@ -96,13 +107,13 @@ export default function index() {
 		visible: Boolean
 		id?: number | React.Key[]
 		commodityId?: number
-    }>()
-    const [recordState, setRecordState] = useState<{
+	}>()
+	const [recordState, setRecordState] = useState<{
 		visible: Boolean
 		id?: number | React.Key[]
 		commodityId?: number
-    }>()
-    
+	}>()
+
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
 		visible: false,
 		single: true,
@@ -184,7 +195,7 @@ export default function index() {
 		编辑: 'edit',
 		上架: 'change-status',
 		下架: 'change-status',
-        删除: 'delete'
+		删除: 'delete'
 	}
 	// table
 	const columnsList: ColumnsType<DataType> = [
@@ -242,19 +253,20 @@ export default function index() {
 						>
 							设置库存
 						</Typography.Link>
-                    )}
-                    {getBtnJurisdiction(`/commodity-management/grounding-commodity/operation-records`) && (<Typography.Link
-                        onClick={() =>
-                            setRecordState({
-                                visible: true,
-                                id: record.id,
-                                commodityId: record.commodityId
-                            })
-                        }
-                    >
-                        操作记录
-                    </Typography.Link>)
-                    }
+					)}
+					{getBtnJurisdiction(`/commodity-management/grounding-commodity/operation-records`) && (
+						<Typography.Link
+							onClick={() =>
+								setRecordState({
+									visible: true,
+									id: record.id,
+									commodityId: record.commodityId
+								})
+							}
+						>
+							操作记录
+						</Typography.Link>
+					)}
 				</Space>
 			)
 		},
@@ -502,14 +514,14 @@ export default function index() {
 		]
 	}, [selectedRowKeys, multiBtn])
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties: headerFormdata(dict, cateOptions) }}
 				actions={actions}
 				columns={columnsList}
-                rowSelection={{
-                    columnWidth: 40,
+				rowSelection={{
+					columnWidth: 40,
 					type: 'checkbox',
 					onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 						onSelectChange(selectedRowKeys, selectedRows)
@@ -575,17 +587,17 @@ export default function index() {
 						setInventoryState({ visible: false })
 					}}
 				/>
-            )}
-            {
-                recordState?.visible && <OperationRecord
-                    open={recordState.visible}
+			)}
+			{recordState?.visible && (
+				<OperationRecord
+					open={recordState.visible}
 					id={recordState.id}
-                    commId={recordState.commodityId}
-                    close={() => {
+					commId={recordState.commodityId}
+					close={() => {
 						setRecordState({ visible: false })
 					}}
-                />
-            }
+				/>
+			)}
 			<Drawer
 				title={<span style={{ fontWeight: 'bold' }}>详细信息</span>}
 				open={openDrawer}
@@ -605,9 +617,9 @@ export default function index() {
 						{drawerData.displayName && (
 							<Descriptions.Item
 								label={'展示名称'}
-                                styles={{
-                                    label: { width: '160px', color: '#9d9d9d', justifyContent: 'end' }
-                                }}
+								styles={{
+									label: { width: '160px', color: '#9d9d9d', justifyContent: 'end' }
+								}}
 								span={3}
 							>
 								<OverLine overLine={1}>{drawerData.displayName ?? ''}</OverLine>
@@ -618,14 +630,14 @@ export default function index() {
 								return (
 									<Descriptions.Item
 										label={i.name}
-                                        styles={{
-                                            label: {
-                                                width: '160px',
-                                                color: '#9d9d9d',
-                                                justifyContent: 'end',
-                                                wordBreak: 'break-all'
-                                            }
-                                        }}
+										styles={{
+											label: {
+												width: '160px',
+												color: '#9d9d9d',
+												justifyContent: 'end',
+												wordBreak: 'break-all'
+											}
+										}}
 										span={3}
 									>
 										<OverLine overLine={1}>{i.value}</OverLine>
@@ -642,6 +654,6 @@ export default function index() {
 					</Descriptions>
 				</div>
 			</Drawer>
-		</div>
+		</>
 	)
 }

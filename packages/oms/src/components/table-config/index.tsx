@@ -29,6 +29,7 @@ import type { AnyObject } from '@shared/deps/antd'
 import { findOne, save } from '@/api/common/compoents/table-config'
 import { summaryArrayHandler } from './components/summary'
 import { tenantId } from '@/const'
+import { cx } from '@shared/deps'
 import ConfigModal from './components/config-modal'
 import ResizableTitle from './components/resizable-title'
 import style from './style.module.scss'
@@ -47,6 +48,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 		scroll,
 		onRow: originalOnRow,
 		loading,
+		className,
 		...restProps
 	} = props
 	const { pathname } = useLocation()
@@ -194,7 +196,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 	useImperativeHandle(ref, () => tableRef.current as Reference, [tableRef.current])
 
 	return (
-		<div className={style.table_config}>
+		<div className={cx(className, style.table_config)}>
 			<TableContext.Provider value={{ onTitleResize, onTitleResizeStop }}>
 				<Table
 					ref={tableRef}

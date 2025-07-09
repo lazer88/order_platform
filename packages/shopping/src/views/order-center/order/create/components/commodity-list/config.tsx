@@ -568,7 +568,7 @@ export const getTabColumns = ({
 										// islook
 										max={3}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
 										}}
@@ -598,10 +598,11 @@ export const getTabColumns = ({
 									rules={[
 										{
 											required:
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
-												(state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
+												false
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
+											// (state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
 											,
 											message: '请选择图纸文件'
 										}
@@ -613,7 +614,7 @@ export const getTabColumns = ({
 										// islook
 										max={1}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
 										onClick={e => {
 											console.log(e)
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)

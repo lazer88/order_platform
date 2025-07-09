@@ -3,7 +3,20 @@ import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahoo
 import { useBoolean } from '@/hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
-import { Table, Switch, Button, message, Space, Typography, Badge, Tag, Form, Select, Dropdown, Tooltip } from '@shared/deps/antd'
+import {
+	Table,
+	Switch,
+	Button,
+	message,
+	Space,
+	Typography,
+	Badge,
+	Tag,
+	Form,
+	Select,
+	Dropdown,
+	Tooltip
+} from '@shared/deps/antd'
 import {
 	getCategoryTree,
 	getCommodityPage,
@@ -424,29 +437,37 @@ export default () => {
 				let bTime = new Date(b.updatedTime).getTime()
 				return aTime - bTime
 			}
-        },
-        ...(user.customerType == 1
-			? [{
-            title: <>自动启用上架 <Tooltip
-                    className={Styles['tooltip']}
-                    styles={{
-                        body: {
-                            color: '#333'
-                        }
-                    }}
-                    color="#fff"
-                placement="top"
-                zIndex={1000}
-                title={'具备【大小类系列、标品/非标、应用维度、生产信息、商品标题、主图】且【状态=未上架】时，是否自动启用上架'}
-            >
-                <QuestionCircleFilled style={{color: '#9d9d9d'}} />
-            </Tooltip></>,
-            width: 180,
-            dataIndex: 'autoEnableShelf',
-            render: (_: any, record: Item) => (
-                <>{_ == 1?'是': '否'}</>
-            )
-        }]: [])
+		},
+		...(user.customerType == 1
+			? [
+					{
+						title: (
+							<>
+								自动启用上架{' '}
+								<Tooltip
+									className={Styles['tooltip']}
+									styles={{
+										body: {
+											color: '#333'
+										}
+									}}
+									color="#fff"
+									placement="top"
+									zIndex={1000}
+									title={
+										'具备【大小类系列、标品/非标、应用维度、生产信息、商品标题、主图】且【状态=未上架】时，是否自动启用上架'
+									}
+								>
+									<QuestionCircleFilled style={{ color: '#9d9d9d' }} />
+								</Tooltip>
+							</>
+						),
+						width: 180,
+						dataIndex: 'autoEnableShelf',
+						render: (_: any, record: Item) => <>{_ == 1 ? '是' : '否'}</>
+					}
+			  ]
+			: [])
 	]
 
 	// 启用，禁用，删除
@@ -941,8 +962,8 @@ export default () => {
 	}
 
 	const rowSelection: TableRowSelection<Item> = {
-        columnWidth: 48,
-        selectedRowKeys: tableSelectedRowKeys,
+		columnWidth: 48,
+		selectedRowKeys: tableSelectedRowKeys,
 		type: 'checkbox' as 'checkbox',
 		onChange: (selectedRowKeys: React.Key[], selectedRows: Item[]) => {
 			setTableSelectedRowKeys(selectedRowKeys)
@@ -965,27 +986,31 @@ export default () => {
 		setInputDrawerOpen.off()
 		setInputDrawerData(undefined)
 	})
-    const actions = useMemo(() => {
-        return [
-            ...(user.customerType == 1
-                ? [
-                    {
-                        type: 'primary',
-                        src: `${location.pathname.replaceAll('/admin', '')}/update-gree`,
-                        text: '更新商品(中台)',
-                        onClick: () => chooseModal.on()
-                    },
-                    {
-                        type: 'primary',
-                        src: `${location.pathname.replaceAll('/admin', '')}/commodity-manual`,
-                        children: '手工录入商品',
-                        onClick: () => setInputDrawerOpen.on()
-                    },
-                    {type: 'primary',
-                    src: `${location.pathname.replaceAll('/admin', '')}/batch-manage`,
-                    children: '批量快捷管理',
-                    onClick: () => navigate('/admin/commodity/manage/batch-manage')
-                },]:[{
+	const actions = useMemo(() => {
+		return [
+			...(user.customerType == 1
+				? [
+						{
+							type: 'primary',
+							src: `${location.pathname.replaceAll('/admin', '')}/update-gree`,
+							text: '更新商品(中台)',
+							onClick: () => chooseModal.on()
+						},
+						{
+							type: 'primary',
+							src: `${location.pathname.replaceAll('/admin', '')}/commodity-manual`,
+							children: '手工录入商品',
+							onClick: () => setInputDrawerOpen.on()
+						},
+						{
+							type: 'primary',
+							src: `${location.pathname.replaceAll('/admin', '')}/batch-manage`,
+							children: '批量快捷管理',
+							onClick: () => navigate('/admin/commodity/manage/batch-manage')
+						}
+				  ]
+				: [
+						{
 							type: 'primary',
 							src: `${location.pathname.replaceAll('/admin', '')}/update-nogree`,
 							text: '更新商品(上游权限)',
@@ -1099,7 +1124,7 @@ export default () => {
 	})
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={formHeader}
 				query={{ properties: formInputList(user.customerType == 1, cateOptions, productionOptions) }}
@@ -1107,8 +1132,8 @@ export default () => {
 				columns={columns}
 				rowSelection={getBtnJurisdiction('/commodity/manage/change-status') ? rowSelection : undefined}
 				scroll={{ x: 2500 }}
-                onRequest={onRequest}
-                virtual
+				onRequest={onRequest}
+				virtual
 			/>
 			{ModalDOM}
 			<ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />
@@ -1146,6 +1171,6 @@ export default () => {
 					onClose={handleInputDrawerClose}
 				/>
 			)}
-		</div>
+		</>
 	)
 }

@@ -172,7 +172,7 @@ const Index: React.FC = () => {
 	}
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties }}
@@ -194,7 +194,7 @@ const Index: React.FC = () => {
 				processInstanceId={state.progress?.id}
 				onClose={() => setState({ progress: void 0 })}
 			/>
-		</div>
+		</>
 	)
 }
 

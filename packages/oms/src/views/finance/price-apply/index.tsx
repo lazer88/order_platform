@@ -25,18 +25,8 @@ import UploadApproval from './components/upload-approval'
 import Progress from '@/views/approval/components/progress'
 import DisableShooseModal from './components/disable-shoose-modal'
 import TableRender, { TabsProps, TableRefProps } from '@/components/table-render'
-import {
-	applyTabs,
-	bntList,
-	columns,
-	getParamsTime,
-	operatePermiss,
-	pricePage,
-	properties,
-	timeObject
-} from './config'
+import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
 import { Columns } from './interface'
-
 
 export default () => {
 	const navigate = useNavigate()
@@ -289,18 +279,18 @@ export default () => {
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
-							type: 'look',
-							open: true,
-							id: record.id,
-							processInstanceId: '',
-							sceneType: record.sceneType
-						})
+								type: 'look',
+								open: true,
+								id: record.id,
+								processInstanceId: '',
+								sceneType: record.sceneType
+						  })
 						: setAdvanceShipmentDrawerState({
-							type: 'look',
-							open: true,
-							id: record.id,
-							processInstanceId: ''
-						})
+								type: 'look',
+								open: true,
+								id: record.id,
+								processInstanceId: ''
+						  })
 				}
 			}
 		},
@@ -319,22 +309,22 @@ export default () => {
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
-							type: 'approve',
-							open: true,
-							id: record.id,
-							processInstanceId: record.processInstanceId,
-							sceneType: record.sceneType
-						})
-						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record.processInstanceId })
-						navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
-							state: {
+								type: 'approve',
+								open: true,
 								id: record.id,
-								priceID: record.priceApplicationId ?? 0,
 								processInstanceId: record.processInstanceId,
-								path: '/finance/price-apply',
-								type: 'ASapprove'
-							}
-						})
+								sceneType: record.sceneType
+						  })
+						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record.processInstanceId })
+						  navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
+								state: {
+									id: record.id,
+									priceID: record.priceApplicationId ?? 0,
+									processInstanceId: record.processInstanceId,
+									path: '/finance/price-apply',
+									type: 'ASapprove'
+								}
+						  })
 				}
 			}
 		},
@@ -510,7 +500,10 @@ export default () => {
 	}
 
 	const ExportFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
+		const params =
+			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
+				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
+				: {}
 		getExport({ exportType: btnKey, ...params, ...ExpParam })
 			.then((res: any) => {
 				const { data, headers } = res
@@ -527,7 +520,10 @@ export default () => {
 	}
 
 	const ExportEXTFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
+		const params =
+			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
+				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
+				: {}
 		getExportEXT({
 			exportType: btnKey,
 			...params,
@@ -551,7 +547,7 @@ export default () => {
 		return (
 			<Space size={16}>
 				{(key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/finance-export`)) ||
-					(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ? (
+				(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ? (
 					<Dropdown
 						overlayClassName={'popcascc'}
 						menu={{
@@ -605,7 +601,8 @@ export default () => {
 						type: key,
 						show: getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`),
 						modalTitle: key === 'prices' ? '导入审批-价格申请' : '导入审批-延期申请'
-					}}></UploadApproval>
+					}}
+				></UploadApproval>
 				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
 					<Button
 						type="primary"
@@ -703,7 +700,7 @@ export default () => {
 					onRequest: values => onRequest(item.key, values),
 					rowSelection:
 						getBtnJurisdiction(`/finance/price-apply/prices/finance-export`) &&
-							['prices', 'extension'].includes(item.key)
+						['prices', 'extension'].includes(item.key)
 							? rowSelection(item.key)
 							: undefined,
 					actions: actionsOperate(item.key),
@@ -715,7 +712,7 @@ export default () => {
 	}, [selectedRowKey, exportLoading, HistoryState])
 
 	return (
-		<div>
+		<>
 			<TableRender tabs={tabs} />
 			<OperateModal
 				{...modalData}
@@ -756,6 +753,6 @@ export default () => {
 					setDisableState({ visible: false })
 				}}
 			></DisableShooseModal>
-		</div>
+		</>
 	)
 }
