@@ -42,7 +42,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 	const { useForm } = Form
     const [form] = useForm()
-    const [form2] = useForm()
     const formConsult = useRef<FormInstance>(null)
     const [data, setData] = useState<PriceDetail>()
     const [editingKey, setEditingKey] = useState<React.Key | null>(null)
@@ -283,15 +282,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
           wait: 500,
         },
     );
-    const applyPrice = async () => {
+    const applyPrice = async (e:any) => {
         const url = (typeApis as UncodedApi).applyAndSubmit
-        const values = await form2.validateFields()
-        console.log(values)
         url({
             processInstanceId: processInstanceId,
             taskKey,
             priceWbmId:state?.businessKey,
-            ...values
+            ...e
         }).then(res => {
             if (res.data.resultFlag) {
                 message.success('申请核价成功')
@@ -341,8 +338,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 description: '无编码物料核价申请',
                 content: <div>申请后不可修改，</div>,
                 warningMsg: '请确认，是否继续？',
-                errList: (
-                    <Form form={form2} labelCol={{span: 10}} initialValues={{ ...data?.commodityList?.[0] ,pricingApplicationUser:user.id}} layout="horizontal">
+                type: 'form',
+                formConfig: {
+                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id },
+                    content: <>
                         <Form.Item
                             label="核价申请人"
                             name={'pricingApplicationUser'}
@@ -353,13 +352,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             label="物料信息答疑联系人"
                             name="materialInfoAnsweringUserId"
                             required
-                            rules={[{required: true}]}
+                            rules={[{ required: true }]}
                         >
                             <AnswerSelect />
                         </Form.Item>
                         <Form.Item
                             label="指派科室领导审批"
-                            rules={[{required: true}]}
+                            rules={[{ required: true }]}
                             name="assignDeptLeader"
                             required
                         >
@@ -369,12 +368,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
-                            rules={[{required: true}]}
+                            rules={[{ required: true }]}
                         >
-                        <Input maxLength={20}/>
+                            <Input placeholder='请输入' maxLength={20} />
                         </Form.Item>
-                    </Form>
-                ),
+                    </>
+                },
                 footer: [
                     {
                         key: 'submit',
@@ -385,7 +384,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     {
                         key: 'submit',
                         type: 'primary',
-                        onClick: () => applyPrice(),
+                        onClick: (e) => applyPrice(e),
                         btnText: '申请核价'
                     }
                 ]

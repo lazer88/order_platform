@@ -84,3 +84,5 @@ export const editConsultInfo = (data: object) => put(`${CONSULT_API}/client/cons
 export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, { data })
 
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/consultOrderPriceWbmExport`, { data, responseType: 'blob' })
+
+export const listApplyAndSubmit = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/submit-and-pricing`, { data })
