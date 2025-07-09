@@ -70,7 +70,7 @@ export function useBoolean(initialState: InitialState = false) {
 
 // 定时器
 export function useInterval(callback: any, timeout = 1000) {
-	const latestCallback = useRef(() => {})
+	const latestCallback = useRef(() => { })
 
 	useEffect(() => {
 		latestCallback.current = callback

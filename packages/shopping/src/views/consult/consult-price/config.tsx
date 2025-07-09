@@ -1,5 +1,5 @@
 import type { ColumnsType } from '@shared/deps/antd'
-import { IConsultTableItem, PriceItemPageResultDTO } from '@/interface/price-consult'
+import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
 import { Space, Tooltip, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { StatusColorConfig } from './common/create/config'
@@ -9,28 +9,32 @@ import { Schema } from '@shared/deps/form-render'
 const dict = await getDictDetails('consult_order_price_status')
 
 const showFirstComm = (
+        _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
         record: IConsultTableItem,
-        name: keyof PriceItemPageResultDTO,
+        name: keyof PriceItemPageResultDTO | keyof PriceWbmItemPageResultDTO,
         dict?: { [key: string | number]: string }
     ) => {
-        const itemList = record.priceItemPageResultDTOList
+        const itemList = _
         if (!itemList || itemList?.length === 0) return '--'
         const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
+        const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
+            return item[name as keyof typeof item];
+        };      
         if (record.status === 21 && itemList.length > 1) {
             return (
                 <Tooltip
                     placement="topLeft"
-                    title={itemList.map(i => dictStr(i[name])).join(',')}
+                    title={itemList.map(i => dictStr(getValue(i))).join(',')}
                     color="#fff"
                     styles={{
                                 body: { color: '#333' }
                             }}
                 >
-                    {dictStr(itemList[0][name])}...
+                    {dictStr(getValue(itemList[0]))}...
                 </Tooltip>
             )
         } else {
-            return dictStr(itemList?.[0][name])
+            return dictStr(getValue(itemList[0]))
         }
 }
     
@@ -179,47 +183,48 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             )
         }
     },
+    ...tabType !== 'uncoded' ? [{
+        width: 280,
+        title: '商品型号',
+        dataIndex: 'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'model')
+    },
     {
-            width: 280,
-            title: '商品型号',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(record, 'model')
-        },
-        {
-            width: 200,
-            title: '商品编码',
-            dataIndex: 'model',
-            render: (_, record) => showFirstComm(record, 'commodityCode')
-        },
-        {
-            width: 200,
-            title: '生产用编码',
-            dataIndex: 'model',
-            render: (_, record) => showFirstComm(record, 'commodityProductionCode')
-        },
-        ...tabType == 'device' ? [{
-            width: 120,
-            title: '是否定制',
-            dataIndex: 'isCustomize',
-            render: (_, record) => showFirstComm(record, 'isCustomize', { 1: '定制', 0: '非定制' })
-        }] as ColumnsType<IConsultTableItem> : [],
-        ...tabType == 'uncoded' ?[{
-            width: 200,
-            title: '物料名称',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(record, 'model')
-        },{
-            width: 400,
-            title: '产品参数、质保、配件要求',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(record, 'model')
-        }] as ColumnsType<IConsultTableItem>: [],
-        {
-            width: 80,
-            title: '数量',
-            dataIndex: 'qty',
-            render: (_, record) => showFirstComm(record, 'qty')
-        },
+        width: 200,
+        title: '商品编码',
+        dataIndex: 'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'commodityCode')
+    },
+    {
+        width: 200,
+        title: '生产用编码',
+        dataIndex: 'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'commodityProductionCode')
+    }]as ColumnsType<IConsultTableItem> : [],
+    ...tabType == 'device' ? [{
+        width: 120,
+        title: '是否定制',
+        dataIndex: 'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'isCustomize', { 1: '定制', 0: '非定制' })
+    }] as ColumnsType<IConsultTableItem> : [],
+    
+    ...tabType == 'uncoded' ?[{
+        width: 200,
+        title: '物料名称',
+        dataIndex: 'priceWbmItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'materialName')
+    },{
+        width: 400,
+        title: '产品参数、质保、配件要求',
+        dataIndex: 'priceWbmItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'productParamsWarrantyAccessoryRequirements')
+    }] as ColumnsType<IConsultTableItem>: [],
+    {
+        width: 80,
+        title: '数量',
+        dataIndex: 'priceWbmItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'qty')
+    },
         {
             width: 130,
             title: '咨询单位',

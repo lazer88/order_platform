@@ -107,6 +107,7 @@ export default () => {
 				}
 			})
 	})
+
 	const getDisables = useMemoizedFn((type?: string) => {
 		if (type === 'prices') {
 			getDisable(modalData.id)
@@ -155,6 +156,7 @@ export default () => {
 				})
 		}
 	})
+
 	const getEnables = useMemoizedFn((type?: string) => {
 		if (['prices1', 'prices2'].includes(type ?? '')) {
 			getEnable(modalData.id)
@@ -203,6 +205,7 @@ export default () => {
 				})
 		}
 	})
+
 	const getCancels = useMemoizedFn((type?: string) => {
 		if (type === 'prices') {
 			getCancel(modalData.id)
@@ -431,14 +434,13 @@ export default () => {
 	}
 
 	const [selectedRowKey, setSelectedRowKey] = useSetState<Record<string, React.Key[]>>({})
-	const [selectedRows, setSelectedRows] = useSetState<Record<string, DataType[]>>({})
+
 	const rowSelection = (key: string) => {
 		return {
 			selectedRowKeys: selectedRowKey[key] ?? [],
 			preserveSelectedRowKeys: true,
 			onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 				setSelectedRowKey({ [key]: selectedRowKeys })
-				setSelectedRows({ [key]: selectedRows })
 			}
 		}
 	}
@@ -506,6 +508,7 @@ export default () => {
 			</Space>
 		)
 	}
+
 	const ExportFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
 		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
 		getExport({ exportType: btnKey, ...params, ...ExpParam })
@@ -522,6 +525,7 @@ export default () => {
 			})
 			.catch(() => setExportLoading(false))
 	}
+
 	const ExportEXTFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
 		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
 		getExportEXT({
@@ -542,6 +546,7 @@ export default () => {
 			})
 			.catch(() => setExportLoading(false))
 	}
+	
 	const actionsOperate = (key: string) => {
 		return (
 			<Space size={16}>
@@ -622,8 +627,6 @@ export default () => {
 			</Form.Item>
 		)
 	}
-
-
 
 	const getParamsTimeObject = useMemoizedFn((key, values) => {
 		const val = deepCopy(values)

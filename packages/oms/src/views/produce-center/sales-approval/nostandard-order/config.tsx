@@ -9,14 +9,14 @@ import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import { productionScheduleStatusColor } from "../config"
 const dict = await DictHandler(
-    'commodity_machine_type,order_production_task_production_schedule_status',
+    'commodity_machine_type,order_production_task_production_schedule_status,commodity_production_info_prod_base_value',
     {
         structure: ObjectMapStructure
     }
 )
 const pagination = { page: 1, size: 10 }
 
-const getSchema = () => {
+const getSchema = (departmentOptions: any) => {
     const properties: Schema = {
         type: 'object',
         colon: false,
@@ -50,11 +50,32 @@ const getSchema = () => {
                 placeholder: '请输入订单编号',
                 max: 15
             },
+            customerNameAllLike: {
+                type: 'string',
+                title: '客户名称',
+                placeholder: '请输入客户名称',
+                rules: CN_BOOLEAN,
+                props: {
+                    allowClear: true,
+                    maxLength: 30
+                }
+            },
+            buyOrgIdList: {
+                type: 'array',
+                widget: 'select',
+                title: '下单单位',
+                placeholder: '请选择下单单位',
+                props: {
+                    mode: 'multiple',
+                    optionFilterProp: 'label',
+                    options: departmentOptions ?? []
+                }
+            },
             searchBtn: {
                 type: 'html',
                 widget: 'searchBtnPage',
-                span: 6,
-                fieldCol: 0
+                span: 18,
+                fieldCol: 24
             }
         }
 
@@ -206,6 +227,16 @@ const getColumns = (handleMap: Record<string, Record<string, any>>, selectedRowK
             render: (value, record, index) => {
                 return <Form.Item name={[record.id, 'deliveryTime']}  >
                     <DatePicker disabled={!selectedRowKeys.includes(record.id)} />
+                </Form.Item>
+            }
+        },
+        {
+            title: '生产基地',
+            width: 150,
+            dataIndex: 'productionBase',
+            render: (value, record, index) => {
+                return <Form.Item name={[record.id, 'productionBase']} >
+                    <Select disabled={!selectedRowKeys.includes(record.id)} options={dict?.map?.commodity_production_info_prod_base_value ?? []} placeholder='请选择'></Select>
                 </Form.Item>
             }
         },

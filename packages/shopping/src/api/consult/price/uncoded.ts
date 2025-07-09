@@ -3,6 +3,7 @@ import {
     post,
     CONSULT_API,
     put,
+    ADMIN_API,
 } from '@/api/request'
 
 // 定义类型
@@ -41,8 +42,8 @@ export const getCommodityListByConsultCode = ({ code, status }: { code: string, 
 
 
 //【审批单-查看】-询价商品列表(咨询单id)
-export const approveCommodityList = ( id: number) =>
-    get(`${CONSULT_API}/client/consult-price-wbm/approval/inquiryCommodityList/${id}`)
+export const approveCommodityList = (id: number, params: object) =>
+    get(`${CONSULT_API}/client/consult-price-wbm/approval/inquiryCommodityList/${id}`, {params})
 
 // 【审批单-查看】-概要信息(咨询单id)
 export const getOrderConsultApprovalDetail = ( id: number) => get(`${CONSULT_API}/client/consult-price-wbm/approval/summary/${id}`)
@@ -55,7 +56,7 @@ export const approvePriceConsult = (data: object) =>
 // 有编码物料询价-列表-导入-下载模板
 export const getTemplateFileTemplate = () => get(`${CONSULT_API}/client/consult-price-wbm/list/import/templateUrl`)
 
-export const uploadMaterialImportFile = (data: object) => post(`${CONSULT_API}/client/consult-price-w'b'm/list/import/executeImport`, { data })
+export const uploadMaterialImportFile = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/list/import/executeImport`, { data })
 
 export const getMaterialImportSuccessData = (params: object) => get(`${CONSULT_API}/client/consult-price-wbm/list/import/getSuccessData`, { params })
 
@@ -73,3 +74,15 @@ export const getCreateMaterialFailData = (params: object) => get(`${CONSULT_API}
 // 审批核价
 export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyPricingForWbm`, { data })
+
+export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editMaterialInfo`, { data })
+
+export const getMateralInfoAnswer = () => post(`${ADMIN_API}/orgUserTree/getDeptOrgUserTree`)
+
+export const editConsultInfo = (data: object) => put(`${CONSULT_API}/client/consult-price-wbm/approval/editConsultInfo`, { data })
+
+export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, { data })
+
+export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/consultOrderPriceWbmExport`, { data, responseType: 'blob' })
+
+export const listApplyAndSubmit = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/submit-and-pricing`, { data })

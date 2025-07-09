@@ -39,6 +39,8 @@ export default function submit(props: Props) {
     const [produceModelOptions, setProduceModelOptions] = useState<{ value: number, label: string }[]>([])
     const [loading, setLoading] = useBoolean(false)
     const [pageLoading, setPageLoading] = useBoolean(false)
+    //用于判断修改时候，生产基地的控件是否可编辑
+    const [issuanceStatusDisable, setIssuanceStatusDisable] = useState(false)
     const submit = () => {
         ref2?.current?.validateFields().then(async res => {
             setLoading.on()
@@ -111,10 +113,15 @@ export default function submit(props: Props) {
         let res = await getDetailForUpdate(openData.id)
         let { commodityCode, commodityModel, productionCode, commodityMatchingRelationList: tableData, productionInformationList } = res.data ?? {}
         let obj: Record<number, any> = {}
-        let options = productionInformationList?.map((val: { commodityModel: string, deliveryTime: number }, index: number) => {
+        let options = productionInformationList?.map((val: {
+            issuanceStatus: number, commodityModel: string, deliveryTime: number
+        }, index: number) => {
             obj[index] = {
                 ...val,
                 deliveryTime: val.deliveryTime ? dayjs(val.deliveryTime) : null
+            }
+            if (val.issuanceStatus != 202) {
+                setIssuanceStatusDisable(true)
             }
             return {
                 label: val.commodityModel,
@@ -141,6 +148,7 @@ export default function submit(props: Props) {
             <Table style={{ overflow: 'hidden' }} pagination={false} columns={supportingColumns} dataSource={params?.value ?? []}></Table>
         </div>
     }
+
     const [produceModel, setProduceModel] = useState([])
     const watch = {
         'produceModel': (e: any) => {
@@ -172,7 +180,7 @@ export default function submit(props: Props) {
                                 <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>商品型号：</span>
                                 <span>{produceModelOptions?.find(val => val.value == v)?.label}</span>
                             </div>
-                            <CommonForm labelCol={5} formKey={v} orderType={orderType}></CommonForm>
+                            <CommonForm labelCol={5} isEdit={openData.isEdit} issuanceStatusDisable={issuanceStatusDisable} formKey={v} orderType={orderType}></CommonForm>
                         </div>
                     })
                 }

@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from '@shared/deps/antd'
+import { Button, Descriptions, Form, Input, InputNumber, Select, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -13,8 +13,8 @@ import {
 	getAcquireChannel,
 	getProjectIsRequired
 } from '@/api/consult/price'
-import { chooseOpptyList, opptyListColumns } from './config'
-import { useEffect, useState } from '@shared/deps/react'
+import { chooseOpptyList, nonMaterialCreate, opptyListColumns } from './config'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import OpptyInfo from './components/oppty-info'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showStringByLength } from '@/utils/common'
@@ -25,6 +25,9 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { getProjectInfoByParam } from '@/api/consult/other-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
 import CodeTable from './components/code-table'
+import InlineUpload from '@/components/form-render/components/inline-upload'
+import ConsultInfo from './components/consult-info'
+import { FormInstance } from '@/components/form-render'
 interface IData {
 	opptyProjectId?: number //关联项目
 	opptyProjectName?: string //项目名称
@@ -56,12 +59,17 @@ const dict = await getDictDetails(
 	false,
 	ObjectMapStructure
 )
+const dictList = await getDictDetails(
+	'consult_price_wbm_inquiry_type,',
+	false
+)
 export default ({ type = 'create', consultId, tabName = 'device' }: { type: string; consultId?: number; tabName: TabType; status?:number}) => {
 	const { user } = useSelector((store: StoreState) => store.counter)
     const navigate: any = useNavigate()
     const { state }: any = useLocation()
 	const { useForm } = Form
-	const [form] = useForm()
+    const [form] = useForm()
+    const formConsult = useRef<FormInstance>(null)
 	const opptyProjectId = Form.useWatch('opptyProjectId', form)
     const [stateModal, setStateModal] = useSetState<ConfirmProps>({ visible: false, title: '' })
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
@@ -92,31 +100,38 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
     }
 	const onSetOppty = (e: any) => {
 		const { id, name, projectCode } = e
-		form.setFieldsValue({ opptyProjectId: id, opptyProjectName: name, opptyProjectCode: projectCode })
+		formConsult?.current?.setValues({ opptyProjectId: id, opptyProjectName: name, opptyProjectCode: projectCode })
 		setData((data)=> ({ ...data, opptyProjectId: id, opptyProjectName: name }))
 	}
 
 	const { run: handleSubmit } = useDebounceFn(
 		async type => {
-			const values = await form.validateFields()
+            const values = await form.validateFields()
+            const value = await formConsult?.current?.validateFields()
+            console.log(value,values)
 			try {
 				let res: any = {}
                 if (type == 'edit') {
-                    console.log(data)
 					res = await typeApis.updatePriceConsult({
-						...omit(values, ['opptyProjectName', 'opptyProjectCode']),
+                        ...omit(value, ['opptyProjectName', 'opptyProjectCode']),
+                        ...values,
 						applyId: user.rootOrgId,
-						acquirerId: data.acquirerId,
+                        acquirerId: data.acquirerId,
+                        opptyProjectId: data.opptyProjectId,
                         id: consultId,
-                        status: data.status
+                        status: data.status,
+                        attachmentFile:value.attachmentFile? JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src}))):''
 					})
 				} else {
                     res = await typeApis.submitCreatePriceConsult({
-                        ...omit(values, ['opptyProjectName', 'opptyProjectCode']),
+                        ...omit(value, ['opptyProjectName', 'opptyProjectCode']),
+                        ...values,
+                        opptyProjectId: data.opptyProjectId,
                         applyId: user.rootOrgId,
                         acquirerId: data.acquirerId,
                         sourceType: state?.item ? 3 : 1,
-                        sourceId: state?.item ? state?.item?.consultId : null
+                        sourceId: state?.item ? state?.item?.consultId : null,
+                        attachmentFile: value.attachmentFile?JSON.stringify(value.attachmentFile.map((o: any) => ({fileName: o.name, fileUrl: o.src}))): ''
 					})
 				}
 				if (res?.data) {
@@ -202,16 +217,26 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         const res = await typeApis.getOrderConsultDetail({ id ,status: state.status
         })
         const commodityList = await getCommodityList()
-		setData((data) => ({ ...data, ...res.data }))
+        setData((data) => ({
+            ...data, ...res.data,
+            opptyProjectId: res.data.opptyProjectId,
+            attachmentFile: res.data.attachmentFile ? JSON.parse(res.data.attachmentFile).map((o: any) => ({ name: o.fileName, src: o.fileUrl })) : [{}],
+            opptyProjectName: res.data.projectInfo?.name,
+            opptyProjectCode: res.data.projectInfo?.projectCode
+        }))
+        // formConsult?.current?.setValues({
+        //     ...res.data,
+        //     attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
+        //     opptyProjectName: res.data.projectInfo?.name,
+        //     opptyProjectCode: res.data.projectInfo?.projectCode,
+        // })
 		form.setFieldsValue({
-			...res.data,
 			inquiryCommodityDTOList: commodityList.map((i: any) => ({
 				...i,
 				key: i.id,
 				opptyProjectId: res.data.opptyProjectId
-			})),
-			opptyProjectName: res.data.projectInfo?.name,
-			opptyProjectCode: res.data.projectInfo?.projectCode
+            })),
+		
 		})
 	}
 	const getCommodityList = async () => {
@@ -237,12 +262,13 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 	useEffect(() => {
 		getData()
 		if (type == 'edit') {
-			consultId && getConsultInfo(consultId)
-			form.setFieldsValue({ opptyProjectName: data.opptyProjectName })
+            consultId && getConsultInfo(consultId)
         }
         if (state?.item) {
 			setData((data) => ({ ...data, opptyProjectId: state.opptyProjectId, opptyProjectName: state.opptyProjectName }))
-			form.setFieldsValue({
+            
+			formConsult?.current?.setValues(state)
+            form.setFieldsValue({
 				...state,
 				inquiryCommodityDTOList: [handleItem(state.item)]
 			})
@@ -260,6 +286,22 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         form.setFieldValue('opptyProjectCode', undefined)
         form.setFieldValue('opptyProjectName', undefined)
     }
+
+    const InputRender = ({value}:any)=> <Input
+        disabled={type == 'edit'}
+        style={{ width: '200px' }}
+        addonAfter={
+            <Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
+                选择
+            </Typography.Link>
+        }
+        onChange={e =>
+            !e.target.value && clearOppo()
+        }
+        placeholder='请选择'
+        value={value}
+        allowClear
+    />
 	return (
 		<div className={modules['consult-create']}>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
@@ -284,42 +326,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     </Descriptions>
                 </div>
                 <div style={{marginBottom: 24}}>
-				<TitleBar label="咨询信息" />
-				<Descriptions column={3} colon >
-					<Descriptions.Item label="">
-						<Form.Item
-							label="关联项目"
-							name={'opptyProjectName'}
-							rules={[
-								{
-									required: data.projectRequired
-								}
-							]}
-						>
-							<Input
-								disabled={type == 'edit'}
-								style={{ width: '200px' }}
-								addonAfter={
-									<Typography.Link disabled={type == 'edit'} onClick={() => setShowModal(true)}>
-										选择
-									</Typography.Link>
-								}
-								onChange={e =>
-									!e.target.value && clearOppo()
-								}
-								allowClear
-							/>
-						</Form.Item>
-						<Form.Item label="关联项目" name={'opptyProjectId'} hidden>
-							<Input style={{ visibility: 'hidden' }} />
-						</Form.Item>
-					</Descriptions.Item>
-					<Descriptions.Item label="">
-						<Form.Item label="项目编号" name={'opptyProjectCode'}>
-                            {opptyProjectId ? <Input style={{ width: '200px' }} disabled /> : '--'}
-						</Form.Item>
-					</Descriptions.Item>
-                    </Descriptions>
+                    <TitleBar label="咨询信息" />
+                    <ConsultInfo tabName={tabName} data={data} refForm={formConsult} dict={dictList} oppoInput={InputRender} readonly={false} />
                     </div>
 				<div style={{ minHeight: 600 }}>
                     <Tabs
@@ -327,7 +335,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         onChange={onChange}
                         items={[
                             {
-                                label: `询价商品`,
+                                label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
                                 key: '1',
                                 children: (
                                     
@@ -337,12 +345,12 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                             form={form}
                                             channelId={data.channelId || 1}
                                             consultType={data?.status}
-                                            oppoId={opptyProjectId}
+                                            oppoId={data.opptyProjectId}
                                         />
                                         : <CodeTable form={form} channelId={data.channelId || 1}
                                         tabName={tabName}
                                     consultType={data?.status}
-                                    oppoId={opptyProjectId}/>
+                                    oppoId={data.opptyProjectId}/>
 								)
 							},
 							...(data.opptyProjectId
@@ -350,7 +358,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 										{
 											label: `项目信息`,
 											key: '2',
-											children: <OpptyInfo id={opptyProjectId} dict={dict} />
+											children: <OpptyInfo id={data.opptyProjectId} dict={dict} />
 										}
 								  ]
 								: [])
@@ -366,13 +374,18 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						listTypeList: [1, 2],
 						projectStatusList: [4, 90, 93] //跟进中、已中标、已完结
 					}}
-					disabledIds={[form.getFieldValue('opptyProjectId')?.toString()]}
+					disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
 					columns={opptyListColumns(dict)}
 					onSubmit={(e: any) => onSetOppty(e)}
 					getList={getOpptyList}
 					onClose={() => setShowModal(false)}
 					type="radio"
-				/>
+                />
+                    {/* <Form.Item shouldUpdate>
+                                {() => {
+                                    return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>
+                                }}
+                            </Form.Item> */}
 			</Form>
 			<div className={modules['consult-create-footer']}>
 				<Space>

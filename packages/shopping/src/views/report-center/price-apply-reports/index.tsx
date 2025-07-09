@@ -2,7 +2,7 @@ import TableRender, { TableRefProps, TabsProps } from '@/components/table-render
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Space, Tabs } from '@shared/deps/antd'
-import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, eventBus, getBtnJurisdiction } from '@/utils'
 import { useLocation } from 'react-router-dom'
 import { getColumns, getParamsTime, getProperties, priceApplyReportsTabs } from './config'
 import { HistoryState } from './interface'
@@ -112,6 +112,12 @@ export default function index() {
         }
     }, [HistoryState, exportLoading])
 
+    useEffect(() => {
+        if (HistoryState?.tabKey !== 'price-details') {
+            // 单个tabs用,多个删除
+            eventBus.$emit('update-sub-menu', { ...HistoryState, tabKey: 'price-details'})
+        }
+    },[HistoryState])
 
     return <TableRender tabs={tabs} />
 }
