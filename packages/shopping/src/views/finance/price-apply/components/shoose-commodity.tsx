@@ -11,9 +11,8 @@ import {
 	menuBtnFillType,
 	getTabColumns,
 	getSummary,
-	exportFlie,
-	calculateSummary
 } from './const'
+import { exportFlie } from '@shared/src/views/price-apply/config'
 import { useBoolean, useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'

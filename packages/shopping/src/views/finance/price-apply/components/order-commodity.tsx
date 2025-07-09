@@ -365,7 +365,7 @@ export default (props: props) => {
 				title: '订单类型',
 				hidden: '{{!formData.productLineValue}}',
 				widget: 'select',
-				placeholder: '请输入订单类型',
+				placeholder: '请选择订单类型',
 				props: {
 					maxLength: 100,
 					mode: 'multiple',
