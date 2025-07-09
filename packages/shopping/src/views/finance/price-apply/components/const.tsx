@@ -2312,7 +2312,7 @@ export const getTabColumns = (props: any) => {
 		// 询价单号
 		...([5].includes(ColType) ? [col.col_29] : col.col_0),
 		// 评审单号、机组型号、设备编号
-		...([5].includes(ColType) ? col.col_53 : col.col_0),
+		...(colStatus.isApprove && [5].includes(ColType) ? col.col_53 : col.col_0),
 		// 使用政策-政策单价
 		...([2, 3].includes(ColType) ? col.col_6 : col.col_0),
 		// 可使用政策数量
