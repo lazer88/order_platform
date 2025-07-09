@@ -11,8 +11,8 @@ import {
 	menuBtnFillType,
 	getAdjustRowPrice,
 	visibleFieldTags,
-	exportFlie
 } from './const'
+import { exportFlie } from '@shared/src/views/price-apply/config'
 import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'

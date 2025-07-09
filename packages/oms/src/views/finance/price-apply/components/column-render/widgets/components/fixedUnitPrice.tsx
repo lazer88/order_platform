@@ -18,7 +18,7 @@ const Index: React.FC<editRowProps> = props => {
 	return (
 		<Form.Item
 			name={[record.key, 'adjustPrice']}
-			initialValue={record.adjustPrice}
+			// initialValue={record.adjustPrice}
 			rules={required}>
 			<InputNumber
 				disabled
