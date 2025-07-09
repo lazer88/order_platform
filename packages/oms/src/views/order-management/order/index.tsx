@@ -98,7 +98,7 @@ export default function Index() {
 		}
 	}, [state])
 	return (
-		<div>
+		<>
 			<TableRender tabs={tabs} />
 			{progressState?.open && (
 				<Progress
@@ -108,6 +108,6 @@ export default function Index() {
 					}}
 				></Progress>
 			)}
-		</div>
+		</>
 	)
 }

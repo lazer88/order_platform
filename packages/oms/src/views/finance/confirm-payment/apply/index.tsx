@@ -83,7 +83,7 @@ const ConfirmPaymentApply: FC = () => {
 
 	return (
 		<>
-			<div className={Style['index']}>
+			<div className={Style['index']} style={{ height: '100%' }}>
 				<TabTable
 					tableId="apply"
 					ref={tableForm}

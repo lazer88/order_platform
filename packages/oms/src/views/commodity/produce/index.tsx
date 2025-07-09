@@ -12,7 +12,7 @@ import {
 	message,
 	Checkbox,
 	Button,
-	Dropdown,
+	Dropdown
 } from '@shared/deps/antd'
 
 import { batchEditProduce, getCommodityDetail, getCommodityPage, updateCommodity } from '@/api/commodity/produce'
@@ -36,7 +36,7 @@ interface Param {
 	status?: number
 	time?: string
 	categoryIdList?: {}[]
-	actions?:number
+	actions?: number
 	updatedTimeTo?: string
 	updatedTimeFrom?: string
 	page: number
@@ -400,7 +400,7 @@ export default () => {
 		return (
 			<>
 				<Template open={!!tableSelectedRowKeys?.length && hasRoleToBatchEdit}>
-                    已选择 <Typography.Link>{tableSelectedRowKeys?.length} </Typography.Link>项
+					已选择 <Typography.Link>{tableSelectedRowKeys?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isOnlyUnmaintained'} valuePropName="checked">
 					<Checkbox
@@ -471,7 +471,7 @@ export default () => {
 	})
 
 	return (
-		<div>
+		<>
 			<Form form={form} component={false}>
 				<TableRender
 					ref={formTable}
@@ -496,10 +496,10 @@ export default () => {
 					title="生产信息详情"
 					closeButtonProps={{
 						value: '关闭'
-                    }}
-                    okButtonProps={{
-                        show: false
-                    }}
+					}}
+					okButtonProps={{
+						show: false
+					}}
 					onClose={() => setDetailState(null)}
 				>
 					<Descriptions column={1} colon>
@@ -507,11 +507,11 @@ export default () => {
 							<Descriptions.Item
 								key={index}
 								styles={{
-                                    label: {
-                                        color: '#9D9D9D',
-                                        justifyContent: 'right',
-                                        width: 120
-                                    }
+									label: {
+										color: '#9D9D9D',
+										justifyContent: 'right',
+										width: 120
+									}
 								}}
 								label={o.label}
 							>
@@ -534,6 +534,6 @@ export default () => {
 				onClick={handleClickBatchEdit}
 			/>
 			<ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />
-		</div>
+		</>
 	)
 }

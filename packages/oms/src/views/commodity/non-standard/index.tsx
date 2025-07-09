@@ -420,7 +420,7 @@ export default () => {
 	}
 
 	return (
-		<div>
+		<>
 			<TabRender
 				tableId="apply"
 				ref={tableForm}
@@ -444,6 +444,6 @@ export default () => {
 			/>
 			{confirmModalVisible && <CompConfirmModal visible={confirmModalVisible} {...modalData} />}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
-		</div>
+		</>
 	)
 }
