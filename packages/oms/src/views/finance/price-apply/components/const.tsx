@@ -2356,7 +2356,7 @@ export const getTabColumns = ({
 		// 询价单号
 		...([5].includes(sType) ? [col.col_28] : col.col_0),
 		// 评审单号、机组型号、设备编号
-		...([5].includes(sType) ? col.col_53 : col.col_0),
+		...(['approve'].includes(state?.type) && [5].includes(sType) ? col.col_53 : col.col_0),
 		// 使用政策-政策单价
 		...([2, 3].includes(sType) ? col.col_7 : col.col_0)
 	]
