@@ -56,7 +56,7 @@ export const approvePriceConsult = (data: object) =>
 // 有编码物料询价-列表-导入-下载模板
 export const getTemplateFileTemplate = () => get(`${CONSULT_API}/client/consult-price-wbm/list/import/templateUrl`)
 
-export const uploadMaterialImportFile = (data: object) => post(`${CONSULT_API}/client/consult-price-w'b'm/list/import/executeImport`, { data })
+export const uploadMaterialImportFile = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/list/import/executeImport`, { data })
 
 export const getMaterialImportSuccessData = (params: object) => get(`${CONSULT_API}/client/consult-price-wbm/list/import/getSuccessData`, { params })
 

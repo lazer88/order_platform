@@ -374,20 +374,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         </Form.Item>
                     </>
                 },
-                footer: [
-                    {
-                        key: 'submit',
-                        type: 'default',
-                        onClick: () => modal.close(),
-                        btnText: '取消'
-                    },
-                    {
-                        key: 'submit',
-                        type: 'primary',
-                        onClick: (e) => applyPrice(e),
-                        btnText: '申请核价'
-                    }
-                ]
+                onConfirm: (e: any) => applyPrice(e),
+                footer: undefined
             }
             )
             

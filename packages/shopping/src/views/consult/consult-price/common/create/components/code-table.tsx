@@ -39,7 +39,7 @@ export default ({
     const [showImportModal, setShowImportModal] = useState<boolean>(false)
     const onset = (index: number, item: any) => {
         const currentItem = form.getFieldValue(['inquiryCommodityDTOList', index])
-        form.setFieldValue(['inquiryCommodityDTOList', index], { ...item, key: currentItem.key,  model: item.skuName, qty: currentItem.qty ,...currentItem.id? {id: currentItem.id}: {}})
+        form.setFieldValue(['inquiryCommodityDTOList', index], { ...item, key: currentItem.key, model: tabName=='coded'? item.skuName:item.model, qty: currentItem.qty ,...currentItem.id? {id: currentItem.id}: {}})
     }
     const handleImportItems = (data: any) => {
         form.setFieldValue('inquiryCommodityDTOList', data.map((item: any) => ({ ...item, commodityProductionCode:item.productionCode, model: item.skuName })))
