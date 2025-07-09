@@ -122,6 +122,8 @@ export interface PriceConsultDetailHeader {
     processInstanceId?: string
     status: number
     projectInfo: ProjectInfoItem
+    wbmPriceItemId?: number
+    wbmPricingRecordFlag?: boolean
 }
 
 interface ProjectInfoItem {
@@ -240,6 +242,7 @@ interface PriceConsultCommodityItem {
     status: number
     sourceType: number
     wbmPricingRecordFlag?: boolean
+    hasWbmPricingRecord?: boolean
 }
 
 enum ACTION {

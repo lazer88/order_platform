@@ -5,6 +5,7 @@ import dayjs from '@shared/deps/dayjs'
 import { DictHandler, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
+const dict = await DictHandler('consult_order_price_status')
 
 export const ProjectInfo = [
 	{
@@ -420,7 +421,6 @@ export const StatusColorConfig: { [key: number]: string } = {
 	165: '#503FA6', // 答复中
 	130: '#503FA6' // 已接单
 }
-const dict = await DictHandler('consult_order_price_status')
 
 const showFirstComm = (
         _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
@@ -529,96 +529,95 @@ const chooseSchema: Record<string, Schema> = {
         }
     }
 
-const columnsList: (actionListConf: any, navigateToView: any, tabType: string) => ColumnsType<IConsultTableItem> = (actionListConf, navigateToView, tabType) => ([
-    {
-        title: '序号',
-        width: 80,
-        dataIndex: 'id',
-        fixed: true,
-        render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
-    },
-    {
-        title: '操作',
-        width: 200,
-        fixed: true,
-        render: (_, record) => (
-            <Space>
-                {record.statusActionList?.map(o => {
-                    const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
-                    return (
-                        <AuthWrapper permissionId={`/consult/consult-price/${tabType}/${item?.permission}`}>
-                            <Typography.Link
-                                {...(item?.title === '删除' ? { type: 'danger' } : {})}
-                                onClick={() => item?.func(record.id, record)}
-                            >
-                                {item?.title}
-                            </Typography.Link>
-                        </AuthWrapper>
-                    )
-                })}
-            </Space>
-        )
-    },
-    {
-        width: 160,
-        title: '状态',
-        dataIndex: 'status',
-        render: (_: number, record) => {
-            return (
-                <>
-                    <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                        {dict?.find((i: any) => i.value == _)?.label}
-                    </span>
-                    {(_ == 165 || _ == 130) && (
-                    	<div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
-                            ({record?.processInstanceName || '-'})
-                        </div>
-                
-                    )}
-                </>
+    const columnsList: (actionListConf: any, navigateToView: any, tabType: string) => ColumnsType<IConsultTableItem> = (actionListConf, navigateToView, tabType) => ([
+        {
+            title: '序号',
+            width: 80,
+            dataIndex: 'id',
+            fixed: true,
+            render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
+        },
+        {
+            title: '操作',
+            width: 200,
+            fixed: true,
+            render: (_, record) => (
+                <Space>
+                    {record.statusActionList?.map(o => {
+                        const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
+                        return (
+                            <AuthWrapper permissionId={`/consult/consult-price/${tabType}/${item?.permission}`}>
+                                <Typography.Link
+                                    {...(item?.title === '删除' ? { type: 'danger' } : {})}
+                                    onClick={() => item?.func(record.id, record)}
+                                >
+                                    {item?.title}
+                                </Typography.Link>
+                            </AuthWrapper>
+                        )
+                    })}
+                </Space>
             )
-        }
-    },
-    {
-        width: 180,
-        title: '申请单号',
-        dataIndex: 'code',
-        render: (_, record) => {
-            return _ ? (
-                <Typography.Link onClick={() => navigateToView(tabType, record, 'consult')}>{_}</Typography.Link>
-            ) : (
-                '--'
-            )
-        }
-    },
-    {
-        width: 220,
-        title: '询价单号',
-        dataIndex: 'itemCode',
-        render: (_, record) => {
-            return _ && _[0] ? (
-                <Typography.Link onClick={() => navigateToView(tabType, record, 'inquiry')}>{_?.[0]}</Typography.Link>
-            ) : (
-                '--'
-            )
-        }
-    },
-    {
-        width: 320,
-        title: '关联项目',
-        dataIndex: 'projectName',
-        render: (_, record) => {
-            const str = showStringByLength(_, 12, '--')
-            return record.projectCode ? (
-                <>
-                    ({record.projectCode}){str}
-                </>
-            ) : (
-                '--'
-            )
-        }
-    },
-    ...tabType !== 'uncoded' ? [{
+        },
+        {
+            width: 160,
+            title: '状态',
+            dataIndex: 'status',
+            render: (_: number, record) => {
+                return (
+                    <>
+                        <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
+                            {dict?.find((i: any) => i.value == _)?.label}
+                        </span>
+                        {(_ == 165 || _ == 130) && (
+                            <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
+                                ({record?.processInstanceName || '-'})
+                            </div>
+                        )}
+                    </>
+                )
+            }
+        },
+        {
+            width: 180,
+            title: '申请单号',
+            dataIndex: 'code',
+            render: (_, record) => {
+                return _ ? (
+                    <Typography.Link onClick={() => navigateToView(tabType, record, 'consult')}>{_}</Typography.Link>
+                ) : (
+                    '--'
+                )
+            }
+        },
+        {
+            width: 220,
+            title: '询价单号',
+            dataIndex: 'itemCode',
+            render: (_, record) => {
+                return _ && _[0] ? (
+                    <Typography.Link onClick={() => navigateToView(tabType, record, 'inquiry')}>{_?.[0]}</Typography.Link>
+                ) : (
+                    '--'
+                )
+            }
+        },
+        {
+            width: 320,
+            title: '关联项目',
+            dataIndex: 'projectName',
+            render: (_, record) => {
+                const str = showStringByLength(_, 12, '--')
+                return record.projectCode ? (
+                    <>
+                        ({record.projectCode}){str}
+                    </>
+                ) : (
+                    '--'
+                )
+            }
+        },
+        ...tabType !== 'uncoded' ? [{
             width: 280,
             title: '商品型号',
             dataIndex: 'priceItemPageResultDTOList',
@@ -660,42 +659,42 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             dataIndex: 'priceWbmItemPageResultDTOList',
             render: (_, record) => showFirstComm(_,record, 'qty')
         },
-        {
-            width: 130,
-            title: '咨询单位',
-            dataIndex: 'rootOrgName',
-            render: (_: string) => showStringByLength(_, 12)
-        },
-        {
-            width: 180,
-            title: '申请时间',
-            dataIndex: 'applicationTime',
-            render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
-        },
-        {
-            width: 120,
-            title: '所属人',
-            dataIndex: 'createdByName',
-            render: (_: string) => showStringByLength(_, 12)
-        },
-        {
-            width: 160,
-            title: '所属组织',
-            dataIndex: 'orgTreePathName',
-            render: (_: string) => showStringByLength(_, 12)
-        },
-        {
-            width: 180,
-            title: '创建时间',
-            dataIndex: 'createdTime',
-            render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
-        },
-        {
-            width: 180,
-            title: '受理方',
-            dataIndex: 'acquirerName',
-            render: (_: string) => showStringByLength(_, 12)
-        }
-    ])
+            {
+                width: 130,
+                title: '咨询单位',
+                dataIndex: 'rootOrgName',
+                render: (_: string) => showStringByLength(_, 12)
+            },
+            {
+                width: 180,
+                title: '申请时间',
+                dataIndex: 'applicationTime',
+                render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
+            },
+            {
+                width: 120,
+                title: '所属人',
+                dataIndex: 'createdByName',
+                render: (_: string) => showStringByLength(_, 12)
+            },
+            {
+                width: 160,
+                title: '所属组织',
+                dataIndex: 'orgTreePathName',
+                render: (_: string) => showStringByLength(_, 12)
+            },
+            {
+                width: 180,
+                title: '创建时间',
+                dataIndex: 'createdTime',
+                render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
+            },
+            {
+                width: 180,
+                title: '受理方',
+                dataIndex: 'acquirerName',
+                render: (_: string) => showStringByLength(_, 12)
+            }
+        ])
 
 export {dict, columnsList, getMaxImportLength, consultPriceTabs, getExportName, chooseSchema}

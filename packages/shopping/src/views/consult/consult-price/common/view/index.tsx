@@ -223,7 +223,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 				onChange={onChange}
 				items={[
 					{
-						label: `询价商品`,
+						label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 						key: '1',
 						children: (
 							<>
@@ -248,7 +248,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 										setTabs: setTabs
 									})}
 									dataSource={commodityList}
-									scroll={{ x: tabName=='uncoded'?2100:1200 }}
+									scroll={{ x: tabName=='uncoded'? 2100: 1200 }}
 									pagination={false}
 									rowKey="id"
 									expandable={{

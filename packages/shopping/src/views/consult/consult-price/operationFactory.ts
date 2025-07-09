@@ -87,6 +87,9 @@ interface UncodedApi {
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     editMaterialInfo: (payload?: any) => Promise<IResponseData<any>>;
+    editConsultInfo: (payload?: any) => Promise<IResponseData<any>>;
+    applyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
+    listApplyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型

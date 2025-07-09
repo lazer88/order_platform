@@ -307,7 +307,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -551,7 +551,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -593,7 +593,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },

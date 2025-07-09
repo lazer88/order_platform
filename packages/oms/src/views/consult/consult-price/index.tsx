@@ -152,7 +152,7 @@ export default () => {
 	)
 	const navigateToApprove = (tabType: TabType , record: IConsultTableItem) => {
         navigate(`/admin/consult/consult-price/${tabType}/approval`, {
-			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType}
+			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
 		})
 	}
 	

@@ -37,7 +37,8 @@ export type {
     ChangeEvent,
     ForwardRefRenderFunction,
     MouseEvent,
-    FunctionComponent
+    FunctionComponent,
+    MouseEventHandler
 } from 'react';
 
 

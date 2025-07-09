@@ -1,10 +1,11 @@
 import TitleBar from '@/components/title-bar'
-import { Descriptions, Form, Table, Tabs, Typography, message } from '@shared/deps/antd'
-import { useState, useEffect, useContext } from '@shared/deps/react'
+import { Descriptions, Form, Table, Tabs, Typography, message, Space, Input} from '@shared/deps/antd'
+import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '../../create/components/oppty-info'
 import { AContext } from '@/components/approval'
-import { approveConsultColumn, approveUncodedConsultColumn, getMaterialItem, uncodedMaterialColumn } from '../../create/config'
+import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
+import { approveConsultColumn,  getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -15,9 +16,14 @@ import ResultModal, { IProps } from '@/components/result-modal'
 import Record from './record'
 import { todoTaskType } from '@/views/finance/price-apply/components/interface'
 import OperationFactory, { UncodedApi } from '../../../operationFactory'
-
+import ConsultInfo from '@/views/consult/consult-price/common/create/components/consult-info'
+import { FormInstance } from '@/components/form-render'
+import useConfirmModal from '@/hooks/use-comfirm-modal'
+import AnswerSelect from '@/views/consult/consult-price/common/create/components/answer-select'
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
 	undefined,
 	undefined,
 	true
@@ -28,17 +34,21 @@ interface PriceDetail extends PriceConsultDetailHeader {
 export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
     const navigate = useNavigate()
+    const [modal, ModalDOM] = useConfirmModal()
+    const { user } = useSelector((store: StoreState) => store.counter)
     const tabName = state?.tabName || tabType
     const { taskId, toggle, onAsyncInit, onCancel, setApprovalState, getApprovalParams, processInstanceId, taskKey, taskName } =
 		useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 	const { useForm } = Form
-	const [form] = useForm()
+    const [form] = useForm()
+    const formConsult = useRef<FormInstance>(null)
     const [data, setData] = useState<PriceDetail>()
     const [editingKey, setEditingKey] = useState<React.Key | null>(null)
     const [tabs, setTabs] = useSetState<{
 		expandedRowKeys: number[]
     }>({ expandedRowKeys: [] })
+    const [edit, setEdit] = useState<boolean>(false)
     const [tips, setTips] = useState<string | undefined>()
 	const [showResult, setShowResult] = useState(false)
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'>>({
@@ -47,7 +57,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
     })
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
-        console.log(id)
         const res = await typeApis.getOrderConsultApprovalDetail(id)
 		const commodityList = await getCommodityList()
 	
@@ -58,7 +67,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			: void 0
         setTabs({ expandedRowKeys: [commodityList?.[0].id] })
 		setData({
-			...res.data,
+            ...res.data,
+            ...res.data.projectInfo ?
+                {
+                    opptyProjectName: res.data.projectInfo.opptyInfoName,
+                    opptyProjectCode: res.data.projectInfo.opptyInfoCode,
+                    opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+                } : {},
+            attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
 				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
@@ -81,7 +97,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		}
     }, [state])
     
-    const onSubmit = () => {
+    const onSubmit = (dataq: any) => {
         const fn = (data: object) => {
             setApprovalState?.({ submit: true })
             typeApis.approvePriceConsult(data).then(res => {
@@ -97,7 +113,18 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			const { actionType } = value ?? {}
 			const { materialDetailList, ...values } =
 				actionType === 1 ? await form.validateFields() : form.getFieldsValue()
-			const params = {
+            const params = tabName == 'uncoded'?{
+                actTaskHandleDTO: {
+					...value,
+					taskKey: taskKey,
+                    taskName: taskName,
+                },
+                ...values,
+                id: state.businessKey,
+                processInstanceId: state.processInstanceId,
+                taskKey,
+                priceWbmItemId: dataq?.priceWbmItemId
+            }: {
 				actTaskHandleDTO: {
 					...value,
 					taskKey: taskKey,
@@ -128,7 +155,21 @@ export default ({ onUpdateConfig, tabType }: any) => {
             materialDetailList: items
         })
     }
-    
+    const saveConsult = () => {
+        formConsult?.current?.validateFields().then(values => {
+        const url = (typeApis as UncodedApi).editConsultInfo
+            url({
+                id: state?.businessKey, wbmPriceItemId: data?.wbmPriceItemId, ...values,
+                processInstanceId: state.processInstanceId,
+                taskKey,
+                attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({ fileName: o.name, fileUrl: o.src })))
+             }).then(res => {
+                console.log(res)
+                setEdit(false)
+            })
+
+        })
+    }
     const onSaveUncodedMaterial = (id: number) => {
         
         const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
@@ -142,7 +183,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		const params = taskKey
 			? {
 					okButtonProps: {
-						onClick: onSubmit
+						onClick: ()=>onSubmit(data)
 					},
 					cancelButtonProps: {
 						value: undefined
@@ -150,7 +191,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			  }
 			: {
 					okButtonProps: {
-						onClick: onSubmit,
+						onClick: ()=>onSubmit(data),
 						show: false
 					},
 					cancelButtonProps: {
@@ -158,7 +199,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					}
 			  }
 		onUpdateConfig?.(params)
-	}, [taskKey, todoTask])
+	}, [taskKey, todoTask, data])
 
     useEffect(() => {
         let isMounted = true; // 组件挂载标志
@@ -240,7 +281,109 @@ export default ({ onUpdateConfig, tabType }: any) => {
         {
           wait: 500,
         },
-      );
+    );
+    const applyPrice = async (e:any) => {
+        const url = (typeApis as UncodedApi).applyAndSubmit
+        url({
+            processInstanceId: processInstanceId,
+            taskKey,
+            priceWbmId:state?.businessKey,
+            ...e
+        }).then(res => {
+            if (res.data.resultFlag) {
+                message.success('申请核价成功')
+                getConsultInfo(state?.businessKey)
+            } else {
+                if (res.data?.failReasonMsgVOList?.length > 0) {
+                    setResultData({
+                        tableColumns: [
+                            {
+                                title: '序号',
+                                render: (v: string, record: any, index: number) => index + 1
+                            },
+                            {
+                                title: '型号/名称',
+                                dataIndex: 'modelOrName',
+                                render: (v: string) => v || '--'
+                            },
+                            {
+                                title: '生产用编码',
+                                dataIndex: 'productionCode',
+                                render: (v: string) => v || '--'
+                            },
+
+                            {
+                                title: '失败原因',
+                                dataIndex: 'failReason',
+                                render: (v: string) => v || '--'
+                            }
+                        ],
+                        title: '操作失败',
+                        single: true,
+                        contentTitle: '申请核价',
+                        description: '以下物料无法申请',
+                        warnMsg: '操作失败，请检查！',
+                        failList: res.data?.failReasonMsgVOList
+                    })
+                    setShowResult(true)
+                }
+            }
+        })
+    }
+    const {run: handleApplyWblPrice } = useDebounceFn(
+        () => {
+            modal.open({
+                title: '申请核价',
+                onCancel: () => modal.close(),
+                description: '无编码物料核价申请',
+                content: <div>申请后不可修改，</div>,
+                warningMsg: '请确认，是否继续？',
+                type: 'form',
+                formConfig: {
+                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id },
+                    content: <>
+                        <Form.Item
+                            label="核价申请人"
+                            name={'pricingApplicationUser'}
+                        >
+                            {user.nickname}
+                        </Form.Item>
+                        <Form.Item
+                            label="物料信息答疑联系人"
+                            name="materialInfoAnsweringUserId"
+                            required
+                            rules={[{ required: true }]}
+                        >
+                            <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            label="指派科室领导审批"
+                            rules={[{ required: true }]}
+                            name="assignDeptLeader"
+                            required
+                        >
+                            <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            required
+                            name="assignProcPricingUserEmail"
+                            label="指定采购核价员邮箱号"
+                            rules={[{ required: true }]}
+                        >
+                            <Input placeholder='请输入' maxLength={20} />
+                        </Form.Item>
+                    </>
+                },
+                onConfirm: (e: any) => applyPrice(e),
+                footer: undefined
+            }
+            )
+            
+        },
+        {
+          wait: 500,
+        },
+    );
 	return (
 		<div>
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
@@ -270,22 +413,27 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				</Descriptions>
 			</div>
 			<div style={{ marginBottom: 48 }}>
-                <TitleBar label="咨询信息" myChildren={todoTask.editableFieldTags?.includes('consultInfo')? <>编辑</>:<></>} />
-				<Descriptions
-					column={3}
-					colon
-					labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
-				>
-					<Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
-					<Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
-				</Descriptions>
+                <TitleBar label="咨询信息" myChildren={todoTask.editableFieldTags?.includes('consultInfo') && data?.wbmPricingRecordFlag? (edit? <Space><Typography.Link onClick={() => saveConsult()}>保存</Typography.Link> <Typography.Link onClick={() => setEdit(false)}>取消</Typography.Link></Space>:<Typography.Link onClick={() => setEdit(true)}>编辑</Typography.Link>):<></>} />
+                {
+                    tabName == 'uncoded' ? 
+                        <ConsultInfo tabName={tabName} refForm={formConsult} dict={dict} readonly={!edit} data={data} />
+                        :
+                        <Descriptions
+                            column={3}
+                            colon
+                            labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
+                        >
+                            <Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
+                            <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
+                        </Descriptions>
+                }
 			</div>
 			<div style={{ marginBottom: 64 }}>
 				<Tabs
 					defaultActiveKey="1"
 					items={[
 						{
-							label: `询价商品`,
+							label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 							key: '1',
 							children: data?.commodityList && (
 								<Form form={form}>
@@ -316,9 +464,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 type: !!taskKey ? 'edit' : 'view',
                                                 status: data?.status,
                                                 hasPricingFlag:
-													todoTask.editableFieldTags?.includes('pricingInfo') &&
-													data?.commodityList[0].wbmPricingRecordFlag,
-                                                applyPrice: handleApplyPrice,
+                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
+													&&
+													data?.commodityList[0].hasWbmPricingRecord,
+                                                applyPrice: handleApplyWblPrice,
                                                 editingKey,
                                                 onSetEdit: setEditingKey,
                                                 save: onSaveUncodedMaterial,
@@ -369,7 +518,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 							: [])
 					]}
 				/>
-			</div>
+            </div>
+            {ModalDOM}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
 		</div>
 	)

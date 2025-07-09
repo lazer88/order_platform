@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema } from './config'
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
-import CommodityDetails from './components/commodity-details'
 import modules from './index.module.scss'
 import {
 	Button,
@@ -47,6 +46,7 @@ import Template from '@/components/template'
 import RejectReasonBth from './components/reject-reason-bth'
 import SubmitFooter from './components/submit-footer'
 import DuplicateCommodity from './components/duplicate-commodity'
+import CommodityList from './components/commodity-list/commodity-list'
 
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)
@@ -186,8 +186,7 @@ const Index = () => {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
-					} else {
-						//  默认选中基准价
+					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
 					return { ...i, customizeType: val }
@@ -463,10 +462,10 @@ const Index = () => {
 		const [baseForm, footForm, commodityForm] = result
 		const { deliveryType, deliveryDetails } = baseForm ?? {}
 		const { commodityDetails } = commodityForm ?? {}
-		if (commodityDetails?.length == 0) {
+		if (commodityDetails?.length === 0) {
 			return message.error('请选择订单商品')
 		}
-		if (deliveryDetails?.length == 0) return message.error('请选择收货人或自提人')
+		if (deliveryDetails?.length === 0) return message.error('请选择收货人或自提人')
 		if (deliveryType === '4' && commodityDetails?.length > 8)
 			return message.error('单个外仓发货单，最多只能选择8个商品，请修改后提交')
 		if (deliveryType !== '6' && filterDuplicateObjects(commodityDetails, 'commodityId').length > 0) {
@@ -474,6 +473,22 @@ const Index = () => {
 			const failData = filterDuplicateObjects(commodityDetails, 'commodityId')
 			setDuplicateModal({ open: true, failData: failData })
 			return
+		}
+		if (commodityDetails?.some((i: ICommodityTableItem) => !i.commodityQty)) {
+			return message.error('存在未填写本次申请数量的商品')
+		}
+		if (
+			commodityDetails?.some(
+				(
+					i: ICommodityTableItem //  存在可选价格类型却没有选择的情况
+				) =>
+					!i.customizeType &&
+					i.isShowPriceTypeOptions === true &&
+					!commodityInfo?.isOperate &&
+					i.orderType !== 4
+			)
+		) {
+			return message.error('存在未选择价格类型的商品')
 		}
 		if (
 			commodityDetails[0].orderType === 4 &&
@@ -512,7 +527,6 @@ const Index = () => {
 				})
 			}
 		}
-
 		submit(result)
 	})
 
@@ -764,7 +778,10 @@ const Index = () => {
 	return (
 		<Spin spinning={loading}>
 			<div className={modules.add} ref={contentRef}>
-				<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 206px)' }}>
+				<ScrollBar
+					autoHide
+					style={{ width: 'calc(100% - 10px)', height: 'calc(var(--content-scroll-height) - 48px)' }}
+				>
 					<TitleBar name="基本信息" />
 					<Descriptions column={1}>
 						<Descriptions.Item
@@ -781,7 +798,7 @@ const Index = () => {
 					</Descriptions>
 					<FormRender ref={formRef} schema={schema} widgets={{ DeliveryDetails }} />
 					<Form form={form}>
-						<CommodityDetails
+						<CommodityList
 							baseForm={formRef}
 							commodityInfo={commodityInfo}
 							setCommodityInfo={setCommodityInfo}

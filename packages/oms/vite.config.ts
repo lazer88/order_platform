@@ -23,7 +23,7 @@ export default defineConfig({
 		// 配置路径别名
 		alias: {
             '@': join(__dirname, './src'),
-            '@shared/deps': join(__dirname, '../../shared/deps/'),
+            '@shared': join(__dirname, '../../shared'),
 		}
 	},
 	css: {

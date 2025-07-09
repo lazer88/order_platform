@@ -1,5 +1,5 @@
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { message } from '@shared/deps/antd'
+import { Form, Input, message } from '@shared/deps/antd'
 import TableRender, { TableContext, TableRefProps, TabsProps } from '@/components/table-render'
 import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
@@ -12,6 +12,9 @@ import Progress from '@/views/approval/components/progress'
 import { columnsList, chooseSchema, getMaxImportLength } from './config'
 import OperationFactory, { CodedApi, TabType, UncodedApi } from './operationFactory'
 import UploadModal from '@/components/import-modal'
+import AnswerSelect from './common/create/components/answer-select'
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
 
 interface IState {
 	applicationTime?: number[]
@@ -35,7 +38,8 @@ interface StateModal extends ConfirmProps {
 
 export default () => {
 	const navigate = useNavigate()
-	const tableRef = useRef<TableRefProps>(null)
+    const tableRef = useRef<TableRefProps>(null)
+    const { user } = useSelector((store: StoreState) => store.counter)
     const [stateModal, setStateModal] = useSetState<StateModal>({ visible: false, actionName: '', title: '', id: 0 })
     const [state, setState] = useState<
 		Partial<{
@@ -159,7 +163,10 @@ export default () => {
 		[key: string]: {
 			title: string
 			description: string
-			content: string
+            content: string
+            formConfig?: any
+            type?: "form" | "text" | "table" 
+            errList?: JSX.Element
 			warningMsg: string
 			onConfirm: Function
 		}
@@ -177,7 +184,15 @@ export default () => {
 			content: '提交后不可修改',
 			warningMsg: '请确认，是否继续？',
 			onConfirm: () => handleSubmit(id, status, tabType)
-		}
+        },
+        submitApply: {
+			title: '提交并申请核价确认',
+			description: '提交价格咨询单并申请核价',
+			content: '提交后不可修改，',
+            warningMsg: '请确认，是否继续？',
+            type: 'form',
+			onConfirm: (e:any) => handleApplySubmit(id, status,e)
+        },
 	})
     const createActionRenderer = (tabType: TabType) => {
         return {
@@ -221,6 +236,55 @@ export default () => {
                         footer: undefined
                     })
             },
+            submitApply: {
+                title: '提交并申请核价',
+                permission: 'apply-submit',
+                func: (id: number,record: IConsultTableItem) =>
+                    setStateModal({
+                        visible: true,
+                        ...actionConf(id, record.status, tabType)['submitApply'],
+                        id: id,
+                        actionName: 'submit',
+                        formConfig: {
+                            initialValues: {
+                                ...record,
+                                pricingApplicationUser: user.id
+                            },
+                            content: <>
+                                <Form.Item
+                                        label="核价申请人"
+                                        name={'pricingApplicationUser'}
+                                    >
+                                        {user.nickname}
+                                    </Form.Item>
+                                    <Form.Item
+                                        label="物料信息答疑联系人"
+                                        name="materialInfoAnsweringUserId"
+                                        required
+                                        rules={[{required: true}]}
+                                    >
+                                        <AnswerSelect />
+                                    </Form.Item>
+                                    <Form.Item
+                                        label="指派科室领导审批"
+                                        rules={[{required: true}]}
+                                        name="assignDeptLeader"
+                                        required
+                                    >
+                                        <AnswerSelect />
+                                    </Form.Item>
+                                    <Form.Item
+                                        required
+                                        name="assignProcPricingUserEmail"
+                                        label="指定采购核价员邮箱号"
+                                        rules={[{required: true}]}
+                                    >
+                                        <Input placeholder='请输入' maxLength={20}/>
+                                    </Form.Item></>
+                        },
+                        footer: undefined
+                    })
+            },
             progress: {
                 title: '审批进度',
                 permission: 'progress',
@@ -246,7 +310,21 @@ export default () => {
 			handleError(error)
 		}
 	})
-
+    const handleApplySubmit =  useMemoizedFn(async (id: number, status: number, e) => {
+		try {
+            const res = await OperationFactory.getApis('uncoded').listApplyAndSubmit({ priceWbmId: id, status,...e })
+			if (res.data.resultFlag) {
+				message.success('提交价格咨询单成功')
+				setStateModal({ visible: false })
+				tableRef?.current?.tableInit?.()
+			} else {
+				handleError(res)
+			}
+		} catch (error) {
+			handleError(error)
+		}
+	})
+    
 	const handleDel = useMemoizedFn(async (id: number, status: number, activeTab: TabType) => {
 		try {
             const res = await OperationFactory.getApis(activeTab).delPriceConsult({ id, status })
