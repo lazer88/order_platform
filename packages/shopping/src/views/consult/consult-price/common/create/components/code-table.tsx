@@ -80,13 +80,14 @@ export default ({
                                     rowKey={'key'}
                                     dataSource={fieldsData}
                                     columns={createCodeConsultColumn({
+                                        tabName,
                                         hasDel: consultType != 23,
                                         delFn: remove,
                                         form,
                                         onSetModel: onset
                                     })}
                                     scroll={{
-                                        x: 2500
+                                        x: tabName == 'uncoded'? 2500: 1200
                                     }}
                                     pagination={false}
                                     rowClassName="editable-row"

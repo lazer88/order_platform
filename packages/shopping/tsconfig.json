@@ -14,7 +14,7 @@
       "vite.config.ts",
       "src/**/*.d.ts",
       "typings/**/*.d.ts"
-    ],
+, "src/views/consult/consult-price/common/create/components/answer-select.tsx", "src/views/consult/consult-price/common/create/components/consult-info.tsx"    ],
     "exclude": ["node_modules", "dist"],
     "references": [
       { "path": "../../tsconfig.node.json" }

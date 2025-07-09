@@ -2,12 +2,11 @@
 import { submitLongTermMaterial } from '@/api/produce-center/customized'
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
-import TitleBar from '@/components/title-bar'
 import { useBoolean } from '@/hooks'
-import { useMemoizedFn } from 'ahooks'
-import { SetState } from 'ahooks/lib/useSetState'
-import { message } from 'antd'
-import React, { useEffect, useRef } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { SetState } from '@shared/deps/ahooks'
+import { message } from "@shared/deps/antd"
+import React, { useEffect, useRef } from '@shared/deps/react'
 type Props = {
     updataPage: () => void
     openData: { id: number, open: boolean }

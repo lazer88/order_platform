@@ -1,5 +1,4 @@
-import React from 'react'
-import { Location } from 'react-router-dom'
+import React from '@shared/deps/react'
 
 interface State {
 	standard: Partial<{

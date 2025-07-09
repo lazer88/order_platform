@@ -64,6 +64,7 @@ const Index: React.FC<FCP> = props => {
 					label: 'account',
 					value: 'id'
 				}}
+				allowClear
 				onClick={onSelect}
 			/>
 			<Modal

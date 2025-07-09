@@ -20,6 +20,7 @@ import ResultModal, { ModalState } from '@/views/auth-management/common-componen
 import Submit from '../components/submit'
 import { useBoolean } from '@/hooks'
 import TableConfig from '@/components/table-config'
+import useDepartmentOptions from '../hooks'
 export default function index() {
 	let form = useRef<FormInstance>(null)
 	let [tabForm] = Form.useForm()
@@ -57,6 +58,8 @@ export default function index() {
 		total: 0,
 		pagination
 	})
+	const [departmentOptions] = useDepartmentOptions()
+
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
 			form.current?.resetFields()
@@ -65,7 +68,7 @@ export default function index() {
 				pagination,
 				tab: {
 					...HistoryState?.tab,
-					noStandardOrder: null
+					noStandardOrder: isDisplayHandled ? { params: { ...pagination, isDisplayHandled } } : null
 				}
 			})
 			getDataSource({ params: { isDisplayHandled }, data: { pagination } })
@@ -109,13 +112,16 @@ export default function index() {
 			</div>
 		)
 	}
-	const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
+	const getDataSource = useMemoizedFn((value?: Partial<{ params: any; data: object }>) => {
 		const { params, data } = value ?? {}
 		setState({ loading: true, ...data })
 		setSelectedRowKeys([])
 		setSelectedRows([])
 		tabForm?.resetFields()
 		tabForm?.setFields([])
+		if (params?.buyOrgIdList?.length === 0) {
+			params.buyOrgIdList = null
+		}
 		salesNoStandardOrder(params ?? pagination)
 			.then(({ data }) => {
 				const { records, total } = data ?? {}
@@ -372,7 +378,7 @@ export default function index() {
 			<FormRender
 				ref={form}
 				disabled={state.loading}
-				schema={getSchema()}
+				schema={getSchema(departmentOptions)}
 				widgets={{ searchBtnPage }}
 				watch={watch}
 				onMount={init}
@@ -434,6 +440,7 @@ export default function index() {
 				<TableConfig
 					columns={getColumns(handleMap, selectedRowKeys)}
 					dataSource={state?.data}
+					loading={state.loading}
 					rowSelection={rowSelection}
 					rowKey={record => record?.id}
 					pagination={{

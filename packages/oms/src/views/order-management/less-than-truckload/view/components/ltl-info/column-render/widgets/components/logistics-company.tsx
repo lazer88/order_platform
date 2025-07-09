@@ -9,6 +9,7 @@ const Index: React.FC<{ index: number; dataIndex: string; logisticsCompany: stri
 				placeholder={'请选择物流公司'}
 				disabled={props.logisticsCompany === 'SF'}
 				options={map.order_logistics_company}
+				allowClear
 			/>
 		</Form.Item>
 	)

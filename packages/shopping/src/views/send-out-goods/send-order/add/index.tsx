@@ -5,7 +5,17 @@ import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
 import CommodityDetails from './components/commodity-details'
 import modules from './index.module.scss'
-import { Button, Descriptions, Form, Modal, Popconfirm, Popover, RadioChangeEvent, Spin, message } from '@shared/deps/antd'
+import {
+	Button,
+	Descriptions,
+	Form,
+	Modal,
+	Popconfirm,
+	Popover,
+	RadioChangeEvent,
+	Spin,
+	message
+} from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem, IFailTableItem, IMount } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
@@ -451,24 +461,25 @@ const Index = () => {
 			form.validateFields()
 		])
 		const [baseForm, footForm, commodityForm] = result
-		if (commodityForm?.commodityDetails?.length == 0) {
+		const { deliveryType, deliveryDetails } = baseForm ?? {}
+		const { commodityDetails } = commodityForm ?? {}
+		if (commodityDetails?.length == 0) {
 			return message.error('请选择订单商品')
 		}
-		if (baseForm.deliveryDetails?.length == 0) return message.error('请选择收货人或自提人')
-		if (
-			baseForm.deliveryType !== '6' &&
-			filterDuplicateObjects(commodityForm?.commodityDetails, 'commodityId').length > 0
-		) {
+		if (deliveryDetails?.length == 0) return message.error('请选择收货人或自提人')
+		if (deliveryType === '4' && commodityDetails?.length > 8)
+			return message.error('单个外仓发货单，最多只能选择8个商品，请修改后提交')
+		if (deliveryType !== '6' && filterDuplicateObjects(commodityDetails, 'commodityId').length > 0) {
 			//  校验是否存在不同订单相同商品的情况
-			const failData = filterDuplicateObjects(commodityForm?.commodityDetails, 'commodityId')
+			const failData = filterDuplicateObjects(commodityDetails, 'commodityId')
 			setDuplicateModal({ open: true, failData: failData })
 			return
 		}
 		if (
-			commodityForm?.commodityDetails[0].orderType === 4 &&
-			commodityForm?.commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
+			commodityDetails[0].orderType === 4 &&
+			commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
 		) {
-			const res = verifyPostageRegion(commodityForm?.commodityDetails, baseForm.deliveryDetails)
+			const res = verifyPostageRegion(commodityDetails, deliveryDetails)
 			if (res === 'fail') {
 				return setModalData({
 					title: '操作失败',

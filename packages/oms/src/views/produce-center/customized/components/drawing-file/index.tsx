@@ -4,12 +4,11 @@ import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import TitleBar from '@/components/title-bar'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { SetState } from 'ahooks/lib/useSetState'
-import dayjs from 'dayjs'
-import React, { useEffect, useRef, useState } from 'react'
+import { SetState } from '@shared/deps/ahooks'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getSchema } from './config'
 import CommonForm from './commonForm'
-import { Form, message, Select } from 'antd'
+import { Form, message, Select } from "@shared/deps/antd"
 import { getTaskDetailForSubmitGraphicFiles, submitGraphicFiles } from '@/api/produce-center/customized'
 import { useBoolean } from '@/hooks'
 const dict = await DictHandler(

@@ -1,7 +1,7 @@
 import { Schema, SchemaBase } from "@/components/form-render"
 import { CN_BOOLEAN, CN_DEFAULT, REG_EXP } from "@/const"
 import { ColumnsType } from '@shared/deps/antd'
-import { Columns } from "./interface"
+import { ProduceTaskColumns } from "./interface"
 import { DatePicker, Form, Input, InputNumber, Select, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from '@shared/deps/dayjs'
@@ -86,7 +86,7 @@ const issuanceStatusColor: Record<number, string> = {
 }
 
 const getColumns = (handleMap: Record<string, Record<string, any>>, selectedRowKeys: React.Key[]) => {
-    const columns: ColumnsType<Columns> = [
+    const columns: ColumnsType<ProduceTaskColumns> = [
         {
             width: 70,
             title: '序号',

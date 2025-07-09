@@ -6,7 +6,7 @@ export interface IProps {
 	single?: boolean
 	tabsConf?: any
 	title?: string
-	description?: string
+    description?: string
 	visible: boolean
 	warnMsg?: string
 	contentTitle?: string
