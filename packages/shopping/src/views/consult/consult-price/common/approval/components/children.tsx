@@ -342,9 +342,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 content: <div>申请后不可修改，</div>,
                 warningMsg: '请确认，是否继续？',
                 errList: (
-                    <Form form={form2} initialValues={data?.commodityList?.[0]} layout="horizontal">
+                    <Form form={form2} labelCol={{span: 10}} initialValues={{ ...data?.commodityList?.[0] ,pricingApplicationUser:user.id}} layout="horizontal">
                         <Form.Item
                             label="核价申请人"
+                            name={'pricingApplicationUser'}
                         >
                             {user.nickname}
                         </Form.Item>
@@ -354,12 +355,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             rules={[{required: true}]}
                         >
-                        <AnswerSelect />
+                            <AnswerSelect />
                         </Form.Item>
                         <Form.Item
                             label="指派科室领导审批"
                             rules={[{required: true}]}
-                            name="assignDeptLeaderUsername"
+                            name="assignDeptLeader"
                             required
                         >
                             <AnswerSelect />
@@ -372,7 +373,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         >
                         <Input maxLength={20}/>
                         </Form.Item>
-                        
                     </Form>
                 ),
                 footer: [
