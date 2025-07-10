@@ -68,7 +68,7 @@ export default () => {
             state: {
                 ...data,
                 tabName: activeTab,
-                importItem: activeTab == 'coded' ?data.materialList: data.items, opptyProjectId: data.projectId, opptyProjectName: data.projectName, opptyProjectCode: data.projectCode,
+                importItem: activeTab == 'coded' ?data.materialList: data.items, opptyProjectId: data.projectId || data.opptyProjectId, opptyProjectName: data.projectName, opptyProjectCode: data.projectCode,
             }
         })
     }

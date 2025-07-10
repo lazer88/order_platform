@@ -277,7 +277,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 			form.setFieldsValue({
 				...state,
 				inquiryCommodityDTOList:state.importItem.map((item: any) => ({ ...item, commodityProductionCode:item.productionCode, model: item.skuName }))
-			})
+            })
+            onSetOppty(state.opptyProjectId)
 		}
 	}, [])
     const clearOppo = () => {
