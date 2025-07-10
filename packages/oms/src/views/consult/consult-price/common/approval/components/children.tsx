@@ -458,7 +458,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         <Descriptions
                             column={3}
                             colon
-                            labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
+                            labelStyle={{ width:'42.5%', textAlign: 'right', display: 'block', color: '#9D9D9D' }}
                         >
                             <Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
                             <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>

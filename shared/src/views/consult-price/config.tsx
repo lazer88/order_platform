@@ -281,7 +281,7 @@ export const uncodedMaterialColumn = [
                                 {item.title}
                             </>
                         ),
-                        width: 220,
+                        width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
                             return (

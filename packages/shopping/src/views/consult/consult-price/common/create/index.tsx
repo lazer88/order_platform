@@ -327,7 +327,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     <Descriptions
                         column={3}
                         colon
-                        labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
+                        labelStyle={{ width: '42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
                     >
                         <Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
                         <Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
