@@ -99,7 +99,7 @@ export interface PriceWbmItemPageResultDTO {
     updatedTime: number
 }
 export interface PriceConsultDetailHeader {
-    acquireName: string
+    acquireName?: string 
     acquirerId: number
     acquirerChannelId?: number
     applicationTime: string

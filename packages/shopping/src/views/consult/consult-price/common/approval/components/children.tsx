@@ -43,7 +43,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	const { useForm } = Form
     const [form] = useForm()
     const formConsult = useRef<FormInstance>(null)
-    const [data, setData] = useState<PriceDetail>()
+    const [data, setData] = useState<Partial <PriceDetail>>()
     const [editingKey, setEditingKey] = useState<React.Key | null>(null)
     const [tabs, setTabs] = useSetState<{
 		expandedRowKeys: number[]
@@ -171,11 +171,19 @@ export default ({ onUpdateConfig, tabType }: any) => {
         })
     }
     const onSaveUncodedMaterial = (id: number) => {
-        
         const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
         const url = (typeApis as UncodedApi).editMaterialInfo
             url({ id: id, ...values,taskKey:taskKey, processInstanceId:state.processInstanceId }).then(res => {
-            console.log(res)
+                console.log(res)
+                getCommodityList().then(res => {
+                setData({
+                    commodityList: res.map((i: any) => ({
+                        ...i,
+                        pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
+                    }))
+                })
+                })
+                    
             setEditingKey(null)
         })
     }
