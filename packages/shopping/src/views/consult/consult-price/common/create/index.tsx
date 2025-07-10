@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
 import ChooseModal from '@/components/choose-modal'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { omit } from '@shared/deps/lodash'
 import {
 	getChannelName,
@@ -65,12 +65,10 @@ const dictList = await getDictDetails(
 )
 export default ({ type = 'create', consultId, tabName = 'device' }: { type: string; consultId?: number; tabName: TabType; status?:number}) => {
 	const { user } = useSelector((store: StoreState) => store.counter)
-    const navigate: any = useNavigate()
     const { state }: any = useLocation()
 	const { useForm } = Form
     const [form] = useForm()
     const formConsult = useRef<FormInstance>(null)
-	const opptyProjectId = Form.useWatch('opptyProjectId', form)
     const [stateModal, setStateModal] = useSetState<ConfirmProps>({ visible: false, title: '' })
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
 	const inquiryCommodityList = Form.useWatch('inquiryCommodityDTOList', form)
@@ -216,9 +214,10 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         setData((data) => ({
             ...data, ...res.data,
             opptyProjectId: res.data.opptyProjectId,
-            attachmentFile: res.data.attachmentFile ? JSON.parse(res.data.attachmentFile).map((o: any) => ({ name: o.fileName, src: o.fileUrl })) : [{}],
+            attachmentFile: res.data.attachmentFileName && [{ name: res.data.attachmentFileName, id: consultId }],
             opptyProjectName: res.data.projectInfo?.name,
-            opptyProjectCode: res.data.projectInfo?.projectCode
+            opptyProjectCode: res.data.projectInfo?.projectCode,
+            opptyProjectAddress: res.data.projectInfo?.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
         }))
         // formConsult?.current?.setValues({
         //     ...res.data,
@@ -278,9 +277,17 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 		}
 	}, [])
     const clearOppo = () => {
-        form.setFieldValue('opptyProjectId', undefined)
-        form.setFieldValue('opptyProjectCode', undefined)
-        form.setFieldValue('opptyProjectName', undefined)
+        formConsult.current?.setValues({
+            'opptyProjectId': undefined,
+            'opptyProjectCode': undefined,
+            'opptyProjectName': undefined,
+            'opptyProjectAddress': undefined
+        })
+        setData({
+            ...data,
+            'opptyProjectId': undefined,
+            'opptyProjectName': undefined,
+        })
     }
 
     const InputRender = ({value}:any)=> <Input

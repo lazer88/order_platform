@@ -86,3 +86,5 @@ export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/si
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/consultOrderPriceWbmExport`, { data, responseType: 'blob' })
 
 export const listApplyAndSubmit = (data: object) => post(`${CONSULT_API}/client/consult-price-wbm/submit-and-pricing`, { data })
+
+export const downLoadfile = (id: number) => get(`${CONSULT_API}/client/consult-price-wbm/downloadByFileId/${id}`, {responseType: 'blob'})

@@ -67,7 +67,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     opptyProjectCode: res.data.projectInfo.opptyInfoCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
-            attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
+            // attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
 				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
