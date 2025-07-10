@@ -432,7 +432,7 @@ const showFirstComm = (
         if (!itemList || itemList?.length === 0) return '--'
         const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
         const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
-            return item[name as keyof typeof item];
+            return item[name as keyof typeof item].toString();
         };    
         if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
             return (
@@ -444,7 +444,7 @@ const showFirstComm = (
                                 body: { color: '#333' }
                             }}
                 >
-                    {(dictStr(getValue(itemList[0])) as string).slice(0, 20)}...
+                    {(dictStr(getValue(itemList[0])) as string)?.slice(0, 20)}...
                 </Tooltip>
             )
         } else {

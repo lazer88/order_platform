@@ -62,7 +62,9 @@ const dict = await getDictDetails(
 )
 const dictList = await getDictDetails(
 	'consult_price_wbm_inquiry_type,',
-	false
+    false,
+    undefined,
+    true
 )
 export default ({ type = 'create', consultId, tabName = 'device' }: { type: string; consultId?: number; tabName: TabType; status?:number}) => {
 	const { user } = useSelector((store: StoreState) => store.counter)
