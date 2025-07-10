@@ -38,7 +38,7 @@ export default ({
         form.setFieldValue(['inquiryCommodityDTOList', index], { ...item, key: currentItem.key, model: tabName=='coded'? item.skuName:item.model, qty: currentItem.qty ,...currentItem.id? {id: currentItem.id}: {}})
     }
     const handleImportItems = (data: any) => {
-        form.setFieldValue('inquiryCommodityDTOList', data.map((item: any) => ({ ...item, commodityProductionCode:item.productionCode, model: item.skuName })))
+        form.setFieldValue('inquiryCommodityDTOList', data.map((item: any) => ({ ...item, commodityProductionCode: item.productionCode, model: tabName == 'coded'?item.skuName:item.model })))
         setShowImportModal(false)
     }
 
