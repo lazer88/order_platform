@@ -69,7 +69,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     opptyProjectCode: res.data.projectInfo.opptyInfoCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
-                attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey}],
+                attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey,name:res.data.attachmentFileName,}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
 				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
