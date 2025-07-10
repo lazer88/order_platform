@@ -193,7 +193,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 hidden: tabName != 'uncoded',
                 props: {
                     maxNum: 1,
-                    downLoad: true,
+                    // downLoad: true,
                     showDownload: true,
                     // isTiled:true,
                     singleDocumentMaxSize: 10,
