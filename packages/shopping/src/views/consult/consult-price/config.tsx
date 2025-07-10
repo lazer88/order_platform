@@ -20,7 +20,7 @@ const showFirstComm = (
         const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
             return item[name as keyof typeof item];
         };      
-        if (record.status === 21 && itemList.length > 1) {
+        if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
             return (
                 <Tooltip
                     placement="topLeft"
@@ -30,7 +30,7 @@ const showFirstComm = (
                                 body: { color: '#333' }
                             }}
                 >
-                    {dictStr(getValue(itemList[0]))}...
+                    {(dictStr(getValue(itemList[0])) as string).slice(0, 20)}...
                 </Tooltip>
             )
         } else {
