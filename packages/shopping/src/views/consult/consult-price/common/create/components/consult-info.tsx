@@ -37,12 +37,12 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
     })
     
     const FileShowRender = ({value }:any) => {
-    return    <FileShow
-                                onClick={(e) => handleDownloadFile(e.id)}
-                                showNum={1}
-                                file={value?.map((o:any) => ({name: o.fileName,id: o.id}))}
-                                width={'360px'}
-                            ></FileShow>
+    return  <FileShow
+                onClick={(e) => handleDownloadFile(e.id)}
+                showNum={1}
+                file={value?.map((o:any) => ({name: o.fileName,id: o.id}))}
+                width={'360px'}
+            ></FileShow>
     }
     const schema = useMemo(() => {
         return readonly ? {
@@ -193,7 +193,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 hidden: tabName != 'uncoded',
                 props: {
                     maxNum: 1,
-                    downLoad: true,
+                    // downLoad: true,
                     showDownload: true,
                     // isTiled:true,
                     singleDocumentMaxSize: 10,

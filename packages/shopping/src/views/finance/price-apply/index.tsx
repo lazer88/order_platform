@@ -207,8 +207,8 @@ export default () => {
 							table:
 								code === 'G2664'
 									? data?.map((i: any, index: number) => {
-										return { ...i, id: index }
-									})
+											return { ...i, id: index }
+									  })
 									: ''
 						}
 					})
@@ -283,8 +283,8 @@ export default () => {
 								table:
 									code === 'G2664'
 										? data?.map((i: any, index: number) => {
-											return { ...i, id: index }
-										})
+												return { ...i, id: index }
+										  })
 										: ''
 							}
 						})
@@ -423,13 +423,13 @@ export default () => {
 
 	const onRequest = useMemoizedFn(values => {
 		const newParams: any = values
-			;['startTime', 'endTime'].map(i => {
-				if (newParams[i]) {
-					newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
-					newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
-					delete newParams[i]
-				}
-			})
+		;['startTime', 'endTime'].map(i => {
+			if (newParams[i]) {
+				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
+				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
+				delete newParams[i]
+			}
+		})
 		return new Promise<Partial<{}>>((resolve, reject) => {
 			getPage({ ...newParams })
 				.then(({ data }) => {
@@ -517,8 +517,7 @@ export default () => {
 							批量申请延期
 						</Button>
 					)}
-					{
-						getBtnJurisdiction(`/finance/price-apply/export`) &&
+					{getBtnJurisdiction(`/finance/price-apply/export`) && (
 						<Dropdown
 							overlayClassName={'popcascc'}
 							menu={{
@@ -547,13 +546,13 @@ export default () => {
 								导出
 							</Button>
 						</Dropdown>
-					}
+					)}
 				</Space>
 			</div>
 		)
 	}
 	return (
-		<div style={{ marginRight: '4px' }}>
+		<div style={{ marginRight: '4px', height: '100%' }}>
 			<TableRender
 				ref={form}
 				query={{

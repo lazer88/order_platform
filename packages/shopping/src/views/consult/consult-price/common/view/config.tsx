@@ -1,10 +1,11 @@
 import FileShow from "@/components/file-show"
 import Template from "@/components/template"
-import { showStringByLength } from "@/utils/common"
+import { downLoadFileFromID, showStringByLength } from "@/utils/common"
 import { Space, Typography, Tooltip, Table } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
 import OverLine from "@/components/overLine"
+import { downLoadfile } from "@/api/consult/price/uncoded"
 
 export const StatusColorConfig: { [key: number]: string } = {
     21: '#F3B617', // 待提交
@@ -214,7 +215,9 @@ export const querySchema: {[key: string]: object} = {
         },
     }
 }
-
+const handleDownloadFile = ((fileId: number, data: any) => {
+    downLoadFileFromID(fileId, data.attachmentFileName, downLoadfile)
+})
 export const ConsultInfo = [
 	{
 		label: '关联项目',
@@ -254,16 +257,14 @@ export const ConsultInfo = [
 	{
 		label: '附件',
         key: 'attachmentFile',
-        render: (_: any) => {
+        render: (_: any, data: any) => {
             return <Template open={!!_} fillers={'--'}>
 					<FileShow
-						showNum={1}
-						file={_?JSON.parse(_)?.map((obj: { fileName: string; fileUrl: string }, index: number) => ({
-							name: obj.fileName,
-							src: obj.fileUrl,
-							key: index
-						})): []}
-					/>
+                        onClick={(e) => handleDownloadFile(e.id, data)}
+                        showNum={1}
+                        file={_?.map((o:any) => ({name: o.fileName,id: o.id}))}
+                        width={'360px'}
+                    ></FileShow>
 				</Template>
         }
     },

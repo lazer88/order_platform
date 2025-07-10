@@ -105,7 +105,7 @@ export const uncodedMaterialColumn = [
                 }
             },
             {
-                width: 220,
+                width: 250,
                 title: '操作',
                 render: (_: any, record: any, index: number) => {
                     const editable = record.id == editingKey

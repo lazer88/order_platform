@@ -577,7 +577,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	})
 
 	return (
-		<div>
+		<>
 			<TableRender
 				className={Style['table-render']}
 				ref={tableRef}
@@ -588,8 +588,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 							<span onClick={handleToggleMultiConsult} className="mr-8">
 								{multiConsole ? '取消批量下单' : '选择多个咨询单下单'}
 							</span>
-                            <Tooltip
-                                arrow={{ pointAtCenter: false }}
+							<Tooltip
+								arrow={{ pointAtCenter: false }}
 								placement="topRight"
 								title="针对同一个项目的多个货期咨询或者货期+价格咨询可批量下单，或者针对同一个项目的多个二类订单咨询也可以批量下单"
 							>
@@ -634,7 +634,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				businessKey={`${checkState.data?.id}`}
 				onUpdated={() => tableRef.current?.tableInit()}
 			/>
-		</div>
+		</>
 	)
 }
 
