@@ -1,10 +1,5 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
-import { Columns as DeliveryColumns } from './config/delivery/interface'
-import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
-import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
-import * as delivery from './config/delivery'
-import * as carArrangement from './config/car-arrangement'
-import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
+import React, { useMemo, useRef } from 'react'
+import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from 'ahooks'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
 	getCarArrangementInfo,
@@ -12,8 +7,13 @@ import {
 	getDownloadKey,
 	getDownloadTrackDownProgress
 } from '@/api/send-out-goods/shipment-tracking'
-import { message } from '@shared/deps/antd'
-import dayjs from '@shared/deps/dayjs'
+import { message } from 'antd'
+import { Columns as DeliveryColumns } from './config/delivery/interface'
+import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
+import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
+import * as delivery from './config/delivery'
+import * as carArrangement from './config/car-arrangement'
+import dayjs from 'dayjs'
 
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
@@ -93,7 +93,7 @@ const Index: React.FC = () => {
 				loading,
 				disabled: countdown !== 0,
 				text: `导出${COUNTDOWN}`,
-				src: '/order-center/order-tracking/download',
+				src: '/send-out-goods/shipment-tracking/download',
 				onClick: onExport
 			}
 		]
