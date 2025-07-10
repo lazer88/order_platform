@@ -93,7 +93,7 @@ const Index: React.FC = () => {
 				loading,
 				disabled: countdown !== 0,
 				text: `导出${COUNTDOWN}`,
-				src: '/order-center/order-tracking/download',
+				src: '/send-out-goods/shipment-tracking/download',
 				onClick: onExport
 			}
 		]
