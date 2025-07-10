@@ -174,7 +174,9 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 required: true,
                 type: 'string',
                 widget: 'input',
-                maxLength: 20
+                props: {
+                    maxLength: 20
+                }
             }, 
             inquiryType: {
                 title: '询价类型',

@@ -20,6 +20,8 @@ import useConfirmModal from '@/hooks/use-comfirm-modal'
 import ConsultInfo from './consult-info'
 import { uncodedMaterialColumn, approveUncodedConsultColumn } from '@shared/src/views/consult-price/config'
 import { FormInstance } from '@/components/form-render'
+import { useSelector } from 'react-redux'
+import { StoreState } from '@/store'
 
 const dict = await getDictInfo(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -34,7 +36,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const { state }: any = useLocation()
     const [modal, ModalDOM] = useConfirmModal()
     const tabName = state?.tabName || tabType
-	const navigate = useNavigate()
+	const { user } = useSelector((store: StoreState) => store.counter)
 	const { taskId, toggle, onAsyncInit, onParamsHandler, processInstanceId, taskKey, taskName, onSetApprovalState,onCancel } = useContext(AContext)
 	const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 	const { useForm } = Form
@@ -145,19 +147,22 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 description: '无编码物料核价申请',
                 content: <div>申请后不可修改，</div>,
                 warningMsg: '请确认，是否继续？',
-                errList: (
-                    <Form form={form} layout="horizontal">
+                type: 'form',
+                formConfig: {
+                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id ,materialInfoAnsweringUserId: data?.materialInfoAnsweringUserId},
+                    content: <>
                         <Form.Item
                             label="核价申请人"
+                            name={'pricingApplicationUser'}
                         >
-                            {}
+                            {user.nickname}
                         </Form.Item>
                         <Form.Item
                             label="物料信息答疑联系人"
                             name="materialInfoAnsweringUserId"
                             required
                         >
-                        <AnswerSelect />
+                            <AnswerSelect />
                         </Form.Item>
                         <Form.Item
                             label="指派科室领导审批"
@@ -171,14 +176,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
                         >
-                        <Input maxLength={20}/>
+                            <Input maxLength={20} />
                         </Form.Item>
                         
-                    </Form>
-                ),
+                    </>
+                },
                 footer: [
                     {
-                        key: 'submit',
+                        key: 'cancel',
                         type: 'default',
                         onClick: () => modal.close(),
                         btnText: '取消'
@@ -186,7 +191,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     {
                         key: 'submit',
                         type: 'primary',
-                        onClick: () => applyPrice(),
+                        onClick: (e) => applyPrice(e),
                         btnText: '申请核价'
                     }
                 ]
@@ -241,10 +246,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
             fn(params)
         })
     }
-    const applyPrice = () => {
-        typeApis.applyApprovalPricing({
-            id: state?.businessKey,
-            processInstanceIdList: [processInstanceId]
+    const applyPrice = (e: any) => {
+        const url = (typeApis as UncodedApi).applyAndSubmit
+            url({
+            processInstanceId: processInstanceId,
+            taskKey,
+            priceWbmId:state?.businessKey,
+            ...e
         }).then(res => {
             if (res.data.resultFlag) {
                 message.success('申请核价成功')

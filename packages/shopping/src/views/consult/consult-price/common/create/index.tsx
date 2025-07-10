@@ -37,6 +37,7 @@ interface IData {
 	status?: number
 	code?: string
     priceItemCode?: string
+    priceWbmItemCode?: string
     opptyInfo: any
 }
 
@@ -217,6 +218,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
             attachmentFile: res.data.attachmentFileName && [{ name: res.data.attachmentFileName, id: consultId }],
             opptyProjectName: res.data.projectInfo?.name,
             opptyProjectCode: res.data.projectInfo?.projectCode,
+            opptyInfo: res.data.projectInfo,
             opptyProjectAddress: res.data.projectInfo?.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
         }))
         // formConsult?.current?.setValues({
@@ -311,7 +313,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				{/* 待提交 */}
 				{type == 'edit'
 					? data?.status == 23
-						? `询价单号：${data?.priceItemCode}`
+						? `询价单号：${data?.priceItemCode || data?.priceWbmItemCode}`
 						: `申请单号：${data?.code}`
 					: ''}
 			</Typography.Title>

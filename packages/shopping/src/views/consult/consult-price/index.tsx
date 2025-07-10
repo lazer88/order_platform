@@ -175,14 +175,16 @@ export default () => {
 			title: '删除确认',
 			description: '删除价格咨询',
 			content: '删除后，数据不可恢复',
-			warningMsg: '请确认，是否继续？',
+            warningMsg: '请确认，是否继续？',
+            type: 'text',
 			onConfirm: () => handleDel(id, status, tabType)
 		},
 		submit: {
 			title: '提交确认',
 			description: '提交价格咨询单',
 			content: '提交后不可修改',
-			warningMsg: '请确认，是否继续？',
+            warningMsg: '请确认，是否继续？',
+            type: 'text',
 			onConfirm: () => handleSubmit(id, status, tabType)
         },
         submitApply: {
