@@ -975,7 +975,6 @@ export const StatusColorConfig: { [key: number]: string } = {
 }
 
 export const nonMaterialCreate = (isGree: boolean, dict: any) => {
-    console.log( dict, dict?.consult_price_wbm_inquiry_type)
     return [
         ...isGree ? [{
             label: '物料信息答疑联系人',

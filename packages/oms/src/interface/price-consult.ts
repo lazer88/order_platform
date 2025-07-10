@@ -132,6 +132,7 @@ export interface PriceConsultDetailHeader {
     projectInfo: ProjectInfoItem
     wbmPriceItemId?: number
     wbmPricingRecordFlag?: boolean
+    materialInfoAnsweringUserId?: number
 }
 interface ProjectInfoItem {
     airConditioningArea: number

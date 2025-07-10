@@ -59,3 +59,5 @@ export const editConsultInfo = (data: object) => put(`${CONSULT_API}/manager/con
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/manager/consult-price-wbm/consultOrderPriceWbmExport`, { data, responseType: 'blob' })
 
 export const downLoadfile = (id: number) => get(`${CONSULT_API}/manager/consult-price-wbm/downloadByFileId/${id}`, { responseType: 'blob' })
+
+export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, { data })

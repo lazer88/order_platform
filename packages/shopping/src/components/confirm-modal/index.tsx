@@ -54,7 +54,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 			<>
 				{footer &&
 					(footer as iButtonType[]).map(o => (
-						<Button {...o} loading={o.showLoading ? loading : undefined} onClick={ type =='form'? formConfirm(o.onClick): o.onClick}>
+						<Button {...o} loading={o.showLoading ? loading : undefined} onClick={(e) => type =='form'&&o.key =='submit'? formConfirm(o.onClick): o.onClick?.(e)}>
 							{o.btnText}
 						</Button>
 					))}

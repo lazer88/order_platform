@@ -340,7 +340,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 warningMsg: '请确认，是否继续？',
                 type: 'form',
                 formConfig: {
-                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id },
+                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id,materialInfoAnsweringUserId: data?.materialInfoAnsweringUserId },
                     content: <>
                         <Form.Item
                             label="核价申请人"
