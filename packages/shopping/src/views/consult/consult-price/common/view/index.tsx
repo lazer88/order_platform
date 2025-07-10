@@ -39,7 +39,7 @@ interface IRecord {
 	type: number
 }
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
 	false,
 	ObjectMapStructure
 )
@@ -280,7 +280,7 @@ export default ({ tabName }: { tabName: TabType }) => {
                                                 const obj:any = (data as { [key: string]: any })?.[i.key]
                                                 return (
                                                     <Descriptions.Item key={i.key+index} label={i.label}>
-                                                        {i.render ? i.render(obj, data) :obj || '--'}
+                                                        {i.render ? i.render(obj, data, dict) :obj || '--'}
                                                     </Descriptions.Item>
                                                 )
                                             })}

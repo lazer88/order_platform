@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, Form, Input, InputNumber, Select, Space, Tabs, Typography, message } from '@shared/deps/antd'
+import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -13,7 +13,7 @@ import {
 	getAcquireChannel,
     getOpptyDetail,
 } from '@/api/consult/price'
-import { chooseOpptyList, nonMaterialCreate, opptyListColumns } from './config'
+import { chooseOpptyList, opptyListColumns } from './config'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import OpptyInfo from './components/oppty-info'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -22,15 +22,15 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import modules from './index.module.scss'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { getProjectInfoByParam } from '@/api/consult/other-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
 import CodeTable from './components/code-table'
-import InlineUpload from '@/components/form-render/components/inline-upload'
 import ConsultInfo from './components/consult-info'
 import { FormInstance } from '@/components/form-render'
 interface IData {
 	opptyProjectId?: number //关联项目
-	opptyProjectName?: string //项目名称
+    opptyProjectName?: string //项目名称
+    opptyProjectCode?: string
+    opptyProjectAddress?: string
 	acquireName: string //受理方
 	acquirerId: number //受理方
 	channelId?: number
@@ -292,6 +292,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
             ...data,
             'opptyProjectId': undefined,
             'opptyProjectName': undefined,
+            'opptyProjectCode': undefined,
+            'opptyProjectAddress': undefined
         })
     }
 
@@ -320,7 +322,6 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						: `申请单号：${data?.code}`
 					: ''}
 			</Typography.Title>
-            <Form form={form} validateTrigger="onChange">
                 <div style={{marginBottom: 64}}>
                     <TitleBar label="基本信息" />
                     <Descriptions
@@ -337,6 +338,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     <TitleBar label="咨询信息" />
                     <ConsultInfo tabName={tabName} data={data} refForm={formConsult} dict={dictList} oppoInput={InputRender} readonly={false} />
                     </div>
+                    <Form form={form} validateTrigger="onChange">
+            
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"
