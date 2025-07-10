@@ -56,13 +56,13 @@ const Index: React.FC = () => {
 		const { total = 0, getParams } = tableRef.current?.itemsRef[0].current ?? {}
 		const { createTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
 		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
-		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const [plannedDeliveryTimeStart, plannedDeliveryTimeEnd] = plannedDeliveryTime ?? []
 		const params = {
 			...rest,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
-			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
-			lastPlannedDeliveryTime: lastPlannedDeliveryTime ? new Date(lastPlannedDeliveryTime) : void 0
+			plannedDeliveryTimeStart: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
+			plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0
 		}
 		if (total > 0) {
 			setTrue()
