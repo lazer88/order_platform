@@ -11,7 +11,7 @@ import {
 	getChannelName,
 	getOpptyList,
 	getAcquireChannel,
-	getProjectIsRequired
+    getOpptyDetail,
 } from '@/api/consult/price'
 import { chooseOpptyList, nonMaterialCreate, opptyListColumns } from './config'
 import { useEffect, useRef, useState } from '@shared/deps/react'
@@ -36,8 +36,8 @@ interface IData {
 	channelId?: number
 	status?: number
 	code?: string
-	priceItemCode?: string
-	projectRequired: boolean
+    priceItemCode?: string
+    opptyInfo: any
 }
 
 interface TechItem {
@@ -75,14 +75,13 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
 	const inquiryCommodityList = Form.useWatch('inquiryCommodityDTOList', form)
 	const [showModal, setShowModal] = useState<boolean>(false)
-	const [data, setData] = useState<IData>({ opptyProjectName: '', acquireName: '', acquirerId: 0, projectRequired: false })
+	const [data, setData] = useState<IData>({ opptyProjectName: '', acquireName: '', acquirerId: 0, opptyInfo: null})
 
     const typeApis = OperationFactory.getApis(tabName);
 
     const onChange = (key: string) => { }
     
     const getData = useMemoizedFn(async () => {
-        const prjt = await getProjectIsRequired()
 		const res = await getChannelName({ rootOrgId: user.rootOrgId })
 		const resp = await getAcquireChannel(res.data.rootOrgId)
         setData((data)=> ({
@@ -90,18 +89,15 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 			acquireName: res.data.name,
 			acquirerId: res.data.rootOrgId,
             channelId: resp.data.id,
-            projectRequired: prjt.data
 		}))
 	})
-    const getOppoInfo = (id: number) => {
-        getProjectInfoByParam({ id: id }).then(res => {
-            onSetOppty({...res.data, id: id})
-        })
-    }
-	const onSetOppty = (e: any) => {
-		const { id, name, projectCode } = e
+
+    const onSetOppty = async (id: number) => {
+        const res = await getOpptyDetail({ id: id })
+        
+		const { name, projectCode } = res.data
 		formConsult?.current?.setValues({ opptyProjectId: id, opptyProjectName: name, opptyProjectCode: projectCode })
-		setData((data)=> ({ ...data, opptyProjectId: id, opptyProjectName: name }))
+        setData((data) => ({ ...data, opptyProjectId: id, opptyProjectName: name, opptyProjectAddress: res.data.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、'), opptyInfo: res.data }))
 	}
 
 	const { run: handleSubmit } = useDebounceFn(
@@ -341,7 +337,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                     
                                         tabName== 'device' ?
                                         <ItemTable
-                                            setOppo={(e: number) => getOppoInfo(e)}
+                                            setOppo={(e: number) => onSetOppty(e)}
                                             form={form}
                                             channelId={data.channelId || 1}
                                             consultType={data?.status}
@@ -358,7 +354,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 										{
 											label: `项目信息`,
 											key: '2',
-											children: <OpptyInfo id={data.opptyProjectId} dict={dict} />
+											children: <OpptyInfo data={data.opptyInfo} dict={dict} />
 										}
 								  ]
 								: [])
@@ -376,7 +372,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					}}
 					disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
 					columns={opptyListColumns(dict)}
-					onSubmit={(e: any) => onSetOppty(e)}
+					onSubmit={(e: any) => onSetOppty(e.id)}
 					getList={getOpptyList}
 					onClose={() => setShowModal(false)}
 					type="radio"

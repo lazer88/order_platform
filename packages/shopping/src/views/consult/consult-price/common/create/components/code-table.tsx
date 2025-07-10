@@ -16,11 +16,7 @@ import OperationFactory from '../../../operationFactory'
 interface Item extends InquiryCommodityItem {
     key: number
 }
-const dict = await getDictDetails(
-    'consult_order_price_status,consult_product_type,consult_order_delivery_status,consult_adjustment_type',
-    false,
-    ObjectMapStructure
-)
+
 export default ({
     form,
     channelId,
