@@ -5,6 +5,8 @@ import { StoreState } from '@/store'
 import { useSelector } from "react-redux"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import { downLoadFileFromID } from '@/utils'
+import FileShow from '@/components/file-show'
+import { downLoadfile } from '@/api/consult/price/uncoded'
 
 export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: { dict: any; data?: any; readonly: boolean; tabName: string; oppoInput?: any; refForm: any}) => {
     const { user } = useSelector((store: StoreState) => store.counter)
@@ -23,12 +25,17 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
         {dict?.consult_price_wbm_inquiry_type.find((i: any) => i.value ==value)?.label}
     </div>
     const handleDownloadFile = useMemoizedFn(fileId => {
-        const id = 1
-		if (id) {
-			const file = form.current?.getValueByPath('attachmentFile')
-			downLoadFileFromID({ fileId, id }, file?.[0]?.name, ()=>{})
-		}
-	})
+        downLoadFileFromID(fileId, data.attachmentFileName, downLoadfile)
+    })
+    
+    const FileShowRender = ({value }:any) => {
+    return    <FileShow
+                                onClick={(e) => handleDownloadFile(e.id)}
+                                showNum={1}
+                                file={value?.map((o:any) => ({name: o.fileName,id: o.id}))}
+                                width={'360px'}
+                            ></FileShow>
+    }
     const schema = useMemo(() => {
         return readonly ? {
             materialInfoAnsweringUserId: {
@@ -78,8 +85,9 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
             },
             attachmentFile: {
                 title: '附件',
-                widget: 'fileView',
+                widget: 'FileShow',
                 props: {
+                    downLoadFileFromID: handleDownloadFile,
                     accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
                 }
             }
@@ -201,7 +209,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     colon: true,
                     properties: schema
                 }}
-                widgets={{ OppoInput: oppoInput,typeRender,AnswerSelect }}
+                widgets={{ OppoInput: oppoInput,typeRender,AnswerSelect,  FileShow: FileShowRender }}
             />
 		</>
 	)

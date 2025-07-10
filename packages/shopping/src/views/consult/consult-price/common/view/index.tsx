@@ -99,7 +99,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 	const getConsultInfo = async (id: number) => {
         const res = await typeApis.getOrderConsultDetail({ id: state.id, status: state.status})
 		const commodityList = await getCommodityList(state.type, res.data)
-		setData({ ...res.data, commodityList })
+		setData({ ...res.data,attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.id}], commodityList })
 	}
 	const getCommodityList = async (type: string, data: PriceConsultDetailHeader) => {
 		let res:any = {}
@@ -280,7 +280,7 @@ export default ({ tabName }: { tabName: TabType }) => {
                                                 const obj:any = (data as { [key: string]: any })?.[i.key]
                                                 return (
                                                     <Descriptions.Item key={i.key+index} label={i.label}>
-                                                        {i.render ? i.render(obj) :obj || '--'}
+                                                        {i.render ? i.render(obj, data) :obj || '--'}
                                                     </Descriptions.Item>
                                                 )
                                             })}

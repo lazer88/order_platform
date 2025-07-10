@@ -67,7 +67,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     opptyProjectCode: res.data.projectInfo.opptyInfoCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
-            // attachmentFile:res.data.attachmentFile? JSON.parse(res.data.attachmentFile).map((o: any) =>({name: o.fileName, src: o.fileUrl})): [{}],
+                attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
 				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
@@ -99,7 +99,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 taskKey,
                 attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({ fileName: o.name, fileUrl: o.src })))
              }).then(res => {
-                console.log(res)
+                 console.log(res)
+                 getConsultInfo(state?.businessKey)
                 setEdit(false)
             })
 
@@ -401,7 +402,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 
 	return (
 		<>
-			<Typography.Title level={5}>询价单号: {data?.priceItemCode}</Typography.Title>
+			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
 			<Record
 				dict={dict['consult_order_price_stage']}
 				processInstanceId={processInstanceId}
@@ -489,7 +490,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                         })
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x: 2500 }}
+									scroll={{ x:tabName != 'uncoded' ? 2500: 3500 }}
 									pagination={false}
 									rowKey="id"
 									expandable={{
