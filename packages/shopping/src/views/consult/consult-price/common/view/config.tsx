@@ -70,7 +70,7 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
     'uncoded': uncodedMaterialColumn.map(item => ({
         title: item.title,
         dataIndex: item.dataIndex,
-        width: 220,
+        width: item.line == 2?290:item.line == 3? 480: 200,
         render: (_, record) => {
             return _ ? item.line ?
                 <OverLine overLine={item.line}>{_}</OverLine> : _
@@ -227,7 +227,7 @@ export const ConsultInfo = [
 	{
 		label: '项目编号',
         key: 'projectInfo',
-        render: (_: any)=> _.opptyInfoCode
+        render: (_: any)=> _.projectCode
 	},
 	{
 		label: '项目地址',

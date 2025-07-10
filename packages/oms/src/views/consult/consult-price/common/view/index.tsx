@@ -238,7 +238,7 @@ export default () => {
                                         setTabs: setTabs
                                     })}
                                     dataSource={commodityList}
-                                    scroll={{ x: tabName=='uncoded'? 2100: 1200 }}
+                                    scroll={{ x: tabName=='uncoded'? 3800: 1200 }}
                                     rowKey="id"
                                     pagination={false}
                                     expandable={{
