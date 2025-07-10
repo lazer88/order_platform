@@ -6,7 +6,8 @@ import { StoreState } from '@/store'
 import { useSelector } from "react-redux"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import { downLoadFileFromID } from "@/utils/common"
-import { downloadCompanyCreditLimitFile } from "@/api/finance/company-credit-limit"
+import { downLoadfile } from "@/api/consult/price/uncoded"
+import FileShow from '@/components/file-show'
 
 export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: { dict: any; data?: any; readonly: boolean; tabName: string; oppoInput?: any; refForm: any}) => {
     const { user } = useSelector((store: StoreState) => store.counter)
@@ -30,13 +31,19 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
     const typeRender = ({ value }:any) => <div>
         {dict?.consult_price_wbm_inquiry_type.find((i: any) => i.value ==value)?.label}
     </div>
+
     const handleDownloadFile = useMemoizedFn(fileId => {
-        const id = 1
-		if (id) {
-			const file = form.current?.getValueByPath('attachmentFile')
-			downLoadFileFromID({ fileId, id }, file?.[0]?.name, downloadCompanyCreditLimitFile)
-		}
-	})
+        downLoadFileFromID(fileId, data.attachmentFileName, downLoadfile)
+    })
+    
+    const FileShowRender = ({value }:any) => {
+    return    <FileShow
+                                onClick={(e) => handleDownloadFile(e.id)}
+                                showNum={1}
+                                file={value?.map((o:any) => ({name: o.fileName,id: o.id}))}
+                                width={'360px'}
+                            ></FileShow>
+    }
     const schema = useMemo(() => {
         return readonly ? {
             materialInfoAnsweringUserId: {
@@ -86,8 +93,9 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
             },
             attachmentFile: {
                 title: '附件',
-                widget: 'fileView',
+                widget: 'FileShow',
                 props: {
+                    downLoadFileFromID: handleDownloadFile,
                     accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
                 }
             }
@@ -191,7 +199,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     singleDocumentMaxSize: 10,
                     allMaxSize:10,
                     multiple: false,
-                    downloadFileFromID: handleDownloadFile,
+                    // downloadFileFromID: handleDownloadFile,
                     accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
                 }
             }
@@ -216,7 +224,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     colon: true,
                     properties: schema
                 }}
-                widgets={{ OppoInput: oppoInput,typeRender,AnswerSelect }}
+                widgets={{ OppoInput: oppoInput,typeRender,AnswerSelect, FileShow: FileShowRender }}
             />
 		</>
 	)
