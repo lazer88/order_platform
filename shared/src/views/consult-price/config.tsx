@@ -9,7 +9,7 @@ export const uncodedMaterialColumn = [
         title: '物料名称',
         width: 180,
         required: true,
-        line:2,
+        line: 2,
         dataIndex: 'materialName',
         maxLength: 100
 

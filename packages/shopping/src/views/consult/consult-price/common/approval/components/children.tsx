@@ -108,7 +108,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			}).catch(() => {
                 setApprovalState?.({ submit: false })
             })
-		}
+        }
+        if (edit || editingKey) {
+            message.error('请先保存编辑项')
+            return false
+        } else {
+
         getApprovalParams?.().then(async (value) => {
 			const { actionType } = value ?? {}
 			const { materialDetailList, ...values } =
@@ -137,7 +142,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					: void 0
             }
 			fn(params)
-		})
+        })
+        }
     }
     const onSetImport = (list: IMaterialItem[]) => {
 		const items:Partial <IMaterialItem>[] = list?.map(i => {
@@ -207,7 +213,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					}
 			  }
 		onUpdateConfig?.(params)
-	}, [taskKey, todoTask, data])
+	}, [taskKey, todoTask, data, edit, editingKey])
 
     useEffect(() => {
         let isMounted = true; // 组件挂载标志

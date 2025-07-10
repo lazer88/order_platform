@@ -145,7 +145,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					}
 			  }
 		onUpdateConfig?.(params)
-    }, [taskKey, todoTask, data])
+    }, [taskKey, todoTask, data, edit, editingKey])
 
     const {run: handleApplyWblPrice } = useDebounceFn(
         () => {
@@ -224,35 +224,41 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 onSetApprovalState?.({ submit: false })
             })
         }
-        onParamsHandler?.().then(async value => {
-            const { actionType } = value ?? {}
-            const { materialDetailList, ...values } =
-                actionType === 1 ? await form.validateFields() : form.getFieldsValue()
-            const params = tabName == 'uncoded'?{
-                actTaskHandleDTO: {
-					...value,
-					taskKey: taskKey,
-                    taskName: taskName,
-                },
-                ...values,
-                id: state.businessKey,
-                processInstanceId: state.processInstanceId,
-                taskKey,
-                priceWbmItemId: dataq?.priceWbmItemId
-            }: {
-				actTaskHandleDTO: {
-					...value,
-					taskKey: taskKey,
-                    taskName: taskName,
-				},
-                ...values,
-                consultPriceId:state.businessKey,
-				materialDetailList: !todoTask.uneditableFieldTags?.includes('materialDetailList')
-					? materialDetailList
-					: void 0
-            }
-            fn(params)
-        })
+        if (edit || editingKey) {
+            message.error('请先保存编辑项')
+            return false
+        } else {
+
+            onParamsHandler?.().then(async value => {
+                const { actionType } = value ?? {}
+                const { materialDetailList, ...values } =
+                    actionType === 1 ? await form.validateFields() : form.getFieldsValue()
+                const params = tabName == 'uncoded' ? {
+                    actTaskHandleDTO: {
+                        ...value,
+                        taskKey: taskKey,
+                        taskName: taskName,
+                    },
+                    ...values,
+                    id: state.businessKey,
+                    processInstanceId: state.processInstanceId,
+                    taskKey,
+                    priceWbmItemId: dataq?.priceWbmItemId
+                } : {
+                    actTaskHandleDTO: {
+                        ...value,
+                        taskKey: taskKey,
+                        taskName: taskName,
+                    },
+                    ...values,
+                    consultPriceId: state.businessKey,
+                    materialDetailList: !todoTask.uneditableFieldTags?.includes('materialDetailList')
+                        ? materialDetailList
+                        : void 0
+                }
+                fn(params)
+            })
+        }
     }
     const applyPrice = (e: any) => {
         const url = (typeApis as UncodedApi).applyAndSubmit
