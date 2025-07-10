@@ -113,7 +113,7 @@ const ConfirmPaymentApply: FC = () => {
 
 	return (
 		<>
-			<div className={Style['index']}>
+			<>
 				<TableRender
 					ref={tableForm}
 					query={{ properties: searchSchema(dict) }}
@@ -136,7 +136,7 @@ const ConfirmPaymentApply: FC = () => {
 					businessKey={modalData.id}
 					processInstanceId={modalData.processInstanceId}
 				/>
-			</div>
+			</>
 		</>
 	)
 }
