@@ -266,7 +266,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 								{
 									label: `项目信息`,
 									key: '2',
-									children: <OpptyInfo id={data?.opptyProjectId} dict={dict} />
+									children: <OpptyInfo data={data?.projectInfo} dict={dict} />
 								}
 						  ]
                         : []),
