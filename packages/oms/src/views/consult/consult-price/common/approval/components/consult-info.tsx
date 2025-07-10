@@ -139,6 +139,11 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 required: true,
                 type: 'number',
                 widget: 'inputNumber',
+                props: {
+                    precision: 0, 
+                },
+                min: 1,
+                max: 9999,
                 hidden: tabName != 'uncoded',
             },
             projectCycle: {
@@ -161,7 +166,9 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 required: true,
                 type: 'string',
                 widget: 'input',
-                maxLength: 20
+                props: {
+                    maxLength: 20
+                }
             }, 
             inquiryType: {
                 title: '询价类型',

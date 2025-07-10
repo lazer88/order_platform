@@ -64,7 +64,13 @@ export default () => {
 	}
     const handleImportItems = (data: any, activeTab: TabType) => {
         setShowImportModal({ visible: false })
-        navigate(`${location.pathname}/${activeTab}/create`, { state: {tabName: activeTab, importItem: data.materialList, opptyProjectId: data.projectId, opptyProjectName: data.projectName,opptyProjectCode: data.projectCode } })
+        navigate(`${location.pathname}/${activeTab}/create`, {
+            state: {
+                ...data,
+                tabName: activeTab,
+                importItem: activeTab == 'coded' ?data.materialList: data.items, opptyProjectId: data.projectId, opptyProjectName: data.projectName, opptyProjectCode: data.projectCode,
+            }
+        })
     }
     const actions = (activeTab: TabType) => {
 		return activeTab == 'device'?[{
