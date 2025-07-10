@@ -477,7 +477,7 @@ const Index: React.FC<Props> = props => {
 										onlyUpload
 										maxFileSize={50}
 										// max={1}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
 										onChange={(e: string | any[]) => {
 											console.log(e, getFinancePriceKeyOrParams(2));
 
