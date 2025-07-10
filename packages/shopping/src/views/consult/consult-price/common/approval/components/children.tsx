@@ -43,7 +43,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	const { useForm } = Form
     const [form] = useForm()
     const formConsult = useRef<FormInstance>(null)
-    const [data, setData] = useState<PriceDetail>()
+    const [data, setData] = useState<Partial <PriceDetail>>()
     const [editingKey, setEditingKey] = useState<React.Key | null>(null)
     const [tabs, setTabs] = useSetState<{
 		expandedRowKeys: number[]
@@ -74,7 +74,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     opptyProjectCode: res.data.projectInfo.opptyInfoCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
-            attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey}],
+            attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey,name:res.data.attachmentFileName,}],
 			commodityList: commodityList.map((i: any) => ({
 				...i,
 				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
@@ -171,11 +171,19 @@ export default ({ onUpdateConfig, tabType }: any) => {
         })
     }
     const onSaveUncodedMaterial = (id: number) => {
-        
         const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
         const url = (typeApis as UncodedApi).editMaterialInfo
             url({ id: id, ...values,taskKey:taskKey, processInstanceId:state.processInstanceId }).then(res => {
-            console.log(res)
+                console.log(res)
+                getCommodityList().then(res => {
+                setData({
+                    commodityList: res.map((i: any) => ({
+                        ...i,
+                        pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
+                    }))
+                })
+                })
+                    
             setEditingKey(null)
         })
     }

@@ -252,7 +252,10 @@ export const ConsultInfo = [
 	},
 	{
 		label: '询价类型',
-		key: 'inquiryType'
+        key: 'inquiryType',
+        render: (_: number, data: any, dict: any) => {
+            return dict?.consult_price_wbm_inquiry_type?.[_]
+        }
 	},
 	{
 		label: '附件',
