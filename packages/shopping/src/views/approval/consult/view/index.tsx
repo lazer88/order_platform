@@ -15,7 +15,8 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
     const viewObj: Record<string, JSX.Element> = {
 		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL') as number >-1? 'coded': 'device'}></CunsultOrderPriceSubmit>,
 		consult_order_price_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL') as number >-1? 'coded': 'device'}></CunsultOrderPriceSubmit>,
-		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={'uncoded'} ></CunsultOrderPriceSubmit>
+		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={'uncoded'} ></CunsultOrderPriceSubmit>,
+        consult_order_price_wbm_channel_submit: <CunsultOrderPriceSubmit {...HistoryState} tabType={'uncoded'}  />,
         // consult_technology: <ConsultTechnology></ConsultTechnology>
 	}
 	return <>{viewObj[HistoryState?.processKey!]}</>
