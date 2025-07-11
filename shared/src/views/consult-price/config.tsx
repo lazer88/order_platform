@@ -241,7 +241,7 @@ export const uncodedMaterialColumn = [
                                             >
                                                     <InputNumber
                                                         style={{ width: '150px' }}
-                                                        min={0.11}
+                                                        min={0}
                                                         placeholder="请输入"
                                                         max={99999999.99}
                                                         precision={2}
