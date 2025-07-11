@@ -73,6 +73,7 @@ export const uncodedMaterialColumn = [
         dataIndex: 'materialRemark'
     }]
 
+
     export const approveUncodedConsultColumn = (params: any) => {
         const {
             visibleFieldTags,
@@ -123,7 +124,7 @@ export const uncodedMaterialColumn = [
                             ))}
                         
                             {editableFieldTags?.includes('applyPricing') &&
-                                record.wbmPricingRecordFlag &&
+                                record.wbmPricingRecordFlag && !editable &&
                                  (
                                     <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
                                 )}
@@ -308,4 +309,3 @@ export const uncodedMaterialColumn = [
                 .filter(Boolean)
         ]
     }
-    

@@ -66,7 +66,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			...res.data.projectInfo ?
                 {
                     opptyProjectName: res.data.projectInfo.opptyInfoName,
-                    opptyProjectCode: res.data.projectInfo.opptyInfoCode,
+                    opptyProjectCode: res.data.projectInfo.projectCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
                 attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey,name:res.data.attachmentFileName,}],
