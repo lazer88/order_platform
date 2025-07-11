@@ -55,15 +55,15 @@ const getSchema = (produceModel: number[]) => {
             title3: {
                 widget: 'titleBar',
                 props: {
-                    label: '返包基地'
+                    label: '基地信息'
                 }
             },
             assignBase: {
                 type: 'string',
                 widget: 'select',
-                title: '指派基地',
+                title: '生产基地',
                 placeholder: '请选择',
-                rules: [{ required: true, message: '请选择指派基地' }],
+                rules: [{ required: true, message: '请选择生产基地' }],
                 props: {
                     options: dict?.map?.order_production_task_detail_assign_base ?? []
                 }
