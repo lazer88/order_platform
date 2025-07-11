@@ -7,7 +7,7 @@ import { ReactBus } from '@/utils'
 import { Button, Divider, Drawer, Form, Space, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PRODUCE_TASK_PERMISSION } from '../config'
+import { ASSIGNBASE_PERMISSION, PRODUCE_TASK_PERMISSION } from '../config'
 import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
 import IssueProduceLine from '../components/issue-produce-line'
@@ -179,7 +179,7 @@ export default function index(props: Props) {
 	const handleMap = {
 		查看: {
 			key: 'check',
-			permissionId: PRODUCE_TASK_PERMISSION.DETAIL,
+			permissionId: tabKeyName == 'assignbase' ? ASSIGNBASE_PERMISSION.DETAIL : PRODUCE_TASK_PERMISSION.DETAIL,
 			fn: (e: ProduceTaskColumns) => see(e)
 		},
 		下达产线: {
@@ -194,7 +194,7 @@ export default function index(props: Props) {
 		},
 		指派基地: {
 			key: 'approval',
-			permissionId: PRODUCE_TASK_PERMISSION.ASSIGN_BASE,
+			permissionId: tabKeyName == 'assignbase' ? ASSIGNBASE_PERMISSION.ASSIGNBASE : PRODUCE_TASK_PERMISSION.ASSIGN_BASE,
 			fn: (e: ProduceTaskColumns) => {
 				setAssignOpenOpen({
 					open: true,
@@ -204,7 +204,7 @@ export default function index(props: Props) {
 		},
 		驳回: {
 			key: 'approval',
-			permissionId: PRODUCE_TASK_PERMISSION.REJECT,
+			permissionId: tabKeyName == 'assignbase' ? ASSIGNBASE_PERMISSION.REJECT : PRODUCE_TASK_PERMISSION.REJECT,
 			fn: (e: ProduceTaskColumns) => {
 				setRejectOpen({
 					open: true,
