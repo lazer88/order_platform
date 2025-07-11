@@ -47,7 +47,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 						</Form.Item>
 					</Form>
 				</span>
-				<span style={{ display: !!props.myChildren ? 'block' : 'none' }}>{props.myChildren}</span>
+				<span style={{ display: !!props.myChildren ? 'block' : 'none' ,marginLeft: 8}}>{props.myChildren}</span>
 			</div>
 			{props.extra ? <div className="title-right">{props.extra}</div> : null}
 		</div>

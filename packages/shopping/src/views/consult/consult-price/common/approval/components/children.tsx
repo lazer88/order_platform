@@ -168,9 +168,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 id: state?.businessKey, wbmPriceItemId: data?.wbmPriceItemId, ...values,
                 processInstanceId: state.processInstanceId,
                 taskKey,
-                attachmentFile: JSON.stringify(values.attachmentFile.map((o: any) => ({ fileName: o.name, fileUrl: o.src })))
+                attachmentFile: values.attachmentFile?JSON.stringify(values.attachmentFile.map((o: any) => ({ fileName: o.name, fileUrl: o.src }))):''
              }).then(res => {
-                console.log(res)
+                getConsultInfo(state?.businessKey)
                 setEdit(false)
             })
 
@@ -180,16 +180,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         const values = form.getFieldsValue(uncodedMaterialColumn.map(o => o.dataIndex))
         const url = (typeApis as UncodedApi).editMaterialInfo
             url({ id: id, ...values,taskKey:taskKey, processInstanceId:state.processInstanceId }).then(res => {
-                console.log(res)
-                getCommodityList().then(res => {
-                setData({
-                    commodityList: res.map((i: any) => ({
-                        ...i,
-                        pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
-                    }))
-                })
-                })
-                    
+                getConsultInfo(state?.businessKey)
             setEditingKey(null)
         })
     }
@@ -423,11 +414,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					</Descriptions.Item>
 					<Descriptions.Item label="申请时间">
 						{dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="">
+                        <></>
 					</Descriptions.Item>
 				</Descriptions>
 			</div>
 			<div style={{ marginBottom: 48 }}>
-                <TitleBar label="咨询信息" myChildren={todoTask.editableFieldTags?.includes('consultInfo') && data?.wbmPricingRecordFlag? (edit? <Space><Typography.Link onClick={() => saveConsult()}>保存</Typography.Link> <Typography.Link onClick={() => setEdit(false)}>取消</Typography.Link></Space>:<Typography.Link onClick={() => setEdit(true)}>编辑</Typography.Link>):<></>} />
+                <TitleBar label="咨询信息" myChildren={todoTask.editableFieldTags?.includes('consultInfo') && data?.wbmPricingRecordFlag? (edit? <Space size={8}><Typography.Link onClick={() => saveConsult()}>保存</Typography.Link> <Typography.Link onClick={() => setEdit(false)}>取消</Typography.Link></Space>:<Typography.Link onClick={() => setEdit(true)}>编辑</Typography.Link>):<></>} />
                 {
                     tabName == 'uncoded' ? 
                         <ConsultInfo tabName={tabName} refForm={formConsult} dict={dict} readonly={!edit} data={data} />
