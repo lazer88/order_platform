@@ -98,7 +98,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         
 		const { name, projectCode } = res.data
 		formConsult?.current?.setValues({ opptyProjectId: id, opptyProjectName: name, opptyProjectCode: projectCode })
-        setData((data) => ({ ...data, opptyProjectId: id, opptyProjectName: name, opptyProjectAddress: res.data.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、'), opptyInfo: res.data }))
+        setData((data) => ({ ...data, opptyProjectId: id, opptyProjectName: name,opptyProjectCode: projectCode, opptyProjectAddress: res.data.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、'), opptyInfo: res.data }))
 	}
 
 	const { run: handleSubmit } = useDebounceFn(
