@@ -182,7 +182,7 @@ const Index: React.FC<IProps> = props => {
 			onCancel={colseModal}
 			destroyOnClose
 		>
-			<ScrollBar style={{ height: '600px'}}>
+			<ScrollBar style={{ height: '600px' }}>
 				<Spin spinning={loading}>
 					<div
 						ref={contentRef}
@@ -391,7 +391,7 @@ const Index: React.FC<IProps> = props => {
 																					key={header.title}
 																					rowSpan={
 																						chunkIndex ==
-																						dataChunks.length - 1
+																							dataChunks.length - 1
 																							? chunk?.length - 1
 																							: chunk?.length
 																					}
