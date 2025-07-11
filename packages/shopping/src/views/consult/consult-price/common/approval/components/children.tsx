@@ -71,7 +71,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
             ...res.data.projectInfo ?
                 {
                     opptyProjectName: res.data.projectInfo.opptyInfoName,
-                    opptyProjectCode: res.data.projectInfo.opptyInfoCode,
+                    opptyProjectCode: res.data.projectInfo.projectCode,
                     opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
                 } : {},
             attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey,name:res.data.attachmentFileName,}],
@@ -413,7 +413,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				<Descriptions
 					column={3}
 					colon
-					labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
+					labelStyle={{ width: '42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D' }}
 				>
 					<Descriptions.Item label="创建人">{showStringByLength(data?.ownName, 12)}</Descriptions.Item>
 					<Descriptions.Item label="咨询单位">{showStringByLength(data?.applyName, 12)}</Descriptions.Item>
