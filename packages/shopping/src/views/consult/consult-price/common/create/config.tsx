@@ -796,7 +796,7 @@ export const approveConsultColumn = (params: any) => {
                                                         {item.widget || (
                                                             <InputNumber
                                                                 style={{ width: '150px' }}
-                                                                min={0}
+                                                                min={0.01}
                                                                 placeholder="请输入"
                                                                 max={99999999.99}
                                                                 precision={2}
