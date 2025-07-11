@@ -39,9 +39,6 @@ const showFirstComm = (
         }
 }
     
-const getMaxImportLength = (type: string) => {
-    return type =='coded'? 300: 50
-}
 const chooseSchema: Record<string, Schema> = {
         statusList: {
             type: 'array',
@@ -264,4 +261,4 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
         }
     ])
 
-export {dict, columnsList, getMaxImportLength, chooseSchema}
+export {dict, columnsList, chooseSchema}

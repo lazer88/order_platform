@@ -1,22 +1,26 @@
-import dayjs from '@shared/deps/dayjs'
+import dayjs from 'dayjs'
 import modules from './record.module.scss'
-import { useEffect, useState } from '@shared/deps/react'
-import _ from '@shared/deps/lodash'
-import { getReplyRecord, getTaskFieldsPermission } from '@/api/consult/price'
+import { useEffect, useState } from 'react'
+import _ from 'lodash'
 interface RecordItem {
 	stage: number
 	completeTime?: number
 	style: number | string
-	processInstanceId?: string
+    processInstanceId?: string
+
 }
 export default ({
 	dict,
     id,
-	processInstanceId
+    processInstanceId,
+    getReplyRecord,
+    getTaskFieldsPermission
 }: {
     dict: any[]
     id: number
-	processInstanceId?: string
+    processInstanceId?: string
+    getReplyRecord: (payload?: any) => Promise<any>;
+    getTaskFieldsPermission: (payload?: any) => Promise<any>;
 }) => {
     const [recordList, setRecordList] = useState<RecordItem[][] | []>([])
 	const permissionConfig: { [key: string]: number } = {

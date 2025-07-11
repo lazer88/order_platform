@@ -12,8 +12,9 @@ import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
-import Record from './record'
-import OpptyInfo from '../../../components/oppty-info'
+import Record from '@shared/src/views/consult-price/components/record'
+import { getReplyRecord, getTaskFieldsPermission } from '@/api/consult/price'
+import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import OperationFactory, { UncodedApi } from '../../../operationFactory'
 import AnswerSelect from './answer-select'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
@@ -419,7 +420,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			<Record
 				dict={dict['consult_order_price_stage']}
 				processInstanceId={processInstanceId}
-				id={state?.businessKey}
+                id={state?.businessKey}
+                getReplyRecord={getReplyRecord}
+                getTaskFieldsPermission={getTaskFieldsPermission}
             />
             <div style={{ marginBottom: 48 }}>
                 <TitleBar label="基本信息" />
@@ -537,7 +540,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 								{
 									label: `项目信息`,
 									key: '2',
-									children: <OpptyInfo data={data} dict={dict} />
+									children: <OpptyInfo data={data?.projectInfo} dict={dict} />
 								}
 						  ]
 						: [])
