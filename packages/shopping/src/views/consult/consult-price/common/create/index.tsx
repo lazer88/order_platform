@@ -134,7 +134,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				}
 				if (res?.data) {
 					if (res?.data?.resultFlag) {
-						message.success(type == 'edit'?'保存价格咨询单成功':'新增价格咨询单成功')
+						message.success(type == 'edit'? `${data.status == 23?'提交':'保存'}价格咨询单成功`:'新增价格咨询单成功')
 						ReactBus.$emit('closeCurrentPage')
 					} else {
 						setResultData({
@@ -190,7 +190,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					setStateModal({
 						visible: true,
 						title: '操作失败',
-						description: '编辑价格咨询单',
+						description: `${data.status == 23?'提交':'编辑'}价格咨询单`,
 						content: <div style={{ marginBottom: 8, fontSize: 12, color: '#333' }}>{err.msg}</div>,
 						warningMsg: '操作失败，请检查!',
 						footer: [
