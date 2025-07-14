@@ -4,6 +4,7 @@ interface Columns {
 	deliveryTime: number
 	orderDeliveryInfoId: number
 	orderInfoId: number
+	orderMonthPlanId: number
 	consigneeInfo: {
 		deliveryType: string
 		deliveryMethod: string
