@@ -2,7 +2,7 @@ import { Schema } from "@/components/form-render"
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
 const dict = await DictHandler(
-    'order_production_task_detail_assign_base,',
+    'commodity_production_info_prod_base_value,',
     {
         structure: ObjectMapStructure
     }
@@ -65,7 +65,7 @@ const getSchema = (produceModel: number[]) => {
                 placeholder: '请选择',
                 rules: [{ required: true, message: '请选择生产基地' }],
                 props: {
-                    options: dict?.map?.order_production_task_detail_assign_base ?? []
+                    options: dict?.map?.commodity_production_info_prod_base_value ?? []
                 }
             }
         }
