@@ -58,7 +58,7 @@ const getSchema = (produceModel: number[]) => {
                     label: '基地信息'
                 }
             },
-            assignBase: {
+            productionBase: {
                 type: 'string',
                 widget: 'select',
                 title: '生产基地',
