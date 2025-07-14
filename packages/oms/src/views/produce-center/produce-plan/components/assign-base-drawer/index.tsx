@@ -43,7 +43,7 @@ export default function submit(props: Props) {
             setLoading.on()
             console.log(res);
             try {
-                await assignBase({ id: assignOpen.id, assignBase: res.assignBase })
+                await assignBase({ id: assignOpen.id, productionBase: res.productionBase })
                 setLoading.off()
                 message.success('指派基地成功')
                 updataPage()
