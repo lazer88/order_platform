@@ -64,8 +64,8 @@ const Index: React.FC = () => {
 			if (actionType === 1) {
 				form.current?.validateFields().then(resolve)
 			} else {
-				const { redevelopmentPlanItemList } = form.current?.getValues() ?? {}
-				resolve({ redevelopmentPlanItemList })
+				const { redevelopmentPlanItemList, finalProductStorageRemark } = form.current?.getValues() ?? {}
+				resolve({ redevelopmentPlanItemList, finalProductStorageRemark })
 			}
 		})
 	})
