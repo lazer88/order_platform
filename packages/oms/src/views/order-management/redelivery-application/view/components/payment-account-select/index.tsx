@@ -7,6 +7,7 @@ import React, { useEffect } from 'react'
 import Template from '@/components/template'
 
 const Index: React.FC<FCP> = props => {
+	console.log(props)
 	const [state, setState] = useSetState<Partial<State>>({})
 
 	const onSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
@@ -27,7 +28,9 @@ const Index: React.FC<FCP> = props => {
 		getPaymentAccount(1)
 			.then(({ data }) => {
 				const [first = {}] = data ?? []
-				props.onChange(first.id)
+				if (!first.id) {
+					props.onChange(first.id)
+				}
 				setState({ list: data, selectedRowKeys: [first.id] })
 			})
 			.finally(() => {
