@@ -78,6 +78,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 							<Form.List name={'items'}>
 								{() => (
 									<Table
+										rowKey={'code'}
 										columns={columns}
 										dataSource={state.columns}
 										components={{ body: { row: SortRow } }}
