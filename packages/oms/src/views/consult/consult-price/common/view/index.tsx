@@ -10,7 +10,7 @@ import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
-import OpptyInfo from '../../components/oppty-info'
+import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import OperationFactory from '../../operationFactory'
 
 interface state {
@@ -256,7 +256,7 @@ export default () => {
                                 {
                                     label: `项目信息`,
                                     key: '2',
-                                    children: <OpptyInfo data={data} dict={dict} />
+                                    children: <OpptyInfo data={data.projectInfo} dict={dict} />
                                 }
                           ]
                         : []),

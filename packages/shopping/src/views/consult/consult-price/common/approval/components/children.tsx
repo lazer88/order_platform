@@ -2,7 +2,7 @@ import TitleBar from '@/components/title-bar'
 import { Descriptions, Form, Table, Tabs, Typography, message, Space, Input} from '@shared/deps/antd'
 import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import OpptyInfo from '../../create/components/oppty-info'
+import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import { AContext } from '@/components/approval'
 import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
 import { approveConsultColumn,  getMaterialItem } from '../../create/config'
@@ -13,7 +13,8 @@ import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
-import Record from './record'
+import Record from '@shared/src/views/consult-price/components/record'
+import { getReplyRecord, getTaskFieldsPermission } from '@/api/consult/price'
 import { todoTaskType } from '@/views/finance/price-apply/components/interface'
 import OperationFactory, { UncodedApi } from '../../../operationFactory'
 import ConsultInfo from '@/views/consult/consult-price/common/create/components/consult-info'
@@ -397,7 +398,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			<Record
 				dict={dict['consult_order_price_stage']}
 				processInstanceId={processInstanceId}
-				id={state?.businessKey}
+                id={state?.businessKey}
+                getReplyRecord={getReplyRecord}
+                getTaskFieldsPermission={getTaskFieldsPermission}
 			/>
 			<div style={{ marginBottom: 48 }}>
 				<TitleBar label="基本信息" />
@@ -429,7 +432,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         <Descriptions
                             column={3}
                             colon
-                            labelStyle={{ width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D' }}
+                            labelStyle={{width:'42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D' }}
                         >
                             <Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
                             <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>

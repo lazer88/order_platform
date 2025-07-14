@@ -7,121 +7,6 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
 const dict = await DictHandler('consult_order_price_status')
 
-export const ProjectInfo = [
-	{
-		label: '客户名称',
-		key: 'customerName'
-	},
-	{
-		label: '商机编号',
-		key: 'opptyInfoCode'
-	},
-	{
-		label: '商机名称',
-		key: 'opptyInfoName'
-	},
-	{
-		label: '项目类型',
-		key: 'projectType',
-		render: (val: number, dict: any) => {
-			const item = Array.isArray(dict.oppty_project_type)
-				? dict?.oppty_project_type?.find((i: { label: string; value: number }) => i.value == val).label
-				: dict?.oppty_project_type?.[val]
-			return item
-		}
-	},
-	{
-		label: '项目编号',
-		key: 'projectCode'
-	},
-	{
-		label: '项目名称',
-		key: 'name'
-	},
-	{
-		label: '合同单位',
-		key: 'contractUnit'
-	},
-	{
-		label: '业主单位',
-		key: 'ownerName'
-	},
-	{
-		label: '招标单位',
-		key: 'tenderingUnit'
-	},
-	{
-		label: '执行单位',
-		key: 'executiveSubject'
-	},
-	{
-		label: '执行单位联系人',
-		key: 'executiveSubjectContactName'
-	},
-	{
-		label: '执行单位联系方式',
-		key: 'executiveSubjectContactNo'
-	},
-	{
-		label: '行业大类',
-		key: 'industryCategoryName'
-	},
-	{
-		label: '行业细分',
-		key: 'industrySegmentationName'
-	},
-	{
-		label: '项目用途',
-		key: 'projectUseName'
-	},
-	{
-		label: '对口业务科室',
-		key: 'correspondingBusinessDeptName'
-	},
-	{
-		label: '项目地址',
-		key: 'opptyProjectAddressVOS',
-		render: (val: any) => {
-			const value = val[0]
-			return !!value
-				? `${value?.provinceName} ${value?.cityName} ${value?.downtownName} ${value?.detailAdress}`
-				: '/'
-		}
-	},
-	{
-		label: '建筑面积',
-		key: 'floorArea'
-	},
-	{
-		label: '空调面积',
-		key: 'airConditioningArea'
-	},
-	{
-		label: '是否跨区',
-		key: 'isCrossRegionType',
-		render: (_: any, {}, val: any) => (val.crossRegionType == 1 || val.crossRegionType == 2 ? '是' : '否')
-	},
-	{
-		label: '跨区类型',
-		key: 'crossRegionType',
-		render: (val: number, dict: any) => {
-			const item = val && { 1: '跨市不跨司', 2: '跨司跨市' }[val]
-			return item || '/'
-		}
-	},
-	{
-		label: '跨区结果',
-		key: 'crossRegionApproveResult',
-		render: (val: number, dict: any) => {
-			const item = Array.isArray(dict.oppty_cross_regional_approval_result)
-				? dict?.oppty_cross_regional_approval_result?.find(
-						(i: { label: string; value: number }) => i.value == val
-				  )?.label
-				: dict?.oppty_cross_regional_approval_result?.[val]
-			return val ? item : '/'
-		}
-	}
-]
 const ICascader = ({
 	treeOptions,
 	onChange,
@@ -390,30 +275,6 @@ export const chooseOpptyList: Schema = {
 	}
 }
 
-export const opptyListColumns = [
-	{
-		title: '序号',
-		render: (_: number, record: any, index: number) => index + 1
-	},
-	{
-		width: 80,
-		title: '项目名称',
-		dataIndex: 'name'
-	},
-	{
-		title: '项目编号',
-		dataIndex: 'projectCode'
-	},
-	{
-		title: '项目类型',
-		dataIndex: 'projectType'
-	},
-	{
-		title: '项目状态',
-		dataIndex: 'projectStatus'
-	}
-]
-
 export const StatusColorConfig: { [key: number]: string } = {
 	21: '#F3B617', // 待提交
 	90: '#45AF2E', // 已完结
@@ -452,10 +313,6 @@ const showFirstComm = (
         }
 }
     
-const getMaxImportLength = (type: string) => {
-    return type =='coded'? 300: 50
-}
-
 const consultPriceTabs = [
 	{
 		label: '设备/加减询价',
@@ -697,4 +554,4 @@ const chooseSchema: Record<string, Schema> = {
             }
         ])
 
-export {dict, columnsList, getMaxImportLength, consultPriceTabs, getExportName, chooseSchema}
+export {dict, columnsList, consultPriceTabs, getExportName, chooseSchema}

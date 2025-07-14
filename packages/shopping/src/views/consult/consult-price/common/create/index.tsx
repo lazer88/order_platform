@@ -15,7 +15,7 @@ import {
 } from '@/api/consult/price'
 import { chooseOpptyList, opptyListColumns } from './config'
 import { useEffect, useRef, useState } from '@shared/deps/react'
-import OpptyInfo from './components/oppty-info'
+import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -38,7 +38,8 @@ interface IData {
 	code?: string
     priceItemCode?: string
     priceWbmItemCode?: string
-    opptyInfo: any
+    projectInfo: any
+    ownName?: string
 }
 
 interface TechItem {
@@ -76,7 +77,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
 	const inquiryCommodityList = Form.useWatch('inquiryCommodityDTOList', form)
 	const [showModal, setShowModal] = useState<boolean>(false)
-	const [data, setData] = useState<IData>({ opptyProjectName: '', acquireName: '', acquirerId: 0, opptyInfo: null})
+	const [data, setData] = useState<IData>({ opptyProjectName: '', acquireName: '', acquirerId: 0, projectInfo: null})
 
     const typeApis = OperationFactory.getApis(tabName);
 
@@ -98,7 +99,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         
 		const { name, projectCode } = res.data
 		formConsult?.current?.setValues({ opptyProjectId: id, opptyProjectName: name, opptyProjectCode: projectCode })
-        setData((data) => ({ ...data, opptyProjectId: id, opptyProjectName: name,opptyProjectCode: projectCode, opptyProjectAddress: res.data.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、'), opptyInfo: res.data }))
+        setData((data) => ({ ...data, opptyProjectId: id, opptyProjectName: name,opptyProjectCode: projectCode, opptyProjectAddress: res.data.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、'), projectInfo: res.data }))
 	}
 
 	const { run: handleSubmit } = useDebounceFn(
@@ -220,7 +221,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
             attachmentFile: res.data.attachmentFileName && [{ name: res.data.attachmentFileName, id: consultId }],
             opptyProjectName: res.data.projectInfo?.name,
             opptyProjectCode: res.data.projectInfo?.projectCode,
-            opptyInfo: res.data.projectInfo,
+            projectInfo: res.data.projectInfo,
             opptyProjectAddress: res.data.projectInfo?.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
         }))
         // formConsult?.current?.setValues({
@@ -329,7 +330,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                         colon
                         labelStyle={{ width: '42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
                     >
-                        <Descriptions.Item label="创建人">{showStringByLength(user.nickname, 12)}</Descriptions.Item>
+                        <Descriptions.Item label="创建人">{showStringByLength(type == 'edit'? data.ownName: user.nickname , 12)}</Descriptions.Item>
                         <Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
                         <Descriptions.Item label="受理方">{showStringByLength(data.acquireName, 12)}</Descriptions.Item>
                     </Descriptions>
@@ -369,7 +370,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 										{
 											label: `项目信息`,
 											key: '2',
-											children: <OpptyInfo data={data.opptyInfo} dict={dict} />
+											children: <OpptyInfo data={data.projectInfo} dict={dict} />
 										}
 								  ]
 								: [])

@@ -105,7 +105,7 @@ export default () => {
 		(key, type) => {
             try {
                 setExportLoading({ [key]: true })
-                const index = key === 'device' ? 0 : 1
+                const index = key === 'device' ? 0 : key === 'coded' ?1:2
                 const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
                 const { applicationTime, page, size, ...rest } = getParams?.() || {}
                 const [timeStart, timeEnd] = applicationTime ?? []
