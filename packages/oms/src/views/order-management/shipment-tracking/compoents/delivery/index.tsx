@@ -10,6 +10,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'
 import dayjs from '@shared/deps/dayjs'
+import { Typography } from 'antd/lib'
 
 const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
@@ -264,6 +265,27 @@ const columns: ColumnsType<Columns> = [
 					<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
+		width: 180,
+		title: '月计划单号',
+		dataIndex: 'orderMonthPlanCode',
+		render: (value, record) => {
+			const { orderMonthPlanId } = record
+			return (
+				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
+						<Link
+							to="/admin/order-management/monthly/plan/detail"
+							state={{ businessKey: orderMonthPlanId }}
+						>
+							{value || '--'}
+						</Link>
+					</Template>
 				</Template>
 			)
 		}

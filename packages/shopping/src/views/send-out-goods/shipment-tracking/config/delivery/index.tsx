@@ -241,6 +241,27 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		fixed: 'left',
+		width: 180,
+		title: '月计划单号',
+		dataIndex: 'orderMonthPlanCode',
+		render: (value, record) => {
+			const { orderMonthPlanId } = record
+			return (
+				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
+						<Link
+							to="/admin/order-management/monthly/plan/detail"
+							state={{ businessKey: orderMonthPlanId }}
+						>
+							{value || '--'}
+						</Link>
+					</Template>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
 		width: 120,
 		title: '发货单状态',
 		dataIndex: 'deliveryStatus',
