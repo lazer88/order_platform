@@ -239,7 +239,7 @@ export default function index(props: Partial<PContextProps>) {
                     okButtonProps: void 0,
                     cancelButtonProps: void 0
                 })
-            } else if (showType === 'check') {
+            } else if (showType === 'check' || showType === 'see') {
                 onUpdateConfig({
                     footer: <></>,
                     okButtonProps: void 0,
