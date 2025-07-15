@@ -20,7 +20,7 @@ import { TaskInfo } from '@/components/approval/interface'
 const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
-	const { taskName, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
+	const { taskName, toggle, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const suffix: React.FC = useCallback(() => {
@@ -67,8 +67,10 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [])
 
 	const init = useMemoizedFn(() => {
+		toggle?.()
 		onAsyncInit?.().then(taskInfo => {
 			Promise.all([getParamPermission(taskInfo), getCurrentFormData()]).finally(() => {
+				toggle?.()
 				props.onAsyncInit?.()
 				setState({ loading: false })
 			})

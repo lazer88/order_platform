@@ -125,6 +125,9 @@ const Index: React.FC = () => {
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
+			} else {
+				message.error('任务信息获取失败，请重试')
+				ReactBus.$emit('closeCurrentPage')
 			}
 		})
 	}

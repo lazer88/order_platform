@@ -17,7 +17,7 @@ import { TaskInfo } from '@/components/approval/interface'
 const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
-	const { taskName, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
+	const { taskName, toggle, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const watch: WatchProperties = {
@@ -80,9 +80,11 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [])
 
 	const init = useMemoizedFn(() => {
+		toggle?.()
 		onAsyncInit?.().then(taskInfo => {
 			Promise.all([getParamPermission(taskInfo), getCurrentFormData()]).finally(() => {
 				props.onAsyncInit?.()
+				toggle?.()
 				setState({ loading: false })
 			})
 		})
