@@ -263,7 +263,7 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/approval/order-delivery-info/view', {
+							navigate('/send-out-goods/send-order/approve', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,

@@ -17,7 +17,6 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
 		}
     }
     const ifGree = user.rootOrgId == 1
-    
 
     useImperativeHandle(refForm, () => form.current)
 
@@ -201,7 +200,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
 
     useEffect(() => {
         form?.current?.setValues(data)
-    }, [data])
+    }, [data, readonly])
     return (
 		<>
             <FormRender
