@@ -1,8 +1,8 @@
 import modules from '../index.module.scss'
-import { Space, Tabs } from 'antd'
-import { useState, useEffect, useMemo } from 'react'
+import { Space, Tabs } from '@shared/deps/antd'
+import { useState, useEffect, useMemo } from '@shared/deps/react'
 import { getBtnJurisdiction, getDictInfo, showFileStringByLength } from '@/utils'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import {
 	getOrderMianDetail,
@@ -11,7 +11,7 @@ import {
 	getDeliveryInfoTrajectory,
 	getRefundSupplementInfoByBusinessId
 } from '@/api/order-mangement/delivery'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import NoData from '@/components/no-data'
 import NoPermission from '@/components/no-permission'
 import Head from '../components/head'

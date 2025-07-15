@@ -1,21 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Descriptions, message, Tabs } from 'antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Descriptions, Dropdown, message, Tabs  } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { getBtnJurisdiction, getDictInfo } from '@/utils'
-import { useMemoizedFn } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
-import lodash from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
 import Drawer from '@/components/drawer'
 import TitleBar from '@/components/title-bar'
-import { formInputList, getColumns, getStatusColor, schema } from './const'
+import { chooseSchema, formInputList, getColumns, getExportName, getStatusColor, monthlyTabs, schema } from './const'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ApproveTable from './components/approve-table'
 import ChooseCommodity from './components/choose-commodity'
 import { getCommodityList } from '@/api/finance/price-list'
-import { getAuthorizationCategoryTree } from '@/api/commodity-management'
 import {
 	pageList,
 	comMonthlyDeltail,
@@ -36,11 +35,7 @@ const dict = await getDictInfo(
 export default function Index() {
 	const { state } = useLocation()
 	const [commodityActivePane, setCommodityActivePane] = useState('')
-	const items = [
-		{ label: '渠道', activePane: '1', key: 'channel' },
-		{ label: '生产', activePane: '2', key: 'production' }
-	]
-	const [cateOptions, setCateOptions] = useState<any[]>([])
+
 	const [showColumn, onShowColumn] = useBoolean(false)
 	const [showTable, onShowTable] = useBoolean()
 	const [showModal, onShowModal] = useBoolean()
@@ -52,10 +47,6 @@ export default function Index() {
 	const [drawerData, setDrawerData] = useState<any | null>(null)
 	const formRef = useRef<FormInstance>(null)
 	const tableForm = useRef<TableRefProps>(null)
-
-	useEffect(() => {
-		getCategoryTrees()
-	}, [])
 
 	const actionConf = (listType: string, activePane: string) => {
 		console.log(listType, 'listType')
@@ -250,15 +241,9 @@ export default function Index() {
 			})
 			.finally(() => {})
 	}
-	// 获取类目
-	const getCategoryTrees = async () => {
-		const res = await getAuthorizationCategoryTree()
-		let tempData = res.data
-		setCateOptions(tempData)
-	}
 
 	const onRequest = useMemoizedFn((key, values) => {
-		console.log(key, 'onRequest')
+		console.log(key,location.pathname, 'onRequest')
 		setCommodityActivePane(key)
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const newParams = lodash.cloneDeep(values)
@@ -282,8 +267,7 @@ export default function Index() {
 				.catch(reject)
 		})
 	})
-	const titleBar = (props: any) => <TitleBar {...props} />
-	const content = () => {
+	const Content = () => {
 		const obj = [
 			{ label: '类目', value: drawerData?.categoryNamePath },
 			{ label: '型号', value: drawerData?.model },
@@ -320,51 +304,8 @@ export default function Index() {
 		update ? tableForm.current?.tableInit() : ''
 		onShowTable.off()
 	}
-	const chooseSchema = (cateOptions: any[]) => {
-		const inputList: Schema = {
-			categoryIdList: {
-				title: '类目',
-				type: 'array',
-				widget: 'cascader',
-				cellSpan: 2,
-				placeholder: '请输入类目',
-				props: {
-					multiple: true,
-					fieldNames: {
-						label: 'name',
-						value: 'id',
-						children: 'children'
-					},
-					options: cateOptions,
-					style: { width: '100%' },
-					showCheckedStrategy: 'SHOW_CHILD',
-					maxTagCount: 'responsive',
-					displayRender: (label: string[]) => label.join('/')
-				}
-			},
-			brand: {
-				title: '品牌',
-				type: 'string',
-				max: 20,
-				placeholder: '请输入品牌'
-			},
-			model: {
-				title: '型号',
-				type: 'string',
-				max: 100,
-				placeholder: '请输入型号'
-			},
-			code: {
-				title: '商品编码',
-				type: 'string',
-				max: 100,
-				placeholder: '请选择商品编码'
-			}
-		}
-		return inputList
-	}
 	const tabs: Partial<TabsProps> = useMemo(() => {
-		const getBtnJurisdictionTabs = items.filter(o =>
+		const getBtnJurisdictionTabs = monthlyTabs.filter(o =>
 			getBtnJurisdiction(`/commodity-management/monthly-plan-commodity/${o.key}`)
 		)
 		return {
@@ -373,7 +314,7 @@ export default function Index() {
 					...item,
 					ref: tableForm,
 					query: {
-						properties: formInputList(dict, cateOptions)
+						properties: formInputList(dict)
 					},
 					actions: [
 						{
@@ -385,7 +326,7 @@ export default function Index() {
 						}
 					],
 					columns: getColumns(dict, actionConf(item.key, item.activePane), showColumn),
-					onRequest: values => onRequest(item.activePane, values)
+					onRequest: values => onRequest(item.activePane, values),
 				}
 			})
 		}
@@ -393,38 +334,13 @@ export default function Index() {
 	return (
 		<>
 			<TableRender tabs={tabs} />
-			{/* <Tabs className="tabs-not-top" defaultActiveKey={activePane} onChange={onChange}>
-				{items
-					.filter(o => getBtnJurisdiction(`/commodity-management/monthly-plan-commodity/${o.per}`))
-					.map(i => {
-						return <Tabs.TabPane tab={i.label} key={i.key}></Tabs.TabPane>
-					})}
-			</Tabs> */}
-			{/* <TabTable
-				cacheKey="apply"
-				ref={tableForm}
-				search={{ properties: formInputList(dict, cateOptions) }}
-				actions={[
-					{
-						src: `/commodity-management/monthly-plan-commodity/${listType}/create`,
-						type: 'primary',
-						onClick: () => onShowTable.on(),
-						icon: <PlusOutlined />,
-						children: '新增'
-					}
-				]}
-				scroll={{ x: 1600 }}
-				columns={getColumns(dict, actionConf, showColumn)}
-				rowKey="id"
-				onRequest={onRequest}
-			/> */}
-			{cateOptions && showTable && (
+			{showTable && (
 				<ChooseCommodity
 					title="新增月计划机型"
 					type="checkbox"
 					activePane={commodityActivePane}
 					visible={showTable}
-					headerSchema={chooseSchema(cateOptions)}
+					headerSchema={chooseSchema()}
 					getData={getCommodityList}
 					onClose={creatClose}
 				/>
@@ -446,7 +362,7 @@ export default function Index() {
 						ref={formRef}
 						colon={false}
 						schema={schema(dict, drawerData?.logVOList)}
-						widgets={{ titleBar, content, ApproveTable }}
+						widgets={{ TitleBar, Content, ApproveTable }}
 					/>
 				</Drawer>
 			)}

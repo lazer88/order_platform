@@ -1,6 +1,6 @@
-import type { ColProps, TooltipProps } from 'antd'
+import type { ColProps, TooltipProps } from '@shared/deps/antd'
 import { RuleItem } from 'async-validator'
-import type { FRProps as defaultFRProps } from 'form-render'
+import type { FRProps as defaultFRProps } from '@shared/deps/form-render'
 export type SchemaType =
 	| 'string'
 	| 'object'

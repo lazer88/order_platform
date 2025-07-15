@@ -1,8 +1,8 @@
 import { getStatusColor } from './const'
-import { Button, Form, Input, Radio, Select, Space, Table, Typography, message } from 'antd'
+import { Button, Form, Input, Radio, Select, Space, Table, Typography, message } from '@shared/deps/antd'
 import { drawerStateType, modalDataType } from '../interface'
 import { CloseOutlined, PlusOutlined } from '@ant-design/icons'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import expandedTableModules from '../const.module.scss'
 import Drawer from '@/components/drawer'
 import OverLine from '@/components/overLine'
@@ -17,13 +17,13 @@ import {
 	viewApplyExtension
 } from '@/api/finance/price-apply'
 import OperateModal from '../operate-modal'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileCustomName, ModalTypeEnum } from '../const'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { EX_MODE } from '../../config'
 
 interface DataType {
@@ -244,8 +244,8 @@ const applyDrawer = (props: {
 			title: '操作',
 			width: 160,
 			render: (text: string, record: DataType, index: number) => {
-				const editable = isEditing(record)
-				return editable ? (
+				const editTable = isEditing(record)
+				return editTable ? (
 					<Space>
 						<a onClick={() => goCancel(record)}>取消</a>
 						<a

@@ -1,5 +1,5 @@
 import modules from './head.module.scss'
-import { Tooltip } from 'antd'
+import { Tooltip } from '@shared/deps/antd'
 
 export default function index({ detail, dict }: { detail: any; dict: any }) {
 	return (

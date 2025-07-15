@@ -1,14 +1,13 @@
 import FormRender, { FormInstance } from '@/components/form-render'
-import { Button, Drawer, Form, message, Space, Spin, Table } from 'antd'
+import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/antd'
 import { getColumns, getSchema } from './config'
 import { CloseOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	checkBusinessLinkVerify,
 	getChannelOutletsList,
-	orderList,
 	ordinaryDeliveryChooseOrder,
 	ordinaryDeliveryModifyChooseOrder
 } from '@/api/send-out-goods/send-order/add'
@@ -16,7 +15,6 @@ import { dict } from '../../config'
 import styles from './styles.module.scss'
 import { ICommodityInfo, ICommodityTableItem } from '../../interface'
 import { checkBasicPrice, getStock } from '../../until'
-import { FilterByName } from '@/utils/common'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import ScrollBar from '@/components/scroll-bar'
 import TableConfig from '@/components/table-config'
@@ -61,13 +59,13 @@ const Index: React.FC<IProps> = ({
 	const closeModal = useMemoizedFn(() => {
 		formRef.current?.resetFields()
 		setSelectedRowKeys([])
-		setSelectedData([])
+		selectedDataRef.current = new Map()
 		setTableState({ page: 1, size: 10, total: 0, loading: false })
 		form.setFieldsValue({ tableData: [] })
 		onClose()
 	})
 	const navigate = useNavigate()
-	const [selectedData, setSelectedData] = useState<ICommodityTableItem[]>([])
+	const selectedDataRef = useRef<Map<string, ICommodityTableItem>>(new Map()) //  已勾选得数据存储，实现跨页缓存
 	const [modal, ModalDOM] = useConfirmModal()
 
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -85,7 +83,9 @@ const Index: React.FC<IProps> = ({
 		if (open && selectedCommodity && commodityInfo) {
 			const selectedKeyArr = selectedCommodity.map(i => i.code)
 			setSelectedRowKeys(selectedKeyArr)
-			setSelectedData(selectedCommodity)
+			selectedCommodity.forEach(i => {
+				selectedDataRef.current.set(i.code, i)
+			})
 		}
 	}, [selectedCommodity, open, commodityInfo])
 
@@ -165,7 +165,7 @@ const Index: React.FC<IProps> = ({
 			if (productLineOptions?.length === 1) {
 				formRef.current?.setValues({ productLine: productLineOptions[0].value })
 				setSelectedRowKeys([])
-				setSelectedData([])
+				selectedDataRef.current = new Map()
 				getDataList()
 			} else {
 				formRef.current?.setValues({ productLine: '' })
@@ -173,14 +173,14 @@ const Index: React.FC<IProps> = ({
 		},
 		productLine: (e: number) => {
 			setSelectedRowKeys([])
-			setSelectedData([])
+			selectedDataRef.current = new Map()
 			getDataList()
 		},
 		orderType: (e: number) => {
 			const { customer, productLine } = formRef.current?.getValues()
 			if (customer && productLine) {
 				setSelectedRowKeys([])
-				setSelectedData([])
+				selectedDataRef.current = new Map()
 				getDataList()
 			}
 		}
@@ -208,12 +208,8 @@ const Index: React.FC<IProps> = ({
 			.then(({ data }) => {
 				const { records, total } = data
 				const tableData = records.map((i: ICommodityTableItem) => {
-					if (selectedRowKeys.includes(i.code)) {
-						const selectedCommodityQty = selectedData.find(j => j.code === i.code)?.commodityQty //  回填已选数据的申请数量
-						return { ...i, commodityQty: selectedCommodityQty }
-					} else {
-						return { ...i, commodityQty: i.notShippedQtySum }
-					}
+					const selectedCommodityQty = selectedDataRef.current.get(i.code)?.commodityQty
+					return { ...i, commodityQty: selectedCommodityQty ? selectedCommodityQty : i.notShippedQtySum } //  回填已选数据的申请数量
 				})
 				form.setFieldsValue({
 					tableData
@@ -256,14 +252,40 @@ const Index: React.FC<IProps> = ({
 		)
 	})
 
+	//  校验当前页勾选的数据是否填写本次申请发货数量
+	const validateSelectedRows = () => {
+		const values = form.getFieldValue('tableData')
+		let hasError = false
+
+		values.forEach((i: ICommodityTableItem) => {
+			if (selectedRowKeys.includes(i.code)) {
+				const index = values?.findIndex((j: ICommodityTableItem) => j.code === i.code)
+				const fieldValue = values[index]?.commodityQty
+				if (!fieldValue) {
+					hasError = true
+					form.setFields([
+						{
+							name: ['tableData', index, 'commodityQty'],
+							errors: ['请填写本次申请发货数量']
+						}
+					])
+				}
+			}
+		})
+
+		return !hasError
+	}
+
 	const onConfirm = useMemoizedFn(() => {
 		if (selectedRowKeys.length === 0) return message.error('请选择商品')
-		if (selectedData.some(i => !i.commodityQty)) return message.error('存在未填写本次申请数量')
+		if (!validateSelectedRows()) return
+		const selectedData = [...selectedDataRef.current.values()]
+		if (selectedData?.some(i => !i.commodityQty)) return message.error('存在未填写本次申请数量')
 		form.validateFields().then(async res => {
 			setLoading(true)
 			try {
 				const { customer, productLine } = formRef.current?.getValues()
-				let commodityData = selectedData
+				let commodityData = [...selectedData]
 				const orderInfoIdArr = Array.from(new Set(selectedData.map(i => i.orderInfoId)))
 				try {
 					const result = await checkBusinessLinkVerify({
@@ -311,70 +333,48 @@ const Index: React.FC<IProps> = ({
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKeys,
+		preserveSelectedRowKeys: true,
 		onSelect: (record: ICommodityTableItem, selected: Boolean, selectedRows: ICommodityTableItem[]) => {
-			const currentRecord = form
-				.getFieldValue('tableData')
-				.find((i: ICommodityTableItem) => i.code === record.code) //  取表单的数据
-			let keys = [...selectedRowKeys]
-			let Items = [...selectedData]
 			if (selected) {
-				keys.push(record.code)
-				Items.push(currentRecord)
+				const formData = form.getFieldValue('tableData')
+				const currentData = formData.find((j: { code: string }) => record?.code === j.code)
+				selectedDataRef.current.set(record?.code as string, currentData)
 			} else {
-				let key = keys.findIndex(v => v == record.code)
-				keys.splice(key, 1)
-				Items.splice(key, 1)
+				selectedDataRef.current.delete(record?.code)
 			}
-			Items = FilterByName(Items, 'code')
-			setSelectedData(Items) //  需要分页后保存勾选，额外设置变量存储数据
-			setSelectedRowKeys([...new Set(keys)])
 		},
 		onSelectAll: (selected: Boolean, selectedRows: ICommodityTableItem[], changeRows: ICommodityTableItem[]) => {
-			let keys = [...selectedRowKeys]
-			let Items = [...selectedData]
-			let ids: string[] = []
-			console.log(changeRows)
-			changeRows.map(v => ids.push(v.code))
-			const formData = form.getFieldValue('tableData') //  取表单的数据
 			if (selected) {
-				Items.push(...formData)
-				keys.push(...ids)
-			} else {
-				ids.map(v => {
-					let i = keys.findIndex((val: React.Key) => val === v)
-					let i2 = Items.findIndex((val: any) => val.code === v)
-					if (i > -1) {
-						keys.splice(i, 1)
-					}
-					if (i2 > -1) {
-						Items.splice(i2, 1)
-					}
+				changeRows.forEach(i => {
+					selectedDataRef.current.set(i?.code as string, i)
 				})
+			} else {
+				const codeList = changeRows?.map(i => i.code)
+				codeList.forEach(i => selectedDataRef.current.delete(i))
 			}
-			Items = FilterByName(Items, 'code')
-			setSelectedData(Items)
-			setSelectedRowKeys([...new Set(keys)])
+		},
+		onChange: (selectedRowKeys: React.Key[]) => {
+			setSelectedRowKeys(selectedRowKeys)
 		}
 	}
 
 	//  处理已勾选储存的数据申请数量
-	const onQtyBlur = (e: ChangeEvent<HTMLInputElement>, record: ICommodityTableItem) => {
-		if (selectedRowKeys.includes(record.code)) {
-			const newSelectedData = selectedData.map(i => {
-				if (i.code === record.code) {
-					return { ...i, commodityQty: e.target.value }
-				} else {
-					return i
-				}
-			})
-			setSelectedData(newSelectedData)
+	const onQtyBlur = useMemoizedFn((e: ChangeEvent<HTMLInputElement>, code: string) => {
+		if (selectedRowKeys.includes(code)) {
+			const formData = form.getFieldValue('tableData')
+			const currentData = formData?.find((i: ICommodityTableItem) => i.code === code)
+			selectedDataRef.current.set(code, currentData)
 		}
-	}
+	})
 
 	//  跳转至订单详情
 	const toOrderDetails = (id: number) => {
 		navigate('/order-center/order/detail', { state: { id: id } })
 	}
+
+	const columns = useMemo(() => {
+		return getColumns(onQtyBlur, toOrderDetails)
+	}, [onQtyBlur, toOrderDetails])
 
 	return (
 		<Drawer
@@ -417,13 +417,16 @@ const Index: React.FC<IProps> = ({
 								return (
 									<TableConfig
 										tableId="chooseOrderCommodity"
-										columns={getColumns(form, selectedRowKeys, onQtyBlur, toOrderDetails)}
-										scroll={{ x: 2000, y: 400 }}
+										columns={columns}
+										scroll={{ x: 2000, y: 380 }}
 										dataSource={value}
 										pagination={{
+											showQuickJumper: true,
+											showSizeChanger: true,
 											pageSize: tableState.size,
 											current: tableState.page,
 											total: tableState.total,
+											pageSizeOptions: [10, 20, 30, 50],
 											showTotal: total => `共${total}条`,
 											onChange: onPaginationChange
 										}}

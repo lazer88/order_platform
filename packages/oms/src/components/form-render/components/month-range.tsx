@@ -1,5 +1,5 @@
-import { DatePicker } from 'antd'
-import type { DatePickerProps } from 'antd'
+import { DatePicker } from '@shared/deps/antd'
+import type { DatePickerProps } from '@shared/deps/antd'
 interface Props {
 	addons: any
 }

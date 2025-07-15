@@ -1,5 +1,5 @@
 import { Location as Locations } from 'react-router-dom'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 
 interface Location extends Locations {

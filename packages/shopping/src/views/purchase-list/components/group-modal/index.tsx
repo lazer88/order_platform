@@ -1,10 +1,10 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { CN_RULES_BOOLEAN, REG_EXP } from '@/const'
-import { useMemoizedFn } from 'ahooks'
-import { Modal } from 'antd'
-import { FC, useEffect, useMemo, useRef } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Modal } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useRef } from '@shared/deps/react'
 import { PURCHASE_MODAL_TYPE } from '../../config'
-import { BaseOptionType } from 'antd/lib/select'
+import { BaseOptionType } from '@shared/deps/antd'
 
 interface IProps {
 	open?: boolean

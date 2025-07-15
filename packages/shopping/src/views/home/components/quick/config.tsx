@@ -1,8 +1,8 @@
 import Icon from '@ant-design/icons'
 import type { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { FailCommodity } from './interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { TABS_KEY } from './components/commodity-tabs/interface'
 
 const NAME_KEY_ENUM = {

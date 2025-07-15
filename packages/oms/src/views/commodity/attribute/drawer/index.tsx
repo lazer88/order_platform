@@ -1,13 +1,13 @@
-import React, { useEffect, useRef } from 'react'
-import { useSetState } from 'ahooks'
+import React, { useEffect, useRef } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { getAttributeInfo } from '@/api/commodity/attribute'
-import { Spin, message } from 'antd'
+import { Spin, message } from '@shared/deps/antd'
 import { formStatus, schema, submitHandler } from './config'
 import type { FCP } from './interface'
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'
 import tags from './tags'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const { type, open, id } = props

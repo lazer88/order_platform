@@ -1,4 +1,4 @@
-import { Key } from "react";
+import { Key } from '@shared/deps/react';
 import { invoiceType } from "../../interface";
 // import { invoiceType } from "../../config";
 

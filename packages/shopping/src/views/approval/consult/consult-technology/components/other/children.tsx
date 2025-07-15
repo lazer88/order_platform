@@ -1,13 +1,13 @@
-import { useEffect, useContext, useState, useRef } from 'react'
+import { useEffect, useContext, useState, useRef } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
 import modules from './index.module.scss'
 import useCategoryOptions, { answerColumns, consultColumns, findLastLevel, IOpptyPermissionKeyRes, opptyColumns, productColumns, replySchema } from './config'
 import { ObjectMapStructure } from "@/utils/dict.handler"
-import useSetState, { SetState } from 'ahooks/lib/useSetState'
-import dayjs from 'dayjs'
+import  { SetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
-import { Button, Space, message } from 'antd'
+import { Button, Space, message } from '@shared/deps/antd'
 import { viewTechnologicalConsult, getOpptyInfoById, getProjectInfoByParam, consultApprove, getDetailConsult, technologyApprovalCompleteTask } from '@/api/consult/technical'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'

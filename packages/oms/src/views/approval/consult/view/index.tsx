@@ -1,4 +1,4 @@
-import React, { useImperativeHandle } from 'react'
+import React, { useImperativeHandle } from '@shared/deps/react'
 import { Columns, Locations } from '../../interface'
 import { useLocation } from 'react-router-dom'
 import ConsultOrderPriceChannelSubmit from '../consult-order-price-channel-submit'
@@ -13,7 +13,9 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
     const viewObj: Record<string, JSX.Element> = {
 		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL') as number > -1? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
         consult_order_price_submit: <CunsultOrderPriceSubmit {...props} tabType={props.processInstanceName?.indexOf('WL') as number > -1? 'coded': 'device'} ></CunsultOrderPriceSubmit>,
-		// consult_technology: <ConsultTechnology></ConsultTechnology>
+		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...props} tabType={'uncoded'} />,
+		consult_order_price_wbm_channel_submit: <CunsultOrderPriceSubmit {...props} tabType={'uncoded'}  />,
+        // consult_technology: <ConsultTechnology></ConsultTechnology>
 	}
 	return <>{viewObj[props?.processKey!]}</>
 })

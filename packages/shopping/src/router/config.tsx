@@ -1,4 +1,4 @@
-import { ComponentType, lazy } from 'react'
+import { ComponentType, lazy } from '@shared/deps/react'
 import { modules } from '@/components/layouts/components/content'
 import Suspense from '@/components/suspense'
 // import icon_1 from '@/assets/images/icons/menu/icon-1.svg'

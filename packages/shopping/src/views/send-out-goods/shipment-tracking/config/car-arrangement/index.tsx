@@ -1,10 +1,10 @@
 import { CN_BOOLEAN } from '@/const'
 import { WAREHOUSE_INFO } from '..'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const properties = {
 	deliveryInfoCode: {

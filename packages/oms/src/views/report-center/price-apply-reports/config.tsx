@@ -1,10 +1,10 @@
 import { Schema, } from "@/components/form-render"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { showStringByLength } from "@/utils"
-import _, { isBoolean, isNumber } from "lodash"
+import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 const dict = await getDictInfo(
@@ -307,7 +307,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -551,7 +551,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -593,7 +593,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },

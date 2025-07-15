@@ -11,10 +11,10 @@ import {
 	Table,
 	TreeSelect,
 	message
-} from 'antd'
-import { FormInstance, WidgetProps } from 'form-render'
+} from '@shared/deps/antd'
+import { FormInstance, WidgetProps } from '@shared/deps/form-render'
 import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	customSchema,
 	customTabColumns,
@@ -25,8 +25,7 @@ import {
 } from '../config'
 import FormRender from '@/components/form-render'
 import { FilterByName, getDictInfo } from '@/utils'
-import { useSetState } from 'ahooks'
-import { DefaultOptionType } from 'antd/lib/select'
+import { useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './commont.module.scss'
 import themeConfigToken from '@/const/theme-config-token'

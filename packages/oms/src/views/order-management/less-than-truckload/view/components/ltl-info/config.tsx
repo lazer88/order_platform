@@ -1,4 +1,4 @@
-import { FormListFieldData, Typography } from 'antd'
+import { FormListFieldData, Typography } from '@shared/deps/antd'
 import RequiredTitle from './required-title'
 import { TASK_NAME, VIEW_STATUS, dict } from '../../config'
 import { toPrice } from '@/utils'

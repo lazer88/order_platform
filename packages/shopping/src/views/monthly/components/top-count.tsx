@@ -1,4 +1,4 @@
-import { Row, Col, Space } from 'antd'
+import { Row, Col, Space } from '@shared/deps/antd'
 import modules from '../plan/detail/index.module.scss'
 
 interface Props {

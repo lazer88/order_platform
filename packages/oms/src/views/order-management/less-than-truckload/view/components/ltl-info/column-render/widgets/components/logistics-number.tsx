@@ -1,5 +1,5 @@
-import { Form, Input } from 'antd'
-import React, { useMemo } from 'react'
+import { Form, Input } from '@shared/deps/antd'
+import React, { useMemo } from '@shared/deps/react'
 import { WidgetProps } from '../interface'
 
 const Index: React.FC<WidgetProps> = props => {

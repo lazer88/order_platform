@@ -1,4 +1,4 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { NoRedevelopmentQty, RedevelopmentFail } from './interface'
 
 const noRedevelopmentQtyColumns: ColumnsType<Partial<NoRedevelopmentQty>> = [

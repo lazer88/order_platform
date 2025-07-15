@@ -1,15 +1,15 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils'
-import { Descriptions, Input, Radio, TreeSelect } from 'antd'
-import { ChangeEvent, useEffect, useState } from 'react'
+import { Descriptions, Input, Radio, TreeSelect } from '@shared/deps/antd'
+import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { financeFileDownLoad, getDeptOrgTree } from "@/api/finance/price-apply";
 import modules from './const.module.scss'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
-import { CheckboxOptionType } from 'antd/es/checkbox/Group'
+import type { CheckboxOptionType } from '@shared/deps/antd'
 
 interface props {
     detailState: { [key: string]: any }

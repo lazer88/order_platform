@@ -1,5 +1,5 @@
-import { ReactNode, Key } from 'react'
-import { Row, Col, Tooltip } from 'antd'
+import { ReactNode, Key } from '@shared/deps/react'
+import { Row, Col, Tooltip } from '@shared/deps/antd'
 import modules from './index.module.scss'
 
 export type FormDatasColumns = {

@@ -1,19 +1,18 @@
-import React, { useMemo, useRef } from 'react'
-import { Button, Dropdown, message } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { Button, Dropdown, message, Typography } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
 import { getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
 import Download from './view/download/modal'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
-import Link from 'antd/lib/typography/Link'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
@@ -105,7 +104,7 @@ const Index: React.FC = () => {
 	const dependencies = useMemo(() => {
 		return (
 			<Template open={!!state.selectedRowKeys?.length}>
-				已选择 <Link>{state.selectedRowKeys?.length} </Link>项
+				已选择 <Typography.Link>{state.selectedRowKeys?.length} </Typography.Link>项
 			</Template>
 		)
 	}, [state.selectedRowKeys])
@@ -173,7 +172,7 @@ const Index: React.FC = () => {
 	}
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties }}
@@ -195,7 +194,7 @@ const Index: React.FC = () => {
 				processInstanceId={state.progress?.id}
 				onClose={() => setState({ progress: void 0 })}
 			/>
-		</div>
+		</>
 	)
 }
 

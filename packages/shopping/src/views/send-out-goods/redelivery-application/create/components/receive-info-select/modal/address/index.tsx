@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import { CN_DEFAULT } from '@/const'
-import { Cascader, Form, Input, Space } from 'antd'
+import { Cascader, Form, Input, Space } from '@shared/deps/antd'
 import { FCP, OptionType, State } from './interface'
 import { getOptionsHandler, getStreet } from './utils'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { codes } = props.value ?? {}

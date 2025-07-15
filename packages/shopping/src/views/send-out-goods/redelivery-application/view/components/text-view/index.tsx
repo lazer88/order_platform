@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext } from '@shared/deps/react'
 import { ViewContext } from '../../config'
 import { WidgetProps } from '@/components/form-render'
 import Template from '@/components/template'

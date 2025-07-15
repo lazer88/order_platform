@@ -1,7 +1,7 @@
-import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
-import { message, Spin, Tooltip, Tag, Modal } from 'antd'
-import { useBoolean } from 'ahooks'
-import { FormInstance, Schema } from 'form-render'
+import { CSSProperties, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { message, Spin, Tooltip, Tag, Modal } from '@shared/deps/antd'
+import { useBoolean } from '@shared/deps/ahooks'
+import { FormInstance, Schema } from '@shared/deps/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined, ExclamationCircleTwoTone } from '@ant-design/icons'
 import { upload } from '@/api/request'
 import uploadHandle from './config/upload-handle'
@@ -298,7 +298,7 @@ export default ({
 						<Tooltip
 							title={
 								<div>
-									{props.value.map((e, i) => {
+									{props.value?.map((e, i) => {
 										if (i === 0) return
 										return (
 											<div className="file-tag" key={i}>

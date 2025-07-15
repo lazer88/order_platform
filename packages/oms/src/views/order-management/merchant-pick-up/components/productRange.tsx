@@ -1,8 +1,8 @@
 // import { getCategoryTree } from "@/api/consult/order-fob"
 import { getCategoryTree } from "@/api/commodity"
-import { Cascader, Form, Tooltip } from "antd"
-import { cloneDeep } from "lodash"
-import { useEffect, useState } from "react"
+import { Cascader, Form, Tooltip } from '@shared/deps/antd'
+import { cloneDeep } from '@shared/deps/lodash'
+import { useEffect, useState } from '@shared/deps/react'
 
 type SingleValueType = (string | number)[]
 

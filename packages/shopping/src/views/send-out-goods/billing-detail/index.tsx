@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import {
@@ -10,13 +10,13 @@ import {
 	ManagerCustomerList,
 	saleComnapyList
 } from '@/api/send-out-goods/billing-detail'
-import { message, Spin } from 'antd'
+import { message, Spin } from '@shared/deps/antd'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { columns, formInputList } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Columns, PageState, Params } from './interface'
 import { pagination } from '@/const'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getBtnJurisdiction } from '@/utils/common'
 import useCountDown from '@/hooks/use-count-down'
 

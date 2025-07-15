@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AxiosResponse } from 'axios'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { closeLogin, updatePassword } from '@/api/login'
 import { bindPhoneNumber, changeBindPhoneNumber, getUserDetail } from '@/api/personal'
-import { useSetState, useUpdateEffect } from 'ahooks'
-import { Spin, Tag, Button, message, notification } from 'antd'
+import { useSetState, useUpdateEffect } from '@shared/deps/ahooks'
+import { Spin, Tag, Button, message, notification } from '@shared/deps/antd'
 import {
 	POSITION,
 	PASSWORD_STRENGTH,

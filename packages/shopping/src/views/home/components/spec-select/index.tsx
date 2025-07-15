@@ -1,11 +1,11 @@
 import { IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import { COMMODITY_SPEC_DISPLAY_TYPE } from '@/views/purchase-list/config'
-import { useMap, useMemoizedFn } from 'ahooks'
-import { Popover, Select, SelectProps, Typography } from 'antd'
-import { DefaultOptionType } from 'antd/lib/select'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { useMap, useMemoizedFn } from '@shared/deps/ahooks'
+import { Popover, Select, SelectProps, Typography } from '@shared/deps/antd'
+import { DefaultOptionType } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import { getCommoditySpec } from '@/api/purchase-list'
 interface IProps extends SelectProps {
@@ -162,7 +162,7 @@ const SpecSelect: FC<IProps> = ({
 
 	return (
 		<div
-			className={cls(styles['spec-select-wrapper'], {
+			className={cx(styles['spec-select-wrapper'], {
 				[styles['spec-select-error']]:
 					displayType === COMMODITY_SPEC_DISPLAY_TYPE.SPEC_NOT_EXIST ||
 					displayType === COMMODITY_SPEC_DISPLAY_TYPE.SPEC_NOT_SELECTED

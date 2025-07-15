@@ -1,50 +1,52 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { Actions, TableContextProps } from './interface'
-import { Button, ButtonProps, Space } from 'antd'
+import { Button, ButtonProps, Space } from '@shared/deps/antd'
 import { getBtnJurisdiction } from '@/utils'
 
 const TableContext = React.createContext<Partial<TableContextProps>>({})
 
 const actionsFactory = (actions: Actions) => {
-	return actions instanceof Array ? (
-		<Space>
-			{actions
-				.filter(item => {
-					const { src } = item as Partial<{ src: string }>
-					return src ? getBtnJurisdiction(src) : true
-				})
-				.map((item, index) => {
-					const {
-						type,
-						$$typeof = '',
-						text,
-						children
-					} = item as unknown as {
-						type: 'html'
-						$$typeof: string
-						children: React.ReactNode
-						text: React.ReactNode
-					}
-					if (/Symbol\(react\..*\)/.test($$typeof) || type === 'html') {
-						return <div key={index}>{children}</div>
-					} else if (typeof children === 'string') {
-						return (
-							<Button {...(item as unknown as ButtonProps)} key={index}>
-								{children}
-							</Button>
-						)
-					} else {
-						return (
-							<Button {...(item as unknown as ButtonProps)} key={index}>
-								{text}
-							</Button>
-						)
-					}
-				})}
-		</Space>
-	) : (
-		actions
-	)
+	// 判断actions是否是react元素
+	if (React.isValidElement(actions)) {
+		return actions
+	}
+	// 判断actions是否是数组
+	if (actions instanceof Array) {
+		const list = actions.filter(item => {
+			if (React.isValidElement(item)) {
+				return true
+			} else {
+				const { src } = item as Partial<{ src: string }>
+				return typeof src === 'string' ? getBtnJurisdiction(src) : true
+			}
+		})
+		if (list.length !== 0) {
+			return (
+				<Space>
+					{list.map((item, index) => {
+						if (React.isValidElement(item)) {
+							return item
+						} else {
+							const { type, children, text } = item as ButtonProps &
+								Partial<{
+									type: 'html'
+									text: React.ReactNode
+								}>
+							if (type === 'html') {
+								return <div key={index}>{children || text}</div>
+							} else {
+								const { children, text, src, ...btnRest } = item as unknown as ButtonProps & {
+									text: string
+									src: string
+								}
+								return <Button {...btnRest}>{children || text}</Button>
+							}
+						}
+					})}
+				</Space>
+			)
+		}
+	}
 }
 
 export { TableContext, actionsFactory }

@@ -1,6 +1,11 @@
-import { showStringByLength } from "@/utils/index"
-import { Space, Typography, Tooltip, Table } from "antd"
-import { ColumnsType } from "antd/es/table"
+import FileShow from "@/components/file-show"
+import Template from "@/components/template"
+import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
+import { Space, Typography, Tooltip, Table } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
+import OverLine from "@/components/overLine"
+import { downLoadFileFromID } from "@/utils"
+import { downLoadfile } from "@/api/consult/price/uncoded"
 
 export const StatusColorConfig: { [key: number]: string } = {
     21: '#F3B617', // 待提交
@@ -62,76 +67,16 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         title: '数量',
         dataIndex: 'qty',
     }],
-    'uncoded': [{
-        title: '物料名称',
-        dataIndex: 'materialName',
-        render: _ => {
-            return showStringByLength(_, 15)
+    'uncoded':  uncodedMaterialColumn.map(item => ({
+        title: item.title,
+        dataIndex: item.dataIndex,
+        width: item.line == 2?290:item.line == 3? 480: 200,
+        render: (_, record) => {
+            return _ ? item.line ?
+                <OverLine overLine={item.line}>{_}</OverLine> : _
+                : '--'
         }
-    }, {
-        title: '标书品牌指定范围',
-        dataIndex: 'bidDocumentBrandScope',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '型号',
-        dataIndex: 'model',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '产地',
-        dataIndex: 'origin',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '单位',
-        dataIndex: 'unit',
-        render: _ => {
-            return showStringByLength(_, 5)
-        }
-    }, {
-        title: '数量',
-        dataIndex: 'qty',
-    }, {
-        title: '产品参数、质保、配件要求',
-        dataIndex: 'productParamsWarrantyAccessoryRequirements',
-        render: _ => {
-            return showStringByLength(_, 25)
-        }
-    }, {
-        title: '标书或答疑中对产品检测报告及厂家资质要求',
-        dataIndex: 'productTestingReportManufacturerQualification',
-        render: _ => {
-            return showStringByLength(_, 25)
-        }
-    }, {
-        title: '同类项目使用的品牌及厂商及型号',
-        dataIndex: 'similarProjectUseBrandManufacturerModel',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '是否有货期要求及货期多久',
-        dataIndex: 'deliveryRequirementsAndDeliveryCycle',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '配送地址',
-        dataIndex: 'deliveryAddress',
-        render: _ => {
-            return showStringByLength(_, 15)
-        }
-    }, {
-        title: '备注',
-        dataIndex: 'materialRemark',
-        render: _ => {
-            return showStringByLength(_, 25)
-        }
-    }]
+    }))
 }
 export const viewConsultColumn = (params: any): ColumnsType<any> => {
     const { dict, type, setTabs, expandedRowKeys, tabName } = params
@@ -270,21 +215,28 @@ export const querySchema: {[key: string]: object} = {
         },
     }
 }
-
+const handleDownloadFile = ((fileId: number, data: any) => {
+    downLoadFileFromID(fileId, data.attachmentFileName, downLoadfile)
+})
 export const ConsultInfo = [
 	{
 		label: '关联项目',
         key: 'projectInfo',
-        // render: (_: string, dict, obj) => showStringByLength(_?.name, 12)
+        render: (_: any)=> _.opptyInfoName
 	},
 	{
 		label: '项目编号',
         key: 'projectInfo',
-        // render: (_: string,dict, obj) => _?.opptyProjectInfoCode
+        render: (_: any)=> _.projectCode
 	},
 	{
 		label: '项目地址',
-		key: 'projectInfo'
+        key: 'projectInfo',
+        render: (_: any) => {
+            return _?.opptyProjectAddressVOS?.length> 0 ?
+                _.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+                : '--'
+        }
 	},
 	{
 		label: '询价周期（天）',
@@ -300,10 +252,28 @@ export const ConsultInfo = [
 	},
 	{
 		label: '询价类型',
-		key: 'inquiryType'
+        key: 'inquiryType',
+        render: (_: number, data: any, dict: any) => {
+            return dict?.consult_price_wbm_inquiry_type?.[_]
+        }
 	},
 	{
 		label: '附件',
-		key: 'ownerName'
-	}
+        key: 'attachmentFile',
+        render: (_: any, data: any) => {
+            return <Template open={!!_} fillers={'--'}>
+					<FileShow
+                        onClick={(e) => handleDownloadFile(e.id, data)}
+                        showNum={1}
+                        file={_?.map((o:any) => ({name: o.fileName,id: o.id}))}
+                        width={'360px'}
+                    ></FileShow>
+				</Template>
+        }
+    },
+    {
+		label: '',
+		key: 'inquiryCycle1',
+        render: (_: any) => { }
+	},
 ]

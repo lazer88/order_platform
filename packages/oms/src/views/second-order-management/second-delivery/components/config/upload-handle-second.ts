@@ -1,8 +1,8 @@
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { upload } from '@/api/request'
 // import { FormInstance } from '../../index'
 import { importShippedInfo } from '@/api/order-mangement/delivery'
-import { FormInstance } from 'form-render'
+import { FormInstance } from '@shared/deps/form-render'
 
 type HandleProps = {
 	loading: boolean

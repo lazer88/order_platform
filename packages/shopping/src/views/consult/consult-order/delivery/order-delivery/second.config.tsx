@@ -1,7 +1,7 @@
 import { downloadFileFromUrl } from '@/utils/common'
 import { IFormConfigItem, IListConfigListItem } from './interface'
 import FileShow from '@/components/file-show'
-import { TableColumnType } from 'antd'
+import { TableColumnType } from '@shared/deps/antd'
 import HistoryOrderTable from '../create/components/history-order-table'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from '../create/config'
 

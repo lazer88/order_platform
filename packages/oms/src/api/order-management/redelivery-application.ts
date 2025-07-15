@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { ORDER_API, get, post, put } from '../request'
 
 const getApplicationPage = (data: object) =>

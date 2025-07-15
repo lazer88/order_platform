@@ -1,6 +1,6 @@
 import { getBtnJurisdiction } from '@/utils/common'
-import { Tabs } from 'antd'
-import React, { useEffect, useState } from 'react'
+import { Tabs } from '@shared/deps/antd'
+import React, { useEffect, useState } from '@shared/deps/react'
 import OrderDelivery from './delivery'
 import ReactBus from '@/utils/react-bus'
 import { useLocation, useSearchParams } from 'react-router-dom'

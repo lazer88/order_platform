@@ -1,9 +1,9 @@
 import FormRender, { FormInstance, Schema, WidgetProps } from "@/components/form-render"
 import modules from '../const.module.scss'
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
-import { Button, Space, Tooltip, message } from "antd"
-import { SetState } from "ahooks/lib/useSetState"
+import { Button, Space, Tooltip, message } from '@shared/deps/antd'
+import { SetState } from '@shared/deps/ahooks'
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { drawerStateType, modalDataType } from "../interface"
 import { AContext } from "@/components/approval"
@@ -12,12 +12,12 @@ import { ModalTypeEnum, getOrderStatusColor } from "../const"
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import { getDictInfo, showStringByLength } from "@/utils"
 import OperateModal from "../operate-modal"
-import { useMemoizedFn, useSetState } from 'ahooks'
-import dayjs from "dayjs"
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
 import { getStatusColor } from "./const"
 import { completeTask, getTaskListPage } from "@/api/finance/price-apply"
 import { getUserTaskState } from "@/api/approval"
-import _ from "lodash"
+import _ from '@shared/deps/lodash'
 
 interface props {
     onUpdateConfig: SetState<Partial<PContextProps>>

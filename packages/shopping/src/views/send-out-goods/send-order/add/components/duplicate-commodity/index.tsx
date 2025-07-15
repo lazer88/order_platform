@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, Table } from 'antd'
+import { Alert, Button, Modal, Table } from '@shared/deps/antd'
 import { ICommodityTableItem } from '../../interface'
 
 interface IProps {
@@ -35,7 +35,7 @@ const Index: React.FC<IProps> = ({ failData, open, onClose }) => {
 				type="error"
 				style={{ marginBottom: '16px' }}
 			/>
-			<Table columns={columns} dataSource={failData} pagination={false} />
+			<Table columns={columns} dataSource={failData} pagination={false} scroll={{ y: 350 }} />
 		</Modal>
 	)
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import { useLocation, Location } from 'react-router-dom'
 import OrderDeliveryInfoCommercialReceive from './order-delivery-info-commercial-receive'
 import OrderDeliveryInfoDomesticShipUpdate from '@/views/send-out-goods/redelivery-application/approval'

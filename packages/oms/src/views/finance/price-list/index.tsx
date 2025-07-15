@@ -1,5 +1,5 @@
-import React, { createContext, useEffect, useState } from 'react'
-import { Tabs } from 'antd'
+import React, { createContext, useEffect, useState } from '@shared/deps/react'
+import { Tabs } from '@shared/deps/antd'
 import BascPrice from './basc-price'
 import AuthWrapper from '@/components/auth-wrapper'
 import NoPer from '@/components/no-permission'

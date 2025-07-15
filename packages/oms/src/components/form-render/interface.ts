@@ -1,6 +1,6 @@
-import { Ref, RefObject } from 'react'
-import type { ColProps, TooltipProps } from 'antd'
-import type { FRProps as DFRP, RuleItem, FormInstance } from 'form-render'
+import { Ref, RefObject } from '@shared/deps/react'
+import type { ColProps, TooltipProps } from '@shared/deps/antd'
+import type { FRProps as DFRP, RuleItem, FormInstance } from '@shared/deps/form-render'
 export type SchemaType =
 	| 'string'
 	| 'object'

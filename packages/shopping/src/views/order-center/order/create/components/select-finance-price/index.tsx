@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 // import { TFinancePriceOpen, TProduct, TState, productColumns } from '../../config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import { getFinancePriceApplication, getPriceListForOrder } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'
@@ -9,7 +9,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import modules from './index.module.scss'
 import { TFinancePriceOpen, TProduct, TState } from '../../interface'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 type props = {
 	financePriceOpen: TFinancePriceOpen
 	setFinancePriceOpen: any

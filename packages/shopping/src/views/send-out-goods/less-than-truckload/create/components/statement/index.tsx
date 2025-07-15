@@ -1,8 +1,8 @@
 import { getLessThanCarloadStatement } from '@/api/send-out-goods/less-than-truckload'
 import Template from '@/components/template'
-import { useSetState } from 'ahooks'
-import { Modal, ModalProps, Spin, Typography } from 'antd'
-import React, { useEffect } from 'react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Modal, ModalProps, Spin, Typography } from '@shared/deps/antd'
+import React, { useEffect } from '@shared/deps/react'
 
 interface FCP extends ModalProps {}
 

@@ -1,3 +1,6 @@
+import { DictItemProps } from "@/utils/dict.handler"
+import { DictConfigProps, DictProps } from "@/utils/dict.handler/interface"
+
 // 价格申请 PA
 interface PAItem {
 	orderCode: string
@@ -297,4 +300,74 @@ export interface excelRoundType {
 	roundSelectType: number | undefined
 	roundNumber: number | undefined
 }
-export type { PAUMIProps, PAUMfailState, PAUMstates }
+
+interface selectModalType {
+	visible: boolean
+	type: number
+	id: number
+	productionCodeId: number
+	key: string
+	commodityKeyList?: { [key: string]: number | string }[]
+	keyList?: string[]
+
+}
+
+interface orderCommodityModalType {
+	id: number,
+	visible: boolean,
+	loading: boolean
+}
+interface modalType {
+	chooseVisible: boolean
+	selectModal: selectModalType
+	orderCommodityModal: orderCommodityModalType
+	operateModal: modalDataType
+}
+interface querySelectType {
+	showQuery: boolean,
+	rowList: PAItem[],
+	params?: Record<string, string>
+}
+
+interface chosenDataType {
+	label: string,
+	value: number,
+	correspondingBusinessDeptName: string,
+	correspondingBusinessDept: number
+}
+
+interface statusDataType {
+	supplier: number,
+	productType: string,
+	sceneType: number,
+	querySelect: querySelectType
+	chosenData: chosenDataType
+}
+
+
+interface conditionDataSourceType {
+	id: string,
+	termType: string | undefined
+	ratio: string | undefined
+	settlementMethod: string | undefined
+}
+interface conditionType {
+	conditionDataSource: conditionDataSourceType[]
+	termOptions: { value: string, disabled: boolean }[]
+	termSelect: Record<string,string>
+	setTlementOptions: []
+}
+
+export type {
+	PAUMIProps,
+	PAUMfailState,
+	PAUMstates,
+	statusDataType,
+	querySelectType,
+	chosenDataType,
+	modalType,
+	selectModalType,
+	orderCommodityModalType,
+	conditionDataSourceType,
+	conditionType,
+}

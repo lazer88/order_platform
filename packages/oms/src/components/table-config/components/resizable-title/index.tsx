@@ -1,9 +1,9 @@
-import { useSize } from 'ahooks'
-import { FC, memo, useContext, useMemo, useRef, useState } from 'react'
+import { useSize } from '@shared/deps/ahooks'
+import { FC, memo, useContext, useMemo, useRef, useState } from '@shared/deps/react'
 import { Resizable, ResizeCallbackData } from 'react-resizable'
 import { TableContext } from '../..'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import 'react-resizable/css/styles.css'
 
 interface FCP {

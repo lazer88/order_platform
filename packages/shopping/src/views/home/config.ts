@@ -1,4 +1,4 @@
-import { TabsProps } from 'antd'
+import { TabsProps } from '@shared/deps/antd'
 import { SingleValueType } from 'rc-cascader/lib/Cascader'
 
 interface StateProps {

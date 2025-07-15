@@ -1,7 +1,7 @@
-import { ChangeEvent, useEffect } from 'react'
-import { useSetState } from 'ahooks'
-import { Input, Select, Space } from 'antd'
-import { FormInstance, Schema } from 'form-render'
+import { ChangeEvent, useEffect } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Input, Select, Space } from '@shared/deps/antd'
+import { FormInstance, Schema } from '@shared/deps/form-render'
 import { REG_EXP } from '@/const'
 
 type props = {

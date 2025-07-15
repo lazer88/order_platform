@@ -124,16 +124,16 @@ body {
 					}
 				}
 			}
-			&:has(table[style*='width']) {
-				.ant-table-body,
-				.ant-table-tbody {
-					tr:last-child {
-						td {
-							border-bottom-width: 1px;
-						}
-					}
-				}
-			}
+			// &:has(table[style*='width']) {
+			// 	.ant-table-body,
+			// 	.ant-table-tbody {
+			// 		tr:last-child {
+			// 			td {
+			// 				border-bottom-width: 1px;
+			// 			}
+			// 		}
+			// 	}
+			// }
 		}
 		// .ant-table-thead > tr > th,
 		// .ant-table-tbody > tr > td,

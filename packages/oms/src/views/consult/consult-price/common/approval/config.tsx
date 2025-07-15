@@ -1,9 +1,9 @@
-import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from "antd"
+import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from '@shared/deps/antd'
 import SearchCode from "./components/search-code"
-import dayjs from 'dayjs'
-import { debounce } from "lodash"
+import dayjs from '@shared/deps/dayjs'
+import { debounce } from '@shared/deps/lodash'
 import Template from "@/components/template"
-import Decimal from "decimal.js"
+import { Decimal } from "@shared/deps"
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,
@@ -258,7 +258,7 @@ export const approveConsultColumn = (params: any) => {
                                                         {item.widget || (
                                                             <InputNumber
                                                                 style={{ width: '150px' }}
-                                                                min={0.11}
+                                                                min={0.01}
                                                                 placeholder="请输入"
                                                                 max={99999999.99}
                                                                 precision={2}

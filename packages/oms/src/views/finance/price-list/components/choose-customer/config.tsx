@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ICustomerTable } from './interface'
 
 export const searchSchema: Schema = {

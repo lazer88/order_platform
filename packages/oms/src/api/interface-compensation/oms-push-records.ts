@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { ORDER_API, post, put } from '../request'
 
 const getTableInfo = (data: object) => post(`${ORDER_API}/orderInterfaceCompensation/page`, { data })

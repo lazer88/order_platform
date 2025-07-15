@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, message } from 'antd'
-import { FC, useRef } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, message } from '@shared/deps/antd'
+import { FC, useRef } from '@shared/deps/react'
 import { CONFIRM_PAYMENT_STATEMENT_PERMISSION, TabState, searchSchema, tabColumns } from './config'
 import { PlusOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
@@ -61,7 +61,7 @@ const ConfirmPaymentStatement: FC = () => {
 
 	return (
 		<>
-			<div className={Style['index']}>
+			<div className={Style['index']} style={{ height: '100%' }}>
 				<TabTable
 					tableId="statement"
 					ref={tableForm}

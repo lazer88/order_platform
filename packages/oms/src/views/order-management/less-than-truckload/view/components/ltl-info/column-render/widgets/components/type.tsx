@@ -1,5 +1,5 @@
-import React from 'react'
-import { Form, Select } from 'antd'
+import React from '@shared/deps/react'
+import { Form, Select } from '@shared/deps/antd'
 import { map } from '../../../../../config'
 
 const Index: React.FC<{ index: number; dataIndex: string; logisticsCompany: string }> = props => {

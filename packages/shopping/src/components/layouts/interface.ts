@@ -1,5 +1,5 @@
 import { RouterContextProps } from '@/router/interface'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 
 interface FCP {
 	path: string

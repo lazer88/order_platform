@@ -1,6 +1,6 @@
 import { CounterState } from '@/store/features/counter'
-import { message } from 'antd'
-import React, { useEffect } from 'react'
+import { message } from '@shared/deps/antd'
+import React, { useEffect } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 

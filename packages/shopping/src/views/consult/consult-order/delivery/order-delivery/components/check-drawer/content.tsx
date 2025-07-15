@@ -1,4 +1,4 @@
-import { FC, useEffect, useMemo, useState } from 'react'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import {
 	CONSULT_ORDER_TEMPLATE_TYPE,
 	CONSULT_SOURCE_TYPE,
@@ -15,12 +15,12 @@ import {
 import TitleBar from '@/components/title-bar'
 import Description from '../description'
 import Style from './index.module.scss'
-import { Spin, Table } from 'antd'
+import { Spin, Table } from '@shared/deps/antd'
 
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord } from '@/api/consult/order-fob'
 import { IConsultFobListItem, IConsultOrderDeliveryDetail } from '@/interface/consult-order'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getProjectInfoByParam } from '@/api/finance/price-apply'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import { getWaterMachineUsageEnv, handleReceiveDeliveryConsultData } from '../../../create/util'

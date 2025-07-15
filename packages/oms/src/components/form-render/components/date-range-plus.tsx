@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
-import { DatePicker, message } from 'antd'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
-import { useDebounceFn } from 'ahooks'
-import type { DatePickerProps } from 'antd'
+import React, { useState } from '@shared/deps/react'
+import { DatePicker, message, RangePickerProps } from '@shared/deps/antd'
+import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
+import { useDebounceFn } from '@shared/deps/ahooks'
+import type { DatePickerProps } from '@shared/deps/antd'
 interface FCP extends Omit<RangePickerProps, 'value' | 'onChange'> {
 	value?: [number, number]
 	cycle: number
@@ -64,7 +63,7 @@ const Index: React.FC<FCP> = props => {
 	const [initDates, setInitDates] = useState<[number, number] | undefined>(void 0)
 	const [dates, setDates] = useState<RangeValue>(null)
 	const [firstOpen, setFirstOpen] = useState<'start' | 'end' | undefined>()
-    
+
 	const disabledDate: DatePickerProps['disabledDate'] = (current: Dayjs, { from }) => {
 		let d: any = dates ?? []
 		if (!dates) {

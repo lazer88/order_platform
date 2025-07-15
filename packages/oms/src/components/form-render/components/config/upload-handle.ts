@@ -1,4 +1,4 @@
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { upload } from '@/api/request'
 import { FormInstance } from '../../index'
 

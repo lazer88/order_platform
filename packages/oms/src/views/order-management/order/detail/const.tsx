@@ -1,8 +1,8 @@
 import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { Typography, Space, Tag, Popover } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { ReactNode } from 'react'
+import { Typography, Space, Tag, Popover } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',

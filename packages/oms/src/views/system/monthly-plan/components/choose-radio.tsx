@@ -1,5 +1,5 @@
-import { Space, Radio, RadioChangeEvent, Tooltip } from 'antd'
-import { FormInstance } from 'form-render'
+import { Space, Radio, RadioChangeEvent, Tooltip } from '@shared/deps/antd'
+import { FormInstance } from '@shared/deps/form-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 
 interface Props {

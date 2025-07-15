@@ -1,10 +1,10 @@
-import { Form, Input, message, Tree } from 'antd'
-import type { DirectoryTreeProps, TreeProps } from 'antd/es/tree'
+import { Form, Input, message, Tree } from '@shared/deps/antd'
+import type { DirectoryTreeProps, TreeProps } from '@shared/deps/antd'
 import CompDrawer from '@/components/drawer'
 import { SearchOutlined } from '@ant-design/icons'
-import React, { RefObject, useEffect, useMemo, useState } from 'react'
+import React, { RefObject, useEffect, useMemo, useState } from '@shared/deps/react'
 import themeConfigToken from '@/const/theme-config-token'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 
 interface IPeoples {
 	nickname?: string

@@ -1,14 +1,14 @@
-import React, { useRef, useState } from 'react'
-import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from 'antd'
+import React, { useRef, useState } from '@shared/deps/react'
+import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import Uploads from './uploads'
 import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {

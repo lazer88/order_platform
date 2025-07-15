@@ -1,4 +1,4 @@
-import { useEffect, useContext, useState, useRef, useMemo } from 'react'
+import { useEffect, useContext, useState, useRef, useMemo } from '@shared/deps/react'
 // import { AContext } from '@/components/approval'
 import { AContext } from '@/views/consult/components/approval'
 import TitleBar from "@/components/title-bar"
@@ -6,11 +6,11 @@ import modules from './index.module.scss'
 import useCategoryOptions, { answerColumns, consultColumns, opptyColumns, productColumns, replySchema } from './config'
 import { ObjectMapStructure, getDictInfo } from "@/utils/dict.handler"
 // import { FormDetail } from "@/views/order-management/order/approve/const"
-import useSetState, { SetState } from 'ahooks/lib/useSetState'
-import dayjs from 'dayjs'
+import  {useSetState, SetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
-import { Button, Space, message } from 'antd'
+import { Button, Space, message } from '@shared/deps/antd'
 import { viewTechnologicalConsult, checkTechnologicalConsult, getOpptyInfoById, getProjectInfoByParam, receiveOrder, consultApprove, assignReceiverOrder } from '@/api/consult/technical'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { MyDrawerProps } from '../..'
@@ -236,6 +236,12 @@ export default function index(props: Partial<PContextProps>) {
                             </Button>
                         </Space>
                     ),
+                    okButtonProps: void 0,
+                    cancelButtonProps: void 0
+                })
+            } else if (showType === 'check' || showType === 'see') {
+                onUpdateConfig({
+                    footer: <></>,
                     okButtonProps: void 0,
                     cancelButtonProps: void 0
                 })

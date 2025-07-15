@@ -1,6 +1,6 @@
 import ConfirmModal from "@/components/confirm-modal"
-import { SetState } from "ahooks/lib/useSetState"
-import { Button } from "antd"
+import { SetState } from '@shared/deps/ahooks'
+import { Button } from '@shared/deps/antd'
 
 type IBindValue = {
     open: boolean

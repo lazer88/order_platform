@@ -1,17 +1,16 @@
 import HeaderForm from '@/components/header-form'
-import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Tooltip, Typography } from 'antd'
-import { useResetState, useSetState } from 'ahooks'
-import { getCommodityListByConsultCode, getCommodityListByInquiryId, getOrderConsultDetail } from '@/api/consult/price'
-import { useEffect, useState } from 'react'
+import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Tooltip, Typography } from '@shared/deps/antd'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import type { TableColumnsType } from 'antd'
+import type { TableColumnsType } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { querySchema, StatusColorConfig, viewConsultColumn } from './config'
-import OpptyInfo from '../../components/oppty-info'
+import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
+import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import OperationFactory from '../../operationFactory'
 
 interface state {
@@ -30,7 +29,7 @@ interface ExpandedDataType {
 }
 
 const dict = await getDictInfo(
-    'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
+    'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
     false,
     ObjectMapStructure
 )
@@ -40,7 +39,7 @@ interface PriceDetail extends PriceConsultDetailHeader {
 export default () => {
     const searchParams = new URLSearchParams(location.search)
     const { state }: any = useLocation()
-    const { tabName} = state
+    const tabName = state?.tabName
     const navigate = useNavigate()
     const [data, setData] = useState<PriceDetail>()
     const [commodityList, setCommodityList] = useState<PriceConsultCommodityItem[]>()
@@ -88,7 +87,7 @@ export default () => {
     const getConsultInfo = async (id: number) => {
         const res = await typeApis.getOrderConsultDetail({ id:state.id, status: state.status })
         const commodityList = await getCommodityList(state?.type, res.data)
-        setData({ ...res.data, commodityList })
+        setData({ ...res.data, attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.id}],commodityList })
     }
     const getCommodityList = async (type: string, data: PriceConsultDetailHeader) => {
         let res: any = {}
@@ -177,7 +176,7 @@ export default () => {
                 ) : (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Space size={16}>
-                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode}</b>
+                            <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode || data?.priceWbmItemCode}</b>
                             <Tag  color={StatusColorConfig[data?.status || 0]}>
                                 {dict['consult_order_price_status']?.[data?.status as number]}
                             </Tag>
@@ -216,7 +215,7 @@ export default () => {
                 onChange={onChange}
                 items={[
                     {
-                        label: `询价商品`,
+                        label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
                         key: '1',
                         children: (
                             <>
@@ -239,7 +238,7 @@ export default () => {
                                         setTabs: setTabs
                                     })}
                                     dataSource={commodityList}
-                                    scroll={{ x: 1500 }}
+                                    scroll={{ x: tabName=='uncoded'? 3800: 1200 }}
                                     rowKey="id"
                                     pagination={false}
                                     expandable={{
@@ -257,10 +256,27 @@ export default () => {
                                 {
                                     label: `项目信息`,
                                     key: '2',
-                                    children: <OpptyInfo data={data} dict={dict} />
+                                    children: <OpptyInfo data={data.projectInfo} dict={dict} />
                                 }
                           ]
-                        : [])
+                        : []),
+                        ...tabName=='uncoded'?[{
+                            label: `咨询信息`,
+                            key: '3',
+                            children: <>
+                                        <Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D', fontWeight: 500}}>
+                                            {!!data &&
+                                                ConsultInfo.map((i, index) => {
+                                                    const obj:any = (data as { [key: string]: any })?.[i.key]
+                                                    return (
+                                                        <Descriptions.Item key={i.key+index} label={i.label}>
+                                                            {i.render ? i.render(obj, data, dict) :obj || '--'}
+                                                        </Descriptions.Item>
+                                                    )
+                                                })}
+                                        </Descriptions>
+                                    </>
+                        }]: []
                 ]}
             />
         </>

@@ -1,13 +1,12 @@
-import { Form, Input, Select, Space, Switch, Tooltip, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Form, Input, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
-import _, { isBoolean, isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 import modules from './const.module.scss'
 import { DataType, excelRoundType, Item, TabColumnsProps, todoTaskType } from './interface'
-import { ColumnsType } from 'antd/lib/table'
-import { MenuItemType } from 'antd/lib/menu/interface'
+import { ColumnsType, MenuItemType } from '@shared/deps/antd'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
 import { getSystemToken } from '@/api/login'
 import { DownloadOutlined } from '@ant-design/icons'
@@ -1234,7 +1233,7 @@ const getCol = ({
 			width: 100,
 			dataIndex: 'isCustomizable',
 			render: (text: boolean, record: any) => {
-				const showCustomize = isBoolean(record?.isCustomizable) || isBoolean(record?.customization) || isBoolean(record?.isCustomize) || isNumber(record?.isCustomize)
+				const showCustomize = _.isBoolean(record?.isCustomizable) || _.isBoolean(record?.customization) || _.isBoolean(record?.isCustomize) || _.isNumber(record?.isCustomize)
 				const customize = record?.isCustomizable || record?.customization || record?.isCustomize
 				return showCustomize ? customize ? '定制' : '非定制' : '--'
 			}
@@ -1448,40 +1447,8 @@ const getCol = ({
 			width: 145,
 			dataIndex: 'adjustPrice',
 			align: `${(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId) ? 'center' : 'right'}`,
-			render: (text: string, record: Item) =>
-				(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId) ? (
-					<Form.Item
-						name={[record.key, 'adjustPrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入调整单价'
-							},
-							{
-								validator: async (rule, value) => {
-									const price = detail?.nature === 1 ? record.formalFactoryPrice ?? 0 : record.estimateFactoryPrice ?? 0
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									} if (value && detail?.specialApproval !== true && detail?.sceneType === 5 && Number(value) < Number(price)) {
-										throw new Error('不能小于出厂价')
-									} else {
-										changeValues('adjustPrice', value, record)
-									}
-								}
-							}
-						]}
-						getValueFromEvent={(e: any) => {
-							return e.target.value.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0].replace(/^0\d/g, '')
-						}}
-					>
-						<Input placeholder="请输入" onBlur={i => {
-							inputOnBlur('adjustPrice', i, record)
-						}} />
-					</Form.Item>
-				) : (
-					<span >{text ? `${text}` : '--'}</span>
-				)
+			editTable: (todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId),
+			render: (text: string, record: Item) => text ? `${text}` : '--'
 		},
 		col_17: { // 调整总额(元
 			title: '调整总额(元)',
@@ -1527,40 +1494,8 @@ const getCol = ({
 			width: 145,
 			align: 'center',
 			dataIndex: 'estimatedPrice',
-			render: (text: string, record: Item) =>
-				(todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? (
-					<Form.Item
-						name={[record.key, 'estimatedPrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入预估单价'
-							},
-							{
-								validator: async (rule, value) => {
-									const price = detail?.nature === 1 ? record.formalFactoryPrice ?? 0 : record.estimateFactoryPrice ?? 0
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									} if (value && detail?.specialApproval !== true && detail?.sceneType === 5 && Number(value) < Number(price)) {
-										throw new Error('不能小于出厂价')
-									} else {
-										changeValues('estimatedPrice', value, record)
-									}
-								}
-							}
-						]}
-						getValueFromEvent={(e: any) => {
-							return e.target.value.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0].replace(/^0\d/g, '')
-						}}
-					>
-						<Input placeholder="请输入" onBlur={i => {
-							inputOnBlur('estimatedPrice', i, record)
-						}} />
-					</Form.Item>
-				) : (
-					<span >{text ? `${text}` : '--'}</span>
-				)
+			editTable: (todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
+			render: (text: string, record: Item) => text ? `${text}` : '--'
 		},
 		col_20: { // 预估总额
 			title: '预估总额(元)',
@@ -1644,34 +1579,8 @@ const getCol = ({
 				title: '相近机型型号',
 				width: 160,
 				dataIndex: 'similarModel',
-				render: (text: string, record: any) =>
-					['approve'].includes(state?.type) &&
-						detail?.nature === 1 &&
-						todoTask?.editableFieldTags?.includes('similarModel') ? (
-						<Form.Item
-							name={[record.key, 'similarModel']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									validator: async (rule, value) => {
-										const reg =
-											/[^a-z0-9A-Z\u4e00-\u9fa5',.():;"![\]{}<>=?$，。《》【】（）：；…“”、？！‘’=~@#^+_－¥%&*|/￥——ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ\- ]/g
-										if (value && !/^[^\s]+(\s+[^\s]+)*$/.test(value)) {
-											return Promise.reject('前后不能有空格')
-										} else if (reg.test(value)) {
-											return Promise.reject('请输入中英文、数字、标点符号、特殊符号、罗马数字')
-										} else {
-											changeValues('similarModel', value, record)
-										}
-									}
-								}
-							]}
-						>
-							<Input maxLength={100} placeholder="请输入" />
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>{text ?? '--'}</OverLine>
-					)
+				editTable: ['approve'].includes(state?.type) && detail?.nature === 1 && todoTask?.editableFieldTags?.includes('similarModel'),
+				render: (text: string, record: any) => text ?? '--'
 			}
 		],
 		col_25: [
@@ -1680,31 +1589,8 @@ const getCol = ({
 				title: '相近机型编码',
 				width: 160,
 				dataIndex: 'similarCode',
-				render: (text: string, record: any) =>
-					['approve'].includes(state?.type) &&
-						detail?.nature === 1 &&
-						todoTask?.editableFieldTags?.includes('similarCode') ? (
-						<Form.Item
-							name={[record.key, 'similarCode']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									validator: async (rule, value) => {
-										const reg = /[^a-z0-9A-Z]/g
-										if (value && reg.test(value)) {
-											return Promise.reject('请输入英文、数字')
-										} else {
-											changeValues('similarCode', value, record)
-										}
-									}
-								}
-							]}
-						>
-							<Input maxLength={100} placeholder="请输入" />
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>{text ?? '--'}</OverLine>
-					)
+				editTable: ['approve'].includes(state?.type) && detail?.nature === 1 && todoTask?.editableFieldTags?.includes('similarCode'),
+				render: (text: string, record: any) => text ?? '--'
 			}
 		],
 		col_26: [
@@ -1725,31 +1611,8 @@ const getCol = ({
 				width: 152,
 				dataIndex: 'declarationType',
 				align: `${todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? 'center' : 'left'}`,
-				render: (text: string, record: Item) =>
-					todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? (
-						<Form.Item
-							name={[record.key, 'declarationType']}
-							style={{ margin: 0, maxWidth: 120, textAlign: 'start' }}
-							rules={[
-								{
-									required: true,
-									message: '请选择申报类型'
-								}
-							]}
-						>
-							<Select
-								placeholder="请选择"
-								options={dict?.map.finance_price_application_declaration_type}
-								onChange={value => {
-									changeValues('declarationType', value, record)
-								}}
-							/>
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>
-							{text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'}
-						</OverLine>
-					)
+				editTable: (todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId),
+				render: (text: string, record: Item) => text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
 			}
 		],
 		col_27: [
@@ -1759,24 +1622,8 @@ const getCol = ({
 				width: 152,
 				dataIndex: 'resourceCategory',
 				align: `${todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? 'center' : 'left'}`,
-				render: (text: string, record: Item) =>
-					todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? (
-						<Form.Item
-							name={[record.key, 'resourceCategory']}
-							style={{ margin: 0, maxWidth: 120, textAlign: 'start' }}>
-							<Select
-								placeholder="请选择"
-								options={dict?.map.finance_price_application_resource_category}
-								onChange={value => {
-									changeValues('resourceCategory', value, record)
-								}}
-							/>
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>
-							{text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'}
-						</OverLine>
-					)
+				editTable: (todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId),
+				render: (text: string, record: Item) => text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
 			}
 		],
 		col_28: {
@@ -2022,21 +1869,8 @@ const getCol = ({
 			width: 160,
 			dataIndex: 'fixedUnitPrice',
 			align: `${todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? 'center' : 'right'}`,
-			render: (text: string, record: any) => todoTask?.editableFieldTags?.includes('fixedUnitPrice') ?
-				<Form.Item
-					name={[record.key, 'adjustPrice']}
-					style={{ margin: 0 }}
-					rules={
-						[
-							{
-								required: true,
-								message: '请输入定价单价'
-							},
-						]
-					}
-				>
-					<Input placeholder='请输入' disabled />
-				</Form.Item> : record.fixedUnitPrice ? record.fixedUnitPrice?.toString() : '--'
+			editTable: todoTask?.editableFieldTags?.includes('fixedUnitPrice'),
+			render: (text: string, record: any) => record.fixedUnitPrice ? record.fixedUnitPrice : '--'
 		},
 		col_41: [ // 定价差价(元)(相比申请单价)
 			{
@@ -2191,42 +2025,8 @@ const getCol = ({
 			width: 145,
 			dataIndex: 'purchasePrice',
 			align: `${todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? 'center' : 'right'}`,
-			render: (text: string, record: any) =>
-				todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? (
-					<Form.Item
-						name={[record.key, 'purchasePrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入采购价'
-							},
-							{
-								validator: async (rule, value) => {
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									}
-									changeValues('purchasePrice', value, record, { [detail?.nature === 1 ? 'formalPurchasePrice' : 'estimatePurchasePrice']: value })
-								}
-							}
-						]}
-						getValueFromEvent={e => {
-							return e.target.value
-								.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0]
-								.replace(/^0\d/g, '')
-						}}
-					>
-						<Input
-							maxLength={11}
-							placeholder="请输入"
-							onBlur={i => {
-								inputOnBlur('purchasePrice', i, record, { [detail?.nature === 1 ? 'formalPurchasePrice' : 'estimatePurchasePrice']: i?.target?.value ?? '' })
-							}}
-						/>
-					</Form.Item>
-				) : (
-					<div style={{ textAlign: 'end' }}>{text ? `${text}` : '--'}</div>
-				)
+			editTable: (todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId),
+			render: (text: string, record: any) => text ? `${text}` : '--'
 		},
 		col_50: {
 			// 采购差价(元)(相比初始采购价)
@@ -2356,7 +2156,7 @@ export const getTabColumns = ({
 		// 询价单号
 		...([5].includes(sType) ? [col.col_28] : col.col_0),
 		// 评审单号、机组型号、设备编号
-		...([5].includes(sType) ? col.col_53 : col.col_0),
+		...(['approve'].includes(state?.type) && [5].includes(sType) ? col.col_53 : col.col_0),
 		// 使用政策-政策单价
 		...([2, 3].includes(sType) ? col.col_7 : col.col_0)
 	]
@@ -2991,58 +2791,4 @@ export const getAdjustRowPrice = (
 			[type]: val.selectValue ? val.selectValue : type === 'declarationType' ? row.declarationType : row.resourceCategory
 		}
 	}
-}
-
-// 导出价格清单列表
-export const exportFlie = (selectedRows: Item[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {
-	const TableHead: Record<string, string> = {
-		z: '序号',
-		a: '商品型号',
-		b: '商品编码',
-		c: '评审单号',
-		d: '机组型号',
-		e: '设备编号',
-		f: '单位',
-		g: '是否标品',
-		h: '询价单号',
-		i: '申请数量',
-	}
-	todoTask.visibleFieldTags?.includes('purchasePrice') ? TableHead.j = '采购价(元)' : null;
-	todoTask.visibleFieldTags?.includes('applicationUnitPrice') ? TableHead.k = '申请单价(元)' : null;
-	todoTask.visibleFieldTags?.includes('adjustPrice') ? TableHead.l = '调整单价(元)' : null;
-	const lists: Record<string, string | number>[] = []
-	selectedRows?.map((i, index: number) => {
-		const list: Record<string, string | number> = {
-			z: index + 1,
-			a: i.commodityModel ?? '',
-			b: i.commodityCode ?? '',
-			c: i.reviewNum ?? '',
-			d: i.unitModel ?? '',
-			e: i.deviceNum ?? '',
-			f: i.unit ?? '',
-			g: i.attribute ? dict?.commodity_attribute[i.attribute] : '',
-			h: i.consultCode ?? '',
-			i: i.applicationQuantity,
-		}
-		todoTask.visibleFieldTags?.includes('purchasePrice') ? list.j = i.purchasePrice : null;
-		todoTask.visibleFieldTags?.includes('applicationUnitPrice') ? list.k = i.applicationUnitPrice : null;
-		todoTask.visibleFieldTags?.includes('adjustPrice') ? list.l = i.adjustPrice : null;
-		lists.push(list)
-	})
-	const href = [
-		TableHead,
-		...lists
-	].map((obj: Record<string, string | number>) => {
-		// 表头->整表
-		return Object.values(obj).join('\t') // tab键
-	}).join('\n') // 换行
-	const a = document.createElement('a') // 创建a标签
-	a.href = URL.createObjectURL(new Blob([href])) // 生成文件流
-	a.setAttribute('download', `【${detail.priceCode}】【二类商品】价格申请单-导出采购价-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`) // 文件名
-	document.body.appendChild(a) // 挂载
-	a.click()
-	a.remove()
-	return new Promise<void>(resolve => {
-		resolve()
-	})
 }

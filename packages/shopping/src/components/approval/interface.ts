@@ -1,8 +1,8 @@
-import { ReactNode, Ref, RefObject } from 'react'
+import { ReactNode, Ref, RefObject } from '@shared/deps/react'
 import { Location } from 'react-router-dom'
-import { SetState } from 'ahooks/es/useSetState'
-import { ButtonProps as DefaultButtonProps } from 'antd/es/button'
-import { FormInstance } from 'form-render'
+import { SetState } from '@shared/deps/ahooks'
+import { ButtonProps as DefaultButtonProps } from '@shared/deps/antd'
+import { FormInstance } from '@shared/deps/form-render'
 import { AsyncEffectConfig } from './components/template/interface'
 import { IResponseData } from '@/interface/api'
 

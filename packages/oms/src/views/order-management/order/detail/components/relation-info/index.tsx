@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useSetState } from 'ahooks'
+import { useEffect, useState } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
 import { getOrderLinkOppty, getSecondOrderLinkOppty } from '@/api/order-management/order/order-detail'
 import NoData from '@/components/no-data'
 import { useBoolean } from '@/hooks'
-import { Spin } from 'antd'
+import { Spin } from '@shared/deps/antd'
 import { FormDatas, relateColumns } from '@/views/approval/order-info/view/approve/const'
 import PrintModal from '@/views/approval/order-info/view/approve/print-modal'
 

@@ -1,11 +1,11 @@
 import { Columns } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { getCompanyLimitApprovalInfo, getProjectLimitApprovalInfo } from '@/api/finance/limit-application'
 import { AxiosResponse } from 'axios'
 import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { formatTime } from '@/utils'
 import { IResponseData } from '@/interface/api'
-import { Tooltip } from 'antd'
+import { Tooltip } from '@shared/deps/antd'
 
 const goodsColumn = (): ColumnsType<any> => {
 	return [

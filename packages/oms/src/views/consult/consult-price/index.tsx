@@ -1,8 +1,8 @@
-import { useDebounceFn, useSetState } from 'ahooks'
-import { Button, Dropdown, message } from 'antd'
-import { useMemo, useRef, useState , useContext} from 'react'
+import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Dropdown, message } from '@shared/deps/antd'
+import { useMemo, useRef, useState , useContext} from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
 import { IConsultTableItem } from '@/interface/price-consult'
 import { chooseSchema, columnsList, consultPriceTabs, getExportName } from './config'
@@ -105,7 +105,7 @@ export default () => {
 		(key, type) => {
             try {
                 setExportLoading({ [key]: true })
-                const index = key === 'device' ? 0 : 1
+                const index = key === 'device' ? 0 : key === 'coded' ?1:2
                 const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
                 const { applicationTime, page, size, ...rest } = getParams?.() || {}
                 const [timeStart, timeEnd] = applicationTime ?? []
@@ -152,7 +152,7 @@ export default () => {
 	)
 	const navigateToApprove = (tabType: TabType , record: IConsultTableItem) => {
         navigate(`/admin/consult/consult-price/${tabType}/approval`, {
-			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType}
+			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
 		})
 	}
 	

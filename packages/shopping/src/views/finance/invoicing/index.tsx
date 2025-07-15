@@ -1,8 +1,8 @@
-import React, { useMemo, useRef } from 'react'
-import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from '@shared/deps/antd'
 import { ACTION, Columns, State } from './interface'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { pagination } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, dict, EXPORT_TYPE, properties } from './config'
@@ -17,7 +17,7 @@ import useCountDown from '@/hooks/use-count-down'
 import TableRender, { TableRefProps, Actions } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import Template from '@/components/template'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
@@ -256,7 +256,7 @@ const Index: React.FC = () => {
 	}
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties }}
@@ -377,7 +377,7 @@ const Index: React.FC = () => {
 				processInstanceId={state.progress?.id}
 				onClose={() => setState({ progress: { open: false } })}
 			/>
-		</div>
+		</>
 	)
 }
 

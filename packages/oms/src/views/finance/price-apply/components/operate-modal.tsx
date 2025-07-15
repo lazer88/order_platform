@@ -1,13 +1,13 @@
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import React, { useEffect, useState } from 'react'
-import { Button, Input, Table, Space, Select, message, InputNumber } from 'antd'
+import React, { useEffect, useState } from '@shared/deps/react'
+import { Button, Input, Table, Space, Select, message, InputNumber } from '@shared/deps/antd'
 import { menuBtnFillType, menuBtnType, ModalTypeEnum } from './const'
 import modules from './const.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from './interface'
 import { getDictInfo } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 
 const dict = await getDictInfo(
 	`finance_price_application_resource_category,finance_price_application_declaration_type`,
