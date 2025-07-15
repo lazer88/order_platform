@@ -7,7 +7,6 @@ import React, { useEffect } from 'react'
 import Template from '@/components/template'
 
 const Index: React.FC<FCP> = props => {
-	console.log(props)
 	const [state, setState] = useSetState<Partial<State>>({})
 
 	const onSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {

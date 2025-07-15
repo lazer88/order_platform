@@ -11,9 +11,7 @@ const Index: React.FC<FCP> = props => {
 	const init = useMemoizedFn(() => {
 		getPaymentAccount(1)
 			.then(({ data }) => {
-				const [first = {}] = data ?? []
-				props.onChange(first.id)
-				setState({ list: data, selectedRowKeys: [first.id] })
+				setState({ list: data })
 			})
 			.finally(() => {
 				setState({ loading: false })
