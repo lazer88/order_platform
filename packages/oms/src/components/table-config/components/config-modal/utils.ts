@@ -37,7 +37,7 @@ const getColumnsMerge = (columns: Partial<TableConfigColumns>[], formData: FormD
 	const { fixedLeftSize, fixedRightSize, tableConfigScrollX, tableConfigColumns } = formData
 	const list = columns.map((item, index) => {
 		const { id, title, code } = item
-		const { show, align, width = 70, originalWidth, items } = tableConfigColumns?.[index] ?? {}
+		const { show, align, width, originalWidth, items } = tableConfigColumns?.[index] ?? {}
 		const fixed = index < fixedLeftSize ? 'left' : index >= columns.length - fixedRightSize ? 'right' : void 0
 		return {
 			id,

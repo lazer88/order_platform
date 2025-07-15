@@ -15,6 +15,9 @@
 		padding-inline-end: 8px !important;
 	}
 	:global {
+		colgroup col{
+			min-width: 70px;
+		}
 		.ant-table-tbody-virtual {
 			.ant-table-cell {
 				display: flex;
