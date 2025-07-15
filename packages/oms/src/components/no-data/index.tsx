@@ -1,6 +1,6 @@
 import noData from '@/assets/images/icons/noData.png'
 import modules from './index.module.scss'
-import { CSSProperties } from 'react'
+import { CSSProperties } from '@shared/deps/react'
 
 interface props {
 	style?: any

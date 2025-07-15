@@ -1,11 +1,11 @@
-import React, { RefObject, forwardRef, createContext, useContext, useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { Button, Drawer } from 'antd'
+import React, { RefObject, forwardRef, createContext, useContext, useEffect, useRef } from '@shared/deps/react'
+import { ReactDOM } from '@shared/deps'
+import { Button, Drawer } from '@shared/deps/antd'
 import { CloseOutlined } from '@ant-design/icons'
 import { ButtonProps, DrawerProps, DFCP } from './interface'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './index.module.scss'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 const ContentContext = createContext<RefObject<HTMLDivElement> | null>(null)
 
@@ -102,7 +102,7 @@ Index.Item = forwardRef((props, ref) => {
 		}
 	}, [open])
 
-	return createPortal(
+	return ReactDOM.createPortal(
 		<div ref={box} className={modules.drawer_item}>
 			<div
 				className="drawer-item-mask"

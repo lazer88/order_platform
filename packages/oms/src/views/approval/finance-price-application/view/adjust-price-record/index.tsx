@@ -1,7 +1,7 @@
-import { PaginationProps, Table, TableColumnsType } from "antd"
+import { PaginationProps, Table, TableColumnsType } from '@shared/deps/antd'
 import { tabColumns, tabColumnsExpanded } from "./config"
-import { useMemoizedFn, useSetState } from "ahooks"
-import { useEffect, useState } from "react"
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useState } from '@shared/deps/react'
 import modules from '../index.module.scss'
 import { listAdjustPriceInfos } from "@/api/finance/price-apply"
 

@@ -1,15 +1,15 @@
 import DrawerView from "@/components/drawer-view"
 import TitleBar from "@/components/title-bar";
-import { Descriptions, Table } from "antd";
+import { Descriptions, Table } from '@shared/deps/antd';
 import { getShowByValue, productModelColumns, projectInfo, ProjectValue } from "../config";
 import modules from './index.module.scss'
 import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "./config";
 import { downloadFileFromUrl, getDictDetails } from "@/utils/common";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from '@shared/deps/react';
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from "@/api/consult/technical";
-import dayjs from "dayjs";
+import dayjs from '@shared/deps/dayjs';
 // import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
 import { searchTreeById } from "../cards/config";
 import { FormDetail } from "../../components/form-detail";

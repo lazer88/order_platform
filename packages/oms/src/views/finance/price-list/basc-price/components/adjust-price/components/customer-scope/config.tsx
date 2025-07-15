@@ -1,4 +1,4 @@
-import { Form, Typography } from 'antd'
+import { Form, Typography } from '@shared/deps/antd'
 import { ICustomerData } from '../../../../add/components/customer-scope/interface'
 import { showStringByLength } from '@/utils'
 import { IBasicAdjustTableItem } from '../../../../interface'

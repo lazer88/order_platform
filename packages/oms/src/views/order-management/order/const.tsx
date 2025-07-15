@@ -1,11 +1,11 @@
-import { Space } from 'antd'
-import { Schema } from 'form-render'
+import { Space } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import { CN_BOOLEAN } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { toPrice } from '@/utils'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface DataType {
 	id: number
@@ -131,12 +131,12 @@ export const getColumns = (
 		{
 			title: '序号',
 			dataIndex: 'id',
-			width: '70px',
+			width: 70,
 			render: (text: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
-			dataIndex: 'id',
+			dataIndex: 'operate',
 			render: (text: string, record: DataType) => (
 				<Space size="middle">
 					<AuthWrapper permissionId={`/${permission}order-management/${permission}order/detail`}>

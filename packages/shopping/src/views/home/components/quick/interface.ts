@@ -1,4 +1,4 @@
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { Columns, TABS_KEY } from './components/commodity-tabs/interface'
 import {
 	STANDARD_LIST_NAME,
@@ -8,7 +8,7 @@ import {
     SECOND_LIST_NAME,
     SECOND_SELECTED_ROW_KEYS_NAME
 } from './config'
-import { FormInstance } from 'antd'
+import { FormInstance } from '@shared/deps/antd'
 
 type SELECTED_ROW_KEYS_TYPE = typeof STANDARD_SELECTED_ROW_KEYS_NAME | typeof NON_STANDARD_SELECTED_ROW_KEYS_NAME | typeof SECOND_SELECTED_ROW_KEYS_NAME
 

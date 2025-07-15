@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Modal, Button, Table, Space } from 'antd'
-import { useMount, useResetState, useSetState } from 'ahooks'
+import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import { Modal, Button, Table, Space } from '@shared/deps/antd'
+import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import {
@@ -16,7 +16,7 @@ import TitleBar from '@/components/title-bar'
 import { CommodityItem, IConfirmModalData, ISspecificationItem } from '../../../interface'
 import { ModalTypeEnum } from '../../../modal-type.enum'
 import OperateModal from '../../../components/operate-modal'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import OverLine from '@/components/overLine'
 import { dict } from '../../../config'
 

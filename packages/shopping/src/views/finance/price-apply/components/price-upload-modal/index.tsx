@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Modal, Steps, Button, Row, Col, message, Popover } from 'antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Modal, Steps, Button, Row, Col, message, Popover } from '@shared/deps/antd'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
 import { downloadFileTemplate, downloadPriceFailRecord, getPriceSuccessData, getSuperiorChannelOutletsRootOrgInfo, importPriceFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useLocation } from 'react-router-dom'
@@ -189,7 +189,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					ghost
 					onClick={() => {
 						downloadFileTemplate(sceneType ? '' + sceneType : '').then(({ data }) => {
-							downloadFileFromUrl(data, `【${dict?.finance_price_application_import_scene_type?.[sceneType ?? 0]}】价格清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+							downloadFileFromUrl(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? 0]}】价格清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 						})
 					}}
 				>
@@ -299,7 +299,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 								onClick={() => {
 									downloadPriceFailRecord({ failKey: file.failKey, sceneType }).then((res: any) => {
 										const { data, headers } = res
-										downloadFileFromStream(data, `【${dict?.finance_price_application_import_scene_type?.[sceneType ?? '']}】价格清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+										downloadFileFromStream(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? '']}】价格清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 									})
 								}}>
 								<DownloadOutlined />

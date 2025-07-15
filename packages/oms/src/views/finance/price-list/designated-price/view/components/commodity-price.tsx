@@ -1,11 +1,11 @@
 import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { toPrice } from '@/utils'
-import { useResetState, useSetState } from 'ahooks'
-import { Descriptions, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { Descriptions, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 
 interface Props {

@@ -1,5 +1,5 @@
-import { useRef, useState, useImperativeHandle } from 'react'
-import { message, Typography } from 'antd'
+import { useRef, useState, useImperativeHandle } from '@shared/deps/react'
+import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
 import { monthPlanOrderImport } from '@/api/home'

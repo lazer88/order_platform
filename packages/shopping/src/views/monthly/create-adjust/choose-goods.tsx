@@ -1,15 +1,15 @@
-import { Row, Col, Space, Steps, Button, Table, Form, Input } from 'antd'
+import { Row, Col, Space, Steps, Button, Table, Form, Input } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import { deepCopy, toPrice } from '@/utils/common'
 import HeadForm from '@/components/header-form'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import NumberControl from '@/components/number-control'
 import { adjustCommodityPage, newCommodityPage } from '@/api/monthly'
-import dayjs from 'dayjs'
-import lodash, { isNull } from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import lodash, { isNull } from '@shared/deps/lodash'
 
 interface props {
 	formRef: any

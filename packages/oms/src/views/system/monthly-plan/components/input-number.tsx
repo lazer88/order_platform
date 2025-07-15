@@ -1,5 +1,5 @@
-import { InputNumber, Input, Space } from 'antd'
-import { FormInstance } from 'form-render'
+import { InputNumber, Input, Space } from '@shared/deps/antd'
+import { FormInstance } from '@shared/deps/form-render'
 interface Props {
 	addons?: {
 		dataPath: string

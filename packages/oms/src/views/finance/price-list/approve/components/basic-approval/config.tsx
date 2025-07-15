@@ -1,9 +1,9 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '../../../basc-price/interface'
 import { AlignType } from 'rc-table/lib/interface'
 import { showStringByLength } from '@/utils'
 import { ICoefficientTableData, ICustomerScopeData } from './interface'
-import { Typography } from 'antd'
+import { Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 
 export const getColumns = (headInfo: { businessClassification: number }) => {

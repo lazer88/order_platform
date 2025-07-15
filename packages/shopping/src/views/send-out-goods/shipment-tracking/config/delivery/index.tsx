@@ -2,12 +2,12 @@ import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { dict, WAREHOUSE_INFO, WAREHOUSE_INFO_MAP } from '../index'
 import { rootOrgTree } from '@/const/async-resources'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
-import { Typography } from 'antd'
-import dayjs from 'dayjs'
+import { Typography } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 
 const properties: Record<string, SchemaBase> = {
 	orderCodeLike: {
@@ -235,6 +235,27 @@ const columns: ColumnsType<Partial<Columns>> = [
 					<Link to={url} state={{ id: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
+				</Template>
+			)
+		}
+	},
+	{
+		fixed: 'left',
+		width: 180,
+		title: '月计划单号',
+		dataIndex: 'orderMonthPlanCode',
+		render: (value, record) => {
+			const { orderMonthPlanId } = record
+			return (
+				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
+						<Link
+							to="/admin/order-management/monthly/plan/detail"
+							state={{ businessKey: orderMonthPlanId }}
+						>
+							{value || '--'}
+						</Link>
+					</Template>
 				</Template>
 			)
 		}

@@ -20,7 +20,7 @@
 ### 使用示例
 
 ```tsx
-import React, { useState } from 'react'
+import React, { useState } from '@shared/deps/react'
 import { downLoadFileFromID } from '@/utils/common'
 import { opptyFileDownLoadV2 } from '@/api/opportunity/detail'
 

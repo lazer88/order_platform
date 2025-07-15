@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, PaginationProps, Table, message } from 'antd'
-import { FC, useRef, useState, useEffect, MouseEvent } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, PaginationProps, Table, message } from '@shared/deps/antd'
+import { FC, useRef, useState, useEffect, MouseEvent } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	COMPANY_CREDIT_LIMIT_PERMISSION,
@@ -125,38 +125,36 @@ const CompanyCreditLimit: FC<IProps> = ({ dict }) => {
 
 	return (
 		<>
-			<div className={Style['index']}>
-				<TableRender
-					ref={tableForm}
-					query={{ properties: searchSchema(dict) }}
-					actions={
-						<AuthWrapper permissionId={COMPANY_CREDIT_LIMIT_PERMISSION.APPLY}>
-							<div className={Style['btn-wrapper']}>
-								<Button
-									className="add-btn"
-									type="primary"
-									disabled={table.loading}
-									icon={<PlusOutlined />}
-									onClick={handleAddValue}
-								>
-									申请额度
-								</Button>
-							</div>
-						</AuthWrapper>
-					}
-					rowKey="id"
-					scroll={{ x: 2950 }}
-					columns={tabColumns(toApproval, handleEditAndSee, dict, handleUpdate)}
-					onRequest={onRequest}
-				/>
-				<ApplyDrawer
-					isCheck={modalData.isCheck}
-					id={modalData.id}
-					dict={dict}
-					open={modalVisible}
-					onClose={handleCloseDrawer}
-				/>
-			</div>
+			<TableRender
+				ref={tableForm}
+				query={{ properties: searchSchema(dict) }}
+				actions={
+					<AuthWrapper permissionId={COMPANY_CREDIT_LIMIT_PERMISSION.APPLY}>
+						<div className={Style['btn-wrapper']}>
+							<Button
+								className="add-btn"
+								type="primary"
+								disabled={table.loading}
+								icon={<PlusOutlined />}
+								onClick={handleAddValue}
+							>
+								申请额度
+							</Button>
+						</div>
+					</AuthWrapper>
+				}
+				rowKey="id"
+				scroll={{ x: 2950 }}
+				columns={tabColumns(toApproval, handleEditAndSee, dict, handleUpdate)}
+				onRequest={onRequest}
+			/>
+			<ApplyDrawer
+				isCheck={modalData.isCheck}
+				id={modalData.id}
+				dict={dict}
+				open={modalVisible}
+				onClose={handleCloseDrawer}
+			/>
 		</>
 	)
 }

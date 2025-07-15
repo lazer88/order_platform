@@ -1,9 +1,4 @@
 import React, { useMemo, useRef } from 'react'
-import { Columns as DeliveryColumns } from './config/delivery/interface'
-import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
-import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
-import * as delivery from './config/delivery'
-import * as carArrangement from './config/car-arrangement'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from 'ahooks'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
@@ -13,6 +8,11 @@ import {
 	getDownloadTrackDownProgress
 } from '@/api/send-out-goods/shipment-tracking'
 import { message } from 'antd'
+import { Columns as DeliveryColumns } from './config/delivery/interface'
+import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
+import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
+import * as delivery from './config/delivery'
+import * as carArrangement from './config/car-arrangement'
 import dayjs from 'dayjs'
 
 const Index: React.FC = () => {

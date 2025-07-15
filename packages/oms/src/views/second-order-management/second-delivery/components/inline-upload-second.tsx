@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { message, Spin, Tooltip, Tag } from 'antd'
-import { FormInstance, Schema, WidgetProps } from 'form-render'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { message, Spin, Tooltip, Tag } from '@shared/deps/antd'
+import { FormInstance, Schema, WidgetProps } from '@shared/deps/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
 // import uploadHandleSecond from './config/upload-handle-second'
 import { downloadFileFromUrl } from '@/utils'
 import Template from '@/components/template'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import uploadHandleSecond from './config/upload-handle-second'
 
 /*

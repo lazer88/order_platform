@@ -1,11 +1,11 @@
 import TitleBar from "@/components/title-bar"
-import { Descriptions, Form, Input, InputNumber, Popconfirm, Select, Table, Typography, message } from "antd"
+import { Descriptions, Form, Input, InputNumber, Popconfirm, Select, Table, Typography, message } from '@shared/deps/antd'
 import { DescripItem, consultFormConfig, dict, formLabel, getShowByValue, projectInfo, searchTreeById } from "./config"
-import { Key, ReactNode, useContext, useEffect, useRef, useState } from "react"
+import { Key, ReactNode, useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from "@/components/form-render"
 import { checkTechnologicalConsult, getCommodityCategoryTree, getOpptyProjectInfoDetail, technologyApprovalCompleteTask, viewTechnologicalConsult } from "@/api/consult/technical"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { IConsultTechnology, IProjectDetail, ITechnologyItem } from "./interface"
 
 // const keys = `oppty_project_type,oppty_project_status,oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type`

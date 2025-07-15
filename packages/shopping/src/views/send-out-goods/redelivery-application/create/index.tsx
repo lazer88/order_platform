@@ -1,12 +1,12 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { Button, Divider, message, Modal, Space, Typography } from 'antd'
+import { Button, Divider, message, Modal, Space, Typography } from '@shared/deps/antd'
 import { DELIVERY_METHOD_ENUM, DELIVERY_METHOD, schema, COMPONENT_STATUS } from './config'
 import { FCP, Locations, State } from './interface'
 import { deepOmitBy } from '@/utils'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DELIVERY_TYPE } from './components/receive-info-select/modal/config'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import { Values } from './components/order-redelivery-apply-list/interface'
@@ -22,7 +22,7 @@ import FormRender, { FormInstance, WatchProperties } from '@/components/form-ren
 import Fail from './components/fail'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const form = ref === null || typeof ref === 'function' ? useRef<FormInstance>(null) : ref

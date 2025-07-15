@@ -1,14 +1,14 @@
-import React, { useEffect, useMemo } from 'react'
-import { useMemoizedFn } from 'ahooks'
+import React, { useEffect, useMemo } from '@shared/deps/react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FCP } from './interface'
-import { Form, Row, Space, Typography } from 'antd'
+import { Form, Row, Space, Typography } from '@shared/deps/antd'
 import { space } from '@/const'
 import { Schema } from '@/components/form-render'
 import { DELIVERY_TYPE } from '../receive-info-select/modal/config'
 import { DependentContext } from './config'
 import sortProperties from 'form-render/es/models/sortProperties'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const { rootPath, fields, schema, renderCore, addItem, removeItem } = props

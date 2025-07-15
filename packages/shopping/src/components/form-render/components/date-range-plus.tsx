@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
-import { DatePicker } from 'antd'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
-import { useDebounceFn } from 'ahooks'
-import type { DatePickerProps } from 'antd'
+import React, { useState } from '@shared/deps/react'
+import { DatePicker } from '@shared/deps/antd'
+import { RangePickerProps } from '@shared/deps/antd'
+import dayjs, { Dayjs, ManipulateType } from '@shared/deps/dayjs'
+import { useDebounceFn } from '@shared/deps/ahooks'
+import type { DatePickerProps } from '@shared/deps/antd'
 
 interface FCP {
 	cycle: number // 周期

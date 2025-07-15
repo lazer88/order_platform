@@ -1,6 +1,6 @@
-import { ChangeEvent, useEffect, CSSProperties, useState } from 'react'
-import { useBoolean } from 'ahooks'
-import { Form, Input } from 'antd'
+import { ChangeEvent, useEffect, CSSProperties, useState } from '@shared/deps/react'
+import { useBoolean } from '@shared/deps/ahooks'
+import { Form, Input } from '@shared/deps/antd'
 import { CN_DEFAULT } from '@/const'
 import modules from './title-bar.module.scss'
 
@@ -11,7 +11,8 @@ type ModuleProps = {
 	placeholder?: string
 	onSearch?: (e: string) => void
 	extra?: JSX.Element
-	style?: CSSProperties
+    style?: CSSProperties
+    myChildren?: JSX.Element
 }
 
 export default (props: ModuleProps) => {
@@ -43,7 +44,8 @@ export default (props: ModuleProps) => {
 							/>
 						</Form.Item>
 					</Form>
-				</span>
+                </span>
+                <span style={{ display: !!props.myChildren ? 'block' : 'none',marginLeft: 8 }}>{props.myChildren}</span>
 			</div>
 			{props.extra ? <div className="title-right">{props.extra}</div> : null}
 		</div>

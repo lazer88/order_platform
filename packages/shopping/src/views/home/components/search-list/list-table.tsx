@@ -1,6 +1,5 @@
-import React, { useMemo, useState, useImperativeHandle, RefObject, useEffect, FC, FunctionComponent } from 'react'
-import { Link } from 'react-router-dom'
-import { Table, Form, InputNumber, Input, Typography, Button, message, Space, Select } from 'antd'
+import React, { useMemo, useState, useEffect } from '@shared/deps/react'
+import { Table, Form, InputNumber, Input, Typography, Button, message, Space } from '@shared/deps/antd'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import NumberControl from '@/components/number-control'
 import OverLine from '@/components/overLine'
@@ -11,18 +10,17 @@ import { addCartBesidesCart, addCartMultiBesidesCart, getCateNum } from '@/api/s
 import { showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
 import NoSrc from '@/assets/images/no-src.svg'
-import type { TableRowSelection } from 'antd/es/table/interface'
+import type { TableRowSelection } from '@shared/deps/antd'
 import modules from './list-table.module.scss'
 import PurchaseBtn, { changeToSaleType } from '../purchase-btn'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 import SpecSelect, { ISpecSelectChangeValue } from '../spec-select'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { BUSINESS_CLASSIFICATION, IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import { PRODUCTION_CODE_STATUS } from './config'
 import { FormSpecPriceWrapper } from '../form-item-spec-price-wrapper'
 import { LinkPrecise } from '@/router'
-import { useDispatch } from 'react-redux'
-import { setShoppingCartNum } from '@/store/features/counter'
+import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
 
 export interface DataType {
 	key?: React.Key
@@ -86,7 +84,6 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		setSelectedRowKeys(newSelectedRowKeys)
 		setTotal()
 	}
-    const dispatch = useDispatch()
 	const rowSelection: TableRowSelection<DataType> = {
 		selectedRowKeys,
 		checkStrictly: false,
@@ -139,17 +136,12 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 			}
 		}
 	}
-	const getCarNum = useMemoizedFn(() => {
-		getCateNum().then((res: { data: any }) => {
-			dispatch(setShoppingCartNum(res.data.total))
-		})
-	})
 	const addCart = async (item: formItem) => {
 		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1 }))
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
-            getCarNum()
+			updateHeaderCartNum()
 		} else {
 			message.error(res.data.failWarning)
 		}
@@ -165,7 +157,7 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
-            getCarNum()
+			updateHeaderCartNum()
 			setResultData(null)
 		} else {
 			setResultData({

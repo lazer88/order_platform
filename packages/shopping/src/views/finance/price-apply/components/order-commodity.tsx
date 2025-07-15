@@ -1,8 +1,8 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
-import { useMemoizedFn, useRequest, useSetState } from 'ahooks'
-import { Button, Modal, Space, Steps, Table, Tooltip, message } from 'antd'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Steps, Table, Tooltip, message } from '@shared/deps/antd'
+import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import { ModalTypeEnum, lodashToFixed, statusColor } from './const'
 import { deepCopy } from '@/utils/common'
 import OperateModal from './operate-modal'
@@ -365,7 +365,7 @@ export default (props: props) => {
 				title: '订单类型',
 				hidden: '{{!formData.productLineValue}}',
 				widget: 'select',
-				placeholder: '请输入订单类型',
+				placeholder: '请选择订单类型',
 				props: {
 					maxLength: 100,
 					mode: 'multiple',
@@ -470,7 +470,7 @@ export default (props: props) => {
 	// 价格清单商品限制1000
 	const getCurtailList = useMemoizedFn((curtailList: any) => {
 		return new Promise<void>((resolve) => {
-			if (curtailList.length > 100) {
+			if (curtailList.length > 1000) {
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
@@ -630,8 +630,8 @@ export default (props: props) => {
 	const getPageByCondition = useMemoizedFn((params: any) => {
 		setTableData({ loading: true })
 		const getParams = {
-			supplier: state?.type == 'add' ? supplier : summary.receiverCompanyId, // 顶级组织ID / 受理方ID
-			channelOutletsId: state?.type == 'add' ? user.outletsId : summary.applicantId, // 账号渠道 / 申请方ID
+			supplier: state?.type !== 'edit' ? supplier : summary.receiverCompanyId, // 顶级组织ID / 受理方ID
+			channelOutletsId: state?.type !== 'edit' ? user.outletsId : summary.applicantId, // 账号渠道 / 申请方ID
 			productLineList: params.productLineList ? [params.productLineList] : null,
 			projectId: orderCommodityModal.id ? orderCommodityModal.id : null,
 			page: params.page,
@@ -640,7 +640,7 @@ export default (props: props) => {
 			orderTypeList: params.orderType?.length > 0 ? params.orderType : [1, 2, 3]
 		}
 		// 驳回编辑-项目价-没有关联预估单
-		if ((state?.type === 'add' && 2 === sceneType) || (summary?.sceneType === 2 && summary?.naturePriceApplicationId == 0)) {
+		if ((state?.type !== 'edit' && 2 === sceneType) || (summary?.sceneType === 2 && summary?.naturePriceApplicationId == 0)) {
 			pageOrderInfoPriceApplication(getParams).then(res => {
 				setTableData({
 					data: res.data.records,
@@ -672,8 +672,8 @@ export default (props: props) => {
 	const getPageOrderItem = useMemoizedFn((params: any) => {
 		setCommodityTableData({ loading: true })
 		const getParams = {
-			channelOutletsId: state?.type == 'add' ? user.outletsId : summary.applicantId,
-			supplier: state?.type == 'add' ? supplier : summary.receiverCompanyId,
+			channelOutletsId: state?.type !== 'edit' ? user.outletsId : summary.applicantId,
+			supplier: state?.type !== 'edit' ? supplier : summary.receiverCompanyId,
 			orderInfoIdList: selectedRowKey,
 			orderTypeList: [1, 2, 3],
 			projectId: orderCommodityModal.id ? orderCommodityModal.id : null,
@@ -708,7 +708,7 @@ export default (props: props) => {
 			})
 		}
 		// 驳回编辑-项目价-没有关联预估单
-		if ((state?.type === 'add' && 2 === sceneType) || (summary?.sceneType === 2 && summary?.naturePriceApplicationId == 0)) {
+		if ((state?.type !== 'edit' && 2 === sceneType) || (summary?.sceneType === 2 && summary?.naturePriceApplicationId == 0)) {
 			pageOderLineInfoPriceApplication(getParams)
 				.then(({ data }) => {
 					fn(data)
@@ -747,11 +747,11 @@ export default (props: props) => {
 					}, 50)
 				}
 			}
-			state?.type == 'add' && getFormElement()
+			state?.type !== 'edit' && getFormElement()
 			const getOrderProductLine = async () => {
 				const params: Record<string, string | number[] | number> = {
-					supplier: state?.type == 'add' ? supplier : summary.receiverCompanyId, // 顶级组织ID / 受理方ID 
-					channelOutletsId: state?.type == 'add' ? user.outletsId : summary.applicantId, // 账号渠道 / 申请方ID
+					supplier: state?.type !== 'edit' ? supplier : summary.receiverCompanyId, // 顶级组织ID / 受理方ID 
+					channelOutletsId: state?.type !== 'edit' ? user.outletsId : summary.applicantId, // 账号渠道 / 申请方ID
 					// orderTypeList: [1, 2, 3]
 				}
 				// orderCommodityModal.id ? params.projectId = orderCommodityModal.id : null

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useEffect } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'

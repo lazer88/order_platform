@@ -1,5 +1,5 @@
 import FormRender from '@/components/form-render'
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
 import {
 	Modal,
 	Button,
@@ -12,10 +12,10 @@ import {
 	message,
 	Form,
 	Radio
-} from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
+} from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
-import type { FormInstance, WidgetProps } from 'form-render'
+import type { FormInstance, WidgetProps } from '@shared/deps/form-render'
 import ManageReceive from './manage-receive'
 import {
 	getDeliveryList,

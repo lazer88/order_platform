@@ -1,5 +1,5 @@
-import { TableColumnProps, Typography } from 'antd'
-import dayjs from 'dayjs'
+import { TableColumnProps, Typography } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { IOrderHistoryConsultListItem } from '../../../order-delivery/interface'
 
 export const historyOrderTableColumns: (

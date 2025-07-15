@@ -4,10 +4,10 @@ import {
 	getOrderDeliveryTypeConfig
 } from '@/api/send-out-goods/send-order/add'
 import { ICommodityTableItem, IGetDeliveryTypeParams } from './interface'
-import { RefObject } from 'react'
+import { RefObject } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import { ConfirmProps } from '@/components/confirm-modal'
-import { Button, message } from 'antd'
+import { Button, message } from '@shared/deps/antd'
 import { CHOOSE_PRICE_TYPE_ENUM, dict, FIRST_POSTAGE_GROUP, SECOND_POSTAGE_GROUP } from './config'
 
 //  商品明细列表唯一值判断逻辑

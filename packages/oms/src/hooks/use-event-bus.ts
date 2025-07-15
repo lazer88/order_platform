@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
-import { useSetState } from 'ahooks'
-import { SetState } from 'ahooks/es/useSetState'
+import { useSetState } from '@shared/deps/ahooks'
+import { SetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'
 
 const useEventBus = <T extends Record<string, any>>(value: T) => {

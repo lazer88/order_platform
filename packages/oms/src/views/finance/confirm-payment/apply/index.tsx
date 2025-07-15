@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, PaginationProps, Table, message } from 'antd'
-import { FC, useRef, useState, useEffect, MouseEvent } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, PaginationProps, Table, message } from '@shared/deps/antd'
+import { FC, useRef, useState, useEffect, MouseEvent } from '@shared/deps/react'
 import { TabState, searchSchema, tabColumns } from './config'
 import FormRender, { FormInstance } from '@/components/form-render'
 import Style from './index.module.scss'
@@ -83,7 +83,7 @@ const ConfirmPaymentApply: FC = () => {
 
 	return (
 		<>
-			<div className={Style['index']}>
+			<div className={Style['index']} style={{ height: '100%' }}>
 				<TabTable
 					tableId="apply"
 					ref={tableForm}

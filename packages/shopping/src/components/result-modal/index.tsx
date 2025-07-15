@@ -1,12 +1,12 @@
-import { Button, Modal, Table, Tabs } from 'antd'
-import { useState } from 'react'
+import { Button, Modal, Table, Tabs } from '@shared/deps/antd'
+import { useState } from '@shared/deps/react'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import module from './index.module.scss'
 export interface IProps {
 	single?: boolean
 	tabsConf?: any
 	title?: string
-	description?: string
+    description?: string
 	visible: boolean
 	warnMsg?: string
 	contentTitle?: string

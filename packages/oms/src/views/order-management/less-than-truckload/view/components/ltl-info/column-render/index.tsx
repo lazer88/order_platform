@@ -1,5 +1,5 @@
 import Template from '@/components/template'
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import { ColumnWidgetProps } from './widgets/interface'
 import widgets from './widgets'
 

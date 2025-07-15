@@ -1,6 +1,6 @@
 import FormRender, { FormInstance } from '@/components/form-render'
-import { Modal } from 'antd'
-import { FC, useRef } from 'react'
+import { Modal } from '@shared/deps/antd'
+import { FC, useRef } from '@shared/deps/react'
 import { batchNumSchema } from '../config'
 
 interface IProps {

@@ -1,4 +1,4 @@
-import React, { useImperativeHandle } from 'react'
+import React, { useImperativeHandle } from '@shared/deps/react'
 import { Columns, Locations } from '../../interface'
 import { useLocation } from 'react-router-dom'
 // import ConsultOrderPriceChannelSubmit from '../consult-order-price-submit'
@@ -14,8 +14,11 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 
     const viewObj: Record<string, JSX.Element> = {
 		consult_order_price_channel_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL')? 'coded': 'device'}></CunsultOrderPriceSubmit>,
-		consult_order_price_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL')? 'coded': 'device'}></CunsultOrderPriceSubmit>
-		// consult_technology: <ConsultTechnology></ConsultTechnology>
+		consult_order_price_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={HistoryState?.processInstanceName?.indexOf('WL')? 'coded': 'device'}></CunsultOrderPriceSubmit>,
+		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={'uncoded'} ></CunsultOrderPriceSubmit>,
+        consult_order_price_wbm_channel_submit: <CunsultOrderPriceSubmit {...HistoryState} tabType={'uncoded'}  />,
+        
+        // consult_technology: <ConsultTechnology></ConsultTechnology>
 	}
 	return <>{viewObj[HistoryState?.processKey!]}</>
 })

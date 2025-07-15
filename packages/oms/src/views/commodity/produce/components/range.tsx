@@ -1,4 +1,4 @@
-import { Form, InputNumber, Select, Space } from 'antd'
+import { Form, InputNumber, Select, Space } from '@shared/deps/antd'
 const Index = () => {
 	return (
 		<Space.Compact>

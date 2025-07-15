@@ -1,11 +1,11 @@
-import React, { Ref, useEffect, useRef } from 'react'
+import React, { Ref, useEffect, useRef } from '@shared/deps/react'
 import DrawerView from '@/components/drawer'
 import { TDrawer } from '..'
 import { FormDetail } from '../../common-components/form-detail'
 import { getColumns } from './config'
 import { useBoolean } from '@/hooks'
 import { detailStore } from '@/api/auth-management'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 type IProps = {
 	detailOpen: { open: boolean; detailId: number }
 	setDetailOpen: any

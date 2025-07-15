@@ -1,5 +1,4 @@
-import Decimal from 'decimal.js'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 export interface MergeInfo {
 	[key: string]: {
 		rowSpan: number
@@ -68,7 +67,7 @@ const screenDPI = 96;
 // 设备像素比
 const devicePixelRatio = window.devicePixelRatio || 1;
 // 计算A4纸的宽度（像素）
-export  const A4WidthPixels = A4WidthInches * screenDPI * devicePixelRatio;
+export const A4WidthPixels = A4WidthInches * screenDPI * devicePixelRatio;
 
 export const A4hieght = (window.devicePixelRatio * 96 * A4xmm) / 25.4 - 173 //  A4像素高度
 
@@ -77,7 +76,7 @@ export const processCommodityList = (data: IprintData) => {
 		data.commodityList?.map(item => ({
 			...item,
 			orderInfoCode: data.orderInfoCode,
-			externalResidualPressure: item.externalResidualPressure ? `机外余压${item.externalResidualPressure}` : ''
+			externalResidualPressure: item.externalResidualPressure ? `机外余压${item.externalResidualPressure}` : item?.remark
 		})) || []
 	const lastObj: ICommodityList = {
 		orderInfoCode: '',

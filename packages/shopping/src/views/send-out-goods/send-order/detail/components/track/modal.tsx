@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import AMapLoader from '@amap/amap-jsapi-loader'
-import { Drawer, Modal } from 'antd'
+import { Drawer, Modal } from '@shared/deps/antd'
 import StartIcon from '@/assets/images/icons/start-icon.png'
 import EndIcon from '@/assets/images/icons/end-icon.png'
 import van from '@/assets/images/icons/van.png'
 import Table from './table'
 import modules from './index.module.scss'
 import { getCurrentPosition, getDeliveryPath } from '@/api/send-out-goods/send-order'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 type TrackItem = {
 	address: string
 	longitude: number

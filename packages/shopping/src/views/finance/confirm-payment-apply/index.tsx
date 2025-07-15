@@ -1,6 +1,6 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button } from 'antd'
-import { FC, useRef, useState, useMemo } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button } from '@shared/deps/antd'
+import { FC, useRef, useState, useMemo } from '@shared/deps/react'
 import { CONFIRM_PAYMENT_APPLY_PERMISSION, TabState, searchSchema, tabColumns } from './config'
 import { PlusOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
@@ -113,7 +113,7 @@ const ConfirmPaymentApply: FC = () => {
 
 	return (
 		<>
-			<div className={Style['index']}>
+			<>
 				<TableRender
 					ref={tableForm}
 					query={{ properties: searchSchema(dict) }}
@@ -136,7 +136,7 @@ const ConfirmPaymentApply: FC = () => {
 					businessKey={modalData.id}
 					processInstanceId={modalData.processInstanceId}
 				/>
-			</div>
+			</>
 		</>
 	)
 }

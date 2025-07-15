@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef } from '@shared/deps/react'
 import { FormInstance, WatchProperties } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View, { ViewRefProps } from '../view'
@@ -7,14 +7,14 @@ import { useLocation } from 'react-router-dom'
 import { Locations } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import { State, TaskCompletedResult } from '../../redelivery-application/approval/interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FailInfo from '../../redelivery-application/approval/fail-info'
 import { getSatisfiableInfoList } from '../../redelivery-application/approval/utils'
 import { Columns as LtlColumns } from '../view/components/ltl-info/interface'
 import { Columns } from '../../redelivery-application/view/components/redelivery-commodity-info-list/interface'
 import { dict } from '../config'
 import style from '../../redelivery-application/view/style.module.scss'
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { TASK_NAME } from '../view/config'
 
 const getIsLtlTask = (taskName: string = '', logisticsCompany: string, value: Partial<LtlColumns>[]) => {
@@ -64,8 +64,8 @@ const Index: React.FC = () => {
 			if (actionType === 1) {
 				form.current?.validateFields().then(resolve)
 			} else {
-				const { redevelopmentPlanItemList } = form.current?.getValues() ?? {}
-				resolve({ redevelopmentPlanItemList })
+				const { redevelopmentPlanItemList, finalProductStorageRemark } = form.current?.getValues() ?? {}
+				resolve({ redevelopmentPlanItemList, finalProductStorageRemark })
 			}
 		})
 	})

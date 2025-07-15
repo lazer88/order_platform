@@ -1,9 +1,9 @@
 import { getDictInfo } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { EyeOutlined, EyeInvisibleOutlined, InfoCircleOutlined } from '@ant-design/icons'
-import { SetState } from 'ahooks/lib/useSetState'
-import { Button, Col, Divider, Popover, Row, Spin, Tooltip, Typography } from 'antd'
+import { SetState } from '@shared/deps/ahooks'
+import { Button, Col, Divider, Popover, Row, Spin, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 import {
 	getOrderInfoConsigneeDesensitizationInfo,
@@ -12,8 +12,8 @@ import {
 } from '@/api/send-out-goods/send-order/approve'
 import { showFileStringByLength, showStringByLength, toPrice } from '@/utils/common'
 import OverLine from '@/components/overLine'
-import { isNumber } from 'lodash'
-import dayjs from 'dayjs'
+import { isNumber } from '@shared/deps/lodash'
+import dayjs from '@shared/deps/dayjs'
 
 export interface DataType {
 	deliveryBatchNum: number

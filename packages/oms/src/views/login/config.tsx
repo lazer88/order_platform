@@ -1,5 +1,5 @@
 import { REG_EXP } from '@/const'
-import JSEncrypt from 'jsencrypt'
+import { JSEncrypt } from '@shared/deps'
 
 interface CodeObject {
 	forgotPassword: boolean

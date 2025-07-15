@@ -1,8 +1,7 @@
 import { commodityPageForConsult } from "@/api/consult/technical";
-import { Form, FormInstance, Select } from "antd";
-import { Rule } from "antd/lib/form";
-import { NamePath } from "antd/lib/form/interface";
-import { SetStateAction, useEffect, useState } from "react";
+import { Form, FormInstance, Select } from '@shared/deps/antd';
+import type {Rule, NamePath } from '@shared/deps/antd';
+import { SetStateAction, useEffect, useState } from '@shared/deps/react';
 
 interface Props {
 	name: NamePath

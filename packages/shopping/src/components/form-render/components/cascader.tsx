@@ -1,4 +1,4 @@
-import { Cascader } from 'antd'
+import { Cascader } from '@shared/deps/antd'
 import type { WidgetProps } from '../index'
 
 export default (props: WidgetProps) => {

@@ -1,14 +1,14 @@
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useEffect, useState, useMemo } from 'react'
-import { Button, Input, Table, Select, Space, InputNumber, message } from 'antd'
+import { useEffect, useState, useMemo } from '@shared/deps/react'
+import { Button, Input, Table, Select, Space, InputNumber, message } from '@shared/deps/antd'
 import { menuBtnType, menuBtnFillType, ModalTypeEnum } from './const'
 import modules from './const.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from './interface'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { getDictDetails, inputLimitedReg } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 interface Props {
 	visible: boolean

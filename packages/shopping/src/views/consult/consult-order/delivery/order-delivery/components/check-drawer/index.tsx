@@ -1,6 +1,6 @@
-import { FC } from 'react'
+import { FC } from '@shared/deps/react'
 import Drawer from '@/components/drawer'
-import { Button } from 'antd'
+import { Button } from '@shared/deps/antd'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import CheckDrawerContent from './content'
 import ScrollBar from '@/components/scroll-bar'

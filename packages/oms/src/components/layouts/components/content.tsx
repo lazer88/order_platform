@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, useRef } from 'react'
+import React, { useState, useEffect, lazy, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import Suspense from '@/components/suspense'
 import ScrollBar from '@/components/scroll-bar'

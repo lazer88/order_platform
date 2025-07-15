@@ -1,128 +1,15 @@
-import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, Tooltip, DatePicker } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, Tooltip, DatePicker } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import SelectInput from './components/product-type'
 import Template from '@/components/template'
 import SearchCode from '../approval/components/search-code'
-import dayjs from 'dayjs'
-import Decimal from 'decimal.js'
-import { debounce } from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import { Decimal } from "@shared/deps"
+import { debounce } from '@shared/deps/lodash'
+import OverLine from '@/components/overLine'
+import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
 
-export const ProjectInfo = [
-	{
-		label: '客户名称',
-		key: 'customerName'
-	},
-	{
-		label: '商机编号',
-		key: 'opptyInfoCode'
-	},
-	{
-		label: '商机名称',
-		key: 'opptyInfoName'
-	},
-	{
-		label: '项目类型',
-		key: 'projectType',
-		render: (val: number, dict: any) => {
-			const item = Array.isArray(dict.oppty_project_type)
-				? dict?.oppty_project_type?.find((i: { label: string; value: number }) => i.value == val).label
-				: dict?.oppty_project_type?.[val]
-			return item
-		}
-	},
-	{
-		label: '项目编号',
-		key: 'projectCode'
-	},
-	{
-		label: '项目名称',
-		key: 'name'
-	},
-	{
-		label: '合同单位',
-		key: 'contractUnit'
-	},
-	{
-		label: '业主单位',
-		key: 'ownerName'
-	},
-	{
-		label: '招标单位',
-		key: 'tenderingUnit'
-	},
-	{
-		label: '执行单位',
-		key: 'executiveSubject'
-	},
-	{
-		label: '执行单位联系人',
-		key: 'executiveSubjectContactName'
-	},
-	{
-		label: '执行单位联系方式',
-		key: 'executiveSubjectContactNo'
-	},
-	{
-		label: '行业大类',
-		key: 'industryCategoryName'
-	},
-	{
-		label: '行业细分',
-		key: 'industrySegmentationName'
-	},
-	{
-		label: '项目用途',
-		key: 'projectUseName'
-	},
-	{
-		label: '对口业务科室',
-		key: 'correspondingBusinessDeptName'
-	},
-	{
-		label: '项目地址',
-		key: 'opptyProjectAddressVOS',
-		render: (val: any) => {
-			const value = val?.map((value: any) => !!value
-				? `${value?.provinceName} ${value?.cityName} ${value?.downtownName} ${value?.detailAdress}`: '/')
-			return value.join('、')
-		}
-	},
-	{
-		label: '建筑面积',
-		key: 'floorArea'
-	},
-	{
-		label: '空调面积',
-		key: 'airConditioningArea'
-	},
-	{
-		label: '是否跨区',
-		key: 'isCrossRegionType',
-		render: (_: any, {}, val: any) =>
-			val.crossRegionType ? (val.crossRegionType == 1 || val.crossRegionType == 2 ? '是' : '否') : '/'
-	},
-	{
-		label: '跨区类型',
-		key: 'crossRegionType',
-		render: (val: number) => {
-			const item = val && { 1: '跨市不跨司', 2: '跨司跨市' }[val]
-			return item || '/'
-		}
-	},
-	{
-		label: '跨区结果',
-		key: 'crossRegionApproveResult',
-		render: (val: number, dict: any) => {
-			const item = Array.isArray(dict.oppty_cross_regional_approval_result)
-				? dict?.oppty_cross_regional_approval_result?.find(
-						(i: { label: string; value: number }) => i.value == val
-				  )?.label
-				: dict?.oppty_cross_regional_approval_result?.[val]
-			return val ? item : '/'
-		}
-	}
-]
 const ICascader = ({
 	treeOptions,
 	onChange,
@@ -421,120 +308,137 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 }
 
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
-	const { delFn, onSetModel,  form,  showModel, hasDel } =
-		params
-	return [
-		{
-			title: '序号',
-			render: (_, record, index) => index + 1
-		},
-		{
-			width: 120,
-			title: '操作',
-			render: (_, record, index) => {
-				
-				return (
-					<Space>
-						{hasDel && (
-							<Typography.Link type="danger" onClick={() => delFn?.(index)}>
-								删除
-							</Typography.Link>
-						)}
-					</Space>
-				)
-			}
-		},
-		{
-			title: '商品型号',
-			width: 450,
-			dataIndex: 'model',
-			render: (_, record, index) => {
-				return (
-					<Form.Item shouldUpdate>
-						{({ getFieldValue }) => {
-							const isCustomize = getFieldValue('inquiryCommodityDTOList')
-							return isCustomize[index].model || '--'
-						}}
-                        
-					</Form.Item>
-				)
-			}
-		},
-		{
-            title: '商品编码',
-            width: 200,
-			dataIndex: 'commodityCode',
-			render: (_, record, index) => {
-				return (
-					<Form.Item shouldUpdate>
-						{({ getFieldValue }) => {
-							const isCustomize = getFieldValue('inquiryCommodityDTOList')
-							return isCustomize[index].commodityCode || '--'
-						}}
-					</Form.Item>
-				)
-			}
-		},
-		{
-            title: '生产用编码',
-            width: 250,
-			dataIndex: 'commodityProductionCode',
-			render: (_, record, index) => {
-				return (
-                    <Form.Item name={[index, 'commodityProductionCode']}
-                        rules={[{ required: true, message: '请输入生产用编码' }, {
-                            validator(rule, value, callback) {
-                                const msg = form.getFieldValue('inquiryCommodityDTOList')[index].tipMsg
-                                console.log(value, msg)
-                                if (value && msg) {
-                                    callback(msg)
-                                } else {
-                                    const reg = /[^0-9]/g
-                                    if (value && reg.test(value[0])) {
-                                        callback('请输入物料')
-                                    }  
-                                    callback()
-                                }
-                            }
-                        }, {
-                        validator(rule, value, callback) {
-                            const itemList = form.getFieldValue('inquiryCommodityDTOList').filter((i:any, idx: number) => {
-                                return (
-                                    i.commodityProductionCode ==
-                                        value &&
-                                    idx != index
-                                )
-                            })
-                            const isRemplicate = itemList.length > 0
-                            if (value && isRemplicate) {
-                                callback('生产用编码存在重复')
-                            }
-                            callback()
-                        },
-                            }]} >
-                        <SearchCode
-                            type='coded'
-								onSetModel={(res: object) => onSetModel(index, res)}
-							/>
-					</Form.Item>
-				)
-			}
-		},
-		{
-			title: '数量',
-			dataIndex: 'qty',
-			width: 100,
-			render: (_, record, index) => {
-				return (
-					<Form.Item name={[index, 'qty']} rules={[{ required: true, message: '请输入数量' }]}>
-						<InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
-					</Form.Item>
-				)
-			}
-		}
-	]
-}
+    const { delFn, onSetModel, form, tabName, hasDel } =
+        params
+    return [
+        {
+            title: '序号',
+            render: (_, record, index) => index + 1
+        },
+        {
+            width: 120,
+            title: '操作',
+            render: (_, record, index) => {
 
+                return (
+                    <Space>
+                        {hasDel && (
+                            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
+                                删除
+                            </Typography.Link>
+                        )}
+                    </Space>
+                )
+            }
+        },
+        ...tabName == 'coded' ? [
+            {
+                title: '商品型号',
+                width: 450,
+                dataIndex: 'model',
+                render: (_, record, index) => {
+                    return (
+                        <Form.Item shouldUpdate>
+                            {({ getFieldValue }) => {
+                                const isCustomize = getFieldValue('inquiryCommodityDTOList')
+                                return isCustomize[index].model || '--'
+                            }}
+
+                        </Form.Item>
+                    )
+                }
+            },
+            {
+                title: '商品编码',
+                width: 200,
+                dataIndex: 'commodityCode',
+                render: (_, record, index) => {
+                    return (
+                        <Form.Item shouldUpdate>
+                            {({ getFieldValue }) => {
+                                const isCustomize = getFieldValue('inquiryCommodityDTOList')
+                                return isCustomize[index].commodityCode || '--'
+                            }}
+                        </Form.Item>
+                    )
+                }
+            },
+            {
+                title: '生产用编码',
+                width: 250,
+                dataIndex: 'commodityProductionCode',
+                render: (_, record, index) => {
+                    return (
+                        <Form.Item name={[index, 'commodityProductionCode']}
+                            rules={[{ required: true, message: '请输入生产用编码' }, {
+                                validator(rule, value, callback) {
+                                    const msg = form.getFieldValue('inquiryCommodityDTOList')[index].tipMsg
+                                    console.log(value, msg)
+                                    if (value && msg) {
+                                        callback(msg)
+                                    } else {
+                                        const reg = /[^0-9]/g
+                                        if (value && reg.test(value[0])) {
+                                            callback('请输入物料')
+                                        }
+                                        callback()
+                                    }
+                                }
+                            }, {
+                                validator(rule, value, callback) {
+                                    const itemList = form.getFieldValue('inquiryCommodityDTOList').filter((i: any, idx: number) => {
+                                        return (
+                                            i.commodityProductionCode ==
+                                            value &&
+                                            idx != index
+                                        )
+                                    })
+                                    const isRemplicate = itemList.length > 0
+                                    if (value && isRemplicate) {
+                                        callback('生产用编码存在重复')
+                                    }
+                                    callback()
+                                },
+                            }]} >
+                            <SearchCode
+                                type='coded'
+                                onSetModel={(res: object) => onSetModel(index, res)}
+                            />
+                        </Form.Item>
+                    )
+                }
+            },
+            {
+                title: '数量',
+                dataIndex: 'qty',
+                width: 100,
+                render: (_, record, index) => {
+                    return (
+                        <Form.Item name={[index, 'qty']} rules={[{ required: true, message: '请输入数量' }]}>
+                            <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
+                        </Form.Item>
+                    )
+                }
+            }
+        ] as ColumnsType<any> :uncodedMaterialColumn.map(o => ({
+                title: o.required ? <>
+                    <span style={{ color: '#FF5F67' }}> * </span>
+                    {o.title}
+                </> : o.title,
+                width: o.width,
+                dataIndex: o.dataIndex,
+                render: (_, record, index) => {
+                    return (
+                        <Form.Item name={[index, o.dataIndex]} required={o.required} rules={[{ required: o.required, message: `请输入${o.title}` }]}>
+                            {
+                                o.widget == 'inputNumber' ? <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" /> : <Input placeholder="请输入" maxLength={o.maxLength} />
+                            }
+                        </Form.Item>
+                    )
+                }
+            })) as ColumnsType<any>
+    ]
+}
 
 export const approveConsultColumn = (params: any) => {
 	const {
@@ -777,7 +681,7 @@ export const approveConsultColumn = (params: any) => {
                                                         {item.widget || (
                                                             <InputNumber
                                                                 style={{ width: '150px' }}
-                                                                min={0.11}
+                                                                min={0.01}
                                                                 placeholder="请输入"
                                                                 max={99999999.99}
                                                                 precision={2}
@@ -955,101 +859,56 @@ export const StatusColorConfig: { [key: number]: string } = {
 	130: '#503FA6' // 已接单
 }
 
-export const nonMaterialCreate = [{
-    label: '物料信息答疑联系人',
-    required: true,
-    widget: 'treeSelect',
-    options: [],
-    disabled: false
-}, {
-    label: '物料信息答疑联系人电话',
-    widget: 'input',
-    options: [],
-    disabled: false
-}, {
-    label: '询价周期(天)',
-    required: true,
-    widget: 'inputNumber',
-}, {
-    label: '项目周期(天)',
-    required: true,
-    widget: 'inputNumber',
-    }, {
-    label: '项目询价批次',
-    required: true,
+export const nonMaterialCreate = (isGree: boolean, dict: any) => {
+    return [
+        ...isGree ? [{
+            label: '物料信息答疑联系人',
+            name: 'materialInfoAnsweringUserId',
+            required: true,
+            widget: 'treeSelect',
+            options: [],
+            disabled: false
         }, {
-    label: '询价类型',
-    widget: 'select',
-    required: true,
-}, {
-    label:'附件'
-}]
-
-// export const nonMaterialCreateTable =(delFn) =>  [{
-//     title: '序号',
-//     render: (_, record, index) => index + 1
-// },{
-//     width: 120,
-//     title: '操作',
-//     render: (_, record, index) => { 
-//         return <Typography.Link type="danger" onClick={() => delFn?.(index)}>
-// 								删除
-// 							</Typography.Link>
-//     }
-// }, {
-//     title: '物料名称',
-//     width: 180,
-//     required: true,
-//     dataIndex: 'consultCode',
-//     maxLength: 100
-    
-// }, {
-//     title: '标书品牌指定范围',
-//     widget: 'inputNumber',
-//     dataIndex: '',
-//     maxLength: 100
-// }, {
-//     title: '型号',
-//     widget: 'inputNumber',
-//     dataIndex: '',
-//     maxLength: 100
-//     }, {
-//     title: '产地',
-//     dataIndex: '',
-//     maxLength: 100
-// }, {
-//     title: '单位',
-//     required: true,
-//     maxLength: 20,
-//     dataIndex: ''
-// }, {
-//     title: '数量',
-//     required: true,
-//     dataIndex: '',
-//     max: 99999,
-//     default:1
-//     }, {
-//     title: '产品参数、质保、配件要求',
-//     dataIndex: '',
-//     maxLength: 500,
-//         }, {
-//     title: '标书或答疑中对产品检测报告及厂家资质要求',
-//     maxLength: 500,
-//             dataIndex: ''
-//             }, {
-//     title: '同类项目使用的品牌及厂商及型号',
-//     maxLength: 100,
-//                 dataIndex: ''
-//     }, {
-//     title: '是否有货期要求及货期多久',
-//     maxLength: 100,
-//         dataIndex: ''
-//     }, {
-//     title: '配送地址',
-//     maxLength: 100,
-//         dataIndex: ''
-//     }, {
-//     title: '备注',
-//     maxLength: 500,
-//         dataIndex: ''
-// }]
+            label: '物料信息答疑联系人电话',
+            name: 'materialInfoAnsweringUserPhone',
+            widget: 'text',
+            disabled: false
+        }] : [],
+        {
+            label: '关联项目',
+            name: 'opptyProjectName',
+            required: true,
+            widget: 'inputNumber',
+        }, {
+            label: '项目编号',
+            name: 'opptyProjectCode',
+            widget: 'text',
+        }, {
+            label: '项目地址',
+            name: 'address',
+            widget: 'text',
+        }, {
+            label: '询价周期(天)',
+            name: 'inquiryCycle',
+            required: true,
+            widget: 'inputNumber',
+        }, {
+            label: '项目周期(天)',
+            name: 'projectCycle',
+            required: true,
+            widget: 'inputNumber',
+        }, {
+            label: '项目询价批次',
+            name: 'projectInquiryBatch',
+            required: true,
+            widget: 'input',
+            maxLength: 20
+        }, {
+            label: '询价类型',
+            name: 'inquiryType',
+            options: dict?.consult_price_wbm_inquiry_type,
+            widget: 'select',
+            required: true,
+        
+        }]
+}

@@ -1,11 +1,11 @@
-import React, { Ref, useEffect, useRef } from 'react'
+import React, { Ref, useEffect, useRef } from '@shared/deps/react'
 import DrawerView from '@/components/drawer'
 import { getColumns } from './config'
 import { useBoolean } from '@/hooks'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { FormDetail } from '@/views/auth-management/common-components/form-detail'
 import { getDesensitizedDetail, warehouseConfigGetDetail } from '@/api/system/warehouse-config'
-import { Spin } from 'antd'
+import { Spin } from '@shared/deps/antd'
 type IProps = {
 	detailOpen: { open: boolean; detailId: number }
 	setDetailOpen: any

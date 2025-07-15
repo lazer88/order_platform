@@ -1,8 +1,8 @@
 import { getCommodityPriceRegionPriceCoeff } from '@/api/finance/price-list'
 import { StoreState } from '@/store'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Table, Typography } from 'antd'
-import { useEffect, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Table, Typography } from '@shared/deps/antd'
+import { useEffect, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import ViewPriceDetail from './components/view-price-detail'
 

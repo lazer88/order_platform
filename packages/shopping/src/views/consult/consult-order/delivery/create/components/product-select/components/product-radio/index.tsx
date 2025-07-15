@@ -1,8 +1,8 @@
 import TitleBar from '@/components/title-bar'
 import { ICategoryListItem } from '@/interface/consult-order'
-import { useMemoizedFn } from 'ahooks'
-import { Checkbox, Col, Form, Radio, Row } from 'antd'
-import { FC, useEffect, useState } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Checkbox, Col, Form, Radio, Row } from '@shared/deps/antd'
+import { FC, useEffect, useState } from '@shared/deps/react'
 
 interface IProps {
 	formName: string

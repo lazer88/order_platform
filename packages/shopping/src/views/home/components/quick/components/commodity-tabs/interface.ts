@@ -1,5 +1,5 @@
-import React from 'react'
-import { TableProps } from 'antd'
+import React from '@shared/deps/react'
+import { TableProps } from '@shared/deps/antd'
 import { BUSINESS_CLASSIFICATION } from '@/interface/purchase-list'
 
 interface TabsItemProps extends TableProps<Partial<Columns>> {

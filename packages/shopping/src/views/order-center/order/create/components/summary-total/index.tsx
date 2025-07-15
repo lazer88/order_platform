@@ -1,6 +1,6 @@
-import React, { memo, useImperativeHandle, useState } from 'react'
+import React, { memo, useImperativeHandle, useState } from '@shared/deps/react'
 import modules from '../../index.module.scss'
-import { Button, Space } from 'antd'
+import { Button, Space } from '@shared/deps/antd'
 import { FormInstance } from '@/components/form-render'
 type Props = {
     pageHandle: any

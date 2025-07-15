@@ -1,10 +1,10 @@
 import { downloadFileFromStream } from "@/utils"
-import { Button, Table, Typography } from "antd"
-import dayjs from "dayjs"
+import { Button, Table, Typography } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { DownloadOutlined } from '@ant-design/icons'
 import { IResponseData } from '@/interface/api'
 import {File} from './interface'
-import { ColumnsType } from "antd/es/table"
+import type { ColumnsType } from '@shared/deps/antd'
 
 interface Columns {
 	id?: number

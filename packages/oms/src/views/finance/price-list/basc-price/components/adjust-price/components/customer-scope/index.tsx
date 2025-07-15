@@ -1,13 +1,14 @@
 import TitleBar from '@/components/title-bar'
-import { Alert, Button, Form, message, Table } from 'antd'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { Alert, Button, Form, message, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import { ICustomerData, ISetPriceData } from '../../../../add/components/customer-scope/interface'
 import { getCustomerColumns } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import SetPrice from '../../../../add/components/customer-scope/components/set-price'
 import { getPriceScope } from '@/api/finance/price-list'
-import React from 'react'
+import React from '@shared/deps/react'
 import { IBasicAdjustTableItem } from '../../../../interface'
+import warningIcon from '@/assets/images/icons/warning.png'
 
 interface IProps {
 	openDrawer: boolean
@@ -105,6 +106,7 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 			<Alert
 				type="error"
 				showIcon
+				icon={<img src={warningIcon} style={{ marginRight: '5px' }} height={14} width={14} />}
 				message="本次【商品价格】调整存在【新增商品】时，需对【客户范围】【设置价格】"
 				style={{ marginBottom: '16px' }}
 			/>

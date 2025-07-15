@@ -1,6 +1,6 @@
-import { DatePicker } from 'antd'
-import dayjs from 'dayjs'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import { DatePicker } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
+import { RangePickerProps } from '@shared/deps/antd'
 
 interface Props {
 	addons: any

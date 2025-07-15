@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import type { Location as Locations } from 'react-router-dom'
 
 interface Location extends Locations {

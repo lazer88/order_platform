@@ -1,15 +1,15 @@
-import { Form, Input, message, Select, Space, Table, Tooltip, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Form, Input, InputNumber, message, Select, Space, Table, Tooltip, Typography, MenuItemType } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
-import _, { isBoolean, isNumber } from 'lodash'
+import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import modules from './const.module.scss'
 import { DataType, excelRoundType, PAItem } from './interface'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
-import { MenuItemType } from 'antd/es/menu/interface'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import ColumnRender from './column-render'
 
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -339,11 +339,7 @@ export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<
 			dataIndex: 'code',
 			render: (text: number, record: DataType) => (
 				<div>
-					{record.nature === 2 && (
-						<span className={modules.estimatedTip}>
-							预估
-						</span>
-					)}
+					{record.nature === 2 && <span className={modules.estimatedTip}>预估</span>}
 					<span>{text}</span>
 				</div>
 			)
@@ -588,7 +584,10 @@ export const tabColumnsResultToShoose = [
 
 const excelRound = (val: excelRoundType, num: number) => {
 	const factor = Math.pow(10, Number(val.roundNumber))
-	const totalNum = val.roundSelectType === 1 ? (Number(num) * (Number(val.roundValue) / 100)) : (Number(num) / (Number(val.roundValue) / 100))
+	const totalNum =
+		val.roundSelectType === 1
+			? Number(num) * (Number(val.roundValue) / 100)
+			: Number(num) / (Number(val.roundValue) / 100)
 	if (val.roundType === 1) {
 		const ROUND = (Math.round(totalNum * factor) / factor).toFixed(2)
 		return ROUND
@@ -598,22 +597,21 @@ const excelRound = (val: excelRoundType, num: number) => {
 	}
 }
 
-export const getAdjustRowPrice = (
-	row: PAItem,
-	type: string,
-	val: excelRoundType,
-	nature: number,
-	title: string
-) => {
+export const getAdjustRowPrice = (row: PAItem, type: string, val: excelRoundType, nature: number, title: string) => {
 	if (!['declarationType', 'resourceCategory'].includes(type)) {
 		// 调整数值
 		const price: Record<string, string> = {
 			'default-price': excelRound(val, row.applicationUnitPrice), // 申请单价
 			'default-standard': excelRound(val, row.standardPrice), // 基准价
 			'classII-purchase': excelRound(val, nature === 1 ? row.formalPurchasePrice : row.estimatePurchasePrice), // 采购价
-			'classII-producer': excelRound(val, nature === 1 ? row.formalFactoryPrice : row.estimateFactoryPrice), // 出厂价
+			'classII-producer': excelRound(val, nature === 1 ? row.formalFactoryPrice : row.estimateFactoryPrice) // 出厂价
 		}
-		const newPrice = type === 'default-standard' && !row.standardPrice ? title == '调价' ? row.adjustPrice : row.estimatedPrice : price[type]
+		const newPrice =
+			type === 'default-standard' && !row.standardPrice
+				? title == '调价'
+					? row.adjustPrice
+					: row.estimatedPrice
+				: price[type]
 		return {
 			...row,
 			[title == '调价' ? 'adjustPrice' : 'estimatedPrice']: newPrice
@@ -621,9 +619,23 @@ export const getAdjustRowPrice = (
 	} else {
 		return {
 			...row,
-			[type]: val.selectValue ? val.selectValue : type === 'declarationType' ? row.declarationType : row.resourceCategory
+			[type]: val.selectValue
+				? val.selectValue
+				: type === 'declarationType'
+					? row.declarationType
+					: row.resourceCategory
 		}
 	}
+}
+
+const titleSpan = (title: string, show: boolean) => {
+	if (show) {
+		return <span>
+			<span className={modules.span}></span>
+			{title}
+		</span>
+	}
+	return title
 }
 
 export const getFileCustomName = (val?: string) => {
@@ -634,7 +646,6 @@ export const getFileCustomName = (val?: string) => {
 	return val ? customName : ''
 }
 const getCol = (props: any) => {
-
 	const {
 		sceneType = 0,
 		status = 0,
@@ -649,18 +660,20 @@ const getCol = (props: any) => {
 		inputOnBlur,
 		setCheckState
 	} = props ?? {}
+	const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
 	const col = {
 		col_0: [], // 空值
 		col_1: {
 			// 序号
 			title: '序号',
+			dataIndex: 'index',
 			width: 70,
 			render: (text: string, record: PAItem, index: number) => <span>{index + 1}</span>
 		},
 		col_2: {
 			// 操作
 			title: '操作',
-			width: [2, 3].includes(sceneType) ? 250 : 100,
+			width: 250,
 			dataIndex: 'edit',
 			render: (text: string, record: PAItem) => (
 				<Space size={16}>
@@ -839,9 +852,13 @@ const getCol = (props: any) => {
 			width: 100,
 			dataIndex: 'isCustomizable',
 			render: (text: boolean, record: PAItem) => {
-				const showCustomize = isBoolean(record?.isCustomizable) || isBoolean(record?.customization) || isBoolean(record?.isCustomize) || isNumber(record?.isCustomize)
+				const showCustomize =
+					isBoolean(record?.isCustomizable) ||
+					isBoolean(record?.customization) ||
+					isBoolean(record?.isCustomize) ||
+					isNumber(record?.isCustomize)
 				const customize = record?.isCustomizable || record?.customization || record?.isCustomize
-				return showCustomize ? customize ? '定制' : '非定制' : '--'
+				return showCustomize ? (customize ? '定制' : '非定制') : '--'
 			}
 		},
 		col_6: [
@@ -914,121 +931,26 @@ const getCol = (props: any) => {
 		col_9: [
 			{
 				// 申请单价
-				title: (
-					<span>
-						<span className={['add', 'edit', 'import'].includes(state?.type) ? modules.span : ''}></span>
-						申请单价(元)
-					</span>
-				),
+				title: titleSpan('申请单价(元)', ['add', 'edit', 'import'].includes(state?.type)),
 				width: 145,
 				dataIndex: 'applicationUnitPrice',
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
-				render: (text: string, record: PAItem) =>
-					['add', 'edit', 'import'].includes(state?.type) ? (
-						<Form.Item
-							name={[record.key, 'applicationUnitPrice']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									required: true,
-									message: '请输入申请单价'
-								},
-								{
-									validator: async (rule, value) => {
-										const price =
-											['add', 'edit', 'import'].includes(state?.type) &&
-												(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
-												? record.factoryPrice ?? 0
-												: detail?.nature === 1
-													? record.formalFactoryPrice ?? 0
-													: record.estimateFactoryPrice ?? 0
-										if (value && value <= 0) {
-											throw new Error('单价需大于0')
-										} else if (value && state?.cachesData?.formRefValue_c?.specialApproval !== 1 && sceneType === 5 && value < price) {
-											throw new Error('不能小于出厂价')
-										} else {
-											changeValues('applicationUnitPrice', value, record)
-										}
-									}
-								}
-							]}
-							getValueFromEvent={e => {
-								return e.target.value
-									.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0]
-									.replace(/^0\d/g, '')
-							}}
-						>
-							<Input
-								maxLength={11}
-								onBlur={i => {
-									inputOnBlur('applicationUnitPrice', i, record)
-								}}
-							/>
-						</Form.Item>
-					) : (
-						<span>{text ? `${text}` : '--'}</span>
-					)
+				render: (text: string, record: PAItem) => text ?? '--'
 			},
 			{
 				// 申请数量
-				title: (
-					<span>
-						<span
-							className={
-								['add', 'edit', 'import'].includes(state?.type) &&
-									!(status === 23 && detail?.naturePriceApplicationId)
-									? modules.span
-									: ''
-							}
-						></span>
-						申请数量
-					</span>
-				),
+				title: titleSpan('申请数量', ['add', 'edit', 'import'].includes(state?.type) && !(status === 23 && detail?.naturePriceApplicationId)),
 				width: 145,
 				total: true,
 				dataIndex: 'applicationQuantity',
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				align: `${['add', 'edit', 'import'].includes(state?.type) &&
 					!(status === 23 && detail?.naturePriceApplicationId)
 					? 'left'
 					: 'right'
 					}`,
-				render: (text: string, record: PAItem) =>
-					// 已驳回 & 关联预估单
-					['add', 'edit', 'import'].includes(state?.type) &&
-						!(status === 23 && detail?.naturePriceApplicationId) ? (
-						<Form.Item
-							name={[record.key, 'applicationQuantity']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									required: true,
-									message: '请输入申请数量'
-								},
-								{
-									validator: async (rule, value) => {
-										if (value && +value == 0) {
-											throw new Error('数量不能小于1')
-										} else if (
-											value &&
-											(record.code || record.orderCode) &&
-											record.commodityTotalQty < value
-										) {
-											throw new Error(`不能大于下单数量`)
-										} else {
-											changeValues('applicationQuantity', value, record)
-										}
-									}
-								}
-							]}
-							getValueFromEvent={e => {
-								return e.target.value.match(/^[0-9]{0,5}/)[0].replace(/^0\d/g, '')
-							}}
-						>
-							<Input maxLength={11} />
-						</Form.Item>
-					) : (
-						text ?? '--'
-					)
+				render: (text: string, record: PAItem) => text ?? '--'
 			},
 			{
 				// 申请总额
@@ -1037,16 +959,10 @@ const getCol = (props: any) => {
 				total: true,
 				dataIndex: 'totalPrice',
 				align: 'right',
-				render: (text: number, record: PAItem) => (
-					<span>
-						{record.applicationUnitPrice && record.applicationQuantity
-							? `${lodashToFixed(
-								Number(record.applicationUnitPrice) * Number(record.applicationQuantity)
-							)}`
-							: '--'}
-					</span>
-				)
-			},
+				render: (text: number, record: PAItem) => {
+					return getNum(record.applicationUnitPrice, record.applicationQuantity)
+				}
+			}
 		],
 		col_10: [
 			{
@@ -1058,7 +974,6 @@ const getCol = (props: any) => {
 				dataIndex: 'approvedQuantity'
 			},
 			{
-
 				title: '批复单价(元)',
 				width: 120,
 				align: 'right',
@@ -1086,19 +1001,17 @@ const getCol = (props: any) => {
 			align: 'right',
 			total: true,
 			render: (text: string, record: PAItem) => {
-				const num =
-					Number(record.applicationUnitPrice) && Number(record.standardPrice)
-						? ((Number(record.applicationUnitPrice) - Number(record.standardPrice)) /
-							Number(record.standardPrice)) *
-						100
-						: NaN
+				const num = record.applicationUnitPrice && Number(record.standardPrice)
+					? ((Number(record.applicationUnitPrice) - Number(record.standardPrice)) /
+						Number(record.standardPrice)) *
+					100
+					: NaN
 				// 非定制有基准价
-				const val =
-					!(record.isCustomizable || record.customization || record.isCustomize) && record.standardPrice
-						? !isNaN(num)
-							? `${lodashToFixed(num)}%(${lodashToFixed(record.standardPrice)})`
-							: `--(${lodashToFixed(record.standardPrice)})`
-						: '--'
+				const val = !(record.isCustomizable || record.customization || record.isCustomize) && record.standardPrice
+					? !isNaN(num)
+						? `${lodashToFixed(num)}%(${lodashToFixed(record.standardPrice)})`
+						: `--(${lodashToFixed(record.standardPrice)})`
+					: '--'
 				return val
 			}
 		},
@@ -1174,53 +1087,12 @@ const getCol = (props: any) => {
 		col_15: [
 			// 执行方单价-执行方总额
 			{
-				title: (
-					<span>
-						<span className={['add', 'edit', 'import'].includes(state?.type) ? modules.span : ''}></span>
-						执行方单价(元)
-					</span>
-				),
+				title: titleSpan('执行方单价(元)', ['add', 'edit', 'import'].includes(state?.type)),
 				width: 160,
 				dataIndex: 'executorUnitPrice',
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
-				render: (text: string, record: PAItem) =>
-					['add', 'edit', 'import'].includes(state?.type) ? (
-						<Form.Item
-							name={[record.key, 'executorUnitPrice']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									required: true,
-									message: '请输入执行方单价'
-								},
-								{
-									validator: async (rule, value) => {
-										if (value && value <= 0) {
-											throw new Error('单价需大于0')
-										} else {
-											changeValues('executorUnitPrice', value, record)
-										}
-									}
-								}
-							]}
-							getValueFromEvent={e => {
-								return e.target.value
-									.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0]
-									.replace(/^0\d/g, '')
-							}}
-						>
-							<Input
-								maxLength={11}
-								onBlur={i => {
-									inputOnBlur('executorUnitPrice', i, record)
-								}}
-							/>
-						</Form.Item>
-					) : text ? (
-						text?.toString()
-					) : (
-						'--'
-					)
+				render: (text: string, record: PAItem) => text ?? '--'
 			},
 			{
 				title: '执行方总额(元)',
@@ -1229,72 +1101,18 @@ const getCol = (props: any) => {
 				dataIndex: 'totalExecutorUnitPrice',
 				align: 'right',
 				render: (text: string, record: PAItem) => {
-					const num = Number(record.executorUnitPrice) * Number(record.applicationQuantity)
-					return <div style={{}}>{num ? `${lodashToFixed(num)}` : '--'}</div>
+					return getNum(record.executorUnitPrice, record.applicationQuantity)
 				}
 			}
 		],
 		col_16: {
 			// 调整单价
-			title: (
-				<span>
-					<span
-						className={
-							todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId
-								? modules.span
-								: ''
-						}
-					></span>
-					调整单价(元)
-				</span>
-			),
+			title: titleSpan('调整单价(元)', todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId),
 			width: 145,
 			dataIndex: 'adjustPrice',
+			editTable: todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId,
 			align: `${todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId ? 'center' : 'right'}`,
-			render: (text: string, record: PAItem) =>
-				todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId ? (
-					<Form.Item
-						name={[record.key, 'adjustPrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入调整单价'
-							},
-							{
-								validator: async (rule, value) => {
-									const price =
-										detail?.nature === 1
-											? record.formalFactoryPrice ?? 0
-											: record.estimateFactoryPrice ?? 0
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									}
-									if (value && detail?.specialApproval !== true && sceneType === 5 && value < price) {
-										throw new Error('不能小于出厂价')
-									} else {
-										changeValues('adjustPrice', value, record)
-									}
-								}
-							}
-						]}
-						getValueFromEvent={e => {
-							return e.target.value
-								.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0]
-								.replace(/^0\d/g, '')
-						}}
-					>
-						<Input
-							maxLength={11}
-							placeholder="请输入"
-							onBlur={i => {
-								inputOnBlur('adjustPrice', i, record)
-							}}
-						/>
-					</Form.Item>
-				) : (
-					<div style={{ textAlign: 'end' }}>{text ? `${text}` : '--'}</div>
-				)
+			render: (text: string, record: PAItem) => text ? `${text}` : '--'
 		},
 		col_17: {
 			// 调整总额
@@ -1332,63 +1150,12 @@ const getCol = (props: any) => {
 		],
 		col_19: {
 			// 预估单价
-			title: (
-				<span>
-					<span
-						className={
-							todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId
-								? modules.span
-								: ''
-						}
-					></span>
-					预估单价(元)
-				</span>
-			),
+			title: titleSpan('预估单价(元)', todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId),
 			width: 145,
 			align: 'center',
+			editTable: todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId,
 			dataIndex: 'estimatedPrice',
-			render: (text: string, record: any) =>
-				todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId ? (
-					<Form.Item
-						name={[record.key, 'estimatedPrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入预估单价'
-							},
-							{
-								validator: async (rule, value) => {
-									const price =
-										detail?.nature === 1
-											? record.formalFactoryPrice ?? 0
-											: record.estimateFactoryPrice ?? 0
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									}
-									if (value && detail?.specialApproval !== true && sceneType === 5 && value < price) {
-										throw new Error('不能小于出厂价')
-									} else {
-										changeValues('estimatedPrice', value, record)
-									}
-								}
-							}
-						]}
-						getValueFromEvent={(e: any) => {
-							return e.target.value.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0].replace(/^0\d/g, '')
-						}}
-					>
-						<Input
-							maxLength={11}
-							placeholder="请输入"
-							onBlur={i => {
-								inputOnBlur('estimatedPrice', i, record)
-							}}
-						/>
-					</Form.Item>
-				) : (
-					<span>{text ? `${text}` : '--'}</span>
-				)
+			render: (text: string, record: any) => text ? text : '--'
 		},
 		col_20: {
 			// 预估总额
@@ -1448,55 +1215,12 @@ const getCol = (props: any) => {
 		col_23: [
 			// 合同单价-合同总额
 			{
-				title: (
-					<span>
-						<span className={['add', 'edit', 'import'].includes(state?.type) ? modules.span : ''}></span>
-						合同单价(元)
-					</span>
-				),
+				title: titleSpan('合同单价(元)', ['add', 'edit', 'import'].includes(state?.type)),
 				width: 160,
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				dataIndex: 'contractUnitPrice',
-				render: (text: string, record: PAItem) =>
-					['add', 'edit', 'import'].includes(state?.type) ? (
-						<Form.Item
-							name={[record.key, 'contractUnitPrice']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									required: true,
-									message: '请输入合同单价'
-								},
-								{
-									validator: async (rule, value) => {
-										if (value && value <= 0) {
-											throw new Error('单价需大于0')
-										} else {
-											changeValues('contractUnitPrice', value, record)
-										}
-									}
-								}
-							]}
-							getValueFromEvent={e => {
-								if (e.target.value.includes('.')) {
-									return e.target.value.match(/^[0-9]{0,8}\.([0-9]{0,2})/)[0].replace(/^0\d/g, '')
-								} else {
-									return e.target.value.match(/^[0-9]{0,8}/)[0].replace(/^0\d/g, '')
-								}
-							}}
-						>
-							<Input
-								maxLength={11}
-								onBlur={i => {
-									inputOnBlur('contractUnitPrice', i, record)
-								}}
-							/>
-						</Form.Item>
-					) : text ? (
-						text?.toString()
-					) : (
-						'--'
-					)
+				render: (text: string, record: PAItem) => text ?? '--'
 			},
 			{
 				title: '合同总额(元)',
@@ -1505,8 +1229,7 @@ const getCol = (props: any) => {
 				align: 'right',
 				dataIndex: 'totalContractPrice',
 				render: (text: string, record: PAItem) => {
-					const num = Number(record.contractUnitPrice) * Number(record.applicationQuantity)
-					return <div>{num ? `${lodashToFixed(num)}` : '--'}</div>
+					return getNum(record.contractUnitPrice, record.applicationQuantity)
 				}
 			}
 		],
@@ -1515,35 +1238,11 @@ const getCol = (props: any) => {
 				title: '相近机型型号',
 				width: 160,
 				dataIndex: 'similarModel',
-				render: (text: string, record: any) =>
-					['add', 'edit', 'import'].includes(state?.type) ||
-						(['approve'].includes(state?.type) &&
-							detail.nature === 1 &&
-							todoTask?.editableFieldTags?.includes('similarModel')) ? (
-						<Form.Item
-							name={[record.key, 'similarModel']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									validator: async (rule, value) => {
-										const reg =
-											/[^a-z0-9A-Z\u4e00-\u9fa5',.():;"![\]{}<>=?$，。《》【】（）：；…“”、？！‘’=~@#^+_－¥%&*|/￥——ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ\- ]/g
-										if (value && !/^[^\s]+(\s+[^\s]+)*$/.test(value)) {
-											return Promise.reject('前后不能有空格')
-										} else if (reg.test(value)) {
-											return Promise.reject('请输入中英文、数字、标点符号、特殊符号、罗马数字')
-										} else {
-											changeValues('similarModel', value, record)
-										}
-									}
-								}
-							]}
-						>
-							<Input maxLength={100} placeholder="请输入" />
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>{text ?? '--'}</OverLine>
-					)
+				editTable: ['add', 'edit', 'import'].includes(state?.type)
+					|| (['approve'].includes(state?.type)
+						&& detail.nature === 1
+						&& todoTask?.editableFieldTags?.includes('similarModel')),
+				render: (text: string, record: any) => text ?? '--'
 			}
 		],
 		col_25: [
@@ -1551,77 +1250,22 @@ const getCol = (props: any) => {
 				title: '相近机型编码',
 				width: 160,
 				dataIndex: 'similarCode',
-				render: (text: string, record: any) =>
-					['add', 'edit', 'import'].includes(state?.type) ||
-						(['approve'].includes(state?.type) &&
-							detail.nature === 1 &&
-							todoTask?.editableFieldTags?.includes('similarCode')) ? (
-						<Form.Item
-							name={[record.key, 'similarCode']}
-							style={{ margin: 0 }}
-							rules={[
-								{
-									validator: async (rule, value) => {
-										const reg = /[^a-z0-9A-Z]/g
-										if (value && reg.test(value)) {
-											return Promise.reject('请输入英文、数字')
-										} else {
-											changeValues('similarCode', value, record)
-										}
-									}
-								}
-							]}
-						>
-							<Input maxLength={100} placeholder="请输入" />
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>{text ?? '--'}</OverLine>
-					)
+				editTable: ['add', 'edit', 'import'].includes(state?.type) ||
+					(['approve'].includes(state?.type) &&
+						detail.nature === 1 &&
+						todoTask?.editableFieldTags?.includes('similarCode')),
+				render: (text: string, record: any) => text ?? '--'
 			}
 		],
 		col_26: [
 			// 申报类型
 			{
-				title: (
-					<span>
-						<span
-							className={
-								todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId
-									? modules.span
-									: ''
-							}
-						></span>
-						申报类型
-					</span>
-				),
+				title: titleSpan('申报类型', todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId),
 				width: 152,
 				dataIndex: 'declarationType',
 				align: `${todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? 'center' : 'left'}`,
-				render: (text: string, record: PAItem) =>
-					todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? (
-						<Form.Item
-							name={[record.key, 'declarationType']}
-							style={{ margin: 0, maxWidth: 120, textAlign: 'start' }}
-							rules={[
-								{
-									required: true,
-									message: '请选择申报类型'
-								}
-							]}
-						>
-							<Select
-								placeholder="请选择"
-								options={dict.map.finance_price_application_declaration_type}
-								onChange={value => {
-									changeValues('declarationType', value, record)
-								}}
-							/>
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>
-							{text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'}
-						</OverLine>
-					)
+				editTable: todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId,
+				render: (text: string, record: PAItem) => text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
 			}
 		],
 		col_27: [
@@ -1630,26 +1274,9 @@ const getCol = (props: any) => {
 				title: <span>资源品类</span>,
 				width: 152,
 				dataIndex: 'resourceCategory',
+				editTable: todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId,
 				align: `${todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? 'center' : 'left'}`,
-				render: (text: string, record: PAItem) =>
-					todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? (
-						<Form.Item
-							name={[record.key, 'resourceCategory']}
-							style={{ margin: 0, maxWidth: 120, textAlign: 'start' }}
-						>
-							<Select
-								placeholder="请选择"
-								options={dict?.map?.finance_price_application_resource_category}
-								onChange={value => {
-									changeValues('resourceCategory', value, record)
-								}}
-							/>
-						</Form.Item>
-					) : (
-						<OverLine overLine={1}>
-							{text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'}
-						</OverLine>
-					)
+				render: (text: string, record: PAItem) => text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
 			}
 		],
 		col_28: {
@@ -1704,15 +1331,15 @@ const getCol = (props: any) => {
 			total: true,
 			align: 'right',
 			render: (text: string, record: PAItem) => {
-				const price =
-					['add', 'edit', 'import'].includes(state?.type) &&
-						(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
-						? record.purchasePrice
-						: record.formalPurchasePrice
-				const num =
-					Number(record.applicationUnitPrice) && Number(price)
-						? ((Number(record.applicationUnitPrice) - Number(price)) / Number(price)) * 100
-						: NaN
+				const price = ['add', 'edit', 'import'].includes(state?.type) &&
+					(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
+					? record.purchasePrice
+					: record.formalPurchasePrice
+
+				const num = record.applicationUnitPrice && Number(price)
+					? ((Number(record.applicationUnitPrice) - Number(price)) / Number(price)) * 100
+					: NaN
+
 				// 非定制有基准价
 				const val = price
 					? !isNaN(num)
@@ -1721,6 +1348,7 @@ const getCol = (props: any) => {
 					: '--'
 				return val
 			}
+
 		},
 		col_31: {
 			// 浮动点位
@@ -1863,9 +1491,7 @@ const getCol = (props: any) => {
 						: 0
 				const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
 				return (
-					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>
-						{val}
-					</span>
+					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>{val}</span>
 				)
 			}
 		},
@@ -1877,8 +1503,14 @@ const getCol = (props: any) => {
 			total: true,
 			align: 'right',
 			render: (text: string, record: any) => {
-				const num = Number(record.adjustPrice) ? ((Number(record.adjustPrice) - Number(record.applicationUnitPrice)) / Number(record.applicationUnitPrice)) * 100 : NaN
-				const val = !isNaN(num) ? `${lodashToFixed(num)}%(${lodashToFixed(record.applicationUnitPrice)})` : `--(${lodashToFixed(record.applicationUnitPrice)})`
+				const num = Number(record.adjustPrice)
+					? ((Number(record.adjustPrice) - Number(record.applicationUnitPrice)) /
+						Number(record.applicationUnitPrice)) *
+					100
+					: NaN
+				const val = !isNaN(num)
+					? `${lodashToFixed(num)}%(${lodashToFixed(record.applicationUnitPrice)})`
+					: `--(${lodashToFixed(record.applicationUnitPrice)})`
 				return val
 			}
 		},
@@ -1936,48 +1568,27 @@ const getCol = (props: any) => {
 			total: true,
 			align: 'right',
 			render: (text: string, record: any) => {
-				const price = record.adjustPrice && record.applicationUnitPrice ? (Number(record.adjustPrice) - Number(record.applicationUnitPrice)) * Number(record.applicationQuantity) : 0
+				const price =
+					record.adjustPrice && record.applicationUnitPrice
+						? (Number(record.adjustPrice) - Number(record.applicationUnitPrice)) *
+						Number(record.applicationQuantity)
+						: 0
 				const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
-				return (
-					<span style={{ color: price === 0 ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>
-						{val}
-					</span>
-				)
+				return <span style={{ color: price === 0 ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>{val}</span>
 			}
 		},
 		col_41: {
 			// 定价单价(元)
-			title: (
-				<span>
-					<span
-						className={todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? modules.span : ''}
-					></span>
-					定价单价(元)
-				</span>
-			),
+			title: titleSpan('定价单价(元)', todoTask?.editableFieldTags?.includes('fixedUnitPrice')),
 			width: 160,
 			dataIndex: 'fixedUnitPrice',
+			editTable: todoTask?.editableFieldTags?.includes('fixedUnitPrice'),
 			align: `${todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? 'center' : 'right'}`,
-			render: (text: string, record: PAItem) =>
-				todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? (
-					<Form.Item
-						// 编辑-不可修改-展示调整单价数值
-						name={[record.key, 'adjustPrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入定价单价'
-							}
-						]}
-					>
-						<Input placeholder="请输入" disabled />
-					</Form.Item>
-				) : record.fixedUnitPrice ? (
-					record.fixedUnitPrice?.toString()
-				) : (
-					'--'
-				)
+			render: (text: string, record: PAItem) => record.fixedUnitPrice ? (
+				record.fixedUnitPrice?.toString()
+			) : (
+				'--'
+			)
 		},
 		col_42: [
 			{
@@ -1986,7 +1597,9 @@ const getCol = (props: any) => {
 				dataIndex: 'adjustDifferenceApplicationUnitPrice',
 				align: 'right',
 				render: (text: string, record: any) => {
-					const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
+					const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
 					const price = num > 0 ? num - Number(record.applicationUnitPrice) : 0
 					const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
 					return (
@@ -2005,7 +1618,9 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: PAItem) => {
-					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
+					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
 					const num = price * Number(record.applicationQuantity)
 					return <div>{num ? `${lodashToFixed(num)}` : '--'}</div>
 				}
@@ -2019,8 +1634,12 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: any) => {
-					const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? record.adjustPrice : record.fixedUnitPrice
-					const price = num ? (Number(num) - Number(record.applicationUnitPrice)) * Number(record.applicationQuantity) : 0
+					const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? record.adjustPrice
+						: record.fixedUnitPrice
+					const price = num
+						? (Number(num) - Number(record.applicationUnitPrice)) * Number(record.applicationQuantity)
+						: 0
 					const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
 					return (
 						<span style={{ color: price === 0 ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>
@@ -2028,7 +1647,7 @@ const getCol = (props: any) => {
 						</span>
 					)
 				}
-			},
+			}
 		],
 		col_45: [
 			{
@@ -2038,8 +1657,12 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: any) => {
-					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
-					const num = price ? ((price - Number(record.applicationUnitPrice)) / Number(record.applicationUnitPrice)) * 100 : NaN
+					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
+					const num = price
+						? ((price - Number(record.applicationUnitPrice)) / Number(record.applicationUnitPrice)) * 100
+						: NaN
 					const val = !isNaN(num)
 						? `${lodashToFixed(num)}%(${lodashToFixed(record.applicationUnitPrice)})`
 						: `--(${lodashToFixed(record.applicationUnitPrice)})`
@@ -2055,8 +1678,13 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: PAItem) => {
-					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
-					const num = price && Number(record.standardPrice) ? ((price - Number(record.standardPrice)) / Number(record.standardPrice)) * 100 : NaN
+					const price = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
+					const num =
+						price && Number(record.standardPrice)
+							? ((price - Number(record.standardPrice)) / Number(record.standardPrice)) * 100
+							: NaN
 					return record.standardPrice
 						? !isNaN(num)
 							? `${lodashToFixed(num)}%(${lodashToFixed(record.standardPrice)})`
@@ -2073,17 +1701,21 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: PAItem) => {
-					const fixedPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
-					const price = ['add', 'edit', 'import'].includes(state?.type) &&
-						(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
-						? record.purchasePrice
-						: detail?.nature === 1
-							? record.formalPurchasePrice
-							: record.estimatePurchasePrice
+					const fixedPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
+					const price =
+						['add', 'edit', 'import'].includes(state?.type) &&
+							(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
+							? record.purchasePrice
+							: detail?.nature === 1
+								? record.formalPurchasePrice
+								: record.estimatePurchasePrice
 					const num = fixedPrice && Number(price) ? ((fixedPrice - Number(price)) / Number(price)) * 100 : NaN
-					const val = price ? !isNaN(num)
-						? `${lodashToFixed(num)}%(${lodashToFixed(price)})`
-						: `--(${lodashToFixed(price)})`
+					const val = price
+						? !isNaN(num)
+							? `${lodashToFixed(num)}%(${lodashToFixed(price)})`
+							: `--(${lodashToFixed(price)})`
 						: '--'
 					return val
 				}
@@ -2097,16 +1729,17 @@ const getCol = (props: any) => {
 				total: true,
 				align: 'right',
 				render: (text: string, record: PAItem) => {
-					const fixedPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? Number(record.adjustPrice) : Number(record.fixedUnitPrice)
-					const price = ['add', 'edit', 'import'].includes(state?.type) &&
-						(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
-						? record.factoryPrice
-						: detail?.nature === 1
-							? record.formalFactoryPrice
-							: record.estimateFactoryPrice
-					const num = fixedPrice && Number(price)
-						? ((fixedPrice - Number(price)) / Number(price)) * 100
-						: NaN
+					const fixedPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+						? Number(record.adjustPrice)
+						: Number(record.fixedUnitPrice)
+					const price =
+						['add', 'edit', 'import'].includes(state?.type) &&
+							(['add', 'import', 'setPrice'].includes(record.priceType ?? '') || status === 23)
+							? record.factoryPrice
+							: detail?.nature === 1
+								? record.formalFactoryPrice
+								: record.estimateFactoryPrice
+					const num = fixedPrice && Number(price) ? ((fixedPrice - Number(price)) / Number(price)) * 100 : NaN
 					const val = price
 						? !isNaN(num)
 							? `${lodashToFixed(num)}%(${lodashToFixed(price)})`
@@ -2118,57 +1751,12 @@ const getCol = (props: any) => {
 		],
 		col_49: {
 			// 采购价
-			title: (
-				<span>
-					<span
-						className={
-							todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId
-								? modules.span
-								: ''
-						}
-					></span>
-					采购价(元)
-				</span>
-			),
+			title: titleSpan('采购价(元)', todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId),
 			width: 145,
 			dataIndex: 'purchasePrice',
 			align: `${todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? 'center' : 'right'}`,
-			render: (text: string, record: PAItem) =>
-				todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? (
-					<Form.Item
-						name={[record.key, 'purchasePrice']}
-						style={{ margin: 0 }}
-						rules={[
-							{
-								required: true,
-								message: '请输入采购价'
-							},
-							{
-								validator: async (rule, value) => {
-									if (value && value <= 0) {
-										throw new Error('单价需大于0')
-									}
-									changeValues('purchasePrice', value, record, { [detail?.nature === 1 ? 'formalPurchasePrice' : 'estimatePurchasePrice']: value })
-								}
-							}
-						]}
-						getValueFromEvent={e => {
-							return e.target.value
-								.match(/^[0-9]{0,8}\.([0-9]{0,2})|^[0-9]{0,8}/)[0]
-								.replace(/^0\d/g, '')
-						}}
-					>
-						<Input
-							maxLength={11}
-							placeholder="请输入"
-							onBlur={i => {
-								inputOnBlur('purchasePrice', i, record, { [detail?.nature === 1 ? 'formalPurchasePrice' : 'estimatePurchasePrice']: i?.target?.value ?? '' })
-							}}
-						/>
-					</Form.Item>
-				) : (
-					<div style={{ textAlign: 'end' }}>{text ? `${text}` : '--'}</div>
-				)
+			editTable: todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId,
+			render: (text: string, record: PAItem) => text ? `${text}` : '--'
 		},
 		col_50: {
 			// 采购差价(元)(相比初始采购价)
@@ -2180,9 +1768,7 @@ const getCol = (props: any) => {
 				const price = Number(record.purchasePrice) - Number(record.initialPurchasePrice)
 				const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
 				return (
-					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>
-						{val}
-					</span>
+					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>{val}</span>
 				)
 			}
 		},
@@ -2193,12 +1779,12 @@ const getCol = (props: any) => {
 			dataIndex: 'purchaseDifferenceApplicationStartPurchasePriceTotal',
 			align: 'right',
 			render: (text: string, record: any) => {
-				const price = (Number(record.purchasePrice) - Number(record.initialPurchasePrice)) * Number(record.applicationQuantity)
+				const price =
+					(Number(record.purchasePrice) - Number(record.initialPurchasePrice)) *
+					Number(record.applicationQuantity)
 				const val = price !== 0 ? `${price > 0 ? '+' : ''}${lodashToFixed(price)}` : '--'
 				return (
-					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>
-						{val}
-					</span>
+					<span style={{ color: val === '--' ? '#000000' : price > 0 ? '#45AF2E' : '#F03C3C' }}>{val}</span>
 				)
 			}
 		},
@@ -2210,9 +1796,12 @@ const getCol = (props: any) => {
 			total: true,
 			align: 'right',
 			render: (text: string, record: any) => {
-				const num = record.purchasePrice && record.initialPurchasePrice
-					? ((Number(record.purchasePrice) - Number(record.initialPurchasePrice)) / Number(record.initialPurchasePrice)) * 100
-					: NaN
+				const num =
+					record.purchasePrice && record.initialPurchasePrice
+						? ((Number(record.purchasePrice) - Number(record.initialPurchasePrice)) /
+							Number(record.initialPurchasePrice)) *
+						100
+						: NaN
 				return record.initialPurchasePrice
 					? !isNaN(num)
 						? `${lodashToFixed(num)}%(${lodashToFixed(record.initialPurchasePrice)})`
@@ -2247,7 +1836,16 @@ const getCol = (props: any) => {
 
 // 250430-新增权限字段-兼容旧数据,使用invisibleFieldTags
 
-const inVisibleFieldTagsList = ['contractOption', 'modificationLog', 'applicationUnitPrice', 'standardPrice', 'factoryPrice', 'executorUnitPrice', 'contractUnitPrice', 'approvedUnitPrice']
+const inVisibleFieldTagsList = [
+	'contractOption',
+	'modificationLog',
+	'applicationUnitPrice',
+	'standardPrice',
+	'factoryPrice',
+	'executorUnitPrice',
+	'contractUnitPrice',
+	'approvedUnitPrice'
+]
 
 export const visibleFieldTags = (todoTask: todoTaskType | undefined, key: string) => {
 	if (inVisibleFieldTagsList.includes(key)) {
@@ -2260,6 +1858,7 @@ export const visibleFieldTags = (todoTask: todoTaskType | undefined, key: string
 // 表格
 export const getTabColumns = (props: any) => {
 	const col = getCol(props)
+	console.log('tabcolums更新', dayjs().format('HH:mm:ss'));
 	const {
 		rowSelect,
 		sceneType,
@@ -2340,7 +1939,7 @@ export const getTabColumns = (props: any) => {
 			// 相近机型型号
 			...col.col_24,
 			// 相近机型编码
-			...col.col_25,
+			...col.col_25
 		]
 	} else if (colStatus.isApprove) {
 		// 审批-正式单
@@ -2348,109 +1947,145 @@ export const getTabColumns = (props: any) => {
 			tabCol = [
 				...tabCol,
 				// 批复单价
-				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice') ? [col.col_10[1]] : col.col_0),
+				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice')
+					? [col.col_10[1]]
+					: col.col_0),
 				// 批复数量 / 通过审批流程
 				...(detail?.approvalPass === true ? [col.col_10[0]] : col.col_0),
 				// 批复总额
-				...((detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice')) ? [col.col_10[2]] : col.col_0),
-				// 申请单价 
+				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice')
+					? [col.col_10[2]]
+					: col.col_0),
+				// 申请单价
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[0]] : col.col_0),
 				// 申请数量
 				...[col.col_9[1]],
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...([1, 2, 3].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					visibleFieldTags(todoTask, 'standardPrice')
 					? [col.col_11]
 					: col.col_0),
 				// 浮动点位-采购价
-				...([5].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? [col.col_30]
 					: col.col_0),
 				// 浮动点位-出厂价
-				...([5].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'factoryPrice')
+				...([5].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					visibleFieldTags(todoTask, 'factoryPrice')
 					? [col.col_31]
 					: col.col_0),
 				// 调整单价 / 权 - 调整单价 || 申请单价
 				...(todoTask?.visibleFieldTags?.includes('adjustPrice') ? [col.col_16] : col.col_0),
 				// 调整差价(元)(相比申请单价)
-				...(todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_36] : col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('adjustPrice') &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice')
+					? [col.col_36]
+					: col.col_0),
 				// 调整总额
 				...(todoTask?.visibleFieldTags?.includes('adjustPrice') ? [col.col_17] : col.col_0),
 				// 调整差额(元)(相比申请总额)
-				...(todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_40] : col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('adjustPrice') &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice')
+					? [col.col_40]
+					: col.col_0),
 				// 调整点位-基于申请单价
-				...(todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_37] : col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('adjustPrice') &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice')
+					? [col.col_37]
+					: col.col_0),
 				// 调整点位-基于基准价
-				...([1, 2, 3].includes(ColType) && todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...([1, 2, 3].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('adjustPrice') &&
+					visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_18
 					: col.col_0),
 				// 调整点位-基于采购价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('adjustPrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
+					todoTask?.visibleFieldTags?.includes('adjustPrice')
 					? col.col_32
 					: col.col_0),
 				// 调整点位-基于出厂价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'factoryPrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('adjustPrice') &&
+					visibleFieldTags(todoTask, 'factoryPrice')
 					? col.col_33
 					: col.col_0),
 				// 定价单价
-				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice')
-					? [col.col_41]
-					: col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') ? [col.col_41] : col.col_0),
 				// 定价差价(元)(相比申请单价)
-				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice')
+				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice')
 					? col.col_42
 					: col.col_0),
 				// 定价总额(元)
-				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice')
-					? col.col_43
-					: col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') ? col.col_43 : col.col_0),
 				// 定价差额(元)(相比申请总额)
-				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice')
+				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice')
 					? col.col_44
 					: col.col_0),
 				// 定价点位(基于申请单价)
-				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...(todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_45
 					: col.col_0),
 				// 定价点位(基于基准价)
-				...([1, 2, 3].includes(ColType) && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...([1, 2, 3].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_46
 					: col.col_0),
 				// 定价点位(基于采购价)
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? col.col_47
 					: col.col_0),
 				// 定价点位(基于出厂价)
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'factoryPrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
+					visibleFieldTags(todoTask, 'factoryPrice')
 					? col.col_48
 					: col.col_0),
 				// 采购价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice') ? [col.col_49] : col.col_0),
+				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice')
+					? [col.col_49]
+					: col.col_0),
 				// 采购差价(元)(相比初始采购价)
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
+					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_50]
 					: col.col_0),
 				// 采购差额(元)(相比初始采购总额)
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
+					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_51]
 					: col.col_0),
 				// 采购点位(基于初始采购价)
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
+				...([5].includes(ColType) &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
+					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_52]
 					: col.col_0),
 				// 执行方单价-执行方总额
 				...(showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
 				// 合同单价-合同总额
-				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice') ? col.col_23 : col.col_0),
-				// 相近机型型号
-				...(todoTask?.visibleFieldTags?.includes('similarModel')
-					? col.col_24
+				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice')
+					? col.col_23
 					: col.col_0),
+				// 相近机型型号
+				...(todoTask?.visibleFieldTags?.includes('similarModel') ? col.col_24 : col.col_0),
 				//相近机型编码
-				...(todoTask?.visibleFieldTags?.includes('similarCode')
-					? col.col_25
-					: col.col_0)
+				...(todoTask?.visibleFieldTags?.includes('similarCode') ? col.col_25 : col.col_0)
 			]
 		}
 		// 审批-预估单
@@ -2464,48 +2099,56 @@ export const getTabColumns = (props: any) => {
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice') ? [col.col_11] : col.col_0),
+				...([1, 2, 3].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					visibleFieldTags(todoTask, 'standardPrice')
+					? [col.col_11]
+					: col.col_0),
 				// 浮动点位-采购价
-				...([5].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? [col.col_30]
 					: col.col_0),
 				// 浮动点位-出厂价
-				...([5].includes(ColType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'factoryPrice') ? [col.col_31] : col.col_0),
+				...([5].includes(ColType) &&
+					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
+					visibleFieldTags(todoTask, 'factoryPrice')
+					? [col.col_31]
+					: col.col_0),
 				// 预估单价
-				...((todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass)
+				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass
 					? [col.col_19]
 					: col.col_0),
 				// 预估差额(元)(相比申请单价)
-				...((todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass)
+				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass
 					? col.col_38
 					: col.col_0),
 				// 预估总额
-				...((todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass)
+				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass
 					? [col.col_20]
 					: col.col_0),
 				// 预估点位-基于申请单价
-				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')
-					? col.col_39
-					: col.col_0),
+				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') ? col.col_39 : col.col_0),
 				// 预估点位-基准价
 				...([1, 2, 3].includes(ColType) &&
 					(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass)
 					? col.col_21
 					: col.col_0),
 				// 预估点位-采购价
-				...([5].includes(ColType) &&
-					todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? col.col_34
 					: col.col_0),
 				// 预估点位-出厂价
-				...([5].includes(ColType) &&
-					todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')
+				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')
 					? col.col_35
 					: col.col_0),
 				// 执行方单价/执行方总额
 				...(showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
 				// 合同单价/合同总额
-				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice') ? col.col_23 : col.col_0),
+				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice')
+					? col.col_23
+					: col.col_0),
 				// 相近机型型号 / 正式价 & 权限
 				...col.col_24,
 				//相近机型编码
@@ -2575,43 +2218,15 @@ export const getTabColumns = (props: any) => {
 			]
 		}
 	}
-	let widths = 0
-	let height = colStatus.operate ? 297 : colStatus.isApprove ? 320 : 257
-	tabCol?.map((i: any, index) => {
-		widths += Number(i.width ?? 0)
-	})
-	return {
-		row: tabCol,
-		scroll: { x: widths > 0 ? widths : 2050, y: window.innerHeight - height }
-	}
+	return tabCol
 }
 
 const getNumToString = (show: boolean, price: number, twoPrice: number) => {
 	const val = show ? `${lodashToFixed((price / twoPrice - 1) * 100)}%` : '--'
 	return val
 }
-
-export const getSummary = (props: any) => {
-	const { columns, state, todoTask, detail, currentData } = props
-	const keyList: any = []
-	columns?.map((i: any, index: number) => {
-		keyList.push({ val: i.total ? i.dataIndex : '', ...i })
-	})
-	if (
-		(['approve'].includes(state?.type) &&
-			todoTask?.taskId &&
-			// 正式单-调整单价/申报类型/资源品类
-			((detail?.nature === 1 &&
-				(todoTask?.editableFieldTags?.includes('adjustPrice') ||
-					todoTask?.editableFieldTags?.includes('declarationType') ||
-					todoTask?.editableFieldTags?.includes('resourceCategory'))) ||
-				// 预估单-默认
-				detail?.nature === 2)) ||
-		['add', 'edit', 'import'].includes(state?.type)
-	) {
-		// 选择框位置
-		keyList.splice(1, 0, { index: '1-1', val: '', title: '' })
-	}
+// 计算总结行数据
+export const calculateSummary = (currentData: PAItem[], todoTask: todoTaskType, detail: any, state: any) => {
 	const total: { [key: string]: any } = {
 		to_applicationQuantity: 0, // 申请数量
 		to_totalPrice: 0, // 申请总额
@@ -2666,16 +2281,16 @@ export const getSummary = (props: any) => {
 		to_fixedPointPurchasePrice: 0, // 定价点位-采购价
 		to_fixedPointFactoryPrice: 0, //定价点位-出厂价
 		to_totalStartPurchasePrice: 0, // 初始采购价总额
-		to_purchaseApplicationStartPurchasePrice: 0, // 采购点位(基于初始采购价)
-
+		to_purchaseApplicationStartPurchasePrice: 0 // 采购点位(基于初始采购价)
 	}
-	const getSummary = async (list: PAItem[]) => {
-		list?.forEach((item: PAItem) => {
+	const getSummaryList = async (list: PAItem[]) => {
+		list?.forEach((item: PAItem, index: number) => {
+			// const item = { ...rowSelect[index], ...e }
 			const num = {
 				applicationQuantity: Number(item?.applicationQuantity ?? ''), // 申请数量
 				applicationUnitPrice: Number(item?.applicationUnitPrice ?? ''), // 申请单价
 				approvedQuantity: Number(item?.approvedQuantity ?? ''), // 批复数量
-				totalApproved: Number(item?.totalApproved ?? ''), // 批复总额
+				totalApproved: Number(item?.approvedUnitPrice ?? '') * Number(item?.approvedQuantity ?? ''), // 批复总额
 				standardPrice: Number(item?.standardPrice ?? ''), // 基准价
 				approvedConsignorUnitPrice: Number(item?.approvedConsignorUnitPrice ?? ''), // 批复提货方单价
 				consignorUnitPrice: Number(item?.consignorUnitPrice ?? ''), // 提货方单价
@@ -2691,18 +2306,16 @@ export const getSummary = (props: any) => {
 				factoryPrice: Number(item?.factoryPrice ?? ''), // 出厂价
 				formalFactoryPrice: Number(item?.formalFactoryPrice ?? ''), // 正式-出厂价
 				fixedUnitPrice: Number(item?.fixedUnitPrice ?? ''), // 定价单价
-				initialPurchasePrice: Number(item?.initialPurchasePrice ?? ''), // 初始采购价
+				initialPurchasePrice: Number(item?.initialPurchasePrice ?? '') // 初始采购价
 			}
 			total.to_applicationQuantity += num.applicationQuantity
 			total.to_totalPrice += num.applicationUnitPrice * num.applicationQuantity
 			total.to_approvedQuantity += num.approvedQuantity
 			total.to_totalApproved += num.totalApproved
-			total.to_totalPrice_stand +=
-				num.standardPrice > 0 ? num.applicationUnitPrice * num.applicationQuantity : 0
+			total.to_totalPrice_stand += num.standardPrice > 0 ? num.applicationUnitPrice * num.applicationQuantity : 0
 			total.to_applicationQuantity_stand +=
 				item?.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
-			total.to_totalApprovedConsignorUnitPrice +=
-				num.approvedConsignorUnitPrice * num.approvedQuantity
+			total.to_totalApprovedConsignorUnitPrice += num.approvedConsignorUnitPrice * num.approvedQuantity
 			total.to_totalConsignorUnitPrice += num.consignorUnitPrice * num.applicationQuantity
 			total.to_totalExecutorUnitPrice += num.executorUnitPrice * num.applicationQuantity
 			total.to_usedQty += num.usedQty
@@ -2713,10 +2326,8 @@ export const getSummary = (props: any) => {
 						? num.applicationQuantity - num.usedQty
 						: 0
 			total.to_totalAdjustPrice += num.applicationQuantity * num.adjustPrice
-			total.to_adjustStand +=
-				num.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
-			total.to_totalAdjustPriceStand +=
-				num.standardPrice > 0 ? num.applicationQuantity * num.adjustPrice : 0
+			total.to_adjustStand += num.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
+			total.to_totalAdjustPriceStand += num.standardPrice > 0 ? num.applicationQuantity * num.adjustPrice : 0
 			total.to_totalEstimatedPrice += num.estimatedPrice * num.applicationQuantity
 			total.to_estimatedPriceStand +=
 				num.estimatedPrice > 0 && num.estimatedStandardPrice > 0
@@ -2726,8 +2337,7 @@ export const getSummary = (props: any) => {
 				num.estimatedPrice > 0 && num.estimatedStandardPrice > 0
 					? num.applicationQuantity * num.estimatedPrice
 					: 0
-			total.to_totalEstimatedConsignorUnitPrice +=
-				num.estimatedConsignorUnitPrice * num.applicationQuantity
+			total.to_totalEstimatedConsignorUnitPrice += num.estimatedConsignorUnitPrice * num.applicationQuantity
 			total.to_totalContractPrice += num.contractUnitPrice * num.applicationQuantity
 
 			const purchasePrice_sum =
@@ -2737,8 +2347,7 @@ export const getSummary = (props: any) => {
 					: num.formalPurchasePrice
 			total.to_totalPurchasePriceAndPurchasePrice +=
 				purchasePrice_sum > 0 ? num.applicationUnitPrice * num.applicationQuantity : 0
-			total.to_totalPurchasePrice +=
-				purchasePrice_sum > 0 ? purchasePrice_sum * num.applicationQuantity : 0
+			total.to_totalPurchasePrice += purchasePrice_sum > 0 ? purchasePrice_sum * num.applicationQuantity : 0
 
 			const factoryPrice_sum =
 				['add', 'edit', 'import'].includes(state?.type) &&
@@ -2747,8 +2356,7 @@ export const getSummary = (props: any) => {
 					: num.formalFactoryPrice
 			total.to_totalFactoryPriceAndFactory +=
 				factoryPrice_sum > 0 ? num.applicationUnitPrice * num.applicationQuantity : 0
-			total.to_totalFactoryPrice +=
-				factoryPrice_sum > 0 ? factoryPrice_sum * num.applicationQuantity : 0
+			total.to_totalFactoryPrice += factoryPrice_sum > 0 ? factoryPrice_sum * num.applicationQuantity : 0
 
 			total.to_totalQuantityAndPrice +=
 				num.adjustPrice > 0 ? num.applicationQuantity * num.applicationUnitPrice : 0
@@ -2757,41 +2365,79 @@ export const getSummary = (props: any) => {
 			total.to_totalFixedUnitPrice += num.applicationQuantity * num.fixedUnitPrice
 			total.to_totalFixedAndPrice +=
 				num.fixedUnitPrice > 0 ? num.applicationQuantity * num.applicationUnitPrice : 0
-			total.to_totalfixedPriceStand +=
-				num.standardPrice > 0 ? num.applicationQuantity * num.fixedUnitPrice : 0
-			total.to_fixedStand +=
-				num.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
+			total.to_totalfixedPriceStand += num.standardPrice > 0 ? num.applicationQuantity * num.fixedUnitPrice : 0
+			total.to_fixedStand += num.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
 			total.to_totalStartPurchasePrice += num.initialPurchasePrice * num.applicationQuantity
 		})
 	}
-	getSummary(currentData as any)
-	total.to_applicationQuantity = `${total.to_applicationQuantity > 0 ? total.to_applicationQuantity : '--'
-		}`
-	total.to_approvedQuantity = `${total.to_approvedQuantity > 0 ? total.to_approvedQuantity : '--'
-		}`
-	total.to_price = getNumToString(total.to_totalPrice_stand > 0 && total.to_applicationQuantity_stand > 0, total.to_totalPrice_stand, total.to_applicationQuantity_stand)
+	getSummaryList(currentData as any)
+	total.to_applicationQuantity = `${total.to_applicationQuantity > 0 ? total.to_applicationQuantity : '--'}`
+	total.to_approvedQuantity = `${total.to_approvedQuantity > 0 ? total.to_approvedQuantity : '--'}`
+	total.to_price = getNumToString(
+		total.to_totalPrice_stand > 0 && total.to_applicationQuantity_stand > 0,
+		total.to_totalPrice_stand,
+		total.to_applicationQuantity_stand
+	)
 	total.to_usedQty = total.to_usedQty?.toString()
 	total.to_usedQtys = total.to_usedQtys?.toString()
-	total.to_adjustPoint = getNumToString(total.to_totalAdjustPriceStand && total.to_adjustStand, total.to_totalAdjustPriceStand, total.to_adjustStand)
-	total.to_adjustEstimatedPrice = getNumToString(total.to_totalEstimatedPriceStand && total.to_estimatedPriceStand, total.to_totalEstimatedPriceStand, total.to_estimatedPriceStand)
-	total.to_factoryPrice = getNumToString(total.to_totalFactoryPriceAndFactory && total.to_totalFactoryPrice, total.to_totalFactoryPriceAndFactory, total.to_totalFactoryPrice)
-	total.to_purchasePrice = getNumToString(total.to_totalPurchasePriceAndPurchasePrice && total.to_totalPurchasePrice, total.to_totalPurchasePriceAndPurchasePrice, total.to_totalPurchasePrice)
-	total.to_adjustEstimatedPurchasePrice = getNumToString(total.to_totalEstimatedPrice && total.to_totalPurchasePrice, total.to_totalEstimatedPrice, total.to_totalPurchasePrice)
-	total.to_adjustEstimatedFactoryPrice = getNumToString(total.to_totalEstimatedPrice && total.to_totalFactoryPrice, total.to_totalEstimatedPrice, total.to_totalFactoryPrice)
-	total.to_adjustPointPurchasePrice = getNumToString(total.to_totalAdjustPrice && total.to_totalPurchasePrice, total.to_totalAdjustPrice, total.to_totalPurchasePrice)
-	total.to_adjustPointFactoryPrice = getNumToString(total.to_totalAdjustPrice && total.to_totalFactoryPrice, total.to_totalAdjustPrice, total.to_totalFactoryPrice)
-	total.to_adjustApplicationUnitPrice = getNumToString(total.to_totalAdjustPrice && total.to_totalQuantityAndPrice, total.to_totalAdjustPrice, total.to_totalQuantityAndPrice)
-	total.to_estimatedApplicationUnitPrice = getNumToString(total.to_totalEstimatedPrice && total.to_totalEstimatedAndPrice, total.to_totalEstimatedPrice, total.to_totalEstimatedAndPrice)
+	total.to_adjustPoint = getNumToString(
+		total.to_totalAdjustPriceStand && total.to_adjustStand,
+		total.to_totalAdjustPriceStand,
+		total.to_adjustStand
+	)
+	total.to_adjustEstimatedPrice = getNumToString(
+		total.to_totalEstimatedPriceStand && total.to_estimatedPriceStand,
+		total.to_totalEstimatedPriceStand,
+		total.to_estimatedPriceStand
+	)
+	total.to_factoryPrice = getNumToString(
+		total.to_totalFactoryPriceAndFactory && total.to_totalFactoryPrice,
+		total.to_totalFactoryPriceAndFactory,
+		total.to_totalFactoryPrice
+	)
+	total.to_purchasePrice = getNumToString(
+		total.to_totalPurchasePriceAndPurchasePrice && total.to_totalPurchasePrice,
+		total.to_totalPurchasePriceAndPurchasePrice,
+		total.to_totalPurchasePrice
+	)
+	total.to_adjustEstimatedPurchasePrice = getNumToString(
+		total.to_totalEstimatedPrice && total.to_totalPurchasePrice,
+		total.to_totalEstimatedPrice,
+		total.to_totalPurchasePrice
+	)
+	total.to_adjustEstimatedFactoryPrice = getNumToString(
+		total.to_totalEstimatedPrice && total.to_totalFactoryPrice,
+		total.to_totalEstimatedPrice,
+		total.to_totalFactoryPrice
+	)
+	total.to_adjustPointPurchasePrice = getNumToString(
+		total.to_totalAdjustPrice && total.to_totalPurchasePrice,
+		total.to_totalAdjustPrice,
+		total.to_totalPurchasePrice
+	)
+	total.to_adjustPointFactoryPrice = getNumToString(
+		total.to_totalAdjustPrice && total.to_totalFactoryPrice,
+		total.to_totalAdjustPrice,
+		total.to_totalFactoryPrice
+	)
+	total.to_adjustApplicationUnitPrice = getNumToString(
+		total.to_totalAdjustPrice && total.to_totalQuantityAndPrice,
+		total.to_totalAdjustPrice,
+		total.to_totalQuantityAndPrice
+	)
+	total.to_estimatedApplicationUnitPrice = getNumToString(
+		total.to_totalEstimatedPrice && total.to_totalEstimatedAndPrice,
+		total.to_totalEstimatedPrice,
+		total.to_totalEstimatedAndPrice
+	)
 	const totalAdjustAndPrice =
-		Number(total.to_totalAdjustPrice) > 0
-			? Number(total.to_totalAdjustPrice) - Number(total.to_totalPrice)
-			: 0
+		Number(total.to_totalAdjustPrice) > 0 ? Number(total.to_totalAdjustPrice) - Number(total.to_totalPrice) : 0
 	total.to_totalAdjustPriceAndPrice =
-		totalAdjustAndPrice !== 0
-			? `${totalAdjustAndPrice > 0 ? '+' : ''}${lodashToFixed(totalAdjustAndPrice)}`
-			: '--'
+		totalAdjustAndPrice !== 0 ? `${totalAdjustAndPrice > 0 ? '+' : ''}${lodashToFixed(totalAdjustAndPrice)}` : '--'
 	// 定价单价
-	total.to_totalFixedUnitPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? total.to_totalAdjustPrice : total.to_totalFixedUnitPrice
+	total.to_totalFixedUnitPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
+		? total.to_totalAdjustPrice
+		: total.to_totalFixedUnitPrice
 	const totalFixedUnitAndPrice =
 		Number(total.to_totalFixedUnitPrice) > 0
 			? Number(total.to_totalFixedUnitPrice) - Number(total.to_totalPrice)
@@ -2803,17 +2449,63 @@ export const getSummary = (props: any) => {
 			: '--'
 	total.to_fixedApplicationUnitPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
 		? total.to_adjustApplicationUnitPrice
-		: getNumToString(total.to_totalFixedUnitPrice && total.to_totalFixedAndPrice, total.to_totalFixedUnitPrice, total.to_totalFixedAndPrice)
+		: getNumToString(
+			total.to_totalFixedUnitPrice && total.to_totalFixedAndPrice,
+			total.to_totalFixedUnitPrice,
+			total.to_totalFixedAndPrice
+		)
 	total.to_fixedPoint = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
 		? total.to_adjustPoint
-		: getNumToString(total.to_totalfixedPriceStand && total.to_fixedStand, total.to_totalfixedPriceStand, total.to_fixedStand)
+		: getNumToString(
+			total.to_totalfixedPriceStand && total.to_fixedStand,
+			total.to_totalfixedPriceStand,
+			total.to_fixedStand
+		)
 	total.to_fixedPointPurchasePrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
 		? total.to_adjustPointPurchasePrice
-		: getNumToString(total.to_totalFixedUnitPrice && total.to_totalPurchasePrice, total.to_totalFixedUnitPrice, total.to_totalPurchasePrice)
+		: getNumToString(
+			total.to_totalFixedUnitPrice && total.to_totalPurchasePrice,
+			total.to_totalFixedUnitPrice,
+			total.to_totalPurchasePrice
+		)
 	total.to_fixedPointFactoryPrice = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
 		? total.to_adjustPointFactoryPrice
-		: getNumToString(total.to_totalFixedUnitPrice && total.to_totalFactoryPrice, total.to_totalFixedUnitPrice, total.to_totalFactoryPrice)
-	total.to_purchaseApplicationStartPurchasePrice = getNumToString(total.to_totalPurchasePrice && total.to_totalStartPurchasePrice, total.to_totalPurchasePrice, total.to_totalStartPurchasePrice)
+		: getNumToString(
+			total.to_totalFixedUnitPrice && total.to_totalFactoryPrice,
+			total.to_totalFixedUnitPrice,
+			total.to_totalFactoryPrice
+		)
+	total.to_purchaseApplicationStartPurchasePrice = getNumToString(
+		total.to_totalPurchasePrice && total.to_totalStartPurchasePrice,
+		total.to_totalPurchasePrice,
+		total.to_totalStartPurchasePrice
+	)
+	return total
+}
+
+export const getSummary = (props: any) => {
+	const { columns, state, todoTask, detail, currentData } = props
+	const keyList: any = []
+	columns?.map((i: any, index: number) => {
+		keyList.push({ val: i.total ? i.dataIndex : '', ...i })
+	})
+	if (
+		(['approve'].includes(state?.type) &&
+			todoTask?.taskId &&
+			// 正式单-调整单价/申报类型/资源品类
+			((detail?.nature === 1 &&
+				(todoTask?.editableFieldTags?.includes('adjustPrice') ||
+					todoTask?.editableFieldTags?.includes('declarationType') ||
+					todoTask?.editableFieldTags?.includes('resourceCategory'))) ||
+				// 预估单-默认
+				detail?.nature === 2)) ||
+		['add', 'edit', 'import'].includes(state?.type)
+	) {
+		// 选择框位置
+		keyList.splice(1, 0, { index: '1-1', val: '', title: '' })
+	}
+	const total = calculateSummary(currentData, todoTask, detail, state)
+
 	return (
 		<Table.Summary fixed>
 			<Table.Summary.Row style={{ marginRight: '8px' }}>
@@ -2836,7 +2528,7 @@ export const getSummary = (props: any) => {
 						'adjustDifferenceApplicationUnitPrice',
 						'estimatedDifferenceApplicationUnitPrice',
 						'totalAdjustPriceAndPrice',
-						'totalFixedUnitPriceAndPrice'
+						'totalFixedUnitPriceAndPrice',
 					].includes(is.dataIndex)
 						? val === '--'
 							? '#000000'
@@ -2847,10 +2539,14 @@ export const getSummary = (props: any) => {
 					const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
 					const marginRight = indexs == keyList.length - 1 ? 8 : 0
 					return (
-						<Table.Summary.Cell key={indexs} index={indexs} colSpan={colSpan}>
+						<Table.Summary.Cell
+							key={indexs}
+							index={indexs}
+							colSpan={colSpan}>
 							<div
+								// ref={registerRef(is.val)}
 								style={
-									is.align && is.val
+									is.val
 										? { textAlign: is.align, color, marginRight }
 										: { color, marginRight }
 								}
@@ -2863,58 +2559,4 @@ export const getSummary = (props: any) => {
 			</Table.Summary.Row>
 		</Table.Summary>
 	)
-}
-
-// 导出价格清单列表
-export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {
-	const TableHead: Record<string, string> = {
-		z: '序号',
-		a: '商品型号',
-		b: '商品编码',
-		c: '评审单号',
-		d: '机组型号',
-		e: '设备编号',
-		f: '单位',
-		g: '是否标品',
-		h: '询价单号',
-		i: '申请数量',
-	}
-	todoTask.visibleFieldTags?.includes('purchasePrice') ? TableHead.j = '采购价(元)' : null;
-	todoTask.visibleFieldTags?.includes('applicationUnitPrice') ? TableHead.k = '申请单价(元)' : null;
-	todoTask.visibleFieldTags?.includes('adjustPrice') ? TableHead.l = '调整单价(元)' : null;
-	const lists: Record<string, string | number>[] = []
-	selectedRows?.map((i, index: number) => {
-		const list: Record<string, string | number> = {
-			z: index + 1,
-			a: i.commodityModel ?? '',
-			b: i.commodityCode ?? '',
-			c: i.reviewNum ?? '',
-			d: i.unitModel ?? '',
-			e: i.deviceNum ?? '',
-			f: i.unit ?? '',
-			g: i.attribute ? dict?.commodity_attribute[i.attribute] : '',
-			h: i.consultCode ?? '',
-			i: i.applicationQuantity,
-		}
-		todoTask.visibleFieldTags?.includes('purchasePrice') ? list.j = i.purchasePrice : null;
-		todoTask.visibleFieldTags?.includes('applicationUnitPrice') ? list.k = i.applicationUnitPrice : null;
-		todoTask.visibleFieldTags?.includes('adjustPrice') ? list.l = i.adjustPrice : null;
-		lists.push(list)
-	})
-	const href = [
-		TableHead,
-		...lists
-	].map((obj: Record<string, string | number>) => {
-		// 表头->整表
-		return Object.values(obj).join('\t') // tab键
-	}).join('\n') // 换行
-	const a = document.createElement('a') // 创建a标签
-	a.href = URL.createObjectURL(new Blob([href])) // 生成文件流
-	a.setAttribute('download', `【${detail.priceCode}】【二类商品】价格申请单-导出采购价-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`) // 文件名
-	document.body.appendChild(a) // 挂载
-	a.click()
-	a.remove()
-	return new Promise<void>(resolve => {
-		resolve()
-	})
 }

@@ -3,11 +3,10 @@ import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 // import produceList from '../produceForm'
 import { useBoolean } from '@/hooks'
-import { Drawer, Form, message, Table } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { Drawer, Form, message, Table } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getSchema } from './config'
-import { SetState } from 'ahooks/lib/useSetState'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn, SetState } from '@shared/deps/ahooks'
 import { assignBase, assignBaseViewById } from '@/api/produce-center/produce-plan'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -44,7 +43,7 @@ export default function submit(props: Props) {
             setLoading.on()
             console.log(res);
             try {
-                await assignBase({ id: assignOpen.id, assignBase: res.assignBase })
+                await assignBase({ id: assignOpen.id, productionBase: res.productionBase })
                 setLoading.off()
                 message.success('指派基地成功')
                 updataPage()

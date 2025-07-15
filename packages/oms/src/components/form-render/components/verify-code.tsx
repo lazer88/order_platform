@@ -1,8 +1,8 @@
-import React, { useEffect, ChangeEvent } from 'react'
-import { useBoolean, useLocalStorageState } from 'ahooks'
+import React, { useEffect, ChangeEvent } from '@shared/deps/react'
+import { useBoolean, useLocalStorageState } from '@shared/deps/ahooks'
 import { FormInstance } from '@/components/form-render'
 import { sendSmsCode, sendSmsCodeForCheck } from '@/api/basics/user'
-import { Input, Button, message } from 'antd'
+import { Input, Button, message } from '@shared/deps/antd'
 
 interface IProps {
 	value?: string

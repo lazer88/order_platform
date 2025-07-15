@@ -1,9 +1,9 @@
 import { FRProps, Schema } from '@/components/form-render'
-import { ButtonProps, TabsProps } from 'antd'
+import { ButtonProps, TabsProps } from '@shared/deps/antd'
 import { Tab as TabProps } from 'rc-tabs/es/interface'
 import { TableConfigProps } from '@/components/table-config'
 import { TableHistory } from '../table/interface'
-import { SetState } from 'ahooks/es/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { History } from '../interface'
 
 interface FCP extends Omit<TabsProps, 'items'> {

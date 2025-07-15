@@ -1,13 +1,12 @@
 import TitleBar from "@/components/title-bar";
-import { Button, Descriptions, Form, Input, Modal, PaginationProps, Table, message } from "antd";
+import { Button, Descriptions, Form, Input, Modal, PaginationProps, Table, message } from '@shared/deps/antd';
 import { Columns, projectInfo, projectSchema, ProjectValue, searchSchema, tabColumns } from "./config";
 import { useBoolean } from "@/hooks";
 import FormRender, { FormInstance } from "@/components/form-render";
-import { useEffect, useRef, useState } from "react";
-import { useMemoizedFn, useSetState } from "ahooks";
-import TextArea from "antd/lib/input/TextArea";
+import { useEffect, useRef, useState } from '@shared/deps/react';
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import modules from './index.module.scss'
-import lodash from "lodash";
+import lodash from '@shared/deps/lodash';
 import Cards from "./cards";
 import ScrollBar from "@/components/scroll-bar";
 import Template from '@/components/template'
@@ -19,10 +18,10 @@ import { getUserProjectPageList } from "@/api/consult/order-fob";
 import reactBus from "@/utils/react-bus";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/store";
-import dayjs from "dayjs";
+import dayjs from '@shared/deps/dayjs';
 import noData from '@/assets/images/nodata.png'
 import { ITechnologyItemDTOS } from "./interface";
-import { debounce, throttle } from 'lodash'
+import { debounce, throttle } from '@shared/deps/lodash'
 
 interface Props {
     type: 'add' | 'edit' | 'see'

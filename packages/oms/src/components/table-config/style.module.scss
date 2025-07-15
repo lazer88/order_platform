@@ -15,6 +15,13 @@
 		padding-inline-end: 8px !important;
 	}
 	:global {
+		.ant-table-tbody-virtual {
+			.ant-table-cell {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+			}
+		}
 		.ant-table-wrapper {
 			.ant-table-container {
 				.ant-table-tbody {

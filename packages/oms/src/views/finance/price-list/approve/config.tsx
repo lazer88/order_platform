@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ICustomerTable } from './interface'
 
 const dict = await getDictInfo(

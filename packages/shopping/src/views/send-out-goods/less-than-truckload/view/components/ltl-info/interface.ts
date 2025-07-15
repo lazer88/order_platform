@@ -1,5 +1,5 @@
 import { WidgetProps } from '@/components/form-render'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 interface FCP extends WidgetProps {
 	value: Partial<Columns>[]

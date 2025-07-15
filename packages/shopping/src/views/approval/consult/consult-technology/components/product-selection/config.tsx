@@ -1,13 +1,13 @@
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
-import { Col, Descriptions, Popover, Row, Table } from "antd"
+import { Col, Descriptions, Popover, Row, Table } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 // import { Columns, projectProgessDict } from "../config"
-import { ReactNode } from "react"
+import { ReactNode } from '@shared/deps/react'
 import FileShow from "@/components/file-show"
 // import { downloadFileFromUrl } from "@/utils"
 import {ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons' 
 import OverLine from "@/components/overLine"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { downloadFileFromUrl } from "@/utils/common"
 
 type ProjectInfo = {

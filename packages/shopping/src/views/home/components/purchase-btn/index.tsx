@@ -1,9 +1,9 @@
-import { Button, Dropdown, Tooltip, message } from 'antd'
-import React, { CSSProperties, FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Dropdown, Tooltip, message } from '@shared/deps/antd'
+import React, { CSSProperties, FC, ReactNode, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import { UnorderedListOutlined } from '@ant-design/icons'
-import { useBoolean, useDebounce, useDebounceFn, useMemoizedFn, useSet, useUpdate } from 'ahooks'
+import { useBoolean, useDebounce, useDebounceFn, useMemoizedFn, useSet, useUpdate } from '@shared/deps/ahooks'
 import {
 	addCommodityToRegularGroup,
 	addPurchaseToGroup,
@@ -19,7 +19,7 @@ import {
 } from '@/interface/purchase-list'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import { PURCHASE_FAIL_TYPE } from '@/views/purchase-list/config'
-import { ItemType } from 'antd/es/menu/interface'
+import { ItemType } from '@shared/deps/antd'
 
 interface IData extends Omit<Partial<IPurchaseGoodsListItemParams>, 'num'> {
 	saleType?: any
@@ -57,7 +57,7 @@ const PurchaseBtn: FC<IProps> = ({ type = 'icon', disabled = false, data, btnSty
 		if (type === 'icon') {
 			return (
 				<div
-					className={cls(modules['purchase-btn-icon'], {
+					className={cx(modules['purchase-btn-icon'], {
 						[modules['purchase-btn-icon-active']]: addToGroup,
 						[modules['purchase-btn-icon-disabled']]: disabled
 					})}
@@ -68,7 +68,7 @@ const PurchaseBtn: FC<IProps> = ({ type = 'icon', disabled = false, data, btnSty
 		} else if (type === 'text') {
 			return (
 				<div
-					className={cls(modules['purchase-btn-text'], {
+					className={cx(modules['purchase-btn-text'], {
 						[modules['purchase-btn-text-disabled']]: disabled
 					})}
 				>
@@ -82,7 +82,7 @@ const PurchaseBtn: FC<IProps> = ({ type = 'icon', disabled = false, data, btnSty
 					disabled={disabled}
 					style={btnStyle}
 					icon={<UnorderedListOutlined />}
-					className={cls(modules['purchase-btn-btn'], {
+					className={cx(modules['purchase-btn-btn'], {
 						[modules['purchase-btn-btn-disabled']]: disabled,
 						[modules['purchase-btn-btn-active']]: addToGroup
 					})}
@@ -315,7 +315,7 @@ const GroupTooltip: FC<IGroupTooltip> = ({ children, type = 'add', onClick }) =>
 			}
 		>
 			<div
-				className={cls(modules['tooltip-color-wrapper'], {
+				className={cx(modules['tooltip-color-wrapper'], {
 					[modules['tooltip-color-add']]: type === 'add',
 					[modules['tooltip-color-remove']]: type === 'remove'
 				})}

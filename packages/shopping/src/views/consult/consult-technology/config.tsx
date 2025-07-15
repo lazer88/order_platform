@@ -1,15 +1,15 @@
 import { Schema } from "@/components/form-render";
 import { DictHandler, getBtnJurisdiction, showStringByLength } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
-import { Popconfirm, Popover, Typography, message } from "antd";
-import { ColumnsType } from "antd/lib/table";
-import dayjs from "dayjs";
+import { Popconfirm, Popover, Typography, message } from '@shared/deps/antd';
+import { ColumnsType } from '@shared/deps/antd';
+import dayjs from '@shared/deps/dayjs';
 import { Link, useNavigate } from "react-router-dom";
 import { CONSULT_ORDER_PERMISSION, CONSULT_PERMISSION_PREFIX, CONSULT_PROJECT_STATUS_COLOR, CONSULT_STATUS_COLOR } from "@/views/consult/consult-order/delivery/order-delivery/config";
 import { deleteById, getConvertOrderPriceData, getDetailConsult, getReplyList } from "@/api/consult/technical";
 import OverLine from "@/components/overLine";
 import { IOtherDrawer, IProjectOpen } from "./product-selection/interface";
-import { SetState } from "ahooks/es/useSetState";
+import { SetState } from '@shared/deps/ahooks';
 import { IApprovalView } from "./interface";
 
 type LocationState = {

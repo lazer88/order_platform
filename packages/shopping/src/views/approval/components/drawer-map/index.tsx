@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { DFCP } from './interface'
 import FinanceOriceApplicationCommercialExtend from '@/views/approval/finance/finance-price-application-commercial-extend'
 import FinancePriceApplicationCommercialRequestEstimate from '@/views/approval/finance/finance-price-application-commercial-request-estimate/index'

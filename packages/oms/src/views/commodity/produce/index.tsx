@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useAntdTable, useMemoizedFn, useMount, useResetState, useSetState } from 'ahooks'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useAntdTable, useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import {
 	Table,
@@ -12,9 +12,8 @@ import {
 	message,
 	Checkbox,
 	Button,
-	Dropdown,
-	Input
-} from 'antd'
+	Dropdown
+} from '@shared/deps/antd'
 
 import { batchEditProduce, getCommodityDetail, getCommodityPage, updateCommodity } from '@/api/commodity/produce'
 import { getCategoryTree } from '@/api/commodity'
@@ -22,7 +21,7 @@ import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import CompDrawer from '@/components/drawer'
 import CompConfirmModal from '@/components/confirm-modal'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { formInputList, detailConf } from './config'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import BatchEditModal, { PRODUCE_MODAL_NUMBER, PRODUCE_MODAL_NUMBER_MAP } from './components/batch-edit-modal'
@@ -31,14 +30,13 @@ import { useSelector } from 'react-redux'
 import { CounterState } from '@/store'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Template from '@/components/template'
-import Link from 'antd/lib/typography/Link'
 interface Param {
 	brandAllLike?: string
 	codeAllLike?: string
 	status?: number
 	time?: string
 	categoryIdList?: {}[]
-	actions?:number
+	actions?: number
 	updatedTimeTo?: string
 	updatedTimeFrom?: string
 	page: number
@@ -402,7 +400,7 @@ export default () => {
 		return (
 			<>
 				<Template open={!!tableSelectedRowKeys?.length && hasRoleToBatchEdit}>
-					已选择 <Link>{tableSelectedRowKeys?.length} </Link>项
+					已选择 <Typography.Link>{tableSelectedRowKeys?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isOnlyUnmaintained'} valuePropName="checked">
 					<Checkbox
@@ -473,7 +471,7 @@ export default () => {
 	})
 
 	return (
-		<div>
+		<>
 			<Form form={form} component={false}>
 				<TableRender
 					ref={formTable}
@@ -498,10 +496,10 @@ export default () => {
 					title="生产信息详情"
 					closeButtonProps={{
 						value: '关闭'
-                    }}
-                    okButtonProps={{
-                        show: false
-                    }}
+					}}
+					okButtonProps={{
+						show: false
+					}}
 					onClose={() => setDetailState(null)}
 				>
 					<Descriptions column={1} colon>
@@ -509,11 +507,11 @@ export default () => {
 							<Descriptions.Item
 								key={index}
 								styles={{
-                                    label: {
-                                        color: '#9D9D9D',
-                                        justifyContent: 'right',
-                                        width: 120
-                                    }
+									label: {
+										color: '#9D9D9D',
+										justifyContent: 'right',
+										width: 120
+									}
 								}}
 								label={o.label}
 							>
@@ -536,6 +534,6 @@ export default () => {
 				onClick={handleClickBatchEdit}
 			/>
 			<ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />
-		</div>
+		</>
 	)
 }

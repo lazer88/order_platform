@@ -2,7 +2,7 @@ export const schema = (disable: boolean) => {
 	return {
 		type: 'object',
 		column: 1,
-		labelWidth: 80,
+		labelWidth: 90,
 		displayType: 'row',
 		properties: {
 			titleBar1: {

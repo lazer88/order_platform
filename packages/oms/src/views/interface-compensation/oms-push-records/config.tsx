@@ -1,10 +1,10 @@
 import { Schema } from '@/components/form-render'
 import { ReactBus, formatTime, getDictInfo } from '@/utils'
 import { Location, Columns, DP } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
-import { Badge, Popover, Typography } from 'antd'
-import { ChangeEvent } from 'react'
+import { Badge, Popover, Typography } from '@shared/deps/antd'
+import { ChangeEvent } from '@shared/deps/react'
 import { CN_BOOLEAN } from '@/const'
 
 const order_interface_event_type = await getDictInfo('order_interface_event_type')

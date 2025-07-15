@@ -1,5 +1,5 @@
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 
 interface Props {
 	cancelModal: boolean
