@@ -614,7 +614,7 @@ export default (props: props) => {
 					loading={loading}
 					scroll={getTableScroll()}
 					className="approve_price_calss"
-					tableId={`${state?.type ?? ''}-${state?.sceneType ?? ''}`}
+					tableId={`${state?.type ?? ''}-${detail?.sceneType ?? ''}`}
 					components={{
 						body: {
 							cell: ColumnRender

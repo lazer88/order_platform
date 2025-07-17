@@ -612,7 +612,7 @@ export default (props: props) => {
 					loading={loading}
 					columns={columnsMerge()}
 					virtual={rowSelect.length > 20}
-					tableId={`${state?.type ?? ''}-${state?.sceneType ?? ''}`}
+					tableId={`${state?.type ?? ''}-${sceneType || detail?.sceneType || ''}`}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
 					rowSelection={
 						// 调整单价 || 预估价
