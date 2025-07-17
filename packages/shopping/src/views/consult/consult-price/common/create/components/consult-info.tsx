@@ -9,17 +9,17 @@ import { downLoadFileFromID } from "@/utils/common"
 import { downLoadfile } from "@/api/consult/price/uncoded"
 import FileShow from '@/components/file-show'
 
-export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: { dict: any; data?: any; readonly: boolean; tabName: string; oppoInput?: any; refForm: any}) => {
+export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: { dict: any; data?: any; readonly: boolean; tabName: string; oppoInput?: any; refForm: any }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const form = useRef<FormInstance>(null)
     const [oppoRequired, setOppoRequired] = useState<boolean>(false)
     const watch = {
-		'#': (formData: object) => {
-			console.log(formData)
-		}
+        '#': (formData: object) => {
+            console.log(formData)
+        }
     }
     const ifGree = user.rootOrgId == 1
-    
+
     useEffect(() => {
         getProjectIsRequired().then(res => {
             setOppoRequired(res.data)
@@ -28,21 +28,21 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
 
     useImperativeHandle(refForm, () => form.current)
 
-    const typeRender = ({ value }:any) => <div>
-        {dict?.consult_price_wbm_inquiry_type.find((i: any) => i.value ==value)?.label}
+    const typeRender = ({ value }: any) => <div>
+        {dict?.consult_price_wbm_inquiry_type.find((i: any) => i.value == value)?.label}
     </div>
 
     const handleDownloadFile = useMemoizedFn(fileId => {
         downLoadFileFromID(fileId, data.attachmentFileName, downLoadfile)
     })
-    
-    const FileShowRender = ({value }:any) => {
-    return  <FileShow
-                onClick={(e) => handleDownloadFile(e.id)}
-                showNum={1}
-                file={value?.map((o:any) => ({name: o.fileName,id: o.id}))}
-                width={'360px'}
-            ></FileShow>
+
+    const FileShowRender = ({ value }: any) => {
+        return <FileShow
+            onClick={(e) => handleDownloadFile(e.id)}
+            showNum={1}
+            file={value?.map((o: any) => ({ name: o.fileName, id: o.id }))}
+            width={'360px'}
+        ></FileShow>
     }
     const schema = useMemo(() => {
         return readonly ? {
@@ -96,14 +96,14 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 widget: 'FileShow',
                 props: {
                     downLoadFileFromID: handleDownloadFile,
-                    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
+                    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg'
                 }
             }
         } : {
-                materialInfoAnsweringUserName: {
-                    type: 'html',
-                    hidden: true
-                },
+            materialInfoAnsweringUserName: {
+                type: 'html',
+                hidden: true
+            },
             materialInfoAnsweringUserId: {
                 title: '物料信息答疑联系人',
                 required: true,
@@ -115,7 +115,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                         form.current?.setValueByPath('materialInfoAnsweringUserPhone', option.mobile)
                     }
                 }
-            }, 
+            },
             materialInfoAnsweringUserPhone: {
                 title: '物料信息答疑联系人电话',
                 widget: 'text',
@@ -125,22 +125,22 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 title: '关联项目',
                 placeholder: '请选择',
                 required: oppoRequired,
-                widget: oppoInput?'OppoInput':'input',
-                disabled: oppoInput?false: true,
+                widget: oppoInput ? 'OppoInput' : 'input',
+                disabled: oppoInput ? false : true,
                 type: 'string',
                 props: {
                     addonAfter: '选择'
                 }
-            }, 
+            },
             opptyProjectCode: {
                 title: '项目编号',
                 type: 'html',
             },
-            opptyProjectAddress:  {
+            opptyProjectAddress: {
                 title: '项目地址',
                 type: 'html',
                 hidden: tabName != 'uncoded',
-            }, 
+            },
             inquiryCycle: {
                 title: '询价周期(天)',
                 placeholder: '请输入',
@@ -148,7 +148,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 type: 'number',
                 widget: 'inputNumber',
                 props: {
-                    precision: 0, 
+                    precision: 0,
                 },
                 min: 1,
                 max: 9999,
@@ -161,12 +161,12 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 required: true,
                 type: 'number',
                 props: {
-                    precision: 0, 
+                    precision: 0,
                 },
                 min: 1,
                 max: 9999,
                 widget: 'inputNumber',
-            }, 
+            },
             projectInquiryBatch: {
                 title: '项目询价批次',
                 hidden: tabName != 'uncoded',
@@ -177,7 +177,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 props: {
                     maxLength: 20
                 }
-            }, 
+            },
             inquiryType: {
                 title: '询价类型',
                 placeholder: '请选择',
@@ -199,10 +199,10 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     showDownload: true,
                     // isTiled:true,
                     singleDocumentMaxSize: 10,
-                    allMaxSize:10,
+                    allMaxSize: 10,
                     multiple: false,
                     // downloadFileFromID: handleDownloadFile,
-                    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
+                    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg'
                 }
             }
         }
@@ -212,7 +212,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
         form?.current?.setValues(data)
     }, [data, readonly])
     return (
-		<>
+        <>
             <FormRender
                 ref={form}
                 watch={watch}
@@ -226,8 +226,8 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                     colon: true,
                     properties: schema
                 }}
-                widgets={{ OppoInput: oppoInput,typeRender,AnswerSelect, FileShow: FileShowRender }}
+                widgets={{ OppoInput: oppoInput, typeRender, AnswerSelect, FileShow: FileShowRender }}
             />
-		</>
-	)
+        </>
+    )
 }
