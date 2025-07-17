@@ -76,7 +76,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		},
 		审批: {
 			key: 'approve',
-			link: '/approval/order-delivery-info/view'
+			link: '/order-management/delivery/approve'
 		},
 		审批进度: {
 			key: 'progress',
