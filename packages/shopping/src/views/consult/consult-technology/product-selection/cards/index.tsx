@@ -51,7 +51,7 @@ export default function Index(props: IProps) {
 
     const getTechnologyList = useMemoizedFn(() => {
         // console.log('technologyItemDTOSsssssssssss', technologyItemDTOS);
-        
+
         if (technologyItemDTOS && technologyItemDTOS?.length > 0) {
             // consultTechnologyId 技术咨询id
             let consultInfo = []
@@ -166,7 +166,7 @@ export default function Index(props: IProps) {
                     }}
                     isTiled={true}
                     {...props}
-                    // disable={true}
+                // disable={true}
                 />
                 <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
             </div>
@@ -277,12 +277,12 @@ export default function Index(props: IProps) {
                                                                 // label="附件"
                                                                 style={{ width: '220px' }}
                                                                 name={[name, 'selfPickupFile']}
-                                                                // rules={[
-                                                                //     { required: true, message: '请选择文件' }
-                                                                // ]}
+                                                            // rules={[
+                                                            //     { required: true, message: '请选择文件' }
+                                                            // ]}
                                                             >
                                                                 <FormInlineUploadAdapter
-                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.cdr,.ahus'}
+                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus'}
                                                                     singleMaxSize={50}
                                                                     dataPath={['consultInfo', name, 'selfPickupFile']}
                                                                     maxNum={10}
