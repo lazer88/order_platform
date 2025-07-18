@@ -27,7 +27,7 @@ check_webhook_status:
         },
         "weChat_config": {
             "weChatKey": "ebfe4661-ae43-41e7-98e9-2abfc96b3ea3",
-            "targetScore": 70
+            "targetScore": 90
         }
       }
       EOF
