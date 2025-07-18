@@ -133,7 +133,7 @@ const Index: React.FC = () => {
 				actions={actions}
 				columns={columns}
 				onRequest={onRequest}
-				scroll={{ x: 6200 }}
+				scroll={{ x: 6800 }}
 			/>
 		</>
 	)

@@ -30,10 +30,10 @@ const schema: Schema = {
 			widget: 'inlineUpload',
 			hidden: true,
 			tooltip:
-				'支持.cdr、.pdf、.doc、.docx、.jpg、.jpeg、.png、.xls、.xlsx、.zip、.ahus单文件最大50MB、多文件整包最大100MB。',
+				'支持.cdr、.pdf、.doc、.docx、.jpg、.jpeg、.png、.xls、.xlsx、.zip、.dwg、.ahus单文件最大50MB、多文件整包最大100MB。',
 			props: {
 				multiple: true,
-				accept: '.cdr,.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus'
+				accept: '.cdr,.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.ahus'
 			}
 			// rules: [{ required: true, message: '请上传附件' }]
 		},

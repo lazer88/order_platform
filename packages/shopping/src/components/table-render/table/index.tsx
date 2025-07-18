@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import React, { useCallback, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import {
 	Button,
 	Form,
@@ -16,7 +16,6 @@ import { useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { actionsFactory, TableContext } from './config'
 import { useAsyncState } from '@/hooks'
 import { pagination } from '@/const'
-import { MainContext } from '@/components/layouts'
 import { getSchemaCount } from './utils'
 import { cx } from '@shared/deps'
 import Template from '@/components/template'
@@ -46,14 +45,12 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	const actionsFormRef = useRef<AntFormInstance>(null)
 	const tableRef = useRef<Reference>(null)
 	const tableHeaderRef = useRef<HTMLTableSectionElement>(null)
-	const { scrollSize } = useContext(MainContext)
 	const {
 		history = {},
 		query = {},
 		dependencies,
 		alert,
 		actions: defaultActions,
-		virtual = true,
 		className,
 		setHistory,
 		...rest
@@ -147,7 +144,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		)
 	}, [history?.fold])
 
-	const foldSize = useSize(foldRef)
 	const tableSize = useSize(getChildrenByClassName(tableRef.current?.nativeElement, 'ant-table'))
 	const tableHeaderSize = useSize(tableHeaderRef)
 
@@ -329,7 +325,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 							showQuickJumper: true,
 							showTotal: total => `共 ${total} 条`
 						}}
-						virtual={virtual}
 						scroll={{
 							...props.scroll,
 							y: scrollHeight

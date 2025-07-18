@@ -247,12 +247,9 @@ const columns: ColumnsType<Partial<Columns>> = [
 		render: (value, record) => {
 			const { orderMonthPlanId } = record
 			return (
-				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+				<Template type="link" src="/monthly/plan/detail" fillers={value || '--'}>
 					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-						<Link
-							to="/admin/order-management/monthly/plan/detail"
-							state={{ businessKey: orderMonthPlanId }}
-						>
+						<Link to="/monthly/plan/detail" state={{ id: orderMonthPlanId }}>
 							{value || '--'}
 						</Link>
 					</Template>

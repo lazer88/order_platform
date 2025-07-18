@@ -169,12 +169,12 @@ const projectInfo = (
 							// </div>
 							<Descriptions.Item
 								key={index}
-                                styles={{
-                                    label: {
-                                        color: '#9D9D9D',
-                                        justifyContent: 'right',
-                                        width: 120
-                                    }
+								styles={{
+									label: {
+										color: '#9D9D9D',
+										justifyContent: 'right',
+										width: 120
+									}
 								}}
 								label={`${item.label}`}
 							>
@@ -205,11 +205,11 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 	return (
 		<Descriptions.Item
 			styles={{
-                label: {
-                    color: '#9D9D9D',
-                    justifyContent: 'right',
-                    width: 120
-                }
+				label: {
+					color: '#9D9D9D',
+					justifyContent: 'right',
+					width: 120
+				}
 			}}
 			label={label}
 			style={{ paddingBottom: '16px' }}
@@ -360,7 +360,7 @@ const consultFormConfig = (
 				title: '申请型号',
 				disabled: !checkEditPermission[type]?.applicationModel.edit,
 				hidden: !checkEditPermission[type]?.applicationModel.check,
-				rules: checkEditPermission[type]?.applicationModel.edit ? [{ required: true, message: '请输入' }]: [],
+				rules: checkEditPermission[type]?.applicationModel.edit ? [{ required: true, message: '请输入' }] : [],
 				placeholder: '请输入',
 				widget: 'ProductType'
 			},
@@ -404,7 +404,7 @@ const consultFormConfig = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip',
+					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg',
 					isTiled: true
 				}
 			},
@@ -570,27 +570,27 @@ export const findPaths = (node: ListProps[], targetIds: (number | string)[], pat
 			// 用户id数组
 			let userList = []
 			const setHasUser = (item: ListProps) => {
-				if(item.userList){
+				if (item.userList) {
 					path.push(item.id)
 					userList.push(1)
 				}
-				if(item?.children && item?.children.length > 0){
-					for(let i of item.children){
+				if (item?.children && item?.children.length > 0) {
+					for (let i of item.children) {
 						setHasUser(i)
 					}
 				}
-				
+
 			}
 			setHasUser(item)
 			// 有用户数组则需要展示，赋值路径，无则给空数组，用于后面的判断占位
-			if(userList.length > 0){
+			if (userList.length > 0) {
 				result.push([...path]);
-			}else{
+			} else {
 				result.push([]);
 			}
 		} else {
 			if (item.children)
-				findPaths(item.children, targetIds, path, result); 
+				findPaths(item.children, targetIds, path, result);
 		}
 		path.pop();
 	})
@@ -601,11 +601,11 @@ export const findPaths = (node: ListProps[], targetIds: (number | string)[], pat
 // 根据路径构建结果树
 export const buildResultTree = (tree: ListProps[], paths: (number | string)[][], targetIds: (number | string)[]) => {
 	// 需要将userList搞到children的ids
-	const openUser:(number | string)[] = []
+	const openUser: (number | string)[] = []
 	// 索引对应，比目标节点小的节点不把userList丢进children
-	for(let i in paths) {
-		for(let j of paths[i]){
-			if(j < targetIds[i]){
+	for (let i in paths) {
+		for (let j of paths[i]) {
+			if (j < targetIds[i]) {
 				openUser.push(j)
 			}
 		}
@@ -619,7 +619,7 @@ export const buildResultTree = (tree: ListProps[], paths: (number | string)[][],
 		for (const child of node.children || []) {
 			const childResult = build(child);
 			if (childResult) newNode?.children && newNode?.children.push(childResult);
-			
+
 		}
 		return newNode;
 	};
