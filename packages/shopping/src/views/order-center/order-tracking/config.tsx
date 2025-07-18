@@ -284,6 +284,20 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
+		title: '排产-物料编码',
+		dataIndex: 'materialCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '排产-生产用编码',
+		dataIndex: 'productionScheduleCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
 		title: '完工数量',
 		dataIndex: 'completionQty',
 		align: 'right'
