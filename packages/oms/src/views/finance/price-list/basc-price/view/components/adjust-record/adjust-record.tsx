@@ -239,36 +239,36 @@ const adjustRecord = (props: Props) => {
 		return display
 	})
 
+	const dropdownItems = useMemo(
+		() => [
+			...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
+				? [{ label: '调整-商品价格', key: '1' }]
+				: []),
+			...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`) && businessClassification === 2
+				? [{ label: '调整-收货地价格系数', key: '2' }]
+				: []),
+			...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
+				? [{ label: '调整-客户范围', key: '3' }]
+				: [])
+		],
+		[businessClassification]
+	)
+
 	return (
 		<>
 			<Spin spinning={loading}>
-				{[67, 68, 69, 70].includes(priceStatus) &&
-					!exsitStatus &&
-					(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`) ||
-						getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`) ||
-						getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)) && (
-						<Dropdown
-							menu={{
-								items: [
-									...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
-										? [{ label: '调整-商品价格', key: '1' }]
-										: []),
-									...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`) &&
-									businessClassification === 2
-										? [{ label: '调整-收货地价格系数', key: '2' }]
-										: []),
-									...(getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
-										? [{ label: '调整-客户范围', key: '3' }]
-										: [])
-								],
-								onClick: v => handleAdjustClickDropMenu?.(v.key)
-							}}
-						>
-							<Button icon={<PlusOutlined />} type="primary" style={{ marginBottom: '16px' }}>
-								新增调整
-							</Button>
-						</Dropdown>
-					)}
+				{[67, 68, 69, 70].includes(priceStatus) && !exsitStatus && dropdownItems?.length > 0 && (
+					<Dropdown
+						menu={{
+							items: dropdownItems,
+							onClick: v => handleAdjustClickDropMenu?.(v.key)
+						}}
+					>
+						<Button icon={<PlusOutlined />} type="primary" style={{ marginBottom: '16px' }}>
+							新增调整
+						</Button>
+					</Dropdown>
+				)}
 				{recordData.map((i: any) => {
 					return (
 						<div className={modules.record}>
@@ -360,7 +360,7 @@ const adjustRecord = (props: Props) => {
 											rowKey={'id'}
 											dataSource={i.adjustPriceList}
 											scroll={{ y: 400 }}
-											virtual
+											virtual={i.adjustPriceList?.length > 100 ? true : false}
 											pagination={false}
 											expandable={{
 												expandedRowKeys: expandedRows,
