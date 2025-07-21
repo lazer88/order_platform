@@ -421,3 +421,12 @@ export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails:
 	}
 	return result
 }
+
+//  判断两个值是否相等，特殊处理0和null视为相等的情况
+export const isEqualSpecial = (a: unknown, b: unknown) => {
+	// 检查是否为 0 和 null 的组合
+	if ((a === 0 && b === null) || (a === null && b === 0)) {
+		return true
+	}
+	return a === b
+}
