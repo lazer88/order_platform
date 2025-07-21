@@ -49,8 +49,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			widget: 'select',
 			props: {
 				mode: 'multiple',
-				options: dict.map.commodity_price_status,
-				
+				options: dict.map.commodity_price_status
 			}
 		},
 		commodityModelAllLike: {
@@ -97,8 +96,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			placeholder: '请选择调整状态',
 			props: {
 				options: dict.map.commodity_price_adjust_status,
-				mode: 'multiple',
-				
+				mode: 'multiple'
 			}
 		}
 	}
@@ -120,31 +118,26 @@ const getBasicPriceListOperate = (
 	return (
 		<Space>
 			{OPERATE_PERMISS.map((i: { value: string; label: string }) => {
+				const dropdownItems = [
+					...(record.statusActionList.includes('调整-商品价格') &&
+					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
+						? [{ label: '调整-商品价格', key: '1' }]
+						: []),
+					...(record.statusActionList.includes('调整-收货地价格系数') &&
+					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`)
+						? [{ label: '调整-收货地价格系数', key: '2' }]
+						: []),
+					...(record.statusActionList.includes('调整-客户范围') &&
+					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
+						? [{ label: '调整-客户范围', key: '3' }]
+						: [])
+				]
 				return (
 					<>
-						{i.label === '调整' &&
-						((record.statusActionList.includes('调整-商品价格') &&
-							getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)) ||
-							(record.statusActionList.includes('调整-收货地价格系数') &&
-								getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`)) ||
-							(record.statusActionList.includes('调整-客户范围') &&
-								getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`))) ? (
+						{i.label === '调整' && dropdownItems?.length > 0 ? (
 							<Dropdown
 								menu={{
-									items: [
-										...(record.statusActionList.includes('调整-商品价格') &&
-										getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
-											? [{ label: '调整-商品价格', key: '1' }]
-											: []),
-										...(record.statusActionList.includes('调整-收货地价格系数') &&
-										getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`)
-											? [{ label: '调整-收货地价格系数', key: '2' }]
-											: []),
-										...(record.statusActionList.includes('调整-客户范围') &&
-										getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
-											? [{ label: '调整-客户范围', key: '3' }]
-											: [])
-									],
+									items: dropdownItems,
 									onClick: v => handleAdjustClickDropMenu?.(v.key, record)
 								}}
 							>
