@@ -139,26 +139,17 @@ const ReferModal = ({
 								.map(i => ({ ...i, commodityProductionCode: i.code }))
 						: []
 
-					return {
-						referenceModelCommodityId: i.referenceModelCommodityId,
-						referenceModel: i.referenceModel,
-						referenceModelMaterialCode: i.referenceModelMaterialCode,
-						applicationModel: i.applicationModel,
-						applicationModelCommodityId: i.applicationModelCommodityId,
+                    return {
+                        ...i,
 						model: i.applicationModel,
-						categoryId: i.categoryId,
-						categoryPathName: i.categoryPathName,
-						commodityId: i.commodityId,
 						commodityCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[0],
 						commodityProductionCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[1],
 						isCustomize: 1,
 						isCustomizable: false,
 						sourceType: i.consultType > 2 ? 4 : 3,
 						qty: 1,
-						productType: i.productType,
 						consultId: i.consultOrderDeliveryId || i.consultTechnologyId,
 						consultCode: i.code,
-						opptyProjectId: i.opptyProjectId,
 						materialDetailList: items,
 						key: Math.random()
 					}
