@@ -1,13 +1,16 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from './header-info'
-import { Table } from '@shared/deps/antd'
+import { Button, Table } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from '@shared/deps/react'
-import { showStringByLength, toPrice } from '@/utils'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import { getAuthorizationCategoryTree, getPriceDetails, getPriceScope, getRelationList } from '@/api/finance/price-list'
 import { customerColumns, dict, getSchema } from '../config'
+import Template from '@/components/template'
+import { PRICE_TYPE_ENUM } from '../../config'
+import { exportPriceList } from '../../until'
 interface ICommodityTable {
 	category: string
 	code: string
@@ -46,6 +49,7 @@ const PolityPrice: React.FC<Props> = props => {
 	const [headInfo, setHeadInfo] = useState()
 	const [customerScopeConfig, setCustomerScopeConfig] = useState(0)
 	const [numConfig, setNumConfig] = useState(0)
+	const [exportLoading, setExportLoading] = useState(false)
 
 	useMount(() => {
 		getCateData()
@@ -167,6 +171,23 @@ const PolityPrice: React.FC<Props> = props => {
 		}
 	})
 
+	const titleLabel = useMemo(() => {
+		return (
+			<div>
+				<span style={{ marginRight: 8 }}>商品价格</span>
+				<Template type="btn" src="/finance/price-list/policy-price/export">
+					<Button
+						type="primary"
+						onClick={() => exportPriceList([priceId], PRICE_TYPE_ENUM.POLICY, setExportLoading)}
+						loading={exportLoading}
+					>
+						导出
+					</Button>
+				</Template>
+			</div>
+		)
+	}, [exportPriceList, priceId, setExportLoading, exportLoading])
+
 	return (
 		<>
 			<div style={{ marginBottom: 16 }}>
@@ -188,7 +209,7 @@ const PolityPrice: React.FC<Props> = props => {
 				)}
 			</div>
 			<div style={{ marginBottom: 64 }}>
-				<TitleBar label="商品价格" />
+				<TitleBar label={titleLabel} />
 				{cateOptions && cateOptions.length > 0 && (
 					<HeaderForm
 						schema={getSchema(cateOptions)}

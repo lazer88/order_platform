@@ -89,7 +89,7 @@ export const getSuccessData = (params: object) => get(`${COMMODITY_API}/commodit
 export const listPriceTypeByIdList = (data: object) => post(`${COMMODITY_API}/commodityPrice/listPriceTypeByIdList`, { data })
 
 // 价格表-导出
-export const priceExport = (data: object) => post(`${COMMODITY_API}/commodityPrice/price/export`, { data, timeout: 1000 * 60 * 30, responseType: 'arraybuffer' })
+export const exportPrice = (data: object) => post(`${COMMODITY_API}/commodityPrice/price/export`, { data, timeout: 1000 * 60 * 30, responseType: 'arraybuffer' })
 
 // 查看-收获地址价格系数详情
 export const getCommodityPriceRegionPriceCoeff = (params: object) => get(`${COMMODITY_API}/commodityPriceRegionPriceCoeff/detail`, { params })
@@ -135,3 +135,6 @@ export const pageCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API
 
 // 分页获取指定价格单，指定客户下的价格配置集合（调整单）
 export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API}/commodityPriceAdjustDetail/pagePriceAdjustCommodityPriceConfigs`, { data })
+
+// 调整单导出（审批单）
+export const exportPriceAdjust = (id: number) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval/${id}`, { responseType: 'arraybuffer' })

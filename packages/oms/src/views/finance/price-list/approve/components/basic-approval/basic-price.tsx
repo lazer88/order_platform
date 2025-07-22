@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from '../header-info'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from '@shared/deps/react'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
-import { Table, Typography } from '@shared/deps/antd'
+import { Button, Table, Typography } from '@shared/deps/antd'
 import {
 	getAuthorizationCategoryTree,
 	getCommodityPriceRegionPriceCoeff,
@@ -19,6 +19,10 @@ import ViewPriceDetail from '../../../basc-price/view/components/price-coefficie
 import { customerSearchSchema, getCoefficientColumns, getColumns, getCustomerColumns } from './config'
 import { ICustomerScopeData, ICustomerSearchState, IHeaderState } from './interface'
 import CustomerViewPrice from '../../../basc-price/view/components/customer-scope/components/customer-view-price'
+import Template from '@/components/template'
+import { getBtnJurisdiction } from '@/utils'
+import { exportPriceList } from '../../../until'
+import { PRICE_TYPE_ENUM } from '../../../config'
 
 interface Props {
 	priceId: number
@@ -56,6 +60,7 @@ const BasicPrice: React.FC<Props> = props => {
 	const [viewPriceModal, setViewPriceModal] = useSetState({ priceId: 0, open: false, coefficient: 0 })
 	const [coefficientTableData, setCoefficientTableData] = useSetState({ loading: false, data: [] })
 	const [viewPrice, setViewPrice] = useSetState({ open: false, channelOutletsName: '', applicationScopeId: 0 })
+	const [exportLoading, setExportLoading] = useState(false)
 
 	useMount(() => {
 		getCateData()
@@ -179,6 +184,23 @@ const BasicPrice: React.FC<Props> = props => {
 		setCustomerTableData({ data: filterData })
 	}, [customerHeaderState])
 
+	const titleLabel = useMemo(() => {
+		return (
+			<div>
+				<span style={{ marginRight: 8 }}>商品价格</span>
+				<Template type="btn" src="/finance/price-list/basc-price/export">
+					<Button
+						type="primary"
+						onClick={() => exportPriceList([priceId], PRICE_TYPE_ENUM.BASIC, setExportLoading)}
+						loading={exportLoading}
+					>
+						导出
+					</Button>
+				</Template>
+			</div>
+		)
+	}, [priceId, exportPriceList, setExportLoading, exportLoading])
+
 	return (
 		<>
 			<div style={{ marginBottom: 16 }}>
@@ -195,13 +217,15 @@ const BasicPrice: React.FC<Props> = props => {
 				reset={resetCustomer}
 				colon={false}
 			/>
-			<Table
-				dataSource={customerTableData.data}
-				columns={getCustomerColumns(setViewPrice)}
-				pagination={false}
-				loading={customerTableData.loading}
-			></Table>
-			<TitleBar label="商品价格" />
+			<div style={{ marginBottom: 64 }}>
+				<Table
+					dataSource={customerTableData.data}
+					columns={getCustomerColumns(setViewPrice)}
+					pagination={false}
+					loading={customerTableData.loading}
+				></Table>
+			</div>
+			<TitleBar label={titleLabel} />
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm schema={getSchema(cateOptions)} submit={(e: IHeaderState) => submit(e)} reset={reset} />
 			)}

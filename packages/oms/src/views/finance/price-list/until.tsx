@@ -1,10 +1,15 @@
-import { priceExport } from '@/api/finance/price-list'
+import { exportPrice, exportPriceAdjust } from '@/api/finance/price-list'
 import { downloadFileFromStream } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
-import { EXPORT_TEMPLATE_FILE_NAME } from './config'
+import { EXPORT_TEMPLATE_FILE_NAME, PRICE_TYPE_ENUM } from './config'
+import { message } from 'antd'
 
 //  价格表导出方法
-const priceListExport = (ids: number[], priceType: number, setExportLoading: (val: boolean) => void) => {
+export const exportPriceList = (
+	ids: number[],
+	priceType: PRICE_TYPE_ENUM,
+	setExportLoading: (val: boolean) => void
+) => {
 	const params = {
 		priceIdList: ids,
 		type: priceType
@@ -12,8 +17,9 @@ const priceListExport = (ids: number[], priceType: number, setExportLoading: (va
 	const nowDate = dayjs().format('YYYY-MM-DD-HHmm')
 	const fileName = `${EXPORT_TEMPLATE_FILE_NAME[priceType]}${nowDate}.xlsx`
 	setExportLoading(true)
-	priceExport(params)
+	exportPrice(params)
 		.then(({ data }) => {
+			message.success('导出成功')
 			downloadFileFromStream(data, fileName)
 		})
 		.finally(() => {
@@ -21,4 +27,17 @@ const priceListExport = (ids: number[], priceType: number, setExportLoading: (va
 		})
 }
 
-export { priceListExport }
+//  基准价格表调整审批导出方法
+export const exportBasicPriceAdjust = (id: number, setExportLoading: (val: boolean) => void) => {
+	const nowDate = dayjs().format('YYYY-MM-DD-HHmm')
+	const fileName = `【基准价】价格表-审批单(调整)-导出-${nowDate}.xlsx`
+	setExportLoading(true)
+	exportPriceAdjust(id)
+		.then(({ data }) => {
+			message.success('导出成功')
+			downloadFileFromStream(data, fileName)
+		})
+		.finally(() => {
+			setExportLoading(false)
+		})
+}

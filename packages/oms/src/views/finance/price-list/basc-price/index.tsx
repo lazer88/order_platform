@@ -14,7 +14,7 @@ import { IConfirmModalData, IHeaderState, ITableItem } from './../interface'
 import Template from '@/components/template'
 import { getPriceListColumns, getSchema, PRICE_TYPE_ENUM } from '../config'
 import PriceListImport from '../components/price-list-import'
-import { priceListExport } from '../until'
+import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
@@ -123,7 +123,7 @@ const Index: React.FC<Props> = props => {
 		setModalData({ failData: obj, visible: true, operateType: ModalTypeEnum.OPERATE_FAIL })
 	})
 
-	const handleClickDropMenu = (key: string) => {
+	const handleClickDropMenu = useMemoizedFn((key: string) => {
 		switch (key) {
 			case '1':
 				add()
@@ -134,7 +134,7 @@ const Index: React.FC<Props> = props => {
 			default:
 				break
 		}
-	}
+	})
 
 	const handleClickImport = useMemoizedFn((key: string) => {
 		setImportModal({ open: true, importType: Number(key), priceType: PRICE_TYPE_ENUM.BASIC })
@@ -201,7 +201,7 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							priceListExport(selectedRowKey as number[], 1, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) => setExportLoading(val))
 						}
 						loading={exportLoading}
 					>
@@ -210,7 +210,7 @@ const Index: React.FC<Props> = props => {
 				</Template>
 			</Space>
 		)
-	}, [selectedRowKey, exportLoading, setExportLoading, handleClickDropMenu, handleClickImport, priceListExport])
+	}, [selectedRowKey, exportLoading, setExportLoading, handleClickDropMenu, handleClickImport, exportPriceList])
 
 	const handleAdjustClickDropMenu = useMemoizedFn((key: string, record: ITableItem) => {
 		const { id, productLineValue, businessClassification } = record
