@@ -126,7 +126,7 @@ const Index: React.FC = () => {
 				query={{ properties }}
 				actions={actions}
 				columns={columns}
-				scroll={{ x: 4800 }}
+				scroll={{ x: 5600 }}
 				onRequest={onRequest}
 			/>
 		</>

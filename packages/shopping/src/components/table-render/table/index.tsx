@@ -255,7 +255,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		getParams: () => history?.params
 	}))
 
-	console.log(actions, !!dependencies, !!alert)
 	return (
 		<div className={style.content}>
 			<TableContext.Provider value={{ tableInit }}>
