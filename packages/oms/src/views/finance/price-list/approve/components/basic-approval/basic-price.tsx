@@ -19,10 +19,8 @@ import ViewPriceDetail from '../../../basc-price/view/components/price-coefficie
 import { customerSearchSchema, getCoefficientColumns, getColumns, getCustomerColumns } from './config'
 import { ICustomerScopeData, ICustomerSearchState, IHeaderState } from './interface'
 import CustomerViewPrice from '../../../basc-price/view/components/customer-scope/components/customer-view-price'
-import Template from '@/components/template'
-import { getBtnJurisdiction } from '@/utils'
-import { exportPriceList } from '../../../until'
 import { PRICE_TYPE_ENUM } from '../../../config'
+import ExportBtn from '../export-btn'
 
 interface Props {
 	priceId: number
@@ -60,7 +58,6 @@ const BasicPrice: React.FC<Props> = props => {
 	const [viewPriceModal, setViewPriceModal] = useSetState({ priceId: 0, open: false, coefficient: 0 })
 	const [coefficientTableData, setCoefficientTableData] = useSetState({ loading: false, data: [] })
 	const [viewPrice, setViewPrice] = useSetState({ open: false, channelOutletsName: '', applicationScopeId: 0 })
-	const [exportLoading, setExportLoading] = useState(false)
 
 	useMount(() => {
 		getCateData()
@@ -184,23 +181,6 @@ const BasicPrice: React.FC<Props> = props => {
 		setCustomerTableData({ data: filterData })
 	}, [customerHeaderState])
 
-	const titleLabel = useMemo(() => {
-		return (
-			<div>
-				<span style={{ marginRight: 8 }}>商品价格</span>
-				<Template type="btn" src="/finance/price-list/basc-price/export">
-					<Button
-						type="primary"
-						onClick={() => exportPriceList([priceId], PRICE_TYPE_ENUM.BASIC, setExportLoading)}
-						loading={exportLoading}
-					>
-						导出
-					</Button>
-				</Template>
-			</div>
-		)
-	}, [priceId, exportPriceList, setExportLoading, exportLoading])
-
 	return (
 		<>
 			<div style={{ marginBottom: 16 }}>
@@ -225,7 +205,18 @@ const BasicPrice: React.FC<Props> = props => {
 					loading={customerTableData.loading}
 				></Table>
 			</div>
-			<TitleBar label={titleLabel} />
+			<TitleBar
+				label={
+					<div>
+						<span style={{ marginRight: 8 }}>商品价格</span>
+						<ExportBtn
+							priceId={priceId}
+							priceType={PRICE_TYPE_ENUM.BASIC}
+							permission="/finance/price-list/basc-price/export"
+						/>
+					</div>
+				}
+			/>
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm schema={getSchema(cateOptions)} submit={(e: IHeaderState) => submit(e)} reset={reset} />
 			)}

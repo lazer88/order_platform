@@ -8,9 +8,8 @@ import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import { getAuthorizationCategoryTree, getPriceDetails, getPriceScope, getRelationList } from '@/api/finance/price-list'
 import { customerColumns, dict, getSchema } from '../config'
-import Template from '@/components/template'
 import { PRICE_TYPE_ENUM } from '../../config'
-import { exportPriceList } from '../../until'
+import ExportBtn from './export-btn'
 interface ICommodityTable {
 	category: string
 	code: string
@@ -49,7 +48,6 @@ const PolityPrice: React.FC<Props> = props => {
 	const [headInfo, setHeadInfo] = useState()
 	const [customerScopeConfig, setCustomerScopeConfig] = useState(0)
 	const [numConfig, setNumConfig] = useState(0)
-	const [exportLoading, setExportLoading] = useState(false)
 
 	useMount(() => {
 		getCateData()
@@ -171,23 +169,6 @@ const PolityPrice: React.FC<Props> = props => {
 		}
 	})
 
-	const titleLabel = useMemo(() => {
-		return (
-			<div>
-				<span style={{ marginRight: 8 }}>商品价格</span>
-				<Template type="btn" src="/finance/price-list/policy-price/export">
-					<Button
-						type="primary"
-						onClick={() => exportPriceList([priceId], PRICE_TYPE_ENUM.POLICY, setExportLoading)}
-						loading={exportLoading}
-					>
-						导出
-					</Button>
-				</Template>
-			</div>
-		)
-	}, [exportPriceList, priceId, setExportLoading, exportLoading])
-
 	return (
 		<>
 			<div style={{ marginBottom: 16 }}>
@@ -209,7 +190,18 @@ const PolityPrice: React.FC<Props> = props => {
 				)}
 			</div>
 			<div style={{ marginBottom: 64 }}>
-				<TitleBar label={titleLabel} />
+				<TitleBar
+					label={
+						<div>
+							<span style={{ marginRight: 8 }}>商品价格</span>
+							<ExportBtn
+								priceId={priceId}
+								priceType={PRICE_TYPE_ENUM.POLICY}
+								permission="/finance/price-list/policy-price/export"
+							/>
+						</div>
+					}
+				/>
 				{cateOptions && cateOptions.length > 0 && (
 					<HeaderForm
 						schema={getSchema(cateOptions)}
