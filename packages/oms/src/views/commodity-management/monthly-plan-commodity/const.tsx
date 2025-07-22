@@ -31,8 +31,8 @@ export const monthlyTabs = [
 	{ label: '渠道', activePane: '1', key: 'channel' },
 	{ label: '生产', activePane: '2', key: 'production' }
 ]
-export const getExportName = (key: string)=> {
-    const tab = monthlyTabs?.find(tab => tab.key === key)
+export const getExportName = (activePane: string)=> {
+    const tab = monthlyTabs?.find(tab => tab.activePane === activePane)
     return tab ? tab.label : ''
 }
 

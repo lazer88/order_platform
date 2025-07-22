@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Descriptions, Dropdown, message, Tabs  } from '@shared/deps/antd'
+import { Button, Descriptions, Dropdown, message, Tabs } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { getBtnJurisdiction, getDictInfo } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
 import { useDebounceFn, useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
@@ -9,7 +9,16 @@ import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
 import Drawer from '@/components/drawer'
 import TitleBar from '@/components/title-bar'
-import { chooseSchema, formInputList, getColumns, getExportName, getStatusColor, monthlyTabs, schema } from './const'
+import {
+	DataType,
+	chooseSchema,
+	formInputList,
+	getColumns,
+	getExportName,
+	getStatusColor,
+	monthlyTabs,
+	schema
+} from './const'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ApproveTable from './components/approve-table'
@@ -20,11 +29,14 @@ import {
 	comMonthlyDeltail,
 	comMonthlyAdd,
 	comMonthlyMoveOut,
-	comMonthlyDeleted
+	comMonthlyDeleted,
+	exportMonthPlanModelChannel,
+	batchMoveOut
 } from '@/api/commodity-management/monthly-plan-commodity'
-import TabTable from '@/components/table-render/tab-table'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import { useLocation } from 'react-router-dom'
+import MonthlyImport from './components/monthly-import'
+import ResultModal from '@/components/result-modal'
 
 const dict = await getDictInfo(
 	'commodity_month_plan_model_status,commodity_month_plan_model_type,commodity_month_plan_model_approve_status,commodity_month_plan_model_log_action',
@@ -35,7 +47,6 @@ const dict = await getDictInfo(
 export default function Index() {
 	const { state } = useLocation()
 	const [commodityActivePane, setCommodityActivePane] = useState('')
-
 	const [showColumn, onShowColumn] = useBoolean(false)
 	const [showTable, onShowTable] = useBoolean()
 	const [showModal, onShowModal] = useBoolean()
@@ -47,9 +58,19 @@ export default function Index() {
 	const [drawerData, setDrawerData] = useState<any | null>(null)
 	const formRef = useRef<FormInstance>(null)
 	const tableForm = useRef<TableRefProps>(null)
+	const [exportLoading, setExportLoading] = useSetState<Record<string, boolean>>({
+		export: false,
+		decrease: false
+	})
+	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+	const [selectedRows, setSelectedRows] = useState<DataType[]>([])
+	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'decrease' | 'increase' |''}>({
+		showImportModal: false,
+		type:''
+	})
+	const [result, setResult] = useState<any>({ visible: false })
 
 	const actionConf = (listType: string, activePane: string) => {
-		console.log(listType, 'listType')
 		return {
 			view: {
 				title: '查看',
@@ -74,7 +95,6 @@ export default function Index() {
 			}
 		}
 	}
-
 	const showConfirmModal = (id: React.Key, type: string, activePane: string) => {
 		const modalOption: { [key: string]: Omit<ConfirmProps, 'visible'> } = {
 			increase: {
@@ -241,9 +261,7 @@ export default function Index() {
 			})
 			.finally(() => {})
 	}
-
 	const onRequest = useMemoizedFn((key, values) => {
-		console.log(key,location.pathname, 'onRequest')
 		setCommodityActivePane(key)
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const newParams = lodash.cloneDeep(values)
@@ -299,10 +317,179 @@ export default function Index() {
 			</Descriptions>
 		)
 	}
-
 	const creatClose = (update?: boolean) => {
 		update ? tableForm.current?.tableInit() : ''
 		onShowTable.off()
+	}
+	const { run: onExport } = useDebounceFn(
+		(activePane, exportType) => {
+			try {
+				setExportLoading({ export: true })
+				const { getParams } = tableForm.current ?? {}
+				const { createdTime, categoryIdList, page, size, ...rest } = getParams?.() || {}
+				const [timeStart, timeEnd] = createdTime ?? []
+				const params = {
+					...rest,
+					updatedTimeFrom: timeStart ? dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' : void 0,
+					updatedTimeTo: timeEnd ? dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' : void 0,
+					categoryIdList: categoryIdList?.map((i: any) => i[i.length - 1])
+				}
+				const param = {
+					type: activePane,
+					exportType,
+					...(exportType == 1 ? { idList: selectedRowKeys } : params)
+				}
+				exportMonthPlanModelChannel(param)
+					.then(res => {
+						downloadFileFromStream(
+							res.data,
+							`月计划机型-${getExportName(activePane)}-导出-${
+								exportType == 1 ? '已选择' : '全部'
+							}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+						)
+						setTimeout(() => {
+							setExportLoading({ export: false })
+						}, 1500)
+					})
+					.finally(() => {
+						setExportLoading({ export: false })
+					})
+			} catch (err) {
+				console.log(err)
+				message.error(`导出发生错误、请联系管理员`)
+			}
+		},
+		{
+			trailing: true,
+			wait: 800
+		}
+	)
+	const batchDecrease = () => {
+		console.log(selectedRowKeys)
+		setModalData({
+			title: '移出确认',
+			onCancel: () => onShowModal.off(),
+			description: `批量移出${selectedRowKeys?.length}条月计划机型`,
+			warningMsg: '请确认，是否继续移出？',
+			footer: [
+				{
+					key: 'back',
+					ghost: true,
+					type: 'primary',
+					onClick: () => onShowModal.off(),
+					btnText: '取消'
+				},
+				{
+					key: 'submit',
+					ghost: true,
+					danger: true,
+					type: 'primary',
+					onClick: () => handelDecrease(),
+					btnText: '移出'
+				}
+			]
+		})
+		onShowModal.on()
+	}
+	const handelDecrease = () => {
+		onShowModal.off()
+		const params = {
+			type: commodityActivePane,
+			monthPlanModelList: selectedRows?.map(i => ({
+				id: i.id,
+				model: i.model,
+				code: i.code,
+				categoryNamePath: i.categoryNamePath
+			}))
+		}
+		setExportLoading({ decrease: true })
+		batchMoveOut(params)
+			.then(({ data }) => {
+				if (data.failNum > 0) {
+					setResult({
+						visible: true,
+						failList: data.failCommodityList,
+						failureCount: data.failNum,
+						successCount: data.successNum,
+						onOk: () => {
+							setResult({ visible: false })
+							tableForm.current?.tableInit()
+						}
+					})
+				} else {
+					message.success('批量移出数据成功')
+					tableForm.current?.tableInit()
+				}
+			})
+			.finally(() => {
+				setExportLoading({ decrease: false })
+			})
+	}
+	const actions = (key: string, activePane: string) => {
+		return [
+			{
+				src: `${location.pathname.replaceAll('/admin', '')}/${key}/create`,
+				type: 'primary',
+				onClick: () => onShowTable.on(),
+				icon: <PlusOutlined />,
+				children: '新增'
+			},
+			{
+				src: `${location.pathname.replaceAll('/admin', '')}/${key}/import-increase`,
+				type: 'primary',
+				onClick: () => setImportModal({ showImportModal: true, type: 'increase' }),
+				children: '导入添加'
+			},
+			{
+				src: `${location.pathname.replaceAll('/admin', '')}/${key}/import-decrease`,
+				type: 'primary',
+				onClick: () => setImportModal({ showImportModal: true, type: 'decrease' }),
+				children: '导入移出'
+			},
+			{
+				type: 'html',
+				src: `${location.pathname.replaceAll('/admin', '')}/${key}/export`,
+				children: (
+					<Dropdown
+						menu={{
+							items: [
+								{
+									label: '已选择',
+									key: '1',
+									onClick: () =>
+										selectedRowKeys.length == 0
+											? message.error('请选择需导出数据')
+											: !exportLoading.export && onExport(activePane, 1)
+								},
+								{
+									label: '全部',
+									key: '2',
+									onClick: () => {
+										;(tableForm.current?.total ?? 0) == 0
+											? message.error('没有可导出数据')
+											: !exportLoading.export && onExport(activePane, 2)
+									}
+								}
+							]
+						}}
+					>
+						<Button type="primary" loading={exportLoading.export ?? false}>
+							导出
+						</Button>
+					</Dropdown>
+				)
+			},
+			{
+				src: `${location.pathname.replaceAll('/admin', '')}/${key}/batch-decrease`,
+				type: 'primary',
+				loading: exportLoading.decrease,
+				onClick: () =>
+					selectedRowKeys.length == 0
+						? message.error('请选择批量移出数据')
+						: !exportLoading.decrease && batchDecrease(),
+				children: '批量移出'
+			}
+		]
 	}
 	const tabs: Partial<TabsProps> = useMemo(() => {
 		const getBtnJurisdictionTabs = monthlyTabs.filter(o =>
@@ -316,21 +503,22 @@ export default function Index() {
 					query: {
 						properties: formInputList(dict)
 					},
-					actions: [
-						{
-							src: `/commodity-management/monthly-plan-commodity/${item.key}/create`,
-							type: 'primary',
-							onClick: () => onShowTable.on(),
-							icon: <PlusOutlined />,
-							children: '新增'
-						}
-					],
+					actions: actions(item.key, item.activePane),
 					columns: getColumns(dict, actionConf(item.key, item.activePane), showColumn),
 					onRequest: values => onRequest(item.activePane, values),
+					rowSelection: getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/export`)
+						? {
+								type: 'checkbox',
+								onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
+									setSelectedRowKeys(selectedRowKeys)
+									setSelectedRows(selectedRows)
+								}
+						  }
+						: undefined
 				}
 			})
 		}
-	}, [state])
+	}, [state, selectedRowKeys, exportLoading])
 	return (
 		<>
 			<TableRender tabs={tabs} />
@@ -365,6 +553,30 @@ export default function Index() {
 						widgets={{ TitleBar, Content, ApproveTable }}
 					/>
 				</Drawer>
+			)}
+			{importModal.showImportModal && (
+				<MonthlyImport
+					{...importModal}
+					handleClose={() => tableForm.current?.tableInit()}
+					onClose={() => setImportModal({ showImportModal: false, type: '' })}
+				></MonthlyImport>
+			)}
+			{result.visible && (
+				<ResultModal
+					title={'批量操作结果'}
+					{...result}
+					tableColumns={[
+						{
+							title: '序号',
+							dataIndex: 'index',
+							render: (_: any, record: any, index: number) => index + 1
+						},
+						{ title: '类目', dataIndex: 'categoryNamePath' },
+						{ title: '商品型号', dataIndex: 'model' },
+						{ title: '商品编码', dataIndex: 'code' },
+						{ title: '失败原因', dataIndex: 'failReason' }
+					]}
+				/>
 			)}
 		</>
 	)

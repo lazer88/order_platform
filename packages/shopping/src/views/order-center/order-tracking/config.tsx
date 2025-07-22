@@ -218,7 +218,10 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 120,
 		title: '批次号',
-		dataIndex: 'batchNum'
+		dataIndex: 'batchNum',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		title: '下单数量',
@@ -227,7 +230,24 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '订单行备注',
-		dataIndex: 'notes'
+		dataIndex: 'notes',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '提货商家',
+		dataIndex: 'pickupMerchantName',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '销售公司跟进人',
+		dataIndex: 'salesCompanyFollowUp',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		title: '已取消数量',
@@ -273,7 +293,10 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '产地',
-		dataIndex: 'productionPlace'
+		dataIndex: 'productionPlace',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		width: 180,
@@ -293,6 +316,13 @@ const columns: ColumnsType<Columns> = [
 	{
 		title: '排产-生产用编码',
 		dataIndex: 'productionScheduleCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '规格-生产用编码',
+		dataIndex: 'productionCode',
 		render: value => {
 			return value || '--'
 		}

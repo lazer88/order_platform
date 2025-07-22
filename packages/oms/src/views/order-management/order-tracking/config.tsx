@@ -217,7 +217,7 @@ const wareHousesHandler = () => {
 			title: '批次号',
 			dataIndex: 'batchNum',
 			render: value => {
-				return value ?? '--'
+				return value || '--'
 			}
 		},
 		{
@@ -227,7 +227,24 @@ const wareHousesHandler = () => {
 		},
 		{
 			title: '订单行备注',
-			dataIndex: 'notes'
+			dataIndex: 'notes',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			title: '提货商家',
+			dataIndex: 'pickupMerchantName',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			title: '销售公司跟进人',
+			dataIndex: 'salesCompanyFollowUp',
+			render: value => {
+				return value || '--'
+			}
 		},
 		{
 			title: '已取消数量',
@@ -273,7 +290,10 @@ const wareHousesHandler = () => {
 		},
 		{
 			title: '项目名称',
-			dataIndex: 'projectName'
+			dataIndex: 'projectName',
+			render: value => {
+				return value || '--'
+			}
 		},
 		{
 			title: '项目执行单位',
@@ -284,7 +304,10 @@ const wareHousesHandler = () => {
 		},
 		{
 			title: '产地',
-			dataIndex: 'productionPlace'
+			dataIndex: 'productionPlace',
+			render: value => {
+				return value || '--'
+			}
 		},
 		{
 			width: 180,
@@ -304,6 +327,13 @@ const wareHousesHandler = () => {
 		{
 			title: '排产-生产用编码',
 			dataIndex: 'productionScheduleCode',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			title: '规格-生产用编码',
+			dataIndex: 'productionCode',
 			render: value => {
 				return value || '--'
 			}
