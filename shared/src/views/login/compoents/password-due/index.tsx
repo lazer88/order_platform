@@ -16,7 +16,7 @@ interface IProps {
 
 export default (props: IProps) => {
     const { getPasswordExpiry, setPasswordOpen, loginType } = props
-    const [user] = useLocalStorageState<User>('user')
+    const [user] = useLocalStorageState<User>(`${loginType}-user`)
     const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string }>({
         open: false
     })
