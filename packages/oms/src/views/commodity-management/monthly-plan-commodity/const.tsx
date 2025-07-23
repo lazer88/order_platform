@@ -26,26 +26,32 @@ export const getStatusColor = (status: number) => {
 	}
 	return obj[status]
 }
-
-export const monthlyTabs = [
-	{ label: '渠道', activePane: '1', key: 'channel' },
-	{ label: '生产', activePane: '2', key: 'production' }
-]
-export const getExportName = (activePane: string)=> {
-    const tab = monthlyTabs?.find(tab => tab.activePane === activePane)
-    return tab ? tab.label : ''
+export const getMonthlyTabs = (list: { value: string; label: string }[]) => {
+	const valueKeyMap: Record<string, string> = {
+		'1': 'channel', //1 渠道
+		'2': 'production' //2 生产
+	}
+	return list?.map(item => ({
+		label: item?.label,
+		activePane: item?.value,
+		key: valueKeyMap[item?.value]
+	}))
+}
+export const getExportName = (monthlyTabs: { activePane: string; label: string }[], activePane: string) => {
+	const tab = monthlyTabs?.find(tab => tab.activePane === activePane)
+	return tab ? tab.label : ''
 }
 
 const getCategoryTreeHandler = async () => {
 	try {
 		const res = await getAuthorizationCategoryTree()
 		if (!res || !res.data) {
-			return [] 
+			return []
 		}
 		return res.data
 	} catch (error) {
 		console.error('Failed to fetch category tree:', error)
-		return [] 
+		return []
 	}
 }
 const cateOptions = await getCategoryTreeHandler()
@@ -281,7 +287,7 @@ export const schema = (dict: Record<string, any>, logVOList: any) => {
 			},
 			content1: {
 				type: 'string',
-				widget: 'content',
+				widget: 'content'
 			},
 
 			titleBar2: {

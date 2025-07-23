@@ -712,7 +712,7 @@ const CreateConsult = () => {
 																		</Button> */}
 																		<Template open={data.length - 1 === index}>
 																			<Button
-																				disabled={copyDisabled || !!sourceId}
+																				disabled={!!sourceId}
 																				type="primary"
 																				className="ml-16"
 																				onClick={() =>
