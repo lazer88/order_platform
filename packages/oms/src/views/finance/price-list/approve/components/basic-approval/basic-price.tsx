@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from '../header-info'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from '@shared/deps/react'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
-import { Table, Typography } from '@shared/deps/antd'
+import { Button, Table, Typography } from '@shared/deps/antd'
 import {
 	getAuthorizationCategoryTree,
 	getCommodityPriceRegionPriceCoeff,
@@ -19,6 +19,8 @@ import ViewPriceDetail from '../../../basc-price/view/components/price-coefficie
 import { customerSearchSchema, getCoefficientColumns, getColumns, getCustomerColumns } from './config'
 import { ICustomerScopeData, ICustomerSearchState, IHeaderState } from './interface'
 import CustomerViewPrice from '../../../basc-price/view/components/customer-scope/components/customer-view-price'
+import { PRICE_TYPE_ENUM } from '../../../config'
+import ExportBtn from '../export-btn'
 
 interface Props {
 	priceId: number
@@ -195,13 +197,26 @@ const BasicPrice: React.FC<Props> = props => {
 				reset={resetCustomer}
 				colon={false}
 			/>
-			<Table
-				dataSource={customerTableData.data}
-				columns={getCustomerColumns(setViewPrice)}
-				pagination={false}
-				loading={customerTableData.loading}
-			></Table>
-			<TitleBar label="商品价格" />
+			<div style={{ marginBottom: 64 }}>
+				<Table
+					dataSource={customerTableData.data}
+					columns={getCustomerColumns(setViewPrice)}
+					pagination={false}
+					loading={customerTableData.loading}
+				></Table>
+			</div>
+			<TitleBar
+				label={
+					<div>
+						<span style={{ marginRight: 8 }}>商品价格</span>
+						<ExportBtn
+							priceId={priceId}
+							priceType={PRICE_TYPE_ENUM.BASIC}
+							permission="/finance/price-list/basc-price/export"
+						/>
+					</div>
+				}
+			/>
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm schema={getSchema(cateOptions)} submit={(e: IHeaderState) => submit(e)} reset={reset} />
 			)}

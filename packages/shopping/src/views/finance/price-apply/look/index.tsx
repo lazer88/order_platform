@@ -137,7 +137,7 @@ export default () => {
         if (!e.code && !e.model && !e.codes) {
             setUsageQuerySelect({ showQuery: false, rowList: [] })
         } else {
-            list = tabDatas?.filter((i: any) => (e.model ? i.commodityModel.includes(e.model) : true) && (e.code ? i.commodityCode.includes(e.code) : true) && (e.codes ? i.orderInfoCode.includes(e.codes) : true))
+            list = tabDatas?.filter((i: any) => (e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) && (e.code ? i.commodityCode.includes(e.code) : true) && (e.codes ? i.orderInfoCode.includes(e.codes) : true))
             setUsageQuerySelect({ showQuery: true, rowList: list })
         }
     })

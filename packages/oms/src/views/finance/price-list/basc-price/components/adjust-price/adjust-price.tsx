@@ -109,6 +109,7 @@ const AdjustPrice = (props: Props) => {
 			if ((commodityAdjustData?.length === 0 || !commodityAdjustData) && !endTime)
 				return message.error('调整明细不能为空')
 			if (
+				commodityAdjust?.length > 0 &&
 				!commodityAdjust?.every((i: IBasicAdjustTableItem) =>
 					businessClassification === 2 ? i.price && i?.purchasePrice : i.price
 				)

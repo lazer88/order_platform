@@ -29,3 +29,6 @@ export const getSystemToken = (tenantld: number) => get(`${OAUTH}/crossSystemAut
 
 // 双因子验证绑定手机号
 export const twoFactorBindPhoneNumber = (data: object) => put(`${ADMIN_API}/users/twoFactorBindPhoneNumber`, { data })
+
+// 获取密码有效期
+export const getPasswordExpiry = () => post(`${ADMIN_API}/sysPasswordExpiry/getPasswordExpiry`)

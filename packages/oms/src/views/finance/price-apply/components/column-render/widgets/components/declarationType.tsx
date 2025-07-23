@@ -4,8 +4,15 @@ import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex,  dict,  } = props
+
+	const form = Form.useFormInstance()
+	
 	const declarationType = Form.useWatch([record.key, 'declarationType'])
+	
 	const required = useMemo(() => {
+
+		form.validateFields([[record.key, 'resourceCategory']])
+		
 		return [
 			{
 				required: true,

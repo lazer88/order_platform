@@ -362,7 +362,7 @@ export default (props: props) => {
 		} else {
 			list = rowSelect?.filter(
 				i =>
-					(e.model ? i.commodityModel.includes(e.model) : true) &&
+					(e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) &&
 					(e.code ? i.commodityCode.includes(e.code) : true)
 			)
 			setQuerySelect({ showQuery: true, rowList: list })
@@ -614,7 +614,7 @@ export default (props: props) => {
 					loading={loading}
 					scroll={getTableScroll()}
 					className="approve_price_calss"
-					tableId={`${state?.type ?? ''}-${state?.sceneType ?? ''}`}
+					tableId={`${state?.type ?? ''}-${detail?.sceneType ?? ''}`}
 					components={{
 						body: {
 							cell: ColumnRender
