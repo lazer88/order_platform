@@ -240,7 +240,7 @@ export default (props: props) => {
 		} else {
 			list = getList?.filter(
 				i =>
-					(e.model ? i.commodityModel.includes(e.model) : true) &&
+					(e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) &&
 					(e.code ? i.commodityCode.includes(e.code) : true)
 			)
 			setQuerySelect({ showQuery: true, rowList: list, params: e })

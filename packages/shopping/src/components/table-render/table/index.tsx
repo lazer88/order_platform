@@ -278,7 +278,8 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 						onMount={init}
 					/>
 				</div>
-				<Divider style={{ marginBottom: '16px' }} />
+				{/* <Divider style={{ margin: `${history?.fold ? '16px' : '0px'} 0px 16px 0px` }} /> */}
+				<Divider style={{ marginBottom: '16px', marginTop: '0' }} />
 				<div className={style.table_wrapper}>
 					<Template open={!!actions || !!dependencies || !!alert}>
 						<Space direction="vertical" style={{ width: '100%' }}>

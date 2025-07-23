@@ -232,6 +232,19 @@ const OperateModal = (props: Props) => {
 					</div>
 				),
 				warningMsg: modalDataTitle.CANCEL?.[failData?.type ?? '']?.msg,
+				errList: <div style={{ width: 360 }} className={modules.rowWarning}>
+					<img
+						src={warningIcon}
+						style={{ marginRight: '5px', marginBottom: '2px' }}
+						height={14}
+						width={14}
+					/>
+					<span>
+						{
+							'注意：作废后，将同步设置【允许延期=否】'
+						}
+					</span>
+				</div>,
 				footer: [
 					<>
 						{cancleBth}

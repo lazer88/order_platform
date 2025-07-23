@@ -33,17 +33,17 @@
 				}
 			}
 		}
-		@for $i from 1 through 8 {
-			.form_row_#{$i} {
-				:global {
-					.ant-col:nth-child(n + #{$i * 4}) {
-						.ant-form-item {
-							margin-bottom: unset;
-						}
-					}
-				}
-			}
-		}
+		// @for $i from 1 through 8 {
+		// 	.form_row_#{$i} {
+		// 		:global {
+		// 			.ant-col:nth-child(n + #{$i * 4}) {
+		// 				.ant-form-item {
+		// 					margin-bottom: unset;
+		// 				}
+		// 			}
+		// 		}
+		// 	}
+		// }
 		@for $i from 1 through 4 {
 			.form {
 				:global {
@@ -64,9 +64,9 @@
 						.ant-col:nth-child(n + #{$i}):has(.ant-form-item:not(.form-actions)) {
 							display: none;
 						}
-						.ant-form-item {
-							margin-bottom: unset;
-						}
+						// .ant-form-item {
+						// 	margin-bottom: unset;
+						// }
 					}
 				}
 			}

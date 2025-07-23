@@ -371,3 +371,22 @@
         }
     }
 }
+
+.rowWarning {
+    background-color: #ffe1e4;
+    padding: 4px 10px;
+    position: relative;
+    left: -52px;
+    bottom: -28px;
+    .img {
+        font-size: 15px;
+        color: #ff5f67;
+        display: inline-block;
+        margin-right: 10px;
+    }
+
+    >span {
+        color: #ff5f67;
+        font-size: 14px;
+    }
+}
