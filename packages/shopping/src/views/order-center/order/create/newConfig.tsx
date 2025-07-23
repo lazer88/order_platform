@@ -89,7 +89,7 @@ export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: num
 			: [
 				{
 					value: 'supplierName',
-					label: <span style={{ position: 'relative' }} className={modules.spot}>提货商家：</span>,
+					label: <span style={{ position: 'relative' }} >提货商家：</span>,
 					span: 16,
 					valueStyle: { width: '100%	' },
 					render: (value: string) => {
