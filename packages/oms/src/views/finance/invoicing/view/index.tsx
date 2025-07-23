@@ -71,9 +71,8 @@ const Index: React.FC = () => {
 				setState({
 					data: {
 						...invoiceOfCustomerInfo,
-						applicationTime: applicationTime
-							? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss')
-							: '--'
+						sellerSubjectName: '珠海格力电器股份有限公司香洲分公司', // 临时写死销售方主体
+						applicationTime: applicationTime ? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'
 					}
 				})
 			})
