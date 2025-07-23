@@ -272,16 +272,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                 render: (v: string, record: any, index: number) => index + 1
                             },
                             {
-                                title: '型号/名称',
-                                dataIndex: 'modelOrName',
+                                title: '询价单号',
+                                dataIndex: 'code',
                                 render: (v: string) => v || '--'
                             },
                             {
-                                title: '生产用编码',
-                                dataIndex: 'productionCode',
+                                title: '物料名称',
+                                dataIndex: 'materialName',
                                 render: (v: string) => v || '--'
                             },
-
                             {
                                 title: '失败原因',
                                 dataIndex: 'failReason',
