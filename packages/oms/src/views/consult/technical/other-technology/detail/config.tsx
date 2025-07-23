@@ -195,7 +195,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 				max: 500,
 				disabled: permissionKey.uneditableFieldTags.includes('replyContent'),
 				hidden: permissionKey.invisibleFieldTags.includes('replyContent'),
-				required: permissionKey.uneditableFieldTags.includes('replyContent') ? true : false,
+				required: permissionKey.uneditableFieldTags.includes('replyContent') ? false : true,
 			},
 			file: {
 				type: 'string',
@@ -210,7 +210,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 					maxNum: 10,
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
-					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg',
 					description:
 						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg，文件大小在10M以内)'
 				},

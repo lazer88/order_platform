@@ -39,7 +39,11 @@ const actionsFactory = (actions: Actions) => {
 									text: string
 									src: string
 								}
-								return <Button {...btnRest}>{children || text}</Button>
+								return (
+									<Button {...btnRest} key={index}>
+										{children || text}
+									</Button>
+								)
 							}
 						}
 					})}

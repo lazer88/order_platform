@@ -331,32 +331,39 @@ const Index: React.FC<IProps> = ({
 		getDataList({ page, size })
 	})
 
-	const rowSelection = {
-		selectedRowKeys: selectedRowKeys,
-		preserveSelectedRowKeys: true,
-		onSelect: (record: ICommodityTableItem, selected: Boolean, selectedRows: ICommodityTableItem[]) => {
-			if (selected) {
-				const formData = form.getFieldValue('tableData')
-				const currentData = formData.find((j: { code: string }) => record?.code === j.code)
-				selectedDataRef.current.set(record?.code as string, currentData)
-			} else {
-				selectedDataRef.current.delete(record?.code)
+	const rowSelection = useMemo(
+		() => ({
+			selectedRowKeys: selectedRowKeys,
+			preserveSelectedRowKeys: true,
+			onSelect: (record: ICommodityTableItem, selected: Boolean, selectedRows: ICommodityTableItem[]) => {
+				if (selected) {
+					const formData = form.getFieldValue('tableData')
+					const currentData = formData.find((j: { code: string }) => record?.code === j.code)
+					selectedDataRef.current.set(record?.code as string, currentData)
+				} else {
+					selectedDataRef.current.delete(record?.code)
+				}
+			},
+			onSelectAll: (
+				selected: Boolean,
+				selectedRows: ICommodityTableItem[],
+				changeRows: ICommodityTableItem[]
+			) => {
+				if (selected) {
+					changeRows.forEach(i => {
+						selectedDataRef.current.set(i?.code as string, i)
+					})
+				} else {
+					const codeList = changeRows?.map(i => i.code)
+					codeList.forEach(i => selectedDataRef.current.delete(i))
+				}
+			},
+			onChange: (selectedRowKeys: React.Key[]) => {
+				setSelectedRowKeys(selectedRowKeys)
 			}
-		},
-		onSelectAll: (selected: Boolean, selectedRows: ICommodityTableItem[], changeRows: ICommodityTableItem[]) => {
-			if (selected) {
-				changeRows.forEach(i => {
-					selectedDataRef.current.set(i?.code as string, i)
-				})
-			} else {
-				const codeList = changeRows?.map(i => i.code)
-				codeList.forEach(i => selectedDataRef.current.delete(i))
-			}
-		},
-		onChange: (selectedRowKeys: React.Key[]) => {
-			setSelectedRowKeys(selectedRowKeys)
-		}
-	}
+		}),
+		[selectedRowKeys, form]
+	)
 
 	//  处理已勾选储存的数据申请数量
 	const onQtyBlur = useMemoizedFn((e: ChangeEvent<HTMLInputElement>, code: string) => {

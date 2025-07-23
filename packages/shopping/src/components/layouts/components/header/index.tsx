@@ -4,7 +4,7 @@ import { StoreState } from '@/store'
 import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
 import { DownOutlined, ExclamationCircleFilled } from '@ant-design/icons'
 import { PurchaseOutlined, ShoppingCartOutlined } from '@/assets/images/icons'
-import { closeLogin, getSystemToken, updatePassword } from '@/api/login'
+import { closeLogin, getPasswordExpiry, getSystemToken, updatePassword } from '@/api/login'
 import { Link } from 'react-router-dom'
 import style from './style.module.scss'
 import { useSetState } from '@shared/deps/ahooks'
@@ -16,6 +16,7 @@ import { setEncrypt, tagColor } from '@/views/login/config'
 import { crossSystem } from '@/utils/common'
 import { cx } from '@shared/deps'
 import TimeoutLogout from './compoents/timeout-logout'
+import PasswordDue from '@shared/src/views/login/compoents/password-due'
 
 interface FCP {
 	className: string
@@ -380,6 +381,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				</Drawer>
 			</div>
+			<PasswordDue getPasswordExpiry={getPasswordExpiry} setPasswordOpen={setPassword} loginType='shopping'></PasswordDue>
 		</header>
 	)
 }

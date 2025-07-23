@@ -1,0 +1,33 @@
+.confirm-modal__box {
+    padding: 0px 36px 0px 36px;
+    .confirm-modal__description {
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    .confirm-modal__msg {
+        position: relative;
+        color: #FF5F67;
+        margin-bottom: 8px;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+    .confirm-modal__icon {
+        position: absolute;
+        left: -20px;
+        top: 3px;
+    }
+    :global{
+
+        .ant-form-item {
+            margin-bottom: 4px
+        }
+        .anticon {
+            // position:static;
+            margin-right: 4px;
+        }
+        .ant-modal-title {
+            font-weight: bold;
+        }
+    }
+}

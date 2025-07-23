@@ -837,7 +837,7 @@ const consultFormConfig = (
 						// isTiled:true,
 						singleMaxSize: 50,
 						multiple: true,
-						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
+						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG'
 					}
 				},
 				description: {
@@ -867,7 +867,7 @@ const consultFormConfig = (
 						// isTiled:true,
 						singleMaxSize: 50,
 						multiple: true,
-						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip'
+						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG'
 					}
 				},
 			},

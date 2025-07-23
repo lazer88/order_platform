@@ -62,14 +62,16 @@ const Index: React.FC<Props> = props => {
 
 	//  获取详情信息
 	const getDetails = () => {
-		getPriceDetails({
-			priceId: state?.id,
-			type: 2
-		}).then((res: any) => {
-			if (res.code == '00000') {
-				setData(res.data)
-			}
-		})
+		if (state?.id) {
+			getPriceDetails({
+				priceId: state?.id,
+				type: 2
+			}).then((res: any) => {
+				if (res.code == '00000') {
+					setData(res.data)
+				}
+			})
+		}
 	}
 
 	//  tabs页

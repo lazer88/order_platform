@@ -137,21 +137,23 @@ const CommodityPrice: React.FC<Props> = props => {
 	}, [headerState])
 
 	const getListData = () => {
-		const ids: number[] =
-			headerState.categoryIdList?.map((item: number[]) => {
-				return item[item.length - 1]
-			}) || []
-		const params = {
-			...headerState,
-			categoryIdList: ids,
-			priceId: state?.id,
-			type: 2
-		}
-		getRelationList(params).then((res: any) => {
-			if (res.code == '00000') {
-				setTableData({ data: res.data.records, total: res.data.total })
+		if (state?.id) {
+			const ids: number[] =
+				headerState.categoryIdList?.map((item: number[]) => {
+					return item[item.length - 1]
+				}) || []
+			const params = {
+				...headerState,
+				categoryIdList: ids,
+				priceId: state?.id,
+				type: 2
 			}
-		})
+			getRelationList(params).then((res: any) => {
+				if (res.code == '00000') {
+					setTableData({ data: res.data.records, total: res.data.total })
+				}
+			})
+		}
 	}
 
 	//  分页

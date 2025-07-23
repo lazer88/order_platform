@@ -200,7 +200,7 @@ export default function index({ detail, dict, myRef }: { detail: any; dict: any;
 	return (
 		<>
 			<TableConfig
-				tableId={detail?.id + 'orderInfo'}
+				tableId="orderInfo"
 				columns={tabColumns(dict, tableData.filtersOptions, detail)}
 				rowKey={record => record.id}
 				dataSource={tableData.data}

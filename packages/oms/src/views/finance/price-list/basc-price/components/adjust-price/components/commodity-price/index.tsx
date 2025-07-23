@@ -268,6 +268,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 							pagination={{
 								showQuickJumper: true,
 								showSizeChanger: true,
+								hideOnSinglePage: true,
 								showTotal: () => `共 ${value?.length} 条记录`,
 								pageSizeOptions: [10, 20, 30, 50],
 								onChange: (page: number, size: number) => {

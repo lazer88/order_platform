@@ -384,7 +384,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					searchObj={{
 						userId: user.id,
 						listTypeList: [1, 2],
-						projectStatusList: [4, 90, 93] //跟进中、已中标、已完结
+						projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
 					}}
 					disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
 					columns={opptyListColumns(dict)}
