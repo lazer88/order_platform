@@ -3,7 +3,7 @@ export const loadTrackingSDK = async () => {
 		// 动态创建script标签加载
 		await new Promise((resolve, reject) => {
 			const script = document.createElement('script')
-			script.src = '/monitor-sdk/monitor.js'
+			script.src = import.meta.env.VITE_MONITOR_SCRIPT_URL ?? '/monitor-sdk/monitor.js'
 			script.onload = resolve
 			script.onerror = reject
 			document.head.appendChild(script)
