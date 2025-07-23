@@ -60,6 +60,8 @@ const ACTIVITI_API = `${PROJECT_C}-activiti/activiti-api/v1`
 
 const ACTIVITI_ADMIN_API = `${PROJECT_C}-activiti/admin-api/v1`
 
+const CHANNEL_ADMIN_API = `${PROJECT_C}-channel/admin-api/v2`
+
 const CONTRACT_API = `${PROJECT_A}-contract/contract-api/v1`
 
 const NOTICE_API = `${PROJECT_A}-notice/admin-api/v1`
@@ -142,6 +144,7 @@ export {
 	COMMODITY_API,
 	ACTIVITI_API,
 	ACTIVITI_ADMIN_API,
+	CHANNEL_ADMIN_API,
 	CONTRACT_API,
 	NOTICE_API,
 	AUTHTOOL_API,

@@ -1,7 +1,7 @@
 import OverLine from '@/components/overLine'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import { invoiceType, TGetSchema, TProduct, TState } from './interface'
-import { Button, Form, Input, InputNumber, Popover, Select } from '@shared/deps/antd'
+import { Button, Form, Input, InputNumber, Popover, Radio, Select, Space } from '@shared/deps/antd'
 import { IFormConfigItem } from '@/views/consult/consult-order/delivery/order-delivery/interface'
 import { Schema } from '@/components/form-render/interface'
 import themeConfigToken from '@/const/theme-config-token'
@@ -17,7 +17,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { TableType } from '../components/my-modal'
 import modules from './index.module.scss'
 const dict = await getDictDetails(
-	`finance_invoice_type,order_warehouse_info,oppty_project_type,oppty_project_status`,
+	`finance_invoice_type,order_warehouse_info,oppty_project_type,oppty_project_status,order_pickup_merchant_type`,
 	false,
 	ObjectMapStructure
 )
@@ -41,7 +41,7 @@ export const getOrderType = (type: number) => {
 }
 export const ORDER_CREATE_FORM_LIST_NAME = 'order'
 
-export const getBaseColumns = ({ state }: TState, detail: any) => {
+export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: number, saleOutletsOptions: { value: number, label: string }[]) => {
 	const baseColumns: FormDatasColumns = [
 		{
 			value: 'create_user',
@@ -86,7 +86,46 @@ export const getBaseColumns = ({ state }: TState, detail: any) => {
 					}
 				}
 			]
-			: [])
+			: [
+				{
+					value: 'supplierName',
+					label: <span style={{ position: 'relative' }} className={modules.spot}>提货商家：</span>,
+					span: 16,
+					valueStyle: { width: '100%	' },
+					render: (value: string) => {
+						return <Space.Compact style={{ display: 'flex' }}>
+							<Form.Item initialValue={shoopingType} name={['shopping', 'pickupMerchantType']}>
+								<Radio.Group defaultValue={shoopingType} options={dict?.map?.order_pickup_merchant_type ?? []}>
+								</Radio.Group>
+							</Form.Item>
+							{
+								shoopingType == 1 && <Form.Item rules={[{ required: true, message: '请选择经销商' }]} style={{ width: '50%' }} name={['shopping', 'pickupMerchantChannelOutletsId']}>
+									<Select placeholder='请输入名称进行搜素' filterOption={(input, option) =>
+										(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+									} showSearch allowClear options={saleOutletsOptions ?? []}></Select>
+								</Form.Item>
+							}
+							{
+								shoopingType == 2 && <Form.Item rules={[{ required: true, message: '请输入' }]} style={{ width: '50%' }} name={['shopping', 'pickupMerchantName']}>
+									<Input maxLength={255} placeholder='请输入客户名称'></Input>
+								</Form.Item>
+							}
+						</Space.Compact>
+
+					}
+				},
+				{
+					value: 'supplierName',
+					label: '销售公司跟进人：',
+					span: 8,
+					render: (value: string) => {
+						return <Form.Item name={'salesCompanyFollowUp'}>
+							<Input placeholder='请输入' maxLength={255}></Input>
+						</Form.Item>
+					}
+				}
+			]),
+
 	]
 	return baseColumns
 }
