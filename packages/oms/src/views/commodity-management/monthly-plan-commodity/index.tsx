@@ -9,16 +9,7 @@ import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
 import Drawer from '@/components/drawer'
 import TitleBar from '@/components/title-bar'
-import {
-	DataType,
-	chooseSchema,
-	formInputList,
-	getColumns,
-	getExportName,
-	getStatusColor,
-	monthlyTabs,
-	schema
-} from './const'
+import { DataType, chooseSchema, formInputList, getColumns, getExportName, getMonthlyTabs, getStatusColor, schema } from './const'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ApproveTable from './components/approve-table'
@@ -64,11 +55,14 @@ export default function Index() {
 	})
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<DataType[]>([])
-	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'decrease' | 'increase' |''}>({
-		showImportModal: false,
-		type:''
-	})
+	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'decrease' | 'increase' | '' }>(
+		{
+			showImportModal: false,
+			type: ''
+		}
+	)
 	const [result, setResult] = useState<any>({ visible: false })
+	const monthlyTabs = getMonthlyTabs(dict?.commodity_month_plan_model_type)
 
 	const actionConf = (listType: string, activePane: string) => {
 		return {
@@ -343,7 +337,7 @@ export default function Index() {
 					.then(res => {
 						downloadFileFromStream(
 							res.data,
-							`月计划机型-${getExportName(activePane)}-导出-${
+							`月计划机型-${getExportName(monthlyTabs, activePane)}-导出-${
 								exportType == 1 ? '已选择' : '全部'
 							}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 						)

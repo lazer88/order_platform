@@ -329,7 +329,25 @@ export default () => {
 				handleError(res)
 			}
 		} catch (error) {
-			handleError(error)
+			handleError(error, [{
+                title: '序号',
+                render: (v: string, record: any, index: number) => index + 1
+            },
+            {
+                title: '询价单号',
+                dataIndex: 'code',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '物料名称',
+                dataIndex: 'materialName',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '失败原因',
+                dataIndex: 'failReason',
+                render: (v: string) => v || '--'
+            }])
 		}
 	})
     
@@ -347,7 +365,7 @@ export default () => {
 			handleError(error)
 		}
 	})
-	const handleError = useMemoizedFn(err => {
+	const handleError = useMemoizedFn((err, columns?: object[]) => {
 		const item = err.response?.data || err
 		if (item.popupType === 2) {
 			setStateModal({
@@ -368,7 +386,11 @@ export default () => {
 		} else {
 			setStateModal({ visible: false })
 			setResultData({
-				tableColumns: [
+                tableColumns: columns || [
+                    {
+                        title: '序号',
+                        render: (v: string, record: any, index: number) => index + 1
+                    },
 					{
 						title: '商品类目',
 						dataIndex: 'category'

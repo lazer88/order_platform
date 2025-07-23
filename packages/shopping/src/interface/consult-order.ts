@@ -266,6 +266,7 @@ export interface IReplyDeviceDetailsSecondOrderListItem {
 	productType: number
 	quantity: number
     selectionNum: number
+    commodityAttribute: number
 }
 
 export interface IReplyPageListItem {
@@ -285,6 +286,7 @@ export interface IReplyPageListItem {
 	referenceModelMaterialCode: string
 	selectionReportFile: string
 	series: string
+    commodityAttribute: number
 }
 
 export interface IConsultSubmitOrderListItem {
