@@ -501,7 +501,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 					deliveryPeriod: i.deliveryPeriod, // 交货周期
 					consultOrderDeliveryId: i.consultOrderDeliveryId, // 咨询单id
 					isCustomize: i.productType !== 1, // 标准机：非定制 衍生机：定制 全新开发：定制
-					commodityAttribute: i.productType === 1 ? 1 : 2, // 标准机:标准 衍生机:非标 全新开发:非标
+					// commodityAttribute: i.productType === 1 ? 1 : 2, // 标准机:标准 衍生机:非标 全新开发:非标
+					commodityAttribute: i.commodityAttribute, // 标准机:标准 衍生机:非标 全新开发:非标
 					selectionNum: i.selectionNum, // 二类选型单号
 					consultType: i.consultType // 咨询单类型
 				}
