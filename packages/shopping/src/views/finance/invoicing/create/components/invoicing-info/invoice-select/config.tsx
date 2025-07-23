@@ -93,7 +93,7 @@ const schema: (config: { invoiceType?: number }) => Schema = config => {
 				],
 				props: {
 					allowClear: true,
-					maxLength: 19
+					maxLength: 25
 				}
 			},
 			registrationAddress: {
