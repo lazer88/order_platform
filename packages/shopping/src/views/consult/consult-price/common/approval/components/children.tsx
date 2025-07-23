@@ -334,6 +334,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     setShowResult(true)
                 }
             }
+            modal.close()
         })
     }
     const {run: handleApplyWblPrice } = useDebounceFn(
@@ -384,7 +385,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 footer: undefined
             }
             )
-            
         },
         {
           wait: 500,

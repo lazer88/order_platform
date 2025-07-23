@@ -298,6 +298,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     setShowResult(true)
                 }
             }
+            modal.close()
         })
     }
         const onSetImport = (list: IMaterialItem[]) => {
