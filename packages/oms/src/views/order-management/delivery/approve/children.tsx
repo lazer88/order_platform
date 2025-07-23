@@ -1,6 +1,19 @@
 import TitleBar from '@/components/title-bar'
 import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
-import { Descriptions, Table, Button, message, Tag, Modal, Tooltip, Space, Form, Row, Col, Select } from '@shared/deps/antd'
+import {
+	Descriptions,
+	Table,
+	Button,
+	message,
+	Tag,
+	Modal,
+	Tooltip,
+	Space,
+	Form,
+	Row,
+	Col,
+	Select
+} from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
 import { downloadFileFromUrl, ReactBus, toPrice } from '@/utils'
@@ -38,6 +51,7 @@ import { OrderConfigType } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 import BatchEditNumModal from './components/batch-edit-num-modal'
+import DeliveryLetter from './components/delivery-letter'
 export default function index() {
 	const [loading, setLoading] = useState(false)
 	const { toggle, onAsyncInit, onCancel, onSetApprovalState, onParamsHandler, processInstanceId, taskKey } =
@@ -185,6 +199,11 @@ export default function index() {
 				}
 			})
 			setIsSecondOrderType(res.data?.approvalItemDTOList?.[0].orderType === 4 ? true : false)
+			if (res.data?.orderFileApprovalVO?.ossUrl) {
+				//  存在发货函时回显数据
+				const { name, ossUrl, size } = res.data?.orderFileApprovalVO
+				form.setFieldsValue({ orderFile: [{ name, size, src: ossUrl }] })
+			}
 			form.setFieldsValue({ formArr: res.data?.approvalItemDTOList })
 			// 实时获取库存数据重新赋值
 			deliveryApprovalStock(state?.businessKey)
@@ -347,10 +366,22 @@ export default function index() {
 			appointDeliverBaseList: []
 		}
 
-		onParamsHandler?.().then(params => {
+		onParamsHandler?.().then(async params => {
 			businessDataJson.eventName = params?.actionName
 			businessDataJson.approvalComments = params?.content
 			businessDataJson.id = state?.id
+			if (params?.actionType !== 2 && orderConfig.editableFieldTags?.includes('orderFileApprovalVO')) {
+				//  审批动作=通过时且发货涵可编辑时，需要校验发货函是否已上传
+				await form.validateFields(['orderFile'])
+				if (form.getFieldValue('orderFile')) {
+					const { src, size, name } = form.getFieldValue('orderFile')?.[0]
+					businessDataJson.orderFile = {
+						name,
+						size,
+						ossUrl: src
+					}
+				}
+			}
 			// 驳回的时候不用校验是否有发货基地
 			// 发货基地
 			for (let i in approvalConfig.approvalItemDTOList) {
@@ -553,7 +584,7 @@ export default function index() {
 								const viwe = (
 									<Descriptions.Item
 										key={index}
-										contentStyle={{ color: '#333' }}
+										styles={{ content: { color: '#333' } }}
 										label={
 											<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>
 												{i.name}
@@ -664,6 +695,11 @@ export default function index() {
 						<span style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>计划发货时间：</span>
 						<span style={{ color: '#333' }}>{approvalConfig.detail?.plannedDeliveryTime}</span>
 					</Col>
+					{isSecondOrderType && (
+						<Col span={4}>
+							<DeliveryLetter orderConfig={orderConfig} />
+						</Col>
+					)}
 				</Row>
 				<Space style={{ marginLeft: '42px' }}>
 					{isEdit === true && selectedRowKeys.length > 0 && (
@@ -706,7 +742,7 @@ export default function index() {
 					index != 2 ? (
 						<Descriptions.Item
 							key={index}
-							contentStyle={{ color: '#333' }}
+							styles={{ content: { color: '#333' } }}
 							label={<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>{i.name}</div>}
 						>
 							{i.value ?? ' '}
@@ -719,7 +755,7 @@ export default function index() {
 			</Descriptions>
 			<Descriptions column={3}>
 				<Descriptions.Item
-					contentStyle={{ color: '#333', flexWrap: 'wrap' }}
+					styles={{ content: { color: '#333', flexWrap: 'wrap' } }}
 					label={<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>交易单号</div>}
 				>
 					{detailsInfos[2]?.value?.map((e: any, index: number) => (
