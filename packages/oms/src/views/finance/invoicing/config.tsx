@@ -221,6 +221,7 @@ const columns: ColumnsHandlerProps = config => {
 				showTitle: true
 			},
 			render: value => {
+				value = '珠海格力电器股份有限公司香洲分公司'
 				return (
 					<Popover content={value} placement="topLeft">
 						{value}

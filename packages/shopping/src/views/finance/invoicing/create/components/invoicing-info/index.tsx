@@ -103,7 +103,11 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 		const { formData, invoiceSelect } = HistoryState?.[current] || {}
 		const [commodityItem] = selectedRows ?? []
 		const { customerName, supplierName, channelOutletsId } = commodityItem ?? {}
-		const values = _.assign(formData, { customerName, supplierName, commodityList: selectedRows })
+		const values = _.assign(formData, {
+			customerName,
+			supplierName: '珠海格力电器股份有限公司香洲分公司',
+			commodityList: selectedRows
+		})
 
 		// 不存在发票信息时加载默认
 		if (invoiceSelect) {
