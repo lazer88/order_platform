@@ -99,14 +99,14 @@ export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: num
 								</Radio.Group>
 							</Form.Item>
 							{
-								shoopingType == 1 && <Form.Item rules={[{ required: true, message: '请选择经销商' }]} style={{ width: '50%' }} name={['shopping', 'pickupMerchantChannelOutletsId']}>
+								shoopingType == 1 && <Form.Item style={{ width: '50%' }} name={['shopping', 'pickupMerchantChannelOutletsId']}>
 									<Select placeholder='请输入名称进行搜素' filterOption={(input, option) =>
 										(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
 									} showSearch allowClear options={saleOutletsOptions ?? []}></Select>
 								</Form.Item>
 							}
 							{
-								shoopingType == 2 && <Form.Item rules={[{ required: true, message: '请输入' }]} style={{ width: '50%' }} name={['shopping', 'pickupMerchantName']}>
+								shoopingType == 2 && <Form.Item style={{ width: '50%' }} name={['shopping', 'pickupMerchantName']}>
 									<Input maxLength={255} placeholder='请输入客户名称'></Input>
 								</Form.Item>
 							}
