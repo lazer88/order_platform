@@ -69,6 +69,7 @@ export interface IEditConsultOrderDeliveryDetail {
 	sourceId?: number
 	sourceType?: CONSULT_SOURCE_TYPE
 	deliveryReplyVO?: IOrderDeliveryReplyVO
+    status: number
 }
 
 export interface IOrderDeliveryReplyVO {
