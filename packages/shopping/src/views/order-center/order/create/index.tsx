@@ -164,7 +164,7 @@ export default function Index() {
 		form.setFieldsValue({
 			shopping: {
 				pickupMerchantType: data?.pickupMerchantType?.toString(),
-				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId,
+				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId ? data?.pickupMerchantChannelOutletsId : void 0,
 				pickupMerchantName: data?.pickupMerchantName
 			},
 			salesCompanyFollowUp: data?.salesCompanyFollowUp
