@@ -225,7 +225,7 @@ export default function index(props: props) {
 						}
 					},
 					{
-						value: 'customerName',
+						value: 'pickupMerchantName',
 						title: '提货商家',
 						render: (value: string) => {
 							return <span>{showStringByLength(value, 12)}</span>
