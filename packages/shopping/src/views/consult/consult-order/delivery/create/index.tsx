@@ -228,8 +228,8 @@ const CreateConsult = () => {
 			if (code) {
 				setCopyDisabled(true)
 			}
-			// 已驳回的可以新增卡片
-			if (status === 23) {
+			// 已驳回23,待修改192，一个是管理端驳回，一个是客户端驳回，的可以新增卡片
+			if (status === 23 || status === 192) {
 				setIsRejectConsult(true)
 			}
 		}
