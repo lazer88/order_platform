@@ -494,12 +494,11 @@ export default function index() {
 								'YYYY-MM-DD-HHmm'
 							)}.xlsx`
 						)
-						setTimeout(() => {
-                            setExportLoading(false )
-                        }, 1500)
 					})
 					.finally(() => {
-						setExportLoading(false)
+						setTimeout(() => {
+                            setExportLoading(false )
+                        }, 1000)
 					})
             } catch (err) {
                 console.log(err)
@@ -583,7 +582,7 @@ export default function index() {
                 )
             }
 		]
-	}, [selectedRowKeys, multiBtn])
+	}, [selectedRowKeys, multiBtn, exportLoading])
 	return (
 		<>
 			<TableRender
