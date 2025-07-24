@@ -297,7 +297,7 @@ export default function Index() {
 				isConsultOrder: pageHandle.isFromConsult, //是否为咨询单直接下单
 				pickupMerchantChannelOutletsId: pickupData?.shopping?.pickupMerchantChannelOutletsId,
 				pickupMerchantType: pickupData?.shopping?.pickupMerchantType,
-				pickupMerchantName: pickupData?.shopping?.pickupMerchantName,
+				pickupMerchantName: shoopingType == 1 ? saleOutletsOptions?.find(v => v.value == pickupData?.shopping?.pickupMerchantChannelOutletsId)?.label : pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
@@ -600,7 +600,11 @@ export default function Index() {
 	const summRef = useRef<{ computeFn: () => void }>()
 	const [form] = Form.useForm();
 	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
-
+	useEffect(() => {
+		form.setFieldsValue({
+			shopping: { pickupMerchantName: void 0, pickupMerchantChannelOutletsId: void 0 },
+		})
+	}, [shoopingType])
 	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
 	return (
 		<div className={modules['order-create']}>
