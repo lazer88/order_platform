@@ -1,6 +1,6 @@
 import React, { createRef, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 
-import { Button, message, Space, Spin } from '@shared/deps/antd'
+import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './index.module.scss'
@@ -14,7 +14,7 @@ import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { get } from '@shared/deps/lodash'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { getEditOrderDetail, getOrderSettleData, orderEditPost } from '@/api/order'
+import { getEditOrderDetail, getOrderSettleData, getSalesChannelOutlets, orderEditPost } from '@/api/order'
 import {
 	failureModal,
 	getDeliveryConfig,
@@ -84,17 +84,24 @@ export default function Index() {
 		contTxt: undefined,
 		children: <></>
 	}) // 提交错误后的提示弹窗
-
+	const [saleOutletsOptions, setSaleOutletsOptions] = useState<{ value: number, label: string }[]>([])
 
 	const isMontyly = state?.orderType == 3 ? true : false
 	useEffect(() => {
+		getChannelOutlets()
 		if (state?.isEdit) {
 			getEditDetial()
-
 		} else {
 			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
 		}
 	}, [])
+	// 获取旗下经销商列表
+	const getChannelOutlets = useMemoizedFn(async () => {
+		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
+		let res = await getSalesChannelOutlets()
+		console.log(res);
+		setSaleOutletsOptions(res.data?.map((v: { id: number, name: string }) => ({ value: v.id, label: v.name })))
+	})
 	// 新增寄存订单获取基础数据
 	const getDepositDetail = useMemoizedFn(() => {
 		setPageHandle({
@@ -154,6 +161,14 @@ export default function Index() {
 
 		console.log('handFixData', handFixData);
 		setDetail(data)
+		form.setFieldsValue({
+			shopping: {
+				pickupMerchantType: data?.pickupMerchantType?.toString(),
+				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId,
+				pickupMerchantName: data?.pickupMerchantName
+			},
+			salesCompanyFollowUp: data?.salesCompanyFollowUp
+		})
 		setPageHandle({
 			canSubmit: handFixData.tabData[0]?.linkInfo ? true : false,
 			isFromConsult: handFixData.isConsultOrder ? true : false,
@@ -251,6 +266,13 @@ export default function Index() {
 			// childRefs?.current?.map
 			// arr=	await Promise.all(childRefs.current.map(e => e.current?.validateFields()))
 			// await Promise.all(childRefs.current.map(e => e.current?.getValues()))
+			let pickupData: any
+			if (state?.placeOrderType == 1 || (!detail?.contractInfoId && state?.isEdit)) {
+				form.validateFields().then(res => {
+					console.log(res);
+					pickupData = res
+				})
+			}
 
 			arr = await Promise.all(
 				await childRefs?.current?.map(async v => {
@@ -273,6 +295,10 @@ export default function Index() {
 				supplier: state?.supplier || detail?.supplier,
 				channelOutletsId: state?.channelOutletsId, // 咨询单下单携带的渠道id
 				isConsultOrder: pageHandle.isFromConsult, //是否为咨询单直接下单
+				pickupMerchantChannelOutletsId: pickupData?.shopping?.pickupMerchantChannelOutletsId,
+				pickupMerchantType: pickupData?.shopping?.pickupMerchantType,
+				pickupMerchantName: pickupData?.shopping?.pickupMerchantName,
+				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
@@ -487,6 +513,10 @@ export default function Index() {
 			// invoiceInfo: orderObj?.invoiceInfo,
 			opptyInfo: orderObj?.opptyInfo,
 			equipmentDeliveryAddress: orderObj?.equipmentDeliveryAddress,
+			pickupMerchantChannelOutletsId: pa.pickupMerchantChannelOutletsId,
+			pickupMerchantName: pa.pickupMerchantName,
+			pickupMerchantType: pa.pickupMerchantType,
+			salesCompanyFollowUp: pa.salesCompanyFollowUp,
 		}
 		console.log(params, pa);
 
@@ -568,6 +598,10 @@ export default function Index() {
 	})
 	const ref = createRef<FormInstance>()
 	const summRef = useRef<{ computeFn: () => void }>()
+	const [form] = Form.useForm();
+	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
+
+	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
 	return (
 		<div className={modules['order-create']}>
 			<Spin spinning={pageHandle.pageLoading}>
@@ -575,7 +609,10 @@ export default function Index() {
 					<div className={modules.orderType}>
 						<span>{getOrderType(state?.orderType)}</span>
 					</div>
-					<FormDatas columns={getBaseColumns({ state }, detail)} datas={baseData} />
+					<Form form={form}>
+						<FormDatas columns={getBaseColumns({ state }, detail, shoopingType, saleOutletsOptions)} datas={baseData} />
+					</Form>
+
 					{Boolean(pageHandle.tableData?.length) &&
 						pageHandle.tableData?.map((item, index: number) => {
 							// const { isDeliveryOnOrder: haveDelivery, deliveryConfig,isNeedPayForOrder } = item.linkInfo ?? {}
