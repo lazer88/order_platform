@@ -224,7 +224,7 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 					items={items.map(item => ({ title: item.title }))}
 				/>
 				<div className={cx(style.content, { [style.content_1]: current === 1 })}>
-					<ScrollBar style={{ height: 'calc(var(--content-scroll-height) - 153px)' }}>
+					<ScrollBar style={{ height: 'calc(var(--content-scroll-height) - 157px)' }}>
 						{items[current].element}
 					</ScrollBar>
 				</div>

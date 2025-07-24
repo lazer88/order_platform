@@ -240,7 +240,7 @@ export default (props: props) => {
 		} else {
 			list = getList?.filter(
 				i =>
-					(e.model ? i.commodityModel.includes(e.model) : true) &&
+					(e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) &&
 					(e.code ? i.commodityCode.includes(e.code) : true)
 			)
 			setQuerySelect({ showQuery: true, rowList: list, params: e })
@@ -612,7 +612,7 @@ export default (props: props) => {
 					loading={loading}
 					columns={columnsMerge()}
 					virtual={rowSelect.length > 20}
-					tableId={`${state?.type ?? ''}-${state?.sceneType ?? ''}`}
+					tableId={`${state?.type ?? ''}-${sceneType || detail?.sceneType || ''}`}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
 					rowSelection={
 						// 调整单价 || 预估价

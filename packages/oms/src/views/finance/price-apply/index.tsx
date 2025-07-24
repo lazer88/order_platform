@@ -27,6 +27,7 @@ import DisableShooseModal from './components/disable-shoose-modal'
 import TableRender, { TabsProps, TableRefProps } from '@/components/table-render'
 import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
 import { Columns } from './interface'
+import { importType } from './components/upload-approval/upload-modal/interface'
 
 export default () => {
 	const navigate = useNavigate()
@@ -279,18 +280,18 @@ export default () => {
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
-								type: 'look',
-								open: true,
-								id: record.id,
-								processInstanceId: '',
-								sceneType: record.sceneType
-						  })
+							type: 'look',
+							open: true,
+							id: record.id,
+							processInstanceId: '',
+							sceneType: record.sceneType
+						})
 						: setAdvanceShipmentDrawerState({
-								type: 'look',
-								open: true,
-								id: record.id,
-								processInstanceId: ''
-						  })
+							type: 'look',
+							open: true,
+							id: record.id,
+							processInstanceId: ''
+						})
 				}
 			}
 		},
@@ -309,22 +310,22 @@ export default () => {
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
-								type: 'approve',
-								open: true,
-								id: record.id,
-								processInstanceId: record.processInstanceId,
-								sceneType: record.sceneType
-						  })
+							type: 'approve',
+							open: true,
+							id: record.id,
+							processInstanceId: record.processInstanceId,
+							sceneType: record.sceneType
+						})
 						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record.processInstanceId })
-						  navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
-								state: {
-									id: record.id,
-									priceID: record.priceApplicationId ?? 0,
-									processInstanceId: record.processInstanceId,
-									path: '/finance/price-apply',
-									type: 'ASapprove'
-								}
-						  })
+						navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
+							state: {
+								id: record.id,
+								priceID: record.priceApplicationId ?? 0,
+								processInstanceId: record.processInstanceId,
+								path: '/finance/price-apply',
+								type: 'ASapprove'
+							}
+						})
 				}
 			}
 		},
@@ -542,12 +543,12 @@ export default () => {
 			})
 			.catch(() => setExportLoading(false))
 	}
-	
+
 	const actionsOperate = (key: string) => {
 		return (
 			<Space size={16}>
 				{(key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/finance-export`)) ||
-				(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ? (
+					(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ? (
 					<Dropdown
 						overlayClassName={'popcascc'}
 						menu={{
@@ -598,7 +599,7 @@ export default () => {
 				)}
 				<UploadApproval
 					importConfig={{
-						type: key,
+						type: key as importType,
 						show: getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`),
 						modalTitle: key === 'prices' ? '导入审批-价格申请' : '导入审批-延期申请'
 					}}
@@ -613,6 +614,34 @@ export default () => {
 						批量禁用商品
 					</Button>
 				)}
+				<UploadApproval
+					importConfig={{
+						type: 'disableOrder',
+						danger: true,
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`),
+						modalTitle: '批量导入-禁用整单',
+						btnName: '批量禁用整单',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
+				<UploadApproval
+					importConfig={{
+						type: 'enableOrder',
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`),
+						modalTitle: '批量导入-启用整单',
+						btnName: '批量启用整单',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
+				<UploadApproval
+					importConfig={{
+						type: 'extensionSetting',
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`),
+						modalTitle: '批量导入-延期设置',
+						btnName: '批量延期设置',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
 			</Space>
 		)
 	}
@@ -700,7 +729,7 @@ export default () => {
 					onRequest: values => onRequest(item.key, values),
 					rowSelection:
 						getBtnJurisdiction(`/finance/price-apply/prices/finance-export`) &&
-						['prices', 'extension'].includes(item.key)
+							['prices', 'extension'].includes(item.key)
 							? rowSelection(item.key)
 							: undefined,
 					actions: actionsOperate(item.key),

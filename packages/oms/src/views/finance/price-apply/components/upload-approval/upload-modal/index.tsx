@@ -5,11 +5,14 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
-import { IProps, List, File, ImportNum, TxtContent, templateDom, columns, ResultList } from './const'
+import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchExtensionSetting, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { TxtContent, templateDom, columns, } from './const'
 import { IResponseData } from '@/interface/api'
+import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
+import warningIcon from '@/assets/images/icons/warning.png'
 
 const { Step } = Steps
+const modalWidth = 720
 
 const UploadModal: React.FC<IProps> = props => {
 	const { visible, onClose, stepsTitle, hasTip = false, importConfig } = props
@@ -50,7 +53,6 @@ const UploadModal: React.FC<IProps> = props => {
 	const progressSummaryPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 		prices: priceProgressSummary,
 		extension: progressSummary,
-		// approval: getSecondClassCommodityPurchasePriceImportTemplate,
 	}
 
 	const fetchData = async () => {
@@ -84,7 +86,6 @@ const UploadModal: React.FC<IProps> = props => {
 	const onImportApprovalResultPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 		prices: priceImportApprovalResult,
 		extension: importApprovalResult,
-		approval: importApprovalResult,
 	}
 
 	const onImportApprovalResult = () => {
@@ -121,13 +122,25 @@ const UploadModal: React.FC<IProps> = props => {
 		prices: priceHandleApproval,
 		extension: handleApproval,
 		approval: getSecondClassCommodityPurchasePriceImportList,
+		disableOrder: executeImportForBatchDisable,
+		enableOrder: executeImportForBatchEnable,
+		extensionSetting: executeImportForBatchExtensionSetting,
 	}
 
-	const getHandleApproval = (type: string) => {
+
+	const getHandleApproval = (type?: importType) => {
 		setConfirmVisible.off()
-		const params = type === 'prices' ? file.id : file.successDataKey
+		const params = type === 'prices' ? file.id : file.successDataKey;
+		if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '')) {
+			setLoading.on()
+			setCurrent(2)
+		}
 		handleApprovalPromise[type ?? '']?.(params).then(({ data }) => {
-			if (type === 'approval') {
+			if (['prices', 'extension'].includes(type ?? '')) {
+				setImportNum(data)
+				setIsActive.on()
+				setCurrent(2)
+			} else if (type === 'approval') {
 				setImportNum((res) => ({
 					...res,
 					successNum: data?.length,
@@ -138,14 +151,17 @@ const UploadModal: React.FC<IProps> = props => {
 				}))
 				importConfig?.change && importConfig?.change(data)
 				setCurrent(2)
-
-			} else {
-				setImportNum(data)
-				setIsActive.on()
-				setCurrent(2)
-
+			} else if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '')) {
+				const { successNum = 0, failNum = 0 } = data
+				setImportNum((res) => ({
+					...res,
+					successNum,
+					failNum,
+				}))
+				setResult({ tableData: data.failPriceCodes })
+				setLoading.off()
 			}
-		})
+		}).finally(() => setLoading.off())
 	}
 
 	const onHandleApproval = () => {
@@ -204,7 +220,7 @@ const UploadModal: React.FC<IProps> = props => {
 				}
 			})
 		} else {
-			getHandleApproval(importConfig?.type ?? '')
+			getHandleApproval(importConfig?.type)
 		}
 
 	}
@@ -314,7 +330,7 @@ const UploadModal: React.FC<IProps> = props => {
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
 							说明:
 							<div>1.请按照模板上传对应文件</div>
-							<div>{`2.每个文件不能超过${importConfig?.type === 'approval' ? 1000 : 2000}条记录`}</div>
+							<div>{`2.每个文件不能超过${['approval', 'disableOrder', 'enableOrder', 'extensionSetting'].includes(importConfig?.type ?? '') ? 1000 : 2000}条记录`}</div>
 						</div>
 					)}
 				</div>
@@ -349,79 +365,131 @@ const UploadModal: React.FC<IProps> = props => {
 		},
 		{
 			title: stepsTitle[2],
-			content: (
-				<>
-					<div>
-						导入中<Typography.Link style={{ fontWeight: 700 }}>{importNum.importingNum} </Typography.Link>条
-						成功
-						<Typography.Text style={{ fontWeight: 700 }} type="success">
-							{importNum.successNum}
-						</Typography.Text>
-						条 失败
-						<Typography.Text style={{ fontWeight: 700 }} type="danger">
-							{importNum.failNum}
-						</Typography.Text>
-						条
-						<span style={{ position: 'absolute', right: 10 }}>
-							<span style={{ display: 'inline-block', marginRight: 8 }}>
-								{importNum.successNum + importNum.failNum}/{file.successNum}
+			content:
+				!['disableOrder', 'enableOrder', 'extensionSetting'].includes(importConfig?.type ?? '') ?
+					<>
+						<div className={module.statusSpan}>
+							<span>
+								导入中
+								<Typography.Link>{importNum.importingNum}</Typography.Link>
+								条
 							</span>
-							{!isActive && (
-								<>
-									{importNum.successNum + importNum.failNum < file.successNum ? (
-										<Typography.Text type="danger">已终止</Typography.Text>
-									) : (
-										<Typography.Text type="success">已完成</Typography.Text>
-									)}
-								</>
+							<span>
+								成功
+								<Typography.Text type="success">
+									{importNum.successNum}
+								</Typography.Text>
+								条
+							</span>
+							<span>
+								失败
+								<Typography.Text type="danger">
+									{importNum.failNum}
+								</Typography.Text>
+								条
+							</span>
+							<span style={{ position: 'absolute', right: 10 }}>
+								<span style={{ display: 'inline-block', }}>
+									{importNum.successNum + importNum.failNum}/{file.successNum}
+								</span>
+								{!isActive && (
+									<>
+										{importNum.successNum + importNum.failNum < file.successNum ? (
+											<Typography.Text type="danger">已终止</Typography.Text>
+										) : (
+											<Typography.Text type="success">已完成</Typography.Text>
+										)}
+									</>
+								)}
+							</span>
+						</div>
+						<Progress
+							style={{ marginBottom: 8 }}
+							status={
+								// !isActive && importNum.successNum + importNum.failNum < file.successNum
+								// ? 'exception': 
+								'active'
+							}
+							showInfo={false}
+							percent={((importNum.successNum + importNum.failNum) * 100) / file.successNum}
+						/>
+						<Spin spinning={isStop} size="large" tip={'终止导入中、请稍候...'}>
+							{result.tableData.length > 0 ? (
+								<Table
+									dataSource={result.tableData}
+									columns={columns()}
+									rowKey={record => JSON.stringify(record)}
+									scroll={{ y: 400 }}
+									virtual
+									style={{ margin: 0 }}
+									pagination={{
+										showQuickJumper: true,
+										showSizeChanger: true,
+										pageSize: state.size,
+										current: state.page,
+										total: result.tableList.length,
+										showTotal: () => `共 ${result.tableList.length} 条记录`,
+										pageSizeOptions: [10, 20, 30, 50, 100, 500],
+										onShowSizeChange: sizeChangeHandle,
+										onChange: pageChangeHandler
+									}}
+								/>
+							) : (
+								<div style={{ width: '100%', height: 120 }}></div>
 							)}
-						</span>
-					</div>
-					<Progress
-						style={{ marginBottom: 8 }}
-						status={
-							// !isActive && importNum.successNum + importNum.failNum < file.successNum
-							// ? 'exception': 
-							'active'
+						</Spin>
+						<div
+							style={{
+								display: 'flex',
+								color: '#F03C3C',
+								backgroundColor: '#fdebeb',
+								paddingLeft: 10,
+								marginTop: 16
+							}}
+						></div>
+					</>
+					: <>
+						{
+							loading ?
+								<Spin spinning={loading} size="large" tip={'导入中、请稍候...'}>
+									<div style={{ height: 200 }}></div>
+								</Spin> :
+								<div className={module.finalResult}>
+									<div className={module.finalResult_title}>
+										导入结果 :
+									</div>
+									<div className={module.finalResult_status}>
+										<span>
+											成功
+											<Typography.Text type="success">
+												{importNum.successNum}
+											</Typography.Text>
+											条
+										</span>
+										<span>
+											失败
+											<Typography.Text type="danger">
+												{importNum.failNum}
+											</Typography.Text>
+											条
+										</span>
+									</div>
+									{result.tableData.length > 0 ? (
+										<Table
+											dataSource={result.tableData}
+											columns={columns(importConfig?.type)}
+											rowKey={record => JSON.stringify(record)}
+											scroll={{ y: 400 }}
+											virtual
+											style={{ margin: 0 }}
+										/>
+									) : (
+										<div style={{ width: '100%', height: 120 }}></div>
+									)}
+								</div>
 						}
-						showInfo={false}
-						percent={((importNum.successNum + importNum.failNum) * 100) / file.successNum}
-					/>
-					<Spin spinning={isStop} size="large" tip={'终止导入中、请稍候...'}>
-						{result.tableData.length > 0 ? (
-							<Table
-								dataSource={result.tableData}
-								columns={columns}
-								rowKey={record => JSON.stringify(record)}
-								scroll={{ y: 400 }}
-								style={{ margin: 0 }}
-								pagination={{
-									showQuickJumper: true,
-									showSizeChanger: true,
-									pageSize: state.size,
-									current: state.page,
-									total: result.tableList.length,
-									showTotal: () => `共 ${result.tableList.length} 条记录`,
-									pageSizeOptions: [10, 20, 30, 50, 100, 500],
-									onShowSizeChange: sizeChangeHandle,
-									onChange: pageChangeHandler
-								}}
-							/>
-						) : (
-							<div style={{ width: '100%', height: 120 }}></div>
-						)}
-					</Spin>
-					<div
-						style={{
-							display: 'flex',
-							color: '#F03C3C',
-							backgroundColor: '#fdebeb',
-							paddingLeft: 10,
-							marginTop: 16
-						}}
-					></div>
-				</>
-			),
+					</>
+			,
 			footer: [
 				...(importNum?.importingNum > 0 && isActive
 					? [
@@ -451,7 +519,7 @@ const UploadModal: React.FC<IProps> = props => {
 		<>
 			<Modal
 				title={importConfig?.modalTitle ?? '导入'}
-				width={720}
+				width={modalWidth}
 				open={visible}
 				closable
 				maskClosable={false}
@@ -471,8 +539,25 @@ const UploadModal: React.FC<IProps> = props => {
 						{steps[current].content}
 					</Col>
 				</Row>
-			</Modal>
-			{confirmVisible && <ConfirmModal visible={confirmVisible} {...modalData} />}
+				{
+					['enableOrder'].includes(importConfig?.type ?? '') && [0, 1].includes(current) &&
+					<div style={{ width: modalWidth }} className={module.rowWarning}>
+						<img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>
+						<span>
+							{
+								'注意：启用后，若仍在有效期结束时间内，则继续生效，否则，将直接失效。'
+							}
+						</span>
+					</div>
+				}
+			</Modal >
+			{confirmVisible && <ConfirmModal visible={confirmVisible} {...modalData} />
+			}
 		</>
 	)
 }

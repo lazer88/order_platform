@@ -69,6 +69,7 @@ export interface IEditConsultOrderDeliveryDetail {
 	sourceId?: number
 	sourceType?: CONSULT_SOURCE_TYPE
 	deliveryReplyVO?: IOrderDeliveryReplyVO
+    status: number
 }
 
 export interface IOrderDeliveryReplyVO {
@@ -266,6 +267,7 @@ export interface IReplyDeviceDetailsSecondOrderListItem {
 	productType: number
 	quantity: number
     selectionNum: number
+    commodityAttribute: number
 }
 
 export interface IReplyPageListItem {
@@ -285,6 +287,7 @@ export interface IReplyPageListItem {
 	referenceModelMaterialCode: string
 	selectionReportFile: string
 	series: string
+    commodityAttribute: number
 }
 
 export interface IConsultSubmitOrderListItem {
