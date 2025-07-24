@@ -144,7 +144,7 @@ const columnsList = [
 ]
 
 export const columns: (key?: string) => ColumnsType<ResultList> = (key) => {
-	if (['disableOrder'].includes(key ?? '')) {
+	if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')) {
 		return columnsList?.filter((i) => ['key', 'priceCode', 'failReason'].includes(i.dataIndex))
 	}
 	return columnsList
