@@ -411,7 +411,7 @@ export default function Index() {
 						}
 					})
 				} else {
-					message.success('批量移出数据成功')
+					message.success('移出月计划机型成功')
 					tableForm.current?.tableInit()
 				}
 			})
