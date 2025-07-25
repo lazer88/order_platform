@@ -165,10 +165,10 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '核价进度', 
-                    width: 250,
+                    width: 300,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
-                        {record.pricingProcess}(审批意见: {record.approvalContent})
+                        <span style={{color: record.pricingProcess == '已驳回' ? '#F03C3C': record.pricingProcess == '已收档' ? '#45AF2E':'#503FA6'}}>{record.pricingProcess}</span>(审批意见: {record.approvalContent})
                         <div>
                             更新时间:
                         </div>
