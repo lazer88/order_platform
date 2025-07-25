@@ -300,17 +300,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 message.success('申请核价成功')
                 getConsultInfo(state?.businessKey)
             } else {
-                if (res.data?.failReasonMsgVOList?.length > 0) {
+                if (res.data?.failMaterial.code) {
                     setResultData({
                         tableColumns: [
                             {
                                 title: '序号',
                                 render: (v: string, record: any, index: number) => index + 1
-                            },
-                            {
-                                title: '询价单号',
-                                dataIndex: 'code',
-                                render: (v: string) => v || '--'
                             },
                             {
                                 title: '物料名称',
@@ -328,7 +323,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         contentTitle: '申请核价',
                         description: '以下物料无法申请',
                         warnMsg: '操作失败，请检查！',
-                        failList: res.data?.failReasonMsgVOList
+                        failList: [res.data?.failMaterial]
                     })
                     setShowResult(true)
                 }
