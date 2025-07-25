@@ -168,8 +168,10 @@ export const uncodedMaterialColumn = [
                     width: 180,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
-                        { }
-                        更新时间: {record.pricingApplyTime?dayjs(record.pricingApplyTime).format('YYYY-MM-DD hh:mm:ss'):'--'}
+                        <div>
+                            更新时间:
+                        </div>
+                        {record.pricingApplyTime ? dayjs(record.pricingApplyTime).format('YYYY-MM-DD hh:mm:ss') : '--'}
                     </>
                 },
                 {
