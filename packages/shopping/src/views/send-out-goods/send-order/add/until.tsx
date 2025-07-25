@@ -415,7 +415,9 @@ export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails:
 			result = 'fail'
 		}
 	} else if (deliveryGrade === 'third') {
-		if (deliveryProvinceCode !== orderGradeProvinceCode) {
+		//  发货单配送地址在其他包邮地区
+		if (['first', 'second'].includes(orderGrade)) {
+			//  订单地址在一级或二级包邮地区
 			result = 'confirm'
 		}
 	}
