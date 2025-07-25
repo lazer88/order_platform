@@ -4,8 +4,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import { Modal } from '@shared/deps/antd';
 import { ReactNode, useEffect, useState } from '@shared/deps/react';
 import { useDispatch } from "react-redux";
-
-const myChannel = new BroadcastChannel('oms_channel')
+import { myChannel } from "./header";
 
 interface IModalData {
     open?: boolean
@@ -127,6 +126,7 @@ export default function Index() {
         myChannel.postMessage('打开页签')
         myChannel.onmessage = function (event) {
             if (event.data === '退出登录') {
+                console.log('来着了')
                 clearUserInfo()
             } else {
                 resetUserActivityTimer()
