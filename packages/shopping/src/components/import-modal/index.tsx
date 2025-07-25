@@ -39,7 +39,7 @@ const UploadModal: React.FC<IProps> = props => {
 		failNum: 0,
 		isFinish: false
 	})
-	const [failTableData, setFailTableData] = useSetState<FailList[]>([])
+	const [failTableData, setFailTableData] = useState<FailList[]>([])
 
 	const setFileSuccess = (file: File) => {
 		setFile(file)

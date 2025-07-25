@@ -359,7 +359,6 @@ export default function Index() {
 		}
 	)
 	const batchDecrease = () => {
-		console.log(selectedRowKeys)
 		setModalData({
 			title: '移出确认',
 			onCancel: () => onShowModal.off(),

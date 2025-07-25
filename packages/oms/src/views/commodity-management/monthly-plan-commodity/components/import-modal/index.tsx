@@ -38,8 +38,8 @@ const UploadModal: React.FC<IProps> = props => {
 		failNum: 0,
 		isFinish: false
 	})
-	const [failTableData, setFailTableData] = useSetState<FailList[]>([])
-	const [approvalLoading, setApprovalLoading] = useBoolean(!false)
+	const [failTableData, setFailTableData] = useState<FailList[]>([])
+	const [approvalLoading, setApprovalLoading] = useBoolean(false)
 
 	const setFileSuccess = (file: File) => {
 		setFile(file)
@@ -82,14 +82,11 @@ const UploadModal: React.FC<IProps> = props => {
 		props
 			.handleFile?.({ successDataKey: file?.successDataKey })
 			.then(({ data }) => {
-				if (props.getSuccessData) {
-					props.getSuccessData(data)
-				} else {
-					setImportNum(data)
-					setFailTableData(data.failList)
-				}
+				setApprovalLoading.off()
+				setImportNum(data)
+				setFailTableData(data.failCommodityList)
 			})
-			.finally(() => {
+			.catch(() => {
 				setApprovalLoading.off()
 			})
 	}
@@ -189,44 +186,43 @@ const UploadModal: React.FC<IProps> = props => {
 							<div>导入中，请稍候...</div>
 						</div>
 					) : (
-						<div>
-							成功
-							<Typography.Text style={{ fontWeight: 700 }} type="success">
-								{importNum.successNum}
-							</Typography.Text>
-							条 失败
-							<Typography.Text style={{ fontWeight: 700 }} type="danger">
-								{importNum.failNum}
-							</Typography.Text>
-							条
-						</div>
+						<>
+							<div>
+								导入
+								<Typography.Text style={{ fontWeight: 700 }}>
+									{importNum.successNum + importNum.failNum}
+								</Typography.Text>
+								条 成功
+								<Typography.Text style={{ fontWeight: 700 }} type="success">
+									{importNum.successNum}
+								</Typography.Text>
+								条 失败
+								<Typography.Text style={{ fontWeight: 700 }} type="danger">
+									{importNum.failNum}
+								</Typography.Text>
+								条
+							</div>
+							{failTableData.length > 0 && (
+								<Table
+									dataSource={failTableData}
+									columns={columns}
+									rowKey={record => JSON.stringify(record)}
+									scroll={{ y: 400 }}
+									style={{ margin: 0 }}
+									pagination={false}
+								/>
+							)}
+							<div
+								style={{
+									display: 'flex',
+									color: '#F03C3C',
+									backgroundColor: '#fdebeb',
+									paddingLeft: 10,
+									marginTop: 16
+								}}
+							></div>
+						</>
 					)}
-
-					{failTableData?.length > 0 && (
-						<Table
-							dataSource={failTableData}
-							columns={columns}
-							rowKey={record => JSON.stringify(record)}
-							scroll={{ y: 400 }}
-							style={{ margin: 0 }}
-							pagination={{
-								showQuickJumper: true,
-								showSizeChanger: true,
-								total: failTableData.length,
-								showTotal: () => `共 ${failTableData.length} 条记录`,
-								pageSizeOptions: [10, 20, 30, 50, 100, 500]
-							}}
-						/>
-					)}
-					<div
-						style={{
-							display: 'flex',
-							color: '#F03C3C',
-							backgroundColor: '#fdebeb',
-							paddingLeft: 10,
-							marginTop: 16
-						}}
-					></div>
 				</>
 			),
 			footer: [

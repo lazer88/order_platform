@@ -44,8 +44,8 @@ const MonthlyImport: React.FC<Props> = ({ showImportModal, type, handleClose, on
 			}}
 			columns={[
 				{ title: '序号', dataIndex: 'id', width: 80, render: (_, __, idx) => idx + 1 },
-				{ title: '商品型号', dataIndex: 'model' },
-				{ title: '商品编码', dataIndex: 'code' },
+				{ title: '商品型号', dataIndex: 'commodityModel' },
+				{ title: '商品编码', dataIndex: 'commodityCode' },
 				{ title: '失败原因', dataIndex: 'failReason' }
 			]}
 			uploadConfig={{
