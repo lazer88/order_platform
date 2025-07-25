@@ -42,11 +42,10 @@ export interface UploadConfig {
 }
 
 export interface FailList {
-    number: number
-
-    orderDeliveryInfoCode: number
+    commodityId: number
     commodityCode: string
-    errorMessage?: string
+    commodityModel:string
+    failReason?: string
 }
 
 export interface ImportNum {

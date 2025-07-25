@@ -165,7 +165,7 @@ export const handleEditOrderData = async (resData: any, { state }: TState, dict:
 		isConsultOrder,
 		orderType,
 		orderInfoLineList,
-		equipmentDeliveryAddress
+		equipmentDeliveryAddress,
 	} = resData
 	let commodityIds: number[] = []
 

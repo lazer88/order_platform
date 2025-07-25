@@ -18,7 +18,7 @@ type FCP = {
 
 const { VITE_APP_ENV } = import.meta.env
 
-const myChannel = new BroadcastChannel('oms_channel')
+export const myChannel = new BroadcastChannel('oms_channel')
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const navigate = useNavigate()

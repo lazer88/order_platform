@@ -359,7 +359,6 @@ export default function Index() {
 		}
 	)
 	const batchDecrease = () => {
-		console.log(selectedRowKeys)
 		setModalData({
 			title: '移出确认',
 			onCancel: () => onShowModal.off(),
@@ -411,7 +410,7 @@ export default function Index() {
 						}
 					})
 				} else {
-					message.success('批量移出数据成功')
+					message.success('移出月计划机型成功')
 					tableForm.current?.tableInit()
 				}
 			})

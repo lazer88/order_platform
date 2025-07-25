@@ -75,4 +75,5 @@ export interface IDeliveryOrderSubmitFlatGoodsItem {
     selectionNum?: number //二类选型单号
     num?: number // 数量
     consultType: number // 咨询类型
+    commodityAttribute: number
 }
