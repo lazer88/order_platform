@@ -75,12 +75,6 @@ export default ({
 					5
 				)
 			}
-			if (singleMaxSizeError.length) {
-				return message.error(
-					`文件：${singleMaxSizeError.join('、')}，超过最大尺寸 ${singleMaxSize}MB 限制、上传失败！`,
-					5
-				)
-			}
 			if (singleImageMaxSizeError.length) {
 				return message.error(
 					`图片文件：${singleImageMaxSizeError.join('、')}，超过最大尺寸 ${singleMaxSize}MB 限制、上传失败！`,
@@ -92,6 +86,12 @@ export default ({
 					`文档文件：${singleDocumentMaxSizeError.join(
 						'、'
 					)}，超过最大尺寸 ${singleDocumentMaxSize}MB 限制、上传失败！`,
+					5
+				)
+			}
+			if (singleMaxSizeError.length) {
+				return message.error(
+					`文件：${singleMaxSizeError.join('、')}，超过最大尺寸 ${singleMaxSize}MB 限制、上传失败！`,
 					5
 				)
 			}
