@@ -29,7 +29,7 @@ interface FCP {
 
 const { VITE_APP_ENV } = import.meta.env
 
-const myChannel = new BroadcastChannel('my_channel')
+export const myChannel = new BroadcastChannel('shopping_channel')
 
 const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 	const { user, shoppingCartNum, routes, token } = useSelector((store: StoreState) => store.counter)

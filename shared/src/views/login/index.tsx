@@ -369,9 +369,9 @@ export default (props: IProps) => {
                         }
                         resetLogin()
                     })
-				.finally(() => {
-					setState({ loginBtnLoading: false })
-				})
+				// .finally(() => {
+				// 	setState({ loginBtnLoading: false })
+				// })
 		}
 		
 	}
