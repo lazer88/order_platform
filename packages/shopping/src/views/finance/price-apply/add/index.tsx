@@ -549,6 +549,7 @@ export default () => {
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
+					allMaxSize: 10,
 					maxNum: 10,
 					multiple: true,
 					upName: '上传附件'
