@@ -165,13 +165,14 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '核价进度', 
-                    width: 180,
+                    width: 250,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
+                        {record.pricingProcess}(审批意见: {record.approvalContent})
                         <div>
                             更新时间:
                         </div>
-                        {record.pricingApplyTime ? dayjs(record.pricingApplyTime).format('YYYY-MM-DD hh:mm:ss') : '--'}
+                        {record.processUpdateTime ? dayjs(record.processUpdateTime).format('YYYY-MM-DD hh:mm:ss') : '--'}
                     </>
                 },
                 {
