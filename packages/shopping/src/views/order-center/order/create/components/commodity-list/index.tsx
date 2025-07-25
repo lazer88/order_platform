@@ -471,13 +471,13 @@ const Index: React.FC<Props> = props => {
 							)}
 
 						{((state?.orderType == 4 && getFinancePriceKeyOrParams(2)?.findIndex(v => v.commodityAttribute == 1) == -1 && isFromContract)
-							|| (isFromConsult) || (state?.orderType == 2 && !Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => v.customizedItemList?.length == 1 || !v.isCustomize) > -1))) && (
+							|| (isFromConsult) || (state?.orderType == 2 && !Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => !v.isCustomize) > -1))) && (
 								<div>
 									<NewInlineUpload
 										onlyUpload
 										maxFileSize={50}
 										// max={1}
-										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onChange={(e: string | any[]) => {
 											console.log(e, getFinancePriceKeyOrParams(2));
 
