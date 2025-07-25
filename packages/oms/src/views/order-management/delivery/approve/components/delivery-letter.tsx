@@ -28,7 +28,7 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 		const { src, name } = orderFile?.[0] ?? {}
 		return (
 			<Template open={permission.isVisible && !!src}>
-				<Typography.Link onClick={() => downloadFileFromUrl(src, name)}>{orderFile?.[0]?.name}</Typography.Link>
+				<Typography.Link onClick={() => downloadFileFromUrl(src, name)}>{name}</Typography.Link>
 			</Template>
 		)
 	}, [permission, orderFile])
