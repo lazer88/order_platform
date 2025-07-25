@@ -223,6 +223,20 @@ enum CHOOSE_PRICE_TYPE_ENUM {
 	PRICEAPPLY = 3
 }
 
+//  包邮等级地区
+enum POSTAGE_GRADE {
+	FIRST = 'first', //  一级包邮
+	SECOND = 'second', //  二级包邮
+	THIRD = 'third' //  其他包邮
+}
+
+//  包邮地区校验结果
+enum POSTAGE_RESULT {
+	NONE = 'none', //  不校验
+	CONFIRM = 'confirm', //  二次确认
+	FAIL = 'fail' //  校验失败
+}
+
 export {
 	dict,
 	getAddSchema,
@@ -230,5 +244,7 @@ export {
 	choosePriceDropdown,
 	FIRST_POSTAGE_GROUP,
 	SECOND_POSTAGE_GROUP,
-	CHOOSE_PRICE_TYPE_ENUM
+	CHOOSE_PRICE_TYPE_ENUM,
+	POSTAGE_GRADE,
+	POSTAGE_RESULT
 }
