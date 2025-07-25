@@ -172,7 +172,7 @@ export const uncodedMaterialColumn = [
                         <div>
                             更新时间:
                         </div>
-                        {record.processUpdateTime ? dayjs(record.processUpdateTime).format('YYYY-MM-DD hh:mm:ss') : '--'}
+                        {record.processUpdateTime ? dayjs(record.processUpdateTime).format('YYYY-MM-DD HH:mm:ss') : '--'}
                     </>
                 },
                 {
