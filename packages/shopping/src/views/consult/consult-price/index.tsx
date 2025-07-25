@@ -417,7 +417,7 @@ export default () => {
 				single: true,
 				description: '以下商品无法咨询价格，',
 				warnMsg: '操作失败，请检查',
-				failList: item.data.failCommodityList
+				failList: !columns? item.data.failCommodityList : [item.data?.failMaterial]
 			})
 		}
 	})
