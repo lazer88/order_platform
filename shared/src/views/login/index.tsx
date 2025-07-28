@@ -273,10 +273,11 @@ export default (props: IProps) => {
 					setAddressHandling(address)
 					setUserValue(user)
 					setLoginRoutes?.(routes)
-					if (target?.path !== '/') {
-						navigate(target?.path, target?.options)
+                    if (target?.path !== '/') {
+                        // 路径前有'/'则去除'/'
+						loginType === 'shopping' ? navigate(target?.path, target?.options) : 
+                        navigate(`/admin/${target?.path?.startsWith("/") ? target?.path?.slice(1) : target?.path}`, target?.options)
 					} 
-					// setLoading(false)
 				})
 				.catch(loginError)
 		}
