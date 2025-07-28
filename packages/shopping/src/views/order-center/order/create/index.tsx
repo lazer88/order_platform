@@ -600,12 +600,17 @@ export default function Index() {
 	const summRef = useRef<{ computeFn: () => void }>()
 	const [form] = Form.useForm();
 	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
-	useEffect(() => {
+	// useEffect(() => {
+	// 	console.log(shoopingType);
+
+
+	// }, [shoopingType])
+	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
+	const shoopingTypeChange = useMemoizedFn(() => {
 		form.setFieldsValue({
 			shopping: { pickupMerchantName: void 0, pickupMerchantChannelOutletsId: void 0 },
 		})
-	}, [shoopingType])
-	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
+	})
 	return (
 		<div className={modules['order-create']}>
 			<Spin spinning={pageHandle.pageLoading}>
@@ -614,7 +619,7 @@ export default function Index() {
 						<span>{getOrderType(state?.orderType)}</span>
 					</div>
 					<Form form={form}>
-						<FormDatas columns={getBaseColumns({ state }, detail, shoopingType, saleOutletsOptions)} datas={baseData} />
+						<FormDatas columns={getBaseColumns({ state }, detail, shoopingType, saleOutletsOptions, shoopingTypeChange)} datas={baseData} />
 					</Form>
 
 					{Boolean(pageHandle.tableData?.length) &&
