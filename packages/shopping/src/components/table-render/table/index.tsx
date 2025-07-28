@@ -105,10 +105,11 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		try {
 			const values = await form?.current?.validateFields()
 			const actions = await actionsFormRef?.current?.validateFields()
-			const params = { ...values, ...actions, ...pagination }
-			setHistory?.({ pagination, params })
+			const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
+			const params = { ...values, ...actions, ...searchpagination }
+			setHistory?.({ pagination: searchpagination, params })
 			onRequest(params)
-		} catch {}
+		} catch { }
 	})
 
 	const onFold = useMemoizedFn(() => {
