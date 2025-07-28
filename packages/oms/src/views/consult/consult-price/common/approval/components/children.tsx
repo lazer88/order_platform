@@ -166,7 +166,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         </Form.Item>
                         <Form.Item
                             label="指派科室领导审批"
-                            name="assignDeptLeaderUsername"
+                            name="assignDeptLeader"
                             required
                         >
                             <AnswerSelect />
@@ -175,6 +175,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
+                            rules={[{ required: true }, {
+                                validator: async (_: any, value: string) => {
+                                    const reg = /[^a-z0-9A-Z\u4e00-\u9fa5\u3400-\u4db5]/g
+                                    if (value && reg.test(value)) {
+                                        throw new Error('请输入中英文、数字')
+                                    }
+                                }
+                            }]}
                         >
                             <Input maxLength={20} />
                         </Form.Item>
