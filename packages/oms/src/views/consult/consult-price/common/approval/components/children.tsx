@@ -23,6 +23,7 @@ import { uncodedMaterialColumn, approveUncodedConsultColumn } from '@shared/src/
 import { FormInstance } from '@/components/form-render'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
+import TableConfig from '@/components/table-config'
 
 const dict = await getDictInfo(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -472,10 +473,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 						label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 						key: '1',
 						children: data?.commodityList && (
-							<Form form={form}>
+                            <Form form={form}>
+                                {tabName != 'uncoded'?
 								<Table
                                     columns={
-                                        tabName != 'uncoded'?
 										approveConsultColumn({
 											dict: dict,
 											visibleFieldTags: todoTask.visibleFieldTags,
@@ -492,26 +493,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                             applyPrice: handleApplyPrice,
                                             tabName
-										})as any: approveUncodedConsultColumn({
-                                            tabName,
-                                            visibleFieldTags: todoTask.visibleFieldTags,
-                                            uneditableFieldTags: todoTask.uneditableFieldTags,
-                                            editableFieldTags: todoTask.editableFieldTags,
-                                            type: !!taskKey ? 'edit' : 'view',
-                                            status: data?.status,
-                                            hasPricingFlag:
-                                            (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
-                                                &&
-                                                data?.commodityList[0].hasWbmPricingRecord,
-                                            applyPrice: handleApplyWblPrice,
-                                            editingKey,
-                                            onSetEdit: setEditingKey,
-                                            save: onSaveUncodedMaterial,
-                                            onCancel:()=> setEditingKey(null)
-                                        })
+										})
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x:tabName != 'uncoded' ? 2500: 3500 }}
+									scroll={{ x:2500}}
 									pagination={false}
 									rowKey="id"
 									expandable={{
@@ -535,6 +520,33 @@ export default ({ onUpdateConfig, tabType }: any) => {
 										showExpandColumn: false
 									}}
 								/>
+                                    : <TableConfig
+                                        dataSource={data?.commodityList}
+                                        rowKey="id"
+                                        scroll={{ x: 3800}}
+                                        columns={
+                                            approveUncodedConsultColumn({
+                                                tabName,
+                                                visibleFieldTags: todoTask.visibleFieldTags,
+                                                uneditableFieldTags: todoTask.uneditableFieldTags,
+                                                editableFieldTags: todoTask.editableFieldTags,
+                                                type: !!taskKey ? 'edit' : 'view',
+                                                status: data?.status,
+                                                hasPricingFlag:
+                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
+                                                    &&
+                                                    data?.commodityList[0].hasWbmPricingRecord,
+                                                applyPrice: handleApplyWblPrice,
+                                                editingKey,
+                                                onSetEdit: setEditingKey,
+                                                save: onSaveUncodedMaterial,
+                                                onCancel:()=> setEditingKey(null)
+                                            })
+                                        }
+                                        pagination={false}
+
+                                    />
+                                }
 							</Form>
 						)
 					},

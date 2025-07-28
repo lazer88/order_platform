@@ -165,10 +165,12 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '核价进度', 
-                    width: 300,
+                    width: 330,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
-                        <span style={{color: record.pricingProcess == '已驳回' ? '#F03C3C': record.pricingProcess == '已收档' ? '#45AF2E':'#503FA6'}}>{record.pricingProcess}</span>(审批意见: {record.approvalContent})
+                        <span style={{ color: record.pricingProcess == '已驳回' ? '#F03C3C' : record.pricingProcess == '已收档' ? '#45AF2E' : '#503FA6' }}>
+                            {record.pricingProcess}</span>
+                        (审批意见: {record.approvalContent ?<OverLine overLine={1}>{record.approvalContent}</OverLine> : '--'})
                         <div>
                             更新时间:
                         </div>
@@ -177,10 +179,10 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '采购核价员核价说明',
-                    width: 130,
+                    width: 280,
                     dataIndex: 'procPricingUserComment',
-                    render: (_: string) => _?<OverLine overLine={1}>{_}</OverLine>: '--'
-                },
+                    render: (_: string) => _?<OverLine overLine={2}>{_}</OverLine>: '--'
+                }
                 ]
                 : []),
             ...(visibleFieldTags

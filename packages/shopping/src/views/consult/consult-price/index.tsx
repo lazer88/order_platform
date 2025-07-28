@@ -373,10 +373,12 @@ export default () => {
 	})
 	const handleError = useMemoizedFn((err, columns?: object[]) => {
 		const item = err.response?.data || err
-		if (item.popupType === 2) {
+        if (item.popupType === 2) {
+            setStateModal({visible:false})
 			setStateModal({
 				visible: true,
-				title: '操作失败',
+                title: '操作失败',
+                type: 'text',
 				description: stateModal.description,
 				content: <div style={{ marginBottom: 8, fontSize: 12, color: '#333' }}>{item.msg}</div>,
 				warningMsg: '操作失败，请检查!',
