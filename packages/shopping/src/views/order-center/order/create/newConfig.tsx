@@ -41,7 +41,7 @@ export const getOrderType = (type: number) => {
 }
 export const ORDER_CREATE_FORM_LIST_NAME = 'order'
 
-export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: number, saleOutletsOptions: { value: number, label: string }[]) => {
+export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: number, saleOutletsOptions: { value: number, label: string }[], shoopingTypeChange: any) => {
 	const baseColumns: FormDatasColumns = [
 		{
 			value: 'create_user',
@@ -95,7 +95,7 @@ export const getBaseColumns = ({ state }: TState, detail: any, shoopingType: num
 					render: (value: string) => {
 						return <Space.Compact style={{ display: 'flex' }}>
 							<Form.Item initialValue={shoopingType} name={['shopping', 'pickupMerchantType']}>
-								<Radio.Group defaultValue={shoopingType} options={dict?.map?.order_pickup_merchant_type ?? []}>
+								<Radio.Group defaultValue={shoopingType} options={dict?.map?.order_pickup_merchant_type ?? []} onChange={shoopingTypeChange}>
 								</Radio.Group>
 							</Form.Item>
 							{
