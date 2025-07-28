@@ -7,7 +7,7 @@ import { AContext } from '@/components/approval'
 import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
 import { approveConsultColumn,  getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { getDictDetails, showStringByLength } from '@/utils/common'
+import { getDictDetails, inputLimitedReg, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
@@ -369,7 +369,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
-                            rules={[{ required: true }]}
+                            rules={[{ required: true }, {
+                                validator: async (_: any, value: string) => {
+                                    if (value && inputLimitedReg(5).test(value)) {
+                                        throw new Error('请输入中英文、数字')
+                                    }
+                                }
+                            }]}
                         >
                             <Input placeholder='请输入' maxLength={20} />
                         </Form.Item>

@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/r
 import { useNavigate } from 'react-router-dom'
 import { PlusOutlined } from '@/assets/images/icons'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { getBtnJurisdiction } from '@/utils/common'
+import { getBtnJurisdiction, inputLimitedReg } from '@/utils/common'
 import { IConsultTableItem } from '@/interface/price-consult'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Progress from '@/views/approval/components/progress'
@@ -285,7 +285,13 @@ export default () => {
                                         required
                                         name="assignProcPricingUserEmail"
                                         label="指定采购核价员邮箱号"
-                                        rules={[{required: true}]}
+                                    rules={[{ required: true }, {
+                                        validator: async (_: any, value: string) => {
+                                            if (value && inputLimitedReg(5).test(value)) {
+                                                throw new Error('请输入中英文、数字')
+                                            }
+                                        }
+                                    }]}
                                     >
                                         <Input placeholder='请输入' maxLength={20}/>
                                     </Form.Item></>
