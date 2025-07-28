@@ -54,7 +54,7 @@ export default function Index(props: props) {
         }
     }, {
         title: '操作人',
-        dataIndex: 'operationAccount',
+        dataIndex: 'operatorName',
         render: (text: string, record: Item, index: number) => {
             return (
                 <div>{text}</div>
