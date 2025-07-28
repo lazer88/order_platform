@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from '@shared/deps/react'
 import {
     Table,
-    Button
+    Button,
+    Spin
 } from '@shared/deps/antd'
 import Drawer from '@/components/drawer'
 import dayjs from '@shared/deps/dayjs'
@@ -32,16 +33,18 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 // interface
 export default function Index(props: props) {
     const { id, open, close } = props
-    const [tableData, setTableData] = useState([])
-    
+    const [tableData, setTableData] = useState<{ total: number; list?: []}>({total: 0})
+    const [state, setState] = useState<{ page: number; size: number}>({page:1, size:10})
     useEffect(() => {
         if (id) {
-            getOperationRecords({businessId: id}).then(res => {
-                console.log(res)
-                setTableData(res.data.records)
+            getOperationRecords({ businessId: id, page: state.page, size: state.size }).then(res => {
+                setTableData({
+                    list: res.data.records,
+                    total: res.data.total
+                })
             })
         }
-    }, [id])
+    }, [id, state])
 
     const columns = [{
         title: '操作时间',
@@ -66,6 +69,11 @@ export default function Index(props: props) {
         }, {
         title: '说明',
         dataIndex: 'remark',
+        render: (text: string) => {
+            return (
+                <div>{text || '--'}</div>
+            )
+        }
     }]
     return (
         <>
@@ -79,12 +87,23 @@ export default function Index(props: props) {
                         <Button type='default' onClick={close}>关闭</Button>
                     </div>}
             >
-                <Table
-                    columns={columns}
-                    rowKey="id"
-                    dataSource={tableData}
-                    pagination={false}
-                />
+                    <Table
+                        columns={columns}
+                        rowKey="id"
+                        dataSource={tableData.list}
+                        pagination={{
+                            total: tableData.total,
+                            showSizeChanger: true,
+                            showQuickJumper: true,
+                            current: state.page,
+                            pageSize: state.size,
+                            pageSizeOptions: [10, 20, 30, 50, 100],
+                            showTotal: total => `共 ${total} 条`,
+                            onChange: (page: any, pageSize: any) => {
+                                setState((prev: any) => ({ ...prev, page: page, size: pageSize }))
+                            }
+                        }}
+                        />
             </Drawer>
         </>
     )
