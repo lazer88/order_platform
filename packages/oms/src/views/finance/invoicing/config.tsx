@@ -213,7 +213,7 @@ const columns: ColumnsHandlerProps = config => {
 					24: 'success'
 				}
 				return (
-					<Space direction="vertical">
+					<Space direction="vertical" size={0}>
 						<Typography.Link type={STATUS_COLOR[value]} strong>
 							{dict.finance_invoice_application_status?.[value] || '--'}
 						</Typography.Link>
