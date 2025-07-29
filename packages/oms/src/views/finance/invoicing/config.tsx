@@ -1,9 +1,8 @@
 import { SchemaBase } from '@/components/form-render'
 import { ACTION, ColumnsHandlerProps } from './interface'
-import { Popover, Space, Typography } from '@shared/deps/antd'
+import { BaseType, Popover, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { financeInvoiceApplicationStatusColorMap } from './view/config'
 import { CN_BOOLEAN } from '@/const'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
@@ -203,14 +202,25 @@ const columns: ColumnsHandlerProps = config => {
 			dataIndex: 'code'
 		},
 		{
-			width: 120,
+			width: 160,
 			title: '申请状态',
 			dataIndex: 'applicationStatus',
-			render: value => {
+			render: (value, record) => {
+				const { processInstanceName } = record
+				const STATUS_COLOR: Record<string, BaseType> = {
+					21: 'warning',
+					23: 'danger',
+					24: 'success'
+				}
 				return (
-					<span style={{ fontWeight: 'bold', color: financeInvoiceApplicationStatusColorMap[value ?? ''] }}>
-						{dict.finance_invoice_application_status?.[value]}
-					</span>
+					<Space direction="vertical" size={0}>
+						<Typography.Link type={STATUS_COLOR[value]} strong>
+							{dict.finance_invoice_application_status?.[value] || '--'}
+						</Typography.Link>
+						<Template open={!!processInstanceName}>
+							<Typography.Text type="secondary">({processInstanceName})</Typography.Text>
+						</Template>
+					</Space>
 				)
 			}
 		},
@@ -234,10 +244,18 @@ const columns: ColumnsHandlerProps = config => {
 			title: '发票状态',
 			dataIndex: 'invoiceStatus',
 			render: value => {
+				const STATUS_COLOR: Record<string, BaseType> = {
+					175: 'warning',
+					177: 'danger',
+					178: 'success',
+					179: 'danger'
+				}
 				return (
-					<span style={{ fontWeight: 'bold', color: invoiceStatusColorMap[value] }}>
-						{dict.finance_invoice_application_invoice_status?.[value] ?? '--'}
-					</span>
+					<Space direction="vertical">
+						<Typography.Link type={STATUS_COLOR[value]} strong>
+							{dict.finance_invoice_application_invoice_status?.[value] || '--'}
+						</Typography.Link>
+					</Space>
 				)
 			}
 		},
