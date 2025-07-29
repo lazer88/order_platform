@@ -117,7 +117,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                 <TitleBar label={'项目信息'}></TitleBar>
                 <div style={{ margin: '0 16px' }}>
                     {projectInfo(projectDetail, dict)}
-                    <Descriptions column={3} colon={false}>
+                    <Descriptions column={3} colon={false} style={{ marginTop: '16px' }}>
                         <Descriptions.Item
                             styles={{
                                 label: {
@@ -143,11 +143,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
 
                         {DescripItem('产品机型', <>{detailValue?.technologyItemDTOS?.[0]?.model ? detailValue?.technologyItemDTOS?.[0]?.model : '/'}</>)}
                     </Descriptions>
-                    <TitleBar label={'咨询内容'}></TitleBar>
+                    <TitleBar label={'咨询内容'} style={{ marginTop: '16px' }}></TitleBar>
                     <Descriptions column={3}>
                         {DescripItem('选型需求', <>{detailValue?.technologyItemDTOS?.[0]?.selectionRequirement}</>)}
                     </Descriptions>
-                    <Descriptions column={3}>
+                    <Descriptions column={3} style={{ margin: '16px 0'}}>
                         {DescripItem('附件', <div>{detailValue?.technologyItemDTOS?.[0]?.file ? getShowByValue(detailValue?.technologyItemDTOS?.[0]?.file) : '--'}</div>)}
                     </Descriptions>
                     <Descriptions column={3}>
