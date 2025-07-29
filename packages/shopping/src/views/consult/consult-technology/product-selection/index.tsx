@@ -281,7 +281,7 @@ export default function Index(props: Props) {
                         projectDetail?.id ?
                             <div style={{ padding: '0 16px' }}>
                                 {projectInfo(projectDetail, dict, openModal)}
-                                <Descriptions column={1} colon={false}>
+                                <Descriptions column={1} colon={false} style={{ marginTop: '16px' }}>
                                     <Descriptions.Item
                                         styles={{
                                             label: {
