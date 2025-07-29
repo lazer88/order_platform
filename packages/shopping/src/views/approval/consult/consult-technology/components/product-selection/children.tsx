@@ -350,7 +350,7 @@ export default function Index(props: IProps) {
                 {projectInfo(projectDetail)}
             </Descriptions>
             <div >
-                <TitleBar label={'咨询信息'} ></TitleBar>
+                <TitleBar label={'咨询信息'} className="mt-64"></TitleBar>
                 <div className={modules['card']}>
                     <TitleBar label={'产品信息'}></TitleBar>
                     <Descriptions column={3}>
@@ -361,8 +361,8 @@ export default function Index(props: IProps) {
                     <Descriptions column={3}>
                         {DescripItem('选型需求', <>{technologyItem?.selectionRequirement}</>)}
                     </Descriptions>
-                    <Descriptions column={3}>
-                        {DescripItem('附件', <>{technologyItem?.file && getShowByValue(technologyItem?.file)}</>)}
+                    <Descriptions column={3} style={{ margin: '16px 0'}}>
+                        {DescripItem('附件', <>{technologyItem?.file ? getShowByValue(technologyItem?.file) : '--'}</>)}
                     </Descriptions>
                     <Descriptions column={3}>
                         {
