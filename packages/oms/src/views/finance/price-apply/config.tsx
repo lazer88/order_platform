@@ -12,6 +12,7 @@ import { QuestionCircleOutlined } from '@ant-design/icons'
 import OverLine from '@/components/overLine'
 import { getSystemToken } from '@/api/login'
 import { ShowLineUpload } from './components/const'
+import { isNumber } from '@shared/deps/lodash'
 
 const dictKey = `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,finance_price_application_extension_application_status,
 	finance_price_application_advance_delivery_application_status,finance_price_application_status,finance_price_application_extension_classification,finance_price_application_extension_application_extension_mode`
@@ -195,6 +196,19 @@ const properties: (tabs: string) => Schema = tabs => {
 					]
 				}
 			},
+			isExtendable: {
+				type: 'string',
+				title: '允许延期',
+				widget: 'select',
+				placeholder: '请选择是否完结',
+				props: {
+					allowClear: true,
+					options: [
+						{ label: '是', value: 1 },
+						{ label: '否', value: 0 }
+					]
+				}
+			}
 		},
 		extension: {
 			statusList: {
@@ -414,6 +428,22 @@ const columns = (config: ColumnsConfig) => {
 				width: 190,
 				dataIndex: 'priceCode',
 				render: (text: string) => (text ? text : '--')
+			},
+			{
+				title: '允许延期',
+				width: 150,
+				dataIndex: 'isExtendable',
+				render: (text: number | undefined, record) => {
+					return <div>
+						<div>{isNumber(text) ? text ? '是' : '否' : '--'}</div>
+						{
+							record?.extensionDescription &&
+							<div style={{ fontSize: '12px', color: '#666666' }}>
+								<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
+							</div>
+						}
+					</div>
+				}
 			},
 			{
 				title: <>

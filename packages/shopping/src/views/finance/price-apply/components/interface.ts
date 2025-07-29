@@ -1,5 +1,3 @@
-import { DictItemProps } from "@/utils/dict.handler"
-import { DictConfigProps, DictProps } from "@/utils/dict.handler/interface"
 
 // 价格申请 PA
 interface PAItem {
@@ -131,6 +129,7 @@ export interface DataType {
 	naturePriceApplicationId: number
 	applicantName: string
 	sceneType?: number
+	extensionDescription?: string
 }
 export interface Item {
 	estimatedStandardPrice: number

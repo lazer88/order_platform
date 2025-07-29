@@ -178,6 +178,14 @@
 
 }
 
+.spot::after {
+    position: absolute;
+    left: -9px;
+    color: #ff4d4f;
+    font-size: 14px;
+    content: '*';
+}
+
 .submit-box {
 
     width: 100%;

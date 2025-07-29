@@ -7,7 +7,7 @@ import { AContext } from '@/components/approval'
 import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
 import { approveConsultColumn,  getMaterialItem } from '../../create/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { getDictDetails, showStringByLength } from '@/utils/common'
+import { getDictDetails, inputLimitedReg, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
@@ -23,6 +23,7 @@ import useConfirmModal from '@/hooks/use-comfirm-modal'
 import AnswerSelect from '@/views/consult/consult-price/common/create/components/answer-select'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
+import TableConfig from '@/components/table-config'
 const dict = await getDictDetails(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
 	undefined,
@@ -300,7 +301,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 message.success('申请核价成功')
                 getConsultInfo(state?.businessKey)
             } else {
-                if (res.data?.failReasonMsgVOList?.length > 0) {
+                if (res.data?.failMaterial.code) {
                     setResultData({
                         tableColumns: [
                             {
@@ -308,16 +309,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                 render: (v: string, record: any, index: number) => index + 1
                             },
                             {
-                                title: '型号/名称',
-                                dataIndex: 'modelOrName',
+                                title: '物料名称',
+                                dataIndex: 'materialName',
                                 render: (v: string) => v || '--'
                             },
-                            {
-                                title: '生产用编码',
-                                dataIndex: 'productionCode',
-                                render: (v: string) => v || '--'
-                            },
-
                             {
                                 title: '失败原因',
                                 dataIndex: 'failReason',
@@ -329,11 +324,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         contentTitle: '申请核价',
                         description: '以下物料无法申请',
                         warnMsg: '操作失败，请检查！',
-                        failList: res.data?.failReasonMsgVOList
+                        failList: [res.data?.failMaterial]
                     })
                     setShowResult(true)
                 }
             }
+            modal.close()
         })
     }
     const {run: handleApplyWblPrice } = useDebounceFn(
@@ -374,7 +370,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
-                            rules={[{ required: true }]}
+                            rules={[{ required: true }, {
+                                validator: async (_: any, value: string) => {
+                                    if (value && inputLimitedReg(5).test(value)) {
+                                        throw new Error('请输入中英文、数字')
+                                    }
+                                }
+                            }]}
                         >
                             <Input placeholder='请输入' maxLength={20} />
                         </Form.Item>
@@ -384,7 +386,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 footer: undefined
             }
             )
-            
         },
         {
           wait: 500,
@@ -447,10 +448,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
 							label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 							key: '1',
 							children: data?.commodityList && (
-								<Form form={form}>
+                                <Form form={form}>
+                                    {
+                                        tabName != 'uncoded'?
 									<Table
                                         columns={
-                                            tabName != 'uncoded'?
 											approveConsultColumn({
                                                 tabName,
 												visibleFieldTags: todoTask.visibleFieldTags,
@@ -467,26 +469,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 													data?.commodityList[0].hasPricingFlag &&
 													data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
 												applyPrice: handleApplyPrice
-                                            }) as any : approveUncodedConsultColumn({
-                                                tabName,
-												visibleFieldTags: todoTask.visibleFieldTags,
-												uneditableFieldTags: todoTask.uneditableFieldTags,
-												editableFieldTags: todoTask.editableFieldTags,
-                                                type: !!taskKey ? 'edit' : 'view',
-                                                status: data?.status,
-                                                hasPricingFlag:
-                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
-													&&
-													data?.commodityList[0].hasWbmPricingRecord,
-                                                applyPrice: handleApplyWblPrice,
-                                                editingKey,
-                                                onSetEdit: setEditingKey,
-                                                save: onSaveUncodedMaterial,
-                                                onCancel:()=> setEditingKey(null)
-                                            })
+                                            }) 
 										}
 										dataSource={data?.commodityList}
-										scroll={{ x:tabName != 'uncoded' ? 2500: 3500 }}
+										scroll={{ x: 2500 }}
 										pagination={false}
 										rowKey="id"
 										expandable={{
@@ -510,6 +496,34 @@ export default ({ onUpdateConfig, tabType }: any) => {
 											rowExpandable: record => record.isCustomize == 1
 										}}
 									/>
+                                    :
+                                    <TableConfig
+                                        dataSource={data?.commodityList}
+                                        rowKey="id"
+                                        scroll={{ x: 3800}}
+                                        columns={
+                                            approveUncodedConsultColumn({
+                                                tabName,
+                                                visibleFieldTags: todoTask.visibleFieldTags,
+                                                uneditableFieldTags: todoTask.uneditableFieldTags,
+                                                editableFieldTags: todoTask.editableFieldTags,
+                                                type: !!taskKey ? 'edit' : 'view',
+                                                status: data?.status,
+                                                hasPricingFlag:
+                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
+                                                    &&
+                                                    data?.commodityList[0].hasWbmPricingRecord,
+                                                applyPrice: handleApplyWblPrice,
+                                                editingKey,
+                                                onSetEdit: setEditingKey,
+                                                save: onSaveUncodedMaterial,
+                                                onCancel:()=> setEditingKey(null)
+                                            })
+                                        }
+                                        pagination={false}
+                                    />
+                                }
+                                
 									{/* <Form.Item shouldUpdate>
 										{() => {
 											return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import React, { useCallback, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import {
 	Button,
 	Form,
@@ -16,7 +16,6 @@ import { useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { actionsFactory, TableContext } from './config'
 import { useAsyncState } from '@/hooks'
 import { pagination } from '@/const'
-import { MainContext } from '@/components/layouts'
 import { getSchemaCount } from './utils'
 import { cx } from '@shared/deps'
 import Template from '@/components/template'
@@ -46,14 +45,12 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	const actionsFormRef = useRef<AntFormInstance>(null)
 	const tableRef = useRef<Reference>(null)
 	const tableHeaderRef = useRef<HTMLTableSectionElement>(null)
-	const { scrollSize } = useContext(MainContext)
 	const {
 		history = {},
 		query = {},
 		dependencies,
 		alert,
 		actions: defaultActions,
-		virtual = true,
 		className,
 		setHistory,
 		...rest
@@ -108,10 +105,11 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		try {
 			const values = await form?.current?.validateFields()
 			const actions = await actionsFormRef?.current?.validateFields()
-			const params = { ...values, ...actions, ...pagination }
-			setHistory?.({ pagination, params })
+			const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
+			const params = { ...values, ...actions, ...searchpagination }
+			setHistory?.({ pagination: searchpagination, params })
 			onRequest(params)
-		} catch {}
+		} catch { }
 	})
 
 	const onFold = useMemoizedFn(() => {
@@ -147,7 +145,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		)
 	}, [history?.fold])
 
-	const foldSize = useSize(foldRef)
 	const tableSize = useSize(getChildrenByClassName(tableRef.current?.nativeElement, 'ant-table'))
 	const tableHeaderSize = useSize(tableHeaderRef)
 
@@ -259,7 +256,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		getParams: () => history?.params
 	}))
 
-	console.log(actions, !!dependencies, !!alert)
 	return (
 		<div className={style.content}>
 			<TableContext.Provider value={{ tableInit }}>
@@ -278,7 +274,8 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 						onMount={init}
 					/>
 				</div>
-				<Divider style={{ marginBottom: '16px' }} />
+				{/* <Divider style={{ margin: `${history?.fold ? '16px' : '0px'} 0px 16px 0px` }} /> */}
+				<Divider style={{ marginBottom: '16px', marginTop: '0' }} />
 				<div className={style.table_wrapper}>
 					<Template open={!!actions || !!dependencies || !!alert}>
 						<Space direction="vertical" style={{ width: '100%' }}>
@@ -329,7 +326,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 							showQuickJumper: true,
 							showTotal: total => `共 ${total} 条`
 						}}
-						virtual={virtual}
 						scroll={{
 							...props.scroll,
 							y: scrollHeight

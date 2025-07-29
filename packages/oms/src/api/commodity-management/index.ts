@@ -70,4 +70,6 @@ export const postMultiStock = (data: object) => post(`${COMMODITY_API}/commodity
 
 export const getProductionStateOptions = () => get(`${COMMODITY_API}/middlePlatformCommodityBatchMapping/productionStateOptions`)
 
-export const getOperationRecords = (params: any) => get(`${AUTHTOOL_API}/operationLog/pageForCommodityShelf`, {params})
+export const getOperationRecords = (params: any) => get(`${AUTHTOOL_API}/operationLog/pageForCommodityShelf`, { params })
+
+export const exportGroundingCommodity = (data: object) => post(`${COMMODITY_API}/commodityShelf/export`, { data, responseType: 'blob' })

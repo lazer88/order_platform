@@ -3,16 +3,16 @@ import { Button } from '@shared/deps/antd'
 import { getBtnJurisdiction } from '@/utils'
 import { useBoolean } from '@/hooks'
 import UploadModal from './upload-modal'
-import { importConfigType } from './upload-modal/const'
+import { importConfigType } from './upload-modal/interface'
 
 const Index: React.FC<{ importConfig: importConfigType }> = props => {
 	const { importConfig } = props
-	const { show, btnName } = importConfig
+	const { show, btnName, danger = false } = importConfig
 	const [showModal, onShowModal] = useBoolean(false)
 	return (
 		<>
 			{show ? (
-				<Button type="primary" onClick={() => onShowModal.on()}>
+				<Button type="primary" ghost={danger} danger={danger} onClick={() => onShowModal.on()}>
 					{btnName ?? '导入审批'}
 				</Button>
 			) : <></>}

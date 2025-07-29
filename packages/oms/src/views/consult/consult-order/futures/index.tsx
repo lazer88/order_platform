@@ -174,7 +174,7 @@ const Index: React.FC = () => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
 				open: true,
-				type: 3,
+				type: 1,
 				state: {
 					id: HistoryState?.id ?? 0,
 					showType: 'see',
@@ -182,7 +182,7 @@ const Index: React.FC = () => {
 				},
 				footer: void 0
 			})
-			ReactBus.$emit('setLocationsState', { ...HistoryState, sysCRM: false })
+			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
 		}
 	}, [])
 	//快速筛选

@@ -536,7 +536,7 @@ export const getTabColumns = ({
 
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
 								'--'
 							) : (
@@ -568,7 +568,7 @@ export const getTabColumns = ({
 										// islook
 										max={3}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
 										}}
@@ -589,7 +589,7 @@ export const getTabColumns = ({
 
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
 								'--'
 							) : (
@@ -614,7 +614,7 @@ export const getTabColumns = ({
 										// islook
 										max={1}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx,.PDF,.DOC,.DOCX,.ZIP,.zip"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											console.log(e)
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
