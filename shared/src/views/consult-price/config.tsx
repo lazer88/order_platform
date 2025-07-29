@@ -123,11 +123,11 @@ export const uncodedMaterialColumn = [
                                 </Space>
                             ))}
                         
-                            {/* {editableFieldTags?.includes('applyPricing') &&
+                            {editableFieldTags?.includes('applyPricing') &&
                                 record.wbmPricingRecordFlag && !editable &&
-                                ( */}
+                                (
                                     <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
-                                {/* )}  */}
+                                )}  
                         </Space>
                     )
                 }
