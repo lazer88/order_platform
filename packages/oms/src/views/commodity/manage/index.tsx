@@ -1152,14 +1152,14 @@ export default () => {
 				/>
 			)}
 
-			<DimensionDrawer
-				open={!!showDimensionDrawer}
-				options={dict['commodity_application_dimension']}
-				statusDict={dict['commodity_application_dimension_status']}
-				data={showDimensionDrawer as any}
-				onSubmit={handleSubmitDimension}
-				onClose={() => setShowDimensionDrawer(0)}
-			/>
+            {!!showDimensionDrawer && <DimensionDrawer
+                open={!!showDimensionDrawer}
+                options={dict['commodity_application_dimension']}
+                statusDict={dict['commodity_application_dimension_status']}
+                data={showDimensionDrawer as any}
+                onSubmit={handleSubmitDimension}
+                onClose={() => setShowDimensionDrawer(0)}
+            />}
 			{!!propertyDrawer && (
 				<PropertyDrawer open={!!propertyDrawer} onClose={() => setPropertyDrawer('')} code={propertyDrawer} />
 			)}
