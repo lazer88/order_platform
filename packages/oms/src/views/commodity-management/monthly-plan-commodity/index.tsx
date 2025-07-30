@@ -499,19 +499,21 @@ export default function Index() {
 					actions: actions(item.key, item.activePane),
 					columns: getColumns(dict, actionConf(item.key, item.activePane), showColumn),
 					onRequest: values => onRequest(item.activePane, values),
-					rowSelection: getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/export`)
-						? {
-								type: 'checkbox',
-								onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
-									setSelectedRowKeys(selectedRowKeys)
-									setSelectedRows(selectedRows)
-								}
-						  }
-						: undefined
+					rowSelection:
+						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/export`) ||
+						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/batch-decrease`)
+							? {
+									type: 'checkbox',
+									onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
+										setSelectedRowKeys(selectedRowKeys)
+										setSelectedRows(selectedRows)
+									}
+							  }
+							: undefined
 				}
 			})
 		}
-	}, [state, selectedRowKeys, exportLoading])
+	}, [location.pathname, state, selectedRowKeys, exportLoading])
 	return (
 		<>
 			<TableRender tabs={tabs} />
