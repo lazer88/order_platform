@@ -98,7 +98,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 				)}
                     {errList ? <div>{errList}</div> : <></>}
                 {type == 'table' && tableContent ? tableContent : null}
-                {type == 'form' &&<Spin spinning={loading}> <Form form={form} labelCol={{span: formConfig.span || 10}} initialValues={formConfig.initialValues} layout="horizontal">
+                {type == 'form' && <Spin tip={'申请核价中，请稍候…'} spinning={loading}> <Form form={form} labelCol={{span: formConfig.span || 10}} initialValues={formConfig.initialValues} layout="horizontal">
                     {
                         formConfig.content
                     }
