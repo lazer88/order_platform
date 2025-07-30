@@ -23,6 +23,7 @@ import { uncodedMaterialColumn, approveUncodedConsultColumn } from '@shared/src/
 import { FormInstance } from '@/components/form-render'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
+import TableConfig from '@/components/table-config'
 
 const dict = await getDictInfo(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -166,7 +167,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         </Form.Item>
                         <Form.Item
                             label="指派科室领导审批"
-                            name="assignDeptLeaderUsername"
+                            name="assignDeptLeader"
                             required
                         >
                             <AnswerSelect />
@@ -175,6 +176,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             required
                             name="assignProcPricingUserEmail"
                             label="指定采购核价员邮箱号"
+                            rules={[{ required: true }, {
+                                validator: async (_: any, value: string) => {
+                                    const reg = /[^a-z0-9A-Z\u4e00-\u9fa5\u3400-\u4db5]/g
+                                    if (value && reg.test(value)) {
+                                        throw new Error('请输入中英文、数字')
+                                    }
+                                }
+                            }]}
                         >
                             <Input maxLength={20} />
                         </Form.Item>
@@ -264,7 +273,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 message.success('申请核价成功')
                 getConsultInfo(state?.businessKey)
             } else {
-                if (res.data?.failReasonMsgVOList?.length > 0) {
+                if (res.data?.failMaterial.code) {
                     setResultData({
                         tableColumns: [
                             {
@@ -272,16 +281,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                 render: (v: string, record: any, index: number) => index + 1
                             },
                             {
-                                title: '型号/名称',
-                                dataIndex: 'modelOrName',
+                                title: '物料名称',
+                                dataIndex: 'materialName',
                                 render: (v: string) => v || '--'
                             },
-                            {
-                                title: '生产用编码',
-                                dataIndex: 'productionCode',
-                                render: (v: string) => v || '--'
-                            },
-
                             {
                                 title: '失败原因',
                                 dataIndex: 'failReason',
@@ -293,11 +296,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         contentTitle: '申请核价',
                         description: '以下物料无法申请',
                         warnMsg: '操作失败，请检查！',
-                        failList: res.data?.failReasonMsgVOList
+                        failList: [res.data?.failMaterial]
                     })
                     setShowResult(true)
-                }
+                } 
             }
+            modal.close()
         })
     }
         const onSetImport = (list: IMaterialItem[]) => {
@@ -417,13 +421,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	return (
 		<>
 			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
-			<Record
-				dict={dict['consult_order_price_stage']}
-				processInstanceId={processInstanceId}
-                id={state?.businessKey}
-                getReplyRecord={getReplyRecord}
-                getTaskFieldsPermission={getTaskFieldsPermission}
-            />
+            {
+                tabName == 'device' && <Record
+                    dict={dict['consult_order_price_stage']}
+                    processInstanceId={processInstanceId}
+                    id={state?.businessKey}
+                    getReplyRecord={getReplyRecord}
+                    getTaskFieldsPermission={getTaskFieldsPermission}
+                />}
             <div style={{ marginBottom: 48 }}>
                 <TitleBar label="基本信息" />
                 <Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>
@@ -469,10 +474,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 						label: `询价${tabName == 'uncoded'?'物料':'商品'}`,
 						key: '1',
 						children: data?.commodityList && (
-							<Form form={form}>
+                            <Form form={form}>
+                                {tabName != 'uncoded'?
 								<Table
                                     columns={
-                                        tabName != 'uncoded'?
 										approveConsultColumn({
 											dict: dict,
 											visibleFieldTags: todoTask.visibleFieldTags,
@@ -489,26 +494,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                             applyPrice: handleApplyPrice,
                                             tabName
-										})as any: approveUncodedConsultColumn({
-                                            tabName,
-                                            visibleFieldTags: todoTask.visibleFieldTags,
-                                            uneditableFieldTags: todoTask.uneditableFieldTags,
-                                            editableFieldTags: todoTask.editableFieldTags,
-                                            type: !!taskKey ? 'edit' : 'view',
-                                            status: data?.status,
-                                            hasPricingFlag:
-                                            (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
-                                                &&
-                                                data?.commodityList[0].hasWbmPricingRecord,
-                                            applyPrice: handleApplyWblPrice,
-                                            editingKey,
-                                            onSetEdit: setEditingKey,
-                                            save: onSaveUncodedMaterial,
-                                            onCancel:()=> setEditingKey(null)
-                                        })
+										})
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x:tabName != 'uncoded' ? 2500: 3500 }}
+									scroll={{ x:2500}}
 									pagination={false}
 									rowKey="id"
 									expandable={{
@@ -532,6 +521,33 @@ export default ({ onUpdateConfig, tabType }: any) => {
 										showExpandColumn: false
 									}}
 								/>
+                                    : <TableConfig
+                                        dataSource={data?.commodityList}
+                                        rowKey="id"
+                                        scroll={{ x: 3800}}
+                                        columns={
+                                            approveUncodedConsultColumn({
+                                                tabName,
+                                                visibleFieldTags: todoTask.visibleFieldTags,
+                                                uneditableFieldTags: todoTask.uneditableFieldTags,
+                                                editableFieldTags: todoTask.editableFieldTags,
+                                                type: !!taskKey ? 'edit' : 'view',
+                                                status: data?.status,
+                                                hasPricingFlag:
+                                                (todoTask.editableFieldTags?.includes("pricingInfo") || todoTask.visibleFieldTags?.includes("pricingInfo"))
+                                                    &&
+                                                    data?.commodityList[0].hasWbmPricingRecord,
+                                                applyPrice: handleApplyWblPrice,
+                                                editingKey,
+                                                onSetEdit: setEditingKey,
+                                                save: onSaveUncodedMaterial,
+                                                onCancel:()=> setEditingKey(null)
+                                            })
+                                        }
+                                        pagination={false}
+
+                                    />
+                                }
 							</Form>
 						)
 					},

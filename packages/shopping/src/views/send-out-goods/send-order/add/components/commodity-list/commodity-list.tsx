@@ -19,7 +19,7 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ChooseOtherWarehouse, { IInfoObj } from '../choose-other-warehouse'
 import WareHouseGoods from '../warehouse-goods'
 import TitleBar from '@/components/title-bar'
-import { getStock, getTableKey, setDirectFileDisplay } from '../../until'
+import { checkBasicPrice, getStock, getTableKey, setDirectFileDisplay } from '../../until'
 import { useBoolean } from '@/hooks'
 import ChooseCommodity from '@/components/choose-commodity'
 import ChoosePrice from '../choose-price'
@@ -156,7 +156,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 							return { commodityId: i.commodityId, selectedQty: i.selectedQty }
 						})
 					}).then(async res => {
-						const commodityData = await getStock(res.data)
+						let commodityData = await getStock(res.data)
+						commodityData = await checkBasicPrice(commodityData)
 						form.setFieldValue('commodityDetails', commodityData)
 						getPayableAmount()
 						if (commodityData?.length > 0) {
@@ -412,22 +413,22 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				return {
 					...i,
 					deliveryInfoDetailId:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.deliveryInfoDetailId ?? 0,
 					deliveryInfoDetailCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.deliveryInfoDetailCode ?? '',
 					externalWarehouseDeliveryDetailCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.externalWarehouseDeliveryDetailCode ?? '',
 					externalWarehouseDeliveryCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.externalWarehouseDeliveryCode ?? ''
@@ -619,7 +620,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 			inventoryDisplay,
 			state?.deliveryId,
 			baseForm,
-			orderType,
+			orderType
 		).map((item: any) => {
 			const { dataIndex } = item
 			return {
@@ -679,7 +680,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					{commodityInfo?.partnerCode || '--'}
 				</Descriptions.Item>
 				<Descriptions.Item label="产品线" styles={{ label: { color: '#9D9D9D' } }}>
-					{dict.map.commodity_product_line_value.find(
+					{dict.map.commodity_product_line_value?.find(
 						(i: { label: string; value: string }) => i.value === commodityInfo?.productLine?.toString()
 					)?.label || '--'}
 				</Descriptions.Item>

@@ -1,10 +1,11 @@
 import { Space, Table, Typography } from '@shared/deps/antd'
-import { ColumnsType, BaseType} from '@shared/deps/antd'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { DictHandler } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'
 import { dict } from '../../config'
+import _ from 'lodash'
 
 const order_delivery_detail_status = await DictHandler('order_delivery_detail_status', { structure: ObjectStructure })
 
@@ -73,30 +74,30 @@ const columns: ColumnsType<Partial<Columns>> = [
 		title: '商品编码',
 		dataIndex: 'commodityCode'
 	},
-	// {
-	// 	align: 'right',
-	// 	title: '毛重（KG）',
-	// 	dataIndex: 'grossWeight',
-	// 	render: value => {
-	// 		return value ?? '--'
-	// 	}
-	// },
-	// {
-	// 	align: 'right',
-	// 	title: '体积（CGM）',
-	// 	dataIndex: 'volume',
-	// 	render: value => {
-	// 		return value ?? '--'
-	// 	}
-	// },
-	// {
-	// 	align: 'right',
-	// 	title: '宽深高（mm）',
-	// 	dataIndex: 'widthDepthHeight',
-	// 	render: value => {
-	// 		return value ?? '--'
-	// 	}
-	// },
+	{
+		align: 'right',
+		title: '毛重（KG）',
+		dataIndex: 'grossWeight',
+		render: value => {
+			return value ?? '--'
+		}
+	},
+	{
+		align: 'right',
+		title: '体积（CGM）',
+		render: (value, record) => {
+			const { width = 0, depth = 0, height = 0 } = record
+			return _.round((width * depth * height) / 1000000000, 2)
+		}
+	},
+	{
+		align: 'right',
+		title: '宽深高（mm）',
+		render: (value, record) => {
+			const { width, depth, height } = record
+			return `${width || '--'},${depth || '--'},${height || '--'}`
+		}
+	},
 	{
 		title: '发货批次号',
 		dataIndex: 'deliveryBatchNum',

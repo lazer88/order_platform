@@ -27,6 +27,10 @@ interface Columns {
 	redevelopmentNotSatisfiableReason: string
 	redevelopmentNotSatisfiableReasonMsg: string
 	omsOrderItemCode: string
+	grossWeight: number
+	width: number
+	depth: number
+	height: number
 }
 
 export type { FCP, State, Columns }

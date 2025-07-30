@@ -1,6 +1,6 @@
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema } from './config'
+import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema, POSTAGE_RESULT } from './config'
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
 import modules from './index.module.scss'
@@ -495,7 +495,7 @@ const Index = () => {
 			commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
 		) {
 			const res = verifyPostageRegion(commodityDetails, deliveryDetails)
-			if (res === 'fail') {
+			if (res === POSTAGE_RESULT.FAIL) {
 				return setModalData({
 					title: '操作失败',
 					visible: true,
@@ -508,7 +508,7 @@ const Index = () => {
 						</Button>
 					]
 				})
-			} else if (res === 'confirm') {
+			} else if (res === POSTAGE_RESULT.CONFIRM) {
 				return Modal.confirm({
 					keyboard: false,
 					title: '提交确认',

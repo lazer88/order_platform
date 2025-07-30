@@ -3,19 +3,20 @@ import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useSize, useDebounceEffect } from '@shared/deps/ahooks'
 import modules from './overLine.module.scss'
 interface ITxt {
-	children?: string | JSX.Element //文字内容
+	children?: any //文字内容
 	overLine?: number //默认内容超出两行显示tips
 	tipClass?: string
 	TxtWidth?: string // 自定义内容宽度
 	placement?: TooltipPlacement // 方向
 	wrapSign?: string //  自定义换行标识
 	textAlign?: any //  文字位置居中状态
-	autoWidth?: boolean
+    autoWidth?: boolean
+    popupText?: string
 }
 // 后续优化根据页面大小变化更新是否显示tips
 
 export default function overTxt(props: ITxt) {
-	const { children, overLine, tipClass, TxtWidth, placement, wrapSign, autoWidth, textAlign = 'left' } = props
+	const { children, overLine, tipClass, TxtWidth, placement, wrapSign, autoWidth, popupText, textAlign = 'left' } = props
 	const decRef: any = useRef()
 	const [showTip, setShowTip] = useState(false)
 	const ref = useRef(null)
@@ -44,7 +45,7 @@ export default function overTxt(props: ITxt) {
 
 	// 自定义提示内容换行展示
 	const getTitle = () => {
-		let titleDom = <span style={{ color: '#333' }}>{children}</span>
+		let titleDom = <span style={{ color: '#333' }}>{popupText || children}</span>
 		if (wrapSign) {
 			if (typeof children == 'string' || children instanceof Array) {
 				let childArr = typeof children == 'string' ? children.split(wrapSign) : children
@@ -69,7 +70,7 @@ export default function overTxt(props: ITxt) {
 		<div
 			ref={ref}
 			style={{
-				display: 'flex',
+				display: 'inline-flex',
 				width: TxtWidth ? TxtWidth : '100%',
 				flex: TxtWidth ? 'none' : 1,
 				justifyContent: textAlign,

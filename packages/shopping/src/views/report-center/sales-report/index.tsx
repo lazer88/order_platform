@@ -75,8 +75,8 @@ export default function Index() {
 			if (state.total) {
 				setState({ loading: true })
 				const formData = tableForm.current?.getParams()
-				const { settleTime, page, size, ...rest } = formData
-				const [timeStart, timeEnd] = settleTime ?? []
+				const { erpTime, page, size, ...rest } = formData
+				const [timeStart, timeEnd] = erpTime ?? []
 				const newFormData = {
 					...rest,
 					...(timeStart

@@ -26,7 +26,7 @@ import {
 	getPriceAdjustDetail,
 	getPriceScope
 } from '@/api/finance/price-list'
-import { useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import CommodityFailModal from '../../components/commodity-fail-modal'
 import { IConfirmModalData, IFailModalData } from '../../interface'
 import { ModalTypeEnum } from '../../modal-type.enum'
@@ -110,8 +110,13 @@ const AdjustPrice: React.FC<Props> = props => {
 		id: 0
 	})
 	const [existCustomer, setExistCustomer] = useState([])
+	const [pagination, setPagination] = useSetState<{ page: number; size: number }>({
+		page: 1,
+		size: 10
+	})
 	const closeDrawer = () => {
 		form.resetFields()
+		setPagination({ page: 1, size: 10 })
 		onClose()
 	}
 
@@ -309,6 +314,7 @@ const AdjustPrice: React.FC<Props> = props => {
 	const commodityColumns = [
 		{
 			title: '操作',
+			width: '120px',
 			render: (text: string, record: ICommodityTableItem) => {
 				const editable = isEditing(record)
 				return editable ? (
@@ -332,7 +338,7 @@ const AdjustPrice: React.FC<Props> = props => {
 			title: '调整类型',
 			dataIndex: 'type',
 			editable: true,
-			width: '15%',
+			width: '150px',
 			options:
 				specifiedTypeConfig === 1
 					? dict.map.commodity_price_adjust_specified_point_drop_down.map((i: { value: string }) => {
@@ -364,21 +370,25 @@ const AdjustPrice: React.FC<Props> = props => {
 		// },
 		{
 			title: '型号',
-			dataIndex: 'model'
+			dataIndex: 'model',
+			width: '200px'
 		},
 		{
 			title: '商品编码',
-			dataIndex: 'code'
+			dataIndex: 'code',
+			width: '100px'
 		},
 		{
 			title: '生产用编码',
 			dataIndex: 'productionCode',
+			width: '100px',
 			render: (text: string) => (text === null ? '--' : text)
 		},
 		{
 			title: '调整前',
 			dataIndex: 'beforeAdjust',
 			editable: true,
+			width: '150px',
 			render: (text: string, record: ICommodityTableItem) => {
 				const displayObj: Record<number, JSX.Element> = {
 					2: <span>-</span>,
@@ -398,7 +408,7 @@ const AdjustPrice: React.FC<Props> = props => {
 			title: '调整后',
 			dataIndex: 'afterAdjust',
 			editable: true,
-			width: '15%',
+			width: '150px',
 			render: (text: string, record: ICommodityTableItem) => {
 				console.log(text, record.type, record.sign)
 				const displayObj: Record<number, JSX.Element> = {
@@ -752,6 +762,10 @@ const AdjustPrice: React.FC<Props> = props => {
 		})
 	}
 
+	const onChangePagination = useMemoizedFn((page: number, size: number) => {
+		setPagination({ page, size })
+	})
+
 	return (
 		<>
 			<Drawer
@@ -883,7 +897,13 @@ const AdjustPrice: React.FC<Props> = props => {
 						dataSource={tableData}
 						columns={mergedColumns}
 						rowClassName="editable-row"
-						pagination={false}
+						pagination={{
+							hideOnSinglePage: true,
+							current: pagination.page,
+							pageSize: pagination.size,
+							onChange: onChangePagination,
+							showTotal: () => `共 ${tableData?.length} 条记录`
+						}}
 					/>
 				</Form>
 			</Drawer>

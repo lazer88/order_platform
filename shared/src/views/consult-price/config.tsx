@@ -125,9 +125,9 @@ export const uncodedMaterialColumn = [
                         
                             {editableFieldTags?.includes('applyPricing') &&
                                 record.wbmPricingRecordFlag && !editable &&
-                                 (
+                                (
                                     <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
-                                )}
+                                )}  
                         </Space>
                     )
                 }
@@ -165,19 +165,24 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '核价进度', 
-                    width: 180,
+                    width: 380,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
-                        { }
-                        更新时间: {record.pricingApplyTime?dayjs(record.pricingApplyTime).format('YYYY-MM-DD hh:mm:ss'):'--'}
+                        <OverLine overLine={1} popupText={record.approvalContent}>
+                            <span style={{ color: record.pricingProcess == '已驳回' ? '#F03C3C' : record.pricingProcess == '已收档' ? '#45AF2E' : '#503FA6' }}>
+                                {record.pricingProcess }</span>(审批意见: {record.approvalContent || '--'})
+                        </OverLine>
+                        <div>
+                            更新时间: {record.processUpdateTime ? dayjs(record.processUpdateTime).format('YYYY-MM-DD HH:mm:ss') : '--'}
+                        </div>
                     </>
                 },
                 {
                     title: '采购核价员核价说明',
-                    width: 130,
+                    width: 260,
                     dataIndex: 'procPricingUserComment',
-                    render: (_: string) => _?<OverLine overLine={1}>{_}</OverLine>: '--'
-                },
+                    render: (_: string) => _?<OverLine overLine={2}>{_}</OverLine>: '--'
+                }
                 ]
                 : []),
             ...(visibleFieldTags

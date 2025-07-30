@@ -71,7 +71,7 @@ const AdjustApproval = (props: Props) => {
 					<HeaderInfo headInfo={headInfo} />
 				</div>
 				{priceType === PRICE_TYPE_ENUM.BASIC ? (
-					<BasicAdjustApproval adjustData={adjustData} businessClassification={businessClassification} />
+					<BasicAdjustApproval adjustData={adjustData} businessClassification={businessClassification} adjustId={adjustId} />
 				) : (
 					<OtherAdjustApproval priceType={priceType} adjustData={adjustData} />
 				)}

@@ -109,7 +109,7 @@ const CreateConsult = () => {
 
 	// 咨询单回复产品信息
 	const [deliveryReplyData, setDeliveryReplyData] = useState<IOrderDeliveryReplyVO>()
-
+	const [isRejectConsult, setIsRejectConsult] = useState<boolean>(false)
 	// 通用模板环境变量
 	const [waterMachineData, setWaterMachineData] = useSetState<{
 		envInfoOptions: DefaultOptionType[]
@@ -192,7 +192,8 @@ const CreateConsult = () => {
 				id,
 				engineeringDescription,
 				sourceId,
-				deliveryReplyVO
+				deliveryReplyVO,
+				status
 			} = res.data
 
 			if (opptyProjectId) {
@@ -226,6 +227,10 @@ const CreateConsult = () => {
 			// 有单号的都不能复制
 			if (code) {
 				setCopyDisabled(true)
+			}
+			// 已驳回23,待修改192，一个是管理端驳回，一个是客户端驳回，的可以新增卡片
+			if (status === 23 || status === 192) {
+				setIsRejectConsult(true)
 			}
 		}
 		setLoading(false)
@@ -512,12 +517,12 @@ const CreateConsult = () => {
 				<div className={Style['create-consult-desc-empty']}>
 					<Empty
 						className={Style['create-consult-desc-empty-img']}
-                        styles={{
-                            image: {
-                                width: '246px',
-                                height: '144px',
-                                marginBottom: 24
-                            }
+						styles={{
+							image: {
+								width: '246px',
+								height: '144px',
+								marginBottom: 24
+							}
 						}}
 						description="请先选择对应的项目进行编辑"
 						image={noData}
@@ -656,7 +661,13 @@ const CreateConsult = () => {
 																index,
 																'sourceId'
 															])
-
+                                                            const deliveryItemId = getFieldValue([
+                                                                DELIVERY_CREATE_FORM_LIST_NAME,
+                                                                index,
+                                                                'deliveryItemId'
+                                                            ])
+															// 不能删除被驳回且有id的卡片
+                                                            const isRejectCard = !!deliveryItemId && isRejectConsult
 															return (
 																<div className="mt-48">
 																	<TitleBar
@@ -688,6 +699,7 @@ const CreateConsult = () => {
 																	<div className={Style['form-list-item-btn']}>
 																		<Button
 																			danger
+                                                                            disabled={isRejectCard}
 																			onClick={() => {
 																				if (data.length === 1) {
 																					message.warning(
@@ -712,7 +724,7 @@ const CreateConsult = () => {
 																		</Button> */}
 																		<Template open={data.length - 1 === index}>
 																			<Button
-																				disabled={copyDisabled || !!sourceId}
+																				disabled={!!sourceId && !isRejectConsult}
 																				type="primary"
 																				className="ml-16"
 																				onClick={() =>

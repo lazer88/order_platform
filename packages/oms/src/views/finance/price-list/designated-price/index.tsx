@@ -20,7 +20,7 @@ import OperateModal from '../components/operate-modal'
 import AdjustPrice from './components/adjust-price'
 import PriceListImport from '../components/price-list-import'
 import Template from '@/components/template'
-import { priceListExport } from '../until'
+import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
@@ -48,9 +48,9 @@ const Index: React.FC<Props> = props => {
 	const tableForm = useRef<TableRefProps>(null)
 
 	//  新增
-	const add = () => {
+	const add = useMemoizedFn(() => {
 		navigate('/admin/finance/price-list/designated-price/add')
-	}
+	})
 
 	//  操作方法
 	const operateFun = (record: ITableItem, name: string) => {
@@ -146,7 +146,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							priceListExport(selectedRowKey as number[], 3, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.DESIGNATED, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -155,7 +157,7 @@ const Index: React.FC<Props> = props => {
 				</Template>
 			</Space>
 		)
-	}, [exportLoading, selectedRowKey, add, importPrice, priceListExport])
+	}, [exportLoading, selectedRowKey, add, importPrice, exportPriceList])
 
 	return (
 		<>

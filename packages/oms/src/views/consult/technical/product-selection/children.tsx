@@ -190,7 +190,7 @@ export default function Index(props: IProps) {
                             technologyReply.referenceModelMaterialCode =
                                 referenceModelMaterialCode?.length > 1
                                     ? referenceModelMaterialCode[1]
-                                    : referenceModelMaterialCode[0]
+                                    : referenceModelMaterialCode?.[0]
                         }
                         setTechnologyReply(technologyReply)
                         setTechnologyReplyPricingDTOS({
@@ -225,7 +225,7 @@ export default function Index(props: IProps) {
                             editTechnologyReply.referenceModelMaterialCode =
                                 referenceModelMaterialCode?.length > 1
                                     ? referenceModelMaterialCode[1]
-                                    : referenceModelMaterialCode[0]
+                                    : referenceModelMaterialCode?.[0]
                         }
                         consultForm?.current?.setValues(editTechnologyReply)
                         if (data?.consultTechnology?.opptyProjectId) {

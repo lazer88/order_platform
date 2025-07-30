@@ -87,7 +87,7 @@ export default function Index(props: Props) {
 
                     let endItem = {
                         file: file?.length > 0 ? JSON.stringify(file) : undefined,
-                        categoryId: item.category?.value,
+                        categoryId: item?.category?.value,
                         selectionRequirement: item?.stylingRequirements,
                         technologyItemId: !props?.isReConsult ? item?.technologyItemId : undefined,
                         // 产品机型，有选择传commodityId和model，直接输入只传model
@@ -281,7 +281,7 @@ export default function Index(props: Props) {
                         projectDetail?.id ?
                             <div style={{ padding: '0 16px' }}>
                                 {projectInfo(projectDetail, dict, openModal)}
-                                <Descriptions column={1} colon={false}>
+                                <Descriptions column={1} colon={false} style={{ marginTop: '16px' }}>
                                     <Descriptions.Item
                                         styles={{
                                             label: {

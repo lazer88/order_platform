@@ -215,6 +215,19 @@ export const formInputList = (dict: Record<string, any>) => {
 					{ label: '否', value: 0 }
 				]
 			}
+		},
+		isExtendable: {
+			type: 'string',
+			title: '允许延期',
+			widget: 'select',
+			placeholder: '请选择是否完结',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: 1 },
+					{ label: '否', value: 0 }
+				]
+			}
 		}
 	}
 	return inputList
@@ -349,6 +362,22 @@ export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<
 			width: 150,
 			dataIndex: 'priceCode',
 			render: (text: string, record: DataType) => text
+		},
+		{
+			title: '允许延期',
+			width: 150,
+			dataIndex: 'isExtendable',
+			render: (text: number | undefined, record: DataType) => {
+				return <div>
+					<div>{isNumber(text) ? text ? '是' : '否' : '--'}</div>
+					{
+						record?.extensionDescription &&
+						<div style={{ fontSize: '12px', color: '#666666' }}>
+							<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
+						</div>
+					}
+				</div>
+			}
 		},
 		{
 			title: (
@@ -645,6 +674,7 @@ export const getFileCustomName = (val?: string) => {
 		newName[0].length > 12 ? `...${newName[0].slice(newName[0].length - 12)}${newName[1]}` : name ?? ''
 	return val ? customName : ''
 }
+
 const getCol = (props: any) => {
 	const {
 		sceneType = 0,
@@ -656,8 +686,6 @@ const getCol = (props: any) => {
 		setOperateRowId,
 		setModalData,
 		setSelectModal,
-		changeValues,
-		inputOnBlur,
 		setCheckState
 	} = props ?? {}
 	const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
@@ -918,15 +946,6 @@ const getCol = (props: any) => {
 					</div>
 				)
 			}
-		},
-		col_8: {
-			// 是否标品
-			title: '是否标品',
-			width: 100,
-			dataIndex: 'attribute',
-			render: (text: number) => (
-				<span style={{ color: '#503FA6', fontWeight: 'bold' }}>{dict?.commodity_attribute[text] ?? ''}</span>
-			)
 		},
 		col_9: [
 			{
@@ -1859,93 +1878,77 @@ export const visibleFieldTags = (todoTask: todoTaskType | undefined, key: string
 export const getTabColumns = (props: any) => {
 	const col = getCol(props)
 	console.log('tabcolums更新', dayjs().format('HH:mm:ss'));
-	const {
-		rowSelect,
-		sceneType,
-		status,
-		detail,
-		state,
-		todoTask,
-		outletsList = [],
-		projectDetailState,
-		showEditExecutorUnitPrice
-	} = props
-	// 状态管理
-	const ColType = sceneType ? sceneType : detail?.sceneType ?? 0 // 价格类型 - 1备货价 2项目价 3指定价 4合同生成价 5 二类商品
+	const { rowSelect, sceneType, status, detail, state, todoTask, outletsList = [], projectDetailState, } = props
 	const colStatus = {
-		isApprove: state?.type === 'approve',
-		isEdit: state?.type === 'edit',
+		type: sceneType ? sceneType : detail?.sceneType ?? 0, // 价格类型 - 1备货价 2项目价 3指定价 4合同生成价 5 二类商品
+		// 执行方单价
+		showExecutorUnitPrice: rowSelect?.some((i: { executorUnitPrice: number }) => i.executorUnitPrice && i.executorUnitPrice > 0),
 		nature_1: detail?.nature === 1, // 正式单
 		nature_2: detail?.nature === 2, // 预估单
-		operate: ['add', 'edit', 'import'].includes(state?.type),
 		status_1: [70, 33, 68, 39].includes(status) // 生效中、已失效、已禁用、已作废
 	}
-	// 执行方单价
-	let showExecutorUnitPrice = false
-	rowSelect?.map((i: { executorUnitPrice: number }) => {
-		i.executorUnitPrice && i.executorUnitPrice > 0 ? (showExecutorUnitPrice = true) : null
-	})
-	let tabCol: {}[] = [
-		// 序号
-		col.col_1,
-		// 申报类型
-		...(colStatus.isApprove && colStatus.nature_1 && todoTask?.visibleFieldTags?.includes('declarationType')
-			? col.col_26
-			: col.col_0),
-		// 资源品类
-		...(colStatus.isApprove && colStatus.nature_1 && todoTask?.visibleFieldTags?.includes('resourceCategory')
-			? col.col_27
-			: col.col_0),
-		// 操作
-		...(colStatus.operate ? [col.col_2] : col.col_0),
-		// 状态
-		...(['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) && colStatus.status_1
-			? [col.col_28]
-			: col.col_0),
-		// 关联订单 || 报价单
-		...([2, 3].includes(ColType) ? [col.col_3] : ColType == 4 ? [col.col_3_1] : col.col_0),
-		// 商品型号-商品编码-规格-生产用编码-单位-是否标品
-		...col.col_4,
-		// 是否定制
-		...([2, 3].includes(ColType) ? [col.col_5] : col.col_0),
-		// 询价单号
-		...([5].includes(ColType) ? [col.col_29] : col.col_0),
-		// 评审单号、机组型号、设备编号
-		...(colStatus.isApprove && [5].includes(ColType) ? col.col_53 : col.col_0),
-		// 使用政策-政策单价
-		...([2, 3].includes(ColType) ? col.col_6 : col.col_0),
-		// 可使用政策数量
-		...(colStatus.operate && [2, 3].includes(ColType) ? [col.col_7] : col.col_0)
-	]
+	let tabCol: {}[] = []
 	if (['add', 'edit', 'import'].includes(state?.type)) {
 		tabCol = [
-			...tabCol,
+			// 序号
+			col.col_1,
+			// 操作
+			col.col_2,
+			// 关联订单
+			...([2, 3].includes(colStatus.type) ? [col.col_3] : col.col_0),
+			// 商品型号-商品编码-规格-生产用编码-单位-是否标品
+			...col.col_4,
+			// 是否定制
+			...([2, 3].includes(colStatus.type) ? [col.col_5] : col.col_0),
+			// 询价单号
+			...([5].includes(colStatus.type) ? [col.col_29] : col.col_0),
+			// 使用政策-政策单价
+			...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
+			// 可使用政策数量
+			...([2, 3].includes(colStatus.type) ? [col.col_7] : col.col_0),
 			// 批复数量-批复单价-批复总额 / 正式价 & 通过审批流程
 			...(colStatus.nature_1 && detail?.approvalPass === true ? col.col_10 : col.col_0),
 			// 申请单价/申请数量/申请总额
 			...col.col_9,
 			// 浮动点位-基准价
-			...([1, 2, 3].includes(ColType) ? [col.col_11] : col.col_0),
+			...([1, 2, 3].includes(colStatus.type) ? [col.col_11] : col.col_0),
 			// 浮动点位-出厂价
-			...([5].includes(ColType) ? [col.col_31] : col.col_0),
+			...([5].includes(colStatus.type) ? [col.col_31] : col.col_0),
 			// 执行方单价/执行方总额
-			...([2, 5].includes(ColType) &&
+			...([2, 5].includes(colStatus.type) &&
 				// 关联项目的执行单位=申请方的下级渠道网点---executiveSubjectSource执行主体来源/outletsList下级渠道网点/executiveSubjectChannelOutletsId执行单位
 				outletsList?.[projectDetailState?.executiveSubjectChannelOutletsId]
 				? col.col_15
 				: col.col_0),
 			// 合同单价/合同总额
-			...([2, 5].includes(ColType) ? col.col_23 : col.col_0),
+			...([2, 5].includes(colStatus.type) ? col.col_23 : col.col_0),
 			// 相近机型型号
 			...col.col_24,
 			// 相近机型编码
 			...col.col_25
 		]
-	} else if (colStatus.isApprove) {
+	} else if (state?.type === 'approve') {
 		// 审批-正式单
 		if (colStatus.nature_1) {
 			tabCol = [
-				...tabCol,
+				// 序号
+				col.col_1,
+				// 申报类型
+				...(todoTask?.visibleFieldTags?.includes('declarationType') ? col.col_26 : col.col_0),
+				// 资源品类
+				...(todoTask?.visibleFieldTags?.includes('resourceCategory') ? col.col_27 : col.col_0),
+				// 关联订单 || 报价单
+				...([2, 3].includes(colStatus.type) ? [col.col_3] : colStatus.type == 4 ? [col.col_3_1] : col.col_0),
+				// 商品型号-商品编码-规格-生产用编码-单位-是否标品
+				...col.col_4,
+				// 是否定制
+				...([2, 3].includes(colStatus.type) ? [col.col_5] : col.col_0),
+				// 询价单号
+				...([5].includes(colStatus.type) ? [col.col_29] : col.col_0),
+				// 评审单号、机组型号、设备编号
+				...([5].includes(colStatus.type) ? col.col_53 : col.col_0),
+				// 使用政策-政策单价
+				...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
 				// 批复单价
 				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice')
 					? [col.col_10[1]]
@@ -1963,19 +1966,19 @@ export const getTabColumns = (props: any) => {
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(ColType) &&
+				...([1, 2, 3].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					visibleFieldTags(todoTask, 'standardPrice')
 					? [col.col_11]
 					: col.col_0),
 				// 浮动点位-采购价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? [col.col_30]
 					: col.col_0),
 				// 浮动点位-出厂价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					visibleFieldTags(todoTask, 'factoryPrice')
 					? [col.col_31]
@@ -2000,19 +2003,19 @@ export const getTabColumns = (props: any) => {
 					? [col.col_37]
 					: col.col_0),
 				// 调整点位-基于基准价
-				...([1, 2, 3].includes(ColType) &&
+				...([1, 2, 3].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('adjustPrice') &&
 					visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_18
 					: col.col_0),
 				// 调整点位-基于采购价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
 					todoTask?.visibleFieldTags?.includes('adjustPrice')
 					? col.col_32
 					: col.col_0),
 				// 调整点位-基于出厂价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('adjustPrice') &&
 					visibleFieldTags(todoTask, 'factoryPrice')
 					? col.col_33
@@ -2037,49 +2040,49 @@ export const getTabColumns = (props: any) => {
 					? col.col_45
 					: col.col_0),
 				// 定价点位(基于基准价)
-				...([1, 2, 3].includes(ColType) &&
+				...([1, 2, 3].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
 					visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_46
 					: col.col_0),
 				// 定价点位(基于采购价)
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? col.col_47
 					: col.col_0),
 				// 定价点位(基于出厂价)
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('fixedUnitPrice') &&
 					visibleFieldTags(todoTask, 'factoryPrice')
 					? col.col_48
 					: col.col_0),
 				// 采购价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(colStatus.type) && todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? [col.col_49]
 					: col.col_0),
 				// 采购差价(元)(相比初始采购价)
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
 					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_50]
 					: col.col_0),
 				// 采购差额(元)(相比初始采购总额)
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
 					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_51]
 					: col.col_0),
 				// 采购点位(基于初始采购价)
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice') &&
 					todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_52]
 					: col.col_0),
 				// 执行方单价-执行方总额
-				...(showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
+				...(colStatus.showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
 				// 合同单价-合同总额
-				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice')
+				...([2, 5].includes(colStatus.type) && visibleFieldTags(todoTask, 'contractUnitPrice')
 					? col.col_23
 					: col.col_0),
 				// 相近机型型号
@@ -2091,7 +2094,20 @@ export const getTabColumns = (props: any) => {
 		// 审批-预估单
 		if (colStatus.nature_2) {
 			tabCol = [
-				...tabCol,
+				// 序号
+				col.col_1,
+				// 关联订单 || 报价单
+				...([2, 3].includes(colStatus.type) ? [col.col_3] : colStatus.type == 4 ? [col.col_3_1] : col.col_0),
+				// 商品型号-商品编码-规格-生产用编码-单位-是否标品
+				...col.col_4,
+				// 是否定制
+				...([2, 3].includes(colStatus.type) ? [col.col_5] : col.col_0),
+				// 询价单号
+				...([5].includes(colStatus.type) ? [col.col_29] : col.col_0),
+				// 评审单号、机组型号、设备编号
+				...([5].includes(colStatus.type) ? col.col_53 : col.col_0),
+				// 使用政策-政策单价
+				...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
 				// 申请单价
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[0]] : col.col_0),
 				// 申请数量
@@ -2099,19 +2115,19 @@ export const getTabColumns = (props: any) => {
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(ColType) &&
+				...([1, 2, 3].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					visibleFieldTags(todoTask, 'standardPrice')
 					? [col.col_11]
 					: col.col_0),
 				// 浮动点位-采购价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? [col.col_30]
 					: col.col_0),
 				// 浮动点位-出厂价
-				...([5].includes(ColType) &&
+				...([5].includes(colStatus.type) &&
 					visibleFieldTags(todoTask, 'applicationUnitPrice') &&
 					visibleFieldTags(todoTask, 'factoryPrice')
 					? [col.col_31]
@@ -2131,22 +2147,22 @@ export const getTabColumns = (props: any) => {
 				// 预估点位-基于申请单价
 				...(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') ? col.col_39 : col.col_0),
 				// 预估点位-基准价
-				...([1, 2, 3].includes(ColType) &&
+				...([1, 2, 3].includes(colStatus.type) &&
 					(todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') || detail?.approvalPass)
 					? col.col_21
 					: col.col_0),
 				// 预估点位-采购价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('purchasePrice')
+				...([5].includes(colStatus.type) && todoTask?.visibleFieldTags?.includes('purchasePrice')
 					? col.col_34
 					: col.col_0),
 				// 预估点位-出厂价
-				...([5].includes(ColType) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')
+				...([5].includes(colStatus.type) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')
 					? col.col_35
 					: col.col_0),
 				// 执行方单价/执行方总额
-				...(showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
+				...(colStatus.showExecutorUnitPrice && visibleFieldTags(todoTask, 'executorUnitPrice') ? col.col_15 : col.col_0),
 				// 合同单价/合同总额
-				...([2, 5].includes(ColType) && visibleFieldTags(todoTask, 'contractUnitPrice')
+				...([2, 5].includes(colStatus.type) && visibleFieldTags(todoTask, 'contractUnitPrice')
 					? col.col_23
 					: col.col_0),
 				// 相近机型型号 / 正式价 & 权限
@@ -2157,9 +2173,22 @@ export const getTabColumns = (props: any) => {
 		}
 	} else {
 		// 查看
-		if ([1, 2, 3, 5].includes(ColType)) {
+		if ([1, 2, 3, 5].includes(colStatus.type)) {
 			tabCol = [
-				...tabCol,
+				// 序号
+				col.col_1,
+				// 状态
+				...(colStatus.status_1 ? [col.col_28] : col.col_0),
+				// 关联订单
+				...([2, 3].includes(colStatus.type) ? [col.col_3] : col.col_0),
+				// 商品型号-商品编码-规格-生产用编码-单位-是否标品
+				...col.col_4,
+				// 是否定制
+				...([2, 3].includes(colStatus.type) ? [col.col_5] : col.col_0),
+				// 询价单号
+				...([5].includes(colStatus.type) ? [col.col_29] : col.col_0),
+				// 使用政策-政策单价
+				...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
 				// 批复数量-批复单价-批复总额 / 生效中、已失效、已禁用、已作废 & 正式
 				...(colStatus.status_1 && colStatus.nature_1 ? col.col_10 : col.col_0),
 				// 已用数量-可用数量
@@ -2169,13 +2198,13 @@ export const getTabColumns = (props: any) => {
 				// 申请单价-申请数量-申请总额
 				...col.col_9,
 				// 浮动点位-基准价 / 待提交、审批中、已驳回
-				...([21, 22, 23].includes(status) && [1, 2, 3].includes(ColType) ? [col.col_11] : col.col_0),
+				...([21, 22, 23].includes(status) && [1, 2, 3].includes(colStatus.type) ? [col.col_11] : col.col_0),
 				// 浮动点位-出厂价 / 待提交、审批中、已驳回
-				...([5].includes(ColType) && [21, 22, 23].includes(status) ? [col.col_31] : col.col_0),
+				...([5].includes(colStatus.type) && [21, 22, 23].includes(status) ? [col.col_31] : col.col_0),
 				// 执行方单价-执行方总额
-				...([2, 5].includes(ColType) && showExecutorUnitPrice ? col.col_15 : col.col_0),
+				...([2, 5].includes(colStatus.type) && colStatus.showExecutorUnitPrice ? col.col_15 : col.col_0),
 				// 合同单价-合同总额
-				...([2, 5].includes(ColType) ? col.col_23 : col.col_0),
+				...([2, 5].includes(colStatus.type) ? col.col_23 : col.col_0),
 				// 相近机型型号
 				...col.col_24,
 				// 相近机型编码
@@ -2183,7 +2212,14 @@ export const getTabColumns = (props: any) => {
 			]
 		} else {
 			tabCol = [
-				...tabCol,
+				// 序号
+				col.col_1,
+				// 状态
+				...(colStatus.status_1 ? [col.col_28] : col.col_0),
+				// 报价单
+				col.col_3_1,
+				// 商品型号-商品编码-规格-生产用编码-单位-是否标品
+				...col.col_4,
 				// 批复数量-批复单价-批复总额 / 生效中、已失效、已禁用、已作废 & 正式
 				...(colStatus.status_1 && colStatus.nature_1 ? col.col_10 : col.col_0),
 				// 批复提货方单价-批复提货方总额 / 提货方 != 受理方 & 正式

@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/r
 import { useNavigate } from 'react-router-dom'
 import { PlusOutlined } from '@/assets/images/icons'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { getBtnJurisdiction } from '@/utils/common'
+import { getBtnJurisdiction, inputLimitedReg } from '@/utils/common'
 import { IConsultTableItem } from '@/interface/price-consult'
 import ResultModal, { IProps } from '@/components/result-modal'
 import Progress from '@/views/approval/components/progress'
@@ -171,6 +171,7 @@ export default () => {
 			description: string
             content: string
             formConfig?: any
+            loading?: boolean
             type?: "form" | "text" | "table" 
             errList?: JSX.Element
 			warningMsg: string
@@ -195,7 +196,8 @@ export default () => {
         },
         submitApply: {
 			title: '提交并申请核价确认',
-			description: '提交价格咨询单并申请核价',
+            description: '提交价格咨询单并申请核价',
+            loading: false,
 			content: '提交后不可修改，',
             warningMsg: '请确认，是否继续？',
             type: 'form',
@@ -285,7 +287,13 @@ export default () => {
                                         required
                                         name="assignProcPricingUserEmail"
                                         label="指定采购核价员邮箱号"
-                                        rules={[{required: true}]}
+                                    rules={[{ required: true }, {
+                                        validator: async (_: any, value: string) => {
+                                            if (value && inputLimitedReg(5).test(value)) {
+                                                throw new Error('请输入中英文、数字')
+                                            }
+                                        }
+                                    }]}
                                     >
                                         <Input placeholder='请输入' maxLength={20}/>
                                     </Form.Item></>
@@ -319,17 +327,36 @@ export default () => {
 		}
 	})
     const handleApplySubmit =  useMemoizedFn(async (id: number, status: number, e) => {
-		try {
+        try {
+            setStateModal({...stateModal, loading: true })
             const res = await OperationFactory.getApis('uncoded').listApplyAndSubmit({ priceWbmId: id, status,...e })
 			if (res.data.resultFlag) {
 				message.success('提交价格咨询单成功')
-				setStateModal({ visible: false })
+				setStateModal({ visible: false , loading: false})
 				tableRef?.current?.tableInit?.()
 			} else {
 				handleError(res)
 			}
 		} catch (error) {
-			handleError(error)
+			handleError(error, [{
+                title: '序号',
+                render: (v: string, record: any, index: number) => index + 1
+            },
+            {
+                title: '询价单号',
+                dataIndex: 'code',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '物料名称',
+                dataIndex: 'materialName',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '失败原因',
+                dataIndex: 'failReason',
+                render: (v: string) => v || '--'
+            }])
 		}
 	})
     
@@ -347,12 +374,14 @@ export default () => {
 			handleError(error)
 		}
 	})
-	const handleError = useMemoizedFn(err => {
+	const handleError = useMemoizedFn((err, columns?: object[]) => {
 		const item = err.response?.data || err
-		if (item.popupType === 2) {
+        if (item.popupType === 2) {
+            setStateModal({visible:false})
 			setStateModal({
 				visible: true,
-				title: '操作失败',
+                title: '操作失败',
+                type: 'text',
 				description: stateModal.description,
 				content: <div style={{ marginBottom: 8, fontSize: 12, color: '#333' }}>{item.msg}</div>,
 				warningMsg: '操作失败，请检查!',
@@ -368,7 +397,11 @@ export default () => {
 		} else {
 			setStateModal({ visible: false })
 			setResultData({
-				tableColumns: [
+                tableColumns: columns || [
+                    {
+                        title: '序号',
+                        render: (v: string, record: any, index: number) => index + 1
+                    },
 					{
 						title: '商品类目',
 						dataIndex: 'category'
@@ -395,7 +428,7 @@ export default () => {
 				single: true,
 				description: '以下商品无法咨询价格，',
 				warnMsg: '操作失败，请检查',
-				failList: item.data.failCommodityList
+				failList: !columns? item.data.failCommodityList : [item.data?.failMaterial]
 			})
 		}
 	})

@@ -1,80 +1,38 @@
 import { Button, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
-import { downloadFailRecord, downloadSecondClassCommodityPurchasePriceImportFailRecord, getPriceTemplate, getSecondClassCommodityPurchasePriceImportTemplate, getTemplate, priceDownloadFailRecord } from '@/api/finance/price-apply'
+import { downloadFailRecord, downloadFailRecordForBatchDisable, downloadFailRecordForBatchEnable, downloadFailRecordForBatchExtensionSetting, downloadSecondClassCommodityPurchasePriceImportFailRecord, getImportTemplateForBatchDisable, getImportTemplateForBatchEnable, getImportTemplateForBatchExtensionSetting, getPriceTemplate, getSecondClassCommodityPurchasePriceImportTemplate, getTemplate, priceDownloadFailRecord } from '@/api/finance/price-apply'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { IResponseData } from '@/interface/api'
+import { File, ResultList } from './interface'
 
-export interface IProps {
-	visible: boolean
-	hasTip?: boolean
-	stepsTitle: string[]
-	uploadConfig: UploadConfig
-	onClose: Function
-	getWrongData?: Function
-	importConfig?: importConfigType
-}
-export interface importConfigType {
-	type: string
-	show?: boolean
-	btnName?: string
-	modalTitle?: string
-	fileTitle?: string
-	priceId?: string
-	change?: Function
-}
-export interface UploadConfig {
-	accept: string
-	postName: string
-	max: number
-}
-export interface List {
-	tableList: ResultList[]
-	tableData: ResultList[]
-}
 
-export interface ResultList {
-	code: string
-	priceCode: string
-	importStatus: number
-	failReason?: string
-}
-
-export interface File {
-	failKey: string
-	failNum: number
-	successDataKey: string
-	successNum: number
-	totalNum: number
-	id?: number
-	failReason?: string
-}
-export interface ImportNum {
-	importingNum: number
-	successNum: number
-	failNum: number
-	isFinish: boolean
-}
 
 const pricePage: Record<string, () => Promise<IResponseData<any>>> = {
 	prices: getPriceTemplate,
 	extension: getTemplate,
-	approval: getSecondClassCommodityPurchasePriceImportTemplate
+	approval: getSecondClassCommodityPurchasePriceImportTemplate,
+	disableOrder: getImportTemplateForBatchDisable,
+	enableOrder: getImportTemplateForBatchEnable,
+	extensionSetting: getImportTemplateForBatchExtensionSetting,
 }
 
 const downloadFileName: Record<string, string> = {
 	prices: '价格申请单-价格申请审批',
 	extension: '价格申请单-延期申请审批',
 	approval: '【二类商品】价格申请单-采购价',
+	disableOrder: '价格申请单-批量禁用整单',
+	enableOrder: '价格申请单-批量启用整单',
+	extensionSetting: '价格申请单-批量延期设置'
 }
 
 export const templateDom = (type?: string) => {
 	return (
 		<a
-		onClick={() => {
-			const dayjsTime = dayjs().format('YYYY-MM-DD')
-			pricePage[type ?? '']?.().then(res => {
+			onClick={() => {
+				const dayjsTime = dayjs().format('YYYY-MM-DD')
+				pricePage[type ?? '']?.().then(res => {
 					downloadFileFromUrl(
 						res?.data,
 						`${type ? downloadFileName[type] : ''}-导入模板-${dayjsTime}.xlsx`
@@ -92,6 +50,9 @@ const failRecordPromise: Record<string, (data: object) => Promise<IResponseData<
 	prices: priceDownloadFailRecord,
 	extension: downloadFailRecord,
 	approval: downloadSecondClassCommodityPurchasePriceImportFailRecord,
+	disableOrder: downloadFailRecordForBatchDisable,
+	enableOrder: downloadFailRecordForBatchEnable,
+	extensionSetting: downloadFailRecordForBatchExtensionSetting,
 }
 
 export const getFailRecord = (file: File, activePane?: string) => {
@@ -152,7 +113,8 @@ const beautyStatus = (status: number) => {
 	}
 	return obj[status]
 }
-export const columns: ColumnsType<ResultList> = [
+
+const columnsList = [
 	{
 		title: '序号',
 		dataIndex: 'key',
@@ -180,3 +142,10 @@ export const columns: ColumnsType<ResultList> = [
 		render: (value: string) => <>{value ? value : '--'}</>
 	}
 ]
+
+export const columns: (key?: string) => ColumnsType<ResultList> = (key) => {
+	if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')) {
+		return columnsList?.filter((i) => ['key', 'priceCode', 'failReason'].includes(i.dataIndex))
+	}
+	return columnsList
+}

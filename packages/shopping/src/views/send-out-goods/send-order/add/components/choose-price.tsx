@@ -4,7 +4,7 @@ import { CHOOSE_PRICE_TYPE_ENUM, choosePriceDropdown, dict } from '../config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
 import { ICommodityInfo, ICommodityTableItem, IPriceApply, IPriceListData, IPriceListModalState } from '../interface'
-import { getTableKey, uniqueByTwoProperties } from '../until'
+import { getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
 import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
 import BatchUseResult from './batch-use-result'
 import PriceListModal from './price-list-modal'
@@ -100,7 +100,9 @@ const ChoosePrice: FC<IProps> = ({
 						(j: { commodityId: number; productionCodeId: number }) =>
 							//  匹配商品
 							j.commodityId === i.commodityId &&
-							j.productionCodeId === i.productionCodeId &&
+							// j.productionCodeId === i.productionCodeId &&
+							isEqualSpecial(j.productionCodeId, i.productionCodeId) && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+							//  定制商品没有基
 							i.isCustomize !== 1 //  定制商品没有基准价
 					)
 					if (commodityIdFind > -1) {
@@ -203,10 +205,10 @@ const ChoosePrice: FC<IProps> = ({
 				const { name, priceCommodityVOList, priceId } = data[0] ?? {}
 				//  根据商品id和生产用编码id匹配找到对应的商品价格
 				const price = priceCommodityVOList?.find(
-					j => j.commodityId === i.commodityId && j.productionCodeId === i.productionCodeId
+					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId)  //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
 				)?.price
 				const priceTmp = priceCommodityVOList?.find(
-					j => j.commodityId === i.commodityId && j.productionCodeId === i.productionCodeId
+					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) 
 				)?.priceTmp
 				return {
 					...i,

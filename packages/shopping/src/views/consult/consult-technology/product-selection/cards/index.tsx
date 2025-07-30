@@ -325,14 +325,17 @@ export default function Index(props: IProps) {
                                                 </div>
                                         }
                                         {
-                                            !isRejected && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
-                                                <Button onClick={() => {
-                                                    if (fields.length === 1) {
-                                                        message.error('删除失败，至少需要一个咨询卡片')
-                                                    } else {
-                                                        remove(name)
+                                            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
+                                                {
+                                                    !form.getFieldValue(['consultInfo', name, 'technologyItemId']) && <Button onClick={() => {
+                                                        if (fields.length === 1) {
+                                                            message.error('删除失败，至少需要一个咨询卡片')
+                                                        } else {
+                                                            remove(name)
+                                                        }
+                                                    }} danger style={{ marginRight: 16 }}>删除</Button>
                                                     }
-                                                }} danger style={{ marginRight: 16 }}>删除</Button>
+                                                
                                                 {/* <Button onClick={() => {
                                         let defaultValue = lodash.cloneDeep(form.getFieldValue(['consultInfo', name]))
                                         if(defaultValue?.technologyItemId){

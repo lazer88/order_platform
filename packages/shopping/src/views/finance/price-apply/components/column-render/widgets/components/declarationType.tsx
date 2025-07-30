@@ -5,8 +5,15 @@ import { dict } from '@/views/approval/finance-price-application/view/const';
 
 const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail,  sceneType } = props
+
+	const form = Form.useFormInstance()
+
 	const declarationType = Form.useWatch([record.key, 'declarationType'])
+
 	const required = useMemo(() => {
+		
+		form.validateFields([[record.key, 'resourceCategory']])
+
 		return [
 			{
 				required: true,

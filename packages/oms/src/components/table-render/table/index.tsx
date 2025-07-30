@@ -52,7 +52,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		dependencies,
 		alert,
 		actions: defaultActions,
-		virtual = true,
 		className,
 		setHistory,
 		...rest
@@ -107,8 +106,9 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		try {
 			const values = await form?.current?.validateFields()
 			const actions = await actionsFormRef?.current?.validateFields()
-			const params = { ...values, ...actions, ...pagination }
-			setHistory?.({ pagination, params })
+			const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
+			const params = { ...values, ...actions, ...searchpagination }
+			setHistory?.({ pagination: searchpagination, params })
 			onRequest(params)
 		} catch {}
 	})
@@ -180,7 +180,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		const { height: tableHeight = 0 } = tableSize ?? {}
 		const { height: tableHeaderHeight = 0 } = tableHeaderSize ?? {}
 		return tableHeight - tableHeaderHeight
-	}, [tableSize, tableHeaderSize?.height])
+	}, [tableSize, tableHeaderSize?.height, state.records])
 
 	const onActionsChange = useMemoizedFn((actions: object) => {
 		const params = { ...history?.params, ...actions }
@@ -322,7 +322,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 							showQuickJumper: true,
 							showTotal: total => `共 ${total} 条`
 						}}
-						virtual={virtual}
 						scroll={{
 							...props.scroll,
 							y: scrollHeight

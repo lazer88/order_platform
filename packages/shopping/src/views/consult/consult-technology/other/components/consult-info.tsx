@@ -140,18 +140,22 @@ export default function index(props: Props) {
                                                             />
                                                         }
                                                         {
-                                                            !props?.schema?.props?.isRejected && <Form.Item>
+                                                            // !props?.schema?.props?.isRejected && 
+                                                            <Form.Item>
                                                                 <div style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '50px' }}>
-                                                                    <Button danger
-                                                                        onClick={() => {
-                                                                            if (fields?.length == 1) {
-                                                                                message.warning('删除失败，至少需要一个咨询卡片')
-                                                                                return
-                                                                            }
-                                                                            remove(name)
-                                                                        }}   >
-                                                                        删除
-                                                                    </Button>
+                                                                    {
+                                                                        !form.getFieldValue(['consultInfo', name, 'technologyItemId']) && <Button danger
+                                                                            onClick={() => {
+                                                                                if (fields?.length == 1) {
+                                                                                    message.warning('删除失败，至少需要一个咨询卡片')
+                                                                                    return
+                                                                                }
+                                                                                remove(name)
+                                                                            }}   >
+                                                                            删除
+                                                                        </Button>
+                                                                    }
+
                                                                     {/* <Button style={{ marginLeft: 16 }} type="primary" onClick={() => add(consultInfo[key])}>
                                                                     复制
                                                                 </Button> */}

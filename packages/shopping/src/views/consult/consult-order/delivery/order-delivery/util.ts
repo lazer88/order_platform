@@ -60,7 +60,8 @@ export const checkOrderSubmit = async (props: {
 						deliveryPeriod: j.deliveryTime,
 						productType: j.productType,
 						file: i.selectionChecklist,
-						num: j.quantity
+						num: j.quantity,
+                        commodityAttribute: j.commodityAttribute
 					}
 					if (!recordMap[item.commodityId]) {
 						recordMap[item.commodityId] = true
@@ -80,7 +81,8 @@ export const checkOrderSubmit = async (props: {
 						deliveryPeriod: replyData.deliveryCycle,
 						model: replyData.applicationModel,
 						productType: replyData.productType,
-						file: replyData.selectionReportFile
+						file: replyData.selectionReportFile,
+                        commodityAttribute: replyData.commodityAttribute
 					}
 					if (!recordMap[item.commodityId]) {
 						recordMap[item.commodityId] = true
