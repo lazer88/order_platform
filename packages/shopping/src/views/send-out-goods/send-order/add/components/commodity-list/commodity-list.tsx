@@ -19,7 +19,7 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ChooseOtherWarehouse, { IInfoObj } from '../choose-other-warehouse'
 import WareHouseGoods from '../warehouse-goods'
 import TitleBar from '@/components/title-bar'
-import { getStock, getTableKey, setDirectFileDisplay } from '../../until'
+import { checkBasicPrice, getStock, getTableKey, setDirectFileDisplay } from '../../until'
 import { useBoolean } from '@/hooks'
 import ChooseCommodity from '@/components/choose-commodity'
 import ChoosePrice from '../choose-price'
@@ -156,7 +156,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 							return { commodityId: i.commodityId, selectedQty: i.selectedQty }
 						})
 					}).then(async res => {
-						const commodityData = await getStock(res.data)
+						let commodityData = await getStock(res.data)
+						commodityData = await checkBasicPrice(commodityData)
 						form.setFieldValue('commodityDetails', commodityData)
 						getPayableAmount()
 						if (commodityData?.length > 0) {
@@ -619,7 +620,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 			inventoryDisplay,
 			state?.deliveryId,
 			baseForm,
-			orderType,
+			orderType
 		).map((item: any) => {
 			const { dataIndex } = item
 			return {
