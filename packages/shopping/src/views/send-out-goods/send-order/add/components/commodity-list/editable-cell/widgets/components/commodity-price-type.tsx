@@ -32,7 +32,7 @@ const CommodityPriceType: FC<IProps> = (props: IProps) => {
 					(priceType && priceType) || ( //  存在价格申请单时,要展示的价格类型
 						<>
 							<span>
-								{dict.map.commodity_price_type.find(
+								{dict.map.commodity_price_type?.find(
 									(i: { label: string; value: string }) => i.value === commodityPriceType?.toString()
 								)?.label || ''}
 							</span>

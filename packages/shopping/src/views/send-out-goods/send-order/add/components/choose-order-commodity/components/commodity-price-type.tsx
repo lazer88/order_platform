@@ -19,7 +19,7 @@ const CommodityPriceType: FC<IProps> = (props: IProps) => {
 				{(noPriceAvailable === true && '暂无') || (priceType && priceType) || (
 					<>
 						<span>
-							{dict.map.commodity_price_type.find(
+							{dict.map.commodity_price_type?.find(
 								(i: { label: string; value: number }) => i.value == commodityPriceType
 							)?.label || ''}
 						</span>

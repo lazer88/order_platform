@@ -381,7 +381,7 @@ export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails:
 	// let result: POSTAGE_RESULT = POSTAGE_RESULT.NONE
 	let result: 'fail' | 'confirm' | 'none' = 'none' //  fail：失败，confirm：二次确认，none：不校验
 	const deliveryProvinceCode = deliveryDetails[0].provinceCode.toString() //  两边接口返回类型不一致
-	const orderGradeProvinceCode = arr.find(i => i.orderEquipmentDeliveryAddressDTO?.provinceCode)
+	const orderGradeProvinceCode = arr?.find(i => i.orderEquipmentDeliveryAddressDTO?.provinceCode)
 		?.orderEquipmentDeliveryAddressDTO?.provinceCode
 	const deliveryGrade = FIRST_POSTAGE_GROUP.includes(deliveryProvinceCode)
 		? POSTAGE_GRADE.FIRST
