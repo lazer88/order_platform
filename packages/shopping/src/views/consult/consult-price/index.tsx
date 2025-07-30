@@ -171,6 +171,7 @@ export default () => {
 			description: string
             content: string
             formConfig?: any
+            loading?: boolean
             type?: "form" | "text" | "table" 
             errList?: JSX.Element
 			warningMsg: string
@@ -195,7 +196,8 @@ export default () => {
         },
         submitApply: {
 			title: '提交并申请核价确认',
-			description: '提交价格咨询单并申请核价',
+            description: '提交价格咨询单并申请核价',
+            loading: false,
 			content: '提交后不可修改，',
             warningMsg: '请确认，是否继续？',
             type: 'form',
@@ -325,11 +327,12 @@ export default () => {
 		}
 	})
     const handleApplySubmit =  useMemoizedFn(async (id: number, status: number, e) => {
-		try {
+        try {
+            setStateModal({...stateModal, loading: true })
             const res = await OperationFactory.getApis('uncoded').listApplyAndSubmit({ priceWbmId: id, status,...e })
 			if (res.data.resultFlag) {
 				message.success('提交价格咨询单成功')
-				setStateModal({ visible: false })
+				setStateModal({ visible: false , loading: false})
 				tableRef?.current?.tableInit?.()
 			} else {
 				handleError(res)

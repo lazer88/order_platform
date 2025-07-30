@@ -356,7 +356,7 @@ export default () => {
 					<b style={{ color: Number(text) == 1 ? '#503fa6' : '#F3B617' }}>
 						{
 							dict['commodity_attribute']?.find((o: { label: string; value: string }) => o.value == text)
-								.label
+								?.label
 						}
 					</b>
 				) : (
@@ -1152,14 +1152,14 @@ export default () => {
 				/>
 			)}
 
-			<DimensionDrawer
-				open={!!showDimensionDrawer}
-				options={dict['commodity_application_dimension']}
-				statusDict={dict['commodity_application_dimension_status']}
-				data={showDimensionDrawer as any}
-				onSubmit={handleSubmitDimension}
-				onClose={() => setShowDimensionDrawer(0)}
-			/>
+            {!!showDimensionDrawer && <DimensionDrawer
+                open={!!showDimensionDrawer}
+                options={dict['commodity_application_dimension']}
+                statusDict={dict['commodity_application_dimension_status']}
+                data={showDimensionDrawer as any}
+                onSubmit={handleSubmitDimension}
+                onClose={() => setShowDimensionDrawer(0)}
+            />}
 			{!!propertyDrawer && (
 				<PropertyDrawer open={!!propertyDrawer} onClose={() => setPropertyDrawer('')} code={propertyDrawer} />
 			)}

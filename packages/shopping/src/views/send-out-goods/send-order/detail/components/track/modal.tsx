@@ -31,11 +31,11 @@ const Index = ({ open, onClose, item }: { open: boolean; onClose: () => void; it
 					if (res.data) {
 						const { data }: { data: Path } = res
 						resolve({
-							fromLocation: data.fromLocation.split(',').map(Number),
-							destination: data.destination.split(',').map(Number),
-							lineArr: data.trackList.map(o => o.location.split(',').map(Number)),
+							fromLocation: data.fromLocation?.split(',').map(Number),
+							destination: data.destination?.split(',').map(Number),
+							lineArr: data.trackList.map(o => o.location?.split(',').map(Number)),
 							currentAddress: posRes.data?.addressDetail || '位置位置位置位置位置位置',
-							currentPosition: posRes.data?.location.split(','),
+							currentPosition: posRes.data?.location?.split(','),
 							currentTime: posRes.data?.locationTime
 						})
 					} else {

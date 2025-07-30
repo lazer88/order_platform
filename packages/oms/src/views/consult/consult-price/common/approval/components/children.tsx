@@ -421,13 +421,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	return (
 		<>
 			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
-			<Record
-				dict={dict['consult_order_price_stage']}
-				processInstanceId={processInstanceId}
-                id={state?.businessKey}
-                getReplyRecord={getReplyRecord}
-                getTaskFieldsPermission={getTaskFieldsPermission}
-            />
+            {
+                tabName == 'device' && <Record
+                    dict={dict['consult_order_price_stage']}
+                    processInstanceId={processInstanceId}
+                    id={state?.businessKey}
+                    getReplyRecord={getReplyRecord}
+                    getTaskFieldsPermission={getTaskFieldsPermission}
+                />}
             <div style={{ marginBottom: 48 }}>
                 <TitleBar label="基本信息" />
                 <Descriptions column={3} colon styles={{ label: {width: '150px', textAlign: 'right', justifyContent: 'end'} }}>

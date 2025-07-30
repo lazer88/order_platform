@@ -396,13 +396,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			<Typography.Title level={5} style={{ marginBottom: '32px' }}>
 				询价单号: {data?.priceItemCode || data?.priceWbmItemCode}
 			</Typography.Title>
-			<Record
-				dict={dict['consult_order_price_stage']}
-				processInstanceId={processInstanceId}
-                id={state?.businessKey}
-                getReplyRecord={getReplyRecord}
-                getTaskFieldsPermission={getTaskFieldsPermission}
-			/>
+            {
+                tabName == 'device' && <Record
+                    dict={dict['consult_order_price_stage']}
+                    processInstanceId={processInstanceId}
+                    id={state?.businessKey}
+                    getReplyRecord={getReplyRecord}
+                    getTaskFieldsPermission={getTaskFieldsPermission}
+                />
+            }
 			<div style={{ marginBottom: 48 }}>
 				<TitleBar label="基本信息" />
 				<Descriptions

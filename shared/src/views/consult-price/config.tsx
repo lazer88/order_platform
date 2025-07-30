@@ -165,12 +165,13 @@ export const uncodedMaterialColumn = [
                 },
                 {
                     title: '核价进度', 
-                    width: 260,
+                    width: 380,
                     dataIndex: 'pricingProcess',
                     render: (_: string, record: any) => <>
-                        <span style={{ color: record.pricingProcess == '已驳回' ? '#F03C3C' : record.pricingProcess == '已收档' ? '#45AF2E' : '#503FA6' }}>
-                            {record.pricingProcess}</span>
-                        (审批意见: {record.approvalContent ?<OverLine overLine={1}>{record.approvalContent}</OverLine> : '--'})
+                        <OverLine overLine={1} popupText={record.approvalContent}>
+                            <span style={{ color: record.pricingProcess == '已驳回' ? '#F03C3C' : record.pricingProcess == '已收档' ? '#45AF2E' : '#503FA6' }}>
+                                {record.pricingProcess }</span>(审批意见: {record.approvalContent || '--'})
+                        </OverLine>
                         <div>
                             更新时间: {record.processUpdateTime ? dayjs(record.processUpdateTime).format('YYYY-MM-DD HH:mm:ss') : '--'}
                         </div>

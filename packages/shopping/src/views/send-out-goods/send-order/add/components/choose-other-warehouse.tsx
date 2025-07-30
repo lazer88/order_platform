@@ -151,7 +151,7 @@ const ChooseOtherWarehouse = (props: Props) => {
 					otherWarehouse: data.map((i: { deliveryInfoDetailCode: string }) => {
 						return {
 							...i,
-							commodityQty: selectedData.find(j =>
+							commodityQty: selectedData?.find(j =>
 								state?.deliveryId && j.externalWarehouseDeliveryDetailCode
 									? j.externalWarehouseDeliveryDetailCode === i.deliveryInfoDetailCode
 									: j.deliveryInfoDetailCode === i.deliveryInfoDetailCode
