@@ -57,7 +57,7 @@ export default function index() {
             onChange(list)
         }
 
-        return <TableConfig columns={goodsColumn(removeCommodity)} rowKey={record => record.id!} scroll={{ x: 2500 }} dataSource={orderInfoLineList}>商品列表</TableConfig>
+        return <TableConfig columns={goodsColumn(removeCommodity)} pagination={false} rowKey={record => record.id!} scroll={{ x: 2500 }} dataSource={orderInfoLineList}>商品列表</TableConfig>
     }
     // 修改取消申请回显
     const getOrderInfoCancelApplyDetail = useMemoizedFn(async () => {
