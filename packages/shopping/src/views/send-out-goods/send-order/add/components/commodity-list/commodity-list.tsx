@@ -412,22 +412,22 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				return {
 					...i,
 					deliveryInfoDetailId:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.deliveryInfoDetailId ?? 0,
 					deliveryInfoDetailCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.deliveryInfoDetailCode ?? '',
 					externalWarehouseDeliveryDetailCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.externalWarehouseDeliveryDetailCode ?? '',
 					externalWarehouseDeliveryCode:
-						commodityInfo?.commodityData.find(
+						commodityInfo?.commodityData?.find(
 							(j: { externalWarehouseDeliveryDetailCode: string }) =>
 								j?.externalWarehouseDeliveryDetailCode === i?.deliveryInfoDetailCode
 						)?.externalWarehouseDeliveryCode ?? ''
@@ -679,7 +679,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					{commodityInfo?.partnerCode || '--'}
 				</Descriptions.Item>
 				<Descriptions.Item label="产品线" styles={{ label: { color: '#9D9D9D' } }}>
-					{dict.map.commodity_product_line_value.find(
+					{dict.map.commodity_product_line_value?.find(
 						(i: { label: string; value: string }) => i.value === commodityInfo?.productLine?.toString()
 					)?.label || '--'}
 				</Descriptions.Item>

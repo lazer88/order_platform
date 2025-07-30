@@ -185,11 +185,11 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			}
 		} else if (type === '2') {
 			//  根据商品id和生产用编码id匹配找到对应的商品价格
-			const price = data?.priceCommodityVOList.find(
+			const price = data?.priceCommodityVOList?.find(
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
 			)?.price
-			const priceTmp = data?.priceCommodityVOList.find(
+			const priceTmp = data?.priceCommodityVOList?.find(
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
 			)?.priceTmp

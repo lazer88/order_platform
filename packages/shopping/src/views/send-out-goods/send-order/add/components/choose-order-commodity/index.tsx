@@ -97,7 +97,7 @@ const Index: React.FC<IProps> = ({
 					const productLineList = i.productLineList.map((j: number) => {
 						return {
 							value: j,
-							label: dict.map.commodity_product_line_value.find(
+							label: dict.map.commodity_product_line_value?.find(
 								(k: { label: string; value: string | number }) => k.value == j
 							)?.label
 						}
@@ -120,7 +120,7 @@ const Index: React.FC<IProps> = ({
 				if (customerSource) {
 					//  编辑或已选择商品后，再次打开弹窗
 					const customer = customerSource === 1 ? channelOutletsId : customerArchivesId
-					const productLineOptions = customerData.find(
+					const productLineOptions = customerData?.find(
 						(i: { value: number }) => i.value === customer
 					).productLineList
 					setProductOptions(productLineOptions)
@@ -160,7 +160,7 @@ const Index: React.FC<IProps> = ({
 	const watch = {
 		customer: (e: number) => {
 			const customerOptions = formRef.current?.getSchemaByPath('customer').props.options
-			const productLineOptions = customerOptions.find((i: { value: number }) => i.value === e)?.productLineList
+			const productLineOptions = customerOptions?.find((i: { value: number }) => i.value === e)?.productLineList
 			setProductOptions(productLineOptions)
 			if (productLineOptions?.length === 1) {
 				formRef.current?.setValues({ productLine: productLineOptions[0].value })
@@ -308,8 +308,8 @@ const Index: React.FC<IProps> = ({
 				commodityData = await getStock(commodityData)
 				commodityData = await checkBasicPrice(commodityData)
 				const customerOptions = formRef.current?.getSchemaByPath('customer').props.options
-				const customerName = customerOptions.find((i: { value: number }) => i.value === customer)?.label
-				const contractId = commodityData.find(i => i.contractId)?.contractId
+				const customerName = customerOptions?.find((i: { value: number }) => i.value === customer)?.label
+				const contractId = commodityData?.find(i => i.contractId)?.contractId
 				confirmCommodity({
 					commodityData: commodityData,
 					customerSource: customerSource,
@@ -338,7 +338,7 @@ const Index: React.FC<IProps> = ({
 			onSelect: (record: ICommodityTableItem, selected: Boolean, selectedRows: ICommodityTableItem[]) => {
 				if (selected) {
 					const formData = form.getFieldValue('tableData')
-					const currentData = formData.find((j: { code: string }) => record?.code === j.code)
+					const currentData = formData?.find((j: { code: string }) => record?.code === j.code)
 					selectedDataRef.current.set(record?.code as string, currentData)
 				} else {
 					selectedDataRef.current.delete(record?.code)
