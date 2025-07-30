@@ -1,4 +1,4 @@
-import { Modal, Button, Form } from '@shared/deps/antd'
+import { Modal, Button, Form, Spin } from '@shared/deps/antd'
 import React,{ MouseEventHandler } from '@shared/deps/react'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import type { ButtonProps } from '@shared/deps/antd'
@@ -98,11 +98,11 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 				)}
                     {errList ? <div>{errList}</div> : <></>}
                 {type == 'table' && tableContent ? tableContent : null}
-                {type == 'form' && <Form form={form} labelCol={{span: formConfig.span || 10}} initialValues={formConfig.initialValues} layout="horizontal">
+                {type == 'form' &&<Spin spinning={loading}> <Form form={form} labelCol={{span: formConfig.span || 10}} initialValues={formConfig.initialValues} layout="horizontal">
                     {
                         formConfig.content
                     }
-                </Form>}
+                </Form></Spin>}
 			</div>
 		</Modal>
 	)
