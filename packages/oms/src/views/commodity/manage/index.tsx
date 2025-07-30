@@ -356,7 +356,7 @@ export default () => {
 					<b style={{ color: Number(text) == 1 ? '#503fa6' : '#F3B617' }}>
 						{
 							dict['commodity_attribute']?.find((o: { label: string; value: string }) => o.value == text)
-								.label
+								?.label
 						}
 					</b>
 				) : (
