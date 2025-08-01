@@ -618,7 +618,7 @@ export default () => {
 					importConfig={{
 						type: 'disableOrder',
 						danger: true,
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`),
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
 						modalTitle: '批量导入-禁用整单',
 						btnName: '批量禁用整单',
 						fileTitle: '价格申请单'
@@ -627,7 +627,7 @@ export default () => {
 				<UploadApproval
 					importConfig={{
 						type: 'enableOrder',
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`),
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
 						modalTitle: '批量导入-启用整单',
 						btnName: '批量启用整单',
 						fileTitle: '价格申请单'
@@ -636,7 +636,7 @@ export default () => {
 				<UploadApproval
 					importConfig={{
 						type: 'extensionSetting',
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`),
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices',
 						modalTitle: '批量导入-延期设置',
 						btnName: '批量延期设置',
 						fileTitle: '价格申请单'
@@ -735,7 +735,7 @@ export default () => {
 					actions: actionsOperate(item.key),
 					dependencies: dependenciesOperate(item.key),
 					scroll: { x: 2500 },
-					clickQueryRoResetBtn:() => {
+					onQueryChange:() => {
 						setSelectedRowKey({[item.key] : []})
 					}
 				}
