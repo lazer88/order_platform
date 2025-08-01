@@ -55,7 +55,7 @@ export default function index(props: Partial<PContextProps>) {
     useEffect(() => {
         if (!cateOptions) return
         state?.id && onGetDetail(state?.id)
-    }, [state, cateOptions])
+    }, [state?.id, cateOptions])
     useEffect(() => {
         if (state?.processInstanceId) {
             toggle?.()
