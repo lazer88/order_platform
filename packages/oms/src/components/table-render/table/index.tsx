@@ -54,6 +54,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		actions: defaultActions,
 		className,
 		setHistory,
+		clickQueryRoResetBtn,
 		...rest
 	} = props
 	const [state, setState] = useAsyncState<Partial<State>>({ loading: false })
@@ -93,6 +94,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	}, [query.properties, history.fold, schemaInfo])
 
 	const onReset = useMemoizedFn(async () => {
+		clickQueryRoResetBtn && clickQueryRoResetBtn()
 		form?.current?.resetFields?.()
 		const actions = await actionsFormRef?.current?.validateFields()
 		form?.current?.validateFields?.().then(values => {
@@ -103,6 +105,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	})
 
 	const onSearch = useMemoizedFn(async () => {
+		clickQueryRoResetBtn && clickQueryRoResetBtn()
 		try {
 			const values = await form?.current?.validateFields()
 			const actions = await actionsFormRef?.current?.validateFields()
