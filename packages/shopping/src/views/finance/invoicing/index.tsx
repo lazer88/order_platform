@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from '@shared/deps/antd'
 import { ACTION, Columns, State } from './interface'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -177,7 +177,7 @@ const Index: React.FC = () => {
 		}
 	] as const
 
-	const onSubmitInvoiceHandler = () => {
+	const onSubmitInvoiceHandler = useMemoizedFn(() => {
 		setState({ submitConfirm: { ...state.submitConfirm, submit: true } })
 		onSubmitInvoice(state.submitConfirm?.data?.id ?? 0)
 			.then(({ data }) => {
@@ -201,9 +201,9 @@ const Index: React.FC = () => {
 			.catch(() => {
 				setState({ submitConfirm: { ...state.submitConfirm, submit: false } })
 			})
-	}
+	})
 
-	const onDeleteInvoiceHandler = () => {
+	const onDeleteInvoiceHandler = useMemoizedFn(() => {
 		setState({ deleteConfirm: { ...state.deleteConfirm, loading: true } })
 		setDeleteInvoice(state.deleteConfirm?.id ?? 0)
 			.then(({ data }) => {
@@ -227,7 +227,11 @@ const Index: React.FC = () => {
 			.catch(() => {
 				setState({ deleteConfirm: { ...state.deleteConfirm, loading: false } })
 			})
-	}
+	})
+
+	const onQueryChange = useMemoizedFn(() => {
+		setState({ selectedRowKeys: [] })
+	})
 
 	const onRequest = useMemoizedFn(formData => {
 		return new Promise<Partial<{ records: Partial<Columns>[]; total: number }>>((resolve, reject) => {
@@ -251,9 +255,9 @@ const Index: React.FC = () => {
 		})
 	})
 
-	const onRowSelect = (selectedRowKeys: React.Key[]) => {
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
 		setState({ selectedRowKeys })
-	}
+	})
 
 	return (
 		<>
@@ -263,9 +267,10 @@ const Index: React.FC = () => {
 				actions={actions}
 				dependencies={dependencies}
 				rowKey={'id'}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={columns({ actions: tableActions, data: state.data })}
 				scroll={{ x: 2900 }}
+				onQueryChange={onQueryChange}
 				onRequest={onRequest}
 			/>
 			<Modal
