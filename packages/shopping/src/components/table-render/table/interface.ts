@@ -30,7 +30,6 @@ interface TableProps<RecordType extends object = any> extends TableConfigProps<R
 	setHistory: SetState<Partial<TableHistory>>
 	onQueryChange: (value: object) => void
 	onRequest: (value: object) => Promise<Partial<TableRest<RecordType>>>
-	clickQueryRoResetBtn?: () => void
 }
 
 interface QueryProps extends Omit<FRProps, 'schema'> {

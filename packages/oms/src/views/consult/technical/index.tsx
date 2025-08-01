@@ -379,7 +379,7 @@ const Index: React.FC = () => {
 				onRequest={onRequest}
 				rowSelection={rowSelection}
 				actions={actions}
-				clickQueryRoResetBtn={() => {
+				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])
 				}}
