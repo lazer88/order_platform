@@ -734,7 +734,10 @@ export default () => {
 							: undefined,
 					actions: actionsOperate(item.key),
 					dependencies: dependenciesOperate(item.key),
-					scroll: { x: 2500 }
+					scroll: { x: 2500 },
+					clickQueryRoResetBtn:() => {
+						setSelectedRowKey({[item.key] : []})
+					}
 				}
 			})
 		}
