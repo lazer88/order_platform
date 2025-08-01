@@ -85,6 +85,8 @@ const Index: React.FC = () => {
 
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
+			setSelectedRowKeys([])
+			setSelectedRows([])
 			form.current?.resetFields()
 			ReactBus.$emit('update-sub-menu')
 			getDataSource({ data: { pagination } })
@@ -332,7 +334,7 @@ const Index: React.FC = () => {
 		}
 	})
 	// 申请成品码
-	const applyCode = useMemoizedFn((e: Columns) => {})
+	const applyCode = useMemoizedFn((e: Columns) => { })
 	// 批量接单
 	const batchTakeOrder = useMemoizedFn(async () => {
 		let takeArr = selectedRows?.filter(v => v.status === 124)
@@ -438,7 +440,7 @@ const Index: React.FC = () => {
 					{
 						<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
 							{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) >
-							-1 ? (
+								-1 ? (
 								<Button type="primary" onClick={() => batchTakeOrder()}>
 									接单
 								</Button>
