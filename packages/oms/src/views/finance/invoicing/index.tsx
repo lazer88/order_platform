@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from '@shared/deps/react'
 import { Button, Dropdown, message, Typography } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
-import { useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
@@ -23,7 +23,7 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
 				const formData = form.current?.getParams()
@@ -59,7 +59,7 @@ const Index: React.FC = () => {
 				reject()
 			}
 		})
-	}
+	})
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
 
@@ -146,7 +146,11 @@ const Index: React.FC = () => {
 		}
 	] as const
 
-	const onRequest = (formData?: Partial<{ invoiceDate: number[] }>) => {
+	const onQueryChange = useMemoizedFn(() => {
+		setState({ selectedRowKeys: [] })
+	})
+
+	const onRequest = useMemoizedFn((formData?: Partial<{ invoiceDate: number[] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { invoiceDate, ...values } = formData ?? {}
 			const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
@@ -165,11 +169,11 @@ const Index: React.FC = () => {
 					setState({ loading: false })
 				})
 		})
-	}
+	})
 
-	const onRowSelect = (selectedRowKeys: React.Key[]) => {
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
 		setState({ selectedRowKeys })
-	}
+	})
 
 	return (
 		<>
@@ -179,9 +183,10 @@ const Index: React.FC = () => {
 				actions={actions}
 				dependencies={dependencies}
 				rowKey={'id'}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={columns({ actions: tableActions })}
 				scroll={{ x: 2950 }}
+				onQueryChange={onQueryChange}
 				onRequest={onRequest}
 			/>
 			<Download
