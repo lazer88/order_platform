@@ -584,7 +584,7 @@ export default () => {
 				}
 				columns={getColumns(recordBntFun, dict, tableData.data)}
 				rowSelection={rowSelection}
-				clickQueryRoResetBtn={() => {
+				onQueryChange={() => {
 					setSelectedRow({
 						selectedRowKey: [],
 						selectedRows: []
