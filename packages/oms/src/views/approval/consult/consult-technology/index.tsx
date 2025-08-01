@@ -71,6 +71,15 @@ const Index: React.FC<DFCP> = props => {
 			props?.onClose?.(event)
 		}
 	}, [projectOpen.open])
+
+    useUpdateLayoutEffect(() => {
+		if (!otherDrawer?.open) {
+			const event = null as unknown as React.MouseEvent
+			props?.onClose?.(event)
+		}
+	}, [otherDrawer?.open])
+
+
     return (
         <>
             {
