@@ -1133,7 +1133,11 @@ export default () => {
 				rowSelection={getBtnJurisdiction('/commodity/manage/change-status') ? rowSelection : undefined}
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
-				virtual
+                virtual
+                clickQueryRoResetBtn={() => {
+					setTableSelectedRowKeys([])
+			        setTableSelectedRows([])
+				}}
 			/>
 			{ModalDOM}
 			<ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />
