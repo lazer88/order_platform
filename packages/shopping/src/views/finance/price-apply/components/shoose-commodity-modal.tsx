@@ -169,6 +169,14 @@ export default (props: props) => {
 		})
 		setExpandedRows(list)
 	})
+
+	const cleanSelectKey = ()  => {
+		setSelectedRowKey([])
+		setSelectedRows([])
+		setSelectedRowExpendKeys({})
+		setSelectedRowKeyOptions({})
+	}
+
 	const [selectedRowExpendKeys, setSelectedRowExpendKeys] = useState<Record<number, React.Key[]>>({})
 	const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
 	const rowSelections = useMemoizedFn((myprops: { commodityId: number, productionCodeId: number, productionCodeIdList: number[] }) => {
@@ -459,6 +467,7 @@ export default (props: props) => {
 							commodityCodeFuzzy: undefined
 						})
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, customePageSize ?? 10)
+						cleanSelectKey()
 					}}
 				>
 					重置
@@ -467,6 +476,7 @@ export default (props: props) => {
 					type="primary"
 					onClick={() => {
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, 10)
+						cleanSelectKey()
 					}}
 				>
 					查询

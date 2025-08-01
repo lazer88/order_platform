@@ -29,6 +29,7 @@ interface TableProps<RecordType extends object = any> extends TableConfigProps<R
 	alert: React.ReactNode | AlertProps
 	setHistory: SetState<Partial<TableHistory>>
 	onRequest: (value: object) => Promise<Partial<TableRest<RecordType>>>
+	clickQueryRoResetBtn?:() => void
 }
 
 interface QueryProps extends Omit<FRProps, 'schema'> {

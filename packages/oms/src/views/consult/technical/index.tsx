@@ -355,7 +355,7 @@ const Index: React.FC = () => {
 			type: 'html',
 			children: (
 				<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
-					{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 ? (
+					{selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1 ? (
 						<div className="btn-page">
 							<Button type="primary" className="add-btn" onClick={() => addValue()}>
 								接单
@@ -379,6 +379,10 @@ const Index: React.FC = () => {
 				onRequest={onRequest}
 				rowSelection={rowSelection}
 				actions={actions}
+				clickQueryRoResetBtn={() => {
+					setSelectedRowKeys([])
+					setSelectedRows([])
+				}}
 			/>
 			{projectOpen?.open ? (
 				<ProductSelection
