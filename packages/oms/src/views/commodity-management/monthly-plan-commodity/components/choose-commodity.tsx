@@ -185,6 +185,7 @@ const ChooseCommodity = (props: Props) => {
 
 	const reset = () => {
 		resetState()
+		setSelectedRowKey([])
 	}
 
 	const submit = (e: state) => {
