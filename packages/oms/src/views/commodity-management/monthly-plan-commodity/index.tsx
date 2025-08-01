@@ -9,7 +9,16 @@ import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
 import Drawer from '@/components/drawer'
 import TitleBar from '@/components/title-bar'
-import { DataType, chooseSchema, formInputList, getColumns, getExportName, getMonthlyTabs, getStatusColor, schema } from './const'
+import {
+	DataType,
+	chooseSchema,
+	formInputList,
+	getColumns,
+	getExportName,
+	getMonthlyTabs,
+	getStatusColor,
+	schema
+} from './const'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ApproveTable from './components/approve-table'
@@ -504,12 +513,17 @@ export default function Index() {
 						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/batch-decrease`)
 							? {
 									type: 'checkbox',
+									selectedRowKeys,
 									onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 										setSelectedRowKeys(selectedRowKeys)
 										setSelectedRows(selectedRows)
 									}
 							  }
-							: undefined
+							: undefined,
+					onQueryChange: () => {
+						setSelectedRowKeys([])
+						setSelectedRows([])
+					}
 				}
 			})
 		}
