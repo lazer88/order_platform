@@ -599,6 +599,9 @@ export default function index() {
 				}}
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
+				clickQueryRoResetBtn={() => {
+					setSelectedRowKeys([])
+				}}
 			/>
 
 			{state.open && (
