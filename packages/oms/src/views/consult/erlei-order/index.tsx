@@ -84,6 +84,8 @@ const Index: React.FC = () => {
 
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
+			setSelectedRowKeys([])
+			setSelectedRows([])
 			form.current?.resetFields()
 			ReactBus.$emit('update-sub-menu')
 			getDataSource({ data: { pagination } })
