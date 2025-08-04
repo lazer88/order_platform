@@ -142,10 +142,12 @@ const RelateCommodity = (props: Props) => {
 	}
 
 	const reset = () => {
+		setSelectedRowKey([])
 		resetState()
 	}
 
 	const submit = (e: state) => {
+		setSelectedRowKey([])
 		setState(prev => ({
 			...prev,
 			...e,
@@ -203,7 +205,11 @@ const RelateCommodity = (props: Props) => {
 					}}
 				></Table>
 			</Modal>
-			<OperateModal {...modalData} onClose={() => setModalData({ visible: false })} priceType={PRICE_TYPE_ENUM.BASIC} />
+			<OperateModal
+				{...modalData}
+				onClose={() => setModalData({ visible: false })}
+				priceType={PRICE_TYPE_ENUM.BASIC}
+			/>
 		</>
 	)
 }

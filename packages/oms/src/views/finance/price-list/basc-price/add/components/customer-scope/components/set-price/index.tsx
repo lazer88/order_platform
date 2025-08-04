@@ -134,6 +134,7 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 	})
 
 	const submit = useMemoizedFn((e: ISearchState) => {
+		setSelectedRowKey([])
 		setStateData(prev => ({
 			...prev,
 			...e,
@@ -143,6 +144,7 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 	})
 
 	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		resetStateData()
 	})
 

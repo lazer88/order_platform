@@ -201,7 +201,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -245,6 +247,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

@@ -132,6 +132,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 
 	//  重置列表表单
 	const reset = () => {
+		setSelectedRowKey([])
 		resetHeaderState()
 	}
 

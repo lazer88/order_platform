@@ -136,11 +136,15 @@ const ChooseCustomer: FC<Props> = props => {
 
 	//  重置列表表单
 	const reset = () => {
+		setSelectedRowKey([])
+		setSelectedData([])
 		resetHeaderState()
 	}
 
 	//  提交列表表单
 	const submit = (e: IHeaderState) => {
+		setSelectedRowKey([])
+		setSelectedData([])
 		setHeaderState(prev => ({
 			...prev,
 			...e,

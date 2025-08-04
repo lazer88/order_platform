@@ -443,11 +443,15 @@ const ChooseCommodity = (props: Props) => {
 
 	//  重置
 	const reset = () => {
+		setSelectedRowKey([])
+		setSelectedRowKeyChild([])
 		resetHeadState()
 	}
 
 	//  提交
 	const submit = (e: state) => {
+		setSelectedRowKey([])
+		setSelectedRowKeyChild([])
 		setHeadState(prev => ({
 			...prev,
 			...e,

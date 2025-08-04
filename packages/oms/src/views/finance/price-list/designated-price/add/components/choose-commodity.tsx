@@ -146,8 +146,7 @@ const ChooseCommodity = (props: Props) => {
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
 				maxTagCount: 'responsive',
-				displayRender: (label: string[]) => label.join('/'),
-				
+				displayRender: (label: string[]) => label.join('/')
 			}
 		},
 		brand: {
@@ -403,11 +402,15 @@ const ChooseCommodity = (props: Props) => {
 
 	//  重置
 	const reset = () => {
+		setSelectedRowKey([])
+		setSelectedData([])
 		resetHeadState()
 	}
 
 	//  提交
 	const submit = (e: state) => {
+		setSelectedRowKey([])
+		setSelectedData([])
 		setHeadState(prev => ({
 			...prev,
 			...e,
