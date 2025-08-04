@@ -89,7 +89,8 @@ const ReferModal = ({
 		if (params.type1 != '2') {
 			res = await getTechList({
 				...omit(params, ['type1', 'codeLike', 'referenceModelLike', 'applicationModelLike', 'consultTypeList']),
-				consultType: 1,
+                consultType: 1,
+                opptyProjectId: oppoId,
 				technologyCodeAllLike: params.codeLike,
 				referenceModelAllLike: params.referenceModelLike,
 				applicationModelAllLike: params.applicationModelLike
@@ -97,7 +98,8 @@ const ReferModal = ({
 		} else {
 			res = await getDeliveryList({
 				...omit(params, ['type1']),
-				consultTypeList: [3, 4]
+                consultTypeList: [3, 4],
+                opptyProjectId: oppoId
 			})
 		}
 		const { code, data } = res

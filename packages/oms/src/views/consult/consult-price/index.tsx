@@ -200,6 +200,9 @@ export default () => {
                             }
                         }
                         : undefined,
+                    onQueryChange:() => {
+                        setSelectedRowKeys([])
+                    }
                 }
             })
         }

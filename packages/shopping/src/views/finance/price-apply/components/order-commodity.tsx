@@ -178,10 +178,10 @@ export default (props: props) => {
 						<div>{record.displayName}</div>
 						<div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
 						<div>{tit}</div>
-                    </div>} color="#fff" styles={{
-                        root:{ minWidth: '300px', maxWidth: '450px' },
-                        body: { color: '#333' }
-                    }}>
+					</div>} color="#fff" styles={{
+						root: { minWidth: '300px', maxWidth: '450px' },
+						body: { color: '#333' }
+					}}>
 					{record.displayName?.length > 12 ? `${record.displayName.slice(0, 12)}...` : record.displayName}
 				</Tooltip> : '--'
 			}
@@ -199,6 +199,13 @@ export default (props: props) => {
 	const getTitleBarTwo = () => (
 		<TitleBar style={{ margin: '0' }} label={<span style={{ fontWeight: 'bold' }}>选择订单</span>} />
 	)
+	const cleanSelectKey = (key: number) => {
+		if (key === 1) {
+			setCommoditySelectedRowKey([])
+		} else {
+			setSelectedRowKey([])
+		}
+	}
 	const FormFooter = useMemoizedFn(() => (
 		<div style={{ width: '100%' }}>
 			<Space
@@ -212,6 +219,7 @@ export default (props: props) => {
 					type="primary"
 					ghost
 					onClick={() => {
+						cleanSelectKey(current)
 						if (current === 0) {
 							orderRef.current?.setValues({
 								orderCode: undefined,
@@ -235,6 +243,7 @@ export default (props: props) => {
 				<Button
 					type="primary"
 					onClick={() => {
+						cleanSelectKey(current)
 						if (current === 0) {
 							const param = orderRef.current?.getValues()
 							getPageByCondition({

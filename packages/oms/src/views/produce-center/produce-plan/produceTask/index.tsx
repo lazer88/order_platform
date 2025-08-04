@@ -57,6 +57,8 @@ export default function index(props: Props) {
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
 			form.current?.resetFields()
+			setSelectedRowKeys([])
+			setSelectedRows([])
 			ReactBus.$emit('update-sub-menu', {
 				tabKey: HistoryState?.tabKey,
 				pagination,

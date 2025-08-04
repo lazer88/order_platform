@@ -356,7 +356,7 @@ export default (props: props) => {
 	// 查询
 	const submit = useMemoizedFn((e: { [key: string]: string }) => {
 		let list: Item[] = []
-
+		setSelectedRowKey([])
 		if (!e.code && !e.model) {
 			setQuerySelect({ showQuery: false, rowList: [] })
 		} else {
@@ -370,6 +370,7 @@ export default (props: props) => {
 	})
 
 	const resetParams = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		headFormRef.current?.current.resetFields()
 		setQuerySelect({ showQuery: false, rowList: [] })
 	})

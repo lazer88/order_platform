@@ -270,9 +270,12 @@ export default function Index() {
 				dependencies={dependencies}
 				rowKey={'id'}
 				scroll={{ x: 1600 }}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={getColumns()}
 				onRequest={onRequest}
+				onQueryChange={() => {
+					setState({ selectedRowKeys: [] })
+				}}
 			/>
 			{showModal && (
 				<UploadModal

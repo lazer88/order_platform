@@ -54,6 +54,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		actions: defaultActions,
 		className,
 		setHistory,
+		onQueryChange,
 		...rest
 	} = props
 	const [state, setState] = useAsyncState<Partial<State>>({ loading: false })
@@ -94,12 +95,14 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 
 	const onReset = useMemoizedFn(async () => {
 		form?.current?.resetFields?.()
-		const actions = await actionsFormRef?.current?.validateFields()
-		form?.current?.validateFields?.().then(values => {
+		try {
+			const values = await form?.current?.validateFields()
+			const actions = await actionsFormRef?.current?.validateFields()
 			const params = { ...values, ...actions, ...pagination }
 			setHistory?.({ formData: {}, pagination, params })
+			onQueryChange?.(params)
 			onRequest(params)
-		})
+		} catch {}
 	})
 
 	const onSearch = useMemoizedFn(async () => {
@@ -109,6 +112,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 			const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
 			const params = { ...values, ...actions, ...searchpagination }
 			setHistory?.({ pagination: searchpagination, params })
+			onQueryChange?.(params)
 			onRequest(params)
 		} catch {}
 	})
@@ -185,6 +189,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	const onActionsChange = useMemoizedFn((actions: object) => {
 		const params = { ...history?.params, ...actions }
 		setHistory?.({ actions, params })
+		onQueryChange?.(params)
 		onRequest(params)
 	})
 
