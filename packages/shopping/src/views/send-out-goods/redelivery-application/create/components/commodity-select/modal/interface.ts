@@ -13,6 +13,7 @@ interface State {
 	fromRenderStatus: boolean
 	dataSource: Partial<Columns>[]
 	selectedRowKeys: React.Key[]
+	selectedRows: Partial<Columns>[]
 }
 
 interface Columns {
