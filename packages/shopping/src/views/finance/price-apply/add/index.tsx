@@ -1416,9 +1416,10 @@ export default () => {
 												specialApproval: val.specialApproval ? true : false,
 												specialApprovalFile: val.specialApproval
 													? {
-														name: val.fileVO[0]?.name ?? '',
-														ossUrl: val.fileVO[0]?.src ?? '',
-														type: isImage(val.fileVO[0]?.name ?? '')
+														...val.fileVO?.[0],
+														name: val.fileVO?.[0]?.name ?? '',
+														ossUrl: val.fileVO?.[0]?.src ?? '',
+														type: isImage(val.fileVO?.[0]?.name ?? '')
 															? 1
 															: 2
 													}
