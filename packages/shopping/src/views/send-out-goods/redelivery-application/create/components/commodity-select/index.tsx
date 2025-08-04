@@ -15,8 +15,6 @@ import { COMPONENT_STATUS } from '../../config'
 import Table from '@/components/table-config'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	console.log(props);
-
 	const { id = '', dependent = {} } = props
 	const { state: History } = useLocation() as Locations
 	const [state, setState] = useSetState<Partial<State>>({})
@@ -54,15 +52,21 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.id, props.value, props.dependent])
 
 	const onUpdate = (data?: Partial<Columns>[]) => {
-		const list = data?.map(item => {
-			const { id = '', deliveryPlanItemStatus, initCanApplyQty } = item
-			const { currentApplyQty } = props.value?.find(cur => cur.id === id) ?? {}
-			return {
-				...item,
-				currentApplyQty: [81, 83].includes(deliveryPlanItemStatus ?? 0) ? initCanApplyQty : currentApplyQty
+		// 原数据更新
+		const records = props.value?.map(item => {
+			if (data?.some(cur => cur.id === item.id)) {
+				const { deliveryPlanItemStatus, initCanApplyQty } = data?.find(cur => cur.id === item.id) ?? {}
+				return {
+					...item,
+					deliveryPlanItemStatus,
+					initCanApplyQty
+				}
 			}
+			return item
 		})
-		props.onChange?.(list)
+		// 新增过滤已经存在的数据
+		const list = data?.filter(item => !records?.some(cur => cur.id === item.id))
+		props.onChange?.([...(records ?? []), ...(list ?? [])])
 		setState({ open: false })
 	}
 

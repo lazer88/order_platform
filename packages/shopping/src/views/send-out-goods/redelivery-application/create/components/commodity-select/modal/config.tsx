@@ -121,7 +121,6 @@ const columns: ColumnsType<Partial<Columns>> = [
 		title: '销售单号',
 		dataIndex: 'erpOrderCodes',
 		render: (value: string[], record) => {
-			console.log(record)
 			return (
 				<Template open={!!value?.length} fillers={'--'}>
 					{value?.map((item, index) => {
