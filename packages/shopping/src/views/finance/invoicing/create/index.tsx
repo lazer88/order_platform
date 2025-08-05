@@ -86,6 +86,13 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 	const checkLegitimacy = (commodityList: Partial<Columns>[], invoiceInfo: any) => {
 		const { invoiceType, registrationAddress } = invoiceInfo
 		return new Promise<void>((resolve, reject) => {
+			const ADDRESS_MAX_MAP: Record<string, number[]> = {
+				33: [1, 2, 3, 4],
+				110: [1, 2, 3, 4]
+			}
+			const ADDRESS_MAX_LENGTH = Object.keys(ADDRESS_MAX_MAP).find(key =>
+				ADDRESS_MAX_MAP[key].includes(invoiceType)
+			)
 			const maxl: Record<string, number[]> = {
 				100: [3, 4],
 				2000: [1, 2, 3, 4]
@@ -97,8 +104,9 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 				return _.round(n + price, 2)
 			}, 0)
 			// 注册地址长度
-			if ([1, 2, 3, 4].includes(invoiceType) && registrationAddress?.details?.length > 33) {
-				message.error('注册地址长度不能超过33个字符')
+			if (registrationAddress?.details?.length > Number(ADDRESS_MAX_LENGTH)) {
+				const msg = `《${dict.finance_invoice_type?.[invoiceType]}》 注册地址长度不能超过${ADDRESS_MAX_LENGTH}个字符`
+				message.error(msg)
 			}
 			// 商品行大于开票类型允许的最大行数
 			else if (commodityList.length > Number(key)) {
