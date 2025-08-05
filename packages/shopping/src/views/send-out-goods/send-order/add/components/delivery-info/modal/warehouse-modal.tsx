@@ -69,6 +69,7 @@ const WareHouseModal = (props: Props) => {
 				dataSource={tableData.data}
 				loading={tableData.loading}
 				rowKey="id"
+				scroll={{ y: 500 }}
 				rowSelection={{ type: 'radio', ...rowSelection }}
 				pagination={false}
 			></Table>

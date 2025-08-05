@@ -1,4 +1,16 @@
-import { Button, Cascader, Form, Input, Modal, Select, Space, Switch, Table, Typography, message } from '@shared/deps/antd'
+import {
+	Button,
+	Cascader,
+	Form,
+	Input,
+	Modal,
+	Select,
+	Space,
+	Switch,
+	Table,
+	Typography,
+	message
+} from '@shared/deps/antd'
 import { TypeDeliveryType, ISelfReceiveTable } from '../interface'
 import { BthName, columnsConfig } from '../config'
 import { useEffect, useState } from '@shared/deps/react'
@@ -363,6 +375,7 @@ const SelfReceiveModal = (props: Props) => {
 	const columns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (text: string, record: ISelfReceiveTable, index: number) => <>{index + 1}</>
 		},
 		...(deliveryType !== '1'
@@ -594,6 +607,7 @@ const SelfReceiveModal = (props: Props) => {
 								cell: EditableCell
 							}
 						}}
+						scroll={{ y: 500 }}
 						pagination={false}
 						rowSelection={{ type: 'radio', ...rowSelection }}
 					></Table>
