@@ -97,8 +97,8 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 				return _.round(n + price, 2)
 			}, 0)
 			// 注册地址长度
-			if (registrationAddress?.details?.length > 34) {
-				message.error('注册地址长度不能超过34个字符')
+			if ([1, 2, 3, 4].includes(invoiceType) && registrationAddress?.details?.length > 33) {
+				message.error('注册地址长度不能超过33个字符')
 			}
 			// 商品行大于开票类型允许的最大行数
 			else if (commodityList.length > Number(key)) {
