@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import { Modal, Button, Table, Space, Popover } from '@shared/deps/antd'
-import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import OperateModal from '../../components/operate-modal'
@@ -10,7 +10,6 @@ import store from '@/store'
 import { FilterByName, getDictInfo, showStringByLength } from '@/utils'
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
 import { ModalTypeEnum } from '../../modal-type.enum'
-import { useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import { ColumnsType } from '@shared/deps/antd'
 import OverLine from '@/components/overLine'
@@ -36,6 +35,8 @@ type state = {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const ChooseCommodity = (props: Props) => {
 	const {
 		visible,
@@ -51,7 +52,7 @@ const ChooseCommodity = (props: Props) => {
 	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
 	const [selectedData, setSelectedData] = useState<IBasicCommodityItem[]>([])
-	const [headState, setHeadState, resetHeadState] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState<{ size: number; page: number }>(defaultPage)
 	const formRef = useRef<any>(null)
 	const productRef = useRef<FormInstance>(null)
 	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; loading: boolean; total: number }>({
@@ -64,7 +65,6 @@ const ChooseCommodity = (props: Props) => {
 		operateType: '',
 		id: 0
 	})
-	const { state, pathname } = useLocation()
 	const [cateOptions, setCateOptions] = useState([]) //  类目数据
 	const [productOptions, setProductOptions] = useState<{ label: string; value: number }[]>([]) //  产品线数据
 	const columns = [
@@ -119,27 +119,17 @@ const ChooseCommodity = (props: Props) => {
 	]
 
 	useEffect(() => {
-		getListData()
-	}, [headState])
-
-	useEffect(() => {
 		if (visible) {
 			getProductLine()
 			//  初始化产品线默认值和商品类目数据
 			if (selectedProductLine) {
 				productRef.current?.setValues({ productLineValue: selectedProductLine })
 				getCateData(selectedProductLine)
-				setHeadState((state: state) => ({
-					...state
-				}))
+				const formData = formRef.current?.current?.getValues()
+				getListData({ ...formData, ...pagination })
 			}
 		}
 	}, [visible])
-
-	//  初始化产品线数据
-	// useMount(() => {
-	// 	getProductLine()
-	// })
 
 	const schemaProduct: Schema = {
 		type: 'object',
@@ -212,7 +202,7 @@ const ChooseCommodity = (props: Props) => {
 	}
 
 	//  获取商品类目数据
-	const getCateData = async (value: number) => {
+	const getCateData = useMemoizedFn(async (value: number) => {
 		const res = await getProductLineAuthorizationCategoryTree(value)
 		formRef.current?.current?.setSchemaByPath('categoryIdList', {
 			props: {
@@ -220,10 +210,10 @@ const ChooseCommodity = (props: Props) => {
 			}
 		})
 		setCateOptions(res.data)
-	}
+	})
 
 	//  获取产品线
-	const getProductLine = async () => {
+	const getProductLine = useMemoizedFn(async () => {
 		let options: { label: string; value: number }[] = []
 		if (user.currentOrgId) {
 			if (user.currentOrgId === user.rootOrgId) {
@@ -248,44 +238,34 @@ const ChooseCommodity = (props: Props) => {
 				productLineValue: options[0].value
 			})
 			getCateData(options[0].value)
-			setHeadState((state: state) => ({
-				...state
-			}))
+			const formData = formRef.current?.current?.getValues()
+			getListData({ ...formData, ...pagination })
 		}
-		// const oldSchema = productRef.current?.getSchemaByPath('productLineValue')
-		// productRef.current?.setSchemaByPath('productLineValue', {
-		// 	...oldSchema,
-		// 	props: {
-		// 		...oldSchema.props,
-		// 		options: options
-		// 	}
-		// })
-	}
+	})
 
 	//  获取商品数据
-	const getListData = () => {
-		if (!productRef.current?.getValues().productLineValue) return
-		productRef.current?.validateFields().then((values: any) => {
-			setTableData({ loading: true })
-			const ids = headState.categoryIdList?.map((item: number[]) => {
-				return item[item.length - 1]
-			})
-			const params = {
-				productLineValue: values.productLineValue,
-				...headState,
-				usageScenario: PRICE_TYPE_ENUM.BASIC, //  基准价
-				categoryIdList: ids,
-				businessClassification: businessClassification === 2 ? 2 : 1
-			}
-			getCommodityList(params)
-				.then((res: any) => {
-					setTableData({ data: res.data.records, total: res.data.total, loading: false })
-				})
-				.catch(() => {
-					setTableData({ loading: false })
-				})
+	const getListData = useMemoizedFn((obj?: state, product?: number) => {
+		const productLineValue = product ?? productRef.current?.getValues().productLineValue
+		const { categoryIdList } = obj ?? {}
+		const ids = categoryIdList?.map((item: number[]) => {
+			return item[item.length - 1]
 		})
-	}
+		const params = {
+			productLineValue,
+			...obj,
+			usageScenario: PRICE_TYPE_ENUM.BASIC, //  基准价
+			categoryIdList: ids,
+			businessClassification: businessClassification === 2 ? 2 : 1
+		}
+		setTableData({ loading: true })
+		getCommodityList(params)
+			.then((res: any) => {
+				setTableData({ data: res.data.records, total: res.data.total, loading: false })
+			})
+			.catch(() => {
+				setTableData({ loading: false })
+			})
+	})
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
@@ -385,7 +365,7 @@ const ChooseCommodity = (props: Props) => {
 		</div>
 	)
 
-	const onOk = () => {
+	const onOk = useMemoizedFn(() => {
 		const productLine = productRef.current?.getValues().productLineValue
 		//  产品线不同，覆盖商品
 		if (selectedProductLine && productLine !== selectedProductLine) {
@@ -400,10 +380,10 @@ const ChooseCommodity = (props: Props) => {
 		} else {
 			chooseData()
 		}
-	}
+	})
 
 	//  确定选择商品
-	const chooseData = () => {
+	const chooseData = useMemoizedFn(() => {
 		let processData: IBasicCommodityItem[] = []
 		//  判断是否选择生产用编码进行维护商品，若选择则进行数据处理
 		selectedData.forEach((i: IBasicCommodityItem) => {
@@ -426,10 +406,10 @@ const ChooseCommodity = (props: Props) => {
 		const productLine = productRef.current?.getValues().productLineValue
 		onConfirm(processData, productLine)
 		closeModal()
-	}
+	})
 
 	//  关闭弹窗
-	const closeModal = () => {
+	const closeModal = useMemoizedFn(() => {
 		formRef.current?.current?.resetFields()
 		productRef.current?.resetFields()
 		setSelectedRowKey([])
@@ -439,46 +419,38 @@ const ChooseCommodity = (props: Props) => {
 		setTableData({ data: [] })
 		reset()
 		onClose()
-	}
+	})
 
 	//  重置
-	const reset = () => {
-		resetHeadState()
-	}
+	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		setSelectedRowKeyChild([])
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getListData(defaultPage)
+	})
 
 	//  提交
-	const submit = (e: state) => {
-		setHeadState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: state) => {
+		setSelectedRowKey([])
+		setSelectedRowKeyChild([])
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
+	})
 
-	const sizeChangeHandle = (page: number, size: number) => {
-		setHeadState((state: state) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setHeadState((state: state) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
+	})
 
 	const watch = {
 		productLineValue: (value: number) => {
 			if (value) {
 				setSelectedData([])
 				setSelectedRowKey([])
-				setHeadState((state: state) => ({
-					...state
-				}))
+				const formData = formRef.current?.current?.getValues()
+				getListData({ ...formData, ...pagination }, value)
 				getCateData(value)
 			}
 		}
@@ -598,13 +570,12 @@ const ChooseCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: headState.size,
-						current: headState.page,
+						pageSize: pagination.size,
+						current: pagination.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
-						onShowSizeChange: sizeChangeHandle,
-						onChange: pageChangeHandler
+						onChange: onPaginationChange
 					}}
 				></Table>
 			</Modal>
