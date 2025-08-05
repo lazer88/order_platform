@@ -1,8 +1,8 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from '../header-info'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useMemo, useState } from '@shared/deps/react'
-import { useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { Button, Table, Typography } from '@shared/deps/antd'
 import {
 	getAuthorizationCategoryTree,
@@ -26,13 +26,13 @@ interface Props {
 	priceId: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const BasicPrice: React.FC<Props> = props => {
 	const { priceId } = props
 	const [cateOptions, setCateOptions] = useState([])
-	const [headerState, setHeaderState, resetHeaderState] = useResetState<IHeaderState>({ size: 10, page: 1 })
-	const [customerHeaderState, setCustomerHeaderState, resetCustomerHeaderState] = useResetState<ICustomerSearchState>(
-		{}
-	)
+	const [pagination, setPagination] = useState(defaultPage)
+	const commodityRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: []; loading: boolean; total: number }>({
 		data: [],
 		loading: false,
@@ -106,17 +106,18 @@ const BasicPrice: React.FC<Props> = props => {
 	})
 
 	useEffect(() => {
-		getListData()
-	}, [headerState])
+		getListData({ ...pagination })
+	}, [])
 
-	const getListData = useMemoizedFn(() => {
+	const getListData = useMemoizedFn((values?: IHeaderState) => {
 		if (priceId) {
+			const { categoryIdList } = values ?? {}
 			const ids: number[] =
-				headerState.categoryIdList?.map((item: number[]) => {
+				categoryIdList?.map((item: number[]) => {
 					return item[item.length - 1]
 				}) || []
 			const params = {
-				...headerState,
+				...values,
 				categoryIdList: ids,
 				priceId: priceId,
 				type: 1
@@ -131,55 +132,38 @@ const BasicPrice: React.FC<Props> = props => {
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetHeaderState()
+		setPagination(defaultPage)
+		getListData(defaultPage)
 	})
 
 	const resetCustomer = useMemoizedFn(() => {
-		resetCustomerHeaderState()
+		onFilterCustomerData()
 	})
 
 	const submit = useMemoizedFn((e: IHeaderState) => {
-		setHeaderState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
 	})
 
 	const submitCustomer = useMemoizedFn((e: ICustomerSearchState) => {
-		setCustomerHeaderState(prev => ({
-			...prev,
-			...e
-		}))
+		onFilterCustomerData(e)
 	})
 
-	const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page,
-			size
-		}))
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = commodityRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
 	})
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page
-		}))
-	}
 
 	//  接口返回全量数据，前端进行筛选查询
-	useEffect(() => {
+	const onFilterCustomerData = useMemoizedFn((values?: ICustomerSearchState) => {
+		const { channelOutletsName } = values ?? {}
 		let filterData = customerTableData.allData
-		if (customerHeaderState.channelOutletsName) {
-			filterData = filterData.filter(
-				(i: ICustomerScopeData) =>
-					i.channelOutletsName.indexOf(customerHeaderState.channelOutletsName || '') > -1
-			)
-		}
+		filterData = filterData.filter(
+			(i: ICustomerScopeData) => i.channelOutletsName.indexOf(channelOutletsName || '') > -1
+		)
 		setCustomerTableData({ data: filterData })
-	}, [customerHeaderState])
+	})
 
 	return (
 		<>
@@ -218,7 +202,12 @@ const BasicPrice: React.FC<Props> = props => {
 				}
 			/>
 			{cateOptions && cateOptions.length > 0 && (
-				<HeaderForm schema={getSchema(cateOptions)} submit={(e: IHeaderState) => submit(e)} reset={reset} />
+				<HeaderForm
+					schema={getSchema(cateOptions)}
+					submit={(e: IHeaderState) => submit(e)}
+					reset={reset}
+					ref={commodityRef}
+				/>
 			)}
 			<Table
 				columns={getColumns(headInfo)}
@@ -228,13 +217,12 @@ const BasicPrice: React.FC<Props> = props => {
 				pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: headerState.size,
-					current: headerState.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],
-					onShowSizeChange: sizeChangeHandle,
-					onChange: pageChangeHandler
+					onChange: onPaginationChange
 				}}
 			></Table>
 			{headInfo?.businessClassification === 2 && (
