@@ -90,7 +90,6 @@ const Index: React.FC<FCP> = props => {
 						}
 						return {
 							...item,
-							releaseQty: 100,
 							unit: item.commodityUnit,
 							currentInvoiceQuantity:
 								releaseQty <= commodityQty
