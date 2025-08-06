@@ -84,20 +84,18 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 	})
 
 	const checkLegitimacy = (commodityList: Partial<Columns>[], invoiceInfo: any) => {
-		const { invoiceType, registrationAddress } = invoiceInfo
+		const { type, registrationAddress } = invoiceInfo
 		return new Promise<void>((resolve, reject) => {
 			const ADDRESS_MAX_MAP: Record<string, number[]> = {
 				33: [1, 2, 3, 4],
-				110: [1, 2, 3, 4]
+				110: [5, 6]
 			}
-			const ADDRESS_MAX_LENGTH = Object.keys(ADDRESS_MAX_MAP).find(key =>
-				ADDRESS_MAX_MAP[key].includes(invoiceType)
-			)
+			const ADDRESS_MAX_LENGTH = Object.keys(ADDRESS_MAX_MAP).find(key => ADDRESS_MAX_MAP[key].includes(type))
 			const maxl: Record<string, number[]> = {
 				100: [3, 4],
 				2000: [1, 2, 3, 4]
 			}
-			const key = Object.keys(maxl).find(key => maxl[key].includes(invoiceType))
+			const key = Object.keys(maxl).find(key => maxl[key].includes(type))
 			// 开票总价
 			const priceTotal = commodityList.reduce((n, item) => {
 				const price = _.round((item.commodityPrice ?? 0) * (item.currentInvoiceQuantity ?? 0), 2)
@@ -105,12 +103,12 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 			}, 0)
 			// 注册地址长度
 			if (registrationAddress?.details?.length > Number(ADDRESS_MAX_LENGTH)) {
-				const msg = `《${dict.finance_invoice_type?.[invoiceType]}》 注册地址长度不能超过${ADDRESS_MAX_LENGTH}个字符`
+				const msg = `《${dict.finance_invoice_type?.[type]}》 注册地址长度不能超过${ADDRESS_MAX_LENGTH}个字符`
 				message.error(msg)
 			}
 			// 商品行大于开票类型允许的最大行数
 			else if (commodityList.length > Number(key)) {
-				const msg = `当前开票商品已超 《${dict.finance_invoice_type?.[invoiceType]}》 商品行上限`
+				const msg = `当前开票商品已超 《${dict.finance_invoice_type?.[type]}》 商品行上限`
 				setState({ fail: { open: true, msg } })
 			}
 			// 开票总价大于开票类型允许的最大金额
