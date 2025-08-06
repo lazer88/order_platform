@@ -95,7 +95,7 @@ const Index: React.FC<FCP> = props => {
 								releaseQty <= commodityQty
 									? releaseQty - appliedInvoicesQty
 									: releaseQty > commodityQty
-									? commodityQty - releaseQty
+									? commodityQty - appliedInvoicesQty
 									: 0
 						}
 					})
