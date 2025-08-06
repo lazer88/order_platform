@@ -2,7 +2,7 @@ import { Button, Form, Space, Table, Typography } from '@shared/deps/antd'
 import { WidgetProps } from '@shared/deps/form-render'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
-import { useResetState, useSetState } from '@shared/deps/ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import ChooseCustomer from '../../components/choose-customer'
 import OperateModal from '../../../components/operate-modal'
 import { IConfirmModalData } from '../../../interface'
@@ -21,7 +21,7 @@ const CustomerRange = (props: Props) => {
 	const { value } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [pagination, setPagination] = useState<{ size: number; page: number }>({ size: 10, page: 1 })
-	const [customerDrawer, setCusotmerDrawer] = useState(false)
+	const [customerDrawer, setCustomerDrawer] = useState(false)
 	const [modalData, setModalData] = useSetState<IConfirmModalData>({
 		visible: false,
 		operateType: '',
@@ -92,7 +92,7 @@ const CustomerRange = (props: Props) => {
 						}}
 					>
 						<Space>
-							<Button type="primary" onClick={() => setCusotmerDrawer(true)}>
+							<Button type="primary" onClick={() => setCustomerDrawer(true)}>
 								选择客户
 							</Button>
 							{selectedRowKey.length > 0 && (
@@ -149,7 +149,7 @@ const CustomerRange = (props: Props) => {
 				open={customerDrawer}
 				type="add"
 				selectedIds={value?.map((i: { id: number }) => i.id)}
-				onClose={() => setCusotmerDrawer(false)}
+				onClose={() => setCustomerDrawer(false)}
 				onConfirm={confirmCustomer}
 			/>
 			<OperateModal

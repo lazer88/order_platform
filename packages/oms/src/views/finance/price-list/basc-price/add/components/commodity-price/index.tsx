@@ -2,8 +2,8 @@ import HeaderForm from '@/components/header-form'
 import { Button, Form, message, Space, Table } from '@shared/deps/antd'
 import { getCommodityPriceColumns, getSelectSchema } from './config'
 import { ISearchState } from './interface'
-import { useEffect, useImperativeHandle, useMemo, useState } from '@shared/deps/react'
-import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { IBasicCommodityItem } from '../../../interface'
 import { IConfirmModalData } from '@/views/finance/price-list/interface'
 import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
@@ -22,13 +22,17 @@ interface IProps {
 	businessClassification: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttributes<unknown>> = React.forwardRef(
 	(props: IProps, ref) => {
 		const { cateOptions, productLine = 0, businessClassification } = props
 		const [chooseVisible, setChooseVisible] = useState<boolean>(false)
-		const [stateData, setStateData, resetStateData] = useResetState<ISearchState>({ size: 10, page: 1 })
+		const formRef = useRef<any>(null)
+		const [pagination, setPagination] = useState(defaultPage)
 		const reset = useMemoizedFn(() => {
-			resetStateData()
+			setPagination(defaultPage)
+			getSelectedData(defaultPage)
 		})
 		const { state } = useLocation()
 		const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
@@ -49,11 +53,6 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		const form = Form.useFormInstance()
 
 		const [selectedProdect, setSelectedProdect] = useState(0)
-
-		//  分页获取数据
-		useEffect(() => {
-			getSelectedData()
-		}, [stateData])
 
 		//  初始化获取数据
 		useEffect(() => {
@@ -98,18 +97,12 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 
 		//  编辑初始化数据从接口拿
 		const getData = useMemoizedFn(() => {
-			const ids: number[] =
-				stateData.categoryIdList?.map((item: number[]) => {
-					return item[item.length - 1]
-				}) || []
 			const params = {
-				...stateData,
-				categoryIdList: ids,
 				priceId: state?.id,
 				type: PRICE_TYPE_ENUM.BASIC
 			}
 			//  编辑页面拿到数据后，需要前端分页，所以要拿到所有数据
-			getRelationList({ ...params, size: -1 }).then((res1: any) => {
+			getRelationList({ ...params, size: -1, page: 1 }).then((res1: any) => {
 				if (res1.code == '00000') {
 					const processData = res1.data.records.map((i: IBasicCommodityItem) => {
 						return { ...i, key: `${i.id}+${i.productionCodeId}`, commodityId: i.id }
@@ -124,21 +117,22 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		})
 
 		//  新建和编辑的分页需前端手动筛选
-		const getSelectedData = useMemoizedFn(() => {
+		const getSelectedData = useMemoizedFn((values?: ISearchState) => {
 			let filterData = form.getFieldsValue().commodityPrice ?? []
-			if (stateData.categoryIdList && stateData.categoryIdList?.length > 0) {
-				const filterIds = stateData.categoryIdList.map(i => {
+			const { categoryIdList, code, model } = values ?? {}
+			if (categoryIdList && categoryIdList?.length > 0) {
+				const filterIds = categoryIdList.map(i => {
 					return i[i.length - 1]
 				})
 				filterData = filterData.filter((i: IBasicCommodityItem) => filterIds.includes(i.categoryId))
 			}
-			if (stateData.code) {
-				filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(stateData.code || '') > -1)
+			if (code) {
+				filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(code || '') > -1)
 			}
-			if (stateData.model) {
-				filterData = filterData.filter((i: IBasicCommodityItem) => i.model.indexOf(stateData.model || '') > -1)
+			if (model) {
+				filterData = filterData.filter((i: IBasicCommodityItem) => i.model.indexOf(model || '') > -1)
 			}
-			setTableData({ data: filterData, total: filterData.length })
+			setTableData({ data: filterData, total: filterData?.length })
 		})
 
 		useImperativeHandle(ref, () => {
@@ -146,12 +140,8 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		})
 
 		const submit = useMemoizedFn((e: ISearchState) => {
-			setStateData(prev => ({
-				...prev,
-				...e,
-				page: 1,
-				size: 10
-			}))
+			setPagination(defaultPage)
+			getSelectedData({ ...e })
 		})
 
 		//  打开批量删除弹窗
@@ -232,19 +222,10 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 			form.setFieldsValue({ commodityPrice: newData })
 		})
 
-		const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
-			setStateData((state: ISearchState) => ({
-				...state,
-				page,
-				size
-			}))
-		})
-
-		const pageChangeHandler = useMemoizedFn((page: number, pageSize: number) => {
-			setStateData((state: ISearchState) => ({
-				...state,
-				page
-			}))
+		const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+			const formData = formRef.current?.current?.getValues()
+			setPagination({ size, page })
+			getSelectedData({ ...formData, size, page })
 		})
 
 		//  删除
@@ -276,10 +257,10 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 
 		const columns = useMemo(() => {
 			return getCommodityPriceColumns(businessClassification, deleteCommodity, {
-				page: stateData.page,
-				size: stateData.size
+				page: pagination.page,
+				size: pagination.size
 			})
-		}, [businessClassification, deleteCommodity, stateData.page, stateData.size])
+		}, [businessClassification, deleteCommodity, pagination.page, pagination.size])
 
 		return (
 			<>
@@ -287,6 +268,7 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 				{cateOptions && cateOptions.length > 0 && (
 					<div style={{ marginBottom: '16px' }}>
 						<HeaderForm
+							ref={formRef}
 							schema={getSelectSchema(cateOptions)}
 							submit={(e: ISearchState) => submit(e)}
 							reset={reset}
@@ -336,13 +318,12 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 								pagination={{
 									showQuickJumper: true,
 									showSizeChanger: true,
-									pageSize: stateData.size,
-									current: stateData.page,
+									pageSize: pagination.size,
+									current: pagination.page,
 									total: tableData.total,
 									showTotal: () => `共 ${tableData.total} 条记录`,
 									pageSizeOptions: [10, 20, 30, 50, 100],
-									onShowSizeChange: sizeChangeHandle,
-									onChange: pageChangeHandler
+									onChange: onPaginationChange
 								}}
 							></Table>
 						)

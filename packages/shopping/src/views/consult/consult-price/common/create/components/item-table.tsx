@@ -167,16 +167,16 @@ export default ({
 									return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>
 								}}
 							</Form.Item> */}
-							<ReferModal
-								oppoId={oppoId}
-								visible={showModal}
-								dict={dict}
-								onClose={close}
-								onSubmit={(e: any) => handleReferItems(e, add)}
-								fieldsData={fieldsData}
-								disabledIds={fieldsData?.filter(i => i.sourceType > 2)}
-								onCover={(e: any) => cover(e, add)}
-							/>
+                            {showModal && <ReferModal
+                                oppoId={oppoId}
+                                visible={showModal}
+                                dict={dict}
+                                onClose={close}
+                                onSubmit={(e: any) => handleReferItems(e, add)}
+                                fieldsData={fieldsData}
+                                disabledIds={fieldsData?.filter(i => i.sourceType > 2)}
+                                onCover={(e: any) => cover(e, add)}
+                            />}
 							{nonModal?.open && (
 								<NonStandModal
 									open={nonModal.open}
