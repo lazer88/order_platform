@@ -90,6 +90,7 @@ const Index: React.FC<FCP> = props => {
 						}
 						return {
 							...item,
+							releaseQty: 100,
 							unit: item.commodityUnit,
 							currentInvoiceQuantity:
 								releaseQty <= commodityQty
@@ -123,17 +124,14 @@ const Index: React.FC<FCP> = props => {
 				const { releaseQty = 0, commodityQty = 0, appliedInvoicesQty = 0 } = record
 				return {
 					disabled:
-						releaseQty <= commodityQty
-							? releaseQty - appliedInvoicesQty <= 0
-							: releaseQty > commodityQty
-							? commodityQty - releaseQty <= 0
-							: false ||
-							  selectedRows?.some(
-									item =>
-										item?.customerName !== record.customerName ||
-										item.supplier !== record.supplier ||
-										item.productLine !== record.productLine
-							  )
+						appliedInvoicesQty === releaseQty ||
+						commodityQty === appliedInvoicesQty ||
+						selectedRows?.some(
+							item =>
+								item?.customerName !== record.customerName ||
+								item.supplier !== record.supplier ||
+								item.productLine !== record.productLine
+						)
 				}
 			},
 			onChange(selectedRowKeys, selectedRows) {
