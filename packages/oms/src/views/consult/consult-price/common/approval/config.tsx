@@ -109,6 +109,7 @@ export const approveConsultColumn = (params: any) => {
         },
         {
             title: '生产用编码',
+            width: 200,
             dataIndex: 'commodityProductionCode',
             render: (_: string, record: any, index: number) => (
                 tabName == 'device'?
