@@ -3,6 +3,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import SelectInput from './components/product-type'
 import Template from '@/components/template'
+import AsyncButton from '@shared/src/components/async-button'
 import SearchCode from '../approval/components/search-code'
 import dayjs from '@shared/deps/dayjs'
 import { Decimal } from "@shared/deps"
@@ -509,8 +510,8 @@ export const approveConsultColumn = (params: any) => {
 						{editableFieldTags?.includes('applyPricing') &&
 							!record.hasPricingFlag &&
 							uneditableFieldTags?.includes('materialDetailList') && (
-								<Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
-							)}
+                            <AsyncButton type='link' onClick={async () => { await applyPrice() }}>申请核价</AsyncButton>
+						)} 
 					</Space>
 				)
 			}

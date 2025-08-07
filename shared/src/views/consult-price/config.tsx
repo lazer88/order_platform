@@ -1,3 +1,4 @@
+import AsyncButton from "@shared/src/components/async-button"
 import OverLine from "../../components/overLine"
 import { Form, Input, InputNumber, Space, Typography } from "antd"
 import dayjs from "dayjs"
@@ -126,7 +127,7 @@ export const uncodedMaterialColumn = [
                             {editableFieldTags?.includes('applyPricing') &&
                                 record.wbmPricingRecordFlag && !editable &&
                                 (
-                                    <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
+                                    <AsyncButton type='link' onClick={async () => { await applyPrice() }}>申请核价</AsyncButton>
                                 )}  
                         </Space>
                     )
