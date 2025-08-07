@@ -4,6 +4,7 @@ import dayjs from '@shared/deps/dayjs'
 import { debounce } from '@shared/deps/lodash'
 import Template from "@/components/template"
 import { Decimal } from "@shared/deps"
+import AsyncButton from '@shared/src/components/async-button'
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,
@@ -76,7 +77,7 @@ export const approveConsultColumn = (params: any) => {
                         {editableFieldTags?.includes('applyPricing') &&
                             !record.hasPricingFlag &&
                             uneditableFieldTags?.includes('materialDetailList') && (
-                                <Typography.Link onClick={debounce(applyPrice, 800)}>申请核价</Typography.Link>
+                                <AsyncButton type='link' onClick={async () => { await applyPrice() }}>申请核价</AsyncButton>
                             )}
                     </Space>
                 ) : (
