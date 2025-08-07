@@ -1,7 +1,7 @@
 import { Button, Drawer, Table } from '@shared/deps/antd'
-import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CloseOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useResetState, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
 import { columns, getSearchSchema } from './config'
 import { IViewCustomerData, IViewSearchState } from '../../interface'
@@ -19,6 +19,8 @@ interface IProps {
 	getConfigData: (params: any) => Promise<IResponseData<any>>
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 	const {
 		open,
@@ -32,11 +34,8 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 		channelOutletsId
 	} = props
 	const [versionOptions, setVersionOptions] = useState<{ label: string; value: string }[]>([])
-	const [stateData, setStateData, resetStateData] = useResetState<IViewSearchState>({
-		size: 10,
-		page: 1,
-		version: versionOptions?.length > 0 && hasVersion ? versionOptions[0].value : undefined
-	})
+	const [pagination, setPagination] = useState(defaultPage)
+	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{
 		data: IViewCustomerData[]
 		loading: boolean
@@ -51,16 +50,14 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 	const [cateOptions, setCateOptions] = useState([])
 
 	const submit = useMemoizedFn((e: IViewSearchState) => {
-		setStateData(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setPagination(defaultPage)
+		getData({ ...e, ...defaultPage })
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetStateData()
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getData(defaultPage)
 	})
 
 	useEffect(() => {
@@ -69,7 +66,7 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 				//  页面：查看详情-客户范围
 				getVersionOptions()
 			} else {
-				getData()
+				getData(defaultPage)
 			}
 			getCateData()
 		}
@@ -86,31 +83,29 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 				}
 			})
 			setVersionOptions(handleData)
-			setStateData({ ...stateData, version: handleData?.length > 0 ? handleData[0].value : void 0 })
+			const formData = formRef.current?.current?.getValues()
+			getData({ ...formData, ...defaultPage, version: handleData?.length > 0 ? handleData[0].value : void 0 })
 		})
 	})
-
-	useUpdateEffect(() => {
-		getData()
-	}, [stateData])
 
 	const getCateData = async () => {
 		const res = await getAuthorizationCategoryTree()
 		setCateOptions(res.data)
 	}
 
-	const getData = useMemoizedFn(() => {
+	const getData = useMemoizedFn((values?: IViewSearchState) => {
 		if (open) {
-			setTableData({ loading: true })
-			const ids = stateData.categoryIdList?.map((item: number[]) => {
+			const { categoryIdList } = values ?? {}
+			const ids = categoryIdList?.map((item: number[]) => {
 				return item[item.length - 1]
 			})
 			const params = {
-				...stateData,
+				...values,
 				...(priceId ? { priceId, applicationScopeId } : {}), //  客户范围，提交审批页要传priceId和applicationScopeId
 				...(adjustDetailId ? { id: adjustDetailId, channelOutletsId } : {}), //  查看详情-调整记录，调整单审批页要传adjustDetailId和channelOutletsId
 				categoryIdList: ids
 			}
+			setTableData({ loading: true })
 			getConfigData(params)
 				.then(({ data }) => {
 					const { records, total } = data
@@ -126,19 +121,10 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 		return getSearchSchema(cateOptions, versionOptions, hasVersion)
 	}, [hasVersion, versionOptions, cateOptions])
 
-	const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
-		setStateData((state: IViewSearchState) => ({
-			...state,
-			page,
-			size
-		}))
-	})
-
-	const pageChangeHandler = useMemoizedFn((page: number, pageSize: number) => {
-		setStateData((state: IViewSearchState) => ({
-			...state,
-			page
-		}))
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getData({ ...formData, size, page })
 	})
 
 	return (
@@ -198,13 +184,12 @@ const CustomerViewPrice: FC<IProps> = (props: IProps) => {
 				pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: stateData.size,
-					current: stateData.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],
-					onShowSizeChange: sizeChangeHandle,
-					onChange: pageChangeHandler
+					onChange: onPaginationChange
 				}}
 			></Table>
 		</Drawer>

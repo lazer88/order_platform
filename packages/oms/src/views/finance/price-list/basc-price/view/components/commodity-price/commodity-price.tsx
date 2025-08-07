@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Form, Table } from '@shared/deps/antd'
-import { useMemoizedFn, useResetState, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
 import { getListCommodityPriceRelationVersions, getRelationList } from '@/api/finance/price-list'
 import { useLocation } from 'react-router-dom'
 import { IBasicCommodityItem } from '../../../interface'
 import { PRICE_TYPE_ENUM } from '../../../../config'
-import { FormInstance } from '@shared/deps/form-render'
 
 interface Props {
 	cateOptions: any
@@ -22,10 +21,13 @@ type state = {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const CommodityPrice = (props: Props) => {
 	const { cateOptions, businessClassification } = props
 	const [form] = Form.useForm()
-	const [stateData, setStateData, resetStateData] = useResetState<state>({ size: 10, page: 1 })
+	const formRef = useRef<any>(null)
+	const [pagination, setPagination] = useState(defaultPage)
 	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; total: number; loading: boolean }>({
 		data: [],
 		total: 0,
@@ -120,10 +122,6 @@ const CommodityPrice = (props: Props) => {
 			: [])
 	]
 
-	useUpdateEffect(() => {
-		getData()
-	}, [stateData])
-
 	useEffect(() => {
 		if (state?.id) getVersionOptions()
 	}, [state?.id])
@@ -139,23 +137,25 @@ const CommodityPrice = (props: Props) => {
 				}
 			})
 			setVersionOptions(handleData)
-			setStateData({ ...stateData, version: handleData?.length > 0 ? handleData[0].value : void 0 })
+			const formData = formRef.current?.current?.getValues()
+			getData({ ...formData, ...defaultPage, version: handleData?.length > 0 ? handleData[0].value : void 0 })
 		})
 	})
 
-	const getData = () => {
+	const getData = (values?: state) => {
 		if (state?.id) {
-			setTableData({ loading: true })
+			const { categoryIdList } = values ?? {}
 			const ids: number[] =
-				stateData.categoryIdList?.map((item: number[]) => {
+				categoryIdList?.map((item: number[]) => {
 					return item[item.length - 1]
 				}) || []
 			const params = {
-				...stateData,
+				...values,
 				categoryIdList: ids,
 				priceId: state?.id,
 				type: PRICE_TYPE_ENUM.BASIC
 			}
+			setTableData({ loading: true })
 			getRelationList(params)
 				.then((res: any) => {
 					if (res.code == '00000') {
@@ -168,38 +168,28 @@ const CommodityPrice = (props: Props) => {
 		}
 	}
 
-	const reset = () => {
-		resetStateData()
-	}
+	const reset = useMemoizedFn(() => {
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getData(defaultPage)
+	})
 
-	const submit = (e: state) => {
-		setStateData(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: state) => {
+		setPagination(defaultPage)
+		getData({ ...e, ...defaultPage })
+	})
 
-	const sizeChangeHandle = (page: number, size: number) => {
-		setStateData((state: state) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setStateData((state: state) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getData({ ...formData, size, page })
+	})
 
 	return (
 		<>
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm
+					ref={formRef}
 					schema={selectSchema}
 					submit={(e: state) => submit(e)}
 					reset={reset}
@@ -217,13 +207,12 @@ const CommodityPrice = (props: Props) => {
 					pagination={{
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: stateData.size,
-						current: stateData.page,
+						pageSize: pagination.size,
+						current: pagination.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
-						onShowSizeChange: sizeChangeHandle,
-						onChange: pageChangeHandler
+						onChange: onPaginationChange
 					}}
 				></Table>
 			</Form>

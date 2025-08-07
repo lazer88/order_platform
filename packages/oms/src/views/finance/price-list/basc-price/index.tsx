@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { Schema } from '@/components/form-render'
 import { Typography, Button, Table, message, Space, Switch, Popover, Dropdown } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import AdjustPrice from './components/adjust-price/adjust-price'
 import OperateModal from '../components/operate-modal'
@@ -201,7 +201,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -245,6 +247,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

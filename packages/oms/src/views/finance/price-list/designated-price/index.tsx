@@ -175,6 +175,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<OperateModal
