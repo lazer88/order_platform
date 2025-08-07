@@ -342,11 +342,12 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 						: form.getFieldValue(TYPE)
 				return (
 					<>
-						<div style={{ width: '100%' }}>
+						<div style={{ width: '1200px' }}>
 							<Table
 								rowKey={(record: ExpandedDataType) =>
 									`${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
 								}
+                                scroll={{y: 400}} 
 								columns={columns({ remove: remove })}
 								dataSource={fieldsData}
 								pagination={false}
