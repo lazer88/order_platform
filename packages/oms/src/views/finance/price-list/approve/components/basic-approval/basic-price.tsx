@@ -186,52 +186,58 @@ const BasicPrice: React.FC<Props> = props => {
 					dataSource={customerTableData.data}
 					columns={getCustomerColumns(setViewPrice)}
 					pagination={false}
+					scroll={{ y: 400 }}
 					loading={customerTableData.loading}
 				></Table>
 			</div>
-			<TitleBar
-				label={
-					<div>
-						<span style={{ marginRight: 8 }}>商品价格</span>
-						<ExportBtn
-							priceId={priceId}
-							priceType={PRICE_TYPE_ENUM.BASIC}
-							permission="/finance/price-list/basc-price/export"
-						/>
-					</div>
-				}
-			/>
-			{cateOptions && cateOptions.length > 0 && (
-				<HeaderForm
-					schema={getSchema(cateOptions)}
-					submit={(e: IHeaderState) => submit(e)}
-					reset={reset}
-					ref={commodityRef}
+			<div style={{ marginBottom: 64 }}>
+				<TitleBar
+					label={
+						<div>
+							<span style={{ marginRight: 8 }}>商品价格</span>
+							<ExportBtn
+								priceId={priceId}
+								priceType={PRICE_TYPE_ENUM.BASIC}
+								permission="/finance/price-list/basc-price/export"
+							/>
+						</div>
+					}
 				/>
-			)}
-			<Table
-				columns={getColumns(headInfo)}
-				dataSource={tableData.data}
-				loading={tableData.loading}
-				rowKey="relationId"
-				pagination={{
-					showQuickJumper: true,
-					showSizeChanger: true,
-					pageSize: pagination.size,
-					current: pagination.page,
-					total: tableData.total,
-					showTotal: () => `共 ${tableData.total} 条记录`,
-					pageSizeOptions: [10, 20, 30, 50, 100],
-					onChange: onPaginationChange
-				}}
-			></Table>
-			{headInfo?.businessClassification === 2 && (
+				{cateOptions && cateOptions.length > 0 && (
+					<HeaderForm
+						schema={getSchema(cateOptions)}
+						submit={(e: IHeaderState) => submit(e)}
+						reset={reset}
+						ref={commodityRef}
+					/>
+				)}
 				<Table
-					columns={getCoefficientColumns(PROVINCE_DATA, setViewPriceModal)}
-					dataSource={coefficientTableData.data}
-					pagination={false}
-					loading={coefficientTableData.loading}
+					columns={getColumns(headInfo)}
+					dataSource={tableData.data}
+					loading={tableData.loading}
+					rowKey="relationId"
+					pagination={{
+						showQuickJumper: true,
+						showSizeChanger: true,
+						pageSize: pagination.size,
+						current: pagination.page,
+						total: tableData.total,
+						showTotal: () => `共 ${tableData.total} 条记录`,
+						pageSizeOptions: [10, 20, 30, 50, 100],
+						onChange: onPaginationChange
+					}}
 				></Table>
+			</div>
+			{headInfo?.businessClassification === 2 && (
+				<>
+					<TitleBar label="收货地价格系数" />
+					<Table
+						columns={getCoefficientColumns(PROVINCE_DATA, setViewPriceModal)}
+						dataSource={coefficientTableData.data}
+						pagination={false}
+						loading={coefficientTableData.loading}
+					></Table>
+				</>
 			)}
 			<ViewPriceDetail {...viewPriceModal} onClose={() => setViewPriceModal({ open: false })} />
 			<CustomerViewPrice
