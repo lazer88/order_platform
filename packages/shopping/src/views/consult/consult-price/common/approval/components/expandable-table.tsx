@@ -367,6 +367,7 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 								rowKey={(record: ExpandedDataType) =>
 									`${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
 								}
+                                scroll={{y: 400}} 
 								columns={columns({ remove: remove })}
 								dataSource={fieldsData}
 								pagination={false}
