@@ -169,7 +169,13 @@ export const properties: SchemaBase['properties'] = {
 			allowClear: true,
 			options: dict?.map?.consult_technology_status ?? []
 		}
-	}
+	},
+	projectNameLike: {
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		type: 'string',
+		max: 255
+	},
 }
 
 // 搜索表单
