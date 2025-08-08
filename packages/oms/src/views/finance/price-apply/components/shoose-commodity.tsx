@@ -66,6 +66,7 @@ export default (props: props) => {
 		visible: false,
 		operateType: '',
 		commodityId: 0,
+		loading: false,
 		failData: {
 			title: '编辑保存失败',
 			msg: '此价格申请单已不存在',
@@ -172,6 +173,7 @@ export default (props: props) => {
 	})
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
+		setModalData({ loading: true })
 		const rowList: Item[] = []
 		const formRowList: Record<string, Item> = {}
 		const errorList: Item[] = []
@@ -213,7 +215,7 @@ export default (props: props) => {
 				failList: errorList
 			})
 		}
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '',loading: false })
 	})
 
 	const changeValues = useMemoizedFn((name: string, values: string, records: any, other: Record<string, string>) => {

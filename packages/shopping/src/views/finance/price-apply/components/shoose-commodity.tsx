@@ -78,6 +78,7 @@ export default (props: props) => {
 		visible: false,
 		operateType: '',
 		commodityId: 0,
+		loading: false,
 		type: '',
 		failData: {
 			title: '编辑保存失败',
@@ -105,6 +106,7 @@ export default (props: props) => {
 	}
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
+		setModalData({loading: true})
 		const rowList: PAItem[] = []
 		const formRowList: Record<string, PAItem> = {}
 		const errorList: PAItem[] = []
@@ -133,6 +135,7 @@ export default (props: props) => {
 			setModalData({
 				visible: true,
 				operateType: ModalTypeEnum.RESULT,
+				loading: false,
 				failData: {
 					title: '批量操作结果',
 					Successes: selectedRowKey?.length - errorList.length,
@@ -151,7 +154,7 @@ export default (props: props) => {
 				}
 			})
 		} else {
-			setModalData({ visible: false, operateType: '' })
+			setModalData({ visible: false, operateType: '',loading: false })
 		}
 	})
 
@@ -187,12 +190,13 @@ export default (props: props) => {
 
 	// 弹窗组件
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 	// 操作列Id
 	const [operateRowId, setOperateRowId] = useState<React.Key[]>([])
 	// 删除
-	const delSelect = useMemoizedFn(() => {
+	const delSelect = useMemoizedFn(async () => {
+		setModalData({ loading: true })
 		let list = rowSelect?.filter((i: { key: string }) => !operateRowId.includes(i.key))
 		form?.resetFields(operateRowId)
 		setRowSelect(_.cloneDeep(list))
@@ -258,6 +262,7 @@ export default (props: props) => {
 		setModalData({
 			num,
 			visible: true,
+			loading: false,
 			operateType: ModalTypeEnum.NEW_BATCH_DEL,
 			failData: {
 				title

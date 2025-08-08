@@ -72,6 +72,7 @@ export default () => {
 		showQuery: false,
 		rowList: []
 	})
+	const [loading, setLoading] = useState(false)
 	const itemsTabs = useMemoizedFn(() => {
 		const list = [
 			{
@@ -229,7 +230,9 @@ export default () => {
 					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>取消</Button>
 					<Button
 						type="primary"
+						loading={loading}
 						onClick={() => {
+							setLoading(true)
 							if (!valInput.validityDuration) {
 								message.error('请填写价格有效期')
 							} else {
@@ -270,6 +273,8 @@ export default () => {
 											fnSun()
 										}).catch((err) => {
 											fnErr(err)
+										}).finally(() => {
+											setLoading(false)
 										})
 									}
 									if (HistoryState?.type === 'editEstimatedPrice') {
@@ -277,13 +282,15 @@ export default () => {
 											fnSun()
 										}).catch((err) => {
 											fnErr(err)
+										}).finally(() => {
+											setLoading(false)
 										})
 									}
 								}).catch((val) => {
 									message.error('请填写价格清单')
+									setLoading(false)
 								})
 							}
-
 						}}
 					>
 						提交
