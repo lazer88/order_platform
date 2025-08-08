@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from '@shared/deps/react'
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Modal, Button, Space, Input, Table, Radio, Select, Form } from '@shared/deps/antd'
 import modules from './upload-modal.module.scss'
 import { cx } from '@shared/deps'
@@ -40,6 +40,8 @@ const UploadModal = (props: props) => {
 		failData: { title: '', msg: '', warningMsg: '' }
 	})
 
+	const [loading, setLoading] = useState(false)
+
 	const tabColumnsResult = [
 		{
 			title: '价格单号',
@@ -76,11 +78,13 @@ const UploadModal = (props: props) => {
 	})
 
 	const onSubmit = useMemoizedFn(() => {
+		setLoading(true)
 		const idList: number[] = []
 		const priceApplicationInfoList: any = []
 		let isOk = true
 		if (!valueInputTextArea.value) {
 			setValueInputTextArea({ value: valueInputTextArea.value, error: '请输入申请原因' })
+			setLoading(false)
 			return
 		}
 		setTableData(tableData?.map((i) => {
@@ -107,6 +111,7 @@ const UploadModal = (props: props) => {
 			}
 		}))
 		if (!isOk) {
+			setLoading(false)
 			return
 		}
 		const noContract: { priceApplicationId: number }[] = []
@@ -144,6 +149,7 @@ const UploadModal = (props: props) => {
 					</Table> : <></>
 				}
 			})
+			setLoading(false)
 			onClose()
 		}).catch((err) => {
 			if (err.response?.data?.popupType == 2 || err.popupType == 2) {
@@ -157,15 +163,19 @@ const UploadModal = (props: props) => {
 						msg: err.response?.data?.msg || err?.msg,
 					}
 				})
+				setLoading(false)
 				onClose()
 			}
 		})
 	})
 
-	const footer = <Space>
-		<Button onClick={() => onClose()} ghost type="primary">取消</Button>
-		<Button type="primary" onClick={() => onSubmit()}>批量提交</Button>
-	</Space>
+	const footer = useMemo(() => <Space>
+		<Button onClick={() => {
+			onClose()
+			setLoading(false)
+		}} ghost type="primary">取消</Button>
+		<Button type="primary" loading={loading} onClick={() => onSubmit()}>批量提交</Button>
+	</Space>, [loading])
 
 	const tableCloums = [
 		{
@@ -295,6 +305,8 @@ const UploadModal = (props: props) => {
 				})
 			})
 		} else {
+			setValueInputTextArea({ value: '', error: '' })
+			setTableData([])
 			setRecordParams({ idList: [], priceList: {} })
 		}
 	}, [visible])
@@ -308,6 +320,7 @@ const UploadModal = (props: props) => {
 				width={tableData?.length > 0 ? 850 : 500}
 				onCancel={() => {
 					// reset()
+					setLoading(false)
 					onClose()
 				}}
 				footer={footer}
@@ -380,7 +393,12 @@ const UploadModal = (props: props) => {
 			</Modal>
 			{
 				modalData.visible &&
-				<OperateModal {...modalData} onClose={() => { setModalData({ visible: false }) }} />
+				<OperateModal
+					{...modalData}
+					onClose={() => {
+						setModalData({ visible: false })
+						setLoading(false)
+					}} />
 			}
 		</>
 	)
