@@ -63,7 +63,7 @@ const Index: React.FC<FCP> = props => {
 	const [initDates, setInitDates] = useState<[number, number] | undefined>(void 0)
 	const [dates, setDates] = useState<RangeValue>(null)
 	const [firstOpen, setFirstOpen] = useState<'start' | 'end' | undefined>()
-    
+
 	const disabledDate: DatePickerProps['disabledDate'] = (current: Dayjs, { from }) => {
 		let d: any = dates ?? []
 		if (!dates) {

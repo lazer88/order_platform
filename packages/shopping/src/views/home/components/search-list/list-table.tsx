@@ -6,7 +6,7 @@ import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { customCheck } from '@/api/detail'
-import { addCartBesidesCart, addCartMultiBesidesCart } from '@/api/shopping-cart'
+import { addCartBesidesCart, addCartMultiBesidesCart, getCateNum } from '@/api/shopping-cart'
 import { showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
 import NoSrc from '@/assets/images/no-src.svg'
@@ -84,7 +84,6 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		setSelectedRowKeys(newSelectedRowKeys)
 		setTotal()
 	}
-
 	const rowSelection: TableRowSelection<DataType> = {
 		selectedRowKeys,
 		checkStrictly: false,
@@ -137,7 +136,6 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 			}
 		}
 	}
-
 	const addCart = async (item: formItem) => {
 		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1 }))
 		if (err) return
