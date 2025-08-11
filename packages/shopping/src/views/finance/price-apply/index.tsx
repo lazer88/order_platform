@@ -108,6 +108,7 @@ export default () => {
 	})
 
 	const getDel = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		getDelete(modalData.id)
 			.then(res => {
 				onClose()
@@ -116,9 +117,9 @@ export default () => {
 			})
 			.catch(({ code, msg }) => {
 				if (msg) {
-					onClose()
 					setModalData({
 						visible: true,
+						loading: false,
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: {
 							title: '删除失败',
@@ -217,6 +218,7 @@ export default () => {
 	})
 
 	const getRemove = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		abolish(modalData.id)
 			.then(({ data }) => {
 				message.success('取消价格申请单成功')
@@ -584,7 +586,7 @@ export default () => {
 				}
 				columns={getColumns(recordBntFun, dict, tableData.data)}
 				rowSelection={rowSelection}
-				clickQueryRoResetBtn={() => {
+				onQueryChange={() => {
 					setSelectedRow({
 						selectedRowKey: [],
 						selectedRows: []

@@ -141,7 +141,8 @@ const OperateModal = (props: Props) => {
 		if (visible) {
 			openModal(operateType)
 		}
-	}, [modalStatus])
+	}, [modalStatus, loading])
+
 
 	const openModal = useMemoizedFn((type: string) => {
 		const cancleBth = (
@@ -150,7 +151,11 @@ const OperateModal = (props: Props) => {
 			</Button>
 		)
 		const confirmBth = (
-			<Button type="primary" onClick={() => onClose()}>
+			<Button
+				loading={loading}
+				type="primary"
+				onClick={() => onClose()}
+			>
 				确定
 			</Button>
 		)
@@ -165,8 +170,9 @@ const OperateModal = (props: Props) => {
 						{cancleBth}
 						<Button
 							type="primary"
+							loading={loading}
 							onClick={() => {
-								AddProduct && AddProduct()
+								AddProduct?.()
 							}}
 						>
 							覆盖
@@ -188,9 +194,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							style={{ borderColor: 'red', color: 'red' }}
-							onClick={() => {
-								getDisable && getDisable(failData?.type)
+							onClick={async () => {
+								getDisable?.(failData?.type)
 							}}
 						>
 							禁用
@@ -212,9 +219,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							type="primary"
 							onClick={() => {
-								getEnable && getEnable(failData?.type)
+								getEnable?.(failData?.type)
 							}}
 						>
 							启用
@@ -249,9 +257,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							style={{ borderColor: 'red', color: 'red' }}
 							onClick={() => {
-								getCancel && getCancel(failData?.type)
+								getCancel?.(failData?.type)
 							}}
 						>
 							作废
@@ -268,9 +277,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							style={{ borderColor: 'red', color: 'red' }}
 							onClick={() => {
-								delSelect && delSelect()
+								delSelect?.()
 							}}
 						>
 							删除
@@ -288,9 +298,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							style={{ borderColor: 'red', color: 'red' }}
 							onClick={() => {
-								delSelect && delSelect()
+								delSelect?.()
 							}}
 						>
 							批量删除
@@ -308,9 +319,10 @@ const OperateModal = (props: Props) => {
 					<>
 						{cancleBth}
 						<Button
+							loading={loading}
 							type="primary"
 							onClick={() => {
-								submit && submit()
+								submit?.()
 							}}
 						>
 							提交
@@ -466,10 +478,11 @@ const OperateModal = (props: Props) => {
 						{
 							<Button
 								type="primary"
+								loading={loading}
 								onClick={() => {
 									if (['declarationType', 'resourceCategory'].includes(props.type ?? '')) {
 										if (modalStatus.selectValue) {
-											batchDel && batchDel(modalStatus, failData?.title, props.type)
+											batchDel?.(modalStatus, failData?.title, props.type)
 										} else {
 											message.error('请选择填写值')
 										}
@@ -483,7 +496,7 @@ const OperateModal = (props: Props) => {
 												message.error('除数不能为0')
 												return
 											}
-											batchDel && batchDel(modalStatus, failData?.title, props.type)
+											batchDel?.(modalStatus, failData?.title, props.type)
 										} else {
 											message.error('请完成运算公式')
 										}
@@ -539,7 +552,7 @@ const OperateModal = (props: Props) => {
 							loading={loading}
 							type="primary"
 							onClick={() => {
-								submit && submit()
+								submit?.()
 							}}>
 							{failData?.okButtonProps?.value ?? '确定'}
 						</Button> : null}

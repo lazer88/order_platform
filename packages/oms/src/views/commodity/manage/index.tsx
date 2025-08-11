@@ -1134,7 +1134,7 @@ export default () => {
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
                 virtual
-                clickQueryRoResetBtn={() => {
+                onQueryChange={() => {
 					setTableSelectedRowKeys([])
 			        setTableSelectedRows([])
 				}}

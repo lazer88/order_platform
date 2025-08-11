@@ -20,6 +20,7 @@ interface modalDataType {
 	id: number
 	failData?: FailData
 	delOperate?: Function
+	loading?: boolean
 }
 interface TabColumnsProps {
 	state: { type: string },
@@ -190,6 +191,7 @@ export interface ModalData {
 	title?: string
 	data?: any
 	type?: string,
+	loading?: boolean
 }
 export interface detailConfigType {
 	title: string

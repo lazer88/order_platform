@@ -200,7 +200,7 @@ export default () => {
                             }
                         }
                         : undefined,
-                    clickQueryRoResetBtn:() => {
+                    onQueryChange:() => {
                         setSelectedRowKeys([])
                     }
                 }

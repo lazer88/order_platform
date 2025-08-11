@@ -157,7 +157,7 @@ export default (props: props) => {
                                         }
                                     }}></Input>
                                 {changeInput.validityDuration.status == 'error' &&
-                                    <div style={{ position: 'absolute' }} className='ant-form-item-explain-error'>请输入有效期</div>
+                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请输入有效期</div>
                                 }
                             </> : detailState.validityDuration ?? '--'
                         }
@@ -208,7 +208,7 @@ export default (props: props) => {
                                 >
                                 </TreeSelect>
                                 {changeInput.correspondingBusinessDept.status == 'error' &&
-                                    <div style={{ position: 'absolute' }} className='ant-form-item-explain-error'>请选择业务科室</div>
+                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择业务科室</div>
                                 }
                             </> : detailState.correspondingBusinessDeptName ?? '--'
                         }
