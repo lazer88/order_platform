@@ -271,18 +271,27 @@ const SelfReceiveModal = (props: Props) => {
 					idCardNumber: rowFrom.idCardNumber
 			  }
 		// return
+		setTableData({ loading: true })
 		if (['3', '6'].includes(deliveryType)) {
-			editSelf(params).then((res: any) => {
-				message.success('编辑成功')
-				setEditingKey(0)
-				getDataSource()
-			})
+			editSelf(params)
+				.then((res: any) => {
+					message.success('编辑成功')
+					setEditingKey(0)
+					getDataSource()
+				})
+				.finally(() => {
+					setTableData({ loading: false })
+				})
 		} else {
-			editDelivery(params).then((res: any) => {
-				message.success('编辑成功')
-				setEditingKey(0)
-				getDataSource()
-			})
+			editDelivery(params)
+				.then((res: any) => {
+					message.success('编辑成功')
+					setEditingKey(0)
+					getDataSource()
+				})
+				.finally(() => {
+					setTableData({ loading: false })
+				})
 		}
 	}
 

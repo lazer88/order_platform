@@ -17,10 +17,11 @@ interface Props {
 	formRef: any
 	chooseData: any
 	dict: Record<string, any>
+	loading: boolean
 }
 
 const ConfigAccount = (props: Props) => {
-	const { prev, formRef, chooseData, dict } = props
+	const { prev, formRef, chooseData, dict, loading } = props
 	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
 	const [tableData, setTableData] = useSetState<{ data: Item[]; total: 0; loading: boolean }>({
 		data: [],
@@ -169,7 +170,7 @@ const ConfigAccount = (props: Props) => {
 						<Button type="primary" onClick={() => prev()}>
 							上一步
 						</Button>
-						<Button type="primary" htmlType="submit">
+						<Button type="primary" htmlType="submit" loading={loading}>
 							提交
 						</Button>
 					</Space>

@@ -57,6 +57,7 @@ const Index = () => {
 	const [forms] = Form.useForm()
 	const { state } = useLocation()
 	const { user } = store.getState().counter
+	const [loading, setLoading] = useState(false)
 
 	const disabledDate: RangePickerProps['disabledDate'] = current => {
 		return current && current < dayjs().subtract(1, 'days').endOf('day')
@@ -672,6 +673,7 @@ const Index = () => {
 				param.type = 2
 				console.log(param)
 				// return
+				setLoading(true)
 				if (state?.id) {
 					param.commodityPriceRelationDeletedIdList = deletedIdList
 					editPrice({ ...param, id: state?.id })
@@ -706,6 +708,8 @@ const Index = () => {
 									context: res.response.data.msg
 								}
 							})
+						}).finally(() => {
+							setLoading(false)
 						})
 				} else {
 					createPrice(param).then(res => {
@@ -725,6 +729,8 @@ const Index = () => {
 							message.success('新增政策价格表成功')
 							navigate('/admin/finance/price-list', { state: { tab: '2' } })
 						}
+					}).finally(() => {
+						setLoading(false)
 					})
 				}
 			})
@@ -1094,7 +1100,7 @@ const Index = () => {
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={add}>
+					<Button type="primary" onClick={add} loading={loading}>
 						{state?.id ? '保存' : '新增'}
 					</Button>
 				</Space>
