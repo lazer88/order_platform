@@ -333,11 +333,11 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 			label: '商经部说明:',
 			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2,
 			span: 24,
-			render: text => {
-				return (
-					<div style={{ overflowWrap: 'break-word' }}>{text}</div>
-				)
-			}
+			// render: text => {
+			// 	return (
+			// 		<div style={{ overflowWrap: 'break-word' }}>{text}</div>
+			// 	)
+			// }
 		},
 		{
 			value: 'businessFile',

@@ -123,6 +123,13 @@ export default function Index(props: IProps) {
                 technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
             }
         }
+        permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+            Object.values(data).map(v => {
+                if (v[i]) {
+                    v[i].check = false
+                }
+            })
+        })
 
         permissionKey?.uneditableFieldTags?.forEach((i: string) => {
             Object.values(data).map(v => {
@@ -181,7 +188,7 @@ export default function Index(props: IProps) {
 
     // 答复信息数据梳理 编辑
     const setReplyDataEdit = (technologyReply: ITechnologyReply, categoryName: string) => {
-        let endParams = technologyReply
+        let endParams = {productType: undefined, ...technologyReply}
         let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
         if (endParams?.selectionReport) {
             endParams.selectionReport = JSON.parse(endParams.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
@@ -210,10 +217,9 @@ export default function Index(props: IProps) {
                 referenceModelMaterialCode?.length > 1
                     ? referenceModelMaterialCode[1]
                     : referenceModelMaterialCode?.[0]
+        }else{
+            endParams.productType = undefined
         }
-        // else{
-        //     endParams.productType = undefined
-        // }
         return endParams
     }
 
@@ -254,7 +260,6 @@ export default function Index(props: IProps) {
                         setSeriesTree(res?.data)
                         setTechnologyItem(data?.technologyItem)
                         // 商经部信息
-                        // 商经部技术人员核对，取商技部信息
                         let technologyReply = data?.technologyReply
                         let editTechnologyReply = technologyReply
                         setTechnologyReply(setReplyDataCheck(technologyReply))
@@ -274,6 +279,7 @@ export default function Index(props: IProps) {
                             })
                         }
                         consultForm?.current?.setValues(setReplyDataEdit(editTechnologyReply, data?.technologyItem?.categoryName))
+                        // 商经部说明
                         if(technologyReply?.needTechReply === 0 || technologyReply?.needTechReply === 1){
                             isReplyForm?.current?.setValueByPath('needTechReply', technologyReply?.needTechReply)
                         }
@@ -474,6 +480,14 @@ export default function Index(props: IProps) {
                         
                     }
                 }
+                for(let i in checkEditPermission.technologyReplySjbVO){
+                    if(checkEditPermission.technologyReplySjbVO[i].edit === false){
+                        if(endParams.technologyReplySjbDTO){
+                            endParams.technologyReplySjbDTO = undefined
+                        }
+                        
+                    }
+                }
                 let warningList = []
                 for(let i in checkEditPermission.technologyReplyPricingDTOS){
                     if(checkEditPermission.technologyReplyPricingDTOS[i].edit === false){
@@ -605,13 +619,12 @@ export default function Index(props: IProps) {
                         isReplyForm={isReplyForm}
                         techReplyForm={techReplyForm}
                         replyType={1}
-                        // 需要商技部答复，且商技部答复内容为空时禁用 
-                        isAllDisabled={technologyReply?.needTechReply === 1 && !technologyReplySjbVO}             
+                        // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
+                        isAllDisabled={technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                 
                     ></ApplyDom>
-                    {/* 商技部答复内容 可能还要加个判断 销售公司要不要显示 */}
-                    {/* technologyReply?.needTechReply === 1 */}
+                    {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                     {
-                        checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom 
+                        technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom 
                             openType={openType} 
                             technologyReply={technologyReplySjbVO} 
                             checkEditPermission={checkEditPermission} 

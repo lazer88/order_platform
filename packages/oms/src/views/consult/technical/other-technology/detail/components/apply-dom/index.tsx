@@ -13,6 +13,7 @@ interface IProps {
     technologyReply?: {
         technologyReply?: string
         file?: string
+        needTechReply?: number
     }
     // 答复类型 1是商经部 2是商技部
     replyType: 1 | 2
@@ -67,6 +68,15 @@ export default function Index(props: IProps) {
             }
         }
     }
+
+    useEffect(() => {
+        // 不需要商技部答复是否才隐藏，为空和1都要展示
+        if(technologyReply?.needTechReply === 0){
+            setIsShowReply(false)
+        }else{
+            setIsShowReply(true)
+        }
+    }, [technologyReply?.needTechReply])
 
     return <>
         {showType == 'approve' &&

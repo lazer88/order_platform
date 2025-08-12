@@ -4,7 +4,7 @@ import { FormDetail } from "@/views/auth-management/common-components/form-detai
 import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
-import { useMemo, useRef, useState } from "@shared/deps/react"
+import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
 import ProductType from '../product-type'
 import { Form, FormInstance, message, Table } from "@shared/deps/antd"
 import ExpandableTable from "../pricing-dom"
@@ -87,6 +87,15 @@ export default function Index(props: IProps) {
     }
 
     const [isShowReply, setIsShowReply] = useState(true)
+
+    useEffect(() => {
+        // 不需要商技部答复是否才隐藏，为空和1都要展示
+        if(technologyReply?.needTechReply === 0){
+            setIsShowReply(false)
+        }else{
+            setIsShowReply(true)
+        }
+    }, [technologyReply?.needTechReply])
 
     const isReplywatch = {
         needTechReply: async (e: number) => {
