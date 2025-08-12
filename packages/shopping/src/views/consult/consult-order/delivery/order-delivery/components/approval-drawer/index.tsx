@@ -56,7 +56,7 @@ const OrderConsultApprovalDrawer: FC<
 			title="审批"
 			{...props}
 		>
-			<CheckDrawerContent showApprove={false} data={data} />
+			<CheckDrawerContent isApprove={true} data={data} />
 		</ApprovalDrawer>
 	)
 }
