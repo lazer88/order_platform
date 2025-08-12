@@ -63,7 +63,6 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'string',
             title: '商品型号',
             max: 100,
-            min: 5,
             hidden: tabs !== 'price-details',
             widget: 'input',
             placeholder: '请输入商品型号',
@@ -120,6 +119,11 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'array',
             widget: 'dateRange'
         },
+        unusedQty:{
+            title: '未用数量',
+            type: 'string',
+            widget: 'UsedQty',
+        }
     }
     return inputList
 }
@@ -179,9 +183,12 @@ const getColumns = (tabs: string) => {
             },
             {
                 title: '批复单价(元)',
-                width: 120,
+                width: 140,
                 align: 'right',
                 dataIndex: 'approvedUnitPrice',
+                sorter: (a, b) => {
+                    return a.approvedUnitPrice - b.approvedUnitPrice
+                },
                 render: (text: string, record) => isNumber(text) ? `￥${lodashToFixed(text)}` : '--'
             },
             {

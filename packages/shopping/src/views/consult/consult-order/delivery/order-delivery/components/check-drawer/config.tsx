@@ -88,8 +88,9 @@ export const orderDeliveryCheckSecondContent = (props: {
 	isFinish: boolean
 	dict?: any
 	visibleFieldTags?: string[]
+    isApprove: boolean
 }) => {
-	const { data, isFinish, dict } = props
+	const { data, isFinish, dict, isApprove } = props
 	let configList = secondaryConsultFormConfig()
 	if (!data?.isRepeatConsult) {
 		// 是否重复咨询否，去掉表格
@@ -105,6 +106,7 @@ export const orderDeliveryCheckSecondContent = (props: {
 					ellipsisExclude={['file', 'selectionChecklist', 'itemHistoryConsultList']}
 				/>
 			</div>
+			{/* <Template open={isFinish || isApprove}> */}
 			<Template open={isFinish}>
 				<div className="mb-64">
 					<Description
