@@ -28,7 +28,7 @@ interface Iprops {
     otherDrawer: MyDrawerProps
     setOtherDrawer: SetState<MyDrawerProps>
     state: TShowType
-    getPageList: Function
+    getPageList?: Function
 }
 
 // const keys = `consult_order_technology_assign_orgs`

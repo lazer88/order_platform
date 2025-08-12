@@ -18,7 +18,8 @@ export const approveConsultColumn = (params: any) => {
         tips,
         setTips,
         applyPrice,
-        hasPricingFlag
+        hasPricingFlag,
+        showReferModal
     } = params
     return [
         {
@@ -90,7 +91,9 @@ export const approveConsultColumn = (params: any) => {
             title: '引用咨询单',
             width: 180,
             dataIndex: 'consultCode',
-            render: (_: string) => _ || '--'
+            render: (_: string, record: any) => {
+                return record.consultCode ? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId)}> {record.consultCode}</Typography.Link> : '--' 
+            }
         },
         {
             title: '类目',
