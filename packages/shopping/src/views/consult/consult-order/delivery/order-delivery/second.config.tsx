@@ -102,6 +102,10 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 					message: '请输入选型单号'
 				}
 			],
+			formProps: {
+				tooltip:
+					'组空项目按软件选型编号，柜机项目命名前缀“GREE-XX”与软件选型编号相同，后面为:-0EM-2025070101(当天日期及序号)，例GREE-XXOEM-2025070101，格力-区域-OEM-日期、第几个项目'
+			},
 			props: {
 				placeholder: '多个编号用;分隔',
 				maxLength: 200
@@ -109,11 +113,11 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 		},
 		{
 			key: 'nonstandardPointExplain',
-			label: '非标点说明',
+			label: '技术沟通记录',
 			widget: 'textarea',
 			spread: true,
 			props: {
-				placeholder: '请输入非标点说明',
+				placeholder: '请输入技术沟通记录',
 				maxLength: 500,
 				showCount: true,
 				rows: 3
