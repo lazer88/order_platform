@@ -46,13 +46,13 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         // }
         if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
 			return false
-		}
+		}else{
+            return true
+        }
         
         // if (!detailValue?.processInstanceId) {
         //     return false
         // }
-        const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
     }, [detailValue, dict])
 
     useEffect(() => {
@@ -60,6 +60,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             setProjectDetail(data)
         })
     }, [detailValue])
+
+    const whiteTrue = useMemo(() => {
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+    }, [user, dict])
 
     useEffect(() => {
         if (showApprovalTable) {
@@ -69,16 +74,17 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             // detailValue?.processInstanceIdList && getHistoryListPage(detailValue?.processInstanceIdList).then(({ data }) => {
             //     setApprovalList(data)
             // })
+            
             getConsultListPage({
                 processKeyList: [
-                    'consult_technology_inner', 'consult_technology'
+                    'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
                 ],
                 businessId: detailValue?.id
             }).then(({ data }) => {
                 setApprovalList(data)
             })
         }
-    }, [detailValue, showApprovalTable])
+    }, [detailValue, showApprovalTable, whiteTrue])
 
     useEffect(() => {
         getReplyList({ consultTechnologyId: detailValue?.id }).then(({ data }) => {

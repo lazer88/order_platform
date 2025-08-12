@@ -97,13 +97,20 @@ export default function index(props: IProps) {
         // }
         if (!otherDrawer?.processInstanceId && !otherDrawer?.innerProcessInstanceId && !otherDrawer?.processInstanceIdList?.length) {
             return false
+        }else{
+            return true
         }
         // if (!otherDrawer?.processInstanceId) {
         //     return false
         // }
-        const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
+        // const rootOrgId = user.rootOrgId || ''
+        // return dict?.consult_technology_root_org_whitelist_config[rootOrgId] !== undefined
     }, [otherDrawer, dict])
+
+    const whiteTrue = useMemo(() => {
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+    }, [user, dict])
 
     useEffect(() => {
         if (showApprovalTable) {
@@ -117,14 +124,14 @@ export default function index(props: IProps) {
             // })
             getConsultListPage({
                 processKeyList: [
-                    'consult_technology_inner', 'consult_technology'
+                    'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
                 ],
                 businessId: otherDrawer?.id
             }).then(({ data }) => {
                 setApprovalList(data)
             })
         }
-    }, [showApprovalTable, otherDrawer])
+    }, [showApprovalTable, otherDrawer, whiteTrue])
 
     return (
         <DrawerView
