@@ -72,6 +72,8 @@ export interface DataType {
 	estimateDeliveryTime?: number
 	priceApplicationId?: number
 	sceneType?: number
+	extensionApplicationCount?: number
+	extensionId?: number
 }
 export interface Item {
 	estimatedStandardPrice: number

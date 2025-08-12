@@ -42,6 +42,7 @@ interface valInputType {
 	validityDuration: number,
 	correspondingBusinessDept: number,
 	contractOption: number
+	isCompanySpecialApproval: number | undefined
 }
 
 interface modalDataType {

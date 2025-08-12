@@ -56,6 +56,7 @@ interface PAItem {
 	orderLineId?: number
 	initialPurchasePrice?: number
 	policyPrice?: number
+	usedQtys?: number
 }
 export type { PAItem }
 interface FailData {
@@ -131,7 +132,8 @@ export interface DataType {
 	sceneType?: number
 	extensionDescription?: string
 	extensionId?: number
-	extensionApplicationCount?: number
+	extendTimes?: number
+	extensionApplicationStatus?: number
 }
 export interface Item {
 	estimatedStandardPrice: number

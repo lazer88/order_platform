@@ -28,7 +28,7 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { PContextProps } from './interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { AContext } from '@/components/approval'
-import _ from '@shared/deps/lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import ConstModules from '@/views/finance/price-apply/components/const.module.scss'
 import { Item, modalDataType, todoTaskType } from '@/views/finance/price-apply/components/interface'
 import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
@@ -67,7 +67,8 @@ export default (props: Partial<PContextProps>) => {
 	const [valInput, setValInput] = useState({
 		validityDuration: 0,
 		correspondingBusinessDept: 0,
-		contractOption: 0
+		contractOption: 0,
+		isCompanySpecialApproval: undefined,
 	})
 
 	const [todoTask, setTodoTask] = useSetState<todoTaskType>({
@@ -378,6 +379,7 @@ export default (props: Partial<PContextProps>) => {
 			editableFieldTags?.includes('correspondingBusinessDept') ? businessData.correspondingBusinessDeptId = valInput.correspondingBusinessDept : null;
 			editableFieldTags?.includes('validityDuration') ? businessData.validityDuration = valInput.validityDuration : null;
 			[2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1 ? businessData.contractOption = valInput.contractOption : null
+			editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval : null;
 			businessData.priceLists = rowSelect?.map(i => {
 				let priceList: Record<string, string | number> = {};
 				checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -410,6 +412,11 @@ export default (props: Partial<PContextProps>) => {
 				}
 				if (detailState?.nature === 1 && ![2, 5].includes(detailState?.sceneType) && !valInput.correspondingBusinessDept && todoTask?.editableFieldTags?.includes('correspondingBusinessDept')) {
 					message.error('请选择业务科室')
+					setSubmitLoading(false)
+					return
+				}
+				if (detailState?.nature === 1 && !isNumber(valInput.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
+					message.error('请选择是否公司特批')
 					setSubmitLoading(false)
 					return
 				}
