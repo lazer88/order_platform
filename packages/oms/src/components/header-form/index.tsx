@@ -16,11 +16,12 @@ type CompProps = {
 	initialValues?: object
 	watch?: WatchProperties
 	colon?: boolean
+	widgets?: object
 }
 const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	const formRef = useRef<any>(null)
 
-	const { showReset = true, hasDivider = true } = props
+	const { showReset = true, hasDivider = true, widgets } = props
 	const schema = useMemo(
 		() => ({
 			type: 'object',
@@ -45,7 +46,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 		}),
 		[]
 	)
-	const setInitValues =()=>{
+	const setInitValues = () => {
 		props.fields?.map(v => {
 			formRef?.current?.setValues(v)
 		})
@@ -87,7 +88,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 			<FormRender
 				ref={formRef}
 				schema={schema as Schema}
-				widgets={{ searchBtnPage, Range }}
+				widgets={{ ...widgets, searchBtnPage, Range }}
 				watch={props.watch}
 				colon={props.colon}
 				initialValues={props.initialValues}

@@ -432,43 +432,7 @@ export const formInputList = (dict: Record<string, any>, activePane: string) => 
 
 	// inputList[activePane]
 }
-export const formHead = (type?: number) => {
-	const inputList: Schema = {
-		model: {
-			type: 'string',
-			title: '商品型号',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入商品型号',
-			props: {
-				allowClear: true
-			}
-		},
-		code: {
-			type: 'string',
-			title: '商品编码',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入商品编码',
-			props: {
-				allowClear: true
-			}
-		}
-	}
-	const code: Schema = {
-		codes: {
-			type: 'string',
-			title: '使用订单号',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入使用订单号',
-			props: {
-				allowClear: true
-			}
-		}
-	}
-	return type === 1 ? { ...inputList, ...code } : inputList
-}
+
 export const priceApplyTabs: Record<string, string> = {
 	'1': 'prices',
 	'2': 'extension',
@@ -570,6 +534,27 @@ export const getColumns = (typeConf: object, dict: Record<string, any>, data: Da
 				width: '190px',
 				dataIndex: 'priceCode',
 				render: (text: string, record: DataType) => (text ? text : '--')
+			},
+			{
+				title: '延期申请',
+				dataIndex: 'extensionStatus',
+				width: 150,
+				render: (text: number, record: DataType) => (
+					<div>
+						{
+							record.extensionId ?
+								<div>
+									<div style={{ color: getOrderStatusColor(text), fontWeight: 'bold' }}>
+										{dict?.finance_price_application_status[text]}
+									</div>
+									<div style={{ color: '#666666', fontSize: '12px' }}>
+										{`(已申请: ${record.extensionApplicationCount ?? 0}次`}
+									</div>
+								</div> :
+								'--'
+						}
+					</div>
+				)
 			},
 			{
 				title: <>
