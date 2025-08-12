@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar"
-import { Button, Descriptions, Form, Space, message } from '@shared/deps/antd'
-import { DescripItem, IOpptyPermissionKeyRes, consultFormConfig, dict, getShowByValue, pricingColumns, productModelColumns, projectInfo, searchTreeById } from "./config"
+import { Button, Descriptions, Form, Space, Table, message } from '@shared/deps/antd'
+import { DescripItem, IOpptyPermissionKeyRes, consultFormConfig, dict, getShowByValue, pricingColumns, productModelColumns, projectInfo, searchTreeById, warningColumns } from "./config"
 import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { AContext } from '@/views/consult/components/approval'
 import { useLocation } from "react-router-dom"
@@ -13,11 +13,13 @@ import dayjs from '@shared/deps/dayjs'
 import { FormDetail } from "@/views/auth-management/common-components/form-detail"
 import { cloneDeep } from '@shared/deps/lodash'
 import ExpandableTable from "./compoments/pricing-dom"
-import { useMemoizedFn } from '@shared/deps/ahooks'
-import { IConsultTechnology, IProjectDetail, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS, PContextProps } from "./interface"
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { IConsultTechnology, IProductTechnologyParams, IProjectDetail, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS, PContextProps, TechnologyReplyDTO } from "./interface"
 import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 import { debounce, throttle } from '@shared/deps/lodash'
+import ApplyDom from "./compoments/apply-dom"
+import ConfirmModal from "@shared/src/components/confirm-modal"
 
 interface Item {
     key: string;
@@ -45,9 +47,23 @@ export enum REPLY_TYPE {
 }
 
 export default function Index(props: IProps) {
-    const [pricingingform] = Form.useForm()
     const { onUpdateConfig, openType, state } = props
-    const consultForm = useRef<FormInstance>(null)
+    // 商经部
+    const commerceEconomics = {
+        isReplyForm: useRef<FormInstance>(null),
+        consultForm: useRef<FormInstance>(null),
+        techReplyForm: useRef<FormInstance>(null),
+    }
+    const [pricingingform] = Form.useForm()
+    const { isReplyForm, consultForm, techReplyForm } = commerceEconomics
+    // 商技部
+    const commerceTechnical= {
+        commerceIsReplyForm: useRef<FormInstance>(null),
+        commerceConsultForm: useRef<FormInstance>(null),
+        commerceReplyForm: useRef<FormInstance>(null),
+    }
+    const [pricingingSJBform] = Form.useForm()
+    const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm } = commerceTechnical
     const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
     const [projectDetail, setProjectDetail] = useState<IProjectDetail>()
     const [seriesName, setSeriesName] = useState('')
@@ -58,6 +74,11 @@ export default function Index(props: IProps) {
     const [technologyReplyPricingDTOS, setTechnologyReplyPricingDTOS] = useState<{
         pricingReplies: ITechnologyReplyPricingDTOS[]
     }>()
+    // 商技部答复内容
+    const [technologyReplySjbVO, setTechnologyReplySjbVO] = useState<ITechnologyReply>()
+    const [technologyReplyPricingSJBDTOS, setTechnologyReplyPricingSJBDTOS] = useState<{
+        pricingReplies: ITechnologyReplyPricingDTOS[]
+    }>()
     const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
         invisibleFieldTags: [],
         uneditableFieldTags: []
@@ -66,33 +87,15 @@ export default function Index(props: IProps) {
     const [errorText, setErrorText] = useState<string>('')
     const [seriesTree, setSeriesTree] = useState<ISeriesTree[]>()
     const [btnLoading, setBtnLoading] = useState(false)
-    const watch = {
-        referenceModel: (e: {
-            value: number
-            label?: string
-            productionCode?: string
-            commodityCode?: string
-            series: string
-        }) => {
-            // console.log(seriesTree);
-            // console.log(technologyItem);
-
-            if (e.label) {
-                consultForm?.current?.setValues({
-                    referenceModelMaterialCode: e.productionCode || e.commodityCode,
-                    series: e.series
-                })
-            } else {
-                consultForm?.current?.setValues({
-                    referenceModelMaterialCode: '',
-                    series: technologyItem?.categoryName ? technologyItem?.categoryName :seriesTree && searchTreeById({ id: 1, children: seriesTree }, technologyItem?.categoryId)?.name
-                })
-            }
-        },
-        // applicationModel: (e: any) => {
-        //     console.log(e)
-        // }
-    }
+    const [modalData, setModalData] = useSetState({
+        visible: false,
+        title: '审批确认',
+        onCancel: () => setModalData({ visible: false}),
+        description: '审批价格咨询',
+        content: <>以下生产用编码以报废。</>,
+        warningMsg: '请确认，是否继续？',
+        tableContent: <></>
+    })
 
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
@@ -107,11 +110,18 @@ export default function Index(props: IProps) {
                 selectionReport: { check: true, edit: true }, //选型报告/参数表文件
                 instruction: { check: true, edit: true }, // 说明
                 deliveryCycle: { check: true, edit: true, name: 'deliveryCycle' }, // 交货周期日
-                financialQuotation: { check: true, edit: true } //财务报价
+                financialQuotation: { check: true, edit: true }, //财务报价
+                // 商经部答复
+                businessInstruction: { check: true, edit: true },   // 商经部说明
+                needTechReply: { check: true, edit: true },  // 是否需要商技部说明
+                businessFile: { check: true, edit: true },   // 商经部文件
             },
             technologyReplyPricingDTOS: {
-                technologyReplyPricingDTOS: { check: true, edit: true } //核价物料信息
+                technologyReplyPricingDTOS: { check: true, edit: true }, //核价物料信息
             },
+            technologyReplySjbVO: {
+                technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
+            }
         }
 
         permissionKey?.uneditableFieldTags?.forEach((i: string) => {
@@ -155,22 +165,83 @@ export default function Index(props: IProps) {
 
     }, [permissionKey, taskKey, technologyReply, openType])
 
+    // 答复信息数据梳理 查看
+    const setReplyDataCheck = (technologyReply: ITechnologyReply) => {
+        let endParams = technologyReply
+        let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
+        if (endParams !== null) {
+            // technologyReply.projectType = dict?.oppty_project_type?.[technologyReply.projectType]
+            endParams.referenceModelMaterialCode =
+                referenceModelMaterialCode?.length > 1
+                    ? referenceModelMaterialCode[1]
+                    : referenceModelMaterialCode?.[0]
+        }
+        return endParams
+    }
+
+    // 答复信息数据梳理 编辑
+    const setReplyDataEdit = (technologyReply: ITechnologyReply, categoryName: string) => {
+        let endParams = technologyReply
+        let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
+        if (endParams?.selectionReport) {
+            endParams.selectionReport = JSON.parse(endParams.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
+                src: v.fileUrl,
+                name: v.fileName
+            }))
+            endParams.selectionReport?.length === 0 ? endParams.selectionReport = undefined : endParams.selectionReport
+        }
+        
+        if (endParams?.productType) {
+            // 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
+            endParams.productType = (endParams.productType && endParams.productType !== 0 )? String(endParams.productType) : undefined
+            // editTechnologyReply.series = editTechnologyReply?.referenceModelCommodityId ? editTechnologyReply.series : searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name
+            endParams.series = endParams?.referenceModelCommodityId ? endParams.series : categoryName
+            endParams.referenceModel = {
+                series: endParams?.series,
+                category: endParams?.categoryId,
+                commodityModel: endParams?.referenceModel,
+                commodityId: endParams?.referenceModelCommodityId,
+                commodityCode: referenceModelMaterialCode?.[0],
+                productionCode: referenceModelMaterialCode?.[1],
+                label: endParams?.referenceModelCommodityId ? `${endParams?.series ? endParams?.series + '/' : ''}${endParams?.referenceModel ? endParams?.referenceModel + '/' : ''
+                    }${endParams?.referenceModelMaterialCode}` : endParams?.referenceModel
+            }
+            endParams.referenceModelMaterialCode =
+                referenceModelMaterialCode?.length > 1
+                    ? referenceModelMaterialCode[1]
+                    : referenceModelMaterialCode?.[0]
+        }
+        // else{
+        //     endParams.productType = undefined
+        // }
+        return endParams
+    }
+
     useEffect(() => {
         if (state?.id) {
             toggle?.()
             onAsyncInit?.()
                 .then(res => {
-                    // console.log( 'resssssssssss',res);
+                    console.log( 'resssssssssss',res);
                     if (res?.taskKey) {
                         setTaskKey(res?.taskKey)
                     }
+                    const taskName = res?.taskName
                     // getOrderApproveDetail(state?.id)
                     const checkMethod = async (id: number | string) => {
                         const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : await checkTechnologicalConsult(id)
                         return endData
                     }
                     checkMethod(state?.id).then(async ({ data }) => {
-                        pricingingform.setFieldsValue({
+                        isReplyForm?.current?.setValueByPath('needTechReply', 1)
+                        pricingingform?.setFieldsValue({
+                            materialDetailList: [
+                                {
+                                    type: '3',
+                                }
+                            ]
+                        })
+                        pricingingSJBform?.setFieldsValue({
                             materialDetailList: [
                                 {
                                     type: '3',
@@ -182,52 +253,58 @@ export default function Index(props: IProps) {
                         const res = await getCommodityCategoryTree()
                         setSeriesTree(res?.data)
                         setTechnologyItem(data?.technologyItem)
+                        // 商经部信息
+                        // 商经部技术人员核对，取商技部信息
                         let technologyReply = data?.technologyReply
-                        let editTechnologyReply = cloneDeep(technologyReply)
-                        let referenceModelMaterialCode = editTechnologyReply?.referenceModelMaterialCode?.split('/')
-                        if (technologyReply !== null) {
-                            technologyReply.projectType = dict?.oppty_project_type?.[technologyReply.projectType]
-                            technologyReply.referenceModelMaterialCode =
-                                referenceModelMaterialCode?.length > 1
-                                    ? referenceModelMaterialCode[1]
-                                    : referenceModelMaterialCode?.[0]
-                        }
-                        setTechnologyReply(technologyReply)
+                        let editTechnologyReply = technologyReply
+                        setTechnologyReply(setReplyDataCheck(technologyReply))
+                        // 商经部技术人员核对，取商技部信息
                         setTechnologyReplyPricingDTOS({
                             pricingReplies: data?.technologyReplyPricingDTOS
+                            // pricingReplies: cloneDeep(taskName === "商经部技术人员核对" ? data?.technologyReplyPricingSjbVOList : data?.technologyReplyPricingDTOS)
                         })
                         if (data?.technologyReplyPricingDTOS) {
                             pricingingform?.setFieldsValue({
-                                materialDetailList: data?.technologyReplyPricingDTOS
+                                materialDetailList: data?.technologyReplyPricingDTOS?.map((item: { type: number | string }) => {
+                                    return {
+                                        ...item,
+                                        type: String(item.type)
+                                    }
+                                })
                             })
                         }
-                        if (editTechnologyReply?.selectionReport) {
-                            editTechnologyReply.selectionReport = JSON.parse(editTechnologyReply.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
-                                src: v.fileUrl,
-                                name: v.fileName
-                            }))
+                        consultForm?.current?.setValues(setReplyDataEdit(editTechnologyReply, data?.technologyItem?.categoryName))
+                        if(technologyReply?.needTechReply === 0 || technologyReply?.needTechReply === 1){
+                            isReplyForm?.current?.setValueByPath('needTechReply', technologyReply?.needTechReply)
                         }
-                        if (editTechnologyReply?.productType) {
-                            // 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
-                            editTechnologyReply.productType = String(editTechnologyReply.productType)
-                            // editTechnologyReply.series = editTechnologyReply?.referenceModelCommodityId ? editTechnologyReply.series : searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name
-                            editTechnologyReply.series = editTechnologyReply?.referenceModelCommodityId ? editTechnologyReply.series : data?.technologyItem?.categoryName
-                            editTechnologyReply.referenceModel = {
-                                series: editTechnologyReply?.series,
-                                category: editTechnologyReply?.categoryId,
-                                commodityModel: editTechnologyReply?.referenceModel,
-                                commodityId: editTechnologyReply?.referenceModelCommodityId,
-                                commodityCode: referenceModelMaterialCode?.[0],
-                                productionCode: referenceModelMaterialCode?.[1],
-                                label: editTechnologyReply?.referenceModelCommodityId ? `${editTechnologyReply?.series ? editTechnologyReply?.series + '/' : ''}${editTechnologyReply?.referenceModel ? editTechnologyReply?.referenceModel + '/' : ''
-                                    }${editTechnologyReply?.referenceModelMaterialCode}` : editTechnologyReply?.referenceModel
-                            }
-                            editTechnologyReply.referenceModelMaterialCode =
-                                referenceModelMaterialCode?.length > 1
-                                    ? referenceModelMaterialCode[1]
-                                    : referenceModelMaterialCode?.[0]
+                        if(technologyReply?.needTechReply === 1){
+                            techReplyForm?.current?.setValues({
+                                businessInstruction: technologyReply?.businessInstruction,
+                                businessFile: technologyReply?.businessFile ? JSON.parse(technologyReply?.businessFile)?.map((v: { fileUrl: string; fileName: string }) => ({
+                                    src: v.fileUrl,
+                                    name: v.fileName
+                                })) : undefined
+                            })
                         }
-                        consultForm?.current?.setValues(editTechnologyReply)
+                        // 商技部信息
+                        let technologyReplySjbVO = data?.technologyReplySjbVO
+                        let editTechnologyReplySjbVO = cloneDeep(technologyReplySjbVO)
+                        setTechnologyReplySjbVO(setReplyDataCheck(technologyReplySjbVO))
+                        commerceConsultForm?.current?.setValues(setReplyDataEdit(editTechnologyReplySjbVO, data?.technologyItem?.categoryName))
+                        setTechnologyReplyPricingSJBDTOS({
+                            pricingReplies: data?.technologyReplyPricingSjbVOList
+                        })
+                        if (data?.technologyReplyPricingSjbVOList) {
+                            pricingingSJBform?.setFieldsValue({
+                                materialDetailList: data?.technologyReplyPricingSjbVOList?.map((item: { type: number | string }) => {
+                                    return {
+                                        ...item,
+                                        type: String(item.type)
+                                    }
+                                })
+                            })
+                        }
+
                         if (data?.consultTechnology?.opptyProjectId) {
                             // setProjectDetail
                             getOpptyProjectInfoDetail({ id: data?.consultTechnology?.opptyProjectId }).then(({ data }) => {
@@ -255,19 +332,102 @@ export default function Index(props: IProps) {
                 .finally(toggle)
         }
     }, [state?.id])
+
+
+    // 答复内容数据处理
+    const setReplyData = (consultRes: any) => {
+        if(!consultRes) {
+            return undefined
+        }
+        let file = consultRes?.selectionReport ?? []
+        let endParams = consultRes
+        endParams = {
+            applicationModel: consultRes?.applicationModel?.commodityModel || consultRes?.applicationModel?.value,
+            applicationModelCommodityId: consultRes?.applicationModel?.commodityId,
+            categoryId: consultRes?.referenceModel?.category,
+            consultOrderDeliveryId: state?.id,
+            instruction: consultRes?.instruction,
+            productType: consultRes?.productType,
+            // 生产编码id
+            productionCodeId: consultRes?.referenceModel?.productionCodeId,
+            referenceModel: consultRes?.referenceModel?.commodityModel ? consultRes?.referenceModel?.commodityModel : consultRes?.referenceModel?.value,
+            referenceModelCommodityId: consultRes?.referenceModel?.commodityId,
+            referenceModelMaterialCode: consultRes?.referenceModel?.commodityCode ? (consultRes?.referenceModel?.productionCode
+                ? consultRes?.referenceModel?.commodityCode +
+                '/' +
+                consultRes?.referenceModel?.productionCode
+                : consultRes?.referenceModel?.commodityCode) : consultRes?.referenceModelMaterialCode, //顶码或子码
+            selectionReport: file?.length > 0 ? JSON.stringify(
+                file?.map((v: { name: string; src: string }) => ({
+                    fileName: v.name,
+                    fileUrl: v.src
+                }))
+            ) : undefined,
+            series: consultRes?.series,
+        }
+        return endParams
+    }
+
     const onSubmitData = useMemoizedFn(async () => {
         onParamsHandler?.().then(async params => {
-            // console.log(params);
-            let endParams: any = {}
+            let endParams: IProductTechnologyParams = {}
+            let isSave = true
+            // 是否需要商技部答复 
+            /**
+             * 选择是，只能选转给技术部答复，选其他提示 "当前咨询单需商技部答复，审批动作需要选择转给技术部答复"
+             * 选择否，只能选同意和驳回给用户，选转给技术部答复则提示 "当前咨询单无需商技部答复，审批动作不可选择转给技术部答复"
+             */
+            const actionNameIsSave = (isReply: number) => {
+                const actionName = params?.actionName; // 提取重复使用的变量
+                
+                // 需要技术部答复但未选择正确动作
+                if (isReply === 1 && actionName !== "转给技术部答复") {
+                    message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复');
+                    return false;
+                }
+                
+                // 无需技术部答复但选择了技术部动作
+                if (isReply === 2 && actionName === "转给技术部答复") {
+                    message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
+                    return false;
+                }
+                
+                return true;
+            };
+            const isReply = await isReplyForm?.current?.validateFields()
+            // 是否需要商技部答复有值的话，跳过这块
+            isSave = technologyReply?.businessInstruction ? true : actionNameIsSave(isReply?.needTechReply)
+            if(!isSave){
+                return false
+            }
             // 驳回不校验表单数据，也不传表单数据
-            if (params?.actionType === 2) {
+            if (params?.actionType === 2 && params?.actionName !== "转给技术部答复") {
                 endParams = {
                     actTaskHandleDTO: { ...params },
                     id: props?.detail?.id,
                 }
             } else {
-                const consultRes = await consultForm?.current?.validateFields()
-                const replyPricing = await pricingingform.validateFields()
+                // 需要商技部答复，而且商技部数据还没值
+                const needTechReply = isReply?.needTechReply === 1 && !technologyReplySjbVO
+
+                // 原来的产品选型数据
+                const [consultRes, replyPricing] = await Promise.all([
+                    needTechReply 
+                        ? consultForm?.current?.getValues() 
+                        : consultForm?.current?.validateFields(),
+                    needTechReply 
+                        ? pricingingform?.getFieldsValue()
+                        : pricingingform?.validateFields()
+                    ]);
+                
+                // 商技部数据
+                const SJBConsultRes = await commerceConsultForm?.current?.validateFields()
+                const SJBReplyPricing = await pricingingSJBform?.validateFields()
+
+                // 商经部添加字段数据
+                const businessValue = needTechReply 
+                    ? await techReplyForm?.current?.validateFields() 
+                    : undefined;
                 // const materialDetailList = replyPricing?.materialDetailList
                 // 产品机型为"标准机"的时候，不用校验核价方案必须同时存在参考机型和增加物料/减少物料
                 // 11.7 这次要把这个逻辑扩大到 产品类型不管是 标准机，衍生机，还是全新机型，核价加减物料都不用必须填写
@@ -280,48 +440,79 @@ export default function Index(props: IProps) {
                 // }else{
                 //     setErrorText('')
                 // }
-                let file = consultRes?.selectionReport ?? []
+                // let file = consultRes?.selectionReport ?? []
                 endParams = {
                     actTaskHandleDTO: { ...params },
                     id: props?.detail?.id,
                     technologyReplyDTO: {
-                        applicationModel: consultRes.applicationModel?.commodityModel || consultRes.applicationModel?.value,
-                        applicationModelCommodityId: consultRes.applicationModel?.commodityId,
-                        categoryId: consultRes.referenceModel?.category,
-                        consultOrderDeliveryId: state?.id,
-                        instruction: consultRes?.instruction,
-                        productType: consultRes?.productType,
-                        // 生产编码id
-                        productionCodeId: consultRes?.referenceModel?.productionCodeId,
-                        referenceModel: consultRes?.referenceModel?.commodityModel ? consultRes?.referenceModel?.commodityModel : consultRes?.referenceModel?.value,
-                        referenceModelCommodityId: consultRes?.referenceModel?.commodityId,
-                        referenceModelMaterialCode: consultRes?.referenceModel?.commodityCode ? (consultRes?.referenceModel?.productionCode
-                            ? consultRes?.referenceModel?.commodityCode +
-                            '/' +
-                            consultRes?.referenceModel?.productionCode
-                            : consultRes?.referenceModel?.commodityCode) : consultRes?.referenceModelMaterialCode, //顶码或子码
-                        selectionReport: JSON.stringify(
-                            file?.map((v: { name: string; src: string }) => ({
+                        ...setReplyData(consultRes),
+                        // 商经部内容
+                        needTechReply: isReply?.needTechReply,
+                        businessInstruction: businessValue?.businessInstruction,
+                        businessFile: JSON.stringify(
+                            businessValue?.businessFile?.map((v: { name: string; src: string }) => ({
                                 fileName: v.name,
                                 fileUrl: v.src
                             }))
                         ),
-                        series: consultRes?.series,
                     },
-                    technologyReplyPricingDTOS: replyPricing?.materialDetailList
+                    technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
+                    technologyReplySjbDTO: setReplyData(SJBConsultRes) ? {
+                        ...setReplyData(SJBConsultRes),
+                    } : undefined,
+                    technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
                 }
+                // 没有编辑权限不传参
                 for(let i in checkEditPermission.deliveryReply){
                     if(checkEditPermission.deliveryReply[i].edit === false){
-                        endParams.technologyReplyDTO[i] = undefined
+                        if(endParams.technologyReplyDTO){
+                            endParams.technologyReplyDTO[i as keyof TechnologyReplyDTO] = undefined
+                        }
+                        if(endParams.technologyReplySjbDTO){
+                            endParams.technologyReplySjbDTO[i as keyof TechnologyReplyDTO] = undefined
+                        }
+                        
                     }
                 }
+                let warningList = []
                 for(let i in checkEditPermission.technologyReplyPricingDTOS){
                     if(checkEditPermission.technologyReplyPricingDTOS[i].edit === false){
                         endParams.technologyReplyPricingDTOS = undefined
+                        endParams.technologyReplyPricingSjbDTOS = undefined
                     }
+                    // else{
+                    //     if(replyPricing?.materialDetailList?.length > 0){
+                    //         for (let item of replyPricing?.materialDetailList){
+                    //             // 已报废
+                    //             if(item?.warningMsg === '已报废'){
+                    //                 warningList.push(item)
+                    //             }
+                    //         }
+                    //     }
+                    //     if(SJBReplyPricing?.materialDetailList?.length > 0) {
+                    //         for (let item of SJBReplyPricing?.materialDetailList){
+                    //             // 已报废
+                    //             if(item?.warningMsg === '已报废'){
+                    //                 warningList.push(item)
+                    //             }
+                    //         }
+                    //     }
+                        
+                    // }
                 }
+                // if(warningList?.length > 0) {
+                //     setModalData({
+                //         visible: true,
+                //         tableContent: <Table
+                //             columns={warningColumns}
+                //             dataSource={warningList}
+                //             pagination={false}
+                //         ></Table>
+                //     })
+                // }
             }
             setBtnLoading(true)
+            
             technologyApprovalCompleteTask(endParams).then(({ data }) => {
                 setBtnLoading(false)
                 message.success('审批成功')
@@ -360,86 +551,6 @@ export default function Index(props: IProps) {
         }
     }, [onUpdateConfig, btnLoading])
 
-    const prictDommm = useMemo(() => {
-        return (
-            <Form form={pricingingform}>
-                <ExpandableTable form={pricingingform} type="edit" dict={dict}></ExpandableTable>
-                <div style={{ color: '#ff4d4f' }}>{errorText}</div>
-            </Form>
-        )
-    }, [technologyReplyPricingDTOS, errorText])
-
-    const applyDom = useMemo(() => {
-        return (
-            <>
-                {
-                    // 查看
-                    openType === 'check' ?
-                        technologyReply?.id &&
-                        <>
-                            <TitleBar label={'答复内容'} style={{ marginTop: '48px' }}></TitleBar>
-                            <FormDetail
-                                columns={productModelColumns(checkEditPermission.deliveryReply)}
-                                datas={technologyReply}></FormDetail>
-                            {
-                                // 是核价，可查看
-                                technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                                    <>
-                                        <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
-                                        <FormDetail
-                                            columns={pricingColumns(
-                                                checkEditPermission[REPLY_TYPE.PRICINGREPLIES],
-                                                // technologyReplyPricingDTOS
-                                            )}
-                                            labelStyle={{ width: '0px' }}
-                                            datas={technologyReplyPricingDTOS}
-                                        ></FormDetail>
-                                        <div style={{ marginBottom: '45px' }}></div>
-                                    </> : <></>
-                            }
-                        </>
-                        :
-                        <>
-                            <TitleBar label={'答复内容'} style={{ marginTop: '48px' }}></TitleBar>
-                            <FormRender
-                                ref={consultForm}
-                                schema={consultFormConfig(checkEditPermission, 'deliveryReply')}
-                                widgets={{ ProductType }}
-                                watch={watch}
-                            ></FormRender>
-                            {
-                                // 是核价，可编辑
-                                technologyItem?.consultPricingInfo ? (
-                                    Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.edit) > -1 ?
-                                        <>
-                                            <TitleBar label={'核价物料信息'} style={{ marginTop: '48px' }}></TitleBar>
-                                            {prictDommm}
-                                        </> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                                            <>
-                                                <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
-                                                <FormDetail
-                                                    columns={pricingColumns(
-                                                        checkEditPermission[REPLY_TYPE.PRICINGREPLIES],
-                                                        // technologyReplyPricingDTOS
-                                                    )}
-                                                    labelStyle={{ width: '0px' }}
-                                                    datas={technologyReplyPricingDTOS}
-                                                ></FormDetail>
-                                                <div style={{ marginBottom: '45px' }}></div>
-                                            </> : <></>
-                                ) : <></>
-                            }
-                        </>
-                }
-            </>
-        )
-    }, [
-        openType,
-        technologyReply,
-        technologyItem,
-        technologyReplyPricingDTOS,
-        prictDommm
-    ])
     return (
         <div className={modules['right']}>
             <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
@@ -481,7 +592,54 @@ export default function Index(props: IProps) {
                             technologyItem?.consultPricingInfo === true && DescripItem('同时咨询', <>核价信息</>)
                         }
                     </Descriptions>
-                    {applyDom}
+                    {/* 商经部答复内容 */}
+                    <ApplyDom 
+                        openType={openType} 
+                        technologyReply={technologyReply} 
+                        checkEditPermission={checkEditPermission} 
+                        technologyItem={technologyItem}
+                        technologyReplyPricingDTOS={technologyReplyPricingDTOS}
+                        seriesTree={seriesTree}
+                        pricingingform={pricingingform} 
+                        consultForm={consultForm}   
+                        isReplyForm={isReplyForm}
+                        techReplyForm={techReplyForm}
+                        replyType={1}
+                        // 需要商技部答复，且商技部答复内容为空时禁用 
+                        isAllDisabled={technologyReply?.needTechReply === 1 && !technologyReplySjbVO}             
+                    ></ApplyDom>
+                    {/* 商技部答复内容 可能还要加个判断 销售公司要不要显示 */}
+                    {/* technologyReply?.needTechReply === 1 */}
+                    {
+                        checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom 
+                            openType={openType} 
+                            technologyReply={technologyReplySjbVO} 
+                            checkEditPermission={checkEditPermission} 
+                            technologyItem={technologyItem}
+                            technologyReplyPricingDTOS={technologyReplyPricingSJBDTOS}
+                            seriesTree={seriesTree}
+                            pricingingform={pricingingSJBform} 
+                            consultForm={commerceConsultForm}   
+                            isReplyForm={commerceIsReplyForm}
+                            techReplyForm={commerceReplyForm}
+                            replyType={2}   
+                            isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                  
+                        ></ApplyDom>
+                    }
+                    {/* <ConfirmModal {...modalData} type="table"></ConfirmModal> */}
+                    {/* <ApplyDom 
+                        openType={openType} 
+                        technologyReply={technologyReply} 
+                        checkEditPermission={checkEditPermission} 
+                        technologyItem={technologyItem}
+                        technologyReplyPricingDTOS={technologyReplyPricingDTOS}
+                        seriesTree={seriesTree}
+                        pricingingform={pricingingform} 
+                        consultForm={commerceConsultForm}   
+                        isReplyForm={commerceIsReplyForm}
+                        techReplyForm={commerceReplyForm}
+                        replyType={2}                     
+                    ></ApplyDom> */}
                 </div>
 
             </div>

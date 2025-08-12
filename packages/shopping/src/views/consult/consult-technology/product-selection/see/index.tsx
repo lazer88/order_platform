@@ -52,7 +52,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         //     return false
         // }
         const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
+        return dict?.consult_technology_root_org_whitelist_config[rootOrgId] !== undefined
     }, [detailValue, dict])
 
     useEffect(() => {
@@ -99,7 +99,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             title={'查看'}
             onClose={() => setProjectOpen({ open: false })}
         >
-            <div style={{ width: 1232 }}>
+            <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
                     <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -161,7 +161,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         // 已完结才能看答复内容
                         detailValue?.technologyReply && detailValue?.status === 90 &&
                         <div>
-                            <TitleBar label={'答复内容'}></TitleBar>
+                            <TitleBar label={'商经部答复内容'}></TitleBar>
                             <FormDetail columns={productModelColumns(
                                 // selectionReport
                                 {

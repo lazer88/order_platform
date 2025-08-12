@@ -1,0 +1,101 @@
+import TitleBar from "@/components/title-bar"
+import { FormDetail } from "@/views/auth-management/common-components/form-detail"
+import FormRender, { FormInstance } from "@/components/form-render"
+import { answerColumns, consultColumns, replySchema } from "../../config"
+import { IOpptyPermissionKeyRes, isReplySchema, techReplySchema } from "@/views/consult/technical/product-selection/config"
+import { useEffect, useMemo, useState } from "@shared/deps/react"
+import { message } from "@shared/deps/antd"
+
+interface IProps {
+    showType?: string //showType =see 是查看，receive是接单， approval 是审批
+    replyForm: React.RefObject<FormInstance>
+    permissionKey: IOpptyPermissionKeyRes
+    technologyReply?: {
+        technologyReply?: string
+        file?: string
+    }
+    // 答复类型 1是商经部 2是商技部
+    replyType: 1 | 2
+    isAllDisabled?: boolean
+    isReplyForm: React.RefObject<FormInstance>
+    techReplyForm: React.RefObject<FormInstance>
+    checkEditPermission: Record<string, Record<string, {
+        check: boolean;
+        edit?: boolean;
+        name?: string;
+    }>>
+}
+
+export default function Index(props: IProps) {
+    const {
+        showType,
+        replyForm,
+        permissionKey,
+        technologyReply,
+        replyType,
+        isReplyForm,
+        techReplyForm,
+        isAllDisabled,
+        checkEditPermission
+    } = props
+    const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const [isShowReply, setIsShowReply] = useState(true)
+
+    const isReplywatch = {
+        needTechReply: async (e: number) => {
+            replyForm?.current?.setErrorFields([
+                { name: 'replyContent', error: [] },
+                { name: 'file', error: [] }
+            ])
+            if (e === 1) {
+                setIsShowReply(true)
+            } else {
+                let hasValue = false
+                const value = await techReplyForm?.current?.getValues()
+                for (let i in value) {
+                    if (value?.[i]) {
+                        hasValue = true
+                    }
+                }
+                if (hasValue) {
+                    message.error('商技部已录入答复内容')
+                    isReplyForm.current?.setValueByPath('needTechReply', 1)
+                } else {
+                    setIsShowReply(false)
+                }
+
+            }
+        }
+    }
+
+    return <>
+        {showType == 'approve' &&
+            <>
+                <TitleBar label={titleName}></TitleBar>
+                {
+                    replyType === 1 && <FormRender
+                        ref={isReplyForm}
+                        schema={isReplySchema(checkEditPermission, 'deliveryReply')}
+                        watch={isReplywatch}
+                    ></FormRender>
+                }
+                <FormRender
+                    ref={replyForm}
+                    schema={replySchema(permissionKey, isAllDisabled)}
+                ></FormRender>
+                {
+                    replyType === 1 && isShowReply && <FormRender
+                        ref={techReplyForm}
+                        schema={techReplySchema(checkEditPermission, 'deliveryReply')}
+                    ></FormRender>
+                }
+            </>
+        }
+        {showType !== 'approve' && technologyReply &&
+            <>
+                <TitleBar label={titleName}></TitleBar>
+                <FormDetail columns={answerColumns(permissionKey, replyType)} datas={technologyReply} />
+            </>
+        }
+    </>
+}
