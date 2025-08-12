@@ -31,7 +31,7 @@ interface OperationsProps {
     onReset: () => void
     setApprovalView: SetState<IApprovalView>
 }
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_order_delivery_root_org_whitelist_config,consult_adjustment_type`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_technology_root_org_whitelist_config,consult_adjustment_type`
 const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
