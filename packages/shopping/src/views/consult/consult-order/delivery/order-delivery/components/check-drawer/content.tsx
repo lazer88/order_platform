@@ -71,9 +71,9 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
 
 	const showApprovalTableMap = useMemo(() => {
-		if (isApprove) {
-			return
-		}
+		// if (isApprove) {
+		// 	return
+		// }
 		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
 			return
 		}
@@ -94,7 +94,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 			show: true,
 			processKey: keys
 		}
-	}, [data, templateData, isApprove])
+	}, [data, templateData])
 
 	useEffect(() => {
 		if (showApprovalTableMap?.show) {
