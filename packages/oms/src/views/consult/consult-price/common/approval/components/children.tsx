@@ -57,7 +57,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		tableColumns: [],
 		single: true
     })
-    const [referData, setReferData] = useState<{ type?: number; id?: number; open?: boolean; onClose?: any; }>({open: false})
+    const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
@@ -418,9 +418,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
             })
         });
       };
-      const showReferModal = (type: number, code: number) => {
+      const showReferModal = (type: number, code: number, process: string) => {
           console.log(type, code)
-          setReferData({open: true, type, id: code})
+          setReferData({open: true, type, id: code, process})
     }
 	return (
 		<>
@@ -574,6 +574,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 open={referData.open}
                 id={referData.id}
                 type={referData.type}
+                process={referData.process}
             onClose={() => setReferData({open: false})}
 
             />}

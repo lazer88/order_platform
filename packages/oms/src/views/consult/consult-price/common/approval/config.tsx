@@ -92,7 +92,7 @@ export const approveConsultColumn = (params: any) => {
             width: 180,
             dataIndex: 'consultCode',
             render: (_: string, record: any) => {
-                return record.consultCode ? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId)}> {record.consultCode}</Typography.Link> : '--' 
+                return record.consultCode ? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link> : '--' 
             }
         },
         {
