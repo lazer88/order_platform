@@ -377,22 +377,22 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 						]}
 					/>
 				</div>
-				<ChooseModal
-					visible={showModal}
-					schemaList={chooseOpptyList}
-					title="选择项目"
-					searchObj={{
-						userId: user.id,
-						listTypeList: [1, 2],
-						projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
-					}}
-					disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
-					columns={opptyListColumns(dict)}
-					onSubmit={(e: any) => onSetOppty(e.id)}
-					getList={getOpptyList}
-					onClose={() => setShowModal(false)}
-					type="radio"
-                />
+                {showModal && <ChooseModal
+                    visible={showModal}
+                    schemaList={chooseOpptyList}
+                    title="选择项目"
+                    searchObj={{
+                        userId: user.id,
+                        listTypeList: [1, 2],
+                        projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
+                    }}
+                    disabledIds={[formConsult?.current?.getValueByPath('opptyProjectId')?.toString()]}
+                    columns={opptyListColumns(dict)}
+                    onSubmit={(e: any) => onSetOppty(e.id)}
+                    getList={getOpptyList}
+                    onClose={() => setShowModal(false)}
+                    type="radio"
+                />}
                     {/* <Form.Item shouldUpdate>
                                 {() => {
                                     return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

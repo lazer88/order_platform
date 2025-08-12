@@ -130,6 +130,8 @@ export interface DataType {
 	applicantName: string
 	sceneType?: number
 	extensionDescription?: string
+	extensionId?: number
+	extensionApplicationCount?: number
 }
 export interface Item {
 	estimatedStandardPrice: number
@@ -231,6 +233,7 @@ export interface ModalData {
 	title?: string
 	data?: any
 	type?: string,
+	loading?: boolean
 }
 
 export type { FailData, modalDataType, TabColumnsProps }

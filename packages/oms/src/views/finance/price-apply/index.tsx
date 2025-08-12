@@ -40,6 +40,7 @@ export default () => {
 	const [modalData, setModalData] = useSetState<modalDataType>({
 		visible: false,
 		operateType: '',
+		loading: false,
 		id: 0,
 		failData: {
 			title: '编辑保存失败',
@@ -72,7 +73,7 @@ export default () => {
 	const [disableState, setDisableState] = useSetState({ visible: false })
 
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false })
+		setModalData({ visible: false, loading: false })
 	})
 
 	const getDel = useMemoizedFn(() => {
@@ -84,8 +85,8 @@ export default () => {
 			})
 			.catch(({ code, msg }) => {
 				if (msg) {
-					onClose()
 					setModalData({
+						loading: false,
 						visible: true,
 						operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 						failData: {
@@ -100,6 +101,7 @@ export default () => {
 	})
 
 	const getDisables = useMemoizedFn((type?: string) => {
+		setModalData({loading: true})
 		if (type === 'prices') {
 			getDisable(modalData.id)
 				.then(res => {
@@ -109,9 +111,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -132,9 +134,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -149,6 +151,7 @@ export default () => {
 	})
 
 	const getEnables = useMemoizedFn((type?: string) => {
+		setModalData({loading: true})
 		if (['prices1', 'prices2'].includes(type ?? '')) {
 			getEnable(modalData.id)
 				.then(res => {
@@ -158,9 +161,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -181,9 +184,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -198,6 +201,7 @@ export default () => {
 	})
 
 	const getCancels = useMemoizedFn((type?: string) => {
+		setModalData({loading: true})
 		if (type === 'prices') {
 			getCancel(modalData.id)
 				.then(res => {
@@ -207,9 +211,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -230,9 +234,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -247,6 +251,7 @@ export default () => {
 	})
 
 	const getSub = useMemoizedFn(() => {
+		setModalData({loading: true})
 		getSubmit(modalData.id)
 			.then(res => {
 				onClose()
@@ -255,9 +260,9 @@ export default () => {
 			})
 			.catch(({ code, msg, data }) => {
 				if (msg) {
-					onClose()
 					setModalData({
 						visible: true,
+						loading: false,
 						operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 						failData: {
 							type: '操作',

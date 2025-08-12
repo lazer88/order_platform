@@ -239,8 +239,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
     }, [processInstanceId])
     
 
-    const { run:handleApplyPrice } = useDebounceFn(
-        () => {
+    const handleApplyPrice = async () => {
+        return new Promise<void>(resolve => {
             typeApis.applyApprovalPricing({
                 id: state?.businessKey,
                 processInstanceIdList: [processInstanceId]
@@ -283,12 +283,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         setShowResult(true)
                     }
                 }
+            }).finally(() => {
+                resolve()
             })
-        },
-        {
-          wait: 500,
-        },
-    );
+        });
+      };
     const applyPrice = async (e:any) => {
         const url = (typeApis as UncodedApi).applyAndSubmit
         url({

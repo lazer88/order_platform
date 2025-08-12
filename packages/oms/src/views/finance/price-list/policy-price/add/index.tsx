@@ -1163,6 +1163,8 @@ const Index = () => {
 									onClick={() => {
 										const param = forms.getFieldsValue()
 										getCustomPageList({ page: 1, ...param })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									查询
@@ -1173,6 +1175,8 @@ const Index = () => {
 									onClick={() => {
 										forms.resetFields()
 										getCustomPageList({ page: 1 })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									重置

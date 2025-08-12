@@ -488,6 +488,9 @@ export default () => {
 					rowSelection={hasRoleToBatchEdit ? rowSelection : undefined}
 					scroll={{ x: 2000 }}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setTableSelectedRowKeys([])
+					}}
 				/>
 			</Form>
 			{detailState && (

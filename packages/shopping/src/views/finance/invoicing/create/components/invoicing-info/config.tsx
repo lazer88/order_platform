@@ -234,7 +234,7 @@ const columns: ColumnsType<Columns> = [
 			if (releaseQty <= commodityQty) {
 				return releaseQty - appliedInvoicesQty
 			} else if (releaseQty > commodityQty) {
-				return commodityQty - releaseQty
+				return commodityQty - appliedInvoicesQty
 			}
 			return 0
 		}
@@ -250,9 +250,8 @@ const columns: ColumnsType<Columns> = [
 				releaseQty <= commodityQty
 					? releaseQty - appliedInvoicesQty
 					: releaseQty > commodityQty
-					? commodityQty - releaseQty
+					? commodityQty - appliedInvoicesQty
 					: 0
-
 			return (
 				<Form.Item
 					name={['commodityList', index, 'currentInvoiceQuantity']}

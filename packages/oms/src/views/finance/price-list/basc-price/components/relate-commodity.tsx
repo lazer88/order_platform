@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import { Modal, Button, Table, Space } from '@shared/deps/antd'
-import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FormInstance, Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import OperateModal from '../../components/operate-modal'
 import { IConfirmModalData } from '../../interface'
-import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
+import {  getRelationList } from '@/api/finance/price-list'
 import store from '@/store'
 import { IBasicCommodityItem } from '../interface'
 import { PRICE_TYPE_ENUM } from '../../config'
@@ -27,11 +27,13 @@ type state = {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const RelateCommodity = (props: Props) => {
 	const { visible, onClose, onConfirm, selectedIds, id } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
-	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
 	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; loading: boolean; total: number }>({
 		data: [],
@@ -46,26 +48,28 @@ const RelateCommodity = (props: Props) => {
 	const columns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (text: string, record: IBasicCommodityItem, index: number) => <>{index + 1}</>
 		},
-		{ title: '类目', dataIndex: 'category' },
-		{ title: '品牌', dataIndex: 'brand' },
-		{ title: '型号', dataIndex: 'model' },
-		{ title: '商品编码', dataIndex: 'code' },
+		{ title: '类目', dataIndex: 'category', width: 250 },
+		{ title: '品牌', dataIndex: 'brand', width: 120 },
+		{ title: '型号', dataIndex: 'model', width: 180 },
+		{ title: '商品编码', dataIndex: 'code', width: 120 },
 		{
 			title: '生产用编码',
 			dataIndex: 'productionCode',
+			width: 120,
 			render: (text: string) => (text === null ? '--' : text)
 		},
-		{ title: '单位', dataIndex: 'unit' }
+		{ title: '单位', dataIndex: 'unit', width: 80 }
 	]
 
 	useEffect(() => {
 		if (visible) {
 			setSelectedRowKey([])
-			getListData()
+			getListData(defaultPage)
 		}
-	}, [state, visible])
+	}, [visible])
 
 	//  调整页面选择商品搜索表单
 	const schema: Schema = {
@@ -84,13 +88,13 @@ const RelateCommodity = (props: Props) => {
 	}
 
 	//  获取商品数据
-	const getListData = () => {
-		setTableData({ loading: true })
+	const getListData = (values?: state) => {
 		const params = {
-			...state,
+			...values,
 			priceId: id,
 			type: PRICE_TYPE_ENUM.BASIC
 		}
+		setTableData({ loading: true })
 		getRelationList(params)
 			.then((res: any) => {
 				setTableData({
@@ -135,39 +139,30 @@ const RelateCommodity = (props: Props) => {
 		</div>
 	)
 
-	const onOk = () => {
+	const onOk = useMemoizedFn(() => {
 		const chooseData = tableData.data.filter((item: IBasicCommodityItem) => selectedRowKey.includes(item.key))
 		onConfirm(chooseData)
 		onClose()
-	}
+	})
 
-	const reset = () => {
-		resetState()
-	}
+	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getListData(defaultPage)
+	})
 
-	const submit = (e: state) => {
-		setState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: state) => {
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
+	})
 
-	const sizeChangeHandle = (page: number, size: number) => {
-		setState((state: state) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setState((state: state) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
+	})
 
 	return (
 		<>
@@ -178,7 +173,7 @@ const RelateCommodity = (props: Props) => {
 				onCancel={() => onClose()}
 				footer={<Footer />}
 			>
-				<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} />
+				<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} ref={formRef} />
 				<Table
 					columns={columns}
 					dataSource={tableData.data}
@@ -193,17 +188,21 @@ const RelateCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: state.size,
-						current: state.page,
+						pageSize: pagination.size,
+						current: pagination.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
-						onShowSizeChange: sizeChangeHandle,
-						onChange: pageChangeHandler
+						// onShowSizeChange: sizeChangeHandle,
+						onChange: onPaginationChange
 					}}
 				></Table>
 			</Modal>
-			<OperateModal {...modalData} onClose={() => setModalData({ visible: false })} priceType={PRICE_TYPE_ENUM.BASIC} />
+			<OperateModal
+				{...modalData}
+				onClose={() => setModalData({ visible: false })}
+				priceType={PRICE_TYPE_ENUM.BASIC}
+			/>
 		</>
 	)
 }
