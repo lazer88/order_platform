@@ -11,6 +11,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import { CheckboxOptionType } from '@shared/deps/antd'
 import { visibleFieldTags } from './const'
+import { isNumber } from '@shared/deps/lodash'
 
 interface props {
     detailState: { [key: string]: any }
@@ -132,7 +133,7 @@ export default (props: props) => {
             list: [
                 {
                     label: <><span className={modules.span}></span>价格有效期(天)</>,
-                    span: (todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? 1 : 2,
+                    span: (todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? 1 : 3,
                     key: 'periodOfValidity',
                     hidden: state?.type !== 'approve' ? true : !todoTask?.visibleFieldTags?.includes('validityDuration'),
                     getTitColor: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
@@ -190,7 +191,7 @@ export default (props: props) => {
                                 {changeInput.isCompanySpecialApproval.status == 'error' &&
                                     <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择是否公司特批</div>
                                 }
-                            </> : Number(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
+                            </> : isNumber(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
                         }
                     </div>
                 },
