@@ -331,9 +331,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
             modal.close()
         })
     }
-    const showReferModal = (type, code) => {
-        console.log(type, code)
-    }
+
     const {run: handleApplyWblPrice } = useDebounceFn(
         () => {
             modal.open({
@@ -522,7 +520,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 onSetEdit: setEditingKey,
                                                 save: onSaveUncodedMaterial,
                                                 onCancel: () => setEditingKey(null),
-                                                showReferModal: showReferModal
                                             })
                                         }
                                         pagination={false}

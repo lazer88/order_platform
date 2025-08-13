@@ -383,6 +383,11 @@ const chooseSchema: Record<string, Schema> = {
             type: 'string',
             max: 100,
             placeholder: '请输入所属人'
+        },
+        updateTime: {
+            title: '更新时间',
+            type: 'array',
+            widget: 'dateRange'
         }
     }
 

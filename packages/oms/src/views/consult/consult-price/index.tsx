@@ -22,7 +22,8 @@ interface IState {
 	rootOrgIdList?: number[]
 	rootOrgNameLike?: string
 	size?: number
-	statusList?: number[]
+    statusList?: number[]
+    updateTime?: number[]
 }
 
 const dict = await getDictInfo('consult_order_price_status')
@@ -85,13 +86,15 @@ export default () => {
 	const onRequest = (key: string, values: Partial<IState>) => {
 		const executor = OperationFactory.getExecutor(key as TabType);
         return new Promise<{ records: Partial<IConsultTableItem>[]; total: number }>((resolve, reject) => {
-			const { applicationTime, ...rest } = values
+			const { applicationTime, updateTime, ...rest } = values
 			const [timeStart, timeEnd] = applicationTime ?? []
 			console.log(values)
             const params = {
 				...rest,
 				applicationTimeStart: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-				applicationTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+                applicationTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                updateTimeStart: updateTime?.[0] ? +new Date(updateTime[0] + ' 00:00:00') : null,
+                updateTimeEnd: updateTime?.[1]?+new Date(updateTime[1] + ' 00:00:00') : null,
 			}
 			executor('getTable',params)
 				.then(({ data }) => {
