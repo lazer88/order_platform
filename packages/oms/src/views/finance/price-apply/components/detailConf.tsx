@@ -10,6 +10,7 @@ import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
 import type { CheckboxOptionType } from '@shared/deps/antd'
+import { isNumber } from '@shared/deps/lodash'
 
 interface props {
     detailState: { [key: string]: any }
@@ -192,7 +193,7 @@ export default (props: props) => {
                                 {changeInput.isCompanySpecialApproval.status == 'error' &&
                                     <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择是否公司特批</div>
                                 }
-                            </> : Number(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
+                            </> : isNumber(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
                         }
                     </div>
                 },
