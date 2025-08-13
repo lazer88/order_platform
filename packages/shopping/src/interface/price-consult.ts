@@ -22,7 +22,7 @@ export interface InquiryCommodityItem {
     materialDetailList: MenuaterialDetailItem[]
     model: string
     qty: number
-    sourceType: number //1:在库商品2:手动填写2:技术咨询单3:货期咨询单
+    sourceType: number //1:在库商品2:手动填写 :技术咨询单 4:货期咨询单
 }
 interface CustomItem {
     commodityNonstandardPointItemId: number
