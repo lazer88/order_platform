@@ -1,5 +1,5 @@
 import Detail3 from '@/views/consult/technical/other-technology/detail'
-import Detail4 from '@/views/consult/consult-order/futures/detail'
+import Detail4 from '@/views/consult/consult-order/futures/approval'
 import { useSetState } from 'ahooks';
 import { useEffect } from 'react';
 export default ({ type, id, open, onClose, process }: { type?: number; id?: number; open: boolean; onClose: any; process?: string}) => {
@@ -25,12 +25,16 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
             footer: void 0
             })
     }, [])
-    return id&& drawerConfig.open ? type == 3 ?<Detail3
-        otherDrawer={drawerConfig}
-        setOtherDrawer={onClose} state={drawerConfig.state} 
-    /> : <Detail4
+    return id && drawerConfig.open ? type == 3 ?
+        <Detail3
+            otherDrawer={drawerConfig}
+            setOtherDrawer={onClose} state={drawerConfig.state} 
+        /> :
+        <Detail4
             drawerConfig={drawerConfig}
             setDrawerConfig={onClose}
             state={drawerConfig.state}
-    />: <></>
+            getPageList={() => {}}
+        /> :
+        <></>
 } 
