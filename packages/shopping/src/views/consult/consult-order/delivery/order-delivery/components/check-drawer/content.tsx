@@ -80,12 +80,15 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 		if (!templateData) {
 			return
 		}
+        // 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
+        const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
+
 		const whiteListName =
 			templateData.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER
 				? 'consult_order_second_order_consult_root_org_whitelist_config' // 二类订单白名单
 				: 'consult_order_delivery_root_org_whitelist_config' // 普通咨询白名单
 		const rootOrgId = user.rootOrgId || ''
-		let keys = CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+		let keys = CONSULT_TYPE_PROCESS_KEY[consultType as 3 | 4 | 7]
         // 没有白名单的则只展示内部记录
 		if (dict?.[whiteListName]?.[rootOrgId] === undefined) {
 			keys = [keys[1]]

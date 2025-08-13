@@ -16,12 +16,13 @@ const ConsultDeliveryAdapter: FC<Partial<DFCP>> = ({
 	onUpdated
 }) => {
 	const changeToType = useMemo(() => {
+        // 货期咨询下没办法知道值，传入3会导致部分找不到数据
 		if (CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_ORDER].includes(processKey as string)) {
-			return CREATE_CONSULT_STATUS.FOB
+			return undefined
 		} else if (CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER].includes(processKey as string)) {
 			return CREATE_CONSULT_STATUS.SECOND_ORDER
 		}
-		return CREATE_CONSULT_STATUS.FOB
+		return undefined
 	}, [processKey])
 
 	const data = useMemo(() => {
