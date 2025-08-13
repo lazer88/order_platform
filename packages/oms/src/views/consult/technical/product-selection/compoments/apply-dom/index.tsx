@@ -30,6 +30,7 @@ interface IProps {
     // 答复类型 1是商经部 2是商技部
     replyType: 1 | 2
     isAllDisabled?: boolean
+    setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export type IMaterialItem = {
@@ -55,7 +56,8 @@ export default function Index(props: IProps) {
         isReplyForm,
         replyType,
         techReplyForm,
-        isAllDisabled
+        isAllDisabled,
+        setSJBOpen
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const watch = {
@@ -107,7 +109,9 @@ export default function Index(props: IProps) {
             ])
             if (e === 1) {
                 setIsShowReply(true)
+                setSJBOpen && setSJBOpen(true)
             } else {
+                setSJBOpen && setSJBOpen(false)
                 let hasValue = false
                 const value = await techReplyForm?.current?.getValues()
                 for (let i in value) {

@@ -144,6 +144,8 @@ export default function index(props: Partial<PContextProps>) {
             // 商经部说明
             if(res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1){
                 isReplyForm?.current?.setValueByPath('needTechReply', res?.data?.technologyReply?.needTechReply)
+                // 设置商技部信息模块是否显示
+                setSJBOpen(res?.data?.technologyReply?.needTechReply === 1 ? true : false)
             }
             if(res?.data?.technologyReply?.needTechReply === 1){
                 techReplyForm.current?.setValues({
@@ -215,6 +217,8 @@ export default function index(props: Partial<PContextProps>) {
             setLoading.off()
         }
     }
+
+    const [SJBOpen, setSJBOpen] = useState(true)
 
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
@@ -332,7 +336,9 @@ export default function index(props: Partial<PContextProps>) {
             if (actionType == 1 || params?.actionName === "转给技术部答复") { 
                 replyRes = needTechReply ? await replyForm?.current?.getValues() : await replyForm?.current?.validateFields() // 回复内容
                 // 商技部数据
-                const SJBConsultRes = await commerceReplyForm?.current?.validateFields()
+                // 有编辑权限才直接校验
+                // const SJBConsultRes = await commerceReplyForm?.current?.validateFields()
+                const SJBConsultRes = !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check ? await commerceReplyForm?.current?.getValues() : await commerceReplyForm?.current?.validateFields()
 
                 // 商经部添加字段数据
                 const businessValue = needTechReply 
@@ -491,13 +497,14 @@ export default function index(props: Partial<PContextProps>) {
                             permissionKey={permissionKey}
                             technologyReply={baseData.technologyReply}
                             techReplyForm={techReplyForm}
+                            setSJBOpen={setSJBOpen}
                             replyType={1}
                             // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
                             isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}  
                         ></ApplyDom>
                         {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                         {
-                            baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
+                            SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
                                 isReplyForm={commerceIsReplyForm}
                                 showType={showType}
                                 replyForm={commerceReplyForm}
