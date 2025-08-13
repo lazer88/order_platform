@@ -80,7 +80,17 @@ export default function index(props: Partial<PContextProps>) {
                             processInstanceId: state?.processInstanceId,
                             taskKey: res?.taskKey
                         }).then(({ data }) => {
-                            setPermissionKey(data)
+                            // 新加字段
+                            const newWord = ['businessInstruction', 'needTechReply', 'businessFile', 'technologyReplySjbVO']
+                            let endData = data
+                            for(let i of newWord){
+                                // 可视里面没有，则塞进不可编辑和不可视里
+                                if(!endData?.visibleFieldTags?.includes(i)){
+                                    endData?.uneditableFieldTags?.push(i)
+                                    endData?.invisibleFieldTags?.push(i)
+                                }
+                            }
+                            setPermissionKey(endData)
                         })
                     // }
 
@@ -356,8 +366,8 @@ export default function index(props: Partial<PContextProps>) {
                     ) : undefined,
                     replyContent: SJBConsultRes?.replyContent, 
                 }
-
-                obj.technologyReplyDTO = technologyReplyDTO
+                // 商技部有编辑权限的时候，商经部数据不传
+                obj.technologyReplyDTO = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : technologyReplyDTO
                 obj.technologyReplySjbDTO = technologyReplySjbDTO
             }
 
@@ -373,11 +383,12 @@ export default function index(props: Partial<PContextProps>) {
                 }
             }
 
+            // 商技部没有编辑权限，商技部数据不传
             for(let i in checkEditPermission.technologyReplySjbVO){
                 if(checkEditPermission.technologyReplySjbVO[i].edit === false){
-                    if(obj.technologyReplySjbDTO){
+                    // if(obj.technologyReplySjbDTO){
                         obj.technologyReplySjbDTO = undefined
-                    }
+                    // }
                 }
                 
             }
@@ -481,8 +492,8 @@ export default function index(props: Partial<PContextProps>) {
                             technologyReply={baseData.technologyReply}
                             techReplyForm={techReplyForm}
                             replyType={1}
-                            // 需要商技部答复，且商技部答复内容为空时禁用 
-                            isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && !baseData?.technologyReplySjbVO}  
+                            // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
+                            isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}  
                         ></ApplyDom>
                         {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                         {

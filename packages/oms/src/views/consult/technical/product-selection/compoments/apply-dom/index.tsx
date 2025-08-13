@@ -89,13 +89,13 @@ export default function Index(props: IProps) {
     const [isShowReply, setIsShowReply] = useState(true)
 
     useEffect(() => {
-        // 不需要商技部答复是否才隐藏，为空和1都要展示
-        if(technologyReply?.needTechReply === 0){
+        // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
+        if(technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check){
             setIsShowReply(false)
         }else{
             setIsShowReply(true)
         }
-    }, [technologyReply?.needTechReply])
+    }, [technologyReply?.needTechReply, checkEditPermission])
 
     const isReplywatch = {
         needTechReply: async (e: number) => {
