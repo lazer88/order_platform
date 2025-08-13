@@ -1,4 +1,4 @@
-import { getCategoryTree, getCommodityCategoryTree } from '@/api/consult/order-fob'
+import { getCommodityCategoryTreeV2 } from '@/api/consult/order-fob'
 import { useEffect, useState } from '@shared/deps/react'
 
 // 获取产品系列类目
@@ -10,7 +10,7 @@ function useCategoryOptions<T = any>(props?: IProps<T>) {
 	const [cateOptions, setCateOptions] = useState<T[]>()
 
 	const getCateData = async () => {
-		const api = props?.api ?? getCommodityCategoryTree
+		const api = props?.api ?? getCommodityCategoryTreeV2
 		const filterCategory = props?.filterCategory
 		const res = await api()
 		let tempData = res.data
