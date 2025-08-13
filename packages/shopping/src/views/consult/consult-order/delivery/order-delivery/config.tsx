@@ -197,7 +197,14 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true,
 				options: dict?.map?.consult_order_delivery_status
 			}
+		},
+		projectNameLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			max: 255
 		}
+
 		// searchBtn: {
 		//     cellSpan: listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? '1' : '2',
 		//     type: 'html',
