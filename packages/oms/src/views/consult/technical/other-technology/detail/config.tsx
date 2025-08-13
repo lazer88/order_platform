@@ -195,7 +195,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 				max: 500,
 				disabled: permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('replyContent'),
-				required: permissionKey.uneditableFieldTags.includes('replyContent') ? false : true,
+				required: (permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled) ? false : true,
 			},
 			file: {
 				type: 'string',
