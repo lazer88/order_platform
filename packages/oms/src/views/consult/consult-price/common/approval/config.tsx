@@ -111,11 +111,13 @@ export const approveConsultColumn = (params: any) => {
         }]: [],
         {
             title: '商品型号',
-            dataIndex: 'model'
+            dataIndex: 'model',
+            width: 180,
         },
         {
             title: '商品编码',
             dataIndex: 'commodityCode',
+            width: 180,
             render: (_: string) => _ || '--'
         },
         {

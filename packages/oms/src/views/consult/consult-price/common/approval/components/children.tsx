@@ -502,7 +502,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 										})
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x:2500}}
+									scroll={{ x: 2800}}
 									pagination={false}
 									rowKey="id"
 									expandable={{

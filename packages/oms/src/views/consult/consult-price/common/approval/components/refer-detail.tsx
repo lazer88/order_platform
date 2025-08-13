@@ -30,9 +30,10 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
                     })
             } else {
                 message.error('无查看该咨询单权限')
+                onClose()
             }
         }) 
-    }, [id, type])
+    }, [])
 
     return id && drawerConfig.open ? type == 3 ?
         <Detail3
