@@ -22,6 +22,7 @@ const Index = () => {
 		failNum: 0,
 		successNum: 0
 	})
+	const [loading, setLoading] = useState(false)
 	const onFormFinish = async (name: string, { values, forms }: { values: any; forms: any }) => {
 		if (name === 'step1') {
 			wholeData.current = { ...wholeData.current, customerData: formRef1.current?.data }
@@ -54,16 +55,21 @@ const Index = () => {
 					)
 				}
 				console.log(params)
-				createWallet(params).then((res: any) => {
-					if (res.code == '00000') {
-						setFailData({
-							data: res.data.failVOList,
-							failNum: res.data.failNum,
-							successNum: res.data.successNum
-						})
-						next()
-					}
-				})
+				setLoading(true)
+				createWallet(params)
+					.then((res: any) => {
+						if (res.code == '00000') {
+							setFailData({
+								data: res.data.failVOList,
+								failNum: res.data.failNum,
+								successNum: res.data.successNum
+							})
+							next()
+						}
+					})
+					.finally(() => {
+						setLoading(false)
+					})
 			})
 		}
 	}
@@ -88,7 +94,7 @@ const Index = () => {
 		{
 			title: '配置可开账户',
 			content: (
-				<ConfigAccount prev={prev} formRef={formRef2} chooseData={wholeData.current.customerData} dict={dict} />
+				<ConfigAccount prev={prev} formRef={formRef2} chooseData={wholeData.current.customerData} dict={dict} loading={loading} />
 			)
 		},
 		{
