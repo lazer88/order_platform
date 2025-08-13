@@ -27,7 +27,8 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 	const viewContent = useMemo(() => {
 		const { src, name } = orderFile?.[0] ?? {}
 		return (
-			<Template open={permission.isVisible && !!src}>
+			// <Template open={permission.isVisible && !!src}>
+			<Template open={!!src} fillers={<>待上传</>}>
 				<Typography.Link onClick={() => downloadFileFromUrl(src, name)}>{name}</Typography.Link>
 			</Template>
 		)
@@ -37,7 +38,7 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 		<>
 			{/* <Form.Item noStyle name={'orderFile'}></Form.Item> */}
 			<Form.Item label="发货函" name="orderFile" rules={[{ required: true, message: '请上传发货函' }]}>
-				<Template open={permission.isEdit} fillers={viewContent}>
+				<Template open={permission.isEdit && false} fillers={viewContent}>
 					<div className={modules.form_render}>
 						<InlineUpload
 							singleMaxSize={20}

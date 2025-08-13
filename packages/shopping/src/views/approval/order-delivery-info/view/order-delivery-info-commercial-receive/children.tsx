@@ -110,7 +110,15 @@ export default function index() {
 		visibleFieldTags: [],
 		showContractInfo: []
 	})
+	const [isSecondOrderType, setIsSecondOrderType] = useState(false)
 
+	useEffect(() => {
+		console.log(open, isSecondOrderType);
+		if (open && isSecondOrderType) {
+			console.log('设置默认值');
+			formRef?.current?.setValueByPath('baseDelivery', 'N42')
+		}
+	}, [open])
 	const [isShowWarehouse, setIsShowWarehouse] = useState<boolean>(true)
 	const getDetail = async (params: { orderId?: number }) => {
 		let res: any = await deliveryApproval(params)
@@ -224,8 +232,8 @@ export default function index() {
 						res.data?.deliveryInfoType == 2 && res.data?.isNotNeedToPay === true
 							? '--'
 							: res.data?.hasPriceVisible && isNumber(res.data?.totalAmount)
-							? toPrice(res.data?.totalAmount)
-							: '￥--.--'
+								? toPrice(res.data?.totalAmount)
+								: '￥--.--'
 				},
 				{
 					name: '实付金额(元)',
@@ -293,22 +301,22 @@ export default function index() {
 			onUpdateConfig(
 				taskKey
 					? {
-							okButtonProps: {
-								onClick: taskHandlerRequest
-							},
-							cancelButtonProps: {
-								value: undefined
-							}
-					  }
+						okButtonProps: {
+							onClick: taskHandlerRequest
+						},
+						cancelButtonProps: {
+							value: undefined
+						}
+					}
 					: {
-							okButtonProps: {
-								onClick: taskHandlerRequest,
-								show: false
-							},
-							cancelButtonProps: {
-								value: '关闭'
-							}
-					  }
+						okButtonProps: {
+							onClick: taskHandlerRequest,
+							show: false
+						},
+						cancelButtonProps: {
+							value: '关闭'
+						}
+					}
 			)
 		}
 	}, [onUpdateConfig, taskKey])
@@ -365,8 +373,8 @@ export default function index() {
 			let fontLength = str.lastIndexOf('.')
 			return fontLength > length ? (
 				<Tooltip placement="top" title={str} color="#ECECEC" styles={{
-                                body: { color: '#333' }
-                            }}>
+					body: { color: '#333' }
+				}}>
 					...{str.slice(fontLength - length, str.length)}
 				</Tooltip>
 			) : (
@@ -446,6 +454,7 @@ export default function index() {
 			approvalConfig
 		)
 		if (approvalConfig.approvalItemDTOList?.[0]?.orderType === 4) {
+			setIsSecondOrderType(true)
 			//  二类发货单不展示以下字段
 			columns = columns.filter(
 				(i: any) =>
@@ -561,7 +570,7 @@ export default function index() {
 					当选择的配送类型是 自提时，展现以下内容
 				*/}
 					{(approvalConfig.deliveryType === '3' || approvalConfig.deliveryType === '6') &&
-					approvalConfig.deliveryMethod === '2' ? (
+						approvalConfig.deliveryMethod === '2' ? (
 						approvalConfig.consigneeInfoDTO?.[0]?.selfPickupFile && (
 							<Descriptions.Item label="自提函">
 								{getShowByValue(
@@ -677,14 +686,14 @@ export default function index() {
 										marginRight: '32px',
 										backgroundColor: dict.order_trade_bill_trade_status?.[e?.tradeStatus ?? '']
 											? dict.order_trade_bill_trade_status?.[e?.tradeStatus ?? '']?.includes(
-													'成功'
-											  )
+												'成功'
+											)
 												? '#45AF2E'
 												: dict.order_trade_bill_trade_status?.[e?.tradeStatus ?? '']?.includes(
-														'失败'
-												  )
-												? '#F03C3C'
-												: '#B0AEB9'
+													'失败'
+												)
+													? '#F03C3C'
+													: '#B0AEB9'
 											: ''
 									}}
 								>

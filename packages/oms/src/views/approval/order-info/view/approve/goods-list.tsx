@@ -370,7 +370,7 @@ const Index = forwardRef((props: props, ref) => {
 			</Modal>
 			<Modal title="指定发货基地" open={warehouseOpen} onOk={handleOk} onCancel={handleCancel} forceRender>
 				<Form form={form2}>
-					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]}>
+					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]} >
 						<Select style={{ width: '188px' }} allowClear options={warehouseOptions} />
 					</Form.Item>
 				</Form>
@@ -382,7 +382,7 @@ const Index = forwardRef((props: props, ref) => {
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
 					showTablePrice={false}
-					// getPageList={getPageList}
+				// getPageList={getPageList}
 				></DetailDunAn>
 			) : (
 				<Detail
