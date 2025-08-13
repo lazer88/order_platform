@@ -1,5 +1,6 @@
-import {  Item,  todoTaskType } from '../../../../packages/oms/src/views/finance/price-apply/components/interface'
+import { Item, todoTaskType } from '../../../../packages/oms/src/views/finance/price-apply/components/interface'
 import dayjs from "dayjs"
+import { FilterProps } from './interface'
 
 // 导出价格清单列表
 export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {
@@ -52,5 +53,80 @@ export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Re
 	a.remove()
 	return new Promise<void>(resolve => {
 		resolve()
+	})
+}
+// 价格清单-筛选条件
+export const priceListFormHead = (type?: number) => {
+	return {
+		model: {
+			type: 'string',
+			title: '商品型号',
+			max: 100,
+			widget: 'input',
+			placeholder: '请输入商品型号',
+			props: {
+				allowClear: true
+			}
+		},
+		code: {
+			type: 'string',
+			title: '商品编码',
+			max: 100,
+			widget: 'input',
+			placeholder: '请输入商品编码',
+			props: {
+				allowClear: true
+			}
+		},
+		codes: {
+			type: 'string',
+			title: '使用订单号',
+			max: 100,
+			widget: 'input',
+			hidden: type !== 1,
+			placeholder: '请输入订单号',
+			props: {
+				allowClear: true
+			}
+		},
+		usedQtys: {
+			type: 'string',
+			title: '可用数量',
+			hidden: type !== 2,
+			widget: 'UsedQtys',
+		},
+
+	}
+}
+
+const checkCondition = (i: { approvedQuantity: number, applicationQuantity: number, usedQty: number }, operator: number, target: number, nature: number) => {
+	const value = nature === 1
+		? i.approvedQuantity - i.usedQty
+		: nature === 2
+			? i.applicationQuantity - i.usedQty
+			: 0
+	switch (operator) {
+		case 1: return value > target;
+		case 2: return value === target;
+		case 3: return value < target;
+		default: return false;
+	}
+}
+
+// 价格清单-自定义筛序
+export const getSubmitFilter = (props: FilterProps) => {
+	const { item, params, nature = 1 } = props
+	return new Promise<{showQuery: boolean, rowList: FilterProps['item']}>(resolve => {
+		const list = item?.filter(
+			i =>
+				(params.model ? i.commodityModel.toLowerCase().includes(params.model.toLowerCase()) : true) &&
+				(params.code ? i.commodityCode.includes(params.code) : true) &&
+				(params.rule && params.num ? checkCondition(i, +params.rule, +params.num, nature) : true)
+		)
+		if (!params.code && !params.model && !params.rule && !params.num) {
+			resolve({ showQuery: false, rowList: [] })
+		} else {
+			resolve({ showQuery: true, rowList: list,})
+		}
 	})
 }

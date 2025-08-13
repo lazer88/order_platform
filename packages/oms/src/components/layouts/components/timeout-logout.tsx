@@ -97,6 +97,7 @@ export default function Index() {
                 time -= 1
                 if (timer && time >= 0) {
                     setModalData({
+                        open: true,
                         content: `用户长时间未操作、将在${time}秒后退出登录状态`,
                     })
                     myChannel.onmessage = function (event) {

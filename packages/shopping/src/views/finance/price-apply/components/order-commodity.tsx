@@ -534,7 +534,7 @@ export default (props: props) => {
 							applicationUnitPrice: obj[standardPriceKey]
 								? lodashToFixed(obj[standardPriceKey])
 								: undefined,
-							// applicationQuantity: Number(i[1].commodityTotalQty),
+							applicationQuantity: Number(i[1].commodityTotalQty),
 							commoditySource: 2,
 							orderLineId: i[1]?.id ?? 0,
 							attribute: i[1].attribute ? i[1].attribute : i[1].commodityAttribute,

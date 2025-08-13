@@ -176,6 +176,7 @@ export default function Index() {
 		onShowModal.on()
 	}
 	const handleItem = (id: React.Key, type: number, activePane: string) => {
+		return new Promise<void>((resolve, reject) => {
 		const typeConf: { [key: number]: { func: Function; successTxt: string; title: string } } = {
 			1: {
 				title: '添加',
@@ -201,6 +202,7 @@ export default function Index() {
 					message.success(`商品${typeConf[type].successTxt}成功`)
 					onShowModal.off()
 					tableForm.current?.tableInit()
+					resolve()
 				}
 			})
 			.catch((err: any) => {
@@ -252,7 +254,9 @@ export default function Index() {
 					})
 					onShowModal.on()
 				}
+				reject(err)
 			})
+		})
 	}
 	const getDetail = (id: number, activePane: string) => {
 		comMonthlyDeltail({ id, type: activePane })

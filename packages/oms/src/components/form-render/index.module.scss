@@ -258,8 +258,9 @@
 				}
 			}
 			.tiled-disabled {
-				// height: 30px;
+				min-height: 30px;
 				background-color: #f5f5f5;
+				cursor: not-allowed;
 			}
 
 			.upload-more {
