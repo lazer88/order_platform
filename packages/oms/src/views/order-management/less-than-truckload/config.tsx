@@ -1,6 +1,6 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType, BaseType} from '@shared/deps/antd'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
@@ -30,6 +30,16 @@ const PAY_STATUS_ENUM = [
 const PROGRESS_KEY_OR_CONFIG_LIST = await getProgressKeyOfConfig('order_delivery_info_ltl')
 
 const properties: SchemaBase['properties'] = {
+	applyCodeAllLike: {
+		type: 'string',
+		title: '申请单号',
+		placeholder: '请输入申请单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	orderDeliveryInfoCodeLike: {
 		type: 'string',
 		title: '发货单号',
@@ -84,6 +94,16 @@ const properties: SchemaBase['properties'] = {
 		type: 'string',
 		title: '发货计划明细行号',
 		placeholder: '请输入发货计划明细行号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	omsOrderItemCodeAllLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,

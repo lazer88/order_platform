@@ -28,7 +28,7 @@ const financeInvoiceApplicationInvoiceStatusColorMap: Record<string, string> = {
 	179: 'error'
 }
 
-const keys = `commodity_price_type,finance_invoice_type,finance_invoice_application_status,finance_invoice_application_invoice_status,global_bank,order_type,order_refund_supplement_status,order_refund_supplement_sub_status,order_refund_supplement_type,order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene`
+const keys = `commodity_price_type,finance_invoice_type,finance_invoice_application_status,finance_invoice_application_invoice_status,global_bank,order_type,order_refund_supplement_status,order_refund_supplement_sub_status,order_refund_supplement_type,order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
 
 const ViewBtn: React.FC<Partial<{ onClick: (e?: number) => Promise<void> | undefined }>> = props => {
@@ -110,6 +110,17 @@ const columns: (
 						{value || '--'}
 					</Popover>
 				)
+			}
+		},
+		{
+			title: '类目',
+			dataIndex: 'pathName'
+		},
+		{
+			title: '品类',
+			dataIndex: 'invoiceCategory',
+			render: (value: number) => {
+				return dict.finance_invoice_application_category?.[value] || '--'
 			}
 		},
 		{

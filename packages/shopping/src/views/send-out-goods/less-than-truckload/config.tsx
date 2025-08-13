@@ -396,7 +396,7 @@ const columns: ColumnsType<Columns> = [
 			})
 			return (
 				<Template open={!!value?.length} fillers={'--'}>
-					<Space direction="vertical" size={8}>
+					<Space direction="vertical" size={0}>
 						{content}
 					</Space>
 				</Template>

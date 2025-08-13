@@ -8,7 +8,7 @@ import themeConfigToken from '@/const/theme-config-token'
 import dayjs from '@shared/deps/dayjs'
 import { CN_BOOLEAN } from '@/const'
 
-const keys = `order_delivery_status,order_product_line,finance_price_application_scene_type,commodity_price_type,order_delivery_detail_status,commodity_price_type,finance_invoice_type,global_bank,order_sale_order_type`
+const keys = `order_delivery_status,order_product_line,finance_price_application_scene_type,commodity_price_type,order_delivery_detail_status,commodity_price_type,finance_invoice_type,global_bank,order_sale_order_type,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })
 
 const schema: Schema = {
@@ -215,6 +215,17 @@ const columns: ColumnsType<Partial<Columns>> = [
 		}
 	},
 	{
+		title: '类目',
+		dataIndex: 'pathName'
+	},
+	{
+		title: '品类',
+		dataIndex: 'invoiceCategory',
+		render: value => {
+			return dict.finance_invoice_application_category?.[value] || '--'
+		}
+	},
+	{
 		title: '型号',
 		dataIndex: 'commodityModel',
 		ellipsis: {
@@ -351,12 +362,18 @@ const columns: ColumnsType<Partial<Columns>> = [
 	{
 		align: 'right',
 		title: '已下达数量',
-		dataIndex: 'releaseQty'
+		dataIndex: 'releaseQty',
+		render: value => {
+			return value ?? '--'
+		}
 	},
 	{
 		align: 'right',
 		title: '已申请开票数量',
-		dataIndex: 'appliedInvoicesQty'
+		dataIndex: 'appliedInvoicesQty',
+		render: value => {
+			return value ?? '--'
+		}
 	}
 ]
 
