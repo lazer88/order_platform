@@ -330,7 +330,17 @@ export default function Index(props: IProps) {
                             processInstanceId: state?.processInstanceId,
                             taskKey: res?.taskKey
                         }).then(({ data }) => {
-                            setPermissionKey(data)
+                            // 新加字段
+                            const newWord = ['businessInstruction', 'needTechReply', 'businessFile', 'technologyReplySjbVO']
+                            let endData = data
+                            for(let i of newWord){
+                                // 可视里面没有，则塞进不可编辑和不可视里
+                                if(!endData?.visibleFieldTags?.includes(i)){
+                                    endData?.uneditableFieldTags?.push(i)
+                                    endData?.invisibleFieldTags?.push(i)
+                                }
+                            }
+                            setPermissionKey(endData)
                         })
                     }
 
@@ -450,7 +460,8 @@ export default function Index(props: IProps) {
                 endParams = {
                     actTaskHandleDTO: { ...params },
                     id: props?.detail?.id,
-                    technologyReplyDTO: {
+                    // 商技部有编辑权限的时候，商经部数据不传
+                    technologyReplyDTO: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : {
                         ...setReplyData(consultRes),
                         // 商经部内容
                         needTechReply: isReply?.needTechReply,
@@ -462,7 +473,9 @@ export default function Index(props: IProps) {
                             }))
                         ),
                     },
-                    technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
+                    // 商技部有编辑权限的时候，商经部数据不传
+                    technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined: replyPricing?.materialDetailList,
+                    // technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
                     technologyReplySjbDTO: setReplyData(SJBConsultRes) ? {
                         ...setReplyData(SJBConsultRes),
                     } : undefined,
@@ -480,12 +493,11 @@ export default function Index(props: IProps) {
                         
                     }
                 }
+                // 没有商技部编辑权限，商技部数据不传
                 for(let i in checkEditPermission.technologyReplySjbVO){
                     if(checkEditPermission.technologyReplySjbVO[i].edit === false){
-                        if(endParams.technologyReplySjbDTO){
-                            endParams.technologyReplySjbDTO = undefined
-                        }
-                        
+                        endParams.technologyReplySjbDTO = undefined
+                        endParams.technologyReplyPricingSjbDTOS = undefined
                     }
                 }
                 let warningList = []
