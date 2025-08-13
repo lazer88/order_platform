@@ -1,43 +1,36 @@
 import Detail3 from '@/views/consult/technical/other-technology/detail'
 import Detail4 from '@/views/consult/consult-order/futures/detail'
+import { useSetState } from 'ahooks';
+import { useEffect } from 'react';
 export default ({ type, id, open, onClose, process }: { type?: number; id?: number; open: boolean; onClose: any; process?: string}) => {
-    
-    return type == 3 && id ? <Detail3
-    otherDrawer={{
+    const [drawerConfig, setDrawerConfig] = useSetState<any>({
+		type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1200
+    })
+    useEffect(() => {
+        setDrawerConfig({
             open: open,
-        width: 1000,
-        type: 1,
-        state: {
-            id: id,
-            showType: 'see',
-            processInstanceId: process,
-        },
-        footer: void 0
-        }}
-        setOtherDrawer={onClose} state={{
-            processInstanceId: process,
-        id: id,
-        showType: 'see',
-    }} 
-    /> : <Detail4
-            drawerConfig={{
-                open: open,
-                width: 1000,
-                type: 1,
-                state: {
-                    id: id || 0,
-                    processInstanceId: process,
-                    showType: 'see',
-                    consultType: 4,
-                },
-                footer: void 0
-            }}
-            setDrawerConfig={onClose}
-            state={{
-                id: id || 0,
-                consultType: 4,
-                processInstanceId: process,
+            width: 1200,
+            type: 2,
+            state: {
+                id: id,
                 showType: 'see',
-            }}
-    />
+                consultType: type,
+                processInstanceId: process,
+            },
+            footer: void 0
+            })
+    }, [])
+    return id&& drawerConfig.open ? type == 3 ?<Detail3
+        otherDrawer={drawerConfig}
+        setOtherDrawer={onClose} state={drawerConfig.state} 
+    /> : <Detail4
+            drawerConfig={drawerConfig}
+            setDrawerConfig={onClose}
+            state={drawerConfig.state}
+    />: <></>
 } 
