@@ -1,10 +1,10 @@
-import Detail3 from '@/views/consult/technical/other-technology/detail'
+import Detail3 from '@/views/consult/technical/product-selection'
 import Detail4 from '@/views/consult/consult-order/futures/approval'
 import { useSetState } from 'ahooks';
 import { useEffect } from 'react';
 import { getReferDetailPermission } from '@/api/consult/price';
 import { message } from 'antd';
-export default ({ type, id, open, onClose, process }: { type?: number; id?: number; open: boolean; onClose: any; process?: string}) => {
+export default ({ type, id, open, onClose, process }: { type?: number; id?: number; open: boolean; onClose: any; process: string}) => {
     const [drawerConfig, setDrawerConfig] = useSetState<any>({
 		type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
 		state: { id: 0, showType: 'see', consultType: 0 },
@@ -37,9 +37,9 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
 
     return id && drawerConfig.open ? type == 3 ?
         <Detail3
-            otherDrawer={drawerConfig}
-            setOtherDrawer={onClose}
-            state={drawerConfig.state} 
+            projectOpen={{ open: true, detailId: { id: id, consultType: 1,processInstanceId: process }, type: 'check' }}
+            setProjectOpen={onClose}
+            onReset={()=> {}}
         /> :
         <Detail4
             drawerConfig={drawerConfig}
