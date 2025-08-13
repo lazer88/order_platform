@@ -94,7 +94,7 @@ export default () => {
 				applicationTimeStart: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
                 applicationTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
                 updateTimeStart: updateTime?.[0] ? +new Date(updateTime[0] + ' 00:00:00') : null,
-                updateTimeEnd: updateTime?.[1]?+new Date(updateTime[1] + ' 00:00:00') : null,
+                updateTimeEnd: updateTime?.[1]?+new Date(updateTime[1] + ' 23:59:59') : null,
 			}
 			executor('getTable',params)
 				.then(({ data }) => {

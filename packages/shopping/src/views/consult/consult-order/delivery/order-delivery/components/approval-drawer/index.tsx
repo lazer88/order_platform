@@ -7,7 +7,7 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import { deliveryInnerSubmit } from '@/api/consult/other-consult'
 import { message } from '@shared/deps/antd'
 import { getTaskListHistoryPage } from '@/api/approval'
-import { CONSULT_TYPE_PROCESS_KEY } from '../../config'
+import { CONSULT_TYPE_PROCESS_KEY, CREATE_CONSULT_STATUS } from '../../config'
 
 const OrderConsultApprovalDrawer: FC<
 	Partial<
@@ -40,9 +40,11 @@ const OrderConsultApprovalDrawer: FC<
 	})
 
 	const handleGetTaskListPage = useMemoizedFn(async () => {
+        // 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
+        const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
 		return await getTaskListHistoryPage({
             businessId: data?.id,
-            processKeyList: CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+            processKeyList: CONSULT_TYPE_PROCESS_KEY[consultType as 3 | 4 | 7]
         })
 	})
 
