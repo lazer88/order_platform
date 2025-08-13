@@ -7,22 +7,19 @@ import { ColumnGroupType, ColumnType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { cloneDeep, debounce } from '@shared/deps/lodash'
 import { WidgetProps } from '@/components/form-render'
-import { getBaanCommodity } from '@/api/consult/order'
+import { consultOrderTemplateUrl, getBaanCommodity, getConsultOrderImportSuccessData, getMaterialFailData, uploadConsultOrderTemplateUrl } from '@/api/consult/order'
 import { useBoolean } from '@/hooks'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useDebounceEffect, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import ImportModal from '@/components/import-modal'
 const dict = await DictHandler('consult_adjustment_type', {
 	structure: ObjectMapStructure
 })
-// const typeConfig = [
-// 	{ label: '增加物料', value: 1 },
-// 	{ label: '删减物料', value: 2 },
-// 	{ label: '参考机型', value: 3 }
-// ]
+
 export default function index({ addons, value }: WidgetProps) {
 	console.log(dict)
-
+	const [showImportModal, setShowImportModal] = useState<boolean>(false)
 	const [form] = Form.useForm()
 	const [tabData, setTabData] = useState<Item[]>([
 		{
@@ -36,6 +33,7 @@ export default function index({ addons, value }: WidgetProps) {
 			isEdit: false
 		}
 	])
+	const [codeValue, setCodeValue] = useState('')
 	const [editingKey, setEditingKey] = useState('1')
 	const isEditing = (record: Item) => record.key === editingKey
 	const [codeStatus, setCodeStatus] = useSetState({
@@ -80,19 +78,15 @@ export default function index({ addons, value }: WidgetProps) {
 			})
 		}
 	}, [value])
+	useDebounceEffect(() => {
+		getBaanComDetail(codeValue)
+	}, [codeValue], { wait: 1000 })
 	// 保存
 	const save = useMemoizedFn(async (record: Item) => {
 		if (codeStatus.getIng) {
 			message.warning('获取型号、编码等数据中')
 			return
 		}
-		// form.validateFields()
-		// 	.then(res => {
-		// 		console.log(res)
-		// 	})
-		// 	.catch(err => {
-		// 		console.log(err)
-		// 	})
 		if (codeStatus.isErr) {
 			form.setFields([{ name: 'code', errors: [codeStatus.msg] }])
 			return
@@ -151,7 +145,6 @@ export default function index({ addons, value }: WidgetProps) {
 			isEdit: false
 		}
 		const newData = [...tabData]
-
 		newData.push(newRol)
 		setTabData(newData)
 		form.setFieldsValue({
@@ -168,8 +161,8 @@ export default function index({ addons, value }: WidgetProps) {
 		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: (tabData.length + 1).toString() })
 		console.log('tabData', tabData)
 	})
-	const getBaanComDetail = useMemoizedFn(async (e: React.ChangeEvent<HTMLInputElement>) => {
-		let { value } = e.target
+	const getBaanComDetail = useMemoizedFn(async (value: string) => {
+
 		if (!value) return
 		// 如果输入的有重复，提示生产用编码存在重复
 		if (tabData.findIndex(v => v.key != editingKey && v.code == value) > -1) {
@@ -200,12 +193,21 @@ export default function index({ addons, value }: WidgetProps) {
 			}
 		}
 	})
+	// 导入结果
+	const handleImportItems = (data: any[]) => {
+		console.log(data);
 
+	}
 	const thisEditRecord = useMemo(() => {
 		if (editingKey) {
 			return tabData?.find(v => v.key == editingKey)
 		}
 	}, [editingKey])
+
+	const codeChange = useMemoizedFn((e) => {
+		console.log(e);
+		setCodeValue(e.target?.value)
+	})
 	const columns: myColumnsType<Item> = [
 		{
 			title: '操作',
@@ -291,7 +293,7 @@ export default function index({ addons, value }: WidgetProps) {
 					}
 				}
 			],
-			onChangeValue: getBaanComDetail,
+			onChangeValue: codeChange,
 			width: 160,
 			editable: true
 		},
@@ -376,11 +378,12 @@ export default function index({ addons, value }: WidgetProps) {
 					}
 				}}
 			>
-				<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={editingKey !== ''}>
-					添加
-				</Button>
-				<div style={{ marginBottom: '16px' }}></div>
-
+				<Space style={{ marginBottom: '16px' }}>
+					<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={editingKey !== ''}>
+						添加
+					</Button>
+					<Button type="primary" onClick={() => setShowImportModal(true)} >导入</Button>
+				</Space>
 				<Table
 					size="small"
 					components={{
@@ -396,6 +399,28 @@ export default function index({ addons, value }: WidgetProps) {
 					pagination={false}
 				/>
 			</Form>
+			{showImportModal && (
+				<ImportModal
+					visible={showImportModal}
+					title={'加减物料明细'}
+					hasTip={true}
+					template={{
+						api: consultOrderTemplateUrl,
+						name: '订单咨询-加减物料明细-导入模板'
+					}}
+					columns={[]}
+					uploadConfig={{
+						accept: '.xlsx',
+						postName: 'file',
+						max: 1,
+						importFile: uploadConsultOrderTemplateUrl
+					}}
+					handleFile={getConsultOrderImportSuccessData}
+					getSuccessData={data => handleImportItems(data)}
+					downloadFailedFile={getMaterialFailData}
+					onClose={() => setShowImportModal(false)}
+				/>
+			)}
 		</div>
 	)
 }

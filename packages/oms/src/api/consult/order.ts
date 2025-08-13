@@ -93,3 +93,15 @@ export const viewConsultDetail = (data: object) =>
 
 // 咨询单驳回
 export const rejectConsult = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/reject`, { data })
+
+// 货期信息-核价物料信息导入,下载模板
+export const consultOrderTemplateUrl = () => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/templateUrl`)
+
+// 货期信息-上传文件
+export const uploadConsultOrderTemplateUrl = (data: object) => post(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/executeImport`, { data })
+
+// 货期信息-导入成功数据
+export const getConsultOrderImportSuccessData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/getSuccessData`, { params })
+
+// 导入失败数据
+export const getMaterialFailData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/downloadFailRecord`, { params, responseType: 'blob' })

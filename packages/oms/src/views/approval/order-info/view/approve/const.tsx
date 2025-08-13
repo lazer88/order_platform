@@ -130,22 +130,22 @@ const relateColumns = (
 	isApprove: boolean,
 	getPrintFile: () => void
 ) => [
-	{
-		value: 'opptyInfoName',
-		label: '关联商机：',
-		span: 8,
-		render: (text: string) => <>{showStringByLength(text, 12)}</>
-	},
-	{
-		value: 'projectCode',
-		label: '项目编号：',
-		span: 8,
-		render: (value: string) => {
-			return <span>{value}</span>
-		}
-	},
-	...(orderType !== 4
-		? [
+		{
+			value: 'opptyInfoName',
+			label: '关联商机：',
+			span: 8,
+			render: (text: string) => <>{showStringByLength(text, 12)}</>
+		},
+		{
+			value: 'projectCode',
+			label: '项目编号：',
+			span: 8,
+			render: (value: string) => {
+				return <span>{value}</span>
+			}
+		},
+		...(orderType !== 4
+			? [
 				{
 					value: 'isBidding',
 					label: '是否需要招投标：',
@@ -154,19 +154,19 @@ const relateColumns = (
 						return <span>{value ? '是' : '否'}</span>
 					}
 				}
-		  ]
-		: []),
-	...(orderType == 2 || orderType == 4
-		? [
+			]
+			: []),
+		...(orderType == 2 || orderType == 4
+			? [
 				...(oppData?.isBidding && orderType == 2
 					? [
-							{
-								value: 'biddingFile',
-								label: '解读函：',
-								span: 8,
-								render: (value: string) => getShowByValue(value, 'bidding_file', orderId)
-							}
-					  ]
+						{
+							value: 'biddingFile',
+							label: '解读函：',
+							span: 8,
+							render: (value: string) => getShowByValue(value, 'bidding_file', orderId)
+						}
+					]
 					: []),
 				{
 					value: 'nonStandardFile',
@@ -176,39 +176,39 @@ const relateColumns = (
 				},
 				...(orderType == 2
 					? [
-							{
-								value: 'selectionReport',
-								label: '选型报告：',
-								span: 8,
-								render: (value: string) => getShowByValue(value, 'selection_report', orderId)
-							},
-							{
-								value: 'drawingFile',
-								label: '图纸：',
-								span: 8,
-								render: (value: string) => getShowByValue(value, 'drawing_file', orderId)
-							}
-					  ]
+						{
+							value: 'selectionReport',
+							label: '选型报告：',
+							span: 8,
+							render: (value: string) => getShowByValue(value, 'selection_report', orderId)
+						},
+						{
+							value: 'drawingFile',
+							label: '图纸：',
+							span: 8,
+							render: (value: string) => getShowByValue(value, 'drawing_file', orderId)
+						}
+					]
 					: []),
 				...(orderType == 4
 					? [
-							{
-								value: 'provinceName',
-								label: '项目地址：',
-								span: 8,
-								render: (val: any) => {
-									return (
-										<>
-											{oppData?.provinceName}
-											{oppData?.cityName}
-											{oppData?.areaName}
-											{oppData?.downtownName}
-											{oppData?.detailAddress}
-										</>
-									)
-								}
+						{
+							value: 'provinceName',
+							label: '项目地址：',
+							span: 8,
+							render: (val: any) => {
+								return (
+									<>
+										{oppData?.provinceName}
+										{oppData?.cityName}
+										{oppData?.areaName}
+										{oppData?.downtownName}
+										{oppData?.detailAddress}
+									</>
+								)
 							}
-					  ]
+						}
+					]
 					: []),
 				{
 					value: 'isFactoryTestReport',
@@ -220,68 +220,68 @@ const relateColumns = (
 				},
 				...(oppData?.isFactoryTestReport
 					? [
-							{
-								value: 'reportContentSpecialRequest',
-								label: '报告内容特殊要求：',
-								span: 8,
-								render: (value: string) =>
-									getShowByValue(value, 'report_content_special_request', orderId)
-							}
-					  ]
+						{
+							value: 'reportContentSpecialRequest',
+							label: '报告内容特殊要求：',
+							span: 8,
+							render: (value: string) =>
+								getShowByValue(value, 'report_content_special_request', orderId)
+						}
+					]
 					: []),
 				...(isSecondOrder
 					? [
-							{
-								value: 'orderProxyContractFile',
-								label: '订单代合同文件：',
-								span: 8,
-								render: (value: string) => (
-									<>
-										<Tooltip
-											placement="topLeft"
-											title={'点击查看可预览和保存成pdf文件'}
-											color="#fff"
-											styles={{ body: { color: '#333' } }}
+						{
+							value: 'orderProxyContractFile',
+							label: '订单代合同文件：',
+							span: 8,
+							render: (value: string) => (
+								<>
+									<Tooltip
+										placement="topLeft"
+										title={'点击查看可预览和保存成pdf文件'}
+										color="#fff"
+										styles={{ body: { color: '#333' } }}
+									>
+										<Typography.Link
+											onClick={() => {
+												getPrintFile && getPrintFile()
+											}}
 										>
-											<Typography.Link
-												onClick={() => {
-													getPrintFile && getPrintFile()
-												}}
-											>
-												<span style={{ marginRight: ' 6px' }}>
-													<QuestionCircleOutlined />
-												</span>
-												点击查看
-											</Typography.Link>
-										</Tooltip>
+											<span style={{ marginRight: ' 6px' }}>
+												<QuestionCircleOutlined />
+											</span>
+											点击查看
+										</Typography.Link>
+									</Tooltip>
+								</>
+							)
+						}
+					]
+					: []),
+				...(isSecondOrder
+					? [
+						{
+							value: 'equipmentDeliveryAddress',
+							label: '设备运达地点：',
+							span: 24,
+							render: (value: any) => {
+								return (
+									<>
+										{value?.provinceName}
+										{value?.cityName}
+										{value?.areaName}
+										{value?.townName}
+										{value?.detailedAddress}
 									</>
 								)
 							}
-					  ]
-					: []),
-				...(isSecondOrder
-					? [
-							{
-								value: 'equipmentDeliveryAddress',
-								label: '设备运达地点：',
-								span: 24,
-								render: (value: any) => {
-									return (
-										<>
-											{value?.provinceName}
-											{value?.cityName}
-											{value?.areaName}
-											{value?.townName}
-											{value?.detailedAddress}
-										</>
-									)
-								}
-							}
-					  ]
+						}
+					]
 					: [])
-		  ]
-		: [])
-]
+			]
+			: [])
+	]
 const payColumns = (hasPriceVisible: boolean, isNeedPay: boolean, dict: Record<string, any>) => [
 	{
 		value: 'totalAmount',
@@ -447,7 +447,7 @@ const renderContent = (
 		)
 	}
 	return <>暂无库存</>
-}  
+}
 
 const getApproveGoodsListColumns = (
 	canWarehouse: boolean,
@@ -514,22 +514,22 @@ const getApproveGoodsListColumns = (
 		},
 		...(data?.orderType == 2 || data?.orderType == 4
 			? [
-					{
-						width: 90,
-						title: '是否标品',
-						dataIndex: 'commodityAttribute',
-						render: (text: number, record: any) => (
-							<span
-								style={{
-									color: text && text == 2 ? '#F1761C' : '#503FA6',
-									fontWeight: 600
-								}}
-							>
-								{text ? dict?.commodity_attribute[text] : ''}
-							</span>
-						)
-					}
-			  ]
+				{
+					width: 90,
+					title: '是否标品',
+					dataIndex: 'commodityAttribute',
+					render: (text: number, record: any) => (
+						<span
+							style={{
+								color: text && text == 2 ? '#F1761C' : '#503FA6',
+								fontWeight: 600
+							}}
+						>
+							{text ? dict?.commodity_attribute[text] : ''}
+						</span>
+					)
+				}
+			]
 			: []),
 		{
 			width: 100,
@@ -564,11 +564,11 @@ const getApproveGoodsListColumns = (
 		},
 		...(data?.linkNodeInfo?.isDeliveryOnOrder
 			? [
-					...dict.map.order_warehouse_info?.flatMap((item: Item) => [
-						createColumn(item, openStock, true),
-						createColumn(item, openStock, false)
-					])
-			  ]
+				...dict.map.order_warehouse_info?.flatMap((item: Item) => [
+					createColumn(item, openStock, true),
+					createColumn(item, openStock, false)
+				])
+			]
 			: []),
 		{
 			width: 110,
@@ -580,127 +580,125 @@ const getApproveGoodsListColumns = (
 		//价格 价格类型
 		...(visibleFieldTags.includes('commodityPrice') && isSecondOrder
 			? [
-					{
-						title: '价格(元)',
-						width: 180,
-						align: 'right',
-						dataIndex: 'commodityPrice',
-						render: (text: number | null, record: any) => {
-							let { refundedSupplemented, isEstimatedPrice, estimatedPriceStr } = record
-							const config: Record<string, boolean> = {
-								1: refundedSupplemented,
-								2: isEstimatedPrice
-							}
-							const values: Record<string, ReactNode> = {
-								1: (
-									<Popover
-										content={`预估价￥${
-											estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'
+				{
+					title: '价格(元)',
+					width: 180,
+					align: 'right',
+					dataIndex: 'commodityPrice',
+					render: (text: number | null, record: any) => {
+						let { refundedSupplemented, isEstimatedPrice, estimatedPriceStr } = record
+						const config: Record<string, boolean> = {
+							1: refundedSupplemented,
+							2: isEstimatedPrice
+						}
+						const values: Record<string, ReactNode> = {
+							1: (
+								<Popover
+									content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'
 										}`}
-										trigger="hover"
+									trigger="hover"
+								>
+									<Tag
+										color="success"
+										style={{
+											borderRadius: '15px',
+											border: '1px solid #45AF2E',
+											cursor: 'pointer'
+										}}
 									>
-										<Tag
-											color="success"
-											style={{
-												borderRadius: '15px',
-												border: '1px solid #45AF2E',
-												cursor: 'pointer'
-											}}
-										>
-											已退补
-										</Tag>
-									</Popover>
-								),
-								2: (
-									<Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>
-										预估
+										已退补
 									</Tag>
-								)
-							}
-							return (
-								<div>
-									{Object.keys(config)
-										.map(key => config[key] && values[key])
-										.find(e => e) ?? ''}
-									<span style={{ color: '#F1761C' }}>{text ?  '￥' + toPrice(+text) : '￥--.--'}</span>
-								</div>
+								</Popover>
+							),
+							2: (
+								<Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>
+									预估
+								</Tag>
 							)
 						}
+						return (
+							<div>
+								{Object.keys(config)
+									.map(key => config[key] && values[key])
+									.find(e => e) ?? ''}
+								<span style={{ color: '#F1761C' }}>{text ? '￥' + toPrice(+text) : '￥--.--'}</span>
+							</div>
+						)
 					}
-			  ]
+				}
+			]
 			: []),
 		...(visibleFieldTags.includes('commodityPriceType') && isSecondOrder
 			? [
-					{
-						width: 220,
-						title: '价格类型',
-						dataIndex: 'commodityPriceType',
-						render: (text: string, record: any) => {
-							// specifiedPriceType  commodityPriceType 字段替换
-							// specifiedPriceName  commodityPriceName
-							const {
-								priceApplicationSceneType,
-								priceApplicationCode,
-								commodityPriceType,
-								specifiedPriceName,
-								specifiedPriceType,
-								commodityPriceName
-							} = record ?? {}
-							const config: Record<string, boolean> = {
-								1: !!priceApplicationSceneType,
-								2: +commodityPriceType === 1,
-								3: !!(commodityPriceType && commodityPriceName)
-							}
-							const values: Record<string, ReactNode> = {
-								1: `${
-									dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
+				{
+					width: 220,
+					title: '价格类型',
+					dataIndex: 'commodityPriceType',
+					render: (text: string, record: any) => {
+						// specifiedPriceType  commodityPriceType 字段替换
+						// specifiedPriceName  commodityPriceName
+						const {
+							priceApplicationSceneType,
+							priceApplicationCode,
+							commodityPriceType,
+							specifiedPriceName,
+							specifiedPriceType,
+							commodityPriceName
+						} = record ?? {}
+						const config: Record<string, boolean> = {
+							1: !!priceApplicationSceneType,
+							2: +commodityPriceType === 1,
+							3: !!(commodityPriceType && commodityPriceName)
+						}
+						const values: Record<string, ReactNode> = {
+							1: `${dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
 								}申请单(${priceApplicationCode})`,
-								2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-								3: (
-									<span>
-										{dict?.commodity_price_type[commodityPriceType + '']}(
-										{showStringByLength(commodityPriceName, 6)})
-									</span>
-								)
-							}
-							return (
-								Object.keys(config)
-									.map(item => config[item] && values[item])
-									.find(e => e) ?? ''
+							2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
+							3: (
+								<span>
+									{dict?.commodity_price_type[commodityPriceType + '']}(
+									{showStringByLength(commodityPriceName, 6)})
+								</span>
 							)
 						}
+						return (
+							Object.keys(config)
+								.map(item => config[item] && values[item])
+								.find(e => e) ?? ''
+						)
 					}
-			  ]
+				}
+			]
 			: []),
 		...(data?.linkNodeInfo?.isDeliveryOnOrder
 			? [
-					{
-						title: '发货基地',
-						dataIndex: 'warehouseCode',
-						render: (text: string, record: any) => (
-							<>
-								<Form.Item
-									name={[record.id, 'warehouseCode']}
-									initialValue={text}
-									rules={[{ required: true, message: '发货基地为空，请选择后提交' }]}
-								>
-									{text ? dict?.order_warehouse_info[text] : '/'}
-								</Form.Item>
-							</>
-						)
-					}
-			  ]
+				{
+					title: '发货基地',
+					dataIndex: 'warehouseCode',
+					render: (text: string, record: any) => (
+						<>
+							<Form.Item
+								name={[record.id, 'warehouseCode']}
+								initialValue={text}
+								rules={[{ required: true, message: '发货基地为空，请选择后提交' }]}
+							>
+								{text ? dict?.order_warehouse_info[text] : '/'}
+							</Form.Item>
+						</>
+					)
+				}
+			]
 			: []),
 		...(visibleFieldTags.includes('totalUnitPriceInclTax') && isSecondOrder
 			? [
-					{
-						width: 210,
-						title: '机组汇总单价（含税）元/台',
-						dataIndex: 'totalUnitPriceInclTax',
-						render: (text: number, record: any) => 
-							<span style={{ color: '#F1761C' }}>{text ?  '￥' + toPrice(+text) : '0'}</span>
-					}
-			  ]
+				{
+					width: 210,
+					title: '机组汇总单价（含税）元/台',
+					dataIndex: 'totalUnitPriceInclTax',
+					render: (text: number, record: any) =>
+						<span style={{ color: '#F1761C' }}>{text ? '￥' + toPrice(+text) : '0'}</span>
+				}
+			]
 			: []),
 		// ...(visibleFieldTags.includes('factoryPrice') && isSecondOrder
 		// 	? [
@@ -714,39 +712,39 @@ const getApproveGoodsListColumns = (
 		// 	: []),
 		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4
 			? [
-					// 点击之后弹出 货期咨询 详情
-					{
-						align: 'right',
-						title: '特殊咨询单号',
-						dataIndex: 'specialInquiryNumber',
-						render: (text: number, record: any) => (
-							<Typography.Link
-								onClick={() =>
-									setDrawerConfig({
-										open: true,
-										type: 1,
-										state: {
-											id: record.consultOrderDeliveryId,
-											showType: 'see'
-										},
-										footer: void 0
-									})
-								}
-							>
-								{text || '-'}
-							</Typography.Link>
-						)
-					}
-			  ]
+				// 点击之后弹出 货期咨询 详情
+				{
+					align: 'right',
+					title: '特殊咨询单号',
+					dataIndex: 'specialInquiryNumber',
+					render: (text: number, record: any) => (
+						<Typography.Link
+							onClick={() =>
+								setDrawerConfig({
+									open: true,
+									type: 1,
+									state: {
+										id: record.consultOrderDeliveryId,
+										showType: 'see'
+									},
+									footer: void 0
+								})
+							}
+						>
+							{text || '-'}
+						</Typography.Link>
+					)
+				}
+			]
 			: []),
 		...(isSecondOrder
 			? [
-					{
-						title: '选型单号',
-						dataIndex: 'selectionNum',
-						render: (text: number) => <>{text}</>
-					}
-			  ]
+				{
+					title: '选型单号',
+					dataIndex: 'selectionNum',
+					render: (text: number) => <>{text}</>
+				}
+			]
 			: []),
 		{
 			title: '选型报告/参数表',
@@ -822,24 +820,24 @@ const stockColumns = (isErp: boolean) => {
 		},
 		...(isErp
 			? [
-					{
-						title: '现有库存',
-						dataIndex: 'erpFinanceQuantity',
-						render: (text: number) => <>{text ? text : 0}</>
-					}
-			  ]
+				{
+					title: '现有库存',
+					dataIndex: 'erpFinanceQuantity',
+					render: (text: number) => <>{text ? text : 0}</>
+				}
+			]
 			: [
-					{
-						title: '良品库存',
-						dataIndex: 'financeQuantity',
-						render: (text: number) => <>{text ? text : 0}</>
-					},
-					{
-						title: '锁定库存',
-						dataIndex: 'assignedQuantity',
-						render: (text: number) => <>{text ? text : 0}</>
-					}
-			  ])
+				{
+					title: '良品库存',
+					dataIndex: 'financeQuantity',
+					render: (text: number) => <>{text ? text : 0}</>
+				},
+				{
+					title: '锁定库存',
+					dataIndex: 'assignedQuantity',
+					render: (text: number) => <>{text ? text : 0}</>
+				}
+			])
 	]
 }
 
