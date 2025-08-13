@@ -58,7 +58,10 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 			releaseQty,
 			redevelopmentSatisfiable,
 			redevelopmentNotSatisfiableReason,
-			redevelopmentNotSatisfiableReasonMsg
+			redevelopmentNotSatisfiableReasonMsg,
+			commodityQtySubmit = 0,
+			canApplyQtySubmit = 0,
+			applyQtySubmit = 0
 		} = item
 		return {
 			id,
@@ -78,7 +81,10 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 			warehouseCode,
 			redevelopmentSatisfiable,
 			redevelopmentNotSatisfiableReason,
-			redevelopmentNotSatisfiableReasonMsg
+			redevelopmentNotSatisfiableReasonMsg,
+			commodityQtySubmit,
+			canApplyQtySubmit,
+			applyQtySubmit
 		}
 	})
 }

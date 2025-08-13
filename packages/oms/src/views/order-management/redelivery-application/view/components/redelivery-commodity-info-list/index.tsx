@@ -191,7 +191,7 @@ const Index: React.FC<FCP> = props => {
 				columns={columns}
 				dataSource={state.list}
 				pagination={false}
-				scroll={{ x: 3500 }}
+				scroll={{ x: 3800 }}
 			/>
 			<Typography.Text style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
 				本次改派共计

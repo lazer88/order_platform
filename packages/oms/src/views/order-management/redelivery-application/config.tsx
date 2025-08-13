@@ -31,6 +31,16 @@ const { LESS_THAN_TRUCKLOAD } = DELIVERY_METHOD
 const PROGRESS_KEY_OR_CONFIG_LIST = await getProgressKeyOfConfig('order_delivery_info_domestic_ship_update')
 
 const properties: Record<string, SchemaBase> = {
+	applyCodeAllLike: {
+		type: 'string',
+		title: '申请单号',
+		placeholder: '请输入申请单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	orderDeliveryInfoCodeLike: {
 		type: 'string',
 		title: '发货单号',
@@ -95,6 +105,16 @@ const properties: Record<string, SchemaBase> = {
 		type: 'string',
 		title: '发货计划明细行号',
 		placeholder: '请输入发货计划明细行号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	omsOrderItemCodeAllLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,

@@ -8,7 +8,7 @@ import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 
-const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank`
+const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })
 
 const properties: SchemaBase = {
@@ -135,17 +135,31 @@ const properties: SchemaBase = {
 			allowClear: true,
 			maxLength: 100
 		}
+	},
+	invoiceCategoryList: {
+		type: 'array',
+		title: '品类',
+		placeholder: '请选择发票类别',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 'responsive',
+			options: dict.map.finance_invoice_application_category
+		}
 	}
 }
 
 enum EXPORT_TYPE {
 	PART = 1,
-	ALL = 2
+	ALL = 2,
+	APPROVAL = 3
 }
 
 const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.PART]: '已选择',
-	[EXPORT_TYPE.ALL]: '全部'
+	[EXPORT_TYPE.ALL]: '全部',
+	[EXPORT_TYPE.APPROVAL]: '待我审批'
 }
 
 const INVOICE_STATUS = {
@@ -200,6 +214,13 @@ const columns: ColumnsHandlerProps = config => {
 		{
 			title: '申请单号',
 			dataIndex: 'code'
+		},
+		{
+			title: '品类',
+			dataIndex: 'invoiceCategory',
+			render: value => {
+				return dict.finance_invoice_application_category?.[value] || '--'
+			}
 		},
 		{
 			width: 160,

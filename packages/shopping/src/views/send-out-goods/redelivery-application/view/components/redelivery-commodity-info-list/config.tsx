@@ -108,23 +108,28 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		align: 'right',
-		title: '已排车数量',
-		dataIndex: 'allocatedQty'
-	},
-	{
-		align: 'right',
 		title: '已发货数量',
 		dataIndex: 'shippedQty'
 	},
 	{
 		align: 'right',
-		title: '可申请数量',
-		dataIndex: 'canApplyQty'
+		title: '已排车数量',
+		dataIndex: 'allocatedQty'
 	},
 	{
 		align: 'right',
-		title: '本次申请数量',
-		dataIndex: 'currentApplyQty'
+		title: '商品数量（提单时）',
+		dataIndex: 'commodityQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '可申请数量（提单时）',
+		dataIndex: 'canApplyQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '本次申请数量（提单时）',
+		dataIndex: 'applyQtySubmit'
 	},
 	{
 		title: '是否改发满足要求',
