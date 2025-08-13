@@ -570,12 +570,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
             </div>
             {ModalDOM}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
-            {referData.open && <ReferDetail
+            {referData.open &&
+                <ReferDetail
                 open={referData.open}
                 id={referData.id}
                 type={referData.type}
                 process={referData.process}
-            onClose={() => setReferData({open: false})}
+                onClose={() => setReferData({open: false})}
 
             />}
         </>
