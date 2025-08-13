@@ -97,13 +97,20 @@ export default function index(props: IProps) {
         // }
         if (!otherDrawer?.processInstanceId && !otherDrawer?.innerProcessInstanceId && !otherDrawer?.processInstanceIdList?.length) {
             return false
+        }else{
+            return true
         }
         // if (!otherDrawer?.processInstanceId) {
         //     return false
         // }
-        const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
+        // const rootOrgId = user.rootOrgId || ''
+        // return dict?.consult_technology_root_org_whitelist_config[rootOrgId] !== undefined
     }, [otherDrawer, dict])
+
+    const whiteTrue = useMemo(() => {
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+    }, [user, dict])
 
     useEffect(() => {
         if (showApprovalTable) {
@@ -117,14 +124,14 @@ export default function index(props: IProps) {
             // })
             getConsultListPage({
                 processKeyList: [
-                    'consult_technology_inner', 'consult_technology'
+                    'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
                 ],
                 businessId: otherDrawer?.id
             }).then(({ data }) => {
                 setApprovalList(data)
             })
         }
-    }, [showApprovalTable, otherDrawer])
+    }, [showApprovalTable, otherDrawer, whiteTrue])
 
     return (
         <DrawerView
@@ -133,7 +140,7 @@ export default function index(props: IProps) {
             title={'查看'}
             onClose={() => setOtherDrawer({ open: false })}
         >
-            <div style={{ width: 1232 }}>
+            <div>
                 <div className={modules['right']}>
                     <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
                         <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{baseData?.code ?? '--'}</div>
@@ -165,7 +172,7 @@ export default function index(props: IProps) {
                         {
                             baseData && (baseData?.replyContent || baseData?.file) &&
                             <>
-                                <TitleBar label={'答复内容'} style={{ marginTop: 40 }}></TitleBar>
+                                <TitleBar label={'商经部答复内容'} style={{ marginTop: 40 }}></TitleBar>
                                 <FormDatas columns={answerColumns()} datas={baseData} />
                             </>
                         }
