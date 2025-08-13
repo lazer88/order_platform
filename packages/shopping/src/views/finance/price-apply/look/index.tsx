@@ -1,5 +1,5 @@
 import { Button, Form, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
-import { formHead, getOrderStatusColor, lodashToFixed } from '../components/const'
+import { getOrderStatusColor } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
 import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
@@ -16,6 +16,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import ConstModules from '../components/const.module.scss'
 import { PAItem } from '../components/interface'
 import { detailsInfo, dict } from './const'
+import { priceListFormHead } from '@shared/src/views/price-apply/config'
 
 export default () => {
     const { state } = useLocation()
@@ -198,7 +199,7 @@ export default () => {
             children: (
                 <div>
                     <HeadForm
-                        schema={formHead(1)}
+                        schema={priceListFormHead(1)}
                         submit={(e: { [key: string]: string }) => {
                             submits(e)
                         }}

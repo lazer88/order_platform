@@ -9,6 +9,7 @@ import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { priceDetailReportPageListForClient, clientPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
 import { deepCopy } from '@/utils/common'
+import UsedQty from '@shared/src/views/price-apply/used-qtys'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -28,6 +29,12 @@ export default function index() {
                 delete val[i]
             }
         })
+        if (key === 'price-details') {
+            val.rule ? val.unusedQtyRule = val.rule : null
+            val.num ? val.unusedQty = val.num : null
+            delete val.rule
+            delete val.num
+        }
         return val
     })
 
@@ -101,7 +108,8 @@ export default function index() {
                     ...item,
                     ref: tableRef,
                     query: {
-                        properties: getProperties(item.key)
+                        properties: getProperties(item.key),
+                        widgets: { UsedQty }
                     },
                     virtual: false,
                     columns: getColumns(item.key),

@@ -20,6 +20,7 @@ interface modalDataType {
 	id: number
 	failData?: FailData
 	delOperate?: Function
+	loading?: boolean
 }
 interface TabColumnsProps {
 	state: { type: string },
@@ -71,6 +72,8 @@ export interface DataType {
 	estimateDeliveryTime?: number
 	priceApplicationId?: number
 	sceneType?: number
+	extensionApplicationCount?: number
+	extensionId?: number
 }
 export interface Item {
 	estimatedStandardPrice: number
@@ -190,6 +193,7 @@ export interface ModalData {
 	title?: string
 	data?: any
 	type?: string,
+	loading?: boolean
 }
 export interface detailConfigType {
 	title: string

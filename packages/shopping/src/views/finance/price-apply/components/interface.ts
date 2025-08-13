@@ -56,6 +56,7 @@ interface PAItem {
 	orderLineId?: number
 	initialPurchasePrice?: number
 	policyPrice?: number
+	usedQtys?: number
 }
 export type { PAItem }
 interface FailData {
@@ -130,6 +131,9 @@ export interface DataType {
 	applicantName: string
 	sceneType?: number
 	extensionDescription?: string
+	extensionId?: number
+	extendTimes?: number
+	extensionApplicationStatus?: number
 }
 export interface Item {
 	estimatedStandardPrice: number
@@ -231,6 +235,7 @@ export interface ModalData {
 	title?: string
 	data?: any
 	type?: string,
+	loading?: boolean
 }
 
 export type { FailData, modalDataType, TabColumnsProps }

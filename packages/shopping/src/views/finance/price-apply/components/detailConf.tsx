@@ -1,7 +1,7 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
-import { Descriptions, Input, Radio, TreeSelect } from '@shared/deps/antd'
+import { Descriptions, Input, Radio, Select, TreeSelect } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
@@ -38,7 +38,11 @@ export default (props: props) => {
         contractOption: {
             val: undefined,
             status: '',
-        }
+        },
+        isCompanySpecialApproval: {
+            val: undefined,
+            status: '',
+        },
     })
     const { state } = useLocation()
 
@@ -128,7 +132,7 @@ export default (props: props) => {
             list: [
                 {
                     label: <><span className={modules.span}></span>价格有效期(天)</>,
-                    span: 3,
+                    span: (todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? 1 : 2,
                     key: 'periodOfValidity',
                     hidden: state?.type !== 'approve' ? true : !todoTask?.visibleFieldTags?.includes('validityDuration'),
                     getTitColor: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
@@ -157,9 +161,36 @@ export default (props: props) => {
                                         }
                                     }}></Input>
                                 {changeInput.validityDuration.status == 'error' &&
-                                    <div style={{ position: 'absolute' }} className='ant-form-item-explain-error'>请输入有效期</div>
+                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请输入有效期</div>
                                 }
                             </> : detailState.validityDuration ?? '--'
+                        }
+                    </div>
+                },
+                {
+                    label: <><span className={modules.span}></span>公司特批</>,
+                    span: (todoTask?.visibleFieldTags?.includes('validityDuration') && todoTask?.taskId) ? 2 : 3,
+                    key: 'isCompanySpecialApproval',
+                    hidden: !(todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
+                    getTitColor: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
+                    noColon: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
+                    render: () => <div>
+                        {
+                            (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? <>
+                                <Select
+                                    placeholder='请选择是否公司特批'
+                                    value={changeInput.isCompanySpecialApproval.val}
+                                    status={changeInput.isCompanySpecialApproval.status}
+                                    options={[{ value: 1, label: '是' }, { value: 0, label: '否' }]}
+                                    style={{ width: '100%' }}
+                                    onChange={(val) => {
+                                        setValInput && setValInput({ ...valInput, isCompanySpecialApproval: val })
+                                        setChangeInput({ ...changeInput, isCompanySpecialApproval: { val: val, status: '' } })
+                                    }}></Select>
+                                {changeInput.isCompanySpecialApproval.status == 'error' &&
+                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择是否公司特批</div>
+                                }
+                            </> : Number(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
                         }
                     </div>
                 },
@@ -208,7 +239,7 @@ export default (props: props) => {
                                 >
                                 </TreeSelect>
                                 {changeInput.correspondingBusinessDept.status == 'error' &&
-                                    <div style={{ position: 'absolute' }} className='ant-form-item-explain-error'>请选择业务科室</div>
+                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择业务科室</div>
                                 }
                             </> : detailState.correspondingBusinessDeptName ?? '--'
                         }
@@ -405,13 +436,19 @@ export default (props: props) => {
 
     const info = useMemoizedFn(() => {
         if (todoTask && detailState) {
-            const { validityDuration, correspondingBusinessDeptId, contractOption, sceneType, correspondingBusinessDeptName } = detailState
+            const { validityDuration, correspondingBusinessDeptId, contractOption, sceneType, correspondingBusinessDeptName, isCompanySpecialApproval } = detailState
             setChangeInput({
                 validityDuration: { val: validityDuration ?? '', status: '' },
                 correspondingBusinessDept: { val: correspondingBusinessDeptId ?? '--', status: '', },
-                contractOption: { val: contractOption?.toString() ?? undefined, status: '' }
+                contractOption: { val: contractOption?.toString() ?? undefined, status: '' },
+                isCompanySpecialApproval: { val: isCompanySpecialApproval ?? undefined, status: '' }
             })
-            setValInput && setValInput({ correspondingBusinessDept: correspondingBusinessDeptId, validityDuration: validityDuration ?? '', contractOption: contractOption ?? '' })
+            setValInput?.({
+                correspondingBusinessDept: correspondingBusinessDeptId,
+                validityDuration: validityDuration ?? '',
+                contractOption: contractOption ?? '',
+                isCompanySpecialApproval: isCompanySpecialApproval ?? undefined,
+            })
             if ([2, 5].includes(sceneType ?? 0)) {
                 let data: Option[] = []
                 data = [{ name: correspondingBusinessDeptName ?? '', id: correspondingBusinessDeptId ?? 0, children: [] }]
@@ -427,7 +464,7 @@ export default (props: props) => {
         <>
             {
                 detailConf.map((i, index: number) => {
-                    const detailTitle = <div key={index}  style={{ marginTop: index > 0 && !['approve', 'ASapprove'].includes(state?.type) ? '64px' : '' }}>
+                    const detailTitle = <div key={index} style={{ marginTop: index > 0 && !['approve', 'ASapprove'].includes(state?.type) ? '64px' : '' }}>
                         <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
                         <Descriptions column={3} colon={false}>
                             {i.list.map((e: {

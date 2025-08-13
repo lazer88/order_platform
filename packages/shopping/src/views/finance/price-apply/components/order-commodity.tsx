@@ -534,6 +534,7 @@ export default (props: props) => {
 							applicationUnitPrice: obj[standardPriceKey]
 								? lodashToFixed(obj[standardPriceKey])
 								: undefined,
+							applicationQuantity: Number(i[1].commodityTotalQty),
 							commoditySource: 2,
 							orderLineId: i[1]?.id ?? 0,
 							attribute: i[1].attribute ? i[1].attribute : i[1].commodityAttribute,
@@ -627,13 +628,14 @@ export default (props: props) => {
 			)}
 		</div>
 	)
-	const AddProduct = useMemoizedFn(() => {
+	const AddProduct = useMemoizedFn(async() => {
+		setModalData({ loading: true })
+		await form?.setFieldsValue(recordRows.lists)
 		setRowSelect(recordRows.records)
-		form?.setFieldsValue(recordRows.lists)
 		setQuerySelect({ showQuery: false, rowList: [], reset: true })
 		setProductType(productLineValue)
-		setModalData({ visible: false, operateType: '' })
 		setOrderCommodityModal({ visible: false, id: 0 })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 	// 查询订单
 	const getPageByCondition = useMemoizedFn((params: any) => {

@@ -46,13 +46,13 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         // }
         if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
 			return false
-		}
+		}else{
+            return true
+        }
         
         // if (!detailValue?.processInstanceId) {
         //     return false
         // }
-        const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
     }, [detailValue, dict])
 
     useEffect(() => {
@@ -60,6 +60,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             setProjectDetail(data)
         })
     }, [detailValue])
+
+    const whiteTrue = useMemo(() => {
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+    }, [user, dict])
 
     useEffect(() => {
         if (showApprovalTable) {
@@ -69,16 +74,17 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             // detailValue?.processInstanceIdList && getHistoryListPage(detailValue?.processInstanceIdList).then(({ data }) => {
             //     setApprovalList(data)
             // })
+            
             getConsultListPage({
                 processKeyList: [
-                    'consult_technology_inner', 'consult_technology'
+                    'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
                 ],
                 businessId: detailValue?.id
             }).then(({ data }) => {
                 setApprovalList(data)
             })
         }
-    }, [detailValue, showApprovalTable])
+    }, [detailValue, showApprovalTable, whiteTrue])
 
     useEffect(() => {
         getReplyList({ consultTechnologyId: detailValue?.id }).then(({ data }) => {
@@ -99,7 +105,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             title={'查看'}
             onClose={() => setProjectOpen({ open: false })}
         >
-            <div style={{ width: 1232 }}>
+            <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
                     <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -161,7 +167,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         // 已完结才能看答复内容
                         detailValue?.technologyReply && detailValue?.status === 90 &&
                         <div>
-                            <TitleBar label={'答复内容'}></TitleBar>
+                            <TitleBar label={'商经部答复内容'}></TitleBar>
                             <FormDetail columns={productModelColumns(
                                 // selectionReport
                                 {

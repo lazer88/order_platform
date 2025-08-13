@@ -16,7 +16,7 @@ interface Props {
 }
 
 const Index = (props: Props) => {
-	console.log(props)
+	// console.log(props)
 
 	const { path, mode, disabled, hidden } = props
 	const form = Form.useFormInstance()

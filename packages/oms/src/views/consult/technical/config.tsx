@@ -171,11 +171,11 @@ export const properties: SchemaBase['properties'] = {
 		}
 	},
 	projectNameLike: {
-		type: 'string',
 		title: '项目名称',
 		placeholder: '请输入项目名称',
+		type: 'string',
 		max: 255
-	}
+	},
 }
 
 // 搜索表单

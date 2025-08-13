@@ -33,8 +33,11 @@ import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
 import Template from '@/components/template'
 
 interface IProps {
-	data?: Pick<IConsultFobListItem, 'id' | 'consultType' | 'processInstanceId' | 'innerProcessInstanceId' | 'processInstanceIdList'>
-	showApprove?: boolean
+	data?: Pick<
+		IConsultFobListItem,
+		'id' | 'consultType' | 'processInstanceId' | 'innerProcessInstanceId' | 'processInstanceIdList'
+	>
+	isApprove?: boolean
 }
 
 const dict = await getDictDetails(
@@ -43,7 +46,7 @@ const dict = await getDictDetails(
 	ObjectMapStructure
 )
 
-const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
+const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
 	const [projectDetail, setProjectDetail] = useState<any>()
 	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
@@ -67,34 +70,42 @@ const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
 
 	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
 
-	const showApprovalTable = useMemo(() => {
-		if (!showApprove) {
+	const showApprovalTableMap = useMemo(() => {
+		// if (isApprove) {
+		// 	return
+		// }
+		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
 			return
 		}
-		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
-			return false
-		}
 		if (!templateData) {
-			return false
+			return
 		}
 		const whiteListName =
 			templateData.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER
 				? 'consult_order_second_order_consult_root_org_whitelist_config' // 二类订单白名单
 				: 'consult_order_delivery_root_org_whitelist_config' // 普通咨询白名单
 		const rootOrgId = user.rootOrgId || ''
-		return dict?.[whiteListName]?.[rootOrgId] !== undefined
-	}, [data, templateData, showApprove])
+		let keys = CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+        // 没有白名单的则只展示内部记录
+		if (dict?.[whiteListName]?.[rootOrgId] === undefined) {
+			keys = [keys[1]]
+		}
+		return {
+			show: true,
+			processKey: keys
+		}
+	}, [data, templateData])
 
 	useEffect(() => {
-		if (showApprovalTable) {
+		if (showApprovalTableMap?.show) {
 			getTaskListHistoryPage({
-                businessId: data?.id,
-				processKeyList: CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
-            }).then(({ data }) => {
+				businessId: data?.id,
+				processKeyList: showApprovalTableMap.processKey
+			}).then(({ data }) => {
 				setApprovalList(data)
 			})
 		}
-	}, [showApprovalTable])
+	}, [showApprovalTableMap?.show])
 
 	// 是否已完结
 	const isFinish = useMemo(() => {
@@ -319,7 +330,8 @@ const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
 			content = orderDeliveryCheckSecondContent({
 				data: consultTemplate,
 				isFinish,
-				dict
+				dict,
+				isApprove
 			})
 		}
 		return (
@@ -335,7 +347,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
 						<Table pagination={false} columns={checkConsultTableColumn(dict)} dataSource={replyData} />
 					</div>
 
-					<Template open={showApprovalTable}>
+					<Template open={showApprovalTableMap?.show}>
 						<div className="mt-64">
 							<TitleBar label="审批记录" />
 							<Table
@@ -348,7 +360,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, showApprove = true }) => {
 				</div>
 			</div>
 		)
-	}, [showApprovalTable, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList])
+	}, [showApprovalTableMap, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList, isApprove])
 
 	return (
 		<Spin spinning={loading}>

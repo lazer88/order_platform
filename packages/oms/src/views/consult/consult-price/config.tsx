@@ -383,6 +383,11 @@ const chooseSchema: Record<string, Schema> = {
             type: 'string',
             max: 100,
             placeholder: '请输入所属人'
+        },
+        updateTime: {
+            title: '更新时间',
+            type: 'array',
+            widget: 'dateRange'
         }
     }
 
@@ -434,6 +439,12 @@ const chooseSchema: Record<string, Schema> = {
                     </>
                 )
             }
+        },
+        {
+            title: '更新时间',
+            width: 200,
+            dataIndex: 'updateTime',
+            render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
         },
         {
             width: 180,

@@ -1,13 +1,13 @@
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 import { Col, Descriptions, Popover, Row, Table } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
-import { Columns, projectProgessDict } from "../config"
+import { projectProgessDict } from "../config"
 import { ReactNode } from '@shared/deps/react'
 import { downloadFileFromUrl } from "@/utils"
 import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import OverLine from "@/components/overLine"
 import { ColumnsType } from '@shared/deps/antd'
-import { IProjectDetail, ISeriesTree } from "./interface"
+import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from "./interface"
 
 type ProjectInfo = {
 	label: string
@@ -265,7 +265,7 @@ const getShowByValue = (value: string) => {
 }
 
 // 产品选型信息--描述组件配置
-const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>) => {
+const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'productType',
@@ -314,7 +314,7 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 					// 	showNum={3}
 					// />
 				) : (
-					''
+					'--'
 				)
 		},
 		{
@@ -327,15 +327,46 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 					<div style={{ overflowWrap: 'break-word' }}>{text}</div>
 				)
 			}
-		}
+		},
+		{
+			value: 'businessInstruction',
+			label: '商经部说明:',
+			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2,
+			span: 24,
+			// render: text => {
+			// 	return (
+			// 		<div style={{ overflowWrap: 'break-word' }}>{text}</div>
+			// 	)
+			// }
+		},
+		{
+			value: 'businessFile',
+			label: '附件:',
+			hidden: !checkEditPermission['businessFile'].check || replyType === 2,
+			span: 24,
+			render: text =>
+				text ? (
+					getShowByValue(text)
+					// <FileShow
+					// 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
+					// 		src: v.fileUrl,
+					// 		name: v.fileName
+					// 	}))}
+					// 	showNum={3}
+					// />
+				) : (
+					'--'
+				)
+		},
 	]
 	return columns
 }
 
-/** 选型信息表单配置 */
-const consultFormConfig = (
+// 是否需要商技部答复
+const isReplySchema = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
-	type: string
+	type: string,
+	isAllDisabled?: boolean
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -344,11 +375,101 @@ const consultFormConfig = (
 		column: 3,
 		displayType: 'row',
 		properties: {
+			needTechReply: {
+				title: '是否需商技部回复',
+				type: 'number',
+				widget: 'radio',
+				// default: 1,
+				hidden: !checkEditPermission[type]?.needTechReply.check,
+				disabled: !checkEditPermission[type]?.needTechReply.edit || isAllDisabled,
+				rules: [{ required: true }],
+				props: {
+					options: [
+						{ label: '是', value: 1 },
+						{ label: '否', value: 0 }
+					]
+				}
+			},
+		}
+	}
+	return schema
+}
+
+const techReplySchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean
+) => {
+	const schema: Schema = {
+		type: 'object',
+		labelWidth: 140,
+		fieldCol: 24,
+		column: 1,
+		displayType: 'row',
+		properties: {
+			businessInstruction: {
+				type: 'string',
+				title: '说明内容',
+				format: 'textarea',
+				// disabled: !checkEditPermission[type]?.instruction.edit,
+				disabled: !checkEditPermission[type]?.businessInstruction.edit || isAllDisabled,
+				rules: checkEditPermission[type]?.businessInstruction.edit ? [{ required: true, message: '请输入' }] : [],
+				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessInstruction.check}}}`,
+				placeholder: '请输入（500字以内）',
+				props: {
+					maxLength: 500
+				}
+			},
+			businessFile: {
+				type: 'array',
+				title: '附件',
+				// disabled: !checkEditPermission[type]?.selectionReport.edit,
+				disabled: !checkEditPermission[type]?.businessFile.edit || isAllDisabled,
+				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessFile.check}}}`,
+				widget: 'inlineUpload',
+				props: {
+					maxNum: 10,
+					singleMaxSize: 50,
+					multiple: true,
+					accept: '.rar,.zip,.doc,.docx,.pdf,.jpg',
+					isTiled: true,
+					description: '可上传参数表或者技术相关资料，文件格式为.rar .zip .doc .docx .pdf .jpg'
+				}
+			},
+		}
+	}
+	return schema
+}
+
+/** 选型信息表单配置 */
+const consultFormConfig = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	replyType: 1 | 2,
+	isAllDisabled?: boolean
+) => {
+	const schema: Schema = {
+		type: 'object',
+		// labelCol: 9,
+		labelWidth: 140,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			productTitleBar: {
+				type: 'string',
+				widget: 'TitleBar',
+				props: {
+					label: '产品选型信息',
+					// style: { marginLeft: '40px' }
+				},
+				span: 24
+			},
 			productType: {
 				type: 'string',
 				title: '产品类型',
 				placeholder: '请选择',
-				disabled: !checkEditPermission[type]?.productType.edit,
+				disabled: !checkEditPermission[type]?.productType.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.productType.check,
 				rules: checkEditPermission[type]?.productType.edit ? [{ required: true, message: '请选择' }] : [],
 				props: {
@@ -358,7 +479,7 @@ const consultFormConfig = (
 			applicationModel: {
 				type: 'string',
 				title: '申请型号',
-				disabled: !checkEditPermission[type]?.applicationModel.edit,
+				disabled: !checkEditPermission[type]?.applicationModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.applicationModel.check,
 				rules: checkEditPermission[type]?.applicationModel.edit ? [{ required: true, message: '请输入' }] : [],
 				placeholder: '请输入',
@@ -367,7 +488,7 @@ const consultFormConfig = (
 			referenceModel: {
 				type: 'string',
 				title: '参考型号',
-				disabled: !checkEditPermission[type]?.referenceModel.edit,
+				disabled: !checkEditPermission[type]?.referenceModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.referenceModel.check,
 				rules: checkEditPermission[type]?.referenceModel.edit ? [{ required: true, message: '请输入' }] : [],
 				widget: 'ProductType',
@@ -378,7 +499,7 @@ const consultFormConfig = (
 			referenceModelMaterialCode: {
 				type: 'string',
 				title: '参考型号物料编码',
-				disabled: !checkEditPermission[type]?.referenceModelMaterialCode.edit,
+				disabled: !checkEditPermission[type]?.referenceModelMaterialCode.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.referenceModelMaterialCode.check,
 				readOnly: '{{formData.referenceModel?.commodityId || !formData.referenceModel?.value}}',
 				placeholder: '请先选择参考型号',
@@ -388,7 +509,7 @@ const consultFormConfig = (
 				type: 'string',
 				title: '产品系列',
 				readOnly: true,
-				disabled: !checkEditPermission[type]?.series.edit,
+				disabled: !checkEditPermission[type]?.series.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.series.check,
 				placeholder: '请先选择申请型号'
 			},
@@ -397,7 +518,7 @@ const consultFormConfig = (
 				type: 'array',
 				title: '选型报告/参数表',
 				rules: checkEditPermission[type]?.selectionReport.edit ? [{ required: true, message: '请上传' }] : [],
-				disabled: !checkEditPermission[type]?.selectionReport.edit,
+				disabled: !checkEditPermission[type]?.selectionReport.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.selectionReport.check,
 				widget: 'inlineUpload',
 				props: {
@@ -406,25 +527,27 @@ const consultFormConfig = (
 					multiple: true,
 					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg',
 					isTiled: true
-				}
+				},
+				span: 24
 			},
 			instruction: {
 				type: 'string',
 				title: '说明',
 				format: 'textarea',
-				disabled: !checkEditPermission[type]?.instruction.edit,
+				disabled: !checkEditPermission[type]?.instruction.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.instruction.check,
 				placeholder: '请输入',
 				props: {
 					maxLength: 500
-				}
+				},
+				span: 24
 			}
 		}
 	}
 	return schema
 }
 
-const pricingRepliesColumns: ColumnsType<Columns> = [
+export const pricingRepliesColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	{
 		width: 70,
 		title: '序号',
@@ -632,5 +755,28 @@ export const buildResultTree = (tree: ListProps[], paths: (number | string)[][],
 	return endTree
 }
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns }
+const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
+	{
+		title: '序号',
+		dataIndex: 'id',
+		align: 'center',
+		render: (text: string, record: any, index: number) => {
+			return index + 1
+		}
+	},
+	{
+		title: '生产用编码',
+		dataIndex: 'code',
+		width: 160,
+		render: text => text ? text : '--'
+	},
+	{
+		title: '型号/名称',
+		dataIndex: 'modelOrName',
+		width: 160,
+		render: text => text ? text : '--'
+	},
+]
+
+export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns }
 export type { ListProps }
