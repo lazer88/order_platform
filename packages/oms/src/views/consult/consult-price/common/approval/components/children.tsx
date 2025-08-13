@@ -575,7 +575,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 open={referData.open}
                 id={referData.id}
                 type={referData.type}
-                process={referData.process}
+                process={referData.process || ''}
                 onClose={() => setReferData({open: false})}
 
             />}
