@@ -169,6 +169,12 @@ export const properties: SchemaBase['properties'] = {
 			allowClear: true,
 			options: dict?.map?.consult_technology_status ?? []
 		}
+	},
+	projectNameLike: {
+		type: 'string',
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		max: 255
 	}
 }
 
