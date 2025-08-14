@@ -407,7 +407,7 @@ export default function Index(props: IProps) {
                 }
                 
                 // 无需技术部答复但选择了技术部动作
-                if (isReply === 2 && actionName === "转给技术部答复") {
+                if (isReply === 0 && actionName === "转给技术部答复") {
                     message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
                     return false;
                 }
