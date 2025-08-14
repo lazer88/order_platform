@@ -415,8 +415,8 @@ export default function Index(props: IProps) {
                 return true;
             };
             const isReply = await isReplyForm?.current?.validateFields()
-            // 是否需要商技部答复有值的话，跳过这块
-            isSave = technologyReply?.businessInstruction ? true : actionNameIsSave(isReply?.needTechReply)
+            // 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
+            isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit ? true : actionNameIsSave(isReply?.needTechReply)
             if(!isSave){
                 return false
             }
