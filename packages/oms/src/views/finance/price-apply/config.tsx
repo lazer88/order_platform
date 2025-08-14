@@ -553,13 +553,13 @@ const columns = (config: ColumnsConfig) => {
 				title: '项目编号',
 				width: 200,
 				dataIndex: 'projectCode',
-				render: (text: string, record) => <OverLine overLine={1}>{text ?? '--'}</OverLine>
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},
 			{
 				title: '项目名称',
 				width: 300,
 				dataIndex: 'projectName',
-				render: (text: string, record) => <OverLine overLine={1}>{text ?? '--'}</OverLine>
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},
 			{
 				title: '申请方',
