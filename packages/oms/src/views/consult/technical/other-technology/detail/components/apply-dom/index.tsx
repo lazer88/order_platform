@@ -25,6 +25,7 @@ interface IProps {
         edit?: boolean;
         name?: string;
     }>>
+    setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export default function Index(props: IProps) {
@@ -37,7 +38,8 @@ export default function Index(props: IProps) {
         isReplyForm,
         techReplyForm,
         isAllDisabled,
-        checkEditPermission
+        checkEditPermission,
+        setSJBOpen
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const [isShowReply, setIsShowReply] = useState(true)
@@ -50,7 +52,9 @@ export default function Index(props: IProps) {
             ])
             if (e === 1) {
                 setIsShowReply(true)
+                setSJBOpen && setSJBOpen(true)
             } else {
+                setSJBOpen && setSJBOpen(false)
                 let hasValue = false
                 const value = await techReplyForm?.current?.getValues()
                 for (let i in value) {

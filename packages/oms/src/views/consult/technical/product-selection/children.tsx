@@ -97,6 +97,8 @@ export default function Index(props: IProps) {
         tableContent: <></>
     })
 
+    const [SJBOpen, setSJBOpen] = useState(true)
+
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
         const data: Record<string, Record<string, { check: boolean; edit?: boolean; name?: string }>> = {
@@ -282,6 +284,8 @@ export default function Index(props: IProps) {
                         // 商经部说明
                         if(technologyReply?.needTechReply === 0 || technologyReply?.needTechReply === 1){
                             isReplyForm?.current?.setValueByPath('needTechReply', technologyReply?.needTechReply)
+                            // 设置商技部信息模块是否显示
+                            setSJBOpen(technologyReply?.needTechReply === 1 ? true : false)
                         }
                         if(technologyReply?.needTechReply === 1){
                             techReplyForm?.current?.setValues({
@@ -437,8 +441,17 @@ export default function Index(props: IProps) {
                     ]);
                 
                 // 商技部数据
-                const SJBConsultRes = await commerceConsultForm?.current?.validateFields()
-                const SJBReplyPricing = await pricingingSJBform?.validateFields()
+                // 有编辑权限才直接校验
+                const [SJBConsultRes, SJBReplyPricing] = await Promise.all([
+                    !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit 
+                        ? commerceConsultForm?.current?.getValues() 
+                        : commerceConsultForm?.current?.validateFields(),
+                    !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit 
+                        ? pricingingSJBform?.getFieldsValue()
+                        : pricingingSJBform?.validateFields()
+                    ]);
+                // const SJBConsultRes = await commerceConsultForm?.current?.validateFields()
+                // const SJBReplyPricing = await pricingingSJBform?.validateFields()
 
                 // 商经部添加字段数据
                 const businessValue = needTechReply 
@@ -630,13 +643,14 @@ export default function Index(props: IProps) {
                         consultForm={consultForm}   
                         isReplyForm={isReplyForm}
                         techReplyForm={techReplyForm}
+                        setSJBOpen={setSJBOpen}
                         replyType={1}
                         // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
                         isAllDisabled={technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                 
                     ></ApplyDom>
                     {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                     {
-                        technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom 
+                        SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom 
                             openType={openType} 
                             technologyReply={technologyReplySjbVO} 
                             checkEditPermission={checkEditPermission} 
