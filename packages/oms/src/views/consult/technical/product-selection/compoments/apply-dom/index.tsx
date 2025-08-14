@@ -31,6 +31,7 @@ interface IProps {
     replyType: 1 | 2
     isAllDisabled?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
+    needTechReplyCanChange?: boolean
 }
 
 export type IMaterialItem = {
@@ -57,7 +58,8 @@ export default function Index(props: IProps) {
         replyType,
         techReplyForm,
         isAllDisabled,
-        setSJBOpen
+        setSJBOpen,
+        needTechReplyCanChange = true
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const watch = {
@@ -111,19 +113,21 @@ export default function Index(props: IProps) {
                 setIsShowReply(true)
                 setSJBOpen && setSJBOpen(true)
             } else {
-                setSJBOpen && setSJBOpen(false)
-                let hasValue = false
-                const value = await techReplyForm?.current?.getValues()
-                for (let i in value) {
-                    if (value?.[i]) {
-                        hasValue = true
-                    }
-                }
-                if (hasValue) {
-                    message.error('商技部已录入答复内容')
-                    isReplyForm.current?.setValueByPath('needTechReply', 1)
-                } else {
+                
+                // let hasValue = false
+                // const value = await techReplyForm?.current?.getValues()
+                // for (let i in value) {
+                //     if (value?.[i]) {
+                //         hasValue = true
+                //     }
+                // }
+                // 有商技部数据不可切换
+                if (needTechReplyCanChange) {
                     setIsShowReply(false)
+                    setSJBOpen && setSJBOpen(false)
+                } else {
+                    isReplyForm.current?.setValueByPath('needTechReply', 1)
+                    message.error('商技部已录入答复内容')
                 }
 
             }

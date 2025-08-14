@@ -26,6 +26,7 @@ interface IProps {
         name?: string;
     }>>
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
+    needTechReplyCanChange?: boolean
 }
 
 export default function Index(props: IProps) {
@@ -39,7 +40,8 @@ export default function Index(props: IProps) {
         techReplyForm,
         isAllDisabled,
         checkEditPermission,
-        setSJBOpen
+        setSJBOpen,
+        needTechReplyCanChange = true
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const [isShowReply, setIsShowReply] = useState(true)
@@ -54,19 +56,21 @@ export default function Index(props: IProps) {
                 setIsShowReply(true)
                 setSJBOpen && setSJBOpen(true)
             } else {
-                setSJBOpen && setSJBOpen(false)
-                let hasValue = false
-                const value = await techReplyForm?.current?.getValues()
-                for (let i in value) {
-                    if (value?.[i]) {
-                        hasValue = true
-                    }
-                }
-                if (hasValue) {
+                
+                // let hasValue = false
+                // const value = await techReplyForm?.current?.getValues()
+                // for (let i in value) {
+                //     if (value?.[i]) {
+                //         hasValue = true
+                //     }
+                // }
+                // 有商技部数据不可切换
+                if (needTechReplyCanChange) {
+                    setSJBOpen && setSJBOpen(false)
+                    setIsShowReply(false)
+                } else {
                     message.error('商技部已录入答复内容')
                     isReplyForm.current?.setValueByPath('needTechReply', 1)
-                } else {
-                    setIsShowReply(false)
                 }
 
             }
