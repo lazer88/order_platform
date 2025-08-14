@@ -645,6 +645,8 @@ export default function Index(props: IProps) {
                         techReplyForm={techReplyForm}
                         setSJBOpen={setSJBOpen}
                         replyType={1}
+                        // 商技部已录入答复内容, 不可以切换选项
+                        needTechReplyCanChange={!technologyReplySjbVO}
                         // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
                         isAllDisabled={technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                 
                     ></ApplyDom>

@@ -495,10 +495,12 @@ export default function index(props: Partial<PContextProps>) {
                             replyForm={replyForm}
                             checkEditPermission={checkEditPermission}
                             permissionKey={permissionKey}
-                            technologyReply={baseData.technologyReply}
+                            technologyReply={baseData?.technologyReply}
                             techReplyForm={techReplyForm}
                             setSJBOpen={setSJBOpen}
                             replyType={1}
+                            // 商技部已录入答复内容, 不可以切换选项
+                            needTechReplyCanChange={!baseData?.technologyReplySjbVO}
                             // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
                             isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}  
                         ></ApplyDom>
@@ -510,7 +512,7 @@ export default function index(props: Partial<PContextProps>) {
                                 replyForm={commerceReplyForm}
                                 permissionKey={permissionKey}
                                 checkEditPermission={checkEditPermission}
-                                technologyReply={baseData.technologyReplySjbVO}
+                                technologyReply={baseData?.technologyReplySjbVO}
                                 techReplyForm={commerceTechReplyForm}
                                 replyType={2}
                                 isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}    
