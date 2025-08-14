@@ -319,9 +319,9 @@ export default function index(props: Partial<PContextProps>) {
             if(!isSave){
                 return false
             }
-
-            // 需要商技部答复，而且商技部数据还没值
-            const needTechReply = isReply?.needTechReply === 1 && !baseData?.technologyReplySjbVO
+            
+            // 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
+            const needTechReply = isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit
 
             let obj: any = {
                 ...params,
