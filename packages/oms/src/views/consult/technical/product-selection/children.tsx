@@ -407,7 +407,7 @@ export default function Index(props: IProps) {
                 }
                 
                 // 无需技术部答复但选择了技术部动作
-                if (isReply === 2 && actionName === "转给技术部答复") {
+                if (isReply === 0 && actionName === "转给技术部答复") {
                     message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
                     return false;
                 }
@@ -645,6 +645,8 @@ export default function Index(props: IProps) {
                         techReplyForm={techReplyForm}
                         setSJBOpen={setSJBOpen}
                         replyType={1}
+                        // 商技部已录入答复内容, 不可以切换选项
+                        needTechReplyCanChange={!technologyReplySjbVO}
                         // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
                         isAllDisabled={technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                 
                     ></ApplyDom>
