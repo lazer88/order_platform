@@ -31,7 +31,7 @@ export default function index() {
         })
         if (key === 'price-details') {
             val.rule ? val.unusedQtyRule = val.rule : null
-            val.num ? val.unusedQty = val.num : null
+            isNumber(val.num) ? val.unusedQty = val.num : null
             delete val.rule
             delete val.num
         }

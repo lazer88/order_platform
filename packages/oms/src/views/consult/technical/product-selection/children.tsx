@@ -427,9 +427,9 @@ export default function Index(props: IProps) {
                     id: props?.detail?.id,
                 }
             } else {
-                // 需要商技部答复，而且商技部数据还没值
-                const needTechReply = isReply?.needTechReply === 1 && !technologyReplySjbVO
-
+                
+                // 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
+                const needTechReply = isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit
                 // 原来的产品选型数据
                 const [consultRes, replyPricing] = await Promise.all([
                     needTechReply 
