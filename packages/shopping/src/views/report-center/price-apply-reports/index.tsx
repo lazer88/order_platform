@@ -10,6 +10,7 @@ import { IResponseData } from '@/interface/api'
 import { priceDetailReportPageListForClient, clientPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
 import { deepCopy } from '@/utils/common'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
+import { isNumber } from '@shared/deps/lodash'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -31,7 +32,7 @@ export default function index() {
         })
         if (key === 'price-details') {
             val.rule ? val.unusedQtyRule = val.rule : null
-            val.num ? val.unusedQty = val.num : null
+            isNumber(val.num) ? val.unusedQty = val.num : null
             delete val.rule
             delete val.num
         }
