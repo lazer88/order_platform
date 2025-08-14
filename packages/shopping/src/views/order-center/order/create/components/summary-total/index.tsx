@@ -22,8 +22,9 @@ const Index = React.forwardRef((props: Props, ref) => {
         let itemNum: number = 0
         let totalNum: number = 0
 
-        childRefs?.current?.map(v => {
+        childRefs?.current?.map((v, index) => {
             let data = v?.current?.getValues()
+            console.log(data);
 
             itemNum += data?.goodsList?.length
             totalNum += data?.goodsList?.reduce(
