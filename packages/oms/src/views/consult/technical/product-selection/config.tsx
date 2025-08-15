@@ -395,6 +395,10 @@ const isReplySchema = (
 	return schema
 }
 
+export const remarkText = () => {
+        return <div style={{ position: 'absolute', top: '-16px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+}
+
 const techReplySchema = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
@@ -419,6 +423,10 @@ const techReplySchema = (
 				props: {
 					maxLength: 500
 				}
+			},
+			remarkText: {
+				type: 'html',
+				widget: 'remarkText',
 			},
 			businessFile: {
 				type: 'array',
