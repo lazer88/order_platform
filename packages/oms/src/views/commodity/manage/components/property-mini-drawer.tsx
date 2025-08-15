@@ -116,7 +116,9 @@ export default ({ open, code, onClose, onSubmit, selectProperty }: Props) => {
 			nameAllLike: '',
 			page: 1,
 			size: 10
-		})
+        })
+        setSelectedRowKeys([])
+		setSelectedRows([]) 
 	}
 	const footer = [
 		{
