@@ -1,7 +1,7 @@
 import TitleBar from "@/components/title-bar"
 import { ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
 import { FormDetail } from "@/views/auth-management/common-components/form-detail"
-import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns } from "../../config"
+import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
@@ -250,6 +250,7 @@ export default function Index(props: IProps) {
                             replyType === 1 && isShowReply && <>
                                 <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar>
                                 <FormRender
+                                    widgets={{ remarkText }}
                                     style={{ marginTop: 20 }}
                                     ref={techReplyForm}
                                     schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
