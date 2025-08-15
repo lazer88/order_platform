@@ -30,10 +30,6 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		const [chooseVisible, setChooseVisible] = useState<boolean>(false)
 		const formRef = useRef<any>(null)
 		const [pagination, setPagination] = useState(defaultPage)
-		const reset = useMemoizedFn(() => {
-			setPagination(defaultPage)
-			getSelectedData(defaultPage)
-		})
 		const { state } = useLocation()
 		const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 		const [tableData, setTableData] = useSetState<{
@@ -66,6 +62,12 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 				importData()
 			}
 		}, [state?.commodityData])
+
+		const reset = useMemoizedFn(() => {
+			setSelectedRowKey([])
+			setPagination(defaultPage)
+			getSelectedData(defaultPage)
+		})
 
 		//  导入的数据
 		const importData = useMemoizedFn(() => {
@@ -140,6 +142,7 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		})
 
 		const submit = useMemoizedFn((e: ISearchState) => {
+			setSelectedRowKey([])
 			setPagination(defaultPage)
 			getSelectedData({ ...e })
 		})
