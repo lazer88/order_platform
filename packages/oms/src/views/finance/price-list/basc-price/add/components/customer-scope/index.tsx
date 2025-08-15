@@ -47,11 +47,13 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 
 	//  重置
 	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		getSelectedData()
 	})
 
 	//  搜索
 	const submit = useMemoizedFn((e: ISearchState) => {
+		setSelectedRowKey([])
 		getSelectedData(e)
 	})
 

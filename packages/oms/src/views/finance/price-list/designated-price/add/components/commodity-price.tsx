@@ -378,11 +378,13 @@ const CommodityPrice = (props: Props) => {
 	})
 
 	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		setPagination(defaultPage)
 		getSelectedData(defaultPage)
 	})
 
 	const submit = useMemoizedFn((e: state) => {
+		setSelectedRowKey([])
 		setPagination(defaultPage)
 		getSelectedData({ ...e })
 	})
