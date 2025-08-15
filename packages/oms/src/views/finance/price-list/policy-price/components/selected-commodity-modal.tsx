@@ -279,6 +279,8 @@ export default (props: props) => {
 							code: undefined,
 							brand: undefined
 						})
+						setSelectedRowKey([])
+						setSelectedRowKeyChild([])
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, 10)
 					}}
 				>
@@ -287,6 +289,8 @@ export default (props: props) => {
 				<Button
 					type="primary"
 					onClick={() => {
+						setSelectedRowKey([])
+						setSelectedRowKeyChild([])
 						formRef.current?.validateFields().then(e => {
 							getPageCommoditiesForUniversal(e, 1, 10)
 						})
