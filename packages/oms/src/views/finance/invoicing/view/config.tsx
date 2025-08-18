@@ -112,17 +112,17 @@ const columns: (
 				)
 			}
 		},
-		{
-			title: '类目',
-			dataIndex: 'pathName'
-		},
-		{
-			title: '品类',
-			dataIndex: 'invoiceCategory',
-			render: (value: number) => {
-				return dict.finance_invoice_application_category?.[value] || '--'
-			}
-		},
+		// {
+		// 	title: '类目',
+		// 	dataIndex: 'pathName'
+		// },
+		// {
+		// 	title: '品类',
+		// 	dataIndex: 'invoiceCategory',
+		// 	render: (value: number) => {
+		// 		return dict.finance_invoice_application_category?.[value] || '--'
+		// 	}
+		// },
 		{
 			title: '商品编码',
 			dataIndex: 'commodityCode'
