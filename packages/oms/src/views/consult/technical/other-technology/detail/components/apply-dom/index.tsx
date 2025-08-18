@@ -108,7 +108,7 @@ export default function Index(props: IProps) {
                     replyType === 1 && isShowReply && <FormRender
                         widgets={{ remarkText }}
                         ref={techReplyForm}
-                        schema={techReplySchema(checkEditPermission, 'deliveryReply')}
+                        schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled, true)}
                     ></FormRender>
                 }
             </>
