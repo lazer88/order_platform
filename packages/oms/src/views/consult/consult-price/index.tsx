@@ -1,6 +1,6 @@
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Dropdown, message } from '@shared/deps/antd'
-import { useMemo, useRef, useState , useContext} from '@shared/deps/react'
+import { useMemo, useRef, useState , useContext, useCallback} from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
 import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
@@ -47,24 +47,24 @@ export default () => {
             'coded': false,
             'uncoded': false,
         })
-	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const navigateToView = (tabType: TabType ,record: Partial<IConsultTableItem>, type: string) => {
+	const [selectedRowKeys, setSelectedRowKeys] =useSetState<Record<string, React.Key[]>>({})
+	
+    const navigateToView =useCallback( (tabType: TabType, record: Partial<IConsultTableItem>, type: string) => {
 		navigate(`/admin/consult/consult-price/${tabType}/view`, { state: { id: record.id, type: type, status: record.status ,tabName: tabType} })
-	}
+	}, [navigate])
 
 	const items = (key: string) => [
 		{
 			label: '已选择',
 			key: 'item-1',
 			onClick: () =>
-				selectedRowKeys.length == 0 ? message.error('请选择需导出数据') : !exportLoading[key] && onExport(key, 1)
+				selectedRowKeys[key].length == 0 ? message.error('请选择需导出数据') : !exportLoading[key] && onExport(key, 1)
 		}, // 菜单项务必填写 key
         {
             label: '全部', key: 'item-2', onClick: () => {
-                console.log(exportLoading,key)
                 !exportLoading[key] && onExport(key, 2)
             }
-            }
+        }
 	]
 
 	const actions = (key: string) => {
@@ -88,7 +88,6 @@ export default () => {
         return new Promise<{ records: Partial<IConsultTableItem>[]; total: number }>((resolve, reject) => {
 			const { applicationTime, updateTime, ...rest } = values
 			const [timeStart, timeEnd] = applicationTime ?? []
-			console.log(values)
             const params = {
 				...rest,
 				applicationTimeStart: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
@@ -121,7 +120,7 @@ export default () => {
 					exportType: type,
 					...(type == 1
 						? {
-								ids: selectedRowKeys
+								ids: selectedRowKeys[key]
 						  }
 						: {
                             pageQuery: params
@@ -140,7 +139,8 @@ export default () => {
                             setExportLoading({ [key]: false })
                         }, 1500)
 					})
-					.finally(() => {
+                    .finally(() => {
+                        setSelectedRowKeys({ [key]: [] })
 						setExportLoading({ [key]: false })
 					})
             } catch (err) {
@@ -158,8 +158,8 @@ export default () => {
 			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
 		})
 	}
-	
-        const createActionRenderer = (tabType: TabType) => {
+
+        const createActionRenderer = useCallback((tabType: TabType) => {
             return {
                 view: {
                     title: '查看',
@@ -179,9 +179,8 @@ export default () => {
                         setState({ open: true, showProgressName: true, processInstanceId: record.processInstanceId })
                 }
             }
-            
-             
-          };
+        }, [navigateToView]);
+    
     const tabs: Partial<TabsProps> = useMemo(() => {
         return {
             onChange: (e )=> setActiveTab(e as TabType),
@@ -198,18 +197,19 @@ export default () => {
                     rowSelection: getBtnJurisdiction(`/consult/consult-price/${item.key}/export`) ?
                         {
                             type: 'checkbox',
-                            onChange: (selectedRowKeys: React.Key[]) => {
-                                setSelectedRowKeys(selectedRowKeys)
+                            selectedRowKeys: selectedRowKeys[item.key],
+                            onChange: (selectedRowKeys1: React.Key[]) => {
+                                setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
                             }
                         }
                         : undefined,
-                    onQueryChange:() => {
-                        setSelectedRowKeys([])
+                    onQueryChange: () => {
+                        setSelectedRowKeys({ ...selectedRowKeys,[item.key]: [] })
                     }
                 }
             })
         }
-    }, [selectedRowKeys, exportLoading])
+    }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
 	return (
 		<>
             <TableRender
