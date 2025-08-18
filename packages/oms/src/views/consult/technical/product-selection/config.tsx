@@ -395,8 +395,10 @@ const isReplySchema = (
 	return schema
 }
 
+export const remarkReplyText = <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息</div>
+
 export const remarkText = () => {
-        return <div style={{ position: 'absolute', top: '-16px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+    return <div style={{ position: 'absolute', top: '-16px', left: '140px' }}>本内容销售公司无权限进行查看</div>
 }
 
 const techReplySchema = (
