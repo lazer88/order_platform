@@ -1,6 +1,6 @@
 import { FormListFieldData, Typography } from '@shared/deps/antd'
 import RequiredTitle from './required-title'
-import { TASK_NAME, VIEW_STATUS, dict } from '../../config'
+import { TASK_NAME, ACTION_STATUS, dict } from '../../config'
 import { toPrice } from '@/utils'
 
 const ORDER_PAYMENT_METHOD: Record<string, string> = {
@@ -10,7 +10,7 @@ const ORDER_PAYMENT_METHOD: Record<string, string> = {
 
 const columns = (
 	config: Partial<{
-		status: VIEW_STATUS
+		action: ACTION_STATUS
 		taskName: string
 		logisticsCompany: string
 		ALL_QUOTATION_REQUIRED: boolean
@@ -103,13 +103,13 @@ const columns = (
 	{
 		title: '物流单号',
 		dataIndex: 'logisticsNumber',
-		editable: config.status === VIEW_STATUS.REPLY_LOGISTICS_INFO,
+		editable: config.action === ACTION_STATUS.REPLY_LOGISTICS_INFO,
 		hidden: config.taskName === TASK_NAME.JD
 	},
 	{
 		title: '对公打款账号',
 		dataIndex: 'paymentAccountId',
-		editable: config.status === VIEW_STATUS.REPLY_LOGISTICS_INFO,
+		editable: config.action === ACTION_STATUS.REPLY_LOGISTICS_INFO,
 		hidden: config.taskName === TASK_NAME.JD
 	}
 ]

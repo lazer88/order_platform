@@ -1,8 +1,8 @@
 import React, { useEffect } from '@shared/deps/react'
 import { useLocation, Location } from 'react-router-dom'
 import OrderDeliveryInfoCommercialReceive from '@/views/order-management/delivery/approve'
-import OrderDeliveryInfoDomesticShipUpdate from '@/views/order-management/redelivery-application/approval'
-import OrderDeliveryInfoLtl from '@/views/order-management/less-than-truckload/approval'
+import OrderDeliveryInfoDomesticShipUpdate from './order-delivery-info-domestic-ship-update'
+import OrderDeliveryInfoLtl from './order-delivery-info-ltl'
 import ReactBus from '@/utils/react-bus'
 
 interface Locations extends Location {
