@@ -31,6 +31,10 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'code'
 	},
 	{
+		title: 'OMS订单行号',
+		dataIndex: 'omsOrderItemCode'
+	},
+	{
 		title: '明细行状态',
 		dataIndex: 'deliveryPlanItemStatus',
 		render: (value: number) => {
