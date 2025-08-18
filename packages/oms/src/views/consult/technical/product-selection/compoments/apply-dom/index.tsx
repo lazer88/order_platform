@@ -1,7 +1,7 @@
 import TitleBar from "@/components/title-bar"
 import { ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
 import { FormDetail } from "@/views/auth-management/common-components/form-detail"
-import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText } from "../../config"
+import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
@@ -203,11 +203,14 @@ export default function Index(props: IProps) {
                 <>
                     <TitleBar label={titleName} style={{ marginTop: '48px' }}></TitleBar>
                     {
-                        replyType === 1 && <FormRender
-                            ref={isReplyForm}
-                            schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
-                            watch={isReplywatch}
-                        ></FormRender>
+                        replyType === 1 && <div style={{ position: 'relative' }}>
+                            <FormRender
+                                ref={isReplyForm}
+                                schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
+                                watch={isReplywatch}
+                            ></FormRender>
+                            {remarkReplyText}
+                        </div>
                     }
 
                     <div className={modules.card} style={{ marginBottom: '44px' }}>
