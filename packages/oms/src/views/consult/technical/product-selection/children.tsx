@@ -493,6 +493,10 @@ export default function Index(props: IProps) {
                     } : undefined,
                     technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
                 }
+                // 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空
+                if(endParams?.technologyReplyPricingDTOS?.length === 1 && !endParams?.technologyReplyPricingDTOS?.[0]?.code && !endParams?.technologyReplyPricingDTOS?.[0]?.qty){
+                    endParams.technologyReplyPricingDTOS = []
+                }
                 // 没有编辑权限不传参
                 for(let i in checkEditPermission.deliveryReply){
                     if(checkEditPermission.deliveryReply[i].edit === false){
