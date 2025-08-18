@@ -1,4 +1,14 @@
 .approval {
+	height: 100%;
+	.approval_container {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		.approval_scroll {
+			flex-grow: 1;
+			min-height: 0;
+		}
+	}
 	div.template {
 		height: auto;
 	}
@@ -6,6 +16,7 @@
 		margin-top: 48px;
 	}
 	.btns {
+		flex-shrink: 0;
 		display: flex;
 		justify-content: center;
 		gap: 16px;
