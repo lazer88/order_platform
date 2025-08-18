@@ -261,7 +261,12 @@ export default (props: props) => {
 				title: '项目状态',
 				dataIndex: 'projectStatus',
 				render: (text: number) => <span style={{ color: getOppStatusColor(text) }}>{text ? dict.oppty_project_status[text] : ''}</span>
-			}
+			},
+			{
+				title: '对口业务科室',
+				dataIndex: 'businessDepartment',
+				render: (text: string) => text ? showStringByLength(text, 12) : '--'
+			},
 		]
 		const policy = [
 			{

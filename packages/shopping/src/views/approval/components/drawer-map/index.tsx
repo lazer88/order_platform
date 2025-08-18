@@ -11,7 +11,9 @@ const ConsultOrderDelivery: React.FC<Partial<DFCP>> = () => {
 }
 
 const approvalMap: Record<string, React.FC<Partial<DFCP>>> = {
+    consult_order_delivery: ConsultDeliveryAdapter,
 	consult_order_delivery_inner: ConsultDeliveryAdapter,
+    consult_order_erlei_submit: ConsultDeliveryAdapter,
     consult_order_erlei_inner_submit: ConsultDeliveryAdapter,
 	consult_technology: ConsultTechnology,
 	consult_technology_inner: ConsultTechnology,

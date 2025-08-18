@@ -6,13 +6,13 @@ import { RedevelopmentFailRecord, State } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
 
 interface SchemaHandlerProps {
-	status: VIEW_STATUS
+	action: ACTION_STATUS
 	suffix: React.FC<Record<string, any>>
 }
 
 type SFC = (config: Partial<SchemaHandlerProps>) => Schema
 
-enum VIEW_STATUS {
+enum ACTION_STATUS {
 	VIEW = 1,
 	APPROVAL = 2,
 	UPLOAD_PAYMENT_FILE = 3,
@@ -65,8 +65,8 @@ const failRecordColumns: ColumnsType<Partial<RedevelopmentFailRecord>> = [
 ]
 
 const schemaFactory: SFC = config => {
-	const { VIEW, UPLOAD_PAYMENT_FILE, APPROVAL } = VIEW_STATUS
-	const { status = VIEW, suffix } = config
+	const { VIEW, UPLOAD_PAYMENT_FILE, APPROVAL } = ACTION_STATUS
+	const { action = VIEW, suffix } = config
 	return {
 		type: 'object',
 		displayType: 'row',
@@ -306,7 +306,7 @@ const schemaFactory: SFC = config => {
 				type: 'html',
 				readOnlyWidget: 'title',
 				span: 24,
-				hidden: `{{ ${status === VIEW} ? !formData.paymentProof?.length : ${status !== UPLOAD_PAYMENT_FILE} }}`,
+				hidden: `{{ ${action === VIEW} ? !formData.paymentProof?.length : ${action !== UPLOAD_PAYMENT_FILE} }}`,
 				props: {
 					name: '销售公司打款信息'
 				}
@@ -317,10 +317,10 @@ const schemaFactory: SFC = config => {
 				title: '打款证明',
 				widget: 'inlineUpload',
 				readOnlyWidget: 'fileView',
-				readOnly: status !== UPLOAD_PAYMENT_FILE,
+				readOnly: action !== UPLOAD_PAYMENT_FILE,
 				tooltip: '支持扩展名：.jpeg .jpg .doc .docx .pdf .jpg',
 				rules: [{ required: true, message: '请上传打款证明' }],
-				hidden: `{{ ${status === VIEW} ? !formData.paymentProof?.length : ${status !== UPLOAD_PAYMENT_FILE} }}`,
+				hidden: `{{ ${action === VIEW} ? !formData.paymentProof?.length : ${action !== UPLOAD_PAYMENT_FILE} }}`,
 				props: {
 					accept: '.jpeg,.jpg,.doc,.docx,.pdf,.jpg'
 				}
@@ -332,9 +332,9 @@ const schemaFactory: SFC = config => {
 				placeholder: '请输入开票信息',
 				widget: 'textArea',
 				span: 16,
-				readOnly: status !== UPLOAD_PAYMENT_FILE,
+				readOnly: action !== UPLOAD_PAYMENT_FILE,
 				rules: [{ required: true, message: '请输入开票信息' }],
-				hidden: `{{ ${status === VIEW} ? !formData.paymentProof?.length : ${status !== UPLOAD_PAYMENT_FILE} }}`,
+				hidden: `{{ ${action === VIEW} ? !formData.paymentProof?.length : ${action !== UPLOAD_PAYMENT_FILE} }}`,
 				props: {
 					maxLength: 256
 				}
@@ -390,7 +390,7 @@ const schemaFactory: SFC = config => {
 				type: 'html',
 				readOnlyWidget: 'title',
 				span: 24,
-				hidden: status === APPROVAL,
+				hidden: action === APPROVAL,
 				props: {
 					name: '审批记录'
 				}
@@ -400,10 +400,10 @@ const schemaFactory: SFC = config => {
 				span: 24,
 				fieldCol: 24,
 				readOnlyWidget: 'progress',
-				hidden: status === APPROVAL
+				hidden: action === APPROVAL
 			}
 		}
 	}
 }
 
-export { VIEW_STATUS, ViewContext, failRecordColumns, headerSchema, schemaFactory }
+export { ACTION_STATUS, ViewContext, failRecordColumns, headerSchema, schemaFactory }

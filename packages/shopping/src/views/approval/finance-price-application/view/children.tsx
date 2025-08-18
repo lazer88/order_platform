@@ -32,6 +32,7 @@ import ConstModules from '@/views/finance/price-apply/components/const.module.sc
 import { PAItem } from '@/views/finance/price-apply/components/interface'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { detailsInfo, dict } from './const'
+import { isNumber } from '@shared/deps/lodash'
 
 
 export default (props: Partial<PContextProps>) => {
@@ -66,8 +67,8 @@ export default (props: Partial<PContextProps>) => {
 		valInput: {
 			validityDuration: 0,
 			correspondingBusinessDept: 0,
-			contractOption: 0
-
+			contractOption: 0,
+			isCompanySpecialApproval: undefined,
 		},
 		modalData: {
 			visible: false,
@@ -363,6 +364,7 @@ export default (props: Partial<PContextProps>) => {
 				todoTask?.editableFieldTags?.includes('correspondingBusinessDept') ? (businessData.correspondingBusinessDeptId = statusData?.valInput?.correspondingBusinessDept) : null;
 				todoTask?.editableFieldTags?.includes('validityDuration') ? (businessData.validityDuration = statusData?.valInput?.validityDuration) : null;
 				[2, 5].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1 ? (businessData.contractOption = statusData?.valInput?.contractOption) : null;
+				todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = statusData?.valInput?.isCompanySpecialApproval : null;
 				businessData.priceLists = rowSelect?.map(i => {
 					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
 					let priceList: Record<string, string | number> = {}
@@ -417,6 +419,13 @@ export default (props: Partial<PContextProps>) => {
 						todoTask?.editableFieldTags?.includes('correspondingBusinessDept')
 					) {
 						message.error('请选择业务科室')
+						setStatusData({
+							submitLoading: false
+						})
+						return
+					}
+					if (queryData?.data?.nature === 1 && !isNumber(statusData?.valInput?.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
+						message.error('请选择是否公司特批')
 						setStatusData({
 							submitLoading: false
 						})

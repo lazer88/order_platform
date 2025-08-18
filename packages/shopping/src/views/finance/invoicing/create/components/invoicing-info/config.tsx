@@ -83,6 +83,17 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
+		title: '类目',
+		dataIndex: 'pathName'
+	},
+	{
+		title: '品类',
+		dataIndex: 'invoiceCategory',
+		render: value => {
+			return dict.finance_invoice_application_category?.[value] || '--'
+		}
+	},
+	{
 		title: '型号',
 		dataIndex: 'commodityModel',
 		ellipsis: {
@@ -219,12 +230,18 @@ const columns: ColumnsType<Columns> = [
 	{
 		align: 'right',
 		title: '已下达数量',
-		dataIndex: 'releaseQty'
+		dataIndex: 'releaseQty',
+		render: value => {
+			return value ?? '--'
+		}
 	},
 	{
 		align: 'right',
 		title: '已申请开票数量',
-		dataIndex: 'appliedInvoicesQty'
+		dataIndex: 'appliedInvoicesQty',
+		render: value => {
+			return value ?? '--'
+		}
 	},
 	{
 		align: 'right',
@@ -422,7 +439,7 @@ const schema: (config: {
 						}
 					],
 					scroll: {
-						x: 4360,
+						x: 5200,
 						y: 360
 					}
 				}

@@ -591,7 +591,8 @@ export default function index() {
 				actions={actions}
 				columns={columnsList}
 				rowSelection={{
-					columnWidth: 40,
+                    columnWidth: 40,
+                    selectedRowKeys,
 					type: 'checkbox',
 					onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 						onSelectChange(selectedRowKeys, selectedRows)
@@ -599,6 +600,9 @@ export default function index() {
 				}}
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
+                onQueryChange={() => {
+					setSelectedRowKeys([])
+				}}
 			/>
 
 			{state.open && (

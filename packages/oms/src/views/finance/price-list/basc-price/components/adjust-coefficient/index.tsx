@@ -231,7 +231,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 					<Button type="primary" ghost onClick={() => closeDrawer()}>
 						取消
 					</Button>
-					<Button type="primary" onClick={() => onOk()}>
+					<Button type="primary" onClick={() => onOk()} loading={loading}>
 						确定
 					</Button>
 				</Space>

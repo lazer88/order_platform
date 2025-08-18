@@ -42,7 +42,7 @@ interface Props extends WidgetProps {
 }
 
 const Index: React.FC<Props> = props => {
-	let { addons, tableList: commodityList, state, detail, dict, isFromConsult, productLine, onChange } = props
+	let { addons, tableList: commodityList, state, detail, dict, isFromConsult, productLine, onChange, FormIndex } = props
 	console.log(props);
 
 	const { setErrorFields, getValueByPath } = addons ?? {}
@@ -124,7 +124,7 @@ const Index: React.FC<Props> = props => {
 	}, [commodityList?.length])
 	const updateForm = useMemoizedFn((data) => {
 		// onChange(data)
-		console.log(data);
+		console.log('88888888888888888', data);
 
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
@@ -437,6 +437,7 @@ const Index: React.FC<Props> = props => {
 					index: currentIndex,
 					record,
 					dataIndex,
+					productLine,
 					state,
 				})
 			}
@@ -503,7 +504,7 @@ const Index: React.FC<Props> = props => {
 				)}
 				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
-			<Form.List name='goodsList'>
+			<Form.List name={['goodsList']}>
 				{
 					(fields) => <div>
 						<TableConfig

@@ -17,13 +17,13 @@ import { WidgetProps } from '@shared/deps/form-render'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import ChooseCommodity from './choose-commodity'
 import { useLocation } from 'react-router-dom'
-import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { Decimal } from "@shared/deps"
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Decimal } from '@shared/deps'
 import { ModalTypeEnum } from '../../../modal-type.enum'
 import { CommodityItem, IConfirmModalData } from '../../../interface'
 import OperateModal from '../../../components/operate-modal'
 import HeaderForm from '@/components/header-form'
-import { getAuthorizationCategoryTree, getProductLineAuthorizationCategoryTree } from '@/api/finance/price-list'
+import { getAuthorizationCategoryTree } from '@/api/finance/price-list'
 import { dict, returnFloat } from '../../../config'
 import lodash from '@shared/deps/lodash'
 
@@ -41,16 +41,19 @@ interface state {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const CommodityPrice = (props: Props) => {
 	const { value, saveDelIds, echoProductLine } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
-	const [stateData, setStateData, resetStateData] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
 	const [specifyType, setSpecifyType] = useState()
 	const formRef = useRef<any>(null)
 	const [chooseVisible, setChooseVisible] = useState(false)
 	//  因为需要前端筛选，所以tableData是当前筛选后的数据，value是全部数据
-	const [tableData, setTableData] = useSetState<{ data: CommodityItem[] }>({
-		data: []
+	const [tableData, setTableData] = useSetState<{ data: CommodityItem[]; total: number }>({
+		data: [],
+		total: 0
 	})
 	const [modalData, setModalData] = useSetState<IConfirmModalData>({
 		visible: false,
@@ -58,7 +61,6 @@ const CommodityPrice = (props: Props) => {
 		id: 0
 	})
 	const { state } = useLocation()
-	// const [productLine, setProductLine] = useState(0)
 
 	//  已选商品列表搜索表单
 	const headerSchema = {
@@ -285,15 +287,15 @@ const CommodityPrice = (props: Props) => {
 	}
 
 	//  删除商品
-	const delCommodity = (record: CommodityItem) => {
+	const delCommodity = useMemoizedFn((record: CommodityItem) => {
 		const tabData = JSON.parse(JSON.stringify(props.value))
 		const newData = tabData.filter((i: CommodityItem) => i.key !== record.key)
 		props.addons.setValues({ [props.addons.dataPath]: newData })
 		if (state?.id && record.relationId) saveDelIds([record.relationId])
-	}
+	})
 
 	//  批量删除商品
-	const batchDel = () => {
+	const batchDel = useMemoizedFn(() => {
 		setModalData({ visible: false })
 		setSelectedRowKey([])
 		const tabData = JSON.parse(JSON.stringify(props.value))
@@ -305,17 +307,13 @@ const CommodityPrice = (props: Props) => {
 				.map((j: { relationId: number }) => j.relationId)
 			saveDelIds(selectedRelationId)
 		}
-	}
+	})
 
 	//  批量调整点位
-	const batchAdjustPoint = (obj: { point: number; sign: number }) => {
-		console.log(obj)
-		console.log(props.value)
+	const batchAdjustPoint = useMemoizedFn((obj: { point: number; sign: number }) => {
 		let tabData = JSON.parse(JSON.stringify(props.value))
-		console.log(tabData)
 		selectedRowKey.forEach((i: React.Key) => {
 			const key = getKey(i.toString())
-			console.log(key)
 			const curNum = new Decimal(tabData[key].standardPrice)
 			const newPrice = returnFloat(
 				lodash.round(
@@ -331,139 +329,114 @@ const CommodityPrice = (props: Props) => {
 			tabData[key].specifiedPoint = obj.point
 			tabData[key].specifiedUnitPrice = Number(newPrice)
 		})
-		console.log(tabData)
 		props.addons.setValues({ [props.addons.dataPath]: tabData })
-	}
-
-	//  分页获取数据
-	useEffect(() => {
-		getSelectedData()
-	}, [stateData])
+	})
 
 	useEffect(() => {
 		getCateData()
 	}, [])
 
 	//  新建和编辑的分页需前端手动筛选
-	const getSelectedData = () => {
+	const getSelectedData = useMemoizedFn((values?: state) => {
 		if (props.value) {
-			let filterData = JSON.parse(JSON.stringify(props.value))
-			if (stateData.categoryIdList && stateData.categoryIdList?.length > 0) {
-				const filterIds = stateData.categoryIdList.map(i => {
+			let filterData = [...props.value]
+			const { categoryIdList, code, model } = values ?? {}
+			if (categoryIdList && categoryIdList?.length > 0) {
+				const filterIds = categoryIdList.map(i => {
 					return i[i.length - 1]
 				})
 				filterData = filterData.filter((i: CommodityItem) => filterIds.includes(i.categoryId))
 			}
-			if (stateData.code) {
-				filterData = filterData.filter((i: CommodityItem) => i.code.indexOf(stateData.code || '') > -1)
+			if (code) {
+				filterData = filterData.filter((i: CommodityItem) => i.code.indexOf(code || '') > -1)
 			}
-			if (stateData.model) {
-				filterData = filterData.filter((i: CommodityItem) => i.model.indexOf(stateData.model || '') > -1)
+			if (model) {
+				filterData = filterData.filter((i: CommodityItem) => i.model.indexOf(model || '') > -1)
 			}
-			setTableData({ data: filterData })
+			setTableData({ data: filterData, total: filterData?.length })
 		}
-	}
+	})
 
 	//  打开批量删除弹窗
-	const openBatchDel = () => {
+	const openBatchDel = useMemoizedFn(() => {
 		setModalData({
 			num: selectedRowKey.length,
 			visible: true,
 			operateType: ModalTypeEnum.BATCH_DEL,
 			onConfirm: () => batchDel()
 		})
-	}
+	})
 
 	//  打开批量调点位弹窗
-	const openBatchPoint = () => {
+	const openBatchPoint = useMemoizedFn(() => {
 		setModalData({
 			num: selectedRowKey.length,
 			visible: true,
 			operateType: ModalTypeEnum.BATCH_ADJUST_POINT,
 			onConfirm: (obj: { point: number; sign: number }) => batchAdjustPoint(obj)
 		})
-	}
+	})
 
-	const reset = () => {
-		resetStateData()
-	}
+	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getSelectedData(defaultPage)
+	})
 
-	const submit = (e: state) => {
-		setStateData(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: state) => {
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getSelectedData({ ...e })
+	})
 
-	const sizeChangeHandle = (page: number, size: number) => {
-		setStateData((state: state) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setStateData((state: state) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getSelectedData({ ...formData, size, page })
+	})
 
 	//  确认选择商品
-	const confirmCommodity = (data: CommodityItem[], productLine: number) => {
+	const confirmCommodity = useMemoizedFn((data: CommodityItem[], productLine: number) => {
 		const oldData = value || []
 		let newData = []
 		const addData = data.map(i => {
 			return { ...i, sign: 2 }
 		})
-		console.log(oldData)
-		console.log(addData)
 		//  新增时产品线不同，覆盖商品
 		if (props.addons.getValues().productLineValue !== productLine) {
 			newData = addData
 		} else {
 			newData = [...addData, ...oldData]
 		}
-		console.log(newData)
 		props.addons.setValues({
 			commodityPrice: newData,
 			productLineValue: productLine
 		})
-		// setProductLine(productLine)
-	}
+	})
 
 	useEffect(() => {
 		setSpecifyType(props.addons.getValues().specifiedTypeConfig)
 	}, [props.addons.getValues().specifiedTypeConfig])
 
 	//  获取商品类目数据
-	const getCateData = async () => {
-		// const res = await getProductLineAuthorizationCategoryTree(value)
+	const getCateData = useMemoizedFn(async () => {
 		const res = await getAuthorizationCategoryTree()
 		formRef.current?.current?.setSchemaByPath('categoryIdList', {
 			props: {
 				options: res.data
 			}
 		})
-	}
+	})
 
 	useEffect(() => {
-		setTableData({ data: value })
+		setTableData({ data: value, total: value?.length })
 	}, [value])
 
 	return (
 		<>
 			<div>
 				<div style={{ borderBottom: '1px solid #E7EAEC', marginBottom: '16px' }}>
-					<HeaderForm
-						schema={headerSchema}
-						submit={(e: state) => submit(e)}
-						reset={reset}
-						ref={formRef}
-					/>
+					<HeaderForm schema={headerSchema} submit={(e: state) => submit(e)} reset={reset} ref={formRef} />
 				</div>
 				<div
 					style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}
@@ -521,13 +494,12 @@ const CommodityPrice = (props: Props) => {
 									pagination={{
 										showQuickJumper: true,
 										showSizeChanger: true,
-										pageSize: stateData.size,
-										current: stateData.page,
-										total: props.value?.length,
-										showTotal: () => `共 ${props.value?.length || 0} 条记录`,
+										pageSize: pagination.size,
+										current: pagination.page,
+										total: tableData.total,
+										showTotal: () => `共 ${tableData.total || 0} 条记录`,
 										pageSizeOptions: [10, 20, 30, 50, 100],
-										onShowSizeChange: sizeChangeHandle,
-										onChange: pageChangeHandler
+										onChange: onPaginationChange
 									}}
 									rowKey={record => record.key}
 									rowSelection={{

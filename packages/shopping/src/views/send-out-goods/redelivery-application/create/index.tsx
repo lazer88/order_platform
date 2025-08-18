@@ -188,11 +188,11 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const init = useMemoizedFn(async () => {
 		const { SMALL_WAREHOUSE, SELF_PICKUP } = DELIVERY_TYPE
 		const updateDeliveryType = (await props.onAsyncInit?.()) ?? SMALL_WAREHOUSE
-		const { status = COMPONENT_STATUS.CREATE, deliveryType = updateDeliveryType, formData } = History ?? {}
+		const { action = COMPONENT_STATUS.CREATE, deliveryType = updateDeliveryType, formData } = History ?? {}
 		const deliveryMethodOptions = DELIVERY_METHOD_ENUM[deliveryType]
 		if (formData) {
 			form.current?.setValues(formData)
-		} else if (status === COMPONENT_STATUS.CREATE) {
+		} else if (action === COMPONENT_STATUS.CREATE) {
 			const { nickname, orgName } = user
 			const deliveryMethod = deliveryType === SELF_PICKUP ? DELIVERY_METHOD.SELF_PICKUP : void 0
 			form.current?.setValues({ createdName: nickname, rootOrgName: orgName, deliveryType, deliveryMethod })

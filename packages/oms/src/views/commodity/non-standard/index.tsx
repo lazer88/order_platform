@@ -307,6 +307,7 @@ export default () => {
 		}
 	]
 	const handleItem = (id: React.Key, type: number) => {
+		return new Promise<void>((resolve, reject) => {
 		const typeConf: { [key: number]: { func: Function; title: string } } = {
 			1: {
 				title: '启用',
@@ -350,6 +351,7 @@ export default () => {
 						message.error(`${res.msg}`)
 					}
 				}
+				resolve()
 			})
 			.catch((res: any) => {
 				setModalData({
@@ -368,7 +370,9 @@ export default () => {
 					]
 				})
 				confirmModal.on()
+				reject(res)
 			})
+		})
 	}
 	const updateSubmit = async (id: React.Key) => {
 		handleSubmit(id)

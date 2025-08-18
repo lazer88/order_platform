@@ -4,7 +4,7 @@ import { dict, PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
 import { Button, Form, message, Radio, Space, Table } from '@shared/deps/antd'
 import { getCustomerColumns, getSearchSchema } from './config'
 import { ICustomerData, ISearchState, ISetPriceData } from './interface'
-import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FC, useEffect, useState } from '@shared/deps/react'
 import ChooseCustomer from '@/views/finance/price-list/components/choose-customer'
 import SetPrice from './components/set-price'
@@ -19,7 +19,6 @@ import { IBasicCommodityItem } from '../../../interface'
 interface IProps {}
 
 const CustomerScope: FC<IProps> = (props: IProps) => {
-	const [stateData, setStateData, resetStateData] = useResetState<ISearchState>({})
 	const [tableData, setTableData] = useSetState<{
 		data: ICustomerData[]
 	}>({
@@ -48,27 +47,22 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 
 	//  重置
 	const reset = useMemoizedFn(() => {
-		resetStateData()
+		setSelectedRowKey([])
+		getSelectedData()
 	})
 
 	//  搜索
 	const submit = useMemoizedFn((e: ISearchState) => {
-		setStateData(prev => ({
-			...prev,
-			...e
-		}))
+		setSelectedRowKey([])
+		getSelectedData(e)
 	})
 
-	//  分页获取数据
-	useEffect(() => {
-		getSelectedData()
-	}, [stateData])
-
 	//  新建和编辑的分页需前端手动筛选
-	const getSelectedData = useMemoizedFn(() => {
+	const getSelectedData = useMemoizedFn((values?: ISearchState) => {
 		let filterData = form.getFieldValue('customerScope') ?? []
-		if (stateData.name) {
-			filterData = filterData.filter((i: ICustomerData) => i.name.indexOf(stateData.name || '') > -1)
+		const { name } = values ?? {}
+		if (name) {
+			filterData = filterData.filter((i: ICustomerData) => i.name.indexOf(name || '') > -1)
 		}
 		setTableData({ data: filterData })
 	})

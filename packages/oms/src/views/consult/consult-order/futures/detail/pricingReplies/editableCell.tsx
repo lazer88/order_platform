@@ -61,7 +61,7 @@ const Index: React.FC<EditableCellProps> = ({
 				<Input
 					maxLength={maxLength}
 					placeholder={'请输入' + placeholder}
-					onChange={debounce(onChangeValue, 1000)}
+					onChange={onChangeValue}
 				></Input>
 			)
 			break

@@ -217,8 +217,9 @@ export default function Index(props: props) {
             }
         },
     })
-    	const reset = () => {
-		resetState()
+    const reset = () => {
+        resetState()
+        setRowKey([])
 	}
 
     useEffect(() => {

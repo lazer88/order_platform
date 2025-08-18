@@ -169,6 +169,14 @@ export default (props: props) => {
 		})
 		setExpandedRows(list)
 	})
+
+	const cleanSelectKey = () => {
+		setSelectedRowKey([])
+		setSelectedRows([])
+		setSelectedRowExpendKeys({})
+		setSelectedRowKeyOptions({})
+	}
+
 	const [selectedRowExpendKeys, setSelectedRowExpendKeys] = useState<Record<number, React.Key[]>>({})
 	const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
 	const rowSelections = useMemoizedFn((myprops: { commodityId: number, productionCodeId: number, productionCodeIdList: number[] }) => {
@@ -425,13 +433,14 @@ export default (props: props) => {
 			</Space>
 		</div>
 	))
-	const AddProduct = useMemoizedFn(() => {
+	const AddProduct = useMemoizedFn(async () => {
+		setModalData({ loading: true })
+		await form?.setFieldsValue(recordRows.lists)
 		setRowSelect(recordRows.records)
-		form?.setFieldsValue(recordRows.lists)
 		setQuerySelect({ showQuery: false, rowList: [], reset: true })
 		setProductType(selectedRows[0]?.productLineValue)
 		setChooseVisible(false)
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 	const getTitleBarOne = () => (
 		<TitleBar style={{ margin: '0' }} label={<span style={{ fontWeight: 'bold' }}>选择商品线</span>} />
@@ -459,6 +468,7 @@ export default (props: props) => {
 							commodityCodeFuzzy: undefined
 						})
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, customePageSize ?? 10)
+						cleanSelectKey()
 					}}
 				>
 					重置
@@ -467,6 +477,7 @@ export default (props: props) => {
 					type="primary"
 					onClick={() => {
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, 10)
+						cleanSelectKey()
 					}}
 				>
 					查询

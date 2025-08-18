@@ -139,8 +139,11 @@ export default function Index() {
 			tableData: handFixData.tabData,
 			pageLoading: false,
 		})
+		console.log('childRefs', childRefs);
 
 		handFixData.tabData?.map((v, index) => {
+			console.log('v', v);
+
 			let addod = childRefs?.current?.[index]?.current
 			addod?.setValues({
 				goodsList: v.commodityList,
@@ -262,6 +265,9 @@ export default function Index() {
 	//订单提交
 	const submit = async (isIgnore?: boolean) => {
 		let arr: TSubmitData = []
+		childRefs?.current?.map(async v => {
+			console.log(v?.current?.getValues());
+		})
 		try {
 			// childRefs?.current?.map
 			// arr=	await Promise.all(childRefs.current.map(e => e.current?.validateFields()))
@@ -568,6 +574,7 @@ export default function Index() {
 			},
 			'#': (value: any) => {
 				console.log(value);
+
 			}
 		}
 	}
@@ -596,7 +603,6 @@ export default function Index() {
 		// 	}
 		// })
 	})
-	const ref = createRef<FormInstance>()
 	const summRef = useRef<{ computeFn: () => void }>()
 	const [form] = Form.useForm();
 	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
@@ -625,7 +631,7 @@ export default function Index() {
 					{Boolean(pageHandle.tableData?.length) &&
 						pageHandle.tableData?.map((item, index: number) => {
 							// const { isDeliveryOnOrder: haveDelivery, deliveryConfig,isNeedPayForOrder } = item.linkInfo ?? {}
-
+							const ref = createRef<FormInstance>()
 							childRefs.current[index] = ref
 							return (
 								<div className={modules.productList} key={index}>

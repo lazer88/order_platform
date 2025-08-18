@@ -88,12 +88,14 @@ export default function Index() {
                 time -= 1
                 if (timer && time >= 0) {
                     setModalData({
+                        open: true,
                         content: `用户长时间未操作、将在${time}秒后退出登录状态`,
                     })
                     myChannel.onmessage = function (event) {
                         // console.log(event.data);
                         if (event.data === '退出登录') {
                             clearUserInfo()
+                            window.close()
                         } else {
                             clearInterval(timer)
                             resetUserActivityTimer()
@@ -118,6 +120,7 @@ export default function Index() {
         myChannel.onmessage = function (event) {
             if (event.data === '退出登录') {
                 clearUserInfo()
+                window.close()
             } else {
                 resetUserActivityTimer()
             }

@@ -84,20 +84,23 @@ export type ITechnologyReply = {
 	id: number
 	consultTechnologyId: number
 	consultTechnologyItemId: number
-	productType: number
+	productType?: number | string
 	referenceModelCommodityId?: number | string
-	referenceModel: string
+	referenceModel: string | any
 	referenceModelMaterialCode: string
 	categoryId: number
 	series: string
 	applicationModelCommodityId?: number | string
 	applicationModel: string
 	financialQuotation?: number | string
-	selectionReport: string
+	selectionReport?: string
 	instruction: string
 	technologyRequirement?: string
 	replyContent?: string
 	file?: string
+	needTechReply?: number
+	businessInstruction?: string
+	businessFile?: string
 }
 
 export interface ITechnologyReplyPricingDTOS {
@@ -130,6 +133,86 @@ export interface ViewTechnologicalConsult {
 	technologyItem: ITechnologyItem
 	technologyReply: ITechnologyReply
 	technologyReplyPricingDTOS: ITechnologyReplyPricingDTOS[]
+}
+
+export interface IProductTechnologyParams {
+	actTaskHandleDTO?: ActTaskHandleDTO
+	id?: number | string
+	technologyReplyDTO?: TechnologyReplyDTO
+	technologyReplyPricingDTOS?: TechnologyReplyPricingDTO[]
+	technologyReplySjbDTO?: TechnologyReplyDTO
+	technologyReplyPricingSjbDTOS?: TechnologyReplyPricingDTO[]
+}
+
+interface ActTaskHandleDTO {
+	actionName?: string
+	actionType?: number
+	businessDataJson?: string
+	content?: string
+	fileList?: FileItem[]
+	processInstanceId?: string
+	remark?: string
+	taskId?: string
+	taskKey?: string
+}
+
+interface FileItem {
+	createdBy?: number
+	createdTime?: string
+	fileName?: string
+	fileUrl?: string
+	id?: number
+	isDeleted?: boolean
+	remark?: string
+	taskId?: string
+	updatedBy?: number
+	updatedTime?: string
+}
+
+export interface TechnologyReplyDTO {
+	applicationModel?: string
+	applicationModelCommodityId?: number
+	categoryId?: number
+	consultTechnologyId?: number
+	consultTechnologyItemId?: number
+	createdBy?: number
+	createdTime?: string
+	file?: string
+	financialQuotation?: number
+	id?: number
+	instruction?: string
+	productType?: number
+	referenceModel?: string
+	referenceModelCommodityId?: number
+	referenceModelMaterialCode?: string
+	remark?: string
+	replyContent?: string
+	selectionReport?: string
+	series?: string
+	updatedBy?: number
+	updatedTime?: string
+	consultOrderDeliveryId?: string | number
+	productionCodeId?: string | number
+	needTechReply?: number
+	businessInstruction?: string
+	businessFile?: string
+}
+
+interface TechnologyReplyPricingDTO {
+	code: string
+	commodityCode: string
+	consultTechnologyId: number
+	consultTechnologyItemId: number
+	createdBy: number
+	createdTime: string
+	id: number
+	modelOrName: string
+	qty: number
+	remark: string
+	type: number
+	unit: string
+	updatedBy: number
+	updatedTime: string
 }
 
 export type { PContextProps }

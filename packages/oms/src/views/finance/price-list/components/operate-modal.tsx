@@ -8,6 +8,8 @@ import { useSetState } from '@shared/deps/ahooks'
 import { IFailModalData } from '../interface'
 import { PRICE_TYPE_ENUM, PRICE_TYPE_NAME, returnFloat } from '../config'
 import lodash from '@shared/deps/lodash'
+import { resolve } from 'path'
+import { reject } from 'lodash'
 
 interface Props {
 	visible: boolean
@@ -58,16 +60,17 @@ const OperateModal = (props: Props) => {
 	}, [visible])
 
 	const openModal = (type: string) => {
-		const cancleBth = (
-			<Button onClick={() => onClose()} ghost type="primary">
-				取消
-			</Button>
-		)
-		const confirmBth = (
-			<Button type="primary" onClick={() => onClose()}>
-				确定
-			</Button>
-		)
+		const cancelBth = {
+			btnText: '取消',
+			type: 'primary' as 'primary',
+			ghost: true,
+			onClick: () => onClose()
+		}
+		const confirmBth = {
+			btnText: '确定',
+			type: 'primary' as 'primary',
+			onClick: () => onClose()
+		}
 		const modalOption: { [key: string]: Omit<ConfirmProps, 'visible'> } = {
 			[ModalTypeEnum.DELETE]: {
 				title: '删除确认',
@@ -80,12 +83,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续删除？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button style={{ borderColor: 'red', color: 'red' }} onClick={delOperate}>
-							删除
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '删除',
+						danger: true,
+						onClick: delOperate
+					}
 				]
 			},
 			[ModalTypeEnum.OPERATE_FAIL]: {
@@ -111,12 +114,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续提交？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button type="primary" onClick={submitOperate}>
-							提交
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '提交',
+						type: 'primary',
+						onClick: submitOperate
+					}
 				]
 			},
 			[ModalTypeEnum.START]: {
@@ -130,12 +133,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续启用？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button type="primary" onClick={() => updateOperate(ModalTypeEnum.START)}>
-							启用
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '启用',
+						type: 'primary',
+						onClick: () => updateOperate(ModalTypeEnum.START)
+					}
 				]
 			},
 			[ModalTypeEnum.DISABLE]: {
@@ -149,15 +152,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续禁用？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button
-							style={{ borderColor: 'red', color: 'red' }}
-							onClick={() => updateOperate(ModalTypeEnum.DISABLE)}
-						>
-							禁用
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '禁用',
+						danger: true,
+						onClick: () => updateOperate(ModalTypeEnum.DISABLE)
+					}
 				]
 			},
 			[ModalTypeEnum.VOID]: {
@@ -171,12 +171,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续作废？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button style={{ borderColor: 'red', color: 'red' }} onClick={voidOperate}>
-							作废
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '作废',
+						danger: true,
+						onClick: voidOperate
+					}
 				]
 			},
 			[ModalTypeEnum.BATCH_DEL]: {
@@ -193,12 +193,12 @@ const OperateModal = (props: Props) => {
 				),
 				warningMsg: '请确认，是否继续删除？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button style={{ borderColor: 'red', color: 'red' }} onClick={() => onConfirm && onConfirm()}>
-							批量删除
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '批量删除',
+						danger: true,
+						onClick: () => onConfirm && onConfirm()
+					}
 				]
 			},
 			[ModalTypeEnum.COVER_PRODUCTS]: {
@@ -207,12 +207,12 @@ const OperateModal = (props: Props) => {
 				description: '当前选择商品与已选商品产品线不一致，',
 				warningMsg: '将覆盖已选商品，请确认，是否继续？',
 				footer: [
-					<>
-						{cancleBth}
-						<Button type="primary" onClick={() => onConfirm && onConfirm()}>
-							覆盖
-						</Button>
-					</>
+					cancelBth,
+					{
+						btnText: '覆盖',
+						type: 'primary',
+						onClick: () => onConfirm && onConfirm()
+					}
 				]
 			},
 			[ModalTypeEnum.BATCH_ADJUST_POINT]: {
@@ -274,30 +274,26 @@ const OperateModal = (props: Props) => {
 					</>
 				),
 				footer: [
-					<>
-						<Button
-							onClick={() => {
+					{
+						btnText: '取消',
+						type: 'primary',
+						ghost: true,
+						onClick: () => {
+							form.resetFields()
+							onClose()
+						}
+					},
+					{
+						btnText: '批量填入',
+						type: 'primary',
+						onClick: () => {
+							form.validateFields().then(res => {
+								onConfirm && onConfirm({ ...res })
 								form.resetFields()
 								onClose()
-							}}
-							ghost
-							type="primary"
-						>
-							取消
-						</Button>
-						<Button
-							type="primary"
-							onClick={() => {
-								form.validateFields().then(res => {
-									onConfirm && onConfirm({ ...res })
-									form.resetFields()
-									onClose()
-								})
-							}}
-						>
-							批量填入
-						</Button>
-					</>
+							})
+						}
+					}
 				]
 			},
 			[ModalTypeEnum.BATCH_SET_PRICE]: {
@@ -349,30 +345,26 @@ const OperateModal = (props: Props) => {
 					</Form>
 				),
 				footer: [
-					<Space size={16}>
-						<Button
-							onClick={() => {
+					{
+						btnText: '取消',
+						type: 'primary',
+						ghost: true,
+						onClick: () => {
+							form.resetFields()
+							onClose()
+						}
+					},
+					{
+						btnText: '批量设置',
+						type: 'primary',
+						onClick: () => {
+							form.validateFields().then(res => {
+								onConfirm && onConfirm({ ...res })
 								form.resetFields()
 								onClose()
-							}}
-							ghost
-							type="primary"
-						>
-							取消
-						</Button>
-						<Button
-							type="primary"
-							onClick={() => {
-								form.validateFields().then(res => {
-									onConfirm && onConfirm({ ...res })
-									form.resetFields()
-									onClose()
-								})
-							}}
-						>
-							批量设置
-						</Button>
-					</Space>
+							})
+						}
+					}
 				]
 			},
 			[ModalTypeEnum.BATCH_SET_PRICE_COEFFICIENT]: {
@@ -400,30 +392,26 @@ const OperateModal = (props: Props) => {
 					</Form>
 				),
 				footer: [
-					<Space size={16}>
-						<Button
-							onClick={() => {
+					{
+						btnText: '取消',
+						type: 'primary',
+						ghost: true,
+						onClick: () => {
+							form.resetFields()
+							onClose()
+						}
+					},
+					{
+						btnText: '批量填入',
+						type: 'primary',
+						onClick: () => {
+							form.validateFields().then(res => {
+								onConfirm && onConfirm({ ...res })
 								form.resetFields()
 								onClose()
-							}}
-							ghost
-							type="primary"
-						>
-							取消
-						</Button>
-						<Button
-							type="primary"
-							onClick={() => {
-								form.validateFields().then(res => {
-									onConfirm && onConfirm({ ...res })
-									form.resetFields()
-									onClose()
-								})
-							}}
-						>
-							批量填入
-						</Button>
-					</Space>
+							})
+						}
+					}
 				]
 			}
 		}
@@ -432,102 +420,121 @@ const OperateModal = (props: Props) => {
 
 	//  提交
 	const submitOperate = () => {
-		let params = {
-			priceId: id,
-			type: priceType
-		}
-
-		submitPrice(params)
-			.then((res: any) => {
-				if (res.code == '00000') {
-					if (res.data.result) {
-						message.success(`${PRICE_TYPE_NAME[priceType]}提交成功`)
-						updateData && updateData()
-					} else {
-						setFailModalData({
-							visible: true,
-							tipTitle: '提交价格表',
-							tipContext: res.data.failMsg,
-							warnMsg: '操作失败，请检查！',
-							failList: res.data.commodityFailList
-								? res.data.commodityFailList
-								: res.data.applicationScopeFailList,
-							type: res.data.commodityFailList ? 'commodity' : 'customer'
-						})
+		return new Promise<void>((resolve, reject) => {
+			let params = {
+				priceId: id,
+				type: priceType
+			}
+			submitPrice(params)
+				.then((res: any) => {
+					if (res.code == '00000') {
+						if (res.data.result) {
+							message.success(`${PRICE_TYPE_NAME[priceType]}提交成功`)
+							updateData && updateData()
+						} else {
+							setFailModalData({
+								visible: true,
+								tipTitle: '提交价格表',
+								tipContext: res.data.failMsg,
+								warnMsg: '操作失败，请检查！',
+								failList: res.data.commodityFailList
+									? res.data.commodityFailList
+									: res.data.applicationScopeFailList,
+								type: res.data.commodityFailList ? 'commodity' : 'customer'
+							})
+						}
+						resolve()
+						onClose()
 					}
-				}
-			})
-			.catch(err => {
-				if (err.response?.data?.popupType == 2) {
-					updateModal && updateModal({ type: '提交', context: err.response.data.msg })
-				}
-			})
-		onClose()
+				})
+				.catch(err => {
+					if (err.response?.data?.popupType == 2) {
+						updateModal && updateModal({ type: '提交', context: err.response.data.msg })
+					}
+					reject(err)
+					onClose()
+				})
+		})
 	}
 
 	//  删除
 	const delOperate = () => {
-		const params = {
-			priceId: id,
-			type: priceType
-		}
-		deletePrice(params)
-			.then((res: any) => {
-				if (res.code == '00000') {
-					message.success(`${PRICE_TYPE_NAME[priceType]}删除成功`)
-					updateData && updateData()
-				}
-			})
-			.catch(err => {
-				if (err.response?.data?.popupType == 2) {
-					updateModal && updateModal({ type: '删除', context: err.response.data.msg })
-				}
-			})
-		onClose()
+		return new Promise<void>((resolve, reject) => {
+			const params = {
+				priceId: id,
+				type: priceType
+			}
+			deletePrice(params)
+				.then((res: any) => {
+					if (res.code == '00000') {
+						message.success(`${PRICE_TYPE_NAME[priceType]}删除成功`)
+						updateData && updateData()
+					}
+					resolve()
+					onClose()
+				})
+				.catch(err => {
+					if (err.response?.data?.popupType == 2) {
+						updateModal && updateModal({ type: '删除', context: err.response.data.msg })
+					}
+					reject(err)
+					onClose()
+				})
+		})
 	}
 
 	//  作废
 	const voidOperate = () => {
-		const params = {
-			priceId: id,
-			type: priceType
-		}
-		voidPrice(params)
-			.then((res: any) => {
-				if (res.code == '00000') {
-					message.success(`${PRICE_TYPE_NAME[priceType]}作废成功`)
-					updateData && updateData()
-				}
-			})
-			.catch(err => {
-				if (err.response?.data?.popupType == 2) {
-					updateModal && updateModal({ type: '作废', context: err.response.data.msg })
-				}
-			})
-		onClose()
+		return new Promise<void>((resolve, reject) => {
+			const params = {
+				priceId: id,
+				type: priceType
+			}
+			voidPrice(params)
+				.then((res: any) => {
+					if (res.code == '00000') {
+						message.success(`${PRICE_TYPE_NAME[priceType]}作废成功`)
+						updateData && updateData()
+					}
+					resolve()
+					onClose()
+				})
+				.catch(err => {
+					if (err.response?.data?.popupType == 2) {
+						updateModal && updateModal({ type: '作废', context: err.response.data.msg })
+					}
+					reject(err)
+					onClose()
+				})
+		})
 	}
 
 	//  启用/禁用
 	const updateOperate = (type?: ModalTypeEnum.START | ModalTypeEnum.DISABLE) => {
-		const params = {
-			priceId: id,
-			type: priceType,
-			statusSetting: type == 'START' ? 1 : 2
-		}
-		updatePrice(params)
-			.then((res: any) => {
-				if (res.code == '00000') {
-					message.success(`${PRICE_TYPE_NAME[priceType]}${type == 'START' ? '启用' : '禁用'}成功`)
-					updateData && updateData()
-				}
-			})
-			.catch(err => {
-				if (err.response?.data?.popupType == 2) {
-					updateModal &&
-						updateModal({ type: type == 'START' ? '启用' : '禁用', context: err.response.data.msg })
-				}
-			})
-		onClose()
+		return new Promise<void>((resolve, reject) => {
+			const params = {
+				priceId: id,
+				type: priceType,
+				statusSetting: type == 'START' ? 1 : 2
+			}
+			updatePrice(params)
+				.then((res: any) => {
+					if (res.code == '00000') {
+						message.success(`${PRICE_TYPE_NAME[priceType]}${type == 'START' ? '启用' : '禁用'}成功`)
+						updateData && updateData()
+					}
+					resolve()
+					onClose()
+				})
+				.catch(err => {
+					if (err.response?.data?.popupType == 2) {
+						updateModal &&
+							updateModal({ type: type == 'START' ? '启用' : '禁用', context: err.response.data.msg })
+					}
+					reject(err)
+					onClose()
+				})
+		})
 	}
 
 	return (

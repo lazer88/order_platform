@@ -4,6 +4,9 @@ import { getDictInfo } from '@/utils'
 // import SearchCode from './search-code'
 import { useEffect, useState } from '@shared/deps/react'
 import SearchCode from './components/search-code'
+import ImportModal from '@/components/import-modal'
+import { getMaterialFailData, getMaterialImportFileTemplate, getMaterialImportSuccessData, uploadMaterialImportFile } from '@/api/consult/price'
+import { InfoCircleOutlined } from '@ant-design/icons'
 // import SearchCode from '@/views/consult/consult-order/price/approval/components/search-code'
 interface ExpandedDataType {
 	commodityCode?: string
@@ -25,17 +28,28 @@ interface IProps {
 	fieldName?: string
 	type: string //view edit
 	dict: any
+	onSetImport?: Function
 }
 // const dict = await getDictInfo('consult_adjustment_type', undefined, undefined, true)
 
-export default ({ form, type, fieldName, dict }: IProps) => {
+export type IMaterialItem = {
+	commodityCode: string
+	model: string
+	productionCode: string
+	qty: number
+	skuName: string
+	type: number
+	unit: string
+}
 
-	useEffect(() => {
-		console.log(dict);
+export default ({ form, type, fieldName, dict, onSetImport }: IProps) => {
+
+	// useEffect(() => {
+	// 	console.log(dict);
 		
-	}, [])
+	// }, [])
 	const TYPE = fieldName || 'materialDetailList'
-
+const [showImportModal, setShowImportModal] = useState<boolean>(false)
     const [errObj, setErrObj] = useState<{ [key: string]: string }>({})
 	const onSetModel = (idx: number, item: any) => {
 		const obj = form.getFieldValue([TYPE, idx])
@@ -45,7 +59,8 @@ export default ({ form, type, fieldName, dict }: IProps) => {
 			code: item.productionCode,
 			modelOrName: idx > 0 ? item.skuName : item.model,
 			unit: item.unit,
-			tipMsg: item.tipMsg
+			tipMsg: item.tipMsg,
+			warningMsg: item.warningMsg
 		})
 		
 		setTimeout(() => {
@@ -56,6 +71,12 @@ export default ({ form, type, fieldName, dict }: IProps) => {
 		// 	[item.productionCode + obj.key]: item.tipMsg
 		// })
 	}
+
+	const handleImportItems = (data: IMaterialItem[]) => {
+		onSetImport?.(data)
+		setShowImportModal(false)
+	}
+
 	const columns = ({ remove }: any): TableColumnsType<ExpandedDataType> => {
 		return type == 'edit'
 			? [
@@ -99,80 +120,91 @@ export default ({ form, type, fieldName, dict }: IProps) => {
 					},
 					{
 						title: '生产用编码',
-						width: 150,
+						width: 260,
 						dataIndex: 'code',
 						render: (_, record, index) => (
 							<Form.Item shouldUpdate>
 								{({ getFieldValue }) => {
 									const isCustomize = getFieldValue(TYPE)
 									return (
-										<Form.Item
-											name={[index, 'code']}
-											initialValue={isCustomize[index]?.code}
-											validateStatus={
-												errObj[
-													isCustomize[index]?.code +
-														isCustomize[index]?.key
-												]
-													? 'error'
-													: undefined
-											}
-											help={
-												errObj[
-													isCustomize[index]?.code +
-														isCustomize[index]?.key
-												] || undefined
-											}
-											rules={[
-												{ required: true, message: '请输入生产用编码' },
-												{
-													validator: async (_: any, value: string) => {
-														const reg = /[^a-zA-Z0-9]/g
-														if (value && reg.test(value)) {
-															throw new Error('请输入英文或数字')
-														}
-														return true
-													}
-												},
-												{
-													validator: async (_: any, value: string) => {
-														const oneList = [1, 2]
-														const twoList = [4, 5]
-														if(value && isCustomize[index]?.type && oneList.includes(Number(isCustomize[index]?.type))){
-															if(!(/^[\d]/.test(value?.charAt(0)))){
-																throw new Error('请输入物料')
-															}
-														}
-														if(value && isCustomize[index]?.type && twoList.includes(Number(isCustomize[index]?.type))){
-															if(!(/^[A-Za-z]/.test(value?.charAt(0)))){
-																throw new Error('请输入设备')
-															}
-														}
-														if(isCustomize[index]?.tipMsg){
-															throw new Error(isCustomize[index]?.tipMsg)
-														}
-														return true
-													}
-												},
-												{
-													validator: async (_: any, value: string) => {
-														const itemList = form
-															.getFieldValue(TYPE)
-															.filter((i: any, idx: number) => {
-																return (
-																	i.code == value && idx != index
-																)
-															})
-														const isRemplicate = itemList.length > 0
-														if (value && isRemplicate) {
-															throw new Error('生产用编码存在重复')
-														}
-													}
+										<div style={{ display: 'flex', alignItems: 'center' }}>
+											<Form.Item
+												name={[index, 'code']}
+												initialValue={isCustomize[index]?.code}
+												style={{ width: '150px' }}
+												validateStatus={
+													errObj[
+														isCustomize[index]?.code +
+															isCustomize[index]?.key
+													]
+														? 'error'
+														: undefined
 												}
-											]}
-										>
-											<SearchCode typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
-										</Form.Item>
+												help={
+													errObj[
+														isCustomize[index]?.code +
+															isCustomize[index]?.key
+													] || undefined
+												}
+												rules={[
+													{ required: true, message: '请输入生产用编码' },
+													{
+														validator: async (_: any, value: string) => {
+															const reg = /[^a-zA-Z0-9]/g
+															if (value && reg.test(value)) {
+																throw new Error('请输入英文或数字')
+															}
+															return true
+														}
+													},
+													{
+														validator: async (_: any, value: string) => {
+															const oneList = [1, 2]
+															const twoList = [4, 5]
+															if(value && isCustomize[index]?.type && oneList.includes(Number(isCustomize[index]?.type))){
+																if(!(/^[\d]/.test(value?.charAt(0)))){
+																	throw new Error('请输入物料')
+																}
+															}
+															if(value && isCustomize[index]?.type && twoList.includes(Number(isCustomize[index]?.type))){
+																if(!(/^[A-Za-z]/.test(value?.charAt(0)))){
+																	throw new Error('请输入设备')
+																}
+															}
+															if(isCustomize[index]?.tipMsg){
+																throw new Error(isCustomize[index]?.tipMsg)
+															}
+															return true
+														}
+													},
+													{
+														validator: async (_: any, value: string) => {
+															const itemList = form
+																.getFieldValue(TYPE)
+																.filter((i: any, idx: number) => {
+																	return (
+																		i.code == value && idx != index
+																	)
+																})
+															const isRemplicate = itemList.length > 0
+															if (value && isRemplicate) {
+																throw new Error('生产用编码存在重复')
+															}
+														}
+													}
+												]}
+											>
+												<SearchCode typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
+											</Form.Item>
+											{/* {
+												isCustomize[index]?.warningMsg && <>
+													<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} /> 
+													<span style={{ color: '#F1761C' }}>{isCustomize[index]?.warningMsg}</span>
+												</>
+											} */}
+											
+											
+										</div>
 									)
 								}}
 							</Form.Item>
@@ -304,18 +336,53 @@ export default ({ form, type, fieldName, dict }: IProps) => {
 								pagination={false}
 							/>
 							{type == 'edit' && (
-								<Button
-									type="dashed"
-									icon={<PlusCircleOutlined />}
-									block
-									onClick={() =>
-										fieldsData && fieldsData?.length > 99
-											? message.error('加减物料明细最多100行，新增失败')
-											: add({ key: Math.random() })
-									}
+								<div
+									style={{
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										border: '0.5px dashed #d9d7e4',
+										color: '#ecebf0'
+									}}
 								>
-									添加
-								</Button>
+									<Button
+										type="dashed"
+										icon={<PlusCircleOutlined />}
+										block
+										onClick={() =>
+											fieldsData && fieldsData?.length > 99
+												? message.error('加减物料明细最多100行，新增失败')
+												: add({ key: Math.random() })
+										}
+									>
+										添加
+									</Button>
+									{/* <Button type="link" onClick={() => setShowImportModal(true)}>
+										导入
+									</Button> */}
+								</div>
+							)}
+							{showImportModal && (
+								<ImportModal
+									visible={showImportModal}
+									title={'加减物料明细'}
+									hasTip={true}
+									template={{
+										api: getMaterialImportFileTemplate,
+										name: '技术咨询-核价物料明细-导入模板'
+									}}
+									columns={[]}
+									uploadConfig={{
+										accept: '.xlsx',
+										postName: 'file',
+										max: 1,
+										importFile: uploadMaterialImportFile
+									}}
+									handleFile={getMaterialImportSuccessData}
+									getSuccessData={data => handleImportItems(data)}
+									downloadFailedFile={getMaterialFailData}
+									onClose={() => setShowImportModal(false)}
+								/>
 							)}
 						</div>
 					</>

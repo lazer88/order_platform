@@ -1,5 +1,7 @@
 const processMap = [
+    'consult_order_delivery',
 	'consult_order_delivery_inner',
+    'consult_order_erlei_submit',
 	'consult_order_erlei_inner_submit',
 	'consult_technology',
 	'consult_technology_inner',

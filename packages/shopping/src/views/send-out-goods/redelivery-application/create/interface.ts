@@ -9,7 +9,7 @@ interface Locations extends Location {
 }
 interface HistoryState {
 	id: number
-	status: COMPONENT_STATUS
+	action: COMPONENT_STATUS
 	businessKey: string
 	deliveryType: DELIVERY_TYPE
 	formData: {

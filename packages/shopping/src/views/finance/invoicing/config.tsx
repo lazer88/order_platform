@@ -3,13 +3,12 @@ import { ACTION, ColumnsHandlerProps } from './interface'
 import { BaseType, Popover, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { financeInvoiceApplicationStatusColorMap } from './view/config'
+import { CN_BOOLEAN } from '@/const'
 import themeConfigToken from '@/const/theme-config-token'
 import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
-import { CN_BOOLEAN } from '@/const'
 
-const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank`
+const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })
 
 const properties: SchemaBase = {
@@ -135,6 +134,18 @@ const properties: SchemaBase = {
 			allowClear: true,
 			maxLength: 100
 		}
+	},
+	invoiceCategoryList: {
+		type: 'array',
+		title: '品类',
+		placeholder: '请选择发票类别',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			maxTagCount: 'responsive',
+			options: dict.map.finance_invoice_application_category
+		}
 	}
 }
 
@@ -193,6 +204,13 @@ const columns: ColumnsHandlerProps = config => {
 		{
 			title: '申请单号',
 			dataIndex: 'code'
+		},
+		{
+			title: '品类',
+			dataIndex: 'invoiceCategory',
+			render: value => {
+				return dict.finance_invoice_application_category?.[value] || '--'
+			}
 		},
 		{
 			width: 120,

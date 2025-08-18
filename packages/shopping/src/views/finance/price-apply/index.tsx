@@ -108,6 +108,7 @@ export default () => {
 	})
 
 	const getDel = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		getDelete(modalData.id)
 			.then(res => {
 				onClose()
@@ -116,9 +117,9 @@ export default () => {
 			})
 			.catch(({ code, msg }) => {
 				if (msg) {
-					onClose()
 					setModalData({
 						visible: true,
+						loading: false,
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: {
 							title: '删除失败',
@@ -207,8 +208,8 @@ export default () => {
 							table:
 								code === 'G2664'
 									? data?.map((i: any, index: number) => {
-											return { ...i, id: index }
-									  })
+										return { ...i, id: index }
+									})
 									: ''
 						}
 					})
@@ -217,6 +218,7 @@ export default () => {
 	})
 
 	const getRemove = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		abolish(modalData.id)
 			.then(({ data }) => {
 				message.success('取消价格申请单成功')
@@ -283,8 +285,8 @@ export default () => {
 								table:
 									code === 'G2664'
 										? data?.map((i: any, index: number) => {
-												return { ...i, id: index }
-										  })
+											return { ...i, id: index }
+										})
 										: ''
 							}
 						})
@@ -422,8 +424,8 @@ export default () => {
 	})
 
 	const onRequest = useMemoizedFn(values => {
-		const newParams: any = values
-		;['startTime', 'endTime'].map(i => {
+		const newParams: any = values;
+		['startTime', 'endTime'].map(i => {
 			if (newParams[i]) {
 				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
 				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
@@ -584,6 +586,12 @@ export default () => {
 				}
 				columns={getColumns(recordBntFun, dict, tableData.data)}
 				rowSelection={rowSelection}
+				onQueryChange={() => {
+					setSelectedRow({
+						selectedRowKey: [],
+						selectedRows: []
+					})
+				}}
 				scroll={{ x: 3000 }}
 			/>
 			<OperateModal

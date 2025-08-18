@@ -1,5 +1,5 @@
 import { Location } from 'react-router-dom'
-import { VIEW_STATUS } from './config'
+import { ACTION_STATUS } from './config'
 import { Values as ValuesDefault, CommodityInfo } from '../update/interface'
 
 interface Locations extends Location {
@@ -9,7 +9,7 @@ interface HistoryState {
 	id: number
 	businessKey: string
 	processInstanceId: string
-	status: VIEW_STATUS
+	action: ACTION_STATUS
 	formData: {
 		[key: string]: any
 	}

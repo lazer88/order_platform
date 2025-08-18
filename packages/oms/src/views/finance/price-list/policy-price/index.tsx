@@ -116,7 +116,20 @@ const Index: React.FC<Props> = props => {
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			getPriceList({ ...params, type: 2 })
+			const { startTime, endTime, updateTime } = params ?? {}
+			const handleParams = {
+				...params,
+				beginTimeFrom: startTime?.[0],
+				beginTimeTo: startTime?.[1],
+				endTimeFrom: endTime?.[0],
+				endTimeTo: endTime?.[1],
+				updatedTimeFrom: updateTime?.[0],
+				updatedTimeTo: updateTime?.[1]
+			}
+			delete handleParams.startTime
+			delete handleParams.endTime
+			delete handleParams.updateTime
+			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.POLICY })
 				.then(({ data }) => {
 					resolve(data)
 				})
@@ -173,6 +186,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

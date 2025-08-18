@@ -71,6 +71,17 @@ const columns: ColumnsType<Columns> = [
 			return value || '--'
 		}
 	},
+	// {
+	// 	title: '类目',
+	// 	dataIndex: 'pathName'
+	// },
+	// {
+	// 	title: '品类',
+	// 	dataIndex: 'invoiceCategory',
+	// 	render: value => {
+	// 		return dict.finance_invoice_application_category?.[value] || '--'
+	// 	}
+	// },
 	{
 		title: '型号',
 		dataIndex: 'commodityModel',
@@ -318,7 +329,7 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 						}
 					],
 					scroll: {
-						x: 4500
+						x: 4800
 					}
 				}
 			},

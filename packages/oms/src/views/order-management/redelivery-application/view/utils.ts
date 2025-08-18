@@ -9,7 +9,7 @@ import {
 	getVehicleModelSpecificationInfo
 } from '@/api/order-management/redelivery-application'
 import _ from '@shared/deps/lodash'
-import { VIEW_STATUS } from './config'
+import { ACTION_STATUS } from './config'
 
 const getSelfPickupFile = (value?: string) => {
 	try {
@@ -39,7 +39,7 @@ const getPayPriceDifferenceInfo = (list: Partial<PayPriceDifferenceInfo>[] = [])
 	}
 }
 
-const getRedevelopmentFailInfo = (record: Partial<CommodityInfo>, status?: VIEW_STATUS) => {
+const getRedevelopmentFailInfo = (record: Partial<CommodityInfo>, action?: ACTION_STATUS) => {
 	const {
 		canApplyQty = 0,
 		applyQty = 0,
@@ -53,7 +53,7 @@ const getRedevelopmentFailInfo = (record: Partial<CommodityInfo>, status?: VIEW_
 	const redevelopmentNotSatisfiableReasonMsg = canApplyQtyError
 		? '申请数量已超过可改发数量'
 		: redevelopmentNotSatisfiableReasonMsgCopy
-	if (status !== VIEW_STATUS.VIEW) {
+	if (action !== ACTION_STATUS.VIEW) {
 		return {
 			redevelopmentSatisfiable,
 			redevelopmentNotSatisfiableReason,
@@ -62,7 +62,7 @@ const getRedevelopmentFailInfo = (record: Partial<CommodityInfo>, status?: VIEW_
 	}
 }
 
-const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: string, status?: VIEW_STATUS) => {
+const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: string, action?: ACTION_STATUS) => {
 	return list.map(item => {
 		const {
 			id,
@@ -75,7 +75,7 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 			warehouseCode: _warehouseCode,
 			...rest
 		} = item
-		const redevelopmentSatisfiableInfo = getRedevelopmentFailInfo(item, status)
+		const redevelopmentSatisfiableInfo = getRedevelopmentFailInfo(item, action)
 		return {
 			id,
 			code: orderDeliveryPlanItemCode || originalDeliveryPlanItemCode,
@@ -90,7 +90,7 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 	})
 }
 
-const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
+const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) => {
 	const {
 		redevelopmentDTO = {},
 		addressDTOList = [],
@@ -178,7 +178,7 @@ const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
 		const redevelopmentPlanItemList = getCommodityInfo(
 			commodityList.filter(item => item.redevelopmentAddressId === id),
 			warehouseCode,
-			status
+			action
 		)
 		return {
 			consigneeName,
@@ -209,7 +209,7 @@ const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
 	return values
 }
 
-const getRedeliveryApplicationInfoValues = (id: string | number = 0, status?: VIEW_STATUS) => {
+const getRedeliveryApplicationInfoValues = (id: string | number = 0, action?: ACTION_STATUS) => {
 	return new Promise<Partial<Values>>((resolve, reject) => {
 		const list = [
 			getVehicleModelSpecificationInfo(id),
@@ -232,7 +232,7 @@ const getRedeliveryApplicationInfoValues = (id: string | number = 0, status?: VI
 				const vehicleSpecificationsList = (
 					vehicleModelSpecificationInfo as Partial<{ vehicleSpecifications: string }>[]
 				).map(item => item.vehicleSpecifications)
-				const params = getDataHandler(redeliveryApplicationInfo as Partial<Result>, status)
+				const params = getDataHandler(redeliveryApplicationInfo as Partial<Result>, action)
 
 				const payPriceDifferenceInfo = getPayPriceDifferenceInfo(priceDifference)
 

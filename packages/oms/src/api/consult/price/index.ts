@@ -39,3 +39,6 @@ export const getMaterialImportSuccessData = (params: object) => get(`${CONSULT_A
 export const getMaterialFailData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/downloadFailRecord`, { params, responseType: 'blob' })
 // 加减物料明细导入模板
 export const getMaterialImportFileTemplate = () => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/templateUrl`)
+
+// 校验查看引用咨询单权限
+export const getReferDetailPermission = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/checkOtherConsultPermission`, {data})

@@ -9,7 +9,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import ColumnRender from './column-render'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
-import { TASK_NAME, VIEW_STATUS } from '../../config'
+import { TASK_NAME, ACTION_STATUS } from '../../config'
 import { TableRowSelection } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 
@@ -23,7 +23,7 @@ const Index: React.FC<FCP> = props => {
 	}, [props.value])
 
 	const rowSelection = useMemo(() => {
-		if (History?.status === VIEW_STATUS.REPLY_LOGISTICS_INFO || props.value?.some(item => item.isSelected)) {
+		if (History?.action === ACTION_STATUS.REPLY_LOGISTICS_INFO || props.value?.some(item => item.isSelected)) {
 			return {
 				columnWidth: 32,
 				type: 'radio',
@@ -52,10 +52,10 @@ const Index: React.FC<FCP> = props => {
 
 	const columnsMerge = useCallback(
 		(remove: (index: number) => void) => {
-			const { status } = History ?? {}
+			const { action } = History ?? {}
 			const { id, taskName } = props
 			const { logisticsCompany } = state
-			return columns({ status, taskName, logisticsCompany, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(
+			return columns({ action, taskName, logisticsCompany, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(
 				item => {
 					const { editable, dataIndex, ...restProps } = item
 					if (editable) {

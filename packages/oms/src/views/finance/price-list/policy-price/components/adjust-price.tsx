@@ -107,6 +107,7 @@ const AdjustPrice: React.FC<Props> = props => {
 		operateType: '',
 		id: 0
 	})
+	const [loading, setLoading] = useState(false)
 	const [existCustomer, setExistCustomer] = useState([])
 	const [pagination, setPagination] = useSetState<{ page: number; size: number }>({
 		page: 1,
@@ -554,7 +555,7 @@ const AdjustPrice: React.FC<Props> = props => {
 			<Button type="primary" ghost onClick={() => closeDrawer()}>
 				取消
 			</Button>
-			<Button type="primary" onClick={() => onOk()} disabled={editingKey !== ''}>
+			<Button type="primary" onClick={() => onOk()} disabled={editingKey !== ''} loading={loading}>
 				确定
 			</Button>
 		</Space>
@@ -597,6 +598,7 @@ const AdjustPrice: React.FC<Props> = props => {
 					type: 3
 				})
 			}
+			setLoading(true)
 			if (priceAdjustId) {
 				const params = {
 					detailDTOList: [...dataList, ...customerList],
@@ -629,6 +631,9 @@ const AdjustPrice: React.FC<Props> = props => {
 								operateType: ModalTypeEnum.OPERATE_FAIL
 							})
 						}
+					})
+					.finally(() => {
+						setLoading(false)
 					})
 			} else {
 				const params = {
@@ -671,6 +676,9 @@ const AdjustPrice: React.FC<Props> = props => {
 								operateType: ModalTypeEnum.OPERATE_FAIL
 							})
 						}
+					})
+					.finally(() => {
+						setLoading(false)
 					})
 			}
 		})

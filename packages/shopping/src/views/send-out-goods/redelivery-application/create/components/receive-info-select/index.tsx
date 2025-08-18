@@ -33,10 +33,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.value])
 
 	const onUpdate = (params?: Partial<Columns>, updateStatus: INFO_UPDATE_STATUS = UPDATE) => {
-		const { status = COMPONENT_STATUS.CREATE } = History ?? {}
+		const { action = COMPONENT_STATUS.CREATE } = History ?? {}
 		const { CREATE } = COMPONENT_STATUS
 		const { value, onChange } = props
-		const isCreate = status === CREATE
+		const isCreate = action === CREATE
 		const INFO_UPDATE = (!_.isEqual(value, params) && index === 0) || (value?.id && !_.isEqual(value, params))
 		// 数据变更并且是第一个，则更新
 		if (updateStatus === UPDATE || (isCreate && !value?.id && INFO_UPDATE)) {

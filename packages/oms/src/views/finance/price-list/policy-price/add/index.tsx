@@ -57,6 +57,7 @@ const Index = () => {
 	const [forms] = Form.useForm()
 	const { state } = useLocation()
 	const { user } = store.getState().counter
+	const [loading, setLoading] = useState(false)
 
 	const disabledDate: RangePickerProps['disabledDate'] = current => {
 		return current && current < dayjs().subtract(1, 'days').endOf('day')
@@ -169,19 +170,19 @@ const Index = () => {
 
 	// 商品查询
 	const getSelectedData = (param?: { categoryIdList: number[][]; code: string; model: string }) => {
-		let filterData = JSON.parse(JSON.stringify(commodityTable))
+		let filterData = [...commodityTable?.data]
 		// console.log('***** ~ param:', param)
 		if (param?.categoryIdList && param?.categoryIdList?.length > 0) {
 			const filterIds = param?.categoryIdList.map(i => {
 				return i[i.length - 1]
 			})
-			filterData = filterData.filter((i: CommodityItem) => filterIds.includes(i.categoryId))
+			filterData = filterData?.filter((i: CommodityItem) => filterIds.includes(i.categoryId))
 		}
 		if (param?.code) {
-			filterData = filterData.filter((i: CommodityItem) => i.code.includes(param.code))
+			filterData = filterData?.filter((i: CommodityItem) => i.code.includes(param.code))
 		}
 		if (param?.model) {
-			filterData = filterData.filter((i: CommodityItem) => i.model.includes(param.model))
+			filterData = filterData?.filter((i: CommodityItem) => i.model.includes(param.model))
 		}
 		setCommoditySelectTable({
 			show: param ? true : false,
@@ -203,6 +204,7 @@ const Index = () => {
 					ghost
 					onClick={() => {
 						formRef.current?.resetFields()
+						setCommodityRowKey([])
 						getSelectedData()
 					}}
 				>
@@ -212,6 +214,7 @@ const Index = () => {
 					type="primary"
 					onClick={() => {
 						const param = formRef.current?.getValues()
+						setCommodityRowKey([])
 						getSelectedData(param)
 					}}
 				>
@@ -672,6 +675,7 @@ const Index = () => {
 				param.type = 2
 				console.log(param)
 				// return
+				setLoading(true)
 				if (state?.id) {
 					param.commodityPriceRelationDeletedIdList = deletedIdList
 					editPrice({ ...param, id: state?.id })
@@ -707,25 +711,32 @@ const Index = () => {
 								}
 							})
 						})
+						.finally(() => {
+							setLoading(false)
+						})
 				} else {
-					createPrice(param).then(res => {
-						if (!res.data.result) {
-							setModalData({
-								visible: true,
-								operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-								failData: {
-									type: '操作',
-									name: '新增价格表',
-									failMsg: res.data.failMsg,
-									data: getFailData(res.data),
-									context: ''
-								}
-							})
-						} else {
-							message.success('新增政策价格表成功')
-							navigate('/admin/finance/price-list', { state: { tab: '2' } })
-						}
-					})
+					createPrice(param)
+						.then(res => {
+							if (!res.data.result) {
+								setModalData({
+									visible: true,
+									operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+									failData: {
+										type: '操作',
+										name: '新增价格表',
+										failMsg: res.data.failMsg,
+										data: getFailData(res.data),
+										context: ''
+									}
+								})
+							} else {
+								message.success('新增政策价格表成功')
+								navigate('/admin/finance/price-list', { state: { tab: '2' } })
+							}
+						})
+						.finally(() => {
+							setLoading(false)
+						})
 				}
 			})
 		})
@@ -1094,7 +1105,7 @@ const Index = () => {
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={add}>
+					<Button type="primary" onClick={add} loading={loading}>
 						{state?.id ? '保存' : '新增'}
 					</Button>
 				</Space>
@@ -1163,6 +1174,8 @@ const Index = () => {
 									onClick={() => {
 										const param = forms.getFieldsValue()
 										getCustomPageList({ page: 1, ...param })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									查询
@@ -1173,6 +1186,8 @@ const Index = () => {
 									onClick={() => {
 										forms.resetFields()
 										getCustomPageList({ page: 1 })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									重置
