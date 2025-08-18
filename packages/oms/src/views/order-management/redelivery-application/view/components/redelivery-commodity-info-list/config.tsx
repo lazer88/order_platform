@@ -163,7 +163,7 @@ const columns: ColumnsType<Partial<Columns>> = [
 	{
 		align: 'right',
 		title: '本次申请数量（提单时）',
-		dataIndex: 'applyQtySubmit'
+		dataIndex: 'currentApplyQty'
 	},
 	{
 		align: 'right',
