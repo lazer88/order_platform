@@ -24,6 +24,7 @@ import { FormInstance } from '@/components/form-render'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableConfig from '@/components/table-config'
+import ReferDetail from './refer-detail'
 
 const dict = await getDictInfo(
 	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
@@ -56,6 +57,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		tableColumns: [],
 		single: true
     })
+    const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
@@ -416,7 +418,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
             })
         });
       };
-
+      const showReferModal = (type: number, code: number, process: string) => {
+          console.log(type, code)
+          setReferData({open: true, type, id: code, process})
+    }
 	return (
 		<>
 			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
@@ -492,11 +497,12 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                             tabName == 'device'?data?.commodityList[0].hasPricingFlag &&
 												data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                             applyPrice: handleApplyPrice,
+                                            showReferModal,
                                             tabName
 										})
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x:2500}}
+									scroll={{ x: 2800}}
 									pagination={false}
 									rowKey="id"
 									expandable={{
@@ -564,6 +570,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
             </div>
             {ModalDOM}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
-		</>
+            {referData.open &&
+                <ReferDetail
+                open={referData.open}
+                id={referData.id}
+                type={referData.type}
+                process={referData.process || ''}
+                onClose={() => setReferData({open: false})}
+
+            />}
+        </>
 	)
 }

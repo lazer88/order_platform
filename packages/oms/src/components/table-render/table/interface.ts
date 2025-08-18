@@ -29,6 +29,7 @@ interface TableProps<RecordType extends object = any> extends TableConfigProps<R
 	dependencies: React.ReactNode
 	alert: React.ReactNode | AlertProps
 	setHistory: SetState<Partial<TableHistory>>
+	onQueryChange: (value: object) => void
 	onRequest: (value: object) => Promise<Partial<TableRest<RecordType>>>
 }
 

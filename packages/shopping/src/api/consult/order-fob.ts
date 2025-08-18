@@ -108,6 +108,10 @@ export const getUserProjectPageList = (data: any) => post(`${OPPTY_API}/pc/oppty
 export const getCommodityCategoryTree = () =>
 	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTreeByGreeEnableCommodity`)
 
+// 获取所有类目树
+export const getCommodityCategoryTreeV2 = () =>
+	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTree`)
+
 // 获取机组类型配置列表
 export const getOrderMachineType = (categoryIdList: number[]) =>
 	post<IMachineTypeItem[]>(`${ORDER_CLIENT_API}/orderMachineTypeConfig/list`, {

@@ -2,7 +2,6 @@ import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd
 import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
-	formHead,
 	lodashToFixed,
 	getTabColumns,
 	getTabSummary,
@@ -12,7 +11,7 @@ import {
 	getAdjustRowPrice,
 	visibleFieldTags,
 } from './const'
-import { exportFlie } from '@shared/src/views/price-apply/config'
+import { exportFlie, getSubmitFilter, priceListFormHead } from '@shared/src/views/price-apply/config'
 import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
@@ -27,6 +26,8 @@ import ResultModal, { IProps } from '@/components/result-modal'
 import TableConfig from '@/components/table-config'
 import UploadApproval from './upload-approval'
 import ColumnRender from './column-render'
+import { FilterProps } from '@shared/src/views/price-apply/interface'
+import UsedQtys from '@shared/src/views/price-apply/used-qtys'
 
 export default (props: props) => {
 	const {
@@ -66,6 +67,7 @@ export default (props: props) => {
 		visible: false,
 		operateType: '',
 		commodityId: 0,
+		loading: false,
 		failData: {
 			title: '编辑保存失败',
 			msg: '此价格申请单已不存在',
@@ -155,7 +157,7 @@ export default (props: props) => {
 		selectedRowKeys: selectedRowKey,
 		onChange: (selectedRowKeys: React.Key[], selectedRows: Item[]) => {
 			setSelectedRowKey(selectedRowKeys)
-			onSelect && onSelect(selectedRowKeys)
+			onSelect?.(selectedRowKeys)
 		}
 	}
 	// 审批-弹窗-调整
@@ -172,6 +174,7 @@ export default (props: props) => {
 	})
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
+		setModalData({ loading: true })
 		const rowList: Item[] = []
 		const formRowList: Record<string, Item> = {}
 		const errorList: Item[] = []
@@ -213,7 +216,7 @@ export default (props: props) => {
 				failList: errorList
 			})
 		}
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '',loading: false })
 	})
 
 	const changeValues = useMemoizedFn((name: string, values: string, records: any, other: Record<string, string>) => {
@@ -275,7 +278,7 @@ export default (props: props) => {
 			getPriceListEnable(record.id)
 				.then(() => {
 					message.success('启用商品成功')
-					updatePriceList && updatePriceList()
+					updatePriceList?.()
 				})
 				.catch(err => {
 					if (err.response?.data?.popupType == 2 || err.popupType == 2) {
@@ -293,7 +296,7 @@ export default (props: props) => {
 			getPriceListDisable(record.id)
 				.then(() => {
 					message.success('禁用商品成功')
-					updatePriceList && updatePriceList()
+					updatePriceList?.()
 				})
 				.catch(err => {
 					if (err.response?.data?.popupType == 2 || err.popupType == 2) {
@@ -354,22 +357,15 @@ export default (props: props) => {
 	})
 
 	// 查询
-	const submit = useMemoizedFn((e: { [key: string]: string }) => {
-		let list: Item[] = []
-
-		if (!e.code && !e.model) {
-			setQuerySelect({ showQuery: false, rowList: [] })
-		} else {
-			list = rowSelect?.filter(
-				i =>
-					(e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) &&
-					(e.code ? i.commodityCode.includes(e.code) : true)
-			)
-			setQuerySelect({ showQuery: true, rowList: list })
-		}
+	const submit = useMemoizedFn((e: FilterProps['params']) => {
+		setSelectedRowKey([])
+		getSubmitFilter({ item: rowSelect, params: e, nature: detail?.nature }).then((res) => {
+			setQuerySelect({ ...res, params: e })
+		})
 	})
 
 	const resetParams = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		headFormRef.current?.current.resetFields()
 		setQuerySelect({ showQuery: false, rowList: [] })
 	})
@@ -450,7 +446,8 @@ export default (props: props) => {
 	return (
 		<>
 			<HeadForm
-				schema={formHead()}
+				key={detail?.status || 0}
+				schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
 				submit={(e: { [key: string]: string }) => {
 					submit(e)
 				}}
@@ -458,6 +455,7 @@ export default (props: props) => {
 				ref={headFormRef}
 				hasDivider={false}
 				colon={false}
+				widgets={{ UsedQtys }}
 			></HeadForm>
 			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? (
 				<div className="price_dropdown_menu" style={{ display: 'flex', justifyContent: 'space-between' }}>

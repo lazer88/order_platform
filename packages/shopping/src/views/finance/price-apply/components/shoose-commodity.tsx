@@ -1,8 +1,7 @@
-import { Button, Dropdown, Form, FormInstance, FormListFieldData, Input, Space, Table, message } from '@shared/deps/antd'
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Dropdown, Form, FormInstance, Space, Table, message } from '@shared/deps/antd'
+import { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
-	formHead,
 	lodashToFixed,
 	getMenuBtnList,
 	menuBtnType,
@@ -12,7 +11,7 @@ import {
 	getTabColumns,
 	getSummary,
 } from './const'
-import { exportFlie } from '@shared/src/views/price-apply/config'
+import { exportFlie, getSubmitFilter, priceListFormHead } from '@shared/src/views/price-apply/config'
 import { useBoolean, useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
@@ -24,10 +23,10 @@ import { IConsultFobListItem } from '@/interface/consult-order'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import PriceUploadModal from './price-upload-modal'
 import TableConfig from '@/components/table-config'
-// import UploadApproval from './upload-approval'
-import dayjs from '@shared/deps/dayjs'
 import ColumnRender from './column-render'
 import UploadApproval from './upload-approval'
+import UsedQtys from '../../../../../../../shared/src/views/price-apply/used-qtys'
+import { FilterProps } from '@shared/src/views/price-apply/interface'
 
 type props = {
 	dict?: any
@@ -78,6 +77,7 @@ export default (props: props) => {
 		visible: false,
 		operateType: '',
 		commodityId: 0,
+		loading: false,
 		type: '',
 		failData: {
 			title: '编辑保存失败',
@@ -105,6 +105,7 @@ export default (props: props) => {
 	}
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
+		setModalData({ loading: true })
 		const rowList: PAItem[] = []
 		const formRowList: Record<string, PAItem> = {}
 		const errorList: PAItem[] = []
@@ -133,6 +134,7 @@ export default (props: props) => {
 			setModalData({
 				visible: true,
 				operateType: ModalTypeEnum.RESULT,
+				loading: false,
 				failData: {
 					title: '批量操作结果',
 					Successes: selectedRowKey?.length - errorList.length,
@@ -151,7 +153,7 @@ export default (props: props) => {
 				}
 			})
 		} else {
-			setModalData({ visible: false, operateType: '' })
+			setModalData({ visible: false, operateType: '', loading: false })
 		}
 	})
 
@@ -187,12 +189,13 @@ export default (props: props) => {
 
 	// 弹窗组件
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 	// 操作列Id
 	const [operateRowId, setOperateRowId] = useState<React.Key[]>([])
 	// 删除
-	const delSelect = useMemoizedFn(() => {
+	const delSelect = useMemoizedFn(async () => {
+		setModalData({ loading: true })
 		let list = rowSelect?.filter((i: { key: string }) => !operateRowId.includes(i.key))
 		form?.resetFields(operateRowId)
 		setRowSelect(_.cloneDeep(list))
@@ -231,24 +234,18 @@ export default (props: props) => {
 		setOperateRowId(selectedRowKey)
 		setModalData({ num: selectedRowKey.length, visible: true, operateType: ModalTypeEnum.BATCH_DEL })
 	})
+
 	// 查询
-	const submit = useMemoizedFn((e: { [key: string]: string }, item?: PAItem[]) => {
-		let list: PAItem[] = []
-		const getList: PAItem[] = item ?? rowSelect
-		if (!e.code && !e.model) {
-			setQuerySelect({ showQuery: false, rowList: [] })
-		} else {
-			list = getList?.filter(
-				i =>
-					(e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) &&
-					(e.code ? i.commodityCode.includes(e.code) : true)
-			)
-			setQuerySelect({ showQuery: true, rowList: list, params: e })
-		}
+	const submit = useMemoizedFn((e: FilterProps['params'], item?: PAItem[]) => {
+		setSelectedRowKey([])
+		getSubmitFilter({ item: item ?? rowSelect, params: e, nature: detail?.nature }).then((res) => {
+			setQuerySelect({ ...res, params: e })
+		})
 	})
 	// 重置
 	const resetParams = useMemoizedFn(() => {
-		setQuerySelect({ showQuery: false, rowList: [] })
+		setSelectedRowKey([])
+		setQuerySelect({ showQuery: false, rowList: [], params: {} })
 		headFormRef.current?.current.resetFields()
 	})
 	// 审批-弹窗-调整
@@ -256,6 +253,7 @@ export default (props: props) => {
 		setModalData({
 			num,
 			visible: true,
+			loading: false,
 			operateType: ModalTypeEnum.NEW_BATCH_DEL,
 			failData: {
 				title
@@ -343,7 +341,8 @@ export default (props: props) => {
 	return (
 		<>
 			<HeadForm
-				schema={formHead()}
+				key={detail?.status || 0}
+				schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
 				submit={(e: { [key: string]: string }) => {
 					submit(e)
 				}}
@@ -351,6 +350,7 @@ export default (props: props) => {
 				ref={headFormRef}
 				colon={false}
 				hasDivider={false}
+				widgets={{ UsedQtys }}
 			></HeadForm>
 			{['add', 'edit', 'import'].includes(state?.type) ? (
 				<>

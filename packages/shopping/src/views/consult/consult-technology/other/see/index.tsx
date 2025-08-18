@@ -172,7 +172,7 @@ export default function index(props: IProps) {
                         {
                             baseData && (baseData?.replyContent || baseData?.file) &&
                             <>
-                                <TitleBar label={'答复内容'} style={{ marginTop: 40 }}></TitleBar>
+                                <TitleBar label={'商经部答复内容'} style={{ marginTop: 40 }}></TitleBar>
                                 <FormDatas columns={answerColumns()} datas={baseData} />
                             </>
                         }

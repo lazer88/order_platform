@@ -175,17 +175,17 @@ const ChooseTable: React.FC<IProps> = props => {
 			setTreeData(tempData)
 		})
 	})
-
-	useUnmount(() => {
-		resetState()
+    const onReset = () => {
+        resetState()
 		setSelectData([])
 		setSelectedRowKeys([])
+    }
+	useUnmount(() => {
+		onReset()
 	})
 
 	const onClose = () => {
-		resetState()
-		setSelectedRowKeys([])
-		setSelectData([])
+		onReset()
 		onCancel()
 	}
 	const handleOk = () => {
@@ -220,7 +220,7 @@ const ChooseTable: React.FC<IProps> = props => {
 				<HeaderForm
 					schema={middleFormList(treeData, props.options)}
 					submit={(e: any) => setState((prev: Param) => ({ ...prev, ...e, page: 1, size: pageSize }))}
-					reset={() => resetState()}
+					reset={() => onReset()}
 				/>
 			)}
 			<Table

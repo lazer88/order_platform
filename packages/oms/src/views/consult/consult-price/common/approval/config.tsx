@@ -5,6 +5,9 @@ import { debounce } from '@shared/deps/lodash'
 import Template from "@/components/template"
 import { Decimal } from "@shared/deps"
 import AsyncButton from '@shared/src/components/async-button'
+import { getBtnJurisdiction } from '@/utils'
+import { getConsultPermission } from '@/views/consult/consult-order/futures/config'
+import { CONSULT_TECHNICAL_PERMISSION } from '@/views/consult/technical/config'
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,
@@ -18,7 +21,8 @@ export const approveConsultColumn = (params: any) => {
         tips,
         setTips,
         applyPrice,
-        hasPricingFlag
+        hasPricingFlag,
+        showReferModal
     } = params
     return [
         {
@@ -90,7 +94,14 @@ export const approveConsultColumn = (params: any) => {
             title: '引用咨询单',
             width: 180,
             dataIndex: 'consultCode',
-            render: (_: string) => _ || '--'
+            render: (_: string, record: any) => {
+                const getPer = (type: number) => {
+                    if (type == 4 && getBtnJurisdiction(getConsultPermission('futures').CHECK)) return true
+                    if (type == 3 && getBtnJurisdiction(CONSULT_TECHNICAL_PERMISSION.CHECK)) return true
+                    return false
+                }
+                return record.consultCode ? getPer(record.sourceType)? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link> : record.consultCode: '--' 
+            }
         },
         {
             title: '类目',
@@ -100,11 +111,13 @@ export const approveConsultColumn = (params: any) => {
         }]: [],
         {
             title: '商品型号',
-            dataIndex: 'model'
+            dataIndex: 'model',
+            width: 180,
         },
         {
             title: '商品编码',
             dataIndex: 'commodityCode',
+            width: 180,
             render: (_: string) => _ || '--'
         },
         {

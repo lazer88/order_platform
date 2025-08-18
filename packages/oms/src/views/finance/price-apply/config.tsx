@@ -208,7 +208,41 @@ const properties: (tabs: string) => Schema = tabs => {
 						{ label: '否', value: 0 }
 					]
 				}
-			}
+			},
+			extensionApplicationStatusList: {
+				type: 'string',
+				title: '延期申请',
+				widget: 'select',
+				placeholder: '请选择延期申请状态',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: dict?.map?.finance_price_application_extension_application_status
+				}
+			},
+			ownerNameAllLike: {
+				title: '所属人',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入所属人'
+			},
+			projectCodeAllLike: {
+				title: '项目编号',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目编号',
+			},
+			projectNameAllLike: {
+				title: '项目名称',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目名称',
+			},
 		},
 		extension: {
 			statusList: {
@@ -446,6 +480,27 @@ const columns = (config: ColumnsConfig) => {
 				}
 			},
 			{
+				title: '延期申请',
+				dataIndex: 'extensionApplicationStatus',
+				width: 150,
+				render: (text: number, record) => (
+					<div>
+						{
+							record.extensionApplicationStatus ?
+								<div>
+									<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+										{dict?.finance_price_application_extension_application_status[text]}
+									</div>
+									<div style={{ color: '#666666', fontSize: '12px' }}>
+										{`(已申请: ${record.extendTimes ?? 0}次)`}
+									</div>
+								</div> :
+								'--'
+						}
+					</div>
+				)
+			},
+			{
 				title: <>
 					<span>
 						是否完结
@@ -493,6 +548,18 @@ const columns = (config: ColumnsConfig) => {
 				width: 110,
 				dataIndex: 'sceneType',
 				render: (text: number) => dict?.finance_price_application_scene_type[text]
+			},
+			{
+				title: '项目编号',
+				width: 200,
+				dataIndex: 'projectCode',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+			},
+			{
+				title: '项目名称',
+				width: 300,
+				dataIndex: 'projectName',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},
 			{
 				title: '申请方',

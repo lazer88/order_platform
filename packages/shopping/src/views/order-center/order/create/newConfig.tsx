@@ -508,6 +508,7 @@ export const getSchema = ({
 				type: 'array',
 				props: {
 					isFromConsult,
+					FormIndex,
 					detail,
 					state,
 					dict,
@@ -523,6 +524,7 @@ export const getSchema = ({
 					detail,
 					state,
 					dict,
+					FormIndex,
 					productLine,
 					linkInfo
 				}

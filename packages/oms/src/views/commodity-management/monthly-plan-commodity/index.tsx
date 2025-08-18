@@ -9,7 +9,16 @@ import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
 import Drawer from '@/components/drawer'
 import TitleBar from '@/components/title-bar'
-import { DataType, chooseSchema, formInputList, getColumns, getExportName, getMonthlyTabs, getStatusColor, schema } from './const'
+import {
+	DataType,
+	chooseSchema,
+	formInputList,
+	getColumns,
+	getExportName,
+	getMonthlyTabs,
+	getStatusColor,
+	schema
+} from './const'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ApproveTable from './components/approve-table'
@@ -167,6 +176,7 @@ export default function Index() {
 		onShowModal.on()
 	}
 	const handleItem = (id: React.Key, type: number, activePane: string) => {
+		return new Promise<void>((resolve, reject) => {
 		const typeConf: { [key: number]: { func: Function; successTxt: string; title: string } } = {
 			1: {
 				title: '添加',
@@ -192,6 +202,7 @@ export default function Index() {
 					message.success(`商品${typeConf[type].successTxt}成功`)
 					onShowModal.off()
 					tableForm.current?.tableInit()
+					resolve()
 				}
 			})
 			.catch((err: any) => {
@@ -243,7 +254,9 @@ export default function Index() {
 					})
 					onShowModal.on()
 				}
+				reject(err)
 			})
+		})
 	}
 	const getDetail = (id: number, activePane: string) => {
 		comMonthlyDeltail({ id, type: activePane })
@@ -504,12 +517,17 @@ export default function Index() {
 						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/batch-decrease`)
 							? {
 									type: 'checkbox',
+									selectedRowKeys,
 									onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 										setSelectedRowKeys(selectedRowKeys)
 										setSelectedRows(selectedRows)
 									}
 							  }
-							: undefined
+							: undefined,
+					onQueryChange: () => {
+						setSelectedRowKeys([])
+						setSelectedRows([])
+					}
 				}
 			})
 		}

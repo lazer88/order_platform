@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { Schema } from '@/components/form-render'
 import { Typography, Button, Table, message, Space, Switch, Popover, Dropdown } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import AdjustPrice from './components/adjust-price/adjust-price'
 import OperateModal from '../components/operate-modal'
@@ -149,12 +149,22 @@ const Index: React.FC<Props> = props => {
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
+			const { startTime, commodityCodeAllLike, commodityModelAllLike, endTime, updateTime } = params ?? {}
 			const handleParams = {
 				...params,
 				//  商品型号和商品编码只能输入5-100,不进行筛选时字段不传
-				commodityCodeAllLike: params.commodityCodeAllLike ? params.commodityCodeAllLike : void 0,
-				commodityModelAllLike: params.commodityModelAllLike ? params.commodityModelAllLike : void 0
+				commodityCodeAllLike: commodityCodeAllLike ? commodityCodeAllLike : void 0,
+				commodityModelAllLike: commodityModelAllLike ? commodityModelAllLike : void 0,
+				beginTimeFrom: startTime?.[0],
+				beginTimeTo: startTime?.[1],
+				endTimeFrom: endTime?.[0],
+				endTimeTo: endTime?.[1],
+				updatedTimeFrom: updateTime?.[0],
+				updatedTimeTo: updateTime?.[1]
 			}
+			delete handleParams.startTime
+			delete handleParams.endTime
+			delete handleParams.updateTime
 			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.BASIC })
 				.then(({ data }) => {
 					resolve(data)
@@ -201,7 +211,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -245,6 +257,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

@@ -1,6 +1,6 @@
-import { Form, Input, InputNumber, message, Select, Space, Table, Tooltip, Typography, MenuItemType } from '@shared/deps/antd'
+import { message, Space, Table, Tooltip, Typography, MenuItemType } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
+import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
@@ -9,7 +9,6 @@ import { DataType, excelRoundType, PAItem } from './interface'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import ColumnRender from './column-render'
 
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -198,7 +197,6 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'input',
 			placeholder: '请输入型号',
 			max: 100,
-			min: 5,
 			props: {
 				allowClear: true
 			}
@@ -228,47 +226,46 @@ export const formInputList = (dict: Record<string, any>) => {
 					{ label: '否', value: 0 }
 				]
 			}
-		}
+		},
+		extensionApplicationStatusList: {
+			type: 'string',
+			title: '延期申请',
+			widget: 'select',
+			placeholder: '请选择延期申请状态',
+			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
+				allowClear: true,
+				options: dict?.map?.finance_price_application_extension_application_status
+			}
+		},
+		ownerNameAllLike: {
+			title: '所属人',
+			type: 'string',
+			widget: 'input',
+			max: 100,
+			placeholder: '请输入所属人'
+		},
+		projectCodeAllLike: {
+			title: '项目编号',
+			type: 'string',
+			widget: 'input',
+			max: 100,
+			placeholder: '请输入项目编号',
+		},
+		projectNameAllLike: {
+			title: '项目名称',
+			type: 'string',
+			widget: 'input',
+			max: 100,
+			placeholder: '请输入项目名称',
+		},
+
 	}
 	return inputList
 }
-export const formHead = (type?: number) => {
-	const inputList: Schema = {
-		model: {
-			type: 'string',
-			title: '商品型号',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入商品型号',
-			props: {
-				allowClear: true
-			}
-		},
-		code: {
-			type: 'string',
-			title: '商品编码',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入商品编码',
-			props: {
-				allowClear: true
-			}
-		}
-	}
-	const code: Schema = {
-		codes: {
-			type: 'string',
-			title: '使用订单号',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入订单号',
-			props: {
-				allowClear: true
-			}
-		}
-	}
-	return type === 1 ? { ...inputList, ...code } : inputList
-}
+
 export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<string, any>, data?: DataType[]) => {
 	// let num = 0
 	// let nature = false
@@ -380,6 +377,27 @@ export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<
 			}
 		},
 		{
+			title: '延期申请',
+			dataIndex: 'extensionApplicationStatus',
+			width: 150,
+			render: (text: number, record: DataType) => (
+				<div>
+					{
+						record.extensionApplicationStatus ?
+							<div>
+								<div style={{ color: getOrderStatusColor(text), fontWeight: 'bold' }}>
+									{dict?.finance_price_application_extension_application_status[text]}
+								</div>
+								<div style={{ color: '#666666', fontSize: '12px' }}>
+									{`(已申请: ${record.extendTimes ?? 0}次)`}
+								</div>
+							</div> :
+							'--'
+					}
+				</div>
+			)
+		},
+		{
 			title: (
 				<>
 					<span>是否完结</span>
@@ -428,6 +446,18 @@ export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<
 			width: 120,
 			dataIndex: 'sceneType',
 			render: (text: number, record: DataType) => dict?.finance_price_application_scene_type[text]
+		},
+		{
+			title: '项目编号',
+			width: 200,
+			dataIndex: 'projectCode',
+			render: (text: string, record: DataType) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+		},
+		{
+			title: '项目名称',
+			width: 300,
+			dataIndex: 'projectName',
+			render: (text: string, record: DataType) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 		},
 		{
 			title: '申请方',
@@ -1877,7 +1907,6 @@ export const visibleFieldTags = (todoTask: todoTaskType | undefined, key: string
 // 表格
 export const getTabColumns = (props: any) => {
 	const col = getCol(props)
-	console.log('tabcolums更新', dayjs().format('HH:mm:ss'));
 	const { rowSelect, sceneType, status, detail, state, todoTask, outletsList = [], projectDetailState, } = props
 	const colStatus = {
 		type: sceneType ? sceneType : detail?.sceneType ?? 0, // 价格类型 - 1备货价 2项目价 3指定价 4合同生成价 5 二类商品

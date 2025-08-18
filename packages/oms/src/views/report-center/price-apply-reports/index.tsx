@@ -10,6 +10,7 @@ import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
 import { isNumber } from '@shared/deps/lodash'
+import UsedQty from '@shared/src/views/price-apply/used-qtys'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -28,6 +29,12 @@ export default function index() {
                 delete val[i]
             }
         })
+        if (key === 'price-details') {
+            val.rule ? val.unusedQtyRule = val.rule : null
+            isNumber(val.num) ? val.unusedQty = val.num : null
+            delete val.rule
+            delete val.num
+        }
         return val
     })
 
@@ -127,7 +134,8 @@ export default function index() {
                     ...item,
                     ref: tableRef,
                     query: {
-                        properties: getProperties(item.key)
+                        properties: getProperties(item.key),
+                        widgets: { UsedQty }
                     },
                     virtual: false,
                     columns: item.key === 'price-approval' ? columns : getColumns(item.key),
