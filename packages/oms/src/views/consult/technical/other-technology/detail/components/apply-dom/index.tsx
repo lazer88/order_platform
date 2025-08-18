@@ -2,7 +2,7 @@ import TitleBar from "@/components/title-bar"
 import { FormDetail } from "@/views/auth-management/common-components/form-detail"
 import FormRender, { FormInstance } from "@/components/form-render"
 import { answerColumns, consultColumns, replySchema } from "../../config"
-import { IOpptyPermissionKeyRes, isReplySchema, remarkText, techReplySchema } from "@/views/consult/technical/product-selection/config"
+import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText, techReplySchema } from "@/views/consult/technical/product-selection/config"
 import { useEffect, useMemo, useState } from "@shared/deps/react"
 import { message } from "@shared/deps/antd"
 
@@ -91,11 +91,14 @@ export default function Index(props: IProps) {
             <>
                 <TitleBar label={titleName}></TitleBar>
                 {
-                    replyType === 1 && <FormRender
-                        ref={isReplyForm}
-                        schema={isReplySchema(checkEditPermission, 'deliveryReply')}
-                        watch={isReplywatch}
-                    ></FormRender>
+                    replyType === 1 && <div style={{ position: 'relative' }}>
+                        <FormRender
+                            ref={isReplyForm}
+                            schema={isReplySchema(checkEditPermission, 'deliveryReply')}
+                            watch={isReplywatch}
+                        ></FormRender>
+                        {remarkReplyText}
+                    </div>
                 }
                 <FormRender
                     ref={replyForm}
