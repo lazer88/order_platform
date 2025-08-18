@@ -14,7 +14,7 @@ import { message } from 'antd'
 const Index = () => {
 	const atr = useRef<ACP>(null)
 	const form = useRef<FormInstance>(null)
-	const { state: History } = useLocation() as Locations
+	const { pathname, state: History } = useLocation() as Locations
 	const [state, setState] = useSetState<Partial<State>>({})
 
 	const onSubmit = () => {
@@ -51,7 +51,7 @@ const Index = () => {
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
 				setApprovalProps?.('okButtonProps', { onClick: onSubmit })
-			} else {
+			} else if (pathname.endsWith('approval')) {
 				message.error('任务信息获取失败，请重试')
 				ReactBus.$emit('closeCurrentPage')
 			}

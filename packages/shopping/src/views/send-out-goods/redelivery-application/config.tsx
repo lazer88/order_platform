@@ -14,7 +14,7 @@ import {
 	ORDER_WAREHOUSE_INFO,
 	COMPONENT_STATUS
 } from './create/config'
-import { VIEW_STATUS } from './view/config'
+import { ACTION_STATUS } from './view/config'
 import { useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
@@ -201,14 +201,14 @@ const Operate: React.FC<Partial<Columns>> = props => {
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, processInstanceId, status: VIEW_STATUS.APPROVAL, path: pathname } })
+				navigate(key, { state: { id, processInstanceId, action: ACTION_STATUS.APPROVAL, path: pathname } })
 			}
 		},
 		{
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: COMPONENT_STATUS.UPDATE, toClosePath: pathname }
+				const state = { id, processInstanceId, action: COMPONENT_STATUS.UPDATE, toClosePath: pathname }
 				navigate(key, { state })
 			}
 		},
@@ -250,8 +250,8 @@ const Operate: React.FC<Partial<Columns>> = props => {
 			title: '上传打款证明',
 			code: 'upload-payment-file',
 			onClick: (key = '') => {
-				const { UPLOAD_PAYMENT_FILE } = VIEW_STATUS
-				navigate(key, { state: { id, processInstanceId, status: UPLOAD_PAYMENT_FILE } })
+				const { UPLOAD_PAYMENT_FILE } = ACTION_STATUS
+				navigate(key, { state: { id, processInstanceId, action: UPLOAD_PAYMENT_FILE } })
 			}
 		},
 		{

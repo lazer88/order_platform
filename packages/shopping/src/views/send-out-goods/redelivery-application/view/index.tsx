@@ -27,9 +27,9 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		)
 	}, [state.view])
 	const schema = useMemo(() => {
-		const { status } = History ?? {}
-		return schemaFactory({ status, suffix })
-	}, [state.view])
+		const { action } = History ?? {}
+		return schemaFactory({ action, suffix })
+	}, [state.view, History?.action])
 
 	const init = useMemoizedFn(() => {
 		const { id, businessKey } = History ?? {}

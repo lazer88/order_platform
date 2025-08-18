@@ -8,7 +8,7 @@ import { getBtnJurisdiction } from '@/utils/common'
 import { dict, map, ORDER_WAREHOUSE_INFO } from './create/config'
 import { useSetState } from '@shared/deps/ahooks'
 import { getProgressKeyOfConfigList } from '@/api/approval'
-import { VIEW_STATUS } from '../redelivery-application/view/config'
+import { ACTION_STATUS } from '../redelivery-application/view/config'
 import { COMPONENT_STATUS, DELIVERY_CONFIG, DELIVERY_METHOD } from '../redelivery-application/create/config'
 import { DELIVERY_TYPE } from '../redelivery-application/create/components/receive-info-select/modal/config'
 import { TableContext } from '@/components/table-render'
@@ -20,7 +20,6 @@ import { setApplicationDelete } from '@/api/send-out-goods/redelivery-applicatio
 import { setApplicationCancel } from '@/api/send-out-goods/less-than-truckload'
 import { colorStatus } from '../redelivery-application/config'
 import { ExclamationCircleFilled } from '@ant-design/icons'
-import status from '@/views/approval/components/status'
 
 const PAY_STATUS_ENUM = [
 	{
@@ -189,14 +188,14 @@ const Operate: React.FC<Columns> = props => {
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, processInstanceId, status: VIEW_STATUS.APPROVAL, path: toClosePath } })
+				navigate(key, { state: { id, processInstanceId, action: ACTION_STATUS.APPROVAL, path: toClosePath } })
 			}
 		},
 		{
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: COMPONENT_STATUS.UPDATE, toClosePath }
+				const state = { id, processInstanceId, action: COMPONENT_STATUS.UPDATE, toClosePath }
 				navigate(key, { state })
 			}
 		},
@@ -211,8 +210,8 @@ const Operate: React.FC<Columns> = props => {
 			title: '上传打款证明',
 			code: 'upload-payment-file',
 			onClick: (key = '') => {
-				const { UPLOAD_PAYMENT_FILE } = VIEW_STATUS
-				navigate(key, { state: { id, processInstanceId, status: UPLOAD_PAYMENT_FILE } })
+				const { UPLOAD_PAYMENT_FILE } = ACTION_STATUS
+				navigate(key, { state: { id, processInstanceId, action: UPLOAD_PAYMENT_FILE } })
 			}
 		},
 		{
@@ -222,7 +221,7 @@ const Operate: React.FC<Columns> = props => {
 				const state = {
 					id,
 					processInstanceId,
-					status: VIEW_STATUS.UPDATE_LOGISTICS_INFO,
+					action: ACTION_STATUS.UPDATE_LOGISTICS_INFO,
 					toClosePath
 				}
 				navigate(key, { state })
