@@ -6,7 +6,7 @@ import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { dict, map, ORDER_WAREHOUSE_INFO } from './view/config'
 import { useSetState } from '@shared/deps/ahooks'
-import { VIEW_STATUS } from './view/config'
+import { ACTION_STATUS } from './view/config'
 import { TableContext } from '@/components/table-render'
 import { setApplicationCancel } from '@/api/order-management/less-than-truckload'
 import Template from '@/components/template'
@@ -171,7 +171,7 @@ const Operate: React.FC<Columns> = props => {
 	const { statusActionList, id, processInstanceId } = props
 	const { tableInit } = useContext(TableContext)
 	const [state, setState] = useSetState({ progressOpen: false, loading: false })
-	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE, REPLY_LOGISTICS_INFO } = VIEW_STATUS
+	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE, REPLY_LOGISTICS_INFO } = ACTION_STATUS
 	const toClosePath = '/send-out-goods/redelivery-application'
 	const config: Partial<{
 		title: string
@@ -184,14 +184,14 @@ const Operate: React.FC<Columns> = props => {
 			title: '查看',
 			code: 'view',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, status: VIEW, processInstanceId } })
+				navigate(key, { state: { id, action: VIEW, processInstanceId } })
 			}
 		},
 		{
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, status: APPROVAL, processInstanceId, path: toClosePath } })
+				navigate(key, { state: { id, action: APPROVAL, processInstanceId, path: toClosePath } })
 			}
 		},
 		{
@@ -205,7 +205,7 @@ const Operate: React.FC<Columns> = props => {
 			title: '上传发票',
 			code: 'upload-invoice',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: UPLOAD_INVOICE_FILE }
+				const state = { id, processInstanceId, action: UPLOAD_INVOICE_FILE }
 				navigate(key, { state })
 			}
 		},
@@ -216,7 +216,7 @@ const Operate: React.FC<Columns> = props => {
 				const state = {
 					id,
 					processInstanceId,
-					status: REPLY_LOGISTICS_INFO,
+					action: REPLY_LOGISTICS_INFO,
 					toClosePath
 				}
 				navigate(key, { state })
