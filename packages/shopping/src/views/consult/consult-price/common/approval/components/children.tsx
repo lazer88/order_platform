@@ -170,7 +170,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,
-				modelOrName: i.model || i.skuName,
+                modelOrName: i.model || i.skuName,
+                signalCode: i.signalCode,
 				unit: i.unit,
 				qty: i.qty
 			}

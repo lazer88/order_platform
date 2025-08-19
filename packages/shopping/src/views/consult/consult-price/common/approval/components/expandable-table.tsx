@@ -43,7 +43,8 @@ export type IMaterialItem = {
     qty?: number
     skuName?: string
     type: number
-    unit?:string
+    unit?: string
+    signalCode?: string
 }
 export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	const TYPE = fieldName || 'materialDetailList'
