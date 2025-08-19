@@ -53,7 +53,8 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 			commodityProductionCode: item.productionCode,
 			modelOrName: reg.test(item.productionCode[0]) ? item.model :item.skuName ,
             unit: item.unit,
-            warningMsg: item.warningMsg
+            warningMsg: item.warningMsg,
+            signalCode: item.signalCode
 		})
 		setErrObj({
 			...errObj,
