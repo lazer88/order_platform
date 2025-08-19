@@ -129,8 +129,7 @@ const Index: React.FC<FCP> = props => {
 							item =>
 								item?.customerName !== record.customerName ||
 								item.supplier !== record.supplier ||
-								item.productLine !== record.productLine ||
-								item.category !== record.category
+								item.productLine !== record.productLine
 						)
 				}
 			},
