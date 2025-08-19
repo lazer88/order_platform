@@ -123,95 +123,110 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 	const onSubmit = () => {
 		form?.current?.validateFields().then(fromData => {
 			const { customerName, supplierName, commodityList: commodityListCopy, ...invoiceInfo } = fromData
-			if (invoiceInfo.type) {
-				const commodityList = commodityListCopy.map((item: Partial<Columns>) => {
-					const {
-						batchNum,
-						commodityCode,
-						commodityModel,
-						currentInvoiceQuantity,
-						orderDeliveryInfoCode,
-						id,
-						productionCode
-					} = item
-					return {
-						batchNum,
-						commodityCode,
-						commodityModel,
-						currentInvoiceQuantity,
-						deliveryInfoCode: orderDeliveryInfoCode,
-						deliveryInfoDetailId: id,
-						productionCode
+			// 检查品类是否一致
+			const invoiceCategorys: number[] = commodityListCopy.map((item: Partial<Columns>) => item.invoiceCategory)
+			if (Array.from(new Set(invoiceCategorys)).length === 1) {
+				if (invoiceInfo.type) {
+					const commodityList = commodityListCopy.map((item: Partial<Columns>) => {
+						const {
+							batchNum,
+							commodityCode,
+							commodityModel,
+							currentInvoiceQuantity,
+							orderDeliveryInfoCode,
+							id,
+							productionCode
+						} = item
+						return {
+							batchNum,
+							commodityCode,
+							commodityModel,
+							currentInvoiceQuantity,
+							deliveryInfoCode: orderDeliveryInfoCode,
+							deliveryInfoDetailId: id,
+							productionCode
+						}
+					})
+					const params = {
+						id: HistoryState?.id,
+						commodityList,
+						invoiceInfo: {
+							...fromDataHandler(invoiceInfo),
+							invoiceId
+						}
 					}
-				})
-				const params = {
-					id: HistoryState?.id,
-					commodityList,
-					invoiceInfo: {
-						...fromDataHandler(invoiceInfo),
-						invoiceId
-					}
-				}
-				checkLegitimacy(commodityListCopy, invoiceInfo).then(() => {
-					setContextValue({ submit: true })
-					request[status]<Partial<SubmitResult> | null>?.(params)
-						.then(({ data }) => {
-							const { failCommodityList, msg, result } = data ?? {}
-							if (result) {
-								message.success(`${statusMap[status]}开票申请单成功`)
-								onClose()
-							} else {
-								const failCommodityListCopy = failCommodityList?.map(
-									(item: Partial<FailCommodityColumns>, index: number) => {
-										return {
-											...item,
-											key: index
+					checkLegitimacy(commodityListCopy, invoiceInfo).then(() => {
+						setContextValue({ submit: true })
+						request[status]<Partial<SubmitResult> | null>?.(params)
+							.then(({ data }) => {
+								const { failCommodityList, msg, result } = data ?? {}
+								if (result) {
+									message.success(`${statusMap[status]}开票申请单成功`)
+									onClose()
+								} else {
+									const failCommodityListCopy = failCommodityList?.map(
+										(item: Partial<FailCommodityColumns>, index: number) => {
+											return {
+												...item,
+												key: index
+											}
 										}
-									}
-								)
-								const exceedingTheRequestedInvoiceQuantity = failCommodityListCopy?.filter(
-									item => item.failReason === '超过可申请开票数量'
-								)
-								// 超过申请开票数量、回写
-								if (exceedingTheRequestedInvoiceQuantity?.length) {
-									const selectedRowsCopy = selectedRows?.map(item => {
-										const _item = exceedingTheRequestedInvoiceQuantity?.find(
-											_item => item.id === _item.deliveryInfoDetailId
-										)
-										if (_item) {
-											item.appliedInvoicesQty = _item.appliedInvoicesQty
-										}
-										return item
-									})
-									form.current?.setValueByPath(
-										'commodityList',
-										selectedRowsCopy?.map(item => {
-											const { currentInvoiceQuantity } =
-												commodityList?.find(
-													(_item: Partial<{ deliveryInfoDetailId: number }>) =>
-														item.id === _item.deliveryInfoDetailId
-												) ?? {}
-											item.currentInvoiceQuantity = currentInvoiceQuantity
+									)
+									const exceedingTheRequestedInvoiceQuantity = failCommodityListCopy?.filter(
+										item => item.failReason === '超过可申请开票数量'
+									)
+									// 超过申请开票数量、回写
+									if (exceedingTheRequestedInvoiceQuantity?.length) {
+										const selectedRowsCopy = selectedRows?.map(item => {
+											const _item = exceedingTheRequestedInvoiceQuantity?.find(
+												_item => item.id === _item.deliveryInfoDetailId
+											)
+											if (_item) {
+												item.appliedInvoicesQty = _item.appliedInvoicesQty
+											}
 											return item
 										})
-									)
-									ReactBus.$emit('update-sub-menu', {
-										...HistoryState,
-										[CURRENT.SELECT_COMMODITY]: {
-											...HistoryState?.[CURRENT.SELECT_COMMODITY],
-											selectedRows: selectedRowsCopy
-										}
-									})
+										form.current?.setValueByPath(
+											'commodityList',
+											selectedRowsCopy?.map(item => {
+												const { currentInvoiceQuantity } =
+													commodityList?.find(
+														(_item: Partial<{ deliveryInfoDetailId: number }>) =>
+															item.id === _item.deliveryInfoDetailId
+													) ?? {}
+												item.currentInvoiceQuantity = currentInvoiceQuantity
+												return item
+											})
+										)
+										ReactBus.$emit('update-sub-menu', {
+											...HistoryState,
+											[CURRENT.SELECT_COMMODITY]: {
+												...HistoryState?.[CURRENT.SELECT_COMMODITY],
+												selectedRows: selectedRowsCopy
+											}
+										})
+									}
+									setState({ fail: { open: true, msg, commodityList: failCommodityListCopy } })
 								}
-								setState({ fail: { open: true, msg, commodityList: failCommodityListCopy } })
-							}
-						})
-						.finally(() => {
-							setContextValue({ submit: false })
-						})
-				})
+							})
+							.finally(() => {
+								setContextValue({ submit: false })
+							})
+					})
+				} else {
+					message.error('开票信息不能为空')
+				}
 			} else {
-				message.error('开票信息不能为空')
+				Modal.confirm({
+					type: 'error',
+					title: `${statusMap[status]}开票申请`,
+					content: (
+						<Typography.Text>
+							不同品类商品需分开申请开票，
+							<Typography.Text type="danger">操作失败，请检查！</Typography.Text>
+						</Typography.Text>
+					)
+				})
 			}
 		})
 	}
@@ -247,7 +262,12 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 						</Button>
 					</Template>
 					<Template open={current === items.length - 2}>
-						<Button type="primary" loading={contextValue.loading || contextValue.submit} onClick={onSubmit}>
+						<Button
+							type="primary"
+							disabled={contextValue.loading}
+							loading={contextValue.submit}
+							onClick={onSubmit}
+						>
 							{statusMap[status]}
 						</Button>
 					</Template>
