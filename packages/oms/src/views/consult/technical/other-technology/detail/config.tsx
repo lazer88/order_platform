@@ -231,21 +231,21 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 
 			value: 'file',
 			label: '附件：',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('file') || replyType === 2,
-			render: (value: string) => value ? '--' : getShowByValue(value)
+			hidden: permissionKey.invisibleFieldTags.includes('file'),
+			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		{
 			value: 'businessInstruction',
 			label: '商经部说明：',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction')
+			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType === 2
 		},
 		{
 			value: 'businessFile',
 			label: '附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType === 2,
-			render: (value: string) => value ? '--' : getShowByValue(value)
+			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		
 	]
