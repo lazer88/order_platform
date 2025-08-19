@@ -23,7 +23,8 @@ export const approveConsultColumn = (params: any) => {
         setTips,
         applyPrice,
         hasPricingFlag,
-        showReferModal
+        showReferModal,
+        form
     } = params
     return [
         {
@@ -127,10 +128,11 @@ export const approveConsultColumn = (params: any) => {
             dataIndex: 'commodityProductionCode',
             render: (_: string, record: any, index: number) => (
                 tabName == 'device'?
-                <><Form.Item shouldUpdate>
-                    {({ getFieldValue }) => {
+                <Form.Item shouldUpdate>
+                        {({ getFieldValue }) => {
+                            const msg = getFieldValue('warningMsg')
                         return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
-                            <Form.Item
+                            <><Form.Item
                                 name={'commodityProductionCode'}
                                 initialValue={_}
                                 rules={[
@@ -156,18 +158,19 @@ export const approveConsultColumn = (params: any) => {
                             >
                                 <SearchCode
                                     consultId={record.id}
-                                    onSetModel={(e:any) => {
+                                    onSetModel={(e: any) => {
+                                        form.setFieldsValue({signalCode: e.signalCode, warningMsg: e.warningMsg})
                                         setTips(e.tipMsg)
                                     }}
                                 />
                             </Form.Item>
+                            {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
+                            </>
                         ) : (
                             _ || '--'
                         )
                     }}
                     </Form.Item>
-                    {record.warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{record.warningMsg}</Typography.Text>}
-                    </>
                     :_
             )
         },

@@ -142,7 +142,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					? materialDetailList
 					: void 0
                 }
-                if(params.materialDetailList.filter((i: any) => i.warningMsg).length > 0) {
+                if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
                     modal.open({
                         title: '审批确认',
                         onCancel: () => {setApprovalState?.({ submit: true }); modal.close()},
@@ -487,7 +487,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 tabName== 'device'?
 													data?.commodityList[0].hasPricingFlag &&
 													data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
-												applyPrice: handleApplyPrice
+                                                applyPrice: handleApplyPrice,
+                                                form
                                             }) 
 										}
 										dataSource={data?.commodityList}
