@@ -10,6 +10,7 @@ import { Decimal } from "@shared/deps"
 import { debounce } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
 import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 const ICascader = ({
 	treeOptions,
@@ -278,7 +279,14 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 										initialValue={record.materialDetailList}
 									>
 										<Input style={{ visibility: 'hidden' }} />
-									</Form.Item>
+                                    </Form.Item>
+                                    <Form.Item
+										name={[index, 'signalCode']}
+										hidden
+										initialValue={record.signalCode}
+									>
+										<Input style={{ visibility: 'hidden' }} />
+                                    </Form.Item>
 									<Form.Item
 										name={[index, 'commodityProductionId']}
 										hidden
@@ -541,7 +549,7 @@ export const approveConsultColumn = (params: any) => {
 			title: '生产用编码',
 			dataIndex: 'commodityProductionCode',
 			render: (_: string, record: any, index: number) => (
-				tabName == 'device'?
+				tabName == 'device'?<>
                 <Form.Item shouldUpdate>
 					{({ getFieldValue }) => {
 						return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
@@ -581,6 +589,8 @@ export const approveConsultColumn = (params: any) => {
 						)
 					}}
                     </Form.Item>
+                    {record.warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{record.warningMsg}</Typography.Text>}
+                    </>
                     :_
 			)
 		},
@@ -602,7 +612,7 @@ export const approveConsultColumn = (params: any) => {
 					{
 						title: '核价申请时间',
 						dataIndex: 'pricingApplyTime',
-						render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+						render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 					},
 					{
 						title: '核价进度',

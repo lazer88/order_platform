@@ -126,7 +126,7 @@ export const approveConsultColumn = (params: any) => {
             dataIndex: 'commodityProductionCode',
             render: (_: string, record: any, index: number) => (
                 tabName == 'device'?
-                <Form.Item shouldUpdate>
+                <><Form.Item shouldUpdate>
                     {({ getFieldValue }) => {
                         return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
                             <Form.Item
@@ -165,6 +165,8 @@ export const approveConsultColumn = (params: any) => {
                         )
                     }}
                     </Form.Item>
+                    {record.warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{record.warningMsg}</Typography.Text>}
+                    </>
                     :_
             )
         },
@@ -186,7 +188,7 @@ export const approveConsultColumn = (params: any) => {
                     {
                         title: '核价申请时间',
                         dataIndex: 'pricingApplyTime',
-                        render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+                        render: (_: number) =>_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
                     },
                     {
                         title: '核价进度',

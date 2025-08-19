@@ -259,7 +259,25 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                fn(params)
+                if(params.materialDetailList.filter((i: any) => i.warningMsg).length > 0) {
+                    modal.open({
+                        title: '审批确认',
+                        onCancel: () => {onSetApprovalState?.({ submit: true }); modal.close()},
+                        description: '审批价格咨询',
+                        content: <div>以下生产用编码已报废，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        type: 'table',
+                        tableContent:
+                            <Table
+                                columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
+                                dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
+                                pagination={false}
+                        ></Table>,
+                        footer: [{ btnText: '取消', onClick: () => {onSetApprovalState?.({ submit: true }); modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                    })
+                } else {
+			        fn(params)
+                }
             })
         }
     }
