@@ -232,7 +232,7 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 
 			label: '附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('file') || replyType === 2,
-			render: (value: string) => value ? '--' : getShowByValue(value)
+			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		{
 			value: 'businessInstruction',
@@ -245,7 +245,7 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 
 			label: '附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType === 2,
-			render: (value: string) => value ? '--' : getShowByValue(value)
+			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		
 	]
