@@ -8,6 +8,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import { getBtnJurisdiction } from '@/utils'
 import { getConsultPermission } from '@/views/consult/consult-order/futures/config'
 import { CONSULT_TECHNICAL_PERMISSION } from '@/views/consult/technical/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,
