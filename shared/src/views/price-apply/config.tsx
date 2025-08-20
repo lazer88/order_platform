@@ -93,7 +93,8 @@ export const priceListFormHead = (type?: number) => {
 		usedQtys: {
 			type: 'string',
 			title: '可用数量',
-			hidden: type !== 2,
+			// hidden: type !== 2,
+			hidden: true, // 0820 暂时屏蔽
 			widget: 'UsedQtys',
 		},
 
