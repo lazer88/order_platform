@@ -4,12 +4,13 @@ import { chooseConsultList, createConsultColumn, referConsultColumn } from '../c
 import ChooseModal from '@/components/choose-modal'
 import { useEffect, useState } from '@shared/deps/react'
 import { InquiryCommodityItem } from '@/interface/price-consult'
-import { checkRepeat, getCategoryTree, getDeliveryList, getTechList, getDeliveryReplyList } from '@/api/consult/price'
+import { checkRepeat, getCategoryTree } from '@/api/consult/price'
 import NonStandModal from './non-stand-modal'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ReferModal from './refer-modal'
 import { useSetState } from '@shared/deps/ahooks'
+import { omit } from '@shared/deps/lodash'
 
 interface Item extends InquiryCommodityItem {
 	key: number
@@ -94,8 +95,8 @@ export default ({
 		setTreeOptions(res.data)
 	}
 
-	const handleReferItems = (items: any[], func: Function) => {
-		items.map(i => func(i))
+    const handleReferItems = (items: any[], func: Function) => {
+        items.map(i => func({ ...omit(i, ['id'])}))
         if (!oppoId) {
             setOppo(items[0].opptyProjectId)
 		}

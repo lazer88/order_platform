@@ -12,7 +12,7 @@ interface detailItem {
 	adjustmentType: number
 	code: string
 	consultId: number
-	consultType: number
+    consultType: number
 	id: number
 	qty: number
 }
@@ -21,7 +21,8 @@ interface column {
 	applicationModelCommodityId?: number
 	categoryId?: number
 	categoryPathName?: string
-	code?: string
+    code?: string
+    signalCode?: string
 	consultTechnologyId?: number
 	consultOrderDeliveryId?: number
 	consultType: number
@@ -149,7 +150,8 @@ const ReferModal = ({
 						isCustomize: 1,
 						isCustomizable: false,
 						sourceType: i.consultType > 2 ? 4 : 3,
-						qty: 1,
+                        qty: 1,
+                        signalCode: i.signalCode,
 						consultId: i.consultOrderDeliveryId || i.consultTechnologyId,
 						consultCode: i.code,
 						materialDetailList: items,

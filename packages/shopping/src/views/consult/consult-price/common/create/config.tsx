@@ -10,6 +10,7 @@ import { Decimal } from "@shared/deps"
 import { debounce } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
 import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 const ICascader = ({
 	treeOptions,
@@ -278,7 +279,14 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 										initialValue={record.materialDetailList}
 									>
 										<Input style={{ visibility: 'hidden' }} />
-									</Form.Item>
+                                    </Form.Item>
+                                    <Form.Item
+										name={[index, 'signalCode']}
+										hidden
+										initialValue={record.signalCode}
+									>
+										<Input style={{ visibility: 'hidden' }} />
+                                    </Form.Item>
 									<Form.Item
 										name={[index, 'commodityProductionId']}
 										hidden
@@ -454,7 +462,8 @@ export const approveConsultColumn = (params: any) => {
 		setTips,
         applyPrice,
         hasPricingFlag,
-        tabName
+        tabName,
+        form
 	} = params
 
 	return [
@@ -465,6 +474,12 @@ export const approveConsultColumn = (params: any) => {
 				return (
 					<>
 						<Form.Item name={'consultPriceItemId'} hidden initialValue={record.id}>
+							<Input />
+                        </Form.Item>
+                        <Form.Item name={'signalCode'} hidden initialValue={record.signalCode}>
+							<Input />
+                        </Form.Item>
+                        <Form.Item name={'warningMsg'} hidden initialValue={record.warningMsg}>
 							<Input />
 						</Form.Item>
 						{index + 1}
@@ -543,9 +558,10 @@ export const approveConsultColumn = (params: any) => {
 			render: (_: string, record: any, index: number) => (
 				tabName == 'device'?
                 <Form.Item shouldUpdate>
-					{({ getFieldValue }) => {
+                        {({ getFieldValue }) => {
+                            const msg = getFieldValue('warningMsg')
 						return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
-							<Form.Item
+							<><Form.Item
 								name={'commodityProductionCode'}
 								initialValue={_}
 								rules={[
@@ -571,16 +587,20 @@ export const approveConsultColumn = (params: any) => {
 							>
 								<SearchCode
 									consultId={record.id}
-									onSetModel={e => {
+                                    onSetModel={e => {
+                                        form.setFieldsValue({signalCode: e.signalCode, warningMsg: e.warningMsg})
 										setTips(e.tipMsg)
 									}}
 								/>
-							</Form.Item>
+                            </Form.Item>
+                            {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
+                            </>
 						) : (
 							_ || '--'
 						)
 					}}
                     </Form.Item>
+                    
                     :_
 			)
 		},
@@ -602,7 +622,7 @@ export const approveConsultColumn = (params: any) => {
 					{
 						title: '核价申请时间',
 						dataIndex: 'pricingApplyTime',
-						render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+						render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 					},
 					{
 						title: '核价进度',

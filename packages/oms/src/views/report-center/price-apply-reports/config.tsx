@@ -122,6 +122,7 @@ const getProperties: (tabs: string) => Schema = tabs => {
         unusedQty:{
             title: '未用数量',
             type: 'string',
+            hidden: true, // 0820 暂时屏蔽
             widget: 'UsedQty',
         }
     }
@@ -186,9 +187,10 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 align: 'right',
                 dataIndex: 'approvedUnitPrice',
-                sorter: (a, b) => {
-                    return a.approvedUnitPrice - b.approvedUnitPrice
-                },
+                // 0820 暂时屏蔽
+                // sorter: (a, b) => {
+                //     return a.approvedUnitPrice - b.approvedUnitPrice
+                // },
                 render: (text: string, record) => isNumber(text) ? `￥${lodashToFixed(text)}` : '--'
             },
             {

@@ -8,6 +8,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import { getBtnJurisdiction } from '@/utils'
 import { getConsultPermission } from '@/views/consult/consult-order/futures/config'
 import { CONSULT_TECHNICAL_PERMISSION } from '@/views/consult/technical/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 export const approveConsultColumn = (params: any) => {
     const {
         tabName,
@@ -22,7 +23,8 @@ export const approveConsultColumn = (params: any) => {
         setTips,
         applyPrice,
         hasPricingFlag,
-        showReferModal
+        showReferModal,
+        form
     } = params
     return [
         {
@@ -127,9 +129,10 @@ export const approveConsultColumn = (params: any) => {
             render: (_: string, record: any, index: number) => (
                 tabName == 'device'?
                 <Form.Item shouldUpdate>
-                    {({ getFieldValue }) => {
+                        {({ getFieldValue }) => {
+                            const msg = getFieldValue('warningMsg')
                         return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
-                            <Form.Item
+                            <><Form.Item
                                 name={'commodityProductionCode'}
                                 initialValue={_}
                                 rules={[
@@ -155,11 +158,14 @@ export const approveConsultColumn = (params: any) => {
                             >
                                 <SearchCode
                                     consultId={record.id}
-                                    onSetModel={(e:any) => {
+                                    onSetModel={(e: any) => {
+                                        form.setFieldsValue({signalCode: e.signalCode, warningMsg: e.warningMsg})
                                         setTips(e.tipMsg)
                                     }}
                                 />
                             </Form.Item>
+                            {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
+                            </>
                         ) : (
                             _ || '--'
                         )
@@ -186,7 +192,7 @@ export const approveConsultColumn = (params: any) => {
                     {
                         title: '核价申请时间',
                         dataIndex: 'pricingApplyTime',
-                        render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+                        render: (_: number) =>_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
                     },
                     {
                         title: '核价进度',

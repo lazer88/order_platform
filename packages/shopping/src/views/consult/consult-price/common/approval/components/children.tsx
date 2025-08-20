@@ -100,7 +100,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
     }, [state])
     
     const onSubmit = (dataq: any) => {
-        const fn = (data: object) => {
+        const fn = (data: any) => {
             setApprovalState?.({ submit: true })
             typeApis.approvePriceConsult(data).then(res => {
 				if (res.data.result) {
@@ -115,8 +115,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
             message.error('请先保存编辑项')
             return false
         } else {
-
-        getApprovalParams?.().then(async (value) => {
+            getApprovalParams?.().then(async (value) => {
 			const { actionType } = value ?? {}
 			const { materialDetailList, ...values } =
 				actionType === 1 ? await form.validateFields() : form.getFieldsValue()
@@ -142,9 +141,27 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				materialDetailList: !todoTask.uneditableFieldTags?.includes('materialDetailList')
 					? materialDetailList
 					: void 0
-            }
-			fn(params)
-        })
+                }
+                if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
+                    modal.open({
+                        title: '审批确认',
+                        onCancel: () => {setApprovalState?.({ submit: true }); modal.close()},
+                        description: '审批价格咨询',
+                        content: <div>以下生产用编码已报废，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        type: 'table',
+                        tableContent:
+                            <Table
+                                columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
+                                dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
+                                pagination={false}
+                        ></Table>,
+                        footer: [{ btnText: '取消', onClick: () => {setApprovalState?.({ submit: true }); modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                    })
+                } else {
+			        fn(params)
+                }
+            })
         }
     }
     const onSetImport = (list: IMaterialItem[]) => {
@@ -153,7 +170,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,
-				modelOrName: i.model || i.skuName,
+                modelOrName: i.model || i.skuName,
+                signalCode: i.signalCode,
 				unit: i.unit,
 				qty: i.qty
 			}
@@ -470,7 +488,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 tabName== 'device'?
 													data?.commodityList[0].hasPricingFlag &&
 													data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
-												applyPrice: handleApplyPrice
+                                                applyPrice: handleApplyPrice,
+                                                form
                                             }) 
 										}
 										dataSource={data?.commodityList}
@@ -525,7 +544,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                         pagination={false}
                                     />
                                 }
-                                
 									{/* <Form.Item shouldUpdate>
 										{() => {
 											return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>

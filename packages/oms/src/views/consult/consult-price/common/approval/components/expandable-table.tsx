@@ -1,8 +1,8 @@
 import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from '@shared/deps/antd'
-import { PlusCircleOutlined } from '@ant-design/icons'
+import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { getDictInfo } from '@/utils'
 import SearchCode from './search-code'
-import { useEffect, useState } from '@shared/deps/react'
+import { useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import { getMaterialFailData, getMaterialImportFileTemplate, getMaterialImportSuccessData, uploadMaterialImportFile } from '@/api/consult/price'
 import ImportModal from '@/components/import-modal'
@@ -15,7 +15,8 @@ interface ExpandedDataType {
 	modelOrName?: string
 	qty?: number
 	type?: number
-	key?: number
+    key?: number
+    warningMsg?: string
 }
 
 interface IProps {
@@ -35,7 +36,8 @@ export type IMaterialItem = {
 	qty: number
 	skuName: string
 	type: number
-	unit: string
+    unit: string
+    signalCode?: string
 }
 const dict = await getDictInfo('consult_adjustment_type', undefined, undefined, true)
 
@@ -51,7 +53,9 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 			commodityCode: item.commodityCode,
 			commodityProductionCode: item.productionCode,
 			modelOrName: reg.test(item.productionCode[0]) ? item.model :item.skuName ,
-			unit: item.unit
+            unit: item.unit,
+            warningMsg: item.warningMsg,
+            signalCode: item.signalCode
 		})
 		setErrObj({
 			...errObj,
@@ -112,7 +116,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 								{({ getFieldValue }) => {
 									const isCustomize = getFieldValue(TYPE)
 									return (
-										<Form.Item
+										<><Form.Item
 											validateStatus={
 												errObj[
 													isCustomize[index]?.commodityProductionCode +
@@ -196,15 +200,18 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 											]}
 										>
 											<SearchCode onSetModel={(res: object) => onSetModel(index, res)} />
-										</Form.Item>
-									)
+                                        </Form.Item>
+                                        {isCustomize[index].warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{isCustomize[index].warningMsg}</Typography.Text>}
+                                        </>
+                                    )
 								}}
 							</Form.Item>
 						)
 					},
 					{
 						title: '型号/名称',
-						dataIndex: 'modelOrName',
+                        dataIndex: 'modelOrName',
+                        width: 250,
 						render: (_, red, index) => (
 							<Form.Item shouldUpdate>
 								{({ getFieldValue }) => {
@@ -216,7 +223,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 					},
 					{
 						title: '商品编码(顶层码)',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityCode',
 						render: (_, record, index) => (
 							<Form.Item shouldUpdate>
@@ -271,7 +278,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 								{
 									title: '核价申请时间',
 									dataIndex: 'pricingApplyTime',
-									render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
 									title: '核价进度',
@@ -293,18 +300,19 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 					},
 					{
 						title: '生产用编码',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityProductionCode',
-						render: (_, record, index) => _ || '--'
+						render: (_, record, index) => _ ? <div>{_}  {record.warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{record.warningMsg}</Typography.Text>}</div>  : '--'
 					},
 
 					{
-						title: '型号/名称',
+                        title: '型号/名称',
+                        width: 250,
 						dataIndex: 'modelOrName'
 					},
 					{
 						title: '商品编码(顶层码)',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityCode',
 						render: (_, record, index) => _ || '--'
 					},
@@ -322,7 +330,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 								{
 									title: '核价申请时间',
 									dataIndex: 'pricingApplyTime',
-									render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
 									title: '核价进度',
