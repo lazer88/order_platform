@@ -145,7 +145,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
                     modal.open({
                         title: '审批确认',
-                        onCancel: () => {setApprovalState?.({ submit: true }); modal.close()},
+                        onCancel: () => { modal.close()},
                         description: '审批价格咨询',
                         content: <div>以下生产用编码已报废，</div>,
                         warningMsg: '请确认，是否继续？',
@@ -156,7 +156,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                 dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
                                 pagination={false}
                         ></Table>,
-                        footer: [{ btnText: '取消', onClick: () => {setApprovalState?.({ submit: true }); modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                        footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
                     })
                 } else {
 			        fn(params)
