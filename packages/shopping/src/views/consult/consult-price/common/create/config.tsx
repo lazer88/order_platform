@@ -523,7 +523,7 @@ export const approveConsultColumn = (params: any) => {
 							</Tooltip>
 						)}
 						{editableFieldTags?.includes('applyPricing') &&
-							!record.hasPricingFlag &&
+							record.applyPricingStatus == 1 &&
 							uneditableFieldTags?.includes('materialDetailList') && (
                             <AsyncButton type='link' onClick={async () => { await applyPrice() }}>申请核价</AsyncButton>
 						)} 
