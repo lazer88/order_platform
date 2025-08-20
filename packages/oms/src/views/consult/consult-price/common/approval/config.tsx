@@ -1,7 +1,6 @@
 import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from '@shared/deps/antd'
 import SearchCode from "./components/search-code"
 import dayjs from '@shared/deps/dayjs'
-import { debounce } from '@shared/deps/lodash'
 import Template from "@/components/template"
 import { Decimal } from "@shared/deps"
 import AsyncButton from '@shared/src/components/async-button'
@@ -11,6 +10,7 @@ import { CONSULT_TECHNICAL_PERMISSION } from '@/views/consult/technical/config'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 export const approveConsultColumn = (params: any) => {
     const {
+        dict,
         tabName,
         visibleFieldTags,
         uneditableFieldTags,
@@ -91,6 +91,12 @@ export const approveConsultColumn = (params: any) => {
                 )
                 
             }
+        },
+        {
+            title: '核价申请状态',
+            width: 140,
+            dataIndex: 'applyPricingStatus',
+            render: (_: number| undefined) => _ ? dict['consult_price_apply_pricing_status'].find((i: { label: string; value: number}) => i.value == _)?.label : '--'
         },
         ...tabName == 'device' ?[{
             title: '引用咨询单',
