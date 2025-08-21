@@ -10,7 +10,7 @@ import Modal, { RFP } from './modal'
 import _ from '@shared/deps/lodash'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
-import { COMPONENT_STATUS } from '../../config'
+import { COMPONENT_ACTION } from '../../config'
 
 const { UPDATE } = INFO_UPDATE_STATUS
 
@@ -33,8 +33,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.value])
 
 	const onUpdate = (params?: Partial<Columns>, updateStatus: INFO_UPDATE_STATUS = UPDATE) => {
-		const { action = COMPONENT_STATUS.CREATE } = History ?? {}
-		const { CREATE } = COMPONENT_STATUS
+		const { action = COMPONENT_ACTION.CREATE } = History ?? {}
+		const { CREATE } = COMPONENT_ACTION
 		const { value, onChange } = props
 		const isCreate = action === CREATE
 		const INFO_UPDATE = (!_.isEqual(value, params) && index === 0) || (value?.id && !_.isEqual(value, params))

@@ -5,7 +5,7 @@ import { CN_BOOLEAN } from '@/const'
 import { DELIVERY_TYPE } from './components/receive-info-select/modal/config'
 import { getDeliveryConfig } from './utils'
 
-enum COMPONENT_STATUS {
+enum COMPONENT_ACTION {
 	CREATE = 1,
 	UPDATE = 2
 }
@@ -205,7 +205,7 @@ const schema: Schema = {
 const DELIVERY_CONFIG = await getDeliveryConfig()
 
 export {
-	COMPONENT_STATUS,
+	COMPONENT_ACTION,
 	dict,
 	map,
 	PERMITTED_LIST,
