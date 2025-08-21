@@ -9,7 +9,7 @@ import { dict, map, ORDER_WAREHOUSE_INFO } from './create/config'
 import { useSetState } from '@shared/deps/ahooks'
 import { getProgressKeyOfConfigList } from '@/api/approval'
 import { ACTION_STATUS } from '../redelivery-application/view/config'
-import { COMPONENT_STATUS, DELIVERY_CONFIG, DELIVERY_METHOD } from '../redelivery-application/create/config'
+import { COMPONENT_ACTION, DELIVERY_CONFIG, DELIVERY_METHOD } from '../redelivery-application/create/config'
 import { DELIVERY_TYPE } from '../redelivery-application/create/components/receive-info-select/modal/config'
 import { TableContext } from '@/components/table-render'
 import Template from '@/components/template'
@@ -195,7 +195,7 @@ const Operate: React.FC<Columns> = props => {
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, action: COMPONENT_STATUS.UPDATE, toClosePath }
+				const state = { id, processInstanceId, action: COMPONENT_ACTION.UPDATE, toClosePath }
 				navigate(key, { state })
 			}
 		},

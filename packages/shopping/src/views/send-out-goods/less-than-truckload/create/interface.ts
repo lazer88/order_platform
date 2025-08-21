@@ -2,7 +2,7 @@ import React from '@shared/deps/react'
 import { Location } from 'react-router-dom'
 import { Columns } from '@/views/send-out-goods/redelivery-application/create/components/commodity-select/modal/interface'
 import { FailCommodityQty, FailCommodityStatus } from '../../redelivery-application/create/components/fail/interface'
-import { COMPONENT_STATUS } from '../../redelivery-application/create/config'
+import { COMPONENT_ACTION } from '../../redelivery-application/create/config'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null
@@ -10,7 +10,7 @@ interface Locations extends Location {
 interface HistoryState {
 	id: number
 	businessKey: string
-	status: COMPONENT_STATUS
+	action: COMPONENT_ACTION
 	formData: {
 		[key: string]: any
 		redevelopmentPlanItemList: Partial<Columns>[]
