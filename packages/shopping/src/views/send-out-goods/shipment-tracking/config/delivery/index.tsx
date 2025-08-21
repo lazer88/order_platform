@@ -20,14 +20,17 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 20
 		}
 	},
-	codeLike: {
+	deliveryInfoDetailCodeLike: {
 		type: 'string',
-		title: '发货单号',
-		placeholder: '请输入发货单号',
-		rules: CN_BOOLEAN,
+		title: '发货单行号',
+		placeholder: '请输入发货单行号',
 		props: {
 			allowClear: true,
-			maxLength: 20
+			maxLength: 21,
+			onInput: (e: React.ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
 		}
 	},
 	deliveryPlanItemStatusList: {
@@ -43,21 +46,13 @@ const properties: Record<string, SchemaBase> = {
 			options: dict.map.order_delivery_plan_item_status
 		}
 	},
-	deliveryPlanItemCode: {
+	deliveryPlanItemCodeLike: {
 		type: 'string',
 		title: '发货计划明细行号',
 		placeholder: '请输入',
 		props: {
 			allowClear: true,
 			maxLength: 21
-		}
-	},
-	commodityCodeLike: {
-		type: 'string',
-		title: '商品编码（成品码）',
-		placeholder: '请输入',
-		props: {
-			allowClear: true
 		}
 	},
 	commodityModelLike: {
@@ -68,6 +63,54 @@ const properties: Record<string, SchemaBase> = {
 		props: {
 			allowClear: true,
 			maxLength: 32
+		}
+	},
+	commodityCodeLike: {
+		type: 'string',
+		title: '商品编码（成品码）',
+		placeholder: '请输入',
+		props: {
+			allowClear: true
+		}
+	},
+	codeLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	priceApplicationPriceCodeLike: {
+		type: 'string',
+		title: '价格编号',
+		placeholder: '请输入价格编号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	deliveryCreatedTime: {
+		type: 'array',
+		title: '发货单申请时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 6,
+			cycleUnit: 'month'
+		}
+	},
+	plannedDeliveryTime: {
+		type: 'array',
+		title: '计划发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
 		}
 	},
 	deliveryTypeList: {
@@ -83,14 +126,23 @@ const properties: Record<string, SchemaBase> = {
 			options: dict.map.order_delivery_type
 		}
 	},
-	customerNameLike: {
-		type: 'string',
-		title: '客户名称',
-		placeholder: '请输入客户名称',
-		rules: CN_BOOLEAN,
+	isBilling: {
+		type: 'boolean',
+		title: '是否开单',
+		placeholder: '请选择是否开单',
+		widget: 'select',
 		props: {
 			allowClear: true,
-			maxLength: 32
+			options: [
+				{
+					label: '是',
+					value: true
+				},
+				{
+					label: '否',
+					value: false
+				}
+			]
 		}
 	},
 	erpOrderCodeLike: {
@@ -100,17 +152,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 32
-		}
-	},
-	plannedDeliveryTime: {
-		type: 'array',
-		title: '计划发货时间',
-		widget: 'dateRangePlus',
-		props: {
-			allowClear: true,
-			cycle: 3,
-			cycleUnit: 'month'
+			maxLength: 20
 		}
 	},
 	warehouseCode: {
@@ -121,16 +163,6 @@ const properties: Record<string, SchemaBase> = {
 		props: {
 			allowClear: true,
 			options: WAREHOUSE_INFO
-		}
-	},
-	notificationNumLike: {
-		type: 'string',
-		title: '发货通知单号',
-		placeholder: '请输入发货通知单号',
-		rules: CN_BOOLEAN,
-		props: {
-			allowClear: true,
-			maxLength: 20
 		}
 	},
 	rootOrgId: {
@@ -151,23 +183,34 @@ const properties: Record<string, SchemaBase> = {
 			treeData: rootOrgTree
 		}
 	},
-	isBilling: {
-		type: 'boolean',
-		title: '是否开单',
-		placeholder: '请选择是否开单',
-		widget: 'select',
+	customerNameLike: {
+		type: 'string',
+		title: '客户名称',
+		placeholder: '请输入客户名称',
+		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			options: [
-				{
-					label: '是',
-					value: true
-				},
-				{
-					label: '否',
-					value: false
-				}
-			]
+			maxLength: 32
+		}
+	},
+	erpTransferCodeLike: {
+		type: 'string',
+		title: '转移单号',
+		placeholder: '请输入转移单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	notificationNumLike: {
+		type: 'string',
+		title: '发货通知单号',
+		placeholder: '请输入发货通知单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
 		}
 	}
 }
@@ -264,8 +307,16 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'deliveryStatus',
 		render: value => {
 			const [type] = ORDER_DELIVERY_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
-			return <Typography.Link type={type}>{dict.order_delivery_status?.[value]}</Typography.Link>
+			return (
+				<Typography.Link type={type} strong>
+					{dict.order_delivery_status?.[value]}
+				</Typography.Link>
+			)
 		}
+	},
+	{
+		title: '发货单行号',
+		dataIndex: 'orderDeliveryInfoDetailCode'
 	},
 	{
 		width: 120,
@@ -286,7 +337,13 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'deliveryPlanItemStatus',
 		render: value => {
 			const [type] = ORDER_DELIVERY_DETAIL_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
-			return <Typography.Link type={type}>{dict.order_delivery_plan_item_status?.[value]}</Typography.Link>
+			return (
+				<Template open={!!dict.order_delivery_plan_item_status?.[value]} fillers={'--'}>
+					<Typography.Link type={type} strong>
+						{dict.order_delivery_plan_item_status?.[value]}
+					</Typography.Link>
+				</Template>
+			)
 		}
 	},
 	{
@@ -310,14 +367,20 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'commodityCode'
 	},
 	{
-		title: '排产-批次号',
 		width: 120,
-		dataIndex: 'batchNum'
+		title: '排产-批次号',
+		dataIndex: 'batchNum',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
-		title: '发货-批次号',
 		width: 120,
-		dataIndex: 'deliveryBatchNum'
+		title: '发货-批次号',
+		dataIndex: 'deliveryBatchNum',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		title: '客户名称',
@@ -409,7 +472,17 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		title: '销售单号',
-		dataIndex: 'saleCode'
+		dataIndex: 'saleCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: 'ERP转移单号',
+		dataIndex: 'erpTransferCode',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		align: 'right',
@@ -421,7 +494,10 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		title: '发货通知单号',
-		dataIndex: 'notificationNum'
+		dataIndex: 'notificationNum',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		align: 'right',
