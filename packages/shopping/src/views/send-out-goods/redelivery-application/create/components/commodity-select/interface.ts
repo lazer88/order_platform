@@ -3,14 +3,14 @@ import { WidgetProps } from '@/components/form-render'
 import React from '@shared/deps/react'
 import { Columns } from './modal/interface'
 import { Dependent } from '../order-redelivery-apply-list/interface'
-import { COMPONENT_STATUS } from '../../config'
+import { COMPONENT_ACTION } from '../../config'
 
 interface Locations extends Location {
 	state: Partial<History> | null
 }
 
 interface History {
-	status: COMPONENT_STATUS
+	action: COMPONENT_ACTION
 	orderDeliveryInfoCode: string
 	warehouseCode: string
 	commoditySelectOpen: boolean

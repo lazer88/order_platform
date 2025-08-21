@@ -2,14 +2,14 @@ import { Location } from 'react-router-dom'
 import { Values } from './components/order-redelivery-apply-list/interface'
 import { DELIVERY_TYPE } from './components/receive-info-select/modal/config'
 import { ErrorErpCode, FailCommodityQty, FailCommodityStatus } from './components/fail/interface'
-import { COMPONENT_STATUS } from './config'
+import { COMPONENT_ACTION } from './config'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null
 }
 interface HistoryState {
 	id: number
-	action: COMPONENT_STATUS
+	action: COMPONENT_ACTION
 	businessKey: string
 	deliveryType: DELIVERY_TYPE
 	formData: {

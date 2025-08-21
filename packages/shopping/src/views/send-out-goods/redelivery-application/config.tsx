@@ -12,7 +12,7 @@ import {
 	dict,
 	map,
 	ORDER_WAREHOUSE_INFO,
-	COMPONENT_STATUS
+	COMPONENT_ACTION
 } from './create/config'
 import { ACTION_STATUS } from './view/config'
 import { useSetState } from '@shared/deps/ahooks'
@@ -208,7 +208,7 @@ const Operate: React.FC<Partial<Columns>> = props => {
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, action: COMPONENT_STATUS.UPDATE, toClosePath: pathname }
+				const state = { id, processInstanceId, action: COMPONENT_ACTION.UPDATE, toClosePath: pathname }
 				navigate(key, { state })
 			}
 		},
