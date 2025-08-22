@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { message, Modal, Typography } from '@shared/deps/antd'
+import { Alert, Form, Input, message, Modal, Space } from '@shared/deps/antd'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
@@ -17,9 +17,10 @@ import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const tabsRef = useRef<TableRefProps>(null)
+	const [form] = Form.useForm()
 	const [state, setState] = useSetState<Partial<State>>({})
 
-	const getDeliveryInfo = useMemoizedFn(() => {
+	const getDeliveryInfo = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			const { getParams } = tabsRef.current?.itemsRef[0]?.current ?? {}
 			const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() || {}
@@ -30,7 +31,9 @@ const Index: React.FC = () => {
 				deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
 				deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
 				plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
-				plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+				plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0,
+				exportType,
+				filePassword
 			}
 			getDownloadKey(params)
 				.then(() => {
@@ -78,25 +81,17 @@ const Index: React.FC = () => {
 	})
 
 	const deliveryCountDown = useCountDown({ key: 'deliveryCountDown', onRequest: getDeliveryInfo })
+	const deliveryAllCountDown = useCountDown({ key: 'deliveryAllCountDown', onRequest: getDeliveryInfo })
 
-	const onAdvanceBill = useMemoizedFn(() => {
-		// 提前开单
-		if (state.delivery?.selectedRowKeys?.length) {
-			Modal.confirm({
-				title: '操作确认',
-				content: (
-					<Typography.Text>
-						<Typography.Text type="danger">
-							提前开单操作后，系统将先开出销售单， 后进行请车发运，
-						</Typography.Text>
-						你还要继续吗？
-					</Typography.Text>
-				),
-				okText: '继续'
-			})
-		} else {
-			message.warning('请选择需要提前开单的订单')
-		}
+	const onCancel = useMemoizedFn(() => {
+		form.resetFields()
+		setState({ delivery: { ...state.delivery, export: false } })
+	})
+
+	const onExport = useMemoizedFn(() => {
+		form.validateFields().then(({ filePassword }) => {
+			deliveryAllCountDown.onStart(2, filePassword).then(onCancel)
+		})
 	})
 
 	const tabs = useMemo<Partial<TabsProps>>(() => {
@@ -118,10 +113,11 @@ const Index: React.FC = () => {
 						},
 						{
 							type: 'primary',
-							src: '/order-management/shipment-tracking/advance-bill',
+							src: '/order-management/shipment-tracking/download-delivery-info',
 							loading: state.delivery?.loading,
-							children: '提前开单',
-							onClick: onAdvanceBill
+							children: `导出发货信息${deliveryAllCountDown.timeRemain}`,
+							disabled: deliveryAllCountDown.disabled,
+							onClick: () => setState({ delivery: { ...state.delivery, export: true } })
 						}
 					],
 					// rowSelection: {
@@ -189,7 +185,31 @@ const Index: React.FC = () => {
 			]
 		}
 	}, [state, deliveryCountDown])
-	return <TableRender ref={tabsRef} tabs={tabs} />
+	return (
+		<>
+			<TableRender ref={tabsRef} tabs={tabs} />
+			<Modal
+				title={'设置Excel文件打开密码'}
+				open={state.delivery?.export}
+				okButtonProps={{ loading: deliveryAllCountDown.loading }}
+				onCancel={onCancel}
+				onOk={onExport}
+			>
+				<Space direction="vertical" style={{ width: '100%' }}>
+					<Alert type="warning" showIcon message="敏感信息，请设置文件打开密码后再导出" />
+					<Form form={form}>
+						<Form.Item
+							label="文件打开密码"
+							name="filePassword"
+							rules={[{ required: true, message: '请输入密码' }]}
+						>
+							<Input.Password placeholder="请输入密码" />
+						</Form.Item>
+					</Form>
+				</Space>
+			</Modal>
+		</>
+	)
 }
 
 export default Index

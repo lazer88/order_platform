@@ -38,6 +38,7 @@ export type IMaterialItem = {
 	type: number
     unit: string
     signalCode?: string
+    warningMsg?: string
 }
 const dict = await getDictInfo('consult_adjustment_type', undefined, undefined, true)
 

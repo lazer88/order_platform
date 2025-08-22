@@ -45,6 +45,7 @@ export type IMaterialItem = {
     type: number
     unit?: string
     signalCode?: string
+    warningMsg?: string
 }
 export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	const TYPE = fieldName || 'materialDetailList'
