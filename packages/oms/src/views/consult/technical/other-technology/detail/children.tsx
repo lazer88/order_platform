@@ -75,7 +75,7 @@ export default function index(props: Partial<PContextProps>) {
             toggle?.()
             onAsyncInit?.()
                 .then(res => {
-                    // if (showType === 'approve') {
+                    if (showType === 'approve') {
                         queryTaskFormFieldPermission({
                             processInstanceId: state?.processInstanceId,
                             taskKey: res?.taskKey
@@ -92,7 +92,7 @@ export default function index(props: Partial<PContextProps>) {
                             }
                             setPermissionKey(endData)
                         })
-                    // }
+                    }
 
                 })
                 .finally(toggle)
@@ -236,21 +236,6 @@ export default function index(props: Partial<PContextProps>) {
                 technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
             }
         }
-        permissionKey?.invisibleFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].check = false
-                }
-            })
-        })
-
-        permissionKey?.uneditableFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].edit = false
-                }
-            })
-        })
         // 如果是查看，答复内容值为空则不显示
         if (showType === 'see') {
             baseData?.technologyReply && Object.entries(baseData?.technologyReply).forEach(item => {
@@ -272,6 +257,22 @@ export default function index(props: Partial<PContextProps>) {
                     }
                 })
             })
+
+            permissionKey?.uneditableFieldTags?.forEach((i: string) => {
+                Object.values(data).map(v => {
+                    if (v[i]) {
+                        v[i].edit = false
+                    }
+                })
+            })
+            
+            // permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+            //     Object.values(data).map(v => {
+            //         if (v[i]) {
+            //             v[i].check = false
+            //         }
+            //     })
+            // })
         }
         // 如果是查看，所有的可编辑变成不可编辑
         // if (openType == 'check') {

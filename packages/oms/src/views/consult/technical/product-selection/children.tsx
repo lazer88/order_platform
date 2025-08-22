@@ -125,21 +125,7 @@ export default function Index(props: IProps) {
                 technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
             }
         }
-        permissionKey?.invisibleFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].check = false
-                }
-            })
-        })
-
-        permissionKey?.uneditableFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].edit = false
-                }
-            })
-        })
+        
         // 如果是查看，答复内容值为空则不显示
         if (openType === 'check') {
             technologyReply && Object.entries(technologyReply).forEach(item => {
@@ -161,6 +147,21 @@ export default function Index(props: IProps) {
                     }
                 })
             })
+
+            permissionKey?.uneditableFieldTags?.forEach((i: string) => {
+                Object.values(data).map(v => {
+                    if (v[i]) {
+                        v[i].edit = false
+                    }
+                })
+            })
+            // permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+            //     Object.values(data).map(v => {
+            //         if (v[i]) {
+            //             v[i].check = false
+            //         }
+            //     })
+            // })
         }
         // 如果是查看，所有的可编辑变成不可编辑
         // if (openType == 'check') {
@@ -191,6 +192,7 @@ export default function Index(props: IProps) {
     // 答复信息数据梳理 编辑
     const setReplyDataEdit = (technologyReply: ITechnologyReply, categoryName: string) => {
         let endParams = {productType: undefined, ...technologyReply}
+
         let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
         if (endParams?.selectionReport) {
             endParams.selectionReport = JSON.parse(endParams.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
@@ -199,6 +201,15 @@ export default function Index(props: IProps) {
             }))
             endParams.selectionReport?.length === 0 ? endParams.selectionReport = undefined : endParams.selectionReport
         }
+        console.log(endParams, 'endParamsendParams');
+        
+        endParams?.applicationModelCommodityId ? endParams.applicationModel = {
+            commodityModel: endParams?.applicationModel,
+            commodityId: endParams?.applicationModelCommodityId,
+            label: endParams?.applicationModel
+        } : endParams.applicationModel = endParams.applicationModel
+
+        console.log(endParams.applicationModel, 'modall');
         
         if (endParams?.productType) {
             // 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
@@ -356,6 +367,7 @@ export default function Index(props: IProps) {
 
     // 答复内容数据处理
     const setReplyData = (consultRes: any) => {
+        console.log(consultRes, 'consultRes')
         if(!consultRes) {
             return undefined
         }
