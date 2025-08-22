@@ -172,6 +172,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 				commodityProductionCode: i.productionCode,
                 modelOrName: i.model || i.skuName,
                 signalCode: i.signalCode,
+                warningMsg: i.warningMsg,
 				unit: i.unit,
 				qty: i.qty
 			}
