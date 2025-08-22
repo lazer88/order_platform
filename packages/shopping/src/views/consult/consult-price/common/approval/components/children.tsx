@@ -25,7 +25,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableConfig from '@/components/table-config'
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
 	undefined,
 	undefined,
 	true
@@ -473,7 +473,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                         tabName != 'uncoded'?
 									<Table
                                         columns={
-											approveConsultColumn({
+                                            approveConsultColumn({
+                                                dict,
                                                 tabName,
 												visibleFieldTags: todoTask.visibleFieldTags,
 												uneditableFieldTags: todoTask.uneditableFieldTags,

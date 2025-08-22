@@ -450,7 +450,8 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 }
 
 export const approveConsultColumn = (params: any) => {
-	const {
+    const {
+        dict,
 		visibleFieldTags,
 		uneditableFieldTags,
         editableFieldTags,
@@ -530,7 +531,13 @@ export const approveConsultColumn = (params: any) => {
 					</Space>
 				)
 			}
-		},
+        },
+        {
+            title: '核价申请状态',
+            width: 140,
+            dataIndex: 'applyPricingStatus',
+            render: (_: number| undefined) => _ ? dict['consult_price_apply_pricing_status'].find((i: { label: string; value: number}) => i.value == _)?.label : '--'
+        },
 		...tabName == 'device' ?[{
             title: '引用咨询单',
             width: 180,
