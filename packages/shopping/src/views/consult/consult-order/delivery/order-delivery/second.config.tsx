@@ -62,13 +62,13 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 				}
 			],
 			props: {
-				accept: '.doc,.docx,.pdf,.jpg,.els,.xlsx,.xls,.zip,.ahus,.cdr',
+				accept: '.doc,.docx,.pdf,.jpg,.els,.xlsx,.xls,.zip,.ahus,.cdr,.rvt,.rfa',
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 20,
 				multiple: true,
 				upName: '上传文件',
-				description: '文件格式为.doc .docx .pdf .jpg .els .xlsx .xls .xlsx .zip .ahus .cdr',
+				description: '文件格式为.doc .docx .pdf .jpg .els .xlsx .xls .xlsx .zip .ahus .cdr .rvt .rfa',
 				extra: renderTemplateDownload
 			},
 			render: v => {
@@ -133,14 +133,14 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.rar,.zip,.doc,.docx,.pdf,.jpg,.dwg,.dxf,.xlsx,.els,.xls,.ahus',
+				accept: '.rar,.zip,.doc,.docx,.pdf,.jpg,.dwg,.dxf,.xlsx,.els,.xls,.ahus,.rvt,.rfa',
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传文件',
 				description:
-					'其他相关资料可在此上传，文件格式为.rar .zip .doc .docx .pdf .jpg .dwg .dxf .xlsx .els .xls .ahus'
+					'其他相关资料可在此上传，文件格式为.rar .zip .doc .docx .pdf .jpg .dwg .dxf .xlsx .els .xls .ahus .rvt .rfa'
 			},
 			render: v => {
 				return v?.file ? (
