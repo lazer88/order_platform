@@ -76,9 +76,9 @@ const Index: React.FC<IOperationLogItem> = props => {
     }
 
     return <>
-        {/* <Template type="btn" src={`/approval/${business}/progress`}> */}
+        <Template type="btn" src={`/system/operation-log/detail`}>
             <Typography.Link onClick={() => setModalData({ open: true })}>明细</Typography.Link>
-        {/* </Template> */}
+        </Template>
         <DrawerView
             {...modalData}
         >
