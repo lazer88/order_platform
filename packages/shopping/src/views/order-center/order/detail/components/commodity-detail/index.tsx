@@ -171,6 +171,30 @@ export default function index(props: props) {
 			dataIndex: 'productionCode',
 			render: (text: string) => <>{text ? text : '--'}</>
 		},
+		{
+			width: 110,
+			title: '机外余压值',
+			dataIndex: 'externalResidualPressure',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
+			width: 130,
+			title: '排产-批次号',
+			dataIndex: 'batchNum',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
+			width: 140,
+			title: '排产-物料编码',
+			dataIndex: 'materialCode',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
+			width: 140,
+			title: '排产-生产用编码',
+			dataIndex: 'productionScheduleCode',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
 		...(detail?.orderType == 2
 			? [
 				{
@@ -304,6 +328,7 @@ export default function index(props: props) {
 			<Form form={form} component={false}>
 				<TableConfig
 					tableId={detail?.orderType + 'orderDetailCommodityDetail'}
+					scroll={{ x: 1600 }}
 					columns={showColumn ? columns : columns.filter((i: any) => i.dataIndex != 'operation')}
 					rowKey={record => record.id}
 					dataSource={tableData.data}

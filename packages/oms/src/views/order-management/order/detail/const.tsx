@@ -10,7 +10,7 @@ const dict = await getDictInfo(
 	ObjectStructure
 )
 
-export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean ) => {
+export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean) => {
 	const columns: ColumnsType<any> = [
 		{
 			title: '序号',
@@ -46,15 +46,50 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		{
 			title: '规格',
 			dataIndex: 'commoditySpecifications',
-			render: (text: string, record:any) => <>
-				{text ? <span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span> : '--'}
-			</>
+			render: (text: string, record: any) => (
+				<>
+					{text ? (
+						<span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span>
+					) : (
+						'--'
+					)}
+				</>
+			)
 		},
 		{
+			width: 110,
 			title: '生产用编码',
 			dataIndex: 'productionCode',
 			render: (text: string) => <>{text ? text : '--'}</>
 		},
+		...(isSecondOrder
+			? []
+			: [
+					{
+						width: 110,
+						title: '机外余压值',
+						dataIndex: 'externalResidualPressure',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-批次号',
+						dataIndex: 'batchNum',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-物料编码',
+						dataIndex: 'materialCode',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-生产用编码',
+						dataIndex: 'productionScheduleCode',
+						render: (text: string) => <>{text ? text : '--'}</>
+					}
+			  ]),
 		...(data?.orderType == 2
 			? [
 					{
@@ -97,11 +132,23 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 				}
 				const values: Record<string, ReactNode> = {
 					1: (
-						<Popover content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'}`} trigger="hover">
-				 			<Tag color="success" style={{ borderRadius: '15px', border: '1px solid #45AF2E', cursor: 'pointer' }}>已退补</Tag>
-				 		</Popover>
+						<Popover
+							content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'}`}
+							trigger="hover"
+						>
+							<Tag
+								color="success"
+								style={{ borderRadius: '15px', border: '1px solid #45AF2E', cursor: 'pointer' }}
+							>
+								已退补
+							</Tag>
+						</Popover>
 					),
-					2: <Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>预估</Tag>
+					2: (
+						<Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>
+							预估
+						</Tag>
+					)
 				}
 				return (
 					<div>
