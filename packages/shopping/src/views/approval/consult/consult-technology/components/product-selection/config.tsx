@@ -436,7 +436,7 @@ const consultFormConfig = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg',
+					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.dwg,.rvt,.rfa',
 					isTiled: true,
 					disable: !checkEditPermission[type]?.selectionReport.edit
 				}

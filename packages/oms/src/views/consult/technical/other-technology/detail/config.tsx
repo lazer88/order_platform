@@ -210,9 +210,9 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 					maxNum: 10,
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
-					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg',
+					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.ahus,.dwg,.rvt,.rfa',
 					description:
-						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg，文件大小在10M以内)'
+						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg .ahus .rvt .rfa，文件大小在10M以内)'
 				},
 			}
 		}
