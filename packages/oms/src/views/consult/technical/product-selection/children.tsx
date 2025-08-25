@@ -202,7 +202,7 @@ export default function Index(props: IProps) {
             }))
             endParams.selectionReport?.length === 0 ? endParams.selectionReport = undefined : endParams.selectionReport
         }
-        console.log(endParams, 'endParamsendParams');
+        // console.log(endParams, 'endParamsendParams');
         
         endParams?.applicationModelCommodityId ? endParams.applicationModel = {
             commodityModel: endParams?.applicationModel,
@@ -210,7 +210,7 @@ export default function Index(props: IProps) {
             label: endParams?.applicationModel
         } : endParams.applicationModel = endParams.applicationModel
 
-        console.log(endParams.applicationModel, 'modall');
+        // console.log(endParams.applicationModel, 'modall');
         
         if (endParams?.productType) {
             // 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
@@ -242,7 +242,7 @@ export default function Index(props: IProps) {
             toggle?.()
             onAsyncInit?.()
                 .then(res => {
-                    console.log( 'resssssssssss',res);
+                    // console.log( 'resssssssssss',res);
                     if (res?.taskKey) {
                         setTaskKey(res?.taskKey)
                     }
@@ -337,8 +337,6 @@ export default function Index(props: IProps) {
                                 })
                             })
                         }
-                        console.log(data?.technologyItem?.categoryName , 'dfdaf');
-                        
                         setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName :searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name)
 
                     })
@@ -369,7 +367,7 @@ export default function Index(props: IProps) {
 
     // 答复内容数据处理
     const setReplyData = (consultRes: any) => {
-        console.log(consultRes, 'consultRes')
+        // console.log(consultRes, 'consultRes')
         if(!consultRes) {
             return undefined
         }
