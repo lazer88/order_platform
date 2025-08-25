@@ -168,7 +168,7 @@ export default function Index(props: IProps) {
                     {...props}
                 // disable={true}
                 />
-                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
+                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus .rvt .rfa</div>
             </div>
 
         )
@@ -282,7 +282,7 @@ export default function Index(props: IProps) {
                                                             // ]}
                                                             >
                                                                 <FormInlineUploadAdapter
-                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus'}
+                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus,.rvt,.rfa'}
                                                                     singleMaxSize={50}
                                                                     dataPath={['consultInfo', name, 'selfPickupFile']}
                                                                     maxNum={10}

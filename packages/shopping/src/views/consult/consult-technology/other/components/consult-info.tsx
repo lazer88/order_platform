@@ -65,7 +65,7 @@ export default function index(props: Props) {
                     marginTop: '6px',
                     position: 'absolute',
                     bottom: '-24px'
-                }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
+                }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus .rvt .rfa</div>
             </div>
 
         )
@@ -110,7 +110,7 @@ export default function index(props: Props) {
                                                             <>
                                                                 <Form.Item style={{ marginBottom: '28px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ span: 2 }} wrapperCol={{ span: 5 }}>
                                                                     <NewInlineUpload
-                                                                        accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus'}
+                                                                        accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus,.rvt,.rfa'}
                                                                         singleMaxSize={50}
                                                                         path={['consultInfo', name, 'technologyFile']}
                                                                         maxNum={10}

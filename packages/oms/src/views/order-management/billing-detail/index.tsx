@@ -50,7 +50,11 @@ export default () => {
 						page_num: state?.pagination?.page,
 						page_size: state?.pagination?.size,
 						item: _formData?.item,
-						orno: _formData?.orno ? _formData?.orno : undefined
+						orno: _formData?.orno ? _formData?.orno : undefined,
+						itemNameAllLike: _formData?.itemNameAllLike ? _formData?.itemNameAllLike : undefined,
+						orderDeliveryInfoCodeAllLike: _formData?.orderDeliveryInfoCodeAllLike ? _formData?.orderDeliveryInfoCodeAllLike : undefined,
+						vehicleLicenseNoAllLike: _formData?.vehicleLicenseNoAllLike ? _formData?.vehicleLicenseNoAllLike : undefined,
+						warehouseCode: _formData?.warehouseCode ? _formData?.warehouseCode : undefined
 					}
 					getDownloadBillingKey(params)
 						.then(res => {
@@ -163,7 +167,11 @@ export default () => {
 				ofbp: values?.switchValue === true ? values?.rootOrgId : values?.orderCustomer,
 				page_num: values?.page,
 				page_size: values?.size,
-				orno: values?.orno ? values?.orno : undefined
+				orno: values?.orno ? values?.orno : undefined,
+				itemNameAllLike: values?.itemNameAllLike ? values?.itemNameAllLike : undefined,
+				orderDeliveryInfoCodeAllLike: values?.orderDeliveryInfoCodeAllLike ? values?.orderDeliveryInfoCodeAllLike : undefined,
+				vehicleLicenseNoAllLike: values?.vehicleLicenseNoAllLike ? values?.vehicleLicenseNoAllLike : undefined,
+				warehouseCode: values?.warehouseCode ? values?.warehouseCode : undefined
 			}
 			// 如果没有客户，则不调用接口查询
 			if (endParams?.ofbp) {

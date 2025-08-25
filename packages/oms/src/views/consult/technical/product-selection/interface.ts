@@ -91,7 +91,7 @@ export type ITechnologyReply = {
 	categoryId: number
 	series: string
 	applicationModelCommodityId?: number | string
-	applicationModel: string
+	applicationModel: string | any
 	financialQuotation?: number | string
 	selectionReport?: string
 	instruction: string
