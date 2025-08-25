@@ -17,7 +17,7 @@ export default () => {
                     query: {
                         properties: logSchema(item.key)
                     },
-                    columns: columnsList,
+                    columns: columnsList(item.key),
                     onRequest: values => onRequest(item.key, values)
                 }
             })

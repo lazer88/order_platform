@@ -1,5 +1,5 @@
 import { Schema } from "@/components/form-render"
-import { ColumnsType, RangePickerProps } from "@shared/deps/antd"
+import { ColumnsType, Popover, RangePickerProps } from "@shared/deps/antd"
 import { IOperationLogItem } from "./interface"
 import { getTreesFromUsageScenario } from "@/api/order-management/shipment-tracking"
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
@@ -13,15 +13,15 @@ const dict = await DictHandler(keys, {
 })
 
 const company = await getTopOrgList().then((res: any) => {
-	let company = []
-	for (let i in res.data) {
-		let item = {
-			value: res.data[i].id,
-			label: res.data[i].name
-		}
-		company.push(item)
-	}
-	return company
+    let company = []
+    for (let i in res.data) {
+        let item = {
+            value: res.data[i].id,
+            label: res.data[i].name
+        }
+        company.push(item)
+    }
+    return company
 })
 
 const disabledDate: RangePickerProps['disabledDate'] = current => {
@@ -96,7 +96,7 @@ const logSchema = (key: string) => {
                 mode: 'multiple',
                 options: company ?? []
             }
-            
+
             // type: 'array',
             // title: '所属公司',
             // placeholder: '请选择所属公司',
@@ -143,70 +143,90 @@ const logSchema = (key: string) => {
     return schema
 }
 
+const columnsList = (key: string) => {
+    const filterString = key === '1' ? '订单客户端' : '订单管理端'
+    const columns: ColumnsType<IOperationLogItem> = [
+        {
+            title: '序号',
+            width: 80,
+            dataIndex: 'id',
+            fixed: true,
+            render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
+        },
+        {
+            width: 120,
+            title: '操作',
+            dataIndex: 'btn',
+            render: (_, record) => {
+                return <Actions {...record} />
+            }
+        },
+        {
+            title: '端口',
+            width: 80,
+            dataIndex: 'clientType',
+            render: value => dict?.tool_operation_log_client_type?.[value] ?? '--'
+        },
+        {
+            title: '功能模块',
+            dataIndex: 'module',
+            render: value => dict?.tool_operation_log_module?.[value]?.replace(`${filterString}-`, '') ?? '--'
+        },
+        {
+            title: '操作人',
+            dataIndex: 'operatorName',
+        },
+        {
+            title: 'IP',
+            dataIndex: 'clientIp',
+        },
+        {
+            title: '所属公司',
+            dataIndex: 'owningCompanyName',
+            ellipsis: { showTitle: true },
+            render: value => {
+                return (
+                    <Popover content={value} placement="topLeft">
+                        {value ?? '--'}
+                    </Popover>
+                )
+            }
+        },
+        {
+            title: '单据号',
+            dataIndex: 'businessFlag',
+        },
+        {
+            title: '操作动作',
+            dataIndex: 'operationAction',
+        },
+        {
+            title: '操作时间',
+            dataIndex: 'operationTime',
+            render: value => {
+                return dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+            }
+        },
+        {
+            title: '操作内容',
+            dataIndex: 'operationContent',
+        },
+        {
+            title: '备注',
+            dataIndex: 'remark',
+            render: value => {
+                return (
+                    <Popover content={value} placement="topLeft">
+                        {value ?? '--'}
+                    </Popover>
+                )
+            }
+        },
+    ]
+    return columns
+}
 
 
-const columnsList: ColumnsType<IOperationLogItem> = [
-    {
-        title: '序号',
-        width: 80,
-        dataIndex: 'id',
-        fixed: true,
-        render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
-    },
-    {
-        width: 120,
-        title: '操作',
-        dataIndex: 'btn',
-        render: (_, record) => {
-            return <Actions {...record} />
-        }
-    },
-    {
-        title: '端口',
-        dataIndex: 'clientType',
-        render: value => dict?.tool_operation_log_client_type?.[value] ?? '--'
-    },
-    {
-        title: '功能模块',
-        dataIndex: 'module',
-        render: value => dict?.tool_operation_log_module?.[value] ?? '--'
-    },
-    {
-        title: '操作人',
-        dataIndex: 'operatorName',
-    },
-    {
-        title: 'IP',
-        dataIndex: 'clientIp',
-    },
-    {
-        title: '所属公司',
-        dataIndex: 'owningCompanyName',
-    },
-    {
-        title: '单据号',
-        dataIndex: 'businessFlag',
-    },
-    {
-        title: '操作动作',
-        dataIndex: 'operationAction',
-    },
-    {
-        title: '操作时间',
-        dataIndex: 'operationTime',
-        render: value => {
-            return dayjs(value).format('YYYY-MM-DD HH:mm:ss')
-        }
-    },
-    {
-        title: '操作内容',
-        dataIndex: 'operationContent',
-    },
-    {
-        title: '备注',
-        dataIndex: 'remark',
-    },
-]
 
 export {
     systemTabs,
