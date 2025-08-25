@@ -9,7 +9,7 @@ import modules from './index.module.scss'
 import { AContext } from '../../../components/approval'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
-
+import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { FormDetail } from '@/views/auth-management/common-components/form-detail'
 import {
 	consultFormConfig,
@@ -76,7 +76,8 @@ export default function index(props: Partial<PContextProps>) {
 	const procureForm = useRef<FormInstance>(null)
 	const productForm = useRef<FormInstance>(null)
 	const [spinning, setSpinning] = useBoolean(false)
-	const navigate = useNavigate()
+	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
+
 	const [modelOrlData, setModelOrlData] = useSetState<TModelOrlData>({
 		applicationModel: {},
 		referenceModel: {},
@@ -98,6 +99,8 @@ export default function index(props: Partial<PContextProps>) {
 		uneditableFieldTags: []
 	}) //列表字段不可查看和不可编辑权限
 	const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<number | undefined>(1)
+	let showWarnList = true
+
 	useEffect(() => {
 		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
@@ -246,7 +249,7 @@ export default function index(props: Partial<PContextProps>) {
 		}
 		return data
 	}, [permissionKey, taskKey])
-	console.log('checkEditPermission', checkEditPermission)
+	// console.log('checkEditPermission', checkEditPermission)
 
 	const onSubmit = useMemoizedFn(async () => {
 		onParamsHandler?.().then(async params => {
@@ -321,13 +324,13 @@ export default function index(props: Partial<PContextProps>) {
 
 					let { pricingReplies, editingKey }: { pricingReplies: TPricingReplies[]; editingKey: string } =
 						pricingRes?.pricingReplies ?? {}
-					console.log(editingKey)
+					console.log(editingKey, pricingReplies, pricingRes)
 
 					let config: Record<string, boolean> = {
 						1: pricingReplies?.length === 0 && consultRes?.satisfyReceiveCondition === 1,
 						2: !!editingKey && editingKey !== '修改' && consultRes?.satisfyReceiveCondition === 1,
 						3: pricingReplies?.length > 100,
-						4: pricingReplies.findIndex(v => v.type == 3) == -1 && consultRes?.satisfyReceiveCondition === 1
+						4: pricingReplies?.findIndex(v => v.type == 3) == -1 && consultRes?.satisfyReceiveCondition === 1
 						// 5:
 						// 	pricingReplies.findIndex(v => v.type == 3) > -1 &&
 						// 	pricingReplies?.length == 1 &&
@@ -353,9 +356,44 @@ export default function index(props: Partial<PContextProps>) {
 							commodityCode: v?.topCode,
 							unit: v?.unit,
 							modelOrName: v?.model,
+							signalCode: v?.signalCode,
 							id: v?.id,
 							consultOrderDeliveryId: state?.id
 						}))
+						console.log(obj.pricingReplies);
+
+						if (obj.pricingReplies.findIndex((v: { signalCode: any }) => v.signalCode) > -1 && showWarnList) {
+							// 如果有警告信息，需要二次弹窗提示
+							setResultModalConfig({
+								title: '审批确认',
+								open: true,
+								contTxt: {
+									title: '审批订单执行',
+									txt: `以下生产用编码已报废，`,
+									warn: '请确认，是否继续？',
+									columns: [
+										{
+											width: 70,
+											title: '序号',
+											dataIndex: 'index',
+											render: (value, record, index) => {
+												return index + 1
+											}
+										},
+										{
+											title: '生产用编码',
+											dataIndex: 'code'
+										},
+										{
+											title: '型号/名称',
+											dataIndex: 'modelOrName'
+										}
+									],
+									list: obj.pricingReplies.filter((v: { signalCode: any }) => v.signalCode)
+								}
+							})
+							return
+						}
 					} else {
 						pricingForm?.current?.setErrorFields([{ name: 'pricingReplies', error: [checkRes] }])
 						message.warning(checkRes)
@@ -881,6 +919,19 @@ export default function index(props: Partial<PContextProps>) {
 					</div>
 				)}
 			</div>
+			<ResultModal
+				{...resultModalConfig}
+				onOk={() => {
+					showWarnList = false
+					setResultModalConfig({ open: false })
+					onSubmit()
+				}}
+				onCancel={() => {
+					showWarnList = true
+					setResultModalConfig({ open: false })
+
+				}}
+			></ResultModal>
 		</Spin>
 	)
 }
