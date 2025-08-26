@@ -146,9 +146,9 @@ const Index: React.FC = () => {
         },
     }
     return (
-        <div>
+        <>
             <TableRender
-                rowKey={record => record?.orderDeliveryInfoId}
+                // rowKey={record => record?.orderDeliveryInfoId}
                 actions={actions}
                 rowSelection={rowSelection}
                 ref={form}
@@ -171,7 +171,7 @@ const Index: React.FC = () => {
             >
                 {modal_obj.children}
             </ResultModal>
-        </div>
+        </>
 
     )
 }
