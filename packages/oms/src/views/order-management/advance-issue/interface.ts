@@ -18,20 +18,41 @@ interface Pagination {
 	size: number
 }
 
-interface Columns {
-	id: number
-	status: number
-	statusActionList: string[]
-	processInstanceId: string
-	orderDeliveryInfoCodeAndIdMap?: Record<string, number>
-	taskName: string
-	createdTime: number
-	newErpCodes: string[]
-	omsCodes: string[]
+interface Item {
+	orderDeliveryInfoCode: string
+	orderInfoCode: string
+	code: string
+	omsOrderItemCode: string
+	deliveryPlanItemStatus: number
+	billingStatusName: number
+	issueStatusName: string
+	issueTime: string
+	issueTypeName: string
+	deliveryType: string
+	commodityModel: string
+	consigneeInfoStr: string
+	commodityCode: string
+	deliveryBatchNum: string
+	customerName: string
+	rootOrgName: string
+	warehouseCode: string
+	createdTime: string
+	commodityTotalQty: number
+	applyDeliveryQty: number
+	planItemCreatedTime: number
+	shippedQty: number
+	deliveryTime: number
+	saleCode: string
+	erpUnshippedQty: number
+	erpAdvanceQty: number
+	applyNoShippedQty: number
+	allocatedQty: number
+	signedQty: number
+	orderDeliveryInfoId: number
 }
 
 interface ProgressOptions {
 	progressName: string
 }
 
-export type { Locations, HistoryState, Pagination, Columns, ProgressOptions }
+export type { Locations, HistoryState, Pagination, Item, ProgressOptions }

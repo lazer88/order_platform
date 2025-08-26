@@ -1,7 +1,7 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
-import { Columns } from './interface'
+import { Item } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSetState } from '@shared/deps/ahooks'
@@ -16,7 +16,7 @@ import { STATUS_TYPE_MAP } from '../redelivery-application/config'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
 
-const dict = await DictHandler('order_warehouse_info,order_delivery_plan_item_status,order_delivery_type', { structure: 2 })
+const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_issue_status,order_issue_type`, { structure: 2 })
 
 const orderDeliveryDetailStatusColorMapping: Record<string, string> = {
 	73: themeConfigToken.colorWarning,
@@ -42,7 +42,7 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 20
 		}
 	},
-	orderDeliveryInfoCodeLike: {
+	orderDeliveryInfoCode: {
 		type: 'string',
 		title: '发货单号',
 		placeholder: '请输入发货单号',
@@ -59,7 +59,7 @@ const properties: SchemaBase['properties'] = {
 		widget: 'select',
 		props: {
 			allowClear: true,
-			options: []
+			options: dict?.map?.order_issue_status ?? []
 		}
 	},
 	issueType: {
@@ -69,10 +69,10 @@ const properties: SchemaBase['properties'] = {
 		widget: 'select',
 		props: {
 			allowClear: true,
-			options: []
+			options: dict?.map?.order_issue_type ?? []
 		}
 	},
-	modelLike: {
+	commodityModelLike: {
 		type: 'string',
 		title: '型号',
 		placeholder: '请输入型号',
@@ -82,7 +82,7 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 32
 		}
 	},
-	materialCode: {
+	commodityCodeLike: {
 		type: 'string',
 		title: '成品码',
 		placeholder: '请输入型号',
@@ -92,7 +92,7 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 100
 		}
 	},
-	orderDeliveryPlanItemCodeLike: {
+	deliveryPlanItemCode: {
 		type: 'string',
 		title: '发货计划明细行号',
 		placeholder: '请输入发货计划明细行号',
@@ -112,7 +112,7 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 21
 		}
 	},
-	erpOrderCodeAllLike: {
+	erpOrderCodeLike: {
 		type: 'string',
 		title: '销售单号',
 		placeholder: '请输入销售单号',
@@ -122,27 +122,27 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 20
 		}
 	},
-	erpCodeStatus: {
+	deliveryPlanItemStatus: {
 		type: 'string',
 		title: '发货单计划明细行状态',
 		placeholder: '请选择',
 		widget: 'select',
 		props: {
 			allowClear: true,
-			options: []
+			options: dict?.map?.order_delivery_plan_item_status ?? []
 		}
 	},
-	financeWarehouseCode: {
+	warehouseCode: {
 		type: 'string',
 		title: '发货仓库',
 		placeholder: '请选择发货仓库',
 		widget: 'select',
 		props: {
 			allowClear: true,
-			options: dict?.map?.order_warehouse_info
+			options: dict?.map?.order_warehouse_info ?? []
 		}
 	},
-	applyDate: {
+	issueTime: {
 		type: 'array',
 		title: '申请下达时间',
 		widget: 'dateRangePlus',
@@ -152,7 +152,7 @@ const properties: SchemaBase['properties'] = {
 			allowEmpty: [false, false]
 		}
 	},
-	applySendDate: {
+	planItemCreatedTime: {
 		type: 'array',
 		title: '申请发货时间',
 		widget: 'dateRangePlus',
@@ -162,8 +162,8 @@ const properties: SchemaBase['properties'] = {
 			allowEmpty: [false, false]
 		}
 	},
-	customerNameLike: {
-		type: 'string',
+	customerName: {
+		type: 'string', ///
 		title: '客户名称',
 		placeholder: '请输入客户名称',
 		max: 128,
@@ -172,7 +172,7 @@ const properties: SchemaBase['properties'] = {
 			allowClear: true
 		}
 	},
-	rootOrgId: {
+	rootOrgName: {
 		type: 'string',
 		title: '所属公司',
 		placeholder: '请选择所属公司',
@@ -195,7 +195,7 @@ const properties: SchemaBase['properties'] = {
 const pagination = { page: 1, size: 10 }
 
 
-const columns: ColumnsType<Columns> = [
+const columns: ColumnsType<Item> = [
 	{
 		fixed: 'left',
 		width: 60,
@@ -222,7 +222,7 @@ const columns: ColumnsType<Columns> = [
 		width: 170,
 		fixed: 'left',
 		title: '订单号',
-		dataIndex: 'orderCode',
+		dataIndex: 'orderInfoCode',
 		render: value => {
 			return (
 				<Template open={value} fillers={'--'}>
@@ -233,28 +233,28 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '发货计划明细行号',
-		dataIndex: 'orderDeliveryPlanItemCodes',
-		render: (value: string[]) => {
-			const content = value?.map((item, index) => {
-				return <div key={index}>{item}</div>
-			})
+		dataIndex: 'code',
+		render: (value: string) => {
+			// const content = value?.map((item, index) => {
+			// 	return <div key={index}>{item}</div>
+			// })
 			return (
-				<Template open={!!value?.length} fillers={'--'}>
-					{content}
+				<Template open={!!value} fillers={'--'}>
+					{value}
 				</Template>
 			)
 		}
 	},
 	{
 		title: 'OMS订单行号',
-		dataIndex: 'omsCodes',
-		render: (value: string[]) => {
-			const content = value?.map((item, index) => {
-				return <div key={index}>{item}</div>
-			})
+		dataIndex: 'omsOrderItemCode',
+		render: (value: string) => {
+			// const content = value?.map((item, index) => {
+			// 	return <div key={index}>{item}</div>
+			// })
 			return (
-				<Template open={!!value?.length} fillers={'--'}>
-					{content}
+				<Template open={!!value} fillers={'--'}>
+					{value}
 				</Template>
 			)
 		}
@@ -282,7 +282,7 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 120,
 		title: '下达状态',
-		dataIndex: 'issueStatus',
+		dataIndex: 'issueStatusName',
 		render: value => {
 			return value || '--'
 		}
@@ -290,14 +290,14 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 180,
 		title: '申请下达时间',
-		dataIndex: 'applyIssueData',
+		dataIndex: 'issueTime',
 		sorter: true,
-		render: value => dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 	},
 	{
 		width: 120,
 		title: '提前下达类型',
-		dataIndex: 'advissueType',
+		dataIndex: 'issueTypeName',
 		render: value => {
 			return value || '--'
 		}
@@ -313,7 +313,7 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 120,
 		title: '型号',
-		dataIndex: 'model',
+		dataIndex: 'commodityModel',
 	},
 	{
 		title: '配送信息',
@@ -322,14 +322,14 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 150,
 		title: '成品码',
-		dataIndex: 'materialCode',
+		dataIndex: 'commodityCode',
 		render: value => value ? value : '--'
 	},
 	{
 		width: 150,
 		title: '批次号',
-		dataIndex: 'batchNum',
-		render: value => value ?? '--'
+		dataIndex: 'deliveryBatchNum',
+		render: value => value ? value : '--'
 	},
 	{
 		title: '客户名称',
@@ -355,7 +355,7 @@ const columns: ColumnsType<Columns> = [
 		dataIndex: 'createdTime',
 		width: 140,
 		sorter: true,
-		render: value => dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 	},
 	{
 		title: '下单数量',
@@ -368,15 +368,15 @@ const columns: ColumnsType<Columns> = [
 		width: 130,
 		title: '申请发货数量',
 		align: 'right',
-		dataIndex: 'applyShipmentQty',
+		dataIndex: 'applyDeliveryQty',
 		render: (text: number, record: any) => <>{text ? text : 0}</>
 	},
 	{
 		width: 130,
 		title: '申请发货时间',
-		dataIndex: 'applyShipmentTime',
+		dataIndex: 'planItemCreatedTime',
 		sorter: true,
-		render: value => dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 	},
 	{
 		width: 130,
@@ -388,17 +388,17 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 140,
 		title: '实际发货时间',
-		dataIndex: 'actualDeliveryTime',
+		dataIndex: 'deliveryTime',
 		sorter: true,
-		render: (_: any, record: any) => (
-			<>{record.actualDeliveryTime ? dayjs(record.actualDeliveryTime).format('YYYY-MM-DD') : '-'}</>
+		render: (value: any) => (
+			<>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		)
 	},
 	{
 		width: 180,
 		title: '销售单号',
-		dataIndex: 'saleCodeList',
-		render: (text) => (text?.length > 0 ? text.join(', ') : '/')
+		dataIndex: 'saleCode',
+		render: (text) => (text ? text : '/')
 	},
 	{
 		width: 130,
@@ -406,16 +406,16 @@ const columns: ColumnsType<Columns> = [
 		title: 'ERP未发数量',
 		dataIndex: 'erpUnshippedQty',
 		render: value => {
-			return value ?? '--'
+			return value ? value : '--'
 		}
 	},
 	{
 		width: 130,
 		align: 'right',
 		title: 'ERP下达数量',
-		dataIndex: 'erpshippedQty',
+		dataIndex: 'erpAdvanceQty',
 		render: value => {
-			return value ?? '--'
+			return value ? value : '--'
 		}
 	},
 	{
