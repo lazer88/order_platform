@@ -65,6 +65,7 @@ export type TPricingReplies = {
 	unit?: string
 	model?: string
 	topCode?: string
+	signalCode?: string
 	type?: number
 	code?: string
 	consultOrderDeliveryId?: number
