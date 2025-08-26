@@ -14,6 +14,7 @@ import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ImportModal from '@/components/import-modal'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+import dayjs from 'dayjs'
 const dict = await DictHandler('consult_adjustment_type', {
 	structure: ObjectMapStructure
 })
@@ -219,7 +220,7 @@ export default function index({ addons, value }: WidgetProps) {
 					model: ['3', '4', '5'].includes(type) ? data?.model : data.skuName,
 					topCode: data?.commodityCode,
 					warningMsg: void 0,
-					signalCode: void 0,
+					signalCode: data?.signalCode ?? '',
 					unit: data?.unit,
 					code: value
 				})
@@ -473,7 +474,7 @@ export default function index({ addons, value }: WidgetProps) {
 					hasTip={true}
 					template={{
 						api: consultOrderTemplateUrl,
-						name: '订单咨询-加减物料明细-导入模板'
+						name: `货期价格咨询-核价物料明细-导入模板`
 					}}
 					columns={[]}
 					uploadConfig={{
