@@ -1,7 +1,6 @@
 import { Schema } from "@/components/form-render"
 import { ColumnsType, Popover, RangePickerProps } from "@shared/deps/antd"
 import { IOperationLogItem } from "./interface"
-import { getTreesFromUsageScenario } from "@/api/order-management/shipment-tracking"
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 import Actions from "./components/actions"
 import dayjs from "@shared/deps/dayjs"
@@ -39,20 +38,6 @@ const systemTabs = [
         key: '2'
     }
 ]
-
-const rootOrgTreeHandler = () => {
-    return new Promise(resolve => {
-        getTreesFromUsageScenario({ rangeType: 1 })
-            .then(({ data }) => {
-                resolve(data)
-            })
-            .catch(() => {
-                resolve([])
-            })
-    })
-}
-
-const rootOrgTree = await rootOrgTreeHandler()
 
 const logSchema = (key: string) => {
     const filterString = key === '1' ? '订单客户端' : '订单管理端'
