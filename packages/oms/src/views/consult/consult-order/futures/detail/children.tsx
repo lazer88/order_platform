@@ -357,12 +357,13 @@ export default function index(props: Partial<PContextProps>) {
 							unit: v?.unit,
 							modelOrName: v?.model,
 							signalCode: v?.signalCode,
+							warningMsg: v?.warningMsg,
 							id: v?.id,
 							consultOrderDeliveryId: state?.id
 						}))
 						console.log(obj.pricingReplies);
 
-						if (obj.pricingReplies.findIndex((v: { signalCode: any }) => v.signalCode) > -1 && showWarnList) {
+						if (obj.pricingReplies.findIndex((v: { warningMsg: any }) => v.warningMsg) > -1 && showWarnList) {
 							// 如果有警告信息，需要二次弹窗提示
 							setResultModalConfig({
 								title: '审批确认',
@@ -389,7 +390,7 @@ export default function index(props: Partial<PContextProps>) {
 											dataIndex: 'modelOrName'
 										}
 									],
-									list: obj.pricingReplies.filter((v: { signalCode: any }) => v.signalCode)
+									list: obj.pricingReplies.filter((v: { warningMsg: any }) => v.warningMsg)
 								}
 							})
 							return
