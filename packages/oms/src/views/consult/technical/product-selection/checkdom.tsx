@@ -62,7 +62,7 @@ export default function Index(props: IProps){
                     })
                 }
                 const res = await getCommodityCategoryTree()
-                setSeriesName(searchTreeById({ id: 1, children: res.data}, data?.technologyItem?.categoryId)?.name)
+                setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName : searchTreeById({ id: 1, children: res.data}, data?.technologyItem?.categoryId)?.name)
 
             })
 		}

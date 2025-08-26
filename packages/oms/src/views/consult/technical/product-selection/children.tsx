@@ -94,7 +94,8 @@ export default function Index(props: IProps) {
         description: '审批价格咨询',
         content: <>以下生产用编码以报废。</>,
         warningMsg: '请确认，是否继续？',
-        tableContent: <></>
+        tableContent: <></>,
+        onConfirm: () => setModalData({ visible: false}),
     })
 
     const [SJBOpen, setSJBOpen] = useState(true)
@@ -125,21 +126,7 @@ export default function Index(props: IProps) {
                 technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
             }
         }
-        permissionKey?.invisibleFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].check = false
-                }
-            })
-        })
-
-        permissionKey?.uneditableFieldTags?.forEach((i: string) => {
-            Object.values(data).map(v => {
-                if (v[i]) {
-                    v[i].edit = false
-                }
-            })
-        })
+        
         // 如果是查看，答复内容值为空则不显示
         if (openType === 'check') {
             technologyReply && Object.entries(technologyReply).forEach(item => {
@@ -161,6 +148,21 @@ export default function Index(props: IProps) {
                     }
                 })
             })
+
+            permissionKey?.uneditableFieldTags?.forEach((i: string) => {
+                Object.values(data).map(v => {
+                    if (v[i]) {
+                        v[i].edit = false
+                    }
+                })
+            })
+            // permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+            //     Object.values(data).map(v => {
+            //         if (v[i]) {
+            //             v[i].check = false
+            //         }
+            //     })
+            // })
         }
         // 如果是查看，所有的可编辑变成不可编辑
         // if (openType == 'check') {
@@ -191,6 +193,7 @@ export default function Index(props: IProps) {
     // 答复信息数据梳理 编辑
     const setReplyDataEdit = (technologyReply: ITechnologyReply, categoryName: string) => {
         let endParams = {productType: undefined, ...technologyReply}
+
         let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
         if (endParams?.selectionReport) {
             endParams.selectionReport = JSON.parse(endParams.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
@@ -199,6 +202,15 @@ export default function Index(props: IProps) {
             }))
             endParams.selectionReport?.length === 0 ? endParams.selectionReport = undefined : endParams.selectionReport
         }
+        // console.log(endParams, 'endParamsendParams');
+        
+        endParams?.applicationModelCommodityId ? endParams.applicationModel = {
+            commodityModel: endParams?.applicationModel,
+            commodityId: endParams?.applicationModelCommodityId,
+            label: endParams?.applicationModel
+        } : endParams.applicationModel = endParams.applicationModel
+
+        // console.log(endParams.applicationModel, 'modall');
         
         if (endParams?.productType) {
             // 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
@@ -230,7 +242,7 @@ export default function Index(props: IProps) {
             toggle?.()
             onAsyncInit?.()
                 .then(res => {
-                    console.log( 'resssssssssss',res);
+                    // console.log( 'resssssssssss',res);
                     if (res?.taskKey) {
                         setTaskKey(res?.taskKey)
                     }
@@ -325,7 +337,6 @@ export default function Index(props: IProps) {
                                 })
                             })
                         }
-
                         setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName :searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name)
 
                     })
@@ -356,6 +367,7 @@ export default function Index(props: IProps) {
 
     // 答复内容数据处理
     const setReplyData = (consultRes: any) => {
+        // console.log(consultRes, 'consultRes')
         if(!consultRes) {
             return undefined
         }
@@ -390,6 +402,18 @@ export default function Index(props: IProps) {
 
     const onSubmitData = useMemoizedFn(async () => {
         onParamsHandler?.().then(async params => {
+            const approveMethod = (endParams: IProductTechnologyParams) => {
+                setBtnLoading(true)
+                technologyApprovalCompleteTask(endParams).then(({ data }) => {
+                    setBtnLoading(false)
+                    message.success('审批成功')
+                    props?.setProjectOpen({ open: false })
+                    props?.onReset()
+                }).catch((e) => {
+                    console.log(e);
+                    setBtnLoading(false)
+                })
+            }
             let endParams: IProductTechnologyParams = {}
             let isSave = true
             // 是否需要商技部答复 
@@ -522,48 +546,55 @@ export default function Index(props: IProps) {
                         endParams.technologyReplyPricingDTOS = undefined
                         endParams.technologyReplyPricingSjbDTOS = undefined
                     }
-                    // else{
-                    //     if(replyPricing?.materialDetailList?.length > 0){
-                    //         for (let item of replyPricing?.materialDetailList){
-                    //             // 已报废
-                    //             if(item?.warningMsg === '已报废'){
-                    //                 warningList.push(item)
-                    //             }
-                    //         }
-                    //     }
-                    //     if(SJBReplyPricing?.materialDetailList?.length > 0) {
-                    //         for (let item of SJBReplyPricing?.materialDetailList){
-                    //             // 已报废
-                    //             if(item?.warningMsg === '已报废'){
-                    //                 warningList.push(item)
-                    //             }
-                    //         }
-                    //     }
+                    else{
+                        if(replyPricing?.materialDetailList?.length > 0){
+                            for (let item of replyPricing?.materialDetailList){
+                                // 已报废
+                                if(item?.warningMsg === '已报废'){
+                                    warningList.push(item)
+                                }
+                            }
+                        }
+                        if(SJBReplyPricing?.materialDetailList?.length > 0) {
+                            for (let item of SJBReplyPricing?.materialDetailList){
+                                // 已报废
+                                if(item?.warningMsg === '已报废'){
+                                    warningList.push(item)
+                                }
+                            }
+                        }
                         
-                    // }
+                    }
                 }
-                // if(warningList?.length > 0) {
-                //     setModalData({
-                //         visible: true,
-                //         tableContent: <Table
-                //             columns={warningColumns}
-                //             dataSource={warningList}
-                //             pagination={false}
-                //         ></Table>
-                //     })
-                // }
+                // 跳过商经部答复节点
+                if(warningList?.length > 0 && !needTechReply) {
+                    setModalData({
+                        visible: true,
+                        tableContent: <Table
+                            columns={warningColumns}
+                            dataSource={warningList}
+                            pagination={false}
+                        ></Table>,
+                        onConfirm: () => {
+                            setModalData({ visible: false })
+                            approveMethod(endParams)
+                        }
+                    })
+                    return false
+                }
             }
-            setBtnLoading(true)
+            approveMethod(endParams)
+            // setBtnLoading(true)
             
-            technologyApprovalCompleteTask(endParams).then(({ data }) => {
-                setBtnLoading(false)
-                message.success('审批成功')
-                props?.setProjectOpen({ open: false })
-                props?.onReset()
-            }).catch((e) => {
-                console.log(e);
-                setBtnLoading(false)
-            })
+            // technologyApprovalCompleteTask(endParams).then(({ data }) => {
+            //     setBtnLoading(false)
+            //     message.success('审批成功')
+            //     props?.setProjectOpen({ open: false })
+            //     props?.onReset()
+            // }).catch((e) => {
+            //     console.log(e);
+            //     setBtnLoading(false)
+            // })
         })
     })
     useEffect(() => {
@@ -670,7 +701,7 @@ export default function Index(props: IProps) {
                             isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}                  
                         ></ApplyDom>
                     }
-                    {/* <ConfirmModal {...modalData} type="table"></ConfirmModal> */}
+                    <ConfirmModal {...modalData} type="table"></ConfirmModal>
                     {/* <ApplyDom 
                         openType={openType} 
                         technologyReply={technologyReply} 

@@ -10,6 +10,7 @@ interface Props {
 	onSetModel?: (e: any) => void
 	typeee?: string | number
 	nowCode?: string
+	isImport?: boolean
 }
 
 const Index = (props: Props) => {
@@ -86,7 +87,7 @@ const Index = (props: Props) => {
 	}
 
 	useEffect(() => {
-		if (props?.typeee && props?.nowCode) {
+		if (props?.typeee && props?.nowCode && props?.isImport === false) {
 			fetch(props?.nowCode, setOptions)
 		} else {
 			setOptions([])

@@ -38,6 +38,7 @@ export type IMaterialItem = {
 	type: number
     unit: string
     signalCode?: string
+    warningMsg?: string
 }
 const dict = await getDictInfo('consult_adjustment_type', undefined, undefined, true)
 
@@ -88,7 +89,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 					{
 						title: '类型',
 						dataIndex: 'type',
-						width: 120,
+						width: 140,
 						render: (_, record, index) => (
 							<Form.Item
 								name={[index, 'type']}

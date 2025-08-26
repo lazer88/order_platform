@@ -5,29 +5,8 @@ import dayjs from '@shared/deps/dayjs'
 import { DictHandler, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
-const dict = await DictHandler('consult_order_price_status')
+const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status')
 
-const ICascader = ({
-	treeOptions,
-	onChange,
-	value
-}: {
-	treeOptions: any
-	value?: any
-	onChange?: (e?: number | string) => void
-}) => {
-	return (
-		<Cascader
-			options={treeOptions}
-			showCheckedStrategy="SHOW_CHILD"
-			fieldNames={{
-				label: 'name',
-				value: 'id'
-			}}
-			onChange={val => onChange?.(val.pop())}
-		/>
-	)
-}
 export const listStatusColor = (status: number) => {
 	console.log(status)
 	const obj: { [key: number]: string } = {
@@ -332,7 +311,7 @@ const getExportName = (key: string)=> {
     return tab ? tab.label : ''
 }
 
-const chooseSchema: Record<string, Schema> = {
+const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
         statusList: {
             type: 'array',
             title: '状态',
@@ -340,7 +319,7 @@ const chooseSchema: Record<string, Schema> = {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: dict
+                options: dict['consult_order_price_status']
             }
         },
         codeLike: {
@@ -384,12 +363,22 @@ const chooseSchema: Record<string, Schema> = {
             max: 100,
             placeholder: '请输入所属人'
         },
+        applyPricingStatus: {
+            title: '核价申请',
+            hidden: key == 'uncoded',
+            type: 'number',
+            placeholder: '请选择核价申请',
+            widget: 'select',
+            props: {
+                options: dict['consult_price_apply_pricing_status']
+            }
+        },
         updateTime: {
             title: '更新时间',
             type: 'array',
             widget: 'dateRange'
         }
-    }
+    })
 
     const columnsList: (actionListConf: any, navigateToView: any, tabType: string) => ColumnsType<IConsultTableItem> = (actionListConf, navigateToView, tabType) => ([
         {
@@ -429,7 +418,7 @@ const chooseSchema: Record<string, Schema> = {
                 return (
                     <>
                         <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                            {dict?.find((i: any) => i.value == _)?.label}
+                            {dict['consult_order_price_status']?.find((i: any) => i.value == _)?.label}
                         </span>
                         {(_ == 165 || _ == 130) && (
                             <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
@@ -470,6 +459,12 @@ const chooseSchema: Record<string, Schema> = {
                 )
             }
         },
+        ...tabType !== 'uncoded' ?[{
+            title: '核价申请',
+            width: 140,
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_: any) => dict['consult_price_apply_pricing_status']?.find(o=>o.value == _[0].applyPricingStatus)?.label
+        }]:[],
         {
             width: 320,
             title: '关联项目',

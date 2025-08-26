@@ -442,9 +442,9 @@ const techReplySchema = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.rar,.zip,.doc,.docx,.pdf,.jpg',
+					accept: '.rar,.zip,.doc,.docx,.pdf,.jpg,.rvt,.rfa',
 					isTiled: true,
-					description: '可上传参数表或者技术相关资料，文件格式为.rar .zip .doc .docx .pdf .jpg'
+					description: '可上传参数表或者技术相关资料，文件格式为.rar .zip .doc .docx .pdf .jpg .rvt .rfa'
 				}
 			},
 		}
@@ -536,7 +536,7 @@ const consultFormConfig = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg',
+					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa',
 					isTiled: true
 				},
 				span: 24
