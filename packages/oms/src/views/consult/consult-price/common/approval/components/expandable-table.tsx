@@ -69,7 +69,11 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 	}
 	const columns = ({ remove }: any): TableColumnsType<ExpandedDataType> => {
 		return type == 'edit'
-			? [
+            ? [
+                {
+                    title: '序号',
+                    render: (_,record, index) => index+1
+                },
 					{
 						title: '操作',
 						render: (_, record, index) => {
@@ -278,7 +282,8 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 						? [
 								{
 									title: '核价申请时间',
-									dataIndex: 'pricingApplyTime',
+                                    dataIndex: 'pricingApplyTime',
+                                    width: 240,
 									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
@@ -288,7 +293,10 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 						  ]
 						: [])
 			  ]
-			: [
+			: [{
+                title: '序号',
+                render: (_,record, index) => index+1
+            },
 					{
 						title: '操作',
 						render: (_, record, index) => '--'
@@ -330,7 +338,8 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 						? [
 								{
 									title: '核价申请时间',
-									dataIndex: 'pricingApplyTime',
+                                    dataIndex: 'pricingApplyTime',
+                                    width: 240,
 									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
@@ -351,7 +360,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 						: form.getFieldValue(TYPE)
 				return (
 					<>
-						<div style={{ width: '1200px' }}>
+						<div style={{ width: '1800px' }}>
 							<Table
 								rowKey={(record: ExpandedDataType) =>
 									`${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
