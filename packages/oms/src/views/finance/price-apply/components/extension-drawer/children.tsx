@@ -3,7 +3,7 @@ import modules from '../const.module.scss'
 import { useContext, useEffect, useRef } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
 import { Button, Space, Tooltip, message, Typography } from '@shared/deps/antd'
-import type {RangePickerProps} from '@shared/deps/antd'
+import type { RangePickerProps } from '@shared/deps/antd'
 import { SetState } from '@shared/deps/ahooks'
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { drawerStateType, modalDataType, todoTaskType } from "../interface"
@@ -14,7 +14,7 @@ import { getFileCustomName, ModalTypeEnum } from "../const"
 import { completeTask, financeFileDownLoad, getTaskListPage, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
 import dayjs from '@shared/deps/dayjs'
 import { getUserTaskState } from "@/api/approval"
-import _ from '@shared/deps/lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import { downloadFileFromStream, getDictInfo, showStringByLength } from "@/utils"
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { REG_EXP } from "@/const"
@@ -176,9 +176,6 @@ const drawerFormRender = (props: props) => {
                 widget: 'SiteInput',
                 readOnlyWidget: 'SiteInput',
                 hidden: todoTask?.editableFieldTags?.includes('extensionDays') || todoTask?.editableFieldTags?.includes('extensionDate'),
-                props: {
-                    render: () => <>{extensionState?.extensionMode ? dict?.finance_price_application_extension_application_extension_mode?.[extensionState?.extensionMode] : ''}</>
-                }
             },
             extensionMode: {
                 title: '延期方式',
@@ -202,9 +199,6 @@ const drawerFormRender = (props: props) => {
                 hidden: todoTask?.editableFieldTags?.includes('extensionDays') ? true : `{{ formData.extensionMode !== 1 }}`,
                 widget: 'SiteInput',
                 readOnlyWidget: 'SiteInput',
-                props: {
-                    render: () => <>{extensionState?.extensionDays}</>
-                }
             },
             extensionDays: {
                 title: '延期时间(天)',
@@ -246,7 +240,7 @@ const drawerFormRender = (props: props) => {
                         required: true,
                         validator: (_: any, value: string) => {
                             if (value) {
-                                if ( dayjs(value).valueOf() > extensionState?.endTimeBeforeExtension) {
+                                if (dayjs(value).valueOf() > extensionState?.endTimeBeforeExtension) {
                                     return true
                                 } else {
                                     throw new Error('只能选择延期前有效期往后日期')
@@ -501,6 +495,8 @@ const drawerFormRender = (props: props) => {
                 endTimeBeforeExtension: extensionState?.endTimeBeforeExtension ? dayjs(extensionState?.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '',
                 extensionClassification: extensionState?.extensionClassification > 0 ? extensionState?.extensionClassification : undefined,
                 extensionDate: extensionState?.extensionDate ? dayjs(extensionState?.extensionDate).format('YYYY-MM-DD') : undefined,
+                lookExtensionDays: isNumber(extensionState?.extensionDays) ? extensionState?.extensionDays : undefined,
+                lookExtensionMode: isNumber(extensionState?.extensionMode) ? dict?.finance_price_application_extension_application_extension_mode?.[extensionState?.extensionMode] : undefined,
             })
             if (drawerState?.processInstanceId) {
                 onAsyncInit()
