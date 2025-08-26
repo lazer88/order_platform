@@ -21,7 +21,7 @@ export type ModuleProps = {
 	onOk?: () => void
 	loading?: boolean
 	tips?: boolean
-	contTxt?: { title?: string; txt: string | JSX.Element; warn?: string; list?: any[]; columns?: ColumnsType<TableType> }
+	contTxt?: { title?: string; txt?: string | JSX.Element; warn?: string; list?: any[]; columns?: ColumnsType<TableType> }
 	onCancel?: () => void
 	footer?: JSX.Element[] | iButtonType[]
 } & ModalProps
@@ -83,10 +83,10 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 				<></>
 			)}
 			<div className={modules['tips-cont']}>
-				<p style={{ color: '#000', fontSize: '15px', fontWeight: 'bold', paddingBottom: '5px' }}>
+				{contTxt?.title && <p style={{ color: '#000', fontSize: '15px', fontWeight: 'bold', paddingBottom: '5px' }}>
 					{contTxt?.title}
-				</p>
-				<p style={{ color: '#000', fontSize: '14px', paddingBottom: '5px' }}>{contTxt?.txt}</p>
+				</p>}
+				{contTxt?.txt && <p style={{ color: '#000', fontSize: '14px', paddingBottom: '5px' }}>{contTxt?.txt}</p>}
 				{contTxt?.warn ? (
 					<p style={{ color: '#f14646', fontSize: '14px' }}>
 						<ExclamationCircleOutlined style={{ marginRight: '5px' }} /> {contTxt.warn}

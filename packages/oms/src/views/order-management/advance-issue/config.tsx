@@ -12,8 +12,8 @@ import Progress from '@/views/approval/components/progress'
 import dayjs from '@shared/deps/dayjs'
 import React, { useContext } from '@shared/deps/react'
 import { DictHandler, getProgressKeyOfConfig } from '@/utils'
-import { STATUS_TYPE_MAP } from '../redelivery-application/config'
-import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
+// import { STATUS_TYPE_MAP } from '../redelivery-application/config'
+// import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
 
 const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_issue_status,order_issue_type`, { structure: 2 })
@@ -187,7 +187,7 @@ const properties: SchemaBase['properties'] = {
 			},
 			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
-			treeData: rootOrgTree
+			treeData: []
 		}
 	},
 }
