@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { properties, getColumns, pagination } from './config'
 import { Item } from './interface'
@@ -8,6 +8,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import { useNavigate } from 'react-router-dom'
+import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 const ISSUETYPE = {
     ADVANCE_ISSUE: 1,
     ADVANCE_ISSUE_NO_SEND: 2,
@@ -27,6 +28,7 @@ const Index: React.FC = () => {
         contTxt: undefined,
         children: <></>
     })
+
     const onRequest = (values: Partial<{ issueTime?: number[], planItemCreatedTime?: number[] }>) => {
         return new Promise<{ records: Partial<Item>[]; total: number }>((resolve, reject) => {
             console.log(values);
