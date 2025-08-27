@@ -108,7 +108,7 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 					<></>
 				)}
 				{contTxt?.columns ? (
-					<Table dataSource={contTxt?.list} columns={contTxt?.columns} pagination={false}></Table>
+					<Table rowKey={record => JSON.stringify(record)} dataSource={contTxt?.list} columns={contTxt?.columns} pagination={false}></Table>
 				) : (
 					<></>
 				)}

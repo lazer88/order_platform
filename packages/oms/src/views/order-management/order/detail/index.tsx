@@ -28,6 +28,8 @@ export default function index() {
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
 
 	useEffect(() => {
+		console.log('state', state);
+
 		if (state?.businessKey) {
 			setId(state?.businessKey)
 			getHeadData(state?.businessKey)
