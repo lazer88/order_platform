@@ -16,7 +16,7 @@ import { DictHandler, getBtnJurisdiction, getProgressKeyOfConfig } from '@/utils
 // import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
 
-const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_issue_status,order_issue_type`, { structure: 2 })
+const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_delivery_method,order_issue_status,order_issue_type`, { structure: 2 })
 
 const orderDeliveryDetailStatusColorMapping: Record<string, string> = {
 	73: themeConfigToken.colorWarning,
@@ -332,7 +332,11 @@ const getColumns = (navigate: NavigateFunction) => {
 		{
 			title: '配送信息',
 			width: 150,
-			dataIndex: 'consigneeInfoStr'
+			dataIndex: 'consigneeInfo',
+			render: (val, record) => {
+				return record?.deliveryType == '3' ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+					: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+			}
 		},
 		{
 			width: 150,
