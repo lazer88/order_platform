@@ -101,7 +101,7 @@ export default () => {
 	})
 
 	const getDisables = useMemoizedFn((type?: string) => {
-		setModalData({loading: true})
+		setModalData({ loading: true })
 		if (type === 'prices') {
 			getDisable(modalData.id)
 				.then(res => {
@@ -151,7 +151,7 @@ export default () => {
 	})
 
 	const getEnables = useMemoizedFn((type?: string) => {
-		setModalData({loading: true})
+		setModalData({ loading: true })
 		if (['prices1', 'prices2'].includes(type ?? '')) {
 			getEnable(modalData.id)
 				.then(res => {
@@ -201,7 +201,7 @@ export default () => {
 	})
 
 	const getCancels = useMemoizedFn((type?: string) => {
-		setModalData({loading: true})
+		setModalData({ loading: true })
 		if (type === 'prices') {
 			getCancel(modalData.id)
 				.then(res => {
@@ -251,7 +251,7 @@ export default () => {
 	})
 
 	const getSub = useMemoizedFn(() => {
-		setModalData({loading: true})
+		setModalData({ loading: true })
 		getSubmit(modalData.id)
 			.then(res => {
 				onClose()
@@ -609,26 +609,6 @@ export default () => {
 						modalTitle: key === 'prices' ? '导入审批-价格申请' : '导入审批-延期申请'
 					}}
 				></UploadApproval>
-				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
-					<Button
-						type="primary"
-						onClick={() => {
-							setDisableState({ visible: true })
-						}}
-					>
-						批量禁用商品
-					</Button>
-				)}
-				<UploadApproval
-					importConfig={{
-						type: 'disableOrder',
-						danger: true,
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
-						modalTitle: '批量导入-禁用整单',
-						btnName: '批量禁用整单',
-						fileTitle: '价格申请单'
-					}}
-				></UploadApproval>
 				<UploadApproval
 					importConfig={{
 						type: 'enableOrder',
@@ -644,6 +624,28 @@ export default () => {
 						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices',
 						modalTitle: '批量导入-延期设置',
 						btnName: '批量延期设置',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
+				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
+					<Button
+						type="primary"
+						ghost
+						danger
+						onClick={() => {
+							setDisableState({ visible: true })
+						}}
+					>
+						批量禁用商品
+					</Button>
+				)}
+				<UploadApproval
+					importConfig={{
+						type: 'disableOrder',
+						danger: true,
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
+						modalTitle: '批量导入-禁用整单',
+						btnName: '批量禁用整单',
 						fileTitle: '价格申请单'
 					}}
 				></UploadApproval>
@@ -740,8 +742,8 @@ export default () => {
 					actions: actionsOperate(item.key),
 					dependencies: dependenciesOperate(item.key),
 					scroll: { x: 2500 },
-					onQueryChange:() => {
-						setSelectedRowKey({[item.key] : []})
+					onQueryChange: () => {
+						setSelectedRowKey({ [item.key]: [] })
 					}
 				}
 			})

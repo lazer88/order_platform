@@ -28,6 +28,7 @@ import UploadApproval from './upload-approval'
 import ColumnRender from './column-render'
 import { FilterProps } from '@shared/src/views/price-apply/interface'
 import UsedQtys from '@shared/src/views/price-apply/used-qtys'
+import Style from '../style.module.scss'
 
 export default (props: props) => {
 	const {
@@ -216,7 +217,7 @@ export default (props: props) => {
 				failList: errorList
 			})
 		}
-		setModalData({ visible: false, operateType: '',loading: false })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 
 	const changeValues = useMemoizedFn((name: string, values: string, records: any, other: Record<string, string>) => {
@@ -445,18 +446,20 @@ export default (props: props) => {
 	}
 	return (
 		<>
-			<HeadForm
-				key={detail?.status || 0}
-				schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
-				submit={(e: { [key: string]: string }) => {
-					submit(e)
-				}}
-				reset={() => resetParams()}
-				ref={headFormRef}
-				hasDivider={false}
-				colon={false}
-				widgets={{ UsedQtys }}
-			></HeadForm>
+			<div className={Style['headForm-schema']}>
+				<HeadForm
+					key={detail?.status || 0}
+					schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
+					submit={(e: { [key: string]: string }) => {
+						submit(e)
+					}}
+					reset={() => resetParams()}
+					ref={headFormRef}
+					hasDivider={false}
+					colon={false}
+					widgets={{ UsedQtys }}
+				></HeadForm>
+			</div>
 			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? (
 				<div className="price_dropdown_menu" style={{ display: 'flex', justifyContent: 'space-between' }}>
 					<Space size={16} style={{ marginBottom: '16px' }}>
