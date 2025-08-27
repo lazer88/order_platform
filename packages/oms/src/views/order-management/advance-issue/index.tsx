@@ -171,6 +171,9 @@ const Index: React.FC = () => {
                 onOk={() => {
                     setModal_obj({ open: false })
                 }}
+                onCancel={() => {
+                    setModal_obj({ open: false })
+                }}
                 closable
                 width={560}
                 footer={modal_obj.footer}
