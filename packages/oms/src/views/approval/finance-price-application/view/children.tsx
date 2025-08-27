@@ -289,6 +289,7 @@ export default (props: Partial<PContextProps>) => {
 	})
 
 	const getErr = useMemoizedFn(async (err: any, params?: any) => {
+		setSubmitLoading(false)
 		if (err.response?.data?.popupType == 2 || err.popupType == 2) {
 			if (err.code === 'G2871') {
 				const { type, msg, failedCommodityList = [] } = err.data ?? {}
@@ -307,12 +308,15 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 					if (failedCommodityList?.length) {
-						const commodList = failedCommodityList?.map((i: any) => {
-							if (i.reason === '调整单价不能小于出厂价') {
-								return { name: [i.priceListId, 'adjustPrice'], errors: ['不能小于出厂价'] }
-							}
-						})
-						form?.setFields(commodList)
+						const commodList = failedCommodityList
+							?.filter((i: { reason: string }) => i.reason === '调整单价不能小于出厂价')
+							?.map((i: { priceListId: number }) => ({
+								name: [i.priceListId, 'adjustPrice'],
+								errors: ['不能小于出厂价']
+							})) || [];
+						if (commodList.length > 0) {
+							form?.setFields(commodList)
+						}
 					}
 				}
 				if (type === 2) {
@@ -351,7 +355,6 @@ export default (props: Partial<PContextProps>) => {
 				})
 			}
 		}
-		setSubmitLoading(false)
 	})
 
 	const onSubmitFn = useMemoizedFn((params: object) => {
@@ -438,7 +441,9 @@ export default (props: Partial<PContextProps>) => {
 							onSubmitFn(params)
 						}
 					})
-					.catch(() => {
+					.catch((err) => {
+						console.log(222222, err);
+
 						message.error('请填写价格清单')
 						setSubmitLoading(false)
 					})
