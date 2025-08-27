@@ -8,6 +8,8 @@ import AsyncButton from '@shared/src/components/async-button'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import { useNavigate } from 'react-router-dom'
+import { getBtnJurisdiction } from '@/utils'
+
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 const ISSUETYPE = {
     ADVANCE_ISSUE: 1,
@@ -59,9 +61,9 @@ const Index: React.FC = () => {
                         children: (
                             <Space
                             >
-                                <AsyncButton type='primary' onClick={async () => { await setAdvanceIssue(ISSUETYPE.ADVANCE_ISSUE) }}>设为提前下达正常发货</AsyncButton>
-                                <AsyncButton type='primary' onClick={async () => { await setAdvanceIssue(ISSUETYPE.ADVANCE_ISSUE_NO_SEND) }}>设为提前下达暂不发货</AsyncButton>
-                                {tableSelectedRows?.findIndex(v => v?.issueStatusName == '已下达' && v?.issueTypeName == '提前下达暂不发货') > -1 && <AsyncButton type="primary" onClick={async () => { await changeAdvanceIssue() }} >更改提前下达正常发货</AsyncButton>}
+                                {getBtnJurisdiction('/order-management/advance-issue/issue-normal-send') && <AsyncButton type='primary' onClick={async () => { await setAdvanceIssue(ISSUETYPE.ADVANCE_ISSUE) }}>设为提前下达正常发货</AsyncButton>}
+                                {getBtnJurisdiction('/order-management/advance-issue/issue-stop-send') && <AsyncButton type='primary' onClick={async () => { await setAdvanceIssue(ISSUETYPE.ADVANCE_ISSUE_NO_SEND) }}>设为提前下达暂不发货</AsyncButton>}
+                                {(tableSelectedRows?.findIndex(v => v?.issueStatusName == '已下达' && v?.issueTypeName == '提前下达暂不发货') > -1 && getBtnJurisdiction('/order-management/advance-issue/change-issue-normal')) && <AsyncButton type="primary" onClick={async () => { await changeAdvanceIssue() }} >更改提前下达正常发货</AsyncButton>}
                             </Space>
                         )
                     }
