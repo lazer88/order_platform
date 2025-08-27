@@ -84,7 +84,7 @@ const Index: React.FC<IOperationLogItem> = props => {
     const getDetail = (id: number | string) => {
         getLogDetail(id).then(({ data }) => {
             console.log(data,'dfdfa');
-            const { operationAction, operatorName, operationTime, operationContent, extend } = data
+            const { operationAction, operatorName, operationTime, operationContent, extend, operationAccount } = data
             setModalData({
                 open: true,
                 // 操作动作用作标题
@@ -92,7 +92,7 @@ const Index: React.FC<IOperationLogItem> = props => {
                 dataSource: [
                     {
                         name: '操作人',
-                        value: operatorName
+                        value:  `${operatorName}${operationAccount && `（${operationAccount}）`}`
                     },
                     {
                         name: '操作时间',
