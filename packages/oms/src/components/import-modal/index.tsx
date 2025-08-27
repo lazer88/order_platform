@@ -17,7 +17,8 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
 		textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
 		hasTip = false,
-		columns
+		columns,
+		maxLength = 2000,
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
@@ -129,7 +130,7 @@ const templateDom = (template: TemplateInfo) => {
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
 							说明:
 							<div>1.请按照模板上传对应文件</div>
-							<div>2.每个文件不能超过2000条记录</div>
+							<div>2.每个文件不能超过{maxLength}条记录</div>
 						</div>
 					)}
 				</div>
@@ -145,7 +146,7 @@ const templateDom = (template: TemplateInfo) => {
 		},
 		{
 			title: stepsTitle[1],
-			content: TxtContent(props.downloadFailedFile, file),
+			content: TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName),
 			footer: [
 				<Button
 					key="back"
