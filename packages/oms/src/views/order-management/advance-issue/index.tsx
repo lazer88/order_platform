@@ -1,18 +1,21 @@
 import React, { useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { properties, columns, pagination } from './config'
+import { properties, getColumns, pagination } from './config'
 import { Item } from './interface'
 import { getAdvanceIssuePage, setIssueStatus, updateAdvanceReleaseNormalDelivery } from '@/api/order-management/advance-issue'
 import { Button, message, Space, TableRowSelection } from '@shared/deps/antd'
 import AsyncButton from '@shared/src/components/async-button'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
+import { useNavigate } from 'react-router-dom'
 const ISSUETYPE = {
     ADVANCE_ISSUE: 1,
     ADVANCE_ISSUE_NO_SEND: 2,
 }
 const Index: React.FC = () => {
     const form = useRef<TableRefProps>(null)
+    const navigate = useNavigate()
+
     const [tableSelectedRowKeys, setTableSelectedRowKeys] = useState<React.Key[]>([])
     const [tableSelectedRows, setTableSelectedRows] = useState<Item[]>([])
     const [modal_obj, setModal_obj] = useSetState<ModalState>({
@@ -146,9 +149,9 @@ const Index: React.FC = () => {
         },
     }
     return (
-        <div>
+        <>
             <TableRender
-                rowKey={record => record?.orderDeliveryInfoId}
+                // rowKey={record => record?.orderDeliveryInfoId}
                 actions={actions}
                 rowSelection={rowSelection}
                 ref={form}
@@ -157,7 +160,7 @@ const Index: React.FC = () => {
                     setTableSelectedRowKeys([])
                     setTableSelectedRows([])
                 }}
-                columns={columns}
+                columns={getColumns(navigate)}
                 scroll={{ x: 2500 }}
                 onRequest={onRequest} />
             <ResultModal
@@ -171,7 +174,7 @@ const Index: React.FC = () => {
             >
                 {modal_obj.children}
             </ResultModal>
-        </div>
+        </>
 
     )
 }

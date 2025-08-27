@@ -50,6 +50,7 @@ interface Item {
 	allocatedQty: number
 	signedQty: number
 	orderDeliveryInfoId: number
+	orderInfoId: number
 }
 
 interface ProgressOptions {
