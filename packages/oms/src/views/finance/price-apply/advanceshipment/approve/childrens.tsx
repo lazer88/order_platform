@@ -294,9 +294,7 @@ export default (props: { onUpdateConfig: Function }) => {
 
                 })
             }).finally(() => {
-                setTimeout(() => {
-                    toggle?.()
-                }, 100);
+                toggle?.()
             })
         }
     }, [HistoryStateID])

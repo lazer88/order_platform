@@ -468,6 +468,7 @@ const drawerFormRender = (props: props) => {
                 extensionDate: extensionState?.extensionDate ? dayjs(extensionState?.extensionDate).format('YYYY-MM-DD') : undefined,
             })
             if (extensionState?.processInstanceId) {
+                toggle?.()
                 onAsyncInit?.()
                     .then(res => {
                         if (res?.processInstanceId || extensionState?.processInstanceId) {
@@ -486,11 +487,7 @@ const drawerFormRender = (props: props) => {
                             }).finally(() => setTaskState({ state: res }))
                         }
                     }).finally(() => toggle?.())
-            } else {
-                toggle?.()
             }
-        } else {
-            drawerState.open && toggle?.()
         }
     }, [extensionState?.id])
 
