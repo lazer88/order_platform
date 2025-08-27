@@ -11,7 +11,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import { CheckboxOptionType } from '@shared/deps/antd'
 import { visibleFieldTags } from './const'
-import { isNumber } from '@shared/deps/lodash'
+import { isBoolean, isNumber } from '@shared/deps/lodash'
 
 interface props {
     detailState: { [key: string]: any }
@@ -255,7 +255,7 @@ export default (props: props) => {
                     label: '申请特批',
                     span: detailState?.status === 23 || detailState.specialApproval ? 1 : 2,
                     key: 'specialApproval',
-                    render: (record: { [key: string]: string }) => record.specialApproval ? '是' : '否'
+                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
                 },
                 {
                     label: '特批说明',

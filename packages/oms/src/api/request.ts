@@ -62,6 +62,8 @@ const AUTHTOOL_API = `${PROJECT_A}-tool/admin-api/v1`
 
 const ORDER_API = `${PROJECT_A}-order/order-api/v1/manager`
 
+const ORDER_API_V2 = `${PROJECT_A}-order/admin-api/v1/client`
+
 const ORDER_ADMIN_API = `${PROJECT_A}-order/admin-api/v1/manager`
 
 const STOCK_API = `${PROJECT_B}-stock/admin-api/v1`
@@ -146,6 +148,7 @@ export {
 	CLIENT_TOOL_API,
 	ORDER_REPORT_API,
 	ORDER_REPORT_ADMIN_API,
+	ORDER_API_V2,
 	upload,
 	getAddress,
 	getCustomerInfo,

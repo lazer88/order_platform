@@ -657,6 +657,11 @@ export default function children(props: Partial<PContextProps>) {
 								<>
 									<FormRender
 										ref={ortherForm}
+										initialValues={{
+											requestValidityPeriod: 3,
+											quoteIncludesTax: 13,
+											additionalNotes: '1、设备使用地西藏、新疆在本报价基础上涨15%，青海、海南在本报价基础上涨10%；\u000A2、机组报价含运费（运输车辆由发运方选定，若由于现场条件限制或其他原因导致指定车辆类型，由此产生的差价需购买方承担）；\u000A3、本次初步报价单货期信息有误差，货期受多方因素制约，为避免误导，本次报价货期不可用，我司一旦收到正式询价订单确认数量、项目地址、偏远地区等信息，我们将立即启动货期核算流程，以最快速度为您反馈准确时间。'
+										}}
 										schema={productFormConfig(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO])}
 									></FormRender>
 								</>

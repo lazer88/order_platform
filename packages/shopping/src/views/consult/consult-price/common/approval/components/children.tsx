@@ -262,7 +262,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return new Promise<void>(resolve => {
             typeApis.applyApprovalPricing({
                 id: state?.businessKey,
-                processInstanceIdList: [processInstanceId]
+                processInstance: processInstanceId
             }).then(res => {
                 if (res.data.resultFlag) {
                     message.success('申请核价成功')
@@ -303,6 +303,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     }
                 }
             }).finally(() => {
+                getConsultInfo(state?.businessKey)
                 resolve()
             })
         });

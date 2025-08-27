@@ -157,10 +157,21 @@ const getSchema = (treeData: any, isErlei?: boolean) => {
 				placeholder: '请输入项目名称',
 				max: 255
 			},
+			selectionNumLike: {
+				type: 'string',
+				title: '选型单号',
+				placeholder: '请输入选型单号',
+				widget: 'input',
+				hidden: !isErlei,
+				max: 32,
+				props: {
+					allowClear: true
+				}
+			},
 			searchBtn: {
 				type: 'html',
 				widget: 'searchBtnPage',
-				span: isErlei ? 6 : 24,
+				span: isErlei ? 24 : 24,
 				fieldCol: 24
 			}
 		}
@@ -217,7 +228,7 @@ export const getConsultPermission = (prefix: string) => {
 		// 指派他人接单
 		ASSGIN: `${prefix_path}/assgin`,
 		// 驳回
-		REJECT:`${prefix_path}/reject`,
+		REJECT: `${prefix_path}/reject`,
 	}
 	return CONSULT_ORDER_PERMISSION
 }
@@ -240,7 +251,8 @@ export const getConsultPermission = (prefix: string) => {
 
 const getPageColumns = ({
 	handleMap,
-	user
+	user,
+	isErlei
 }: {
 	handleMap: Record<
 		string,
@@ -251,6 +263,7 @@ const getPageColumns = ({
 		}
 	>
 	user: User
+	isErlei?: boolean
 }) => {
 	const columns: ColumnsType<Columns> = [
 		{
@@ -355,7 +368,19 @@ const getPageColumns = ({
 				)
 			}
 		},
-
+		...(isErlei
+			? [
+				{
+					title: '选型单号',
+					width: 150,
+					dataIndex: 'selectionNum',
+					render: (v: any) => {
+						const text = v ?? '--'
+						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+					}
+				}
+			]
+			: []),
 		{
 			title: '咨询类型',
 			width: 150,

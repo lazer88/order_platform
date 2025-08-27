@@ -172,7 +172,7 @@ const BasicPrice: React.FC<Props> = props => {
 			</div>
 			<TitleBar label="客户范围" />
 			<div style={{ marginBottom: 16 }}>
-				<span style={{ color: '#9D9D9D' }}>适用客户：</span>
+				<span style={{ color: '#9D9D9D', fontWeight: 600 }}>适用客户：</span>
 				<span>{dict.commodity_price_customer_scope_config[2]}</span>
 			</div>
 			<HeaderForm
@@ -209,6 +209,7 @@ const BasicPrice: React.FC<Props> = props => {
 						submit={(e: IHeaderState) => submit(e)}
 						reset={reset}
 						ref={commodityRef}
+						colon={false}
 					/>
 				)}
 				<Table
