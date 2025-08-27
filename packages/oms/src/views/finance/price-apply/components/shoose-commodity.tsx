@@ -460,7 +460,7 @@ export default (props: props) => {
 					widgets={{ UsedQtys }}
 				></HeadForm>
 			</div>
-			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? (
+			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) && rowSelect?.length > 0 ? (
 				<div className="price_dropdown_menu" style={{ display: 'flex', justifyContent: 'space-between' }}>
 					<Space size={16} style={{ marginBottom: '16px' }}>
 						{['approve'].includes(state?.type) &&

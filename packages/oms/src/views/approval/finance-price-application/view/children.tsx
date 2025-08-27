@@ -195,12 +195,11 @@ export default (props: Partial<PContextProps>) => {
 		return list
 	})
 	const info = useMemoizedFn(async () => {
+		toggle?.()
 		// 简要信息
 		let isNoPermission = false // 数据权限
-		let summaryData: any = {}
 		HisPriceId > 0 && await getApprovalSummary(Number(HisPriceId)).then(async (res) => {
 			// 详细信息			
-			summaryData = res.data
 			await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
 				setDetailState({
 					...data,
@@ -238,6 +237,7 @@ export default (props: Partial<PContextProps>) => {
 			}
 		})
 		if (isNoPermission) {
+			toggle?.()
 			return
 		}
 		// 价格清单
@@ -498,7 +498,6 @@ export default (props: Partial<PContextProps>) => {
 						setChangeRow({ todoTask: true })
 					}, 200)
 				})
-				.finally(toggle)
 		}
 	}, [processInstanceId])
 
