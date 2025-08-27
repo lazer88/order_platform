@@ -63,7 +63,9 @@ const logSchema = (key: string) => {
                         ...item,
                         label: item?.label?.replace(`${filterString}-`, '')
                     }
-                }) ?? []
+                }) ?? [],
+                optionFilterProp: 'label',
+                allowClear: true,
             }
         },
         operatorNameAllLike: {
@@ -79,7 +81,9 @@ const logSchema = (key: string) => {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: company ?? []
+                options: company ?? [],
+                optionFilterProp: 'label',
+                allowClear: true,
             }
 
             // type: 'array',
@@ -113,7 +117,9 @@ const logSchema = (key: string) => {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: key === '1' ? dict?.map?.tool_operation_log_order_client_action : dict?.map?.tool_operation_log_order_management_action
+                options: key === '1' ? dict?.map?.tool_operation_log_order_client_action : dict?.map?.tool_operation_log_order_management_action,
+                optionFilterProp: 'label',
+                allowClear: true,
             }
         },
         operationTime: {
