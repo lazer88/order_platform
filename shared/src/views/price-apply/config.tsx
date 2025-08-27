@@ -65,6 +65,7 @@ export const priceListFormHead = (type?: number) => {
 			max: 100,
 			widget: 'input',
 			placeholder: '请输入商品型号',
+			className: 'HeadForm-schema-item',
 			props: {
 				allowClear: true
 			}
@@ -75,6 +76,7 @@ export const priceListFormHead = (type?: number) => {
 			max: 100,
 			widget: 'input',
 			placeholder: '请输入商品编码',
+			className: 'HeadForm-schema-item',
 			props: {
 				allowClear: true
 			}
@@ -86,6 +88,7 @@ export const priceListFormHead = (type?: number) => {
 			widget: 'input',
 			hidden: type !== 1,
 			placeholder: '请输入订单号',
+			className: 'HeadForm-schema-item',
 			props: {
 				allowClear: true
 			}
@@ -93,6 +96,7 @@ export const priceListFormHead = (type?: number) => {
 		usedQtys: {
 			type: 'string',
 			title: '可用数量',
+			className: 'HeadForm-schema-item',
 			// hidden: type !== 2,
 			hidden: true, // 0820 暂时屏蔽
 			widget: 'UsedQtys',
