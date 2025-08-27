@@ -3,7 +3,7 @@ import { CN_BOOLEAN } from '@/const'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Item } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavigateFunction, useNavigate } from 'react-router-dom'
 import { useSetState } from '@shared/deps/ahooks'
 import { TableContext } from '@/components/table-render'
 import { setApplicationCancel } from '@/api/order-management/less-than-truckload'
@@ -11,7 +11,7 @@ import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import dayjs from '@shared/deps/dayjs'
 import React, { useContext } from '@shared/deps/react'
-import { DictHandler, getProgressKeyOfConfig } from '@/utils'
+import { DictHandler, getBtnJurisdiction, getProgressKeyOfConfig } from '@/utils'
 // import { STATUS_TYPE_MAP } from '../redelivery-application/config'
 // import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
@@ -162,7 +162,7 @@ const properties: SchemaBase['properties'] = {
 			allowEmpty: [false, false]
 		}
 	},
-	customerName: {
+	customerNameLike: {
 		type: 'string', ///
 		title: '客户名称',
 		placeholder: '请输入客户名称',
@@ -194,248 +194,269 @@ const properties: SchemaBase['properties'] = {
 
 const pagination = { page: 1, size: 10 }
 
+const getColumns = (navigate: NavigateFunction) => {
+	const columns: ColumnsType<Item> = [
+		{
+			fixed: 'left',
+			width: 60,
+			title: '序号',
+			dataIndex: 'index',
+			render: (value, record, index) => {
+				return index + 1
+			}
+		},
+		{
+			fixed: 'left',
+			width: 210,
+			title: '发货单号',
+			dataIndex: 'orderDeliveryInfoCode',
+			render: (value, record) => {
+				return (
+					<Template open={value} fillers={'--'}>
+						<Typography.Link copyable onClick={() => {
+							if (getBtnJurisdiction('/order-management/delivery/look')) {
+								navigate('/admin/order-management/delivery/look', {
+									state: { id: record?.orderDeliveryInfoId, path: '/order-management/delivery' }
+								})
+							}
+						}}>{value}</Typography.Link>
+					</Template>
+				)
+			}
+		},
+		{
+			width: 170,
+			fixed: 'left',
+			title: '订单号',
+			dataIndex: 'orderInfoCode',
+			render: (value, record) => {
+				return (
+					<Template open={value} fillers={'--'}>
+						<Typography.Link copyable onClick={() => {
+							if (getBtnJurisdiction('/order-management/order/detail')) {
+								navigate('/admin/order-management/order/detail', {
+									state: { businessKey: record?.orderInfoId, status: 2 }
+								})
+							}
+						}}>{value}</Typography.Link>
+					</Template>
+				)
+			}
+		},
+		{
+			title: '发货计划明细行号',
+			width: 150,
+			dataIndex: 'code',
+			render: (value: string) => {
+				// const content = value?.map((item, index) => {
+				// 	return <div key={index}>{item}</div>
+				// })
+				return (
+					<Template open={!!value} fillers={'--'}>
+						{value}
+					</Template>
+				)
+			}
+		},
+		{
+			width: 140,
+			title: 'OMS订单行号',
+			dataIndex: 'omsOrderItemCode',
+			render: (value: string) => {
+				// const content = value?.map((item, index) => {
+				// 	return <div key={index}>{item}</div>
+				// })
+				return (
+					<Template open={!!value} fillers={'--'}>
+						{value}
+					</Template>
+				)
+			}
+		},
+		{
+			width: 120,
+			title: '发货计划明细行状态',
+			dataIndex: 'deliveryPlanItemStatus',
+			render: value => {
+				return (
+					<span style={{ fontWeight: 'bold', color: orderDeliveryDetailStatusColorMapping[value] }}>
+						{dict.order_delivery_plan_item_status?.[value]}
+					</span>
+				)
+			}
+		},
+		{
+			width: 120,
+			title: '开单状态',
+			dataIndex: 'billingStatusName',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			width: 120,
+			title: '下达状态',
+			dataIndex: 'issueStatusName',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			width: 180,
+			title: '申请下达时间',
+			dataIndex: 'issueTime',
+			sorter: true,
+			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		},
+		{
+			width: 120,
+			title: '提前下达类型',
+			dataIndex: 'issueTypeName',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			width: 120,
+			title: '配送类型',
+			dataIndex: 'deliveryType',
+			render: val => {
+				return dict?.order_delivery_type?.[val]
+			}
+		},
+		{
+			width: 120,
+			title: '型号',
+			dataIndex: 'commodityModel',
+		},
+		{
+			title: '配送信息',
+			width: 150,
+			dataIndex: 'consigneeInfoStr'
+		},
+		{
+			width: 150,
+			title: '成品码',
+			dataIndex: 'commodityCode',
+			render: value => value ? value : '--'
+		},
+		{
+			width: 150,
+			title: '批次号',
+			dataIndex: 'deliveryBatchNum',
+			render: value => value ? value : '--'
+		},
+		{
+			title: '客户名称',
+			dataIndex: 'customerName',
+			width: 150
+		},
+		{
+			title: '所属公司',
+			width: 140,
+			dataIndex: 'rootOrgName',
+			render: (value, record) => {
+				return value ? value : '--'
+			}
+		},
+		{
+			title: '发货仓库',
+			width: 140,
+			dataIndex: 'warehouseCode',
+			render: value => {
+				return dict.order_warehouse_info?.[value] ?? '--'
+			}
+		},
+		{
+			title: '下单时间',
+			dataIndex: 'createdTime',
+			width: 140,
+			sorter: true,
+			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		},
+		{
+			title: '下单数量',
+			width: 100,
+			align: 'right',
+			dataIndex: 'commodityTotalQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			width: 130,
+			title: '申请发货数量',
+			align: 'right',
+			dataIndex: 'applyDeliveryQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			width: 130,
+			title: '申请发货时间',
+			dataIndex: 'planItemCreatedTime',
+			sorter: true,
+			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		},
+		{
+			width: 130,
+			title: '实际发货数量',
+			align: 'right',
+			dataIndex: 'shippedQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
+			width: 140,
+			title: '实际发货时间',
+			dataIndex: 'deliveryTime',
+			sorter: true,
+			render: (value: any) => (
+				<>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+			)
+		},
+		{
+			width: 180,
+			title: '销售单号',
+			dataIndex: 'saleCode',
+			render: (text) => (text ? text : '/')
+		},
+		{
+			width: 130,
+			align: 'right',
+			title: 'ERP未发数量',
+			dataIndex: 'erpUnshippedQty',
+			render: value => {
+				return value ? value : '--'
+			}
+		},
+		{
+			width: 130,
+			align: 'right',
+			title: 'ERP下达数量',
+			dataIndex: 'erpAdvanceQty',
+			render: value => {
+				return value ? value : '--'
+			}
+		},
+		{
+			align: 'right',
+			title: '已申请但未发数量',
+			width: 150,
+			dataIndex: 'applyNoShippedQty'
+		},
+		{
+			align: 'right',
+			title: '已排车数量',
+			width: 110,
+			dataIndex: 'allocatedQty'
+		},
+		{
+			align: 'right',
+			title: '已签收数量',
+			width: 110,
+			dataIndex: 'signedQty'
+		}
+	]
+	return columns
+}
 
-const columns: ColumnsType<Item> = [
-	{
-		fixed: 'left',
-		width: 60,
-		title: '序号',
-		dataIndex: 'index',
-		render: (value, record, index) => {
-			return index + 1
-		}
-	},
-	{
-		fixed: 'left',
-		width: 210,
-		title: '发货单号',
-		dataIndex: 'orderDeliveryInfoCode',
-		render: value => {
-			return (
-				<Template open={value} fillers={'--'}>
-					<Typography.Link copyable>{value}</Typography.Link>
-				</Template>
-			)
-		}
-	},
-	{
-		width: 170,
-		fixed: 'left',
-		title: '订单号',
-		dataIndex: 'orderInfoCode',
-		render: value => {
-			return (
-				<Template open={value} fillers={'--'}>
-					<Typography.Link copyable>{value}</Typography.Link>
-				</Template>
-			)
-		}
-	},
-	{
-		title: '发货计划明细行号',
-		dataIndex: 'code',
-		render: (value: string) => {
-			// const content = value?.map((item, index) => {
-			// 	return <div key={index}>{item}</div>
-			// })
-			return (
-				<Template open={!!value} fillers={'--'}>
-					{value}
-				</Template>
-			)
-		}
-	},
-	{
-		title: 'OMS订单行号',
-		dataIndex: 'omsOrderItemCode',
-		render: (value: string) => {
-			// const content = value?.map((item, index) => {
-			// 	return <div key={index}>{item}</div>
-			// })
-			return (
-				<Template open={!!value} fillers={'--'}>
-					{value}
-				</Template>
-			)
-		}
-	},
-	{
-		width: 120,
-		title: '发货计划明细行状态',
-		dataIndex: 'deliveryPlanItemStatus',
-		render: value => {
-			return (
-				<span style={{ fontWeight: 'bold', color: orderDeliveryDetailStatusColorMapping[value] }}>
-					{dict.order_delivery_plan_item_status?.[value]}
-				</span>
-			)
-		}
-	},
-	{
-		width: 120,
-		title: '开单状态',
-		dataIndex: 'billingStatusName',
-		render: value => {
-			return value || '--'
-		}
-	},
-	{
-		width: 120,
-		title: '下达状态',
-		dataIndex: 'issueStatusName',
-		render: value => {
-			return value || '--'
-		}
-	},
-	{
-		width: 180,
-		title: '申请下达时间',
-		dataIndex: 'issueTime',
-		sorter: true,
-		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
-	},
-	{
-		width: 120,
-		title: '提前下达类型',
-		dataIndex: 'issueTypeName',
-		render: value => {
-			return value || '--'
-		}
-	},
-	{
-		width: 120,
-		title: '配送类型',
-		dataIndex: 'deliveryType',
-		render: val => {
-			return dict?.order_delivery_type?.[val]
-		}
-	},
-	{
-		width: 120,
-		title: '型号',
-		dataIndex: 'commodityModel',
-	},
-	{
-		title: '配送信息',
-		dataIndex: 'consigneeInfoStr'
-	},
-	{
-		width: 150,
-		title: '成品码',
-		dataIndex: 'commodityCode',
-		render: value => value ? value : '--'
-	},
-	{
-		width: 150,
-		title: '批次号',
-		dataIndex: 'deliveryBatchNum',
-		render: value => value ? value : '--'
-	},
-	{
-		title: '客户名称',
-		dataIndex: 'customerName',
-		width: 150
-	},
-	{
-		title: '所属公司',
-		dataIndex: 'rootOrgName',
-		render: (value, record) => {
-			return value ? value : '--'
-		}
-	},
-	{
-		title: '发货仓库',
-		dataIndex: 'warehouseCode',
-		render: value => {
-			return dict.order_warehouse_info?.[value] ?? '--'
-		}
-	},
-	{
-		title: '下单时间',
-		dataIndex: 'createdTime',
-		width: 140,
-		sorter: true,
-		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
-	},
-	{
-		title: '下单数量',
-		width: 100,
-		align: 'right',
-		dataIndex: 'commodityTotalQty',
-		render: (text: number, record: any) => <>{text ? text : 0}</>
-	},
-	{
-		width: 130,
-		title: '申请发货数量',
-		align: 'right',
-		dataIndex: 'applyDeliveryQty',
-		render: (text: number, record: any) => <>{text ? text : 0}</>
-	},
-	{
-		width: 130,
-		title: '申请发货时间',
-		dataIndex: 'planItemCreatedTime',
-		sorter: true,
-		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
-	},
-	{
-		width: 130,
-		title: '实际发货数量',
-		align: 'right',
-		dataIndex: 'shippedQty',
-		render: (text: number, record: any) => <>{text ? text : 0}</>
-	},
-	{
-		width: 140,
-		title: '实际发货时间',
-		dataIndex: 'deliveryTime',
-		sorter: true,
-		render: (value: any) => (
-			<>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-		)
-	},
-	{
-		width: 180,
-		title: '销售单号',
-		dataIndex: 'saleCode',
-		render: (text) => (text ? text : '/')
-	},
-	{
-		width: 130,
-		align: 'right',
-		title: 'ERP未发数量',
-		dataIndex: 'erpUnshippedQty',
-		render: value => {
-			return value ? value : '--'
-		}
-	},
-	{
-		width: 130,
-		align: 'right',
-		title: 'ERP下达数量',
-		dataIndex: 'erpAdvanceQty',
-		render: value => {
-			return value ? value : '--'
-		}
-	},
-	{
-		align: 'right',
-		title: '已申请但未发数量',
-		width: 150,
-		dataIndex: 'applyNoShippedQty'
-	},
-	{
-		align: 'right',
-		title: '已排车数量',
-		width: 110,
-		dataIndex: 'allocatedQty'
-	},
-	{
-		align: 'right',
-		title: '已签收数量',
-		width: 110,
-		dataIndex: 'signedQty'
-	}
-]
 
-export { dict, properties, pagination, columns }
+
+export { dict, properties, pagination, getColumns }
