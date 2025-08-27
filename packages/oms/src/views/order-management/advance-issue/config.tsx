@@ -15,6 +15,7 @@ import { DictHandler, getBtnJurisdiction, getProgressKeyOfConfig } from '@/utils
 // import { STATUS_TYPE_MAP } from '../redelivery-application/config'
 // import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
+import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 
 const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_delivery_method,order_issue_status,order_issue_type`, { structure: 2 })
 
@@ -30,7 +31,19 @@ const orderDeliveryDetailStatusColorMapping: Record<string, string> = {
 	137: themeConfigToken.colorSuccess,
 	142: themeConfigToken.colorPrimary
 }
+const rootOrgTreeHandler = () => {
+	return new Promise(resolve => {
+		getTreesFromUsageScenario({ rangeType: 1 })
+			.then(({ data }) => {
+				resolve(data)
+			})
+			.catch(() => {
+				resolve([])
+			})
+	})
+}
 
+const rootOrgTree = await rootOrgTreeHandler()
 const properties: SchemaBase['properties'] = {
 	orderCodeLike: {
 		type: 'string',
@@ -85,7 +98,7 @@ const properties: SchemaBase['properties'] = {
 	commodityCodeLike: {
 		type: 'string',
 		title: '成品码',
-		placeholder: '请输入型号',
+		placeholder: '请输入成品码',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
@@ -187,7 +200,7 @@ const properties: SchemaBase['properties'] = {
 			},
 			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
-			treeData: []
+			treeData: rootOrgTree ?? []
 		}
 	},
 }
