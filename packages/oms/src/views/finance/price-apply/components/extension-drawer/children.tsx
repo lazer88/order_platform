@@ -457,6 +457,7 @@ const drawerFormRender = (props: props) => {
         let infos: any = {}
         let lists: any = []
         if (drawerState?.processInstanceId) {
+            toggle?.()
             await getUserTaskState({ processInstanceId: drawerState?.processInstanceId })
                 .then(({ data }) => {
                     const [info] = data ?? []
@@ -500,11 +501,7 @@ const drawerFormRender = (props: props) => {
             })
             if (drawerState?.processInstanceId) {
                 onAsyncInit()
-            } else {
-                toggle?.()
             }
-        } else {
-            drawerState.open && toggle?.()
         }
     }, [extensionState?.id, drawerState?.processInstanceId])
 
