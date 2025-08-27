@@ -66,10 +66,12 @@ export const getCoefficientColumns = (
 	const columns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (value: string, record: ICoefficientTableData, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
+			width: 100,
 			render: (value: string, record: ICoefficientTableData) => (
 				<Typography.Link
 					onClick={() =>
@@ -96,6 +98,7 @@ export const getCoefficientColumns = (
 		{
 			title: '价格系数',
 			dataIndex: 'coefficient',
+			width: 100,
 			render: (value: string) => <>{Number(value).toFixed(2)}</>
 		}
 	]
