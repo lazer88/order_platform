@@ -24,9 +24,10 @@ import { FormInstance } from '@/components/form-render'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableConfig from '@/components/table-config'
+import ReferDetail from './refer-detail'
 
 const dict = await getDictInfo(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
 	undefined,
 	undefined,
 	true
@@ -56,6 +57,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		tableColumns: [],
 		single: true
     })
+    const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
@@ -257,7 +259,25 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                fn(params)
+                if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
+                    modal.open({
+                        title: '审批确认',
+                        onCancel: () => { modal.close()},
+                        description: '审批价格咨询',
+                        content: <div>以下生产用编码已报废，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        type: 'table',
+                        tableContent:
+                            <Table
+                                columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
+                                dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
+                                pagination={false}
+                        ></Table>,
+                        footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                    })
+                } else {
+			        fn(params)
+                }
             })
         }
     }
@@ -310,7 +330,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					type: i.type,
 					commodityCode: i.commodityCode,
 					commodityProductionCode: i.productionCode,
-					modelOrName:i.skuName,
+                    modelOrName: i.skuName,
+                    signalCode: i.signalCode,
+                    warningMsg: i.warningMsg,
 					unit: i.unit,
 					qty: i.qty
 				}
@@ -371,7 +393,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return new Promise<void>(resolve => {
             typeApis.applyApprovalPricing({
                 id: state?.businessKey,
-                processInstanceIdList: [processInstanceId]
+                processInstance: processInstanceId
             }).then(res => {
                 if (res.data.resultFlag) {
                     message.success('申请核价成功')
@@ -412,11 +434,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     } 
                 }
             }).finally(() => {
+                getConsultInfo(state?.businessKey)
                 resolve()
             })
         });
       };
-
+      const showReferModal = (type: number, code: number, process: string) => {
+          setReferData({open: true, type, id: code, process})
+    }
 	return (
 		<>
 			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
@@ -492,11 +517,13 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                             tabName == 'device'?data?.commodityList[0].hasPricingFlag &&
 												data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                             applyPrice: handleApplyPrice,
-                                            tabName
+                                            showReferModal,
+                                            tabName,
+                                            form
 										})
 									}
 									dataSource={data?.commodityList}
-									scroll={{ x:2500}}
+									scroll={{ x: 2800}}
 									pagination={false}
 									rowKey="id"
 									expandable={{
@@ -564,6 +591,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
             </div>
             {ModalDOM}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
-		</>
+            {referData.open &&
+                <ReferDetail
+                open={referData.open}
+                id={referData.id}
+                type={referData.type}
+                process={referData.process || ''}
+                onClose={() => setReferData({open: false})}
+
+            />}
+        </>
 	)
 }

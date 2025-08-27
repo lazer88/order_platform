@@ -36,9 +36,9 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [state.view])
 
 	const schema = useMemo(() => {
-		const { status } = History ?? {}
+		const { action } = History ?? {}
 		const { visibleFieldTags, uneditableFieldTags } = state
-		return schemaFactory({ status, taskName, suffix, visibleFieldTags, uneditableFieldTags })
+		return schemaFactory({ action, taskName, suffix, visibleFieldTags, uneditableFieldTags })
 	}, [state.view, taskName, state.visibleFieldTags])
 
 	const getParamPermission = useCallback(async (taskInfo: Partial<TaskInfo> = {}) => {
@@ -52,9 +52,9 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [])
 
 	const getCurrentFormData = useCallback(async () => {
-		const { id, status, businessKey } = History ?? {}
+		const { id, action, businessKey } = History ?? {}
 		try {
-			const data = await getRedeliveryApplicationInfoValues(businessKey ?? id, status)
+			const data = await getRedeliveryApplicationInfoValues(businessKey ?? id, action)
 			const { applyCode, createdName, rootOrgName, ...result } = data
 			const values = {
 				applyCode,

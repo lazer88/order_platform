@@ -143,24 +143,24 @@ export const getTabColumns = ({
 			title: '商品编码',
 			width: 140,
 			dataIndex: 'commodityCode',
-			render: (text, record, index) => {
-				return (
-					<Form.Item
-						name={[index, 'commodityCode']}
-						rules={[
-							{
-								validator: async (rule, value, callback) => {
-									if (!value && record.isDeliveryOnOrder) {
-										throw new Error('没有商品编码，不能发货')
-									}
-								}
-							}
-						]}
-					>
-						{text ? text : '--'}
-					</Form.Item>
-				)
-			}
+			// render: (text, record, index) => {
+			// 	return (
+			// 		<Form.Item
+			// 			name={[index, 'commodityCode']}
+			// 			rules={[
+			// 				{
+			// 					validator: async (rule, value, callback) => {
+			// 						if (!value && record.isDeliveryOnOrder) {
+			// 							throw new Error('没有商品编码，不能发货')
+			// 						}
+			// 					}
+			// 				}
+			// 			]}
+			// 		>
+			// 			{text ? text : '--'}
+			// 		</Form.Item>
+			// 	)
+			// }
 		},
 		{
 			title: '规格',
@@ -373,7 +373,6 @@ export const getTabColumns = ({
 			render: (value, record, index) => {
 				// const { commodityPrice, priceApplicationNature } = props?.value ?? {}
 				// const { goodsList } = addons.getValues()
-				console.log('价格类型', record);
 				return (
 					<PriceTypeSelect
 						record={record}
@@ -384,9 +383,6 @@ export const getTabColumns = ({
 						addons={addons}
 						onChange={updateForm}
 					></PriceTypeSelect>
-					// <Form.Item name={['commodityList', index]}>
-					// 	<PriceTypeShow></PriceTypeShow>
-					// </Form.Item>
 				)
 			}
 		},

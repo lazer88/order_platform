@@ -10,6 +10,7 @@ import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
 import type { CheckboxOptionType } from '@shared/deps/antd'
+import { isBoolean, isNumber } from '@shared/deps/lodash'
 
 interface props {
     detailState: { [key: string]: any }
@@ -134,7 +135,7 @@ export default (props: props) => {
             list: [
                 {
                     label: <><span className={modules.span}></span>价格有效期(天)</>,
-                    span: (todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? 1 : 3,
+                    span: (state?.type === 'approve' && detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')) ? 1 : 3,
                     key: 'periodOfValidity',
                     hidden: ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? false : state?.type !== 'approve' ? true : !todoTask?.visibleFieldTags?.includes('validityDuration'),
                     getTitColor: (todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
@@ -173,7 +174,7 @@ export default (props: props) => {
                     label: <><span className={modules.span}></span>公司特批</>,
                     span: (todoTask?.visibleFieldTags?.includes('validityDuration') && todoTask?.taskId) ? 2 : 3,
                     key: 'isCompanySpecialApproval',
-                    hidden: !(todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
+                    hidden: !(state?.type === 'approve' && detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')),
                     getTitColor: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
                     noColon: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
                     render: () => <div>
@@ -192,7 +193,7 @@ export default (props: props) => {
                                 {changeInput.isCompanySpecialApproval.status == 'error' &&
                                     <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择是否公司特批</div>
                                 }
-                            </> : Number(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
+                            </> : isNumber(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
                         }
                     </div>
                 },
@@ -258,7 +259,7 @@ export default (props: props) => {
                     key: 'specialApproval',
                     // hidden: detailState?.status !== 23,
                     span: detailState?.status === 23 || detailState.specialApproval ? 1 : 2,
-                    render: (record: { [key: string]: string }) => record.specialApproval ? '是' : '否'
+                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
                 },
                 {
                     label: '特批说明',
@@ -460,7 +461,7 @@ export default (props: props) => {
                     key: 'specialApproval',
                     span: detailState.specialApproval ? 1 : 2,
                     // hidden: detailState?.status !== 23,
-                    render: (record: { [key: string]: string }) => record.specialApproval ? '是' : '否'
+                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
                 },
                 {
                     label: '特批说明',

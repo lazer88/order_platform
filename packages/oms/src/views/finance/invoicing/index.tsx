@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { Button, Dropdown, message, Typography } from '@shared/deps/antd'
+import { Form, Button, Dropdown, message, Space, Typography, Checkbox } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -27,7 +27,7 @@ const Index: React.FC = () => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
 				const formData = form.current?.getParams()
-				const { invoiceDate, ...values } = formData ?? {}
+				const { invoiceDate, isMyApproval, ...values } = formData ?? {}
 				const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
 				const params = _.assign(values, {
 					exportType,
@@ -74,12 +74,17 @@ const Index: React.FC = () => {
 				menu={{
 					items: [
 						{
-							label: '已选择',
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
+							onClick: () => onStart(EXPORT_TYPE.APPROVAL),
+							key: 0
+						},
+						{
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							disabled: (state.selectedRowKeys?.length ?? 0) === 0,
 							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
 							key: 1
 						},
-						{ label: '全部', onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
 					]
 				}}
 			>
@@ -103,9 +108,14 @@ const Index: React.FC = () => {
 
 	const dependencies = useMemo(() => {
 		return (
-			<Template open={!!state.selectedRowKeys?.length}>
-				已选择 <Typography.Link>{state.selectedRowKeys?.length} </Typography.Link>项
-			</Template>
+			<Space>
+				<Template open={!!state.selectedRowKeys?.length}>
+					已选择 <Typography.Link>{state.selectedRowKeys?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看{EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL]}</Checkbox>
+				</Form.Item>
+			</Space>
 		)
 	}, [state.selectedRowKeys])
 

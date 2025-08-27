@@ -1,6 +1,7 @@
 import { Item, todoTaskType } from '../../../../packages/oms/src/views/finance/price-apply/components/interface'
 import dayjs from "dayjs"
 import { FilterProps } from './interface'
+import { isNumber } from '@shared/deps/lodash'
 
 // 导出价格清单列表
 export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {
@@ -92,7 +93,8 @@ export const priceListFormHead = (type?: number) => {
 		usedQtys: {
 			type: 'string',
 			title: '可用数量',
-			hidden: type !== 2,
+			// hidden: type !== 2,
+			hidden: true, // 0820 暂时屏蔽
 			widget: 'UsedQtys',
 		},
 
@@ -101,9 +103,9 @@ export const priceListFormHead = (type?: number) => {
 
 const checkCondition = (i: { approvedQuantity: number, applicationQuantity: number, usedQty: number }, operator: number, target: number, nature: number) => {
 	const value = nature === 1
-		? i.approvedQuantity - i.usedQty
+		? Number(i.approvedQuantity) - Number(i.usedQty)
 		: nature === 2
-			? i.applicationQuantity - i.usedQty
+			? Number(i.applicationQuantity) - Number(i.usedQty)
 			: 0
 	switch (operator) {
 		case 1: return value > target;
@@ -116,17 +118,17 @@ const checkCondition = (i: { approvedQuantity: number, applicationQuantity: numb
 // 价格清单-自定义筛序
 export const getSubmitFilter = (props: FilterProps) => {
 	const { item, params, nature = 1 } = props
-	return new Promise<{showQuery: boolean, rowList: FilterProps['item']}>(resolve => {
+	return new Promise<{ showQuery: boolean, rowList: FilterProps['item'] }>(resolve => {
 		const list = item?.filter(
 			i =>
 				(params.model ? i.commodityModel.toLowerCase().includes(params.model.toLowerCase()) : true) &&
 				(params.code ? i.commodityCode.includes(params.code) : true) &&
-				(params.rule && params.num ? checkCondition(i, +params.rule, +params.num, nature) : true)
+				(params.rule && isNumber(params.num) ? checkCondition(i, +params.rule, +params.num, nature) : true)
 		)
 		if (!params.code && !params.model && !params.rule && !params.num) {
 			resolve({ showQuery: false, rowList: [] })
 		} else {
-			resolve({ showQuery: true, rowList: list,})
+			resolve({ showQuery: true, rowList: list, })
 		}
 	})
 }

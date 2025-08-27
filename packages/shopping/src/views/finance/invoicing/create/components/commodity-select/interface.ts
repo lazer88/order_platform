@@ -41,6 +41,8 @@ interface Columns {
 	priceCode?: string
 	releaseQty: number
 	commodityQty: number
+	category: number
+	invoiceCategory: number
 }
 
 export type { FCP, State, Columns }

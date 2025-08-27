@@ -181,11 +181,11 @@ export const consultColumns = () => {
 		}
 	]
 }
-export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
+export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled?: boolean) => {
 	return {
 		type: 'object',
 		column: 1,
-		labelWidth: 150,
+		labelWidth: 140,
 		displayType: 'row',
 		properties: {
 			replyContent: {
@@ -193,15 +193,15 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 				type: 'string',
 				widget: 'textArea',
 				max: 500,
-				disabled: permissionKey.uneditableFieldTags.includes('replyContent'),
+				disabled: permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('replyContent'),
-				required: permissionKey.uneditableFieldTags.includes('replyContent') ? false : true,
+				required: (permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled) ? false : true,
 			},
 			file: {
 				type: 'string',
 				title: '上传附件',
 				widget: 'inlineUpload',
-				disabled: permissionKey.uneditableFieldTags.includes('file'),
+				disabled: permissionKey.uneditableFieldTags.includes('file') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('file'),
 				props: {
 					isTiled: true,
@@ -210,16 +210,16 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 					maxNum: 10,
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
-					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg',
+					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.ahus,.dwg,.rvt,.rfa',
 					description:
-						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg，文件大小在10M以内)'
+						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg .ahus .dwg .rvt .rfa，文件大小在10M以内)'
 				},
 			}
 		}
 	}
 }
 
-export const answerColumns = (permissionKey: IOpptyPermissionKeyRes) => {
+export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2) => {
 	return [
 		{
 			value: 'replyContent',
@@ -232,8 +232,22 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes) => {
 			label: '附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('file'),
-			render: (value: string) => getShowByValue(value)
-		}
+			render: (value: string) => value ? getShowByValue(value) : '--'
+		},
+		{
+			value: 'businessInstruction',
+			label: '商经部说明：',
+			span: 24,
+			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType === 2
+		},
+		{
+			value: 'businessFile',
+			label: '附件：',
+			span: 24,
+			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType === 2,
+			render: (value: string) => value ? getShowByValue(value) : '--'
+		},
+		
 	]
 }
 

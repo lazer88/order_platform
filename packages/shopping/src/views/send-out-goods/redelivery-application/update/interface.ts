@@ -64,6 +64,9 @@ interface CommodityInfo {
 	canRedevelopmentQty: number
 	currentApplyQty: number
 	releaseQty: number
+	commodityQtySubmit: number
+	canApplyQtySubmit: number
+	applyQtySubmit: number
 }
 
 interface ErpDTO {

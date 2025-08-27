@@ -7,11 +7,11 @@ import { space } from '@/const'
 import { getColumnsHandler } from './utils'
 import { Columns } from './modal/interface'
 import { ColumnsType } from '@shared/deps/antd'
+import { COMPONENT_ACTION } from '../../config'
 import Modal from './modal'
 import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import EditableCell from './editable-cell'
-import { COMPONENT_STATUS } from '../../config'
 import Table from '@/components/table-config'
 
 const Index: React.FC<Partial<FCP>> = props => {
@@ -81,8 +81,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}
 
 	const init = () => {
-		const { status = COMPONENT_STATUS.CREATE, commoditySelectOpen } = History ?? {}
-		if (status === COMPONENT_STATUS.CREATE && !commoditySelectOpen) {
+		const { action = COMPONENT_ACTION.CREATE, commoditySelectOpen } = History ?? {}
+		if (action === COMPONENT_ACTION.CREATE && !commoditySelectOpen) {
 			setState({ open: true })
 			ReactBus.$emit('update-sub-menu', { ...History, commoditySelectOpen: true })
 		}

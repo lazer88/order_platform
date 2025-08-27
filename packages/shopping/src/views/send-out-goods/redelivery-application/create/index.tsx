@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Button, Divider, message, Modal, Space, Typography } from '@shared/deps/antd'
-import { DELIVERY_METHOD_ENUM, DELIVERY_METHOD, schema, COMPONENT_STATUS } from './config'
+import { DELIVERY_METHOD_ENUM, DELIVERY_METHOD, schema, COMPONENT_ACTION } from './config'
 import { FCP, Locations, State } from './interface'
 import { deepOmitBy } from '@/utils'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -138,6 +138,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 								errorRedevelopmentStatusList,
 								errorStatusList,
 								notExistList,
+								issuedInAdvanceNotShipList,
 								errorErpCodeList,
 								failMsg
 							} = data ?? {}
@@ -152,6 +153,13 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 								})
 							} else if (notExistList?.length) {
 								setState({ fail: { open: true, notExistList } })
+							} else if (issuedInAdvanceNotShipList?.length) {
+								setState({
+									fail: {
+										open: true,
+										commodityStatusError: issuedInAdvanceNotShipList
+									}
+								})
 							} else if (errorApplySumList?.length) {
 								setState({ fail: { open: true, commodityQtyError: errorApplySumList } })
 								ReactBus.$emit('setRedeliveryApplicationQtyError', errorApplySumList)
@@ -188,11 +196,11 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const init = useMemoizedFn(async () => {
 		const { SMALL_WAREHOUSE, SELF_PICKUP } = DELIVERY_TYPE
 		const updateDeliveryType = (await props.onAsyncInit?.()) ?? SMALL_WAREHOUSE
-		const { status = COMPONENT_STATUS.CREATE, deliveryType = updateDeliveryType, formData } = History ?? {}
+		const { action = COMPONENT_ACTION.CREATE, deliveryType = updateDeliveryType, formData } = History ?? {}
 		const deliveryMethodOptions = DELIVERY_METHOD_ENUM[deliveryType]
 		if (formData) {
 			form.current?.setValues(formData)
-		} else if (status === COMPONENT_STATUS.CREATE) {
+		} else if (action === COMPONENT_ACTION.CREATE) {
 			const { nickname, orgName } = user
 			const deliveryMethod = deliveryType === SELF_PICKUP ? DELIVERY_METHOD.SELF_PICKUP : void 0
 			form.current?.setValues({ createdName: nickname, rootOrgName: orgName, deliveryType, deliveryMethod })

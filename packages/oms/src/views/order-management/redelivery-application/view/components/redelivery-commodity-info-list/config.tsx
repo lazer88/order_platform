@@ -31,6 +31,10 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'code'
 	},
 	{
+		title: 'OMS订单行号',
+		dataIndex: 'omsOrderItemCode'
+	},
+	{
 		title: '明细行状态',
 		dataIndex: 'deliveryPlanItemStatus',
 		render: (value: number) => {
@@ -142,22 +146,27 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		align: 'right',
-		title: '已排车数量',
-		dataIndex: 'allocatedQty'
-	},
-	{
-		align: 'right',
 		title: '已发货数量',
 		dataIndex: 'shippedQty'
 	},
 	{
 		align: 'right',
-		title: '可申请数量',
-		dataIndex: 'canApplyQty'
+		title: '已排车数量',
+		dataIndex: 'allocatedQty'
 	},
 	{
 		align: 'right',
-		title: '本次申请数量',
+		title: '商品数量（提单时）',
+		dataIndex: 'commodityQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '可申请数量（提单时）',
+		dataIndex: 'canApplyQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '本次申请数量（提单时）',
 		dataIndex: 'currentApplyQty'
 	},
 	{

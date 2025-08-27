@@ -1,9 +1,10 @@
-import React, { useEffect } from '@shared/deps/react'
+import React, { useEffect, useMemo } from '@shared/deps/react'
 import { useLocation, Location } from 'react-router-dom'
 import OrderDeliveryInfoCommercialReceive from './order-delivery-info-commercial-receive'
-import OrderDeliveryInfoDomesticShipUpdate from '@/views/send-out-goods/redelivery-application/approval'
-import OrderDeliveryInfoLtl from '@/views/send-out-goods/less-than-truckload/approval'
+import OrderDeliveryInfoDomesticShipUpdate from './order-delivery-info-domestic-ship-update'
+import OrderDeliveryInfoLtl from './order-delivery-info-ltl'
 import ReactBus from '@/utils/react-bus'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 
 interface Locations extends Location {
 	state: Partial<History> | null
@@ -23,7 +24,8 @@ const processKeyMap: Record<string, React.FC<any>> = {
 	// 国内发货
 	[PROCESS_KEY.COMMERCIAL_RECEIVE]: OrderDeliveryInfoCommercialReceive,
 	[PROCESS_KEY.DOMESTIC_SHIP_UPDATE]: OrderDeliveryInfoDomesticShipUpdate,
-	[PROCESS_KEY.LTL]: OrderDeliveryInfoLtl
+	[PROCESS_KEY.LTL]: OrderDeliveryInfoLtl,
+	'': () => <></>
 }
 
 const titleMap: Record<string, string> = {
@@ -34,11 +36,13 @@ const titleMap: Record<string, string> = {
 
 const index = () => {
 	const { state: History } = useLocation() as Locations
-	const { processKey } = History ?? {}
-	const Elements = processKeyMap[processKey ?? ''] ?? (() => <></>)
-	const init = () => {
+	const { processKey = '' } = History ?? {}
+	const Elements = useMemo(() => {
+		return processKeyMap[processKey]
+	}, [processKey])
+	const init = useMemoizedFn(() => {
 		ReactBus.$emit('setBreadcrumbLabel', titleMap[processKey ?? ''])
-	}
+	})
 
 	useEffect(init, [])
 

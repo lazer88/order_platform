@@ -1,12 +1,16 @@
 import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from '@shared/deps/antd'
 import SearchCode from "./components/search-code"
 import dayjs from '@shared/deps/dayjs'
-import { debounce } from '@shared/deps/lodash'
 import Template from "@/components/template"
 import { Decimal } from "@shared/deps"
 import AsyncButton from '@shared/src/components/async-button'
+import { getBtnJurisdiction } from '@/utils'
+import { getConsultPermission } from '@/views/consult/consult-order/futures/config'
+import { CONSULT_TECHNICAL_PERMISSION } from '@/views/consult/technical/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 export const approveConsultColumn = (params: any) => {
     const {
+        dict,
         tabName,
         visibleFieldTags,
         uneditableFieldTags,
@@ -18,7 +22,9 @@ export const approveConsultColumn = (params: any) => {
         tips,
         setTips,
         applyPrice,
-        hasPricingFlag
+        hasPricingFlag,
+        showReferModal,
+        form
     } = params
     return [
         {
@@ -75,7 +81,7 @@ export const approveConsultColumn = (params: any) => {
                             </Tooltip>
                         )}
                         {editableFieldTags?.includes('applyPricing') &&
-                            !record.hasPricingFlag &&
+                            record.applyPricingStatus == 1 &&
                             uneditableFieldTags?.includes('materialDetailList') && (
                                 <AsyncButton type='link' onClick={async () => { await applyPrice() }}>申请核价</AsyncButton>
                             )}
@@ -86,11 +92,24 @@ export const approveConsultColumn = (params: any) => {
                 
             }
         },
+        {
+            title: '核价申请状态',
+            width: 140,
+            dataIndex: 'applyPricingStatus',
+            render: (_: number| undefined) => _ ? dict['consult_price_apply_pricing_status'].find((i: { label: string; value: number}) => i.value == _)?.label : '--'
+        },
         ...tabName == 'device' ?[{
             title: '引用咨询单',
             width: 180,
             dataIndex: 'consultCode',
-            render: (_: string) => _ || '--'
+            render: (_: string, record: any) => {
+                const getPer = (type: number) => {
+                    if (type == 4 && getBtnJurisdiction(getConsultPermission('futures').CHECK)) return true
+                    if (type == 3 && getBtnJurisdiction(CONSULT_TECHNICAL_PERMISSION.CHECK)) return true
+                    return false
+                }
+                return record.consultCode ? getPer(record.sourceType)? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link> : record.consultCode: '--' 
+            }
         },
         {
             title: '类目',
@@ -100,11 +119,13 @@ export const approveConsultColumn = (params: any) => {
         }]: [],
         {
             title: '商品型号',
-            dataIndex: 'model'
+            dataIndex: 'model',
+            width: 180,
         },
         {
             title: '商品编码',
             dataIndex: 'commodityCode',
+            width: 180,
             render: (_: string) => _ || '--'
         },
         {
@@ -114,9 +135,10 @@ export const approveConsultColumn = (params: any) => {
             render: (_: string, record: any, index: number) => (
                 tabName == 'device'?
                 <Form.Item shouldUpdate>
-                    {({ getFieldValue }) => {
+                        {({ getFieldValue }) => {
+                            const msg = getFieldValue('warningMsg')
                         return editableFieldTags?.includes('materialDetailList') && record.isCustomize !== 1 ? (
-                            <Form.Item
+                            <><Form.Item
                                 name={'commodityProductionCode'}
                                 initialValue={_}
                                 rules={[
@@ -142,11 +164,14 @@ export const approveConsultColumn = (params: any) => {
                             >
                                 <SearchCode
                                     consultId={record.id}
-                                    onSetModel={(e:any) => {
+                                    onSetModel={(e: any) => {
+                                        form.setFieldsValue({signalCode: e.signalCode, warningMsg: e.warningMsg})
                                         setTips(e.tipMsg)
                                     }}
                                 />
                             </Form.Item>
+                            {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
+                            </>
                         ) : (
                             _ || '--'
                         )
@@ -173,7 +198,7 @@ export const approveConsultColumn = (params: any) => {
                     {
                         title: '核价申请时间',
                         dataIndex: 'pricingApplyTime',
-                        render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+                        render: (_: number) =>_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
                     },
                     {
                         title: '核价进度',

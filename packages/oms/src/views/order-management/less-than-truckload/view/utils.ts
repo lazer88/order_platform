@@ -9,7 +9,7 @@ import _ from '@shared/deps/lodash'
 import { deepOmitBy, toPrice } from '@/utils'
 import { getCommodityInfo } from '../../redelivery-application/view/utils'
 import { getLtlInfo } from '@/api/order-management/less-than-truckload'
-import { VIEW_STATUS } from './config'
+import { ACTION_STATUS } from './config'
 
 const getSelfPickupFile = (value?: string) => {
 	try {
@@ -19,7 +19,7 @@ const getSelfPickupFile = (value?: string) => {
 	}
 }
 
-const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
+const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) => {
 	const { redevelopmentDTO = {}, detailDTOList = [], detailDTORelatedAddressList = [] } = data ?? {}
 	const {
 		applyCode,
@@ -54,7 +54,7 @@ const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
 
 	const commodityList = [...detailDTOList, ...detailDTORelatedAddressList]
 
-	const redevelopmentPlanItemList = getCommodityInfo(commodityList, warehouseCode, status)
+	const redevelopmentPlanItemList = getCommodityInfo(commodityList, warehouseCode, action)
 
 	const latestCommodityInfo = commodityList.reduce<Record<string, Partial<{ initCanApplyQty: number }>>>(
 		(prev, curr) => {
@@ -89,7 +89,7 @@ const getDataHandler = (data: Partial<Result> | null, status?: VIEW_STATUS) => {
 	return values
 }
 
-const getRedeliveryApplicationInfoValues = (id: string | number = 0, status?: VIEW_STATUS) => {
+const getRedeliveryApplicationInfoValues = (id: string | number = 0, action?: ACTION_STATUS) => {
 	return new Promise<Partial<Values>>((resolve, reject) => {
 		const list = [
 			getRedeliveryApplicationInfoById<Partial<Result> | null>(id),
@@ -102,7 +102,7 @@ const getRedeliveryApplicationInfoValues = (id: string | number = 0, status?: VI
 				const [redeliveryApplicationInfo, ltlInfoList, redevelopmentFailRecord, paymentProofInfo] = list.map(
 					item => item.data
 				)
-				const params = getDataHandler(redeliveryApplicationInfo as Partial<Result>, status)
+				const params = getDataHandler(redeliveryApplicationInfo as Partial<Result>, action)
 
 				const [firstPaymentProofInfo = {}] = paymentProofInfo ?? []
 				const {

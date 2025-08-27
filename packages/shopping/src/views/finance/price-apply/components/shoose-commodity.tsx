@@ -342,7 +342,7 @@ export default (props: props) => {
 		<>
 			<HeadForm
 				key={detail?.status || 0}
-				schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && state?.type === 'look' ? 2 : 0)}
+				schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
 				submit={(e: { [key: string]: string }) => {
 					submit(e)
 				}}

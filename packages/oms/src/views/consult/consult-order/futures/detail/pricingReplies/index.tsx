@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@/assets/images/icons'
-import { Button, Form, message, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
+import { Button, Form, Input, message, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Item, myColumnsType } from './interface'
 import EditableCell from './editableCell'
@@ -7,22 +7,21 @@ import { ColumnGroupType, ColumnType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { cloneDeep, debounce } from '@shared/deps/lodash'
 import { WidgetProps } from '@/components/form-render'
-import { getBaanCommodity } from '@/api/consult/order'
+import { consultOrderTemplateUrl, getBaanCommodity, getConsultOrderImportSuccessData, getMaterialFailData, uploadConsultOrderTemplateUrl } from '@/api/consult/order'
 import { useBoolean } from '@/hooks'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useDebounceEffect, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import ImportModal from '@/components/import-modal'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import dayjs from 'dayjs'
 const dict = await DictHandler('consult_adjustment_type', {
 	structure: ObjectMapStructure
 })
-// const typeConfig = [
-// 	{ label: '增加物料', value: 1 },
-// 	{ label: '删减物料', value: 2 },
-// 	{ label: '参考机型', value: 3 }
-// ]
+
 export default function index({ addons, value }: WidgetProps) {
 	console.log(dict)
-
+	const [showImportModal, setShowImportModal] = useState<boolean>(false)
 	const [form] = Form.useForm()
 	const [tabData, setTabData] = useState<Item[]>([
 		{
@@ -33,12 +32,16 @@ export default function index({ addons, value }: WidgetProps) {
 			unit: undefined,
 			qty: undefined,
 			type: '3',
+			warningMsg: '',
+			signalCode: '',
 			isEdit: false
 		}
 	])
+	const [codeValue, setCodeValue] = useState('')
 	const [editingKey, setEditingKey] = useState('1')
 	const isEditing = (record: Item) => record.key === editingKey
 	const [codeStatus, setCodeStatus] = useSetState({
+		errArr: [],
 		getIng: false,
 		isErr: false,
 		msg: ''
@@ -60,6 +63,8 @@ export default function index({ addons, value }: WidgetProps) {
 					model: undefined,
 					unit: undefined,
 					qty: undefined,
+					warningMsg: undefined,
+					signalCode: undefined,
 					type: 3,
 					isEdit: false
 				}
@@ -75,24 +80,22 @@ export default function index({ addons, value }: WidgetProps) {
 				model: undefined,
 				unit: undefined,
 				qty: undefined,
+				warningMsg: undefined,
+				signalCode: undefined,
 				type: '3',
 				isEdit: false
 			})
 		}
 	}, [value])
+	useDebounceEffect(() => {
+		getBaanComDetail(codeValue)
+	}, [codeValue], { wait: 1000 })
 	// 保存
 	const save = useMemoizedFn(async (record: Item) => {
 		if (codeStatus.getIng) {
 			message.warning('获取型号、编码等数据中')
 			return
 		}
-		// form.validateFields()
-		// 	.then(res => {
-		// 		console.log(res)
-		// 	})
-		// 	.catch(err => {
-		// 		console.log(err)
-		// 	})
 		if (codeStatus.isErr) {
 			form.setFields([{ name: 'code', errors: [codeStatus.msg] }])
 			return
@@ -109,6 +112,8 @@ export default function index({ addons, value }: WidgetProps) {
 				v.qty = row.qty
 				v.model = row?.model
 				v.topCode = row?.topCode
+				v.warningMsg = row?.warningMsg
+				v.signalCode = row?.signalCode
 				v.unit = row?.unit
 			}
 			return v
@@ -147,11 +152,12 @@ export default function index({ addons, value }: WidgetProps) {
 			model: undefined,
 			unit: undefined,
 			qty: undefined,
+			warningMsg: undefined,
+			signalCode: undefined,
 			type: tabData.length ? '1' : '3',
 			isEdit: false
 		}
 		const newData = [...tabData]
-
 		newData.push(newRol)
 		setTabData(newData)
 		form.setFieldsValue({
@@ -161,6 +167,8 @@ export default function index({ addons, value }: WidgetProps) {
 			model: undefined,
 			unit: undefined,
 			qty: undefined,
+			warningMsg: undefined,
+			signalCode: undefined,
 			type: tabData.length ? '1' : '3',
 			isEdit: false
 		})
@@ -168,8 +176,8 @@ export default function index({ addons, value }: WidgetProps) {
 		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: (tabData.length + 1).toString() })
 		console.log('tabData', tabData)
 	})
-	const getBaanComDetail = useMemoizedFn(async (e: React.ChangeEvent<HTMLInputElement>) => {
-		let { value } = e.target
+	const getBaanComDetail = useMemoizedFn(async (value: string) => {
+
 		if (!value) return
 		// 如果输入的有重复，提示生产用编码存在重复
 		if (tabData.findIndex(v => v.key != editingKey && v.code == value) > -1) {
@@ -178,34 +186,88 @@ export default function index({ addons, value }: WidgetProps) {
 			return
 		}
 		let type = form?.getFieldValue('type')
+		console.log('type', type, /^[A-Za-z]/.test(value), dict);
+
 		if (
 			(['1', '2'].includes(type) && /^\d/.test(value)) ||
 			(['4', '5'].includes(type) && /^[A-Za-z]/.test(value)) ||
 			(type == '3' && value)
 		) {
 			let { data } = await getBaanCommodity({ skuCode: value })
+			console.log(data);
+
 			if (data.tipMsg) {
+				console.log('设置错误');
+
 				form.setFields([{ name: 'code', errors: [data.tipMsg] }])
 				setCodeStatus({ isErr: true, msg: data.tipMsg, getIng: false })
-				form.setFieldValue('code', value)
+				// form.setFieldValue('code', value)
+			} else if (data.warningMsg) {
+				form.setFields([{ name: 'code', warnings: [data.warningMsg], errors: [] }])
+				setCodeStatus({ isErr: false, msg: '', getIng: false })
+				form.setFieldsValue({
+					warningMsg: data?.warningMsg,
+					signalCode: data?.signalCode,
+					model: ['3', '4', '5'].includes(type) ? data?.model : data.skuName,
+					topCode: data?.commodityCode,
+					unit: data?.unit,
+					code: value
+				})
 			} else {
 				setCodeStatus({ isErr: false, msg: '', getIng: false })
 				// 如果当前是参考机型，型号/名称取model，否则取skuName
 				form.setFieldsValue({
-					model: thisEditRecord?.type == '3' ? data?.model : data.skuName,
+					model: ['3', '4', '5'].includes(type) ? data?.model : data.skuName,
 					topCode: data?.commodityCode,
+					warningMsg: void 0,
+					signalCode: data?.signalCode ?? '',
 					unit: data?.unit,
 					code: value
 				})
 			}
 		}
 	})
+	// 导入结果
+	const handleImportItems = (data: any[]) => {
+		console.log(data, tabData);
 
+		let hasReference = data?.findIndex(v => v.type == 3) > -1
+		if (!hasReference) {
+			data.unshift(tabData.find(v => v.type == '3'))
+		}
+		let newData = data?.sort((a, b) => {
+			if (a?.type?.toString() === '3') return -1;
+			if (b?.type?.toString() === '3') return 1;
+			return 0; // 其余元素位置不变
+		})?.map((v, index) => {
+			return {
+				...v,
+				code: v.productionCode,
+				model: [3, 4, 5].includes(Number(v.type)) ? v.model : v.skuName,
+				topCode: v?.commodityCode,
+				type: v?.type?.toString(),
+				key: (index + 1).toString()
+			}
+		})
+		console.log('newData', newData);
+
+		// return
+		// let newData = data
+		setEditingKey('')
+		setShowImportModal(false)
+		setTabData(newData)
+		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: '' })
+	}
 	const thisEditRecord = useMemo(() => {
 		if (editingKey) {
 			return tabData?.find(v => v.key == editingKey)
 		}
 	}, [editingKey])
+
+	const codeChange = useMemoizedFn((e) => {
+		console.log(e);
+		setCodeValue(e.target?.value)
+	})
 	const columns: myColumnsType<Item> = [
 		{
 			title: '操作',
@@ -235,6 +297,8 @@ export default function index({ addons, value }: WidgetProps) {
 								</Button>
 							</Popconfirm>
 						)}
+						<Form.Item hidden name={'warningMsg'}><Input /></Form.Item>
+						<Form.Item hidden name={'signalCode'}><Input /></Form.Item>
 					</Space>
 				) : (
 					<Space size={'middle'}>
@@ -284,16 +348,22 @@ export default function index({ addons, value }: WidgetProps) {
 							return true
 						} else {
 							throw new Error(
-								`请输入${['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
+								`请输入正确${['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
 								}`
 							)
 						}
 					}
 				}
 			],
-			onChangeValue: getBaanComDetail,
+			onChangeValue: codeChange,
 			width: 160,
-			editable: true
+			editable: true,
+			render: (text, record) => {
+				return <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+					<div>{text}</div>
+					{record?.warningMsg && <div style={{ color: '#faad14' }}><ExclamationCircleOutlined style={{ marginRight: '3px' }} />{record?.warningMsg}</div>}
+				</div>
+			}
 		},
 		{
 			title: '型号/名称',
@@ -376,11 +446,12 @@ export default function index({ addons, value }: WidgetProps) {
 					}
 				}}
 			>
-				<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={editingKey !== ''}>
-					添加
-				</Button>
-				<div style={{ marginBottom: '16px' }}></div>
-
+				<Space style={{ marginBottom: '16px' }}>
+					<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={editingKey !== ''}>
+						添加
+					</Button>
+					<Button type="primary" onClick={() => setShowImportModal(true)} >导入</Button>
+				</Space>
 				<Table
 					size="small"
 					components={{
@@ -396,6 +467,28 @@ export default function index({ addons, value }: WidgetProps) {
 					pagination={false}
 				/>
 			</Form>
+			{showImportModal && (
+				<ImportModal
+					visible={showImportModal}
+					title={'加减物料明细'}
+					hasTip={true}
+					template={{
+						api: consultOrderTemplateUrl,
+						name: `货期价格咨询-核价物料明细-导入模板`
+					}}
+					columns={[]}
+					uploadConfig={{
+						accept: '.xlsx',
+						postName: 'file',
+						max: 1,
+						importFile: uploadConsultOrderTemplateUrl
+					}}
+					handleFile={getConsultOrderImportSuccessData}
+					getSuccessData={data => handleImportItems(data)}
+					downloadFailedFile={getMaterialFailData}
+					onClose={() => setShowImportModal(false)}
+				/>
+			)}
 		</div>
 	)
 }

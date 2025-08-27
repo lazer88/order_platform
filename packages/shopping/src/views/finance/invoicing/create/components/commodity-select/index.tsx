@@ -140,9 +140,12 @@ const Index: React.FC<FCP> = props => {
 				// 不存在已选中时以第一行为基准
 				if ((HistoryState?.[current]?.selectedRowKeys?.length ?? 0) === 0) {
 					const [commodityItem] = selectedRows ?? []
-					const { customerName, productLine } = commodityItem ?? {}
+					const { customerName, productLine, category } = commodityItem ?? {}
 					selectedRows = selectedRows?.filter(
-						item => item.customerName === customerName && item.productLine === productLine
+						item =>
+							item.customerName === customerName &&
+							item.productLine === productLine &&
+							item.category === category
 					)
 					selectedRowKeys = selectedRows.map(item => item.id).filter(Boolean) as React.Key[]
 				}
@@ -175,7 +178,7 @@ const Index: React.FC<FCP> = props => {
 					showTotal: (total: number) => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
-				scroll={{ x: 2800 }}
+				scroll={{ x: 3200 }}
 			/>
 		</div>
 	)
