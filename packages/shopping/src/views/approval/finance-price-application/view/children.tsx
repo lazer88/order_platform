@@ -154,6 +154,7 @@ export default (props: Partial<PContextProps>) => {
 		return list
 	}
 	const info = useMemoizedFn(async () => {
+		toggle?.()
 		let isNoPermission = false // 数据权限
 		// 简要信息
 		const queryDataObject: any = {
@@ -200,6 +201,7 @@ export default (props: Partial<PContextProps>) => {
 					}
 				}))
 		if (isNoPermission) {
+			toggle?.()
 			return
 		}
 		// 价格清单
@@ -252,6 +254,7 @@ export default (props: Partial<PContextProps>) => {
 		if ((queryDataObject?.data?.nature === 1 && queryDataObject?.data?.status === 23) || queryDataObject?.data?.nature === 2) {
 			getTaskInfo?.()
 		}
+		toggle?.()
 	})
 
 	const getErr = useMemoizedFn((err: any, params?: object) => {
@@ -530,7 +533,6 @@ export default (props: Partial<PContextProps>) => {
 	// 	"applicationUnitPrice"
 	// ]
 	const getTodoTask = useMemoizedFn(() => {
-		toggle?.()
 		if (processInstanceId) {
 			queryTaskFormFieldPermission({
 				processInstanceId,
@@ -549,7 +551,6 @@ export default (props: Partial<PContextProps>) => {
 				})
 
 			})
-			// .finally(() => toggle?.())
 		}
 	})
 
