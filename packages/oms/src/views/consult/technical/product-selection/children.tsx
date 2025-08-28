@@ -451,8 +451,10 @@ export default function Index(props: IProps) {
                     id: props?.detail?.id,
                 }
             } else {
+                // 在商经部节点 需要商技部答复
+                const firstNeed = isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit
                 // 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
-                const needTechReply = (isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+                const needTechReply = firstNeed|| checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
                 // 原来的产品选型数据
                 const [consultRes, replyPricing] = await Promise.all([
                     needTechReply 
@@ -567,7 +569,7 @@ export default function Index(props: IProps) {
                     }
                 }
                 // 跳过商经部答复节点
-                if(warningList?.length > 0 && !needTechReply) {
+                if(warningList?.length > 0 && !firstNeed) {
                     setModalData({
                         visible: true,
                         tableContent: <Table
