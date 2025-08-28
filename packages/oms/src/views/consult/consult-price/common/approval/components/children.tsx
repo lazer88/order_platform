@@ -258,7 +258,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                if(params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
+                if(actionType === 1 && (params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0)) {
                     modal.open({
                         title: '审批确认',
                         onCancel: () => { modal.close()},

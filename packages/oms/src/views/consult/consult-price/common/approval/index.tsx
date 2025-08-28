@@ -5,7 +5,6 @@ import Children from './components/children'
 import { PContextProps } from '@/views/approval/finance-price-application/view/interface'
 
 const Index: React.FC<any> = (props) => {
-    console.log(props)
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	return (
 		<Approval {...config}>

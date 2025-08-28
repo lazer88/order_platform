@@ -143,7 +143,7 @@ const ReferModal = ({
 						: []
 
                     return {
-                        ...i,
+                        ...omit(i, ['code']),
 						model: i.applicationModel,
 						commodityCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[0],
 						commodityProductionCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[1],
