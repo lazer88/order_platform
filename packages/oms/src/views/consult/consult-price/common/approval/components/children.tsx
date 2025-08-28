@@ -231,7 +231,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
             message.error('请先保存编辑项')
             return false
         } else {
-
             onParamsHandler?.().then(async value => {
                 const { actionType } = value ?? {}
                 const { materialDetailList, ...values } =
@@ -259,7 +258,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
+                if(params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
                     modal.open({
                         title: '审批确认',
                         onCancel: () => { modal.close()},
@@ -270,7 +269,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         tableContent:
                             <Table
                                 columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
-                                dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
+                                dataSource={
+                                    params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
+                                    params.materialDetailList?.filter((i: any) => i.warningMsg)
+                                }
                                 pagination={false}
                         ></Table>,
                         footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
