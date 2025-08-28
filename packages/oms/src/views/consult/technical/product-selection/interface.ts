@@ -117,6 +117,7 @@ export interface ITechnologyReplyPricingDTOS {
 	updatedTime?: string
 	createdBy?: string
 	updatedBy?: string
+	warningMsg?: string
 }
 
 export interface ISeriesTree {
