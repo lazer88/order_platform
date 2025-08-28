@@ -36,6 +36,12 @@ export const approveConsultColumn = (params: any) => {
                         <Form.Item name={'consultPriceItemId'} hidden initialValue={record.id}>
                             <Input />
                         </Form.Item>
+                        <Form.Item name={'signalCode'} hidden initialValue={record.signalCode}>
+							<Input />
+                        </Form.Item>
+                        <Form.Item name={'warningMsg'} hidden initialValue={record.warningMsg}>
+							<Input />
+						</Form.Item>
                         {index + 1}
                     </>
                 )
