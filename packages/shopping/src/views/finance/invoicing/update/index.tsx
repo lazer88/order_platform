@@ -47,11 +47,13 @@ const Index: React.FC = () => {
 						deliveryTime,
 						deliveryInfoDetailId,
 						actualShippedQty,
-						applyInvoiceQtyExcludingCurrent
+						applyInvoiceQtyExcludingCurrent,
+						deliveryLineCode
 					} = item
 					return {
-						id: deliveryInfoDetailId,
 						...item,
+						id: deliveryInfoDetailId,
+						code: deliveryLineCode,
 						customerName: purchaserOutletsName,
 						channelOutletsId: purchaserOutletsId,
 						supplier: sellerSubject,
