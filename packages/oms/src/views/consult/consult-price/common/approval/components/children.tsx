@@ -399,7 +399,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
             }).then(res => {
                 if (res.data.resultFlag) {
                     message.success('申请核价成功')
-                    getConsultInfo(state?.businessKey)
                 } else {
                     if (res.data?.failReasonMsgVOList?.length > 0) {
                         setResultData({
@@ -433,7 +432,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             failList: res.data?.failReasonMsgVOList
                         })
                         setShowResult(true)
-                    } 
+                    }
                 }
             }).finally(() => {
                 getConsultInfo(state?.businessKey)
