@@ -8,6 +8,7 @@ import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import OverLine from "@/components/overLine"
 import { ColumnsType } from '@shared/deps/antd'
 import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from "./interface"
+import { InfoCircleOutlined } from '@ant-design/icons'
 
 type ProjectInfo = {
 	label: string
@@ -590,8 +591,18 @@ export const pricingRepliesColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	{
 		title: '生产用编码',
 		dataIndex: 'code',
-		width: 160,
-		render: text => text ? text : '--'
+		width: 260,
+		render: (text, record) => {
+			return <div>
+				<span>{text}</span>
+				{
+					record?.warningMsg &&  <>
+						<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} /> 
+						<span style={{ color: '#F1761C' }}>{record?.warningMsg}</span>
+					</>
+				}
+			</div>
+		}
 	},
 	{
 		title: '型号/名称',
