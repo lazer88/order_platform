@@ -139,7 +139,7 @@ const ReferModal = ({
 								?.filter(
 									o => o.consultId == i.consultOrderDeliveryId || o.consultId == i.consultTechnologyId
 								)
-								.map(i => ({ ...i, commodityProductionCode: i.code }))
+								.map(i => ({ ...omit(i, ['id']), commodityProductionCode: i.code }))
 						: []
 
                     return {
