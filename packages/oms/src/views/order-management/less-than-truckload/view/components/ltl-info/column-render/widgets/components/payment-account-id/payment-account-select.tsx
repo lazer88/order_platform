@@ -88,4 +88,6 @@ const Index: React.FC<FCP> = props => {
 	)
 }
 
+export { paymentAccountList }
+
 export default Index
