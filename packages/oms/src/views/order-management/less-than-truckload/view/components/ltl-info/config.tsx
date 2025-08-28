@@ -24,7 +24,7 @@ const AccountView: React.FC<{ id: number }> = props => {
 	return (
 		<Template open={!!account} fillers={'--'}>
 			<Typography.Link onClick={setTrue}>{account}</Typography.Link>
-			<Modal open={open} title="查看打款账号" width={860} footer={false} onCancel={setFalse}>
+			<Modal open={open} title="查看打款账号" width={1200} footer={false} onCancel={setFalse}>
 				<Table columns={paymentAccountColumns} dataSource={records} pagination={false} />
 			</Modal>
 		</Template>
