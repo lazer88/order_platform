@@ -347,7 +347,7 @@ const getColumns = (navigate: NavigateFunction) => {
 			width: 150,
 			dataIndex: 'consigneeInfo',
 			render: (val, record) => {
-				return record?.deliveryType == '3' ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+				return ['3', '6'].includes(record?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
 					: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
 			}
 		},
