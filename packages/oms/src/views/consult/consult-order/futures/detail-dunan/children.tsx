@@ -486,21 +486,24 @@ export default function children(props: Partial<PContextProps>) {
 		})
 		form?.setFieldsValue(formData)
 	})
-	const [machineFormData, setMachineFormData] = useState<{
-		projectUnitQty?: number,
-		unitSpecificationQuantity?: number,
-	} | undefined>({
-		projectUnitQty: 0,
-		unitSpecificationQuantity: 0
-	})
+	// const [machineFormData, setMachineFormData] = useState<{
+	// 	projectUnitQty?: number,
+	// 	unitSpecificationQuantity?: number,
+	// } | undefined>({
+	// 	projectUnitQty: 0,
+	// 	unitSpecificationQuantity: 0
+	// })
+	// let machineFormData = { projectUnitQty: 0, unitSpecificationQuantity: 0 }
 	const machineChange = {
 		'#': (e: any) => {
-			setMachineFormData(e)
 			if (e?.projectUnitQty >= e?.unitSpecificationQuantity) {
 				machineForm?.current?.validateFields()
 			}
 		}
 	}
+	// useEffect(() => {
+	// 	console.log('machineFormData', machineFormData)
+	// }, [machineFormData])
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
 			<div className={modules.boaseData}>
@@ -557,7 +560,7 @@ export default function children(props: Partial<PContextProps>) {
 										watch={machineChange}
 										schema={machineFormConfig(
 											checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
-											machineFormData
+											machineForm
 										)}
 									></FormRender>
 								</>
