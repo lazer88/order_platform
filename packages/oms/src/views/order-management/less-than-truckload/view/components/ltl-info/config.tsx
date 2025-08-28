@@ -1,11 +1,34 @@
-import { FormListFieldData, Typography } from '@shared/deps/antd'
-import RequiredTitle from './required-title'
+import { FormListFieldData, Modal, Table, Typography } from '@shared/deps/antd'
 import { TASK_NAME, ACTION_STATUS, dict } from '../../config'
 import { toPrice } from '@/utils'
+import RequiredTitle from './required-title'
+import { paymentAccountList } from './column-render/widgets/components/payment-account-id/payment-account-select'
+import { columns as paymentAccountColumns } from '../../../../redelivery-application/view/components/payment-account-select/config'
+import Template from '@/components/template'
+import React, { useMemo } from 'react'
+import { useBoolean } from 'ahooks'
 
 const ORDER_PAYMENT_METHOD: Record<string, string> = {
 	1: '现付',
 	2: '到付'
+}
+
+const AccountView: React.FC<{ id: number }> = props => {
+	const [open, { setTrue, setFalse }] = useBoolean(false)
+	const records = useMemo(() => {
+		return paymentAccountList?.filter(item => item.id === props.id)
+	}, [props.id])
+	const account = useMemo(() => {
+		return records?.[0]?.account
+	}, [props.id])
+	return (
+		<Template open={!!account} fillers={'--'}>
+			<Typography.Link onClick={setTrue}>{account}</Typography.Link>
+			<Modal open={open} title="查看打款账号" width={860} footer={false} onCancel={setFalse}>
+				<Table columns={paymentAccountColumns} dataSource={records} pagination={false} />
+			</Modal>
+		</Template>
+	)
 }
 
 const columns = (
@@ -56,7 +79,7 @@ const columns = (
 		dataIndex: 'type',
 		editable: config.taskName === TASK_NAME.JD,
 		render: (value: string) => {
-			return dict.order_delivery_type?.[value]
+			return dict.order_delivery_less_than_carload_type?.[value]
 		}
 	},
 	{
@@ -110,7 +133,10 @@ const columns = (
 		title: '对公打款账号',
 		dataIndex: 'paymentAccountId',
 		editable: config.action === ACTION_STATUS.REPLY_LOGISTICS_INFO,
-		hidden: config.taskName === TASK_NAME.JD
+		hidden: config.taskName === TASK_NAME.JD,
+		render: (value: number) => {
+			return <AccountView id={value} />
+		}
 	}
 ]
 
