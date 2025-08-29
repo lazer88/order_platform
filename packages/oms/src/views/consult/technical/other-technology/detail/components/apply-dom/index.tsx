@@ -97,7 +97,9 @@ export default function Index(props: IProps) {
                             schema={isReplySchema(checkEditPermission, 'deliveryReply')}
                             watch={isReplywatch}
                         ></FormRender>
-                        <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则答复内容为非必填信息，商经部说明为必填信息</div>
+                        {
+                            checkEditPermission?.deliveryReply?.needTechReply.check && <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则答复内容为非必填信息，商经部说明为必填信息</div>
+                        }
                     </div>
                 }
                 <FormRender

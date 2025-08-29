@@ -30,6 +30,7 @@ interface State {
 
 interface Columns {
 	orderInfoCode: string
+	deliveryLineCode: string
 	orderDeliveryInfoCode: string
 	projectName: string
 	projectCode: string

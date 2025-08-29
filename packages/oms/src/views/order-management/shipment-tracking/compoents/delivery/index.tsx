@@ -169,7 +169,7 @@ const properties: SchemaBase = {
 	},
 	deliveryCreatedTime: {
 		type: 'array',
-		title: '发货单申请时间',
+		title: '申请发货时间',
 		widget: 'dateRangePlus',
 		props: {
 			allowClear: true,

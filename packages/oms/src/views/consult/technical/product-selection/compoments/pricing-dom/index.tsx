@@ -383,7 +383,7 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 							{showImportModal && (
 								<ImportModal
 									visible={showImportModal}
-									title={'加减物料明细'}
+									title={'核价物料明细'}
 									hasTip={true}
 									template={{
 										api: getMaterialImportFileTemplate,
@@ -400,6 +400,8 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 									getSuccessData={data => handleImportItems(data)}
 									downloadFailedFile={getMaterialFailData}
 									onClose={() => setShowImportModal(false)}
+									maxLength={100}
+									downloadFailedFileName={'技术咨询-核价物料明细-导入失败原因说明'}
 								/>
 							)}
 						</div>

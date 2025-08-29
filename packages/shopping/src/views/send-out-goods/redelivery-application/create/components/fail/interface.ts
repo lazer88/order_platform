@@ -14,6 +14,7 @@ interface SubmitResult {
 	errorStatusList: Partial<FailCommodityStatus>[]
 	errorErpCodeList: Partial<ErrorErpCode>[]
 	notExistList: Partial<FailCommodityQty>[]
+	issuedInAdvanceNotShipList: Partial<FailCommodityStatus>[]
 	failMsg: string
 }
 

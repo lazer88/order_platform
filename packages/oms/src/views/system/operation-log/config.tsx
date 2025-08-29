@@ -1,7 +1,6 @@
 import { Schema } from "@/components/form-render"
 import { ColumnsType, Popover, RangePickerProps } from "@shared/deps/antd"
 import { IOperationLogItem } from "./interface"
-import { getTreesFromUsageScenario } from "@/api/order-management/shipment-tracking"
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 import Actions from "./components/actions"
 import dayjs from "@shared/deps/dayjs"
@@ -40,20 +39,6 @@ const systemTabs = [
     }
 ]
 
-const rootOrgTreeHandler = () => {
-    return new Promise(resolve => {
-        getTreesFromUsageScenario({ rangeType: 1 })
-            .then(({ data }) => {
-                resolve(data)
-            })
-            .catch(() => {
-                resolve([])
-            })
-    })
-}
-
-const rootOrgTree = await rootOrgTreeHandler()
-
 const logSchema = (key: string) => {
     const filterString = key === '1' ? '订单客户端' : '订单管理端'
     const schema: Record<string, Schema> = {
@@ -78,7 +63,9 @@ const logSchema = (key: string) => {
                         ...item,
                         label: item?.label?.replace(`${filterString}-`, '')
                     }
-                }) ?? []
+                }) ?? [],
+                optionFilterProp: 'label',
+                allowClear: true,
             }
         },
         operatorNameAllLike: {
@@ -94,7 +81,9 @@ const logSchema = (key: string) => {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: company ?? []
+                options: company ?? [],
+                optionFilterProp: 'label',
+                allowClear: true,
             }
 
             // type: 'array',
@@ -128,7 +117,9 @@ const logSchema = (key: string) => {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: key === '1' ? dict?.map?.tool_operation_log_order_client_action : dict?.map?.tool_operation_log_order_management_action
+                options: key === '1' ? dict?.map?.tool_operation_log_order_client_action : dict?.map?.tool_operation_log_order_management_action,
+                optionFilterProp: 'label',
+                allowClear: true,
             }
         },
         operationTime: {

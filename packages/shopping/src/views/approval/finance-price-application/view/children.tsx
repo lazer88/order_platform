@@ -154,6 +154,7 @@ export default (props: Partial<PContextProps>) => {
 		return list
 	}
 	const info = useMemoizedFn(async () => {
+		toggle?.()
 		let isNoPermission = false // 数据权限
 		// 简要信息
 		const queryDataObject: any = {
@@ -200,6 +201,7 @@ export default (props: Partial<PContextProps>) => {
 					}
 				}))
 		if (isNoPermission) {
+			toggle?.()
 			return
 		}
 		// 价格清单
@@ -252,9 +254,11 @@ export default (props: Partial<PContextProps>) => {
 		if ((queryDataObject?.data?.nature === 1 && queryDataObject?.data?.status === 23) || queryDataObject?.data?.nature === 2) {
 			getTaskInfo?.()
 		}
+		toggle?.()
 	})
 
 	const getErr = useMemoizedFn((err: any, params?: object) => {
+		setStatusData({ submitLoading: false })
 		if (err.response?.data?.popupType == 2 || err.popupType == 2) {
 			if (err.code === 'G2871') {
 				const { type, msg, failedCommodityList = [] } = err.data ?? {}
@@ -278,12 +282,15 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 					if (failedCommodityList?.length) {
-						const commodList = failedCommodityList?.map((i: any) => {
-							if (i.reason === '调整单价不能小于出厂价') {
-								return { name: [i.priceListId, 'adjustPrice'], errors: ['不能小于出厂价'] }
-							}
-						})
-						form?.setFields(commodList)
+						const commodList = failedCommodityList
+							?.filter((i: { reason: string }) => i.reason === '调整单价不能小于出厂价')
+							?.map((i: { priceListId: number }) => ({
+								name: [i.priceListId, 'adjustPrice'],
+								errors: ['不能小于出厂价']
+							})) || [];
+						if (commodList.length > 0) {
+							form?.setFields(commodList)
+						}
 					}
 				}
 				if (type === 2) {
@@ -330,9 +337,6 @@ export default (props: Partial<PContextProps>) => {
 				})
 			}
 		}
-		setStatusData({
-			submitLoading: false
-		})
 	})
 
 	const onSubmitFn = useMemoizedFn((params: object) => {
@@ -341,9 +345,7 @@ export default (props: Partial<PContextProps>) => {
 				message.success('提交成功')
 				onCancel?.()
 				setTimeout(() => {
-					setStatusData({
-						submitLoading: false
-					})
+					setStatusData({ submitLoading: false })
 				}, 500);
 			})
 			.catch(err => {
@@ -352,9 +354,7 @@ export default (props: Partial<PContextProps>) => {
 	})
 
 	const onSubmit = useMemoizedFn(async () => {
-		setStatusData({
-			submitLoading: true
-		})
+		setStatusData({ submitLoading: true })
 		getApprovalParams?.()
 			.then(async value => {
 				const { actionType } = value ?? {}
@@ -407,9 +407,7 @@ export default (props: Partial<PContextProps>) => {
 				if (actionType === 1) {
 					if (!statusData?.valInput?.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
 						message.error('请填写价格有效期')
-						setStatusData({
-							submitLoading: false
-						})
+						setStatusData({ submitLoading: false })
 						return
 					}
 					if (
@@ -419,16 +417,12 @@ export default (props: Partial<PContextProps>) => {
 						todoTask?.editableFieldTags?.includes('correspondingBusinessDept')
 					) {
 						message.error('请选择业务科室')
-						setStatusData({
-							submitLoading: false
-						})
+						setStatusData({ submitLoading: false })
 						return
 					}
 					if (queryData?.data?.nature === 1 && !isNumber(statusData?.valInput?.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
 						message.error('请选择是否公司特批')
-						setStatusData({
-							submitLoading: false
-						})
+						setStatusData({ submitLoading: false })
 						return
 					}
 					await form
@@ -461,9 +455,7 @@ export default (props: Partial<PContextProps>) => {
 						})
 						.catch(() => {
 							message.error('请填写价格清单')
-							setStatusData({
-								submitLoading: false
-							})
+							setStatusData({ submitLoading: false })
 						})
 				} else {
 					onSubmitFn(params)
@@ -471,9 +463,7 @@ export default (props: Partial<PContextProps>) => {
 			})
 			.catch(err => {
 				err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
-				setStatusData({
-					submitLoading: false
-				})
+				setStatusData({ submitLoading: false })
 			})
 	})
 
@@ -530,7 +520,6 @@ export default (props: Partial<PContextProps>) => {
 	// 	"applicationUnitPrice"
 	// ]
 	const getTodoTask = useMemoizedFn(() => {
-		toggle?.()
 		if (processInstanceId) {
 			queryTaskFormFieldPermission({
 				processInstanceId,
@@ -549,7 +538,6 @@ export default (props: Partial<PContextProps>) => {
 				})
 
 			})
-			// .finally(() => toggle?.())
 		}
 	})
 
