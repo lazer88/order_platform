@@ -4,6 +4,7 @@ import FileShow from '@/components/file-show'
 import { TableColumnType } from '@shared/deps/antd'
 import HistoryOrderTable from '../create/components/history-order-table'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from '../create/config'
+import { FILE_UPLOAD_JOIN_BLOCK, FILE_UPLOAD_JOIN_DOT } from './config'
 
 const urgentLevelOptions = [
 	{
@@ -62,13 +63,13 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 				}
 			],
 			props: {
-				accept: '.doc,.docx,.pdf,.jpg,.els,.xlsx,.xls,.zip,.ahus,.cdr,.rvt,.rfa',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 20,
 				multiple: true,
 				upName: '上传文件',
-				description: '文件格式为.doc .docx .pdf .jpg .els .xlsx .xls .xlsx .zip .ahus .cdr .rvt .rfa',
+				description: `文件格式为${FILE_UPLOAD_JOIN_BLOCK}`,
 				extra: renderTemplateDownload
 			},
 			render: v => {
@@ -104,7 +105,7 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 			],
 			formProps: {
 				tooltip:
-					'组空项目按软件选型编号，柜机项目命名前缀“GREE-XX”与软件选型编号相同，后面为:-0EM-2025070101(当天日期及序号)，例GREE-XXOEM-2025070101，格力-区域-OEM-日期、第几个项目'
+					'组空项目按软件选型编号，柜机项目命名前缀“GREE-XX”与软件选型编号相同，后面为:-0EM-2025070101(当天日期及序号)，例GREE-XX-OEM-2025070101，格力-区域-OEM-日期、第几个项目'
 			},
 			props: {
 				placeholder: '多个编号用;分隔',
@@ -133,14 +134,14 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.rar,.zip,.doc,.docx,.pdf,.jpg,.dwg,.dxf,.xlsx,.els,.xls,.ahus,.rvt,.rfa',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传文件',
-				description:
-					'其他相关资料可在此上传，文件格式为.rar .zip .doc .docx .pdf .jpg .dwg .dxf .xlsx .els .xls .ahus .rvt .rfa'
+				description: `文件格式为${FILE_UPLOAD_JOIN_BLOCK}`,
+				extra: renderTemplateDownload
 			},
 			render: v => {
 				return v?.file ? (
