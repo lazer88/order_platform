@@ -71,7 +71,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 100
 		}
 	},
 	productionCodeLike: {
@@ -81,7 +81,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 100
 		}
 	},
 	materialCodeLike: {
@@ -91,7 +91,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 100
 		}
 	},
 	productionScheduleCodeLike: {
@@ -101,7 +101,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 100
 		}
 	},
 	customerNameLike: {
@@ -151,7 +151,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 128
+			maxLength: 255
 		}
 	},
 	rootOrgId: {
@@ -179,7 +179,7 @@ const properties: Record<string, SchemaBase> = {
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			maxLength: 128
+			maxLength: 255
 		}
 	}
 }
