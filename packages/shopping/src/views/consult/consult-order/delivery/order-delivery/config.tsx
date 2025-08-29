@@ -22,6 +22,12 @@ export enum CONSULT_LIST_TYPE {
 	CONSULT_SECOND_ORDER = 2
 }
 
+export const FILE_UPLOAD_TYPES = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const FILE_UPLOAD_JOIN_DOT = FILE_UPLOAD_TYPES.join(',')
+
+export const FILE_UPLOAD_JOIN_BLOCK = FILE_UPLOAD_TYPES.join(' ')
+
 export const CONSULT_ORDER_PERMISSION = (CONSULT_PERMISSION_PREFIX: string) => {
 	return {
 		// 查看
@@ -547,14 +553,14 @@ export const commonConsultFormConfig: (
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.ahus,.cdr,.rvt,.rfa',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传附件',
 				description:
-					'其他相关资料可在此上传，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .dwg .ahus .cdr .rvt .rfa'
+					`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 			},
 			render: v => {
 				return v?.file ? (
@@ -773,14 +779,14 @@ export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfi
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.ahus,.cdr,.rvt,.rfa',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传附件',
 				description:
-					'其他相关资料可在此上传，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .dwg .ahus .cdr .rvt .rfa'
+					`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 			},
 			render: v => {
 				return v?.file ? (
@@ -907,13 +913,13 @@ export const productionSelectionFormConfig: (IFormConfigItem & IListConfigListIt
 			}
 		],
 		props: {
-			accept: '.doc,.docx,.pdf,.jpg,.xls,.xlsx,.zip,.ahus,.cdr,.rvt,.rfa',
+			accept: FILE_UPLOAD_JOIN_DOT,
 			singleMaxSize: 50,
 			singleDocumentMaxSize: 50,
 			maxNum: 10,
 			multiple: true,
 			upName: '上传附件',
-			description: '可上传参数表或者技术相关资料，文件格式为.doc .docx .pdf .jpg .xls .xlsx .zip .ahus .cdr .rvt .rfa'
+			description: `可上传参数表或者技术相关资料，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 		},
 		span: 8,
 		render: v => {
