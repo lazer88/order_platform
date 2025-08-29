@@ -119,7 +119,7 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 		// span: 7,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 12
 		}
 	},
 	orderDeliveryInfoCodeAllLike: {
@@ -129,7 +129,7 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 		// span: 7,
 		props: {
 			allowClear: true,
-			maxLength: 32
+			maxLength: 20
 		}
 	},
 	warehouseCode: {
