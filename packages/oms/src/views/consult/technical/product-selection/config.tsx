@@ -33,8 +33,10 @@ export const dict = await DictHandler(
 	}
 )
 
-export const fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr,.rvt,.rfa,.dwg'
-export const fileAcceptWord = '.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .ahus .cdr .rvt .rfa .dwg'
+const fileAcceptList = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const fileAccept = fileAcceptList.join(',')
+export const fileAcceptWord = fileAcceptList.join(' ')
 
 const projectInfo = (
 	projectValue: IProjectDetail,
