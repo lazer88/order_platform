@@ -110,7 +110,11 @@ const properties: SchemaBase = {
 		placeholder: '请输入',
 		props: {
 			allowClear: true,
-			maxLength: 21
+			maxLength: 21,
+			onInput: (e: React.ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
 		}
 	},
 	commodityModelLike: {
