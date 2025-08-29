@@ -109,7 +109,7 @@ const Index: React.FC = () => {
 							children: `导出${deliveryCountDown.timeRemain}`,
 							loading: state.delivery?.loading || deliveryCountDown.loading,
 							disabled: deliveryCountDown.disabled,
-							onClick: deliveryCountDown.onStart
+							onClick: () => deliveryCountDown.onStart()
 						},
 						{
 							type: 'primary',
@@ -129,12 +129,19 @@ const Index: React.FC = () => {
 					// },
 					columns: delivery.columns,
 					scroll: { x: 5000, y: 0 },
-					onRequest: (info: Partial<{ plannedDeliveryTime: string[] }>) => {
+					onRequest: (info: Partial<{ plannedDeliveryTime: number[]; deliveryCreatedTime: number[] }>) => {
 						return new Promise(resolve => {
-							const { plannedDeliveryTime, ...rest } = info
+							const { plannedDeliveryTime, deliveryCreatedTime, ...rest } = info
+							const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
 							const [timeStart, timeEnd] = plannedDeliveryTime ?? []
 							const params = {
 								...rest,
+								deliveryCreatedTimeStart: deliveryCreatedTimeStart
+									? new Date(deliveryCreatedTimeStart)
+									: void 0,
+								deliveryCreatedTimeEnd: deliveryCreatedTimeEnd
+									? new Date(deliveryCreatedTimeEnd)
+									: void 0,
 								plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
 								plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
 							}
