@@ -113,7 +113,7 @@ const Index: React.FC = () => {
         return new Promise<void>(resolve => {
             updateAdvanceReleaseNormalDelivery(tableSelectedRows?.filter(v => v?.issueStatusName == '已下达' && v?.issueTypeName == '提前下达暂不发货')).then(res => {
                 console.log(res);
-                if (res.data?.data?.length) {
+                if (res.data?.data?.filter((v: { reason: any }) => v.reason)?.length) {
                     setModal_obj({
                         open: true,
                         contTxt: {

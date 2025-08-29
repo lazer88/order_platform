@@ -52,7 +52,11 @@ const properties: Record<string, SchemaBase> = {
 		placeholder: '请输入',
 		props: {
 			allowClear: true,
-			maxLength: 21
+			maxLength: 21,
+			onInput: (e: React.ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
 		}
 	},
 	commodityModelLike: {
@@ -95,7 +99,7 @@ const properties: Record<string, SchemaBase> = {
 	},
 	deliveryCreatedTime: {
 		type: 'array',
-		title: '发货单申请时间',
+		title: '申请发货时间',
 		widget: 'dateRangePlus',
 		props: {
 			allowClear: true,

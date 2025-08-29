@@ -185,7 +185,7 @@ const properties: SchemaBase['properties'] = {
 			allowClear: true
 		}
 	},
-	rootOrgName: {
+	rootOrgId: {
 		type: 'string',
 		title: '所属公司',
 		placeholder: '请选择所属公司',
