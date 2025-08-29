@@ -36,6 +36,9 @@ const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
 
+export const fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr,.rvt,.rfa,.dwg'
+export const fileAcceptWord = '.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .ahus .cdr .rvt .rfa .dwg'
+
 export const defaultTime = [
     `${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
     `${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
