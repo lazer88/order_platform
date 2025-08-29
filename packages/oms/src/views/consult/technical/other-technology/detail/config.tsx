@@ -6,7 +6,7 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { processList } from '../../../consult-order/futures/config'
 import { getCommodityCategoryTree } from '@/api/consult/technical'
 import { useEffect, useState } from '@shared/deps/react'
-import { getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
+import { fileAccept, fileAcceptWord, getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
 import { FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
 
 interface PContextProps extends AFCP {
@@ -210,9 +210,8 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 					maxNum: 10,
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
-					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.ahus,.dwg,.rvt,.rfa',
-					description:
-						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg .ahus .dwg .rvt .rfa，文件大小在10M以内)'
+					accept: fileAccept,
+					description: `(支持格式：${fileAcceptWord}，文件大小在10M以内)`
 				},
 			}
 		}

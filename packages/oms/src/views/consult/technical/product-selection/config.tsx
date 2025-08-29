@@ -33,6 +33,11 @@ export const dict = await DictHandler(
 	}
 )
 
+const fileAcceptList = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const fileAccept = fileAcceptList.join(',')
+export const fileAcceptWord = fileAcceptList.join(' ')
+
 const projectInfo = (
 	projectValue: IProjectDetail,
 ) => {
@@ -443,9 +448,9 @@ const techReplySchema = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.rar,.zip,.doc,.docx,.pdf,.jpg,.rvt,.rfa',
+					accept: fileAccept,
 					isTiled: true,
-					description: '可上传参数表或者技术相关资料，文件格式为.rar .zip .doc .docx .pdf .jpg .rvt .rfa'
+					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 				}
 			},
 		}
@@ -537,7 +542,7 @@ const consultFormConfig = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa',
+					accept: fileAccept,
 					isTiled: true
 				},
 				span: 24
