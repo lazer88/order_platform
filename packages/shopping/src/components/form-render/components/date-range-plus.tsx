@@ -8,7 +8,7 @@ import type { DatePickerProps } from '@shared/deps/antd'
 interface FCP {
 	cycle: number // 周期
 	cycleUnit: ManipulateType // 周期单位
-	onChange: (formatString: [string, string] | undefined) => void
+	onChange: (value?: [number, number]) => void
 }
 
 type RangeValue = [Dayjs | null, Dayjs | null] | null
@@ -56,8 +56,12 @@ const Index: React.FC<Omit<RangePickerProps, 'onChange'> & FCP> = props => {
 	}
 
 	const onRangeChange = (values: RangeValue, formatString: [string, string]) => {
-		const [startDate, endDate] = formatString
-		onChange([startDate + ' ' + '00:00:00', endDate + ' ' + '23:59:59'])
+		const [start, end] = values ?? []
+		const value: [number, number] = [
+			dayjs(start?.format('YYYY-MM-DD')).valueOf(),
+			dayjs(end?.format('YYYY-MM-DD 23:59:59')).valueOf()
+		]
+		onChange(values ? value : void 0)
 	}
 
 	const { run: onCalendarChange } = useDebounceFn(
@@ -100,6 +104,7 @@ const Index: React.FC<Omit<RangePickerProps, 'onChange'> & FCP> = props => {
 			disabledDate={disabledDate}
 			onCalendarChange={onCalendarChange}
 			onOpenChange={onOpenChange}
+            onChange={onRangeChange}
 			onBlur={(e, info) => {
 				// 记录第一次点击的输入框
 				if (!dates || !dates[0]) {
