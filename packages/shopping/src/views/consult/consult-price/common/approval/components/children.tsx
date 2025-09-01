@@ -59,32 +59,57 @@ export default ({ onUpdateConfig, tabType }: any) => {
     })
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
-        const res = await typeApis.getOrderConsultApprovalDetail(id)
-		const commodityList = await getCommodityList()
-	
-		const [commodityStartItem] = commodityList ?? []
-		const { materialDetailList: materialDetailListCopy, sourceType, isCustomize } = commodityStartItem ?? {}
-		const materialDetailList = materialDetailListCopy
-			? materialDetailListCopy
-			: void 0
-        setTabs({ expandedRowKeys: [commodityList?.[0].id] })
-		setData({
-            ...res.data,
-            ...res.data.projectInfo ?
-                {
-                    opptyProjectName: res.data.projectInfo.opptyInfoName,
-                    opptyProjectCode: res.data.projectInfo.projectCode,
-                    opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
-                } : {},
-            attachmentFile:res.data.attachmentFileName && [{fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey,name:res.data.attachmentFileName,}],
-			commodityList: commodityList.map((i: any) => ({
-				...i,
-				pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
-			}))
-		})
-		form.setFieldsValue({
-			materialDetailList
-		})
+        try {
+            const res = await typeApis.getOrderConsultApprovalDetail(id)
+            const commodityList = await getCommodityList()
+            if (!res.data) setApprovalState?.({ taskName: '' })
+            const [commodityStartItem] = commodityList ?? []
+            const { materialDetailList: materialDetailListCopy, sourceType, isCustomize } = commodityStartItem ?? {}
+            const materialDetailList = materialDetailListCopy
+                ? materialDetailListCopy
+                : void 0
+            setTabs({ expandedRowKeys: [commodityList?.[0].id] })
+            setData({
+                ...res.data,
+                ...res.data.projectInfo ?
+                    {
+                        opptyProjectName: res.data.projectInfo.opptyInfoName,
+                        opptyProjectCode: res.data.projectInfo.projectCode,
+                        opptyProjectAddress: res.data.projectInfo.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+                    } : {},
+                attachmentFile: res.data.attachmentFileName && [{ fileName: res.data.attachmentFileName, fileUrl: res.data.attachmentFileName, id: state.businessKey, name: res.data.attachmentFileName, }],
+                commodityList: commodityList.map((i: any) => ({
+                    ...i,
+                    pricingFinishedDate: i.pricingFinishedDate ? dayjs(i.pricingFinishedDate) : undefined
+                }))
+            })
+            form.setFieldsValue({
+                materialDetailList
+            })
+            
+            if (processInstanceId) {
+                queryTaskFormFieldPermission({
+                    processInstanceId,
+                    taskKey
+                })
+                    .then(({ data }) => {
+                        const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
+                            setTodoTask({
+                                taskId,
+                                visibleFieldTags,
+                                invisibleFieldTags,
+                                editableFieldTags,
+                                uneditableFieldTags
+                            })
+                    })
+                    .finally(toggle)
+            } else {
+                onAsyncInit?.()
+            }
+        }
+        catch (e) { 
+            console.log('catch error')
+        }
 	}
 
 	const getCommodityList = async () => {
@@ -232,29 +257,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 
     useEffect(() => {
         let isMounted = true; // 组件挂载标志
-        if (processInstanceId) {
-			queryTaskFormFieldPermission({
-				processInstanceId,
-				taskKey
-			})
-				.then(({ data }) => {
-					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
-                    if (isMounted) {
-                        setTodoTask({
-                            taskId,
-                            visibleFieldTags,
-                            invisibleFieldTags,
-                            editableFieldTags,
-                            uneditableFieldTags
-                        })
-                    }
-				})
-                .finally(toggle)
-            	
-		} else {
-			toggle?.()
-			onAsyncInit?.()
-		}
+        
         return () => {
             isMounted = false; // 卸载时标记
           };
