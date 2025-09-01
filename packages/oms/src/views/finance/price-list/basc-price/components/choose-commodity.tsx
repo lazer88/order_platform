@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
-import { Modal, Button, Table, Space, Popover } from '@shared/deps/antd'
+import { Modal, Button, Table, Space, Popover, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
@@ -246,6 +246,7 @@ const ChooseCommodity = (props: Props) => {
 	//  获取商品数据
 	const getListData = useMemoizedFn((obj?: state, product?: number) => {
 		const productLineValue = product ?? productRef.current?.getValues().productLineValue
+		if (!productLineValue) return message.error('请选择产品线')
 		const { categoryIdList } = obj ?? {}
 		const ids = categoryIdList?.map((item: number[]) => {
 			return item[item.length - 1]
@@ -416,7 +417,7 @@ const ChooseCommodity = (props: Props) => {
 		setSelectedRowKeyChild([])
 		setExpandedRowKeys([])
 		setSelectedData([])
-		setTableData({ data: [] })
+		setTableData({ data: [], total: 0 })
 		onClose()
 	})
 
