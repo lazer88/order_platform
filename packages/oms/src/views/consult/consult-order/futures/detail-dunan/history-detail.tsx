@@ -120,6 +120,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, dict }: Ip
 			<Drawer
 				{...drawerConfig}
 				onClose={() => setDrawerConfig({ open: false })}
+				maskClosable={false}
 				footer={
 					<div className="footer-center" style={{ padding: '4px' }}>
 						<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>

@@ -603,7 +603,7 @@ export const approveConsultColumn = (params: any) => {
                             {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
                             </>
 						) : (
-							_ || '--'
+                                <>{_} {msg && <div><Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text></div>}</>|| '--'
 						)
 					}}
                     </Form.Item>
@@ -632,7 +632,8 @@ export const approveConsultColumn = (params: any) => {
 						render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 					},
 					{
-						title: '核价进度',
+                        title: '核价进度',
+                        width: 130,
 						dataIndex: 'pricingTask'
 					}
 			  ]

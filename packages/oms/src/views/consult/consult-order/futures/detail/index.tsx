@@ -93,8 +93,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 		console.log('state', state)
 		return [
 			getBtnJurisdiction(getConsultPermission('futures').RECEIVE) &&
-				drawerConfig?.statusActionList &&
-				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+			drawerConfig?.statusActionList &&
+			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('futures').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('futures').REJECT) && state?.status === 124
 		]
@@ -173,7 +173,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 	}, [drawerConfig?.open, loading])
 	return (
 		<>
-			<Drawer {...drawerConfig} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
+			<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
 				{drawerConfig?.open && <Children setDrawerConfig={setDrawerConfig} state={state} />}
 			</Drawer>
 			<ResultModal
