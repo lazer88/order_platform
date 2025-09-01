@@ -60,8 +60,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
+        try {
+
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
-		const commodityList = await getCommodityList()
+        const commodityList = await getCommodityList()
+        
         const [commodityStartItem] = commodityList ?? []
 		const { materialDetailList } = commodityStartItem ?? {}
         setTabs({ expandedRowKeys: [commodityList?.[0].id] })
@@ -81,7 +84,30 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		})
 		form.setFieldsValue({
 			materialDetailList
-		})
+        })
+        if (processInstanceId) {
+			queryTaskFormFieldPermission({
+				processInstanceId,
+				taskKey
+			})
+				.then(({ data }) => {
+					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
+					setTodoTask({
+						taskId,
+						invisibleFieldTags,
+						visibleFieldTags,
+						editableFieldTags,
+						uneditableFieldTags
+					})
+				})
+				.finally(toggle)
+		} else {
+            onAsyncInit?.()
+		}
+        }
+        catch (e) {
+            console.log('catch error')
+        }
 	}
 
 	const getCommodityList = async () => {
@@ -369,26 +395,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	}, [taskKey, todoTask])
 
 	useEffect(() => {
-		if (processInstanceId) {
-			queryTaskFormFieldPermission({
-				processInstanceId,
-				taskKey
-			})
-				.then(({ data }) => {
-					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
-					setTodoTask({
-						taskId,
-						invisibleFieldTags,
-						visibleFieldTags,
-						editableFieldTags,
-						uneditableFieldTags
-					})
-				})
-				.finally(toggle)
-		} else {
-			toggle?.()
-			onAsyncInit?.()
-		}
+		
     }, [processInstanceId])
     
     const handleApplyPrice = async () => {
