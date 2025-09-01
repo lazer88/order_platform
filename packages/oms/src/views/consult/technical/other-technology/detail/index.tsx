@@ -179,10 +179,11 @@ export default function index(props: Iprops) {
     return (
         <div>
             <Drawer
-                width={1232}
+                width={1233}
                 open={otherDrawer.open}
                 title={otherDrawer.type == 1 ? '查看' : '审批'}
                 maskClosable={false}
+
                 footer={foot}
                 onClose={() => setOtherDrawer({ open: false })}
             >

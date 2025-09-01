@@ -10,6 +10,7 @@ import { useSetState } from '@shared/deps/ahooks'
 const ContentContext = createContext<RefObject<HTMLDivElement> | null>(null)
 
 const drawer = forwardRef<HTMLDivElement, DrawerProps>(({ title, className, getContainer, onOk, ...props }, ref) => {
+
 	const body = useRef<HTMLDivElement>(null)
 	return (
 		<Drawer
@@ -36,24 +37,24 @@ const drawer = forwardRef<HTMLDivElement, DrawerProps>(({ title, className, getC
 					)}
 				</div>
 			}
-            styles={{
-                header: {
-                  padding: '16px'
-                },
-                body: {
-                  padding: '16px'
-                },
-                mask: {
-                  background: getContainer === false ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.45)'
-                }
-              }}
+			styles={{
+				header: {
+					padding: '16px'
+				},
+				body: {
+					padding: '16px'
+				},
+				mask: {
+					background: getContainer === false ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.45)'
+				}
+			}}
 
 			rootStyle={{ position: getContainer ? 'absolute' : 'fixed' }}
 			onClose={props.onClose}
 			{...props}
-        >
+		>
 			<div className="drawer-body" ref={body}>
-                <ScrollBar ref={ref} autoHide>
+				<ScrollBar ref={ref} autoHide>
 					<ContentContext.Provider value={body}>{props.children}</ContentContext.Provider>
 				</ScrollBar>
 			</div>
