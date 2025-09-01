@@ -225,6 +225,8 @@ export default function index({ addons, value }: WidgetProps) {
 					code: value
 				})
 			}
+		} else {
+			setCodeStatus({ getIng: false })
 		}
 	})
 	// 导入结果

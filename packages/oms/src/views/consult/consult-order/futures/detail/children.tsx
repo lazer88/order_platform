@@ -536,7 +536,11 @@ export default function index(props: Partial<PContextProps>) {
 				pricingForm?.current?.setValues({
 					pricingReplies: {
 						pricingReplies: pricingReplies
-							?.sort((a: { type: number }, b: { type: number }) => b.type - a.type)
+							?.sort((a: { type: number }, b: { type: number }) => {
+								if (a?.type?.toString() === '3') return -1;
+								if (b?.type?.toString() === '3') return 1;
+								return 0; // 其余元素位置不变
+							})
 							?.map((v: any, index: number) => ({
 								...v,
 								type: v.type.toString(),
