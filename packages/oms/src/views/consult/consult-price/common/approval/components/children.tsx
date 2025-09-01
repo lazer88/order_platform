@@ -120,7 +120,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return () => {
             setShowResult(false)
         }
-    }, [state])
+    }, [state, processInstanceId])
 
 	const saveConsult = () => {
         formConsult?.current?.validateFields().then(values => {

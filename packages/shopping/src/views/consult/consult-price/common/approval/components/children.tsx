@@ -122,7 +122,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return () => {
 			setShowResult(false)
 		}
-    }, [state])
+    }, [state, processInstanceId])
     
     const onSubmit = (dataq: any) => {
         const fn = (data: any) => {
