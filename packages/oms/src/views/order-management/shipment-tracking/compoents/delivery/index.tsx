@@ -13,7 +13,7 @@ import dayjs from '@shared/deps/dayjs'
 import { Typography } from 'antd/lib'
 import { ChangeEvent } from 'react'
 
-const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
+const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type,order_delivery_method`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
 
 const warehouseInfo = dict.map.order_warehouse_info?.map(e => ({
@@ -414,7 +414,11 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '配送信息',
-		dataIndex: 'consigneeInfoStr'
+		dataIndex: 'consigneeInfo',
+		render: (val, record) => {
+			return ['3', '6'].includes(val?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+		}
 	},
 	{
 		title: '型号',
