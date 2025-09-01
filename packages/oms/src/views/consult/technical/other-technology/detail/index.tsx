@@ -51,7 +51,7 @@ export default function index(props: Iprops) {
     // 驳回窗口
     const [rejectData, setRejectData] = useSetState<{
         open: boolean,
-    }> ({ open: false})
+    }>({ open: false })
     const receiveOrderItem = async (assign?: number) => {
         setLoading.on()
         try {
@@ -116,8 +116,8 @@ export default function index(props: Iprops) {
                 {
                     getBtnJurisdiction(CONSULT_TECHNICAL_PERMISSION.REJECT) && state?.status === 124 &&
                     <>
-                        <Button danger onClick={() => {setRejectData({ open: true })}}>
-                                驳回
+                        <Button danger onClick={() => { setRejectData({ open: true }) }}>
+                            驳回
                         </Button>
                     </>
                 }
@@ -179,27 +179,29 @@ export default function index(props: Iprops) {
     return (
         <div>
             <Drawer
-                width={1232}
+                width={1233}
                 open={otherDrawer.open}
                 title={otherDrawer.type == 1 ? '查看' : '审批'}
+                maskClosable={false}
+
                 footer={foot}
                 onClose={() => setOtherDrawer({ open: false })}
             >
-                {otherDrawer.open && 
-                <>
-                    {
-                        state?.status === 124 ? <Children otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} state={state} getPageList={getPageList} /> :
-                        <Approval {...config} 
-                            drawerState={{
-                                id: state?.id,
-                                processInstanceId: state?.processInstanceId,
-                                showType: otherDrawer.type == 1 ? 'see' : 'approve'
-                            }}
-                            >
-                            <Children onUpdateConfig={setConfig} otherDrawer={otherDrawer} state={state} setOtherDrawer={setOtherDrawer} getPageList={getPageList} />
-                        </Approval>
-                    }
-                </>
+                {otherDrawer.open &&
+                    <>
+                        {
+                            state?.status === 124 ? <Children otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} state={state} getPageList={getPageList} /> :
+                                <Approval {...config}
+                                    drawerState={{
+                                        id: state?.id,
+                                        processInstanceId: state?.processInstanceId,
+                                        showType: otherDrawer.type == 1 ? 'see' : 'approve'
+                                    }}
+                                >
+                                    <Children onUpdateConfig={setConfig} otherDrawer={otherDrawer} state={state} setOtherDrawer={setOtherDrawer} getPageList={getPageList} />
+                                </Approval>
+                        }
+                    </>
                 }
                 {/* {
                     state?.status !== 124 && <>
@@ -228,8 +230,8 @@ export default function index(props: Iprops) {
                 ></ReceivePeople>
             }
             {
-                rejectData?.open === true && 
-                <RejectModal 
+                rejectData?.open === true &&
+                <RejectModal
                     open={rejectData?.open}
                     onOkMethod={(res) => {
                         rejectApprove({
