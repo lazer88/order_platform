@@ -297,7 +297,7 @@ export default (props: { onUpdateConfig: Function }) => {
                 toggle?.()
             })
         }
-    }, [HistoryStateID])
+    }, [])
 
     useEffect(() => {
         setOnUpdateConfig(submitLoading)
@@ -358,6 +358,7 @@ export default (props: { onUpdateConfig: Function }) => {
                                 id: detailState?.priceApplicationId ?? 0,
                                 type: 'look',
                                 processInstanceId: HistoryState.processInstanceId,
+                                processKey: HistoryState.processKey,
                             }
                         })
                     }}>查看</a>
