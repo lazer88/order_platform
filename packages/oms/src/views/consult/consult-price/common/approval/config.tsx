@@ -179,7 +179,7 @@ export const approveConsultColumn = (params: any) => {
                             {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
                             </>
                         ) : (
-                            _ || '--'
+                            <>{_} {msg && <div><Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text></div>}</>|| '--'
                         )
                     }}
                     </Form.Item>
@@ -208,6 +208,7 @@ export const approveConsultColumn = (params: any) => {
                     },
                     {
                         title: '核价进度',
+                        width: 130,
                         dataIndex: 'pricingTask'
                     }
               ]
