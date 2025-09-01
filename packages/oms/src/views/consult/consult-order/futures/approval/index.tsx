@@ -3,7 +3,7 @@ import Children from '../detail/children'
 import DAChildren from '../detail-dunan/children'
 import Drawer, { DrawerProps } from '@/components/drawer'
 import { MyDrawerProps, TShowType } from '..'
-import  {useSetState, SetState } from '@shared/deps/ahooks'
+import { useSetState, SetState } from '@shared/deps/ahooks'
 import { PContextProps } from '@/views/approval/finance-price-application/view/interface'
 import Approval from '@/views/consult/components/approval'
 import { useBoolean } from '@/hooks'
@@ -50,8 +50,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').RECEIVE
 			) &&
-				drawerConfig?.statusActionList &&
-				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+			drawerConfig?.statusActionList &&
+			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').ASSGIN
 			) && state?.status === 124,
@@ -182,6 +182,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 	return (
 		<Drawer
 			{...drawerConfig}
+			maskClosable={false}
 			onClose={() => setDrawerConfig({ open: false })}
 			footer={receiveBtn || assginBtn || rejectBtn ? foot : void 0}
 		>
