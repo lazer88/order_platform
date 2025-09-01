@@ -45,7 +45,7 @@ type TpaymentType = {
 	accountName: string
 	tradeStatus: string
 	tradeType: number
-	tradeAmount: string 
+	tradeAmount: string
 	tradeClosedTime: string
 	type: number
 	status: number
@@ -84,6 +84,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
 	const { state }: { state: any } = useLocation()
+	console.log(state);
 
 	const [detail, setDetail] = useSetState<any>({})
 	const [details, setDetails] = useSetState<any>({})

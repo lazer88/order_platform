@@ -170,7 +170,7 @@ export default function index(props: IProps) {
                         <TitleBar label={'咨询内容'} style={{ marginTop: 40 }}></TitleBar>
                         <FormDatas columns={consultColumns()} datas={baseData} />
                         {
-                            baseData && (baseData?.replyContent || baseData?.file) &&
+                            baseData && (baseData?.replyContent || baseData?.file) && otherDrawer?.status === 90 &&
                             <>
                                 <TitleBar label={'商经部答复内容'} style={{ marginTop: 40 }}></TitleBar>
                                 <FormDatas columns={answerColumns()} datas={baseData} />

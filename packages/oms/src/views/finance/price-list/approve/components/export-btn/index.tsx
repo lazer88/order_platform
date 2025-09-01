@@ -19,6 +19,7 @@ const ExportBtn: FC<IProps> = (props: IProps) => {
 				type="primary"
 				onClick={() => exportPriceList([priceId], priceType, setExportLoading)}
 				loading={exportLoading}
+				style={{ marginLeft: 8 }}
 			>
 				导出
 			</Button>

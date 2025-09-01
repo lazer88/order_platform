@@ -70,7 +70,7 @@ const Index: React.FC<Partial<DFCP>> = props => {
 				// title={<span style={{ fontWeight: 'bold' }}></span>}
 				// open={true}
 				open={advanceShipmentDrawerState.open}
-				width={1000}
+				width={1010}
 				onClose={onClose}
 				footer={footerList}
 			>

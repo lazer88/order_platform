@@ -26,15 +26,9 @@ interface IState {
     updateTime?: number[]
 }
 
-const dict = await getDictInfo('consult_order_price_status')
-
 export default () => {
     const navigate: any = useNavigate()
-    const { tableInit } = useContext(TableContext)
     const tabsRef = useRef<TableRefProps>(null)
-    const { state: HistoryState } = useLocation()
-    const [activeTab, setActiveTab] = useState<TabType>('device')
-	const form = useRef<TableRefProps>(null)
 	const [state, setState] = useState<
 		Partial<{
 			open: boolean
@@ -183,12 +177,11 @@ export default () => {
     
     const tabs: Partial<TabsProps> = useMemo(() => {
         return {
-            onChange: (e )=> setActiveTab(e as TabType),
             items: consultPriceTabs.filter(i => getBtnJurisdiction(`/consult/consult-price/${i.key}`)).map(item => {
                 return {
                     ...item,
                     query: {
-                        properties:chooseSchema
+                        properties:chooseSchema(item.key)
                     },
                     scroll: { x: 2500 },
                     actions: actions(item.key),

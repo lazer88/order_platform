@@ -95,7 +95,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 
 	return (
 		<Modal
-			destroyOnClose
+            destroyOnHidden
 			closable
 			title={title}
 			open={visible}

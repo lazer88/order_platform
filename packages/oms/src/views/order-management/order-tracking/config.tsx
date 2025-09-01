@@ -64,6 +64,46 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 32
 		}
 	},
+	finishedProductCodeLike: {
+		type: 'string',
+		title: '成品码',
+		placeholder: '请输入成品码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	productionCodeLike: {
+		type: 'string',
+		title: '商品规格（生产用编码）',
+		placeholder: '请输入商品规格（生产用编码）',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	materialCodeLike: {
+		type: 'string',
+		title: '排产-物料编码',
+		placeholder: '请输入排产-物料编码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	productionScheduleCodeLike: {
+		type: 'string',
+		title: '排产-生产用编码',
+		placeholder: '请输入排产-生产用编码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
 	customerNameLike: {
 		type: 'string',
 		title: '客户名称',
@@ -104,6 +144,16 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 32
 		}
 	},
+	projectNameLike: {
+		type: 'string',
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 255
+		}
+	},
 	rootOrgId: {
 		type: 'string',
 		title: '所属公司',
@@ -120,6 +170,16 @@ const properties: Record<string, SchemaBase> = {
 			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree
+		}
+	},
+	pickupMerchantNameLike: {
+		type: 'string',
+		title: '提货商家',
+		placeholder: '请输入提货商家',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 255
 		}
 	}
 }
@@ -334,6 +394,13 @@ const wareHousesHandler = () => {
 		{
 			title: '规格-生产用编码',
 			dataIndex: 'productionCode',
+			render: value => {
+				return value || '--'
+			}
+		},
+		{
+			title: '机外余压值',
+			dataIndex: 'externalResidualPressure',
 			render: value => {
 				return value || '--'
 			}

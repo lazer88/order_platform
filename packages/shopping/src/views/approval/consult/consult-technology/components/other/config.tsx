@@ -6,6 +6,7 @@ import { getCommodityCategoryTree } from '@/api/consult/technical'
 import { useEffect, useState } from '@shared/deps/react'
 import { downloadFileFromUrl, showStringByLength } from '@/utils/common'
 import { FormDatasColumns } from '@/views/consult/consult-technology/product-selection/config'
+import { fileAccept, fileAcceptWord } from '@/views/consult/consult-technology/config'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -234,9 +235,8 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 					maxNum: 10,
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
-					accept: '.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					description:
-						'(支持格式：.zip .rar .doc .docx .pdf .xls .xlsx .csv .ppt .png .jpg，文件大小在10M以内)'
+					accept: fileAccept,
+					description: `(支持格式：${fileAcceptWord}，文件大小在10M以内)`
 				},
 			}
 		}

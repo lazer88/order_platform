@@ -27,7 +27,7 @@ import TableConfig from '@/components/table-config'
 import ReferDetail from './refer-detail'
 
 const dict = await getDictInfo(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
 	undefined,
 	undefined,
 	true
@@ -231,7 +231,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
             message.error('请先保存编辑项')
             return false
         } else {
-
             onParamsHandler?.().then(async value => {
                 const { actionType } = value ?? {}
                 const { materialDetailList, ...values } =
@@ -259,7 +258,28 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                fn(params)
+                if(actionType === 1 && (params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0)) {
+                    modal.open({
+                        title: '审批确认',
+                        onCancel: () => { modal.close()},
+                        description: '审批价格咨询',
+                        content: <div>以下生产用编码已报废，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        type: 'table',
+                        tableContent:
+                            <Table
+                                columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
+                                dataSource={
+                                    params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
+                                    params.materialDetailList?.filter((i: any) => i.warningMsg)
+                                }
+                                pagination={false}
+                        ></Table>,
+                        footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                    })
+                } else {
+			        fn(params)
+                }
             })
         }
     }
@@ -312,7 +332,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					type: i.type,
 					commodityCode: i.commodityCode,
 					commodityProductionCode: i.productionCode,
-					modelOrName:i.skuName,
+                    modelOrName: i.skuName,
+                    signalCode: i.signalCode,
+                    warningMsg: i.warningMsg,
 					unit: i.unit,
 					qty: i.qty
 				}
@@ -373,11 +395,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return new Promise<void>(resolve => {
             typeApis.applyApprovalPricing({
                 id: state?.businessKey,
-                processInstanceIdList: [processInstanceId]
+                processInstance: processInstanceId
             }).then(res => {
                 if (res.data.resultFlag) {
                     message.success('申请核价成功')
-                    getConsultInfo(state?.businessKey)
                 } else {
                     if (res.data?.failReasonMsgVOList?.length > 0) {
                         setResultData({
@@ -411,15 +432,15 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             failList: res.data?.failReasonMsgVOList
                         })
                         setShowResult(true)
-                    } 
+                    }
                 }
             }).finally(() => {
+                getConsultInfo(state?.businessKey)
                 resolve()
             })
         });
       };
       const showReferModal = (type: number, code: number, process: string) => {
-          console.log(type, code)
           setReferData({open: true, type, id: code, process})
     }
 	return (
@@ -498,7 +519,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                             applyPrice: handleApplyPrice,
                                             showReferModal,
-                                            tabName
+                                            tabName,
+                                            form
 										})
 									}
 									dataSource={data?.commodityList}

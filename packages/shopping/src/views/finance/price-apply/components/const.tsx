@@ -267,18 +267,18 @@ export const formInputList = (dict: Record<string, any>) => {
 }
 
 export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<string, any>, data?: DataType[]) => {
-	// let num = 0
-	// let nature = false
-	// data?.map((i, index) => {
-	// 	let lenNum = 0
-	// 	i.nature === 2 ? (nature = true) : null
-	// 	i.statusActionList?.map((e: string) => {
-	// 		if (getBtnJurisdiction(`/finance/price-apply/${operatePermiss.find(j => j.label == e)?.value}`)) {
-	// 			e.length ? (lenNum += e.length * 14 + 16) : null
-	// 		}
-	// 	})
-	// 	lenNum > num ? (num = lenNum) : null
-	// })
+	let num = 0
+	let nature = false
+	data?.map((i, index) => {
+		let lenNum = 0
+		i.nature === 2 ? (nature = true) : null
+		i.statusActionList?.map((e: string) => {
+			if (getBtnJurisdiction(`/finance/price-apply/${operatePermiss.find(j => j.label == e)?.value}`)) {
+				e.length ? (lenNum += e.length * 14 + 20) : null
+			}
+		})
+		lenNum > num ? (num = lenNum) : null
+	})
 	return [
 		{
 			title: '序号',
@@ -289,8 +289,8 @@ export const getColumns = (recordBntFun: Record<string, Function>, dict: Record<
 		},
 		{
 			title: '操作',
-			// width: num > 60 ? num : 60,
-			width: 350,
+			width: num > 60 ? num : 60,
+			// width: 350,
 			dataIndex: 'btn',
 			fixed: true,
 			render: (text: Array<string>, record: DataType) => {

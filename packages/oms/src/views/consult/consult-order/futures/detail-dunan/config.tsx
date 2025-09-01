@@ -1,4 +1,4 @@
-import { Schema } from '@/components/form-render'
+import { FormInstance, Schema } from '@/components/form-render'
 import { FormDatasColumns } from '@/views/auth-management/common-components/form-detail'
 import { Form, Input, InputNumber, Popconfirm, Popover, Space, Table, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
@@ -183,12 +183,9 @@ const comRule = (required: boolean = true) => {
 // 机组信息
 const machineFormConfig = (
 	checkEditPermission: Record<any, { check: boolean; edit?: boolean }>,
-	machineFormData: {
-		projectUnitQty?: number,
-		unitSpecificationQuantity?: number,
-	} | undefined
+	machineForm: React.RefObject<FormInstance>
 ) => {
-	console.log('checkEditPermission', checkEditPermission)
+	console.log('checkEditPermission', machineForm)
 
 	const schema: Schema = {
 		type: 'object',
@@ -205,7 +202,9 @@ const machineFormConfig = (
 				hidden: !checkEditPermission.projectUnitQty.check,
 				rules: [...comRule(), {
 					validator: (_: any, value: any) => {
-						console.log(value, machineFormData);
+						console.log(machineForm?.current?.getValues());
+						let machineFormData = machineForm?.current?.getValues()
+						// console.log(value, machineFormData);
 						if (machineFormData?.unitSpecificationQuantity && value < machineFormData?.unitSpecificationQuantity) {
 							return false
 						}
@@ -223,7 +222,7 @@ const machineFormConfig = (
 				placeholder: '请输入',
 				rules: [...comRule(), {
 					validator: (_: any, value: any) => {
-						console.log(value, machineFormData);
+						let machineFormData = machineForm?.current?.getValues()
 						if (machineFormData?.projectUnitQty && value > machineFormData?.projectUnitQty) {
 							return false
 						}
@@ -647,10 +646,11 @@ const productFormConfig = (checkEditPermission: Record<any, { check: boolean; ed
 				disabled: !checkEditPermission.quoteIncludesTax.edit,
 				hidden: !checkEditPermission.quoteIncludesTax.check,
 				extra: '含简易包装费、运费；',
-				rules: comRule(),
+				// rules: comRule(),
 				max: 100,
 				min: 0,
 				props: {
+					precision: 2,
 					addonAfter: '%'
 				}
 			},

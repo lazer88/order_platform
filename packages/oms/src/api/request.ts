@@ -1,12 +1,13 @@
 import { AxiosRequestConfig, ResponseType } from 'axios'
 import service from './index'
 import { IResponseData } from '@/interface/api'
+import qs from 'qs'
 
-const request = <T = any>(method: string, url: string, config?: AxiosRequestConfig) =>
-	service.request<any, IResponseData<T>>({ ...config, method, url })
+const request = <T = any>(method: string, url: string, config?: AxiosRequestConfig, paramsSerializer?: any) =>
+	service.request<any, IResponseData<T>>({ ...config, method, url, paramsSerializer })
 
 // 请求类型
-const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('GET', url, config)
+const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('GET', url, config, (paramsSerializer: any) => {return qs.stringify(config?.params, { indices: true })})
 
 const post = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('POST', url, config)
 
@@ -60,6 +61,8 @@ const NOTICE_API = `${PROJECT_A}-notice/admin-api/v1`
 const AUTHTOOL_API = `${PROJECT_A}-tool/admin-api/v1`
 
 const ORDER_API = `${PROJECT_A}-order/order-api/v1/manager`
+
+const ORDER_API_V2 = `${PROJECT_A}-order/admin-api/v1/client`
 
 const ORDER_ADMIN_API = `${PROJECT_A}-order/admin-api/v1/manager`
 
@@ -145,6 +148,7 @@ export {
 	CLIENT_TOOL_API,
 	ORDER_REPORT_API,
 	ORDER_REPORT_ADMIN_API,
+	ORDER_API_V2,
 	upload,
 	getAddress,
 	getCustomerInfo,
