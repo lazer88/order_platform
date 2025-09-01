@@ -100,7 +100,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
 						uneditableFieldTags
 					})
 				})
-				.finally(toggle)
 		} else {
             onAsyncInit?.()
 		}
