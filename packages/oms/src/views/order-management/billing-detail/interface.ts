@@ -63,6 +63,10 @@ interface Params extends Pagination {
 	page_size?: number | string
 	orno?: string
 	orderTime?: string[]
+	itemNameAllLike?: string
+	orderDeliveryInfoCodeAllLike?: string
+	vehicleLicenseNoAllLike?: string
+	warehouseCode?: string | number
 }
 
 interface Columns {

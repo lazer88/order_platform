@@ -57,10 +57,13 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 			...obj,
 			commodityCode: item.commodityCode,
 			code: item.productionCode,
-			modelOrName: idx > 0 ? item.skuName : item.model,
+			// 增减设备、参考机型，取modal，增减物料，取skuName
+			// 增加删减物料： 1 2 ；参考机型： 3 ；增加删减设备： 4 5 
+			modelOrName: obj?.type < 3 ? item.skuName : item.model,
 			unit: item.unit,
 			tipMsg: item.tipMsg,
-			warningMsg: item.warningMsg
+			warningMsg: item.warningMsg,
+			signalCode: item.signalCode
 		})
 		
 		setTimeout(() => {
@@ -72,9 +75,24 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 		// })
 	}
 
+	const [isImport, setIsImport] = useState<boolean>(false)
+
+	useEffect(() => {
+		// 初始化，一开始不要请求数据
+		setIsImport(true)
+		setTimeout(() => {
+			setIsImport(false)
+		}, 1000);
+	}, [])
+
 	const handleImportItems = (data: IMaterialItem[]) => {
+		// 导入的数据不要请求，isImport防止初始请求
+		setIsImport(true)
 		onSetImport?.(data)
 		setShowImportModal(false)
+		setTimeout(() => {
+			setIsImport(false)
+		}, 1000);
 	}
 
 	const columns = ({ remove }: any): TableColumnsType<ExpandedDataType> => {
@@ -194,14 +212,14 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 													}
 												]}
 											>
-												<SearchCode typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
+												<SearchCode isImport={isImport} typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
 											</Form.Item>
-											{/* {
+											{
 												isCustomize[index]?.warningMsg && <>
 													<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} /> 
 													<span style={{ color: '#F1761C' }}>{isCustomize[index]?.warningMsg}</span>
 												</>
-											} */}
+											}
 											
 											
 										</div>
@@ -348,7 +366,7 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 									<Button
 										type="dashed"
 										icon={<PlusCircleOutlined />}
-										block
+										// block
 										onClick={() =>
 											fieldsData && fieldsData?.length > 99
 												? message.error('加减物料明细最多100行，新增失败')
@@ -357,15 +375,15 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 									>
 										添加
 									</Button>
-									{/* <Button type="link" onClick={() => setShowImportModal(true)}>
+									<Button type="link" onClick={() => setShowImportModal(true)}>
 										导入
-									</Button> */}
+									</Button>
 								</div>
 							)}
 							{showImportModal && (
 								<ImportModal
 									visible={showImportModal}
-									title={'加减物料明细'}
+									title={'核价物料明细'}
 									hasTip={true}
 									template={{
 										api: getMaterialImportFileTemplate,
@@ -382,6 +400,8 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 									getSuccessData={data => handleImportItems(data)}
 									downloadFailedFile={getMaterialFailData}
 									onClose={() => setShowImportModal(false)}
+									maxLength={100}
+									downloadFailedFileName={'技术咨询-核价物料明细-导入失败原因说明'}
 								/>
 							)}
 						</div>

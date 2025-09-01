@@ -99,24 +99,29 @@ const Index: React.FC = () => {
 		]
 	}, [loading, COUNTDOWN])
 
-	const onDeliveryRequest = useMemoizedFn((formData: Partial<{ plannedDeliveryTime: string[] }>) => {
-		return new Promise<TableRest<Partial<DeliveryColumns>>>((resolve, reject) => {
-			const { plannedDeliveryTime, ...rest } = formData ?? {}
-			const [timeStart, timeEnd] = plannedDeliveryTime ?? []
-			const params = {
-				...rest,
-				plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
-				plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
-			}
-			setTrue()
-			getDeliveryIngo(params)
-				.then(({ data }) => {
-					resolve(data)
-				})
-				.catch(reject)
-				.finally(setFalse)
-		})
-	})
+	const onDeliveryRequest = useMemoizedFn(
+		(formData: Partial<{ deliveryCreatedTime: string[]; plannedDeliveryTime: string[] }>) => {
+			return new Promise<TableRest<Partial<DeliveryColumns>>>((resolve, reject) => {
+				const { deliveryCreatedTime, plannedDeliveryTime, ...rest } = formData ?? {}
+				const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
+				const [timeStart, timeEnd] = plannedDeliveryTime ?? []
+				const params = {
+					...rest,
+					deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
+					deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
+					plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
+					plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+				}
+				setTrue()
+				getDeliveryIngo(params)
+					.then(({ data }) => {
+						resolve(data)
+					})
+					.catch(reject)
+					.finally(setFalse)
+			})
+		}
+	)
 
 	const onCarArrangementRequest = useMemoizedFn((formData: Partial<{ createdTime: string[] }>) => {
 		const { createdTime, ...rest } = formData ?? {}
@@ -150,7 +155,7 @@ const Index: React.FC = () => {
 				actions: deliveryActions,
 				onRequest: onDeliveryRequest,
 				scroll: {
-					x: 3600
+					x: 5000
 				}
 			},
 			{

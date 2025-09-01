@@ -92,8 +92,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 	const [receiveBtn, assginBtn, rejectBtn] = useMemo(() => {
 		return [
 			getBtnJurisdiction(getConsultPermission('erlei').RECEIVE) &&
-				drawerConfig?.statusActionList &&
-				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+			drawerConfig?.statusActionList &&
+			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('erlei').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('erlei').REJECT) && state?.status === 124
 		]
@@ -201,7 +201,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 
 	return (
 		<div>
-			<Drawer {...drawerConfig} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
+			<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
 				{drawerConfig?.open && (
 					<Children
 						formRef={ref}

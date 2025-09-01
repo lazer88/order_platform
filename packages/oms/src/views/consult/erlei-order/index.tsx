@@ -445,7 +445,7 @@ const Index: React.FC = () => {
 			<TableConfig
 				className={style.table}
 				loading={state.loading}
-				columns={getPageColumns({ handleMap, user })}
+				columns={getPageColumns({ handleMap, user, isErlei: true })}
 				dataSource={state.data?.map((v: any, inx) => ({ ...v, key: inx }))}
 				rowSelection={rowSelection}
 				pagination={{

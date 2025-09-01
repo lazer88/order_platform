@@ -10,7 +10,7 @@ import modules from './const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
 import type { CheckboxOptionType } from '@shared/deps/antd'
-import { isNumber } from '@shared/deps/lodash'
+import { isBoolean, isNumber } from '@shared/deps/lodash'
 
 interface props {
     detailState: { [key: string]: any }
@@ -259,7 +259,7 @@ export default (props: props) => {
                     key: 'specialApproval',
                     // hidden: detailState?.status !== 23,
                     span: detailState?.status === 23 || detailState.specialApproval ? 1 : 2,
-                    render: (record: { [key: string]: string }) => record.specialApproval ? '是' : '否'
+                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
                 },
                 {
                     label: '特批说明',
@@ -461,7 +461,7 @@ export default (props: props) => {
                     key: 'specialApproval',
                     span: detailState.specialApproval ? 1 : 2,
                     // hidden: detailState?.status !== 23,
-                    render: (record: { [key: string]: string }) => record.specialApproval ? '是' : '否'
+                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
                 },
                 {
                     label: '特批说明',

@@ -26,15 +26,16 @@ export default function index(props: Iprops) {
 				open={otherDrawer.open}
 				title={otherDrawer.type == 1 ? '查看' : '审批'}
 				footer={null}
+				maskClosable={false}
 				onClose={() => setOtherDrawer({ open: false })}
 			>
 				{otherDrawer.open &&
-					<Approval {...config} 
-					drawerState={{
-						id: state?.id,
-						processInstanceId: state?.processInstanceId,
-						showType: otherDrawer.type == 1 ? 'see' : 'approve'
-					}}
+					<Approval {...config}
+						drawerState={{
+							id: state?.id,
+							processInstanceId: state?.processInstanceId,
+							showType: otherDrawer.type == 1 ? 'see' : 'approve'
+						}}
 					>
 						<Children onUpdateConfig={setConfig} otherDrawer={otherDrawer} state={state} setOtherDrawer={setOtherDrawer} getPageList={getPageList} />
 					</Approval>

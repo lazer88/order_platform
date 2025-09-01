@@ -19,6 +19,7 @@ import { CONSULT_SECOND_SPECIAL_NAME } from "@/views/consult/consult-order/deliv
 import InlineUpload from "@/components/form-render/components/inline-upload";
 import { numberToZhDict } from "@/views/consult/consult-order/delivery/create/util";
 import { ITechnologyItemDTOS } from "../interface";
+import { fileAccept, fileAcceptWord } from '../../config';
 
 interface IProps {
     projectForm: FormInstance<any>
@@ -168,7 +169,7 @@ export default function Index(props: IProps) {
                     {...props}
                 // disable={true}
                 />
-                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
+                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
             </div>
 
         )
@@ -282,7 +283,7 @@ export default function Index(props: IProps) {
                                                             // ]}
                                                             >
                                                                 <FormInlineUploadAdapter
-                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.cdr,.ahus'}
+                                                                    accept={fileAccept}
                                                                     singleMaxSize={50}
                                                                     dataPath={['consultInfo', name, 'selfPickupFile']}
                                                                     maxNum={10}

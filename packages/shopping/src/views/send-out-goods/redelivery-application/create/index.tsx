@@ -138,6 +138,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 								errorRedevelopmentStatusList,
 								errorStatusList,
 								notExistList,
+								issuedInAdvanceNotShipList,
 								errorErpCodeList,
 								failMsg
 							} = data ?? {}
@@ -152,6 +153,13 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 								})
 							} else if (notExistList?.length) {
 								setState({ fail: { open: true, notExistList } })
+							} else if (issuedInAdvanceNotShipList?.length) {
+								setState({
+									fail: {
+										open: true,
+										commodityStatusError: issuedInAdvanceNotShipList
+									}
+								})
 							} else if (errorApplySumList?.length) {
 								setState({ fail: { open: true, commodityQtyError: errorApplySumList } })
 								ReactBus.$emit('setRedeliveryApplicationQtyError', errorApplySumList)

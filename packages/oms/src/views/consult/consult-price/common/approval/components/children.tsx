@@ -27,7 +27,7 @@ import TableConfig from '@/components/table-config'
 import ReferDetail from './refer-detail'
 
 const dict = await getDictInfo(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
 	undefined,
 	undefined,
 	true
@@ -66,19 +66,16 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'>>({
 		tableColumns: [],
 		single: true
-	})
-	const [referData, setReferData] = useState<{
-		type?: number
-		process?: string
-		id?: number
-		open?: boolean
-		onClose?: any
-	}>({ open: false })
-	const typeApis = OperationFactory.getApis(tabName)
-	const getConsultInfo = async (id: number) => {
+    })
+    const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
+    const typeApis = OperationFactory.getApis(tabName);
+    const getConsultInfo = async (id: number) => {
+        try {
+
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
-		const commodityList = await getCommodityList()
-		const [commodityStartItem] = commodityList ?? []
+        const commodityList = await getCommodityList()
+        
+        const [commodityStartItem] = commodityList ?? []
 		const { materialDetailList } = commodityStartItem ?? {}
 		setTabs({ expandedRowKeys: [commodityList?.[0].id] })
 		setData({
@@ -112,7 +109,29 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		})
 		form.setFieldsValue({
 			materialDetailList
-		})
+        })
+        if (processInstanceId) {
+			queryTaskFormFieldPermission({
+				processInstanceId,
+				taskKey
+			})
+				.then(({ data }) => {
+					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
+					setTodoTask({
+						taskId,
+						invisibleFieldTags,
+						visibleFieldTags,
+						editableFieldTags,
+						uneditableFieldTags
+					})
+				})
+		} else {
+            onAsyncInit?.()
+		}
+        }
+        catch (e) {
+            console.log('catch error')
+        }
 	}
 
 	const getCommodityList = async () => {
@@ -124,11 +143,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		return Promise.resolve(res.data)
 	}
 	useEffect(() => {
-		state?.businessKey && getConsultInfo(state?.businessKey)
-		return () => {
-			setShowResult(false)
-		}
-	}, [state])
+        (state?.businessKey) && getConsultInfo(state?.businessKey)
+        return () => {
+            setShowResult(false)
+        }
+    }, [state, processInstanceId])
 
 	const saveConsult = () => {
 		formConsult?.current?.validateFields().then(values => {
@@ -178,127 +197,148 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		onUpdateConfig?.(params)
 	}, [taskKey, todoTask, data, edit, editingKey])
 
-	const { run: handleApplyWblPrice } = useDebounceFn(
-		() => {
-			modal.open({
-				title: '申请核价',
-				onCancel: () => modal.close(),
-				description: '无编码物料核价申请',
-				content: <div>申请后不可修改，</div>,
-				warningMsg: '请确认，是否继续？',
-				type: 'form',
-				formConfig: {
-					initialValues: {
-						...data?.commodityList?.[0],
-						pricingApplicationUser: user.id,
-						materialInfoAnsweringUserId: data?.materialInfoAnsweringUserId
-					},
-					content: (
-						<>
-							<Form.Item label="核价申请人" name={'pricingApplicationUser'}>
-								{user.nickname}
-							</Form.Item>
-							<Form.Item label="物料信息答疑联系人" name="materialInfoAnsweringUserId" required>
-								<AnswerSelect />
-							</Form.Item>
-							<Form.Item label="指派科室领导审批" name="assignDeptLeader" required>
-								<AnswerSelect />
-							</Form.Item>
-							<Form.Item
-								required
-								name="assignProcPricingUserEmail"
-								label="指定采购核价员邮箱号"
-								rules={[
-									{ required: true },
-									{
-										validator: async (_: any, value: string) => {
-											const reg = /[^a-z0-9A-Z\u4e00-\u9fa5\u3400-\u4db5]/g
-											if (value && reg.test(value)) {
-												throw new Error('请输入中英文、数字')
-											}
-										}
-									}
-								]}
-							>
-								<Input maxLength={20} />
-							</Form.Item>
-						</>
-					)
-				},
-				footer: [
-					{
-						key: 'cancel',
-						type: 'default',
-						onClick: () => modal.close(),
-						btnText: '取消'
-					},
-					{
-						key: 'submit',
-						type: 'primary',
-						onClick: e => applyPrice(e),
-						btnText: '申请核价'
-					}
-				]
-			})
-		},
-		{
-			wait: 500
-		}
-	)
+    const {run: handleApplyWblPrice } = useDebounceFn(
+        () => {
+            modal.open({
+                title: '申请核价',
+                onCancel: () => modal.close(),
+                description: '无编码物料核价申请',
+                content: <div>申请后不可修改，</div>,
+                warningMsg: '请确认，是否继续？',
+                type: 'form',
+                formConfig: {
+                    initialValues: { ...data?.commodityList?.[0], pricingApplicationUser: user.id ,materialInfoAnsweringUserId: data?.materialInfoAnsweringUserId},
+                    content: <>
+                        <Form.Item
+                            label="核价申请人"
+                            name={'pricingApplicationUser'}
+                        >
+                            {user.nickname}
+                        </Form.Item>
+                        <Form.Item
+                            label="物料信息答疑联系人"
+                            name="materialInfoAnsweringUserId"
+                            required
+                        >
+                            <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            label="指派科室领导审批"
+                            name="assignDeptLeader"
+                            required
+                        >
+                            <AnswerSelect />
+                        </Form.Item>
+                        <Form.Item
+                            required
+                            name="assignProcPricingUserEmail"
+                            label="指定采购核价员邮箱号"
+                            rules={[{ required: true }, {
+                                validator: async (_: any, value: string) => {
+                                    const reg = /[^a-z0-9A-Z\u4e00-\u9fa5\u3400-\u4db5]/g
+                                    if (value && reg.test(value)) {
+                                        throw new Error('请输入中英文、数字')
+                                    }
+                                }
+                            }]}
+                        >
+                            <Input maxLength={20} />
+                        </Form.Item>
+                        
+                    </>
+                },
+                footer: [
+                    {
+                        key: 'cancel',
+                        type: 'default',
+                        onClick: () => modal.close(),
+                        btnText: '取消'
+                    },
+                    {
+                        key: 'submit',
+                        type: 'primary',
+                        onClick: (e) => applyPrice(e),
+                        btnText: '申请核价'
+                    }
+                ]
+            }
+            )
+            
+        },
+        {
+          wait: 500,
+        },
+    );
 
-	const onSubmit = (dataq: any) => {
-		const fn = (data: object) => {
-			onSetApprovalState?.({ submit: true })
-			typeApis
-				.approvePriceConsult(data)
-				.then(res => {
-					if (res.data.result) {
-						message.success('提交成功')
-						onCancel?.()
-					}
-				})
-				.catch(() => {
-					onSetApprovalState?.({ submit: false })
-				})
-		}
-		if (edit || editingKey) {
-			message.error('请先保存编辑项')
-			return false
-		} else {
-			onParamsHandler?.().then(async value => {
-				const { actionType } = value ?? {}
-				const { materialDetailList, ...values } =
-					actionType === 1 ? await form.validateFields() : form.getFieldsValue()
-				const params =
-					tabName == 'uncoded'
-						? {
-								actTaskHandleDTO: {
-									...value,
-									taskKey: taskKey,
-									taskName: taskName
-								},
-								...values,
-								id: state.businessKey,
-								processInstanceId: state.processInstanceId,
-								taskKey,
-								priceWbmItemId: dataq?.priceWbmItemId
-						  }
-						: {
-								actTaskHandleDTO: {
-									...value,
-									taskKey: taskKey,
-									taskName: taskName
-								},
-								...values,
-								consultPriceId: state.businessKey,
-								materialDetailList: !todoTask.uneditableFieldTags?.includes('materialDetailList')
-									? materialDetailList
-									: void 0
-						  }
-				fn(params)
-			})
-		}
-	}
+    const onSubmit = (dataq:any ) => {
+        const fn = (data: object) => {
+            onSetApprovalState?.({ submit: true })
+            typeApis.approvePriceConsult(data).then(res => {
+                if (res.data.result) {
+                    message.success('提交成功')
+                    onCancel?.()
+                }
+            }).catch(() => {
+                onSetApprovalState?.({ submit: false })
+            })
+        }
+        if (edit || editingKey) {
+            message.error('请先保存编辑项')
+            return false
+        } else {
+            onParamsHandler?.().then(async value => {
+                const { actionType } = value ?? {}
+                const { materialDetailList, ...values } =
+                    actionType === 1 ? await form.validateFields() : form.getFieldsValue()
+                const params = tabName == 'uncoded' ? {
+                    actTaskHandleDTO: {
+                        ...value,
+                        taskKey: taskKey,
+                        taskName: taskName,
+                    },
+                    ...values,
+                    id: state.businessKey,
+                    processInstanceId: state.processInstanceId,
+                    taskKey,
+                    priceWbmItemId: dataq?.priceWbmItemId
+                } : {
+                    actTaskHandleDTO: {
+                        ...value,
+                        taskKey: taskKey,
+                        taskName: taskName,
+                    },
+                    ...values,
+                    consultPriceId: state.businessKey,
+                    materialDetailList: !todoTask.uneditableFieldTags?.includes('materialDetailList')
+                        ? materialDetailList
+                        : void 0
+                }
+                if(actionType === 1 && (params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0)) {
+                    modal.open({
+                        title: '审批确认',
+                        onCancel: () => { modal.close()},
+                        description: '审批价格咨询',
+                        content: <div>以下生产用编码已报废，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        type: 'table',
+                        tableContent:
+                            <Table
+                                columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
+                                dataSource={
+                                    params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
+                                    params.materialDetailList?.filter((i: any) => i.warningMsg)
+                                }
+                                pagination={false}
+                        ></Table>,
+                        footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
+                    })
+                } else {
+			        fn(params)
+                }
+            })
+        }
+    }
+
 	const applyPrice = (e: any) => {
 		const url = (typeApis as UncodedApi).applyAndSubmit
 		url({
@@ -383,84 +423,61 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	}, [taskKey, todoTask])
 
 	useEffect(() => {
-		if (processInstanceId) {
-			queryTaskFormFieldPermission({
-				processInstanceId,
-				taskKey
-			})
-				.then(({ data }) => {
-					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
-					setTodoTask({
-						taskId,
-						invisibleFieldTags,
-						visibleFieldTags,
-						editableFieldTags,
-						uneditableFieldTags
-					})
-				})
-				.finally(toggle)
-		} else {
-			toggle?.()
-			onAsyncInit?.()
-		}
-	}, [processInstanceId])
+		
+    }, [processInstanceId])
+    
+    const handleApplyPrice = async () => {
+        return new Promise<void>(resolve => {
+            typeApis.applyApprovalPricing({
+                id: state?.businessKey,
+                processInstance: processInstanceId
+            }).then(res => {
+                if (res.data.resultFlag) {
+                    message.success('申请核价成功')
+                } else {
+                    if (res.data?.failReasonMsgVOList?.length > 0) {
+                        setResultData({
+                            tableColumns: [
+                                {
+                                    title: '序号',
+                                    render: (v: string, record: any, index: number) => index + 1
+                                },
+                                {
+                                    title: '型号/名称',
+                                    dataIndex: 'modelOrName',
+                                    render: (v: string) => v || '--'
+                                },
+                                {
+                                    title: '生产用编码',
+                                    dataIndex: 'productionCode',
+                                    render: (v: string) => v || '--'
+                                },
 
-	const handleApplyPrice = async () => {
-		return new Promise<void>(resolve => {
-			typeApis
-				.applyApprovalPricing({
-					id: state?.businessKey,
-					processInstanceIdList: [processInstanceId]
-				})
-				.then(res => {
-					if (res.data.resultFlag) {
-						message.success('申请核价成功')
-						getConsultInfo(state?.businessKey)
-					} else {
-						if (res.data?.failReasonMsgVOList?.length > 0) {
-							setResultData({
-								tableColumns: [
-									{
-										title: '序号',
-										render: (v: string, record: any, index: number) => index + 1
-									},
-									{
-										title: '型号/名称',
-										dataIndex: 'modelOrName',
-										render: (v: string) => v || '--'
-									},
-									{
-										title: '生产用编码',
-										dataIndex: 'productionCode',
-										render: (v: string) => v || '--'
-									},
-
-									{
-										title: '失败原因',
-										dataIndex: 'failReason',
-										render: (v: string) => v || '--'
-									}
-								],
-								title: '操作失败',
-								single: true,
-								contentTitle: '申请核价',
-								description: '以下物料无法申请',
-								warnMsg: '操作失败，请检查！',
-								failList: res.data?.failReasonMsgVOList
-							})
-							setShowResult(true)
-						}
-					}
-				})
-				.finally(() => {
-					resolve()
-				})
-		})
-	}
-	const showReferModal = (type: number, code: number, process: string) => {
-		console.log(type, code)
-		setReferData({ open: true, type, id: code, process })
-	}
+                                {
+                                    title: '失败原因',
+                                    dataIndex: 'failReason',
+                                    render: (v: string) => v || '--'
+                                }
+                            ],
+                            title: '操作失败',
+                            single: true,
+                            contentTitle: '申请核价',
+                            description: '以下物料无法申请',
+                            warnMsg: '操作失败，请检查！',
+                            failList: res.data?.failReasonMsgVOList
+                        })
+                        setShowResult(true)
+                    }
+                }
+            }).finally(() => {
+                getConsultInfo(state?.businessKey)
+                resolve()
+            })
+        });
+      };
+      const showReferModal = (type: number, code: number, process: string) => {
+          setReferData({open: true, type, id: code, process})
+    }
 	return (
 		<>
 			<Typography.Title level={5}>询价单号: {data?.priceItemCode || data?.priceWbmItemCode}</Typography.Title>
@@ -502,22 +519,20 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			</div>
 			<div style={{ marginBottom: 51 }}>
 				<TitleBar
-					label="咨询信息"
-					myChildren={
-						todoTask.editableFieldTags?.includes('consultInfo') && data?.wbmPricingRecordFlag ? (
-							edit ? (
-								<Space size={8}>
-									<Typography.Link onClick={() => saveConsult()}>保存</Typography.Link>{' '}
-									<Typography.Link onClick={() => setEdit(false)}>取消</Typography.Link>
-								</Space>
-							) : (
-								<Typography.Link onClick={() => setEdit(true)}>编辑</Typography.Link>
-							)
-						) : (
-							<></>
-						)
-					}
-				/>
+                    label="咨询信息"
+                    myChildren={
+                        todoTask.editableFieldTags?.includes('consultInfo') && data?.wbmPricingRecordFlag ? (
+                            edit ? (
+                                <Space size={8}>
+                                    <Typography.Link onClick={() => saveConsult()}>保存</Typography.Link>{' '}
+                                    <Typography.Link onClick={() => setEdit(false)}>取消</Typography.Link>
+                                </Space>
+                            ) : (
+                                <Typography.Link onClick={() => setEdit(true)}>编辑</Typography.Link>
+                            )
+                        ) : (
+                            <></>
+                    )}/>
 				{tabName == 'uncoded' ? (
 					<ConsultInfo tabName={tabName} refForm={formConsult} dict={dict} readonly={!edit} data={data} />
 				) : (
