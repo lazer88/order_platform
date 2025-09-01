@@ -417,7 +417,6 @@ const ChooseCommodity = (props: Props) => {
 		setExpandedRowKeys([])
 		setSelectedData([])
 		setTableData({ data: [] })
-		reset()
 		onClose()
 	})
 
