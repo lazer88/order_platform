@@ -11,7 +11,7 @@ import NoPermission from '@/components/no-permission'
 import Maintenance from './maintenance'
 import { useLocation } from 'react-router-dom'
 import Assignbase from './assignbase'
-
+import styles from './index.module.scss'
 interface HistoryState {
     tabKey: string
     id?: number
@@ -58,7 +58,7 @@ export default function index() {
     }, [])
     return (
         busTabs?.length ?
-            <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+            <Tabs className={styles['produce-center']} items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
                 console.log(e, HistoryState);
                 ReactBus.$emit('update-sub-menu', {
                     ...HistoryState,
