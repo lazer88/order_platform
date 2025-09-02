@@ -13,7 +13,7 @@ import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from './product-selection/config'
-import { ReactBus } from '@/utils'
+import { getBtnJurisdiction, ReactBus } from '@/utils'
 import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
@@ -321,12 +321,14 @@ const Index: React.FC = () => {
 		}
 	}
 
+	const isHasSelect = selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+
 	const actions = [
 		{
 			type: 'html',
 			children: (
 				<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
-					{selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1 ? (
+					{isHasSelect ? (
 						<div className="btn-page">
 							<Button type="primary" className="add-btn" onClick={() => addValue()}>
 								接单
@@ -349,7 +351,7 @@ const Index: React.FC = () => {
 				scroll={{ x: 2950 }}
 				onRequest={onRequest}
 				rowSelection={rowSelection}
-				actions={actions}
+				actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
 				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])

@@ -451,7 +451,7 @@ const Operations: React.FC<OperationsProps> = props => {
     const operateWidth = list.length * 66 + (list.length - 1) * 8
 
     return (
-        <div style={{ display: 'flex', gap: 8, width: operateWidth }}>
+        <div style={{ display: 'flex', gap: 16, width: operateWidth }}>
             {
                 list.map((item, index) => {
                     return (
@@ -498,6 +498,7 @@ const tabColumns = ({
             title: '操作',
             dataIndex: "oper",
             width: 340,
+            fixed: 'left',
             render: (_, record, i) => {
                 return (
                     <Operations record={record} setProjectOpen={setProjectOpen} setOtherDrawer={setOtherDrawer} onReset={onReset} setApprovalView={setApprovalView}/>
