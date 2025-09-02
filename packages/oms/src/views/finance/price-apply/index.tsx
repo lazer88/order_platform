@@ -28,6 +28,7 @@ import TableRender, { TabsProps, TableRefProps } from '@/components/table-render
 import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
 import { Columns } from './interface'
 import { importType } from './components/upload-approval/upload-modal/interface'
+import Style from './style.module.scss'
 
 export default () => {
 	const navigate = useNavigate()
@@ -752,7 +753,9 @@ export default () => {
 
 	return (
 		<>
-			<TableRender tabs={tabs} />
+			<div className={Style['pirce-apply-index']}>
+				<TableRender tabs={tabs} />
+			</div>
 			<OperateModal
 				{...modalData}
 				delSelect={getDel}
