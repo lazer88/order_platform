@@ -50,7 +50,7 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 	return (
 		<Modal
 			width={500}
-			className={`${modules.modal}   ${className ? ' ' + className : ''}`}
+			className={`${modules.myModal}   ${className ? ' ' + className : ''}`}
 			closable={false}
 			footer={
 				footer ? (
@@ -83,12 +83,14 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 				<></>
 			)}
 			<div className={modules['tips-cont']}>
-				{contTxt?.title && <p style={{ color: '#000', fontSize: '15px', fontWeight: 'bold', paddingBottom: '5px' }}>
-					{contTxt?.title}
-				</p>}
-				{contTxt?.txt && <p style={{ color: '#000', fontSize: '14px', paddingBottom: '5px' }}>{contTxt?.txt}</p>}
+				<div style={{ paddingLeft: '25px' }}>
+					{contTxt?.title && <p style={{ color: '#333', fontSize: '15px', fontWeight: 'bold', paddingBottom: '8px' }}>
+						{contTxt?.title}
+					</p>}
+					{contTxt?.txt && <p style={{ color: '#333', fontSize: '14px', paddingBottom: '8px' }}>{contTxt?.txt}</p>}
+				</div>
 				{contTxt?.warn ? (
-					<p style={{ color: '#f14646', fontSize: '14px' }}>
+					<p style={{ color: '#FF5F67', fontSize: '14px' }}>
 						<ExclamationCircleOutlined style={{ marginRight: '5px' }} /> {contTxt.warn}
 					</p>
 				) : (

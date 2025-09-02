@@ -9,6 +9,7 @@ import TechnologyDevelop from './technologyDevelop'
 import { useLocation } from 'react-router-dom'
 import { State } from './interface'
 import { MATERIA_BUY_PERMISSION, TECHNOLOGY_DEVELOP_PERMISSION } from './config'
+import styles from './index.module.scss'
 interface HistoryState {
     tabKey: string
     id?: number
@@ -47,7 +48,7 @@ export default function index() {
     }, [])
     return (
         busTabs?.length ?
-            <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+            <Tabs items={busTabs} className={styles['produce-center']} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
                 console.log(e, HistoryState);
                 ReactBus.$emit('update-sub-menu', {
                     ...HistoryState,

@@ -17,7 +17,7 @@ const getBaseSchema = () => {
             commodityModel: {
                 type: 'string',
                 title: '商品型号',
-                readOnly: true,
+                readOnly: true
             },
             commodityCode: {
                 type: 'string',
@@ -39,7 +39,7 @@ const getBaseSchema = () => {
                 type: 'html',
                 widget: 'tableDom',
                 span: 24,
-                fieldCol: 23
+                fieldCol: 24
             }
         }
     }

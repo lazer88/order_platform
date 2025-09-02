@@ -94,12 +94,20 @@ export default function index(props: Props) {
     }
     return (
         <div>
-            <TitleBar label='商品信息'></TitleBar>
-            <FormDatas columns={productColumns()} datas={detailInfo} />
-            <TitleBar label='排产信息'></TitleBar>
-            <FormDatas columns={producePlanColumns()} datas={detailInfo} />
-            <TitleBar label='生产信息'></TitleBar>
-            <FormDatas columns={produceInfoColunms()} datas={detailInfo} />
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='商品信息'></TitleBar>
+                <FormDatas columns={productColumns()} datas={detailInfo} />
+            </div>
+
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='排产信息'></TitleBar>
+                <FormDatas columns={producePlanColumns()} datas={detailInfo} />
+            </div>
+
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='生产信息'></TitleBar>
+                <FormDatas columns={produceInfoColunms()} datas={detailInfo} />
+            </div>
             <TitleBar label='返包通知单'></TitleBar>
             <FormDatas columns={maintenanceColumns()} datas={detailInfo} />
         </div>
