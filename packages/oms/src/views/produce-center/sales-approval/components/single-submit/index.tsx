@@ -97,7 +97,7 @@ export default function submit(props: Props) {
             ref1?.current?.setValues({
                 commodityModel,
                 commodityCode,
-                productionCode,
+                productionCode: productionCode ? productionCode : '--',
                 tableData
             })
         } catch (error) {
@@ -144,9 +144,9 @@ export default function submit(props: Props) {
     const tableDom = (params: any) => {
         console.log(params);
 
-        return <div>
+        return <>
             <Table style={{ overflow: 'hidden' }} pagination={false} columns={supportingColumns} dataSource={params?.value ?? []}></Table>
-        </div>
+        </>
     }
 
     const [produceModel, setProduceModel] = useState([])
@@ -175,10 +175,10 @@ export default function submit(props: Props) {
             <div>
                 {
                     produceModel?.map(v => {
-                        return <div>
-                            <div style={{ marginBottom: '16px', fontSize: '14px', color: '#333' }}>
-                                <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>商品型号：</span>
-                                <span>{produceModelOptions?.find(val => val.value == v)?.label}</span>
+                        return <div style={{ marginBottom: '30px' }}>
+                            <div style={{ display: 'flex', marginBottom: '16px', fontSize: '14px', color: '#333' }}>
+                                <span style={{ color: '#9D9D9D', fontWeight: 'bold', width: '95px', textAlign: 'right' }}>商品型号：</span>
+                                <span style={{ color: '#666' }}>{produceModelOptions?.find(val => val.value == v)?.label}</span>
                             </div>
                             <CommonForm labelCol={5} isEdit={openData.isEdit} issuanceStatusDisable={issuanceStatusDisable} formKey={v} orderType={orderType}></CommonForm>
                         </div>
@@ -211,7 +211,7 @@ export default function submit(props: Props) {
                 <div style={{ marginRight: '5px', borderRight: '1px solid #ECEBF0' }}>
                     <ScrollBar style={{ height: `100%` }}>
                         <Spin spinning={pageLoading}>
-                            <FormRender ref={ref1} schema={getBaseSchema()} widgets={{ TitleBar, tableDom }} ></FormRender>
+                            <FormRender ref={ref1} style={{ paddingRight: '16px' }} schema={getBaseSchema()} widgets={{ TitleBar, tableDom }} ></FormRender>
                         </Spin>
                     </ScrollBar>
                 </div>
