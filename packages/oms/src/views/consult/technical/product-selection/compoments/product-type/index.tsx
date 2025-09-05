@@ -4,8 +4,9 @@ import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
+import { WidgetProps } from '@shared/deps/form-render'
 
-interface Props {
+interface Props extends Omit<WidgetProps, 'value'> {
 	path: string | (string | number)[]
 	value?: string
 	onChange?: (e: any) => void
@@ -42,6 +43,9 @@ const Index = (props: Props) => {
 		}
 		currentValue = value
 
+		// 产品类型
+		const productType = props?.addons?.getValueByPath('productType')
+		
 		const fake = () => {
 			console.log(form.getFieldValue(path).category, '产品系列')
 			setLoading.on()
@@ -66,14 +70,14 @@ const Index = (props: Props) => {
 				} else {
 					callback(null)
 					setNotFoundContent(
-						// mode == 1 ? (
-						// 	<span style={{ color: '#F03C3C' }}>未找到该型号的信息，请检查型号是否正确</span>
-						// ) : (
+						productType === '1' ? (
+							<span style={{ color: '#F03C3C' }}>商品未上架，请修改产品类型为衍圣机或者全新开发</span>
+						) : (
 							<>
 								未找到该型号的信息，
 								<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
 							</>
-						// )
+						)
 					)
 				}
 			})

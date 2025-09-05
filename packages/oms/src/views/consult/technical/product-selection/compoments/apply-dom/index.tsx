@@ -6,9 +6,10 @@ import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
 import ProductType from '../product-type'
-import { Form, FormInstance, message, Table } from "@shared/deps/antd"
+import { Form, FormInstance, message, Modal, Table } from "@shared/deps/antd"
 import ExpandableTable from "../pricing-dom"
 import modules from '../../index.module.scss'
+import { useSetState } from "ahooks"
 
 interface IProps {
     openType: "check" | "approve" | "receive"
@@ -64,6 +65,13 @@ export default function Index(props: IProps) {
         needTechReplyCanChange = true
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const [modalData, setModalData] = useSetState<{
+        open: boolean
+        oldProductType?: string
+        newProductType?: string
+    }>({
+        open: false,
+    })
     const watch = {
         referenceModel: (e: {
             value: number
@@ -87,18 +95,33 @@ export default function Index(props: IProps) {
                 })
             }
         },
-        // applicationModel: (e: any) => {
-        //     console.log(e)
-        // }
+        productType: (e: string) => {
+            if (e === '1') {
+                const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
+                if (applicationModel?.value){
+                    setModalData({
+                        open: true,
+                        newProductType: e,
+                    })
+                }
+                
+            } else {
+                setModalData({
+                    newProductType: e,
+                    oldProductType: e
+                })
+            }
+
+        }
     }
 
     const [isShowReply, setIsShowReply] = useState(true)
 
     useEffect(() => {
         // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
-        if(technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check){
+        if (technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check) {
             setIsShowReply(false)
-        }else{
+        } else {
             setIsShowReply(true)
         }
     }, [technologyReply?.needTechReply, checkEditPermission])
@@ -115,7 +138,7 @@ export default function Index(props: IProps) {
                 setIsShowReply(true)
                 setSJBOpen && setSJBOpen(true)
             } else {
-                
+
                 // let hasValue = false
                 // const value = await techReplyForm?.current?.getValues()
                 // for (let i in value) {
@@ -268,5 +291,24 @@ export default function Index(props: IProps) {
 
                 </>
         }
+        <Modal
+            title='标准机的申请型号必须是已上架的产品'
+            open={modalData?.open}
+            onOk={() => {
+                consultForm?.current?.setValueByPath('productType', modalData?.newProductType)
+                consultForm?.current?.setValueByPath('applicationModel', undefined)
+                setModalData({
+                    open: false
+                })
+            }}
+            onCancel={() => {
+                consultForm?.current?.setValueByPath('productType', modalData?.oldProductType)
+                setModalData({
+                    open: false
+                })
+            }}>
+            <div style={{ color: 'red' }}>更改产品类型后需要重新选择申请型号，</div>
+            <div>你还要继续吗？</div>
+        </Modal>
     </>
 }
