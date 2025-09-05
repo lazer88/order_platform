@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { properties, tabColumns, Columns, CONSULT_TECHNICAL_PERMISSION, defaultTime } from './config'
-import { useSetState } from '@shared/deps/ahooks'
+import { properties, tabColumns, Columns, CONSULT_TECHNICAL_PERMISSION, defaultTime, State, EXPORT_TYPE_MAP, EXPORT_TYPE } from './config'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
 import { useNavigate } from 'react-router-dom'
-import { Button, Cascader, Form, message, Tooltip } from '@shared/deps/antd'
+import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, receiveOrder } from '@/api/consult/technical'
 import ProductSelection from './product-selection'
@@ -17,6 +17,11 @@ import { getBtnJurisdiction, ReactBus } from '@/utils'
 import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
+import dayjs from '@shared/deps/dayjs'
+import { getInvoiceExport } from '@/api/finance/invoicing'
+import { useCountDown } from '@/hooks'
+import _ from '@shared/deps/lodash'
+import { CloudDownloadOutlined } from '@ant-design/icons'
 
 export interface MyDrawerProps extends DrawerProps {
 	type: number
@@ -28,34 +33,34 @@ export interface MyDrawerProps extends DrawerProps {
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
-	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
-	const onSelect = (record: Columns, selected: boolean) => {
-		if (selected === true) {
-			setSelectedRowKeys([...selectedRowKeys, record?.id])
-			setSelectedRows([...selectedRows, record])
-		} else {
-			setSelectedRowKeys(selectedRowKeys.filter(item => item !== record.id))
-			setSelectedRows(selectedRows.filter(item => item.id !== record.id))
-		}
-	}
-	const onSelectAll = (selected: boolean, selectedRows: Columns[], changeRows: Columns[]) => {
-		if (selected === true) {
-			let newSelectedRowKeys: React.Key[] = changeRows.map(item => item.id)
-			setSelectedRowKeys(Array.from(new Set([...selectedRowKeys, ...newSelectedRowKeys])))
-			setSelectedRows(Array.from(new Set([...selectedRows, ...changeRows])))
-		} else {
-			let newSelectedRowKeys: React.Key[] = changeRows.map(item => item.id)
-			// setSelectedRowKeys([])
-			setSelectedRowKeys(selectedRowKeys.filter(item => !newSelectedRowKeys.includes(item)))
-			setSelectedRows(selectedRows.filter(item => !changeRows.includes(item)))
-		}
-	}
-	const rowSelection = {
-		selectedRowKeys,
-		onSelect,
-		onSelectAll
-	}
+	// const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+	// const [selectedRows, setSelectedRows] = useState<Columns[]>([])
+	// const onSelect = (record: Columns, selected: boolean) => {
+	// 	if (selected === true) {
+	// 		setSelectedRowKeys([...selectedRowKeys, record?.id])
+	// 		setSelectedRows([...selectedRows, record])
+	// 	} else {
+	// 		setSelectedRowKeys(selectedRowKeys.filter(item => item !== record.id))
+	// 		setSelectedRows(selectedRows.filter(item => item.id !== record.id))
+	// 	}
+	// }
+	// const onSelectAll = (selected: boolean, selectedRows: Columns[], changeRows: Columns[]) => {
+	// 	if (selected === true) {
+	// 		let newSelectedRowKeys: React.Key[] = changeRows.map(item => item.id)
+	// 		setSelectedRowKeys(Array.from(new Set([...selectedRowKeys, ...newSelectedRowKeys])))
+	// 		setSelectedRows(Array.from(new Set([...selectedRows, ...changeRows])))
+	// 	} else {
+	// 		let newSelectedRowKeys: React.Key[] = changeRows.map(item => item.id)
+	// 		// setSelectedRowKeys([])
+	// 		setSelectedRowKeys(selectedRowKeys.filter(item => !newSelectedRowKeys.includes(item)))
+	// 		setSelectedRows(selectedRows.filter(item => !changeRows.includes(item)))
+	// 	}
+	// }
+	// const rowSelection = {
+	// 	selectedRowKeys,
+	// 	onSelect,
+	// 	onSelectAll
+	// }
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 	const [projectOpen, setProjectOpen] = useSetState<{
 		open: boolean
@@ -74,6 +79,53 @@ const Index: React.FC = () => {
 		loading: false,
 		width: 1200
 	})
+	const [state, setState] = useSetState<Partial<State>>({
+		loading: false,
+		total: 0
+	})
+
+	const onExport = useMemoizedFn((exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
+		return new Promise<void>((resolve, reject) => {
+			if (state.total) {
+				const formData = form.current?.getParams()
+				const { createTime, ...values } = formData ?? {}
+				const [timeStart, timeEnd] = createTime ?? []
+				const params = _.assign(values, {
+					exportType,
+					invoiceApplicationIds,
+					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+					categoryIdList: values?.categoryIdList?.flat()
+				})
+				getInvoiceExport(params).then(res => {
+					try {
+						const { data, headers } = res
+						const blob = new Blob([data])
+						const url = window.URL.createObjectURL(blob)
+						const a = document.createElement('a')
+
+						a.href = url
+						a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+							'YYYY-MM-DD-HHmm'
+						)}.xlsx`
+						document.body.appendChild(a)
+						a.click()
+						a.remove()
+						resolve()
+					} catch (err) {
+						message.error(`导出发生错误、请联系管理员`)
+						reject()
+					}
+				}).catch(() => reject())
+			} else {
+				message.error('暂无可导出数据')
+				reject()
+			}
+		})
+	})
+
+	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
+
 	// const productRange = (props: {
 	// 	id: number | string
 	// 	value: any
@@ -271,11 +323,16 @@ const Index: React.FC = () => {
 				createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
 				categoryIdList: rest?.categoryIdList?.flat()
 			}
+			setState({ loading: true })
 			consultTechnologyPage(params)
 				.then(({ data }) => {
+					setState({ total: data.total })
 					resolve(data)
 				})
 				.catch(reject)
+				.finally(() => {
+					setState({ loading: false })
+				})
 		})
 	}
 
@@ -283,7 +340,7 @@ const Index: React.FC = () => {
 	const addValue = async () => {
 		try {
 			// 增加可以接单判断
-			let takeArr = selectedRows?.filter(v => v.status === 124)
+			let takeArr = state?.selectedRows?.filter(v => v.status === 124)
 			let res: any = await receiveOrder({ technologyIdList: takeArr?.map(v => v.id) })
 			// console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
@@ -309,10 +366,10 @@ const Index: React.FC = () => {
 					}
 				})
 			} else {
-				// message.success('接单成功!')
 				message.success('接单成功!')
-				setSelectedRowKeys([])
-				setSelectedRows([])
+				setState({ selectedRowKeys: [], selectedRows: [] })
+				// setSelectedRowKeys([])
+				// setSelectedRows([])
 				onReset()
 				setProjectOpen({ open: false })
 			}
@@ -321,26 +378,64 @@ const Index: React.FC = () => {
 		}
 	}
 
-	const isHasSelect = selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+	const isHasSelect = useMemo(() => {
+		const isHasSelect = state?.selectedRows && state?.selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+		return isHasSelect
+	}, [state?.selectedRows, state?.selectedRows])
 
-	const actions = [
-		{
-			type: 'html',
-			children: (
-				<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
-					{isHasSelect ? (
-						<div className="btn-page">
-							<Button type="primary" className="add-btn" onClick={() => addValue()}>
-								接单
-							</Button>
-						</div>
-					) : (
-						<></>
-					)}
-				</AuthWrapper>
-			)
-		}
-	]
+	const EXPORT_CONTENT = useMemo(() => {
+		return (
+			<Dropdown
+				disabled={disabled}
+				menu={{
+					items: [
+						{
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
+							disabled: (state.selectedRowKeys?.length ?? 0) === 0,
+							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
+							key: 1
+						},
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+					]
+				}}
+			>
+				<Button type="primary" icon={<CloudDownloadOutlined />} loading={loading || state.loading}>
+					导出
+					{timeRemain}
+				</Button>
+			</Dropdown>
+		)
+	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
+
+	const actions = useMemo(() => {
+		return [
+			{
+				type: 'html',
+				children: (
+					<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
+						{isHasSelect ? (
+							<div className="btn-page">
+								<Button type="primary" className="add-btn" onClick={() => addValue()}>
+									接单
+								</Button>
+							</div>
+						) : (
+							<></>
+						)}
+					</AuthWrapper>
+				)
+			},
+			{
+				type: 'html',
+				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				children: EXPORT_CONTENT
+			}
+		]
+	}, [EXPORT_CONTENT, isHasSelect])
+
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {
+		setState({ selectedRowKeys, selectedRows })
+	})
 
 	return (
 		<>
@@ -350,11 +445,12 @@ const Index: React.FC = () => {
 				columns={tabColumns({ handleMap })}
 				scroll={{ x: 2950 }}
 				onRequest={onRequest}
-				rowSelection={rowSelection}
-				actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+				// rowSelection={rowSelection}
+				// actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+				actions={actions}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				onQueryChange={() => {
-					setSelectedRowKeys([])
-					setSelectedRows([])
+					setState({ selectedRowKeys: [], selectedRows: [] })
 				}}
 			/>
 			{projectOpen?.open ? (
