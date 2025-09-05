@@ -27,7 +27,7 @@ export default function index(props: Props) {
         return current && current < dayjs().startOf('day')
     }
     return (
-        <div>
+        <div >
             <Form.Item labelCol={{ span: labelCol || 4 }} label='生产批次' name={[formKey, 'productionBatch']} rules={[{
                 validator: async (_: any, value: string) => {
                     if (!/^[a-zA-Z0-9]+$/.test(value)) {

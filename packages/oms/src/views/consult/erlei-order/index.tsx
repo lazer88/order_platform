@@ -420,7 +420,7 @@ const Index: React.FC = () => {
 						<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
 							{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) >
 								-1 ? (
-								<Button type="primary" onClick={() => batchTakeOrder()}>
+								<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => batchTakeOrder()}>
 									接单
 								</Button>
 							) : (
@@ -432,7 +432,7 @@ const Index: React.FC = () => {
 						<AuthWrapper permissionId={handleMap['录入商品']?.permissionId}>
 							{selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) >
 								-1 ? (
-								<Button type="primary" onClick={() => batchInputProduct()}>
+								<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => batchInputProduct()}>
 									录入商品
 								</Button>
 							) : (
