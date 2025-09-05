@@ -1,13 +1,14 @@
 import { useSetState } from '@shared/deps/ahooks'
 // import Approval from '@/components/approval'
 import Approval from '@/views/consult/components/approval'
-import { PContextProps, } from '../detail/config'
+// import { PContextProps, } from '../detail/config'
 import Children from "../detail/children"
 import { MyDrawerProps } from '../..'
 import Drawer from '@/components/drawer'
 import { TShowType } from "@/views/consult/consult-order/futures"
 import { useEffect } from '@shared/deps/react'
 import { SetState } from '@shared/deps/ahooks'
+import { PContextProps } from '@shared/src/views/consult-technology/product-selection/interface'
 
 
 interface Iprops {

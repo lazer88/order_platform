@@ -30,7 +30,7 @@ import ResultModal, { ModuleProps } from '@/views/auth-management/common-compone
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
 import dayjs from '@shared/deps/dayjs'
-import { dict } from './product-selection/config'
+import { dict } from '@shared/src/views/consult-technology/product-selection/config'
 import TableConfig from '@/components/table-config'
 // import Right from './right'
 

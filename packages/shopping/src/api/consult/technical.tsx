@@ -45,6 +45,9 @@ export const getConvertOrderPriceData = (id: number | string) => get(`${CONSULT_
 // 根据咨询单id查询技术咨询详情
 export const viewTechnologicalConsult = (id: number | string) => get(`/gree-business-order-consult/consult-api/v1/manager/consultTechnology/viewTechnologicalConsult/${id}`)
 
+// 根据咨询单id查询技术咨询详情 (查看)
+export const checkTechnologicalConsult = (id: number | string) => get(`${CONSULT_API}/manager/consultTechnology/detail/${id}`)
+
 // 根据商机id查询信息(订单用)
 export const getOpptyInfoById = (id: number) => post(`${OPPTY_API}/pc/opptyInfo/getOpptyInfoById/${id}`)
 

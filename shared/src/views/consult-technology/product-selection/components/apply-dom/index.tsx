@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar"
-import { ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
-import { FormDetail } from "@/views/auth-management/common-components/form-detail"
+import { ICommodityApi, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
+import { FormDetail } from "../form-detail"
 import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
@@ -11,7 +11,7 @@ import ExpandableTable from "../pricing-dom"
 import modules from '../../index.module.scss'
 import { useSetState } from "ahooks"
 
-interface IProps {
+interface IProps extends ICommodityApi{
     openType: "check" | "approve" | "receive"
     technologyReply?: ITechnologyReply
     checkEditPermission: Record<string, Record<string, {
@@ -62,7 +62,9 @@ export default function Index(props: IProps) {
         techReplyForm,
         isAllDisabled,
         setSJBOpen,
-        needTechReplyCanChange = true
+        needTechReplyCanChange = true,
+        commodityPageForConsultOrderV2,
+        commodityPageForConsultOrderV3,
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const [modalData, setModalData] = useSetState<{
@@ -243,7 +245,7 @@ export default function Index(props: IProps) {
                     <div className={modules.card} style={{ marginBottom: '44px' }}>
                         <FormRender
                             ref={consultForm}
-                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, isAllDisabled)}
+                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled)}
                             widgets={{ TitleBar, ProductType }}
                             watch={watch}
                         ></FormRender>

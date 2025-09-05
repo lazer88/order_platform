@@ -1,5 +1,28 @@
 import { SetState } from '@shared/deps/ahooks'
-import type { FCP as AFCP } from '@/components/approval'
+import { ButtonProps as DefaultButtonProps } from 'antd'
+import { ReactNode } from 'react'
+import { IResponseData } from '../../login/interface'
+// import type { FCP as AFCP } from '@/components/approval'
+
+interface ButtonProps extends DefaultButtonProps {
+	show?: boolean
+}
+
+interface AFCP {
+	see?: boolean
+	className?: string
+	cancelButtonProps?: ButtonProps
+	okButtonProps?: ButtonProps
+	footer?: ReactNode
+	children?: ReactNode
+	subtractHeight?: number
+	onAsyncEffect?: () => Promise<void>
+	isDrawer?: boolean
+	id?: number
+	path?: string
+	processInstanceId?: string
+	showProgressName?: boolean
+}
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -214,6 +237,11 @@ interface TechnologyReplyPricingDTO {
 	unit: string
 	updatedBy: number
 	updatedTime: string
+}
+
+export interface ICommodityApi {
+	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>
+	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>
 }
 
 export type { PContextProps }

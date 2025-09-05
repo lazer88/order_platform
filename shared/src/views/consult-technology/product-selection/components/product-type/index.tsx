@@ -3,8 +3,9 @@ import { ReactNode, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
-import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
+// import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { WidgetProps } from '@shared/deps/form-render'
+import { ICommodityApi } from '../../interface'
 
 interface Props extends Omit<WidgetProps, 'value'> {
 	path: string | (string | number)[]
@@ -15,10 +16,12 @@ interface Props extends Omit<WidgetProps, 'value'> {
 	mode?: number // 默认是2级查询，传1是查询三级字码信息
 }
 
-const Index = (props: Props) => {
+type IProps =  Props & ICommodityApi
+
+const Index = (props: IProps) => {
 	// console.log(props)
 
-	const { path, mode, disabled, hidden } = props
+	const { path, mode, disabled, hidden, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } = props
 	const form = Form.useFormInstance()
 	let timeout: ReturnType<typeof setTimeout> | null
 	let currentValue: string

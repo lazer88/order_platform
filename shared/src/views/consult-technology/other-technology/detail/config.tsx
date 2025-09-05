@@ -1,22 +1,19 @@
 import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
+// import { FormDatasColumns } from '@/views/order-management/order/approve/const'
 import { toPrice } from '@/utils'
 import { DownloadOutlined } from '@ant-design/icons'
+// import { processList } from '../../../consult-order/futures/config'
 import { getCommodityCategoryTree } from '@/api/consult/technical'
 import { useEffect, useState } from '@shared/deps/react'
-import { downloadFileFromUrl, showStringByLength } from '@/utils/common'
-import { FormDatasColumns } from '@/views/consult/consult-technology/product-selection/config'
-import { fileAccept, fileAcceptWord } from '@/views/consult/consult-technology/config'
+import { fileAccept, fileAcceptWord, FormDatasColumns, getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
+// import { showStringByLength } from '@/utils/common'
+// import { FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
 }
 export type { PContextProps }
-
-export interface IOpptyPermissionKeyRes {
-	invisibleFieldTags: string[]
-	uneditableFieldTags: string[]
-}
 
 //  工程项目进展
 export const processList: { label: string; value: number }[] = [
@@ -40,13 +37,40 @@ export const processList: { label: string; value: number }[] = [
 	{ label: '取消', value: 18 }
 ]
 
+interface ICategoryListItem {
+	disable: boolean
+	id: number
+	level: number
+	name: string
+	parentId: number
+	children?: ICategoryListItem[]
+}
+
+export const findLastLevel = (treeData: ICategoryListItem, id: number) => {
+	const find: any = (treeData: ICategoryListItem[], id: number) => {
+		for (const item of treeData) {
+			if (item.id === id) {
+				return item
+			}
+			if (item.children?.length) {
+				const res = find(item.children, id)
+				if (res) {
+					return res
+				}
+			}
+		}
+	}
+    
+	return find(treeData, id)
+}
+
 export const opptyColumns = (dict: Record<string, any>, isOpp: boolean,) => {
 	const oppColumns: FormDatasColumns = [
 		{
-			value: 'code',
+			value: 'oppCode',
 			label: '商机编号：',
 			span: 8,
-			render: (text: string) => <>{showStringByLength(text, 16)}</>
+			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'name',
@@ -84,7 +108,7 @@ export const opptyColumns = (dict: Record<string, any>, isOpp: boolean,) => {
 			value: 'projectCode',
 			label: '项目编号：',
 			span: 8,
-			render: (text: string) => <>{showStringByLength(text, 16)}</>
+			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'name',
@@ -164,7 +188,7 @@ export const productColumns = () => {
 			value: 'categoryName',
 			label: '产品系列：',
 			span: 12,
-			render: (text: string) => <>{showStringByLength(text, 16)}</>
+			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'model',
@@ -173,25 +197,25 @@ export const productColumns = () => {
 		},
 	]
 }
-const getShowByValue = (value: string) => {
-	let arr: any = []
-	if (value?.length > 0) {
-		arr = JSON.parse(value)
-	}
-	return arr?.[0]?.fileName ? (
-		<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
-			<span
-				style={{ marginLeft: ' 6px', color: '#503fa6' }}
-				onClick={() => arr && downloadFileFromUrl(arr?.[0].fileUrl, arr?.[0].fileName || '')}
-			>
-				{arr?.[0]?.fileName}
-				<DownloadOutlined />
-			</span>
-		</span>
-	) : (
-		'/'
-	)
-}
+// const getShowByValue = (value: string) => {
+// 	let arr: any = []
+// 	if (value?.length > 0) {
+// 		arr = JSON.parse(value)
+// 	}
+// 	return arr?.[0]?.fileName ? (
+// 		<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
+// 			<span
+// 				style={{ marginLeft: ' 6px', color: '#503fa6' }}
+// 				onClick={() => arr && downloadFileFromUrl(arr?.[0].fileUrl, arr?.[0].fileName || '')}
+// 			>
+// 				{arr?.[0]?.fileName}
+// 				<DownloadOutlined />
+// 			</span>
+// 		</span>
+// 	) : (
+// 		'/'
+// 	)
+// }
 export const consultColumns = () => {
 	return [
 		{
@@ -207,11 +231,11 @@ export const consultColumns = () => {
 		}
 	]
 }
-export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
+export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled?: boolean) => {
 	return {
 		type: 'object',
 		column: 1,
-		labelWidth: 150,
+		labelWidth: 140,
 		displayType: 'row',
 		properties: {
 			replyContent: {
@@ -219,17 +243,18 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 				type: 'string',
 				widget: 'textArea',
 				max: 500,
-				disabled: permissionKey.uneditableFieldTags.includes('replyContent'),
+				disabled: permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('replyContent'),
-				required: true,
+				required: (permissionKey.uneditableFieldTags.includes('replyContent') || isAllDisabled) ? false : true,
 			},
 			file: {
 				type: 'string',
 				title: '上传附件',
 				widget: 'inlineUpload',
-				disabled: permissionKey.uneditableFieldTags.includes('file'),
+				disabled: permissionKey.uneditableFieldTags.includes('file') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('file'),
 				props: {
+					isTiled: true,
 					upName: '上传文件',
 					multiple: true,
 					maxNum: 10,
@@ -243,7 +268,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes) => {
 	}
 }
 
-export const answerColumns = (permissionKey: IOpptyPermissionKeyRes) => {
+export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2) => {
 	return [
 		{
 			value: 'replyContent',
@@ -256,8 +281,22 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes) => {
 			label: '附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('file'),
-			render: (value: string) => getShowByValue(value)
-		}
+			render: (value: string) => value ? getShowByValue(value) : '--'
+		},
+		{
+			value: 'businessInstruction',
+			label: '商经部说明：',
+			span: 24,
+			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType === 2
+		},
+		{
+			value: 'businessFile',
+			label: '附件：',
+			span: 24,
+			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType === 2,
+			render: (value: string) => value ? getShowByValue(value) : '--'
+		},
+		
 	]
 }
 
@@ -276,33 +315,6 @@ const useCategoryOptions = (api = getCommodityCategoryTree) => {
 	}, [])
 
 	return [cateOptions, getCateData]
-}
-
-interface ICategoryListItem {
-	disable: boolean
-	id: number
-	level: number
-	name: string
-	parentId: number
-	children?: ICategoryListItem[]
-}
-
-export const findLastLevel = (treeData: ICategoryListItem, id: number) => {
-	const find: any = (treeData: ICategoryListItem[], id: number) => {
-		for (const item of treeData) {
-			if (item.id === id) {
-				return item
-			}
-			if (item.children?.length) {
-				const res = find(item.children, id)
-				if (res) {
-					return res
-				}
-			}
-		}
-	}
-    
-	return find(treeData, id)
 }
 
 export default useCategoryOptions

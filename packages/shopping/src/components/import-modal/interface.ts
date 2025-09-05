@@ -24,6 +24,7 @@ export interface IProps {
     uploadConfig: UploadConfig
     onClose: Function
     columns?: ColumnsType<FailList>
+    downloadFailedFileName?: string   // 下载失败文件重命名
 }
 
 export interface TextData {

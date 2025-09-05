@@ -1,10 +1,11 @@
 import TitleBar from "@/components/title-bar"
-import { FormDetail } from "@/views/auth-management/common-components/form-detail"
+// import { FormDetail } from "@/views/auth-management/common-components/form-detail"
 import FormRender, { FormInstance } from "@/components/form-render"
 import { answerColumns, consultColumns, replySchema } from "../../config"
-import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText, techReplySchema } from "@/views/consult/technical/product-selection/config"
+import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText, techReplySchema } from "@shared/src/views/consult-technology/product-selection/config"
 import { useEffect, useMemo, useState } from "@shared/deps/react"
 import { message } from "@shared/deps/antd"
+import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
 
 interface IProps {
     showType?: string //showType =see 是查看，receive是接单， approval 是审批
