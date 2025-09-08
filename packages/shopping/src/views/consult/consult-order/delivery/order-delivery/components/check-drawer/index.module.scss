@@ -15,7 +15,7 @@
 		&-item {
 			margin-right: 24px;
 			padding-right: 24px;
-			&:first-of-type {
+			&:not(:last-child) {
 				position: relative;
 				&::after {
 					content: '';

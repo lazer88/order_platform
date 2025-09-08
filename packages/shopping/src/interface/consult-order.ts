@@ -214,6 +214,7 @@ export interface IConsultOrderDeliveryDetail {
 	usageScenarios: number
 	status: number
     replyDeviceDetailsVO: IReplyDeviceDetailsVO
+    applicationPersonPhone?: string
 }
 
 // 腐蚀物质信息

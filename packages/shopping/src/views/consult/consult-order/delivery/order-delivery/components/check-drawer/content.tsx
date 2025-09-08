@@ -240,6 +240,12 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 								: '--'}
 						</div>
 					</div>
+                    <div className={Style['title-info-item']}>
+						<div className={Style['title-info-item-label']}>申请人联系电话</div>
+						<div className={Style['title-info-item-value']}>
+							{templateData?.applicationPersonPhone ?? '--'}
+						</div>
+					</div>
 				</div>
 			</div>
 		)
