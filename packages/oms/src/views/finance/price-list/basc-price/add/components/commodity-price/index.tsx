@@ -15,6 +15,7 @@ import { getRelationList } from '@/api/finance/price-list'
 import React from '@shared/deps/react'
 import TitleBar from '@/components/title-bar'
 import { ICustomerData } from '../customer-scope/interface'
+import _ from 'lodash'
 
 interface IProps {
 	cateOptions: any
@@ -176,6 +177,7 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 			const newData = tableData.data.filter((i: IBasicCommodityItem) => !selectedRowKey.includes(i.key))
 			setTableData({ data: newData, total: newData.length })
 			form.setFieldsValue({ commodityPrice: newAllData })
+			handleChangePage(newAllData?.length)
 			if (newAllData.length === 0) setSelectedProdect(0)
 			setSelectedRowKey([])
 			setModalData({ visible: false, operateType: '' })
@@ -245,6 +247,7 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 			let idArr = [...delIds]
 			record.relationId && idArr.push(record.relationId)
 			setDelIds(idArr)
+			handleChangePage(newAllData?.length)
 			if (customerScope?.length > 0) {
 				const newCustomerScope = customerScope?.map((i: ICustomerData) => {
 					//  修改客户范围的价格设置
@@ -255,6 +258,16 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 					return { ...i, priceConfigList: newPriceConfigList }
 				})
 				form.setFieldsValue({ customerScope: newCustomerScope })
+			}
+		})
+
+		//  删除完当前页数据时处理page
+		const handleChangePage = useMemoizedFn((newDataLength: number) => {
+			if (newDataLength > 0) {
+				const changePage = _.ceil(newDataLength / pagination.size)
+				if (changePage < pagination.page) {
+					setPagination({ ...pagination, page: changePage })
+				}
 			}
 		})
 
