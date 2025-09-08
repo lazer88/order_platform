@@ -64,18 +64,23 @@ export const baseColumns: FormDatasColumns = [
 	{
 		value: 'code',
 		label: '咨询单号：',
-		span: 8,
+		span: 6,
 		render: (text: string) => <>{text ? text : '/'}</>
 	},
 	{
 		value: 'applicationPerson',
 		label: '申请人：',
-		span: 8,
+		span: 6,
+	},
+	{
+		value: 'applicationPersonPhone',
+		label: '申请人联系电话：',
+		span: 6,
 	},
 	{
 		value: 'applicationTime',
 		label: '申请时间：',
-		span: 8,
+		span: 6,
 		render: (text: string) => dayjs(text).format('YYYY-MM-DD HH:mm:ss')
 	},
 ]

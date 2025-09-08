@@ -84,6 +84,7 @@ export interface IConsultTechnology {
 	rootOrgId?: number | string
 	orgId?: number | string
 	applicant: string
+	applicationPersonPhone?: string		// 申请人号码
 }
 
 export interface ITechnologyItem {

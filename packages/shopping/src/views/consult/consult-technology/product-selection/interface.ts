@@ -120,5 +120,6 @@ export interface IDetailValue {
 	replyList: ReplyList[]
 	innerProcessInstanceId?: string
 	processInstanceIdList?: string[]
+	applicationPersonPhone?: string 	// 申请人联系电话
 }
 

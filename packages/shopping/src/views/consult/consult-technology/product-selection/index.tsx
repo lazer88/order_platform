@@ -61,6 +61,7 @@ export default function Index(props: Props) {
         applicationPerson?: string
         applicationTime?: string
         technologyItemDTOS?: ITechnologyItemDTOS[]
+        applicationPersonPhone?: string
     } | null>()
 
     const [btnLoading, setBtnLoading] = useState(false)
@@ -232,7 +233,7 @@ export default function Index(props: Props) {
             <ScrollBar style={{ height: 'calc(100vh - 222px)' }}>
                 <TitleBar label={'申请信息'}></TitleBar>
                 <div style={{ padding: '0 16px' }}>
-                    <Descriptions column={3} colon={false}>
+                    <Descriptions column={4} colon={false}>
                         <Descriptions.Item
                             styles={{
                                 label: {
@@ -259,6 +260,18 @@ export default function Index(props: Props) {
                             label='申请人:'
                         >
                             {props.id ? editData?.applicationPerson ?? '--' : user?.nickname}
+                        </Descriptions.Item>
+                        <Descriptions.Item
+                            styles={{
+                                label: {
+                                    color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 130
+                                }
+                            }}
+                            label='申请人联系电话:'
+                        >
+                            {props.id ? editData?.applicationPersonPhone ?? '--' : '13888888888'}
                         </Descriptions.Item>
                         <Descriptions.Item
                             styles={{

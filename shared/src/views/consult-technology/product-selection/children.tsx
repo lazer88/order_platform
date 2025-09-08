@@ -636,6 +636,11 @@ export default function Index(props: IProps) {
                     </div>
                     <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                     <div style={{ color: '#666666' }}>
+                        <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                        <div>{consultTechnology?.applicationPersonPhone ?? '--'}</div>
+                    </div>
+                    <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                    <div style={{ color: '#666666' }}>
                         <div style={{ marginBottom: '16px' }}>申请时间</div>
                         <div>{dayjs(consultTechnology?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}</div>
                     </div>

@@ -115,6 +115,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         </div>
                         <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                         <div style={{ color: '#666666' }}>
+                            <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                            <div>{detailValue?.applicationPersonPhone ?? '--'}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                        <div style={{ color: '#666666' }}>
                             <div style={{ marginBottom: '16px' }}>申请时间</div>
                             <div>{detailValue?.applicationTime ? dayjs(detailValue?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                         </div>
