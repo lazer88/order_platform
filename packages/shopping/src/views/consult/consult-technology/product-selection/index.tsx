@@ -271,7 +271,7 @@ export default function Index(props: Props) {
                             }}
                             label='申请人联系电话:'
                         >
-                            {props.id ? editData?.applicationPersonPhone ?? '--' : '13888888888'}
+                            {props.id ? editData?.applicationPersonPhone ?? '--' : user?.mobile}
                         </Descriptions.Item>
                         <Descriptions.Item
                             styles={{

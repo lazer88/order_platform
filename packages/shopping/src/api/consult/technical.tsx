@@ -77,3 +77,6 @@ export const getHistoryListPage = (data: object) => post(`${ACTIVITI_API}/activi
 // 根据id和流程key List获取审批记录
 export const getConsultListPage = (data: object) => post(`${ACTIVITI_API}/activitiFlow/listHistoryTasks`, { data })
 
+// 用户信息（用于咨询单）
+export const getConstultUserDetail = (id: number) => get(`${ADMIN_API}/users/getUserInfoForConsult/${id}`)
+

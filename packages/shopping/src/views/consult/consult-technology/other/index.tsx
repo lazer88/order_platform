@@ -27,7 +27,7 @@ export default function index(props: Iprops) {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const navigate = useNavigate()
 	const formRef = useRef<FormInstance>(null)
-	const [baseData, setBaseData] = useSetState<any>({ code: '', applicationPerson: user?.nickname, applicationPersonPhone: '13888888888' })
+	const [baseData, setBaseData] = useSetState<any>({ code: '', applicationPerson: user?.nickname, applicationPersonPhone: user?.mobile })
 	const [stashLoading, setStashLoading] = useBoolean(false)
 	const [submitLoading, setSubmitLoading] = useBoolean(false)
 	const [cateOptions] = useCategoryOptions()

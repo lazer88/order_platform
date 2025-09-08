@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { Columns, dict, properties, tabColumns } from './config'
-import { useSetState } from '@shared/deps/ahooks'
+import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { IDetailValue, IOtherDrawer, IProjectOpen } from './product-selection/interface'
 import { IApprovalView } from './interface'
-import { consultTechnologyPage } from '@/api/consult/technical'
+import { consultTechnologyPage, getConstultUserDetail } from '@/api/consult/technical'
 import { Button, Cascader, Dropdown, Form, MenuProps, Tooltip } from '@shared/deps/antd'
 import { DownOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -13,6 +13,9 @@ import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
 import { cloneDeep } from '@shared/deps/lodash'
 import { getCategoryTree } from '@/api/consult/other-consult'
+import { useDispatch, useSelector } from 'react-redux'
+import { StoreState } from '@/store'
+import { setUser, User } from '@/store/features/counter'
 
 type SingleValueType = (string | number)[]
 
@@ -26,6 +29,9 @@ type cationList = {
 }
 
 const Index: React.FC = () => {
+	const { user } = useSelector((store: StoreState) => store.counter)
+	const dispatch = useDispatch()
+	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
 	// 产品系列树
 	const [cateOptions, setCateOptions] = useState<undefined | cationList[]>(undefined)
 	const navigate: any = useNavigate()
@@ -79,6 +85,12 @@ const Index: React.FC = () => {
 	}
 	useEffect(() => {
 		getCateData()
+		if(!user?.mobile){
+			getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
+                dispatch(setUser({ ...user, mobile: data?.mobile }))
+				setUserState({ ...user, mobile: data?.mobile })
+            })
+		}
 	}, [])
 
 	const menuProps = {
