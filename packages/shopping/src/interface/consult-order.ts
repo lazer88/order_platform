@@ -70,6 +70,7 @@ export interface IEditConsultOrderDeliveryDetail {
 	sourceType?: CONSULT_SOURCE_TYPE
 	deliveryReplyVO?: IOrderDeliveryReplyVO
     status: number
+    relationId?: number
 }
 
 export interface IOrderDeliveryReplyVO {
