@@ -813,6 +813,7 @@ export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfi
 export const productInfoFormConfig: (props?: {
 	onChangeCategory: any
 	cateOptions: any
+    isReConsult?: boolean
 }) => (IFormConfigItem & IListConfigListItem)[] = props => [
 	{
 		key: 'category',
@@ -830,7 +831,7 @@ export const productInfoFormConfig: (props?: {
 			title: '产品选择',
 			onChange: props?.onChangeCategory,
 			treeData: props?.cateOptions,
-			disabled: (v: any) => !!v
+			disabled: (v: any) => !!v || !!props?.isReConsult
 		},
 		shouldUpdate: {
 			key: 'sourceId'
@@ -849,7 +850,7 @@ export const productInfoFormConfig: (props?: {
 		},
 		props: {
 			placeholder: '请选择产品机型',
-			disabled: (v: any) => !!v?.sourceId
+			disabled: (v: any) => !!v?.sourceId || !!props?.isReConsult
 		},
 		render: v => {
 			return v?.['model']?.label ?? v?.['model']?.value

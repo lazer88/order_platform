@@ -121,6 +121,11 @@ const CreateConsult = () => {
 		envCorrosiveOptionsMap: {}
 	})
 
+	// 再次咨询
+	const isReConsult = useMemo(() => {
+		return HistoryState?.type === 'reConsult'
+	}, [HistoryState?.type])
+
 	const [nonStandardDataMap, setNonStandardDataMap] = useSetState<Record<string, DefaultOptionType[]>>({})
 
 	// 技术咨询跳转过来初始化
@@ -628,7 +633,8 @@ const CreateConsult = () => {
 													{genConfigFormItem(
 														productInfoFormConfig({
 															onChangeCategory: handleChangeCategory,
-															cateOptions
+															cateOptions,
+                                                            isReConsult
 														}),
 														index
 													)}
@@ -661,13 +667,13 @@ const CreateConsult = () => {
 																index,
 																'sourceId'
 															])
-                                                            const deliveryItemId = getFieldValue([
-                                                                DELIVERY_CREATE_FORM_LIST_NAME,
-                                                                index,
-                                                                'deliveryItemId'
-                                                            ])
+															const deliveryItemId = getFieldValue([
+																DELIVERY_CREATE_FORM_LIST_NAME,
+																index,
+																'deliveryItemId'
+															])
 															// 不能删除被驳回且有id的卡片
-                                                            const isRejectCard = !!deliveryItemId && isRejectConsult
+															const isRejectCard = !!deliveryItemId && isRejectConsult
 															return (
 																<div className="mt-48">
 																	<TitleBar
@@ -699,7 +705,7 @@ const CreateConsult = () => {
 																	<div className={Style['form-list-item-btn']}>
 																		<Button
 																			danger
-                                                                            disabled={isRejectCard}
+																			disabled={isRejectCard}
 																			onClick={() => {
 																				if (data.length === 1) {
 																					message.warning(
@@ -724,7 +730,10 @@ const CreateConsult = () => {
 																		</Button> */}
 																		<Template open={data.length - 1 === index}>
 																			<Button
-																				disabled={!!sourceId && !isRejectConsult}
+																				disabled={
+																					(!!sourceId && !isRejectConsult) ||
+																					isReConsult // 再次咨询不能新增
+																				}
 																				type="primary"
 																				className="ml-16"
 																				onClick={() =>
