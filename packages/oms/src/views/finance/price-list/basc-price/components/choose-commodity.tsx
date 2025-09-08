@@ -126,7 +126,7 @@ const ChooseCommodity = (props: Props) => {
 				productRef.current?.setValues({ productLineValue: selectedProductLine })
 				getCateData(selectedProductLine)
 				const formData = formRef.current?.current?.getValues()
-				getListData({ ...formData, ...pagination })
+				getListData({ ...formData, ...pagination }, selectedProductLine)
 			}
 		}
 	}, [visible])
@@ -417,6 +417,7 @@ const ChooseCommodity = (props: Props) => {
 		setSelectedRowKeyChild([])
 		setExpandedRowKeys([])
 		setSelectedData([])
+		setPagination(defaultPage)
 		setTableData({ data: [], total: 0 })
 		onClose()
 	})
