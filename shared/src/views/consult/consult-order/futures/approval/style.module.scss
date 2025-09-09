@@ -1,0 +1,15 @@
+.approval {
+	:global {
+		.btn-page {
+			display: flex;
+			justify-content: center;
+			gap: 16px;
+			margin-top: 16px;
+			padding-top: 16px;
+			border-top: 1px solid $color-border-secondary;
+		}
+		.ant-form-item-label > label {
+			color: #9d9d9d;
+		}
+	}
+}
