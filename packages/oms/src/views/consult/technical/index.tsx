@@ -86,137 +86,46 @@ const Index: React.FC = () => {
 
 	const onExport = useMemoizedFn((exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
-			if (state.total) {
-				const formData = form.current?.getParams()
-				const { createTime, ...values } = formData ?? {}
-				const [timeStart, timeEnd] = createTime ?? []
-				const params = _.assign(values, {
-					exportType,
-					invoiceApplicationIds,
-					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-					categoryIdList: values?.categoryIdList?.flat()
-				})
-				getInvoiceExport(params).then(res => {
-					try {
-						const { data, headers } = res
-						const blob = new Blob([data])
-						const url = window.URL.createObjectURL(blob)
-						const a = document.createElement('a')
+			// if (state.total) {
+			// 	const formData = form.current?.getParams()
+			// 	const { createTime, ...values } = formData ?? {}
+			// 	const [timeStart, timeEnd] = createTime ?? []
+			// 	const params = _.assign(values, {
+			// 		exportType,
+			// 		invoiceApplicationIds,
+			// 		createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+			// 		createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+			// 		categoryIdList: values?.categoryIdList?.flat()
+			// 	})
+			// 	getInvoiceExport(params).then(res => {
+			// 		try {
+			// 			const { data, headers } = res
+			// 			const blob = new Blob([data])
+			// 			const url = window.URL.createObjectURL(blob)
+			// 			const a = document.createElement('a')
 
-						a.href = url
-						a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
-							'YYYY-MM-DD-HHmm'
-						)}.xlsx`
-						document.body.appendChild(a)
-						a.click()
-						a.remove()
-						resolve()
-					} catch (err) {
-						message.error(`导出发生错误、请联系管理员`)
-						reject()
-					}
-				}).catch(() => reject())
-			} else {
+			// 			a.href = url
+			// 			a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+			// 				'YYYY-MM-DD-HHmm'
+			// 			)}.xlsx`
+			// 			document.body.appendChild(a)
+			// 			a.click()
+			// 			a.remove()
+			// 			resolve()
+			// 		} catch (err) {
+			// 			message.error(`导出发生错误、请联系管理员`)
+			// 			reject()
+			// 		}
+			// 	}).catch(() => reject())
+			// } else {
 				message.error('暂无可导出数据')
 				reject()
-			}
+			// }
 		})
 	})
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
 
-	// const productRange = (props: {
-	// 	id: number | string
-	// 	value: any
-	// 	disabled: boolean
-	// 	onChange: (e: SingleValueType[]) => void
-	// 	className: string
-	// 	placeholder: string
-	// }) => {
-	// 	// console.log(props)
-	// 	const { id, value, disabled, onChange, className, placeholder } = props
-	// 	// console.log(value)
-
-	// 	const [popValue, setPopValue] = useState<any>(null)
-	// 	const getPopValue = (changeValue: SingleValueType[]) => {
-	// 		let endList = []
-	// 		for (let i in changeValue) {
-	// 			let labels: string[] = []
-	// 			const traverse = (nodes?: cationList[]) => {
-	// 				console.log(nodes)
-	// 				nodes?.forEach((node: cationList) => {
-	// 					if (changeValue[i].includes(node.key)) {
-	// 						console.log(node.name)
-
-	// 						labels.push(node.name)
-	// 					}
-	// 					if (node.children) {
-	// 						traverse(node.children)
-	// 					}
-	// 				})
-	// 			}
-	// 			traverse(cateOptions)
-	// 			endList.push(labels.join('/'))
-	// 		}
-	// 		endList.length > 0
-	// 			? setPopValue(
-	// 					endList.map((item, index) => {
-	// 						return <div key={index}>{item}</div>
-	// 					})
-	// 			  )
-	// 			: setPopValue(null)
-	// 	}
-	// 	useEffect(() => {
-	// 		getPopValue(value)
-	// 	}, [value])
-	// 	return (
-	// 		<Form.Item name={id} style={{ width: 200, marginBottom: 0 }}>
-	// 			<Tooltip
-	// 				color="#fff"
-	// 				title={popValue && <div style={{ color: '#333' }}>{popValue}</div>}
-	// 				styles={{ root: {
-    //                     maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应
-    //                     wordBreak: 'break-all', // 允许在任意字符间断开
-    //                     whiteSpace: 'normal' // 允许文本自动换行
-    //                 } }}
-	// 				// trigger={['click']}
-	// 			>
-	// 				{/* <Popover content={popValue} title=""> */}
-	// 				<Cascader
-	// 					placeholder={placeholder}
-	// 					displayRender={(label, selectedOptions) => {
-	// 						let resultList: string[] = []
-	// 						for (let i in label) {
-	// 							if (i === '0' || i === String(label.length - 1)) {
-	// 								resultList.push(label[i])
-	// 							} else {
-	// 								resultList.push('...')
-	// 							}
-	// 						}
-	// 						return resultList.join('/')
-	// 					}}
-	// 					options={cateOptions}
-	// 					fieldNames={{
-	// 						label: 'name',
-	// 						value: 'key',
-	// 						children: 'children'
-	// 					}}
-	// 					value={value}
-	// 					showCheckedStrategy="SHOW_CHILD"
-	// 					allowClear
-	// 					multiple
-	// 					maxTagCount="responsive"
-	// 					onChange={e => {
-	// 						getPopValue(e)
-	// 						onChange(e)
-	// 					}}
-	// 				></Cascader>
-	// 				{/* </Popover> */}
-	// 			</Tooltip>
-	// 		</Form.Item>
-	// 	)
-	// }
 	const see = (e: Columns) => {
 		if (e.consultType == 1) {
 			setProjectOpen({
