@@ -233,17 +233,17 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 						<div className={Style['title-info-item-value']}>{templateData?.applicationPerson ?? '--'}</div>
 					</div>
 					<div className={Style['title-info-item']}>
+						<div className={Style['title-info-item-label']}>申请人联系电话</div>
+						<div className={Style['title-info-item-value']}>
+							{templateData?.applicationPersonPhone ?? '--'}
+						</div>
+					</div>
+					<div className={Style['title-info-item']}>
 						<div className={Style['title-info-item-label']}>申请时间</div>
 						<div className={Style['title-info-item-value']}>
 							{templateData?.applicationTime
 								? dayjs(templateData?.applicationTime).format('YYYY-MM-DD HH:mm')
 								: '--'}
-						</div>
-					</div>
-                    <div className={Style['title-info-item']}>
-						<div className={Style['title-info-item-label']}>申请人联系电话</div>
-						<div className={Style['title-info-item-value']}>
-							{templateData?.applicationPersonPhone ?? '--'}
 						</div>
 					</div>
 				</div>
