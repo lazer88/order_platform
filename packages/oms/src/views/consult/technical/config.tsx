@@ -135,13 +135,13 @@ export const defaultTime = [
 ]
 
 export const properties: SchemaBase['properties'] = {
-	code: {
+	codeAllLike: {
 		title: '咨询单号',
 		placeholder: '请输入单号',
 		type: 'string',
 		max: 15
 	},
-	projectCode: {
+	projectCodeLike: {
 		title: '项目编号',
 		placeholder: '请输入项目编号',
 		type: 'string',
