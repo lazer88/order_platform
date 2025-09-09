@@ -10,6 +10,7 @@ import { Form, FormInstance, message, Modal, Table } from "@shared/deps/antd"
 import ExpandableTable from "../pricing-dom"
 import modules from '../../index.module.scss'
 import { useSetState } from "ahooks"
+import { ExclamationCircleTwoTone } from '@ant-design/icons'
 
 interface IProps extends ICommodityApi{
     openType: "check" | "approve" | "receive"
@@ -98,22 +99,24 @@ export default function Index(props: IProps) {
             }
         },
         productType: (e: string) => {
+            const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
             if (e === '1') {
-                const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
                 if (applicationModel?.value){
                     setModalData({
                         open: true,
                         newProductType: e,
                     })
                 }
-                
             } else {
                 setModalData({
                     newProductType: e,
                     oldProductType: e
                 })
             }
-
+            // 申请型号有值的时候，需要把型号塞进去，让申请型号的rules校验，应对标准机用了不可用的申请型号，然后修改为不是标准机后，校验成功
+            if (applicationModel?.value) {
+                consultForm?.current?.setValueByPath('applicationModel', {...applicationModel, productType: e})
+            }
         }
     }
 
@@ -297,8 +300,10 @@ export default function Index(props: IProps) {
                 </>
         }
         <Modal
-            title='标准机的申请型号必须是已上架的产品'
+            // title={<span style={{ fontSize: '20px', fontWeight: 'bold' }}>修改产品类型</span>}
+            title='修改产品类型'
             open={modalData?.open}
+            okText='继续'
             onOk={() => {
                 consultForm?.current?.setValueByPath('productType', modalData?.newProductType)
                 consultForm?.current?.setValueByPath('applicationModel', undefined)
@@ -312,8 +317,16 @@ export default function Index(props: IProps) {
                     open: false
                 })
             }}>
-            <div style={{ color: 'red' }}>更改产品类型后需要重新选择申请型号，</div>
-            <div>你还要继续吗？</div>
+                <div style={{ padding: '16px' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 'bold'}}>标准机的申请型号必须是已上架的产品</div>
+                    <div style={{ margin: '8px 0' }}>
+                        <span style={{ color: '#666666' }}>更改产品类型后需要重新选择申请型号</span>
+                    </div>
+                    <div style={{ position: 'relative'}}>
+                        <ExclamationCircleTwoTone style={{ position: 'absolute', left: '-20px', top: '4px' }} twoToneColor="#FF5F67" />
+                        <span style={{ color: '#FF5F67' }}>你还要继续吗？</span>
+                    </div>
+                </div>
         </Modal>
     </>
 }

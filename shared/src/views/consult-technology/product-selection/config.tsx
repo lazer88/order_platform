@@ -10,6 +10,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from "./interface"
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IResponseData } from "../../login/interface"
+import { checkModelForConsultOrder } from "@/api/consult/technical"
 
 type ProjectInfo = {
 	label: string
@@ -519,7 +520,22 @@ const consultFormConfig = (
 				title: '申请型号',
 				disabled: !checkEditPermission[type]?.applicationModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.applicationModel.check,
-				rules: checkEditPermission[type]?.applicationModel.edit ? [{ required: true, message: '请输入' }] : [],
+				rules: checkEditPermission[type]?.applicationModel.edit ? 
+						[
+							{ required: true, message: '请输入' },
+							{
+								validator: (_: object, value) => {
+									if(value?.productType === '1'){
+										return !value?.showError
+									}else{
+										return true
+									}
+									
+								},
+								message: '商品未上架，请修改产品类型为衍生机或者全新开发'
+							}
+						] 
+						: [],
 				placeholder: '请输入',
 				widget: 'ProductType',
 				props: {

@@ -6,6 +6,7 @@ import { useBoolean } from '@/hooks'
 // import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { WidgetProps } from '@shared/deps/form-render'
 import { ICommodityApi } from '../../interface'
+import { checkModelForConsultOrder } from '@/api/consult/technical'
 
 interface Props extends Omit<WidgetProps, 'value'> {
 	path: string | (string | number)[]
@@ -73,14 +74,10 @@ const Index = (props: IProps) => {
 				} else {
 					callback(null)
 					setNotFoundContent(
-						productType === '1' ? (
-							<span style={{ color: '#F03C3C' }}>商品未上架，请修改产品类型为衍圣机或者全新开发</span>
-						) : (
-							<>
-								未找到该型号的信息，
-								<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
-							</>
-						)
+						<>
+							未找到该型号的信息，
+							<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
+						</>
 					)
 				}
 			})
@@ -89,9 +86,32 @@ const Index = (props: IProps) => {
 	}
 
 	const handleChange = (e: string, option: any) => {
-		console.log(option)
+		console.log(option);
+		
+		// 产品类型
+		const productType = props?.addons?.getValueByPath('productType')
 
-		props.onChange && props.onChange(option)
+		const setOnChange = (showError: boolean) => {
+			props.onChange && props.onChange({...option, productType, showError})
+		}
+		
+		// 只有申请型号要，参考型号不用校验
+		if(productType === '1' && mode !== 1){
+			checkModelForConsultOrder({
+				model: option?.commodityModel
+			}).then(({ data }) => {
+				if(data === false){
+					// props.addons.setErrorFields([{ name: props?.addons?.dataPath, error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+					setNotFoundContent(<span style={{ color: '#F03C3C' }}>商品未上架，请修改产品类型为衍生机或者全新开发</span>)
+					setOnChange(true)
+				}else{
+					setOnChange(false)
+				}
+			})
+		}else{
+			setOnChange(false)
+		}
+		
 	}
 	const dealText = () => {
 		const obj = { value: textRef.current }

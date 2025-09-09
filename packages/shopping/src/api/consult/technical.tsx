@@ -83,3 +83,6 @@ export const getConstultUserDetail = (id: number) => get(`${ADMIN_API}/users/get
 // 技术咨询单审批，通过时完成本次审批节点(管理端审批)
 export const technologyApprovalCompleteTask = (data: object) => put(`${CONSULT_API}/client/consultTechnology/technologyApprovalCompleteTaskForManger`, { data })
 
+// 咨询单商品型号校验
+export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })
+
