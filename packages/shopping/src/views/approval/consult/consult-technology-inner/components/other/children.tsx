@@ -8,7 +8,7 @@ import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
 import { Button, Space, message } from '@shared/deps/antd'
-import { viewTechnologicalConsult, getOpptyInfoById, getProjectInfoByParam, consultApprove, getDetailConsult, technologyApprovalCompleteTask } from '@/api/consult/technical'
+import { viewTechnologicalConsult, getOpptyInfoById, getProjectInfoByParam, consultApprove, getDetailConsult, technologyApprovalCompleteTaskInner } from '@/api/consult/technical'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 // import { AContext } from '../approval'
@@ -137,7 +137,7 @@ export default function index(props: Partial<PContextProps>) {
                 ...(params.actionType == 1 ? { technologyReplyDTO } : {})
             }
             onSetApprovalState?.({ submit: true })
-            technologyApprovalCompleteTask(obj)
+            technologyApprovalCompleteTaskInner(obj)
                 .then(() => {
                     message.success('审批成功')
                     setOtherDrawer && setOtherDrawer({ open: false })

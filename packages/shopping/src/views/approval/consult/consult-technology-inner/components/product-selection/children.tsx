@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/r
 // import { AContext } from '../approval'
 // import { queryTaskFormFieldPermission } from "@/api/order-management/order/approve"
 import modules from './index.module.scss'
-import { getCommodityCategoryTree, getDetailConsult, getOpptyProjectInfoDetail, technologyApprovalCompleteTask, viewTechnologicalConsult } from "@/api/consult/technical"
+import { getCommodityCategoryTree, getDetailConsult, getOpptyProjectInfoDetail, technologyApprovalCompleteTaskInner, viewTechnologicalConsult } from "@/api/consult/technical"
 import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { IConsultTechnology, IProjectDetail, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS, PContextProps } from "@shared/src/views/consult-technology/product-selection/interface"
@@ -115,7 +115,7 @@ export default function Index(props: IProps) {
                     id: props?.detail?.id,
                 }
             }
-            technologyApprovalCompleteTask(endParams).then(({ data }) => {
+            technologyApprovalCompleteTaskInner(endParams).then(({ data }) => {
                 message.success('审批成功')
                 props?.setProjectOpen({ open: false })
                 props?.onReset()

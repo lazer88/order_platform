@@ -312,7 +312,8 @@ const Operations: React.FC<OperationsProps> = props => {
                     open: true,
                     businessKey: record?.id,
                     // processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
-                    processInstanceId: record?.innerProcessInstanceId,
+                    // 有审批按钮的情况下，先拿列表里的innerprocessinstanceid，有就走内部审批，没有就拿processinstanceid，走管理端审批
+                    processInstanceId: record?.innerProcessInstanceId || record?.processInstanceId,
                     innerProcessInstanceId: record?.innerProcessInstanceId,
                     todoTasks: record?.todoTasks,
                     VIEW_TEXT: '审批'

@@ -28,8 +28,8 @@ interface IProps extends ICommodityApi{
     consultForm: React.RefObject<FormRenderInstance>
     isReplyForm: React.RefObject<FormRenderInstance>
     techReplyForm: React.RefObject<FormRenderInstance>
-    // 答复类型 1是商经部 2是商技部
-    replyType: 1 | 2
+    // 答复类型 1是商经部 2是商技部 3是商经部最终答复销售公司
+    replyType: 1 | 2 | 3
     isAllDisabled?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
     needTechReplyCanChange?: boolean

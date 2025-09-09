@@ -9,6 +9,11 @@
     border: 1px solid #d9d7e4;
     border-radius: 8px;
     // height: 100vh;
+    :global{
+        .inline-upload{
+            display: block !important;
+        }
+    }
 }
 .headinfo{
     display: flex;

@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom'
 import ProdectSelectDraw from './product-selection/see'
 import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
+import ConsultTechnologyInner from '@/views/approval/consult/consult-technology-inner'
 import { cloneDeep } from '@shared/deps/lodash'
 import { getCategoryTree } from '@/api/consult/other-consult'
 import { useDispatch, useSelector } from 'react-redux'
@@ -229,7 +230,11 @@ const Index: React.FC = () => {
 				></ProdectSelectDraw>
 			)}
 			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} />}
-			{approvalView?.open && <ConsultTechnology {...approvalView}></ConsultTechnology>}
+			{approvalView?.open && <>
+			{
+				approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>
+			}
+			</>}
 		</>
 	)
 }
