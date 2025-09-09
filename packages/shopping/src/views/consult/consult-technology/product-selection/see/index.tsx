@@ -134,7 +134,8 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label={'工程详细说明:'}

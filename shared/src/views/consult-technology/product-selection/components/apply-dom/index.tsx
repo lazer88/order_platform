@@ -202,6 +202,9 @@ export default function Index(props: IProps) {
                 <>
                     <TitleBar label={titleName} style={{ marginTop: '48px' }}></TitleBar>
                     <FormDetail
+                        labelStyle={{
+                            fontWeight: 'bold'
+                        }}
                         columns={productModelColumns(checkEditPermission.deliveryReply, replyType)}
                         datas={technologyReply}></FormDetail>
                     {

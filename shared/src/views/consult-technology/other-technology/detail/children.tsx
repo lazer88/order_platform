@@ -446,15 +446,15 @@ export default function index(props: Partial<PContextProps> & IProps) {
                         </div>
                     </div>
                     <TitleBar label={'商机/项目信息'}></TitleBar>
-                    <FormDetail columns={opptyColumns(dict, isOpp)} datas={{ ...opptyData, ...baseData }} />
+                    <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={opptyColumns(dict, isOpp)} datas={{ ...opptyData, ...baseData }} />
                     <div style={{ marginBottom: '45px' }}></div>
                     <TitleBar label={'咨询信息'}></TitleBar>
                     <div className={modules['card']}>
                         <TitleBar label={'产品信息'}></TitleBar>
-                        <FormDetail columns={productColumns()} datas={baseData} />
+                        <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={productColumns()} datas={baseData} />
                         {baseData?.technologyItem &&
                             <> <TitleBar label={'咨询内容'}></TitleBar>
-                                <FormDetail columns={consultColumns()} datas={baseData?.technologyItem} />
+                                <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={consultColumns()} datas={baseData?.technologyItem} />
                             </>
                         }
                         {/* 商经部答复内容 */}

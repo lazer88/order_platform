@@ -196,7 +196,8 @@ const projectInfo = (
 									label: {
 										color: '#9D9D9D',
 										justifyContent: 'right',
-										width: 120
+										width: 120,
+										fontWeight: 'bold'
 									}
 								}}
 								label={`${item.label}`}
@@ -231,7 +232,8 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 				label: {
 					color: '#9D9D9D',
 					justifyContent: 'right',
-					width: 120
+					width: 120,
+					fontWeight: 'bold'
 				}
 			}}
 			label={label}
