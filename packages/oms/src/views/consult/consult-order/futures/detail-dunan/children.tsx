@@ -525,6 +525,13 @@ export default function children(props: Partial<PContextProps>) {
 								: ''}
 						</i>
 					</div>
+					<em></em>
+					<div className={modules['boaseData-cont-item']}>
+						<span>申请人联系电话</span>
+						<i>
+							{consultDetail.applicationPersonPhone}
+						</i>
+					</div>
 				</div>
 			</div>
 			<TitleBar label="项目信息"></TitleBar>
@@ -534,18 +541,46 @@ export default function children(props: Partial<PContextProps>) {
 				datas={projectDetail}
 			></FormDetail>
 			<div style={{ marginBottom: '45px' }}></div>
-			<TitleBar label="咨询信息"></TitleBar>
+			<div style={{ display: 'flex', gap: '20px' }}>
+				<div style={{ flex: 1 }}>
+					<TitleBar label="咨询信息"></TitleBar>
+					<div className={modules.card} style={{ marginBottom: '45px' }}>
+						<TitleBar label="产品信息"></TitleBar>
+						<FormDetail columns={goodsColumns(consultDetail)} labelStyle={{ width: '140px' }} datas={consultDetail}></FormDetail>
+						<div style={{ marginBottom: '45px' }}></div>
+						<TitleBar label="咨询内容"></TitleBar>
+						<FormDetail
+							columns={getConsultColumns(dict, checkHistory, consultDetail)}
+							labelStyle={{ width: '140px' }}
+							datas={consultDetail}
+						></FormDetail>
+						<div style={{ marginBottom: '45px' }}></div>
+
+					</div>
+				</div>
+				{
+					consultDetail?.historyDeliveryDetail ? <div style={{ flex: 1 }}>
+						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
+							<TitleBar label="历史咨询信息"></TitleBar>
+							<div style={{ lineHeight: '32px' }}>咨询单号：<span style={{ color: '#503FA6' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
+						</div>
+						<div className={modules.card} style={{ marginBottom: '45px' }}>
+							<TitleBar label="产品信息"></TitleBar>
+							<FormDetail columns={goodsColumns(consultDetail)} labelStyle={{ width: '140px' }} datas={consultDetail?.historyDeliveryDetail}></FormDetail>
+							<div style={{ marginBottom: '45px' }}></div>
+							<TitleBar label="咨询内容"></TitleBar>
+							<FormDetail
+								columns={getConsultColumns(dict, checkHistory, consultDetail)}
+								labelStyle={{ width: '140px' }}
+								datas={consultDetail?.historyDeliveryDetail}
+							></FormDetail>
+						</div>
+					</div> : <></>
+				}
+			</div>
+
+			<TitleBar label="答复信息"></TitleBar>
 			<div className={modules.card}>
-				<TitleBar label="产品信息"></TitleBar>
-				<FormDetail columns={goodsColumns} labelStyle={{ width: '140px' }} datas={consultDetail}></FormDetail>
-				<div style={{ marginBottom: '45px' }}></div>
-				<TitleBar label="咨询内容"></TitleBar>
-				<FormDetail
-					columns={getConsultColumns(dict, checkHistory, consultDetail)}
-					labelStyle={{ width: '140px' }}
-					datas={consultDetail}
-				></FormDetail>
-				<div style={{ marginBottom: '45px' }}></div>
 				{showType != 'receive' && (
 					<div>
 						<TitleBar label="答复内容"></TitleBar>

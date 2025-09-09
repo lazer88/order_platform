@@ -24,7 +24,7 @@ export interface Iprops {
 	drawerConfig: MyDrawerProps
 	setDrawerConfig: SetState<MyDrawerProps>
 	state: TShowType
-	getPageList: () => void
+	getPageList?: () => void
 	showTablePrice?: boolean
 }
 const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {

@@ -1,4 +1,4 @@
-import { Schema } from '@/components/form-render'
+import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
@@ -69,7 +69,7 @@ const getSchema = (treeData: any, isErlei?: boolean) => {
 		column: 4,
 		displayType: 'row',
 		properties: {
-			code: {
+			codeAllLike: {
 				type: 'string',
 				title: '咨询单号',
 				placeholder: '请输入单号',
@@ -82,7 +82,7 @@ const getSchema = (treeData: any, isErlei?: boolean) => {
 					// }
 				}
 			},
-			opptyProjectCode: {
+			opptyProjectCodeLike: {
 				type: 'string',
 				title: '项目编号',
 				placeholder: '请输入项目编号',
@@ -168,15 +168,137 @@ const getSchema = (treeData: any, isErlei?: boolean) => {
 					allowClear: true
 				}
 			},
+			areaLike: {
+				type: 'string',
+				title: '区域',
+				widget: 'select',
+				placeholder: '请选择',
+				props: {
+					options: []
+				}
+			},
 			searchBtn: {
 				type: 'html',
 				widget: 'searchBtnPage',
-				span: isErlei ? 24 : 24,
+				span: isErlei ? 18 : 18,
 				fieldCol: 24
 			}
 		}
 	}
 	return schema
+}
+const getProperties = (treeData: any, isErlei?: boolean) => {
+	const properties: SchemaBase['properties'] = {
+		codeAllLike: {
+			type: 'string',
+			title: '咨询单号',
+			placeholder: '请输入单号',
+			props: {
+				allowClear: true,
+				maxLength: 15
+				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
+				// 	return e
+				// }
+			}
+		},
+		opptyProjectCodeLike: {
+			type: 'string',
+			title: '项目编号',
+			placeholder: '请输入项目编号',
+			props: {
+				allowClear: true,
+				maxLength: 32
+			}
+		},
+		consultType: {
+			type: 'string',
+			title: '咨询类型',
+			placeholder: '请选择',
+			hidden: isErlei,
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_order_delivery_type?.filter(v => v.value != '7')
+			}
+		},
+		createdTime: {
+			type: 'array',
+			title: '创建时间',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true,
+				cycle: 3,
+				cycleUnit: 'month'
+			}
+		},
+		categoryIds: {
+			title: '产品系列',
+			widget: 'cascader',
+			type: 'array',
+			placeholder: '请选择',
+			props: {
+				multiple: true,
+				options: treeData,
+				fieldNames: {
+					label: 'name',
+					value: 'key',
+					children: 'children'
+				},
+				style: { width: '100%' },
+				showCheckedStrategy: 'SHOW_CHILD',
+				maxTagCount: 'responsive',
+				displayRender: (label: string[]) => label.join('/')
+			}
+		},
+		model: {
+			type: 'string',
+			title: '产品型号',
+			placeholder: '请输入型号',
+			// rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 32
+			}
+		},
+		status: {
+			type: 'string',
+			title: '单据状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_order_delivery_status
+			}
+		},
+		projectNameLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			max: 255
+		},
+		selectionNumLike: {
+			type: 'string',
+			title: '选型单号',
+			placeholder: '请输入选型单号',
+			widget: 'input',
+			hidden: !isErlei,
+			max: 32,
+			props: {
+				allowClear: true
+			}
+		},
+		areaLike: {
+			type: 'string',
+			title: '区域',
+			widget: 'select',
+			placeholder: '请选择',
+			props: {
+				options: []
+			}
+		},
+	}
+	return properties
 }
 
 const pagination = { page: 1, size: 10 }
@@ -229,6 +351,7 @@ export const getConsultPermission = (prefix: string) => {
 		ASSGIN: `${prefix_path}/assgin`,
 		// 驳回
 		REJECT: `${prefix_path}/reject`,
+		EXPORT: `${prefix_path}/export`,
 	}
 	return CONSULT_ORDER_PERMISSION
 }
@@ -270,14 +393,14 @@ const getPageColumns = ({
 			width: 70,
 			title: '序号',
 			dataIndex: 'index',
-			fixed: true,
+			fixed: 'left',
 			render: (value, record, index) => {
 				return index + 1
 			}
 		},
 		{
 			title: '操作',
-			fixed: true,
+			fixed: 'left',
 			width: 210,
 			render: (text: string, record) => (
 				<Space size="small">
@@ -328,6 +451,11 @@ const getPageColumns = ({
 					</div>
 				)
 			}
+		},
+		{
+			title: '区域',
+			width: 110,
+			dataIndex: 'aaaaa'
 		},
 		{
 			title: '项目编号',
@@ -472,4 +600,4 @@ const getPageColumns = ({
 	return columns
 }
 
-export { getSchema, pagination, getPageColumns }
+export { getSchema, pagination, getPageColumns, getProperties }

@@ -4,7 +4,7 @@ import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP } from '../config'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import FileShow from '@/components/file-show'
-import { IFormConfigItem, IListConfigListItem, TModelOrlData } from './interface'
+import { ConsultData, IFormConfigItem, IListConfigListItem, TModelOrlData } from './interface'
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
 import { InputNumber, Space, Table, Typography, Popover } from '@shared/deps/antd'
 import { SetState } from '@shared/deps/ahooks'
@@ -94,111 +94,137 @@ const getProjectColumns = () => {
 	return columns
 }
 // 产品信息
-const goodsColumns: FormDatasColumns = [
-	{
-		value: 'categoryName',
-		label: '产品系列:',
-		span: 8,
-		render: val => (val ? val : '--')
-	},
-	{
-		value: 'model',
-		label: '产品机型:',
-		span: 8
-	}
-]
+const goodsColumns = (consultDetail: any) => {
+	const diffMap = consultDetail?.diffMap ?? {}
+	const columns: FormDatasColumns = [
+		{
+			value: 'categoryName',
+			label: '产品系列:',
+			span: 24,
+			highlight: Boolean(diffMap?.categoryName),
+			render: val => (val ? val : '--')
+		},
+		{
+			value: 'model',
+			label: '产品机型:',
+			highlight: Boolean(diffMap?.model),
+			span: 24
+		}
+	]
+	return columns
+}
 // 咨询内容
-const getConsultColumns = (isBig?: boolean) => {
+const getConsultColumns = (consultDetail?: ConsultData) => {
+	let isBig = consultDetail?.templateType == 1
+	let span = consultDetail?.historyDeliveryDetail ? 24 : 8
+	const diffMap = consultDetail?.diffMap ?? {}
+
 	const columns: FormDatasColumns = [
 		...(isBig
 			? [
 				{
 					value: 'marketConditions',
 					label: '咨询机型的市场情况:',
-					span: 8,
+					span: span,
+					highlight: Boolean(diffMap?.marketConditions),
 					render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
 				},
 				{
 					value: 'qty',
 					label: '数量:',
-					span: 8
+					highlight: Boolean(diffMap?.qty),
+					span: span
 				},
 				{
 					value: 'fixedOrVariableFrequency',
 					label: '定频或者变频:',
-					span: 8,
+					highlight: Boolean(diffMap?.fixedOrVariableFrequency),
+					span: span,
 					render: (text: string | number) =>
 						text ? dict?.consult_fixed_or_variable_frequency?.[text] : ''
 				},
 				{
 					value: 'refrigerationConditions',
+					highlight: Boolean(diffMap?.refrigerationConditions),
 					label: '制冷工况:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'heatingConditions',
+					highlight: Boolean(diffMap?.heatingConditions),
 					label: '制热工况:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'envConditions',
+					highlight: Boolean(diffMap?.envConditions),
 					label: '环境工况:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'ambientTemperature',
+					highlight: Boolean(diffMap?.ambientTemperature),
 					label: '环境温度:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'isMandatoryFulfillmentItem',
+					highlight: Boolean(diffMap?.isMandatoryFulfillmentItem),
 					label: '是否有强制满足项:',
-					span: 8,
+					span: span,
 					render: (text: number) => (text !== null ? (text ? '是' : '否') : null)
 				}
 			]
 			: [
 				{
 					value: 'nonstandardPointItemNameList',
+					highlight: Boolean(diffMap?.nonstandardPointItemNameList),
 					label: '非标点:',
-					span: 8,
+					span: span,
 					render: (text: any[]) => (text ? text.join(';') : '--')
 				},
 				{
 					value: 'marketConditions',
+					highlight: Boolean(diffMap?.marketConditions),
 					label: '咨询机型的市场情况:',
-					span: 8,
+					span: span,
 					render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
 				},
 				{
 					value: 'qty',
+					highlight: Boolean(diffMap?.qty),
 					label: '数量:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'usageEnvName',
+					highlight: Boolean(diffMap?.usageEnvName),
 					label: '水机使用情况:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'usageScenariosName',
+					highlight: Boolean(diffMap?.usageScenariosName),
 					label: '水机使用场合:',
-					span: 8
+					span: span
 				},
 				{
 					value: 'corrosiveSubstancesName',
+					highlight: Boolean(diffMap?.corrosiveSubstancesName),
 					label: '可能存在的腐蚀物质:',
-					span: 8
+					span: span
 				}
 			]),
 		{
 			value: 'nonstandardPointExplain',
 			label: '非标点说明:',
+			highlight: Boolean(diffMap?.nonstandardPointExplain),
 			span: 24
 		},
 		{
 			value: 'file',
 			label: '附件:',
+			highlight: Boolean(diffMap?.file),
 			span: 24,
 			render: text =>
 				text ? (

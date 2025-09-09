@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Checkbox, Divider, Space, Table, message } from '@shared/deps/antd'
-import { getConsultPermission, getPageColumns, getSchema, pagination } from './config'
+import { Button, Checkbox, Divider, Dropdown, MenuProps, Space, Table, message } from '@shared/deps/antd'
+import { getConsultPermission, getPageColumns, getProperties, getSchema, pagination } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -25,6 +25,9 @@ import useCategoryOptions from './hooks'
 import { findLastLevel } from './unit'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import TableConfig from '@/components/table-config'
+import { useBoolean } from '@/hooks'
+import TableRender, { TableRefProps } from '@/components/table-render'
+import AsyncButton from '@shared/src/components/async-button'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -43,8 +46,8 @@ export type TShowType = {
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
+	const form = useRef<TableRefProps>(null)
 
-	const form = useRef<FormInstance>(null)
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -56,7 +59,7 @@ const Index: React.FC = () => {
 		title: '查看咨询单',
 		open: false,
 		loading: false,
-		width: 1200
+		width: 1400
 	})
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '接单失败',
@@ -71,104 +74,32 @@ const Index: React.FC = () => {
 		open: false,
 		list: []
 	})
-
-	const watch = {
-		'#': (formData: object) => {
-			ReactBus.$emit('update-sub-menu', {
-				...HistoryState,
-				formData
-			})
+	const [exportLoading, setExportLoading] = useBoolean(false)
+	const exportItems: MenuProps['items'] = [
+		{
+			key: 1,
+			label: <div onClick={setExportLoading.on} >已选择</div>
+		},
+		{
+			key: 2,
+			label: <div>全部</div>
 		}
-	}
-
+	]
 	const [cateOptions] = useCategoryOptions()
+	// const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
+	// 	const { params, data } = value ?? {}
+	// 	setState({ loading: true, ...data })
+	// 	getConsultOrderDeliveryPage(params ?? pagination)
+	// 		.then(({ data }) => {
+	// 			const { records, total } = data ?? {}
+	// 			// records[0].statusActionList = ['查看', '审批']
+	// 			setState({ data: records, total })
+	// 		})
+	// 		.finally(() => {
+	// 			setState({ loading: false })
+	// 		})
+	// })
 
-	const searchBtnPage: React.FC<WidgetProps> = () => {
-		const onReset = () => {
-			setSelectedRowKeys([])
-			setSelectedRows([])
-			form.current?.resetFields()
-			ReactBus.$emit('update-sub-menu')
-			getDataSource({ data: { pagination } })
-		}
-		const onSearch = (e: React.MouseEvent) => {
-			e.preventDefault()
-			form.current?.validateFields().then(formData => {
-				const params = getParams({ formData, pagination })
-				getDataSource({ params, data: { pagination } })
-			})
-		}
-		return (
-			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
-				<Button type="primary" ghost onClick={onReset}>
-					重置
-				</Button>
-				<Button type="primary" htmlType="submit" onClick={onSearch}>
-					查询
-				</Button>
-			</div>
-		)
-	}
-
-	const getParams = useMemoizedFn((info: Partial<{ formData: Partial<FormData>; pagination: Pagination }>) => {
-		const { formData, pagination } = info ?? {}
-		const { createdTime, ..._formData } = formData ?? {}
-		const [timeStart, timeEnd] = createdTime ?? []
-
-		let list: number[] = []
-		formData?.categoryIds?.map((v: number[]) => {
-			list.push(v[v?.length - 1])
-		})
-		const params = {
-			..._formData,
-			...pagination,
-			categoryIds: list,
-			createdTimeStart: timeStart ? +new Date(timeStart) : null,
-			createdTimeEnd: timeEnd ? +new Date(timeEnd) : null
-		}
-		const history = {
-			formData,
-			pagination,
-			params
-		}
-		ReactBus.$emit('update-sub-menu', history)
-		return params
-	})
-
-	const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
-		const { params, data } = value ?? {}
-		setState({ loading: true, ...data })
-		getConsultOrderDeliveryPage(params ?? pagination)
-			.then(({ data }) => {
-				const { records, total } = data ?? {}
-				// records[0].statusActionList = ['查看', '审批']
-				setState({ data: records, total })
-			})
-			.finally(() => {
-				setState({ loading: false })
-			})
-	})
-
-	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		setSelectedRowKeys([])
-		setSelectedRows([])
-		const { formData } = HistoryState ?? {}
-		const pagination = { ...state.pagination, page: size === state.pagination.size ? page : 1, size }
-		const params = getParams({ formData, pagination })
-		getDataSource({ params, data: { pagination } })
-	})
-
-	const init = () => {
-		getPageList()
-	}
-	// 获取数据
-	const getPageList = useMemoizedFn(() => {
-		const { formData, params, pagination: hisPagination } = HistoryState ?? {}
-		form.current?.setValues(formData)
-		setSelectedRowKeys([])
-		setSelectedRows([])
-		getDataSource({ params, data: { pagination: hisPagination ?? pagination } })
-	})
 	useEffect(() => {
 		console.log(selectedRowKeys)
 	}, [selectedRowKeys])
@@ -233,6 +164,75 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
+	const showBatchInputBtn = useMemo(() => {
+		console.log('selectedRows', selectedRows)
+		let typeArr: number[] = []
+		selectedRows?.map(v => {
+			if (v.status === 90 && v.statusActionList?.includes('录入商品')) {
+				if ([3, 4].includes(v.consultType)) {
+					typeArr.push(v.consultType)
+				}
+			}
+		})
+
+		return [...new Set(typeArr)]?.length === 1
+	}, [selectedRows])
+	const actions = useMemo(() => {
+		return [
+			...([
+				{
+					type: 'html',
+					children: (
+						<Space
+						>
+							{
+								selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
+								<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
+							}
+							{
+								showBatchInputBtn && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
+								<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
+							}
+							{
+								(getBtnJurisdiction('/order-management/advance-issue/change-issue-normal')) &&
+								<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
+									<Button loading={exportLoading} type="primary" >
+										导出
+									</Button>
+								</Dropdown>
+							}
+						</Space>
+					)
+				}
+			])
+		]
+	}, [selectedRowKeys, exportLoading])
+
+	const onRequest = (values: Partial<{ createdTime?: number[], categoryIds?: number[][] }>) => {
+		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
+			console.log(values);
+
+			const { createdTime, categoryIds, ...rest } = values
+			let list: number[] = []
+			categoryIds?.map(v => {
+				list.push(v[v?.length - 1])
+			})
+			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
+			const params = {
+				...rest,
+				categoryIds: list,
+				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
+				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
+			}
+			getConsultOrderDeliveryPage(params)
+				.then(({ data }) => {
+					resolve(data)
+					setSelectedRowKeys([])
+					setSelectedRows([])
+				})
+				.catch(reject)
+		})
+	}
 	// 查看
 	const see = useMemoizedFn((e: Columns) => {
 		// e.processInstanceId='0d1a4143-94f4-11ef-8706-72efe15da596'
@@ -367,7 +367,9 @@ const Index: React.FC = () => {
 			})
 		}
 		message.success(`成功接单${res?.data?.successNum}条，失败${res?.data?.failNum}条。`)
-		getPageList()
+		setSelectedRowKeys([])
+		setSelectedRows([])
+		form.current?.tableInit()
 	})
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
@@ -410,82 +412,30 @@ const Index: React.FC = () => {
 			list: list
 		})
 	})
-	const showBatchInputBtn = useMemo(() => {
-		console.log('selectedRows', selectedRows)
-		let typeArr: number[] = []
-		selectedRows?.map(v => {
-			if (v.status === 90 && v.statusActionList?.includes('录入商品')) {
-				if ([3, 4].includes(v.consultType)) {
-					typeArr.push(v.consultType)
-				}
-			}
-		})
 
-		return [...new Set(typeArr)]?.length === 1
-	}, [selectedRows])
 	return (
-		<div className="shipment-tracking">
-			<FormRender
-				ref={form}
-				disabled={state.loading}
-				schema={getSchema(cateOptions)}
-				widgets={{ searchBtnPage }}
-				watch={watch}
-				onMount={init}
-			/>
-			<Divider style={{ marginTop: '8px', marginBottom: '16px' }} />
+		<>
 
-			<div className={style['handle-tool']}>
-				<Space>
-					{
-						<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
-							{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) >
-								-1 ? (
-								<Button type="primary" onClick={() => batchTakeOrder()}>
-									接单
-								</Button>
-							) : (
-								<></>
-							)}
-						</AuthWrapper>
-					}
-					{
-						<AuthWrapper permissionId={handleMap['录入商品']?.permissionId}>
-							{showBatchInputBtn ? (
-								<Button type="primary" onClick={() => batchInputProduct()}>
-									录入商品
-								</Button>
-							) : (
-								<></>
-							)}
-						</AuthWrapper>
-					}
-				</Space>
-			</div>
-			<TableConfig
-				className={style.table}
-				loading={state.loading}
-				columns={getPageColumns({ handleMap, user })}
-				dataSource={state.data?.map((v: any, inx) => ({ ...v, key: inx }))}
+			<TableRender
+				// rowKey={record => record?.orderDeliveryInfoId}
+				actions={actions}
 				rowSelection={rowSelection}
-				pagination={{
-					showQuickJumper: true,
-					showSizeChanger: true,
-					current: state.pagination.page,
-					pageSize: state.pagination.size,
-					total: state.total,
-					showTotal: total => `共 ${total} 条`,
-					onChange: onPaginationChange
+				ref={form}
+				query={{ properties: getProperties(cateOptions, true) }}
+				onQueryChange={() => {
+					setSelectedRowKeys([])
+					setSelectedRows([])
 				}}
-				scroll={{ x: 1500 }}
-			/>
+				columns={getPageColumns({ handleMap, user, isErlei: true })}
+				scroll={{ x: 1920 }}
+				onRequest={onRequest} />
 			{/* 货期咨询和货期+价格咨询 的查看详情和接单 */}
 			{drawerConfig.type == 1 && drawerConfig.open ? (
 				<Detail
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
-					getPageList={getPageList}
+					getPageList={form.current?.tableInit}
 				></Detail>
 			) : (
 				<></>
@@ -496,7 +446,7 @@ const Index: React.FC = () => {
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
-					getPageList={getPageList}
+					getPageList={form.current?.tableInit}
 					showTablePrice={true}
 				></Approval>
 			) : (
@@ -522,7 +472,7 @@ const Index: React.FC = () => {
 			>
 				{modal_obj.children}
 			</ResultModal>
-		</div>
+		</>
 	)
 }
 
