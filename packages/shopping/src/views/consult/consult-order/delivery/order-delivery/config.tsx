@@ -119,7 +119,7 @@ export const CONSULT_APPLY_CODE_LOCAL_KEY = 'CONSULT_APPLY_CODE'
 
 export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CONSULT_LIST_TYPE): Schema => {
 	return {
-		code: {
+		codeAllLike: {
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
@@ -128,7 +128,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true
 			}
 		},
-		opptyProjectCode: {
+		opptyProjectCodeLike: {
 			type: 'string',
 			title: '项目编号',
 			placeholder: '请输入项目编号',
