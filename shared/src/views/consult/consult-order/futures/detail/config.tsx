@@ -1,4 +1,4 @@
-import { DictHandler, hideNumber } from '@/utils'
+import { DictHandler } from '@/utils'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'
@@ -8,7 +8,7 @@ import { IFormConfigItem, IListConfigListItem, TModelOrlData } from './interface
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
 import { InputNumber, Space, Table, Typography, Popover } from '@shared/deps/antd'
 import { SetState } from '@shared/deps/ahooks'
-import { Item as Columns } from '@/views/consult/consult-order/futures/detail/pricingReplies/interface'
+import { Item as Columns } from './pricingReplies/interface'
 import { REG_EXP } from '@/const'
 import _ from '@shared/deps/lodash'
 const dict = await DictHandler(
