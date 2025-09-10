@@ -6,6 +6,7 @@ export type TabState = {
 	total: number
 }
 export type ConsultData = {
+	applicationPersonPhone?: string
 	ambientTemperature?: string
 	applicationPerson?: string
 	applicationTime?: string
@@ -43,6 +44,8 @@ export type ConsultData = {
 	usageScenarios?: number
 	usageScenariosName?: number
 	categoryName?: string
+	historyDeliveryDetail?: ConsultData
+	diffMap?: ConsultData
 }
 type TDeliveryReply = {
 	applicationModel?: string
