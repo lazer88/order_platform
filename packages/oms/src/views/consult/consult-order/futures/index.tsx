@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Button, Checkbox, Divider, Dropdown, MenuProps, Space, Table, message } from '@shared/deps/antd'
-import { getConsultPermission, getPageColumns, getProperties, getSchema, pagination } from './config'
+import { getPageColumns, getProperties, pagination } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -15,7 +15,7 @@ import {
 	secondOrderConsultManualEntryCommodityList
 } from '@/api/consult/order'
 import Drawer, { DrawerProps } from '@/components/drawer'
-import Detail from './detail'
+// import Detail from './detail'
 // import Approval from './approval'
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import InputGoodsDrawers from '../../components/input-goods-drawer'
@@ -29,6 +29,8 @@ import TableConfig from '@/components/table-config'
 import { useBoolean } from '@/hooks'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import AsyncButton from '@shared/src/components/async-button'
+import Detail from '@shared/src/views/consult/consult-order/futures/detail'
+import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -207,7 +209,7 @@ const Index: React.FC = () => {
 				}
 			])
 		]
-	}, [selectedRowKeys, exportLoading])
+	}, [selectedRows, exportLoading])
 
 	const onRequest = (values: Partial<{ createdTime?: number[], categoryIds?: number[][] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
@@ -416,7 +418,6 @@ const Index: React.FC = () => {
 
 	return (
 		<>
-
 			<TableRender
 				// rowKey={record => record?.orderDeliveryInfoId}
 				actions={actions}

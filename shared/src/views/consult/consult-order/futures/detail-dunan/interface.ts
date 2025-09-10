@@ -7,6 +7,7 @@ export type TabState = {
 	total: number
 }
 export type ConsultData = {
+	applicationPersonPhone?: string
 	ambientTemperature?: string
 	applicationPerson?: string
 	applicationTime?: string
@@ -48,6 +49,7 @@ export type ConsultData = {
 	selectionChecklist?: string
 	selectionNum?: string
 	urgentLevel?: number
+	historyDeliveryDetail?: ConsultData
 }
 
 type TDeliveryReply = {
@@ -163,7 +165,7 @@ export type THistoryColumns = {
 	consultOrderDeliveryId: number
 	series: string
 	consultCreatedTime: number
-	processInstanceId:string
+	processInstanceId: string
 }
 export type TProductColumns = {
 	deviceDetailId?: number //设备明细表id
