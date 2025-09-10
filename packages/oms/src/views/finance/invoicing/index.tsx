@@ -126,7 +126,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/view',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/view', {
-					state: { ...value, linkStatus: 'view', path: currentPath }
+					state: { ...value, linkStatus: 'view' }
 				})
 			}
 		},
@@ -135,7 +135,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/approval',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/approval', {
-					state: { ...value, linkStatus: 'approval', path: currentPath }
+					state: { ...value, linkStatus: 'approval' }
 				})
 			}
 		},
