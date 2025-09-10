@@ -43,3 +43,12 @@ export const rejectApprove = (data: Object) => put(`${CONSULT_API}/manager/consu
 
 // 咨询单商品型号校验
 export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })
+
+// 导出
+export const getTechnologyExport = (data: object) =>
+	post(`${CONSULT_API}/manager/consultTechnology/export`, {
+		data,
+		timeout: 1000 * 60 * 30,
+		responseType: 'arraybuffer'
+	})
+
