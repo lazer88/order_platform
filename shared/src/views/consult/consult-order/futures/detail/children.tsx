@@ -430,18 +430,18 @@ export default function index(props: Partial<PContextProps>) {
 					}
 				}
 			}
-			if (params.actionType == 2) {
-				let consultRes = await consultForm?.current?.validateFields() // 技术信息
-				if (consultRes?.satisfyReceiveCondition === 0 && consultRes) {
-					obj.technicalReply = {
-						...consultRes,
-						consultOrderDeliveryId: state?.id,
-						id: consultDetail?.technicalReply?.id
-					}
-				}
-				console.log(consultRes);
+			// if (params.actionType == 2) {
+			// 	let consultRes = await consultForm?.current?.validateFields() // 技术信息
+			// 	if (consultRes?.satisfyReceiveCondition === 0 && consultRes) {
+			// 		obj.technicalReply = {
+			// 			...consultRes,
+			// 			consultOrderDeliveryId: state?.id,
+			// 			id: consultDetail?.technicalReply?.id
+			// 		}
+			// 	}
+			// 	console.log(consultRes);
 
-			}
+			// }
 
 			onSetApprovalState?.({ submit: true })
 			// return console.log('obj', obj)
