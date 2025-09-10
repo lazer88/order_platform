@@ -88,8 +88,9 @@ export const handleDeliverySubmitData = (props: {
 	consultType?: number
 	sourceId?: number
 	deliveryReplyData?: IOrderDeliveryReplyVO
+    isReConsult?: boolean
 }) => {
-	const { values, projectDetail, consultType, deliveryReplyData } = props
+	const { values, projectDetail, consultType, deliveryReplyData, isReConsult } = props
 	console.log('values', values)
 	const sourceId = props.sourceId ?? values?.sourceId
 	let params: any = {
@@ -100,7 +101,8 @@ export const handleDeliverySubmitData = (props: {
         correspondingBusinessDept: projectDetail?.correspondingBusinessDept, // 业务部门id
 		sourceId, // 产品选型咨询单id
 		consultType, // 3 货期咨询，4 货期+价格
-		sourceType: sourceId ? CONSULT_SOURCE_TYPE.PRODUCT_SELECT : CONSULT_SOURCE_TYPE.NEW // 1:全新发起,2:产品选型
+		sourceType: sourceId ? CONSULT_SOURCE_TYPE.PRODUCT_SELECT : CONSULT_SOURCE_TYPE.NEW, // 1:全新发起,2:产品选型
+        relationId: isReConsult ? values.relationId: undefined, // 再次咨询或者再次咨询编辑需要带上
 	}
 	let deliveryItemId: any // 产品回复信息只有一条，所以可以直接赋值
 	params = {
