@@ -1,12 +1,13 @@
 import { AxiosRequestConfig, ResponseType } from 'axios'
 import service from './index'
 import { IResponseData } from '@/interface/api'
+import qs from 'qs'
 
-const request = <T = any>(method: string, url: string, config?: AxiosRequestConfig) =>
-	service.request<any, IResponseData<T>>({ ...config, method, url })
+const request = <T = any>(method: string, url: string, config?: AxiosRequestConfig, paramsSerializer?: any) =>
+	service.request<any, IResponseData<T>>({ ...config, method, url, paramsSerializer })
 
 // 请求类型
-const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('GET', url, config)
+const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('GET', url, config, (paramsSerializer: any) => {return qs.stringify(config?.params, { indices: true })})
 
 const post = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('POST', url, config)
 

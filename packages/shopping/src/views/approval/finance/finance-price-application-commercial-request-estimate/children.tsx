@@ -46,8 +46,8 @@ const drawerFormRender = (props: props) => {
             </div>
         } else if (rest.schema.title === '申请人') {
             return value && value?.length ? <Tooltip placement="top" title={value} color="#fff" styles={{
-                                body: { color: '#333' }
-                            }}>
+                body: { color: '#333' }
+            }}>
                 {value.slice(0, 5)}...
             </Tooltip> : ''
         } else {
@@ -176,16 +176,14 @@ const drawerFormRender = (props: props) => {
                 estimateDeliveryTime: advanceDeliveryState?.estimateDeliveryTime ? dayjs(advanceDeliveryState?.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : ''
             })
             if (advanceDeliveryState?.processInstanceId) {
+                toggle?.()
                 onAsyncInit?.()
                     .then(res => {
                         footerList(res)
                     }).finally(() => toggle?.())
             } else {
                 footerList()
-                toggle?.()
             }
-        } else {
-            drawerState.open && toggle?.()
         }
     }, [advanceDeliveryState?.id])
     return <>

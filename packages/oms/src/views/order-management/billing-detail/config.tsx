@@ -96,12 +96,53 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 			},
 			...CN_BOOLEAN
 		],
-		span: 7,
+		// span: 7,
 		props: {
 			allowClear: true,
 			maxLength: 9
 		}
-	}
+	},
+	itemNameAllLike: {
+		type: 'string',
+		title: '商品型号',
+		placeholder: '请输入商品型号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	vehicleLicenseNoAllLike: {
+		type: 'string',
+		title: '车牌号',
+		placeholder: '请输入车牌号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 12
+		}
+	},
+	orderDeliveryInfoCodeAllLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	warehouseCode: {
+		type: 'string',
+		title: '发货基地',
+		placeholder: '请选择发货基地',
+		widget: 'select',
+		// span: 7,
+		props: {
+			allowClear: true,
+			options: dict?.map?.order_warehouse_info
+		}
+	},
 })
 
 // 分页默认配置

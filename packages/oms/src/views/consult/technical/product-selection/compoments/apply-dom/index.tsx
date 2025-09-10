@@ -42,6 +42,8 @@ export type IMaterialItem = {
     skuName: string
     type: number | string
     unit: string
+    warningMsg?: string
+    signalCode?: string
 }
 
 export default function Index(props: IProps) {
@@ -150,7 +152,9 @@ export default function Index(props: IProps) {
                                 modelOrName: i.skuName,
                                 unit: i.unit,
                                 qty: i.qty,
-                                code: i.productionCode
+                                code: i.productionCode,
+                                warningMsg: i.warningMsg,
+                                signalCode: i?.signalCode
                             }
                         })
                         if (items.findIndex(i => i.type == 3) == -1) {
@@ -209,7 +213,7 @@ export default function Index(props: IProps) {
                                 schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
                                 watch={isReplywatch}
                             ></FormRender>
-                            {remarkReplyText}
+                            {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText}
                         </div>
                     }
 

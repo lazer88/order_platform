@@ -60,8 +60,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
     const [referData, setReferData] = useState<{ type?: number; process?: string; id?: number; open?: boolean; onClose?: any; }>({open: false})
     const typeApis = OperationFactory.getApis(tabName);
     const getConsultInfo = async (id: number) => {
+        try {
+
 		const res = await typeApis.getOrderConsultApprovalDetail(id)
-		const commodityList = await getCommodityList()
+        const commodityList = await getCommodityList()
+        
         const [commodityStartItem] = commodityList ?? []
 		const { materialDetailList } = commodityStartItem ?? {}
         setTabs({ expandedRowKeys: [commodityList?.[0].id] })
@@ -81,7 +84,29 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		})
 		form.setFieldsValue({
 			materialDetailList
-		})
+        })
+        if (processInstanceId) {
+			queryTaskFormFieldPermission({
+				processInstanceId,
+				taskKey
+			})
+				.then(({ data }) => {
+					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
+					setTodoTask({
+						taskId,
+						invisibleFieldTags,
+						visibleFieldTags,
+						editableFieldTags,
+						uneditableFieldTags
+					})
+				})
+		} else {
+            onAsyncInit?.()
+		}
+        }
+        catch (e) {
+            console.log('catch error')
+        }
 	}
 
 	const getCommodityList = async () => {
@@ -94,7 +119,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
         return () => {
             setShowResult(false)
         }
-    }, [state])
+    }, [state, processInstanceId])
 
 	const saveConsult = () => {
         formConsult?.current?.validateFields().then(values => {
@@ -231,7 +256,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
             message.error('请先保存编辑项')
             return false
         } else {
-
             onParamsHandler?.().then(async value => {
                 const { actionType } = value ?? {}
                 const { materialDetailList, ...values } =
@@ -259,7 +283,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         ? materialDetailList
                         : void 0
                 }
-                if(params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0) {
+                if(actionType === 1 && (params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0)) {
                     modal.open({
                         title: '审批确认',
                         onCancel: () => { modal.close()},
@@ -270,7 +294,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         tableContent:
                             <Table
                                 columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
-                                dataSource={params.materialDetailList.filter((i: any) => i.warningMsg)}
+                                dataSource={
+                                    params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
+                                    params.materialDetailList?.filter((i: any) => i.warningMsg)
+                                }
                                 pagination={false}
                         ></Table>,
                         footer: [{ btnText: '取消', onClick: () => { modal.close()}}, {btnText:'继续提交',type: 'primary', onClick: ()=> fn(params)}]
@@ -332,6 +359,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					commodityProductionCode: i.productionCode,
                     modelOrName: i.skuName,
                     signalCode: i.signalCode,
+                    warningMsg: i.warningMsg,
 					unit: i.unit,
 					qty: i.qty
 				}
@@ -366,37 +394,17 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	}, [taskKey, todoTask])
 
 	useEffect(() => {
-		if (processInstanceId) {
-			queryTaskFormFieldPermission({
-				processInstanceId,
-				taskKey
-			})
-				.then(({ data }) => {
-					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
-					setTodoTask({
-						taskId,
-						invisibleFieldTags,
-						visibleFieldTags,
-						editableFieldTags,
-						uneditableFieldTags
-					})
-				})
-				.finally(toggle)
-		} else {
-			toggle?.()
-			onAsyncInit?.()
-		}
+		
     }, [processInstanceId])
     
     const handleApplyPrice = async () => {
         return new Promise<void>(resolve => {
             typeApis.applyApprovalPricing({
                 id: state?.businessKey,
-                processInstanceIdList: [processInstanceId]
+                processInstance: processInstanceId
             }).then(res => {
                 if (res.data.resultFlag) {
                     message.success('申请核价成功')
-                    getConsultInfo(state?.businessKey)
                 } else {
                     if (res.data?.failReasonMsgVOList?.length > 0) {
                         setResultData({
@@ -430,9 +438,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             failList: res.data?.failReasonMsgVOList
                         })
                         setShowResult(true)
-                    } 
+                    }
                 }
             }).finally(() => {
+                getConsultInfo(state?.businessKey)
                 resolve()
             })
         });

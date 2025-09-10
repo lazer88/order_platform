@@ -45,6 +45,7 @@ export type IMaterialItem = {
     type: number
     unit?: string
     signalCode?: string
+    warningMsg?: string
 }
 export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	const TYPE = fieldName || 'materialDetailList'
@@ -73,7 +74,11 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	}
 	const columns = ({ remove }: any): TableColumnsType<ExpandedDataType> => {
 		return type == 'edit'
-			? [
+            ? [
+                {
+                    title: '序号',
+                    render: (_,record, index) => index+1
+                },
 					{
 						title: '操作',
 						render: (_, record, index) => {
@@ -308,7 +313,11 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 						  ]
 						: [])
 			  ]
-			: [
+            : [
+                {
+                    title: '序号',
+                    render: (_,record, index) => index+1
+                },
 					{
 						title: '操作',
 						render: (_, record, index) => '--'

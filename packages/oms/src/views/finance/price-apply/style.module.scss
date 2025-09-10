@@ -3,12 +3,14 @@
 		.ant-tabs-tab {
 			padding-top: 0;
 			padding-bottom: 10px;
+
 			&.ant-tabs-tab-active {
 				.ant-tabs-tab-btn {
 					color: rgba(0, 0, 0, 0.85);
 				}
 			}
 		}
+
 		// .ant-table-wrapper {
 		// 	&.table-project .ant-table {
 		// 		min-height: calc(100vh - 349px);
@@ -24,7 +26,6 @@
 		// 		}
 		// 	}
 		// }
-		
 		// .financeMinTableHeight_2 {
 		// 	:global {
 		// 		.ant-table {
@@ -32,7 +33,6 @@
 		// 		}
 		// 	}
 		// }
-		
 		// .financeMinTableHeight_3 {
 		// 	:global {
 		// 		.ant-table {
@@ -44,14 +44,32 @@
 }
 
 .estimatedTip {
-    background-color: rgb(255, 224, 224);
-    color: rgb(255, 95, 95);
-    border: 1px solid rgb(255, 95, 95);
-    border-radius: 12px;
-    height: 20px;
-    width: 36px;
-    display: inline-block;
-    font-size: 12px;
-    text-align: center;
+	background-color: rgb(255, 224, 224);
+	color: rgb(255, 95, 95);
+	border: 1px solid rgb(255, 95, 95);
+	border-radius: 12px;
+	height: 20px;
+	width: 36px;
+	display: inline-block;
+	font-size: 12px;
+	text-align: center;
 	line-height: 20px;
+}
+
+.headForm-schema {
+	:global {
+		.ant-form-item .ant-form-item-label>label::after {
+			margin-inline-end: 2px;
+		}
+	}
+}
+
+.pirce-apply-index {
+	display: unset;
+
+	:global {
+		.ant-form-item .ant-form-item-label>label::after {
+			margin-inline-end: 0px;
+		}
+	}
 }

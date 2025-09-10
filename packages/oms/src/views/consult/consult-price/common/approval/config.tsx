@@ -36,6 +36,12 @@ export const approveConsultColumn = (params: any) => {
                         <Form.Item name={'consultPriceItemId'} hidden initialValue={record.id}>
                             <Input />
                         </Form.Item>
+                        <Form.Item name={'signalCode'} hidden initialValue={record.signalCode}>
+							<Input />
+                        </Form.Item>
+                        <Form.Item name={'warningMsg'} hidden initialValue={record.warningMsg}>
+							<Input />
+						</Form.Item>
                         {index + 1}
                     </>
                 )
@@ -173,7 +179,7 @@ export const approveConsultColumn = (params: any) => {
                             {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
                             </>
                         ) : (
-                            _ || '--'
+                            <>{_} {msg && <div><Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text></div>}</>|| '--'
                         )
                     }}
                     </Form.Item>
@@ -202,6 +208,7 @@ export const approveConsultColumn = (params: any) => {
                     },
                     {
                         title: '核价进度',
+                        width: 130,
                         dataIndex: 'pricingTask'
                     }
               ]

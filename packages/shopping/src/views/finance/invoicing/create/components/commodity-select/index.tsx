@@ -140,12 +140,12 @@ const Index: React.FC<FCP> = props => {
 				// 不存在已选中时以第一行为基准
 				if ((HistoryState?.[current]?.selectedRowKeys?.length ?? 0) === 0) {
 					const [commodityItem] = selectedRows ?? []
-					const { customerName, productLine, category } = commodityItem ?? {}
+					const { customerName, productLine, supplier } = commodityItem ?? {}
 					selectedRows = selectedRows?.filter(
 						item =>
 							item.customerName === customerName &&
 							item.productLine === productLine &&
-							item.category === category
+							item.supplier === supplier
 					)
 					selectedRowKeys = selectedRows.map(item => item.id).filter(Boolean) as React.Key[]
 				}

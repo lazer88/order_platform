@@ -9,6 +9,7 @@ import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import OverLine from "@/components/overLine"
 import { ColumnsType } from '@shared/deps/antd'
 import { downloadFileFromUrl } from "@/utils/common"
+import { fileAccept } from "@/views/consult/consult-technology/config"
 
 type ProjectInfo = {
 	label: string
@@ -436,7 +437,7 @@ const consultFormConfig = (
 					maxNum: 10,
 					singleMaxSize: 50,
 					multiple: true,
-					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg',
+					accept: fileAccept,
 					isTiled: true,
 					disable: !checkEditPermission[type]?.selectionReport.edit
 				}

@@ -450,7 +450,8 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 }
 
 export const approveConsultColumn = (params: any) => {
-	const {
+    const {
+        dict,
 		visibleFieldTags,
 		uneditableFieldTags,
         editableFieldTags,
@@ -530,7 +531,13 @@ export const approveConsultColumn = (params: any) => {
 					</Space>
 				)
 			}
-		},
+        },
+        // {
+        //     title: '核价申请状态',
+        //     width: 140,
+        //     dataIndex: 'applyPricingStatus',
+        //     render: (_: number| undefined) => _ ? dict['consult_price_apply_pricing_status'].find((i: { label: string; value: number}) => i.value == _)?.label : '--'
+        // },
 		...tabName == 'device' ?[{
             title: '引用咨询单',
             width: 180,
@@ -596,7 +603,7 @@ export const approveConsultColumn = (params: any) => {
                             {msg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text>}
                             </>
 						) : (
-							_ || '--'
+                                <>{_} {msg && <div><Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{msg}</Typography.Text></div>}</>|| '--'
 						)
 					}}
                     </Form.Item>
@@ -625,7 +632,8 @@ export const approveConsultColumn = (params: any) => {
 						render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 					},
 					{
-						title: '核价进度',
+                        title: '核价进度',
+                        width: 130,
 						dataIndex: 'pricingTask'
 					}
 			  ]

@@ -654,10 +654,11 @@ const productFormConfig = (checkEditPermission: Record<any, { check: boolean; ed
 				disabled: !checkEditPermission.quoteIncludesTax.edit,
 				hidden: !checkEditPermission.quoteIncludesTax.check,
 				extra: '含简易包装费、运费；',
-				rules: comRule(),
+				// rules: comRule(),
 				max: 100,
 				min: 0,
 				props: {
+					precision: 2,
 					addonAfter: '%'
 				}
 			},

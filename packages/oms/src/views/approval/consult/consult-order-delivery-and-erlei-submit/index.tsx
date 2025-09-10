@@ -6,7 +6,7 @@ import ConsultDetail from '@/views/consult/consult-order/futures/detail'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import Detail from '@/views/consult/consult-order/futures/detail'
 import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
-import Approval from '@/views/consult/consult-order/futures/approval'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { HTML } from '@antv/x6/lib/shape'
 
 // interface myColumns extends DFCP {
