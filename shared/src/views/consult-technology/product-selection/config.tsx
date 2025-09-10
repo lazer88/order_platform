@@ -526,6 +526,9 @@ const consultFormConfig = (
 							{
 								validator: (_: object, value) => {
 									if(value?.productType === '1'){
+										if(value?.showError === true){
+											throw new Error('商品未上架，请修改产品类型为衍生机或者全新开发')
+										}
 										return !value?.showError
 									}else{
 										return true

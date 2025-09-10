@@ -15,7 +15,7 @@ import store from "@/store";
 import { DictHandler, getBtnJurisdiction } from "@/utils";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Columns, CONSULT_TECHNICAL_PERMISSION } from "../config";
-import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
+// import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
 import RejectModal from "./compoments/reject-modal";
 import { buildResultTree, findPaths } from "@shared/src/views/consult-technology/product-selection/config";
 
