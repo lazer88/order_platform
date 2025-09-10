@@ -148,7 +148,7 @@ const templateDom = (template: TemplateInfo) => {
 		},
 		{
 			title: stepsTitle[1],
-			content: TxtContent(props.downloadFailedFile, file),
+			content: TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName),
 			footer: [
 				<Button
 					key="back"

@@ -43,7 +43,10 @@ export const getReplyList = (data: object) => post(`${CONSULT_API}/consultTechno
 export const getConvertOrderPriceData = (id: number | string) => get(`${CONSULT_API}/client/consultTechnology/getConvertOrderPriceData/${id}`)
 
 // 根据咨询单id查询技术咨询详情
-export const viewTechnologicalConsult = (id: number | string) => get(`/gree-business-order-consult/consult-api/v1/manager/consultTechnology/viewTechnologicalConsult/${id}`)
+export const viewTechnologicalConsult = (id: number | string) => get(`/gree-business-order-consult/consult-api/v1/client/consultTechnology/viewTechnologicalConsultForMangerApproval/${id}`)
+
+// 根据咨询单id查询技术咨询详情 (查看)
+export const checkTechnologicalConsult = (id: number | string) => get(`${CONSULT_API}/manager/consultTechnology/detail/${id}`)
 
 // 根据商机id查询信息(订单用)
 export const getOpptyInfoById = (id: number) => post(`${OPPTY_API}/pc/opptyInfo/getOpptyInfoById/${id}`)
@@ -66,11 +69,20 @@ export const commodityPageForConsultOrderV2 = (params: object) =>
 export const getCommodityCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeByGreeEnableCommodity`)
 
 // 技术咨询单审批，通过时完成本次审批节点
-export const technologyApprovalCompleteTask = (data: object) => post(`${CONSULT_API}/client/consultTechnology/innerApprovalSubmit`, { data })
+export const technologyApprovalCompleteTaskInner = (data: object) => post(`${CONSULT_API}/client/consultTechnology/innerApprovalSubmit`, { data })
 
 // 根据流程key和业务表id分页查询任务处理记录
 export const getHistoryListPage = (data: object) => post(`${ACTIVITI_API}/activitiFlow/listHistoryTasksByInstances`, { data })
 
 // 根据id和流程key List获取审批记录
 export const getConsultListPage = (data: object) => post(`${ACTIVITI_API}/activitiFlow/listHistoryTasks`, { data })
+
+// 用户信息（用于咨询单）
+export const getConstultUserDetail = (id: number) => get(`${ADMIN_API}/users/getUserInfoForConsult/${id}`)
+
+// 技术咨询单审批，通过时完成本次审批节点(管理端审批)
+export const technologyApprovalCompleteTask = (data: object) => put(`${CONSULT_API}/client/consultTechnology/technologyApprovalCompleteTaskForManger`, { data })
+
+// 咨询单商品型号校验
+export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })
 

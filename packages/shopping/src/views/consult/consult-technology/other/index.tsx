@@ -14,6 +14,8 @@ import { useBoolean } from '@/hooks'
 import useCategoryOptions from '../../consult-order/delivery/order-delivery/hooks'
 import ScrollBar from '@/components/scroll-bar'
 import modules from './consult-order.module.scss'
+import { StoreState } from '@/store'
+import { useSelector } from 'react-redux'
 
 type Iprops = {
 	type: string
@@ -22,9 +24,10 @@ type Iprops = {
 	isRejected?: boolean
 }
 export default function index(props: Iprops) {
+	const { user } = useSelector((store: StoreState) => store.counter)
 	const navigate = useNavigate()
 	const formRef = useRef<FormInstance>(null)
-	const [baseData, setBaseData] = useSetState<any>({ code: '' })
+	const [baseData, setBaseData] = useSetState<any>({ code: '', applicationPerson: user?.nickname, applicationPersonPhone: user?.mobile })
 	const [stashLoading, setStashLoading] = useBoolean(false)
 	const [submitLoading, setSubmitLoading] = useBoolean(false)
 	const [cateOptions] = useCategoryOptions()

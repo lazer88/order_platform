@@ -1317,7 +1317,9 @@ export const CONSULT_STATUS_COLOR: Record<string, string> = {
 	已完结: '#B0AEB9',
 	已驳回: '#F03C3C',
 	待提交: '#503FA6',
-	答复中: '#503FA6'
+	答复中: '#503FA6',
+    待确认: '#f3b715',
+    待修改: '#F03C3C',
 }
 
 // 咨询单项目状态颜色

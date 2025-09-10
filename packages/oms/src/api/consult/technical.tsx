@@ -40,3 +40,6 @@ export const assignReceiverOrder = (data: Object) => post(`${CONSULT_API}/manage
 
 // 技术咨询（待接单）驳回操作
 export const rejectApprove = (data: Object) => put(`${CONSULT_API}/manager/consultTechnology/pending-approval-reject`, { data })
+
+// 咨询单商品型号校验
+export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })

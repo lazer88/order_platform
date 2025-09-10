@@ -1,15 +1,16 @@
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 import { Col, Descriptions, Popover, Row, Table } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
-// import { Columns, projectProgessDict } from "../config"
+import { projectProgessDict } from "../config"
 import { ReactNode } from '@shared/deps/react'
-import FileShow from "@/components/file-show"
-// import { downloadFileFromUrl } from "@/utils"
+// import { downloadFileFromUrl } from "@/utils" 
 import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import OverLine from "@/components/overLine"
 import { ColumnsType } from '@shared/deps/antd'
-import { downloadFileFromUrl } from "@/utils/common"
-import { fileAccept } from "@/views/consult/consult-technology/config"
+import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from "./interface"
+import { InfoCircleOutlined } from '@ant-design/icons'
+import { IResponseData } from "../../login/interface"
+import { checkModelForConsultOrder } from "@/api/consult/technical"
 
 type ProjectInfo = {
 	label: string
@@ -17,15 +18,6 @@ type ProjectInfo = {
 	render?: JSX.Element | ''
 
 }[]
-
-type Columns = {
-	processInstanceId: string
-	todoTasks?: any
-	consultType: number
-	id: number
-	statusActionList?: any
-	status: number | string
-}
 
 export type FormDatasColumns = {
 	label: string
@@ -37,38 +29,35 @@ export type FormDatasColumns = {
 }[]
 
 export const dict = await DictHandler(
-	'oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_adjustment_type',
+	'oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_adjustment_type,consult_order_technology_assign_orgs',
 	{
 		structure: ObjectMapStructure
 	}
 )
 
-// 工程项目进展
-const projectProgessDict: Record<number | string, string> = {
-	1: '土建中',
-	2: '土建完成',
-	3: '初步沟通',
-	4: '工程方案设计',
-	5: '投标文件制作',
-	6: '合同签订',
-	7: '订单供货',
-	8: '安装调试',
-	9: '财务决算',
-	10: '丢单',
-	11: '项目完结',
-	12: '投标结果跟进',
-	13: '战略项目执行中',
-	14: '项目质保',
-	15: '项目收尾',
-	16: '暂停',
-	17: '关闭',
-	18: '取消'
+const fileAcceptList = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const fileAccept = fileAcceptList.join(',')
+export const fileAcceptWord = fileAcceptList.join(' ')
+
+export const downloadFileFromUrl = async (url: string, fileName?: string) => {
+	const a = document.createElement('a')
+	if (fileName) {
+		const response = await fetch(url) // 内容转变成blob地址
+		const blob = await response.blob() // 创建隐藏的可下载链接
+		const objectUrl = window.URL.createObjectURL(blob)
+		a.href = objectUrl
+		a.download = fileName
+	} else {
+		a.href = url
+	}
+	a.click()
+	a.remove()
+	return true
 }
 
 const projectInfo = (
-	projectValue: any,
-	// dict: any,
-	// openMethod?: Function,
+	projectValue: IProjectDetail,
 ) => {
 	const projectInfoRender: ProjectInfo = [
 		{
@@ -208,7 +197,8 @@ const projectInfo = (
 									label: {
 										color: '#9D9D9D',
 										justifyContent: 'right',
-										width: 120
+										width: 120,
+										fontWeight: 'bold'
 									}
 								}}
 								label={`${item.label}`}
@@ -241,11 +231,14 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 		<Descriptions.Item
 			styles={{
 				label: {
+					color: '#9D9D9D',
 					justifyContent: 'right',
-					width: 120
+					width: 120,
+					fontWeight: 'bold'
 				}
 			}}
 			label={label}
+			style={{ paddingBottom: '16px' }}
 		>
 			{children}
 		</Descriptions.Item>
@@ -264,7 +257,7 @@ const getShowByValue = (value: string) => {
 					<span key={index}>
 						{
 							item.fileName ?
-								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px' }} key={index}>
+								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '28px' }} key={index}>
 									<span
 										style={{ marginLeft: '6px', color: '#333', cursor: 'pointer' }}
 										onClick={() => arr && downloadFileFromUrl(item?.fileUrl, item?.fileName || '')}
@@ -298,7 +291,7 @@ const getShowByValue = (value: string) => {
 }
 
 // 产品选型信息--描述组件配置
-const productModelColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>) => {
+const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'productType',
@@ -340,14 +333,14 @@ const productModelColumns = (checkEditPermission: Record<any, { check: boolean; 
 				text ? (
 					getShowByValue(text)
 					// <FileShow
-					// 	file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
+					// 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
 					// 		src: v.fileUrl,
 					// 		name: v.fileName
 					// 	}))}
 					// 	showNum={3}
 					// />
 				) : (
-					''
+					'--'
 				)
 		},
 		{
@@ -360,15 +353,46 @@ const productModelColumns = (checkEditPermission: Record<any, { check: boolean; 
 					<div style={{ overflowWrap: 'break-word' }}>{text}</div>
 				)
 			}
-		}
+		},
+		{
+			value: 'businessInstruction',
+			label: '商经部说明:',
+			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2,
+			span: 24,
+			// render: text => {
+			// 	return (
+			// 		<div style={{ overflowWrap: 'break-word' }}>{text}</div>
+			// 	)
+			// }
+		},
+		{
+			value: 'businessFile',
+			label: '附件:',
+			hidden: !checkEditPermission['businessFile'].check || replyType === 2,
+			span: 24,
+			render: text =>
+				text ? (
+					getShowByValue(text)
+					// <FileShow
+					// 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
+					// 		src: v.fileUrl,
+					// 		name: v.fileName
+					// 	}))}
+					// 	showNum={3}
+					// />
+				) : (
+					'--'
+				)
+		},
 	]
 	return columns
 }
 
-/** 选型信息表单配置 */
-const consultFormConfig = (
-	checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
-	type: string
+// 是否需要商技部答复
+const isReplySchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -377,13 +401,116 @@ const consultFormConfig = (
 		column: 3,
 		displayType: 'row',
 		properties: {
+			needTechReply: {
+				title: '是否需商技部回复',
+				type: 'number',
+				widget: 'radio',
+				// default: 1,
+				hidden: !checkEditPermission[type]?.needTechReply.check,
+				disabled: !checkEditPermission[type]?.needTechReply.edit || isAllDisabled,
+				rules: [{ required: true }],
+				props: {
+					options: [
+						{ label: '是', value: 1 },
+						{ label: '否', value: 0 }
+					]
+				}
+			},
+		}
+	}
+	return schema
+}
+
+export const remarkReplyText = <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息</div>
+
+export const remarkText = () => {
+    return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+}
+
+const techReplySchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean,
+	isOther?: boolean
+) => {
+	const schema: Schema = {
+		type: 'object',
+		labelWidth: 140,
+		fieldCol: 24,
+		column: 1,
+		displayType: 'row',
+		properties: {
+			businessInstruction: {
+				type: 'string',
+				title: isOther ? '商经部说明内容' : '说明内容',
+				format: 'textarea',
+				// disabled: !checkEditPermission[type]?.instruction.edit,
+				disabled: !checkEditPermission[type]?.businessInstruction.edit || isAllDisabled,
+				rules: checkEditPermission[type]?.businessInstruction.edit ? [{ required: true, message: '请输入' }] : [],
+				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessInstruction.check}}}`,
+				placeholder: '请输入（500字以内）',
+				props: {
+					maxLength: 500
+				}
+			},
+			remarkText: {
+				type: 'html',
+				widget: 'remarkText',
+			},
+			businessFile: {
+				type: 'array',
+				title: '附件',
+				// disabled: !checkEditPermission[type]?.selectionReport.edit,
+				disabled: !checkEditPermission[type]?.businessFile.edit || isAllDisabled,
+				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessFile.check}}}`,
+				widget: 'inlineUpload',
+				props: {
+					maxNum: 10,
+					singleMaxSize: 50,
+					multiple: true,
+					accept: fileAccept,
+					isTiled: true,
+					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
+				}
+			},
+		}
+	}
+	return schema
+}
+
+/** 选型信息表单配置 */
+const consultFormConfig = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	replyType: 1 | 2,
+	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>,
+	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>,
+	isAllDisabled?: boolean,
+) => {
+	const schema: Schema = {
+		type: 'object',
+		// labelCol: 9,
+		labelWidth: 140,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			productTitleBar: {
+				type: 'string',
+				widget: 'TitleBar',
+				props: {
+					label: '产品选型信息',
+					// style: { marginLeft: '40px' }
+				},
+				span: 24
+			},
 			productType: {
 				type: 'string',
 				title: '产品类型',
 				placeholder: '请选择',
-				disabled: !checkEditPermission[type]?.productType.edit,
+				disabled: !checkEditPermission[type]?.productType.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.productType.check,
-				rules: [{ required: true, message: '请选择' }],
+				rules: checkEditPermission[type]?.productType.edit ? [{ required: true, message: '请选择' }] : [],
 				props: {
 					options: dict?.map?.consult_product_type
 				}
@@ -391,27 +518,48 @@ const consultFormConfig = (
 			applicationModel: {
 				type: 'string',
 				title: '申请型号',
-				disabled: !checkEditPermission[type]?.applicationModel.edit,
+				disabled: !checkEditPermission[type]?.applicationModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.applicationModel.check,
-				rules: [{ required: true, message: '请输入' }],
+				rules: checkEditPermission[type]?.applicationModel.edit ? 
+						[
+							{ required: true, message: '请输入' },
+							{
+								validator: (_: object, value) => {
+									if(value?.productType === '1'){
+										return !value?.showError
+									}else{
+										return true
+									}
+									
+								},
+								message: '商品未上架，请修改产品类型为衍生机或者全新开发'
+							}
+						] 
+						: [],
 				placeholder: '请输入',
-				widget: 'ProductType'
+				widget: 'ProductType',
+				props: {
+					commodityPageForConsultOrderV2,
+					commodityPageForConsultOrderV3,
+				}
 			},
 			referenceModel: {
 				type: 'string',
 				title: '参考型号',
-				disabled: !checkEditPermission[type]?.referenceModel.edit,
+				disabled: !checkEditPermission[type]?.referenceModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.referenceModel.check,
-				rules: [{ required: true, message: '请输入' }],
+				rules: checkEditPermission[type]?.referenceModel.edit ? [{ required: true, message: '请输入' }] : [],
 				widget: 'ProductType',
 				props: {
-					mode: 1
+					mode: 1,
+					commodityPageForConsultOrderV2,
+					commodityPageForConsultOrderV3,
 				}
 			},
 			referenceModelMaterialCode: {
 				type: 'string',
 				title: '参考型号物料编码',
-				disabled: !checkEditPermission[type]?.referenceModelMaterialCode.edit,
+				disabled: !checkEditPermission[type]?.referenceModelMaterialCode.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.referenceModelMaterialCode.check,
 				readOnly: '{{formData.referenceModel?.commodityId || !formData.referenceModel?.value}}',
 				placeholder: '请先选择参考型号',
@@ -421,7 +569,7 @@ const consultFormConfig = (
 				type: 'string',
 				title: '产品系列',
 				readOnly: true,
-				disabled: !checkEditPermission[type]?.series.edit,
+				disabled: !checkEditPermission[type]?.series.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.series.check,
 				placeholder: '请先选择申请型号'
 			},
@@ -429,8 +577,8 @@ const consultFormConfig = (
 			selectionReport: {
 				type: 'array',
 				title: '选型报告/参数表',
-				rules: [{ required: true, message: '请上传' }],
-				disabled: !checkEditPermission[type]?.selectionReport.edit,
+				rules: checkEditPermission[type]?.selectionReport.edit ? [{ required: true, message: '请上传' }] : [],
+				disabled: !checkEditPermission[type]?.selectionReport.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.selectionReport.check,
 				widget: 'inlineUpload',
 				props: {
@@ -438,27 +586,28 @@ const consultFormConfig = (
 					singleMaxSize: 50,
 					multiple: true,
 					accept: fileAccept,
-					isTiled: true,
-					disable: !checkEditPermission[type]?.selectionReport.edit
-				}
+					isTiled: true
+				},
+				span: 24
 			},
 			instruction: {
 				type: 'string',
 				title: '说明',
 				format: 'textarea',
-				disabled: !checkEditPermission[type]?.instruction.edit,
+				disabled: !checkEditPermission[type]?.instruction.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.instruction.check,
 				placeholder: '请输入',
 				props: {
 					maxLength: 500
-				}
+				},
+				span: 24
 			}
 		}
 	}
 	return schema
 }
 
-const pricingRepliesColumns: ColumnsType<Columns> = [
+export const pricingRepliesColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	{
 		width: 70,
 		title: '序号',
@@ -490,8 +639,18 @@ const pricingRepliesColumns: ColumnsType<Columns> = [
 	{
 		title: '生产用编码',
 		dataIndex: 'code',
-		width: 160,
-		render: text => text ? text : '--'
+		width: 260,
+		render: (text, record) => {
+			return <div>
+				<span>{text}</span>
+				{
+					record?.warningMsg &&  <>
+						<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} /> 
+						<span style={{ color: '#F1761C' }}>{record?.warningMsg}</span>
+					</>
+				}
+			</div>
+		}
 	},
 	{
 		title: '型号/名称',
@@ -521,7 +680,7 @@ const pricingRepliesColumns: ColumnsType<Columns> = [
 
 /** 核价物料 */
 const pricingFormConfig = (
-	checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
 ) => {
 	console.log('checkEditPermission', checkEditPermission, type)
@@ -544,8 +703,8 @@ const pricingFormConfig = (
 }
 
 // 核价物料信息
-const pricingColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, consultDetail: any) => {
-	console.log(checkEditPermission, consultDetail)
+const pricingColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>) => {
+	// console.log(checkEditPermission, consultDetail)
 
 	const columns: FormDatasColumns = [
 		{
@@ -568,10 +727,7 @@ const pricingColumns = (checkEditPermission: Record<any, { check: boolean; edit?
 	return columns
 }
 
-const searchTreeById = (node: any, id?: number | string) => {
-	// console.log(id,node);
-	// console.log(id === node?.id);
-
+const searchTreeById = (node: ISeriesTree, id?: number | string) => {
 	if (!node) return undefined; // 如果节点不存在，返回undefined
 	if (node.id === id) return node; // 如果找到匹配的id，返回该节点
 	// 否则，递归搜索子节点
@@ -588,4 +744,109 @@ export interface IOpptyPermissionKeyRes {
 	uneditableFieldTags: string[]
 }
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns }
+interface ListProps {
+	id: number | string
+	name: string
+	disabled?: boolean
+	userList?: { id: number; nickname: string }[]
+	children?: ListProps[]
+	parentId?: number
+	endchildren?: ListProps[]
+}
+
+// 查找路径的递归函数
+export const findPaths = (node: ListProps[], targetIds: (number | string)[], path: (number | string)[] = [], result: (number | string)[][] = []) => {
+	node.map(item => {
+		path.push(item.id);
+		// 有目标节点
+		if (targetIds.includes(item.id)) {
+			// 用户id数组
+			let userList = []
+			const setHasUser = (item: ListProps) => {
+				if (item.userList) {
+					path.push(item.id)
+					userList.push(1)
+				}
+				if (item?.children && item?.children.length > 0) {
+					for (let i of item.children) {
+						setHasUser(i)
+					}
+				}
+
+			}
+			setHasUser(item)
+			// 有用户数组则需要展示，赋值路径，无则给空数组，用于后面的判断占位
+			if (userList.length > 0) {
+				result.push([...path]);
+			} else {
+				result.push([]);
+			}
+		} else {
+			if (item.children)
+				findPaths(item.children, targetIds, path, result);
+		}
+		path.pop();
+	})
+
+	return result
+}
+
+// 根据路径构建结果树
+export const buildResultTree = (tree: ListProps[], paths: (number | string)[][], targetIds: (number | string)[]) => {
+	// 需要将userList搞到children的ids
+	const openUser: (number | string)[] = []
+	// 索引对应，比目标节点小的节点不把userList丢进children
+	for (let i in paths) {
+		for (let j of paths[i]) {
+			if (j < targetIds[i]) {
+				openUser.push(j)
+			}
+		}
+	}
+	const pathSet = new Set(paths.flat());
+	const build = (node: ListProps) => {
+		if (!pathSet.has(node.id)) return null;
+		const users = node?.userList?.map((e: { id: number; nickname: string }) => ({ id: e.id, name: e.nickname, disabled: false }))
+		// 目标节点小的节点不把userList丢进children
+		const newNode: ListProps = { ...node, children: !openUser.includes(node.id) && users && users.length > 0 ? [...users] : [], disabled: true };
+		for (const child of node.children || []) {
+			const childResult = build(child);
+			if (childResult) newNode?.children && newNode?.children.push(childResult);
+
+		}
+		return newNode;
+	};
+
+	let endTree: ListProps[] = []
+	tree.map(item => {
+		const buidItem = build(item)
+		buidItem && endTree.push(buidItem)
+	})
+	return endTree
+}
+
+const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
+	{
+		title: '序号',
+		dataIndex: 'id',
+		align: 'center',
+		render: (text: string, record: any, index: number) => {
+			return index + 1
+		}
+	},
+	{
+		title: '生产用编码',
+		dataIndex: 'code',
+		width: 160,
+		render: text => text ? text : '--'
+	},
+	{
+		title: '型号/名称',
+		dataIndex: 'modelOrName',
+		width: 160,
+		render: text => text ? text : '--'
+	},
+]
+
+export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns }
+export type { ListProps }

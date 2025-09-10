@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import { answerColumns, consultColumns, productColumns } from './config'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
-import { FormDatas } from '@/views/order-center/order/detail/components/common'
+// import { FormDetail } from '@/views/order-center/order/detail/components/common'
+import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
 import dayjs from '@shared/deps/dayjs'
 import { getOpptyData, getOpptyProjectData, opptyColumns } from '../const'
 import { useBoolean } from '@/hooks'
@@ -151,6 +152,11 @@ export default function index(props: IProps) {
                             </div>
                             <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                             <div style={{ color: '#666666' }}>
+                                <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                                <div>{baseData?.applicationPersonPhone ?? '--'}</div>
+                            </div>
+                            <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                            <div style={{ color: '#666666' }}>
                                 <div style={{ marginBottom: '16px' }}>申请时间</div>
                                 <div>{baseData?.applicationTime ? dayjs(baseData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                             </div>
@@ -160,20 +166,20 @@ export default function index(props: IProps) {
 
                 <TitleBar label={'商机/项目信息'}></TitleBar >
                 <div style={{ margin: '0 10px' }}>
-                    <FormDatas columns={opptyColumns(dict, isOpp)} datas={{ ...opptyData, ...baseData }} />
+                    <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={opptyColumns(dict, isOpp)} datas={{ ...opptyData, ...baseData }} />
                 </div>
                 <div>
                     <TitleBar label={'咨询信息'} className="mt-64"></TitleBar>
                     <div className={modules['card']}>
                         <TitleBar label={'产品信息'}></TitleBar>
-                        <FormDatas columns={productColumns()} datas={baseData} />
+                        <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={productColumns()} datas={baseData} />
                         <TitleBar label={'咨询内容'} style={{ marginTop: 40 }}></TitleBar>
-                        <FormDatas columns={consultColumns()} datas={baseData} />
+                        <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={consultColumns()} datas={baseData} />
                         {
                             baseData && (baseData?.replyContent || baseData?.file) && otherDrawer?.status === 90 &&
                             <>
                                 <TitleBar label={'商经部答复内容'} style={{ marginTop: 40 }}></TitleBar>
-                                <FormDatas columns={answerColumns()} datas={baseData} />
+                                <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={answerColumns()} datas={baseData} />
                             </>
                         }
                     </div>
