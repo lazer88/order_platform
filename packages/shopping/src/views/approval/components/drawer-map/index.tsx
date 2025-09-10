@@ -6,15 +6,16 @@ import ConsultTechnology from '@/views/approval/consult/consult-technology'
 import ConsultTechnologyInner from '@/views/approval/consult/consult-technology-inner'
 import ConfirmPaymentApprovalDrawer from '@/views/finance/confirm-payment-apply/components/approve-drawer'
 import ConsultDeliveryAdapter from '../../consult/consult-delivery'
+import OmsConsultDelivery from '../../consult/consult-delivery/index-oms'
 
 const ConsultOrderDelivery: React.FC<Partial<DFCP>> = () => {
 	return <div></div>
 }
 
 const approvalMap: Record<string, React.FC<Partial<DFCP>>> = {
-    consult_order_delivery: ConsultDeliveryAdapter,
+    consult_order_delivery: OmsConsultDelivery,
 	consult_order_delivery_inner: ConsultDeliveryAdapter,
-    consult_order_erlei_submit: ConsultDeliveryAdapter,
+    consult_order_erlei_submit: OmsConsultDelivery,
     consult_order_erlei_inner_submit: ConsultDeliveryAdapter,
 	consult_technology: ConsultTechnology,
 	consult_technology_inner: ConsultTechnologyInner,
