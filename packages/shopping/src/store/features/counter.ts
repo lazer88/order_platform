@@ -47,6 +47,7 @@ export type User = {
 	loginDate?: number
 	isNewUser?: boolean
 	tenantIds?: Array<string>
+	mobile?: string
 }
 
 export type CounterState = {

@@ -5,7 +5,7 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { IResponseData } from '@/interface/api'
 import {File} from './interface'
 
-export const TxtContent = (downloadFailedFile: (params: object) => Promise<IResponseData<any>>, file: File) => {
+export const TxtContent = (downloadFailedFile: (params: object) => Promise<IResponseData<any>>, file: File, downloadFailedFileName?: string) => {
 	return (
 		<>
             <p style={{ fontWeight: 700 }}>校验结果</p>
@@ -44,7 +44,7 @@ export const TxtContent = (downloadFailedFile: (params: object) => Promise<IResp
 								'attachment; filename=',
 								''
 							)
-							downloadFileFromStream(data, name)
+							downloadFileFromStream(data, downloadFailedFileName? `${downloadFailedFileName}-${dayjs().format('YYYY-MM-DD')}.xlsx` : name)
 						})
 					}
 					}

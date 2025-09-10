@@ -95,6 +95,7 @@ const productRange = (props: {
             // trigger={['click']}
             >
                 <Cascader
+                    showSearch
                     placeholder={placeholder}
                     displayRender={(label, selectedOptions) => {
                         let resultList: string[] = []

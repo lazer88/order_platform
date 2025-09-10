@@ -1,16 +1,18 @@
 import TitleBar from "@/components/title-bar"
-import { ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
-import { FormDetail } from "@/views/auth-management/common-components/form-detail"
+import { ICommodityApi, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
+import { FormDetail } from "../form-detail"
 import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
 import ProductType from '../product-type'
-import { Form, FormInstance, message, Table } from "@shared/deps/antd"
+import { Form, FormInstance, message, Modal, Table } from "@shared/deps/antd"
 import ExpandableTable from "../pricing-dom"
 import modules from '../../index.module.scss'
+import { useSetState } from "ahooks"
+import { ExclamationCircleTwoTone } from '@ant-design/icons'
 
-interface IProps {
+interface IProps extends ICommodityApi{
     openType: "check" | "approve" | "receive"
     technologyReply?: ITechnologyReply
     checkEditPermission: Record<string, Record<string, {
@@ -27,7 +29,7 @@ interface IProps {
     consultForm: React.RefObject<FormRenderInstance>
     isReplyForm: React.RefObject<FormRenderInstance>
     techReplyForm: React.RefObject<FormRenderInstance>
-    // 答复类型 1是商经部 2是商技部
+    // 答复类型 1是商经部 2是商技部 3是商经部最终答复销售公司
     replyType: 1 | 2
     isAllDisabled?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
@@ -61,9 +63,18 @@ export default function Index(props: IProps) {
         techReplyForm,
         isAllDisabled,
         setSJBOpen,
-        needTechReplyCanChange = true
+        needTechReplyCanChange = true,
+        commodityPageForConsultOrderV2,
+        commodityPageForConsultOrderV3,
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const [modalData, setModalData] = useSetState<{
+        open: boolean
+        oldProductType?: string
+        newProductType?: string
+    }>({
+        open: false,
+    })
     const watch = {
         referenceModel: (e: {
             value: number
@@ -87,18 +98,35 @@ export default function Index(props: IProps) {
                 })
             }
         },
-        // applicationModel: (e: any) => {
-        //     console.log(e)
-        // }
+        productType: (e: string) => {
+            const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
+            if (e === '1') {
+                if (applicationModel?.value){
+                    setModalData({
+                        open: true,
+                        newProductType: e,
+                    })
+                }
+            } else {
+                setModalData({
+                    newProductType: e,
+                    oldProductType: e
+                })
+            }
+            // 申请型号有值的时候，需要把型号塞进去，让申请型号的rules校验，应对标准机用了不可用的申请型号，然后修改为不是标准机后，校验成功
+            if (applicationModel?.value) {
+                consultForm?.current?.setValueByPath('applicationModel', {...applicationModel, productType: e})
+            }
+        }
     }
 
     const [isShowReply, setIsShowReply] = useState(true)
 
     useEffect(() => {
         // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
-        if(technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check){
+        if (technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check) {
             setIsShowReply(false)
-        }else{
+        } else {
             setIsShowReply(true)
         }
     }, [technologyReply?.needTechReply, checkEditPermission])
@@ -115,7 +143,7 @@ export default function Index(props: IProps) {
                 setIsShowReply(true)
                 setSJBOpen && setSJBOpen(true)
             } else {
-                
+
                 // let hasValue = false
                 // const value = await techReplyForm?.current?.getValues()
                 // for (let i in value) {
@@ -177,6 +205,9 @@ export default function Index(props: IProps) {
                 <>
                     <TitleBar label={titleName} style={{ marginTop: '48px' }}></TitleBar>
                     <FormDetail
+                        labelStyle={{
+                            fontWeight: 'bold'
+                        }}
                         columns={productModelColumns(checkEditPermission.deliveryReply, replyType)}
                         datas={technologyReply}></FormDetail>
                     {
@@ -220,7 +251,7 @@ export default function Index(props: IProps) {
                     <div className={modules.card} style={{ marginBottom: '44px' }}>
                         <FormRender
                             ref={consultForm}
-                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, isAllDisabled)}
+                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled)}
                             widgets={{ TitleBar, ProductType }}
                             watch={watch}
                         ></FormRender>
@@ -268,5 +299,34 @@ export default function Index(props: IProps) {
 
                 </>
         }
+        <Modal
+            // title={<span style={{ fontSize: '20px', fontWeight: 'bold' }}>修改产品类型</span>}
+            title='修改产品类型'
+            open={modalData?.open}
+            okText='继续'
+            onOk={() => {
+                consultForm?.current?.setValueByPath('productType', modalData?.newProductType)
+                consultForm?.current?.setValueByPath('applicationModel', undefined)
+                setModalData({
+                    open: false
+                })
+            }}
+            onCancel={() => {
+                consultForm?.current?.setValueByPath('productType', modalData?.oldProductType)
+                setModalData({
+                    open: false
+                })
+            }}>
+                <div style={{ padding: '16px' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 'bold'}}>标准机的申请型号必须是已上架的产品</div>
+                    <div style={{ margin: '8px 0' }}>
+                        <span style={{ color: '#666666' }}>更改产品类型后需要重新选择申请型号</span>
+                    </div>
+                    <div style={{ position: 'relative'}}>
+                        <ExclamationCircleTwoTone style={{ position: 'absolute', left: '-20px', top: '4px' }} twoToneColor="#FF5F67" />
+                        <span style={{ color: '#FF5F67' }}>你还要继续吗？</span>
+                    </div>
+                </div>
+        </Modal>
     </>
 }
