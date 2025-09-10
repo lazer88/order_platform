@@ -161,7 +161,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, dict }: Ip
 						<div className={modules.card}>
 							<TitleBar label="产品信息"></TitleBar>
 							<FormDetail
-								columns={goodsColumns}
+								columns={goodsColumns(consultDetail)}
 								labelStyle={{ width: '140px' }}
 								datas={consultDetail}
 							></FormDetail>

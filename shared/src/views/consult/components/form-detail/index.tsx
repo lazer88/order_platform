@@ -7,7 +7,8 @@ export type FormDatasColumns = {
 	value: string
 	span?: number
 	render?: (value: any, state: { [key: string]: any }) => ReactNode
-	hidden?: boolean 
+	hidden?: boolean
+	highlight?: boolean
 	click?: Function
 }[]
 
@@ -28,13 +29,13 @@ const FormDetail = ({
 				{datas &&
 					columns
 						.filter(e => (e.render ? e.render(datas?.[e.value], datas) : datas?.[e.value]) && !e.hidden)
-						.map(({ label, value, span, render, click }, index) => {
+						.map(({ label, value, span, render, click, highlight }, index) => {
 							return (
-								<Col className="form-item" xl={span || 12} xxl={span || 8} key={index}>
+								<Col className="form-item" xl={span || 12} xxl={span || 8} key={index} style={{ backgroundColor: highlight ? '#fdebeb' : '' }}>
 									<span className="item-label" style={labelStyle}>
 										{label}
 									</span>
-									<div className="item-value" style={valueStyle} onClick={() => click && click()}>
+									<div className="item-value" style={{ ...valueStyle }} onClick={() => click && click()}>
 										{datas && (render ? render(datas[value], datas) : datas[value])}
 									</div>
 								</Col>

@@ -101,7 +101,7 @@ export default function index(props: Partial<PContextProps>) {
 	let showWarnList = true
 
 	useEffect(() => {
-        setSpinning.on()
+		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
 			setSpinning.off()
 			toggle?.()
@@ -656,6 +656,13 @@ export default function index(props: Partial<PContextProps>) {
 					</div>
 					<em></em>
 					<div className={modules['boaseData-cont-item']}>
+						<span>申请人联系电话</span>
+						<i>
+							{consultDetail?.applicationPersonPhone}
+						</i>
+					</div>
+					<em></em>
+					<div className={modules['boaseData-cont-item']}>
 						<span>申请时间</span>
 						<i>
 							{consultDetail?.applicationTime
@@ -663,6 +670,7 @@ export default function index(props: Partial<PContextProps>) {
 								: ''}
 						</i>
 					</div>
+
 				</div>
 			</div>
 			<TitleBar label="项目信息"></TitleBar>
@@ -672,20 +680,47 @@ export default function index(props: Partial<PContextProps>) {
 				datas={projectDetail}
 			></FormDetail>
 			<div style={{ marginBottom: '45px' }}></div>
-			<TitleBar label="咨询信息"></TitleBar>
+			<div style={{ display: 'flex', gap: '20px' }}>
+				<div>
+					<TitleBar label="咨询信息"></TitleBar>
+					<div className={modules.card} style={{ marginBottom: '45px' }}>
+						<TitleBar label="产品信息"></TitleBar>
+						<FormDetail columns={goodsColumns(consultDetail)} labelStyle={{ width: '140px' }} datas={consultDetail}></FormDetail>
+						<div style={{ marginBottom: '45px' }}></div>
+						<TitleBar label="咨询内容"></TitleBar>
+						<FormDetail
+							columns={getConsultColumns(consultDetail)}
+							labelStyle={{ width: '140px' }}
+							datas={consultDetail}
+						></FormDetail>
+						<div style={{ marginBottom: '45px' }}></div>
+					</div>
+				</div>
+				{
+					consultDetail?.historyDeliveryDetail ? <div>
+						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
+							<TitleBar label="历史咨询信息"></TitleBar>
+							<div>咨询单号：<span style={{ color: '#503FA6' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
+						</div>
+						<div className={modules.card}>
+							<TitleBar label="产品信息"></TitleBar>
+							<FormDetail columns={goodsColumns(consultDetail)} labelStyle={{ width: '140px' }} datas={consultDetail?.historyDeliveryDetail}></FormDetail>
+							<div style={{ marginBottom: '45px' }}></div>
+							<TitleBar label="咨询内容"></TitleBar>
+							<FormDetail
+								columns={getConsultColumns(consultDetail)}
+								labelStyle={{ width: '140px' }}
+								datas={consultDetail?.historyDeliveryDetail}
+							></FormDetail>
+							<div style={{ marginBottom: '45px' }}></div>
+						</div>
+					</div> : <></>
+				}
+
+			</div>
+
+			<TitleBar label="答复信息"></TitleBar>
 			<div className={modules.card}>
-				<TitleBar label="产品信息"></TitleBar>
-				<FormDetail columns={goodsColumns} labelStyle={{ width: '140px' }} datas={consultDetail}></FormDetail>
-				<div style={{ marginBottom: '45px' }}></div>
-
-				<TitleBar label="咨询内容"></TitleBar>
-				<FormDetail
-					columns={getConsultColumns(consultDetail?.templateType == 1)}
-					labelStyle={{ width: '140px' }}
-					datas={consultDetail}
-				></FormDetail>
-				<div style={{ marginBottom: '45px' }}></div>
-
 				{/* 接单和查看都只能看信息，其中查看 */}
 				{state?.showType == 'receive' || (state?.showType == 'see' && !state?.processInstanceId) ? (
 					productModelDom()

@@ -6,7 +6,6 @@ import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
 import { downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
-
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {
 	const columns: ColumnsType<THistoryColumns> = [
 		{
@@ -51,25 +50,27 @@ const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void)
 const templateUrl = [
 	{
 		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-06-04/c28adfa1643d4cfd852603ccd60ba572.柜机模板.docx',
-		name: '点击下载柜机模板',
+		name: '柜机模板',
 		fileName: '柜机模板.doc'
 	},
 	{
 		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-11-19/1e2c5098e9f7466294af9c7e45d9d8fb.组合柜模板.xlsx',
-		name: '点击下载组合柜模板',
+		name: '组合柜模板',
 		fileName: '组合柜模板.xlsx'
 	}
 ]
 const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => void, consultDetail?: any) => {
+	const diffMap = consultDetail?.diffMap ?? {}
 	const columns: FormDatasColumns = [
 		{
 			value: 'selectionChecklist',
 			label: '选型自查表:',
+			highlight: Boolean(diffMap?.selectionChecklist),
 			span: 24,
 			render: value => {
 				return (
 					<Space direction="horizontal">
-						<div style={{ width: '350px' }}>
+						<div style={{ width: consultDetail?.historyDeliveryDetail ? '150px' : '350px' }}>
 							<FileShow
 								showNum={3}
 								file={
@@ -101,16 +102,19 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 		},
 		{
 			value: 'selectionNum',
+			highlight: Boolean(diffMap?.selectionNum),
 			label: '选型单号:',
 			span: 24
 		},
 		{
 			value: 'nonstandardPointExplain',
+			highlight: Boolean(diffMap?.nonstandardPointExplain),
 			label: '非标点说明:',
 			span: 24
 		},
 		{
 			value: 'file',
+			highlight: Boolean(diffMap?.file),
 			label: '其他附件:',
 			span: 24,
 			render: value => (
@@ -130,18 +134,21 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 		},
 		{
 			value: 'urgentLevel',
+			highlight: Boolean(diffMap?.urgentLevel),
 			label: '紧急程度:',
 			span: 12,
 			render: value => (value ? dict?.consult_order_delivery_urgent_level[value] : '--')
 		},
 		{
 			value: 'isRepeatConsult',
+			highlight: Boolean(diffMap?.isRepeatConsult),
 			label: '是否重复咨询:',
 			span: 12,
 			render: value => (value ? '是' : '否')
 		},
 		{
 			value: 'changeDescription',
+			highlight: Boolean(diffMap?.changeDescription),
 			label: '变更说明:',
 			span: 24,
 		},
