@@ -196,7 +196,7 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		title: 'ERP销售单号/行号',
 		dataIndex: 'erpOrderCode',
 		render: (value, record) => {
-			return `${value ?? '--'}/${record?.erpLineCode ?? '--'}`
+			return `${value ? value : '--'}/${record?.erpLineCode ? record?.erpLineCode :'--'}`
 		}
 	},
 	// {
