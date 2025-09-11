@@ -113,8 +113,8 @@ const Index = (props: Props) => {
 		// if ([1, 3].includes(obj.type)) {
 		options = options.filter(v => {
 			if (v.type === 1 && thisRecord?.commodityPriceType === 1) {
-				obj.commodityPrice = v.price
-				obj.price = v.price
+				obj.commodityPrice = v?.price
+				obj.price = v?.price
 				return false
 			} else if (v.type === 3) {
 				if (

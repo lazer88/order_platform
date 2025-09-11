@@ -34,6 +34,7 @@ const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 })
 export default function index({ drawerConfig, setDrawerConfig, state, getPageList }: Iprops) {
 	// const [config, setConfig] = useSetState<Partial<PContextProps>>({})
+
 	const { user } = store.getState()?.counter
 	const [form] = Form.useForm()
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
