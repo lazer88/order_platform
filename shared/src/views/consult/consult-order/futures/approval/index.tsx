@@ -25,7 +25,7 @@ export interface Iprops {
 	drawerConfig: MyDrawerProps
 	setDrawerConfig: SetState<MyDrawerProps>
 	state: TShowType
-	getPageList: () => void
+	getPageList?: () => void
 	showTablePrice?: boolean
 }
 const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
@@ -34,7 +34,9 @@ const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice }: Iprops) {
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	const [form] = Form.useForm()
-	const { user } = store.getState()?.counter
+	const { user } = store.getState()?.counter ?? {}
+	console.log('user', user);
+
 	const [loading, setLoading] = useBoolean(false)
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 	const [rejectModalConfig, setRejectModalConfig] = useSetState<ModuleProps>({})

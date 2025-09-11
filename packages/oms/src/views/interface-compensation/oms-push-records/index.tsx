@@ -4,7 +4,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import { Button, Table, message } from '@shared/deps/antd'
 import { ReactBus, getBtnJurisdiction } from '@/utils'
 import { getTableInfo, setRePush } from '@/api/interface-compensation/oms-push-records'
-import { columns, manualPushBtnKey, schema, setHistoryState } from './config'
+import { columns, manualPushBtnKey, oms_push_records_eventData, schema, setHistoryState } from './config'
 import { Columns, Location, State } from './interface'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import AuthWrapper from '@/components/auth-wrapper'
@@ -74,7 +74,7 @@ const Index: React.FC = () => {
 			params.retryTimeTo = new Date(`${timeTo} 23:59:59`)
 		}
 		setState({ loading: true, pagination })
-		getTableInfo(params)
+		getTableInfo({...params,  eventTypes: oms_push_records_eventData})
 			.then(({ data: { records, total } }) => {
 				setState({ data: records, total })
 			})

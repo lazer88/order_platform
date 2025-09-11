@@ -1,0 +1,29 @@
+.other {
+    .right {
+        .card {
+            margin: 10px 20px;
+            padding: 10px;
+            border: 1px solid #d9d7e4;
+            border-radius: 8px;
+            .flex-end {
+                height: 40px;
+                padding-top: 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-top: 1px solid $color-border-secondary;
+            }
+        }
+        .headinfo {
+            display: flex;
+        }
+    }
+}
+.flex-end {
+    height: 40px;
+    padding-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-top: 1px solid $color-border-secondary;
+}

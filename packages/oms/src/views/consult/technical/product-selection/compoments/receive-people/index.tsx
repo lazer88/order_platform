@@ -2,17 +2,18 @@
 import { useSetState } from '@shared/deps/ahooks';
 import { Form, message, Modal, TreeSelect } from '@shared/deps/antd';
 import { useEffect, useRef, useState } from '@shared/deps/react';
-import { ListProps } from "@/views/consult/consult-order/futures/detail/config";
+// import { ListProps } from "@/views/consult/consult-order/futures/detail/config";
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import store from "@/store";
+import { ListProps } from '@shared/src/views/consult/consult-order/futures/detail/config';
 
 interface IModalData {
     open: boolean
 }
 
-interface IProps{
+interface IProps {
     open: boolean
-    onOkPeople:  (value: any) => void
+    onOkPeople: (value: any) => void
     // id: number | string
     orgList: ListProps[]
     onCancel: () => void
@@ -28,48 +29,48 @@ export default function Index(props: IProps) {
     //     open: false,
     // })
     const schema: Schema = {
-		type: 'object',
-		labelCol: 5,
-		fieldCol: 19,
-		column: 1,
-		displayType: 'row',
-		properties: {
-			assign: {
-				width: '100%',
-				type: 'number',
+        type: 'object',
+        labelCol: 5,
+        fieldCol: 19,
+        column: 1,
+        displayType: 'row',
+        properties: {
+            assign: {
+                width: '100%',
+                type: 'number',
                 allowClear: true,
-				showSearch: true,
-				title: '选择处理人',
-				placeholder: '请选择接单人员',
-				widget: 'treeSelect',
-				rules: [{ required: true, message: '请选择接单人员' }],
-				props: {
-					allowClear: true,
-					showSearch:true,
+                showSearch: true,
+                title: '选择处理人',
+                placeholder: '请选择接单人员',
+                widget: 'treeSelect',
+                rules: [{ required: true, message: '请选择接单人员' }],
+                props: {
+                    allowClear: true,
+                    showSearch: true,
                     treeNodeFilterProp: 'name',
-					// treeCheckable: true,
-					fieldNames: {
-						label: 'name',
-						value: 'id',
+                    // treeCheckable: true,
+                    fieldNames: {
+                        label: 'name',
+                        value: 'id',
                         children: 'children'
-					},
-					treeData: props?.orgList ?? [],
+                    },
+                    treeData: props?.orgList ?? [],
                     treeDefaultExpandedKeys: [user?.rootOrgId]
-				}
-			}
-		}
-	}
-    useEffect(()=>{
-		if(!props.open){
-			machineForm.current?.resetFields()
-		}
-	},[props.open])
+                }
+            }
+        }
+    }
+    useEffect(() => {
+        if (!props.open) {
+            machineForm.current?.resetFields()
+        }
+    }, [props.open])
     return (
         <>
             <Modal
                 title="选择咨询单接单人"
                 open={props.open}
-                onOk={async() => {
+                onOk={async () => {
                     machineForm.current?.validateFields().then(res => {
                         console.log('res', res)
                         onOkPeople?.(res)
