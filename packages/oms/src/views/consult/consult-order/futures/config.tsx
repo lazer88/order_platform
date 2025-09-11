@@ -168,7 +168,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			hidden: isErlei,
 			placeholder: '请选择',
 			props: {
-				options: dict?.map?.channel_commercial_area_location ?? []
+				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
 			}
 		},
 	}
