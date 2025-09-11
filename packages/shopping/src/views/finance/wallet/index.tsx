@@ -58,9 +58,6 @@ export default function index() {
 			console.log('account', account)
 		}
 	}
-	useEffect(() => {
-		console.log('account', account)
-	}, [account])
 	const goJump = async (item: WalletAc) => {
 		console.log(item)
 		setLoading(true)
