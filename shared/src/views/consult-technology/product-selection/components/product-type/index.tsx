@@ -1,5 +1,5 @@
 import { Form, Select, Typography } from '@shared/deps/antd'
-import { ReactNode, useRef, useState } from '@shared/deps/react'
+import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
@@ -73,11 +73,15 @@ const Index = (props: IProps) => {
 					callback(datas)
 				} else {
 					callback(null)
-					setNotFoundContent(
-						<>
-							未找到该型号的信息，
-							<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
-						</>
+					setNotFoundContent( 
+						productType === '1' ? (
+							<span style={{ color: '#F03C3C' }}>商品未上架，请修改产品类型为衍圣机或者全新开发</span>
+						) : (
+							<>
+								未找到该型号的信息，
+								<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
+							</>
+						)
 					)
 				}
 			})
@@ -86,8 +90,6 @@ const Index = (props: IProps) => {
 	}
 
 	const handleChange = (e: string, option: any) => {
-		console.log(option);
-		
 		// 产品类型
 		const productType = props?.addons?.getValueByPath('productType')
 

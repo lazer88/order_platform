@@ -135,7 +135,7 @@ export default function Index(props: IProps) {
         needTechReply: async (e: number) => {
             consultForm?.current?.setErrorFields([
                 { name: 'productType', error: [] },
-                { name: 'applicationModel', error: [] },
+                // { name: 'applicationModel', error: [] },
                 { name: 'referenceModel', error: [] },
                 { name: 'selectionReport', error: [] },
             ])
