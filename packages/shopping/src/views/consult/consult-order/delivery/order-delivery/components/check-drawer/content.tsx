@@ -288,7 +288,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 				<Description
 					ellipsisExclude={['selectionReportFile']}
 					data={deliveryReply}
-					title="答复内容"
+					title="产品选型信息"
 					configList={configList}
 					span={8}
 				/>
