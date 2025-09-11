@@ -14,7 +14,8 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 
 const dict = await DictHandler(
-	'consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,commodity_manual_entry_category_type',
+	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
+	commodity_manual_entry_category_type,channel_commercial_area_location`,
 	{
 		structure: ObjectMapStructure
 	}
@@ -160,13 +161,14 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 				allowClear: true
 			}
 		},
-		areaLike: {
-			type: 'string',
+		areaLocation: {
+			type: 'array',
 			title: '区域',
-			widget: 'select',
+			widget: 'multiSelect',
+			hidden: isErlei,
 			placeholder: '请选择',
 			props: {
-				options: []
+				options: dict?.map?.channel_commercial_area_location ?? []
 			}
 		},
 	}
@@ -276,11 +278,12 @@ const getPageColumns = ({
 				)
 			}
 		},
-		{
+		...(!isErlei ? [{
 			title: '区域',
 			width: 110,
-			dataIndex: 'aaaaa'
-		},
+			dataIndex: 'areaLocation',
+			render: (v: string) => v ? v : '--'
+		}] : []),
 		{
 			title: '项目编号',
 			width: 160,

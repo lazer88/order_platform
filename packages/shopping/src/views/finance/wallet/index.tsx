@@ -38,6 +38,7 @@ export default function index() {
 		customerName: string
 		walletAccountConfigVOList: WalletAc[]
 		creditAccountConfigList: WalletAc[]
+		rebateAccountConfigList: WalletAc[]
 	}>()
 	useEffect(() => {
 		getList()
@@ -50,8 +51,9 @@ export default function index() {
 			let { data } = res
 			setAccount({
 				customerName: data.customerName,
-				walletAccountConfigVOList: data.balanceAccountConfigList.concat(data.creditAccountConfigList),
-				creditAccountConfigList: data.creditAccountConfigList
+				walletAccountConfigVOList: [...data?.balanceAccountConfigList ?? [], ...data.creditAccountConfigList ?? [], ...data?.rebateAccountConfigList ?? []],
+				creditAccountConfigList: data?.creditAccountConfigList,
+				rebateAccountConfigList: data?.rebateAccountConfigList
 			})
 			console.log('account', account)
 		}
