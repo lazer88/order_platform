@@ -307,7 +307,7 @@ const Index: React.FC = () => {
 					]
 				}}
 			>
-				<Button type="primary" icon={<CloudDownloadOutlined />} loading={loading || state.loading}>
+				<Button type="primary" loading={loading || state.loading}>
 					导出
 					{timeRemain}
 				</Button>
