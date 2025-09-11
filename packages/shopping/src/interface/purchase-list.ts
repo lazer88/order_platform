@@ -23,7 +23,8 @@ export interface IPurchaseListItem {
 	unit: string
 	parentGroupName?: string
 	hasStandardPrice: boolean
-    hasSpecifiedPrice: boolean
+	hasSpecifiedPrice: boolean
+	hasRebatePrice: boolean
 	index?: number
 	commodityList?: any[]
 	stockDisplay: string
@@ -177,14 +178,14 @@ export interface ICommoditySpecItem {
 }
 
 export enum BUSINESS_CLASSIFICATION {
-    /** 默认 */
-    DEFAULT = 1,
-    /** 二级分类 */
-    SECOND = 2
+	/** 默认 */
+	DEFAULT = 1,
+	/** 二级分类 */
+	SECOND = 2
 }
 
 export enum SALE_TYPE {
-    STANDARD = 1,
-    CUSTOM = 2,
-    SECOND = 3
+	STANDARD = 1,
+	CUSTOM = 2,
+	SECOND = 3
 }

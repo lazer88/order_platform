@@ -123,9 +123,11 @@ export const updatePurchaseCommoditySpec = (data: any) =>
 		data
 	})
 
-
 // 浏览采购-移出商品
 export const removePurchaseGoodsForBtn = (data: any) =>
 	post<IPurchaseGroupFailRes>(`${COMMODITY_API}/regularPurchase/group/groupRemoveCommodityOther`, {
 		data
 	})
+
+// 获取商品生效的返利价
+export const getPurchaseRefundPricesList = (data: any[]) => post(`${COMMODITY_API}/common/rebatePrice`, { data })
