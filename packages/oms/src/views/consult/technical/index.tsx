@@ -7,7 +7,7 @@ import { TShowType } from '../consult-order/futures'
 import { useNavigate } from 'react-router-dom'
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
-import { consultTechnologyPage, receiveOrder } from '@/api/consult/technical'
+import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
 import ProductSelection from './product-selection'
 import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
@@ -18,7 +18,6 @@ import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
 import dayjs from '@shared/deps/dayjs'
-import { getInvoiceExport } from '@/api/finance/invoicing'
 import { useCountDown } from '@/hooks'
 import _ from '@shared/deps/lodash'
 import { CloudDownloadOutlined } from '@ant-design/icons'
@@ -84,43 +83,43 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = useMemoizedFn((exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2, ids?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
-			// if (state.total) {
-			// 	const formData = form.current?.getParams()
-			// 	const { createTime, ...values } = formData ?? {}
-			// 	const [timeStart, timeEnd] = createTime ?? []
-			// 	const params = _.assign(values, {
-			// 		exportType,
-			// 		invoiceApplicationIds,
-			// 		createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-			// 		createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-			// 		categoryIdList: values?.categoryIdList?.flat()
-			// 	})
-			// 	getInvoiceExport(params).then(res => {
-			// 		try {
-			// 			const { data, headers } = res
-			// 			const blob = new Blob([data])
-			// 			const url = window.URL.createObjectURL(blob)
-			// 			const a = document.createElement('a')
+			if (state.total) {
+				const formData = form.current?.getParams()
+				const { createTime, ...values } = formData ?? {}
+				const [timeStart, timeEnd] = createTime ?? []
+				const params = _.assign(values, {
+					exportType,
+					ids,
+					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+					categoryIdList: values?.categoryIdList?.flat()
+				})
+				getTechnologyExport(params).then(res => {
+					try {
+						const { data, headers } = res
+						const blob = new Blob([data])
+						const url = window.URL.createObjectURL(blob)
+						const a = document.createElement('a')
 
-			// 			a.href = url
-			// 			a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
-			// 				'YYYY-MM-DD-HHmm'
-			// 			)}.xlsx`
-			// 			document.body.appendChild(a)
-			// 			a.click()
-			// 			a.remove()
-			// 			resolve()
-			// 		} catch (err) {
-			// 			message.error(`导出发生错误、请联系管理员`)
-			// 			reject()
-			// 		}
-			// 	}).catch(() => reject())
-			// } else {
+						a.href = url
+						a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+							'YYYY-MM-DD-HHmm'
+						)}.xlsx`
+						document.body.appendChild(a)
+						a.click()
+						a.remove()
+						resolve()
+					} catch (err) {
+						message.error(`导出发生错误、请联系管理员`)
+						reject()
+					}
+				}).catch(() => reject())
+			} else {
 				message.error('暂无可导出数据')
 				reject()
-			// }
+			}
 		})
 	})
 
@@ -308,7 +307,7 @@ const Index: React.FC = () => {
 					]
 				}}
 			>
-				<Button type="primary" icon={<CloudDownloadOutlined />} loading={loading || state.loading}>
+				<Button type="primary" loading={loading || state.loading}>
 					导出
 					{timeRemain}
 				</Button>
