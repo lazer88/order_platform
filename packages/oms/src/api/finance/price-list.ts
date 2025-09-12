@@ -138,3 +138,12 @@ export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${CO
 
 // 调整单导出（审批单）
 export const exportPriceAdjust = (id: number) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval/${id}`, { responseType: 'arraybuffer' })
+
+// 基准价前置校验
+export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkStandardPriceReady`, { data })
+
+// 上下架前置校验
+export const checkShelfReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkShelfReady`, { data })
+
+// 新建价格单
+export const rebatePricecreate = (data: object) => post(`${COMMODITY_API}/commodityPrice/create`, { data })

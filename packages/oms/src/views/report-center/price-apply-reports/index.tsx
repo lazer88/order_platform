@@ -162,7 +162,7 @@ export default function index() {
             setColumns(list.concat(TableColumns))
         })
     }, [])
-    return <div className={Style['pirce-apply-reports']}>
+    return <div className={Style['price-apply-reports']}>
         <TableRender tabs={tabs} />
     </div>
 }

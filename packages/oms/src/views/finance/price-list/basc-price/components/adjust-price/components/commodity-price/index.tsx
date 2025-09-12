@@ -296,7 +296,9 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				selectedProductLine={productLineValue}
 				businessClassification={businessClassification}
 				productLineDisabled={true}
-			/>
+				type={PRICE_TYPE_ENUM.BASIC}
+				/>					
+			
 			<PriceListImport
 				{...importModal}
 				onClose={() => setImportModal({ open: false })}
