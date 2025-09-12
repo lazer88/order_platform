@@ -78,6 +78,12 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 				orginIndex: item?.orginIndex
 			})
 		}
+		
+		// setTimeout(() => {
+		// 	console.log(form?.getFieldValue());
+		// }, 500);
+		
+		
 		// setErrObj({
 		// 	...errObj,
 		// 	[item.productionCode + obj.key]: item.tipMsg
