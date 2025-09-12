@@ -34,8 +34,6 @@ interface IProps extends ICommodityApi{
     isAllDisabled?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
     needTechReplyCanChange?: boolean
-    // 节点名称
-    taskName?: string
 }
 
 export type IMaterialItem = {
@@ -68,7 +66,6 @@ export default function Index(props: IProps) {
         needTechReplyCanChange = true,
         commodityPageForConsultOrderV2,
         commodityPageForConsultOrderV3,
-        taskName
     } = props
     const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const [modalData, setModalData] = useSetState<{
@@ -103,7 +100,7 @@ export default function Index(props: IProps) {
         },
         productType: (e: string) => {
             const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
-            if (e === '1' && taskName !== '商经部技术人员核对') {
+            if (e === '1') {
                 if (applicationModel?.value){
                     setModalData({
                         open: true,
@@ -254,7 +251,7 @@ export default function Index(props: IProps) {
                     <div className={modules.card} style={{ marginBottom: '44px' }}>
                         <FormRender
                             ref={consultForm}
-                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled, taskName)}
+                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled)}
                             widgets={{ TitleBar, ProductType }}
                             watch={watch}
                         ></FormRender>

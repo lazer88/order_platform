@@ -15,7 +15,6 @@ interface Props extends Omit<WidgetProps, 'value'> {
 	disabled?: boolean
 	hidden?: boolean
 	mode?: number // 默认是2级查询，传1是查询三级字码信息
-	taskName?: string // 节点名称 商经部技术人员核对阶段不用校验
 }
 
 type IProps =  Props & ICommodityApi
@@ -75,7 +74,7 @@ const Index = (props: IProps) => {
 				} else {
 					callback(null)
 					setNotFoundContent( 
-						productType === '1' && props?.taskName !== '商经部技术人员核对' ? (
+						productType === '1' ? (
 							<span style={{ color: '#F03C3C' }}>商品未上架，请修改产品类型为衍圣机或者全新开发</span>
 						) : (
 							<>
@@ -99,7 +98,7 @@ const Index = (props: IProps) => {
 		}
 		
 		// 只有申请型号要，参考型号不用校验
-		if(productType === '1' && mode !== 1 && props?.taskName !== '商经部技术人员核对'){
+		if(productType === '1' && mode !== 1){
 			checkModelForConsultOrder({
 				model: option?.commodityModel
 			}).then(({ data }) => {
