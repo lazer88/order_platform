@@ -40,7 +40,8 @@ const Index = (props: Props) => {
                 props.onSetModel?.({
 					tipMsg: '请输入英文或数字',
 					productionCode: currentValue,
-					commodityProductionCode: currentValue
+					commodityProductionCode: currentValue,
+					orginIndex: props?.index
 				})
                 return 
             }
@@ -51,7 +52,8 @@ const Index = (props: Props) => {
 					props.onSetModel?.({
 						tipMsg: '请输入物料',
 						productionCode: currentValue,
-						commodityProductionCode: currentValue
+						commodityProductionCode: currentValue,
+						orginIndex: props?.index
 					})
 					return 
 				}
@@ -61,7 +63,8 @@ const Index = (props: Props) => {
 					props.onSetModel?.({
 						tipMsg: '请输入设备',
 						productionCode: currentValue,
-						commodityProductionCode: currentValue
+						commodityProductionCode: currentValue,
+						orginIndex: props?.index
 					})
 					return 
 				}
