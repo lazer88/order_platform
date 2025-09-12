@@ -153,7 +153,8 @@ export interface ICommodityCheckListItem {
 export interface IGoodsSpecificationListItem {
 	displayName?: string
 	isAddedGroup?: boolean
-	price?: string
+    price?: string
+    priceId?: number
 	productionCode: string
 	productionCodeId: number
 	propertyList?: {
