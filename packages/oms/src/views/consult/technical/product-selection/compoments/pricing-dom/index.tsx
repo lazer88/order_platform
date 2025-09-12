@@ -79,9 +79,9 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 			})
 		}
 		
-		setTimeout(() => {
-			console.log(form?.getFieldValue());
-		}, 500);
+		// setTimeout(() => {
+		// 	console.log(form?.getFieldValue());
+		// }, 500);
 		
 		
 		// setErrObj({
