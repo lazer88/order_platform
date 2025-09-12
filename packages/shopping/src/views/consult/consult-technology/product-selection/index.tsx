@@ -61,6 +61,7 @@ export default function Index(props: Props) {
         applicationPerson?: string
         applicationTime?: string
         technologyItemDTOS?: ITechnologyItemDTOS[]
+        applicationPersonPhone?: string
     } | null>()
 
     const [btnLoading, setBtnLoading] = useState(false)
@@ -232,7 +233,7 @@ export default function Index(props: Props) {
             <ScrollBar style={{ height: 'calc(100vh - 222px)' }}>
                 <TitleBar label={'申请信息'}></TitleBar>
                 <div style={{ padding: '0 16px' }}>
-                    <Descriptions column={3} colon={false}>
+                    <Descriptions column={4} colon={false}>
                         <Descriptions.Item
                             styles={{
                                 label: {
@@ -268,6 +269,18 @@ export default function Index(props: Props) {
                                     width: 130
                                 }
                             }}
+                            label='申请人联系电话:'
+                        >
+                            {props.id ? editData?.applicationPersonPhone ?? '--' : user?.mobile}
+                        </Descriptions.Item>
+                        <Descriptions.Item
+                            styles={{
+                                label: {
+                                    color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 130
+                                }
+                            }}
                             label='申请时间:'
                         >
                             {props.id ? dayjs(editData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') ?? '--' : dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')}
@@ -290,7 +303,7 @@ export default function Index(props: Props) {
                                                 width: 130
                                             }
                                         }}
-                                        label={<span ><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
+                                        label={<span style={{ fontWeight: 'bold' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
                                     >
                                         <div style={{ width: '100%' }}>
                                             <Form form={projectForm} name="project-detail">

@@ -115,6 +115,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         </div>
                         <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                         <div style={{ color: '#666666' }}>
+                            <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                            <div>{detailValue?.applicationPersonPhone ?? '--'}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                        <div style={{ color: '#666666' }}>
                             <div style={{ marginBottom: '16px' }}>申请时间</div>
                             <div>{detailValue?.applicationTime ? dayjs(detailValue?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                         </div>
@@ -129,7 +134,8 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label={'工程详细说明:'}
@@ -149,7 +155,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
 
                         {DescripItem('产品机型', <>{detailValue?.technologyItemDTOS?.[0]?.model ? detailValue?.technologyItemDTOS?.[0]?.model : '/'}</>)}
                     </Descriptions>
-                    <TitleBar label={'咨询内容'} style={{ marginTop: '16px' }}></TitleBar>
+                    <TitleBar label={'咨询内容'} style={{ marginTop: '64px' }}></TitleBar>
                     <Descriptions column={3}>
                         {DescripItem('选型需求', <>{detailValue?.technologyItemDTOS?.[0]?.selectionRequirement}</>)}
                     </Descriptions>
@@ -166,7 +172,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                     {
                         // 已完结才能看答复内容
                         detailValue?.technologyReply && detailValue?.status === 90 &&
-                        <div>
+                        <div style={{ marginTop: '64px' }}>
                             <TitleBar label={'商经部答复内容'}></TitleBar>
                             <FormDetail columns={productModelColumns(
                                 // selectionReport

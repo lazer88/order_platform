@@ -80,8 +80,8 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 		if (!templateData) {
 			return
 		}
-        // 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
-        const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
+		// 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
+		const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
 
 		const whiteListName =
 			templateData.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER
@@ -89,7 +89,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 				: 'consult_order_delivery_root_org_whitelist_config' // 普通咨询白名单
 		const rootOrgId = user.rootOrgId || ''
 		let keys = CONSULT_TYPE_PROCESS_KEY[consultType as 3 | 4 | 7]
-        // 没有白名单的则只展示内部记录
+		// 没有白名单的则只展示内部记录
 		if (dict?.[whiteListName]?.[rootOrgId] === undefined) {
 			keys = [keys[1]]
 		}
@@ -233,6 +233,12 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 						<div className={Style['title-info-item-value']}>{templateData?.applicationPerson ?? '--'}</div>
 					</div>
 					<div className={Style['title-info-item']}>
+						<div className={Style['title-info-item-label']}>申请人联系电话</div>
+						<div className={Style['title-info-item-value']}>
+							{templateData?.applicationPersonPhone ?? '--'}
+						</div>
+					</div>
+					<div className={Style['title-info-item']}>
 						<div className={Style['title-info-item-label']}>申请时间</div>
 						<div className={Style['title-info-item-value']}>
 							{templateData?.applicationTime
@@ -249,6 +255,23 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 		const sourceType = consultTemplate?.sourceType
 		let answerContent: JSX.Element | null = null
 		let productContent: JSX.Element | null = null
+		let content
+		let consultAnswerContent
+		let answerProgress = (
+			<div>
+				<TitleBar label="答复进度" />
+				<Table pagination={false} columns={checkConsultTableColumn(dict)} dataSource={replyData} />
+			</div>
+		)
+		const approveRecord = (
+			<Template open={showApprovalTableMap?.show}>
+				<div className="mt-64">
+					<TitleBar label="审批记录" />
+					<Table pagination={false} columns={orderDeliveryApprovalColumns} dataSource={approvalList} />
+				</div>
+			</Template>
+		)
+		const isSecond = machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND
 		const deliveryReply = consultTemplate?.deliveryReplyVO
 
 		// const consultType = templateData?.consultType
@@ -265,7 +288,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 				<Description
 					ellipsisExclude={['selectionReportFile']}
 					data={deliveryReply}
-					title="答复内容"
+					title="产品选型信息"
 					configList={configList}
 					span={8}
 				/>
@@ -287,7 +310,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 				</>
 			)
 		}
-		let content
+
 		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON || machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE) {
 			content = (
 				<>
@@ -311,23 +334,25 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 							/>
 						)}
 					</div>
-					<div className="mb-64">
-						{/* 产品选型过来的需要带上产品选型信息 */}
-						{sourceType === CONSULT_SOURCE_TYPE.PRODUCT_SELECT && productContent}
-						{/* 为完结且不是产品选型过来，且不是二类订单的，需要展示用户自己上传的产品选型信息 */}
-						{!isFinish && sourceType === CONSULT_SOURCE_TYPE.NEW && (
-							<Description
-								data={deliveryReply}
-								title="产品选型信息"
-								configList={productionSelectionFormConfig}
-								span={8}
-								ellipsisExclude={['selectionReportFile']}
-							/>
-						)}
-						{/* 已完结才需要显示产品选型信息 */}
-						{isFinish && answerContent}
-					</div>
 				</>
+			)
+			consultAnswerContent = (
+				<div className="mb-64">
+					{/* 产品选型过来的需要带上产品选型信息 */}
+					{sourceType === CONSULT_SOURCE_TYPE.PRODUCT_SELECT && productContent}
+					{/* 为完结且不是产品选型过来，且不是二类订单的，需要展示用户自己上传的产品选型信息 */}
+					{!isFinish && sourceType === CONSULT_SOURCE_TYPE.NEW && (
+						<Description
+							data={deliveryReply}
+							title="产品选型信息"
+							configList={productionSelectionFormConfig}
+							span={8}
+							ellipsisExclude={['selectionReportFile']}
+						/>
+					)}
+					{/* 已完结才需要显示产品选型信息 */}
+					{isFinish && answerContent}
+				</div>
 			)
 		} else if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
 			content = orderDeliveryCheckSecondContent({
@@ -345,22 +370,21 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 						<Description title="产品信息" configList={productInfoConfigList} data={consultTemplate} />
 					</div>
 					{content}
-					<div>
-						<TitleBar label="答复进度" />
-						<Table pagination={false} columns={checkConsultTableColumn(dict)} dataSource={replyData} />
-					</div>
-
-					<Template open={showApprovalTableMap?.show}>
-						<div className="mt-64">
-							<TitleBar label="审批记录" />
-							<Table
-								pagination={false}
-								columns={orderDeliveryApprovalColumns}
-								dataSource={approvalList}
-							/>
-						</div>
+					<Template open={isSecond}>
+						{answerProgress}
+						{approveRecord}
 					</Template>
 				</div>
+				<Template open={!isSecond}>
+					<div className="mt-64">
+						<TitleBar label="答复信息" />
+						<div className={Style['consult-wrapper']}>
+							{consultAnswerContent}
+							{answerProgress}
+						</div>
+					</div>
+					{approveRecord}
+				</Template>
 			</div>
 		)
 	}, [showApprovalTableMap, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList, isApprove])

@@ -31,6 +31,31 @@ type Columns = {
 	status?: number
 }
 
+interface State {
+	loading: boolean
+	total: number
+	download: Partial<{
+		id: number
+		open: boolean
+	}>
+	selectedRowKeys: React.Key[]
+	selectedRows: Columns[]
+	progress: Partial<{
+		open: boolean
+		id: string
+	}>
+}
+
+enum EXPORT_TYPE {
+	PART = 1,
+	ALL = 2,
+}
+
+const EXPORT_TYPE_MAP = {
+	[EXPORT_TYPE.PART]: '已选择',
+	[EXPORT_TYPE.ALL]: '全部',
+}
+
 const keys = `consult_technology_type,consult_technology_status,oppty_project_status,`
 const dict = await DictHandler(keys, {
 	structure: ObjectMapStructure
@@ -110,13 +135,13 @@ export const defaultTime = [
 ]
 
 export const properties: SchemaBase['properties'] = {
-	code: {
+	codeAllLike: {
 		title: '咨询单号',
 		placeholder: '请输入单号',
 		type: 'string',
 		max: 15
 	},
-	projectCode: {
+	projectCodeLike: {
 		title: '项目编号',
 		placeholder: '请输入项目编号',
 		type: 'string',
@@ -519,5 +544,5 @@ any) => {
 	return tabColumnss
 }
 
-export type { LocationState, Columns }
-export { searchSchema, tabColumns, projectProgessDict }
+export type { LocationState, Columns, State}
+export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP  }

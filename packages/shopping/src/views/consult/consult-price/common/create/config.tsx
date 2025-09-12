@@ -627,7 +627,8 @@ export const approveConsultColumn = (params: any) => {
 		...(hasPricingFlag
 			? [
 					{
-						title: '核价申请时间',
+                        title: '核价申请时间',
+                        width: 150,
 						dataIndex: 'pricingApplyTime',
 						render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 					},

@@ -7,7 +7,7 @@ import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import Timeline from './timeline'
 import { getSendOrderLogisticsList } from '@/api/order-mangement/delivery/index'
-import { getShowByValue } from '@/views/consult/technical/product-selection/config'
+import { getShowByValue } from '@shared/src/views/consult-technology/product-selection/config'
 import LogisticsModal from './modal'
 
 type TTable = {

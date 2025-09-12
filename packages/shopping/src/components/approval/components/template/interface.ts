@@ -1,6 +1,8 @@
 import { Schema } from '@/components/form-render'
+import { State } from '../../interface'
 
 interface FCP {
+    state?: Partial<State>
 	preview?: boolean
 	formKey?: string
 	assignOrg?: number

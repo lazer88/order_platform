@@ -58,11 +58,32 @@ const getTextHash = (text: string) => {
 	return hash.toString(CryptoJS.enc.Hex)
 }
 
+const downloadFileFromUrl = async (url: string, fileName?: string) => {
+	const a = document.createElement('a')
+	if (fileName) {
+		const response = await fetch(url) // 内容转变成blob地址
+		const blob = await response.blob() // 创建隐藏的可下载链接
+		const objectUrl = window.URL.createObjectURL(blob)
+		a.href = objectUrl
+		a.download = fileName
+	} else {
+		a.href = url
+	}
+	a.click()
+	a.remove()
+	return true
+}
+
+// 深拷贝
+const deepCopy = (val: any) => JSON.parse(JSON.stringify(val))
+
 export {
 	getBtnJurisdiction,
 	formatTime,
 	toPrice,
 	downloadFileFromStream,
+    downloadFileFromUrl,
+    deepCopy,
 	loginClose,
 	DictHandler,
 	ADD_INDEX,

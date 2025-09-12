@@ -150,7 +150,8 @@ const projectInfo = (
                                     label: {
                                         color: '#9D9D9D',
                                         justifyContent: 'right',
-                                        width: 130
+                                        width: 130,
+                                        fontWeight: 'bold'
                                     }
                                 }}
                                 // label={ `${item.label}:` }

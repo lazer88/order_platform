@@ -1,12 +1,13 @@
 import TitleBar from "@/components/title-bar"
 import { Descriptions, Form, Input, InputNumber, Popconfirm, Select, Table, Typography, message } from '@shared/deps/antd'
-import { DescripItem, consultFormConfig, dict, formLabel, getShowByValue, projectInfo, searchTreeById } from "./config"
+import { DescripItem, consultFormConfig, dict, formLabel, getShowByValue, projectInfo, searchTreeById } from "@shared/src/views/consult-technology/product-selection/config"
 import { Key, ReactNode, useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from "@/components/form-render"
 import { checkTechnologicalConsult, getCommodityCategoryTree, getOpptyProjectInfoDetail, technologyApprovalCompleteTask, viewTechnologicalConsult } from "@/api/consult/technical"
 import dayjs from '@shared/deps/dayjs'
-import { IConsultTechnology, IProjectDetail, ITechnologyItem } from "./interface"
+import { IConsultTechnology, IProjectDetail, ITechnologyItem } from "@shared/src/views/consult-technology/product-selection/interface"
+// import { IConsultTechnology, IProjectDetail, ITechnologyItem } from "./interface"
 
 // const keys = `oppty_project_type,oppty_project_status,oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type`
 // const dict = await DictHandler(keys, {
@@ -75,6 +76,11 @@ export default function Index(props: IProps){
                 <div style={{ color: '#666666'}}>
                     <div style={{ marginBottom: '16px'}}>申请人</div>
                     <div>{consultTechnology?.applicant}</div>
+                </div>
+                <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px'}}></div>
+                <div style={{ color: '#666666'}}>
+                    <div style={{ marginBottom: '16px'}}>申请人联系电话</div>
+                    <div>{consultTechnology?.applicationPersonPhone}</div>
                 </div>
                 <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px'}}></div>
                 <div style={{ color: '#666666'}}>
