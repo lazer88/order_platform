@@ -49,7 +49,7 @@ const Index = (props: Props) => {
 			setModelOrlData({
 				canSubmitReferenceModel:
 					modelOrlData?.referenceModel?.label === newValue || apiDataV3[newValue]?.length == 1 ? true : false,
-				referenceModel: apiDataV3[newValue]?.[0] ? apiDataV3[newValue]?.[0] : modelOrlData.referenceModel
+				referenceModel: apiDataV3[newValue]?.[0] ?? modelOrlData.referenceModel
 			})
 		} else {
 			setModelOrlData({
@@ -57,7 +57,7 @@ const Index = (props: Props) => {
 					modelOrlData?.applicationModel?.label === newValue || apiDataV2[newValue]?.length == 1
 						? true
 						: false,
-				applicationModel: apiDataV2[newValue]?.[0] ? apiDataV2[newValue]?.[0] : modelOrlData.applicationModel
+				applicationModel: apiDataV2[newValue]?.[0] ?? modelOrlData.applicationModel
 			})
 		}
 
@@ -88,61 +88,60 @@ const Index = (props: Props) => {
 			// if( apiData)
 			let apiData = mode == 1 ? apiDataV3 : apiDataV2
 			let keyArr = Object.keys(apiData)
-			// let key = keyArr.findIndex(item => item == value)
-			// if (key > -1) {
-			// 	// 从缓存里面获取
-			// 	callback(apiData[keyArr[key]])
-			// 	if (!apiData[keyArr[key]]) {
-			// 		setNotFoundContent(
-			// 			<>
-			// 				未找到该型号的信息，
-			// 				<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
-			// 			</>
-			// 		)
-			// 	}
-			// } else {
-
-			// }
-			getApi(obj).then((res: any) => {
-				const { data } = res
-				const { records } = data
-				if (records.length > 0) {
-					const datas = records.map((item: any) => ({
-						...item,
-						value: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-							}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`,
-						label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-							}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
-					}))
-					console.log('对象属性名：：：', value)
-
-					// if (mode == 1) {
-					// 	apiDataV3[value] = datas
-					// } else {
-					// 	apiDataV2[value] = datas
-					// }
-					callback(datas)
-				} else {
-					console.log('value:::', value)
-
-					// if (mode == 1) {
-					// 	apiDataV3[value] = null
-					// } else {
-					// 	apiDataV2[value] = null
-					// }
-					callback(null)
+			let key = keyArr.findIndex(item => item == value)
+			if (key > -1) {
+				// 从缓存里面获取
+				callback(apiData[keyArr[key]])
+				if (!apiData[keyArr[key]]) {
 					setNotFoundContent(
-						// mode == 1 ? (
-						// 	<span style={{ color: '#F03C3C' }}>未找到该型号的信息，请检查型号是否正确</span>
-						// ) : (
 						<>
 							未找到该型号的信息，
 							<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
 						</>
-						// )
 					)
 				}
-			})
+			} else {
+				getApi(obj).then((res: any) => {
+					const { data } = res
+					const { records } = data
+					if (records.length > 0) {
+						const datas = records.map((item: any) => ({
+							...item,
+							value: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`,
+							label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
+						}))
+						console.log('对象属性名：：：', value)
+
+						if (mode == 1) {
+							apiDataV3[value] = datas
+						} else {
+							apiDataV2[value] = datas
+						}
+						callback(datas)
+					} else {
+						console.log('value:::', value)
+
+						if (mode == 1) {
+							apiDataV3[value] = null
+						} else {
+							apiDataV2[value] = null
+						}
+						callback(null)
+						setNotFoundContent(
+							// mode == 1 ? (
+							// 	<span style={{ color: '#F03C3C' }}>未找到该型号的信息，请检查型号是否正确</span>
+							// ) : (
+							<>
+								未找到该型号的信息，
+								<Typography.Link onClick={() => dealText()}>点击这里确认使用该型号</Typography.Link>
+							</>
+							// )
+						)
+					}
+				})
+			}
 		}
 		timeout.current = setTimeout(fake, 1500)
 	}
