@@ -89,14 +89,23 @@ const Index: React.FC = () => {
 				const formData = form.current?.getParams()
 				const { createTime, ...values } = formData ?? {}
 				const [timeStart, timeEnd] = createTime ?? []
-				const params = _.assign(values, {
-					exportType,
-					ids,
-					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-					categoryIdList: values?.categoryIdList?.flat()
-				})
-				getTechnologyExport(params).then(res => {
+				const params =  {
+						...values,
+						createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+						createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+						categoryIdList: values?.categoryIdList?.flat()
+				}
+				const param = {
+						exportType,
+						...(exportType === 1
+								? {
+										ids
+								}
+						: {
+								pageQuery: params
+						})
+				}
+				getTechnologyExport(param).then(res => {
 					try {
 						const { data, headers } = res
 						const blob = new Blob([data])
