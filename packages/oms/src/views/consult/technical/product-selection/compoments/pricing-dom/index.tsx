@@ -53,22 +53,37 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
     const [errObj, setErrObj] = useState<{ [key: string]: string }>({})
 	const onSetModel = (idx: number, item: any) => {
 		const obj = form.getFieldValue([TYPE, idx])
-		form.setFieldValue([TYPE, idx], {
-			...obj,
-			commodityCode: item.commodityCode,
-			code: item.productionCode,
-			// 增减设备、参考机型，取modal，增减物料，取skuName
-			// 增加删减物料： 1 2 ；参考机型： 3 ；增加删减设备： 4 5 
-			modelOrName: obj?.type < 3 ? item.skuName : item.model,
-			unit: item.unit,
-			tipMsg: item.tipMsg,
-			warningMsg: item.warningMsg,
-			signalCode: item.signalCode
-		})
+		// 删除会导致index改变，没删除的情况下，orginIndex相同，或者刚进来的时候，obj有数据，才赋值
+		if(obj?.orginIndex === item?.orginIndex || (obj && !obj?.orginIndex) ){
+			form.setFieldValue([TYPE, idx], {
+				...obj,
+				commodityCode: item.commodityCode,
+				code: item.productionCode,
+				// 增减设备、参考机型，取modal，增减物料，取skuName
+				// 增加删减物料： 1 2 ；参考机型： 3 ；增加删减设备： 4 5 
+				modelOrName: obj?.type < 3 ? item.skuName : item.model,
+				unit: item.unit,
+				tipMsg: item.tipMsg,
+				warningMsg: item.warningMsg,
+				signalCode: item.signalCode,
+				orginIndex: item?.orginIndex
+			})
+			setTimeout(() => {
+				item.tipMsg && form.setFields([{ name: [TYPE, idx, 'code'], errors: [item.tipMsg]}])
+			}, 100);
+		}else if(obj){
+			// obj有数据，把orginIndex赋值进去，后续即可进行赋值
+			form.setFieldValue([TYPE, idx], {
+				...obj,
+				orginIndex: item?.orginIndex
+			})
+		}
 		
-		setTimeout(() => {
-			item.tipMsg && form.setFields([{ name: [TYPE, idx, 'code'], errors: [item.tipMsg]}])
-		}, 100);
+		// setTimeout(() => {
+		// 	console.log(form?.getFieldValue());
+		// }, 500);
+		
+		
 		// setErrObj({
 		// 	...errObj,
 		// 	[item.productionCode + obj.key]: item.tipMsg
@@ -212,7 +227,7 @@ const [showImportModal, setShowImportModal] = useState<boolean>(false)
 													}
 												]}
 											>
-												<SearchCode isImport={isImport} typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
+												<SearchCode isImport={isImport} index={index} typeee={isCustomize[index]?.type} nowCode={isCustomize[index]?.code} onSetModel={(res: object) => onSetModel(index, res)}/>
 											</Form.Item>
 											{
 												isCustomize[index]?.warningMsg && <>
