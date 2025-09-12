@@ -2,7 +2,7 @@ import React, { memo, ReactNode, useMemo, useRef, useState } from '@shared/deps/
 import { Form, FormInstance, message, Select, Tooltip } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
-import { getAppointPriceList, getBasePriceList, getPriceForOrder } from '@/api/order'
+import { getAppointPriceList, getBasePriceList, getPriceForOrder, getRebatePricesList } from '@/api/order'
 import { CounterState } from '@/store/features/counter'
 import { useSelector } from 'react-redux'
 import { deepCopy, showStringByLength } from '@/utils/common'
@@ -182,6 +182,7 @@ const Index = (props: Props) => {
 		// 如果是定制 + 二类订单 不需要请求基准价和指定价
 		let basePriceArr: TBasePriceArr[] = []
 		let appointPriceArr: TAppointPriceArr[] = []
+		let rebatePriceArr: TAppointPriceArr[] = []
 		let canGetData = (!isCustomize && state?.orderType == 4) || state?.orderType != 4
 		if (canGetData) {
 			//基准价
@@ -202,6 +203,10 @@ const Index = (props: Props) => {
 				commodityKeyList: [{ commodityId, productionCodeId }]
 			})
 			appointPriceArr = appointArr
+			//返利价
+			let { data: rebateArr }: { data: TAppointPriceArr[] } = await getRebatePricesList([{ commodityId, productionCodeId }])
+			console.log('rebateArr', rebateArr);
+
 		}
 		let appOptions = []
 		appOptions = applyPriceArr?.map((v: any, index: number) => {
