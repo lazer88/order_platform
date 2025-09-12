@@ -486,6 +486,7 @@ const consultFormConfig = (
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>,
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>,
 	isAllDisabled?: boolean,
+	taskName?: string
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -525,7 +526,7 @@ const consultFormConfig = (
 							{ required: true, message: '请输入' },
 							{
 								validator: (_: object, value) => {
-									if(value?.productType === '1'){
+									if(value?.productType === '1' && taskName !== '商经部技术人员核对'){
 										if(value?.showError === true){
 											throw new Error('商品未上架，请修改产品类型为衍生机或者全新开发')
 										}
@@ -544,6 +545,7 @@ const consultFormConfig = (
 				props: {
 					commodityPageForConsultOrderV2,
 					commodityPageForConsultOrderV3,
+					taskName
 				}
 			},
 			referenceModel: {
