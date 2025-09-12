@@ -11,6 +11,7 @@ interface Props {
 	typeee?: string | number
 	nowCode?: string
 	isImport?: boolean
+	index?: number
 }
 
 const Index = (props: Props) => {
@@ -75,6 +76,7 @@ const Index = (props: Props) => {
 							...data,
 							productionCode: currentValue,
 							commodityProductionCode: currentValue,
+							orginIndex: props?.index
 						})
 						selectRef.current?.blur()
 				} else {
