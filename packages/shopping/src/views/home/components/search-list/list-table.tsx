@@ -26,7 +26,8 @@ export interface DataType {
 	key?: React.Key
 	commodityId: number
 	commodityKey: number
-	price: string
+    price: string
+    priceId?: number
 	onSale: boolean
 	num: number
 	isCustomizable: boolean //是否可定制
@@ -53,7 +54,8 @@ interface formItem {
 	num: number
 	total: number
 	commodityId: number
-	commoditySaleType: number
+    commoditySaleType: number
+    commodityPriceId: number
 	outletsId: number
 }
 
@@ -106,7 +108,8 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 
 	useEffect(() => {
 		setConfirmData(null)
-		setResultData(null)
+        setResultData(null)
+        console.log(list)
 	}, [list])
 
 	const chosenList: formItem[] = useMemo(() => {
@@ -137,7 +140,7 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		}
 	}
 	const addCart = async (item: formItem) => {
-		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1 }))
+		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1,commodityPriceType: item.commodityPriceId? 4:1 }))
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
@@ -150,7 +153,7 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		const transArr = items.map(item => {
 			return {
 				...item,
-				commodityPriceType: 1
+				commodityPriceType: item.commodityPriceId? 4:1
 			}
 		})
 		const [err, res] = await to<{ data: any }>(addCartMultiBesidesCart({ cartCommodityDTOList: transArr }))
@@ -222,7 +225,8 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		const num = form.getFieldValue([item.commodityKey, 'num'])
 		form.setFieldsValue({
 			[item.commodityKey]: {
-				specPrice: value.price,
+                specPrice: value.price,
+                commodityPriceId: value.priceId,
 				productionCodeId: value.productionCodeId,
 				total: num * Number(value.price)
 			}
@@ -338,7 +342,14 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 											initialValue={record.commodityKey}
 										>
 											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
-										</Form.Item>
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'commodityPriceId']}
+											initialValue={record.priceId || record.specificationList?.[0].priceId}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
 										<Form.Item
 											noStyle
 											name={[record.commodityKey, 'attribute']}
