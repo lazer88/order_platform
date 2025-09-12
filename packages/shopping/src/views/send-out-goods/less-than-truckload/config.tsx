@@ -20,6 +20,7 @@ import { setApplicationDelete } from '@/api/send-out-goods/redelivery-applicatio
 import { setApplicationCancel } from '@/api/send-out-goods/less-than-truckload'
 import { colorStatus } from '../redelivery-application/config'
 import { ExclamationCircleFilled } from '@ant-design/icons'
+import _ from 'lodash'
 
 const PAY_STATUS_ENUM = [
 	{
@@ -113,6 +114,16 @@ const properties: Record<string, Schema> = {
 		type: 'string',
 		title: '销售单号',
 		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	orderInfoCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
@@ -356,6 +367,30 @@ const columns: ColumnsType<Columns> = [
 				return (
 					<Link to={url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
 						{key}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[]) => {
+			const url = `/order-center/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link to={url} state={{ id: orderInfoId }} style={{ display: 'block' }} key={index}>
+						{orderInfoCode}
 					</Link>
 				)
 			})
