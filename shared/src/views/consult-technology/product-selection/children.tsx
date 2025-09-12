@@ -95,6 +95,7 @@ export default function Index(props: IProps) {
     })
 
     const [SJBOpen, setSJBOpen] = useState(true)
+    const [taskName, setTaskName] = useState<string>('')
 
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
@@ -246,6 +247,7 @@ export default function Index(props: IProps) {
                         setTaskKey(res?.taskKey)
                     }
                     const taskName = res?.taskName
+                    taskName && setTaskName(taskName)
                     // getOrderApproveDetail(state?.id)
                     const checkMethod = async (id: number | string) => {
                         const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : await checkTechnologicalConsult(id)
@@ -692,6 +694,8 @@ export default function Index(props: IProps) {
                         // 型号接口
                         commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}  
                         commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                        // 节点名称
+                        taskName={taskName}
                     ></ApplyDom>
                     {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                     {
@@ -710,7 +714,9 @@ export default function Index(props: IProps) {
                             isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
                             // 型号接口
                             commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}  
-                            commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}                  
+                            commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}  
+                            // 节点名称
+                            taskName={taskName}                
                         ></ApplyDom>
                     }
                     <ConfirmModal {...modalData} type="table"></ConfirmModal>
