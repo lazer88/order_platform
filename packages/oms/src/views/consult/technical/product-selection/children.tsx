@@ -208,10 +208,10 @@ export default function Index(props: IProps) {
             commodityModel: endParams?.applicationModel,
             commodityId: endParams?.applicationModelCommodityId,
             label: endParams?.applicationModel
-        } : endParams.applicationModel = endParams.applicationModel = {
+        } : endParams.applicationModel = endParams?.applicationModel ? { 
             label: endParams?.applicationModel,
             value: endParams?.applicationModel
-        }
+        } : undefined
 
         // console.log(endParams.applicationModel, 'modall');
 
