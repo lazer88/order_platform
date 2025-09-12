@@ -576,7 +576,7 @@ export default function index(props: Partial<PContextProps>) {
 			})
 		},
 		referenceModel: (e: any) => {
-			console.log('referenceModel参考信号', e)
+			console.log('referenceModel参考信号', e, modelOrlData, consultDetail)
 			if (!modelOrlData.referenceModel?.label && e) {
 				let seriesSpl = consultDetail?.categoryName?.split('/')
 				consultForm?.current?.setValues({
@@ -598,7 +598,7 @@ export default function index(props: Partial<PContextProps>) {
 		if (!consultDetail?.deliveryReply) return ''
 		return consultDetail?.sourceType == 1 ? (
 			<>
-				<TitleBar label="答复内容"></TitleBar>
+				<TitleBar label="产品选型信息"></TitleBar>
 				<FormDetail
 					columns={[
 						...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY),
@@ -735,7 +735,7 @@ export default function index(props: Partial<PContextProps>) {
 										v => v.edit && v?.name != 'deliveryCycle'
 									) > -1 ? (
 									<>
-										<TitleBar label="答复内容"></TitleBar>
+										<TitleBar label="产品选型信息"></TitleBar>
 										<FormRender
 											ref={consultForm}
 											schema={consultFormConfig(
