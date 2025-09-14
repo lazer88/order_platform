@@ -147,3 +147,9 @@ export const checkShelfReady = (data: object) => post(`${COMMODITY_API}/commodit
 
 // 新建价格单
 export const rebatePricecreate = (data: object) => post(`${COMMODITY_API}/commodityPrice/create`, { data })
+
+// 价格表调整记录-适用于返利价
+export const listForRebatePrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForRebatePrice`, { params })
+
+// 价格单调整单详情-适用于返利价
+export const getPriceAdjustDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustDetailForRebatePrice/${adjustId}`)

@@ -7,10 +7,11 @@ import {
 	adjustPrice,
 	editAdjustPrice,
 	getBasicAdjustDetail,
-	getDelCustomer
+	getDelCustomer,
+	getPriceAdjustDetailForRebatePrice
 } from '@/api/finance/price-list'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { PRICE_TYPE_ENUM } from '../../../config'
+import { PRICE_TYPE_ENUM, STATUS_COLOR } from '../../../config'
 import CommodityFailModal from '../../../components/commodity-fail-modal'
 import OperateModal from '../../../components/operate-modal'
 import { ModalTypeEnum } from '../../../modal-type.enum'
@@ -26,7 +27,7 @@ interface Props {
 	onClose: Function
 	id: number
 	dict: Record<string, any>
-	updateData: Function
+	updateData?: Function
 	priceAdjustId?: number
 	businessClassification: number
 }
@@ -69,54 +70,7 @@ const AdjustPrice = (props: Props) => {
 	})
 	//  提交
 	const onOk = () => {
-		// rebateNum/rebateUnitPrice
-		const commodityAdjustData = form.getFieldValue('commodityAdjust') ?? []
-		// const customerScope = form.getFieldValue('customerScope') ?? []
-		// const existAddCommodity = commodityAdjustData?.some((i: IBasicAdjustTableItem) => i.type === 10)
-
-		// const customerAdjustList = customerScope.map((i: ICustomerData) => {
-		// 	const { channelOutletsId, channelOutletsName, priceConfigList, id } = i
-		// 	const priceVisibilityStatus = priceConfigList?.every(j => j.isPriceVisible === 1) ? 1 : 2
-		// 	const directOrderStatus = priceConfigList?.every(j => j.directOrder === 1) ? 1 : 2
-		// 	const coefficientStatus = priceConfigList?.every(j => Number(j.coefficient) === 1) ? 1 : 2
-		// 	const handlePriceConfigList = priceConfigList?.map((j: ISetPriceData) => {
-		// 		const {
-		// 			category,
-		// 			code,
-		// 			model,
-		// 			categoryId,
-		// 			coefficient,
-		// 			commodityId,
-		// 			isPriceVisible,
-		// 			productionCode,
-		// 			productionCodeId,
-		// 			directOrder
-		// 		} = j
-		// 		return {
-		// 			category,
-		// 			code,
-		// 			model,
-		// 			categoryId,
-		// 			coefficient,
-		// 			commodityId,
-		// 			directOrder,
-		// 			isPriceVisible,
-		// 			productionCode,
-		// 			productionCodeId
-		// 		}
-		// 	})
-		// 	return {
-		// 		channelOutletsId,
-		// 		channelOutletsName,
-		// 		priceVisibilityStatus,
-		// 		directOrderStatus,
-		// 		coefficientStatus,
-		// 		id,
-		// 		priceConfigAdjustList: handlePriceConfigList
-		// 	}
-		// })
 		form.validateFields().then(async ({ endTime, commodityAdjust }) => {
-			console.log("** ~~ commodityAdjust:", commodityAdjust)
 			const detailDTOList =
 				commodityAdjust?.map((i: IBasicAdjustTableItem) => {
 					const { relationId, type, commodityId, productionCodeId, productionCode, model, code, rebateUnitPrice, rebateNum } = i ?? {}
@@ -150,19 +104,16 @@ const AdjustPrice = (props: Props) => {
 			const params = {
 				detailDTOList,
 				priceId: id,
+				priceAdjustId: priceAdjustId,
 				type: PRICE_TYPE_ENUM.REDATE,
-				// ...(existAddCommodity ? { customerAdjustList } : {}),
-				// ...(priceAdjustId ? { priceAdjustId } : {})
 			}
-			// console.log(params)
-			// return
 			setLoading(true)
 			try {
 				const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
 				const { data } = result
 				if (data.result) {
 					message.success('调整成功')
-					updateData()
+					updateData?.()
 					closeDrawer()
 				} else {
 					const applicationScopeFailList = data?.applicationScopeFailList?.map((i: any, index: number) => {
@@ -209,7 +160,6 @@ const AdjustPrice = (props: Props) => {
 		if (openDrawer) {
 			getInfoDetails()
 			setAdjustEndTime(false)
-			// getPriceListExistCommodity()
 			if (priceAdjustId) {
 				getAdjustDetails(priceAdjustId)
 			}
@@ -219,7 +169,7 @@ const AdjustPrice = (props: Props) => {
 	//  获取调整单详情
 	const getAdjustDetails = (priceAdjustId: number) => {
 		setLoading(true)
-		getBasicAdjustDetail(priceAdjustId)
+		getPriceAdjustDetailForRebatePrice(priceAdjustId)
 			.then(({ data }) => {
 				const commodityData: any = []
 				data.detailVOList.forEach((j: any) => {
@@ -332,7 +282,7 @@ const AdjustPrice = (props: Props) => {
 							</Col>
 							<Col span={24} className={styles.col}>
 								<span className={styles.label}>状态:</span>
-								<span>{dict.commodity_price_status[redateInfo.status]}</span>
+								<span style={{color: STATUS_COLOR[redateInfo.status]}}>{dict.commodity_price_status[redateInfo.status]}</span>
 							</Col>
 							<Col span={8} className={styles.col}>
 								<span className={styles.label}>开始时间:</span>

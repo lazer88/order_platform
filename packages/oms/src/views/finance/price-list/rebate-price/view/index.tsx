@@ -13,11 +13,11 @@ import { getPriceDetails } from '@/api/finance/price-list'
 import Template from '@/components/template'
 
 const Index = () => {
+	const navigate = useNavigate()
+	const { state } = useLocation()
 	const [data, setData] = useState<any>({})
 	const [activePane, setActivePane] = useState('1')
-	const { state } = useLocation()
 
-	const navigate = useNavigate()
 
 	const basicInfoConfig: { label: string; value: string; render: (val?: any) => void }[] = [
 		{ label: '负责人', value: 'responsiblePersonName', render: (val: string) => <>{showStringByLength(val, 5)}</> },
@@ -48,7 +48,7 @@ const Index = () => {
 		{
 			key: '1',
 			label: '商品价格',
-			children: <CommodityPrice specifiedTypeConfig={data.specifiedTypeConfig} dict={dict} />
+			children: <CommodityPrice numConfig={data.numConfig} dict={dict} />
 		},
 		{
 			key: '2',
@@ -71,7 +71,7 @@ const Index = () => {
 	const getDetails = () => {
 		getPriceDetails({
 			priceId: state?.id,
-			type: 3
+			type: 4
 		}).then(({ data }) => {
 			setData(data)
 		})
@@ -107,7 +107,7 @@ const Index = () => {
 				</Template>
 			</div>
 			<div className={modules.info}>
-				{basicInfoConfig.map((i: { label: string; value: string; render: (val: any) => void }, index) => {
+				{basicInfoConfig?.map((i: { label: string; value: string; render: (val: any) => void }, index) => {
 					return (
 						<div
 							className={

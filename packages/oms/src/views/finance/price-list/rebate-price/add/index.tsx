@@ -113,7 +113,6 @@ const Index = () => {
 					onClick={() => {
 						setCustomTable(customTable.filter(i => record.id !== i.id))
 						setCustomTableRowKey(customTableRowKey.filter(i => record.id !== i))
-						// console.log(record, customTableRowKey);
 					}}
 				>
 					删除
@@ -162,7 +161,6 @@ const Index = () => {
 	// 商品查询
 	const getSelectedData = (param?: { categoryIdList: number[][]; code: string; model: string }) => {
 		let filterData = [...commodityTable?.data]
-		// console.log('***** ~ param:', param)
 		if (param?.categoryIdList && param?.categoryIdList?.length > 0) {
 			const filterIds = param?.categoryIdList.map(i => {
 				return i[i.length - 1]
@@ -968,7 +966,6 @@ const Index = () => {
 								pageSizeOptions: [10, 20, 30, 50, 100],
 								onChange: (page, size) => {
 									setCustomPagination({ page, size })
-									// console.log(page, size);
 								}
 							}}
 						/>

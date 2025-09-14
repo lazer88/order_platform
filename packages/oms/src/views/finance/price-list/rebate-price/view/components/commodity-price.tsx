@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 
 interface Props {
-	specifiedTypeConfig: number
+	numConfig: number
 	dict: Record<string, any>
 }
 
@@ -28,13 +28,13 @@ interface ITableItems {
 	unit: string
 	price: number
 	specifiedPoint: number
-	specifiedUnitPrice: number
+	numConfig: number
 }
 
 const defaultPage = { size: 10, page: 1 }
 
 const CommodityPrice = (props: Props) => {
-	const { dict, specifiedTypeConfig } = props
+	const { dict, numConfig } = props
 	const [cateOptions, setCateOptions] = useState([])
 	const [pagination, setPagination] = useState(defaultPage)
 	const formRef = useRef<any>(null)
@@ -79,6 +79,7 @@ const CommodityPrice = (props: Props) => {
 	const columns: ColumnsType<ITableItems> = [
 		{
 			title: '序号',
+			width: 60,
 			render: (text: string, record: ITableItems, index: number) => <>{index + 1}</>
 		},
 		{
@@ -99,34 +100,16 @@ const CommodityPrice = (props: Props) => {
 			render: (text: string) => (text === null ? '--' : text)
 		},
 		{
-			title: '单位',
-			dataIndex: 'unit'
-		},
-		{
-			title: '基准价(元)',
-			dataIndex: 'price',
+			title: '返利单价(元)',
+			dataIndex: 'rebateUnitPrice',
 			render: (text: number) => <>{text ? toPrice(text) : '--'}</>
 		},
 		{
-			title: (
-				<div style={{ display: 'flex', justifyContent: 'center' }}>
-					<span>{specifiedTypeConfig === 1 ? '指定点位' : '点位'}</span>
-					<span>(基于基准价)</span>
-				</div>
-			),
-			align: 'center',
-			dataIndex: 'specifiedPoint',
-			render: (text: number, record: ITableItems) => {
-				return <>{!record.price && specifiedTypeConfig === 2 ? '--' : Number(text)?.toFixed(2) + '%'}</>
+			title: '返利数量',
+			dataIndex: 'rebateNum',
+			render: (value: string) => {
+				return numConfig === 1 ? '不限制' : value
 			}
-		},
-		{
-			title: <span>{specifiedTypeConfig === 1 ? '单价(元)' : '指定单价(元)'}</span>,
-			dataIndex: 'specifiedUnitPrice',
-			align: 'right',
-			render: (text: number, record: ITableItems) => (
-				<>{!record.price && specifiedTypeConfig === 1 ? '--' : toPrice(text)}</>
-			)
 		}
 	]
 
@@ -150,7 +133,7 @@ const CommodityPrice = (props: Props) => {
 			...values,
 			categoryIdList: ids,
 			priceId: state?.id,
-			type: 3
+			type: 4
 		}
 		getRelationList(params).then((res: any) => {
 			setTableData({ data: res.data.records, total: res.data.total })
@@ -182,13 +165,6 @@ const CommodityPrice = (props: Props) => {
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm schema={schema} submit={(e: IHeaderState) => submit(e)} reset={reset} colon={false} />
 			)}
-			<div>
-				<Descriptions>
-					<Descriptions.Item label="指定类型">
-						{dict.commodity_price_specified_type_config[specifiedTypeConfig]}
-					</Descriptions.Item>
-				</Descriptions>
-			</div>
 			<Table
 				dataSource={tableData.data}
 				columns={columns}

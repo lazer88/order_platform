@@ -225,14 +225,12 @@ export default (props: props) => {
 								}
 							}
 						})
-						console.log(processData)
 						if (
 							!commodityTable.data.length ||
 							(commodityTable.data.length &&
 								formRef.current?.getValueByPath('productLineValue') == productType)
 						) {
 							setProductType(formRef.current?.getValueByPath('productLineValue'))
-							console.log('***** ~ allList:', processData)
 							setCommodityTable({
 								data: commodityTable.data.concat(processData),
 								total: commodityTable.data.concat(processData)?.length
@@ -559,7 +557,6 @@ export default (props: props) => {
 		if (!commodityVisible) {
 			rowSelection.onChange([], [])
 		} else {
-			console.log(user)
 			productType && formRef.current?.setValues({ productLineValue: productType.toString() })
 			if (user.currentOrgId == user.rootOrgId) {
 				// 当前用户所属组织为顶级组织
