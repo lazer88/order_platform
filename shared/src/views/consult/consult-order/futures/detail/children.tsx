@@ -523,7 +523,9 @@ export default function index(props: Partial<PContextProps>) {
 							src: v.fileUrl
 						}))
 						: null,
-					description: deliveryReply?.description
+					description: deliveryReply?.description,
+					satisfyReceiveCondition: technicalReply?.satisfyReceiveCondition,
+					dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription
 				}) //答复信息
 
 				replyForm?.current?.setValues({
@@ -735,7 +737,7 @@ export default function index(props: Partial<PContextProps>) {
 										v => v.edit && v?.name != 'deliveryCycle'
 									) > -1 ? (
 									<>
-										<TitleBar label="产品选型信息"></TitleBar>
+										<TitleBar label="产品选型信息11"></TitleBar>
 										<FormRender
 											ref={consultForm}
 											schema={consultFormConfig(
