@@ -28,8 +28,8 @@ const FormDetail = ({
 			<Row className="form-content">
 				{datas &&
 					columns
-						.filter(e => (e.render ? e.render(datas?.[e.value], datas) : datas?.[e.value]) && !e.hidden)
-						.map(({ label, value, span, render, click, highlight }, index) => {
+						?.filter(e => (e.render ? e.render(datas?.[e.value], datas) : datas?.[e.value]) && !e.hidden)
+						?.map(({ label, value, span, render, click, highlight }, index) => {
 							return (
 								<Col className="form-item" xl={span || 12} xxl={span || 8} key={index} style={{ backgroundColor: highlight ? '#fdebeb' : '' }}>
 									<span className="item-label" style={labelStyle}>
