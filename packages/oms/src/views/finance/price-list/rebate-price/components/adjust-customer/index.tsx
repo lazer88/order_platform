@@ -291,24 +291,24 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 						...([7, 12].includes(type) ? { relationId: id } : { relationId: null }), //  修改,删除客户要传relationId
 						type: type,
 						businessId: channelOutletsId,
-						customerAdjustDTO: [6, 12].includes(type)
-							? {
-								//  新增，修改客户
-								channelOutletsId: channelOutletsId,
-								channelOutletsName: name,
-								priceVisibilityStatus,
-								directOrderStatus,
-								coefficientStatus,
-								...(type === 12 ? { id } : { id: null }), //  修改客户要传id（应用范围id）
-								priceConfigAdjustList: handlePriceConfigList
-							}
-							: {
-								//  删除客户
-								id: null,
-								channelOutletsId: channelOutletsId,
-								channelOutletsName: name,
-								priceConfigAdjustList: null
-							}
+						// customerAdjustDTO: [6, 12].includes(type)
+						// 	? {
+						// 		//  新增，修改客户
+						// 		channelOutletsId: channelOutletsId,
+						// 		channelOutletsName: name,
+						// 		priceVisibilityStatus,
+						// 		directOrderStatus,
+						// 		coefficientStatus,
+						// 		...(type === 12 ? { id } : { id: null }), //  修改客户要传id（应用范围id）
+						// 		priceConfigAdjustList: handlePriceConfigList
+						// 	}
+						// 	: {
+						// 		//  删除客户
+						// 		id: null,
+						// 		channelOutletsId: channelOutletsId,
+						// 		channelOutletsName: name,
+						// 		priceConfigAdjustList: null
+						// 	}
 					}
 				}) ?? []
 			const params = {
