@@ -141,6 +141,13 @@ export default function index({ drawerConfig, setDrawerConfig, state, dict }: Ip
 								</div>
 								<em></em>
 								<div className={modules['boaseData-cont-item']}>
+									<span>申请人联系电话</span>
+									<i>
+										{consultDetail.applicationPersonPhone}
+									</i>
+								</div>
+								<em></em>
+								<div className={modules['boaseData-cont-item']}>
 									<span>申请时间</span>
 									<i>
 										{consultDetail?.applicationTime
