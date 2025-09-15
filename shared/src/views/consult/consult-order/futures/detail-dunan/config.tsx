@@ -440,7 +440,7 @@ const productColumns = (
 				)
 			}
 		},
-		...(showType == 'approval' ? [{
+		...(showType == 'approval' && checkEditPermission.importDeviceDetailButton.edit ? [{
 			title: '操作',
 			width: 100,
 			render: (value: any, record: any, index: number) => {

@@ -685,6 +685,7 @@ export default function children(props: Partial<PContextProps>) {
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
 											dataSource={consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList ?? []}
 											pagination={false}
+											scroll={{ x: 1500 }}
 										></Table>
 									</Form>
 								</div>
