@@ -212,12 +212,12 @@ export default function index(props: props) {
 		...([4].includes(detail?.orderType)
 			? []
 			: [
-					{
-						title: '是否定制',
-						dataIndex: 'isCustomize',
-						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
-					}
-			  ]),
+				{
+					title: '是否定制',
+					dataIndex: 'isCustomize',
+					render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
+				}
+			]),
 		{
 			title: '下单数量',
 			align: 'right',
@@ -259,8 +259,8 @@ export default function index(props: props) {
 							{record?.noNeedToPayed && !(detail?.orderType == 4)
 								? '--'
 								: text
-								? toPrice(+text)
-								: '￥--.--'}
+									? toPrice(+text)
+									: '￥--.--'}
 						</span>
 					</div>
 				)
@@ -305,12 +305,12 @@ export default function index(props: props) {
 		},
 		...(detail?.orderType == 2
 			? [
-					{
-						title: '特殊咨询单号',
-						dataIndex: 'specialInquiryNumber',
-						render: (text: number) => <>{text || '-'}</>
-					}
-			  ]
+				{
+					title: '特殊咨询单号',
+					dataIndex: 'specialInquiryNumber',
+					render: (text: number) => <>{text || '-'}</>
+				}
+			]
 			: []),
 		{
 			title: '备注',

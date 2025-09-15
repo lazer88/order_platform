@@ -53,8 +53,8 @@ export const handleOrderData = async (
 	let commodityIds: number[] = []
 	tabData?.map(v => {
 		// v.linkInfo.payRatio = '0.5'
-		// v.linkInfo.isNeedPayForOrder = false
-		// v.linkInfo.isDeliveryOnOrder = true
+		v.linkInfo.isNeedPayForOrder = true //调试使用
+		// v.linkInfo.isDeliveryOnOrder = true //调试使用
 		v.commodityList?.map((item, index) => {
 			// item.commodityPrice = 450.33
 			item?.commodityId && commodityIds.push(item?.commodityId)
