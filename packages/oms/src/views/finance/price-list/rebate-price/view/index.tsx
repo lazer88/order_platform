@@ -7,11 +7,11 @@ import { useEffect, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import CommodityPrice from './components/commodity-price'
-import AdjustRecord from './components/adjust-record'
 import CustomerScope from './components/customer-scope'
 import { getPriceDetails } from '@/api/finance/price-list'
 import Template from '@/components/template'
 import UseSituation from './components/use-situation'
+import AdjustRecord from './components/adjust-record/adjust-record'
 
 const Index = () => {
 	const navigate = useNavigate()
@@ -54,7 +54,15 @@ const Index = () => {
 			key: '2',
 			label: '调整记录',
 			disabled: ![67, 68, 69, 70, 33, 39].includes(data.status),
-			children: <AdjustRecord dict={dict} priceStatus={data.status} id={state?.id} />
+			children: (
+				<AdjustRecord
+					id={state?.id}
+					dict={dict}
+					priceStatus={data.status}
+					businessClassification={data.businessClassification}
+					productLineValue={data?.productLineValue}
+				/>
+			)
 		},
 		{
 			key: '3',
