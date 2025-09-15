@@ -22,7 +22,8 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import { PRODUCTION_CODE_STATUS } from '@/views/home/components/search-list/config'
 import { LinkPrecise } from '@/router'
 export interface DataType {
-	price: string
+    price: string
+    priceId?: number //返利商品
 	deliveryPeriod: number
 	unit: string
 	commodityId: number
@@ -86,12 +87,13 @@ export default ({ item }: { item: DataType }) => {
 	const [state, setState] = useState<any>({ num: 1 })
 	const dispatch = useDispatch()
 	const [showModal, modal] = useBoolean()
-	const addCart = useMemoizedFn(() => {
+    const addCart = useMemoizedFn(() => {
 		const data = {
-			commodityId: item.commodityId,
-			num: state.num,
+            commodityId: item.commodityId,
+            commodityPriceId: item.priceId || specData?.priceId,
+            num: state.num,
 			commodityCustomType: '1',
-			commodityPriceType: 1,
+			commodityPriceType: item.priceId || specData?.priceId? 4: 1,
             productionCodeId: specData?.productionCodeId
 		}
 		addCartBesidesCart(data).then((res: any) => {
@@ -108,7 +110,8 @@ export default ({ item }: { item: DataType }) => {
 	const [specData, setSpecData] = useState<{
 		price?: string
 		isAddedGroup?: boolean
-		productionCodeId?: number
+        productionCodeId?: number
+        priceId?: number
 	}>()
 
 	const hasDimension = useMemo(() => {
@@ -207,7 +210,9 @@ export default ({ item }: { item: DataType }) => {
 						disabled={item.isMonthPlanModel}
 						type="icon"
 						data={{
-							commodityId: item.commodityId,
+                            commodityId: item.commodityId,
+                            priceId: item.priceId || specData?.priceId,
+                            priceType: item.priceId || specData?.priceId? 4: undefined,
 							saleType: changeToSaleType(item.businessClassification, item.attribute),
 							model: item.commodityModel,
 							code: item.commodityCode,

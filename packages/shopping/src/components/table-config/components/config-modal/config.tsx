@@ -47,7 +47,7 @@ const columns: ColumnsType<Partial<TableConfigColumns>> = [
 		render: (value, record, index) => {
 			return (
 				<Form.Item name={[index, 'show']} valuePropName="checked">
-					<Switch checkedChildren="显示" unCheckedChildren="隐藏" />
+					<Switch disabled={record.required} checkedChildren="显示" unCheckedChildren="隐藏" />
 				</Form.Item>
 			)
 		}

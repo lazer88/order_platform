@@ -20,7 +20,7 @@ type IState = {
 	commodityCodeFuzzy?: string
 	commodityModelFuzzy?: string
 }
-const SearchList = ({ params }: { params: object | null }) => {
+const SearchList = ({ params, type = 1 }: { params: object | null;type?: number }) => {
 	const formRef = useRef<FormInstance>(null)
 	const [loading, setLoading] = useState(false)
 	const [state, setState, resetState] = useResetState<IState>({
@@ -33,7 +33,7 @@ const SearchList = ({ params }: { params: object | null }) => {
 	const onSearch = useMemoizedFn(async () => {
 		try {
 			setLoading(true)
-			const res = await getCommodityList({ ...(params ?? {}), ...state, type: 1 })
+			const res = await getCommodityList({ ...(params ?? {}), ...state, type })
 			setList({
 				total: res.data.total,
 				data: res.data.records
@@ -138,7 +138,8 @@ const SearchList = ({ params }: { params: object | null }) => {
 													attribute: o.attribute,
 													stockDisplay: o.stockDisplay,
                                                     businessClassification: o.businessClassification
-												},
+                                                },
+                                                priceId: o.priceId,
 												applicationDimension: o.applicationDimension,
 												specificationList: o.specificationList
 											})) as any

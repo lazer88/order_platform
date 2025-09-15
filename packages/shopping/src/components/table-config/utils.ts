@@ -23,7 +23,14 @@ const getTableConfigColumnsDefault = <RecordType = AnyObject>(
 ): Partial<TableConfigColumns<RecordType>>[] => {
 	return columns
 		.map((col, index) => {
-			const { title, width: _width, fixed: _fixed, align = 'left', children } = col as ColumnGroupType<RecordType>
+			const {
+				title,
+				width: _width,
+				fixed: _fixed,
+				align = 'left',
+				required,
+				children
+			} = col as ColumnGroupType<RecordType> & { required?: boolean }
 			const column = getColumn(columns, col, index)
 			const code = getColumnKey(column)
 			const width = typeof _width === 'number' ? _width : void 0
@@ -36,6 +43,7 @@ const getTableConfigColumnsDefault = <RecordType = AnyObject>(
 				fixed,
 				align,
 				show: true,
+				required,
 				sort: index + 1,
 				items: getTableConfigColumnsDefault(children)
 			}
@@ -65,7 +73,14 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 		const columnKey = getColumnKey(getColumn(originalColumns, col, index))
 		const savedConfig = configMap.get(columnKey)
 
-		const { title, width: _width, fixed: _fixed, align = 'left', children } = col as ColumnGroupType<RecordType>
+		const {
+			title,
+			width: _width,
+			fixed: _fixed,
+			align = 'left',
+			required,
+			children
+		} = col as ColumnGroupType<RecordType> & { required?: boolean }
 		const width = typeof _width === 'number' ? _width : undefined
 
 		if (savedConfig) {
@@ -73,6 +88,7 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 				...savedConfig,
 				title: getTextContent(title),
 				code: columnKey,
+				required,
 				originalWidth: width,
 				items: getTableConfigColumnsMerge(children, savedConfig.items)
 			})
@@ -85,6 +101,7 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 				fixed: _fixed === true ? 'left' : typeof _fixed === 'string' ? _fixed : undefined,
 				align,
 				show: true,
+				required,
 				items: getTableConfigColumnsDefault(children)
 			})
 		}
@@ -159,9 +176,10 @@ const getTableConfigColumns = (
 				width: _width,
 				fixed: _fixed,
 				align: _align = 'left',
+				required,
 				children,
 				...rest
-			} = item as ColumnGroupType<any>
+			} = item as ColumnGroupType<any> & { required?: boolean }
 			const {
 				width = typeof _width === 'number' ? _width : void 0,
 				fixed,
@@ -190,6 +208,7 @@ const getTableConfigColumns = (
 					width,
 					fixed,
 					show,
+					required,
 					align,
 					sort,
 					key,

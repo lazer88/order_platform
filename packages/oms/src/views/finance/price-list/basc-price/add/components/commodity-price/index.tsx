@@ -365,6 +365,8 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 					selectedProductLine={state?.id ? productLine : selectedProdect}
 					businessClassification={businessClassification}
 					productLineDisabled={state?.id}
+					type={PRICE_TYPE_ENUM.BASIC}
+
 				/>
 			</>
 		)

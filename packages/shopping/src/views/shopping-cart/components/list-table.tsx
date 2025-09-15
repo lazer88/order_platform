@@ -55,6 +55,7 @@ export interface DataType {
 	priceType: number
 	hasStandardPrice: boolean // 是否有基准价
 	hasSpecifiedPrice: boolean // 是否有指定价
+    hasRebatePrice: boolean // 是否有返点价
 	productionCode?: string
 	productionCodeId?: number
 	displayName?: string
@@ -206,7 +207,7 @@ export default ({
 			if (
 				record.commodityCustomType !== 2 &&
 				record.onSale &&
-				(record.hasStandardPrice || record.hasSpecifiedPrice) &&
+				(record.hasStandardPrice || record.hasSpecifiedPrice || record.hasRebatePrice) &&
 				(specifiedMap[`${record.commodityId}-${record.productionCodeId}`] || !priceType) &&
 				!priceType
 			) {
@@ -316,7 +317,7 @@ export default ({
 			(i: any) =>
 				i.price === '暂无价格' ||
 				isNull(i.price) ||
-				(!i.hasStandardPrice && !i.hasSpecifiedPrice) ||
+				(!i.hasStandardPrice && !i.hasSpecifiedPrice && !i.hasRebatePrice) ||
 				i.commodityCustomType === 2
 		)
 		const conditionTwo = formArr.findIndex((i: any) => {
@@ -634,6 +635,11 @@ export default ({
 											noStyle
 											name={[record.commodityKey, 'hasSpecifiedPrice']}
 											initialValue={record.hasSpecifiedPrice}
+										/>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'hasRebatePrice']}
+											initialValue={record.hasRebatePrice}
 										/>
 										<Form.Item
 											noStyle

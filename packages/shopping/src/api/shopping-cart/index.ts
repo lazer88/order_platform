@@ -44,7 +44,6 @@ export const updatePrice = (data: {
 	commodityPriceType: number
 }) => put(`${COMMODITY_API}/shoppingCart/updatePrice`, { data })
 
-
 // 更新商品规格
 export const updateShoppingCarCommoditySpec = (data: any) =>
 	put(`${COMMODITY_API}/shoppingCart/commodity/updateSpecification`, {
@@ -52,9 +51,13 @@ export const updateShoppingCarCommoditySpec = (data: any) =>
 	})
 
 // 商品生效中指定价
-export const getSpecifiedPriceV2 = (data: { commodityId: number, productionCodeId?: number }) =>
+export const getSpecifiedPriceV2 = (data: { commodityId: number; productionCodeId?: number }) =>
 	post(`${COMMODITY_API}/common/singleCommoditySpecifiedPrices`, { data })
 
 // 商品生效中基准价
-export const getStandardPriceV2 = (data: { commodityId: number, productionCodeId?: number }) =>
+export const getStandardPriceV2 = (data: { commodityId: number; productionCodeId?: number }) =>
 	post(`${COMMODITY_API}/common/getInEffectStandardPrice`, { data })
+
+// 商品生效中返利价(单个商品)
+export const getRebatePrice = (data: { commodityId: number; productionCodeId?: number }) =>
+	post(`${COMMODITY_API}/common/singleCommodityRebatePrices`, { data })
