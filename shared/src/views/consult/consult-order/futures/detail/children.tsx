@@ -38,6 +38,7 @@ import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsult
 import dayjs from '@shared/deps/dayjs'
 import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
 import pricingRepliesDom from './pricingReplies'
+import { TaskInfo } from '../../../components/approval/interface'
 interface Item {
 	id: number
 	commodityModel?: string
@@ -107,7 +108,7 @@ export default function index(props: Partial<PContextProps>) {
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
-					getConsultDetail()
+					getConsultDetail(res)
 					if (state.showType != 'see') {
 						queryTaskFormFieldPermission({
 							processInstanceId: state?.processInstanceId,
@@ -465,14 +466,16 @@ export default function index(props: Partial<PContextProps>) {
 		})
 	})
 	/* 获取咨询单详情 */
-	const getConsultDetail = useMemoizedFn(async () => {
+	const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
+		console.log('processParams', processParams);
+
 		try {
 			setSpinning.on()
 			let res: any
 			if (showType == 'see') {
 				res = await viewConsultDetail({ consultId: state?.id })
 			} else {
-				res = await getConsultDetailById({ consultId: state?.id })
+				res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
 			}
 			// res.data.templateType=1
 			setConsultDetail({
