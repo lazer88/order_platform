@@ -641,7 +641,7 @@ export type TcommodityKeyList = {
 }[]
 export const batchItem = (
 	batchBasePrice: (selectedRowKeys: React.Key[]) => void,
-	batchAppointPrice: (selectedRowKeys: React.Key[]) => void,
+	batchAppointPrice: (selectedRowKeys: React.Key[], isRelation?: boolean) => void,
 	batchFinancePrice: (selectedRowKeys: React.Key[], isNotErLei: boolean) => void,
 	selectedRowKeys: React.Key[],
 	commodityKeyList: TcommodityKeyList,
@@ -670,7 +670,15 @@ export const batchItem = (
 				batchFinancePrice(selectedRowKeys, true)
 			},
 			key: '3'
-		}
+		},
+		...(state?.orderType == 4 ? [] : [{
+			label: '使用返利价',
+			onClick: () => {
+				console.log('使用价格申请单')
+				batchAppointPrice(selectedRowKeys, true)
+			},
+			key: '4'
+		}])
 	]
 	return hidden ? items?.filter(v => v?.key == '3') : items
 }
