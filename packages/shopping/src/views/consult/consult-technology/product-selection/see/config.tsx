@@ -32,7 +32,8 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) =>{
             styles={{
                 label: {
                     justifyContent: 'right',
-                    width: 130
+                    width: 130,
+					fontWeight: 'bold'
                 }
             }}
             label={label}

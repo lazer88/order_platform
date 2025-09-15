@@ -32,7 +32,7 @@ import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import useCategoryOptions from './order-delivery/hooks'
 import { getBtnJurisdiction } from '@/utils/common'
-import { IConsultFobListItem } from '@/interface/consult-order'
+import { IConsultFobListItem, MyDrawerProps } from '@/interface/consult-order'
 import AuthWrapper from '@/components/auth-wrapper'
 import Template from '@/components/template'
 import { cx } from '@shared/deps'
@@ -40,6 +40,7 @@ import { omit } from '@shared/deps/lodash'
 import { checkOrderSubmit } from './order-delivery/util'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import OrderConsultApprovalDrawer from './order-delivery/components/approval-drawer'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 
 const dict = await getDictDetails(
 	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode`,
@@ -98,6 +99,15 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			defaultValue: {}
 		}
 	)
+
+	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 2, // 1是查看，接单 2是审批 34是盾安的查看和审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1200
+	})
 
 	const [applyCode, setApplyCode] = useSetState<Record<string, number | undefined>>(applyLocalCode ?? {})
 
@@ -331,10 +341,26 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	})
 
 	const handleApprove = useMemoizedFn((record: IConsultFobListItem) => {
-		setCheckState({
-			data: record
-		})
-		setApprovalOpen(true)
+		// 走内部审批
+		if (record.innerProcessInstanceId) {
+			setCheckState({
+				data: record
+			})
+			setApprovalOpen(true)
+		} else { // 走总部审批
+			setDrawerConfig({
+				open: true,
+				type: 2,
+				state: {
+					id: record.id,
+					processInstanceId: record?.processInstanceId,
+					showType: 'approval',
+					consultType: record?.consultType
+				},
+				statusActionList: record?.statusActionList,
+				footer: void 0
+			})
+		}
 	})
 
 	const actionMap = useMemo(() => {
@@ -635,6 +661,13 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				businessKey={`${checkState.data?.id}`}
 				onUpdated={() => tableRef.current?.tableInit()}
 			/>
+			<Approval
+				drawerConfig={drawerConfig}
+				setDrawerConfig={setDrawerConfig}
+				state={{ ...drawerConfig?.state }}
+				getPageList={() => tableRef.current?.tableInit()}
+				showTablePrice={true}
+			></Approval>
 		</>
 	)
 }

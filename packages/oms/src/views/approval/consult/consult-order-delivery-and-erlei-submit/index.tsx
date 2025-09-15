@@ -2,11 +2,13 @@ import React, { useEffect, useImperativeHandle } from '@shared/deps/react'
 import { DFCP } from '../../components/drawer-map/interface'
 import { useMemoizedFn, useMount, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
-import ConsultDetail from '@/views/consult/consult-order/futures/detail'
+// import ConsultDetail from '@/views/consult/consult-order/futures/detail'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
-import Detail from '@/views/consult/consult-order/futures/detail'
-import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
-import Approval from '@/views/consult/consult-order/futures/approval'
+// import Detail from '@/views/consult/consult-order/futures/detail'
+// import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
+
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { HTML } from '@antv/x6/lib/shape'
 
 // interface myColumns extends DFCP {

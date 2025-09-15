@@ -354,6 +354,7 @@ export default (props: props) => {
 			></HeadForm>
 			{['add', 'edit', 'import'].includes(state?.type) ? (
 				<>
+					<div style={{ width: '100%', paddingTop: '16px', borderTop: '1px solid #f0f0f0' }}></div>
 					<div style={{ display: 'flex' }}>
 						{['add', 'import'].includes(state?.type) ||
 							(state?.type === 'edit' && !(detail?.nature === 1 && detail?.naturePriceApplicationId > 0)) ? (

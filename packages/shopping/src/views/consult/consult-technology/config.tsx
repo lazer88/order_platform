@@ -77,13 +77,13 @@ const participationModeOption = [
 ]
 
 export const properties: Record<string, Schema> = {
-    code: {
+    codeAllLike: {
         title: '咨询单号',
         placeholder: '请输入单号',
         type: 'string',
         max: 15
     },
-    projectCode: {
+    projectCodeLike: {
         title: '项目编号',
         placeholder: '请输入项目编号',
         type: 'string',
@@ -166,13 +166,13 @@ const searchSchema = (categoryData: any): Schema => {
         labelWidth: 100,
         displayType: 'row',
         properties: {
-            code: {
+            codeAllLike: {
                 title: '咨询单号',
                 placeholder: '请输入单号',
                 type: 'string',
                 max: 15
             },
-            projectCode: {
+            projectCodeLike: {
                 title: '项目编号',
                 placeholder: '请输入项目编号',
                 type: 'string',
@@ -312,7 +312,8 @@ const Operations: React.FC<OperationsProps> = props => {
                     open: true,
                     businessKey: record?.id,
                     // processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
-                    processInstanceId: record?.innerProcessInstanceId,
+                    // 有审批按钮的情况下，先拿列表里的innerprocessinstanceid，有就走内部审批，没有就拿processinstanceid，走管理端审批
+                    processInstanceId: record?.innerProcessInstanceId || record?.processInstanceId,
                     innerProcessInstanceId: record?.innerProcessInstanceId,
                     todoTasks: record?.todoTasks,
                     VIEW_TEXT: '审批'
@@ -451,7 +452,7 @@ const Operations: React.FC<OperationsProps> = props => {
     const operateWidth = list.length * 66 + (list.length - 1) * 8
 
     return (
-        <div style={{ display: 'flex', gap: 8, width: operateWidth }}>
+        <div style={{ display: 'flex', gap: 16, width: operateWidth }}>
             {
                 list.map((item, index) => {
                     return (
@@ -498,6 +499,7 @@ const tabColumns = ({
             title: '操作',
             dataIndex: "oper",
             width: 340,
+            fixed: 'left',
             render: (_, record, i) => {
                 return (
                     <Operations record={record} setProjectOpen={setProjectOpen} setOtherDrawer={setOtherDrawer} onReset={onReset} setApprovalView={setApprovalView}/>

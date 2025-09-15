@@ -5,8 +5,9 @@ import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { REG_EXP } from '@/const'
-import { TModelOrlData } from '../../consult-order/futures/detail/interface'
+// import { TModelOrlData } from '../../consult-order/futures/detail/interface'
 import { SetState } from '@shared/deps/ahooks'
+import { TModelOrlData } from '@shared/src/views/consult/consult-order/futures/detail/interface'
 
 interface Props {
 	path: string | (string | number)[]
@@ -107,12 +108,10 @@ const Index = (props: Props) => {
 					if (records.length > 0) {
 						const datas = records.map((item: any) => ({
 							...item,
-							value: `${item.series ? item.series + '/' : ''}${item.commodityModel}${
-								mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-							}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`,
-							label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${
-								mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-							}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
+							value: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`,
+							label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
 						}))
 						console.log('对象属性名：：：', value)
 
@@ -186,7 +185,7 @@ const Index = (props: Props) => {
 			placeholder={'请输入'}
 			// loading={loading}
 			defaultActiveFirstOption={false}
-            suffixIcon={null}
+			suffixIcon={null}
 			filterOption={false}
 			onSearch={handleSearch}
 			onSelect={handleChange}

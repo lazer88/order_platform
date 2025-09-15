@@ -2,11 +2,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-bottom: 10px;
 
     .titleDom {
         display: flex;
         align-items: center;
-        margin-bottom: 10px;
+        padding-left: 16px;
 
         .title {
             font-size: 16px;
@@ -33,9 +34,8 @@
     padding-bottom: 16px;
 
     &-item {
-        width: 200px;
+        padding: 0 24px;
         display: flex;
-        align-items: center;
         flex-direction: column;
         position: relative;
 
@@ -49,6 +49,10 @@
             color: #333;
             font-size: 16px;
         }
+    }
+
+    &-item:first-child {
+        padding-left: 16px;
     }
 
     .line::after {

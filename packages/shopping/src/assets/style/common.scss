@@ -142,12 +142,12 @@ body {
 			}
 		}
 
-		.ant-table-thead > tr > th,
-		.ant-table-tbody > tr > td,
-		.ant-table tfoot > tr > th,
-		.ant-table tfoot > tr > td {
-			padding: 10px 16px;
-		}
+		// .ant-table-thead > tr > th,
+		// .ant-table-tbody > tr > td,
+		// .ant-table tfoot > tr > th,
+		// .ant-table tfoot > tr > td {
+		// 	padding: 10px 16px;
+		// }
 
 		.ant-table-tbody > tr > td {
 			& > .ant-table-wrapper:only-child .ant-table,

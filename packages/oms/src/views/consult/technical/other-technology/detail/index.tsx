@@ -16,14 +16,15 @@ import { getTaskListPage, listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 // import { listHandle, ListProps } from '../../product-selection/config'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
-import { buildResultTree, dict, findPaths } from '../../product-selection/config'
+// import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
+import { buildResultTree, dict, findPaths } from '@shared/src/views/consult-technology/product-selection/config'
 import { SetState } from '@shared/deps/ahooks'
 import RejectModal from '@/views/consult/technical/product-selection/compoments/reject-modal'
 import TitleBar from '@/components/title-bar'
 import { columns } from '@/views/consult/components/approval/config'
-import { PContextProps } from './config'
+// import { PContextProps } from './config'
 import Approval from '@/views/consult/components/approval'
+import { PContextProps } from '@shared/src/views/consult-technology/product-selection/interface'
 interface Iprops {
     otherDrawer: MyDrawerProps
     setOtherDrawer: SetState<MyDrawerProps>

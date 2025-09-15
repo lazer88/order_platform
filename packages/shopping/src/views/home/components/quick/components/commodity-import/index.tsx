@@ -1,10 +1,8 @@
 import React, { ChangeEvent, useContext, useEffect } from '@shared/deps/react'
-import style from './style.module.scss'
 import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
 import { cx } from '@shared/deps'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { AppointPriceParams, AppointPriceResult, Countdown, Results, State, RepeatRowKeys } from './interface'
-import Template from '@/components/template'
 import { CloseOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
 	getCommodityListEndRowKey,
@@ -18,8 +16,10 @@ import {
 import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
-import _ from '@shared/deps/lodash'
 import { ADD_INDEX } from '@/utils'
+import Template from '@/components/template'
+import style from './style.module.scss'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const quickContext = useContext(QuickContext)
@@ -36,7 +36,9 @@ const Index: React.FC = () => {
 			failCommodityList: []
 		}
 	})
-	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>('shopping-download-commodity-tamplate-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>(
+		'shopping-download-commodity-tamplate-countdown'
+	)
 
 	// 下载模版
 	const onDownload = () => {

@@ -2,6 +2,7 @@ import {
 	CONSULT_ORDER_TEMPLATE_TYPE,
 	CONSULT_SOURCE_TYPE
 } from '@/views/consult/consult-order/delivery/order-delivery/config'
+import { DrawerProps } from 'antd'
 
 export interface IConsultFobDeliveryItem {
 	categoryId: number
@@ -70,6 +71,7 @@ export interface IEditConsultOrderDeliveryDetail {
 	sourceType?: CONSULT_SOURCE_TYPE
 	deliveryReplyVO?: IOrderDeliveryReplyVO
     status: number
+    relationId?: number
 }
 
 export interface IOrderDeliveryReplyVO {
@@ -213,6 +215,7 @@ export interface IConsultOrderDeliveryDetail {
 	usageScenarios: number
 	status: number
     replyDeviceDetailsVO: IReplyDeviceDetailsVO
+    applicationPersonPhone?: string
 }
 
 // 腐蚀物质信息
@@ -329,4 +332,19 @@ export interface IReplyDeviceDetailsVO {
   replyId: number
   requestExpirationDate: string
   requestValidityPeriod: number
+}
+
+export interface MyDrawerProps extends DrawerProps {
+	type: number
+	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
+	loading?: boolean
+	statusActionList?: string[]
+}
+export type TShowType = {
+	id: number
+	processInstanceId?: string
+	showType: string
+	consultType?: number
+	status?: number
+	showApproveRecord?: boolean
 }

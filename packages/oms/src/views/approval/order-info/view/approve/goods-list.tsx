@@ -16,9 +16,12 @@ import {
 } from '@/api/order-management/order/approve'
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
-import Detail from '@/views/consult/consult-order/futures/detail'
-import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+// import Detail from '@/views/consult/consult-order/futures/detail'
+// import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
+
 import { useLocation } from 'react-router-dom'
+import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 
 const dict = await getDictInfo(
 	`commodity_attribute,commodity_price_type,finance_price_application_scene_type,order_warehouse_info,order_file_classification`,

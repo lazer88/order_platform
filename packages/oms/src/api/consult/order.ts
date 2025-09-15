@@ -100,8 +100,14 @@ export const consultOrderTemplateUrl = () => get(`${CONSULT_API}/manager/consult
 // 货期信息-上传文件
 export const uploadConsultOrderTemplateUrl = (data: object) => post(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/executeImport`, { data })
 
-// 货期信息-导入成功数据
+// 货期信息-核价物料导入成功数据
 export const getConsultOrderImportSuccessData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/getSuccessData`, { params })
 
-// 导入失败数据
+// 核价物料导入失败数据
 export const getMaterialFailData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/downloadFailRecord`, { params, responseType: 'blob' })
+
+// 货期咨询导出
+export const exportConsultFile = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/export`, { data, responseType: 'blob' })
+
+// 二类订单咨询导出
+export const exportSecondConsultFile = (data: object) => post(`${CONSULT_API}/manager/second-order-consult/export`, { data, responseType: 'blob' })

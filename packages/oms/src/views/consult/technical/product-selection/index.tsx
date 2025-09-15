@@ -11,12 +11,13 @@ import { SetState } from '@shared/deps/ahooks';
 import ReceivePeople from "./compoments/receive-people";
 import { listOrgUserTree } from "@/api/approval";
 import store from "@/store";
-import { buildResultTree, findPaths } from "./config";
+// import { buildResultTree, findPaths } from "./config";
 import { DictHandler, getBtnJurisdiction } from "@/utils";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Columns, CONSULT_TECHNICAL_PERMISSION } from "../config";
-import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
+// import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
 import RejectModal from "./compoments/reject-modal";
+import { buildResultTree, findPaths } from "@shared/src/views/consult-technology/product-selection/config";
 
 type IProps = {
     projectOpen: { open: boolean; detailId: Columns | null, type: 'check' | 'approve' | 'receive' }
