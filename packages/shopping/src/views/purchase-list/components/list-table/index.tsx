@@ -271,6 +271,7 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 						'groupId',
 						'hasStandardPrice',
 						'hasSpecifiedPrice',
+                        'hasRebatePrice',
 						'isPriceVisible',
 						'isUserCustom',
 						'model',
@@ -391,7 +392,7 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 		if (
 			record.commodityCustomType !== 2 &&
 			record.onSale &&
-			(record.hasStandardPrice || record.hasSpecifiedPrice) &&
+			(record.hasStandardPrice || record.hasSpecifiedPrice || record.hasRebatePrice) &&
 			(specifiedMap[record.commodityKey] || !priceType) &&
 			!priceType
 		) {
@@ -865,6 +866,11 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 								noStyle
 								name={[groupId, record.commodityKey, 'hasSpecifiedPrice']}
 								initialValue={record.hasSpecifiedPrice}
+							/>
+                            <Form.Item
+								noStyle
+								name={[groupId, record.commodityKey, 'hasRebatePrice']}
+								initialValue={record.hasRebatePrice}
 							/>
 							<Form.Item
 								noStyle
