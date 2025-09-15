@@ -403,6 +403,7 @@ export default function index(props: Partial<PContextProps>) {
 				if (technologyRes) {
 					obj.technicalReply = {
 						...technologyRes,
+						...obj.technicalReply,
 						consultOrderDeliveryId: state?.id,
 						id: consultDetail?.technicalReply?.id
 					}
