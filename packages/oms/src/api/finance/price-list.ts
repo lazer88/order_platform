@@ -159,3 +159,6 @@ export const listCommodityPriceRelationVersions = (params: object) => get(`${COM
 
 //  返利价  订单价格表使用情况
 export const getOrderPriceUsage = (data: object) => post(`/gree-business-order-order/order-api/v1/client/orderInfo/getOrderPriceUsage`, { data })
+
+// 获取调整单审批页详情-适用于返利价
+export const getPriceAdjustApprovalDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustApprovalDetailForRebatePrice/${adjustId}`)

@@ -171,10 +171,6 @@ const getBasicPriceListOperate = (
 					</Dropdown>
 				}
 				if (record.statusActionList?.includes(i.label)) {
-					if (i.label == '审批单') {
-						console.log(`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`);
-					}
-
 					return <AuthWrapper
 						key={i.value}
 						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`}

@@ -913,7 +913,7 @@ const Index = () => {
 	return (
 		<>
 			<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 196px)' }}>
-				<TitleBar style={{ fontWeight: 'bold' }} label="政策价格表" />
+				<TitleBar style={{ fontWeight: 'bold' }} label="返利价格表" />
 				<FormRender ref={formHeadRef} schema={addSchema} labelWidth={100} colon={false}></FormRender>
 				<TitleBar style={{ fontWeight: 'bold' }} label="客户范围" />
 				<div>
@@ -925,6 +925,8 @@ const Index = () => {
 							setCustomStatus(e.target.value)
 						}}
 						value={customStatus}
+						disabled
+
 					>
 						<Radio value={1}>不限制</Radio>
 						<Radio value={2}>限制范围</Radio>
