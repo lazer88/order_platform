@@ -2,7 +2,8 @@ import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useSetState } from '@shared/deps/ahooks'
 import { Modal, ModalProps } from '@shared/deps/antd'
 import React, { useEffect, useRef } from '@shared/deps/react'
-import { MyModuleProps } from '../../consult-order/futures/detail'
+import { MyModuleProps } from '@shared/src/views/consult/consult-order/futures/detail'
+// import { MyModuleProps } from '../../consult-order/futures/detail'
 
 export default function index(props: MyModuleProps) {
 	const machineForm = useRef<FormInstance>(null) // 机组表单
@@ -22,9 +23,9 @@ export default function index(props: MyModuleProps) {
 				rules: [{ required: true, message: '请选择接单人员' }],
 				props: {
 					allowClear: true,
-					showSearch:true,
+					showSearch: true,
 					// treeCheckable: true,
-					treeNodeFilterProp:'label',
+					treeNodeFilterProp: 'label',
 					fieldNames: {
 						label: 'label',
 						value: 'id'
@@ -34,11 +35,11 @@ export default function index(props: MyModuleProps) {
 			}
 		}
 	}
-	useEffect(()=>{
-		if(!props.open){
+	useEffect(() => {
+		if (!props.open) {
 			machineForm.current?.resetFields()
 		}
-	},[props.open])
+	}, [props.open])
 	return (
 		<Modal
 			{...props}

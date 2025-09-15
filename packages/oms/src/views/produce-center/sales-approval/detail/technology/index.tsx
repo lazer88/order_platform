@@ -38,14 +38,16 @@ export default function index(props: Props) {
 
     return (
         <div>
-            <TitleBar label={'定制要求'}></TitleBar>
-            {
-                !technologyInfo?.isUserCustomization ? <Table columns={customizedColumns} dataSource={technologyInfo?.customizedItemList ?? []}></Table>
-                    : <div>
-                        <span>详细描述：</span>
-                        <span>{technologyInfo?.userCustomizationContent}</span>
-                    </div>
-            }
+            <div style={{ marginBottom: '55px' }}>
+                <TitleBar label={'定制要求'}></TitleBar>
+                {
+                    !technologyInfo?.isUserCustomization ? <Table columns={customizedColumns} dataSource={technologyInfo?.customizedItemList ?? []}></Table>
+                        : <div>
+                            <span>详细描述：</span>
+                            <span>{technologyInfo?.userCustomizationContent}</span>
+                        </div>
+                }
+            </div>
 
             <TitleBar label={`附件(${technologyInfo?.fileList?.length ?? 0})`}></TitleBar>
 

@@ -11,6 +11,7 @@ import { IResponseData } from '@/interface/api'
 import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
 import { isNumber } from '@shared/deps/lodash'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
+import Style from '@shared/src/views/price-apply/style.module.scss'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -161,5 +162,7 @@ export default function index() {
             setColumns(list.concat(TableColumns))
         })
     }, [])
-    return <TableRender tabs={tabs} />
+    return <div className={Style['pirce-apply-reports']}>
+        <TableRender tabs={tabs} />
+    </div>
 }

@@ -22,6 +22,7 @@ import dayjs from '@shared/deps/dayjs'
 import { createContext, useContext } from '@shared/deps/react'
 import { setApplicationDelete } from '@/api/send-out-goods/redelivery-application'
 import { ExclamationCircleFilled } from '@ant-design/icons'
+import _ from 'lodash'
 
 const colorStatus: Record<string, BaseType> = {
 	0: 'warning',
@@ -128,6 +129,16 @@ const schema: Schema = {
 				maxLength: 20
 			}
 		},
+		orderInfoCodeLike: {
+			type: 'string',
+			title: '订单号',
+			placeholder: '请输入订单号',
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		},
 		payPriceDifference: {
 			type: 'number',
 			title: '是否补差',
@@ -173,7 +184,7 @@ const schema: Schema = {
 		searchBtn: {
 			type: 'html',
 			widget: 'searchBtnPage',
-			span: 24,
+			span: 18,
 			fieldCol: 24
 		}
 	}
@@ -341,6 +352,30 @@ const columns: ColumnsType<Partial<Columns>> = [
 				return (
 					<Link to={url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
 						{key}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[]) => {
+			const url = `/order-center/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link to={url} state={{ id: orderInfoId }} style={{ display: 'block' }} key={index}>
+						{orderInfoCode}
 					</Link>
 				)
 			})

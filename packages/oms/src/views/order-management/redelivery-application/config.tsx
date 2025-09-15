@@ -9,6 +9,7 @@ import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
 import { getProgressKeyOfConfig } from '@/utils'
 import Actions from './actions'
+import _ from 'lodash'
 
 const { map } = dict ?? {}
 
@@ -131,6 +132,16 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 20
 		}
 	},
+	orderInfoCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	payPriceDifference: {
 		type: 'number',
 		title: '是否补差',
@@ -229,6 +240,35 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 					<Space direction="vertical" size={0}>
 						{linkContent}
 					</Space>
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[] = []) => {
+			const url = `/order-management/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((item, index) => <div key={index}>{item.orderInfoCode}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link
+						to={`/admin${url}`}
+						state={{ businessKey: orderInfoId, status: 2 }}
+						style={{ display: 'block' }}
+						key={index}
+					>
+						{orderInfoCode}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
 				</Template>
 			)
 		}

@@ -11,6 +11,7 @@ import { priceDetailReportPageListForClient, clientPriceDetailReportExport } fro
 import { deepCopy } from '@/utils/common'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
 import { isNumber } from '@shared/deps/lodash'
+import Style from '@shared/src/views/price-apply/style.module.scss'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -124,9 +125,11 @@ export default function index() {
     useEffect(() => {
         if (HistoryState?.tabKey !== 'price-details') {
             // 单个tabs用,多个删除
-            eventBus.$emit('update-sub-menu', { ...HistoryState, tabKey: 'price-details'})
+            eventBus.$emit('update-sub-menu', { ...HistoryState, tabKey: 'price-details' })
         }
-    },[HistoryState])
+    }, [HistoryState])
 
-    return <TableRender tabs={tabs} />
+    return <div className={Style['pirce-apply-reports']}>
+        <TableRender tabs={tabs} />
+    </div>
 }

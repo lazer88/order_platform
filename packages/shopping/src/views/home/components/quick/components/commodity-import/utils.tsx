@@ -118,13 +118,13 @@ const setCommondityRowKey = (list?: Partial<Columns>[] | null, START_KEY: number
 
 const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial<AppointPriceResult>[] | null) => {
 	return commodityList?.map(item => {
-		const { commodityId, price, specificationList } = item
+		const { commodityId, price, priceId = 0, specificationList } = item
 		if (priceList?.some(priceItem => priceItem.commodityId === commodityId)) {
 			if (specificationList?.length) {
 				specificationList.forEach(speciItem => {
 					const { price, productionCodeId } = speciItem
 					const guidePrice = {
-						id: 0,
+						id: priceId,
 						name: dict.commodity_price_type?.[1] ?? '基准价',
 						price,
 						type: 1
@@ -148,7 +148,7 @@ const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial
 			} else {
 				const commodityPriceInfo = priceList?.find(priceItem => priceItem.commodityId === commodityId)
 				const guidePrice = {
-					id: 0,
+					id: priceId,
 					name: dict.commodity_price_type?.[1] ?? '基准价',
 					price,
 					type: 1

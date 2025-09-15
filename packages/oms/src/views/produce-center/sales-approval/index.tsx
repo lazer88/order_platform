@@ -10,6 +10,8 @@ import StandardOrder from './standard-order'
 import NostandardOrder from './nostandard-order'
 import { useLocation } from 'react-router-dom'
 import NoPermission from '@/components/no-permission'
+import styles from './index.module.scss'
+
 interface HistoryState {
     tabKey: string
     id?: number
@@ -46,7 +48,7 @@ export default function index() {
         ]
     }, [])
     return (busTabs?.length ?
-        <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+        <Tabs items={busTabs} className={styles['produce-center']} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
             console.log(e, HistoryState);
             ReactBus.$emit('update-sub-menu', {
                 ...HistoryState,
