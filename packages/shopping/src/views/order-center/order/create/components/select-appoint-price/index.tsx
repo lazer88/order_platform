@@ -81,6 +81,9 @@ const Index = ({
 			specifiedPriceId: e.type == 3 ? e.specifiedPriceId : e.id,
 			priceRelationId: e?.relationId,
 			commodityPriceType: e.type,
+			canOrderNum: e.availableRebateNum,
+			availableQuantity: e.availableRebateNum,
+			commodityTotalQty: e?.availableRebateNum && thisRecord?.commodityTotalQty > e?.availableRebateNum ? e?.availableRebateNum : thisRecord?.commodityTotalQty,
 			actualPaymentPrice: price,
 			commodityPrice: price,
 			commodityPriceName: e.name,
@@ -127,9 +130,9 @@ const Index = ({
 				channelOutletsId: appointPriceOpen?.channelOutletsId,
 				parentChannelOutletsId: appointPriceOpen?.parentChannelOutletsId,
 				commodityKeyList: appointPriceOpen.commodityKeyList,
-				regionCode: appointPriceOpen?.regionCode
+				regionCode: appointPriceOpen?.regionCode,
 				// orderType: state?.orderType,
-				// excludeOrderId: state?.isEdit ? state?.id : void 0
+				excludeOrderId: state?.isEdit ? state?.id : void 0
 			}}
 			showNoData={appointPriceOpen.showNoData}
 			isLocalSearch

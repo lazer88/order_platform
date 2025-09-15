@@ -424,6 +424,57 @@ export default function Index() {
 				})
 			}
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
+			let isAllOk = true
+			let relationLength: number = 0
+			params.fulfillmentOrderList.map(v => {
+				relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length ?? 0
+				if (relationLength > 1 && relationLength != v.commodityList?.length) {
+					isAllOk = false
+				}
+			})
+			if (!isAllOk) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `同个订单不能同时使用返利价和其他价格`,
+						warn: '操作失败，请检查！'
+					}
+				})
+				return
+			}
+			if (relationLength > 0 && !isIgnore) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '继续提交' },
+					onOk: () => {
+						submit(true)
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `返利价只能使用返利账户进行支付`,
+						warn: '请确认，是否继续？'
+					}
+				})
+				return
+			}
 			// return console.log('params', params, arr)
 			if (state.isEdit) {
 				editSubmit(params, arr)

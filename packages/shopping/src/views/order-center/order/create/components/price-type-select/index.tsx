@@ -144,7 +144,6 @@ const Index = (props: Props) => {
 				}
 			} else if (v.type === 4) {
 				if (v.specifiedPriceId === obj?.specifiedPriceId && v.commodityId === obj?.commodityId) {
-					console.log('今日日日');
 
 					obj.canOrderNum = v?.canOrderNum
 					obj.availableQuantity = v?.canOrderNum
@@ -224,7 +223,7 @@ const Index = (props: Props) => {
 		}
 		if (state?.orderType != 4) {
 			//返利价
-			let { data: rebateArr }: { data: TRebatePriceArr[] } = await getRebatePricesList([{ commodityId, productionCodeId }])
+			let { data: rebateArr }: { data: TRebatePriceArr[] } = await getRebatePricesList({ commodityKeyList: [{ commodityId, productionCodeId }], excludeOrderId: detail?.id })
 			console.log('rebateArr', rebateArr);
 			// rebateArr = [{ commodityId: 909, price: 66.66, id: 77, relationId: 88, name: '我的返利价啊啊啊啊', availableRebateNum: 40, type: 4 }]
 			rebatePriceArr = rebateArr

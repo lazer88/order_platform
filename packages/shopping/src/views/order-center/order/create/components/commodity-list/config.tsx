@@ -341,7 +341,7 @@ export const getTabColumns = ({
 												throw new Error(
 													state?.placeOrderType == 2
 														? '不能超过可下单数量'
-														: '不能超过价格申请单可用数量'
+														: `不能超过价格${goodsList?.[index]?.commodityPriceType == 4 ? '表' : '申请单'}可用数量`
 												)
 											}
 										}
