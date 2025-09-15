@@ -48,6 +48,8 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
+				allowClear: true,
+				maxTagCount: 2,
 				mode: 'multiple',
 				options: dict.map.commodity_price_status
 			}
@@ -102,8 +104,10 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			widget: 'select',
 			placeholder: '请选择调整状态',
 			props: {
+				allowClear: true,
+				maxTagCount:1 ,
+				mode: 'multiple',
 				options: dict.map.commodity_price_adjust_status,
-				mode: 'multiple'
 			}
 		}
 	}

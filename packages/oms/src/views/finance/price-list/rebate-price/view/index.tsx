@@ -1,5 +1,5 @@
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
-import { dict, STATUS_COLOR } from '../../config'
+import { dict, PRICE_TYPE_ENUM, STATUS_COLOR } from '../../config'
 import modules from './index.module.scss'
 import { Tabs, Typography } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -11,12 +11,12 @@ import AdjustRecord from './components/adjust-record'
 import CustomerScope from './components/customer-scope'
 import { getPriceDetails } from '@/api/finance/price-list'
 import Template from '@/components/template'
+import UseSituation from './components/use-situation'
 
 const Index = () => {
 	const [data, setData] = useState<any>({})
 	const [activePane, setActivePane] = useState('1')
 	const { state } = useLocation()
-
 	const navigate = useNavigate()
 
 	const basicInfoConfig: { label: string; value: string; render: (val?: any) => void }[] = [
@@ -60,6 +60,12 @@ const Index = () => {
 			key: '3',
 			label: '客户范围',
 			children: <CustomerScope id={state?.id} customerScopeConfig={data.customerScopeConfig} dict={dict} />
+		},
+		{
+			key: '4',
+			label: '使用情况',
+			disabled: ![67, 68, 69, 70, 33, 39].includes(data.status),
+			children: <UseSituation id={state?.id} />
 		}
 	]
 
@@ -71,7 +77,7 @@ const Index = () => {
 	const getDetails = () => {
 		getPriceDetails({
 			priceId: state?.id,
-			type: 3
+			type: PRICE_TYPE_ENUM.REDATE
 		}).then(({ data }) => {
 			setData(data)
 		})
@@ -80,7 +86,7 @@ const Index = () => {
 	return (
 		<>
 			<div className={modules.title}>
-				<span className={modules['title-name']}>{showStringByLength(`指定价格表：${data.name}`, 30)}</span>
+				<span className={modules['title-name']}>{showStringByLength(`${dict.commodity_price_type[PRICE_TYPE_ENUM.REDATE]}格表：${data.name}`, 30)}</span>
 				<span
 					className={modules['title-status']}
 					style={{ backgroundColor: STATUS_COLOR[data.status] || '#503FA6' }}
@@ -88,12 +94,12 @@ const Index = () => {
 					{dict.commodity_price_status[data.status]}
 				</span>
 				<Template
-					open={data.approvalFlag && getBtnJurisdiction(`/finance/price-list/designated-price/approve`)}
+					open={data.approvalFlag && getBtnJurisdiction(`/finance/price-list/rebate-price/approve`)}
 				>
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate('/admin/finance/price-list/designated-price/approve', {
+							navigate('/admin/finance/price-list/rebate-price/approve', {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

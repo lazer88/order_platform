@@ -1,4 +1,4 @@
-import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
+import { getAuthorizationCategoryTree, getRelationList, listCommodityPriceRelationVersions } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { toPrice } from '@/utils'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -36,6 +36,7 @@ const defaultPage = { size: 10, page: 1 }
 const CommodityPrice = (props: Props) => {
 	const { dict, specifiedTypeConfig } = props
 	const [cateOptions, setCateOptions] = useState([])
+	const [versionsOptions, setVersionsOptions] = useState([])
 	const [pagination, setPagination] = useState(defaultPage)
 	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState({ data: [], loading: true, total: 0 })
@@ -73,7 +74,17 @@ const CommodityPrice = (props: Props) => {
 			type: 'string',
 			max: 100,
 			placeholder: '请输入商品编码'
-		}
+		},
+		version: {
+			type: 'string',
+			title: '版本',
+			widget: 'select',
+			placeholder: '请选择版本',
+			props: {
+				allowClear: true,
+				options: versionsOptions
+			}
+		},
 	}
 
 	const columns: ColumnsType<ITableItems> = [
@@ -86,7 +97,7 @@ const CommodityPrice = (props: Props) => {
 			dataIndex: 'category'
 		},
 		{
-			title: '商品型号',
+			title: '型号',
 			dataIndex: 'model'
 		},
 		{
@@ -99,45 +110,32 @@ const CommodityPrice = (props: Props) => {
 			render: (text: string) => (text === null ? '--' : text)
 		},
 		{
-			title: '单位',
-			dataIndex: 'unit'
+			title: '返利单价(元)',
+			dataIndex: 'rebateUnitPrice',
 		},
 		{
-			title: '基准价(元)',
-			dataIndex: 'price',
-			render: (text: number) => <>{text ? toPrice(text) : '--'}</>
-		},
-		{
-			title: (
-				<div style={{ display: 'flex', justifyContent: 'center' }}>
-					<span>{specifiedTypeConfig === 1 ? '指定点位' : '点位'}</span>
-					<span>(基于基准价)</span>
-				</div>
-			),
-			align: 'center',
-			dataIndex: 'specifiedPoint',
-			render: (text: number, record: ITableItems) => {
-				return <>{!record.price && specifiedTypeConfig === 2 ? '--' : Number(text)?.toFixed(2) + '%'}</>
-			}
-		},
-		{
-			title: <span>{specifiedTypeConfig === 1 ? '单价(元)' : '指定单价(元)'}</span>,
-			dataIndex: 'specifiedUnitPrice',
-			align: 'right',
-			render: (text: number, record: ITableItems) => (
-				<>{!record.price && specifiedTypeConfig === 1 ? '--' : toPrice(text)}</>
-			)
+			title: '返利数量',
+			dataIndex: 'rebateNum',
 		}
 	]
 
 	useEffect(() => {
 		getListData()
 		getCateData()
+		getVersions()
+
 	}, [])
 
 	const getCateData = useMemoizedFn(async () => {
 		const res = await getAuthorizationCategoryTree()
 		setCateOptions(res.data)
+	})
+	const getVersions = useMemoizedFn(async () => {
+		const res = await listCommodityPriceRelationVersions({ priceId: state?.id })
+		let option = res.data.map((item: any) => {
+			return { label: item, value: item }
+		})
+		setVersionsOptions(option)
 	})
 
 	const getListData = useMemoizedFn((values?: IHeaderState) => {
@@ -150,7 +148,7 @@ const CommodityPrice = (props: Props) => {
 			...values,
 			categoryIdList: ids,
 			priceId: state?.id,
-			type: 3
+			type: 4
 		}
 		getRelationList(params).then((res: any) => {
 			setTableData({ data: res.data.records, total: res.data.total })
