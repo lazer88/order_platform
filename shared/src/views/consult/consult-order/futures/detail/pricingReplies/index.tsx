@@ -235,7 +235,18 @@ export default function index({ addons, value }: WidgetProps) {
 
 		let hasReference = data?.findIndex(v => v.type == 3) > -1
 		if (!hasReference) {
-			data.unshift(tabData.find(v => v.type == '3'))
+			data.unshift(tabData?.length ? tabData.find(v => v.type == '3') : {
+				key: (tabData.length + 1).toString(),
+				code: undefined,
+				topCode: undefined,
+				model: undefined,
+				unit: undefined,
+				qty: undefined,
+				warningMsg: undefined,
+				signalCode: undefined,
+				type: '3',
+				isEdit: false
+			})
 		}
 		let newData = data?.sort((a, b) => {
 			if (a?.type?.toString() === '3') return -1;
@@ -244,21 +255,34 @@ export default function index({ addons, value }: WidgetProps) {
 		})?.map((v, index) => {
 			return {
 				...v,
-				code: v.productionCode,
-				model: [3, 4, 5].includes(Number(v.type)) ? v.model : v.skuName,
+				code: v?.productionCode,
+				model: [3, 4, 5].includes(Number(v?.type)) ? v?.model : v?.skuName,
 				topCode: v?.commodityCode,
 				type: v?.type?.toString(),
 				key: (index + 1).toString()
 			}
 		})
 		console.log('newData', newData);
-
+		if (!hasReference) {
+			form.setFieldsValue({
+				key: (tabData.length + 1).toString(),
+				code: undefined,
+				topCode: undefined,
+				model: undefined,
+				unit: undefined,
+				qty: undefined,
+				warningMsg: undefined,
+				signalCode: undefined,
+				type: '3',
+				isEdit: false
+			})
+		}
 		// return
 		// let newData = data
-		setEditingKey('')
+		setEditingKey(!hasReference ? '1' : '')
 		setShowImportModal(false)
 		setTabData(newData)
-		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: '' })
+		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: !hasReference ? '1' : '' })
 	}
 	const thisEditRecord = useMemo(() => {
 		if (editingKey) {
