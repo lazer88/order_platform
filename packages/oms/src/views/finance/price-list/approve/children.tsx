@@ -8,6 +8,7 @@ import BasicPrice from './components/basic-approval/basic-price'
 import PolityPrice from './components/polity-price'
 import AdjustApproval from './components/adjust-approval'
 import DesignatedPrice from './components/designated-price'
+import RebatePrice from './components/rebate-price'
 import { Button, message } from '@shared/deps/antd'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { ReactBus } from '@/utils'
@@ -39,14 +40,15 @@ export default () => {
 	const approveSubmitDetails: Record<number, JSX.Element> = {
 		1: <BasicPrice priceId={Number(businessKey)} />, //  基准价格表审批
 		2: <PolityPrice priceId={Number(businessKey)} />, //  政策价格表审批
-		3: <DesignatedPrice priceId={Number(businessKey)} /> //  指定价格表审批
+		3: <DesignatedPrice priceId={Number(businessKey)} />, //  指定价格表审批
+		4: <RebatePrice priceId={Number(businessKey)} /> //  返利价格表审批
 	}
 
 	const init = useMemoizedFn(() => {
 		toggle?.()
 		// onUpdateConfig?.({ okButtonProps: { onClick: priceListSubmit } })
 		onAsyncInit?.()
-			.then(() => {})
+			.then(() => { })
 			.finally(() => {
 				toggle?.()
 			})

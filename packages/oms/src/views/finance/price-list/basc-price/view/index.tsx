@@ -49,16 +49,16 @@ const Index = () => {
 
 	//  获取详情信息
 	const getDetails = () => {
-		// if (state?.id) {
-		// 	getPriceDetails({
-		// 		priceId: 358,
-		// 		type: 4
-		// 	}).then((res: any) => {
-		// 		if (res.code == '00000') {
-		// 			setData(res.data)
-		// 		}
-		// 	})
-		// }
+		if (state?.id) {
+			getPriceDetails({
+				priceId: 358,
+				type: PRICE_TYPE_ENUM.BASIC
+			}).then((res: any) => {
+				if (res.code == '00000') {
+					setData(res.data)
+				}
+			})
+		}
 	}
 
 	useMount(() => {
