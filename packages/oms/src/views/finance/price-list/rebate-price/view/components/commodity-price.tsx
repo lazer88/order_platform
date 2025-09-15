@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 
 interface Props {
-	specifiedTypeConfig: number
+	numConfig: number
 	dict: Record<string, any>
 }
 
@@ -28,13 +28,13 @@ interface ITableItems {
 	unit: string
 	price: number
 	specifiedPoint: number
-	specifiedUnitPrice: number
+	numConfig: number
 }
 
 const defaultPage = { size: 10, page: 1 }
 
 const CommodityPrice = (props: Props) => {
-	const { dict, specifiedTypeConfig } = props
+	const { dict, numConfig } = props
 	const [cateOptions, setCateOptions] = useState([])
 	const [versionsOptions, setVersionsOptions] = useState([])
 	const [pagination, setPagination] = useState(defaultPage)
@@ -90,6 +90,7 @@ const CommodityPrice = (props: Props) => {
 	const columns: ColumnsType<ITableItems> = [
 		{
 			title: '序号',
+			width: 60,
 			render: (text: string, record: ITableItems, index: number) => <>{index + 1}</>
 		},
 		{
@@ -112,10 +113,14 @@ const CommodityPrice = (props: Props) => {
 		{
 			title: '返利单价(元)',
 			dataIndex: 'rebateUnitPrice',
+			render: (text: number) => <>{text ? toPrice(text) : '--'}</>
 		},
 		{
 			title: '返利数量',
 			dataIndex: 'rebateNum',
+			render: (value: string) => {
+				return numConfig === 1 ? '不限制' : value
+			}
 		}
 	]
 
@@ -180,13 +185,6 @@ const CommodityPrice = (props: Props) => {
 			{cateOptions && cateOptions.length > 0 && (
 				<HeaderForm schema={schema} submit={(e: IHeaderState) => submit(e)} reset={reset} colon={false} />
 			)}
-			<div>
-				<Descriptions>
-					<Descriptions.Item label="指定类型">
-						{dict.commodity_price_specified_type_config[specifiedTypeConfig]}
-					</Descriptions.Item>
-				</Descriptions>
-			</div>
 			<Table
 				dataSource={tableData.data}
 				columns={columns}

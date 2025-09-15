@@ -151,7 +151,7 @@ const getBasicPriceListOperate = (
 			: []),
 	]
 	return (
-		<Space>
+		<Space size={16}>
 			{OPERATE_PERMISS.map((i: { value: string; label: string }, index) => {
 				if (i.label === '调整' && dropdownItems?.length > 0) {
 					return <Dropdown
@@ -171,10 +171,10 @@ const getBasicPriceListOperate = (
 					</Dropdown>
 				}
 				if (record.statusActionList?.includes(i.label)) {
-					if ( i.label == '审批单') {
+					if (i.label == '审批单') {
 						console.log(`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`);
 					}
-					
+
 					return <AuthWrapper
 						key={i.value}
 						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`}
@@ -182,7 +182,6 @@ const getBasicPriceListOperate = (
 						<Typography.Link
 							style={{
 								color: ['删除', '作废'].includes(i.label) ? '#F03C3C' : '#503FA6',
-								paddingRight: '8px'
 							}}
 							onClick={() => operateFun(record, i.label)}
 						>
@@ -203,8 +202,8 @@ const getPriceListOperate = (
 ) => {
 	const butList = OPERATE_PERMISS?.map((i: { value: string; label: string }) => i.label)
 	const listSort = record.statusActionList?.sort((a, b) => {
-			return butList.indexOf(a) - butList.indexOf(b)
-		})
+		return butList.indexOf(a) - butList.indexOf(b)
+	})
 	return (
 		<Space>
 			{listSort.map((i: string) => {

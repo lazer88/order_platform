@@ -15,7 +15,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { ITableItem } from '../interface'
 import OperateModal from '../components/operate-modal'
 import AdjustPrice from './components/adjust-price/adjust-price'
-import AdjustCustomer from '../basc-price/components/adjust-customer/index'
+import AdjustCustomer from './components/adjust-customer/index'
 import PriceListImport from '../components/price-list-import'
 import Template from '@/components/template'
 import { exportPriceList } from '../until'
@@ -228,7 +228,6 @@ const Index: React.FC<Props> = props => {
 	}
 	const handleAdjustClickDropMenu = useMemoizedFn((key: string, record: ITableItem) => {
 		const { id, productLineValue, businessClassification, customerScopeConfig } = record
-		console.log("** ~~ key:", key)
 		switch (key) {
 			case '1':
 				setOpenAdjustPrice({
@@ -295,12 +294,12 @@ const Index: React.FC<Props> = props => {
 				updateData={updateData}
 				businessClassification={openAdjustPrice.businessClassification}
 			/>
-			{/* <AdjustCustomer
+			<AdjustCustomer
 				openDrawer={openAdjustCustomer.open}
 				onClose={() => setOpenAdjustCustomer({ open: false })}
 				priceId={openAdjustCustomer.id}
 				updateData={updateData}
-			/> */}
+			/>
 			<PriceListImport {...importModal} onClose={() => setImportModal({ open: false })} />
 		</>
 	)

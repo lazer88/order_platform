@@ -81,7 +81,6 @@ const ChooseCustomer: React.FC<Props> = props => {
 		getAddCustomer(params)
 			.then((res: any) => {
 				if (res.code === '00000') {
-					console.log(res)
 					setTableData({
 						data: res.data.records.map((i: { type: number }) => {
 							return { ...i, type: 6 }
@@ -102,7 +101,6 @@ const ChooseCustomer: React.FC<Props> = props => {
 		getDelCustomer({ ...values, priceId: id })
 			.then((res: any) => {
 				if (res.code === '00000') {
-					console.log(res)
 					setTableData({
 						data: res.data.records.map((i: { type: number; channelOutletsName: string }) => {
 							return { ...i, type: 7, name: i.channelOutletsName }

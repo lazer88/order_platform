@@ -103,8 +103,8 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 	})
 
 	const columns = useMemo(() => {
-		return getColumns(delFn, businessClassification, numConfig, page)
-	}, [delFn, businessClassification, numConfig, page])
+		return getColumns(delFn, numConfig, page)
+	}, [delFn, numConfig, page])
 
 	//  选择商品
 	const confirmCommodity = (data: any) => {
@@ -264,7 +264,6 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 			<Form.List name={'commodityAdjust'}>
 				{() => {
 					const value = form.getFieldValue('commodityAdjust')
-					console.log("** ~~ value:", value)
 					return (
 						<Table
 							rowKey={(record: IBasicAdjustTableItem) => record.key}

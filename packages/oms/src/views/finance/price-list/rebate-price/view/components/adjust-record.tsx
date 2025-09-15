@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
-import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space } from '@shared/deps/antd'
+import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space, Dropdown } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { getAdjustDetail } from '@/api/finance/price-list'
+import { listForRebatePrice } from '@/api/finance/price-list'
 import { getBtnJurisdiction, toPrice } from '@/utils'
-import AdjustPrice from '../../components/adjust-price'
+import AdjustPrice from '../../components/adjust-price/adjust-price'
+import AdjustCustomer from '../../components/adjust-customer/index'
 import { ADJUST_STATUS_COLOR } from '../../../config'
 import { useNavigate } from 'react-router-dom'
+import { useSetState } from 'ahooks'
 
 interface Props {
 	id: number
@@ -26,9 +28,27 @@ interface Item {
 
 const adjustRecord = (props: Props) => {
 	const { id, dict, priceStatus } = props
-	const [openDrawer, setOpenDrawer] = useState<{ open: boolean; priceAdjustId: number }>({
+	const [openAdjustPrice, setOpenAdjustPrice] = useSetState<{
+		open: boolean
+		id: number,
+		priceAdjustId?: number,
+		productLineValue: number
+		businessClassification: number
+		customerScopeConfig: number
+	}>({
 		open: false,
-		priceAdjustId: 0
+		id: 0,
+		productLineValue: 0,
+		businessClassification: 0,
+		customerScopeConfig: 0
+	})
+	const [openAdjustCustomer, setOpenAdjustCustomer] = useSetState<{
+		open: boolean
+		id: number
+		priceAdjustId?: number
+	}>({
+		open: false,
+		id: 0
 	})
 	const [recordData, setRecordData] = useState([])
 	const navigate = useNavigate()
@@ -79,33 +99,59 @@ const adjustRecord = (props: Props) => {
 	}, [])
 
 	const getData = () => {
-		getAdjustDetail({ priceId: id }).then((res: any) => {
-			console.log(res)
+		listForRebatePrice({ priceId: id }).then((res: any) => {
 			setRecordData(res.data)
 		})
 	}
-
 	//  是否存在审批中或已驳回状态调整单
 	const exsitStatus = useMemo(() => {
-		const exsitApproval = recordData.some((i: { status: number }) => i.status === 22) //  审批中
-		const exsitReject = recordData.some((i: { status: number }) => i.status === 23) //  已驳回
+		const exsitApproval = recordData?.some((i: { status: number }) => i.status === 22) //  审批中
+		const exsitReject = recordData?.some((i: { status: number }) => i.status === 23) //  已驳回
 		return exsitApproval || exsitReject
 	}, [recordData])
 
+	const menuItems = useMemo(() => {
+		 return [
+			{
+				key: '1',
+				label: '调整-商品价格',
+				hidden: !getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price`)
+			},
+			{
+				key: '3',
+				label: '调整-客户范围',
+				hidden: !getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-customer`)
+			},
+		]
+	}, [])
+
 	return (
 		<>
-			{[67, 68, 69, 70].includes(priceStatus) && !exsitStatus && (
-				<AuthWrapper permissionId="/finance/price-list/designated-price/adjust">
+			{[67, 68, 69, 70].includes(priceStatus) && !exsitStatus &&
+				<Dropdown
+					arrow
+					trigger={['hover']}
+					placement={'bottom'}
+					menu={{
+						items: menuItems,
+						onClick: v => {
+							if (v.key === '1') {
+								setOpenAdjustPrice({ open: true, id, })
+							} else if (v.key === '3') {
+								setOpenAdjustCustomer({ open: true, id })
+							}
+						}
+					}}
+				>
 					<Button
-						onClick={() => setOpenDrawer({ open: true, priceAdjustId: 0 })}
 						type="primary"
 						style={{ marginBottom: '16px' }}
 					>
 						<PlusOutlined />
 						新增调整
 					</Button>
-				</AuthWrapper>
-			)}
+				</Dropdown>
+			}
 			{recordData.map((i: any) => {
 				return (
 					<div className={modules.record}>
@@ -136,18 +182,26 @@ const adjustRecord = (props: Props) => {
 								{
 									<Space size={16}>
 										{i.statusActionList.includes('编辑') &&
-											getBtnJurisdiction(`/finance/price-list/designated-price/adjust`) && (
+											(getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price`) || getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price/adjust-customer`)) && (
 												<Typography.Link
-													onClick={() => setOpenDrawer({ open: true, priceAdjustId: i.id })}
+													onClick={() => {
+														const type = i?.detailVOList?.[0]?.type ?? 0
+														if ([2, 10, 11].includes(type)) {
+															setOpenAdjustPrice({ open: true, id, priceAdjustId: i.id })
+														}
+														if ([6, 7].includes(type)) {
+															setOpenAdjustCustomer({ open: true, id, priceAdjustId: i.id })
+														}
+													}}
 												>
 													编辑
 												</Typography.Link>
 											)}
 										{i.statusActionList.includes('审批单') &&
-											getBtnJurisdiction(`/finance/price-list/designated-price/approve`) && (
+											getBtnJurisdiction(`/finance/price-list/rebate-price/approve`) && (
 												<Typography.Link
 													onClick={() =>
-														navigate('/admin/finance/price-list/designated-price/approve', {
+														navigate('/admin/finance/price-list/rebate-price/approve', {
 															state: {
 																businessKey: i.id, //   调整单id
 																processInstanceId: i.processInstanceId,
@@ -203,11 +257,19 @@ const adjustRecord = (props: Props) => {
 				)
 			})}
 			<AdjustPrice
-				priceAdjustId={openDrawer.priceAdjustId}
-				open={openDrawer.open}
-				onClose={() => setOpenDrawer({ open: false, priceAdjustId: 0 })}
+				openDrawer={openAdjustPrice.open}
+				onClose={() => setOpenAdjustPrice({ open: false })}
+				id={openAdjustPrice.id}
+				priceAdjustId={openAdjustPrice.priceAdjustId}
 				dict={dict}
-				id={id}
+				updateData={getData}
+				businessClassification={openAdjustPrice.businessClassification}
+			/>
+			<AdjustCustomer
+				openDrawer={openAdjustCustomer.open}
+				onClose={() => setOpenAdjustCustomer({ open: false })}
+				priceAdjustId={openAdjustCustomer.priceAdjustId}
+				priceId={openAdjustCustomer.id}
 				updateData={getData}
 			/>
 		</>

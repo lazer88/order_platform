@@ -38,7 +38,6 @@ const CustomerScope: React.FC<Props> = props => {
 		setTableData({ loading: true })
 		getPriceScope(id)
 			.then((res: any) => {
-				console.log(res)
 				setTableData({ data: res.data })
 			})
 			.finally(() => {

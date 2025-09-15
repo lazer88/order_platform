@@ -5,7 +5,6 @@ import RebateNum from './components/commodity-price/rebate-num'
 
 export const getColumns = (
 	delFn: (index: number) => void,
-	businessClassification: number,
 	numConfig: number,
 	page: { page: number; size: number }
 ) => {
