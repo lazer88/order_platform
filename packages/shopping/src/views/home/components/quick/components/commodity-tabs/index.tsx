@@ -1,6 +1,19 @@
 import React, { FC, useContext, useMemo, useState } from '@shared/deps/react'
 import { QuickContext } from '../..'
-import { Button, Divider, Form, Image, InputNumber, Modal, Popover, Select, Space, Table, Tabs, Typography } from '@shared/deps/antd'
+import {
+	Button,
+	Divider,
+	Form,
+	Image,
+	InputNumber,
+	Modal,
+	Popover,
+	Select,
+	Space,
+	Table,
+	Tabs,
+	Typography
+} from '@shared/deps/antd'
 import { PriceName, columns } from './config'
 import { IFCP, Price, TabsItemProps, TABS_KEY, Columns } from './interface'
 import { toPrice } from '@/utils/common'
@@ -306,7 +319,7 @@ const Index: React.FC = () => {
 							placeholder="请选择"
 							size="small"
 							options={priceOptions}
-							style={{ width: '100%' }}
+							popupMatchSelectWidth={false}
 							onChange={onPriceChange}
 						/>
 					</Template>

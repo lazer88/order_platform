@@ -1,4 +1,4 @@
-import { getUploadTemplate } from '@/api/home/quick'
+import { getAppointPrice, getRebatePrice, getUploadTemplate } from '@/api/home/quick'
 import { AppointPriceResult, Countdown, RepeatRowKeys, Results } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import { message } from '@shared/deps/antd'
@@ -116,9 +116,13 @@ const setCommondityRowKey = (list?: Partial<Columns>[] | null, START_KEY: number
 	})
 }
 
-const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial<AppointPriceResult>[] | null) => {
+const setPriceHandler = (
+	commodityList?: Partial<Columns>[],
+	prices?: Record<string, Partial<AppointPriceResult>[]>
+) => {
 	return commodityList?.map(item => {
-		const { commodityId, price, priceId = 0, specificationList } = item
+		const { commodityId = 0, price, priceId = 0, specificationList } = item
+		const priceList = prices?.[commodityId]
 		if (priceList?.some(priceItem => priceItem.commodityId === commodityId)) {
 			if (specificationList?.length) {
 				specificationList.forEach(speciItem => {
@@ -178,6 +182,26 @@ const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial
 	})
 }
 
+// 获取指定价&返利价&合并数据
+const getAppointAndRebatePrice = (list: Partial<{ commodityId: number }>[]) => {
+	return new Promise<Record<string, Partial<AppointPriceResult>[]>>((resolve, reject) => {
+		Promise.all([
+			getAppointPrice<Partial<AppointPriceResult>[]>(list).then(({ data }) => data),
+			getRebatePrice<Partial<AppointPriceResult>[]>(list).then(({ data }) => data)
+		])
+			.then(([appointData, rebateData]) => {
+				const list = [...appointData, ...rebateData]
+				const data = list.reduce<Record<string, Partial<AppointPriceResult>[]>>((pre, cur) => {
+					const { commodityId = 0 } = cur
+					pre[commodityId] = [...(pre[commodityId] ?? []), cur]
+					return pre
+				}, {})
+				resolve(data)
+			})
+			.catch(reject)
+	})
+}
+
 export {
 	getFileType,
 	onFileUploadHandler,
@@ -186,5 +210,6 @@ export {
 	checkRepeat,
 	getCommodityListEndRowKey,
 	setCommondityRowKey,
-	setPriceHandler
+	setPriceHandler,
+	getAppointAndRebatePrice
 }

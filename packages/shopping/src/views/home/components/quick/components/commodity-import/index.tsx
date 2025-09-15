@@ -11,9 +11,10 @@ import {
 	getFileType,
 	getUploadTemplateHandler,
 	onCountdownTask,
-	setPriceHandler
+	setPriceHandler,
+	getAppointAndRebatePrice
 } from './utils'
-import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
+import { getAppointPrice, getRebatePrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
 import { ADD_INDEX } from '@/utils'
@@ -185,7 +186,7 @@ const Index: React.FC = () => {
 			return list
 		}, [])
 		setState({ operationResults: _.assign(value ?? {}, { open: true }) })
-		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {
+		getAppointAndRebatePrice(commodityKeyList).then(data => {
 			// 增加自增ID作为唯一标识
 			const STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(STANDARD_LIST)
 			const NON_STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(NON_STANDARD_LIST)
@@ -211,6 +212,7 @@ const Index: React.FC = () => {
 				SECOND_LIST: setPriceHandler(_SECOND_LIST, data)
 			})
 		})
+		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {})
 	}
 
 	// 关闭导入结果

@@ -98,7 +98,7 @@ const AdjustPrice = (props: Props) => {
 				detailDTOList.push({
 					afterValue: endTime.format('YYYY-MM-DD'),
 					beforeValue: redateInfo.endTime,
-					type: 4
+					type: 3
 				})
 			}
 			const params = {
