@@ -138,3 +138,24 @@ export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${CO
 
 // 调整单导出（审批单）
 export const exportPriceAdjust = (id: number) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval/${id}`, { responseType: 'arraybuffer' })
+
+// 基准价前置校验
+export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkStandardPriceReady`, { data })
+
+// 上下架前置校验
+export const checkShelfReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkShelfReady`, { data })
+
+// 新建价格单
+export const rebatePricecreate = (data: object) => post(`${COMMODITY_API}/commodityPrice/create`, { data })
+
+// 价格表调整记录-适用于返利价
+export const listForRebatePrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForRebatePrice`, { params })
+
+// 价格单调整单详情-适用于返利价
+export const getPriceAdjustDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustDetailForRebatePrice/${adjustId}`)
+
+//  返利价  获取指定价格单所以商品价格版本号
+export const listCommodityPriceRelationVersions = (params: object) => get(`${COMMODITY_API}/commodityPriceRelation/listCommodityPriceRelationVersions`, { params })
+
+//  返利价  订单价格表使用情况
+export const getOrderPriceUsage = (data: object) => post(`/gree-business-order-order/order-api/v1/client/orderInfo/getOrderPriceUsage`, { data })

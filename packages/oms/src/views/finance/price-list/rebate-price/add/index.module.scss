@@ -1,0 +1,75 @@
+.bottom-bth {
+    position: fixed;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.span {
+    display: inline-flex;
+    width: 100px;
+
+    :first-child {
+        text-align: right;
+        width: 100%;
+        height: 32px;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .spot::before {
+        margin-right: 4px;
+        color: #ff4d4f;
+        font-size: 14px;
+        font-family: SimSun, sans-serif;
+        content: '*';
+    }
+
+    :first-child::after {
+        content: ' ';
+        margin: 0 8px 0 2px;
+    }
+}
+
+.span_A {
+    display: inline-flex;
+
+    :first-child {
+        text-align: right;
+        width: 100%;
+        height: 32px;
+        color: #333;
+        font-size: 14px;
+        line-height: 32px;
+    }
+
+    .spot::before {
+        margin-right: 4px;
+        color: #ff4d4f;
+        font-size: 14px;
+        font-family: SimSun, sans-serif;
+        content: '*';
+    }
+
+    :first-child::after {
+        content: ':';
+        margin: 0 8px 0 2px;
+    }
+}
+
+.customModal {
+    :global {
+        .ant-form-item {
+            margin-bottom: 16px
+        }
+    }
+}
+
+.input-group {
+    :global {
+        .ant-input-group-addon {
+            padding: 0 5px;
+        }
+    }
+}

@@ -16,6 +16,7 @@ interface ITableItem {
     adjustProcessInstanceName: string
     businessClassification: number
     productLineValue: number
+    customerScopeConfig: number
 }
 
 
@@ -77,6 +78,8 @@ interface CommodityItem {
     standardPrice?: number
     policyNum?: string   //  政策数量
     policyPoint?: string //  政策点位
+    rebateUnitPrice?: string //  返利单价
+    rebateNum?: string //  返利数量
 }
 
 //  商品规格集合	
