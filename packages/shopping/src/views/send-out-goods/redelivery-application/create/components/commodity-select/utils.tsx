@@ -153,7 +153,8 @@ const getColumnsHandler = (config: ColumnsHandlerProps) => {
 			width: 200,
 			align: 'right',
 			title: '本次申请数量',
-			dataIndex: 'currentApplyQty'
+			dataIndex: 'currentApplyQty',
+			required: true
 		}
 	]
 	return columns
