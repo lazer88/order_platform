@@ -38,6 +38,7 @@ import UploadModal from '../../../components/device-import'
 import { ObjectMapStructure, getDictInfo } from '@/utils/dict.handler'
 import HistoryDetail from './history-detail'
 import { deepCopy } from '@/utils'
+import { TaskInfo } from '../../../components/approval/interface'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -95,7 +96,7 @@ export default function children(props: Partial<PContextProps>) {
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
-					getConsultDetail()
+					getConsultDetail(res)
 					console.log('resresresresresresres', res)
 					if (state?.showType != 'see') {
 						queryTaskFormFieldPermission({
@@ -207,7 +208,7 @@ export default function children(props: Partial<PContextProps>) {
 		return data
 	}, [permissionKey, taskKey])
 	/* 获取咨询单详情 */
-	const getConsultDetail = useMemoizedFn(async () => {
+	const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
 		try {
 			setSpinning.on()
 			let res: any
@@ -218,7 +219,7 @@ export default function children(props: Partial<PContextProps>) {
 				if (showType == 'see') {
 					res = await viewConsultDetail({ consultId: state?.id })
 				} else {
-					res = await getConsultDetailById({ consultId: state?.id })
+					res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
 					res.data.invisibleFieldTags = []
 				}
 			}
