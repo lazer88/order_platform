@@ -9,12 +9,12 @@ import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'
 import modules from '@/components/layouts/style.module.scss'
 import ScrollBar from 'react-custom-scrollbars'
-import { useRequest, useUpdateEffect } from '@shared/deps/ahooks'
+import { useMemoizedFn, useRequest, useUpdateEffect } from '@shared/deps/ahooks'
 import ShoppingCartEmpty from '@/assets/images/shopping-cart-empty.png'
 import { DataType } from './components/list-table'
 import Styles from './index.module.scss'
 import { ShoppingCartOutlined } from '@/assets/images/icons'
-import { getPurchaseSpecifiedPricesListV2 } from '@/api/purchase-list'
+import { getPurchaseRefundPricesList, getPurchaseSpecifiedPricesListV2 } from '@/api/purchase-list'
 import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
 
 const dict = await getDictDetails('commodity_sale_type,commodity_product_line,commodity_attribute', false)
@@ -30,7 +30,7 @@ export default () => {
 	const [activeKey, setActiveKey] = useState<string>('1')
 	// 商品id集合
 	const [goodsIDList, setGoodsIDList] = useState<any[]>([])
-	// 有指定价的商品id集合
+	// 有指定价或者有返利价的商品id集合
 	const [specifiedPricesList, setSpecifiedPricesList] = useState<{ commodityId: number; productionCodeId: number }[]>(
 		[]
 	)
@@ -59,37 +59,67 @@ export default () => {
 			})
 		})
 	}
-	const { data, loading, refresh } = useRequest(() => {
-        updateHeaderCartNum()
-        return getData(activeKey)
-    }, {
-		refreshOnWindowFocus: true,
-		refreshDeps: [activeKey]
+	const { data, loading, refresh } = useRequest(
+		() => {
+			updateHeaderCartNum()
+			return getData(activeKey)
+		},
+		{
+			refreshOnWindowFocus: true,
+			refreshDeps: [activeKey]
+		}
+	)
+
+	const apiGetSpecifiedPrice = useMemoizedFn(async () => {
+		const res: {
+			data: {
+				commodityId: number
+				productionCodeId: number
+				specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
+			}[]
+		} = await getPurchaseSpecifiedPricesListV2(goodsIDList)
+		const { data } = res
+		const commodityIdArr = data.map(item => {
+			return {
+				commodityId: item.commodityId,
+				productionCodeId: item.productionCodeId
+			}
+		})
+		return commodityIdArr
 	})
-	const _getSpecifiedPrices = async () => {
+
+	const apiGetRebatePrice = useMemoizedFn(async () => {
+		const res: {
+			data: {
+				commodityId: number
+				productionCodeId: number
+				specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
+			}[]
+		} = await getPurchaseRefundPricesList(goodsIDList)
+		const { data } = res
+		const commodityIdArr = data.map(item => {
+			return {
+				commodityId: item.commodityId,
+				productionCodeId: item.productionCodeId
+			}
+		})
+		return commodityIdArr
+	})
+
+	const _getSpecifiedPrices = useMemoizedFn(async () => {
 		try {
-			const res: {
-				data: {
-					commodityId: number
-					productionCodeId: number
-					specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
-				}[]
-			} = await getPurchaseSpecifiedPricesListV2(goodsIDList)
-			const { data } = res
-			const commodityIdArr = data.map(item => {
-				return {
-					commodityId: item.commodityId,
-					productionCodeId: item.productionCodeId
-				}
-			})
-			setSpecifiedPricesList(commodityIdArr)
+			const specifiedPriceList = (await apiGetSpecifiedPrice()) ?? []
+			const refundPriceList = (await apiGetRebatePrice()) ?? []
+			setSpecifiedPricesList([...specifiedPriceList, ...refundPriceList])
 		} catch (e) {
 			console.log('e', e)
 		}
-	}
+	})
+
 	useEffect(() => {
 		_getSpecifiedPrices()
 	}, [goodsIDList])
+
 	const getDic = () => {
 		getCateNum().then(({ data }) => {
 			const { numVOList } = data ?? {}
@@ -209,9 +239,7 @@ export default () => {
 	const submitConfirm = (list: object[]) => {
 		const data: any = ([] = list.map((o: any) => ({
 			actualPaymentPrice:
-				o.price === '暂无价格' ||
-				(!o.hasStandardPrice && !o.hasSpecifiedPrice) ||
-				o.commodityCustomType === 2
+				o.price === '暂无价格' || (!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) || o.commodityCustomType === 2
 					? null
 					: o.price,
 			commodityAttribute: o.attribute,
@@ -222,7 +250,7 @@ export default () => {
 			commodityPrice:
 				o.price === '暂无价格' ||
 				o.isCustomizable ||
-				(!o.hasStandardPrice && !o.hasSpecifiedPrice) ||
+				(!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) ||
 				o.commodityCustomType === 2
 					? null
 					: o.price,
