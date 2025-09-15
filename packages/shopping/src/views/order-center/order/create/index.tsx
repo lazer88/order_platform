@@ -374,6 +374,7 @@ export default function Index() {
 							item.quotationPriceListId = item?.quotationPriceListId ? item?.quotationPriceListId : void 0
 							item.priceApplicationId = item?.priceApplicationId ? item?.priceApplicationId : void 0
 							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0
+							item.rebatePriceId = item?.rebatePriceId ? item?.rebatePriceId : void 0
 							item.priceApplicationPriceListId = item?.priceApplicationPriceListId
 								? item?.priceApplicationPriceListId
 								: void 0
