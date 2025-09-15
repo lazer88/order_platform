@@ -80,6 +80,8 @@ export type TProduct = {
 	specifiedPriceId?: number
 	priceListId?: number
 	priceApplicationPriceCode?: string
+	rebatePriceId?: number
+	priceRelationId?: number
 }
 export type TState = {
 	state: TOrderState
@@ -280,6 +282,7 @@ export type TAppointPriceOpen = {
 	productLine?: number
 	index?: { index: number }[]
 	isBatchAssociate?: boolean
+	isRelation?: boolean
 	commodityKeyList?: any[]
 }
 export type TBasePriceArr = {
@@ -293,6 +296,22 @@ export type TAppointPriceArr = {
 	name: string
 	priceId: number
 	specifiedPriceId?: number
+	availableRebateNum?: number
+	commodityId?: number
+	id?: number
+	price?: number
+	productionCodeId?: number
+	relationId?: number
+}
+export type TRebatePriceArr = {
+	availableRebateNum: number
+	id: number
+	name: string
+	commodityId: number
+	numConfig?: number
+	price: number
+	relationId: number //价格明细ID
+	type: number //
 }
 export type TPageHandle = {
 	pageLoading: boolean

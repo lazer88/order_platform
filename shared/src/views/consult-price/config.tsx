@@ -227,6 +227,7 @@ export const uncodedMaterialColumn = [
                                         {item.title}
                                     </>
                                 ),
+                                required: true,
                                 width: 190,
                                 render: (_: number, record: any) => {
                                     const allowEdit = type === 'edit' && editableFieldTags?.includes(item.dataIndex)
@@ -288,6 +289,7 @@ export const uncodedMaterialColumn = [
                                 {item.title}
                             </>
                         ),
+                        required: item.required && !!editingKey,
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
