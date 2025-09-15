@@ -291,21 +291,22 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 												}}
 											>
 												{({ getFieldValue }) => {
-													const productionCodeId = getFieldValue([
-														record.commodityKey,
-														'productionCodeId'
+													const item = getFieldValue([
+														record.commodityKey
 													])
 													return (
 														<PurchaseBtn
 															data={{
 																code: record.cartCommodityInfoVO.code,
 																commodityId: record.commodityId,
-																model: record.cartCommodityInfoVO.model,
+                                                                model: record.cartCommodityInfoVO.model,
+                                                                priceId: item?.commodityPriceId,
+                                                                priceType: item?.commodityPriceId? 4: undefined,
 																saleType: changeToSaleType(
 																	record.cartCommodityInfoVO.businessClassification,
 																	record.cartCommodityInfoVO.attribute
 																),
-																productionCodeId
+																productionCodeId: item?.productionCodeId
 															}}
 															disabled={record.isMonthPlanModel}
 															type="text"
