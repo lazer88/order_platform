@@ -97,7 +97,7 @@ export default function index(props: props) {
 			{/* <TitleBar label="商品明细" /> */}
 			<TableConfig
 				tableId={data?.orderType + '' + data?.productLine + '' + 'orderDetailCommodityDetail'}
-				scroll={{ x: isSecondOrder ? 1300 : 1800 }}
+				scroll={{ x: isSecondOrder ? 1400 : 2100 }}
 				columns={
 					showColumn
 						? getGoodsListColumns(openModal, data, isSecondOrder)
