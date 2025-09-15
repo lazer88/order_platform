@@ -523,7 +523,9 @@ export default function index(props: Partial<PContextProps>) {
 							src: v.fileUrl
 						}))
 						: null,
-					description: deliveryReply?.description
+					description: deliveryReply?.description,
+					satisfyReceiveCondition: technicalReply?.satisfyReceiveCondition,
+					dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription
 				}) //答复信息
 
 				replyForm?.current?.setValues({
