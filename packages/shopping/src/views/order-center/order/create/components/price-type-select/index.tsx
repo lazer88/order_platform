@@ -210,7 +210,7 @@ const Index = (props: Props) => {
 				regionCode: arriveAddress?.code?.[0]?.value,
 				commodityKeyList: [{ commodityId, productionCodeId }]
 			})
-			baseArr = [{ commodityId: 909, price: 66.66 }]
+			// baseArr = [{ commodityId: 909, price: 66.66 }]
 			basePriceArr = baseArr
 			//指定价
 			let { data: appointArr }: { data: TAppointPriceArr[] } = await getAppointPriceList({
@@ -226,7 +226,7 @@ const Index = (props: Props) => {
 			//返利价
 			let { data: rebateArr }: { data: TRebatePriceArr[] } = await getRebatePricesList([{ commodityId, productionCodeId }])
 			console.log('rebateArr', rebateArr);
-			rebateArr = [{ commodityId: 909, price: 66.66, id: 77, relationId: 88, name: '我的返利价啊啊啊啊', availableRebateNum: 40, type: 4 }]
+			// rebateArr = [{ commodityId: 909, price: 66.66, id: 77, relationId: 88, name: '我的返利价啊啊啊啊', availableRebateNum: 40, type: 4 }]
 			rebatePriceArr = rebateArr
 		}
 		let appOptions = []
