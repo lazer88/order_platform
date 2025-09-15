@@ -5,13 +5,13 @@ import modules from '@/views/finance/price-list/basc-price/view/components/adjus
 import { ADJUST_STATUS_COLOR } from '@/views/finance/price-list/config'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { listForRebatePrice } from '@/api/finance/price-list'
+import { getPriceAdjustApprovalDetailForRebatePrice, listForRebatePrice } from '@/api/finance/price-list'
 import { getBtnJurisdiction, toPrice } from '@/utils'
 import AdjustPrice from '../../../components/adjust-price/adjust-price'
 import AdjustCustomer from '../../../components/adjust-customer/index'
 import { useNavigate } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { IAdjustCustomerTable, IAdjustRecordTable, IAdjustTime  } from '@/views/finance/price-list/basc-price/view/components/adjust-record/interface'
+import { IAdjustCustomerTable, IAdjustRecordTable, IAdjustTime } from '@/views/finance/price-list/basc-price/view/components/adjust-record/interface'
 import { getAdjustCustomerColumns, getAdjustPriceColumns } from './config'
 
 
@@ -21,6 +21,7 @@ interface Props {
 	priceStatus: number
 	businessClassification: number
 	productLineValue: number
+	type?: string
 }
 
 interface Item {
@@ -32,7 +33,7 @@ interface Item {
 }
 
 const adjustRecord = (props: Props) => {
-	const { id, dict, priceStatus, businessClassification, productLineValue } = props
+	const { id, dict, priceStatus, businessClassification, productLineValue, type } = props
 	const navigate = useNavigate()
 	const [loading, setLoading] = useState(false)
 	const [openAdjustPrice, setOpenAdjustPrice] = useSetState<{
@@ -75,81 +76,99 @@ const adjustRecord = (props: Props) => {
 		}
 	})
 
+	const getRebatePriceData = () => {
+		return new Promise((resolve, reject) => {
+			if (type === 'approval') {
+				getPriceAdjustApprovalDetailForRebatePrice(id).then(({ data }) => {
+					const list = data.priceAdjustVO ? [data.priceAdjustVO] : []
+					resolve(list)
+				}).catch(err => {
+					reject(err)
+				})
+			} else {
+				listForRebatePrice({ priceId: id }).then(({ data }) => {
+					resolve(data)
+				}).catch(err => {
+					reject(err)
+				})
+			}
+		})
+	}
+
 	useEffect(() => {
 		getData()
 	}, [])
 
 	const getData = () => {
 		setLoading(true)
-		listForRebatePrice({ priceId: id })
-			.then(({ data }) => {
-				const handleData = data.map((i: { detailVOList: []; id: number; customerInfoList: [] }) => {
-					let adjustTimeList: IAdjustRecordTable[] = [] //  调整结束时间列表数据
-					let adjustPriceList: IAdjustRecordTable[] = [] //  调整价格列表数据
-					let adjustCustomerList: IAdjustCustomerTable[] = [] //  调整客户列表数据
-					let adjustTimeObj: IAdjustTime = { beforeEndTime: '', afterEndTime: '' } //  调整结束时间数据
-					i.detailVOList.forEach((j: any) => {
-						const {
-							afterModifyCommodityInfo,
-							beforeModifyCommodityInfo,
-							deletedCommodityInfo,
-							addCommodityInfo,
-							deletedCustomerInfo,
-							// modifyCustomerInfo,
-							addCustomerInfo,
-							beforeEndTime,
-							afterEndTime
-						} = j
-						if (j?.type === 3) {
-							//  调整时间
-							adjustTimeObj.beforeEndTime = beforeEndTime
-							adjustTimeObj.afterEndTime = afterEndTime
-						} else if (j?.type === 11) {
-							//  修改商品
-							const obj = {
-								...j,
-								...afterModifyCommodityInfo, //333333
-								children: [{ ...beforeModifyCommodityInfo, isOrigin: true }]
-							}
-							adjustPriceList.push(obj)
-						} else if (j?.type === 2) {
-							//  删除商品
-							const obj = { ...j, ...deletedCommodityInfo }
-							adjustPriceList.push(obj)
-						} else if (j?.type === 10) {
-							//  新增商品
-							const obj = { ...j, ...addCommodityInfo }
-							adjustPriceList.push(obj)
-						} else  if (j?.type === 7) {
-							//  删除客户
-							const obj = { ...deletedCustomerInfo, type: 7, adjustDetailId: j.id } //  需要存入调整单明细id，查看价格时需要使用
-							adjustCustomerList.push(obj)
+		getRebatePriceData().then((data: any) => {
+			const handleData = data.map((i: { detailVOList: []; id: number; customerInfoList: [] }) => {
+				let adjustTimeList: IAdjustRecordTable[] = [] //  调整结束时间列表数据
+				let adjustPriceList: IAdjustRecordTable[] = [] //  调整价格列表数据
+				let adjustCustomerList: IAdjustCustomerTable[] = [] //  调整客户列表数据
+				let adjustTimeObj: IAdjustTime = { beforeEndTime: '', afterEndTime: '' } //  调整结束时间数据
+				i.detailVOList.forEach((j: any) => {
+					const {
+						afterModifyCommodityInfo,
+						beforeModifyCommodityInfo,
+						deletedCommodityInfo,
+						addCommodityInfo,
+						deletedCustomerInfo,
+						// modifyCustomerInfo,
+						addCustomerInfo,
+						beforeEndTime,
+						afterEndTime
+					} = j
+					if (j?.type === 3) {
+						//  调整时间
+						adjustTimeObj.beforeEndTime = beforeEndTime
+						adjustTimeObj.afterEndTime = afterEndTime
+					} else if (j?.type === 11) {
+						//  修改商品
+						const obj = {
+							...j,
+							...afterModifyCommodityInfo, //333333
+							children: [{ ...beforeModifyCommodityInfo, isOrigin: true }]
+						}
+						adjustPriceList.push(obj)
+					} else if (j?.type === 2) {
+						//  删除商品
+						const obj = { ...j, ...deletedCommodityInfo }
+						adjustPriceList.push(obj)
+					} else if (j?.type === 10) {
+						//  新增商品
+						const obj = { ...j, ...addCommodityInfo }
+						adjustPriceList.push(obj)
+					} else if (j?.type === 7) {
+						//  删除客户
+						const obj = { ...deletedCustomerInfo, type: 7, adjustDetailId: j.id } //  需要存入调整单明细id，查看价格时需要使用
+						adjustCustomerList.push(obj)
 						// } else if (j?.type === 12) {
 						// 	//  修改客户价格
 						// 	const obj = { ...modifyCustomerInfo, type: 12, adjustDetailId: j.id }
 						// 	adjustCustomerList.push(obj)
-						} else if (j?.type === 6) {
-							//  新增客户
-							const obj = { ...addCustomerInfo, type: 6, adjustDetailId: j.id } 
-							adjustCustomerList.push(obj)
-						}
-					})
-					return {
-						...i,
-						adjustTimeList,
-						adjustPriceList,
-						adjustCustomerList,
-						adjustTimeObj,
-						customerInfoList: i.customerInfoList?.map((j: any) => {
-							const addAdjustData = i.detailVOList?.find(
-								(k: { type: number; id: number }) => k?.type === 10
-							) ?? { id: 0 }
-							return { ...j, adjustDetailId: addAdjustData?.id } //  需要存入调整单明细id，查看价格时需要使用
-						})
+					} else if (j?.type === 6) {
+						//  新增客户
+						const obj = { ...addCustomerInfo, type: 6, adjustDetailId: j.id }
+						adjustCustomerList.push(obj)
 					}
 				})
-				setRecordData(handleData)
+				return {
+					...i,
+					adjustTimeList,
+					adjustPriceList,
+					adjustCustomerList,
+					adjustTimeObj,
+					customerInfoList: i.customerInfoList?.map((j: any) => {
+						const addAdjustData = i.detailVOList?.find(
+							(k: { type: number; id: number }) => k?.type === 10
+						) ?? { id: 0 }
+						return { ...j, adjustDetailId: addAdjustData?.id } //  需要存入调整单明细id，查看价格时需要使用
+					})
+				}
 			})
+			setRecordData(handleData)
+		})
 			.finally(() => {
 				setLoading(false)
 			})
@@ -162,7 +181,7 @@ const adjustRecord = (props: Props) => {
 	}, [recordData])
 
 	const menuItems = useMemo(() => {
-		 return [
+		return [
 			{
 				key: '1',
 				label: '调整-商品价格',
@@ -178,106 +197,106 @@ const adjustRecord = (props: Props) => {
 
 	return (
 		<>
-		<Spin spinning={loading}>
-			{[67, 68, 69, 70].includes(priceStatus) && !exsitStatus &&
-				<Dropdown
-					arrow
-					trigger={['hover']}
-					placement={'bottom'}
-					menu={{
-						items: menuItems,
-						onClick: v => {
-							if (v.key === '1') {
-								setOpenAdjustPrice({ open: true, id, })
-							} else if (v.key === '3') {
-								setOpenAdjustCustomer({ open: true, id })
+			<Spin spinning={loading}>
+				{[67, 68, 69, 70].includes(priceStatus) && !exsitStatus && type !== 'approval' &&
+					<Dropdown
+						arrow
+						trigger={['hover']}
+						placement={'bottom'}
+						menu={{
+							items: menuItems,
+							onClick: v => {
+								if (v.key === '1') {
+									setOpenAdjustPrice({ open: true, id, })
+								} else if (v.key === '3') {
+									setOpenAdjustCustomer({ open: true, id })
+								}
 							}
-						}
-					}}
-				>
-					<Button
-						type="primary"
-						style={{ marginBottom: '16px' }}
+						}}
 					>
-						<PlusOutlined />
-						新增调整
-					</Button>
-				</Dropdown>
-			}
-			{recordData.map((i: any) => {
-				return (
-					<div className={modules.record}>
-						<Descriptions column={6} style={{ marginLeft: '18px' ,marginBottom: 0}}>
-							<Descriptions.Item label="创建人" styles={{ label: { color: '#9d9d9d', fontWeight: 600 } }}>
-								{i.createdByName}
-							</Descriptions.Item>
-							<Descriptions.Item
-								label="创建时间"
-								styles={{ label: { color: '#9d9d9d', fontWeight: 600 } }}
-							>
-								{dayjs(i.createdTime).format('YYYY-MM-DD HH:mm:ss')}
-							</Descriptions.Item>
-							<Descriptions.Item
-								label="状态"
-								styles={{
-									content: {
-										fontWeight: 600,
-										color: i.status ? ADJUST_STATUS_COLOR[i.status] : '#503FA6'
-									},
-									label: { fontWeight: 600 }
-								}}
-							>
-								<span>{dict.commodity_price_adjust_status[i.status]}</span>
-								{i.processInstanceName && <span>{`(${i.processInstanceName})`}</span>}
-							</Descriptions.Item>
-							<Descriptions.Item style={{ display: 'flex', justifyContent: 'end', marginRight: 32 }}>
-								{
-									<Space size={16}>
-										{i.statusActionList.includes('编辑') &&
-											(getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price`) ||
-												getBtnJurisdiction(
-													`/finance/price-list/rebate-price/adjust-price/adjust-customer`
-												)) && (
-												<Typography.Link
-													onClick={() => {
-														const type = i?.detailVOList?.[0]?.type ?? 0
-														if ([2, 10, 11].includes(type)) {
-															setOpenAdjustPrice({ open: true, id, priceAdjustId: i.id })
-														}
-														if ([6, 7].includes(type)) {
-															setOpenAdjustCustomer({
-																open: true,
-																id,
-																priceAdjustId: i.id
+						<Button
+							type="primary"
+							style={{ marginBottom: '16px' }}
+						>
+							<PlusOutlined />
+							新增调整
+						</Button>
+					</Dropdown>
+				}
+				{recordData.map((i: any) => {
+					return (
+						<div className={modules.record}>
+							<Descriptions column={6} style={{ marginLeft: '18px', marginBottom: 0 }}>
+								<Descriptions.Item label="创建人" styles={{ label: { color: '#9d9d9d', fontWeight: 600 } }}>
+									{i.createdByName}
+								</Descriptions.Item>
+								<Descriptions.Item
+									label="创建时间"
+									styles={{ label: { color: '#9d9d9d', fontWeight: 600 } }}
+								>
+									{dayjs(i.createdTime).format('YYYY-MM-DD HH:mm:ss')}
+								</Descriptions.Item>
+								<Descriptions.Item
+									label="状态"
+									styles={{
+										content: {
+											fontWeight: 600,
+											color: i.status ? ADJUST_STATUS_COLOR[i.status] : '#503FA6'
+										},
+										label: { fontWeight: 600 }
+									}}
+								>
+									<span>{dict.commodity_price_adjust_status[i.status]}</span>
+									{i.processInstanceName && <span>{`(${i.processInstanceName})`}</span>}
+								</Descriptions.Item>
+								<Descriptions.Item style={{ display: 'flex', justifyContent: 'end', marginRight: 32 }}>
+									{
+										<Space size={16}>
+											{i?.statusActionList?.includes('编辑') && type !== 'approval' &&
+												(getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price`) ||
+													getBtnJurisdiction(
+														`/finance/price-list/rebate-price/adjust-price/adjust-customer`
+													)) && (
+													<Typography.Link
+														onClick={() => {
+															const type = i?.detailVOList?.[0]?.type ?? 0
+															if ([2, 10, 11].includes(type)) {
+																setOpenAdjustPrice({ open: true, id, priceAdjustId: i.id })
+															}
+															if ([6, 7].includes(type)) {
+																setOpenAdjustCustomer({
+																	open: true,
+																	id,
+																	priceAdjustId: i.id
+																})
+															}
+														}}
+													>
+														编辑
+													</Typography.Link>
+												)}
+											{i?.statusActionList?.includes('审批单') && type !== 'approval' &&
+												getBtnJurisdiction(`/finance/price-list/rebate-price/approve`) && (
+													<Typography.Link
+														onClick={() =>
+															navigate('/admin/finance/price-list/rebate-price/approve', {
+																state: {
+																	businessKey: i.id, //   调整单id
+																	processInstanceId: i.processInstanceId,
+																	path: '/finance/price-list',
+																	processKey: 'commodity_price_commercial_adjust'
+																}
 															})
 														}
-													}}
-												>
-													编辑
-												</Typography.Link>
-											)}
-										{i.statusActionList.includes('审批单') &&
-											getBtnJurisdiction(`/finance/price-list/rebate-price/approve`) && (
-												<Typography.Link
-													onClick={() =>
-														navigate('/admin/finance/price-list/rebate-price/approve', {
-															state: {
-																businessKey: i.id, //   调整单id
-																processInstanceId: i.processInstanceId,
-																path: '/finance/price-list',
-																processKey: 'commodity_price_commercial_adjust'
-															}
-														})
-													}
-												>
-													审批单
-												</Typography.Link>
-											)}
-									</Space>
-								}
-							</Descriptions.Item>
-						</Descriptions>
-						<div style={{ padding: '17px' }} className={modules['record-single']}>
+													>
+														审批单
+													</Typography.Link>
+												)}
+										</Space>
+									}
+								</Descriptions.Item>
+							</Descriptions>
+							<div style={{ padding: '17px' }} className={modules['record-single']}>
 								{i.adjustTimeObj?.afterEndTime && (
 									<Row style={{ marginBottom: '8px' }}>
 										<Col span={4}>
@@ -328,9 +347,9 @@ const adjustRecord = (props: Props) => {
 									></Table>
 								)}
 							</div>
-					</div>
-				)
-			})}
+						</div>
+					)
+				})}
 			</Spin>
 			<AdjustPrice
 				openDrawer={openAdjustPrice.open}
