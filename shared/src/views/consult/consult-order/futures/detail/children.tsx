@@ -696,7 +696,7 @@ export default function index(props: Partial<PContextProps>) {
       ></FormDetail>
       <div style={{ marginBottom: '45px' }}></div>
       <div style={{ display: 'flex', gap: '20px' }}>
-        <div>
+        <div style={{ flex: 1 }}>
           <TitleBar label="咨询信息"></TitleBar>
           <div className={modules.card} style={{ marginBottom: '45px' }}>
             <TitleBar label="产品信息"></TitleBar>
@@ -712,7 +712,7 @@ export default function index(props: Partial<PContextProps>) {
           </div>
         </div>
         {
-          consultDetail?.historyDeliveryDetail ? <div>
+          consultDetail?.historyDeliveryDetail ? <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
               <TitleBar label="历史咨询信息"></TitleBar>
               <div>咨询单号：<span onClick={() => {
