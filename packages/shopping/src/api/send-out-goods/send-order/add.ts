@@ -10,6 +10,8 @@ import {
 	CHANNEL_API_V2,
 	COMMODITY_API
 } from '@/api/request'
+import { IListResponseData } from '@/interface/api'
+import { IInEffectRebateItem } from '@/views/send-out-goods/send-order/add/interface'
 
 // 发货单选择订单商品列表 第一步
 export const orderList = (data: object) => post(`${ORDER_CLIENT_API}/orderInfo/orderList`, { data })
@@ -201,3 +203,12 @@ export const ordinaryDeliveryModifyChooseOrder = (data: any) =>
 //  非月计划下单和非外仓提货场景下选择订单明细验证业务链路
 export const checkBusinessLinkVerify = (data: any) =>
 	post(`${ORDER_CLIENT_API}/orderInfoLine/checkBusinessLinkVerify`, { data })
+
+
+// 获取渠道商品生效中返利价（批量）
+export const getInEffectRebatePriceList = (data: any) =>
+	post<IInEffectRebateItem[]>(`${COMMODITY_API}/common/listInEffectRebatePricesForOrderDelivery`, { data })
+
+// 分页查询有效返利价列表-订单发货单专用
+export const listRefundPriceForOrderDelivery = (data: any) =>
+	post<IListResponseData<IInEffectRebateItem[]>>(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })
