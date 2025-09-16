@@ -201,7 +201,7 @@ export default function index({ detail, dict, listType }: { detail: any; dict: a
 	return (
 		<>
 			<TableConfig
-				columns={tabColumns(dict, tableData.filtersOptions, handleExpandedRowsChange, detail, listType)}
+				columns={tabColumns(dict, tableData, handleExpandedRowsChange, detail, listType)}
 				rowKey={record => record.id}
 				className={modules.expanded_table}
 				dataSource={tableData.data}

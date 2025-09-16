@@ -185,7 +185,11 @@ const Index = () => {
 					if (i?.priceApplicationPriceListId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
-						val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
+                        if (Number(i.commodityPriceType) === 4) { // 返利价
+                            val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
+                        } else {
+                            val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
+                        }
 					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
