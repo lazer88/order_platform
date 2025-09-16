@@ -47,7 +47,8 @@ export interface DataType {
 		unit: string
 		stockDisplay: string
 		businessClassification: BUSINESS_CLASSIFICATION
-	}
+    }
+    displayName?: string
 	children?: any
 	commodityCustomType?: number //2 有定制要求
 	applicationDimension?: number
@@ -177,12 +178,15 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
                     })
     }
     const multiOrder = async (items: any[]) => {
+        console.log(items)
         const checkList = items.map(o => ({
             "code": o.code,
             "commodityId": o.commodityId,
             "model": o.model,
             "productionCodeId": o.productionCodeId,
-            orderQuantity: o.num
+            orderQuantity: o.num,
+            displayName: o.displayName,
+            title: o.title
         }))
         const [err, res]: [err: any, res:any] = await to<{ data: any }>(rebateMultiOrder(checkList))
         if (err) {
@@ -353,7 +357,8 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 	const handleChangeSpec = useMemoizedFn((value: ISpecSelectChangeValue, item: DataType) => {
 		const num = form.getFieldValue([item.commodityKey, 'num'])
 		form.setFieldsValue({
-			[item.commodityKey]: {
+            [item.commodityKey]: {
+                displayName: value.displayName,
                 specPrice: value.price,
                 commodityPriceId: value.priceId,
 				productionCodeId: value.productionCodeId,
@@ -488,6 +493,20 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 											noStyle
 											name={[record.commodityKey, 'businessClassification']}
 											initialValue={record.cartCommodityInfoVO.businessClassification}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'title']}
+											initialValue={record.cartCommodityInfoVO.title}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'displayName']}
+											initialValue={record.displayName}
 										>
 											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
                                         </Form.Item>
