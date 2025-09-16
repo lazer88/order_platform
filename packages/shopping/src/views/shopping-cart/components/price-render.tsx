@@ -118,7 +118,7 @@ export default (props: Props) => {
 			data: { commodityId: number; id: number; name: string; price: string; type: number }[]
 		}>(getSpecifiedPriceV2({ commodityId: commodityId, productionCodeId }))
 		const [rebatePriceErr, rebatePriceRes] = await to<{
-			data: { commodityId: number; id: number; name: string; price: string; type: number }[]
+			data: { commodityId: number; id: number; name: string; price: string; type: number; priceRelationId?: number }[]
 		}>(getRebatePrice({ commodityId: commodityId, productionCodeId }))
 		setSelect.off()
 		if (specifiedPriceErr && standardPriceErr && rebatePriceErr) return
@@ -147,6 +147,7 @@ export default (props: Props) => {
 					name: item.name,
 					type: item.type,
 					price: item.price,
+                    priceRelationId: item.priceRelationId,
 					id: item.id
 				}
 			})
@@ -180,8 +181,8 @@ export default (props: Props) => {
 			if (err) return
 		}
 	}
-	const handleSelect = (item: { commodityId: number; name: string; type: number; price: string; id: number }) => {
-		const { name, type, price, id } = item
+	const handleSelect = (item: { commodityId: number; name: string; type: number; price: string; id: number; priceRelationId?: number }) => {
+		const { name, type, price, id, priceRelationId } = item
 		_updatePrice({ commodityPriceId: id, commodityPriceType: type })
 		setGoodsPrice({
 			price,
@@ -204,6 +205,7 @@ export default (props: Props) => {
 		form.setFieldValue([...path, 'specifiedPriceId'], id)
 		form.setFieldValue([...path, 'priceType'], type)
 		form.setFieldValue([...path, 'priceName'], name)
+		form.setFieldValue([...path, 'priceRelationId'], priceRelationId)
 		changeFlag()
 	}
 	// 选择价格

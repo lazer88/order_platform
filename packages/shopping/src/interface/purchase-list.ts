@@ -32,6 +32,7 @@ export interface IPurchaseListItem {
 	productionCode?: string
 	productionCodeId?: number
 	displayName?: string
+    priceRelationId?: number // 返利价明细id
 	propertyList?: {
 		name: string
 		value: string
