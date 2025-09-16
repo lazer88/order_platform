@@ -151,7 +151,7 @@ const PriceListModal: FC<IProps> = ({
 						marginLeft: '18px'
 					}}
 				>
-					<span style={{ fontWeight: 600 }}>选择指定价格表</span>
+					<span style={{ fontWeight: 600 }}>选择返利价格表</span>
 					<span>已选{batchNum}项</span>
 				</div>
 				<div style={{ marginLeft: '18px' }}>已勾选商品将关联以下选择的价格表，</div>
