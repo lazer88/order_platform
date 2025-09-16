@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Table } from '@shared/deps/antd'
 import { ITableItem } from './interface'
 import { Dropdown, Popover, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
@@ -105,7 +105,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			placeholder: '请选择调整状态',
 			props: {
 				allowClear: true,
-				maxTagCount:1 ,
+				maxTagCount: 1,
 				mode: 'multiple',
 				options: dict.map.commodity_price_adjust_status,
 			}
@@ -525,6 +525,75 @@ export enum PRICE_TYPE_ENUM {
 	DESIGNATED = 3,
 	/** 返利价 */
 	REDATE = 4
+}
+
+export const getFailData = (val: any) => {
+	if (val.commodityFailList) {
+		return (
+			<div>
+				<Table
+					rowKey="id"
+					columns={[
+						{
+							title: '序号',
+							dataIndex: 'index',
+							width: 80,
+							render: (text: string, record: any, index: number) => <>{index + 1}</>
+						},
+						{
+							title: '商品类目',
+							dataIndex: 'categoryPathName',
+							width: 180
+						},
+						{
+							title: '型号',
+							dataIndex: 'model',
+							width: 180
+						},
+						{
+							title: '商品编码',
+							dataIndex: 'code',
+							width: 180
+						},
+						{
+							title: '生产用编码',
+							dataIndex: 'productCode',
+							render: (text: string) => (text === null ? '--' : text),
+							width: 180
+						},
+						{
+							title: '失败原因',
+							dataIndex: 'failReason',
+							hidden: val.failMsg !== '以下商品无法维护返利价',
+							render: (text: string) => <>{showStringByLength(text, 12)}</>,
+							width: 180
+						}
+					]}
+					dataSource={val.commodityFailList}
+					pagination={false}
+				/>
+			</div>
+		)
+	} else if (val.applicationScopeFailList) {
+		return (
+			<div>
+				<Table
+					rowKey="channelOutletsId"
+					columns={[
+						{
+							title: '客户名称',
+							dataIndex: 'channelOutletsName',
+							render: (text: string) => <>{showStringByLength(text, 12)}</>
+						}
+					]}
+					dataSource={val.applicationScopeFailList}
+					pagination={false}
+				/>
+			</div>
+		)
+	} else {
+		return <></>
+	}
 }
 
 export {

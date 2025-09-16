@@ -31,7 +31,7 @@ import type { ColumnsType } from '@shared/deps/antd'
 import lodash from '@shared/deps/lodash'
 import SelectedCommodityModal from './../components/selected-commodity-modal'
 import store from '@/store'
-import { dict, returnFloat } from '../../config'
+import { dict, getFailData, returnFloat } from '../../config'
 import { CommodityItem } from '../../interface'
 import { list } from '@/views/system/link-config/create/components/bpmn/stencil/config'
 
@@ -529,75 +529,6 @@ const Index = () => {
 			)
 		})
 		return columns
-	}
-
-	const getFailData = (val: any) => {
-		if (val.commodityFailList) {
-			return (
-				<div>
-					<Table
-						rowKey="id"
-						columns={[
-							{
-								title: '序号',
-								dataIndex: 'index',
-								width: 80,
-								render: (text: string, record: any, index: number) => <>{index + 1}</>
-							},
-							{
-								title: '商品类目',
-								dataIndex: 'categoryPathName',
-								width: 180
-							},
-							{
-								title: '型号',
-								dataIndex: 'model',
-								width: 180
-							},
-							{
-								title: '商品编码',
-								dataIndex: 'code',
-								width: 180
-							},
-							{
-								title: '生产用编码',
-								dataIndex: 'productCode',
-								render: (text: string) => (text === null ? '--' : text),
-								width: 180
-							},
-							{
-								title: '失败原因',
-								dataIndex: 'failReason',
-								hidden: val.failMsg !== '以下商品无法维护返利价',
-								render: (text: string) => <>{showStringByLength(text, 12)}</>,
-								width: 180
-							}
-						]}
-						dataSource={val.commodityFailList}
-						pagination={false}
-					/>
-				</div>
-			)
-		} else if (val.applicationScopeFailList) {
-			return (
-				<div>
-					<Table
-						rowKey="channelOutletsId"
-						columns={[
-							{
-								title: '客户名称',
-								dataIndex: 'channelOutletsName',
-								render: (text: string) => <>{showStringByLength(text, 12)}</>
-							}
-						]}
-						dataSource={val.applicationScopeFailList}
-						pagination={false}
-					/>
-				</div>
-			)
-		} else {
-			return <></>
-		}
 	}
 
 	// 检查商品
