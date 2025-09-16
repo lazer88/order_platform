@@ -190,6 +190,7 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
                 setConfirmData({
                     title: '操作失败',
                     description: '批量下单',
+                    onCancel: () => setConfirmData(null),
                     content: err.msg, warningMsg: '操作失败，请检查！',
                     footer: [<Button type='primary' onClick={() => setConfirmData(null)}>确定</Button>]
                 })
