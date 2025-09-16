@@ -151,8 +151,8 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 		{
 			label: '返利专区',
 			key: '9',
-		    children:
-		        <HeaderForm
+			children: (
+				<HeaderForm
 					colon={false}
 					hasDivider={false}
 					schema={schema(1)}
@@ -163,23 +163,25 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 					disabled={!getBtnJurisdiction('/home/rebate')}
 					ref={formRef}
 				/>
+			)
+		},
+		{
+			label: '返利专区',
+			key: '9',
+			children: (
+				<HeaderForm
+					colon={false}
+					hasDivider={false}
+					schema={schema(1)}
+					submit={(e: any) => {
+						setState?.(handleData(e))
+					}}
+					reset={() => resetState?.()}
+					disabled={!getBtnJurisdiction('/home/rebate')}
+					ref={formRef}
+				/>
+			)
 		}
-		// {
-		// 	label: '返利专区',
-		// 	key: '9',
-		//     children:
-		//         <HeaderForm
-		// 			colon={false}
-		// 			hasDivider={false}
-		// 			schema={schema(1)}
-		// 			submit={(e: any) => {
-		// 				setState?.(handleData(e))
-		// 			}}
-		// 			reset={() => resetState?.()}
-		// 			disabled={!getBtnJurisdiction('/home/rebate')}
-		// 			ref={formRef}
-		// 		/>
-		// }
 	]
 }
 
