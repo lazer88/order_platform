@@ -1,10 +1,8 @@
 import React, { ChangeEvent, useContext, useEffect } from '@shared/deps/react'
-import style from './style.module.scss'
 import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
 import { cx } from '@shared/deps'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { AppointPriceParams, AppointPriceResult, Countdown, Results, State, RepeatRowKeys } from './interface'
-import Template from '@/components/template'
 import { CloseOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
 	getCommodityListEndRowKey,
@@ -13,13 +11,16 @@ import {
 	getFileType,
 	getUploadTemplateHandler,
 	onCountdownTask,
-	setPriceHandler
+	setPriceHandler,
+	getAppointAndRebatePrice
 } from './utils'
-import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
+import { getAppointPrice, getRebatePrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
-import _ from '@shared/deps/lodash'
 import { ADD_INDEX } from '@/utils'
+import Template from '@/components/template'
+import style from './style.module.scss'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const quickContext = useContext(QuickContext)
@@ -36,7 +37,9 @@ const Index: React.FC = () => {
 			failCommodityList: []
 		}
 	})
-	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>('shopping-download-commodity-tamplate-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>(
+		'shopping-download-commodity-tamplate-countdown'
+	)
 
 	// 下载模版
 	const onDownload = () => {
@@ -183,7 +186,7 @@ const Index: React.FC = () => {
 			return list
 		}, [])
 		setState({ operationResults: _.assign(value ?? {}, { open: true }) })
-		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {
+		getAppointAndRebatePrice(commodityKeyList).then(data => {
 			// 增加自增ID作为唯一标识
 			const STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(STANDARD_LIST)
 			const NON_STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(NON_STANDARD_LIST)
@@ -209,6 +212,7 @@ const Index: React.FC = () => {
 				SECOND_LIST: setPriceHandler(_SECOND_LIST, data)
 			})
 		})
+		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {})
 	}
 
 	// 关闭导入结果
@@ -299,7 +303,7 @@ const Index: React.FC = () => {
 						value={state.textImport?.value}
 						placeholder="输入商品型号/商品编码和数量"
 						autoSize={{ minRows: 7, maxRows: 7 }}
-						bordered={false}
+						variant='borderless'
 						onChange={onInputText}
 					/>
 				</div>

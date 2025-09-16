@@ -16,7 +16,7 @@ import { DictHandler, getBtnJurisdiction } from '@/utils'
 import AssignModal from '../../../components/assign-modal'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
-import { fixData, listHandle, ListProps } from './config'
+import { listHandle, ListProps } from './config'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { getConsultPermission } from '../config'
 export interface Iprops {
@@ -34,6 +34,7 @@ const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 })
 export default function index({ drawerConfig, setDrawerConfig, state, getPageList }: Iprops) {
 	// const [config, setConfig] = useSetState<Partial<PContextProps>>({})
+
 	const { user } = store.getState()?.counter
 	const [form] = Form.useForm()
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})

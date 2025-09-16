@@ -11,6 +11,7 @@ interface Props {
 	typeee?: string | number
 	nowCode?: string
 	isImport?: boolean
+	index?: number
 }
 
 const Index = (props: Props) => {
@@ -39,7 +40,8 @@ const Index = (props: Props) => {
                 props.onSetModel?.({
 					tipMsg: '请输入英文或数字',
 					productionCode: currentValue,
-					commodityProductionCode: currentValue
+					commodityProductionCode: currentValue,
+					orginIndex: props?.index
 				})
                 return 
             }
@@ -50,7 +52,8 @@ const Index = (props: Props) => {
 					props.onSetModel?.({
 						tipMsg: '请输入物料',
 						productionCode: currentValue,
-						commodityProductionCode: currentValue
+						commodityProductionCode: currentValue,
+						orginIndex: props?.index
 					})
 					return 
 				}
@@ -60,7 +63,8 @@ const Index = (props: Props) => {
 					props.onSetModel?.({
 						tipMsg: '请输入设备',
 						productionCode: currentValue,
-						commodityProductionCode: currentValue
+						commodityProductionCode: currentValue,
+						orginIndex: props?.index
 					})
 					return 
 				}
@@ -75,6 +79,7 @@ const Index = (props: Props) => {
 							...data,
 							productionCode: currentValue,
 							commodityProductionCode: currentValue,
+							orginIndex: props?.index
 						})
 						selectRef.current?.blur()
 				} else {

@@ -23,7 +23,7 @@ const urgentLevelOptions = [
 
 const templateDownLoadList = [
 	{
-		src: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-11-19/1e2c5098e9f7466294af9c7e45d9d8fb.组合柜模板.xlsx',
+		src: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-09-12/15deab4f6907451094bf624adf2814bb.组合柜模板.xlsx',
 		name: '组合柜模板.xlsx'
 	},
 	{

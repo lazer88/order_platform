@@ -4,12 +4,13 @@ import { getPageColumns, getProperties, pagination } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
 import { getCategoryTree } from '@/api/commodity'
 import {
+	exportConsultFile,
 	getConsultOrderDeliveryPage,
 	receiveConsultOrder,
 	secondOrderConsultManualEntryCommodityList
@@ -31,6 +32,7 @@ import TableRender, { TableRefProps } from '@/components/table-render'
 import AsyncButton from '@shared/src/components/async-button'
 import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
+import dayjs from '@shared/deps/dayjs'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -81,31 +83,15 @@ const Index: React.FC = () => {
 	const exportItems: MenuProps['items'] = [
 		{
 			key: 1,
-			label: <div onClick={setExportLoading.on} >已选择</div>
+			label: <div onClick={e => exportFile(selectedRowKeys)} >已选择</div>
 		},
 		{
 			key: 2,
-			label: <div>全部</div>
+			label: <div onClick={e => exportFile()}>全部</div>
 		}
 	]
 	const [cateOptions] = useCategoryOptions()
-	// const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
-	// 	const { params, data } = value ?? {}
-	// 	setState({ loading: true, ...data })
-	// 	getConsultOrderDeliveryPage(params ?? pagination)
-	// 		.then(({ data }) => {
-	// 			const { records, total } = data ?? {}
-	// 			// records[0].statusActionList = ['查看', '审批']
-	// 			setState({ data: records, total })
-	// 		})
-	// 		.finally(() => {
-	// 			setState({ loading: false })
-	// 		})
-	// })
 
-	useEffect(() => {
-		console.log(selectedRowKeys)
-	}, [selectedRowKeys])
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -121,10 +107,6 @@ const Index: React.FC = () => {
 			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
 		}
 	}, [])
-	//快速筛选
-	// const quickFilterFn = (e: CheckboxValueType[]) => {
-	// 	console.log(e)
-	// }
 	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
 		setSelectedRowKeys(newSelectedRowKeys)
 		setSelectedRows(newSelectedRows)
@@ -167,6 +149,36 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
+	/** 文件导出 */
+	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
+		if (ids?.length === 0) {
+			message.error('请选择需要导出的咨询单！')
+			return
+		}
+		setExportLoading.on()
+		let values = form?.current?.getValues?.()
+		console.log('values', values);
+
+		let res = await exportConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
+		setExportLoading.off()
+		console.log(res);
+		downloadFileFromStream(
+			res.data,
+			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+		)
+
+	})
 	const showBatchInputBtn = useMemo(() => {
 		console.log('selectedRows', selectedRows)
 		let typeArr: number[] = []
@@ -181,33 +193,33 @@ const Index: React.FC = () => {
 		return [...new Set(typeArr)]?.length === 1
 	}, [selectedRows])
 	const actions = useMemo(() => {
+		console.log('selectedRows', selectedRows);
+
 		return [
-			...([
-				{
-					type: 'html',
-					children: (
-						<Space
-						>
-							{
-								selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
-								<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
-							}
-							{
-								showBatchInputBtn && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
-								<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
-							}
-							{
-								(getBtnJurisdiction('/order-management/advance-issue/change-issue-normal')) &&
-								<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
-									<Button loading={exportLoading} type="primary" >
-										导出
-									</Button>
-								</Dropdown>
-							}
-						</Space>
-					)
-				}
-			])
+			{
+				type: 'html',
+				children: (
+					<Space
+					>
+						{
+							selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
+						}
+						{
+							showBatchInputBtn && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
+						}
+						{
+							(getBtnJurisdiction('/consult/consult-order/futures/export')) &&
+							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
+								<Button loading={exportLoading} type="primary" >
+									导出
+								</Button>
+							</Dropdown>
+						}
+					</Space>
+				)
+			}
 		]
 	}, [selectedRows, exportLoading])
 
@@ -423,12 +435,12 @@ const Index: React.FC = () => {
 				actions={actions}
 				rowSelection={rowSelection}
 				ref={form}
-				query={{ properties: getProperties(cateOptions, true) }}
+				query={{ properties: getProperties(cateOptions) }}
 				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])
 				}}
-				columns={getPageColumns({ handleMap, user, isErlei: true })}
+				columns={getPageColumns({ handleMap, user })}
 				scroll={{ x: 1920 }}
 				onRequest={onRequest} />
 			{/* 货期咨询和货期+价格咨询 的查看详情和接单 */}

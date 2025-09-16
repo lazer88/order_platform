@@ -38,6 +38,8 @@ import UploadModal from '../../../components/device-import'
 import { ObjectMapStructure, getDictInfo } from '@/utils/dict.handler'
 import HistoryDetail from './history-detail'
 import { deepCopy } from '@/utils'
+import { TaskInfo } from '../../../components/approval/interface'
+import DetailDunAn from './'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -85,6 +87,14 @@ export default function children(props: Partial<PContextProps>) {
 		loading: false,
 		contTxt: undefined
 	})
+	const [hisDrawerConfig, setHisDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1400
+	})
 	useEffect(() => {
 		console.log(888888888888888888, props, state)
 		setSpinning.on()
@@ -95,7 +105,7 @@ export default function children(props: Partial<PContextProps>) {
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
-					getConsultDetail()
+					getConsultDetail(res)
 					console.log('resresresresresresres', res)
 					if (state?.showType != 'see') {
 						queryTaskFormFieldPermission({
@@ -207,7 +217,7 @@ export default function children(props: Partial<PContextProps>) {
 		return data
 	}, [permissionKey, taskKey])
 	/* 获取咨询单详情 */
-	const getConsultDetail = useMemoizedFn(async () => {
+	const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
 		try {
 			setSpinning.on()
 			let res: any
@@ -218,7 +228,7 @@ export default function children(props: Partial<PContextProps>) {
 				if (showType == 'see') {
 					res = await viewConsultDetail({ consultId: state?.id })
 				} else {
-					res = await getConsultDetailById({ consultId: state?.id })
+					res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
 					res.data.invisibleFieldTags = []
 				}
 			}
@@ -563,7 +573,20 @@ export default function children(props: Partial<PContextProps>) {
 					consultDetail?.historyDeliveryDetail ? <div style={{ flex: 1 }}>
 						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
 							<TitleBar label="历史咨询信息"></TitleBar>
-							<div style={{ lineHeight: '32px' }}>咨询单号：<span style={{ color: '#503FA6' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
+							<div style={{ lineHeight: '32px' }}>咨询单号：<span onClick={() => {
+								setHisDrawerConfig({
+									open: true,
+									type: 3,
+									state: {
+										id: consultDetail?.historyDeliveryDetail?.id ?? 0,
+										showType: 'see',
+										consultType: consultDetail?.historyDeliveryDetail?.consultType,
+										status: consultDetail?.historyDeliveryDetail?.status
+									},
+									statusActionList: ['查看'],
+									footer: void 0
+								})
+							}} style={{ color: '#503FA6', cursor: 'pointer' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
 						</div>
 						<div className={modules.card} style={{ marginBottom: '45px' }}>
 							<TitleBar label="产品信息"></TitleBar>
@@ -685,6 +708,7 @@ export default function children(props: Partial<PContextProps>) {
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
 											dataSource={consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList ?? []}
 											pagination={false}
+											scroll={{ x: 1500 }}
 										></Table>
 									</Form>
 								</div>
@@ -788,6 +812,12 @@ export default function children(props: Partial<PContextProps>) {
 				setDrawerConfig={setHistoryDrawerConfig}
 				dict={dict}
 			></HistoryDetail>
+			<DetailDunAn
+				drawerConfig={hisDrawerConfig}
+				setDrawerConfig={setHisDrawerConfig}
+				state={{ ...hisDrawerConfig?.state }}
+				showTablePrice={false}
+			></DetailDunAn>
 		</Spin>
 	)
 }

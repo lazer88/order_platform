@@ -4,12 +4,13 @@ import { getPageColumns, getProperties, pagination } from '../consult-order/futu
 import type { HistoryState, FormData, Pagination, Columns } from '../consult-order/futures/interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from '../consult-order/futures/style.module.scss'
 import { getCategoryTree } from '@/api/commodity'
 import {
+	exportSecondConsultFile,
 	getConsultOrderDeliveryPage,
 	receiveConsultOrder,
 	secondOrderConsultManualEntryCommodityList,
@@ -31,6 +32,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
+import dayjs from 'dayjs'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -82,16 +84,13 @@ const Index: React.FC = () => {
 	const exportItems: MenuProps['items'] = [
 		{
 			key: 1,
-			label: <div onClick={setExportLoading.on} >已选择</div>
+			label: <div onClick={e => exportFile(selectedRowKeys)} >已选择</div>
 		},
 		{
 			key: 2,
-			label: <div>全部</div>
+			label: <div onClick={e => exportFile()}>全部</div>
 		}
 	]
-	useEffect(() => {
-		console.log(exportLoading)
-	}, [exportLoading])
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -107,10 +106,36 @@ const Index: React.FC = () => {
 			ReactBus.$emit('setLocationsState', { ...HistoryState, sysCRM: false })
 		}
 	}, [])
-	//快速筛选
-	// const quickFilterFn = (e: CheckboxValueType[]) => {
-	// 	console.log(e)
-	// }
+	/** 文件导出 */
+	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
+		if (ids?.length === 0) {
+			message.error('请选择需要导出的咨询单！')
+			return
+		}
+		setExportLoading.on()
+		let values = form?.current?.getValues?.()
+		let res = await exportSecondConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					consultType: 7,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
+		console.log(res);
+		setExportLoading.off()
+
+		downloadFileFromStream(
+			res.data,
+			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+		)
+
+	})
 	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
 		setSelectedRowKeys(newSelectedRowKeys)
 		setSelectedRows(newSelectedRows)
@@ -175,34 +200,30 @@ const Index: React.FC = () => {
 	}
 	const actions = useMemo(() => {
 		return [
-			...(selectedRowKeys.length > 0
-				? [
-					{
-						type: 'html',
-						children: (
-							<Space
-							>
-								{
-									selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
-									<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
-								}
-								{
-									selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) > -1 && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
-									<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
-								}
-								{
-									(getBtnJurisdiction('/order-management/advance-issue/change-issue-normal')) &&
-									<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
-										<Button loading={exportLoading} type="primary" >
-											导出
-										</Button>
-									</Dropdown>
-								}
-							</Space>
-						)
-					}
-				]
-				: [])
+			{
+				type: 'html',
+				children: (
+					<Space
+					>
+						{
+							selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
+						}
+						{
+							selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) > -1 && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
+						}
+						{
+							(getBtnJurisdiction('/consult/erlei-order/export')) &&
+							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
+								<Button loading={exportLoading} type="primary" >
+									导出
+								</Button>
+							</Dropdown>
+						}
+					</Space>
+				)
+			}
 		]
 	}, [selectedRowKeys, exportLoading])
 	// 查看

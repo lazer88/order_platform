@@ -202,10 +202,10 @@ export default function index(props: Partial<PContextProps>) {
 					isSecondOrder={isSecondOrder}
 				></GoodsList>
 			</div>
-			<div style={{ marginTop: '64px' }}>
+			{/* <div style={{ marginTop: '64px' }}>
 				<TitleBar label="支付信息" />
 				<FormDatas columns={payColumns(data?.hasPriceVisible, data?.isNeedPay, dict)} datas={data} />
-			</div>
+			</div> */}
 		</div>
 	)
 }

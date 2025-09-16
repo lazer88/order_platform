@@ -86,7 +86,7 @@ export default function Index(props: IProps) {
             // console.log(seriesTree);
             // console.log(technologyItem);
 
-            if (e.label) {
+            if (e?.label) {
                 consultForm?.current?.setValues({
                     referenceModelMaterialCode: e.productionCode || e.commodityCode,
                     series: e.series
@@ -135,7 +135,7 @@ export default function Index(props: IProps) {
         needTechReply: async (e: number) => {
             consultForm?.current?.setErrorFields([
                 { name: 'productType', error: [] },
-                { name: 'applicationModel', error: [] },
+                // { name: 'applicationModel', error: [] },
                 { name: 'referenceModel', error: [] },
                 { name: 'selectionReport', error: [] },
             ])

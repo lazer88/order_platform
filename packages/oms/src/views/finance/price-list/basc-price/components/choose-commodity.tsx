@@ -24,6 +24,7 @@ interface Props {
 	selectedProductLine: number
 	businessClassification: number
 	productLineDisabled: boolean //  是否禁选产品线
+	type: number
 }
 
 type state = {
@@ -45,7 +46,8 @@ const ChooseCommodity = (props: Props) => {
 		selectedIds,
 		selectedProductLine,
 		businessClassification,
-		productLineDisabled
+		productLineDisabled,
+		type
 	} = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedRowKeyChild, setSelectedRowKeyChild] = useState<React.Key[]>([])
@@ -254,9 +256,9 @@ const ChooseCommodity = (props: Props) => {
 		const params = {
 			productLineValue,
 			...obj,
-			usageScenario: PRICE_TYPE_ENUM.BASIC, //  基准价
+			usageScenario: type, //  价格类型
 			categoryIdList: ids,
-			businessClassification: businessClassification === 2 ? 2 : 1
+			businessClassification: type === 4 ? 1 : businessClassification === 2 ? 2 : 1
 		}
 		setTableData({ loading: true })
 		getCommodityList(params)

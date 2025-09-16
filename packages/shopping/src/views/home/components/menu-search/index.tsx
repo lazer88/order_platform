@@ -36,7 +36,7 @@ export default (props: Iprops) => {
 		return data
 	}
 	useEffect(() => {
-		if (defaultActiveKey === '2') {
+		if (defaultActiveKey && ['2', '9'].includes(defaultActiveKey) ){
 			_getDeliveryCategoryTree().then(res => {
 				// @ts-ignore
 				// @ts-ignore

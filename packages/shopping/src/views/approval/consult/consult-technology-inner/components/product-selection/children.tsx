@@ -91,8 +91,8 @@ export default function Index(props: IProps) {
                                 })
                             })
                         }
-                        
-                        setSeriesName(searchTreeById({ id: 1, children: res.data }, data?.technologyItemDTOS?.[0]?.categoryId)?.name)
+                        // setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName : searchTreeById({ id: 1, children: res.data}, data?.technologyItem?.categoryId)?.name)
+                        setSeriesName(data?.technologyItemDTOS?.[0]?.categoryName ? data?.technologyItemDTOS?.[0]?.categoryName : searchTreeById({ id: 1, children: res.data }, data?.technologyItemDTOS?.[0]?.categoryId)?.name)
                         
                     })
                 })

@@ -51,7 +51,7 @@ const Index = () => {
 	const getDetails = () => {
 		if (state?.id) {
 			getPriceDetails({
-				priceId: state.id,
+				priceId: state?.id,
 				type: PRICE_TYPE_ENUM.BASIC
 			}).then((res: any) => {
 				if (res.code == '00000') {

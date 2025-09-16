@@ -86,17 +86,31 @@ const Index: React.FC = () => {
 	const onExport = useMemoizedFn((exportType: 1 | 2, ids?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
+				if(exportType === 1 && (ids?.length ?? 0) === 0) {
+					message.error('请选择需要导出的咨询单！')
+					reject()
+					return false
+				}
 				const formData = form.current?.getParams()
 				const { createTime, ...values } = formData ?? {}
 				const [timeStart, timeEnd] = createTime ?? []
-				const params = _.assign(values, {
-					exportType,
-					ids,
-					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-					categoryIdList: values?.categoryIdList?.flat()
-				})
-				getTechnologyExport(params).then(res => {
+				const params =  {
+						...values,
+						createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+						createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+						categoryIdList: values?.categoryIdList?.flat()
+				}
+				const param = {
+						exportType,
+						...(exportType === 1
+								? {
+										ids
+								}
+						: {
+								pageQuery: params
+						})
+				}
+				getTechnologyExport(param).then(res => {
 					try {
 						const { data, headers } = res
 						const blob = new Blob([data])
@@ -299,7 +313,7 @@ const Index: React.FC = () => {
 					items: [
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
-							disabled: (state.selectedRowKeys?.length ?? 0) === 0,
+							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
 							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
 							key: 1
 						},

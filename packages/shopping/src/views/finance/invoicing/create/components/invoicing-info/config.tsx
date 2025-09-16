@@ -1,4 +1,4 @@
-import { ColumnsType, TableRowSelection } from '@shared/deps/antd'
+import { TableRowSelection } from '@shared/deps/antd'
 import { Columns } from '../commodity-select/interface'
 import { Form, InputNumber, Popover, Table, Typography } from '@shared/deps/antd'
 import { Schema, WidgetProps } from '@/components/form-render'
@@ -7,11 +7,10 @@ import { toPrice } from '@/utils/common'
 import Template from '@/components/template'
 import React, { useContext } from '@shared/deps/react'
 import { FormTableContext } from '@/components/form-render/components/table'
-import _ from '@shared/deps/lodash'
-import dayjs from '@shared/deps/dayjs'
 import { getOnePlusTaxRate } from '@/utils/finance'
-
-const { Summary } = Table
+import { ColumnsType } from '@/components/table-config/interface'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 
 const Actions: React.FC<{ index: number }> = props => {
 	const { onDelete } = useContext(FormTableContext)
@@ -261,6 +260,7 @@ const columns: ColumnsType<Columns> = [
 		align: 'right',
 		title: '本次开票数量',
 		dataIndex: 'currentInvoiceQuantity',
+		required: true,
 		render: (value, record, index) => {
 			const { commodityQty = 0, releaseQty = 0, appliedInvoicesQty = 0 } = record ?? {}
 			const max =

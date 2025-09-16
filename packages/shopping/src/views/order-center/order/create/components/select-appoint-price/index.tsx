@@ -1,7 +1,7 @@
 import React, { useEffect } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
-import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder } from '@/api/order'
+import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder, getRebatePricesPage } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'
 import { deepCopy } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
@@ -12,7 +12,6 @@ type props = {
 	appointPriceOpen: TAppointPriceOpen
 	setAppointPriceOpen: any
 	dict: any
-	isMontyly: boolean
 	onChange: (value: any) => void
 	commodityList: TProduct[]
 }
@@ -20,7 +19,6 @@ const Index = ({
 	appointPriceOpen,
 	setAppointPriceOpen,
 	dict,
-	isMontyly,
 	onChange,
 	commodityList
 }: props) => {
@@ -72,7 +70,7 @@ const Index = ({
 	})
 	const fixData = useMemoizedFn((e: TAppointPriceArr, thisRecord: TProduct) => {
 		const { id, commodityId, productionCodeId, commodityPrice } = thisRecord ?? {}
-		let price = e.priceCommodityVOList?.find(item =>
+		let price = appointPriceOpen?.isRelation ? e.price : e.priceCommodityVOList?.find(item =>
 			item.productionCodeId
 				? productionCodeId === item.productionCodeId && commodityId === item.commodityId
 				: commodityId === item.commodityId
@@ -80,8 +78,12 @@ const Index = ({
 		let newRecord: TProduct = {
 			...thisRecord,
 			id,
-			specifiedPriceId: e.specifiedPriceId,
-			commodityPriceType: 3,
+			specifiedPriceId: e.type == 3 ? e.specifiedPriceId : e.id,
+			priceRelationId: e?.relationId,
+			commodityPriceType: e.type,
+			canOrderNum: e.availableRebateNum,
+			availableQuantity: e.availableRebateNum,
+			commodityTotalQty: e?.availableRebateNum && thisRecord?.commodityTotalQty > e?.availableRebateNum ? e?.availableRebateNum : thisRecord?.commodityTotalQty,
 			actualPaymentPrice: price,
 			commodityPrice: price,
 			commodityPriceName: e.name,
@@ -128,9 +130,9 @@ const Index = ({
 				channelOutletsId: appointPriceOpen?.channelOutletsId,
 				parentChannelOutletsId: appointPriceOpen?.parentChannelOutletsId,
 				commodityKeyList: appointPriceOpen.commodityKeyList,
-				regionCode: appointPriceOpen?.regionCode
+				regionCode: appointPriceOpen?.regionCode,
 				// orderType: state?.orderType,
-				// excludeOrderId: state?.isEdit ? state?.id : void 0
+				excludeOrderId: state?.isEdit ? state?.id : void 0
 			}}
 			showNoData={appointPriceOpen.showNoData}
 			isLocalSearch
@@ -141,7 +143,7 @@ const Index = ({
 				setAppointPriceOpen({ open: false })
 			}}
 			okButtonProps={{ value: '批量使用' }}
-			getList={getAppointPriceList}
+			getList={appointPriceOpen?.isRelation ? getRebatePricesPage : getAppointPriceList}
 			batchMsg={appointPriceOpen?.isBatchAssociate ? batchMsgDom() : void 0}
 		></ChooseModal>
 	)
