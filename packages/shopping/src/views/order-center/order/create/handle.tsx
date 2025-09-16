@@ -711,6 +711,7 @@ export const failureModal = ({
 			loading: false,
 			width: 720,
 			closeButtonProps: { show: false },
+			okButtonProps: { value: '确定' },
 			onOk: () => {
 				setModal_obj({ open: false })
 				//TODO 对商品列表中的错误商品添加错误信息
