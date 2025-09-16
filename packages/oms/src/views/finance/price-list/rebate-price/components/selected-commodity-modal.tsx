@@ -214,7 +214,7 @@ export default (props: props) => {
 													: val[1].specificationList.find(m => m.productionCodeId === l)
 														?.standardPrice,
 											key: `${val[1].specificationList.find(m => m.productionCodeId === l)
-													?.commodityId
+												?.commodityId
 												}+${l}` //  因为生产用编码可能没有，所以商品id+生产用id作唯一值
 										}
 									})
@@ -447,6 +447,7 @@ export default (props: props) => {
 						value: 'id',
 						children: 'children'
 					},
+					showSearch: true,
 					options: selectCateOptions,
 					style: { width: '100%' },
 					showCheckedStrategy: 'SHOW_CHILD',
@@ -459,19 +460,28 @@ export default (props: props) => {
 				title: '商品型号',
 				type: 'string',
 				placeholder: '请输入型号',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 100
+				}
 			},
 			code: {
 				title: '商品编码',
 				type: 'string',
 				placeholder: '请输入商品编码',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 100
+				}
 			},
 			brand: {
 				title: '品牌',
 				type: 'string',
 				placeholder: '请输入品牌',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 20
+				}
 			},
 			Footer: {
 				cellSpan: 4,

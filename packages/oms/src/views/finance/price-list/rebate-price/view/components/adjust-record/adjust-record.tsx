@@ -4,7 +4,6 @@ import { PlusOutlined } from '@/assets/images/icons'
 import modules from '@/views/finance/price-list/basc-price/view/components/adjust-record/adjust-record.module.scss'
 import { ADJUST_STATUS_COLOR } from '@/views/finance/price-list/config'
 import dayjs from '@shared/deps/dayjs'
-import AuthWrapper from '@/components/auth-wrapper'
 import { getPriceAdjustApprovalDetailForRebatePrice, listForRebatePrice } from '@/api/finance/price-list'
 import { getBtnJurisdiction, toPrice } from '@/utils'
 import AdjustPrice from '../../../components/adjust-price/adjust-price'
@@ -13,6 +12,8 @@ import { useNavigate } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { IAdjustCustomerTable, IAdjustRecordTable, IAdjustTime } from '@/views/finance/price-list/basc-price/view/components/adjust-record/interface'
 import { getAdjustCustomerColumns, getAdjustPriceColumns } from './config'
+import Template from '@/components/template'
+import { exportRebatePriceAdjust } from '@/views/finance/price-list/until'
 
 
 interface Props {
@@ -36,6 +37,8 @@ const adjustRecord = (props: Props) => {
 	const { id, dict, priceStatus, businessClassification, productLineValue, type } = props
 	const navigate = useNavigate()
 	const [loading, setLoading] = useState(false)
+	const [exportLoading, setExportLoading] = useState<boolean>(false)
+
 	const [openAdjustPrice, setOpenAdjustPrice] = useSetState<{
 		open: boolean
 		id: number,
@@ -64,7 +67,7 @@ const adjustRecord = (props: Props) => {
 		adjustDetailId: number
 		channelOutletsId: number
 	}>({ open: false, channelOutletsName: '', adjustDetailId: 0, channelOutletsId: 0 })
-	const [recordData, setRecordData] = useState([])
+	const [recordData, setRecordData] = useState<any>([])
 	const [expandedRows, setExpandedRows] = useState<number[]>([])
 
 	const openExpandRows = useMemoizedFn((id: number) => {
@@ -223,6 +226,24 @@ const adjustRecord = (props: Props) => {
 						</Button>
 					</Dropdown>
 				}
+				{
+					type === 'approval' && recordData?.[0]?.adjustPriceList?.length > 0 &&
+					<>
+						<div style={{ position: 'absolute', left: 90, top: -48, }}>
+							<Template
+								open={getBtnJurisdiction('/finance/price-list/rebate-price/export')}
+							>
+								<Button
+									type="primary"
+									onClick={() => exportRebatePriceAdjust(id, setExportLoading)}
+									loading={exportLoading}
+								>
+									导出
+								</Button>
+							</Template>
+						</div>
+					</>
+				}
 				{recordData.map((i: any) => {
 					return (
 						<div className={modules.record}>
@@ -236,19 +257,22 @@ const adjustRecord = (props: Props) => {
 								>
 									{dayjs(i.createdTime).format('YYYY-MM-DD HH:mm:ss')}
 								</Descriptions.Item>
-								<Descriptions.Item
-									label="状态"
-									styles={{
-										content: {
-											fontWeight: 600,
-											color: i.status ? ADJUST_STATUS_COLOR[i.status] : '#503FA6'
-										},
-										label: { fontWeight: 600 }
-									}}
-								>
-									<span>{dict.commodity_price_adjust_status[i.status]}</span>
-									{i.processInstanceName && <span>{`(${i.processInstanceName})`}</span>}
-								</Descriptions.Item>
+								{
+									type !== 'approval' &&
+									<Descriptions.Item
+										label="状态"
+										styles={{
+											content: {
+												fontWeight: 600,
+												color: i.status ? ADJUST_STATUS_COLOR[i.status] : '#503FA6'
+											},
+											label: { fontWeight: 600 }
+										}}
+									>
+										<span>{dict.commodity_price_adjust_status[i.status]}</span>
+										{i.processInstanceName && <span>{`(${i.processInstanceName})`}</span>}
+									</Descriptions.Item>
+								}
 								<Descriptions.Item style={{ display: 'flex', justifyContent: 'end', marginRight: 32 }}>
 									{
 										<Space size={16}>
