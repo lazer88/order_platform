@@ -19,6 +19,7 @@ interface IProps extends SelectProps {
 export interface ISpecSelectChangeValue {
 	productionCodeId?: number
     price?: string
+    displayName?: string
     priceId?: number
 	isAddedGroup?: boolean
 }
@@ -117,6 +118,7 @@ const SpecSelect: FC<IProps> = ({
 					productionCodeId: specList[0].productionCodeId,
                     price: specList[0].price,
                     priceId: specList[0].priceId,
+                    displayName: specList[0].displayName,
 					isAddedGroup: specList[0].isAddedGroup
 				})
 			}
@@ -131,6 +133,7 @@ const SpecSelect: FC<IProps> = ({
 			productionCodeId: spec?.productionCodeId,
             price: spec?.price,
             priceId: spec?.priceId,
+            displayName: spec?.displayName,
 			isAddedGroup: spec?.isAddedGroup
 		})
 	}
