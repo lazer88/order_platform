@@ -117,7 +117,7 @@ const Index = (props: IProps) => {
 	}
 	const dealText = () => {
 		const obj = { value: textRef.current }
-		props.onChange && props.onChange(obj)
+		props.onChange && props.onChange(obj?.value ? obj : undefined)
 		selectRef.current?.blur()
 	}
 
