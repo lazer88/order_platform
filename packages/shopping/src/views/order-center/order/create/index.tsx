@@ -464,6 +464,7 @@ export default function Index() {
 				setModal_obj({
 					title: '操作失败',
 					open: true,
+					width: 360,
 					closeButtonProps: { show: false },
 					okButtonProps: { value: '继续提交' },
 					onOk: () => {
@@ -491,7 +492,6 @@ export default function Index() {
 				// return
 
 				let res: any = await orderSubmit(params)
-				setPageHandle({ btnLoading: false })
 				if (res.data.success) {
 					message.success('订单创建成功！')
 					closePage()
@@ -507,6 +507,8 @@ export default function Index() {
 				} else {
 					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit })
 				}
+				setPageHandle({ btnLoading: false })
+
 			} catch (error: any) {
 				let { popupType, msg } = error?.response?.data ?? {}
 				if (popupType == 2) {
