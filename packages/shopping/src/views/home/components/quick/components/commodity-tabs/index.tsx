@@ -127,7 +127,7 @@ const Index: React.FC = () => {
 					const { price, priceList = [] } =
 						item.specificationList?.find(item => item.productionCodeId === value) ?? {}
 					if (priceList.length) {
-						const [{ price, type, priceRelationId } = {}] = priceList
+						const [{ price, type, priceRelationId } = {}] = priceList ?? {}
 						item.price = price
 						item.priceType = type
 						item.priceId = priceRelationId

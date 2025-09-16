@@ -141,35 +141,7 @@ const Index: React.FC<Props> = props => {
 		})
 		type === 'shelf' && checkShelfReady(list).then(res => {
 			if (res.data.result) {
-				let params = {
-					priceId: id,
-					type: PRICE_TYPE_ENUM.REDATE
-				}
-				submitPrice(params)
-					.then((res: any) => {
-						if (res.data.result) {
-							message.success(`${PRICE_TYPE_NAME[PRICE_TYPE_ENUM.REDATE]}提交成功`)
-							updateData && updateData()
-							setModalData({ visible: false })
-						} else {
-							setModalData({
-								visible: true,
-								operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-								failData: {
-									type: '操作',
-									name: '提交价格表',
-									failMsg: res.data.failMsg,
-									data: getFailData(res.data),
-									context: ''
-								}
-							})
-						}
-					})
-					.catch(err => {
-						if (err.response?.data?.popupType == 2) {
-							updateModal && updateModal({ type: '提交', context: err.response.data.msg })
-						}
-					})
+				setModalData({ id: id, visible: true, operateType: ModalTypeEnum.SUBMIT })
 			} else {
 				setModalData({
 					visible: true,
