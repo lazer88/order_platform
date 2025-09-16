@@ -27,7 +27,8 @@ import {
   technologylColumns,
   pricingFormConfig,
   pricingColumns,
-  DeliveryCycleTxt
+  DeliveryCycleTxt,
+  areAllPropertiesEmpty
 } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SetState } from '@shared/deps/ahooks'
@@ -258,7 +259,7 @@ export default function index(props: Partial<PContextProps>) {
     }
     return data
   }, [permissionKey, taskKey])
-  // console.log('checkEditPermission', checkEditPermission)
+  console.log('checkEditPermission', checkEditPermission, Object.values(checkEditPermission.procurementReply).findIndex(v => v.edit))
 
   const onSubmit = useMemoizedFn(async () => {
     onParamsHandler?.().then(async params => {
@@ -476,7 +477,6 @@ export default function index(props: Partial<PContextProps>) {
   })
   /* 获取咨询单详情 */
   const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
-    console.log('processParams', processParams);
 
     try {
       setSpinning.on()
@@ -896,7 +896,7 @@ export default function index(props: Partial<PContextProps>) {
               ) : (
                 // 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
                 <>
-                  {consultDetail?.[REPLY_TYPE.PRICINGREPLIES] &&
+                  {!areAllPropertiesEmpty(consultDetail?.[REPLY_TYPE.PRICINGREPLIES]) &&
                     checkEditPermission[REPLY_TYPE.PRICINGREPLIES]?.['pricingReplies']?.check && (
                       <>
                         <TitleBar label="货期信息-核价物料信息"></TitleBar>
@@ -934,7 +934,7 @@ export default function index(props: Partial<PContextProps>) {
               </>
             ) : (
               <>
-                {consultDetail?.[REPLY_TYPE.PROCUREMENTREPLY] && (
+                {!areAllPropertiesEmpty(consultDetail?.[REPLY_TYPE.PROCUREMENTREPLY]) && (
                   <>
                     <TitleBar label="货期信息-采购信息"></TitleBar>
                     <FormDetail
@@ -967,7 +967,7 @@ export default function index(props: Partial<PContextProps>) {
               </>
             ) : (
               <>
-                {consultDetail?.[REPLY_TYPE.PRODUCTIONREPLY] && (
+                {!areAllPropertiesEmpty(consultDetail?.[REPLY_TYPE.PRODUCTIONREPLY]) && (
                   <>
                     <TitleBar label="货期信息-生产信息"></TitleBar>
                     <FormDetail
