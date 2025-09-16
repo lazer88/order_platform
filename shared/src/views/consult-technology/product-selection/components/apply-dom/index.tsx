@@ -86,7 +86,7 @@ export default function Index(props: IProps) {
             // console.log(seriesTree);
             // console.log(technologyItem);
 
-            if (e.label) {
+            if (e?.label) {
                 consultForm?.current?.setValues({
                     referenceModelMaterialCode: e.productionCode || e.commodityCode,
                     series: e.series
