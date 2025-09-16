@@ -39,6 +39,7 @@ import { ObjectMapStructure, getDictInfo } from '@/utils/dict.handler'
 import HistoryDetail from './history-detail'
 import { deepCopy } from '@/utils'
 import { TaskInfo } from '../../../components/approval/interface'
+import DetailDunAn from './'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -85,6 +86,14 @@ export default function children(props: Partial<PContextProps>) {
 		open: false,
 		loading: false,
 		contTxt: undefined
+	})
+	const [hisDrawerConfig, setHisDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1400
 	})
 	useEffect(() => {
 		console.log(888888888888888888, props, state)
@@ -564,7 +573,20 @@ export default function children(props: Partial<PContextProps>) {
 					consultDetail?.historyDeliveryDetail ? <div style={{ flex: 1 }}>
 						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
 							<TitleBar label="历史咨询信息"></TitleBar>
-							<div style={{ lineHeight: '32px' }}>咨询单号：<span style={{ color: '#503FA6' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
+							<div style={{ lineHeight: '32px' }}>咨询单号：<span onClick={() => {
+								setHisDrawerConfig({
+									open: true,
+									type: 3,
+									state: {
+										id: consultDetail?.historyDeliveryDetail?.id ?? 0,
+										showType: 'see',
+										consultType: consultDetail?.historyDeliveryDetail?.consultType,
+										status: consultDetail?.historyDeliveryDetail?.status
+									},
+									statusActionList: ['查看'],
+									footer: void 0
+								})
+							}} style={{ color: '#503FA6', cursor: 'pointer' }}>{consultDetail?.historyDeliveryDetail?.code}</span></div>
 						</div>
 						<div className={modules.card} style={{ marginBottom: '45px' }}>
 							<TitleBar label="产品信息"></TitleBar>
@@ -790,6 +812,12 @@ export default function children(props: Partial<PContextProps>) {
 				setDrawerConfig={setHistoryDrawerConfig}
 				dict={dict}
 			></HistoryDetail>
+			<DetailDunAn
+				drawerConfig={hisDrawerConfig}
+				setDrawerConfig={setHisDrawerConfig}
+				state={{ ...hisDrawerConfig?.state }}
+				showTablePrice={false}
+			></DetailDunAn>
 		</Spin>
 	)
 }
