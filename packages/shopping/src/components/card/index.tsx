@@ -40,7 +40,8 @@ export interface DataType {
 	commodityName: string
 	isAddedGroup: boolean
 	stockDisplay: string
-	applicationDimension: number
+    applicationDimension: number
+    productLineValue?: string
 	specificationList: IGoodsSpecificationListItem[]
     businessClassification: BUSINESS_CLASSIFICATION
 }
