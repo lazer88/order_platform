@@ -74,12 +74,14 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 					priceList: speciPriceList,
 					propertyList
 				} = specificationList?.find(speci => speci.productionCodeId === productionCodeId) ?? {}
+				console.log(priceId)
 				const {
+					id: specifiedPriceId,
 					name: priceName,
 					type: priceType,
 					priceRelationId
-				} = priceList?.find(price => price.id === priceId) ??
-				speciPriceList?.find(price => price.id === priceId) ??
+				} = priceList?.find(price => price.priceRelationId === priceId) ??
+				speciPriceList?.find(price => price.priceRelationId === priceId) ??
 				{}
 				list.push({
 					commodityId,
@@ -95,7 +97,7 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 					deliveryPeriod,
 					productionCodeId,
 					productionCode,
-					specifiedPriceId: priceId,
+					specifiedPriceId,
 					priceRelationId,
 					actualPaymentPrice: price,
 					displayName,

@@ -14,7 +14,7 @@ import {
 	setPriceHandler,
 	getAppointAndRebatePrice
 } from './utils'
-import { getAppointPrice, getRebatePrice, setImportText, setUploadFile } from '@/api/home/quick'
+import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
 import { ADD_INDEX } from '@/utils'
@@ -29,7 +29,7 @@ const Index: React.FC = () => {
 		file: null,
 		templateDownload: { loading: false, disabled: false },
 		textImport: {
-			value: '',
+			value: 'LL1GBQ24-G24/C1 顶(配CF01Q) 2',
 			loading: false
 		},
 		operationResults: {
@@ -303,7 +303,7 @@ const Index: React.FC = () => {
 						value={state.textImport?.value}
 						placeholder="输入商品型号/商品编码和数量"
 						autoSize={{ minRows: 7, maxRows: 7 }}
-						variant='borderless'
+						// bordered={false}
 						onChange={onInputText}
 					/>
 				</div>
