@@ -57,6 +57,7 @@ export const handleOrderData = async (
 		// v.linkInfo.isDeliveryOnOrder = true //调试使用
 		v.commodityList?.map((item, index) => {
 			// item.commodityPrice = 450.33
+			item.commodityPrice = item.actualPaymentPrice
 			item?.commodityId && commodityIds.push(item?.commodityId)
 			item.originalPrice = item.commodityPrice // 记录原始价格
 			item.index = index
@@ -711,6 +712,7 @@ export const failureModal = ({
 			loading: false,
 			width: 720,
 			closeButtonProps: { show: false },
+			okButtonProps: { value: '确定' },
 			onOk: () => {
 				setModal_obj({ open: false })
 				//TODO 对商品列表中的错误商品添加错误信息
@@ -788,6 +790,7 @@ export const failureModal = ({
 			loading: false,
 			title: '操作失败',
 			closeButtonProps: { show: false },
+			okButtonProps: { show: true, value: '确认' },
 			onOk: () => {
 				setModal_obj({ open: false })
 				// let data: productColumns[] = deepCopy(tableData)
