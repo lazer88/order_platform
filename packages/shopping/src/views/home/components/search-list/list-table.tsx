@@ -2,11 +2,12 @@ import React, { useMemo, useState, useEffect } from '@shared/deps/react'
 import { Table, Form, InputNumber, Input, Typography, Button, message, Space } from '@shared/deps/antd'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import NumberControl from '@/components/number-control'
+import { useNavigate } from 'react-router-dom'
 import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { customCheck } from '@/api/detail'
-import { addCartBesidesCart, addCartMultiBesidesCart, getCateNum } from '@/api/shopping-cart'
+import { addCartBesidesCart, addCartMultiBesidesCart, getCateNum, rebateMultiOrder } from '@/api/shopping-cart'
 import { showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd, { Iprops } from '@/components/card-customer-add'
 import NoSrc from '@/assets/images/no-src.svg'
@@ -21,6 +22,7 @@ import { PRODUCTION_CODE_STATUS } from './config'
 import { FormSpecPriceWrapper } from '../form-item-spec-price-wrapper'
 import { LinkPrecise } from '@/router'
 import { updateHeaderCartNum } from '@/components/layouts/components/header/config'
+import { submitOrder } from '@/api/order'
 
 export interface DataType {
 	key?: React.Key
@@ -28,6 +30,8 @@ export interface DataType {
 	commodityKey: number
     price: string
     priceId?: number
+    priceRelationId?: number
+    productLineValue?: string
 	onSale: boolean
 	num: number
 	isCustomizable: boolean //是否可定制
@@ -71,9 +75,10 @@ function to<T, U = Error>(promise: Promise<T>, errorExt?: object): Promise<[U, u
 		})
 }
 
-const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: string }) => {
+const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?: string; type?:number}) => {
 	const { useForm } = Form
-	const [form] = useForm()
+    const [form] = useForm()
+    const navigate = useNavigate()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [confirmData, setConfirmData] = useState<Omit<ConfirmProps, 'visible'> | null>(null)
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
@@ -148,8 +153,69 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 		} else {
 			message.error(res.data.failWarning)
 		}
-	}
-	const addCartMulti = async (items: formItem[]) => {
+    }
+    const multiOrder = async (items: any[]) => {
+        const list = items.map(o => ({
+            "code": o.code,
+            "commodityId": o.commodityId,
+            "model": o.model,
+            "productionCodeId": o.productionCodeId,
+            orderQuantity: o.num
+        }))
+        const [err, res]: [err: any, res:any] = await to<{ data: any }>(rebateMultiOrder(list))
+        if (err) {
+            if (err.msg) {
+                setConfirmData({
+                    title: '操作失败',
+                    description: '批量下单',
+                    content: err.msg, warningMsg: '操作失败，请检查！',
+                    footer: [<Button type='primary' onClick={() => setConfirmData(null)}>确定</Button>]
+                })
+            }
+        }
+        else if (res.data.resultFlag) { 
+            const orderType = items[0].businessClassification == 2? 4: items[0].attribute
+            const data1 = items.map((o: any) => ({
+                actualPaymentPrice: o.price || o.specPrice,
+                commodityAttribute: o.attribute,
+                commodityCode: o.code,
+                commodityId: o.commodityId,
+                commodityKey: o.commodityKey,
+                commodityModel: o.model,
+                commodityPrice: o.price ,
+                commodityPriceType: 4,
+                commodityTotalQty: o.num,
+                deliveryPeriod: o.deliveryPeriod === '--' ? null : o.deliveryPeriod,
+                isCustomize: o.commodityCustomType == 2,
+                specifiedPriceId: o.commodityPriceId,
+                priceRelationId: o.priceRelationId,
+                productionCodeId: o.productionCodeId,
+                productLine: o.productLineValue
+            }))
+            submitOrder({
+                        commodityList: data1,
+                        placeOrderType: 1,
+                        orderType: orderType
+                    }).then((res: any) => {
+                        if (res.code == '00000') {
+                            // message.success('订单创建成功')
+                            navigate('/order-center/order/create', {
+                                state: {
+                                    key: res.data.orderSettleKey,
+                                    placeOrderType: 1,
+                                    orderType: orderType,
+                                    supplierName: res.data.supplierName,
+                                    supplier: res.data.supplier,
+                                    consignee: res.data.consignee,
+                                    supplierOutletsId: res.data.supplierOutletsId
+                                }
+                            })
+                        }
+                    })
+        } 
+    }
+    
+    const addCartMulti = async (items: formItem[]) => {
 		const transArr = items.map(item => {
 			return {
 				...item,
@@ -253,11 +319,15 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 	return (
 		<div className={modules['list-table']}>
 			{selectedRowKeys.length > 0 && (
-				<div style={{ marginBottom: 12 }}>
+				<Space style={{ marginBottom: 12 }}>
 					<Button type="primary" onClick={() => addCartMulti(chosenList)}>
 						批量加购
-					</Button>
-				</div>
+                    </Button>
+                    {/* 返利专区功能 */}
+                    {type == 3&& <Button type="primary" onClick={() => multiOrder(chosenList)}>
+                        批量下单
+                    </Button>}
+				</Space>
 			)}
 			<Form form={form}>
 				{list?.length > 0 && (
@@ -348,6 +418,27 @@ const SearchListTable = ({ list, saleType }: { list: DataType[]; saleType?: stri
 											noStyle
 											name={[record.commodityKey, 'commodityPriceId']}
 											initialValue={record.priceId || record.specificationList?.[0].priceId}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'businessClassification']}
+											initialValue={record.cartCommodityInfoVO.businessClassification}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'priceRelationId']}
+											initialValue={record.priceRelationId}
+										>
+											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+                                        </Form.Item>
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'productLineValue']}
+											initialValue={record.productLineValue}
 										>
 											<Input style={{ visibility: 'hidden', position: 'absolute' }} />
                                         </Form.Item>

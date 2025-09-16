@@ -173,7 +173,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         // 已完结才能看答复内容
                         detailValue?.technologyReply && detailValue?.status === 90 &&
                         <div style={{ marginTop: '64px' }}>
-                            <TitleBar label={'商经部答复内容'}></TitleBar>
+                            <TitleBar label={'商经部最终答复销售公司'}></TitleBar>
                             <FormDetail columns={productModelColumns(
                                 // selectionReport
                                 {

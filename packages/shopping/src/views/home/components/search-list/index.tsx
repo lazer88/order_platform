@@ -139,11 +139,13 @@ const SearchList = ({ params, type = 1 }: { params: object | null;type?: number 
 													stockDisplay: o.stockDisplay,
                                                     businessClassification: o.businessClassification
                                                 },
+                                                productLineValue: o.productLineValue,
                                                 priceId: o.priceId,
 												applicationDimension: o.applicationDimension,
 												specificationList: o.specificationList
 											})) as any
 										}
+                                        type={type} //和返利专区公用列表
 									/>
 								</div>
 							)}
