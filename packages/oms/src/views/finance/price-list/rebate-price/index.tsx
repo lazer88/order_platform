@@ -1,19 +1,22 @@
 import React, { useState, useRef, useMemo, FC } from '@shared/deps/react'
-import { Button, Space, Select, SelectProps, Input } from '@shared/deps/antd'
+import { Button, Space, Select, SelectProps, Input, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { ModalTypeEnum } from '../modal-type.enum'
-import { getPriceList } from '@/api/finance/price-list'
+import { checkShelfReady, checkStandardPriceReady, getListCommodityKey, getPriceList, submitPrice } from '@/api/finance/price-list'
 import { getBtnJurisdiction, } from '@/utils'
 import {
+	getFailData,
 	getPriceListColumns,
 	getSchema,
 	PRICE_TYPE_ENUM,
+	PRICE_TYPE_NAME,
 } from '../config'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ITableItem } from '../interface'
 import OperateModal from '../components/operate-modal'
+import RebateOperateModal from './components/operate-modal'
 import AdjustPrice from './components/adjust-price/adjust-price'
 import AdjustCustomer from './components/adjust-customer/index'
 import PriceListImport from '../components/price-list-import'
@@ -58,12 +61,13 @@ const Index: React.FC<Props> = props => {
 		operateType: string
 		num?: number
 		id: number | number[]
-		failData?: { type: string; context: string }
+		failData?: { name?: string, failMsg?: string, type: string; data?: JSX.Element, context: string }
 	}>({
 		visible: false,
 		operateType: '',
 		id: 0
 	})
+
 	const [importModal, setImportModal] = useSetState({ open: false, priceType: 0, importType: 0 })
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [exportLoading, setExportLoading] = useState(false)
@@ -84,7 +88,9 @@ const Index: React.FC<Props> = props => {
 				navigate('/admin/finance/price-list/rebate-price/edit', { state: { id: record.id } })
 				break
 			case '提交':
-				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.SUBMIT })
+				getListCommodityKey(record.id).then(res => {
+					checkCommodity({ list: res.data, type: 'standard', id: record.id })
+				})
 				break
 			case '删除':
 				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.DELETE })
@@ -112,6 +118,73 @@ const Index: React.FC<Props> = props => {
 		}
 	}
 
+	// 检查商品
+	const checkCommodity = (props: { list: { commodityId: number, productionCodeId: number }[], type: string, id: number }) => {
+		const { list, type, id } = props
+		setModalData({ visible: false })
+		type === 'standard' && checkStandardPriceReady(list).then(res => {
+			if (res.data.result) {
+				checkCommodity({ list, type: 'shelf', id })
+			} else {
+				setModalData({
+					visible: true,
+					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
+					failData: {
+						type: '提交确认',
+						name: '提交价格表',
+						failMsg: res.data.failMsg,
+						data: getFailData(res.data),
+						context: JSON.stringify(props)
+					}
+				})
+			}
+		})
+		type === 'shelf' && checkShelfReady(list).then(res => {
+			if (res.data.result) {
+				let params = {
+					priceId: id,
+					type: PRICE_TYPE_ENUM.REDATE
+				}
+				submitPrice(params)
+					.then((res: any) => {
+						if (res.data.result) {
+							message.success(`${PRICE_TYPE_NAME[PRICE_TYPE_ENUM.REDATE]}提交成功`)
+							updateData && updateData()
+							setModalData({ visible: false })
+						} else {
+							setModalData({
+								visible: true,
+								operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+								failData: {
+									type: '操作',
+									name: '提交价格表',
+									failMsg: res.data.failMsg,
+									data: getFailData(res.data),
+									context: ''
+								}
+							})
+						}
+					})
+					.catch(err => {
+						if (err.response?.data?.popupType == 2) {
+							updateModal && updateModal({ type: '提交', context: err.response.data.msg })
+						}
+					})
+			} else {
+				setModalData({
+					visible: true,
+					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
+					failData: {
+						type: '提交确认',
+						name: '提交价格表',
+						failMsg: res.data.failMsg,
+						data: getFailData(res.data),
+						context: JSON.stringify(props)
+					}
+				})
+			}
+		})
+	}
 	//  更新数据
 	const updateData = () => {
 		tableForm.current?.tableInit()
@@ -285,6 +358,10 @@ const Index: React.FC<Props> = props => {
 				updateData={() => updateData()}
 				updateModal={updateModal}
 				priceType={4}
+				onNext={(props: { failData: { context: string } }) => {
+					const val = JSON.parse(props?.failData?.context ?? '')
+					checkCommodity({ ...val, type: 'shelf' })
+				}}
 			/>
 			<AdjustPrice
 				openDrawer={openAdjustPrice.open}
