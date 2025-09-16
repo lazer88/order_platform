@@ -55,7 +55,8 @@ export interface DataType {
 	priceType: number
 	hasStandardPrice: boolean // 是否有基准价
 	hasSpecifiedPrice: boolean // 是否有指定价
-    hasRebatePrice: boolean // 是否有返点价
+	hasRebatePrice: boolean // 是否有返点价
+	priceRelationId: boolean // 返利价明细id
 	productionCode?: string
 	productionCodeId?: number
 	displayName?: string
@@ -636,7 +637,7 @@ export default ({
 											name={[record.commodityKey, 'hasSpecifiedPrice']}
 											initialValue={record.hasSpecifiedPrice}
 										/>
-                                        <Form.Item
+										<Form.Item
 											noStyle
 											name={[record.commodityKey, 'hasRebatePrice']}
 											initialValue={record.hasRebatePrice}
@@ -655,6 +656,11 @@ export default ({
 											noStyle
 											name={[record.commodityKey, 'specifiedPriceId']}
 											initialValue={record.priceId}
+										/>
+										<Form.Item
+											noStyle
+											name={[record.commodityKey, 'priceRelationId']}
+											initialValue={record.priceRelationId}
 										/>
 										<Form.Item
 											noStyle
