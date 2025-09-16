@@ -60,6 +60,7 @@ interface ICommodityTableItem {
 	isShowPriceTypeOptions: boolean
 	supplierOutletsId: number
 	isCustomize: number //  是否定制,1定制；0非定制
+    priceRelationId?: number
 	customizeType: string
 	purchasePrice?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }

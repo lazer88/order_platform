@@ -335,7 +335,8 @@ const Index = () => {
 					commodityPrice: i.commodityPrice,
 					nodeCode: i.nodeCode,
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
-					commodityPriceType: i.commodityPriceType,
+					commodityPriceType: i.commodityPriceType, //  价格类型
+					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					...(state?.deliveryId
 						? {
 								...(i.externalWarehouseDeliveryDetailCode
@@ -376,6 +377,7 @@ const Index = () => {
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
 					commodityPriceType: i.commodityPriceType,
 					purchasePrice: i.purchasePrice,
+                    priceRelationId: i.priceRelationId, //  返利价格表明细id
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
