@@ -113,7 +113,20 @@ const Index: React.FC = () => {
 			return
 		}
 		setExportLoading.on()
-		let res = await exportSecondConsultFile({ exportType: ids ? 1 : 2, ids })
+		let values = form?.current?.getValues?.()
+		let res = await exportSecondConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					consultType: 7,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
 		console.log(res);
 		setExportLoading.off()
 
