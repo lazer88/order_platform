@@ -38,7 +38,6 @@ const AdjustApproval = (props: Props) => {
 	}>({ createdTime: 0, createdByName: '', detailVOList: [], customerInfoList: [] })
 	const [businessClassification, setBusinessClassification] = useState(0)
 	const [loading, setLoading] = useState(false)
-	const [exportLoading, setExportLoading] = useState<boolean>(false)
 
 	useEffect(() => {
 		if (adjustId) getPriceType()
@@ -86,23 +85,8 @@ const AdjustApproval = (props: Props) => {
 						)
 						: priceType === PRICE_TYPE_ENUM.REDATE
 							? (
-								<div style={{ position: 'relative' }}>
+								<>
 									<TitleBar label="调整申请" />
-									<div style={{ position: 'absolute', left: 90, top: 0, }}>
-										<Template
-											open={
-												getBtnJurisdiction('/finance/price-list/rebate-price/export')
-											}
-										>
-											<Button
-												type="primary"
-												onClick={() => exportRebatePriceAdjust(adjustId, setExportLoading)}
-												loading={exportLoading}
-											>
-												导出
-											</Button>
-										</Template>
-									</div>
 									<AdjustRecord
 										id={adjustId}
 										dict={dict}
@@ -111,7 +95,8 @@ const AdjustApproval = (props: Props) => {
 										productLineValue={headInfo?.productLineValue ?? 0}
 										type={'approval'}
 									/>
-								</div>)
+								</>
+							)
 							: (
 								<OtherAdjustApproval priceType={priceType} adjustData={adjustData} />
 							)

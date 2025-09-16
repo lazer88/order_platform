@@ -231,6 +231,7 @@ const Index = () => {
 						value: 'id',
 						children: 'children'
 					},
+					showSearch: true,
 					options: cateOptions,
 					style: { width: '100%' },
 					showCheckedStrategy: 'SHOW_CHILD',
@@ -241,12 +242,18 @@ const Index = () => {
 			model: {
 				title: '型号',
 				type: 'string',
-				placeholder: '请输入型号'
+				placeholder: '请输入型号',
+				props: {
+					maxLength: 100
+				}
 			},
 			code: {
 				title: '商品编码',
 				type: 'string',
-				placeholder: '请选择商品编码'
+				placeholder: '请选择商品编码',
+				props: {
+					maxLength: 100
+				}
 			},
 			Footer: {
 				cellSpan: 4,
@@ -605,7 +612,7 @@ const Index = () => {
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
-						type: '操作',
+						type: state?.id ? '编辑保存确认' : '新增确认',
 						name: '新增价格表',
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
@@ -622,7 +629,7 @@ const Index = () => {
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
-						type: '操作',
+						type: state?.id ? '编辑保存确认' : '新增确认',
 						name: '新增价格表',
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
@@ -1146,7 +1153,7 @@ const Index = () => {
 				>
 					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
 						<Form.Item name="nameAllLike" label="客户名称">
-							<Input placeholder="请输入客户名称"></Input>
+							<Input maxLength={100} placeholder="请输入客户名称"></Input>
 						</Form.Item>
 						<Form.Item>
 							<Space>
