@@ -24,7 +24,7 @@ interface ItabList {
 }
 const dict = await getDictDetails(
 	`commodity_price_type,order_delivery_status,order_type,order_status,order_delivery_method,finance_price_application_scene_type,
-	tool_shipping_address_info_address_type,order_product_line,order_delivery_type,finance_invoice_type,order_delivery_detail_status,order_warehouse_info,finance_wallet_account_type`,
+	tool_shipping_address_info_address_type,order_product_line,order_delivery_type,finance_invoice_type,order_delivery_detail_status,order_warehouse_info,finance_wallet_account_type,commodity_attribute`,
 	false,
 	ObjectMapStructure
 )

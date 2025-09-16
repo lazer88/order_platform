@@ -261,6 +261,7 @@ export default () => {
 			productLine: o.productLine,
 			specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
 			productionCodeId: o.productionCodeId,
+
 			productionCode: o.productionCode,
 			displayName: o.displayName,
 			commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null
