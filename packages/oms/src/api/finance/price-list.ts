@@ -137,7 +137,7 @@ export const pageCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API
 export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API}/commodityPriceAdjustDetail/pagePriceAdjustCommodityPriceConfigs`, { data })
 
 // 调整单导出（审批单）
-export const exportPriceAdjust = (id: number) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval/${id}`, { responseType: 'arraybuffer' })
+export const exportPriceAdjust = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval`, { params, responseType: 'arraybuffer' })
 
 // 基准价前置校验
 export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkStandardPriceReady`, { data })
