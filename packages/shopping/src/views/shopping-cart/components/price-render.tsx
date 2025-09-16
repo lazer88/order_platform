@@ -396,7 +396,8 @@ export default (props: Props) => {
 				{commodityCustomType !== 2 &&
 					onSale &&
 					(isMultiplePrice || isNull(goodsPrice.priceType)) &&
-					(hasStandardPrice || hasSpecifiedPrice || hasRebatePrice) && <SelectRender />}
+					(hasStandardPrice || hasSpecifiedPrice || hasRebatePrice) &&
+					!warningSpec && <SelectRender />}
 			</div>
 			{(warningSpec ||
 				!onSale ||
