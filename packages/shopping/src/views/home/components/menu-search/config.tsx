@@ -160,7 +160,7 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 						setState?.(handleData(e))
 					}}
 					reset={() => resetState?.()}
-					disabled={!getBtnJurisdiction('/home/browser')}
+					disabled={!getBtnJurisdiction('/home/rebate')}
 					ref={formRef}
 				/>
 		}
