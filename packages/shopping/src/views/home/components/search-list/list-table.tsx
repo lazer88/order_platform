@@ -154,46 +154,9 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			message.error(res.data.failWarning)
 		}
     }
-    const multiOrder = async (items: any[]) => {
-        const list = items.map(o => ({
-            "code": o.code,
-            "commodityId": o.commodityId,
-            "model": o.model,
-            "productionCodeId": o.productionCodeId,
-            orderQuantity: o.num
-        }))
-        const [err, res]: [err: any, res:any] = await to<{ data: any }>(rebateMultiOrder(list))
-        if (err) {
-            if (err.msg) {
-                setConfirmData({
-                    title: '操作失败',
-                    description: '批量下单',
-                    content: err.msg, warningMsg: '操作失败，请检查！',
-                    footer: [<Button type='primary' onClick={() => setConfirmData(null)}>确定</Button>]
-                })
-            }
-        }
-        else if (res.data.resultFlag) { 
-            const orderType = items[0].businessClassification == 2? 4: items[0].attribute
-            const data1 = items.map((o: any) => ({
-                actualPaymentPrice: o.price || o.specPrice,
-                commodityAttribute: o.attribute,
-                commodityCode: o.code,
-                commodityId: o.commodityId,
-                commodityKey: o.commodityKey,
-                commodityModel: o.model,
-                commodityPrice: o.price ,
-                commodityPriceType: 4,
-                commodityTotalQty: o.num,
-                deliveryPeriod: o.deliveryPeriod === '--' ? null : o.deliveryPeriod,
-                isCustomize: o.commodityCustomType == 2,
-                specifiedPriceId: o.commodityPriceId,
-                priceRelationId: o.priceRelationId,
-                productionCodeId: o.productionCodeId,
-                productLine: o.productLineValue
-            }))
-            submitOrder({
-                        commodityList: data1,
+    const handleSettleOrder = (list: any[], orderType: number) => {
+        submitOrder({
+                        commodityList: list,
                         placeOrderType: 1,
                         orderType: orderType
                     }).then((res: any) => {
@@ -212,7 +175,107 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
                             })
                         }
                     })
-        } 
+    }
+    const multiOrder = async (items: any[]) => {
+        const checkList = items.map(o => ({
+            "code": o.code,
+            "commodityId": o.commodityId,
+            "model": o.model,
+            "productionCodeId": o.productionCodeId,
+            orderQuantity: o.num
+        }))
+        const [err, res]: [err: any, res:any] = await to<{ data: any }>(rebateMultiOrder(checkList))
+        if (err) {
+            if (err.msg) {
+                setConfirmData({
+                    title: '操作失败',
+                    description: '批量下单',
+                    onCancel: () => setConfirmData(null),
+                    content: err.msg, warningMsg: '操作失败，请检查！',
+                    footer: [<Button type='primary' onClick={() => setConfirmData(null)}>确定</Button>]
+                })
+            }
+        }
+            const orderType = items[0].businessClassification == 2? 4: items[0].attribute
+
+        const list = items.map((o: any) => ({
+                actualPaymentPrice: o.price || o.specPrice,
+                commodityAttribute: o.attribute,
+                commodityCode: o.code,
+                commodityId: o.commodityId,
+                commodityKey: o.commodityKey,
+                commodityModel: o.model,
+                commodityPrice: o.price ,
+                commodityPriceType: 4,
+                commodityTotalQty: o.num,
+                deliveryPeriod: o.deliveryPeriod === '--' ? null : o.deliveryPeriod,
+                isCustomize: o.commodityCustomType == 2,
+                specifiedPriceId: o.commodityPriceId,
+                priceRelationId: o.priceRelationId,
+                productionCodeId: o.productionCodeId,
+                productLine: o.productLineValue
+        }))
+        if (res.data.resultFlag) { 
+            
+            handleSettleOrder(list, orderType)
+        } else {
+
+            setResultData({
+				tableColumns: [
+					{
+						title: '序号',
+						dataIndex: 'id',
+						render: (_: any, record: any, index: number) => <>{index + 1}</>
+					},
+					{
+						title: '商品标题',
+						dataIndex: 'title',
+						render: (_: any, record: any, index: number) => <>{showStringByLength(_, 12)}</>
+					},
+					{
+						title: '型号',
+						dataIndex: 'model'
+					},
+					{
+						title: '商品编码',
+						dataIndex: 'code'
+                    },
+                    {
+						title: '规格',
+						dataIndex: 'displayName'
+                    },
+                    {
+						title: '原因',
+						dataIndex: 'reason'
+					}
+				],
+				single: true,
+				warnMsg: res.data.failWarning,
+				failList: res.data.failCommodityList,
+				title: '下单确认',
+				footer: [
+							<Button key="cancel" onClick={() => setResultData(null)}>
+								取消
+                        </Button>,
+                        ...res.data.failCommodityList.length == list.length ? []:[<Button
+								key="back"
+								type="primary"
+                            onClick={() =>
+									handleSettleOrder(
+										list.filter(
+											(i: any) =>
+												!res.data.failCommodityList
+													?.map((o: any) => o.commodityId)
+													.includes(i.commodityId)
+										), orderType
+									)
+								}
+							>
+								下单
+							</Button>]
+					  ]
+			})
+        }
     }
     
     const addCartMulti = async (items: formItem[]) => {
