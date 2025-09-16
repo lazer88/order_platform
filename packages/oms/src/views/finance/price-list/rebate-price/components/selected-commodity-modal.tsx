@@ -81,7 +81,6 @@ export default (props: props) => {
 		onSelect: (record: CommodityItem, selected: Boolean, selectedRows: CommodityItem[]) => {
 			if (selected) {
 				const idsChild = (record.specificationList || [])
-					.filter(i => i.standardPrice !== null)
 					.map(i => i.productionCodeId)
 					.filter(j => !selectedIds.idsChild.includes(j))
 				setSelectedRowKeyChild([...selectedRowKeyChild, ...idsChild]) //  父列表勾选时，全选子列表
@@ -544,11 +543,8 @@ export default (props: props) => {
 	}
 	const onConfirm = () => {
 		const processData = getProcessData()
-		if (commoditySelectTable.show) {
-			setCommoditySelectTable(processData)
-		} else {
-			setCommodityTable({ data: processData, total: processData.length })
-		}
+		setCommoditySelectTable({ data: processData })
+		setCommodityTable({ data: processData, total: processData.length })
 		setModalData({ visible: false, operateType: '' })
 		setProductType(formRef.current?.getValueByPath('productLineValue'))
 		setCommodityRowKey([])
