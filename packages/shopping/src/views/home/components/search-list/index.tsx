@@ -68,7 +68,7 @@ const SearchList = ({ params, type = 1 }: { params: object | null;type?: number 
 	}
 
 	return (
-		<Template type="link" src="/home/browser" fillers={<NoPermission />}>
+        <Template type="link" src={type == 3 ? '/home/rebate' : "/home/browser"} fillers={<NoPermission />}>
 			<Spin spinning={loading}>
 				{list.total == 0 ? (
 					<Empty
