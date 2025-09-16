@@ -4,7 +4,8 @@ import { ICommodityInfo, ICommodityTableItem } from '../interface'
 import {
 	getListForDelivery,
 	getInEffectStandardPriceList,
-	listSpecifiedPrice4OrderWithBatch
+	listSpecifiedPrice4OrderWithBatch,
+	getInEffectRebatePriceList
 } from '@/api/send-out-goods/send-order/add'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
@@ -71,6 +72,12 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				projectId: record?.opptyProjectId,
 				receiverCompanyId: record?.supplier
 			})
+
+			const priceRebate = await getInEffectRebatePriceList({
+				commodityKeyList: [{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }],
+				excludeDeliveryId: deliveryId
+			})
+
 			const optionsOne = basicPrice?.data?.map((i: any) => {
 				return {
 					label: (
@@ -134,7 +141,32 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 					data: i
 				}
 			})
-			const options = [...optionsOne, ...optionsTwo, ...optionsThree]
+
+			const rebateOptions = priceRebate?.data?.map(i => {
+				const content = `${i?.name}`
+				return {
+					label: (
+						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+							<Popover content={content} placement="left" zIndex={9999}>
+								<span
+									style={{
+										textOverflow: 'ellipsis',
+										overflow: 'hidden',
+										width: '100%',
+										marginRight: 16
+									}}
+								>
+									{content}
+								</span>
+							</Popover>
+							<span>{`可用数量：${i.availableRebateNum ?? '--'}`}</span>
+						</div>
+					),
+					value: `4_${i.id}`,
+					data: i
+				}
+			})
+			const options = [...optionsOne, ...optionsTwo, ...optionsThree, ...rebateOptions]
 			setOptions(options)
 		} finally {
 			setLoading(false)
@@ -145,6 +177,9 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		let val = undefined
 		if (record?.priceApplicationPriceListId) {
 			val = `3_${record?.priceApplicationPriceListId}`
+		} else if (record?.priceRebateId) {
+			// 返利价也存在specifiedPriceId
+			val = `4_${record?.customizeType?.split('_')[1]}`
 		} else if (record?.specifiedPriceId) {
 			val = `2_${record?.specifiedPriceId}`
 		} else {
@@ -181,6 +216,8 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
+				priceRebateId: void 0,
+                priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 			}
 		} else if (type === '2') {
@@ -205,6 +242,8 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
+				priceRebateId: void 0,
+                priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
 		} else if (type === '3') {
@@ -234,8 +273,30 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				specifiedPriceId: void 0,
 				noPriceAvailable: void 0,
 				commodityPriceType: 0,
+				priceRebateId: void 0,
+                priceRelationId: void 0,
 				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
+			}
+		} else if (type === '4') {
+			// 返利价
+			return {
+				...currentRow,
+				availableQty: data?.availableRebateNum,
+				commodityPrice: data?.price,
+				priceRebateId: data?.id,
+				commodityQty:
+					Number(currentRow.commodityQty) > data?.availableRebateNum
+						? data?.availableRebateNum
+						: currentRow.commodityQty,
+				priceApplicationPriceListId: void 0,
+				specifiedPriceId: data?.id,
+				priceApplicationId: void 0,
+				isEstimatedPrice: void 0,
+				noPriceAvailable: void 0,
+				priceRelationId: data?.relationId,
+				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`
 			}
 		}
 	})
@@ -260,6 +321,13 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		} else if (type === '3') {
 			const priceApplyCode = record?.priceType?.replace('(', ',')?.replace(')', ',')?.split(',')?.[1]
 			const content = `${data?.priceCode ?? priceApplyCode}`
+			label = (
+				<Popover content={content} placement="top">
+					<span>{content}</span>
+				</Popover>
+			)
+		} else if (type === '4') {
+			const content = `${data?.name}`
 			label = (
 				<Popover content={content} placement="top">
 					<span>{content}</span>

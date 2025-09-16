@@ -9,7 +9,7 @@ import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import ScrollBar from 'react-custom-scrollbars'
-import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useDebounceFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import {
 	getProductLineAuthorizationCategoryTree,
 	getPriceDetails,
@@ -231,6 +231,7 @@ const Index = () => {
 						value: 'id',
 						children: 'children'
 					},
+					showSearch: true,
 					options: cateOptions,
 					style: { width: '100%' },
 					showCheckedStrategy: 'SHOW_CHILD',
@@ -241,12 +242,18 @@ const Index = () => {
 			model: {
 				title: '型号',
 				type: 'string',
-				placeholder: '请输入型号'
+				placeholder: '请输入型号',
+				props: {
+					maxLength: 100
+				}
 			},
 			code: {
 				title: '商品编码',
 				type: 'string',
-				placeholder: '请选择商品编码'
+				placeholder: '请选择商品编码',
+				props: {
+					maxLength: 100
+				}
 			},
 			Footer: {
 				cellSpan: 4,
@@ -532,26 +539,38 @@ const Index = () => {
 						rowKey="id"
 						columns={[
 							{
+								title: '序号',
+								dataIndex: 'index',
+								width: 80,
+								render: (text: string, record: any, index: number) => <>{index + 1}</>
+							},
+							{
 								title: '商品类目',
-								dataIndex: 'categoryPathName'
+								dataIndex: 'categoryPathName',
+								width: 180
 							},
 							{
 								title: '型号',
-								dataIndex: 'model'
+								dataIndex: 'model',
+								width: 180
 							},
 							{
 								title: '商品编码',
-								dataIndex: 'code'
+								dataIndex: 'code',
+								width: 180
 							},
 							{
 								title: '生产用编码',
 								dataIndex: 'productCode',
-								render: (text: string) => (text === null ? '--' : text)
+								render: (text: string) => (text === null ? '--' : text),
+								width: 180
 							},
 							{
 								title: '失败原因',
 								dataIndex: 'failReason',
-								render: (text: string) => <>{showStringByLength(text, 12)}</>
+								hidden: val.failMsg !== '以下商品无法维护返利价',
+								render: (text: string) => <>{showStringByLength(text, 12)}</>,
+								width: 180
 							}
 						]}
 						dataSource={val.commodityFailList}
@@ -593,7 +612,7 @@ const Index = () => {
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
-						type: '操作',
+						type: state?.id ? '编辑保存确认' : '新增确认',
 						name: '新增价格表',
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
@@ -610,7 +629,7 @@ const Index = () => {
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
-						type: '操作',
+						type: state?.id ? '编辑保存确认' : '新增确认',
 						name: '新增价格表',
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
@@ -622,134 +641,151 @@ const Index = () => {
 	}
 
 	//  新增/编辑
-	const add = async (check?: boolean) => {
-		let param: any = {}
-		let checkCommodityList: { commodityId: number, productionCodeId: number }[] = []
-		setModalData({ visible: false })
-		formHeadRef.current?.validateFields().then(val => {
-			param = { ...val }
-			if (customStatus == 2 && customTable.length == 0) {
-				return message.error('请选择客户范围')
-			}
-			param.customerScopeConfig = customStatus
-			param.channelIdList = customTable?.map(i => {
-				return i.id
-			})
-			// param.channelIdList = [20, 19, 21, 22]
-			if (commodityTable.data.length == 0) {
-				return message.error('请选择商品')
-			}
-			form.validateFields().then(async (vals) => {
-				if (
-					rebatNumber === 2 &&
-					commodityTable.data?.some(i => {
-						return !i.rebateNum
-					})
-				) {
-					return message.error('请输入返利数量！')
+	const { run: add } = useDebounceFn(
+		async (check?: boolean) => {
+			setLoading(true)
+			let param: any = {}
+			let checkCommodityList: { commodityId: number, productionCodeId: number }[] = []
+			setModalData({ visible: false })
+			formHeadRef.current?.validateFields().then(val => {
+				param = { ...val }
+				if (customStatus == 2 && customTable.length == 0) {
+					setLoading(false)
+					return message.error('请选择客户范围')
 				}
-				if (
-					commodityTable.data?.some(i => {
-						return !i.rebateUnitPrice
-					})
-				) {
-					return message.error('请输入返利单价！')
+				param.customerScopeConfig = customStatus
+				param.channelIdList = customTable?.map(i => {
+					return i.id
+				})
+				// param.channelIdList = [20, 19, 21, 22]
+				if (commodityTable.data.length == 0) {
+					setLoading(false)
+					return message.error('请选择商品')
 				}
-				param.commodityPriceRelationCreatedOrUpdatedDTOList = commodityTable.data?.map(
-					(i: any, index: number) => {
-						checkCommodityList.push({
-							commodityId: i.id,
-							productionCodeId: i.productionCodeId
+				form.validateFields().then(async (vals) => {
+					if (
+						rebatNumber === 2 &&
+						commodityTable.data?.some(i => {
+							return !i.rebateNum
 						})
-						return {
-							commodityId: i.id,
-							id: state?.id && i.relationId ? i.relationId : null,
-							productionCodeId: i.productionCodeId,
-							rebateNum: i.rebateNum ? i.rebateNum : null,
-							rebateUnitPrice: i.rebateUnitPrice ? i.rebateUnitPrice : null,
-						}
+					) {
+						setLoading(false)
+						return message.error('请输入返利数量！')
 					}
-				)
-				param.productLineValue = productType
-				param.numConfig = rebatNumber
-				param.type = 4
-				setLoading(true)
-				if (state?.id) {
-					param.commodityPriceRelationDeletedIdList = deletedIdList
-					if (check) {
-						checkCommodity({ list: checkCommodityList, type: 'standard' })
+					if (
+						commodityTable.data?.some(i => {
+							return !i.rebateUnitPrice
+						})
+					) {
+						setLoading(false)
+						return message.error('请输入返利单价！')
+					}
+					param.commodityPriceRelationCreatedOrUpdatedDTOList = commodityTable.data?.map(
+						(i: any, index: number) => {
+							checkCommodityList.push({
+								commodityId: i.id,
+								productionCodeId: i.productionCodeId
+							})
+							return {
+								commodityId: i.id,
+								id: state?.id && i.relationId ? i.relationId : null,
+								productionCodeId: i.productionCodeId,
+								rebateNum: i.rebateNum ? i.rebateNum : null,
+								rebateUnitPrice: i.rebateUnitPrice ? i.rebateUnitPrice : null,
+							}
+						}
+					)
+					param.productLineValue = productType
+					param.numConfig = rebatNumber
+					param.type = 4
+					// console.log(param);
+					// setLoading(false)
+					// message.success('校验成功')
+					// return
+					if (state?.id) {
+						param.commodityPriceRelationDeletedIdList = deletedIdList
+						if (check) {
+							checkCommodity({ list: checkCommodityList, type: 'standard' })
+						} else {
+							editPrice({ ...param, id: state?.id })
+								.then(res => {
+									if (!res.data.result) {
+										setModalData({
+											visible: true,
+											operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+											failData: {
+												type: '操作',
+												name: '编辑价格表',
+												failMsg: res.data.failMsg,
+												data: getFailData(res.data),
+												context: ''
+											}
+										})
+									} else {
+										message.success('编辑保存返利价格表成功')
+										navigate('/admin/finance/price-list', { state: { tabKey: '4' } })
+									}
+								})
+								.catch(res => {
+									setModalData({
+										visible: true,
+										operateType: ModalTypeEnum.OPERATE_FAIL,
+										failData: {
+											type: '编辑',
+											name: '',
+											failMsg: '',
+											data: <></>,
+											context: res.response.data.msg
+										}
+									})
+								})
+								.finally(() => {
+									setLoading(false)
+								})
+						}
 					} else {
-						editPrice({ ...param, id: state?.id })
-							.then(res => {
-								if (!res.data.result) {
+						// 新增-商品校验
+						if (check) {
+							checkCommodity({ list: checkCommodityList, type: 'standard' })
+						} else {
+							rebatePricecreate(param).then(res => {
+								if (res.data.result) {
+									message.success('新增返利价格表成功')
+									navigate('/admin/finance/price-list', { state: { tabKey: '4' } })
+								} else {
 									setModalData({
 										visible: true,
 										operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 										failData: {
 											type: '操作',
-											name: '编辑价格表',
+											name: '新增价格表',
 											failMsg: res.data.failMsg,
 											data: getFailData(res.data),
 											context: ''
 										}
 									})
-								} else {
-									message.success('编辑保存返利价格表成功')
-									navigate('/admin/finance/price-list', { state: { tabKey: '4' } })
 								}
-							})
-							.catch(res => {
-								setModalData({
-									visible: true,
-									operateType: ModalTypeEnum.OPERATE_FAIL,
-									failData: {
-										type: '编辑',
-										name: '',
-										failMsg: '',
-										data: <></>,
-										context: res.response.data.msg
-									}
-								})
-							})
-							.finally(() => {
+							}).finally(() => {
 								setLoading(false)
 							})
+						}
+						setLoading(false)
 					}
-				} else {
-					// 新增-商品校验
-					if (check) {
-						checkCommodity({ list: checkCommodityList, type: 'standard' })
-					} else {
-						rebatePricecreate(param).then(res => {
-							if (res.data.result) {
-								message.success('新增返利价格表成功')
-								navigate('/admin/finance/price-list', { state: { tabKey: '4' } })
-							} else {
-								setModalData({
-									visible: true,
-									operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-									failData: {
-										type: '操作',
-										name: '新增价格表',
-										failMsg: res.data.failMsg,
-										data: getFailData(res.data),
-										context: ''
-									}
-								})
-							}
-						})
-					}
+				}).catch(err => {
+					const title = err?.errorFields?.[0].errors?.[0] ?? ''
+					title && message.error(title)
 					setLoading(false)
-				}
+				})
 			}).catch(err => {
 				const title = err?.errorFields?.[0].errors?.[0] ?? ''
 				title && message.error(title)
 			})
-		}).catch(err => {
-			const title = err?.errorFields?.[0].errors?.[0] ?? ''
-			title && message.error(title)
-		})
-	}
+		},
+		{
+			wait: 500,
+		},
+	);
+
 
 	//  打开批量删除弹窗
 	const openBatch = (type: string) => {
@@ -913,7 +949,7 @@ const Index = () => {
 	return (
 		<>
 			<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 196px)' }}>
-				<TitleBar style={{ fontWeight: 'bold' }} label="政策价格表" />
+				<TitleBar style={{ fontWeight: 'bold' }} label="返利价格表" />
 				<FormRender ref={formHeadRef} schema={addSchema} labelWidth={100} colon={false}></FormRender>
 				<TitleBar style={{ fontWeight: 'bold' }} label="客户范围" />
 				<div>
@@ -925,6 +961,8 @@ const Index = () => {
 							setCustomStatus(e.target.value)
 						}}
 						value={customStatus}
+						disabled
+
 					>
 						<Radio value={1}>不限制</Radio>
 						<Radio value={2}>限制范围</Radio>
@@ -1052,7 +1090,10 @@ const Index = () => {
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={() => add(true)} loading={loading}>
+					<Button type="primary" onClick={() => {
+						setLoading(true)
+						add(true)
+					}} loading={loading}>
 						{state?.id ? '保存' : '新增'}
 					</Button>
 				</Space>
@@ -1112,7 +1153,7 @@ const Index = () => {
 				>
 					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
 						<Form.Item name="nameAllLike" label="客户名称">
-							<Input placeholder="请输入客户名称"></Input>
+							<Input maxLength={100} placeholder="请输入客户名称"></Input>
 						</Form.Item>
 						<Form.Item>
 							<Space>
@@ -1188,7 +1229,10 @@ const Index = () => {
 			></SelectedCommodityModal>
 			<OperateModal
 				{...modalData}
-				onClose={() => setModalData({ visible: false, operateType: '' })}
+				onClose={() => {
+					setModalData({ visible: false, operateType: '' })
+					setLoading(false)
+				}}
 				batchDel={batchDel}
 				onNext={(props: any) => {
 					const context = props?.failData?.context ?? {}

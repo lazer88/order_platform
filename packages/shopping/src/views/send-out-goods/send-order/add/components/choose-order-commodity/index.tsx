@@ -196,6 +196,7 @@ const Index: React.FC<IProps> = ({
 				: { customerArchivesId: formData.customer }),
 			productLine: formData.productLine,
 			deliveryType: deliveryType,
+            deliveryInfoType,
 			externalWarehouseCode: externalWarehouseCode,
 			...pageData,
 			...formData,

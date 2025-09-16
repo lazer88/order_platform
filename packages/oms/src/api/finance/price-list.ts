@@ -137,7 +137,7 @@ export const pageCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API
 export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API}/commodityPriceAdjustDetail/pagePriceAdjustCommodityPriceConfigs`, { data })
 
 // 调整单导出（审批单）
-export const exportPriceAdjust = (id: number) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval/${id}`, { responseType: 'arraybuffer' })
+export const exportPriceAdjust = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval`, { params, responseType: 'arraybuffer' })
 
 // 基准价前置校验
 export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkStandardPriceReady`, { data })
@@ -159,3 +159,6 @@ export const listCommodityPriceRelationVersions = (params: object) => get(`${COM
 
 //  返利价  订单价格表使用情况
 export const getOrderPriceUsage = (data: object) => post(`/gree-business-order-order/order-api/v1/client/orderInfo/getOrderPriceUsage`, { data })
+
+// 获取调整单审批页详情-适用于返利价
+export const getPriceAdjustApprovalDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustApprovalDetailForRebatePrice/${adjustId}`)

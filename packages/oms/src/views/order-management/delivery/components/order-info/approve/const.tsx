@@ -103,12 +103,18 @@ export type productColumns = {
 }
 export const tabColumns = (
 	dict: any,
-	filtersOptions: { text: string; value: number | string }[],
+	tableData: {
+        data?: any[]
+        filtersOptions: { text: string; value: number | string }[],
+    },
 	handleExpandedRowsChange: Function,
 	detail: Record<string, number | boolean>,
 	listType?: 'secondDelivery'
 ) => {
 	const navigate: NavigateFunction = useNavigate()
+    const {filtersOptions} = tableData
+    const hasCustomizeColumn = [1, 2, 3].includes((Number(tableData?.data?.[0]?.orderType) as number) ?? '')
+    
 	const columns: ColumnsType<productColumns> = [
 		{
 			title: '序号',
@@ -184,6 +190,29 @@ export const tabColumns = (
 			width: 140,
 			render: (val: string) => (val ? val : '--'),
 		},
+        {
+			title: '是否标品',
+			width: 160,
+			dataIndex: 'commodityAttribute',
+			render: value => {
+				return value ? dict?.commodity_attribute?.[value] ?? '--' : '--'
+			}
+		},
+		...(hasCustomizeColumn
+			? [
+					{
+						title: '是否定制',
+						width: 160,
+						dataIndex: 'isCustomize',
+						render: (value: number) => {
+							if (!isNumber(value)) {
+								return '--'
+							}
+							return value ? '定制' : '非定制'
+						}
+					}
+			  ]
+			: []),
 		{
 			title: <div style={{ textAlign: 'end' }}>价格(元)</div>,
 			width: 170,

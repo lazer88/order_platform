@@ -6,6 +6,9 @@ export const addCartBesidesCart = (data: object) => post(`${COMMODITY_API}/shopp
 // 非购物车列表-批量加购
 export const addCartMultiBesidesCart = (data: object) => post(`${COMMODITY_API}/shoppingCart/batchAdd`, { data })
 
+// 返利专区批量下单
+export const rebateMultiOrder = (data: object) => post(`${COMMODITY_API}/rebateZone/orderCheck`, { data })
+
 // 购物车列表-商品结算校验
 export const submitCheck = (data: object) => post(`${COMMODITY_API}/shoppingCart/commoditySettlementCheck`, { data })
 

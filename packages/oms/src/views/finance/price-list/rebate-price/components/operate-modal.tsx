@@ -153,7 +153,7 @@ const OperateModal = (props: Props) => {
 				errList: failData?.data ?? <></>
 			},
 			[ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT]: {
-				title: `${failData?.type}失败`,
+				title: `${failData?.type}`,
 				width: 900,
 				description: (
 					<>

@@ -303,7 +303,7 @@ const Index: React.FC = () => {
 						value={state.textImport?.value}
 						placeholder="输入商品型号/商品编码和数量"
 						autoSize={{ minRows: 7, maxRows: 7 }}
-						bordered={false}
+						variant='borderless'
 						onChange={onInputText}
 					/>
 				</div>

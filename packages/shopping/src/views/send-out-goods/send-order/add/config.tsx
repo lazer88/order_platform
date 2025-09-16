@@ -7,7 +7,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useLocation } from 'react-router-dom'
 
 const dict = await getDictDetails(
-	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type',
+	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type,order_select_price_type',
 	false,
 	ObjectMapStructure
 )
@@ -204,12 +204,17 @@ const addSchema2: Schema = {
 }
 
 //  选择价格下拉选项
-const choosePriceDropdown = [
-	{ label: '使用基准价', key: '1' },
-	{ label: '使用指定价', key: '2' },
-	{ label: '使用价格申请单', key: '3' }
-]
-
+// const choosePriceDropdown = [
+// 	{ label: '使用基准价', key: '1' },
+// 	{ label: '使用指定价', key: '2' },
+// 	{ label: '使用价格申请单', key: '3' }
+// ]
+const choosePriceDropdown = dict.map?.order_select_price_type.map((i: { label: string; value: string }) => {
+    return {
+        label: i.label,
+        key: i.value
+    }
+})
 //  西藏，新疆
 const FIRST_POSTAGE_GROUP = ['540000', '650000']
 
@@ -220,7 +225,8 @@ const SECOND_POSTAGE_GROUP = ['630000', '460000']
 enum CHOOSE_PRICE_TYPE_ENUM {
 	BASIC = 1,
 	DESIGNATED = 2,
-	PRICEAPPLY = 3
+	PRICEAPPLY = 3,
+    REBATE = 4
 }
 
 //  包邮等级地区

@@ -34,7 +34,7 @@ const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_method,order_type,order_product_line,commodity_price_type,finance_invoice_type,
 	order_warehouse_info,order_payment_status,order_payment_type,order_delivery_detail_status,finance_price_application_scene_type,
 	order_delivery_type,order_trade_bill_trade_status,order_trade_bill_trade_type,order_trade_bill_scene,order_refund_supplement_status,
-	order_refund_supplement_type,order_refund_supplement_sub_status`,
+	order_refund_supplement_type,order_refund_supplement_sub_status,commodity_attribute`,
 	false,
 	ObjectMapStructure
 )

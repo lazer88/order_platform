@@ -42,6 +42,7 @@ interface Price {
 	name: string
 	price: string
 	type: number
+	priceRelationId: number
 }
 
 interface Speci {

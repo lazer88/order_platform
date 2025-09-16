@@ -239,7 +239,9 @@ export default () => {
 	const submitConfirm = (list: object[]) => {
 		const data: any = ([] = list.map((o: any) => ({
 			actualPaymentPrice:
-				o.price === '暂无价格' || (!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) || o.commodityCustomType === 2
+				o.price === '暂无价格' ||
+				(!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) ||
+				o.commodityCustomType === 2
 					? null
 					: o.price,
 			commodityAttribute: o.attribute,
@@ -261,6 +263,7 @@ export default () => {
 			productLine: o.productLine,
 			specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
 			productionCodeId: o.productionCodeId,
+			priceRelationId: o.priceRelationId,
 			productionCode: o.productionCode,
 			displayName: o.displayName,
 			commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null

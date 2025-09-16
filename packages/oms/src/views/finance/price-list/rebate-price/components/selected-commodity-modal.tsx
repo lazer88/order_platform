@@ -81,7 +81,6 @@ export default (props: props) => {
 		onSelect: (record: CommodityItem, selected: Boolean, selectedRows: CommodityItem[]) => {
 			if (selected) {
 				const idsChild = (record.specificationList || [])
-					.filter(i => i.standardPrice !== null)
 					.map(i => i.productionCodeId)
 					.filter(j => !selectedIds.idsChild.includes(j))
 				setSelectedRowKeyChild([...selectedRowKeyChild, ...idsChild]) //  父列表勾选时，全选子列表
@@ -178,6 +177,41 @@ export default (props: props) => {
 		setExpandedRowKeys([])
 		formRef.current?.resetFields()
 	}
+
+	const getProcessData = () => {
+		let processData: CommodityItem[] = []
+		Object.entries(allList).map(val => {
+			if (selectedRowKey.includes(val[0] ? Number(val[0]) : 0)) {
+				const ids = (val[1]?.specificationList || [])
+					.map(j => j.productionCodeId)
+					.filter(k => selectedRowKeyChild.includes(k))
+				if (ids?.length > 0) {
+					const productData: CommodityItem[] = ids.map(l => {
+						return {
+							...val[1],
+							productionCodeId: l,
+							productionCode: val[1].specificationList.find(m => m.productionCodeId === l)
+								?.productionCode,
+							standardPrice:
+								val[1].applicationDimension === 2
+									? val[1].standardPrice
+									: val[1].specificationList.find(m => m.productionCodeId === l)
+										?.standardPrice,
+							key: `${val[1].specificationList.find(m => m.productionCodeId === l)
+								?.commodityId
+								}+${l}` //  因为生产用编码可能没有，所以商品id+生产用id作唯一值
+						}
+					})
+					processData = processData.concat(productData)
+				} else {
+					const obj = { ...val[1], key: val[1].id.toString() }
+					processData = processData.concat([obj])
+				}
+			}
+		})
+		return processData
+	}
+
 	const Footer = () => (
 		<div
 			style={{
@@ -195,36 +229,7 @@ export default (props: props) => {
 					type="primary"
 					disabled={selectedRowKey.length ? false : true}
 					onClick={() => {
-						let processData: CommodityItem[] = []
-						Object.entries(allList).map(val => {
-							if (selectedRowKey.includes(val[0] ? Number(val[0]) : 0)) {
-								const ids = (val[1]?.specificationList || [])
-									.map(j => j.productionCodeId)
-									.filter(k => selectedRowKeyChild.includes(k))
-								if (ids?.length > 0) {
-									const productData: CommodityItem[] = ids.map(l => {
-										return {
-											...val[1],
-											productionCodeId: l,
-											productionCode: val[1].specificationList.find(m => m.productionCodeId === l)
-												?.productionCode,
-											standardPrice:
-												val[1].applicationDimension === 2
-													? val[1].standardPrice
-													: val[1].specificationList.find(m => m.productionCodeId === l)
-														?.standardPrice,
-											key: `${val[1].specificationList.find(m => m.productionCodeId === l)
-													?.commodityId
-												}+${l}` //  因为生产用编码可能没有，所以商品id+生产用id作唯一值
-										}
-									})
-									processData = processData.concat(productData)
-								} else {
-									const obj = { ...val[1], key: val[1].id.toString() }
-									processData = processData.concat([obj])
-								}
-							}
-						})
+						const processData = getProcessData()
 						if (
 							!commodityTable.data.length ||
 							(commodityTable.data.length &&
@@ -302,12 +307,12 @@ export default (props: props) => {
 	const rowSelectionChild = {
 		selectedRowKeys: selectedRowKeyChild,
 		hideSelectAll: true,
-		// getCheckboxProps: (record: ISspecificationItem) => ({
-		// 	disabled: selectedIds && selectedIds.idsChild.includes(record.productionCodeId)
-		// }),
-		// onChange: (selectedRowKeys: React.Key[], selectedRows: ISspecificationItem[]) => {
-		// 	setSelectedRowKeyChild(selectedRowKeys)
-		// },
+		getCheckboxProps: (record: ISspecificationItem) => ({
+			disabled: selectedIds && selectedIds.idsChild.includes(record.productionCodeId)
+		}),
+		onChange: (selectedRowKeys: React.Key[], selectedRows: ISspecificationItem[]) => {
+			setSelectedRowKeyChild(selectedRowKeys)
+		},
 		onSelect: (record: ISspecificationItem, selected: Boolean, selectedRows: ISspecificationItem[]) => {
 			const ids = selectedRows.filter(j => typeof j !== 'undefined').map(i => i?.productionCodeId)
 			if (ids.length) {
@@ -326,14 +331,6 @@ export default (props: props) => {
 				)
 			)
 		},
-		getCheckboxProps: (record: ISspecificationItem) => ({
-			disabled:
-				commodityTable?.data
-					?.map((i: { productionCodeId?: number }) => {
-						return i.productionCodeId
-					})
-					.includes(record.productionCodeId) || record.standardPrice === null
-		})
 	}
 
 	const expandedRowRender = (props: CommodityItem) => {
@@ -447,6 +444,7 @@ export default (props: props) => {
 						value: 'id',
 						children: 'children'
 					},
+					showSearch: true,
 					options: selectCateOptions,
 					style: { width: '100%' },
 					showCheckedStrategy: 'SHOW_CHILD',
@@ -459,19 +457,28 @@ export default (props: props) => {
 				title: '商品型号',
 				type: 'string',
 				placeholder: '请输入型号',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 100
+				}
 			},
 			code: {
 				title: '商品编码',
 				type: 'string',
 				placeholder: '请输入商品编码',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 100
+				}
 			},
 			brand: {
 				title: '品牌',
 				type: 'string',
 				placeholder: '请输入品牌',
-				hidden: '{{!formData.productLineValue}}'
+				hidden: '{{!formData.productLineValue}}',
+				props: {
+					maxLength: 20
+				}
 			},
 			Footer: {
 				cellSpan: 4,
@@ -535,17 +542,9 @@ export default (props: props) => {
 			.finally(() => setTableData({ loading: false }))
 	}
 	const onConfirm = () => {
-		const list: any = []
-		Object.entries(allList).map(i => {
-			if (selectedRowKey.includes(i[0] ? Number(i[0]) : 0)) {
-				list.push(i[1])
-			}
-		})
-		if (commoditySelectTable.show) {
-			setCommoditySelectTable(list)
-		} else {
-			setCommodityTable({ data: list, total: list.length })
-		}
+		const processData = getProcessData()
+		setCommoditySelectTable({ data: processData })
+		setCommodityTable({ data: processData, total: processData.length })
 		setModalData({ visible: false, operateType: '' })
 		setProductType(formRef.current?.getValueByPath('productLineValue'))
 		setCommodityRowKey([])
