@@ -75,7 +75,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 
 			const priceRebate = await getInEffectRebatePriceList({
 				commodityKeyList: [{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }],
-                excludeDeliveryId: deliveryId,
+				excludeDeliveryId: deliveryId
 			})
 
 			const optionsOne = basicPrice?.data?.map((i: any) => {
@@ -159,7 +159,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 									{content}
 								</span>
 							</Popover>
-							<span>{`可用数量：${i.availableRebateNum}`}</span>
+							<span>{`可用数量：${i.availableRebateNum ?? '--'}`}</span>
 						</div>
 					),
 					value: `4_${i.id}`,
@@ -177,7 +177,8 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		let val = undefined
 		if (record?.priceApplicationPriceListId) {
 			val = `3_${record?.priceApplicationPriceListId}`
-		} else if (record?.priceRebateId) { // 返利价也存在specifiedPriceId
+		} else if (record?.priceRebateId) {
+			// 返利价也存在specifiedPriceId
 			val = `4_${record?.customizeType?.split('_')[1]}`
 		} else if (record?.specifiedPriceId) {
 			val = `2_${record?.specifiedPriceId}`
@@ -216,6 +217,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
+                priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 			}
 		} else if (type === '2') {
@@ -241,6 +243,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
+                priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
 		} else if (type === '3') {
@@ -271,10 +274,12 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				noPriceAvailable: void 0,
 				commodityPriceType: 0,
 				priceRebateId: void 0,
+                priceRelationId: void 0,
 				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
 			}
 		} else if (type === '4') {
+			// 返利价
 			return {
 				...currentRow,
 				availableQty: data?.availableRebateNum,
@@ -289,6 +294,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
+				priceRelationId: data?.relationId,
 				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`
 			}
