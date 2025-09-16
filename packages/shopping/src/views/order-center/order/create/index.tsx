@@ -373,8 +373,8 @@ export default function Index() {
 							item.commodityPriceType = item.commodityPriceType
 							item.quotationPriceListId = item?.quotationPriceListId ? item?.quotationPriceListId : void 0
 							item.priceApplicationId = item?.priceApplicationId ? item?.priceApplicationId : void 0
-							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0
-							item.rebatePriceId = item?.rebatePriceId ? item?.rebatePriceId : void 0
+							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0 // 指定价和返利价的价格表id
+							item.priceRelationId = item?.priceRelationId ? item?.priceRelationId : void 0 //返利价 价格表明细id
 							item.priceApplicationPriceListId = item?.priceApplicationPriceListId
 								? item?.priceApplicationPriceListId
 								: void 0
@@ -425,10 +425,16 @@ export default function Index() {
 			}
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
 			let isAllOk = true
-			let relationLength: number = 0
+			let isRelation: boolean = false
+			console.log('params', params);
+
 			params.fulfillmentOrderList.map(v => {
-				relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length ?? 0
-				if (relationLength > 1 && relationLength != v.commodityList?.length) {
+				let relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
+				console.log('relationLength', relationLength);
+				if (relationLength > 0) {
+					isRelation = true
+				}
+				if (relationLength > 0 && relationLength != v.commodityList?.length) {
 					isAllOk = false
 				}
 			})
@@ -454,7 +460,7 @@ export default function Index() {
 				})
 				return
 			}
-			if (relationLength > 0 && !isIgnore) {
+			if (isRelation && !isIgnore) {
 				setModal_obj({
 					title: '操作失败',
 					open: true,
