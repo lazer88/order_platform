@@ -126,13 +126,7 @@ const setPriceHandler = (
 		if (priceList?.some(priceItem => priceItem.commodityId === commodityId)) {
 			if (specificationList?.length) {
 				specificationList.forEach(speciItem => {
-					const { price, productionCodeId } = speciItem
-					const guidePrice = {
-						id: priceId,
-						name: dict.commodity_price_type?.[1] ?? '基准价',
-						price,
-						type: 1
-					}
+					const { price, priceId, productionCodeId } = speciItem
 					const specifyPriceList = priceList
 						.filter(
 							priceItem =>
@@ -148,16 +142,21 @@ const setPriceHandler = (
 								priceRelationId
 							}
 						})
-					speciItem.priceList = [guidePrice, ...specifyPriceList]
+					if (price) {
+						const guidePrice = {
+							priceRelationId: priceId,
+							name: dict.commodity_price_type?.[1] ?? '基准价',
+							price,
+							type: 1
+						}
+						console.log(priceId)
+						speciItem.priceList = [guidePrice, ...specifyPriceList]
+					} else {
+						speciItem.priceList = specifyPriceList
+					}
 				})
 			} else {
 				const commodityPriceInfo = priceList?.find(priceItem => priceItem.commodityId === commodityId)
-				const guidePrice = {
-					id: priceId,
-					name: dict.commodity_price_type?.[1] ?? '基准价',
-					price,
-					type: 1
-				}
 				const specifyPriceList = priceList
 					.filter(priceItem => priceItem.commodityId === commodityId)
 					.map(priceItem => {
@@ -171,6 +170,12 @@ const setPriceHandler = (
 						}
 					})
 				if (price) {
+					const guidePrice = {
+						priceRelationId: priceId,
+						name: dict.commodity_price_type?.[1] ?? '基准价',
+						price,
+						type: 1
+					}
 					item.priceList = [guidePrice, ...specifyPriceList]
 				} else {
 					const { price, type } = commodityPriceInfo ?? {}
