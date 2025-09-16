@@ -339,7 +339,10 @@ export default () => {
 		const calcTotalPrice = selectList.map((o: any) => o.total).reduce((prev: number, cur: number) => prev + cur, 0)
 		const conditionOne = selectList.findIndex(
 			// 无基准价或定制商品
-			(i: any) => i.price === '暂无价格' || isNull(i.price) || (!i.hasStandardPrice && !i.hasSpecifiedPrice && !i.hasRebatePrice)
+			(i: any) =>
+				i.price === '暂无价格' ||
+				isNull(i.price) ||
+				(!i.hasStandardPrice && !i.hasSpecifiedPrice && !i.hasRebatePrice)
 		)
 		const conditionTwo = selectList.findIndex((i: any) => {
 			return i.price === '--.--' || !i.isPriceVisible
@@ -394,7 +397,9 @@ export default () => {
 	const submitConfirm = (list: any[]) => {
 		const data: any = ([] = list.map((o: any) => ({
 			actualPaymentPrice:
-				o.price == '暂无价格' || (!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) || o.commodityCustomType === 2
+				o.price == '暂无价格' ||
+				(!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) ||
+				o.commodityCustomType === 2
 					? null
 					: o.price,
 			commodityAttribute: o.attribute,
@@ -418,6 +423,7 @@ export default () => {
 			productionCodeId: o.productionCodeId,
 			productionCode: o.productionCode,
 			displayName: o.displayName,
+			priceRelationId: o.priceRelationId, //返利价明细id
 			commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null
 		})))
 		const orderType = Number(activeKey) === 3 ? 4 : Number(activeKey) // activeKey 3 是二类订单

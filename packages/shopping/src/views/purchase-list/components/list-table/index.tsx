@@ -882,6 +882,11 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 								name={[groupId, record.commodityKey, 'specifiedPriceId']}
 								initialValue={formGoodsValue?.specifiedPriceId ?? record.priceId}
 							/>
+                            <Form.Item
+								noStyle
+								name={[groupId, record.commodityKey, 'priceRelationId']}
+								initialValue={formGoodsValue?.priceRelationId ?? record.priceRelationId}
+							/>
 							<Form.Item
 								noStyle
 								name={[groupId, record.commodityKey, 'onSale']}
@@ -1061,7 +1066,8 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 							price: formGoodsValue.price,
 							priceType: formGoodsValue.priceType,
 							priceId: formGoodsValue.specifiedPriceId,
-							priceName: formGoodsValue.priceName
+							priceName: formGoodsValue.priceName,
+                            priceRelationId: formGoodsValue.priceRelationId,
 						}
 					}
 					return (
