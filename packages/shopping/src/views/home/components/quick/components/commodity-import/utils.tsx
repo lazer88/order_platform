@@ -139,12 +139,13 @@ const setPriceHandler = (
 								priceItem.commodityId === commodityId && priceItem.productionCodeId === productionCodeId
 						)
 						.map(priceItem => {
-							const { id, name, price, type } = priceItem
+							const { id, name, price, type, priceRelationId } = priceItem
 							return {
 								id,
 								name,
 								price,
-								type
+								type,
+								priceRelationId
 							}
 						})
 					speciItem.priceList = [guidePrice, ...specifyPriceList]
@@ -160,12 +161,13 @@ const setPriceHandler = (
 				const specifyPriceList = priceList
 					.filter(priceItem => priceItem.commodityId === commodityId)
 					.map(priceItem => {
-						const { id, name, price, type } = priceItem
+						const { id, name, price, type, priceRelationId } = priceItem
 						return {
 							id,
 							name,
 							price,
-							type
+							type,
+							priceRelationId
 						}
 					})
 				if (price) {

@@ -104,8 +104,8 @@ const Index: React.FC = () => {
 				const { consignee, customerName, orderSettleKey, supplier, supplierName, supplierOutletsId } =
 					data ?? {}
 				if (orderSettleKey) {
-                    const tabKey = Number(quickContextValue.tabsKey)
-                    const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
+					const tabKey = Number(quickContextValue.tabsKey)
+					const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
 					navigate(`/order-center/order/create`, {
 						state: {
 							consignee,
