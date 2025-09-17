@@ -8,10 +8,12 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import modules from './index.module.scss'
 import { productColumns, TAppointPriceArr, TAppointPriceOpen, TProduct, TState } from '../../interface'
+import { WidgetAddonsType } from '@shared/deps/form-render'
 type props = {
 	appointPriceOpen: TAppointPriceOpen
 	setAppointPriceOpen: any
 	dict: any
+	addons: WidgetAddonsType
 	onChange: (value: any) => void
 	commodityList: TProduct[]
 }
@@ -19,6 +21,7 @@ const Index = ({
 	appointPriceOpen,
 	setAppointPriceOpen,
 	dict,
+	addons,
 	onChange,
 	commodityList
 }: props) => {
@@ -66,6 +69,7 @@ const Index = ({
 			)
 			list[v.index] = newVal
 		})
+		addons.validateFields()
 		onChange(list)
 	})
 	const fixData = useMemoizedFn((e: TAppointPriceArr, thisRecord: TProduct) => {
@@ -101,7 +105,7 @@ const Index = ({
 		return (
 			<div className={modules.batchMsg}>
 				<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-					<span style={{ fontWeight: 'bold' }}>选择指定价格表</span>
+					<span style={{ fontWeight: 'bold' }}>选择{appointPriceOpen.isRelation ? "返利价" : "指定价格表"}</span>
 					<div>
 						已选择
 						<span style={{ color: '#503fa6', fontWeight: 'bold', margin: '0 2px' }}>
