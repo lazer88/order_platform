@@ -165,39 +165,34 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		},
 		{
 			title: '价格类型',
-			dataIndex: 'commodityPriceType',
-			render: (text: string, record: any) => {
-				const {
-					noNeedToPayed,
-					sceneType,
-					priceApplicationCode,
-					commodityPriceType,
-					specifiedPriceName,
-					specifiedPriceType
-				} = record ?? {}
-				const config: Record<string, boolean> = {
-					1: !!noNeedToPayed && !isSecondOrder,
-					2: !!sceneType,
-					3: +commodityPriceType === 1,
-					4: !!(specifiedPriceType && specifiedPriceName)
-				}
-				const values: Record<string, ReactNode> = {
-					1: '--',
-					2: `${dict?.finance_price_application_scene_type[sceneType + '']}申请单(${priceApplicationCode})`,
-					3: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-					4: (
-						<span>
-							{dict?.commodity_price_type[specifiedPriceType + '']}(
-							{showStringByLength(specifiedPriceName, 6)})
-						</span>
-					)
-				}
-				return (
-					Object.keys(config)
-						.map(item => config[item] && values[item])
-						.find(e => e) ?? ''
-				)
-			}
+			dataIndex: 'specifiedPriceType',
+			render: (text: string, record: any) => (
+				<>
+					{record.noNeedToPayed && !(data?.orderType == 4) ? (
+						'--'
+					) : (
+						<>
+							{record?.sceneType && record?.priceApplicationPriceCode ? (
+								<span>
+									{dict?.finance_price_application_scene_type[record?.sceneType]}
+									申请单({record?.priceApplicationPriceCode})
+								</span>
+							) : (
+								<>
+									{record?.specifiedPriceType == 1 ? (
+										<span>{dict?.commodity_price_type[record?.specifiedPriceType]}</span>
+									) : (
+										<span>
+											{dict?.commodity_price_type[record?.specifiedPriceType]}(
+											{showStringByLength(record?.specifiedPriceName, 6)})
+										</span>
+									)}
+								</>
+							)}
+						</>
+					)}
+				</>
+			)
 		},
 		{
 			title: '供货期(天)',
