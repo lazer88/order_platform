@@ -157,7 +157,8 @@ export interface IGoodsSpecificationListItem {
 	isAddedGroup?: boolean
     price?: string
     priceId?: number
-	productionCode: string
+    productionCode: string
+    priceRelationId: number
 	productionCodeId: number
 	propertyList?: {
 		propertyName: string
@@ -175,7 +176,8 @@ export interface ICommoditySpecItem {
 	commodityPropertyPairList: Array<CommodityPropertyPairList$1>
 	displayName: string
 	productionCode: string
-	productionCodeId: number
+    productionCodeId: number
+    priceRelationId: number
 	standardPrice: number
 }
 
