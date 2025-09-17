@@ -215,7 +215,9 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			deliveryPeriod: o.deliveryPeriod === '--' ? null : o.deliveryPeriod,
 			isCustomize: o.commodityCustomType == 2,
 			specifiedPriceId: o.commodityPriceId,
-			priceRelationId: o.priceRelationId,
+            priceRelationId: o.priceRelationId,
+            productionCode: o.productionCode,
+            displayName: o.displayName,
 			productionCodeId: o.productionCodeId,
 			productLine: o.productLineValue
 		}))
@@ -361,7 +363,8 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 				displayName: value.displayName,
 				specPrice: value.price,
                 commodityPriceId: value.priceId,
-                priceRelationId:value.priceRelationId,
+                priceRelationId: value.priceRelationId,
+                productionCode: value.productionCode,
 				productionCodeId: value.productionCodeId,
 				total: num * Number(value.price)
 			}
@@ -580,6 +583,11 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 										<Form.Item
 											noStyle
 											name={[record.commodityKey, 'productionCodeId']}
+											initialValue={undefined}
+                                        />
+                                        <Form.Item
+											noStyle
+											name={[record.commodityKey, 'productionCode']}
 											initialValue={undefined}
 										/>
 									</>

@@ -56,7 +56,7 @@ export interface DataType {
 	hasStandardPrice: boolean // 是否有基准价
 	hasSpecifiedPrice: boolean // 是否有指定价
 	hasRebatePrice: boolean // 是否有返点价
-	priceRelationId: boolean // 返利价明细id
+	priceRelationId: number // 返利价明细id
 	productionCode?: string
 	productionCodeId?: number
 	displayName?: string
@@ -465,7 +465,8 @@ export default ({
 			let specList: IGoodsSpecificationListItem[] = []
 			if (item?.productionCode && item?.productionCodeId) {
 				specList.push({
-					displayName: item.displayName,
+                    displayName: item.displayName,
+                    priceRelationId: item.priceRelationId,
 					productionCodeId: item.productionCodeId,
 					productionCode: item.productionCode,
 					propertyList: item.propertyList?.map((u: any) => {
