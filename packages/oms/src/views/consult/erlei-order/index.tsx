@@ -114,6 +114,7 @@ const Index: React.FC = () => {
 		}
 		setExportLoading.on()
 		let values = form?.current?.getValues?.()
+		console.log(values)
 		let res = await exportSecondConsultFile({
 			exportType: ids ? 1 : 2,
 			ids,
@@ -132,7 +133,7 @@ const Index: React.FC = () => {
 
 		downloadFileFromStream(
 			res.data,
-			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+			`二类咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 		)
 
 	})
