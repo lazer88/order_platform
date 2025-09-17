@@ -217,7 +217,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
-                priceRelationId: void 0,
+				priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 			}
 		} else if (type === '2') {
@@ -243,7 +243,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
-                priceRelationId: void 0,
+				priceRelationId: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
 		} else if (type === '3') {
@@ -274,7 +274,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				noPriceAvailable: void 0,
 				commodityPriceType: 0,
 				priceRebateId: void 0,
-                priceRelationId: void 0,
+				priceRelationId: void 0,
 				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
 			}
@@ -285,16 +285,18 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				availableQty: data?.availableRebateNum,
 				commodityPrice: data?.price,
 				priceRebateId: data?.id,
-				// commodityQty:
-				// 	Number(currentRow.commodityQty) > data?.availableRebateNum
-				// 		? data?.availableRebateNum
-				// 		: currentRow.commodityQty,
+				commodityQty: data?.availableRebateNum
+					? Number(currentRow.commodityQty) > data?.availableRebateNum
+						? data?.availableRebateNum
+						: currentRow.commodityQty
+					: currentRow.commodityQty,
 				priceApplicationPriceListId: void 0,
 				specifiedPriceId: data?.id,
+                specifiedPriceName: data?.name,
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
-                commodityPriceType: 4, // 返利价类型
+				commodityPriceType: 4, // 返利价类型
 				priceRelationId: data?.relationId,
 				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`
@@ -328,7 +330,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				</Popover>
 			)
 		} else if (type === '4') {
-			const content = `${data?.name}`
+			const content = `${data?.name ?? record?.specifiedPriceName}`
 			label = (
 				<Popover content={content} placement="top">
 					<span>{content}</span>
