@@ -197,7 +197,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '是否标品',
-			dataIndex: 'attribute',
+			dataIndex: 'commodityAttribute',
 			render: (text: number) => (
 				<span
 					style={{

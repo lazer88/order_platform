@@ -293,16 +293,6 @@ const Index: React.FC<Props> = props => {
 	return (
 		<>
 			<div className={style.table}>
-				{/* <Button onClick={() => {
-					setOpenAdjustPrice({
-						open: true,
-						id: 340,
-						productLineValue: 1,
-						businessClassification: 1,
-						customerScopeConfig: 1
-					})
-
-				}}>11111</Button> */}
 				<TabTable
 					tableId="rebate"
 					rowKey="id"

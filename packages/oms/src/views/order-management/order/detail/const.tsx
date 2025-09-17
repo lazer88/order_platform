@@ -93,7 +93,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 
 		{
 			title: '是否标品',
-			dataIndex: 'attribute',
+			dataIndex: 'commodityAttribute',
 			render: (text: number) => (
 				<span style={{ color: text && text == 2 ? '#F1761C' : '#503FA6', fontWeight: 600 }}>
 					{text ? dict?.commodity_attribute[text] : ''}

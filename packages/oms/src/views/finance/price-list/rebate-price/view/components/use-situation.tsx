@@ -75,6 +75,7 @@ const UseSituation: React.FC<Props> = props => {
 	const columns: ColumnsType<ITableItems> = [
 		{
 			title: '序号',
+			width: 80,
 			render: (text: string, record: ITableItems, index: number) => <>{index + 1}</>
 		},
 		{
@@ -160,6 +161,7 @@ const UseSituation: React.FC<Props> = props => {
 			<Table
 				dataSource={tableData.data}
 				columns={columns}
+				scroll={{ x: 1500 }}
 				rowKey="id"
 				pagination={{
 					showQuickJumper: true,
