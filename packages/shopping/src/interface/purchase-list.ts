@@ -158,7 +158,7 @@ export interface IGoodsSpecificationListItem {
     price?: string
     priceId?: number
     productionCode: string
-    priceRelationId: number
+    priceRelationId?: number
 	productionCodeId: number
 	propertyList?: {
 		propertyName: string
