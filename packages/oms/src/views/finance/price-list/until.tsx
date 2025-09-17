@@ -23,7 +23,9 @@ export const exportPriceList = (
 			downloadFileFromStream(data, fileName)
 		})
 		.finally(() => {
-			setExportLoading(false)
+			setTimeout(() => {
+				setExportLoading(false)
+			}, 1500);
 		})
 }
 
@@ -38,7 +40,9 @@ export const exportBasicPriceAdjust = (id: number, setExportLoading: (val: boole
 			downloadFileFromStream(data, fileName)
 		})
 		.finally(() => {
-			setExportLoading(false)
+			setTimeout(() => {
+				setExportLoading(false)
+			}, 1500);
 		})
 }
 
@@ -53,6 +57,8 @@ export const exportRebatePriceAdjust = (id: number, setExportLoading: (val: bool
 			downloadFileFromStream(data, fileName)
 		})
 		.finally(() => {
-			setExportLoading(false)
+			setTimeout(() => {
+				setExportLoading(false)
+			}, 1500);
 		})
 }
