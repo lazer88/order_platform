@@ -61,6 +61,8 @@ const Index = (props: Props) => {
 			sceneType,
 			code,
 			canOrderNum, // 9495
+			availableRebateNum,
+			numConfig,
 			commodityPriceType, // null
 			priceApplicationCode, // Y202410-012
 			priceApplicationPriceCode,
@@ -107,8 +109,9 @@ const Index = (props: Props) => {
 					name: name?.toString() ?? '',
 					allName,
 					commodityPriceName,
-					canOrderNum,
-					availableQuantity: canOrderNum,
+					canOrderNum: thisRecord.commodityPriceType == 4 ? (!numConfig && !availableRebateNum ? 0 : availableRebateNum) : canOrderNum,
+					availableQuantity: thisRecord.commodityPriceType == 4 ? (!numConfig && !availableRebateNum ? 0 : availableRebateNum) : canOrderNum,
+					// disabled: true,
 					code,
 					type: thisRecord.commodityPriceType ? thisRecord.commodityPriceType : 2,
 					price: thisRecord.actualPaymentPrice || thisRecord.commodityPrice
@@ -401,7 +404,7 @@ const Index = (props: Props) => {
 					>
 						{priceTypeOptions.map((item, index) => {
 							return (
-								<Select.Option key={index} value={item.selectPriceTypeKey}>
+								<Select.Option key={index} value={item.selectPriceTypeKey} disabled={item.canOrderNum === 0}>
 									<div className={style['select-box']}>
 										{item.type === 1 ? (
 											<span>基准价</span>
@@ -420,7 +423,7 @@ const Index = (props: Props) => {
 										{priceOptions.open ? (
 											<span className={style['price-available-number']}>
 												可用数量：
-												{(([2, 4].includes(item?.type)) && item.canOrderNum) ? item.canOrderNum : '--'}
+												{(([2, 4].includes(item?.type)) && (item.canOrderNum || item.canOrderNum === 0)) ? item.canOrderNum : '--'}
 											</span>
 										) : (
 											<></>
