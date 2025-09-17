@@ -74,22 +74,22 @@ const Index = ({
 	})
 	const fixData = useMemoizedFn((e: TAppointPriceArr, thisRecord: TProduct) => {
 		const { id, commodityId, productionCodeId, commodityPrice } = thisRecord ?? {}
-		let price = appointPriceOpen?.isRelation ? e.price : e.priceCommodityVOList?.find(item =>
+		let val = e.priceCommodityVOList?.find(item =>
 			item.productionCodeId
 				? productionCodeId === item.productionCodeId && commodityId === item.commodityId
 				: commodityId === item.commodityId
-		)?.price
+		)
 		let newRecord: TProduct = {
 			...thisRecord,
 			id,
-			specifiedPriceId: e.type == 3 ? e.specifiedPriceId : e.id,
-			priceRelationId: e?.relationId,
+			specifiedPriceId: e.type == 3 ? e.specifiedPriceId : e?.id,
+			priceRelationId: val?.relationId,
 			commodityPriceType: e.type,
-			canOrderNum: e.availableRebateNum,
-			availableQuantity: e.availableRebateNum,
-			commodityTotalQty: e?.availableRebateNum && thisRecord?.commodityTotalQty > e?.availableRebateNum ? e?.availableRebateNum : thisRecord?.commodityTotalQty,
-			actualPaymentPrice: price,
-			commodityPrice: price,
+			canOrderNum: val?.availableRebateNum,
+			availableQuantity: val?.availableRebateNum,
+			commodityTotalQty: val?.availableRebateNum && thisRecord?.commodityTotalQty > val?.availableRebateNum ? val?.availableRebateNum : thisRecord?.commodityTotalQty,
+			actualPaymentPrice: val?.price,
+			commodityPrice: val?.price,
 			commodityPriceName: e.name,
 			selectPriceTypeKey: 0,
 			priceApplicationCode: undefined,
