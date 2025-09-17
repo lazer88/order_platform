@@ -39,7 +39,7 @@ const PurchasePrceInput: FC<IProps> = (props: IProps) => {
 						/>
 					</Form.Item>
 				) : (
-					<>{Number(initNum ?? 0).toFixed(2)}</>
+					<>{Number(initNum ?? 0)}</>
 				)
 			}}
 		</Form.Item>
