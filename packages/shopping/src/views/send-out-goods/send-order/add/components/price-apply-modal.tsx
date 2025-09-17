@@ -21,8 +21,6 @@ export interface IPriceApplyItem {
 	priceApplicationNature: number //  价格申请单性质，1：正式，2：预估
 	commodityId?: number
 	productionCodeId?: number
-	estimatedUnitPriceTmp: string
-	approvedUnitPriceTmp: string
 	no: string
 }
 
