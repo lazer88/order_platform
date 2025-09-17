@@ -21,6 +21,7 @@ export interface ISpecSelectChangeValue {
     price?: string
     displayName?: string
     priceId?: number
+    priceRelationId?: number
 	isAddedGroup?: boolean
 }
 
@@ -77,7 +78,8 @@ const SpecSelect: FC<IProps> = ({
 			const opt = res.data.map<IGoodsSpecificationListItem>(i => {
 				return {
 					price: '' + i.standardPrice,
-					productionCode: i.productionCode,
+                    productionCode: i.productionCode,
+                    priceRelationId: i.priceRelationId,
 					productionCodeId: i.productionCodeId,
 					displayName: i.displayName,
 					propertyList: i.commodityPropertyPairList?.map(j => {

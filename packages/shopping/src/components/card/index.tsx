@@ -42,6 +42,7 @@ export interface DataType {
 	stockDisplay: string
     applicationDimension: number
     productLineValue?: string
+    priceRelationId: number
 	specificationList: IGoodsSpecificationListItem[]
     businessClassification: BUSINESS_CLASSIFICATION
 }
