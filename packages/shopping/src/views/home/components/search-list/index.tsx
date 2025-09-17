@@ -139,6 +139,7 @@ const SearchList = ({ params, type = 1 }: { params: object | null;type?: number 
 													stockDisplay: o.stockDisplay,
                                                     businessClassification: o.businessClassification
                                                 },
+                                                priceRelationId: o.priceRelationId,
                                                 productLineValue: o.productLineValue,
                                                 priceId: o.priceId,
 												applicationDimension: o.applicationDimension,
