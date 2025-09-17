@@ -19,6 +19,7 @@ interface ICommodityTable {
 	policyPoint: number
 	policyPrice: number
 	policyNum: string
+	rebateUnitPrice: string
 }
 interface ICommodityState {
 	categoryIdList?: number[][]
@@ -67,6 +68,7 @@ const PolityPrice: React.FC<Props> = props => {
 			title: '商品类目',
 			dataIndex: 'category',
 			render: (text: string) => <>{showStringByLength(text, 24)}</>,
+			width: 250,
 		},
 		{
 			title: '商品型号',
@@ -94,9 +96,6 @@ const PolityPrice: React.FC<Props> = props => {
 			title: '返利单价(元)',
 			dataIndex: 'rebateUnitPrice',
 			align: 'right',
-			render: (text: string, record: ICommodityTable) => (
-				<>{record.price ? toPrice(record.price * (1 - record.policyPoint / 100)) : '--'}</>
-			),
 			width: 120,
 		},
 		{

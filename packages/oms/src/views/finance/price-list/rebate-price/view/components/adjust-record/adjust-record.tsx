@@ -9,7 +9,7 @@ import { getBtnJurisdiction, toPrice } from '@/utils'
 import AdjustPrice from '../../../components/adjust-price/adjust-price'
 import AdjustCustomer from '../../../components/adjust-customer/index'
 import { useNavigate } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
 import { IAdjustCustomerTable, IAdjustRecordTable, IAdjustTime } from '@/views/finance/price-list/basc-price/view/components/adjust-record/interface'
 import { getAdjustCustomerColumns, getAdjustPriceColumns } from './config'
 import Template from '@/components/template'
@@ -198,6 +198,10 @@ const adjustRecord = (props: Props) => {
 		]
 	}, [])
 
+	const { run: fnExportPriceList } = useDebounceFn(() => {
+		exportRebatePriceAdjust(id, setExportLoading)
+	}, { wait: 500 })
+
 	return (
 		<>
 			<Spin spinning={loading}>
@@ -235,7 +239,7 @@ const adjustRecord = (props: Props) => {
 							>
 								<Button
 									type="primary"
-									onClick={() => exportRebatePriceAdjust(id, setExportLoading)}
+									onClick={fnExportPriceList}
 									loading={exportLoading}
 								>
 									导出
