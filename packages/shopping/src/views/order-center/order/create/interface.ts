@@ -82,6 +82,8 @@ export type TProduct = {
 	priceApplicationPriceCode?: string
 	rebatePriceId?: number
 	priceRelationId?: number
+	availableRebateNum?: number
+	numConfig?: number
 }
 export type TState = {
 	state: TOrderState
