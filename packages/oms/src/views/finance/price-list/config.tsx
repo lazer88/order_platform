@@ -285,11 +285,22 @@ const getPriceListColumns = (
 			hidden: type !== PRICE_TYPE_ENUM.REDATE,
 			render: (text: string[], record: ITableItem) => {
 				const val = text?.toString()
-				return Number(record?.customerScopeConfig) === 1
-					? dict.commodity_price_customer_scope_config?.[record.customerScopeConfig] ?? ''
-					: <Popover content={val} placement="topLeft">
+				return Number(record?.customerScopeConfig) === 1 ? (
+					dict.commodity_price_customer_scope_config?.[record.customerScopeConfig] ?? ''
+				) : (
+					<Popover
+						content={
+							<div>
+								{text?.map((name, index) => (
+									<div key={index}>{name}</div>
+								))}
+							</div>
+						}
+						placement="topLeft"
+					>
 						{val}
 					</Popover>
+				)
 			}
 		},
 		{
