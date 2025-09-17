@@ -294,6 +294,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
+                commodityPriceType: 4, // 返利价类型
 				priceRelationId: data?.relationId,
 				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`
