@@ -7,7 +7,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useLocation } from 'react-router-dom'
 
 const dict = await getDictDetails(
-	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type,order_select_price_type',
+	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type,order_select_price_type,commodity_price_num_config',
 	false,
 	ObjectMapStructure
 )
@@ -243,6 +243,13 @@ enum POSTAGE_RESULT {
 	FAIL = 'fail' //  校验失败
 }
 
+enum REBATE_NUM_CONFIG {
+    /** 不限制 */
+    INFINITY = 1,
+    /** 有限制 */
+    LIMITED = 2,
+}
+
 export {
 	dict,
 	getAddSchema,
@@ -252,5 +259,6 @@ export {
 	SECOND_POSTAGE_GROUP,
 	CHOOSE_PRICE_TYPE_ENUM,
 	POSTAGE_GRADE,
-	POSTAGE_RESULT
+	POSTAGE_RESULT,
+    REBATE_NUM_CONFIG
 }
