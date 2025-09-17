@@ -124,14 +124,15 @@ const Index: React.FC = () => {
 				let selectedRowKeys = quickContextClone[`${TABS_NAME}_SELECTED_ROW_KEYS`]
 				const item = list?.[index]
 				if (item) {
-					const { price, priceList = [] } =
+					const { price, priceList } =
 						item.specificationList?.find(item => item.productionCodeId === value) ?? {}
-					if (priceList.length) {
-						const { price, type, priceRelationId } = priceList?.[0] ?? []
+					if (priceList?.length) {
+						// 默认选择第一个价格
+						const [first = {}] = priceList
+						const { price, type, priceRelationId } = first
 						item.price = price
 						item.priceType = type
 						item.priceId = priceRelationId
-						console.log(priceList)
 					} else {
 						item.price = price
 					}

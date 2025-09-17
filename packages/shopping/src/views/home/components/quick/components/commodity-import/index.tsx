@@ -29,7 +29,7 @@ const Index: React.FC = () => {
 		file: null,
 		templateDownload: { loading: false, disabled: false },
 		textImport: {
-			value: 'LL1GBQ24-G24/C1 顶(配CF01Q) 2',
+			value: '',
 			loading: false
 		},
 		operationResults: {
@@ -293,7 +293,12 @@ const Index: React.FC = () => {
 				<div className={style.commodity_import_title}>
 					<Typography.Text strong>批量商品添加</Typography.Text>
 					<div className={style.commodity_import_upload_btn_page}>
-						<Button type="primary" disabled={state.textImport?.value.length === 0} onClick={onImportText}>
+						<Button
+							type="primary"
+							loading={state.textImport?.loading}
+							disabled={state.textImport?.value.length === 0}
+							onClick={onImportText}
+						>
 							确认导入
 						</Button>
 					</div>
