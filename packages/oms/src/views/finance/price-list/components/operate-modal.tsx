@@ -120,7 +120,13 @@ const OperateModal = (props: Props) => {
 					{
 						btnText: '提交',
 						type: 'primary',
-						onClick: submitOperate
+						onClick: () => {
+							if (failData?.type === 'rebateSubmit') {
+								onNext?.()
+							} else{
+								submitOperate()
+							}
+						}
 					}
 				]
 			},
