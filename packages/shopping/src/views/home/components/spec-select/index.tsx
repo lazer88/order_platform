@@ -115,7 +115,8 @@ const SpecSelect: FC<IProps> = ({
 			setValue(specList[0].productionCodeId)
 			if (needFirstOnChange) {
 				onChange?.({
-					productionCodeId: specList[0].productionCodeId,
+                    productionCodeId: specList[0].productionCodeId,
+                    priceRelationId: specList[0].priceRelationId,
                     price: specList[0].price,
                     priceId: specList[0].priceId,
                     displayName: specList[0].displayName,
@@ -134,6 +135,7 @@ const SpecSelect: FC<IProps> = ({
             price: spec?.price,
             priceId: spec?.priceId,
             displayName: spec?.displayName,
+            priceRelationId: spec?.priceRelationId,
 			isAddedGroup: spec?.isAddedGroup
 		})
 	}

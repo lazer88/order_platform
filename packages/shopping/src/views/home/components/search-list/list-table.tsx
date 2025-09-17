@@ -360,7 +360,8 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			[item.commodityKey]: {
 				displayName: value.displayName,
 				specPrice: value.price,
-				commodityPriceId: value.priceId,
+                commodityPriceId: value.priceId,
+                priceRelationId:value.priceRelationId,
 				productionCodeId: value.productionCodeId,
 				total: num * Number(value.price)
 			}
