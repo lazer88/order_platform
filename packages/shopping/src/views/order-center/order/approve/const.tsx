@@ -587,23 +587,22 @@ const getApproveGoodsListColumns = (
 					priceApplicationSceneType,
 					priceApplicationCode,
 					commodityPriceType,
-					specifiedPriceName,
-					specifiedPriceType
+					commodityPriceName
 				} = record ?? {}
 				const config: Record<string, boolean> = {
 					1: !!priceApplicationSceneType,
 					2: +commodityPriceType === 1,
-					3: !!(specifiedPriceType && specifiedPriceName)
+					3: [3, 4].includes(commodityPriceType)
 				}
 				const values: Record<string, ReactNode> = {
 					1: `${
 						dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
 					}申请单(${priceApplicationCode})`,
 					2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-					3: (
+					3:(
 						<span>
-							{dict?.commodity_price_type[specifiedPriceType + '']}(
-							{showStringByLength(specifiedPriceName, 6)})
+							{dict?.commodity_price_type[commodityPriceType + '']}(
+							{showStringByLength(commodityPriceName, 6)})
 						</span>
 					)
 				}
