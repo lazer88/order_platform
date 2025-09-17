@@ -228,7 +228,7 @@ interface IInEffectRebatePageItem {
         commodityId: number
         productionCodeId: number
 		availableRebateNum: number
-	}
+	}[]
 	type: number
 }
 
