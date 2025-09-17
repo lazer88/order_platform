@@ -14,7 +14,7 @@ import {
 	PRICE_TYPE_NAME,
 } from '../config'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ITableItem } from '../interface'
+import { IFailModalData, ITableItem } from '../interface'
 import OperateModal from '../components/operate-modal'
 import RebateOperateModal from './components/operate-modal'
 import AdjustPrice from './components/adjust-price/adjust-price'
@@ -25,6 +25,7 @@ import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
+import CommodityFailModal from '../components/commodity-fail-modal'
 interface Props {
 	dict: Record<string, any>
 }
@@ -61,14 +62,22 @@ const Index: React.FC<Props> = props => {
 		operateType: string
 		num?: number
 		id: number | number[]
-		onNext?: (props: { failData: { context: string }}) => void
+		onNext?: (props: { failData: { context: string } }) => void
 		failData?: { name?: string, failMsg?: string, type: string; data?: JSX.Element, context: string }
 	}>({
 		visible: false,
 		operateType: '',
 		id: 0
 	})
-
+	const [failModalData, setFailModalData] = useSetState<IFailModalData>({
+		visible: false,
+		title: '',
+		tipTitle: '',
+		warnMsg: '',
+		tipContext: '',
+		failList: [],
+		type: 'commodity'
+	})
 	const [importModal, setImportModal] = useSetState({ open: false, priceType: 0, importType: 0 })
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [exportLoading, setExportLoading] = useState(false)
@@ -89,8 +98,16 @@ const Index: React.FC<Props> = props => {
 				navigate('/admin/finance/price-list/rebate-price/edit', { state: { id: record.id } })
 				break
 			case '提交':
-				getListCommodityKey(record.id).then(res => {
-					checkCommodity({ list: res.data, type: 'standard', id: record.id })
+				setModalData({
+					id: record.id,
+					visible: true,
+					operateType: ModalTypeEnum.SUBMIT,
+					failData: { type: 'rebateSubmit', context: '' },
+					onNext: (props: { failData: { context: string } }) => {
+						getListCommodityKey(record.id).then(res => {
+							checkCommodity({ list: res.data, type: 'standard', id: record.id })
+						})
+					}
 				})
 				break
 			case '删除':
@@ -123,6 +140,29 @@ const Index: React.FC<Props> = props => {
 	const checkCommodity = (props: { list: { commodityId: number, productionCodeId: number }[], type: string, id: number }) => {
 		const { list, type, id } = props
 		setModalData({ visible: false })
+		const setSubmitPrice = () => submitPrice({ priceId: id, type: PRICE_TYPE_ENUM.REDATE })
+			.then((res: any) => {
+				if (res.data.result) {
+					message.success(`${PRICE_TYPE_NAME[PRICE_TYPE_ENUM.REDATE]}提交成功`)
+					updateData && updateData()
+				} else {
+					setFailModalData({
+						visible: true,
+						tipTitle: '提交价格表',
+						tipContext: res.data.failMsg,
+						warnMsg: '操作失败，请检查！',
+						failList: res.data.commodityFailList
+							? res.data.commodityFailList
+							: res.data.applicationScopeFailList,
+						type: res.data.commodityFailList ? 'commodity' : 'customer'
+					})
+				}
+			})
+			.catch(err => {
+				if (err.response?.data?.popupType == 2) {
+					updateModal && updateModal({ type: '提交', context: err.response.data.msg })
+				}
+			})
 		type === 'standard' && checkStandardPriceReady(list).then(res => {
 			if (res.data.result) {
 				checkCommodity({ list, type: 'shelf', id })
@@ -146,7 +186,7 @@ const Index: React.FC<Props> = props => {
 		})
 		type === 'shelf' && checkShelfReady(list).then(res => {
 			if (res.data.result) {
-				setModalData({ id: id, visible: true, operateType: ModalTypeEnum.SUBMIT })
+				setSubmitPrice()
 			} else {
 				setModalData({
 					visible: true,
@@ -161,7 +201,7 @@ const Index: React.FC<Props> = props => {
 					onNext: (props: { failData: { context: string } }) => {
 						setModalData({ visible: false })
 						setTimeout(() => {
-							setModalData({ id: id, visible: true, operateType: ModalTypeEnum.SUBMIT })
+							setSubmitPrice()
 						}, 300);
 					}
 				})
@@ -352,6 +392,7 @@ const Index: React.FC<Props> = props => {
 				updateData={updateData}
 			/>
 			<PriceListImport {...importModal} onClose={() => setImportModal({ open: false })} />
+			<CommodityFailModal {...failModalData} onCancel={() => setFailModalData({ visible: false })} />
 		</>
 	)
 }
