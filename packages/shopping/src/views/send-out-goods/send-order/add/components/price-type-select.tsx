@@ -94,7 +94,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			})
 
 			const optionsTwo = designPrice?.data?.map((i: any) => {
-				const content = `${i.name}`
+				const content = `指定价(${i.name})`
 				return {
 					label: (
 						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -118,7 +118,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				}
 			})
 			const optionsThree = priceApply?.data?.map((i: any) => {
-				const content = `${i?.priceCode}`
+				const content = `${dict.finance_price_application_scene_type?.[i?.sceneType]}申请价(${i?.priceCode})`   
 				return {
 					label: (
 						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -143,7 +143,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			})
 
 			const rebateOptions = priceRebate?.data?.map(i => {
-				const content = `${i?.name}`
+				const content = `返利价(${i?.name})`
 				return {
 					label: (
 						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -315,22 +315,23 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				</Popover>
 			)
 		} else if (type === '2') {
-			const content = `${data?.name ?? record?.specifiedPriceName}`
+			const content = `指定价(${data?.name ?? record?.specifiedPriceName})`
 			label = (
 				<Popover content={content} placement="top">
 					<span>{content}</span>
 				</Popover>
 			)
 		} else if (type === '3') {
-			const priceApplyCode = record?.priceType?.replace('(', ',')?.replace(')', ',')?.split(',')?.[1]
-			const content = `${data?.priceCode ?? priceApplyCode}`
+			// const priceApplyCode = record?.priceType?.replace('(', ',')?.replace(')', ',')?.split(',')?.[1]
+			// const content = `${data?.priceCode ?? priceApplyCode}`
+            const content = record?.priceType
 			label = (
 				<Popover content={content} placement="top">
 					<span>{content}</span>
 				</Popover>
 			)
 		} else if (type === '4') {
-			const content = `${data?.name ?? record?.specifiedPriceName}`
+			const content = `返利价(${data?.name ?? record?.specifiedPriceName})`
 			label = (
 				<Popover content={content} placement="top">
 					<span>{content}</span>
