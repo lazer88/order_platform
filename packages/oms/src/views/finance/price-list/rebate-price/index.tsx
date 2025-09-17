@@ -61,6 +61,7 @@ const Index: React.FC<Props> = props => {
 		operateType: string
 		num?: number
 		id: number | number[]
+		onNext?: (props: { failData: { context: string }}) => void
 		failData?: { name?: string, failMsg?: string, type: string; data?: JSX.Element, context: string }
 	}>({
 		visible: false,
@@ -135,6 +136,10 @@ const Index: React.FC<Props> = props => {
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
 						context: JSON.stringify(props)
+					},
+					onNext: (props: { failData: { context: string } }) => {
+						const val = JSON.parse(props?.failData?.context ?? '')
+						checkCommodity({ ...val, type: 'shelf' })
 					}
 				})
 			}
@@ -152,6 +157,12 @@ const Index: React.FC<Props> = props => {
 						failMsg: res.data.failMsg,
 						data: getFailData(res.data),
 						context: JSON.stringify(props)
+					},
+					onNext: (props: { failData: { context: string } }) => {
+						setModalData({ visible: false })
+						setTimeout(() => {
+							setModalData({ id: id, visible: true, operateType: ModalTypeEnum.SUBMIT })
+						}, 300);
 					}
 				})
 			}
@@ -335,10 +346,6 @@ const Index: React.FC<Props> = props => {
 				updateData={() => updateData()}
 				updateModal={updateModal}
 				priceType={4}
-				onNext={(props: { failData: { context: string } }) => {
-					const val = JSON.parse(props?.failData?.context ?? '')
-					checkCommodity({ ...val, type: 'shelf' })
-				}}
 			/>
 			<AdjustPrice
 				openDrawer={openAdjustPrice.open}
