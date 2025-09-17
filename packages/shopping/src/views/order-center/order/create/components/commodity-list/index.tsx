@@ -322,6 +322,8 @@ const Index: React.FC<Props> = props => {
 					commodityPrice: basePriceArr[key]?.price,
 					commodityPriceType: 1,
 					selectPriceTypeKey: 0,
+					canOrderNum: void 0,
+					availableQuantity: void 0,
 					priceApplicationId: void 0,
 					priceApplicationCode: void 0,
 					specifiedPriceId: void 0,
@@ -334,6 +336,9 @@ const Index: React.FC<Props> = props => {
 					priceListId: void 0,
 					approvedUnitPrice: void 0
 				}
+				console.log('去除错误提示');
+				addons?.validateFields()
+
 			}
 			return item
 		})
@@ -391,7 +396,7 @@ const Index: React.FC<Props> = props => {
 			title: '批量-使用价格表',
 			productLine,
 			isBatchAssociate: true,
-			isRelation: true,
+			isRelation: isRelation,
 			showNoData: selectedRowKeys?.length != commodityKeyList.length && !state?.opptyInfo,
 			selectedRowKeys,
 			regionCode: arriveAddress?.code?.[0]?.value,
@@ -653,6 +658,7 @@ const Index: React.FC<Props> = props => {
 				setAppointPriceOpen={setAppointPriceOpen}
 				commodityList={goodsList}
 				dict={dict}
+				addons={addons}
 				onChange={updateForm}
 			></SelectAppointPrice>}
 			{/* 定制详情 */}
