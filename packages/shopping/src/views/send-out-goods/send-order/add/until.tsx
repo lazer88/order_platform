@@ -145,7 +145,7 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPrice: data[commodityIdFind]?.price,
 							commodityPriceType: type,
 							commodityQty: i.commodityQty,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限

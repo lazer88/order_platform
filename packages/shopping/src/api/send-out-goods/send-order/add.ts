@@ -11,7 +11,7 @@ import {
 	COMMODITY_API
 } from '@/api/request'
 import { IListResponseData } from '@/interface/api'
-import { IInEffectRebateItem } from '@/views/send-out-goods/send-order/add/interface'
+import { IInEffectRebateItem, IInEffectRebatePageItem } from '@/views/send-out-goods/send-order/add/interface'
 
 // 发货单选择订单商品列表 第一步
 export const orderList = (data: object) => post(`${ORDER_CLIENT_API}/orderInfo/orderList`, { data })
@@ -211,4 +211,4 @@ export const getInEffectRebatePriceList = (data: any) =>
 
 // 分页查询有效返利价列表-订单发货单专用
 export const listRefundPriceForOrderDelivery = (data: any) =>
-	post<IListResponseData<IInEffectRebateItem[]>>(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })
+	post<IListResponseData<IInEffectRebatePageItem[]>>(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })

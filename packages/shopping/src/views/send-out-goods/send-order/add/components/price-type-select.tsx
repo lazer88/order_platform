@@ -207,7 +207,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		if (type === '1') {
 			return {
 				...currentRow,
-				commodityPrice: data?.priceTmp,
+				commodityPrice: data?.price,
 				commodityPriceType: data?.type,
 				isShowPrice: data?.price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段
