@@ -129,7 +129,7 @@ const UseSituation: React.FC<Props> = props => {
 			priceIdList: [id]
 		}
 		getOrderPriceUsage(params).then((res: any) => {
-			setTableData({ data: res.data.records, total: res.data.total })
+			setTableData({ data: res.data, total: res.data?.length })
 		})
 	})
 
