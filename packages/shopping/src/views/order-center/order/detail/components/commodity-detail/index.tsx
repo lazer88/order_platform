@@ -197,7 +197,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '是否标品',
-			dataIndex: 'attribute',
+			dataIndex: 'commodityAttribute',
 			render: (text: number) => (
 				<span
 					style={{
@@ -268,7 +268,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '价格类型',
-			dataIndex: 'commodityPriceType',
+			dataIndex: 'specifiedPriceType',
 			render: (text: string, record: any) => (
 				<>
 					{record.noNeedToPayed && !(detail?.orderType == 4) ? (
@@ -282,8 +282,8 @@ export default function index(props: props) {
 								</span>
 							) : (
 								<>
-									{record?.commodityPriceType == 1 ? (
-										<span>{dict?.commodity_price_type[record?.commodityPriceType]}</span>
+									{record?.specifiedPriceType == 1 ? (
+										<span>{dict?.commodity_price_type[record?.specifiedPriceType]}</span>
 									) : (
 										<span>
 											{dict?.commodity_price_type[record?.specifiedPriceType]}(
@@ -337,7 +337,7 @@ export default function index(props: props) {
 			<Form form={form} component={false}>
 				<TableConfig
 					tableId={detail?.orderType + 'orderDetailCommodityDetail'}
-					scroll={{ x: 1700 }}
+					scroll={{ x: 2100 }}
 					columns={showColumn ? columns : columns.filter((i: any) => i.dataIndex != 'operation')}
 					rowKey={record => record.id}
 					dataSource={tableData.data}

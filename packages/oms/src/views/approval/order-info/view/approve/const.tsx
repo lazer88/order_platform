@@ -633,20 +633,16 @@ const getApproveGoodsListColumns = (
 				title: '价格类型',
 				dataIndex: 'commodityPriceType',
 				render: (text: string, record: any) => {
-					// specifiedPriceType  commodityPriceType 字段替换
-					// specifiedPriceName  commodityPriceName
 					const {
 						priceApplicationSceneType,
 						priceApplicationCode,
 						commodityPriceType,
-						specifiedPriceName,
-						specifiedPriceType,
 						commodityPriceName
 					} = record ?? {}
 					const config: Record<string, boolean> = {
 						1: !!priceApplicationSceneType,
 						2: +commodityPriceType === 1,
-						3: !!(commodityPriceType && commodityPriceName)
+						3: [3,4].includes(commodityPriceType)
 					}
 					const values: Record<string, ReactNode> = {
 						1: `${
