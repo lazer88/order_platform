@@ -30,7 +30,7 @@ interface ICommodityTableItem {
 	priceApplicationPriceListId?: number
 	priceType: string //  存在价格申请单时,要展示的价格类型
 	specifiedPriceId?: number
-    priceRebateId?: number // 返利价id
+	priceRebateId?: number // 返利价id
 	specifiedPriceName: string
 	isPriceApplication: boolean
 	noPriceAvailable?: boolean
@@ -60,7 +60,7 @@ interface ICommodityTableItem {
 	isShowPriceTypeOptions: boolean
 	supplierOutletsId: number
 	isCustomize: number //  是否定制,1定制；0非定制
-    priceRelationId?: number
+	priceRelationId?: number
 	customizeType: string
 	purchasePrice?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
@@ -218,6 +218,20 @@ interface IInEffectRebateItem {
 	type: number
 }
 
+interface IInEffectRebatePageItem {
+	id: number
+	name: string
+	priceCommodityVOList: {
+		numConfig: number
+		price: number | string
+		relationId: number
+        commodityId: number
+        productionCodeId: number
+		availableRebateNum: number
+	}
+	type: number
+}
+
 export type {
 	ICommodityTableItem,
 	ICommodityInfo,
@@ -229,5 +243,6 @@ export type {
 	IPriceListModalState,
 	IPriceListData,
 	IGetDeliveryTypeParams,
-    IInEffectRebateItem
+	IInEffectRebateItem,
+    IInEffectRebatePageItem
 }

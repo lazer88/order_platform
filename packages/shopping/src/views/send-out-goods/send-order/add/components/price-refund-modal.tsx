@@ -4,7 +4,7 @@ import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Button, message, Modal, Space, Table } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { FC, useEffect, useState } from '@shared/deps/react'
-import { IInEffectRebateItem, IPriceListData } from '../interface'
+import { IInEffectRebatePageItem } from '../interface'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 
@@ -14,7 +14,7 @@ interface IProps {
 	commodityKeyList: { commodityId: number; productionCodeId: number }[]
 	batchNum: number
 	onClose: () => void
-	onConfirm: (data: IInEffectRebateItem[]) => void
+	onConfirm: (data: IInEffectRebatePageItem[]) => void
 	supplierOutletsId: number
 	existIsCustomize: boolean
 	orderType: number
@@ -34,7 +34,7 @@ const PriceListModal: FC<IProps> = ({
 	onConfirm,
 	existIsCustomize,
 }) => {
-	const [tableData, setTableData] = useSetState<{ data: IInEffectRebateItem[]; loading: boolean; total: number }>({
+	const [tableData, setTableData] = useSetState<{ data: IInEffectRebatePageItem[]; loading: boolean; total: number }>({
 		data: [],
 		loading: false,
 		total: 0
@@ -100,7 +100,7 @@ const PriceListModal: FC<IProps> = ({
 		}
 	}
 
-	const columns: ColumnsType<IInEffectRebateItem> = [
+	const columns: ColumnsType<IInEffectRebatePageItem> = [
 		{
 			title: '序号',
 			render: (text: string, record, index: number) => <>{(headerState.page - 1) * headerState.size + index + 1}</>
@@ -181,7 +181,7 @@ const PriceListModal: FC<IProps> = ({
 				rowSelection={{
 					type: 'radio',
 					selectedRowKeys: selectedRowKey,
-					onChange: (selectedRowKeys: React.Key[], selectedRows: IInEffectRebateItem[]) => {
+					onChange: (selectedRowKeys: React.Key[], selectedRows: IInEffectRebatePageItem[]) => {
 						setSelectedRowKey(selectedRowKeys)
 					}
 				}}

@@ -7,6 +7,7 @@ import {
 	ICommodityInfo,
 	ICommodityTableItem,
 	IInEffectRebateItem,
+	IInEffectRebatePageItem,
 	IPriceApply,
 	IPriceListData,
 	IPriceListModalState
@@ -131,7 +132,7 @@ const ChoosePrice: FC<IProps> = ({
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPrice: price,
 							commodityPriceType: type,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
@@ -276,29 +277,30 @@ const ChoosePrice: FC<IProps> = ({
 	}
 
 	// 确认选择返利价
-	const onConfirmRebatePrice = (data: IInEffectRebateItem[]) => {
+	const onConfirmRebatePrice = (data: IInEffectRebatePageItem[]) => {
 		if (data?.length > 0) {
 			const value = form.getFieldValue('commodityDetails')
 			const newTableData = value.map((i: ICommodityTableItem) => {
 				const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
 				if (selectedRowKeys.includes(i?.[key] as React.Key)) {
 					if (data?.length > 0) {
-                        console.log('data', data)
+						console.log('data', data)
 						return {
 							...i,
-							availableQty: data[0]?.availableRebateNum,
-							commodityPrice: data[0]?.price,
+							availableQty: data[0]?.priceCommodityVOList?.availableRebateNum,
+							commodityPrice: data[0]?.priceCommodityVOList?.price,
 							priceRebateId: data[0]?.id,
-							commodityQty:
-								Number(i.commodityQty) > data[0]?.availableRebateNum
-									? data[0]?.availableRebateNum
-									: i.commodityQty,
+							commodityQty: data[0]?.priceCommodityVOList?.availableRebateNum
+								? Number(i.commodityQty) > data[0]?.priceCommodityVOList?.availableRebateNum
+									? data[0]?.priceCommodityVOList?.availableRebateNum
+									: i.commodityQty
+								: i.commodityQty,
 							priceApplicationPriceListId: void 0,
 							specifiedPriceId: data[0]?.id,
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
-							isShowPrice: data[0]?.price === '' ? true : false, // 空字符串时表示无价格权限
+							isShowPrice: data[0]?.priceCommodityVOList?.price === '' ? true : false, // 空字符串时表示无价格权限
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`
 						}
 					} else {
