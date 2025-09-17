@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo, FC } from '@shared/deps/react'
 import { Button, Space, Select, SelectProps, Input, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { ModalTypeEnum } from '../modal-type.enum'
 import { checkShelfReady, checkStandardPriceReady, getListCommodityKey, getPriceList, submitPrice } from '@/api/finance/price-list'
@@ -164,7 +164,10 @@ const Index: React.FC<Props> = props => {
 
 	//  更新弹窗
 	const updateModal = useMemoizedFn((obj: { type: string; context: string }) => {
-		setModalData({ failData: obj, visible: true, operateType: ModalTypeEnum.OPERATE_FAIL })
+		setModalData({ visible: false })
+		setTimeout(() => {
+			setModalData({ visible: true, failData: obj, operateType: ModalTypeEnum.OPERATE_FAIL })
+		}, 300);
 	})
 
 	const importPrice = useMemoizedFn(() => {
@@ -207,6 +210,12 @@ const Index: React.FC<Props> = props => {
 		})
 	})
 
+	const { run: fnExportPriceList } = useDebounceFn(() => {
+		exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.REDATE, (val: boolean) =>
+			setExportLoading(val)
+		)
+	}, { wait: 500 })
+
 	const actions = useMemo(() => {
 		return (
 			<Space size={16}>
@@ -228,11 +237,7 @@ const Index: React.FC<Props> = props => {
 				>
 					<Button
 						type="primary"
-						onClick={() =>
-							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.REDATE, (val: boolean) =>
-								setExportLoading(val)
-							)
-						}
+						onClick={fnExportPriceList}
 						loading={exportLoading}
 					>
 						导出
