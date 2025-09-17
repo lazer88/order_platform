@@ -291,17 +291,15 @@ export type TBasePriceArr = {
 	productionCodeId?: number
 }
 export type TAppointPriceArr = {
-	priceCommodityVOList: { commodityId: number; productionCodeId?: number; price: number }[]
+	priceCommodityVOList: { commodityId: number; productionCodeId?: number; price: number; relationId?: number; availableRebateNum?: number }[]
 	type: number
 	name: string
 	priceId: number
 	specifiedPriceId?: number
-	availableRebateNum?: number
 	commodityId?: number
 	id?: number
 	price?: number
 	productionCodeId?: number
-	relationId?: number
 }
 export type TRebatePriceArr = {
 	availableRebateNum: number
