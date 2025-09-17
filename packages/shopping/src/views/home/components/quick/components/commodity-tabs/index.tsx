@@ -273,9 +273,10 @@ const Index: React.FC = () => {
 		const priceOptions = useMemo(() => {
 			const setSpecifyPrice = (priceList?: Partial<Price>[]) => {
 				return priceList?.map(item => {
+					const { name, priceRelationId } = item
 					return {
-						label: <PriceName name={item.name} />,
-						value: item.priceRelationId
+						label: <PriceName name={name} />,
+						value: priceRelationId
 					}
 				})
 			}
@@ -295,6 +296,17 @@ const Index: React.FC = () => {
 				return priceList.length > 1
 			}
 		}, [productionCodeId])
+
+		const priceTypeName = useMemo(() => {
+			const { name } =
+				priceList.find(item => item.priceRelationId === priceId) ??
+				currentSpeciPriceList?.find(item => item.priceRelationId === priceId) ??
+				{}
+			if (name) {
+				return <PriceName name={name} />
+			}
+			return dict.commodity_price_type?.[priceType]
+		}, [priceType, priceId, currentSpeciPriceList])
 
 		const onPriceChange = (value: number) => {
 			// 更新价格
@@ -335,7 +347,7 @@ const Index: React.FC = () => {
 						open={priceSelectShow}
 						fillers={
 							<div className={cx(style.commodity_price_text, style.commodity_price_guide)}>
-								{dict.commodity_price_type?.[priceType]}
+								{priceTypeName}
 							</div>
 						}
 					>

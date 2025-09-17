@@ -82,11 +82,24 @@ const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config 
 }
 
 const PriceName: React.FC<{ name?: string }> = props => {
-	const popverShow = useMemo(() => (props.name?.length ?? 0) > 6, [props.name])
+	const popverShow = useMemo(() => {
+		const { name = '' } = props
+		const [, code = ''] = name.match(/\(([^)]+)\)/) ?? []
+		return code.length > 5
+	}, [props.name])
+
+	const priceNameContent = useMemo(() => {
+		const { name = '' } = props
+		return name.replace(/\(([^)]+)\)/g, function (match, p1) {
+			// 保留前n个字符，其余用省略号替换
+			return `(${p1.length > 5 ? p1.substring(0, 3) + '...' : p1})`
+		})
+	}, [props.name])
+
 	return (
 		<Template open={popverShow} fillers={props.name}>
 			<Popover content={props.name} placement="right">
-				{props.name?.slice(0, 6)}...
+				{priceNameContent}
 			</Popover>
 		</Template>
 	)
