@@ -356,6 +356,7 @@ export default function index(props: Props) {
                 </Button>
                 <Button
                     type="primary"
+                    loading={pageOption.loading}
                     onClick={() => {
                         if (selectedRowKey.length) {
                             const list: NamePath[] = selectedRowKey.map((i) => { return [i, 'currentRequestCommodityQty'] })
