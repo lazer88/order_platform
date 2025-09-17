@@ -537,7 +537,7 @@ export default function index(props: Partial<PContextProps>) {
             }))
             : null,
           description: deliveryReply?.description,
-          satisfyReceiveCondition: technicalReply?.satisfyReceiveCondition,
+          satisfyReceiveCondition: technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition,
           dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription
         }) //答复信息
 
@@ -568,7 +568,7 @@ export default function index(props: Partial<PContextProps>) {
         procureForm?.current?.setValues({ ...procurementReply }) //采购信息
         productForm?.current?.setValues({ ...productionReply }) //生产信息
         if (technicalReply) {
-          setSatisfyReceiveCondition(technicalReply?.satisfyReceiveCondition)
+          setSatisfyReceiveCondition(technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition) // 
         }
       }
     } catch (error) {
