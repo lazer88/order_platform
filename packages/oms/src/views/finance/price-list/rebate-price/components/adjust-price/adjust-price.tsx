@@ -163,6 +163,7 @@ const AdjustPrice = (props: Props) => {
 			if (check && checkCommodityList.length > 0) {
 				checkCommodity({ list: checkCommodityList, type: 'standard' })
 			} else {
+				setModalData({ visible: false, failData: { type: '', name: '', failMsg: '', data: <></>, context: '' } })
 				try {
 					const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
 					const { data } = result
