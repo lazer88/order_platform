@@ -1,7 +1,8 @@
 import { getOtherExternalWarehouseCommodityList } from '@/api/send-out-goods/send-order/add'
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Form, Input, Modal, Space, Table, message } from '@shared/deps/antd'
-import { ColumnsType, Rule } from '@shared/deps/antd'
+import { Rule } from '@shared/deps/antd'
+import { ColumnsType } from '@/components/table-config/interface'
 import { useEffect, useState } from '@shared/deps/react'
 import { ICommodityTableItem } from '../interface'
 import { useLocation } from 'react-router-dom'
@@ -96,6 +97,7 @@ const ChooseOtherWarehouse = (props: Props) => {
 		{
 			title: '本次申请数量',
 			dataIndex: 'commodityQty',
+            required: true,
 			render: (text: number, record: IWarehouseData, index: number) => (
 				<Form.Item
 					name={[index, 'commodityQty']}
