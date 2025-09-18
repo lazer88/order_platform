@@ -39,6 +39,7 @@ import {
 	roundToNearestQuarterHour,
 	setDeliveryMethodOptions,
 	setDirectFileDisplay,
+	verifyCommodityRebateType,
 	verifyPostageRegion
 } from './until'
 import { getCurrentTime } from '@/api/utils'
@@ -185,11 +186,12 @@ const Index = () => {
 					if (i?.priceApplicationPriceListId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
-                        if (Number(i.commodityPriceType) === 4) { // 返利价
-                            val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
-                        } else {
-                            val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
-                        }
+						if (Number(i.commodityPriceType) === 4) {
+							// 返利价
+							val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
+						} else {
+							val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
+						}
 					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
@@ -377,7 +379,7 @@ const Index = () => {
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
 					commodityPriceType: i.commodityPriceType,
 					purchasePrice: i.purchasePrice,
-                    priceRelationId: i.priceRelationId, //  返利价格表明细id
+					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -530,6 +532,42 @@ const Index = () => {
 					onOk() {
 						submit(result)
 					}
+				})
+			}
+		}
+		const verifyCommodityRebateRes = verifyCommodityRebateType(commodityDetails)
+		if (verifyCommodityRebateRes.isRebateType) {
+			if (verifyCommodityRebateRes.success) {
+				return setModalData({
+					title: '提交确认',
+					visible: true,
+					description: '提交发货单',
+					content: `返利价只能使用返利账户进行支付，`,
+					warningMsg: '请确认，是否继续？',
+					footer: [
+						<Button
+							type="primary"
+							onClick={() => {
+								setModalData({ visible: false })
+								submit(result)
+							}}
+						>
+							继续提交
+						</Button>
+					]
+				})
+			} else {
+				return setModalData({
+					title: '操作失败',
+					visible: true,
+					description: '提交发货单',
+					content: `${verifyCommodityRebateRes.message}，`,
+					warningMsg: '操作失败，请检查！',
+					footer: [
+						<Button type="primary" onClick={() => setModalData({ visible: false })}>
+							确定
+						</Button>
+					]
 				})
 			}
 		}
