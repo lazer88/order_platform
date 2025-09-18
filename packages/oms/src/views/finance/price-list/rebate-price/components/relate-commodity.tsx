@@ -67,6 +67,7 @@ const RelateCommodity = (props: Props) => {
 			render: (text: string, record: CommodityItem, index: number) => <>{index + 1}</>
 		},
 		{ title: '类目', dataIndex: 'category' },
+		{ title: '品牌', dataIndex: 'brand', width: 100 },
 		{ title: '型号', dataIndex: 'model' },
 		{ title: '商品编码', dataIndex: 'code' },
 		{
