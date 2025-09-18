@@ -1,6 +1,6 @@
-import { getOrderPriceUsage, getRelationList } from '@/api/finance/price-list'
+import { getOrderPriceUsage } from '@/api/finance/price-list'
 import { showStringByLength, toPrice } from '@/utils'
-import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Table, ColumnsType } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Schema } from 'form-render'
@@ -76,6 +76,7 @@ const UseSituation: React.FC<Props> = props => {
 		{
 			title: '序号',
 			width: 80,
+			fixed: 'left',
 			render: (text: string, record: ITableItems, index: number) => <>{index + 1}</>
 		},
 		{
@@ -89,12 +90,12 @@ const UseSituation: React.FC<Props> = props => {
 		{
 			title: '生产用编码',
 			dataIndex: 'productionCode',
-			render: (text: string) => (text === null ? '--' : text)
+			render: (text: string) => <>{text || '--'}</>
 		},
 		{
 			title: '返利单价(元)',
 			dataIndex: 'commodityPrice',
-			render: (text: number) => <>{text ? toPrice(text) : '--'}</>
+			render: (text: number) => <>{text !== null ? toPrice(text) : '--'}</>
 		},
 		{
 			title: '客户名称',
@@ -107,15 +108,16 @@ const UseSituation: React.FC<Props> = props => {
 		},
 		{
 			title: '使用发货单号',
-			dataIndex: 'orderDeliveryInfoCode' 
+			dataIndex: 'orderDeliveryInfoCode',
+			render: (text: string) => <>{text || '--'}</>
 		},
 		{
 			title: '使用数量',
-			dataIndex: 'commodityQtySum' ,
+			dataIndex: 'commodityQtySum'
 		},
 		{
 			title: '使用时间',
-			dataIndex: 'createdTime', 
+			dataIndex: 'createdTime',
 			render: text => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '/')
 		}
 	]
