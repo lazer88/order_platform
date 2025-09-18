@@ -1,6 +1,6 @@
 import { ICommodityInfo, ICommodityTableItem } from "../../interface";
 import { Descriptions, Form, Input, Popover, Space, Typography } from "antd";
-import { ColumnsType } from "antd/es/table";
+import { ColumnsType } from "@/components/table-config/interface";
 import { dict } from "../../config";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { FormInstance } from "@/components/form-render";
@@ -246,6 +246,7 @@ export const getCommodityColumns = (
 			ellipsis: {
 				showTitle: false
 			},
+            required: true
 		},
 		{
 			title: (
@@ -290,6 +291,7 @@ export const getCommodityColumns = (
 			title: '本次申请数量',
 			dataIndex: 'commodityQty',
 			width: 120,
+            required: true
 		},
 		{
 			title: '库存',
