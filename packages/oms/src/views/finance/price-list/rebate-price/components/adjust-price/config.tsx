@@ -98,7 +98,10 @@ export const getColumns = (
 		{
 			title: '基准价(元)',
 			width: 120,
-			dataIndex: 'standardPrice'
+			dataIndex: 'standardPrice',
+			render: (value: string, record: IBasicAdjustTableItem, index: number) => {
+				return <span>{record?.standardPrice || record?.price}</span>
+			}
 		},
 		{
 			title: (

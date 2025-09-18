@@ -234,29 +234,32 @@ const Index: React.FC<Props> = props => {
 			setSelectedRowKey(selectedRowKeys)
 		}
 	}
+	const filteredObj =(obj:any)=> Object.fromEntries(
+		Object.entries(obj).filter(([key, value]) => value !== '')
+	  )
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			const { startTime, endTime, updateTime, customerScopeList } = params ?? {}
+			const { startTime, endTime, updateTime, customerScopeList, ...rest } = params ?? {}
+			const [beginTimeFrom, beginTimeTo] = startTime ?? []
+			const [endTimeFrom, endTimeTo] = endTime ?? []
+			const [updatedTimeFrom, updatedTimeTo] = updateTime ?? []
+			const [customerScopeConfig, customerNameAllLike] = customerScopeList ?? []
 			const handleParams = {
-				...params,
-				beginTimeFrom: startTime ? getParamsTime(startTime?.[0]) : null,
-				beginTimeTo: startTime ? getParamsTime(startTime?.[1], true) : null,
-				endTimeFrom: endTime ? getParamsTime(endTime?.[0]) : null,
-				endTimeTo: endTime ? getParamsTime(endTime?.[1], true) : null,
-				updatedTimeFrom: updateTime ? getParamsTime(updateTime?.[0]) : null,
-				updatedTimeTo: updateTime ? getParamsTime(updateTime?.[1], true) : null,
-				customerScopeConfig: customerScopeList?.[0],
-				customerNameAllLike: customerScopeList?.[1],
+				...rest,
+				beginTimeFrom,
+				beginTimeTo,
+				endTimeFrom,
+				endTimeTo,
+				updatedTimeFrom,
+				updatedTimeTo,
+				customerScopeConfig,
+				customerNameAllLike
 			}
-			delete handleParams.startTime
-			delete handleParams.endTime
-			delete handleParams.updateTime
-			delete handleParams.customerScopeList
-			if (customerScopeList) {
-				tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
-			}
-			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.REDATE })
+			// if (customerScopeList) {
+			// 	tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
+			// }
+			getPriceList({ ...filteredObj(handleParams), type: PRICE_TYPE_ENUM.REDATE })
 				.then(({ data }) => {
 					resolve(data)
 				})
