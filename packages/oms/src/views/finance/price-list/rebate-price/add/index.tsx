@@ -710,6 +710,7 @@ const Index = () => {
 			}).catch(err => {
 				const title = err?.errorFields?.[0].errors?.[0] ?? ''
 				title && message.error(title)
+				setLoading(false)
 			})
 		},
 		{

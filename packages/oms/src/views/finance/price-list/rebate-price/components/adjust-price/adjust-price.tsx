@@ -184,7 +184,7 @@ const AdjustPrice = (props: Props) => {
 							...afterModifyCommodityInfo,
 							type: j?.type,
 							relationId: j?.relationId,
-							key: `${afterModifyCommodityInfo?.commodityId}+${afterModifyCommodityInfo?.productionCodeId}`
+							key: `${afterModifyCommodityInfo?.commodityId ?? ''}+${afterModifyCommodityInfo?.productionCodeId ?? ''}`
 						})
 					} else if (j?.type === 2) {
 						//  删除商品
@@ -192,14 +192,14 @@ const AdjustPrice = (props: Props) => {
 							...deletedCommodityInfo,
 							type: j?.type,
 							relationId: j?.relationId,
-							key: `${deletedCommodityInfo?.commodityId}+${deletedCommodityInfo?.productionCodeId}`
+							key: `${deletedCommodityInfo?.commodityId ?? ''}+${deletedCommodityInfo?.productionCodeId ?? ''}`
 						})
 					} else if (j?.type === 10) {
 						//  新增商品
 						commodityData.push({
 							...addCommodityInfo,
 							type: j?.type,
-							key: `${addCommodityInfo?.commodityId}+${addCommodityInfo?.productionCodeId}`
+							key: `${addCommodityInfo?.commodityId ?? ''}+${addCommodityInfo?.productionCodeId ?? ''}`
 						})
 					}
 				})
@@ -282,7 +282,7 @@ const AdjustPrice = (props: Props) => {
 							</Col>
 							<Col span={24} className={styles.col}>
 								<span className={styles.label}>状态:</span>
-								<span style={{color: STATUS_COLOR[redateInfo.status]}}>{dict.commodity_price_status[redateInfo.status]}</span>
+								<span style={{ color: STATUS_COLOR[redateInfo.status] }}>{dict.commodity_price_status[redateInfo.status]}</span>
 							</Col>
 							<Col span={8} className={styles.col}>
 								<span className={styles.label}>开始时间:</span>

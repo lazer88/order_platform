@@ -110,7 +110,7 @@ export const getColumns = (
 			width: 140,
 			dataIndex: 'rebateUnitPrice',
 			render: (value: string, record: IBasicAdjustTableItem, index: number) => {
-				return <RebateUnitPrice index={index} currentPage={currentPage} initPrice={record?.initPrice} size={size} />
+				return <RebateUnitPrice index={index} currentPage={currentPage} initPrice={record?.rebateUnitPrice} size={size} />
 			}
 		},
 		{
@@ -127,7 +127,7 @@ export const getColumns = (
 			dataIndex: 'rebateNum',
 			render: (value: string, record: IBasicAdjustTableItem, index: number) => {
 				return Number(numConfig) === 2 ?
-					<RebateNum index={index} currentPage={currentPage} initNum={record?.initNum} size={size} /> : <span>不限制</span>
+					<RebateNum index={index} currentPage={currentPage} initNum={record?.rebateNum} size={size} /> : <span>不限制</span>
 			}
 		}
 	]

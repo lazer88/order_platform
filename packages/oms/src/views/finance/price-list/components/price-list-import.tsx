@@ -38,6 +38,7 @@ const PriceListImport: FC<IProps> = ({
 	const { user } = store.getState().counter
 	const [produceLineOptions, setProductLineOptions] = useState<{ label: string; value: number }[]>([])
 	const [productLineValueDisabled, setProductLineValueDisabled] = useState(false)
+	const [butDisabled, setButDisabled] = useState(false)
 	let wholeData = useRef<Omit<IWholeData, 'current'>>({
 		productLineValue: 0,
 		file: [],
@@ -109,15 +110,18 @@ const PriceListImport: FC<IProps> = ({
 	}, [open])
 
 	useEffect(() => {
-		if (productLineValue) setProductLineValueDisabled(true)
+		if (productLineValue) {
+			setProductLineValueDisabled(true)
+		}
 	}, [productLineValue])
 
-	// useEffect(() => {
-	// 	if (open && formRef.current && productLineValue) {
-	// 		formRef.current?.setValues({ productLineValue })
-	// 		setProductLineValueDisabled(true)
-	// 	}
-	// }, [open, formRef.current, productLineValue])
+	useEffect(() => {
+		if (open && formRef.current && productLineValue) {
+			formRef.current?.setValues({ productLineValue })
+			setProductLineValueDisabled(true)
+		}
+		setButDisabled(open ? true : productLineValue ? false : true)
+	}, [open, formRef.current, productLineValue])
 
 	const getProductLine = useMemoizedFn(async () => {
 		let options: { label: string; value: number }[] = []
@@ -241,6 +245,11 @@ const PriceListImport: FC<IProps> = ({
 							)}
 							initialValues={{ productLineValue: productLineValue }}
 							widgets={{ UploadPrice }}
+							watch={{
+								productLineValue: (val) => {
+									setButDisabled(val ? false : true)
+								}
+							}}
 							ref={formRef}
 						/>
 						<div style={{ marginTop: 16, marginLeft: 16, color: '#7a7a7c' }}>
@@ -257,7 +266,7 @@ const PriceListImport: FC<IProps> = ({
 						<Button type="primary" ghost onClick={closeModal}>
 							取消
 						</Button>
-						<Button type="primary" onClick={next}>
+						<Button type="primary" disabled={butDisabled} onClick={next}>
 							下一步
 						</Button>
 					</Space>
@@ -305,7 +314,7 @@ const PriceListImport: FC<IProps> = ({
 				)
 			}
 		]
-	}, [priceType, importType, produceLineOptions, importInfo])
+	}, [priceType, importType, produceLineOptions, butDisabled, importInfo])
 
 	return (
 		<Modal
