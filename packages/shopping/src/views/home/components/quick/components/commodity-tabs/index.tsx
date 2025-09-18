@@ -133,6 +133,7 @@ const Index: React.FC = () => {
 						item.price = price
 						item.priceType = type
 						item.priceId = priceRelationId
+                        form?.setFieldValue([TABS_NAME ?? '', item.commodityRowKey ?? '', 'priceId'], priceRelationId)
 					} else {
 						item.price = price
 					}
