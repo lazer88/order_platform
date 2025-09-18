@@ -448,9 +448,8 @@ export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[
 	let success = true
 	let message = ''
 	const isSecondOrder = commodityDetails[0].orderType === 4
-
 	for (let i of commodityDetails) {
-		if (!firstCommodityType) {
+		if (firstCommodityType === undefined) {
 			firstCommodityType = i.commodityPriceType
 		}
 		if (i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE) {
