@@ -23,7 +23,7 @@ import { PRODUCTION_CODE_STATUS } from '@/views/home/components/search-list/conf
 import { LinkPrecise } from '@/router'
 export interface DataType {
     price: string
-    priceId?: number //返利商品
+    priceId?: number 
 	deliveryPeriod: number
 	unit: string
 	commodityId: number
@@ -85,17 +85,17 @@ const iconCustom = () => (
 	</svg>
 )
 
-export default ({ item }: { item: DataType }) => {
+export default ({ item, type = 1}: { item: DataType, type: number }) => {
 	const [state, setState] = useState<any>({ num: 1 })
 	const dispatch = useDispatch()
 	const [showModal, modal] = useBoolean()
     const addCart = useMemoizedFn(() => {
 		const data = {
             commodityId: item.commodityId,
-            commodityPriceId: item.priceId || specData?.priceId,
+            commodityPriceId:type == 4? item.priceId || specData?.priceId: undefined,
             num: state.num,
 			commodityCustomType: '1',
-			commodityPriceType: item.priceId || specData?.priceId? 4: 1,
+			commodityPriceType: type, // 返利专区4 浏览采购1
             productionCodeId: specData?.productionCodeId
 		}
 		addCartBesidesCart(data).then((res: any) => {
@@ -213,8 +213,8 @@ export default ({ item }: { item: DataType }) => {
 						type="icon"
 						data={{
                             commodityId: item.commodityId,
-                            priceId: item.priceId || specData?.priceId,
-                            priceType: item.priceId || specData?.priceId? 4: undefined,
+                            priceId: type == 4?item.priceId || specData?.priceId: undefined,
+                            priceType: type,
 							saleType: changeToSaleType(item.businessClassification, item.attribute),
 							model: item.commodityModel,
 							code: item.commodityCode,

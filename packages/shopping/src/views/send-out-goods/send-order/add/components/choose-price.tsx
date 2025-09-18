@@ -141,6 +141,7 @@ const ChoosePrice: FC<IProps> = ({
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
+                            priceRebateId: void 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 						}
 					} else {
@@ -294,7 +295,8 @@ const ChoosePrice: FC<IProps> = ({
 								...i,
 								availableQty: matchRebate?.availableRebateNum,
 								commodityPrice: matchRebate?.price,
-								priceRebateId: data[0]?.id,
+								commodityPriceType: 4,
+                                priceRebateId: data[0]?.id,
 								commodityQty: matchRebate?.availableRebateNum
 									? Number(i.commodityQty) > matchRebate?.availableRebateNum
 										? matchRebate?.availableRebateNum

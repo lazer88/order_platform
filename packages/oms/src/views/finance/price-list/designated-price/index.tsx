@@ -24,6 +24,7 @@ import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
+import { getParamsTime } from '../../price-apply/config'
 interface Props {
 	dict: Record<string, any>
 }
@@ -119,12 +120,12 @@ const Index: React.FC<Props> = props => {
 			const { startTime, endTime, updateTime } = params ?? {}
 			const handleParams = {
 				...params,
-				beginTimeFrom: startTime?.[0],
-				beginTimeTo: startTime?.[1],
-				endTimeFrom: endTime?.[0],
-				endTimeTo: endTime?.[1],
-				updatedTimeFrom: updateTime?.[0],
-				updatedTimeTo: updateTime?.[1]
+				beginTimeFrom: getParamsTime(startTime?.[0]),
+				beginTimeTo: getParamsTime(startTime?.[1], true),
+				endTimeFrom: getParamsTime(endTime?.[0]),
+				endTimeTo: getParamsTime(endTime?.[1], true),
+				updatedTimeFrom: getParamsTime(updateTime?.[0]),
+				updatedTimeTo: getParamsTime(updateTime?.[1], true),
 			}
 			delete handleParams.startTime
 			delete handleParams.endTime

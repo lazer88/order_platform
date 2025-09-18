@@ -118,6 +118,7 @@ const RelateCommodity = (props: Props) => {
 					total: res.data.total,
 					loading: false
 				})
+				setPagination({ size: res.data.size, page: res.data.current })
 			})
 			.catch(() => {
 				setTableData({ loading: false })
@@ -165,19 +166,16 @@ const RelateCommodity = (props: Props) => {
 	const reset = useMemoizedFn(() => {
 		setSelectedRowKey([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
 		getListData(defaultPage)
 	})
 
 	const submit = useMemoizedFn((e: state) => {
 		setSelectedRowKey([])
-		setPagination(defaultPage)
 		getListData({ ...e, ...defaultPage })
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
 		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
 		getListData({ ...formData, size, page })
 	})
 

@@ -168,19 +168,21 @@ const setPriceHandler = (
 							priceRelationId
 						}
 					})
-				if (price) {
-					const guidePrice = {
-						priceRelationId: priceId,
-						name: dict.commodity_price_type?.[1] ?? '基准价',
-						price,
-						type: 1
+				if (specifyPriceList.length) {
+					if (price) {
+						const guidePrice = {
+							priceRelationId: priceId,
+							name: dict.commodity_price_type?.[1] ?? '基准价',
+							price,
+							type: 1
+						}
+						item.priceList = [guidePrice, ...specifyPriceList]
+					} else {
+						item.priceList = specifyPriceList
 					}
-					item.priceList = [guidePrice, ...specifyPriceList]
-				} else {
-					const { price, type } = commodityPriceInfo ?? {}
-					item.price = price
-					item.priceType = type
-					item.priceList = specifyPriceList
+					item.price = void 0
+					item.priceId = void 0
+					item.priceType = void 0
 				}
 			}
 		}

@@ -230,18 +230,20 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 					allList.push(i.key_id)
 					const {
 						type,
+						businessId,
+						relationId,
 						channelOutletsId,
 						key_id,
 					} = i
+					const relationIds = Number(type) === 7 ? priceConfigList?.[key_id]?.relationId || relationId  : null
 					return {
 						type: type,
-						businessId: channelOutletsId,
 						id: key_id,
-						relationId: priceConfigList?.[key_id]?.relationId,
+						businessId: businessId || channelOutletsId,
+						relationId: relationIds,
 					}
 				}) ?? []
 			const deleteAdjustDetailIdList = priceConfigList.customerScopeID?.filter((i: number) => !allList.includes(i))
-			// console.log("** ~~ allList:", deleteAdjustDetailIdList)
 			const params = {
 				detailDTOList,
 				priceId,
@@ -249,7 +251,6 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 				...(priceAdjustId ? { priceAdjustId } : {}),
 				...(deleteAdjustDetailIdList?.length > 0 ? { deleteAdjustDetailIdList } : {})
 			}
-			// console.log("** ~~ params:", params)
 			// return
 			setLoading(true)
 			try {

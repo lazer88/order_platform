@@ -68,31 +68,31 @@ const AdjustPrice = (props: Props) => {
 		page: 10,
 		total: 0
 	})
+	const [infoCommoditID, setInfoCommoditID] = useState<number[]>([])
+
 	//  提交
 	const onOk = () => {
 		form.validateFields().then(async ({ endTime, commodityAdjust }) => {
-			const detailDTOList =
-				commodityAdjust?.map((i: IBasicAdjustTableItem) => {
-					const { relationId, type, commodityId, productionCodeId, productionCode, model, code, rebateUnitPrice, rebateNum } = i ?? {}
-					return {
-						relationId,
-						type,
-						businessId: i?.commodityId,
-						...(type === 2
-							? {}
-							: {
-								commodityAdjust: {
-									commodityId,
-									productionCodeId,
-									productionCode,
-									model,
-									code,
-									rebateUnitPrice,
-									rebateNum,
-								}
-							})
+			const allList: number[] = []
+			const detailDTOList = commodityAdjust?.map((i: IBasicAdjustTableItem) => {
+				const { relationId, type, infoId, commodityId, productionCodeId, productionCode, model, code, rebateUnitPrice, rebateNum } = i ?? {}
+				allList.push(infoId || 0)
+				return {
+					id: infoId,
+					relationId,
+					businessId: i?.commodityId,
+					type,
+					commodityAdjust: {
+						commodityId,
+						productionCodeId,
+						productionCode,
+						model,
+						code,
+						rebateUnitPrice,
+						rebateNum,
 					}
-				}) ?? []
+				}
+			}) ?? []
 			if (endTime) {
 				//  如果选择调整结束时间
 				detailDTOList.push({
@@ -101,12 +101,19 @@ const AdjustPrice = (props: Props) => {
 					type: 3
 				})
 			}
+			const deleteAdjustDetailIdList = infoCommoditID?.filter((i: number) => !allList.includes(i))
+			// console.log("** ~~ allList:", allList)
+			// console.log("** ~~ infoCommoditID:", infoCommoditID)
+			// console.log("** ~~ deleteAdjustDetailIdList:", deleteAdjustDetailIdList)
 			const params = {
 				detailDTOList,
 				priceId: id,
 				priceAdjustId: priceAdjustId,
 				type: PRICE_TYPE_ENUM.REDATE,
+				...(deleteAdjustDetailIdList?.length > 0 ? { deleteAdjustDetailIdList } : {}) //删除数据
 			}
+			// console.log("** ~~ params:", params)
+			// return
 			setLoading(true)
 			try {
 				const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
@@ -166,14 +173,23 @@ const AdjustPrice = (props: Props) => {
 		}
 	}, [openDrawer])
 
+
 	//  获取调整单详情
 	const getAdjustDetails = (priceAdjustId: number) => {
 		setLoading(true)
 		getPriceAdjustDetailForRebatePrice(priceAdjustId)
 			.then(({ data }) => {
 				const commodityData: any = []
+				const commodityListID: number[] = []
 				data.detailVOList.forEach((j: any) => {
+					commodityListID.push(j?.id || 0)
 					const { afterModifyCommodityInfo, deletedCommodityInfo, addCommodityInfo, afterEndTime } = j
+					console.log("** ~~ j:", j)
+					const info = {
+						infoId: j?.id || null,
+						type: j?.type || null,
+						relationId: j?.relationId || null,
+					}
 					if (j?.type === 3) {
 						//  调整时间
 						form.setFieldsValue({ endTime: dayjs(afterEndTime) })
@@ -182,23 +198,21 @@ const AdjustPrice = (props: Props) => {
 						//  修改商品
 						commodityData.push({
 							...afterModifyCommodityInfo,
-							type: j?.type,
-							relationId: j?.relationId,
+							...info,
 							key: `${afterModifyCommodityInfo?.commodityId ?? ''}+${afterModifyCommodityInfo?.productionCodeId ?? ''}`
 						})
 					} else if (j?.type === 2) {
 						//  删除商品
 						commodityData.push({
 							...deletedCommodityInfo,
-							type: j?.type,
-							relationId: j?.relationId,
+							...info,
 							key: `${deletedCommodityInfo?.commodityId ?? ''}+${deletedCommodityInfo?.productionCodeId ?? ''}`
 						})
 					} else if (j?.type === 10) {
 						//  新增商品
 						commodityData.push({
 							...addCommodityInfo,
-							type: j?.type,
+							...info,
 							key: `${addCommodityInfo?.commodityId ?? ''}+${addCommodityInfo?.productionCodeId ?? ''}`
 						})
 					}
@@ -222,6 +236,7 @@ const AdjustPrice = (props: Props) => {
 					)
 					form.setFieldsValue({ customerScope: handleData })
 				}
+				setInfoCommoditID(commodityListID)
 				form.setFieldsValue({ commodityAdjust: commodityData })
 			})
 			.finally(() => {

@@ -12,6 +12,8 @@ export interface IAdjustCustomerData {
     relationId: number
     type: number
     key_id: number
+    businessId?: number
+    
 }
 
 export interface ISetPriceData {
