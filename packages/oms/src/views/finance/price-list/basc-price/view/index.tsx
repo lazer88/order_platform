@@ -75,7 +75,7 @@ const Index = () => {
 				key: '1',
 				label: '商品价格',
 				children: (
-					<CommodityPrice cateOptions={cateOptions} businessClassification={data.businessClassification} />
+					<CommodityPrice cateOptions={cateOptions} businessClassification={data.businessClassification} type= {PRICE_TYPE_ENUM.BASIC}/>
 				)
 			},
 			{
