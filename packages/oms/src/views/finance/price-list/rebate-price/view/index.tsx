@@ -58,6 +58,7 @@ const Index = () => {
 			label: '商品价格',
 			children: (
 				<CommodityPrice
+					numConfig={data.numConfig}
 					cateOptions={cateOptions}
 					businessClassification={data.businessClassification}
 					type={PRICE_TYPE_ENUM.REDATE}
