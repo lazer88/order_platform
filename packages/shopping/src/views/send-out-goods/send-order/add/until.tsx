@@ -145,7 +145,7 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPrice: data[commodityIdFind]?.price,
 							commodityPriceType: type,
 							commodityQty: i.commodityQty,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
@@ -439,4 +439,40 @@ export const isEqualSpecial = (a: unknown, b: unknown) => {
 		return true
 	}
 	return a === b
+}
+
+export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[]) => {
+	let isRebateType = false
+	let hasDifferentCommodityType = false
+	let firstCommodityType
+	let success = true
+	let message = ''
+	const isSecondOrder = commodityDetails[0].orderType === 4
+	for (let i of commodityDetails) {
+		if (firstCommodityType === undefined) {
+			firstCommodityType = i.commodityPriceType
+		}
+		if (i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE) {
+			isRebateType = true
+		}
+		if (firstCommodityType !== i.commodityPriceType) {
+			hasDifferentCommodityType = true
+		}
+		if (isRebateType && hasDifferentCommodityType) {
+			success = false
+			message = '同个发货单不能同时使用返利价和其他价格'
+			break
+		}
+		if (isRebateType && isSecondOrder) {
+			message = '二类订单不能使用返利价'
+			success = false
+			break
+		}
+	}
+
+	return {
+		success,
+		message,
+		isRebateType
+	}
 }

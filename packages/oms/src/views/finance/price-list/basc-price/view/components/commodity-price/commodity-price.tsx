@@ -6,10 +6,13 @@ import { getListCommodityPriceRelationVersions, getRelationList } from '@/api/fi
 import { useLocation } from 'react-router-dom'
 import { IBasicCommodityItem } from '../../../interface'
 import { PRICE_TYPE_ENUM } from '../../../../config'
+import { toPrice } from '@/utils'
 
 interface Props {
+	numConfig?: number
 	cateOptions: any
 	businessClassification: number
+	type: number
 }
 
 type state = {
@@ -24,7 +27,7 @@ type state = {
 const defaultPage = { size: 10, page: 1 }
 
 const CommodityPrice = (props: Props) => {
-	const { cateOptions, businessClassification } = props
+	const { cateOptions, businessClassification, type } = props
 	const [form] = Form.useForm()
 	const formRef = useRef<any>(null)
 	const [pagination, setPagination] = useState(defaultPage)
@@ -96,30 +99,52 @@ const CommodityPrice = (props: Props) => {
 			title: '商品编码',
 			dataIndex: 'code'
 		},
-		{
-			title: '单位',
-			dataIndex: 'unit',
-			render: (value: string) => <>{value ? value : '--'}</>
-		},
-		{
-			title: '生产用编码',
-			dataIndex: 'productionCode',
-			render: (text: string) => (text === null ? '--' : text)
-		},
-		{
-			title: '商品单价（元）',
-			align: 'right',
-			dataIndex: 'price'
-		},
-		...(businessClassification === 2
+		...(type == 1
 			? [
 					{
-						title: '采购单价（元）',
+						title: '单位',
+						dataIndex: 'unit',
+						render: (value: string) => <>{value ? value : '--'}</>
+					},
+					{
+						title: '生产用编码',
+						dataIndex: 'productionCode',
+						render: (text: string) => (text === null ? '--' : text)
+					},
+					{
+						title: '商品单价（元）',
 						align: 'right',
-						dataIndex: 'purchasePrice'
-					}
+						dataIndex: 'price'
+					},
+					...(businessClassification === 2
+						? [
+								{
+									title: '采购单价（元）',
+									align: 'right',
+									dataIndex: 'purchasePrice'
+								}
+						  ]
+						: [])
 			  ]
-			: [])
+			: [
+					{
+						title: '生产用编码',
+						dataIndex: 'productionCode',
+						render: (text: string) => (text === null ? '--' : text)
+					},
+					{
+						title: '返利单价(元)',
+						dataIndex: 'rebateUnitPrice',
+						render: (text: number) => <>{text ? toPrice(text) : '--'}</>
+					},
+					{
+						title: '返利数量',
+						dataIndex: 'rebateNum',
+						render: (value: string) => {
+							return props?.numConfig === 1 ? '不限制' : value
+						}
+					}
+			  ])
 	]
 
 	useEffect(() => {
@@ -153,7 +178,7 @@ const CommodityPrice = (props: Props) => {
 				...values,
 				categoryIdList: ids,
 				priceId: state?.id,
-				type: PRICE_TYPE_ENUM.BASIC
+				type
 			}
 			setTableData({ loading: true })
 			getRelationList(params)

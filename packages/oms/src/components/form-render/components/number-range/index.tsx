@@ -45,7 +45,7 @@ const NumberRange: FC<IProps> = ({ addons, value, ...props }) => {
 				onFocus={() => setIsFocus(true)}
 				onBlur={() => setIsFocus(false)}
 				className={Style['number-range-item']}
-				bordered={false}
+				variant={'borderless'}
 			/>
 			<span>~</span>
 			<InputNumber
@@ -55,7 +55,7 @@ const NumberRange: FC<IProps> = ({ addons, value, ...props }) => {
 				onFocus={() => setIsFocus(true)}
 				onBlur={() => setIsFocus(false)}
 				className={Style['number-range-item']}
-				bordered={false}
+				variant={'borderless'}
 			/>
 		</div>
 	)

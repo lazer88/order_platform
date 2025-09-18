@@ -270,27 +270,27 @@ export default function index() {
 			if (res.data?.consigneeInfoDTO?.deliveryType === '6') {
 				setIsEdit(false)
 			}
-			setDetailsInfos([
-				{
-					name: '商品金额(元)',
-					value:
-						res.data?.deliveryInfoType == 2 && res.data?.isNotNeedToPay === true
-							? '--'
-							: res.data?.hasPriceVisible && isNumber(res.data?.totalAmount)
-								? toPrice(res.data?.totalAmount)
-								: '￥--.--'
-				},
-				{
-					name: '实付金额(元)',
-					value:
-						Number(res.data?.actualPaymentAmount) >= 0
-							? res.data.hasPriceVisible
-								? `${toPrice(res.data.actualPaymentAmount) + '元'}`
-								: '￥--.--'
-							: '--'
-				},
-				{ name: '交易单号', value: res.data?.orderTradeBillVOList ?? [] }
-			])
+			// setDetailsInfos([
+			// 	{
+			// 		name: '商品金额(元)',
+			// 		value:
+			// 			res.data?.deliveryInfoType == 2 && res.data?.isNotNeedToPay === true
+			// 				? '--'
+			// 				: res.data?.hasPriceVisible && isNumber(res.data?.totalAmount)
+			// 					? toPrice(res.data?.totalAmount)
+			// 					: '￥--.--'
+			// 	},
+			// 	{
+			// 		name: '实付金额(元)',
+			// 		value:
+			// 			Number(res.data?.actualPaymentAmount) >= 0
+			// 				? res.data.hasPriceVisible
+			// 					? `${toPrice(res.data.actualPaymentAmount) + '元'}`
+			// 					: '￥--.--'
+			// 				: '--'
+			// 	},
+			// 	{ name: '交易单号', value: res.data?.orderTradeBillVOList ?? [] }
+			// ])
 		}
 	}
 
@@ -740,7 +740,7 @@ export default function index() {
 					)}
 				</Form.List>
 			</Form>
-			<TitleBar
+			{/* <TitleBar
 				style={{ marginTop: '64px' }}
 				label={<span style={{ fontWeight: 'bold' }}>支付信息</span>}
 			></TitleBar>
@@ -759,8 +759,8 @@ export default function index() {
 						// <></>
 					)
 				)}
-			</Descriptions>
-			<Descriptions column={3}>
+			</Descriptions> */}
+			{/* <Descriptions column={3}>
 				<Descriptions.Item
 					styles={{ content: { color: '#333', flexWrap: 'wrap' } }}
 					label={<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>交易单号</div>}
@@ -794,7 +794,7 @@ export default function index() {
 						</span>
 					))}
 				</Descriptions.Item>
-			</Descriptions>
+			</Descriptions> */}
 			<Modal
 				centered
 				maskClosable={false}

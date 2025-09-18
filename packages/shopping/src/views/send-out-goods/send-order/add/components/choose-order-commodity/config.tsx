@@ -4,7 +4,7 @@ import { Form, FormInstance, Input, Popover, Typography } from '@shared/deps/ant
 import { ICommodityTableItem } from '../../interface'
 import React, { ChangeEvent, Key } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType } from '@/components/table-config/interface'
 import CommodityQty from './components/commodity-qty'
 import CommodityPriceType from './components/commodity-price-type'
 import CommodityPrice from './components/commodity-price'
@@ -236,8 +236,10 @@ export const getColumns = (
 		},
 		{
 			title: '本次申请数量',
+            required: true,
 			dataIndex: 'commodityQty',
 			fixed: 'right',
+            
 			render: (text: string, record: ICommodityTableItem, index: number) => {
 				const { notShippedQtySum, code } = record
 				return (

@@ -16,7 +16,7 @@ import { DictHandler, getBtnJurisdiction } from '@/utils'
 import AssignModal from '../../../components/assign-modal'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
-import { fixData, listHandle, ListProps } from './config'
+import { listHandle, ListProps } from './config'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { getConsultPermission } from '../config'
 export interface Iprops {

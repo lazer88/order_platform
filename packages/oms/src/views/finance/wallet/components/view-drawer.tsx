@@ -27,10 +27,12 @@ const ViewModal = (props: Props) => {
 	const [tableData, setTableData] = useSetState<{
 		balanceAccountConfigList: any
 		creditAccountConfigList: any
+		rebateAccountConfigList: any
 		loading: boolean
 	}>({
 		balanceAccountConfigList: [],
 		creditAccountConfigList: [],
+		rebateAccountConfigList: [],
 		loading: false
 	})
 	const [balanceLoading, setBalanceLoading] = useState(false)
@@ -68,36 +70,36 @@ const ViewModal = (props: Props) => {
 		}
 	]
 
-	const columnsCredit = [
-		{
-			title: '序号',
-			render: (text: string, record: Item, index: number) => <>{index + 1}</>
-		},
-		{
-			title: '操作',
-			dataIndex: 'operation',
-			render: (text: number, record: Item, index: number) => (
-				<Space>
-					{text == 1 && <Typography.Link onClick={() => viewAccount(record)}>查看</Typography.Link>}
-					{text == 2 && (
-						<Button
-							type="text"
-							loading={creditLoading}
-							style={{ color: '#503fa6', padding: 0 }}
-							onClick={() => openWallet(record, 2)}
-						>
-							开通
-						</Button>
-					)}
-				</Space>
-			)
-		},
-		{
-			title: '账户名称',
-			dataIndex: 'accountType',
-			render: (text: string) => <>{dict.finance_wallet_account_type[text]}</>
-		}
-	]
+	// const columnsCredit = [
+	// 	{
+	// 		title: '序号',
+	// 		render: (text: string, record: Item, index: number) => <>{index + 1}</>
+	// 	},
+	// 	{
+	// 		title: '操作',
+	// 		dataIndex: 'operation',
+	// 		render: (text: number, record: Item, index: number) => (
+	// 			<Space>
+	// 				{text == 1 && <Typography.Link onClick={() => viewAccount(record)}>查看</Typography.Link>}
+	// 				{text == 2 && (
+	// 					<Button
+	// 						type="text"
+	// 						loading={creditLoading}
+	// 						style={{ color: '#503fa6', padding: 0 }}
+	// 						onClick={() => openWallet(record, 2)}
+	// 					>
+	// 						开通
+	// 					</Button>
+	// 				)}
+	// 			</Space>
+	// 		)
+	// 	},
+	// 	{
+	// 		title: '账户名称',
+	// 		dataIndex: 'accountType',
+	// 		render: (text: string) => <>{dict.finance_wallet_account_type[text]}</>
+	// 	}
+	// ]
 
 	const viewAccount = (record: Item) => {
 		toFinance(record)
@@ -164,6 +166,7 @@ const ViewModal = (props: Props) => {
 					setTableData({
 						balanceAccountConfigList: res.data.balanceAccountConfigList,
 						creditAccountConfigList: res.data.creditAccountConfigList,
+						rebateAccountConfigList: res.data.rebateAccountConfigList,
 						loading: false
 					})
 				}
@@ -197,16 +200,28 @@ const ViewModal = (props: Props) => {
 						pagination={false}
 					></Table>
 				</div>
-				<div>
+				<div style={{ marginBottom: 32 }}>
 					<TitleBar label={<span style={{ fontWeight: 600 }}>信用账户</span>} />
 					<Table
-						columns={columnsCredit}
+						columns={columnsBalance}
 						dataSource={tableData.creditAccountConfigList}
 						loading={tableData.loading}
 						rowKey="walletAccountId"
 						pagination={false}
 					></Table>
 				</div>
+				{
+					tableData.rebateAccountConfigList?.length > 0 && <div style={{ marginBottom: 32 }}>
+						<TitleBar label={<span style={{ fontWeight: 600 }}>返利账户</span>} />
+						<Table
+							columns={columnsBalance}
+							dataSource={tableData.rebateAccountConfigList}
+							loading={tableData.loading}
+							rowKey="walletAccountId"
+							pagination={false}
+						></Table>
+					</div>
+				}
 			</ComDawer>
 		</>
 	)

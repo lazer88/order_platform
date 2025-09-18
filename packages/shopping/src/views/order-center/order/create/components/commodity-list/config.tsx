@@ -1,7 +1,8 @@
 import { SetState } from '@shared/deps/ahooks'
 import { TConsultOpen, TFinancePriceOpen, TProduct, TOrderState } from '../../interface'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
-import { ColumnsType } from '@shared/deps/antd'
+// import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType } from '@/components/table-config/interface'
 import {
 	Button,
 	Form,
@@ -90,6 +91,7 @@ export const getTabColumns = ({
 		{
 			title: '操作',
 			dataIndex: 'operation',
+			required: true,
 			fixed: 'left',
 			width: state?.orderType == ORDER_TYPE.STANDARD_ORDER ? 250 : state?.orderType == ORDER_TYPE.DEPOSIT_ORDER ? 100 : 330,
 			render: (text: string, record: TProduct, index: number) => {
@@ -253,6 +255,7 @@ export const getTabColumns = ({
 				{
 					title: '可下单数量',
 					dataIndex: 'orderQty',
+					required: true,
 					width: 120,
 					render: (text: number, record: any, index: number) => {
 						const OrderQtyShow = ({ value }: any) => {
@@ -276,6 +279,7 @@ export const getTabColumns = ({
 							选择数量
 						</>
 					),
+					required: true,
 					width: 160,
 					dataIndex: 'commodityTotalQty',
 					render: (text: string, record: any, index: number) => (
@@ -318,6 +322,7 @@ export const getTabColumns = ({
 						</>
 					),
 					width: 194,
+					required: true,
 					dataIndex: 'commodityTotalQty',
 					render: (text: any, record: TProduct, index: number) => {
 						return (
@@ -336,7 +341,7 @@ export const getTabColumns = ({
 												throw new Error(
 													state?.placeOrderType == 2
 														? '不能超过可下单数量'
-														: '不能超过价格申请单可用数量'
+														: `${goodsList?.[index]?.commodityPriceType == 4 ? '不能超过返利价格表可用数量' : '不能超过价格表可用数量'}`
 												)
 											}
 										}
@@ -357,6 +362,7 @@ export const getTabColumns = ({
 			]),
 		...state?.orderType === ORDER_TYPE.DEPOSIT_ORDER ? [] : [{
 			title: '机外余压值',
+			required: true,
 			width: 200,
 			dataIndex: 'externalResidualPressure',
 		}],
@@ -364,11 +370,13 @@ export const getTabColumns = ({
 			title: '价格(元)',
 			width: 160,
 			dataIndex: 'commodityPrice',
+			required: true,
 			align: 'right',
 		},
 		{
 			title: '价格类型',
 			width: 180,
+			required: true,
 			dataIndex: 'commodityPriceType',
 			render: (value, record, index) => {
 				// const { commodityPrice, priceApplicationNature } = props?.value ?? {}
@@ -461,6 +469,7 @@ export const getTabColumns = ({
 								特殊咨询单号
 							</>
 						),
+						required: true,
 						width: 160,
 						dataIndex: 'specialInquiryNumber',
 						render: (text: any, record: TProduct, index: number) => {
@@ -527,6 +536,7 @@ export const getTabColumns = ({
 								选型报告/参数表文件
 							</div>
 						),
+						required: true,
 						width: 400,
 						render: (text: any, record: TProduct, index: number) => {
 
@@ -580,6 +590,7 @@ export const getTabColumns = ({
 								图纸
 							</>
 						),
+						required: true,
 						width: 380,
 						render: (text: any, record: TProduct, index: number) => {
 
@@ -641,7 +652,7 @@ export type TcommodityKeyList = {
 }[]
 export const batchItem = (
 	batchBasePrice: (selectedRowKeys: React.Key[]) => void,
-	batchAppointPrice: (selectedRowKeys: React.Key[]) => void,
+	batchAppointPrice: (selectedRowKeys: React.Key[], isRelation?: boolean) => void,
 	batchFinancePrice: (selectedRowKeys: React.Key[], isNotErLei: boolean) => void,
 	selectedRowKeys: React.Key[],
 	commodityKeyList: TcommodityKeyList,
@@ -670,7 +681,15 @@ export const batchItem = (
 				batchFinancePrice(selectedRowKeys, true)
 			},
 			key: '3'
-		}
+		},
+		...(state?.orderType == 4 ? [] : [{
+			label: '使用返利价',
+			onClick: () => {
+				console.log('使用价格申请单')
+				batchAppointPrice(selectedRowKeys, true)
+			},
+			key: '4'
+		}])
 	]
 	return hidden ? items?.filter(v => v?.key == '3') : items
 }

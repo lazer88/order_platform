@@ -138,7 +138,9 @@ const PurchaseBtn: FC<IProps> = ({ type = 'icon', disabled = false, data, btnSty
 								commodityList: [
 									{
 										commodityId: data?.commodityId,
-										groupId: group.id,
+                                        groupId: group.id,
+                                        priceId: data?.priceId,
+										priceType: data?.priceType,
 										productionCodeId: data?.productionCodeId
 									}
 								]

@@ -195,35 +195,40 @@ export default function index(props: props) {
 			dataIndex: 'productionScheduleCode',
 			render: (text: string) => <>{text ? text : '--'}</>
 		},
-		...(detail?.orderType == 2
-			? [
+		{
+			title: '是否标品',
+			dataIndex: 'commodityAttribute',
+			render: (text: number) => (
+				<span
+					style={{
+						color: text && text == 2 ? '#F1761C' : '#503FA6',
+						fontWeight: 600
+					}}
+				>
+					{text && dict?.commodity_attribute[text + '']}
+				</span>
+			)
+		},
+		...([4].includes(detail?.orderType)
+			? []
+			: [
 				{
-					title: '是否标品',
-					dataIndex: 'attribute',
-					render: (text: number, record: any) => (
-						<span
-							style={{
-								color: text && text == 2 ? '#F1761C' : '#503FA6',
-								fontWeight: 600
-							}}
-						>
-							{text && dict?.commodity_attribute[text + '']}
-						</span>
-					)
+					title: '是否定制',
+					dataIndex: 'isCustomize',
+					render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
 				}
-			]
-			: []),
+			]),
 		{
 			title: '下单数量',
 			align: 'right',
 			dataIndex: 'commodityTotalQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '已取消数量',
 			align: 'right',
 			dataIndex: 'canceledQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '价格(元)',
@@ -251,7 +256,11 @@ export default function index(props: props) {
 							.map(key => config[key] && values[key])
 							.find(e => e) ?? ''}
 						<span style={{ color: '#F1761C' }}>
-							{record?.noNeedToPayed && !(detail?.orderType == 4) ? '--' : text ? toPrice(+text) : '￥--.--'}
+							{record?.noNeedToPayed && !(detail?.orderType == 4)
+								? '--'
+								: text
+									? toPrice(+text)
+									: '￥--.--'}
 						</span>
 					</div>
 				)
@@ -277,7 +286,7 @@ export default function index(props: props) {
 										<span>{dict?.commodity_price_type[record?.commodityPriceType]}</span>
 									) : (
 										<span>
-											{dict?.commodity_price_type[record?.specifiedPriceType]}(
+											{dict?.commodity_price_type[record?.commodityPriceType]}(
 											{showStringByLength(record?.specifiedPriceName, 6)})
 										</span>
 									)}
@@ -292,21 +301,21 @@ export default function index(props: props) {
 			title: '供货期(天)',
 			dataIndex: 'deliveryPeriod',
 			align: 'right',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		...(detail?.orderType == 2
 			? [
 				{
 					title: '特殊咨询单号',
 					dataIndex: 'specialInquiryNumber',
-					render: (text: number, record: any) => <>{text || '-'}</>
+					render: (text: number) => <>{text || '-'}</>
 				}
 			]
 			: []),
 		{
 			title: '备注',
 			dataIndex: 'notes',
-			render: (text: string, record: any) => <>{text ? text : '--'}</>
+			render: (text: string) => <>{text ? text : '--'}</>
 		}
 	]
 	const pageChangeHandler = (page: number, pageSize: number) => {
@@ -328,7 +337,7 @@ export default function index(props: props) {
 			<Form form={form} component={false}>
 				<TableConfig
 					tableId={detail?.orderType + 'orderDetailCommodityDetail'}
-					scroll={{ x: 1600 }}
+					scroll={{ x: 2100 }}
 					columns={showColumn ? columns : columns.filter((i: any) => i.dataIndex != 'operation')}
 					rowKey={record => record.id}
 					dataSource={tableData.data}

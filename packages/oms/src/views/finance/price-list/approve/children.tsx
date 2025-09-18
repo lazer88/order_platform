@@ -8,6 +8,7 @@ import BasicPrice from './components/basic-approval/basic-price'
 import PolityPrice from './components/polity-price'
 import AdjustApproval from './components/adjust-approval'
 import DesignatedPrice from './components/designated-price'
+import RebatePrice from './components/rebate-price'
 import { Button, message } from '@shared/deps/antd'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { ReactBus } from '@/utils'
@@ -34,18 +35,20 @@ export default () => {
 		description: ''
 	})
 	const [priceType, setPriceType] = useState(0)
-	const approveDetails: Record<number, JSX.Element> = {
+
+	//  价格表提交审批详情组件
+	const approveSubmitDetails: Record<number, JSX.Element> = {
 		1: <BasicPrice priceId={Number(businessKey)} />, //  基准价格表审批
 		2: <PolityPrice priceId={Number(businessKey)} />, //  政策价格表审批
 		3: <DesignatedPrice priceId={Number(businessKey)} />, //  指定价格表审批
-		4: <AdjustApproval adjustId={Number(businessKey)} /> //  基准价，政策价，指导价调整审批
+		4: <RebatePrice priceId={Number(businessKey)} /> //  返利价格表审批
 	}
 
 	const init = useMemoizedFn(() => {
 		toggle?.()
 		// onUpdateConfig?.({ okButtonProps: { onClick: priceListSubmit } })
 		onAsyncInit?.()
-			.then(() => {})
+			.then(() => { })
 			.finally(() => {
 				toggle?.()
 			})
@@ -56,7 +59,8 @@ export default () => {
 			onSetApprovalState?.({ submit: true })
 			completeTask({
 				...params,
-				businessDataJson: approvalType === 4 ? JSON.stringify({ id: Number(businessKey) }) : ''
+				businessDataJson:
+					HistoryState?.processKey?.indexOf('adjust') > -1 ? JSON.stringify({ id: Number(businessKey) }) : ''
 			})
 				.then(() => {
 					message.success('提交成功')
@@ -69,7 +73,7 @@ export default () => {
 						setModalData({
 							title: '操作失败',
 							visible: true,
-							description: [1, 2, 3].includes(approvalType ?? 0) ? '审批价格表' : '审批调整单',
+							description: HistoryState?.processKey?.indexOf('adjust') > -1 ? '审批调整单' : '审批价格表',
 							content: <span>{err.response.data.msg}</span>,
 							warningMsg: '操作失败，请检查！',
 							footer: [
@@ -126,36 +130,29 @@ export default () => {
 		}
 	})
 
-	const approvalType = useMemo(() => {
-		if (priceType) {
-			const type = HistoryState?.processKey?.indexOf('adjust') > -1 ? 4 : priceType
-			return type
-		}
-	}, [priceType])
-
 	useEffect(() => {
 		init()
 	}, [])
 
 	useEffect(() => {
-		if (HistoryState?.processKey?.indexOf('adjust') > -1) {
-			//  调整审批页面默认价格表类型4
-			setPriceType(4)
-		} else {
-			//  审批中心数据无法判断价格表类型，提交审批页需根据业务id查询
-			getType()
-		}
+		//  审批中心数据无法判断价格表类型，提交审批页需根据业务id查询
+		if (!(HistoryState?.processKey?.indexOf('adjust') > -1)) getType()
 	}, [HistoryState])
 
 	return (
-		<>
-			{approvalType && <div>{approveDetails[approvalType]}</div>}
+		<div>
+			{HistoryState?.processKey?.indexOf('adjust') > -1 ? (
+				//  调整单审批
+				<AdjustApproval adjustId={Number(businessKey)} />
+			) : (
+				approveSubmitDetails[priceType]
+			)}
 			<ConfirmModal
 				{...modalData}
 				onCancel={() => {
 					setModalData({ visible: false, title: '' })
 				}}
 			/>
-		</>
+		</div>
 	)
 }

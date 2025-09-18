@@ -91,7 +91,7 @@ export type InfoType = {
 
 export const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_type,order_warehouse_info,order_type,order_product_line,order_delivery_method,order_delivery_type,finance_invoice_type,order_trade_bill_trade_status
-	oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type,
+	oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type,commodity_attribute
 	`,
 	false,
 	ObjectMapStructure
@@ -587,6 +587,7 @@ export const getDTOColumns = (
 		// setOutputData(params)
 		setOutputOpen({ name: type, open: true })
 	}
+    const hasCustomizeColumn = [1, 2, 3].includes((Number(approvalConfig.approvalItemDTOList?.[0]?.orderType) as number) ?? '')
 	const columnsDTOList: ColumnsType<DataType> = [
 		{
 			title: '序号',
@@ -696,6 +697,29 @@ export const getDTOColumns = (
 			dataIndex: 'commodityCode',
 			width: 160
 		},
+        {
+			title: '是否标品',
+			width: 160,
+			dataIndex: 'commodityAttribute',
+			render: value => {
+				return value ? dict?.commodity_attribute?.[value] ?? '--' : '--'
+			}
+		},
+		...(hasCustomizeColumn
+			? [
+					{
+						title: '是否定制',
+						width: 160,
+						dataIndex: 'isCustomize',
+						render: (value: number) => {
+							if (!isNumber(value)) {
+								return '--'
+							}
+							return value ? '定制' : '非定制'
+						}
+					}
+			  ]
+			: []),
 		{
 			title: '价格(元)',
 			dataIndex: 'commodityPrice',

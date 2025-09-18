@@ -17,9 +17,12 @@ interface IProps extends SelectProps {
 }
 
 export interface ISpecSelectChangeValue {
-	productionCodeId?: number
+    productionCodeId?: number
+    productionCode?: string
     price?: string
+    displayName?: string
     priceId?: number
+    priceRelationId?: number
 	isAddedGroup?: boolean
 }
 
@@ -76,7 +79,8 @@ const SpecSelect: FC<IProps> = ({
 			const opt = res.data.map<IGoodsSpecificationListItem>(i => {
 				return {
 					price: '' + i.standardPrice,
-					productionCode: i.productionCode,
+                    productionCode: i.productionCode,
+                    priceRelationId: i.priceRelationId,
 					productionCodeId: i.productionCodeId,
 					displayName: i.displayName,
 					propertyList: i.commodityPropertyPairList?.map(j => {
@@ -113,12 +117,7 @@ const SpecSelect: FC<IProps> = ({
 		if (specList?.length) {
 			setValue(specList[0].productionCodeId)
 			if (needFirstOnChange) {
-				onChange?.({
-					productionCodeId: specList[0].productionCodeId,
-                    price: specList[0].price,
-                    priceId: specList[0].priceId,
-					isAddedGroup: specList[0].isAddedGroup
-				})
+				onChange?.(specList[0])
 			}
 		}
 	}, [])
@@ -128,9 +127,12 @@ const SpecSelect: FC<IProps> = ({
 		setValue(v?.value)
 		const spec = specMap.get(v?.value)
 		onChange?.({
-			productionCodeId: spec?.productionCodeId,
+            productionCodeId: spec?.productionCodeId,
+            productionCode: spec?.productionCode,
             price: spec?.price,
             priceId: spec?.priceId,
+            displayName: spec?.displayName,
+            priceRelationId: spec?.priceRelationId,
 			isAddedGroup: spec?.isAddedGroup
 		})
 	}

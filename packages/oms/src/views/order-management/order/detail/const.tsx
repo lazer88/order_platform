@@ -90,34 +90,35 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 						render: (text: string) => <>{text ? text : '--'}</>
 					}
 			  ]),
-		...(data?.orderType == 2
-			? [
+
+		{
+			title: '是否标品',
+			dataIndex: 'commodityAttribute',
+			render: (text: number) => (
+				<span style={{ color: text && text == 2 ? '#F1761C' : '#503FA6', fontWeight: 600 }}>
+					{text ? dict?.commodity_attribute[text] : ''}
+				</span>
+			)
+		},
+		...(isSecondOrder
+			? []
+			: [
 					{
-						title: '是否标品',
-						dataIndex: 'attribute',
-						render: (text: number, record: any) => (
-							<span
-								style={{
-									color: text && text == 2 ? '#F1761C' : '#503FA6',
-									fontWeight: 600
-								}}
-							>
-								{text ? dict?.commodity_attribute[text] : ''}
-							</span>
-						)
+						title: '是否定制',
+						dataIndex: 'isCustomize',
+						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
 					}
-			  ]
-			: []),
+			  ]),
 		{
 			title: '下单数量',
 			width: 100,
 			dataIndex: 'commodityTotalQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '已取消数量',
 			dataIndex: 'canceledQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '价格(元)',
@@ -164,6 +165,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		},
 		{
 			title: '价格类型',
+			align: 'right',
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => {
 				const {
@@ -194,28 +196,28 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 				return (
 					Object.keys(config)
 						.map(item => config[item] && values[item])
-						.find(e => e) ?? ''
+						.find(e => e) ?? '--'
 				)
 			}
 		},
 		{
 			title: '供货期(天)',
 			dataIndex: 'deliveryPeriod',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		...(data?.orderType == 2 && data?.productLine == 1
 			? [
 					{
 						title: '特殊咨询单号',
 						dataIndex: 'specialInquiryNumber',
-						render: (text: number, record: any) => <>{text || '-'}</>
+						render: (text: number) => <>{text || '-'}</>
 					}
 			  ]
 			: []),
 		{
 			title: '备注',
 			dataIndex: 'notes',
-			render: (text: string, record: any) => <>{text ? text : '--'}</>
+			render: (text: string) => <>{text ? text : '--'}</>
 		}
 	]
 	return columns

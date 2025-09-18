@@ -25,7 +25,7 @@ interface Item {
 	id: number
 	customerName: string
 	availableAccountTypeList: string[]
-	openedAccountTypeList: string[]
+	openedAccountTypeList: number[]
 	createdByName: string
 	updatedByName: string
 	updatedTime: number
@@ -41,7 +41,7 @@ const Index = () => {
 		open: boolean
 		customerName: string
 		availableAccountTypeList: string[]
-		openedAccountTypeList: string[]
+		openedAccountTypeList: number[]
 		id: number
 	}>({
 		open: false,
@@ -71,7 +71,7 @@ const Index = () => {
 			props: {
 				mode: 'multiple',
 				options: dict.map.finance_wallet_account_type,
-				
+
 			}
 		}
 	}

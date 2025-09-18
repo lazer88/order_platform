@@ -11,7 +11,8 @@ import {
 	getFileType,
 	getUploadTemplateHandler,
 	onCountdownTask,
-	setPriceHandler
+	setPriceHandler,
+	getAppointAndRebatePrice
 } from './utils'
 import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
@@ -185,7 +186,7 @@ const Index: React.FC = () => {
 			return list
 		}, [])
 		setState({ operationResults: _.assign(value ?? {}, { open: true }) })
-		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {
+		getAppointAndRebatePrice(commodityKeyList).then(data => {
 			// 增加自增ID作为唯一标识
 			const STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(STANDARD_LIST)
 			const NON_STANDARD_LIST_END_ROW_KEY = getCommodityListEndRowKey(NON_STANDARD_LIST)
@@ -211,6 +212,7 @@ const Index: React.FC = () => {
 				SECOND_LIST: setPriceHandler(_SECOND_LIST, data)
 			})
 		})
+		getAppointPrice<Partial<AppointPriceResult>[] | null>(commodityKeyList).then(({ data }) => {})
 	}
 
 	// 关闭导入结果
@@ -291,7 +293,12 @@ const Index: React.FC = () => {
 				<div className={style.commodity_import_title}>
 					<Typography.Text strong>批量商品添加</Typography.Text>
 					<div className={style.commodity_import_upload_btn_page}>
-						<Button type="primary" disabled={state.textImport?.value.length === 0} onClick={onImportText}>
+						<Button
+							type="primary"
+							loading={state.textImport?.loading}
+							disabled={state.textImport?.value.length === 0}
+							onClick={onImportText}
+						>
 							确认导入
 						</Button>
 					</div>
@@ -301,7 +308,7 @@ const Index: React.FC = () => {
 						value={state.textImport?.value}
 						placeholder="输入商品型号/商品编码和数量"
 						autoSize={{ minRows: 7, maxRows: 7 }}
-						bordered={false}
+						// bordered={false}
 						onChange={onInputText}
 					/>
 				</div>

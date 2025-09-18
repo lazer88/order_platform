@@ -1,11 +1,13 @@
 import { Schema } from '@/components/form-render'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Table } from '@shared/deps/antd'
 import { ITableItem } from './interface'
 import { Dropdown, Popover, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
+import OverLine from '@/components/overLine'
+import OperateList from './rebate-price/operate-list'
 
 const dict = await getDictInfo(
 	'commodity_price_type,commodity_price_status,commodity_price_adjust_detail_type_drop_down_data,commodity_product_line_value,commodity_price_adjust_status,commodity_price_specified_type_config,commodity_price_customer_scope_config,commodity_price_adjust_detail_type,commodity_price_adjust_specified_point_drop_down,commodity_price_adjust_specified_price_drop_down,commodity_attribute,commodity_price_num_config',
@@ -48,15 +50,24 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
+				allowClear: true,
+				maxTagCount: 2,
 				mode: 'multiple',
 				options: dict.map.commodity_price_status
 			}
+		},
+		customerScopeList: {
+			title: '客户范围',
+			type: 'array',
+			placeholder: '请选择客户范围',
+			widget: 'customerScopeList',
+			hidden: type !== PRICE_TYPE_ENUM.REDATE,
 		},
 		commodityModelAllLike: {
 			title: '商品型号',
 			type: 'string',
 			placeholder: '请输入商品型号',
-			hidden: type !== PRICE_TYPE_ENUM.BASIC,
+			hidden: ![PRICE_TYPE_ENUM.BASIC, PRICE_TYPE_ENUM.REDATE].includes(type),
 			min: 5,
 			max: 100
 		},
@@ -64,7 +75,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			title: '商品编码',
 			type: 'string',
 			placeholder: '请输入商品编码',
-			hidden: type !== PRICE_TYPE_ENUM.BASIC,
+			hidden: ![PRICE_TYPE_ENUM.BASIC, PRICE_TYPE_ENUM.REDATE].includes(type),
 			min: 5,
 			max: 100
 		},
@@ -95,8 +106,10 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			widget: 'select',
 			placeholder: '请选择调整状态',
 			props: {
+				allowClear: true,
+				maxTagCount: 1,
+				mode: 'multiple',
 				options: dict.map.commodity_price_adjust_status,
-				mode: 'multiple'
 			}
 		}
 	}
@@ -105,75 +118,84 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 const TYPE_CODE: Record<number, string> = {
 	1: 'basc-price',
 	2: 'policy-price',
-	3: 'designated-price'
+	3: 'designated-price',
+	4: 'rebate-price'
 }
 
+
 //  价格表列表操作组件（基准价）
-const getBasicPriceListOperate = (
-	record: ITableItem,
-	type: PRICE_TYPE_ENUM,
-	operateFun: (record: ITableItem, i: string) => void,
-	handleAdjustClickDropMenu?: (key: string, record: ITableItem) => void
-) => {
-	return (
-		<Space>
-			{OPERATE_PERMISS.map((i: { value: string; label: string }) => {
-				const dropdownItems = [
-					...(record.statusActionList.includes('调整-商品价格') &&
-					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
-						? [{ label: '调整-商品价格', key: '1' }]
-						: []),
-					...(record.statusActionList.includes('调整-收货地价格系数') &&
-					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`)
-						? [{ label: '调整-收货地价格系数', key: '2' }]
-						: []),
-					...(record.statusActionList.includes('调整-客户范围') &&
-					getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
-						? [{ label: '调整-客户范围', key: '3' }]
-						: [])
-				]
-				return (
-					<>
-						{i.label === '调整' && dropdownItems?.length > 0 ? (
-							<Dropdown
-								menu={{
-									items: dropdownItems,
-									onClick: v => handleAdjustClickDropMenu?.(v.key, record)
-								}}
-							>
-								<Typography.Link
-									style={{
-										color: '#503FA6',
-										paddingRight: '8px'
-									}}
-								>
-									{i.label}
-								</Typography.Link>
-							</Dropdown>
-						) : record.statusActionList.includes(i.label) ? (
-							<AuthWrapper
-								key={i.value}
-								permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`}
-							>
-								<Typography.Link
-									style={{
-										color: ['删除', '作废'].includes(i.label) ? '#F03C3C' : '#503FA6',
-										paddingRight: '8px'
-									}}
-									onClick={() => operateFun(record, i.label)}
-								>
-									{i.label}
-								</Typography.Link>
-							</AuthWrapper>
-						) : (
-							<></>
-						)}
-					</>
-				)
-			})}
-		</Space>
-	)
-}
+// const getBasicPriceListOperate = (
+// 	record: ITableItem,
+// 	type: PRICE_TYPE_ENUM,
+// 	operateFun: (record: ITableItem, i: string) => void,
+// 	handleAdjustClickDropMenu?: (key: string, record: ITableItem) => void
+// ) => {
+// 	const dropdownItems = [
+// 		...(record.statusActionList.includes('调整-商品价格') &&
+// 		type == 1 &&
+// 		getBtnJurisdiction(`/finance/price-list/basc-price/adjust-price`)
+// 			? [{ label: '调整-商品价格', key: '1' }]
+// 			: []),
+// 		...(record.statusActionList.includes('调整-收货地价格系数') &&
+// 		type == 1 &&
+// 		getBtnJurisdiction(`/finance/price-list/basc-price/adjust-coefficient`)
+// 			? [{ label: '调整-收货地价格系数', key: '2' }]
+// 			: []),
+// 		...(record.statusActionList.includes('调整-客户范围') &&
+// 		type == 1 &&
+// 		getBtnJurisdiction(`/finance/price-list/basc-price/adjust-customer`)
+// 			? [{ label: '调整-客户范围', key: '3' }]
+// 			: []),
+// 		...(record.statusActionList.includes('调整-商品价格') &&
+// 		type == 4 &&
+// 		getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-price`)
+// 			? [{ label: '调整-商品价格', key: '1' }]
+// 			: []),
+// 		...(record.statusActionList.includes('调整-客户范围') &&
+// 		type == 4 &&
+// 		getBtnJurisdiction(`/finance/price-list/rebate-price/adjust-customer`)
+// 			? [{ label: '调整-客户范围', key: '3' }]
+// 			: [])
+// 	]
+// 	return (
+// 		<Space size={16}>
+// 			{OPERATE_PERMISS.map((i: { value: string; label: string }, index) => {
+// 				if (i.label === '调整' && dropdownItems?.length > 0) {
+// 					return <Dropdown
+// 						key={i.value}
+// 						menu={{
+// 							items: dropdownItems,
+// 							onClick: v => handleAdjustClickDropMenu?.(v.key, record)
+// 						}}
+// 					>
+// 						<Typography.Link
+// 							style={{
+// 								color: '#503FA6',
+// 							}}
+// 						>
+// 							{i.label}
+// 						</Typography.Link>
+// 					</Dropdown>
+// 				}
+// 				if (record.statusActionList?.includes(i.label)) {
+// 					return <AuthWrapper
+// 						key={i.value}
+// 						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${i.value}`}
+// 					>
+// 						<Typography.Link
+// 							style={{
+// 								color: ['删除', '作废'].includes(i.label) ? '#F03C3C' : '#503FA6',
+// 							}}
+// 							onClick={() => operateFun(record, i.label)}
+// 						>
+// 							{i.label}
+// 						</Typography.Link>
+// 					</AuthWrapper>
+// 				}
+// 			})}
+// 		</Space>
+// 	)
+// }
 
 //  价格表列表操作组件（政策价，指定价）
 const getPriceListOperate = (
@@ -181,15 +203,18 @@ const getPriceListOperate = (
 	type: PRICE_TYPE_ENUM,
 	operateFun: (record: ITableItem, i: string) => void
 ) => {
+	const butList = OPERATE_PERMISS?.map((i: { value: string; label: string }) => i.label)
+	const listSort = record.statusActionList?.sort((a, b) => {
+		return butList.indexOf(a) - butList.indexOf(b)
+	})
 	return (
 		<Space>
-			{record.statusActionList.map((i: string) => {
+			{listSort.map((i: string) => {
 				return (
 					<AuthWrapper
 						key={i}
-						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${
-							OPERATE_PERMISS.find(j => j.label == i)?.value
-						}`}
+						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${OPERATE_PERMISS.find(j => j.label == i)?.value
+							}`}
 					>
 						<Typography.Link
 							style={{
@@ -210,9 +235,10 @@ const getPriceListOperate = (
 //  列表表格
 const getPriceListColumns = (
 	operateFun: (record: ITableItem, i: string) => void,
-	type: PRICE_TYPE_ENUM,
+	type: number,
 	handleAdjustClickDropMenu?: (key: string, record: ITableItem) => void
 ) => {
+	console.log(type,'type')
 	const tabColumns: ColumnsType<ITableItem> = [
 		{
 			title: '序号',
@@ -228,23 +254,34 @@ const getPriceListColumns = (
 			fixed: 'left',
 			width: 270,
 			render: (text: string, record: ITableItem, index: number) =>
-				type === PRICE_TYPE_ENUM.BASIC
-					? getBasicPriceListOperate(record, type, operateFun, handleAdjustClickDropMenu)
-					: getPriceListOperate(record, type, operateFun)
+				[PRICE_TYPE_ENUM.BASIC, PRICE_TYPE_ENUM.REDATE].includes(type) ? (
+					// getBasicPriceListOperate(record, type, operateFun, handleAdjustClickDropMenu)
+					<OperateList
+						record={record}
+						type={type}
+						operateFun={operateFun}
+						handleAdjustClickDropMenu={handleAdjustClickDropMenu}
+					/>
+				) : (
+					getPriceListOperate(record, type, operateFun)
+				)
 		},
 		{
 			title: '产品线',
 			dataIndex: 'productLineValue',
+			width: 120,
 			render: (text: string) => <>{dict.commodity_product_line_value[text]}</>
 		},
 		{
 			title: '价格表类型',
 			dataIndex: 'type',
+			width: 120,
 			render: (text: string) => <>{dict.commodity_price_type[text]}</>
 		},
 		{
 			title: '价格表名称',
 			dataIndex: 'name',
+			width: 180,
 			ellipsis: {
 				showTitle: false
 			},
@@ -253,6 +290,40 @@ const getPriceListColumns = (
 					{text}
 				</Popover>
 			)
+		},
+		{
+			title: '客户范围',
+			dataIndex: 'customerNameList',
+			width: 180,
+			ellipsis: {
+				showTitle: false
+			},
+			hidden: type !== PRICE_TYPE_ENUM.REDATE,
+			render: (text: string[], record: ITableItem) => {
+				const val = text?.toString()
+				return Number(record?.customerScopeConfig) === 1 ? (
+					dict.commodity_price_customer_scope_config?.[record.customerScopeConfig] ?? ''
+				) : (
+					<Popover
+						content={
+							<div>
+								{text?.map((name, index) => (
+									<div key={index}>{name}</div>
+								))}
+							</div>
+						}
+						placement="topLeft"
+					>
+						<div>
+							{text?.slice(0, 2)?.map((name, index) => (
+								<div key={index}>
+									{name} {index == 1 && text?.length > 2 ? '...' : ''}
+								</div>
+							))}
+						</div>
+					</Popover>
+				)
+			}
 		},
 		{
 			title: '状态',
@@ -274,6 +345,7 @@ const getPriceListColumns = (
 		{
 			title: '开始时间',
 			dataIndex: 'beginTime',
+			width: 120,
 			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD') : ''}</>,
 			sorter: (a: any, b: any) => {
 				console.log(a)
@@ -285,6 +357,7 @@ const getPriceListColumns = (
 		{
 			title: '结束时间',
 			dataIndex: 'endTime',
+			width: 120,
 			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD') : ''}</>,
 			sorter: (a: any, b: any) => {
 				let aTime = new Date(a.endTime).getTime()
@@ -295,6 +368,7 @@ const getPriceListColumns = (
 		{
 			title: '负责人',
 			dataIndex: 'responsiblePersonName',
+			width: 150,
 			ellipsis: {
 				showTitle: false
 			},
@@ -307,6 +381,7 @@ const getPriceListColumns = (
 		{
 			title: '更新人',
 			dataIndex: 'updatedByName',
+			width: 150,
 			ellipsis: {
 				showTitle: false
 			},
@@ -319,7 +394,7 @@ const getPriceListColumns = (
 		{
 			title: '更新时间',
 			dataIndex: 'updatedTime',
-			width: 160,
+			width: 150,
 			ellipsis: {
 				showTitle: false
 			},
@@ -360,19 +435,19 @@ const OPERATE_PERMISS: { label: string; value: string }[] = [
 	{ label: '查看', value: 'view' },
 	{ label: '编辑', value: 'edit' },
 	{ label: '提交', value: 'submit' },
-	{ label: '删除', value: 'del' },
-	{ label: '作废', value: 'void' },
-	{ label: '禁用', value: 'start' },
 	{ label: '启用', value: 'start' },
 	{ label: '调整', value: 'adjust' },
-	{ label: '审批单', value: 'approve' }
+	{ label: '审批单', value: 'approve' },
+	{ label: '禁用', value: 'start' },
+	{ label: '作废', value: 'void' },
+	{ label: '删除', value: 'del' },
 ]
-
 //  价格表类型
 const PRICE_TYPE_NAME: Record<number, string> = {
 	1: '基准价格表',
 	2: '政策价格表',
-	3: '指定价格表'
+	3: '指定价格表',
+	4: '返利价格表',
 }
 
 //  保留两位小数时没有小数自动补零
@@ -463,13 +538,15 @@ const IMPORT_TEMPLATE_FILE_NAME: Record<number, string> = {
 	2: '二类基准价格表-',
 	3: '政策价格表-',
 	4: '指定价格表-按点位-',
-	5: '指定价格表-按价格-'
+	5: '指定价格表-按价格-',
+	6: '返利价格表-'
 }
 
 const EXPORT_TEMPLATE_FILE_NAME: Record<number, string> = {
 	1: '【基准价】价格表-导出-',
 	2: '【政策价】价格表-导出-',
-	3: '【指定价】价格表-导出-'
+	3: '【指定价】价格表-导出-',
+	4: '【返利价】价格表-导出-'
 }
 
 export enum PRICE_TYPE_ENUM {
@@ -478,7 +555,78 @@ export enum PRICE_TYPE_ENUM {
 	/** 政策价 */
 	POLICY = 2,
 	/** 指定价 */
-	DESIGNATED = 3
+	DESIGNATED = 3,
+	/** 返利价 */
+	REDATE = 4
+}
+
+export const getFailData = (val: any) => {
+	if (val.commodityFailList) {
+		return (
+			<div>
+				<Table
+					rowKey="id"
+					columns={[
+						{
+							title: '序号',
+							dataIndex: 'index',
+							width: 80,
+							render: (text: string, record: any, index: number) => <>{index + 1}</>
+						},
+						{
+							title: '商品类目',
+							dataIndex: 'categoryPathName',
+							width: 180
+						},
+						{
+							title: '型号',
+							dataIndex: 'model',
+							width: 180
+						},
+						{
+							title: '商品编码',
+							dataIndex: 'code',
+							width: 180
+						},
+						{
+							title: '生产用编码',
+							dataIndex: 'productCode',
+							render: (text: string) => (text === null ? '--' : text),
+							width: 180
+						},
+						{
+							title: '失败原因',
+							dataIndex: 'failReason',
+							hidden: val.failMsg !== '以下商品无法维护返利价',
+							render: (text: string) => <>{showStringByLength(text, 12)}</>,
+							width: 180
+						}
+					]}
+					dataSource={val.commodityFailList}
+					pagination={false}
+				/>
+			</div>
+		)
+	} else if (val.applicationScopeFailList) {
+		return (
+			<div>
+				<Table
+					rowKey="channelOutletsId"
+					columns={[
+						{
+							title: '客户名称',
+							dataIndex: 'channelOutletsName',
+							render: (text: string) => <>{showStringByLength(text, 12)}</>
+						}
+					]}
+					dataSource={val.applicationScopeFailList}
+					pagination={false}
+				/>
+			</div>
+		)
+	} else {
+		return <></>
+	}
 }
 
 export {

@@ -18,7 +18,7 @@ interface IProps {
 	open: boolean
 	priceType: PRICE_TYPE_ENUM
 	onClose: () => void
-	importType?: number //  导入类型：1-基准价 2-二类基准价 3-政策价 4-指定价(按点位) 5-指定价(按价格)
+	importType?: number //  导入类型：1-基准价 2-二类基准价 3-政策价 4-指定价(按点位) 5-指定价(按价格) 6-返利价
 	productLineValue?: number
 	priceId?: number
 	importData?: (data: any[]) => void //  导入数据后回调操作
@@ -38,6 +38,7 @@ const PriceListImport: FC<IProps> = ({
 	const { user } = store.getState().counter
 	const [produceLineOptions, setProductLineOptions] = useState<{ label: string; value: number }[]>([])
 	const [productLineValueDisabled, setProductLineValueDisabled] = useState(false)
+	const [butDisabled, setButDisabled] = useState(true)
 	let wholeData = useRef<Omit<IWholeData, 'current'>>({
 		productLineValue: 0,
 		file: [],
@@ -109,15 +110,19 @@ const PriceListImport: FC<IProps> = ({
 	}, [open])
 
 	useEffect(() => {
-		if (productLineValue) setProductLineValueDisabled(true)
+		if (productLineValue) {
+			setProductLineValueDisabled(true)
+		}
 	}, [productLineValue])
 
-	// useEffect(() => {
-	// 	if (open && formRef.current && productLineValue) {
-	// 		formRef.current?.setValues({ productLineValue })
-	// 		setProductLineValueDisabled(true)
-	// 	}
-	// }, [open, formRef.current, productLineValue])
+	useEffect(() => {
+		if (open && formRef.current && productLineValue) {
+			formRef.current?.setValues({ productLineValue })
+			setProductLineValueDisabled(true)
+		} else {
+			setButDisabled(true)
+		}
+	}, [open, formRef.current, productLineValue])
 
 	const getProductLine = useMemoizedFn(async () => {
 		let options: { label: string; value: number }[] = []
@@ -209,6 +214,15 @@ const PriceListImport: FC<IProps> = ({
 							}
 						})
 						break
+					case 6:
+						navigate('/admin/finance/price-list/rebate-price/add', {
+							state: {
+								commodityData: commodityData,
+								productLineValue: wholeData.current.productLineValue,
+								specifiedTypeConfig: wholeData.current.specifyType
+							}
+						})
+						break
 					default:
 						break
 				}
@@ -232,6 +246,13 @@ const PriceListImport: FC<IProps> = ({
 							)}
 							initialValues={{ productLineValue: productLineValue }}
 							widgets={{ UploadPrice }}
+							watch={{
+								'#': (val) => {
+									if (val.file && val.productLineValue) {
+										setButDisabled(false)
+									}
+								},
+							}}
 							ref={formRef}
 						/>
 						<div style={{ marginTop: 16, marginLeft: 16, color: '#7a7a7c' }}>
@@ -248,7 +269,7 @@ const PriceListImport: FC<IProps> = ({
 						<Button type="primary" ghost onClick={closeModal}>
 							取消
 						</Button>
-						<Button type="primary" onClick={next}>
+						<Button type="primary" disabled={butDisabled} onClick={next}>
 							下一步
 						</Button>
 					</Space>
@@ -296,7 +317,7 @@ const PriceListImport: FC<IProps> = ({
 				)
 			}
 		]
-	}, [priceType, importType, produceLineOptions, importInfo])
+	}, [priceType, importType, produceLineOptions, butDisabled, importInfo])
 
 	return (
 		<Modal

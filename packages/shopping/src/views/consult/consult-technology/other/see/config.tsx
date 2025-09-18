@@ -57,7 +57,7 @@ export const answerColumns =() => {
 	return [
 		{
 			value: 'replyContent',
-			label: '答复内容：',
+			label: '商经部答复内容：',
 			span: 24,
 		},
 		{

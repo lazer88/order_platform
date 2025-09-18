@@ -113,6 +113,8 @@ export const tabColumns = (
 	filtersOptions: { text: string; value: number | string }[],
 	detail: Record<string, number | boolean>
 ) => {
+	// 【订单类型=标准订单、月计划订单、非标订单】
+	const hasCustomizeColumn = [1, 2, 3].includes((Number(detail?.orderType) as number) ?? '')
 	const columns: ColumnsType<productColumns> = [
 		{
 			title: '序号',
@@ -180,6 +182,29 @@ export const tabColumns = (
 				return value ? value : '--'
 			}
 		},
+		{
+			title: '是否标品',
+			width: 160,
+			dataIndex: 'commodityAttribute',
+			render: value => {
+				return value ? dict?.commodity_attribute?.[value] ?? '--' : '--'
+			}
+		},
+		...(hasCustomizeColumn
+			? [
+					{
+						title: '是否定制',
+						width: 160,
+						dataIndex: 'isCustomize',
+						render: (value: number) => {
+							if (!isNumber(value)) {
+								return '--'
+							}
+							return value ? '定制' : '非定制'
+						}
+					}
+			  ]
+			: []),
 		{
 			title: '价格(元)',
 			width: 150,
