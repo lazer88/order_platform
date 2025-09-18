@@ -297,6 +297,7 @@ const Index: React.FC<Props> = props => {
 			message.error('请先选择设备运达地点')
 			return
 		}
+		let goodsList = addons?.getValueByPath('goodsList')
 		let commodityKeyList = getFinancePriceKeyOrParams(2)
 		let list: TProduct[] = deepCopy(goodsList)
 		let { data: basePriceArr }: { data: TBasePriceArr[] } = await getInEffectStandardPriceList({
@@ -312,7 +313,6 @@ const Index: React.FC<Props> = props => {
 					? v.commodityId === item.commodityId && v.productionCodeId === item.productionCodeId
 					: v.commodityId === item.commodityId
 			)
-			console.log(key, basePriceArr, list);
 
 			if (key > -1) {
 				item = {
@@ -336,13 +336,11 @@ const Index: React.FC<Props> = props => {
 					priceListId: void 0,
 					approvedUnitPrice: void 0
 				}
-				console.log('去除错误提示');
-				addons?.validateFields()
 
 			}
 			return item
 		})
-
+		addons?.validateFields()
 		updateForm(list)
 		let noBasePriceArr: {
 			commodityModel: string
