@@ -11,6 +11,7 @@ export interface IAdjustCustomerData {
     coefficientStatus: number
     relationId: number
     type: number
+    key_id: number
 }
 
 export interface ISetPriceData {

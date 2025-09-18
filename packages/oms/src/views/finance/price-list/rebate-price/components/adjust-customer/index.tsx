@@ -74,7 +74,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 	})
 	const customerScopeWatch = Form.useWatch('customerScope', form)
 	const [loading, setLoading] = useState(false)
-	const priceConfigMap = useRef<Record<number, any>>({}) //  每个客户下配置的价格配置数据,单独存起来，不存在table里面
+	const priceConfigMap = useRef<any>({}) //  每个客户下配置的价格配置数据,单独存起来，不存在table里面
 
 	const [tableData, setTableData] = useSetState<{ data: []; loading: boolean; total: number, page: number, size: number }>({
 		data: [],
@@ -99,58 +99,35 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 		getPriceAdjustDetailForRebatePrice(priceAdjustId)
 			.then(({ data }) => {
 				const customerScope: any = []
+				const customerScopeID: any = []
+				let priceConfigMapList: any = {}
 				data.detailVOList.forEach((j: any) => {
 					const { deletedCustomerInfo, modifyCustomerInfo, addCustomerInfo } = j
+					priceConfigMapList[j.id] = j
+					customerScopeID.push(j.id)
 					if (j?.type === 6) {
-						//  新增客户
-						const config = addCustomerInfo?.priceConfigList?.map((j: any) => {
-							return {
-								...j,
-								key: `${j?.commodityId}+${j?.productionCodeId}`
-							}
-						})
-						priceConfigMap.current = {
-							...priceConfigMap.current,
-							[addCustomerInfo?.channelOutletsId]: config
-						}
 						customerScope.push({
-							channelOutletsId: addCustomerInfo?.channelOutletsId,
-							name: addCustomerInfo?.channelOutletsName,
-							coefficientStatus: addCustomerInfo?.coefficientStatus,
-							directOrderStatus: addCustomerInfo?.directOrderStatus,
-							priceVisibilityStatus: addCustomerInfo?.priceVisibilityStatus,
-							type: j?.type
-						})	
+							...addCustomerInfo,
+							type: j?.type,
+							key_id: j.id
+						})
 					} else if (j?.type === 7) {
 						//  删除客户
 						customerScope.push({
 							...deletedCustomerInfo,
-							name: deletedCustomerInfo?.channelOutletsName,
-							type: j?.type
+							type: j?.type,
+							key_id: j.id
 						})
 					} else if (j?.type === 12) {
-						//  修改客户
-						const config = modifyCustomerInfo?.priceConfigList?.map((j: any) => {
-							return {
-								...j,
-								key: `${j?.commodityId}+${j?.productionCodeId}`
-							}
-						})
-						priceConfigMap.current = {
-							...priceConfigMap.current,
-							[modifyCustomerInfo?.channelOutletsId]: config
-						}
 						customerScope.push({
-							id: modifyCustomerInfo?.id,
-							channelOutletsId: modifyCustomerInfo?.channelOutletsId,
-							name: modifyCustomerInfo?.channelOutletsName,
-							coefficientStatus: modifyCustomerInfo?.coefficientStatus,
-							directOrderStatus: modifyCustomerInfo?.directOrderStatus,
-							priceVisibilityStatus: modifyCustomerInfo?.priceVisibilityStatus,
-							type: j?.type
+							...modifyCustomerInfo,
+							type: j?.type,
+							key_id: j.id
 						})
 					}
 				})
+				priceConfigMapList.customerScopeID = customerScopeID
+				priceConfigMap.current = priceConfigMapList
 				form.setFieldsValue({ customerScope: customerScope })
 			})
 			.finally(() => {
@@ -245,78 +222,35 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 	//  提交
 	const onOk = () => {
 		const customerScope = form.getFieldValue('customerScope') ?? []
+		const priceConfigList = priceConfigMap.current
 		form.validateFields().then(async () => {
+			const allList: number[] = []
 			const detailDTOList =
 				customerScope?.map((i: IAdjustCustomerData) => {
+					allList.push(i.key_id)
 					const {
-						name,
-						id,
 						type,
 						channelOutletsId,
-						priceVisibilityStatus,
-						directOrderStatus,
-						coefficientStatus
+						key_id,
 					} = i
-					const priceConfigList = priceConfigMap.current?.[channelOutletsId]
-					const handlePriceConfigList = priceConfigList?.map((j: ISetPriceData) => {
-						const {
-							category,
-							categoryId,
-							coefficient,
-							code,
-							directOrder,
-							isPriceVisible,
-							relationId,
-							productionCode,
-							commodityId,
-							model,
-							productionCodeId
-						} = j
-						return {
-							categoryId,
-							category,
-							coefficient,
-							code,
-							commodityId,
-							model,
-							directOrder,
-							...(type === 12 ? { id: j?.id } : { id: null }), //  修改客户才要传
-							isPriceVisible,
-							productionCode,
-							productionCodeId,
-							relationId
-						}
-					})
 					return {
-						...([7, 12].includes(type) ? { relationId: id } : { relationId: null }), //  修改,删除客户要传relationId
 						type: type,
 						businessId: channelOutletsId,
-						// customerAdjustDTO: [6, 12].includes(type)
-						// 	? {
-						// 		//  新增，修改客户
-						// 		channelOutletsId: channelOutletsId,
-						// 		channelOutletsName: name,
-						// 		priceVisibilityStatus,
-						// 		directOrderStatus,
-						// 		coefficientStatus,
-						// 		...(type === 12 ? { id } : { id: null }), //  修改客户要传id（应用范围id）
-						// 		priceConfigAdjustList: handlePriceConfigList
-						// 	}
-						// 	: {
-						// 		//  删除客户
-						// 		id: null,
-						// 		channelOutletsId: channelOutletsId,
-						// 		channelOutletsName: name,
-						// 		priceConfigAdjustList: null
-						// 	}
+						id: key_id,
+						relationId: priceConfigList?.[key_id]?.relationId,
 					}
 				}) ?? []
+			const deleteAdjustDetailIdList = priceConfigList.customerScopeID?.filter((i: number) => !allList.includes(i))
+			// console.log("** ~~ allList:", deleteAdjustDetailIdList)
 			const params = {
 				detailDTOList,
 				priceId,
 				type: PRICE_TYPE_ENUM.REDATE,
-				...(priceAdjustId ? { priceAdjustId } : {})
+				...(priceAdjustId ? { priceAdjustId } : {}),
+				...(deleteAdjustDetailIdList?.length > 0 ? { deleteAdjustDetailIdList } : {})
 			}
+			// console.log("** ~~ params:", params)
+			// return
 			setLoading(true)
 			try {
 				const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
@@ -462,7 +396,9 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 								const value = form.getFieldValue('customerScope') ?? []
 								const _removerData = (index: number | number[], id: number) => {
 									if (selectedRowKey.includes(id)) {
-										const newSelectedRowKey = selectedRowKey.filter(i => i !== id)
+										const newSelectedRowKey = selectedRowKey.filter(i => {
+											return i !== id;
+										})
 										setSelectedRowKey(newSelectedRowKey)
 									}
 									remove(index)
@@ -476,15 +412,15 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 											rowKey="channelOutletsId"
 											scroll={{ x: 1100 }}
 											loading={loading}
-											// rowSelection={{
-											// 	selectedRowKeys: selectedRowKey,
-											// 	onChange: (selectedRowKeys: React.Key[]) => {
-											// 		setSelectedRowKey(selectedRowKeys)
-											// 	},
-											// 	getCheckboxProps: (record: IAdjustCustomerData) => ({
-											// 		disabled: record.type === 7
-											// 	})
-											// }}
+										// rowSelection={{
+										// 	selectedRowKeys: selectedRowKey,
+										// 	onChange: (selectedRowKeys: React.Key[]) => {
+										// 		setSelectedRowKey(selectedRowKeys)
+										// 	},
+										// 	getCheckboxProps: (record: IAdjustCustomerData) => ({
+										// 		disabled: record.type === 7
+										// 	})
+										// }}
 										></Table>
 										<Form.ErrorList errors={[<span style={{ color: 'red' }}>{errors}</span>]} />
 									</>

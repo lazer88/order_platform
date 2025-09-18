@@ -53,9 +53,10 @@ export const getAdjustCustomerColumns = (
 		{
 			title: '客户名称',
 			dataIndex: 'name',
-			render: (value: string, record: IAdjustCustomerData, index: number) => (
-				<span>{showStringByLength(value, 12)}</span>
-			)
+			render: (value: string, record: IAdjustCustomerData, index: number) =>{ 
+				const name = record.name || record.channelOutletsName
+				return <span>{showStringByLength(name, 12)}</span>
+			}
 		},
 	]
 	return columns
