@@ -183,19 +183,21 @@ const Index = () => {
 				//  价格类型回显数据处理
 				editCommodityData = editCommodityData.map(i => {
 					let val = ''
+                    let priceRebateId = undefined
 					if (i?.priceApplicationPriceListId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
 						if (Number(i.commodityPriceType) === 4) {
 							// 返利价
 							val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
+                            priceRebateId = i?.specifiedPriceId
 						} else {
 							val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
 						}
 					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
-					return { ...i, customizeType: val }
+					return { ...i, customizeType: val, priceRebateId }
 				})
 				editCommodityData = await getStock(editCommodityData)
 				setCommodityInfo({
