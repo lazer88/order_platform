@@ -10,6 +10,7 @@ import { PRICE_TYPE_ENUM } from '../../../../config'
 interface Props {
 	cateOptions: any
 	businessClassification: number
+	type: number
 }
 
 type state = {
@@ -24,7 +25,7 @@ type state = {
 const defaultPage = { size: 10, page: 1 }
 
 const CommodityPrice = (props: Props) => {
-	const { cateOptions, businessClassification } = props
+	const { cateOptions, businessClassification, type } = props
 	const [form] = Form.useForm()
 	const formRef = useRef<any>(null)
 	const [pagination, setPagination] = useState(defaultPage)
@@ -153,7 +154,7 @@ const CommodityPrice = (props: Props) => {
 				...values,
 				categoryIdList: ids,
 				priceId: state?.id,
-				type: PRICE_TYPE_ENUM.BASIC
+				type
 			}
 			setTableData({ loading: true })
 			getRelationList(params)
