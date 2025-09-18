@@ -38,7 +38,7 @@ const PriceListImport: FC<IProps> = ({
 	const { user } = store.getState().counter
 	const [produceLineOptions, setProductLineOptions] = useState<{ label: string; value: number }[]>([])
 	const [productLineValueDisabled, setProductLineValueDisabled] = useState(false)
-	const [butDisabled, setButDisabled] = useState(false)
+	const [butDisabled, setButDisabled] = useState(true)
 	let wholeData = useRef<Omit<IWholeData, 'current'>>({
 		productLineValue: 0,
 		file: [],
@@ -119,7 +119,6 @@ const PriceListImport: FC<IProps> = ({
 		if (open && formRef.current && productLineValue) {
 			formRef.current?.setValues({ productLineValue })
 			setProductLineValueDisabled(true)
-			setButDisabled(productLineValue ? false : true)
 		} else {
 			setButDisabled(true)
 		}
@@ -248,9 +247,11 @@ const PriceListImport: FC<IProps> = ({
 							initialValues={{ productLineValue: productLineValue }}
 							widgets={{ UploadPrice }}
 							watch={{
-								productLineValue: (val) => {
-									setButDisabled(val ? false : true)
-								}
+								'#': (val) => {
+									if (val.file && val.productLineValue) {
+										setButDisabled(false)
+									}
+								},
 							}}
 							ref={formRef}
 						/>

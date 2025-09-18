@@ -156,12 +156,12 @@ const Index: React.FC<Props> = props => {
 				//  商品型号和商品编码只能输入5-100,不进行筛选时字段不传
 				commodityCodeAllLike: commodityCodeAllLike ? commodityCodeAllLike : void 0,
 				commodityModelAllLike: commodityModelAllLike ? commodityModelAllLike : void 0,
-				beginTimeFrom: startTime ? getParamsTime(startTime?.[0]) : null,
-				beginTimeTo: startTime ? getParamsTime(startTime?.[1], true) : null,
-				endTimeFrom: endTime ? getParamsTime(endTime?.[0]) : null,
-				endTimeTo: endTime ? getParamsTime(endTime?.[1], true) : null,
-				updatedTimeFrom: updateTime ? getParamsTime(updateTime?.[0]) : null,
-				updatedTimeTo: updateTime ? getParamsTime(updateTime?.[1], true) : null,
+				beginTimeFrom: getParamsTime(startTime?.[0]),
+				beginTimeTo: getParamsTime(startTime?.[1], true),
+				endTimeFrom: getParamsTime(endTime?.[0]),
+				endTimeTo: getParamsTime(endTime?.[1], true),
+				updatedTimeFrom: getParamsTime(updateTime?.[0]),
+				updatedTimeTo: getParamsTime(updateTime?.[1], true),
 			}
 			delete handleParams.startTime
 			delete handleParams.endTime
