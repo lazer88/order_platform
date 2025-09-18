@@ -26,6 +26,7 @@ import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
 import CommodityFailModal from '../components/commodity-fail-modal'
+import { getParamsTime } from '../../price-apply/config'
 interface Props {
 	dict: Record<string, any>
 }
@@ -139,7 +140,7 @@ const Index: React.FC<Props> = props => {
 	// 检查商品
 	const checkCommodity = (props: { list: { commodityId: number, productionCodeId: number }[], type: string, id: number }) => {
 		const { list, type, id } = props
-		setModalData({ visible: false })
+		setModalData({ visible: false, failData: { type: '', name: '', failMsg: '', data: <></>, context: '' } })
 		const setSubmitPrice = () => submitPrice({ priceId: id, type: PRICE_TYPE_ENUM.REDATE })
 			.then((res: any) => {
 				if (res.data.result) {
@@ -167,6 +168,7 @@ const Index: React.FC<Props> = props => {
 			if (res.data.result) {
 				checkCommodity({ list, type: 'shelf', id })
 			} else {
+				const data = getFailData(res.data)
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
@@ -174,7 +176,7 @@ const Index: React.FC<Props> = props => {
 						type: '提交确认',
 						name: '提交价格表',
 						failMsg: res.data.failMsg,
-						data: getFailData(res.data),
+						data: data,
 						context: JSON.stringify(props)
 					},
 					onNext: (props: { failData: { context: string } }) => {
@@ -188,6 +190,7 @@ const Index: React.FC<Props> = props => {
 			if (res.data.result) {
 				setSubmitPrice()
 			} else {
+				const data = getFailData(res.data)
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
@@ -195,7 +198,7 @@ const Index: React.FC<Props> = props => {
 						type: '提交确认',
 						name: '提交价格表',
 						failMsg: res.data.failMsg,
-						data: getFailData(res.data),
+						data: data,
 						context: JSON.stringify(props)
 					},
 					onNext: (props: { failData: { context: string } }) => {
@@ -237,12 +240,12 @@ const Index: React.FC<Props> = props => {
 			const { startTime, endTime, updateTime, customerScopeList } = params ?? {}
 			const handleParams = {
 				...params,
-				beginTimeFrom: startTime?.[0],
-				beginTimeTo: startTime?.[1],
-				endTimeFrom: endTime?.[0],
-				endTimeTo: endTime?.[1],
-				updatedTimeFrom: updateTime?.[0],
-				updatedTimeTo: updateTime?.[1],
+				beginTimeFrom: startTime ? getParamsTime(startTime?.[0]) : null,
+				beginTimeTo: startTime ? getParamsTime(startTime?.[1], true) : null,
+				endTimeFrom: endTime ? getParamsTime(endTime?.[0]) : null,
+				endTimeTo: endTime ? getParamsTime(endTime?.[1], true) : null,
+				updatedTimeFrom: updateTime ? getParamsTime(updateTime?.[0]) : null,
+				updatedTimeTo: updateTime ? getParamsTime(updateTime?.[1], true) : null,
 				customerScopeConfig: customerScopeList?.[0],
 				customerNameAllLike: customerScopeList?.[1],
 			}
@@ -370,13 +373,16 @@ const Index: React.FC<Props> = props => {
 					}}
 				/>
 			</div>
-			<OperateModal
-				{...modalData}
-				onClose={() => setModalData({ visible: false, operateType: '' })}
-				updateData={() => updateData()}
-				updateModal={updateModal}
-				priceType={4}
-			/>
+			{
+				modalData.visible &&
+				<OperateModal
+					{...modalData}
+					onClose={() => setModalData({ visible: false, operateType: '' })}
+					updateData={() => updateData()}
+					updateModal={updateModal}
+					priceType={4}
+				/>
+			}
 			<AdjustPrice
 				openDrawer={openAdjustPrice.open}
 				onClose={() => setOpenAdjustPrice({ open: false })}

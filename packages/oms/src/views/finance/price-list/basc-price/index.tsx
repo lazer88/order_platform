@@ -20,6 +20,7 @@ import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
 import AdjustCoefficient from './components/adjust-coefficient'
 import AdjustCustomer from './components/adjust-customer'
+import { getParamsTime } from '../../price-apply/config'
 
 interface Props {
 	dict: Record<string, any>
@@ -155,12 +156,12 @@ const Index: React.FC<Props> = props => {
 				//  商品型号和商品编码只能输入5-100,不进行筛选时字段不传
 				commodityCodeAllLike: commodityCodeAllLike ? commodityCodeAllLike : void 0,
 				commodityModelAllLike: commodityModelAllLike ? commodityModelAllLike : void 0,
-				beginTimeFrom: startTime?.[0],
-				beginTimeTo: startTime?.[1],
-				endTimeFrom: endTime?.[0],
-				endTimeTo: endTime?.[1],
-				updatedTimeFrom: updateTime?.[0],
-				updatedTimeTo: updateTime?.[1]
+				beginTimeFrom: startTime ? getParamsTime(startTime?.[0]) : null,
+				beginTimeTo: startTime ? getParamsTime(startTime?.[1], true) : null,
+				endTimeFrom: endTime ? getParamsTime(endTime?.[0]) : null,
+				endTimeTo: endTime ? getParamsTime(endTime?.[1], true) : null,
+				updatedTimeFrom: updateTime ? getParamsTime(updateTime?.[0]) : null,
+				updatedTimeTo: updateTime ? getParamsTime(updateTime?.[1], true) : null,
 			}
 			delete handleParams.startTime
 			delete handleParams.endTime
