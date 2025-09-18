@@ -141,6 +141,7 @@ const ChoosePrice: FC<IProps> = ({
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
+                            priceRebateId: void 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 						}
 					} else {
