@@ -976,6 +976,12 @@ const timeObject = [
 	'applicationTime'
 ]
 
-const getParamsTime = (val: string, type?: boolean) => dayjs(val).format('YYYY-MM-DD') + ` ${type ? '23:59:59' : '00:00:00'}`
+const getParamsTime: (val: string, type?: boolean) => string | null = (val, type) => {
+	if (!val) {
+		return null
+	}
+	const time = dayjs(val).format('YYYY-MM-DD') + ` ${type ? '23:59:59' : '00:00:00'}`
+	return time
+}
 
 export { applyTabs, properties, columns, pricePage, getParamsTime, bntList, operatePermiss, tableScrollX, timeObject }
