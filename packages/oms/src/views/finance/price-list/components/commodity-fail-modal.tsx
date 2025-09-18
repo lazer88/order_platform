@@ -18,6 +18,11 @@ const CommodityFailModal = (props: Props) => {
 
 	const columns = [
 		{
+			titie: '序号',
+			dataIndex: 'index',
+			render: (text: string, record: any, index: number) => <>{index + 1}</>
+		},
+		{
 			title: '商品类目',
 			dataIndex: 'categoryPathName',
 			render: (text: string) => <>{showStringByLength(text, 12)}</>
@@ -39,30 +44,44 @@ const CommodityFailModal = (props: Props) => {
 		},
 		...(failList.some((i: { failReason: string }) => i.failReason)
 			? [
-					{
-						title: '失败原因',
-						dataIndex: 'failReason',
-						render: (text: string) => <>{showStringByLength(text, 12)}</>
-					}
-			  ]
+				{
+					title: '失败原因',
+					dataIndex: 'failReason',
+					render: (text: string) => <>{showStringByLength(text, 12)}</>
+				}
+			]
 			: []),
 		...(failList.some((i: { alreadyExistPriceName: string }) => i.alreadyExistPriceName)
 			? [
-					{
-						title: '已存在价格表',
-						dataIndex: 'alreadyExistPriceName',
-						render: (text: string) => <>{showStringByLength(text, 12)}</>
-					}
-			  ]
+				{
+					title: '已存在价格表',
+					dataIndex: 'alreadyExistPriceName',
+					render: (text: string) => <>{showStringByLength(text, 12)}</>
+				}
+			]
 			: [])
 	]
 
 	const customerColumns = [
 		{
+			title: '序号',
+			dataIndex: 'index',
+			render: (text: string, record: any, index: number) => <>{index + 1}</>
+		},
+		{
 			title: '客户名称',
 			dataIndex: 'channelOutletsName',
 			render: (text: string) => <>{showStringByLength(text, 12)}</>
-		}
+		},
+		...(failList.some((i: { failReason: string }) => i.failReason)
+			? [
+				{
+					title: '失败原因',
+					dataIndex: 'failReason',
+					render: (text: string) => <>{showStringByLength(text, 12)}</>
+				}
+			]
+			: []),
 	]
 
 	const columnsConfig: Record<string, any> = {

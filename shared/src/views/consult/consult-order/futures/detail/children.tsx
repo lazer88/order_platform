@@ -375,11 +375,11 @@ export default function index(props: Partial<PContextProps>) {
             referenceModelCommodityId: referenceModel?.commodityId,
             referenceModelMaterialCode: referenceModel?.productionCode
               ? referenceModel?.commodityCode +
-                "/" +
-                referenceModel?.productionCode
+              "/" +
+              referenceModel?.productionCode
               : referenceModel?.commodityCode
-              ? referenceModel?.commodityCode
-              : referenceModelMaterialCode, //顶码或子码
+                ? referenceModel?.commodityCode
+                : referenceModelMaterialCode, //顶码或子码
             selectionReportFile: JSON.stringify(
               file?.map((v: { name: any; src: any }) => ({
                 fileName: v.name,
@@ -611,13 +611,11 @@ export default function index(props: Partial<PContextProps>) {
             commodityId: deliveryReply?.referenceModelCommodityId,
             commodityCode: referenceModelMaterialCode?.[0],
             productionCode: referenceModelMaterialCode?.[1],
-            label: `${
-              deliveryReply?.series ? deliveryReply?.series + "/" : ""
-            }${
-              deliveryReply?.referenceModel
+            label: `${deliveryReply?.series ? deliveryReply?.series + "/" : ""
+              }${deliveryReply?.referenceModel
                 ? deliveryReply?.referenceModel + "/"
                 : ""
-            }${deliveryReply?.referenceModelMaterialCode}`,
+              }${deliveryReply?.referenceModelMaterialCode}`,
           };
           let applicationModel = {
             label: deliveryReply?.applicationModel,
@@ -644,11 +642,11 @@ export default function index(props: Partial<PContextProps>) {
             series: deliveryReply?.series,
             selectionReportFile: deliveryReply?.selectionReportFile
               ? JSON.parse(deliveryReply?.selectionReportFile)?.map(
-                  (v: { fileName: any; fileUrl: any }) => ({
-                    name: v.fileName,
-                    src: v.fileUrl,
-                  })
-                )
+                (v: { fileName: any; fileUrl: any }) => ({
+                  name: v.fileName,
+                  src: v.fileUrl,
+                })
+              )
               : null,
             description: deliveryReply?.description,
             satisfyReceiveCondition:
@@ -744,10 +742,7 @@ export default function index(props: Partial<PContextProps>) {
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
           columns={[
-            ...productModelColumns(
-              checkEditPermission,
-              REPLY_TYPE.DELIVERYREPLY
-            ),
+            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition),
             ...replyColumns(
               checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
               setDeliveryCycleEdit,
@@ -771,18 +766,9 @@ export default function index(props: Partial<PContextProps>) {
       <>
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
-          columns={productModelColumns(
-            checkEditPermission,
-            REPLY_TYPE.DELIVERYREPLY
-          )}
-          labelStyle={{ width: "140px" }}
-          datas={{
-            ...consultDetail?.deliveryReply,
-            satisfyReceiveCondition:
-              consultDetail?.technicalReply?.satisfyReceiveCondition,
-            dissatisfyConditionDescription:
-              consultDetail?.technicalReply?.dissatisfyConditionDescription,
-          }}
+          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition)}
+          labelStyle={{ width: '140px' }}
+          datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
         <div style={{ marginBottom: "45px" }}></div>
         <TitleBar label="答复内容"></TitleBar>
@@ -829,8 +815,8 @@ export default function index(props: Partial<PContextProps>) {
             <i>
               {consultDetail?.applicationTime
                 ? dayjs(consultDetail?.applicationTime).format(
-                    "YYYY-MM-DD HH:mm:ss"
-                  )
+                  "YYYY-MM-DD HH:mm:ss"
+                )
                 : ""}
             </i>
           </div>
@@ -923,7 +909,7 @@ export default function index(props: Partial<PContextProps>) {
       <div className={modules.card}>
         {/* 接单和查看都只能看信息，其中查看 */}
         {state?.showType == "receive" ||
-        (state?.showType == "see" && !state?.processInstanceId) ? (
+          (state?.showType == "see" && !state?.processInstanceId) ? (
           productModelDom()
         ) : (
           <div>
@@ -932,9 +918,9 @@ export default function index(props: Partial<PContextProps>) {
               <div>
                 {/* 如果是审批，且当前字段需要编辑，就用formRender组件 */}
                 {state?.showType == "approval" &&
-                Object.values(
-                  checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
-                ).findIndex((v) => v.edit && v?.name != "deliveryCycle") >
+                  Object.values(
+                    checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
+                  ).findIndex((v) => v.edit && v?.name != "deliveryCycle") >
                   -1 ? (
                   <>
                     <TitleBar label="产品选型信息"></TitleBar>
@@ -976,9 +962,9 @@ export default function index(props: Partial<PContextProps>) {
             ) : (
               <div>
                 {state?.showType == "approval" &&
-                Object.values(
-                  checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
-                ).findIndex((v) => v.edit && v?.name != "deliveryCycle") >
+                  Object.values(
+                    checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
+                  ).findIndex((v) => v.edit && v?.name != "deliveryCycle") >
                   -1 ? (
                   <>
                     <TitleBar label="产品选型信息"></TitleBar>
@@ -1021,10 +1007,10 @@ export default function index(props: Partial<PContextProps>) {
               </div>
             )}
             {state?.showType == "approval" &&
-            Object.values(checkEditPermission.technicalReply).findIndex(
-              (v) => v.edit
-            ) > -1 &&
-            satisfyReceiveCondition ? (
+              Object.values(checkEditPermission.technicalReply).findIndex(
+                (v) => v.edit
+              ) > -1 &&
+              satisfyReceiveCondition ? (
               <>
                 <TitleBar label="货期信息-技术信息"></TitleBar>
                 <FormRender
@@ -1063,9 +1049,9 @@ export default function index(props: Partial<PContextProps>) {
             )}
             {consultDetail?.consultType == 4 ? (
               state?.showType == "approval" &&
-              Object.values(checkEditPermission.pricingReplies).findIndex(
-                (v) => v.edit
-              ) > -1 ? (
+                Object.values(checkEditPermission.pricingReplies).findIndex(
+                  (v) => v.edit
+                ) > -1 ? (
                 <>
                   <TitleBar label="货期信息-核价物料信息"></TitleBar>
                   <FormRender
@@ -1109,9 +1095,9 @@ export default function index(props: Partial<PContextProps>) {
             )}
 
             {state?.showType == "approval" &&
-            Object.values(checkEditPermission.procurementReply).findIndex(
-              (v) => v.edit
-            ) > -1 ? (
+              Object.values(checkEditPermission.procurementReply).findIndex(
+                (v) => v.edit
+              ) > -1 ? (
               <>
                 <TitleBar label="货期信息-采购信息"></TitleBar>
                 <FormRender
@@ -1129,25 +1115,25 @@ export default function index(props: Partial<PContextProps>) {
                 {!areAllPropertiesEmpty(
                   consultDetail?.[REPLY_TYPE.PROCUREMENTREPLY]
                 ) && (
-                  <>
-                    <TitleBar label="货期信息-采购信息"></TitleBar>
-                    <FormDetail
-                      labelStyle={{ width: "140px" }}
-                      columns={procureColumns(
-                        checkEditPermission[REPLY_TYPE.PROCUREMENTREPLY],
-                        consultDetail
-                      )}
-                      datas={consultDetail?.[REPLY_TYPE.PROCUREMENTREPLY]}
-                    ></FormDetail>
-                    <div style={{ marginBottom: "45px" }}></div>
-                  </>
-                )}
+                    <>
+                      <TitleBar label="货期信息-采购信息"></TitleBar>
+                      <FormDetail
+                        labelStyle={{ width: "140px" }}
+                        columns={procureColumns(
+                          checkEditPermission[REPLY_TYPE.PROCUREMENTREPLY],
+                          consultDetail
+                        )}
+                        datas={consultDetail?.[REPLY_TYPE.PROCUREMENTREPLY]}
+                      ></FormDetail>
+                      <div style={{ marginBottom: "45px" }}></div>
+                    </>
+                  )}
               </>
             )}
             {state?.showType == "approval" &&
-            Object.values(checkEditPermission.productionReply).findIndex(
-              (v) => v.edit
-            ) > -1 ? (
+              Object.values(checkEditPermission.productionReply).findIndex(
+                (v) => v.edit
+              ) > -1 ? (
               <>
                 <TitleBar label="货期信息-生产信息"></TitleBar>
                 <FormRender
@@ -1166,19 +1152,19 @@ export default function index(props: Partial<PContextProps>) {
                 {!areAllPropertiesEmpty(
                   consultDetail?.[REPLY_TYPE.PRODUCTIONREPLY]
                 ) && (
-                  <>
-                    <TitleBar label="货期信息-生产信息"></TitleBar>
-                    <FormDetail
-                      columns={productColumns(
-                        checkEditPermission[REPLY_TYPE.PRODUCTIONREPLY],
-                        consultDetail
-                      )}
-                      labelStyle={{ width: "140px" }}
-                      datas={consultDetail?.[REPLY_TYPE.PRODUCTIONREPLY]}
-                    ></FormDetail>
-                    <div style={{ marginBottom: "45px" }}></div>
-                  </>
-                )}
+                    <>
+                      <TitleBar label="货期信息-生产信息"></TitleBar>
+                      <FormDetail
+                        columns={productColumns(
+                          checkEditPermission[REPLY_TYPE.PRODUCTIONREPLY],
+                          consultDetail
+                        )}
+                        labelStyle={{ width: "140px" }}
+                        datas={consultDetail?.[REPLY_TYPE.PRODUCTIONREPLY]}
+                      ></FormDetail>
+                      <div style={{ marginBottom: "45px" }}></div>
+                    </>
+                  )}
               </>
             )}
           </div>
