@@ -165,7 +165,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		},
 		{
 			title: '价格类型',
-			dataIndex: 'specifiedPriceType',
+			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => (
 				<>
 					{record.noNeedToPayed && !(data?.orderType == 4) ? (
@@ -179,11 +179,11 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 								</span>
 							) : (
 								<>
-									{record?.specifiedPriceType == 1 ? (
-										<span>{dict?.commodity_price_type[record?.specifiedPriceType]}</span>
+									{record?.commodityPriceType == 1 ? (
+										<span>{dict?.commodity_price_type[record?.commodityPriceType]}</span>
 									) : (
 										<span>
-											{dict?.commodity_price_type[record?.specifiedPriceType]}(
+											{dict?.commodity_price_type[record?.commodityPriceType]}(
 											{showStringByLength(record?.specifiedPriceName, 6)})
 										</span>
 									)}

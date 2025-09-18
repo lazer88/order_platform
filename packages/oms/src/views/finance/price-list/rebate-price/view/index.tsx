@@ -6,18 +6,20 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
-import CommodityPrice from './components/commodity-price'
 import CustomerScope from './components/customer-scope'
-import { getPriceDetails } from '@/api/finance/price-list'
+import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
 import Template from '@/components/template'
 import UseSituation from './components/use-situation'
 import AdjustRecord from './components/adjust-record/adjust-record'
+import { useMount } from '@shared/deps/ahooks'
+import CommodityPrice from '../../basc-price/view/components/commodity-price/commodity-price'
 
 const Index = () => {
 	const navigate = useNavigate()
 	const { state } = useLocation()
 	const [data, setData] = useState<any>({})
 	const [activePane, setActivePane] = useState('1')
+	const [cateOptions, setCateOptions] = useState([])
 
 	const basicInfoConfig: { label: string; value: string; render: (val?: any) => void }[] = [
 		{ label: '负责人', value: 'responsiblePersonName', render: (val: string) => <>{showStringByLength(val, 5)}</> },
@@ -42,13 +44,26 @@ const Index = () => {
 			render: (val: string) => <OverLine overLine={1}>{val || '/'}</OverLine>
 		}
 	]
-
+	useMount(() => {
+		getCateData()
+	})
+	const getCateData = async () => {
+		const res = await getAuthorizationCategoryTree()
+		setCateOptions(res.data)
+	}
 	//  tabs页
 	const tabsItems = [
 		{
 			key: '1',
 			label: '商品价格',
-			children: <CommodityPrice numConfig={data.numConfig} dict={dict} />
+			children: (
+				<CommodityPrice
+					numConfig={data.numConfig}
+					cateOptions={cateOptions}
+					businessClassification={data.businessClassification}
+					type={PRICE_TYPE_ENUM.REDATE}
+				/>
+			)
 		},
 		{
 			key: '2',
@@ -94,16 +109,16 @@ const Index = () => {
 	return (
 		<>
 			<div className={modules.title}>
-				<span className={modules['title-name']}>{showStringByLength(`${dict.commodity_price_type[PRICE_TYPE_ENUM.REDATE]}格表：${data.name}`, 30)}</span>
+				<span className={modules['title-name']}>
+					{showStringByLength(`${dict.commodity_price_type[PRICE_TYPE_ENUM.REDATE]}格表：${data.name}`, 30)}
+				</span>
 				<span
 					className={modules['title-status']}
 					style={{ backgroundColor: STATUS_COLOR[data.status] || '#503FA6' }}
 				>
 					{dict.commodity_price_status[data.status]}
 				</span>
-				<Template
-					open={data.approvalFlag && getBtnJurisdiction(`/finance/price-list/rebate-price/approve`)}
-				>
+				<Template open={data.approvalFlag && getBtnJurisdiction(`/finance/price-list/rebate-price/approve`)}>
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>

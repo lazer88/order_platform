@@ -64,7 +64,8 @@ export const handleOrderData = async (
 			item.canPay = v.linkInfo?.isNeedPayForOrder
 			item.isDeliveryOnOrder = v.linkInfo?.isDeliveryOnOrder
 			item.externalResidualPressureMin = item.externalResidualPressureMin ? item.externalResidualPressureMin : 0
-			item.orderQty = item.canOrderNum // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
+			item.orderQty = item.canOrderNum  // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
+			item.availableQuantity = item.availableRebateNum // availableRebateNum返利价可用数量
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
