@@ -284,22 +284,6 @@ const Index = () => {
 		id: 0
 	})
 
-	const [failModalData, setFailModalData] = useSetState<{
-		visible: boolean
-		title: string
-		tipTitle: string
-		tipContext: string
-		warnMsg: string
-		failList: any
-	}>({
-		visible: false,
-		title: '',
-		tipTitle: '',
-		warnMsg: '',
-		tipContext: '',
-		failList: []
-	})
-
 	const addSchema: Schema = {
 		type: 'object',
 		column: 4,
@@ -534,19 +518,20 @@ const Index = () => {
 	// 检查商品
 	const checkCommodity = (props: any) => {
 		const { list, type } = props
-		setModalData({ visible: false })
+		setModalData({ visible: false, failData: { type: '', name: '', failMsg: '', data: <></>, context: '' } })
 		type === 'standard' && checkStandardPriceReady(list).then(res => {
 			if (res.data.result) {
 				checkCommodity({ list, type: 'shelf' })
 			} else {
+				const data = getFailData(res.data)
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
 						type: state?.id ? '编辑保存确认' : '新增确认',
-						name: '新增价格表',
+						name: state?.id ? '编辑价格表' : '新增价格表',
 						failMsg: res.data.failMsg,
-						data: getFailData(res.data),
+						data: data,
 						context: props
 					}
 				})
@@ -556,14 +541,15 @@ const Index = () => {
 			if (res.data.result) {
 				add()
 			} else {
+				const data = getFailData(res.data)
 				setModalData({
 					visible: true,
 					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
 					failData: {
 						type: state?.id ? '编辑保存确认' : '新增确认',
-						name: '新增价格表',
+						name: state?.id ? '编辑价格表' : '新增价格表',
 						failMsg: res.data.failMsg,
-						data: getFailData(res.data),
+						data: data,
 						context: props
 					}
 				})
@@ -689,7 +675,7 @@ const Index = () => {
 										operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 										failData: {
 											type: '操作',
-											name: '新增价格表',
+											name: state?.id ? '编辑价格表' : '新增价格表',
 											failMsg: res.data.failMsg,
 											data: getFailData(res.data),
 											context: ''
@@ -710,6 +696,7 @@ const Index = () => {
 			}).catch(err => {
 				const title = err?.errorFields?.[0].errors?.[0] ?? ''
 				title && message.error(title)
+				setLoading(false)
 			})
 		},
 		{
@@ -1158,23 +1145,26 @@ const Index = () => {
 					})
 				}}
 			></SelectedCommodityModal>
-			<OperateModal
-				{...modalData}
-				onClose={() => {
-					setModalData({ visible: false, operateType: '' })
-					setLoading(false)
-				}}
-				batchDel={batchDel}
-				onNext={(props: any) => {
-					const context = props?.failData?.context ?? {}
-					if (context?.type === 'standard') {
-						checkCommodity({ list: context?.list, type: 'shelf' })
-					}
-					if (context?.type === 'shelf') {
-						add()
-					}
-				}}
-			/>
+			{
+				modalData.visible &&
+				<OperateModal
+					{...modalData}
+					onClose={() => {
+						setModalData({ visible: false, operateType: '' })
+						setLoading(false)
+					}}
+					batchDel={batchDel}
+					onNext={(props: any) => {
+						const context = props?.failData?.context ?? {}
+						if (context?.type === 'standard') {
+							checkCommodity({ list: context?.list, type: 'shelf' })
+						}
+						if (context?.type === 'shelf') {
+							add()
+						}
+					}}
+				/>
+			}
 		</>
 	)
 }

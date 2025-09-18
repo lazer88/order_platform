@@ -244,11 +244,12 @@ const Index: React.FC = () => {
 			index = -1,
 			elementStatus,
 			isPriceVisible = false,
-			price = 0,
+			price,
 			priceType = 1,
-			priceId = 0,
+			priceId,
 			priceList = [],
 			productionCodeId,
+			commodityRowKey = '',
 			specificationList
 		} = props
 
@@ -260,7 +261,7 @@ const Index: React.FC = () => {
 
 		const currentPrice = useMemo(() => {
 			if (isPriceVisible) {
-				if (price !== null) {
+				if (price) {
 					const priceParseNumbers = Number(price)
 					return `¥ ${toPrice(isNaN(priceParseNumbers) ? 0 : priceParseNumbers)}`
 				} else {
@@ -340,7 +341,7 @@ const Index: React.FC = () => {
 					</Typography.Text>
 				</div>
 				<Template
-					open={price !== null && isPriceVisible}
+					open={isPriceVisible}
 					fillers={<div className={cx(style.commodity_price_text, style.commodity_price_not)}>暂无价格</div>}
 				>
 					<Template
@@ -351,15 +352,19 @@ const Index: React.FC = () => {
 							</div>
 						}
 					>
-						<Select
-							className={style.commodity_price_select}
-							value={priceId}
-							placeholder="请选择"
-							size="small"
-							options={priceOptions}
-							popupMatchSelectWidth={false}
-							onChange={onPriceChange}
-						/>
+						<Form.Item
+							name={[TABS_NAME ?? '', commodityRowKey, 'priceId']}
+							rules={[{ required: true, message: '请选择价格' }]}
+						>
+							<Select
+								className={style.commodity_price_select}
+								placeholder="请选择"
+								size="small"
+								options={priceOptions}
+								popupMatchSelectWidth={false}
+								onChange={onPriceChange}
+							/>
+						</Form.Item>
 					</Template>
 				</Template>
 			</div>

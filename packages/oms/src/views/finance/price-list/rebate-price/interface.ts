@@ -66,6 +66,8 @@ export interface IBasicAdjustTableItem {
     categoryId: number
     rebateNum?: number
     rebateUnitPrice?: number
+    infoId?: number
+    standardPrice?: number
 }
 
 // 商品调整类型

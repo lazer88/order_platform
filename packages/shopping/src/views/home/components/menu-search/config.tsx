@@ -148,7 +148,7 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 			key: '8',
 			children: <Quick />
 		},
-		{
+		...getBtnJurisdiction('/home/rebate') ? [{
 			label: '返利专区',
 			key: '9',
 			children: (
@@ -164,7 +164,7 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 					ref={formRef}
 				/>
 			)
-		}
+		}]:[]
 	]
 }
 

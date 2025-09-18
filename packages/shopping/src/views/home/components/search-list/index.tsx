@@ -114,7 +114,7 @@ const SearchList = ({ params, type = 1 }: { params: object | null;type?: number 
 						</div>
 						<div className="flex" style={{ width: 1320, flexWrap: 'wrap', gap: 16 }}>
 							{cardType ? (
-								list.data.map(i => <Card key={i.commodityId} item={i as any} />)
+                                    list.data.map(i => <Card key={i.commodityId} item={i as any} type={type == 3 ? 4:1 } />)
 							) : (
 								<div style={{ marginTop: '16px' }}>
 									<ListTable

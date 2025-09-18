@@ -176,6 +176,7 @@ const ChooseCommodity = (props: Props) => {
 					value: 'id',
 					children: 'children'
 				},
+				showSearch: true,
 				options: cateOptions,
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
