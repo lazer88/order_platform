@@ -85,7 +85,12 @@ export default function Index(props: props) {
 								commoditySpecifications: specification?.propertyList
 									? JSON.stringify(specification?.propertyList)
 									: '', //商品规格（JSON数组格式：[{"name":"","value":""}]）
-								...(priceInfo?.type === 3 ? { specifiedPriceId: priceInfo?.id } : {}) //指定价时候传指定价id
+								...(priceInfo?.type !== undefined && [3, 4].includes(priceInfo?.type)
+									? { specifiedPriceId: priceInfo?.id }
+									: {}), //指定价、返利价传价格表id
+								...(priceInfo?.type !== undefined && [4].includes(priceInfo?.type)
+									? { priceRelationId: priceInfo?.priceRelationId }
+									: {}) // 返利价明细id
 							}
 						]
 
@@ -128,7 +133,7 @@ export default function Index(props: props) {
 			num: number,
 			commodityCustomType: 1, //非定制加购，即普通加购
 			commodityPriceType: priceInfo?.type,
-			...(priceInfo?.type === 3 ? { commodityPriceId: priceInfo?.id } : {}), //指定价时候传指定价id
+			...(priceInfo?.type !== undefined  && [3, 4].includes(priceInfo?.type) ? { commodityPriceId: priceInfo?.id } : {}), //指定价、返利价传价格表id
 			...(specification?.id ? { productionCodeId: specification.id } : {})
 		}
 		addCartBesidesCart(obj)

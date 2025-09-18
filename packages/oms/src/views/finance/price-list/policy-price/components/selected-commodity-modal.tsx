@@ -178,6 +178,41 @@ export default (props: props) => {
 		setExpandedRowKeys([])
 		formRef.current?.resetFields()
 	}
+
+	const getProcessData = () => {
+		let processData: CommodityItem[] = []
+		Object.entries(allList).map(val => {
+			if (selectedRowKey.includes(val[0] ? Number(val[0]) : 0)) {
+				const ids = (val[1]?.specificationList || [])
+					.map(j => j.productionCodeId)
+					.filter(k => selectedRowKeyChild.includes(k))
+				if (ids?.length > 0) {
+					const productData: CommodityItem[] = ids.map(l => {
+						return {
+							...val[1],
+							productionCodeId: l,
+							productionCode: val[1].specificationList.find(m => m.productionCodeId === l)
+								?.productionCode,
+							standardPrice:
+								val[1].applicationDimension === 2
+									? val[1].standardPrice
+									: val[1].specificationList.find(m => m.productionCodeId === l)
+										?.standardPrice,
+							key: `${val[1].specificationList.find(m => m.productionCodeId === l)
+								?.commodityId
+								}+${l}` //  因为生产用编码可能没有，所以商品id+生产用id作唯一值
+						}
+					})
+					processData = processData.concat(productData)
+				} else {
+					const obj = { ...val[1], key: val[1].id.toString() }
+					processData = processData.concat([obj])
+				}
+			}
+		})
+		return processData
+	}
+
 	const Footer = () => (
 		<div
 			style={{
@@ -195,45 +230,13 @@ export default (props: props) => {
 					type="primary"
 					disabled={selectedRowKey.length ? false : true}
 					onClick={() => {
-						let processData: CommodityItem[] = []
-						Object.entries(allList).map(val => {
-							if (selectedRowKey.includes(val[0] ? Number(val[0]) : 0)) {
-								const ids = (val[1]?.specificationList || [])
-									.map(j => j.productionCodeId)
-									.filter(k => selectedRowKeyChild.includes(k))
-								if (ids?.length > 0) {
-									const productData: CommodityItem[] = ids.map(l => {
-										return {
-											...val[1],
-											productionCodeId: l,
-											productionCode: val[1].specificationList.find(m => m.productionCodeId === l)
-												?.productionCode,
-											standardPrice:
-												val[1].applicationDimension === 2
-													? val[1].standardPrice
-													: val[1].specificationList.find(m => m.productionCodeId === l)
-															?.standardPrice,
-											key: `${
-												val[1].specificationList.find(m => m.productionCodeId === l)
-													?.commodityId
-											}+${l}` //  因为生产用编码可能没有，所以商品id+生产用id作唯一值
-										}
-									})
-									processData = processData.concat(productData)
-								} else {
-									const obj = { ...val[1], key: val[1].id.toString() }
-									processData = processData.concat([obj])
-								}
-							}
-						})
-						console.log(processData)
+						const processData = getProcessData()
 						if (
 							!commodityTable.data.length ||
 							(commodityTable.data.length &&
 								formRef.current?.getValueByPath('productLineValue') == productType)
 						) {
 							setProductType(formRef.current?.getValueByPath('productLineValue'))
-							console.log('***** ~ allList:', processData)
 							setCommodityTable({
 								data: commodityTable.data.concat(processData),
 								total: commodityTable.data.concat(processData)?.length
@@ -455,7 +458,7 @@ export default (props: props) => {
 					showCheckedStrategy: 'SHOW_CHILD',
 					maxTagCount: 'responsive',
 					displayRender: (label: string[]) => label.join('/'),
-					
+
 				}
 			},
 			model: {
@@ -536,17 +539,9 @@ export default (props: props) => {
 			.finally(() => setTableData({ loading: false }))
 	}
 	const onConfirm = () => {
-		const list: any = []
-		Object.entries(allList).map(i => {
-			if (selectedRowKey.includes(i[0] ? Number(i[0]) : 0)) {
-				list.push(i[1])
-			}
-		})
-		if (commoditySelectTable.show) {
-			setCommoditySelectTable(list)
-		} else {
-			setCommodityTable({ data: list, total: list.length })
-		}
+		const list = getProcessData()
+		setCommoditySelectTable({ data: list })
+		setCommodityTable({ data: list, total: list.length })
 		setModalData({ visible: false, operateType: '' })
 		setProductType(formRef.current?.getValueByPath('productLineValue'))
 		setCommodityRowKey([])
@@ -585,8 +580,8 @@ export default (props: props) => {
 						productLineValue: productType
 							? productType.toString()
 							: list?.length == 1
-							? list[0]?.value?.toString()
-							: undefined
+								? list[0]?.value?.toString()
+								: undefined
 					})
 					if (list.length == 1) {
 						getPageCommoditiesForUniversal({ productLineValue: list[0]?.value.toString() }, 1, 10)

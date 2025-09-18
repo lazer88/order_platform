@@ -178,7 +178,7 @@ export default function index(props: IProps) {
                         {
                             baseData && (baseData?.replyContent || baseData?.file) && otherDrawer?.status === 90 &&
                             <>
-                                <TitleBar label={'商经部答复内容'} style={{ marginTop: 40 }}></TitleBar>
+                                <TitleBar label={'商经部最终答复销售公司'} style={{ marginTop: 40 }}></TitleBar>
                                 <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={answerColumns()} datas={baseData} />
                             </>
                         }

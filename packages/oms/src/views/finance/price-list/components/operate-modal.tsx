@@ -16,11 +16,12 @@ interface Props {
 	operateType: string
 	onClose: Function
 	updateData?: Function
-	failData?: { type: string; context: string }
+	failData?: { name?: string, failMsg?: string, type: string; data?: JSX.Element, context: string }
 	id: number | number[]
 	updateModal?: Function
 	num?: number
 	onConfirm?: (obj?: any) => void
+	onNext?: Function
 	description?: string | JSX.Element
 	priceType: PRICE_TYPE_ENUM // 基准价：1,政策价：2,指定价：3
 }
@@ -37,7 +38,8 @@ const OperateModal = (props: Props) => {
 		num,
 		onConfirm,
 		priceType,
-		description
+		description,
+		onNext
 	} = props
 	const [failModalData, setFailModalData] = useSetState<IFailModalData>({
 		visible: false,
@@ -118,7 +120,13 @@ const OperateModal = (props: Props) => {
 					{
 						btnText: '提交',
 						type: 'primary',
-						onClick: submitOperate
+						onClick: () => {
+							if (failData?.type === 'rebateSubmit') {
+								onNext?.()
+							} else{
+								submitOperate()
+							}
+						}
 					}
 				]
 			},
@@ -413,7 +421,42 @@ const OperateModal = (props: Props) => {
 						}
 					}
 				]
-			}
+			},
+			[ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT]: {
+				title: `${failData?.type}`,
+				width: 900,
+				description: (
+					<>
+						<div style={{ fontWeight: 'bold' }}>{`${failData?.name}`}</div>
+						<div>{failData?.failMsg}</div>
+					</>
+				),
+				warningMsg: `${failData?.type}失败，请检查！`,
+				footer: [
+					cancelBth,
+					{
+						btnText: '继续提交',
+						type: 'primary',
+						onClick: () => {
+							onNext?.(props)
+						}
+					}
+				],
+				errList: failData?.data ?? <></>
+			},
+			[ModalTypeEnum.OPERATE_FAIL_TABLE]: {
+				title: `${failData?.type}失败`,
+				width: 900,
+				description: (
+					<>
+						<div style={{ fontWeight: 'bold' }}>{`${failData?.name}`}</div>
+						<div>{failData?.failMsg}</div>
+					</>
+				),
+				warningMsg: `${failData?.type}失败，请检查！`,
+				footer: [confirmBth],
+				errList: failData?.data ?? <></>
+			},
 		}
 		setModalData({ ...modalOption[type] })
 	}

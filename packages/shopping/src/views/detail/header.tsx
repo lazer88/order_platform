@@ -31,6 +31,7 @@ export type PriceInfo = {
 	type: number
 	price: string
 	name: string
+	priceRelationId?: number
 }
 
 export default function Index() {

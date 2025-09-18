@@ -10,7 +10,8 @@ interface IProps {
 
 const CommodityQty: FC<IProps> = (props: IProps) => {
 	const { index, record, commodityInfo, getPayableAmount } = props
-	const { commodityQty, notShippedQtySum, priceApplicationPriceListId, availableQty } = record ?? {}
+	const { commodityQty, notShippedQtySum, priceApplicationPriceListId, availableQty, commodityPriceType, specifiedPriceId } =
+		record ?? {}
 	const { isOperate } = commodityInfo
 	return (
 		<Form.Item
@@ -31,14 +32,24 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 						required: true,
 						validator: async (rule, value) => {
 							let totalCommodityQty = 0
+							let totalCommodityRebateQty = 0 // 返利价数量
 							tableData?.forEach(
 								(i: {
 									commodityQty: string
 									availableQty: number
 									priceApplicationPriceListId?: number
+									commodityPriceType?: number
+									specifiedPriceId?: number
 								}) => {
 									if (priceApplicationPriceListId === i?.priceApplicationPriceListId) {
 										totalCommodityQty += Number(i.availableQty) ? Number(i.commodityQty) : 0 //  将关联了价格申请单的申请数量加起来，注意是同一个价格申请清单priceApplicationPriceListId
+									}
+									if (
+										availableQty &&
+										commodityPriceType === 4 &&
+										i.commodityPriceType === commodityPriceType && specifiedPriceId === i.specifiedPriceId
+									) {
+										totalCommodityRebateQty += Number(i.commodityQty) //  将关联了价格申请单的返利数量加起来，注意是同一个价格申请清单priceApplicationPriceListId
 									}
 								}
 							)
@@ -49,6 +60,9 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 								totalCommodityQty > availableQty
 							) {
 								throw new Error('不能超过价格申请单可用数量')
+							}
+							if (availableQty && commodityPriceType === 4 && totalCommodityRebateQty > availableQty) {
+								throw new Error('不能超过返利价格表可用数量')
 							}
 						}
 					}

@@ -1282,11 +1282,25 @@ const listHandle = (data: Partial<ListProps>[], canAssignOrgIds: string[]) => {
 	return result
 }
 
-const fixData = (arr: ListProps[]) => {
-	console.log('arr', arr)
-	arr
-	return arr
+const areAllPropertiesEmpty = (obj: any) => {
+	if (typeof obj !== 'object' || obj === null) {
+		return true;
+	}
+
+	return Object.values(obj).every(value => {
+		if (value === null || value === undefined || value === '') {
+			return true;
+		}
+		if (Array.isArray(value) && value.length === 0) {
+			return true;
+		}
+		if (typeof value === 'object' && Object.keys(value).length === 0) {
+			return true;
+		}
+		return false;
+	});
 }
+
 export {
 	getProjectColumns,
 	goodsColumns,
@@ -1304,6 +1318,6 @@ export {
 	productColumns,
 	pricingColumns,
 	listHandle,
-	fixData
+	areAllPropertiesEmpty
 }
 export type { ListProps }

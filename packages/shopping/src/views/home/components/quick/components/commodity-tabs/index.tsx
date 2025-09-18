@@ -1,6 +1,19 @@
 import React, { FC, useContext, useMemo, useState } from '@shared/deps/react'
 import { QuickContext } from '../..'
-import { Button, Divider, Form, Image, InputNumber, Modal, Popover, Select, Space, Table, Tabs, Typography } from '@shared/deps/antd'
+import {
+	Button,
+	Divider,
+	Form,
+	Image,
+	InputNumber,
+	Modal,
+	Popover,
+	Select,
+	Space,
+	Table,
+	Tabs,
+	Typography
+} from '@shared/deps/antd'
 import { PriceName, columns } from './config'
 import { IFCP, Price, TabsItemProps, TABS_KEY, Columns } from './interface'
 import { toPrice } from '@/utils/common'
@@ -13,8 +26,8 @@ import { dict } from '../commodity-import/config'
 import { NAME_KEY_ENUM } from '../../config'
 import { SELECTED_ROW_KEYS_TYPE } from '../../interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import _ from '@shared/deps/lodash'
 import { LinkPrecise } from '@/router'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const quickContext = useContext(QuickContext)
@@ -104,15 +117,25 @@ const Index: React.FC = () => {
 		}, [specificationList])
 
 		// 修改规格
-		const onChangeSpeci = useMemoizedFn((value: number) => {
+		const onSpeciChange = useMemoizedFn((value: number) => {
 			if (TABS_NAME) {
 				const quickContextClone = _.cloneDeep(quickContext)
 				let list = quickContextClone[`${TABS_NAME}_LIST`]
 				let selectedRowKeys = quickContextClone[`${TABS_NAME}_SELECTED_ROW_KEYS`]
 				const item = list?.[index]
 				if (item) {
-					const { price } = item.specificationList?.find(item => item.productionCodeId === value) ?? {}
-					item.price = price
+					const { price, priceList } =
+						item.specificationList?.find(item => item.productionCodeId === value) ?? {}
+					if (priceList?.length) {
+						// 默认选择第一个价格
+						const [first = {}] = priceList
+						const { price, type, priceRelationId } = first
+						item.price = price
+						item.priceType = type
+						item.priceId = priceRelationId
+					} else {
+						item.price = price
+					}
 					item.productionCodeId = value
 				}
 				// 规格重复合并
@@ -201,7 +224,13 @@ const Index: React.FC = () => {
 								]}
 								style={{ flex: 1, overflow: 'hidden' }}
 							>
-								<SpecRender options={specOptions} onChange={v => onChangeSpeci(v)} />
+								<Select
+									placeholder="请选择规格"
+									size="small"
+									options={specOptions}
+									onChange={onSpeciChange}
+									onClick={e => e.preventDefault()}
+								/>
 							</Form.Item>
 						</Template>
 					</div>
@@ -218,49 +247,71 @@ const Index: React.FC = () => {
 			price = 0,
 			priceType = 1,
 			priceId = 0,
-			priceList,
+			priceList = [],
 			productionCodeId,
 			specificationList
 		} = props
 
 		const TABS_NAME = useMemo(() => elementStatus && NAME_KEY_ENUM[elementStatus], [elementStatus])
 
-		const _price = Number(price)
-		const content = isPriceVisible
-			? price !== null
-				? `¥ ${toPrice(isNaN(_price) ? 0 : _price)}`
-				: '--'
-			: '¥ --.--'
+		const currentSpeciPriceList = useMemo(() => {
+			return specificationList?.find(speciItem => speciItem.productionCodeId === productionCodeId)?.priceList
+		}, [productionCodeId, specificationList])
+
+		const currentPrice = useMemo(() => {
+			if (isPriceVisible) {
+				if (price !== null) {
+					const priceParseNumbers = Number(price)
+					return `¥ ${toPrice(isNaN(priceParseNumbers) ? 0 : priceParseNumbers)}`
+				} else {
+					return '--'
+				}
+			}
+			return '¥ --.--'
+		}, [isPriceVisible])
 
 		const priceOptions = useMemo(() => {
 			const setSpecifyPrice = (priceList?: Partial<Price>[]) => {
 				return priceList?.map(item => {
+					const { name, priceRelationId } = item
 					return {
-						label: <PriceName name={item.name} />,
-						value: item.id
+						label: <PriceName name={name} />,
+						value: priceRelationId
 					}
 				})
 			}
 			if (productionCodeId) {
-				const speciItem = specificationList?.find(speciItem => speciItem.productionCodeId === productionCodeId)
-				return setSpecifyPrice(speciItem?.priceList)
+				return setSpecifyPrice(currentSpeciPriceList)
 			} else {
 				return setSpecifyPrice(priceList)
 			}
-		}, [productionCodeId])
+		}, [currentSpeciPriceList])
 
 		const priceSelectShow = useMemo(() => {
-			const priceListLength = productionCodeId
-				? specificationList?.find(speciItem => speciItem.productionCodeId === productionCodeId)?.priceList
-						?.length
-				: priceList?.length
-			return (priceListLength ?? 0) > 1
+			if (productionCodeId) {
+				const { priceList = [] } =
+					specificationList?.find(speciItem => speciItem.productionCodeId === productionCodeId) ?? {}
+				return priceList.length > 1
+			} else {
+				return priceList.length > 1
+			}
 		}, [productionCodeId])
+
+		const priceTypeName = useMemo(() => {
+			const { name } =
+				priceList.find(item => item.priceRelationId === priceId) ??
+				currentSpeciPriceList?.find(item => item.priceRelationId === priceId) ??
+				{}
+			if (name) {
+				return <PriceName name={name} />
+			}
+			return dict.commodity_price_type?.[priceType]
+		}, [priceType, priceId, currentSpeciPriceList])
 
 		const onPriceChange = (value: number) => {
 			// 更新价格
 			const onUpdatePrice = (priceList?: Partial<Price>[]) => {
-				const { price } = priceList?.find(item => item.id === value) ?? {}
+				const { price } = priceList?.find(item => item.priceRelationId === value) ?? {}
 				if (TABS_NAME) {
 					const list = quickContext[`${TABS_NAME}_LIST`]
 					const item = list?.[index]
@@ -285,7 +336,7 @@ const Index: React.FC = () => {
 			<div className={style.commodity_price}>
 				<div className={style.commodity_price_number}>
 					<Typography.Text strong style={{ color: '#f1761c' }}>
-						{content}
+						{currentPrice}
 					</Typography.Text>
 				</div>
 				<Template
@@ -296,7 +347,7 @@ const Index: React.FC = () => {
 						open={priceSelectShow}
 						fillers={
 							<div className={cx(style.commodity_price_text, style.commodity_price_guide)}>
-								{dict.commodity_price_type?.[priceType]}
+								{priceTypeName}
 							</div>
 						}
 					>
@@ -306,7 +357,7 @@ const Index: React.FC = () => {
 							placeholder="请选择"
 							size="small"
 							options={priceOptions}
-							style={{ width: '100%' }}
+							popupMatchSelectWidth={false}
 							onChange={onPriceChange}
 						/>
 					</Template>
@@ -488,42 +539,3 @@ const Index: React.FC = () => {
 }
 
 export default Index
-
-interface ISpec {
-	onChange?: (v: any) => void
-	value?: any
-	options?: any[]
-}
-
-const SpecRender: FC<ISpec> = ({ value, options, onChange }) => {
-	const optionMap = useMemo(() => {
-		const map: Record<string, string> = {}
-		options?.forEach((i: any) => {
-			if (i?.value) {
-				map[i.value] = i.name as string
-			}
-		})
-		return map
-	}, [options])
-
-	const labelValue = useMemo(() => {
-		return value
-			? {
-					label: optionMap[value],
-					value
-			  }
-			: undefined
-	}, [value, optionMap])
-
-	return (
-		<Select
-			value={labelValue}
-			labelInValue
-			placeholder="请选择规格"
-			size="small"
-			options={options}
-			onChange={v => onChange?.(v?.value)}
-			onClick={e => e.preventDefault()}
-		/>
-	)
-}

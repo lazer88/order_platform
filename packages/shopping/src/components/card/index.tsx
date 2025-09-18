@@ -40,7 +40,9 @@ export interface DataType {
 	commodityName: string
 	isAddedGroup: boolean
 	stockDisplay: string
-	applicationDimension: number
+    applicationDimension: number
+    productLineValue?: string
+    priceRelationId: number
 	specificationList: IGoodsSpecificationListItem[]
     businessClassification: BUSINESS_CLASSIFICATION
 }
@@ -93,7 +95,7 @@ export default ({ item }: { item: DataType }) => {
             commodityPriceId: item.priceId || specData?.priceId,
             num: state.num,
 			commodityCustomType: '1',
-			commodityPriceType: item.priceId ? 4: 1,
+			commodityPriceType: item.priceId || specData?.priceId? 4: 1,
             productionCodeId: specData?.productionCodeId
 		}
 		addCartBesidesCart(data).then((res: any) => {
@@ -210,7 +212,9 @@ export default ({ item }: { item: DataType }) => {
 						disabled={item.isMonthPlanModel}
 						type="icon"
 						data={{
-							commodityId: item.commodityId,
+                            commodityId: item.commodityId,
+                            priceId: item.priceId || specData?.priceId,
+                            priceType: item.priceId || specData?.priceId? 4: undefined,
 							saleType: changeToSaleType(item.businessClassification, item.attribute),
 							model: item.commodityModel,
 							code: item.commodityCode,

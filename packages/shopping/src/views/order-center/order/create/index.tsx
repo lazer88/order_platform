@@ -46,7 +46,7 @@ import SummaryTotal from './components/summary-total'
 const dict = await getDictDetails(
 	`order_status,order_product_line,finance_invoice_type,global_bank,tool_shipping_address_info_address_type,order_delivery_method,finance_price_application_applicant_type,
 	order_warehouse_info,commodity_price_type,commodity_attribute,tool_link_node_type,oppty_project_status,oppty_project_type,global_business_classification,global_price_nature,
-	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type`,
+	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type,commodity_price_num_config`,
 	false,
 	ObjectMapStructure
 )
@@ -373,7 +373,8 @@ export default function Index() {
 							item.commodityPriceType = item.commodityPriceType
 							item.quotationPriceListId = item?.quotationPriceListId ? item?.quotationPriceListId : void 0
 							item.priceApplicationId = item?.priceApplicationId ? item?.priceApplicationId : void 0
-							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0
+							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0 // 指定价和返利价的价格表id
+							item.priceRelationId = item?.priceRelationId ? item?.priceRelationId : void 0 //返利价 价格表明细id
 							item.priceApplicationPriceListId = item?.priceApplicationPriceListId
 								? item?.priceApplicationPriceListId
 								: void 0
@@ -423,6 +424,64 @@ export default function Index() {
 				})
 			}
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
+			let isAllOk = true
+			let isRelation: boolean = false
+			console.log('params', params);
+
+			params.fulfillmentOrderList.map(v => {
+				let relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
+				console.log('relationLength', relationLength);
+				if (relationLength > 0) {
+					isRelation = true
+				}
+				if (relationLength > 0 && relationLength != v.commodityList?.length) {
+					isAllOk = false
+				}
+			})
+			if (!isAllOk) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `同个订单不能同时使用返利价和其他价格`,
+						warn: '操作失败，请检查！'
+					}
+				})
+				return
+			}
+			if (isRelation && !isIgnore) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					width: 360,
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '继续提交' },
+					onOk: () => {
+						submit(true)
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `返利价只能使用返利账户进行支付`,
+						warn: '请确认，是否继续？'
+					}
+				})
+				return
+			}
 			// return console.log('params', params, arr)
 			if (state.isEdit) {
 				editSubmit(params, arr)
@@ -433,7 +492,6 @@ export default function Index() {
 				// return
 
 				let res: any = await orderSubmit(params)
-				setPageHandle({ btnLoading: false })
 				if (res.data.success) {
 					message.success('订单创建成功！')
 					closePage()
@@ -449,6 +507,8 @@ export default function Index() {
 				} else {
 					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit })
 				}
+				setPageHandle({ btnLoading: false })
+
 			} catch (error: any) {
 				let { popupType, msg } = error?.response?.data ?? {}
 				if (popupType == 2) {

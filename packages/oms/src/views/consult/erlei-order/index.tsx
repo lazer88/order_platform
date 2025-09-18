@@ -113,13 +113,27 @@ const Index: React.FC = () => {
 			return
 		}
 		setExportLoading.on()
-		let res = await exportSecondConsultFile({ exportType: ids ? 1 : 2, ids })
+		let values = form?.current?.getValues?.()
+		console.log(values)
+		let res = await exportSecondConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					consultType: 7,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
 		console.log(res);
 		setExportLoading.off()
 
 		downloadFileFromStream(
 			res.data,
-			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+			`二类咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 		)
 
 	})

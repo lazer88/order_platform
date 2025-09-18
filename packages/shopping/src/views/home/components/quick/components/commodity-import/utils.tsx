@@ -1,4 +1,4 @@
-import { getUploadTemplate } from '@/api/home/quick'
+import { getAppointPrice, getRebatePrice, getUploadTemplate } from '@/api/home/quick'
 import { AppointPriceResult, Countdown, RepeatRowKeys, Results } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import { message } from '@shared/deps/antd'
@@ -116,55 +116,65 @@ const setCommondityRowKey = (list?: Partial<Columns>[] | null, START_KEY: number
 	})
 }
 
-const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial<AppointPriceResult>[] | null) => {
+const setPriceHandler = (
+	commodityList?: Partial<Columns>[],
+	prices?: Record<string, Partial<AppointPriceResult>[]>
+) => {
 	return commodityList?.map(item => {
-		const { commodityId, price, priceId = 0, specificationList } = item
+		const { commodityId = 0, price, priceId = 0, specificationList } = item
+		const priceList = prices?.[commodityId]
 		if (priceList?.some(priceItem => priceItem.commodityId === commodityId)) {
 			if (specificationList?.length) {
 				specificationList.forEach(speciItem => {
-					const { price, productionCodeId } = speciItem
-					const guidePrice = {
-						id: priceId,
-						name: dict.commodity_price_type?.[1] ?? '基准价',
-						price,
-						type: 1
-					}
+					const { price, priceId, productionCodeId } = speciItem
 					const specifyPriceList = priceList
 						.filter(
 							priceItem =>
 								priceItem.commodityId === commodityId && priceItem.productionCodeId === productionCodeId
 						)
 						.map(priceItem => {
-							const { id, name, price, type } = priceItem
+							const { id, name, price, type = 0, priceRelationId } = priceItem
 							return {
 								id,
-								name,
+								name: `${dict.commodity_price_type?.[type]}(${name})`,
 								price,
-								type
+								type,
+								priceRelationId
 							}
 						})
-					speciItem.priceList = [guidePrice, ...specifyPriceList]
+					if (price) {
+						const guidePrice = {
+							priceRelationId: priceId,
+							name: dict.commodity_price_type?.[1] ?? '基准价',
+							price,
+							type: 1
+						}
+						speciItem.priceList = [guidePrice, ...specifyPriceList]
+					} else {
+						speciItem.priceList = specifyPriceList
+					}
 				})
 			} else {
 				const commodityPriceInfo = priceList?.find(priceItem => priceItem.commodityId === commodityId)
-				const guidePrice = {
-					id: priceId,
-					name: dict.commodity_price_type?.[1] ?? '基准价',
-					price,
-					type: 1
-				}
 				const specifyPriceList = priceList
 					.filter(priceItem => priceItem.commodityId === commodityId)
 					.map(priceItem => {
-						const { id, name, price, type } = priceItem
+						const { id, name, price, type = 0, priceRelationId } = priceItem
 						return {
 							id,
-							name,
+							name: `${dict.commodity_price_type?.[type]}(${name})`,
 							price,
-							type
+							type,
+							priceRelationId
 						}
 					})
 				if (price) {
+					const guidePrice = {
+						priceRelationId: priceId,
+						name: dict.commodity_price_type?.[1] ?? '基准价',
+						price,
+						type: 1
+					}
 					item.priceList = [guidePrice, ...specifyPriceList]
 				} else {
 					const { price, type } = commodityPriceInfo ?? {}
@@ -178,6 +188,26 @@ const setPriceHandler = (commodityList?: Partial<Columns>[], priceList?: Partial
 	})
 }
 
+// 获取指定价&返利价&合并数据
+const getAppointAndRebatePrice = (list: Partial<{ commodityId: number }>[]) => {
+	return new Promise<Record<string, Partial<AppointPriceResult>[]>>((resolve, reject) => {
+		Promise.all([
+			getAppointPrice<Partial<AppointPriceResult>[]>(list).then(({ data }) => data),
+			getRebatePrice<Partial<AppointPriceResult>[]>(list).then(({ data }) => data)
+		])
+			.then(([appointData, rebateData]) => {
+				const list = [...appointData, ...rebateData]
+				const data = list.reduce<Record<string, Partial<AppointPriceResult>[]>>((pre, cur) => {
+					const { commodityId = 0 } = cur
+					pre[commodityId] = [...(pre[commodityId] ?? []), cur]
+					return pre
+				}, {})
+				resolve(data)
+			})
+			.catch(reject)
+	})
+}
+
 export {
 	getFileType,
 	onFileUploadHandler,
@@ -186,5 +216,6 @@ export {
 	checkRepeat,
 	getCommodityListEndRowKey,
 	setCommondityRowKey,
-	setPriceHandler
+	setPriceHandler,
+	getAppointAndRebatePrice
 }

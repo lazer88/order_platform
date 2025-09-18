@@ -156,7 +156,21 @@ const Index: React.FC = () => {
 			return
 		}
 		setExportLoading.on()
-		let res = await exportConsultFile({ exportType: ids ? 1 : 2, ids })
+		let values = form?.current?.getValues?.()
+		console.log('values', values);
+
+		let res = await exportConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
 		setExportLoading.off()
 		console.log(res);
 		downloadFileFromStream(

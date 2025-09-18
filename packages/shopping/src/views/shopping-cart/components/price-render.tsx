@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
-import { Select, Tooltip, FormInstance} from '@shared/deps/antd'
+import { Select, Tooltip, FormInstance } from '@shared/deps/antd'
 import { isNull } from '@shared/deps/lodash'
 import { toPrice } from '@/utils/common'
 import { useBoolean } from '@/hooks'
 import {
+	getRebatePrice,
 	getSpecifiedPrice,
 	getSpecifiedPriceV2,
 	getStandardPrice,
@@ -52,6 +53,7 @@ export default (props: Props) => {
 		commodityCustomType,
 		hasStandardPrice,
 		hasSpecifiedPrice,
+		hasRebatePrice,
 		productionCodeId,
 		commoditySpecificationDisplayType
 	} = record
@@ -115,18 +117,30 @@ export default (props: Props) => {
 		const [standardPriceErr, standardPriceRes] = await to<{
 			data: { commodityId: number; id: number; name: string; price: string; type: number }[]
 		}>(getSpecifiedPriceV2({ commodityId: commodityId, productionCodeId }))
+		const [rebatePriceErr, rebatePriceRes] = await to<{
+			data: {
+				commodityId: number
+				id: number
+				name: string
+				price: string
+				type: number
+				priceRelationId?: number
+			}[]
+		}>(getRebatePrice({ commodityId: commodityId, productionCodeId }))
 		setSelect.off()
-		if (specifiedPriceErr && standardPriceErr) return
-		if (specifiedPriceRes && standardPriceRes) {
-			const specifiedPriceList = [
-				{
-					commodityId: specifiedPriceRes.data.commodityId,
-					name: specifiedPriceRes.data.name,
-					type: specifiedPriceRes.data.type,
-					price: specifiedPriceRes.data.price,
-					id: specifiedPriceRes.data.id
-				}
-			]
+		if (specifiedPriceErr && standardPriceErr && rebatePriceErr) return
+		if (specifiedPriceRes && standardPriceRes && rebatePriceRes) {
+			const specifiedPriceList = specifiedPriceRes.data?.id
+				? [
+						{
+							commodityId: specifiedPriceRes.data.commodityId,
+							name: specifiedPriceRes.data.name,
+							type: specifiedPriceRes.data.type,
+							price: specifiedPriceRes.data.price,
+							id: specifiedPriceRes.data.id
+						}
+				  ]
+				: []
 			const standardPriceList = standardPriceRes.data.map(item => {
 				return {
 					commodityId: item.commodityId,
@@ -136,7 +150,17 @@ export default (props: Props) => {
 					id: item.id
 				}
 			})
-			setPriceOptions({ data: specifiedPriceList.concat(standardPriceList), open: true })
+			const rebatePriceList = rebatePriceRes.data.map(item => {
+				return {
+					commodityId: item.commodityId,
+					name: item.name,
+					type: item.type,
+					price: item.price,
+					priceRelationId: item.priceRelationId,
+					id: item.id
+				}
+			})
+			setPriceOptions({ data: specifiedPriceList.concat(standardPriceList, rebatePriceList), open: true })
 			// @ts-ignore
 			selectRef.current?.focus()
 		}
@@ -166,8 +190,15 @@ export default (props: Props) => {
 			if (err) return
 		}
 	}
-	const handleSelect = (item: { commodityId: number; name: string; type: number; price: string; id: number }) => {
-		const { name, type, price, id } = item
+	const handleSelect = (item: {
+		commodityId: number
+		name: string
+		type: number
+		price: string
+		id: number
+		priceRelationId?: number
+	}) => {
+		const { name, type, price, id, priceRelationId } = item
 		_updatePrice({ commodityPriceId: id, commodityPriceType: type })
 		setGoodsPrice({
 			price,
@@ -190,6 +221,7 @@ export default (props: Props) => {
 		form.setFieldValue([...path, 'specifiedPriceId'], id)
 		form.setFieldValue([...path, 'priceType'], type)
 		form.setFieldValue([...path, 'priceName'], name)
+		form.setFieldValue([...path, 'priceRelationId'], priceRelationId)
 		changeFlag()
 	}
 	// 选择价格
@@ -228,8 +260,8 @@ export default (props: Props) => {
 												})`}
 												color="#fff"
 												styles={{
-                                body: { color: '#333' }
-                            }}
+													body: { color: '#333' }
+												}}
 											>
 												{`${
 													dict.commodity_price_type?.[goodsPrice.priceType]
@@ -262,8 +294,8 @@ export default (props: Props) => {
 												title={`${dict.commodity_price_type?.[item.type]}(${item.name})`}
 												color="#fff"
 												styles={{
-                                body: { color: '#333' }
-                            }}
+													body: { color: '#333' }
+												}}
 											>
 												{`${dict.commodity_price_type?.[item.type]}(${
 													item.name
@@ -302,12 +334,12 @@ export default (props: Props) => {
 
 	const renderPrice = useMemo(() => {
 		// 价格不可用情况
-		if (!hasSpecifiedPrice && !hasStandardPrice) {
+		if (!hasSpecifiedPrice && !hasStandardPrice && !hasRebatePrice) {
 			return '--'
 		}
 		if (
 			onSale &&
-			(hasStandardPrice || hasSpecifiedPrice) &&
+			(hasStandardPrice || hasSpecifiedPrice || hasRebatePrice) &&
 			(isMultiplePrice || isNull(goodsPrice.priceType)) &&
 			isNull(goodsPrice.priceType)
 		) {
@@ -319,7 +351,7 @@ export default (props: Props) => {
 		return onSale &&
 			goodsPrice.price !== '暂无价格' &&
 			!isNull(goodsPrice.price) &&
-			(hasStandardPrice || hasSpecifiedPrice) &&
+			(hasStandardPrice || hasSpecifiedPrice || hasRebatePrice) &&
 			commodityCustomType !== 2 // 定制商品为'--'
 			? isPriceVisible
 				? '￥' + toPrice(Number(goodsPrice.price))
@@ -330,6 +362,7 @@ export default (props: Props) => {
 		goodsPrice,
 		hasStandardPrice,
 		hasSpecifiedPrice,
+		hasRebatePrice,
 		commodityCustomType,
 		isMultiplePrice,
 		isPriceVisible,
@@ -363,13 +396,14 @@ export default (props: Props) => {
 				{commodityCustomType !== 2 &&
 					onSale &&
 					(isMultiplePrice || isNull(goodsPrice.priceType)) &&
-					(hasStandardPrice || hasSpecifiedPrice) && <SelectRender />}
+					(hasStandardPrice || hasSpecifiedPrice || hasRebatePrice) &&
+					!warningSpec && <SelectRender />}
 			</div>
 			{(warningSpec ||
 				!onSale ||
 				goodsPrice.price === '暂无价格' ||
 				isNull(goodsPrice.price) ||
-				(!hasStandardPrice && !hasSpecifiedPrice) ||
+				(!hasStandardPrice && !hasSpecifiedPrice && !hasRebatePrice) ||
 				commodityCustomType === 2) && (
 				<div
 					className="flex-center flex-v-center"

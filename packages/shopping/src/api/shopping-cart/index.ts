@@ -6,6 +6,9 @@ export const addCartBesidesCart = (data: object) => post(`${COMMODITY_API}/shopp
 // 非购物车列表-批量加购
 export const addCartMultiBesidesCart = (data: object) => post(`${COMMODITY_API}/shoppingCart/batchAdd`, { data })
 
+// 返利专区批量下单
+export const rebateMultiOrder = (data: object) => post(`${COMMODITY_API}/rebateZone/orderCheck`, { data })
+
 // 购物车列表-商品结算校验
 export const submitCheck = (data: object) => post(`${COMMODITY_API}/shoppingCart/commoditySettlementCheck`, { data })
 
@@ -44,7 +47,6 @@ export const updatePrice = (data: {
 	commodityPriceType: number
 }) => put(`${COMMODITY_API}/shoppingCart/updatePrice`, { data })
 
-
 // 更新商品规格
 export const updateShoppingCarCommoditySpec = (data: any) =>
 	put(`${COMMODITY_API}/shoppingCart/commodity/updateSpecification`, {
@@ -52,9 +54,13 @@ export const updateShoppingCarCommoditySpec = (data: any) =>
 	})
 
 // 商品生效中指定价
-export const getSpecifiedPriceV2 = (data: { commodityId: number, productionCodeId?: number }) =>
+export const getSpecifiedPriceV2 = (data: { commodityId: number; productionCodeId?: number }) =>
 	post(`${COMMODITY_API}/common/singleCommoditySpecifiedPrices`, { data })
 
 // 商品生效中基准价
-export const getStandardPriceV2 = (data: { commodityId: number, productionCodeId?: number }) =>
+export const getStandardPriceV2 = (data: { commodityId: number; productionCodeId?: number }) =>
 	post(`${COMMODITY_API}/common/getInEffectStandardPrice`, { data })
+
+// 商品生效中返利价(单个商品)
+export const getRebatePrice = (data: { commodityId: number; productionCodeId?: number }) =>
+	post(`${COMMODITY_API}/common/singleCommodityRebatePrices`, { data })

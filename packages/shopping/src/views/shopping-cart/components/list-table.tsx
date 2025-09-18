@@ -55,6 +55,8 @@ export interface DataType {
 	priceType: number
 	hasStandardPrice: boolean // 是否有基准价
 	hasSpecifiedPrice: boolean // 是否有指定价
+	hasRebatePrice: boolean // 是否有返点价
+	priceRelationId: number // 返利价明细id
 	productionCode?: string
 	productionCodeId?: number
 	displayName?: string
@@ -206,7 +208,7 @@ export default ({
 			if (
 				record.commodityCustomType !== 2 &&
 				record.onSale &&
-				(record.hasStandardPrice || record.hasSpecifiedPrice) &&
+				(record.hasStandardPrice || record.hasSpecifiedPrice || record.hasRebatePrice) &&
 				(specifiedMap[`${record.commodityId}-${record.productionCodeId}`] || !priceType) &&
 				!priceType
 			) {
@@ -316,7 +318,7 @@ export default ({
 			(i: any) =>
 				i.price === '暂无价格' ||
 				isNull(i.price) ||
-				(!i.hasStandardPrice && !i.hasSpecifiedPrice) ||
+				(!i.hasStandardPrice && !i.hasSpecifiedPrice && !i.hasRebatePrice) ||
 				i.commodityCustomType === 2
 		)
 		const conditionTwo = formArr.findIndex((i: any) => {
@@ -463,7 +465,8 @@ export default ({
 			let specList: IGoodsSpecificationListItem[] = []
 			if (item?.productionCode && item?.productionCodeId) {
 				specList.push({
-					displayName: item.displayName,
+                    displayName: item.displayName,
+                    priceRelationId: item.priceRelationId,
 					productionCodeId: item.productionCodeId,
 					productionCode: item.productionCode,
 					propertyList: item.propertyList?.map((u: any) => {
@@ -637,6 +640,11 @@ export default ({
 										/>
 										<Form.Item
 											noStyle
+											name={[record.commodityKey, 'hasRebatePrice']}
+											initialValue={record.hasRebatePrice}
+										/>
+										<Form.Item
+											noStyle
 											name={[record.commodityKey, 'priceName']}
 											initialValue={record.priceName}
 										/>
@@ -649,6 +657,11 @@ export default ({
 											noStyle
 											name={[record.commodityKey, 'specifiedPriceId']}
 											initialValue={record.priceId}
+										/>
+										<Form.Item
+											noStyle
+											name={[record.commodityKey, 'priceRelationId']}
+											initialValue={record.priceRelationId}
 										/>
 										<Form.Item
 											noStyle

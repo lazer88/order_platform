@@ -74,17 +74,22 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 					priceList: speciPriceList,
 					propertyList
 				} = specificationList?.find(speci => speci.productionCodeId === productionCodeId) ?? {}
-				const { name: priceName, type: priceType } =
-					priceList?.find(price => price.id === priceId) ??
-					speciPriceList?.find(price => price.id === priceId) ??
-					{}
+				console.log(priceId)
+				const {
+					id: specifiedPriceId,
+					name: priceName,
+					type: priceType,
+					priceRelationId
+				} = priceList?.find(price => price.priceRelationId === priceId) ??
+				speciPriceList?.find(price => price.priceRelationId === priceId) ??
+				{}
 				list.push({
 					commodityId,
 					commodityCode,
 					commodityModel,
 					commodityPrice: price,
 					commodityPriceName: priceName,
-					commodityPriceType: priceType ?? price ? 1 : void 0,
+					commodityPriceType: priceType ?? (price ? 1 : void 0),
 					commodityTotalQty: num,
 					commodityAttribute: Number(value.tabsKey),
 					isCustomize: false,
@@ -92,7 +97,8 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 					deliveryPeriod,
 					productionCodeId,
 					productionCode,
-					specifiedPriceId: priceId,
+					specifiedPriceId,
+					priceRelationId,
 					actualPaymentPrice: price,
 					displayName,
 					commoditySpecifications: JSON.stringify(
@@ -105,8 +111,8 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 			}
 			return list
 		}, [])
-        const tabKey = Number(value.tabsKey)
-        const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
+		const tabKey = Number(value.tabsKey)
+		const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
 		return {
 			commodityList,
 			orderType,

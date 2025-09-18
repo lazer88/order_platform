@@ -18,7 +18,7 @@ interface IProps {
 	open: boolean
 	priceType: PRICE_TYPE_ENUM
 	onClose: () => void
-	importType?: number //  导入类型：1-基准价 2-二类基准价 3-政策价 4-指定价(按点位) 5-指定价(按价格)
+	importType?: number //  导入类型：1-基准价 2-二类基准价 3-政策价 4-指定价(按点位) 5-指定价(按价格) 6-返利价
 	productLineValue?: number
 	priceId?: number
 	importData?: (data: any[]) => void //  导入数据后回调操作
@@ -202,6 +202,15 @@ const PriceListImport: FC<IProps> = ({
 						break
 					case 5:
 						navigate('/admin/finance/price-list/designated-price/add', {
+							state: {
+								commodityData: commodityData,
+								productLineValue: wholeData.current.productLineValue,
+								specifiedTypeConfig: wholeData.current.specifyType
+							}
+						})
+						break
+					case 6:
+						navigate('/admin/finance/price-list/rebate-price/add', {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue,
