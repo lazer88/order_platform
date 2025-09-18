@@ -67,7 +67,7 @@ const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config 
 				const { isPriceVisible = false, price = 0, num = 0 } = record
 				const n = Number(price) * num
 				const content = isPriceVisible
-					? price !== null && isPriceVisible
+					? price && isPriceVisible
 						? `¥ ${toPrice(isNaN(n) ? 0 : n)}`
 						: '--'
 					: '¥ --.--'
