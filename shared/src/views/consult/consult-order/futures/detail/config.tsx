@@ -244,7 +244,7 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 
 // 产品选型信息--描述组件配置
 const productModelColumns = (checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
-	type: string,) => {
+	type: string, satisfyReceiveCondition?: number) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'satisfyReceiveCondition',
@@ -266,71 +266,74 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 				return value
 			}
 		},
-		{
-			value: 'productType',
-			label: '产品类型:',
-			span: 8,
-			hidden: !checkEditPermission[type].productType.check,
-			render: text => (text ? dict?.consult_product_type?.[text] : '')
-		},
-		{
-			value: 'applicationModel',
-			label: '申请型号:',
-			hidden: !checkEditPermission[type].applicationModel.check,
-			span: 8
-		},
-		{
-			value: 'referenceModel',
-			label: '参考型号:',
-			span: 8,
-			hidden: !checkEditPermission[type].referenceModel.check
-		},
-		{
-			value: 'referenceModelMaterialCode',
-			label: '参考型号物料编码:',
-			hidden: !checkEditPermission[type].referenceModelMaterialCode.check,
-			span: 8,
-			render(value, state) {
-				let arr = value?.split('/')
-				return arr?.length > 1 ? arr?.[1] : arr?.[0]
-			}
-		},
-
-		{
-			value: 'series',
-			label: '产品系列:',
-			hidden: !checkEditPermission[type].series.check,
-			span: 8
-		},
-		{
-			value: 'selectionReportFile',
-			label: '选型报告/参数表:',
-			hidden: !checkEditPermission[type].selectionReportFile.check,
-			span: 24,
-			render: text => {
-				try {
-					return text ? (
-						<FileShow
-							file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
-								src: v.fileUrl,
-								name: v.fileName
-							}))}
-							showNum={3}
-						/>
-					) : (
-						''
-					)
-				} catch (error) {
-					return ''
+		...(satisfyReceiveCondition ? [
+			{
+				value: 'productType',
+				label: '产品类型:',
+				span: 8,
+				hidden: !checkEditPermission[type].productType.check,
+				render: (text: string | number) => (text ? dict?.consult_product_type?.[text] : '')
+			},
+			{
+				value: 'applicationModel',
+				label: '申请型号:',
+				hidden: !checkEditPermission[type].applicationModel.check,
+				span: 8
+			},
+			{
+				value: 'referenceModel',
+				label: '参考型号:',
+				span: 8,
+				hidden: !checkEditPermission[type].referenceModel.check
+			},
+			{
+				value: 'referenceModelMaterialCode',
+				label: '参考型号物料编码:',
+				hidden: !checkEditPermission[type].referenceModelMaterialCode.check,
+				span: 8,
+				render(value: string, state: any) {
+					let arr = value?.split('/')
+					return arr?.length > 1 ? arr?.[1] : arr?.[0]
 				}
+			},
+
+			{
+				value: 'series',
+				label: '产品系列:',
+				hidden: !checkEditPermission[type].series.check,
+				span: 8
+			},
+			{
+				value: 'selectionReportFile',
+				label: '选型报告/参数表:',
+				hidden: !checkEditPermission[type].selectionReportFile.check,
+				span: 24,
+				render: (text: string) => {
+					try {
+						return text ? (
+							<FileShow
+								file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
+									src: v.fileUrl,
+									name: v.fileName
+								}))}
+								showNum={3}
+							/>
+						) : (
+							''
+						)
+					} catch (error) {
+						return ''
+					}
+				}
+			},
+			{
+				value: 'description',
+				label: '说明:',
+				hidden: !checkEditPermission[type].description.check,
+				span: 24
 			}
-		},
-		{
-			value: 'description',
-			label: '说明:',
-			hidden: !checkEditPermission[type].description.check,
-			span: 24
-		}
+		] : []),
+
 	]
 	return columns
 }

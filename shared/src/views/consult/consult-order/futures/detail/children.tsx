@@ -616,7 +616,7 @@ export default function index(props: Partial<PContextProps>) {
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
           columns={[
-            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY),
+            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition),
             ...replyColumns(
               checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
               setDeliveryCycleEdit,
@@ -634,7 +634,7 @@ export default function index(props: Partial<PContextProps>) {
       <>
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
-          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY)}
+          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition)}
           labelStyle={{ width: '140px' }}
           datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
