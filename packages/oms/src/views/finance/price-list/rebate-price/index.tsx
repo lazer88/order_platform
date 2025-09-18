@@ -234,9 +234,9 @@ const Index: React.FC<Props> = props => {
 			setSelectedRowKey(selectedRowKeys)
 		}
 	}
-	const filteredObj =(obj:any)=> Object.fromEntries(
-		Object.entries(obj).filter(([key, value]) => value !== '')
-	  )
+	const filteredObj = (obj: any) => Object.fromEntries(
+		Object.entries(obj).filter(([key, value]) => (value !== '' && value !== null))
+	)
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
@@ -247,18 +247,18 @@ const Index: React.FC<Props> = props => {
 			const [customerScopeConfig, customerNameAllLike] = customerScopeList ?? []
 			const handleParams = {
 				...rest,
-				beginTimeFrom,
-				beginTimeTo,
-				endTimeFrom,
-				endTimeTo,
-				updatedTimeFrom,
-				updatedTimeTo,
+				beginTimeFrom: getParamsTime(beginTimeFrom),
+				beginTimeTo: getParamsTime(beginTimeTo, true),
+				endTimeFrom: getParamsTime(endTimeFrom),
+				endTimeTo: getParamsTime(endTimeTo, true),
+				updatedTimeFrom: getParamsTime(updatedTimeFrom),
+				updatedTimeTo: getParamsTime(updatedTimeTo, true),
 				customerScopeConfig,
 				customerNameAllLike
 			}
-			// if (customerScopeList) {
-			// 	tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
-			// }
+			if (customerScopeList) {
+				tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
+			}
 			getPriceList({ ...filteredObj(handleParams), type: PRICE_TYPE_ENUM.REDATE })
 				.then(({ data }) => {
 					resolve(data)

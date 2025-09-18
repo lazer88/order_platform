@@ -22,6 +22,7 @@ interface Props {
 	priceStatus: number
 	businessClassification: number
 	productLineValue: number
+	numConfig: number
 	type?: string
 }
 
@@ -34,7 +35,7 @@ interface Item {
 }
 
 const adjustRecord = (props: Props) => {
-	const { id, dict, priceStatus, businessClassification, productLineValue, type } = props
+	const { id, dict, priceStatus, businessClassification, numConfig, type } = props
 	const navigate = useNavigate()
 	const [loading, setLoading] = useState(false)
 	const [exportLoading, setExportLoading] = useState<boolean>(false)
@@ -61,12 +62,6 @@ const adjustRecord = (props: Props) => {
 		open: false,
 		id: 0
 	})
-	const [viewPrice, setViewPrice] = useSetState<{
-		open: boolean
-		channelOutletsName: string
-		adjustDetailId: number
-		channelOutletsId: number
-	}>({ open: false, channelOutletsName: '', adjustDetailId: 0, channelOutletsId: 0 })
 	const [recordData, setRecordData] = useState<any>([])
 	const [expandedRows, setExpandedRows] = useState<number[]>([])
 
@@ -349,7 +344,9 @@ const adjustRecord = (props: Props) => {
 											columns={getAdjustPriceColumns(
 												openExpandRows,
 												expandedRows,
-												businessClassification
+												businessClassification,
+												type || '',
+												numConfig
 											)}
 											rowKey={'id'}
 											dataSource={i.adjustPriceList}
