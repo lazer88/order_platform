@@ -621,7 +621,7 @@ const getApproveGoodsListColumns = (
 									{Object.keys(config)
 										.map(key => config[key] && values[key])
 										.find(e => e) ?? ''}
-									<span style={{ color: '#F1761C' }}>{text ? '￥' + toPrice(+text) : '￥--.--'}</span>
+									<span style={{ color: '#F1761C' }}>{text ? '￥' + toPrice(+text) : '--'}</span>
 								</div>
 							)
 						}
@@ -631,6 +631,7 @@ const getApproveGoodsListColumns = (
 			{
 				width: 220,
 				title: '价格类型',
+				align: 'right',
 				dataIndex: 'commodityPriceType',
 				render: (text: string, record: any) => {
 					const {
@@ -659,7 +660,7 @@ const getApproveGoodsListColumns = (
 					return (
 						Object.keys(config)
 							.map(item => config[item] && values[item])
-							.find(e => e) ?? ''
+							.find(e => e) ?? '--'
 					)
 				}
 			},
