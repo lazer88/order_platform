@@ -231,29 +231,32 @@ const Index: React.FC<Props> = props => {
 			setSelectedRowKey(selectedRowKeys)
 		}
 	}
+	const filteredObj =(obj:any)=> Object.fromEntries(
+		Object.entries(obj).filter(([key, value]) => value !== '')
+	  )
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			const { startTime, endTime, updateTime, customerScopeList } = params ?? {}
+			const { startTime, endTime, updateTime, customerScopeList, ...rest } = params ?? {}
+			const [beginTimeFrom, beginTimeTo] = startTime ?? []
+			const [endTimeFrom, endTimeTo] = endTime ?? []
+			const [updatedTimeFrom, updatedTimeTo] = updateTime ?? []
+			const [customerScopeConfig, customerNameAllLike] = customerScopeList ?? []
 			const handleParams = {
-				...params,
-				beginTimeFrom: startTime?.[0],
-				beginTimeTo: startTime?.[1],
-				endTimeFrom: endTime?.[0],
-				endTimeTo: endTime?.[1],
-				updatedTimeFrom: updateTime?.[0],
-				updatedTimeTo: updateTime?.[1],
-				customerScopeConfig: customerScopeList?.[0],
-				customerNameAllLike: customerScopeList?.[1],
+				...rest,
+				beginTimeFrom,
+				beginTimeTo,
+				endTimeFrom,
+				endTimeTo,
+				updatedTimeFrom,
+				updatedTimeTo,
+				customerScopeConfig,
+				customerNameAllLike
 			}
-			delete handleParams.startTime
-			delete handleParams.endTime
-			delete handleParams.updateTime
-			delete handleParams.customerScopeList
-			if (customerScopeList) {
-				tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
-			}
-			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.REDATE })
+			// if (customerScopeList) {
+			// 	tableForm.current?.setValueByPath?.('customerScopeList', customerScopeList)
+			// }
+			getPriceList({ ...filteredObj(handleParams), type: PRICE_TYPE_ENUM.REDATE })
 				.then(({ data }) => {
 					resolve(data)
 				})
