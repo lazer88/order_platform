@@ -5,13 +5,15 @@ import dayjs from '@shared/deps/dayjs'
 import {
 	adjustBasic,
 	adjustPrice,
+	checkShelfReady,
+	checkStandardPriceReady,
 	editAdjustPrice,
 	getBasicAdjustDetail,
 	getDelCustomer,
 	getPriceAdjustDetailForRebatePrice
 } from '@/api/finance/price-list'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { PRICE_TYPE_ENUM, STATUS_COLOR } from '../../../config'
+import { getFailData, PRICE_TYPE_ENUM, STATUS_COLOR } from '../../../config'
 import CommodityFailModal from '../../../components/commodity-fail-modal'
 import OperateModal from '../../../components/operate-modal'
 import { ModalTypeEnum } from '../../../modal-type.enum'
@@ -55,7 +57,7 @@ const AdjustPrice = (props: Props) => {
 		failList: [],
 		type: 'commodity'
 	})
-	const [modalData, setModalData] = useSetState<IConfirmModalData>({
+	const [modalData, setModalData] = useSetState<any>({
 		visible: false,
 		operateType: '',
 		id: 0
@@ -70,12 +72,59 @@ const AdjustPrice = (props: Props) => {
 	})
 	const [infoCommoditID, setInfoCommoditID] = useState<number[]>([])
 
+	// 检查商品
+	const checkCommodity = (props: any) => {
+		const { list, type } = props
+		setModalData({ visible: false, failData: { type: '', name: '', failMsg: '', data: <></>, context: '' } })
+		type === 'standard' && checkStandardPriceReady(list).then(res => {
+			if (res.data.result) {
+				checkCommodity({ list, type: 'shelf' })
+			} else {
+				const data = getFailData(res.data)
+				setModalData({
+					visible: true,
+					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
+					failData: {
+						type: '提交确认',
+						name: '调整价格表',
+						failMsg: res.data.failMsg,
+						data: data,
+						context: props
+					}
+				})
+			}
+		})
+		type === 'shelf' && checkShelfReady(list).then(res => {
+			if (res.data.result) {
+				onOk()
+			} else {
+				const data = getFailData(res.data)
+				setModalData({
+					visible: true,
+					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE_NEXT,
+					failData: {
+						type: '提交确认',
+						name: '调整价格表',
+						failMsg: res.data.failMsg,
+						data: data,
+						context: props
+					}
+				})
+			}
+		})
+		setLoading(false)
+	}
+
 	//  提交
-	const onOk = () => {
+	const onOk = (check?: boolean) => {
+		const checkCommodityList: { commodityId: number, productionCodeId: number }[] = []
 		form.validateFields().then(async ({ endTime, commodityAdjust }) => {
 			const allList: number[] = []
 			const detailDTOList = commodityAdjust?.map((i: IBasicAdjustTableItem) => {
 				const { relationId, type, infoId, commodityId, productionCodeId, productionCode, model, code, rebateUnitPrice, rebateNum } = i ?? {}
+				if (Number(type) === 10) {
+					checkCommodityList.push({ commodityId: i.commodityId, productionCodeId: i.productionCodeId })
+				}
 				allList.push(infoId || 0)
 				return {
 					id: infoId,
@@ -102,9 +151,6 @@ const AdjustPrice = (props: Props) => {
 				})
 			}
 			const deleteAdjustDetailIdList = infoCommoditID?.filter((i: number) => !allList.includes(i))
-			// console.log("** ~~ allList:", allList)
-			// console.log("** ~~ infoCommoditID:", infoCommoditID)
-			// console.log("** ~~ deleteAdjustDetailIdList:", deleteAdjustDetailIdList)
 			const params = {
 				detailDTOList,
 				priceId: id,
@@ -112,40 +158,59 @@ const AdjustPrice = (props: Props) => {
 				type: PRICE_TYPE_ENUM.REDATE,
 				...(deleteAdjustDetailIdList?.length > 0 ? { deleteAdjustDetailIdList } : {}) //删除数据
 			}
-			// console.log("** ~~ params:", params)
 			// return
 			setLoading(true)
-			try {
-				const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
-				const { data } = result
-				if (data.result) {
-					message.success('调整成功')
-					updateData?.()
-					closeDrawer()
-				} else {
-					const applicationScopeFailList = data?.applicationScopeFailList?.map((i: any, index: number) => {
-						return { ...i, key: index }
-					})
-					const failList = data.commodityFailList || applicationScopeFailList
-					setFailModalData({
-						visible: true,
-						tipTitle: '提交调整单',
-						tipContext: data.failMsg,
-						warnMsg: '操作失败，请检查！',
-						failList: failList,
-						type: data.commodityFailList && data.commodityFailList.length > 0 ? 'commodity' : 'customer'
-					})
+			if (check && checkCommodityList.length > 0) {
+				checkCommodity({ list: checkCommodityList, type: 'standard' })
+			} else {
+				setModalData({ visible: false, failData: { type: '', name: '', failMsg: '', data: <></>, context: '' } })
+				try {
+					const result = await (priceAdjustId ? editAdjustPrice(params) : adjustPrice(params))
+					const { data } = result
+					if (data.result) {
+						message.success('调整成功')
+						updateData?.()
+						closeDrawer()
+					} else {
+						const applicationScopeFailList = data?.applicationScopeFailList?.map((i: any, index: number) => {
+							return { ...i, key: index }
+						})
+						const failList = data.commodityFailList || applicationScopeFailList
+						setModalData({
+							visible: true,
+							operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+							failData: {
+								type: '操作失败',
+								name: '提交价格表',
+								failMsg: data.failMsg,
+								data: <Table
+									columns={[{ title: '序号', dataIndex: 'key' }, { title: '客户名称', dataIndex: 'channelOutletsName' }, { title: '失败原因', dataIndex: 'failReason' }]}
+									dataSource={failList}
+									rowKey="key"
+									pagination={false}
+								/>,
+							},
+						})
+						setFailModalData({
+							visible: true,
+							tipTitle: '提交调整单',
+							tipContext: data.failMsg,
+							warnMsg: '操作失败，请检查！',
+							failList: failList,
+							type: data.commodityFailList && data.commodityFailList.length > 0 ? 'commodity' : 'customer'
+						})
+					}
+				} catch (err: any) {
+					if (err.response?.data?.popupType == 2) {
+						setModalData({
+							failData: { type: '调整', context: err.response.data.msg },
+							visible: true,
+							operateType: ModalTypeEnum.OPERATE_FAIL
+						})
+					}
+				} finally {
+					setLoading(false)
 				}
-			} catch (err: any) {
-				if (err.response?.data?.popupType == 2) {
-					setModalData({
-						failData: { type: '调整', context: err.response.data.msg },
-						visible: true,
-						operateType: ModalTypeEnum.OPERATE_FAIL
-					})
-				}
-			} finally {
-				setLoading(false)
 			}
 		}).catch(err => {
 			const name = err.errorFields[0].errors[0]
@@ -277,7 +342,7 @@ const AdjustPrice = (props: Props) => {
 						<Button type="primary" ghost onClick={() => closeDrawer()}>
 							取消
 						</Button>
-						<Button type="primary" onClick={() => onOk()} loading={loading}>
+						<Button type="primary" onClick={() => onOk(true)} loading={loading}>
 							确定
 						</Button>
 					</Space>
@@ -412,6 +477,15 @@ const AdjustPrice = (props: Props) => {
 				onClose={() => setModalData({ visible: false, operateType: '' })}
 				updateData={updateData}
 				priceType={PRICE_TYPE_ENUM.REDATE}
+				onNext={(props: any) => {
+					const context = props?.failData?.context ?? {}
+					if (context?.type === 'standard') {
+						checkCommodity({ list: context?.list, type: 'shelf' })
+					}
+					if (context?.type === 'shelf') {
+						onOk()
+					}
+				}}
 			/>
 		</>
 	)
