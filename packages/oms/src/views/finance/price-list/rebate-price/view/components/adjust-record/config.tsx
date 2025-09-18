@@ -13,7 +13,9 @@ import { Typography } from '@shared/deps/antd'
 export const getAdjustPriceColumns = (
 	openExpandRows: (id: number) => void,
 	expandedRows: number[],
-	businessClassification: number
+	businessClassification: number,
+	type: string,
+	numConfig: number
 ) => {
 	const columns: ColumnsType<IAdjustRecordTable> = [
 		{
@@ -69,6 +71,15 @@ export const getAdjustPriceColumns = (
 			render: (value: string) => <>{value ? value : '--'}</>
 		},
 		{
+			title: '基准价(元)',
+			width: 120,
+			dataIndex: 'standardPrice',
+			hidden: type !== 'approval',
+			render: (value: string, record: any, index: number) => {
+				return <span>{record?.standardPrice || record?.price}</span>
+			}
+		},
+		{
 			title: '返利单价(元)',
 			dataIndex: 'rebateUnitPrice',
 			render: (value: string) => <>{Number(value)?.toFixed(2)}</>
@@ -76,8 +87,12 @@ export const getAdjustPriceColumns = (
 		{
 			title: '返利数量',
 			dataIndex: 'rebateNum',
+			render: (value: string, record: any,) => {
+				const val = Number(numConfig) === 1 ? '不限制' : value
+				return val
+			}
 		},
-	
+
 	]
 	return columns
 }

@@ -315,7 +315,7 @@ const getPriceListColumns = (
 						placement="topLeft"
 					>
 						<div>
-							{text.slice(0, 2)?.map((name, index) => (
+							{text?.slice(0, 2)?.map((name, index) => (
 								<div key={index}>
 									{name} {index == 1 && text?.length > 2 ? '...' : ''}
 								</div>

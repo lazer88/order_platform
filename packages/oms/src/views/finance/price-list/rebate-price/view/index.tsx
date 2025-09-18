@@ -74,6 +74,7 @@ const Index = () => {
 					id={state?.id}
 					dict={dict}
 					priceStatus={data.status}
+					numConfig={data.numConfig}
 					businessClassification={data.businessClassification}
 					productLineValue={data?.productLineValue}
 				/>

@@ -91,6 +91,7 @@ const AdjustApproval = (props: Props) => {
 										id={adjustId}
 										dict={dict}
 										priceStatus={headInfo?.status ?? 0}
+										numConfig={headInfo?.numConfig ?? 0}
 										businessClassification={headInfo?.businessClassification ?? 0}
 										productLineValue={headInfo?.productLineValue ?? 0}
 										type={'approval'}
