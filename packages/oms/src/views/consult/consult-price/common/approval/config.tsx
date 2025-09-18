@@ -1,5 +1,5 @@
 import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from '@shared/deps/antd'
-import SearchCode from "./components/search-code"
+import SearchCode from './components/search-code'
 import dayjs from '@shared/deps/dayjs'
 import Template from "@/components/template"
 import { Decimal } from "@shared/deps"
