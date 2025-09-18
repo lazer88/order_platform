@@ -102,9 +102,9 @@ const AdjustPrice = (props: Props) => {
 				})
 			}
 			const deleteAdjustDetailIdList = infoCommoditID?.filter((i: number) => !allList.includes(i))
-			console.log("** ~~ allList:", allList)
-			console.log("** ~~ infoCommoditID:", infoCommoditID)
-			console.log("** ~~ deleteAdjustDetailIdList:", deleteAdjustDetailIdList)
+			// console.log("** ~~ allList:", allList)
+			// console.log("** ~~ infoCommoditID:", infoCommoditID)
+			// console.log("** ~~ deleteAdjustDetailIdList:", deleteAdjustDetailIdList)
 			const params = {
 				detailDTOList,
 				priceId: id,

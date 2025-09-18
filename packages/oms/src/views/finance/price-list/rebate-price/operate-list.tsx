@@ -78,8 +78,6 @@ const OperateList: React.FC<Props> = ({ record, type, operateFun, handleAdjustCl
 			.map(({ label, key }) => ({ label, key }))
 	}, [record.statusActionList, type])
 
-    console.log(dropdownItems,'dropdownItems')
-
 	// 判断是否有调整权限
 	const hasAdjustPermission = dropdownItems.length > 0
 
