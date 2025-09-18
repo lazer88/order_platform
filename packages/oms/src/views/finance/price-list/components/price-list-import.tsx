@@ -119,8 +119,10 @@ const PriceListImport: FC<IProps> = ({
 		if (open && formRef.current && productLineValue) {
 			formRef.current?.setValues({ productLineValue })
 			setProductLineValueDisabled(true)
+			setButDisabled(productLineValue ? false : true)
+		} else {
+			setButDisabled(true)
 		}
-		setButDisabled(open ? true : productLineValue ? false : true)
 	}, [open, formRef.current, productLineValue])
 
 	const getProductLine = useMemoizedFn(async () => {
