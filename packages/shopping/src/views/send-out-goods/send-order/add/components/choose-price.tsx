@@ -341,14 +341,18 @@ const ChoosePrice: FC<IProps> = ({
 							1: matchData[0]?.approvedUnitPrice,
 							2: matchData[0]?.estimatedUnitPrice
 						}
-
+						const priceTmpTypeObj: Record<number, string> = {
+							1: matchData[0]?.approvedUnitPriceTmp,
+							2: matchData[0]?.estimatedUnitPriceTmp
+						}
 						const price = priceTypeObj[matchData[0]?.priceApplicationNature]
+						const priceTmp = priceTmpTypeObj[matchData[0]?.priceApplicationNature]
 						return {
 							...i,
 							priceApplicationPriceListId: matchData[0]?.priceListId,
 							priceApplicationId: matchData[0]?.id,
 							// isPriceApplication: false,
-							commodityPrice: price,
+							commodityPrice: priceTmp,
 							noPriceAvailable: false,
 							availableQty: matchData[0]?.availableQuantity,
 							priceType: `${dict.finance_price_application_scene_type?.[matchData[0]?.sceneType]}申请单(${
