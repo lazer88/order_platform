@@ -25,6 +25,8 @@ import {
 } from '@/api/send-out-goods/send-order/add'
 import modules from './manage-receive.module.scss'
 import { useLocation } from 'react-router-dom'
+import { useBoolean } from '@/hooks'
+import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 
 type Props = {
 	title?: string
@@ -57,8 +59,9 @@ interface Item {
 // deliveryInfo 配送类型 1小库 2工地 3自提 4外仓 5基地 6外仓提货
 const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 
-	const { dict, dependValues, addons, value } = props??{}
-	const { setValueByPath, dataPath } = addons??{}
+	const { dict, dependValues, addons, value } = props ?? {}
+	const { setValueByPath, dataPath } = addons ?? {}
+	const [eyeShow, setEyeShow] = useState(false)
 	const { state }: any = useLocation()
 	const deliveryInfo: 1 | 2 | 3 = dependValues?.[0]
 
@@ -293,9 +296,12 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 	return (
 		<>
 			<div style={{ width: '100%' }}>
-				<Button type="primary" style={{ margin: '16px 0' }} onClick={() => setOpenModal(true)}>
-					{BthName[deliveryInfo!]}
-				</Button>
+				<Space>
+					<Button type="primary" style={{ margin: '16px 0' }} onClick={() => setOpenModal(true)}>
+						{BthName[deliveryInfo!]}
+					</Button>
+					<div onClick={() => setEyeShow(!eyeShow)}>{eyeShow ? <EyeInvisibleOutlined style={{ fontSize: '20px' }} /> : <EyeOutlined style={{ fontSize: '20px' }} />}</div>
+				</Space>
 				<ConfigProvider renderEmpty={emptyButton}>
 					<Table
 						columns={columns[deliveryInfo!]}
