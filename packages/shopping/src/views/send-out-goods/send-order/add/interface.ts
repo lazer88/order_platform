@@ -224,6 +224,7 @@ interface IInEffectRebatePageItem {
 	priceCommodityVOList: {
 		numConfig: number
 		price: number | string
+		priceTmp: number | string
 		relationId: number
         commodityId: number
         productionCodeId: number
@@ -244,5 +245,5 @@ export type {
 	IPriceListData,
 	IGetDeliveryTypeParams,
 	IInEffectRebateItem,
-    IInEffectRebatePageItem
+	IInEffectRebatePageItem
 }
