@@ -284,7 +284,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			return {
 				...currentRow,
 				availableQty: data?.availableRebateNum,
-				commodityPrice: data?.price,
+				commodityPrice: data?.priceTmp,
 				priceRebateId: data?.id,
 				commodityQty: data?.availableRebateNum
 					? Number(currentRow.commodityQty) > data?.availableRebateNum
