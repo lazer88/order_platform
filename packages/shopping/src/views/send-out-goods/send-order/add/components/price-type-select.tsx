@@ -247,12 +247,17 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				1: data?.approvedUnitPrice,
 				2: data?.estimatedUnitPrice
 			}
+			const priceTmpTypeObj: Record<number, string> = {
+				1: data?.approvedUnitPriceTmp,
+				2: data?.estimatedUnitPriceTmp
+			}
 			const price = priceTypeObj[data?.priceApplicationNature]
+			const priceTmp = priceTmpTypeObj[data?.priceApplicationNature]
 			return {
 				...currentRow,
 				priceApplicationPriceListId: data?.priceListId,
 				priceApplicationId: data?.id,
-				commodityPrice: price,
+				commodityPrice: priceTmp,
 				availableQty: data?.availableQuantity,
 				//  若【价格申请单可用数量 < 本次申请数量】，需自动更新【本次申请数量】的值为【可用数量】的值
 				commodityQty:
