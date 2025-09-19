@@ -298,7 +298,7 @@ const ChoosePrice: FC<IProps> = ({
 							return {
 								...i,
 								availableQty: matchRebate?.availableRebateNum,
-								commodityPrice: matchRebate?.price,
+								commodityPrice: matchRebate?.priceTmp,
 								commodityPriceType: 4,
                                 priceRebateId: data[0]?.id,
 								commodityQty: matchRebate?.availableRebateNum
