@@ -207,7 +207,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		if (type === '1') {
 			return {
 				...currentRow,
-				commodityPrice: data?.price,
+				commodityPrice: data?.priceTmp,
 				commodityPriceType: data?.type,
 				isShowPrice: data?.price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段
@@ -226,11 +226,15 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
 			)?.price
+			const priceTmp = data?.priceCommodityVOList?.find(
+				(j: { commodityId: number; price: string; productionCodeId: number }) =>
+					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
+			)?.priceTmp
 			return {
 				...currentRow,
 				commodityPriceType: 3,
 				specifiedPriceName: data?.name,
-				commodityPrice: price,
+				commodityPrice: priceTmp,
 				specifiedPriceId: data?.priceId,
 				isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段

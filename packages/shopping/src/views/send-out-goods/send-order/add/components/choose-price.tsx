@@ -129,10 +129,11 @@ const ChoosePrice: FC<IProps> = ({
 					)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price
+						const priceTmp = data[commodityIdFind]?.priceTmp
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: price,
+							commodityPrice: priceTmp,
 							commodityPriceType: type,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
@@ -252,11 +253,14 @@ const ChoosePrice: FC<IProps> = ({
 				const price = priceCommodityVOList?.find(
 					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
 				)?.price
+				const priceTmp = priceCommodityVOList?.find(
+					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId)
+				)?.priceTmp
 				return {
 					...i,
 					commodityPriceType: 3,
 					specifiedPriceName: name,
-					commodityPrice: price,
+					commodityPrice: priceTmp,
 					specifiedPriceId: priceId,
 					isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 					//  切换到基准价时，需置空以下字段
