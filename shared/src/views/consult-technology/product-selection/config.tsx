@@ -1,5 +1,5 @@
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
-import { Col, Descriptions, Popover, Row, Table } from '@shared/deps/antd'
+import { Col, Descriptions, Popover, Radio, Row, Table } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 import { projectProgessDict } from "../config"
 import { ReactNode } from '@shared/deps/react'
@@ -248,7 +248,7 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 const getShowByValue = (value: string) => {
 	let arr: any = []
 	if (value?.length > 0) {
-		arr = JSON.parse(value)
+		arr = JSON?.parse(value)
 	}
 	return <>
 		{
@@ -291,43 +291,43 @@ const getShowByValue = (value: string) => {
 }
 
 // 产品选型信息--描述组件配置
-const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2) => {
+const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2 | 3) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'productType',
 			label: '产品类型:',
 			span: 8,
-			hidden: !checkEditPermission['productType'].check,
+			hidden: !checkEditPermission['productType'].check || replyType === 1,
 			render: text => (text ? dict?.consult_product_type?.[text] : '')
 		},
 		{
 			value: 'applicationModel',
 			label: '申请型号:',
-			hidden: !checkEditPermission['applicationModel'].check,
+			hidden: !checkEditPermission['applicationModel'].check || replyType === 1,
 			span: 8
 		},
 		{
 			value: 'referenceModel',
 			label: '参考型号:',
 			span: 8,
-			hidden: !checkEditPermission['referenceModel'].check
+			hidden: !checkEditPermission['referenceModel'].check || replyType === 1
 		},
 		{
 			value: 'referenceModelMaterialCode',
 			label: '参考型号物料编码:',
-			hidden: !checkEditPermission['referenceModelMaterialCode'].check,
+			hidden: !checkEditPermission['referenceModelMaterialCode'].check || replyType === 1,
 			span: 8
 		},
 		{
 			value: 'series',
 			label: '产品系列:',
-			hidden: !checkEditPermission['series'].check,
+			hidden: !checkEditPermission['series'].check || replyType === 1,
 			span: 8
 		},
 		{
 			value: 'selectionReport',
 			label: '选型报告/参数表:',
-			hidden: !checkEditPermission['selectionReport'].check,
+			hidden: !checkEditPermission['selectionReport'].check || replyType === 1,
 			span: 24,
 			render: text =>
 				text ? (
@@ -346,7 +346,7 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 		{
 			value: 'instruction',
 			label: '说明:',
-			hidden: !checkEditPermission['instruction'].check,
+			hidden: !checkEditPermission['instruction'].check || replyType === 1 || replyType === 3,
 			span: 24,
 			render: text => {
 				return (
@@ -355,9 +355,27 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 			}
 		},
 		{
+			value: 'needTechReply',
+			label: '是否需商技部回复:',
+			hidden: !checkEditPermission['needTechReply'].check || replyType !== 1,
+			span: 24,
+			render: text => {
+				return (
+					<Radio.Group
+						disabled
+						value={text}
+						options={[
+							{ label: '是', value: 1 },
+							{ label: '否', value: 0 }
+						]}
+					/>
+				);
+			}
+		},
+		{
 			value: 'businessInstruction',
-			label: '商经部说明:',
-			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2,
+			label: '转给技术部内容:',
+			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2 || replyType === 3,
 			span: 24,
 			// render: text => {
 			// 	return (
@@ -367,8 +385,8 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 		},
 		{
 			value: 'businessFile',
-			label: '附件:',
-			hidden: !checkEditPermission['businessFile'].check || replyType === 2,
+			label: '转给技术部附件:',
+			hidden: !checkEditPermission['businessFile'].check || replyType === 2 || replyType === 3,
 			span: 24,
 			render: text =>
 				text ? (
@@ -380,6 +398,31 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 					// 	}))}
 					// 	showNum={3}
 					// />
+				) : (
+					'--'
+				)
+		}
+	]
+	return columns
+}
+
+// 商经部答复--描述组件配置
+const sjbApplyColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2 | 3) => {
+	const columns: FormDatasColumns = [
+		{
+			value: 'replyContent',
+			label: '商经部答复内容:',
+			hidden: !checkEditPermission['replyContent'].check || replyType === 2 || replyType === 1,
+			span: 24,
+		},
+		{
+			value: 'file',
+			label: '附件:',
+			hidden: !checkEditPermission['file'].check || replyType === 2 || replyType === 1,
+			span: 24,
+			render: text =>
+				text ? (
+					getShowByValue(text)
 				) : (
 					'--'
 				)
@@ -442,7 +485,7 @@ const techReplySchema = (
 		properties: {
 			businessInstruction: {
 				type: 'string',
-				title: isOther ? '商经部说明内容' : '说明内容',
+				title: isOther ? '转给技术部内容' : '转给技术部内容',
 				format: 'textarea',
 				// disabled: !checkEditPermission[type]?.instruction.edit,
 				disabled: !checkEditPermission[type]?.businessInstruction.edit || isAllDisabled,
@@ -459,7 +502,7 @@ const techReplySchema = (
 			},
 			businessFile: {
 				type: 'array',
-				title: '附件',
+				title: '转给技术部附件',
 				// disabled: !checkEditPermission[type]?.selectionReport.edit,
 				disabled: !checkEditPermission[type]?.businessFile.edit || isAllDisabled,
 				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessFile.check}}}`,
@@ -482,7 +525,7 @@ const techReplySchema = (
 const consultFormConfig = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
-	replyType: 1 | 2,
+	replyType: 1 | 2 | 3,
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>,
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>,
 	isAllDisabled?: boolean,
@@ -598,13 +641,72 @@ const consultFormConfig = (
 				title: '说明',
 				format: 'textarea',
 				disabled: !checkEditPermission[type]?.instruction.edit || isAllDisabled,
-				hidden: !checkEditPermission[type]?.instruction.check,
+				hidden: !checkEditPermission[type]?.instruction.check || replyType === 3,
 				placeholder: '请输入',
 				props: {
 					maxLength: 500
 				},
 				span: 24
 			}
+		}
+	}
+	return schema
+}
+
+// 商经部答复销售公司添加字段
+const addConsultFormConfig = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	replyType: 1 | 2 | 3,
+	isAllDisabled?: boolean,
+) => {
+	const schema: Schema = {
+		type: 'object',
+		// labelCol: 9,
+		labelWidth: 140,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			productTitleBar: {
+				type: 'string',
+				widget: 'TitleBar',
+				props: {
+					label: '商经部说明',
+					// style: { marginLeft: '40px' }
+				},
+				span: 24
+			},
+			replyContent: {
+				type: 'string',
+				title: '商经部答复内容',
+				format: 'textarea',
+				rules: checkEditPermission[type]?.replyContent.edit ? [{ required: true, message: '请输入' }] : [],
+				disabled: !checkEditPermission[type]?.replyContent.edit || isAllDisabled,
+				hidden: !checkEditPermission[type]?.replyContent.check,
+				placeholder: '请输入',
+				props: {
+					maxLength: 500
+				},
+				span: 24
+			},
+			file: {
+				type: 'array',
+				title: '附件',
+				// rules: checkEditPermission[type]?.file.edit ? [{ required: true, message: '请上传' }] : [],
+				disabled: !checkEditPermission[type]?.file.edit || isAllDisabled,
+				hidden: !checkEditPermission[type]?.file.check,
+				widget: 'inlineUpload',
+				props: {
+					maxNum: 10,
+					singleMaxSize: 50,
+					multiple: true,
+					accept: fileAccept,
+					isTiled: true
+				},
+				span: 24
+			},
+			
 		}
 	}
 	return schema
@@ -851,5 +953,5 @@ const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	},
 ]
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns }
+export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns }
 export type { ListProps }

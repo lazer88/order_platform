@@ -231,7 +231,7 @@ export const consultColumns = () => {
 		}
 	]
 }
-export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled?: boolean) => {
+export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2 | 3, isAllDisabled?: boolean) => {
 	return {
 		type: 'object',
 		column: 1,
@@ -239,7 +239,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 		displayType: 'row',
 		properties: {
 			replyContent: {
-				title: '答复内容',
+				title: replyType === 2 ? '商技部答复内容' : '最终答复内容',
 				type: 'string',
 				widget: 'textArea',
 				max: 500,
@@ -249,7 +249,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 			},
 			file: {
 				type: 'string',
-				title: '上传附件',
+				title: replyType === 2 ? '商技部附件内容' : '附件',
 				widget: 'inlineUpload',
 				disabled: permissionKey.uneditableFieldTags.includes('file') || isAllDisabled,
 				hidden: permissionKey.invisibleFieldTags.includes('file'),
@@ -268,32 +268,32 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, isAllDisabled
 	}
 }
 
-export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2) => {
+export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2 | 3) => {
 	return [
 		{
 			value: 'replyContent',
-			label: '答复内容：',
+			label: replyType === 2 ? '商技部答复内容' : '最终答复内容',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('replyContent')
+			hidden: permissionKey.invisibleFieldTags.includes('replyContent') || replyType === 1
 		},
 		{
 			value: 'file',
-			label: '附件：',
+			label: replyType === 2 ? '商技部附件内容' : '附件',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('file'),
+			hidden: permissionKey.invisibleFieldTags.includes('file') || replyType === 1,
 			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		{
 			value: 'businessInstruction',
 			label: '商经部说明：',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType === 2
+			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType !== 1
 		},
 		{
 			value: 'businessFile',
 			label: '附件：',
 			span: 24,
-			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType === 2,
+			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType !== 1,
 			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		
