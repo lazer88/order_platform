@@ -306,7 +306,7 @@ const getPriceListColumns = (
 				) : (
 					<Popover
 						content={
-							<div>
+							<div style={{ maxWidth: '25vw', maxHeight: '25vh', overflow: 'auto' }}>
 								{text?.map((name, index) => (
 									<div key={index}>{name}</div>
 								))}
