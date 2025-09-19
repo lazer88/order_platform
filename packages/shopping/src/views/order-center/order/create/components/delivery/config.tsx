@@ -10,6 +10,7 @@ import {
 import OverLine from '@/components/overLine'
 import { Form, Space, Switch, Typography } from '@shared/deps/antd'
 export interface Item {
+	detailedAddress?: string | undefined
 	id: number
 	name: string //收货人
 	mobilePhone: string //收货人电话
@@ -48,6 +49,7 @@ type TGetConfig = {
 	onCancel: (record: Item) => void
 	onEdit: (record: Item) => void
 	onChangeDefault: (id: number) => void
+	eyeShow: boolean
 }
 
 const config = {
@@ -66,7 +68,7 @@ const config = {
 	}
 }
 
-const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onChangeDefault }: TGetConfig) => {
+const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onChangeDefault, eyeShow }: TGetConfig) => {
 	return [
 		{
 			title: '序号',
@@ -76,40 +78,40 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 		...[
 			type != 1 // 配送类型是小库的时候，隐藏修改和默认按钮
 				? {
-						title: '操作',
-						render: (text: string, record: Item) => {
-							const editable = isEditing(record)
-							return (
-								<Space>
-									{editable ? (
-										<>
-											<Typography.Link onClick={() => onSave(record)}>保存</Typography.Link>
-											<Typography.Link onClick={() => onCancel(record)}>取消</Typography.Link>
-											<Form.Item name="isDefault" initialValue={false}>
-												<Switch checkedChildren="已默认" unCheckedChildren="非默认"></Switch>
-											</Form.Item>
-										</>
-									) : (
-										<>
-											<Typography.Link
-												disabled={editingKey ? true : false}
-												onClick={() => onEdit(record)}
-											>
-												修改
-											</Typography.Link>
-											<Switch
-												disabled={editingKey ? true : false}
-												checkedChildren="已默认"
-												unCheckedChildren="非默认"
-												checked={record.isDefault == 1}
-												onChange={() => onChangeDefault(record.id)}
-											></Switch>
-										</>
-									)}
-								</Space>
-							)
-						}
-				  }
+					title: '操作',
+					render: (text: string, record: Item) => {
+						const editable = isEditing(record)
+						return (
+							<Space>
+								{editable ? (
+									<>
+										<Typography.Link onClick={() => onSave(record)}>保存</Typography.Link>
+										<Typography.Link onClick={() => onCancel(record)}>取消</Typography.Link>
+										<Form.Item name="isDefault" initialValue={false}>
+											<Switch checkedChildren="已默认" unCheckedChildren="非默认"></Switch>
+										</Form.Item>
+									</>
+								) : (
+									<>
+										<Typography.Link
+											disabled={editingKey ? true : false}
+											onClick={() => onEdit(record)}
+										>
+											修改
+										</Typography.Link>
+										<Switch
+											disabled={editingKey ? true : false}
+											checkedChildren="已默认"
+											unCheckedChildren="非默认"
+											checked={record.isDefault == 1}
+											onChange={() => onChangeDefault(record.id)}
+										></Switch>
+									</>
+								)}
+							</Space>
+						)
+					}
+				}
 				: []
 		],
 		{
@@ -124,50 +126,51 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 			dataIndex: 'mobilePhone',
 			editable: true,
 			width: '150px',
-			render: (text: string) => <span>{text?.slice(0, 3) + '****' + text?.slice(7)}</span>
+			render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
 		},
 		...(type != 3
 			? [
-					{
-						title: '身份证号码',
-						dataIndex: 'idCardNumber',
-						editable: true,
-						width: '200px',
-						render: (text: string) => (
-							<span>{text ? text?.slice(0, 6) + '****' + text?.slice(15) : '--'}</span>
-						)
-					},
-					{
-						title: '详细地址',
-						dataIndex: 'detailAddress',
-						editable: true,
-						render: (text: string, record: Item, index: number) => (
-							<>{`${record.provinceName}${record.cityName}${record.downtownName || record?.areaName}${
-								record?.townName
-							}****`}</>
-						)
-					}
-			  ]
+				{
+					title: '身份证号码',
+					dataIndex: 'idCardNumber',
+					editable: true,
+					width: '200px',
+					render: (text: string) => (
+						<span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
+					)
+				},
+				{
+					title: '详细地址',
+					dataIndex: 'detailAddress',
+					editable: true,
+					render: (text: string, record: Item, index: number) => (
+						<>{`${record.provinceName}${record.cityName}${record.downtownName || record?.areaName}${record?.townName
+							}${eyeShow ? '****' : record?.detailAddress || record?.detailedAddress}`}</>
+					)
+				}
+			]
 			: [
-					{
-						title: '身份证号码',
-						dataIndex: 'idCardNumber',
-						editable: true,
-						width: '200px',
-						render: (text: string) => <span>{text?.slice(0, 6) + '****' + text?.slice(15)}</span>
-					},
-					{
-						title: '车牌号',
-						dataIndex: 'licensePlateNumber',
-						editable: true,
-						width: '200px',
-						render: (text: string) => (
-							<span>
-								{text?.slice(0, 2) + '****' + (text?.length == 8 ? text?.slice(6) : text?.slice(5))}
-							</span>
-						)
-					}
-			  ])
+				{
+					title: '身份证号码',
+					dataIndex: 'idCardNumber',
+					editable: true,
+					width: '200px',
+					render: (text: string) => <span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
+				},
+				{
+					title: '车牌号',
+					dataIndex: 'licensePlateNumber',
+					editable: true,
+					width: '200px',
+					render: (text: string) => (
+						<span>
+							{text
+								? (eyeShow ? (text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))) : text)
+								: ''}
+						</span>
+					)
+				}
+			])
 	]
 }
 export { config, getColumns }
