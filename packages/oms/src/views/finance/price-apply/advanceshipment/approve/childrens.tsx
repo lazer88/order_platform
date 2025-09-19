@@ -1,7 +1,7 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import modules from './index.module.scss'
-import { useState, useEffect, useContext } from 'react'
-import { Form, Tabs, message } from 'antd'
+import { useState, useEffect, useContext } from '@shared/deps/react'
+import { Form, Tabs, message } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
     associations,
@@ -17,7 +17,7 @@ import {
     viewApprovalPriceList
 } from '@/api/finance/price-apply'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { Item, modalDataType, todoTaskType } from '../../components/interface'
 import { getOrderStatusColor, lodashToFixed, ModalTypeEnum } from '../../components/const'
@@ -30,6 +30,7 @@ import { advanceConfig, detailsInfo, getDetailConfig } from './const'
 import TitleBar from '@/components/title-bar'
 import { AContext } from '@/components/approval'
 import OperateModal from '../../components/operate-modal'
+import Template from '@/components/template'
 
 const dict = await DictHandler(
     `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,
@@ -49,6 +50,7 @@ export default (props: { onUpdateConfig: Function }) => {
         taskKey,
         processInstanceId,
         onAsyncInit,
+        toggle,
         onCancel,
         onSetApprovalState,
         onParamsHandler
@@ -221,75 +223,80 @@ export default (props: { onUpdateConfig: Function }) => {
         onUpdateConfig?.(params)
     })
     useEffect(() => {
-        onAsyncInit?.()
         // 提前发货信息
-        viewApproval(HistoryStateID).then(async (res_a) => {
-            setAdvanceState(res_a.data)
-            const priceApplicationId = res_a.data.priceApplicationId ?? 0
-            // 简要信息
-            getSummary(priceApplicationId).then(res => {
-                // 详细信息
-                getDetail(priceApplicationId).then(({ data }) => {
-                    setDetailState({
-                        ...data,
-                        ...res.data,
-                        priceApplicationId: priceApplicationId,
-                        productLineValues: dict.commodity_product_line_value?.[data.productLineValue] ?? ' ',
-                        createdByName: HistoryState?.type === 'estimatedPrice' ? user.nickname : data.createdByName, // 创建人
+        if (HistoryStateID) {
+            toggle?.()
+            viewApproval(HistoryStateID).then(async (res_a) => {
+                onAsyncInit?.()
+                setAdvanceState(res_a.data)
+                const priceApplicationId = res_a.data.priceApplicationId ?? 0
+                // 简要信息
+                getSummary(priceApplicationId).then(res => {
+                    // 详细信息
+                    getDetail(priceApplicationId).then(({ data }) => {
+                        setDetailState({
+                            ...data,
+                            ...res.data,
+                            priceApplicationId: priceApplicationId,
+                            productLineValues: dict.commodity_product_line_value?.[data.productLineValue] ?? ' ',
+                            createdByName: HistoryState?.type === 'estimatedPrice' ? user.nickname : data.createdByName, // 创建人
+                        })
+                        setStatus(res.data.status)
                     })
-                    setStatus(res.data.status)
-                })
 
-                if (res.data.projectId) {
-                    // 项目信息
-                    getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-                        associations(priceApplicationId).then(res_a => {
-                            setProjectDetailState({
-                                ...ress.data,
-                                ...res_a.data
+                    if (res.data.projectId) {
+                        // 项目信息
+                        getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
+                            associations(priceApplicationId).then(res_a => {
+                                setProjectDetailState({
+                                    ...ress.data,
+                                    ...res_a.data
+                                })
                             })
                         })
-                    })
-                }
-                if (res.data.contractId) {
-                    // 合同信息
-                    getContractInfo(res.data.contractId).then(ress => {
-                        setContractDetailState(ress.data)
-                    })
-                    getContractInfoDetails(res.data.contractId).then(ress => {
-                        setContractTable(ress.data.performanceClauseList ?? [])
-                    })
-                }
-            })
-            // 授予预估价-价格清单
-            viewApprovalPriceList(HistoryStateID).then(({ data }) => {
-                const lists: any = {}
-                setRowSelect(
-                    data?.map((i: any) => {
-                        lists[`${i.id}-${i.productionCodeId || i.commodityId}`] = {
-                            id: i.id,
-                            adjustPrice: i.adjustPrice ?? '',
-                            estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
-                        }
-                        return {
-                            ...i,
-                            totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                            totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
-                            key: `${i.id}-${i.productionCodeId || i.commodityId}`,
-                            orderInfoId: i.orderId ?? null,
-                            orderInfoCode: i.orderCode ?? null,
-                            policyPriceId: i.commodityPriceId ?? '',
-                            policyPriceName: i.commodityPriceName ?? '',
-                            availablePolicyNum: i.availablePolicyCount ? Number(i.availablePolicyCount) : '',
-                            numConfig: i.limited ?? '',
-                            estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
-                        }
-                    })
-                )
-                form?.setFieldsValue(lists)
+                    }
+                    if (res.data.contractId) {
+                        // 合同信息
+                        getContractInfo(res.data.contractId).then(ress => {
+                            setContractDetailState(ress.data)
+                        })
+                        getContractInfoDetails(res.data.contractId).then(ress => {
+                            setContractTable(ress.data.performanceClauseList ?? [])
+                        })
+                    }
+                })
+                // 授予预估价-价格清单
+                viewApprovalPriceList(HistoryStateID).then(({ data }) => {
+                    const lists: any = {}
+                    setRowSelect(
+                        data?.map((i: any) => {
+                            lists[`${i.id}-${i.productionCodeId || i.commodityId}`] = {
+                                id: i.id,
+                                adjustPrice: i.adjustPrice ?? '',
+                                estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
+                            }
+                            return {
+                                ...i,
+                                totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
+                                totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+                                key: `${i.id}-${i.productionCodeId || i.commodityId}`,
+                                orderInfoId: i.orderId ?? null,
+                                orderInfoCode: i.orderCode ?? null,
+                                policyPriceId: i.commodityPriceId ?? '',
+                                policyPriceName: i.commodityPriceName ?? '',
+                                availablePolicyNum: i.availablePolicyCount ? Number(i.availablePolicyCount) : '',
+                                numConfig: i.limited ?? '',
+                                estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
+                            }
+                        })
+                    )
+                    form?.setFieldsValue(lists)
 
+                })
+            }).finally(() => {
+                toggle?.()
             })
-        })
+        }
     }, [])
 
     useEffect(() => {
@@ -342,17 +349,20 @@ export default (props: { onUpdateConfig: Function }) => {
                     </span>
                 ) : null}
             </div>
-            <a
-                style={{ color: '#503FA6' }}
-                onClick={() => {
-                    navigate(`/admin/finance/price-apply/prices/look`, {
-                        state: {
-                            id: detailState?.priceApplicationId ?? 0,
-                            type: 'look',
-                            processInstanceId: HistoryState.processInstanceId,
-                        }
-                    })
-                }}>查看</a>
+            <Template open={!!detailState?.priceApplicationId}>
+                <a
+                    style={{ color: '#503FA6' }}
+                    onClick={() => {
+                        navigate(`/admin/finance/price-apply/prices/look`, {
+                            state: {
+                                id: detailState?.priceApplicationId ?? 0,
+                                type: 'look',
+                                processInstanceId: HistoryState.processInstanceId,
+                                processKey: HistoryState.processKey,
+                            }
+                        })
+                    }}>查看</a>
+            </Template>
         </div>
         <div className={modules.info}>
             {detailsInfo.map((item, index) => {

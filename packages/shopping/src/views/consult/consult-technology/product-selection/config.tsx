@@ -1,8 +1,8 @@
 import { Schema } from "@/components/form-render";
-import { Descriptions } from "antd";
-import { ColumnsType } from "antd/lib/table";
+import { Descriptions } from '@shared/deps/antd';
+import { ColumnsType } from '@shared/deps/antd';
 import { projectProgessDict } from "../config";
-import { ReactNode } from "react";
+import { ReactNode } from '@shared/deps/react';
 import FileShow from "@/components/file-show";
 import { downloadFileFromUrl } from "@/utils/common";
 import {ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons' 
@@ -150,7 +150,8 @@ const projectInfo = (
                                     label: {
                                         color: '#9D9D9D',
                                         justifyContent: 'right',
-                                        width: 130
+                                        width: 130,
+                                        fontWeight: 'bold'
                                     }
                                 }}
                                 // label={ `${item.label}:` }

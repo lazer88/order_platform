@@ -1,7 +1,7 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { DownloadOutlined } from '@ant-design/icons'
-import { Space, Typography } from 'antd'
-import { useBoolean } from 'ahooks'
+import { Space, Typography } from '@shared/deps/antd'
+import { useBoolean } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import Modal from './modal'
 

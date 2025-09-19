@@ -1,5 +1,5 @@
-import { Modal, Table } from 'antd'
-import { FC } from 'react'
+import { Modal, Table } from '@shared/deps/antd'
+import { FC } from '@shared/deps/react'
 import { ICommodityTableItem } from '../interface'
 
 interface IProps {

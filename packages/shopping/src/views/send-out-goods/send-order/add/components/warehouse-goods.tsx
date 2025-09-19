@@ -1,19 +1,18 @@
 import TitleBar from "@/components/title-bar";
-import { Button, Col, Form, Input, Modal, PaginationProps, Row, Select, Space, Table, message } from "antd";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { Button, Col, Form, Input, Modal, PaginationProps, Row, NamePath, Space, Table, message } from '@shared/deps/antd';
+import { ChangeEvent, useEffect, useRef, useState } from '@shared/deps/react';
 import { ICommodityInfo, ICommodityTableItem, IOrderTableItem } from '../interface'
 import { useLocation } from "react-router-dom";
 import { getExternalWarehouseCustomerList, getExternalWarehouseCommodityList, getSelectedExternalWarehouseCommodityList, getExternalWarehouseCommodityListForUpdate } from "@/api/send-out-goods/send-order/add";
-import { FormInstance } from 'form-render'
+import { FormInstance } from '@shared/deps/form-render'
 import { Schema } from '@/components/form-render/interface'
 import { dict } from '../config'
-import { useResetState, useSetState } from "ahooks";
+import { useResetState, useSetState } from '@shared/deps/ahooks';
 import FormRender from "@/components/form-render";
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import warningIcon from '@/assets/images/icons/warning.png'
-import { NamePath } from "antd/lib/form/interface";
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";
 import { checkBasicPrice, getStock } from "../until";
 // import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";
@@ -91,7 +90,7 @@ export default function index(props: Props) {
     })
     const onSearch = () => {
         formRef.current && formRef.current.validateFields().then((val) => {
-            const customerSource = customerOptions.find((i) => val.customerName == i.value)?.customerSource
+            const customerSource = customerOptions?.find((i) => val.customerName == i.value)?.customerSource
             const param = {
                 customerSource: customerSource,
                 ...customerSource === 1
@@ -357,6 +356,7 @@ export default function index(props: Props) {
                 </Button>
                 <Button
                     type="primary"
+                    loading={pageOption.loading}
                     onClick={() => {
                         if (selectedRowKey.length) {
                             const list: NamePath[] = selectedRowKey.map((i) => { return [i, 'currentRequestCommodityQty'] })
@@ -368,8 +368,8 @@ export default function index(props: Props) {
                                         commodityQty: res[key].currentRequestCommodityQty
                                     })
                                 }
-                                const customerName = customerOptions.find((i) => formRef.current?.getValues().customerName == i.value)?.label || ''
-                                const customerSource = customerOptions.find((i) => formRef.current?.getValues().customerName == i.value)?.customerSource || 0
+                                const customerName = customerOptions?.find((i) => formRef.current?.getValues().customerName == i.value)?.label || ''
+                                const customerSource = customerOptions?.find((i) => formRef.current?.getValues().customerName == i.value)?.customerSource || 0
                                 const params = {
                                     commodityQueryList: commodityQueryList,
                                     customerSource: customerSource,
@@ -381,7 +381,7 @@ export default function index(props: Props) {
                                     isCheck: true,
                                     orderDeliveryInfoId: state?.deliveryId
                                 }
-                                const warehouseList = customerOptions.find((i) => formRef.current?.getValues().customerName == i.value)?.externalWarehouseList?.filter(i => i.value === formRef.current?.getValues().warehouseName) || []
+                                const warehouseList = customerOptions?.find((i) => formRef.current?.getValues().customerName == i.value)?.externalWarehouseList?.filter(i => i.value === formRef.current?.getValues().warehouseName) || []
                                 setPageOption({ loading: true })
                                 getSelectedExternalWarehouseCommodityList(params).then(async ({ data }) => {
                                     let commodityData = await getStock(data)
@@ -450,7 +450,7 @@ export default function index(props: Props) {
                 const productLineList = i.productLineList.map((j: number) => {
                     return {
                         value: j,
-                        label: dict.map.commodity_product_line_value.find(
+                        label: dict.map.commodity_product_line_value?.find(
                             (k: { label: string; value: string | number }) => k.value == j
                         )?.label
                     }
@@ -573,10 +573,10 @@ export default function index(props: Props) {
                     'customerName': (value) => {
                         formRef.current?.setValues({ productLine: undefined, warehouseName: undefined })
                         // formRef.current?.setErrorFields([{ name: 'productLine', error: ['请选择产品线'] }])
-                        const productLineOptions = customerOptions.find(
+                        const productLineOptions = customerOptions?.find(
                             i => i.value == value
                         )?.productLineList ?? []
-                        const externalWarehouseList = customerOptions.find(
+                        const externalWarehouseList = customerOptions?.find(
                             i => i.value == value
                         )?.externalWarehouseList ?? []
                         setCustomerChangeOptions({

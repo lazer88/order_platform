@@ -1,15 +1,15 @@
 import DrawerView from "@/components/drawer-view"
 import TitleBar from "@/components/title-bar";
-import { Descriptions, Table } from "antd";
+import { Descriptions, Table } from '@shared/deps/antd';
 import { getShowByValue, productModelColumns, projectInfo, ProjectValue } from "../config";
 import modules from './index.module.scss'
 import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "./config";
 import { downloadFileFromUrl, getDictDetails } from "@/utils/common";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from '@shared/deps/react';
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from "@/api/consult/technical";
-import dayjs from "dayjs";
+import dayjs from '@shared/deps/dayjs';
 // import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
 import { searchTreeById } from "../cards/config";
 import { FormDetail } from "../../components/form-detail";
@@ -46,13 +46,13 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         // }
         if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
 			return false
-		}
+		}else{
+            return true
+        }
         
         // if (!detailValue?.processInstanceId) {
         //     return false
         // }
-        const rootOrgId = user.rootOrgId || ''
-        return dict?.consult_order_delivery_root_org_whitelist_config[rootOrgId] !== undefined
     }, [detailValue, dict])
 
     useEffect(() => {
@@ -60,6 +60,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             setProjectDetail(data)
         })
     }, [detailValue])
+
+    const whiteTrue = useMemo(() => {
+        const rootOrgId = user.rootOrgId || ''
+        return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+    }, [user, dict])
 
     useEffect(() => {
         if (showApprovalTable) {
@@ -69,16 +74,17 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             // detailValue?.processInstanceIdList && getHistoryListPage(detailValue?.processInstanceIdList).then(({ data }) => {
             //     setApprovalList(data)
             // })
+            
             getConsultListPage({
                 processKeyList: [
-                    'consult_technology_inner', 'consult_technology'
+                    'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
                 ],
                 businessId: detailValue?.id
             }).then(({ data }) => {
                 setApprovalList(data)
             })
         }
-    }, [detailValue, showApprovalTable])
+    }, [detailValue, showApprovalTable, whiteTrue])
 
     useEffect(() => {
         getReplyList({ consultTechnologyId: detailValue?.id }).then(({ data }) => {
@@ -99,13 +105,18 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             title={'查看'}
             onClose={() => setProjectOpen({ open: false })}
         >
-            <div style={{ width: 1232 }}>
+            <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
                     <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                         <div style={{ color: '#666666' }}>
                             <div style={{ marginBottom: '16px' }}>申请人</div>
                             <div>{detailValue?.applicationPerson ?? '--'}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                        <div style={{ color: '#666666' }}>
+                            <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                            <div>{detailValue?.applicationPersonPhone ?? '--'}</div>
                         </div>
                         <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                         <div style={{ color: '#666666' }}>
@@ -117,13 +128,14 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                 <TitleBar label={'项目信息'}></TitleBar>
                 <div style={{ margin: '0 16px' }}>
                     {projectInfo(projectDetail, dict)}
-                    <Descriptions column={3} colon={false}>
+                    <Descriptions column={3} colon={false} style={{ marginTop: '16px' }}>
                         <Descriptions.Item
                             styles={{
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label={'工程详细说明:'}
@@ -143,11 +155,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
 
                         {DescripItem('产品机型', <>{detailValue?.technologyItemDTOS?.[0]?.model ? detailValue?.technologyItemDTOS?.[0]?.model : '/'}</>)}
                     </Descriptions>
-                    <TitleBar label={'咨询内容'}></TitleBar>
+                    <TitleBar label={'咨询内容'} style={{ marginTop: '64px' }}></TitleBar>
                     <Descriptions column={3}>
                         {DescripItem('选型需求', <>{detailValue?.technologyItemDTOS?.[0]?.selectionRequirement}</>)}
                     </Descriptions>
-                    <Descriptions column={3}>
+                    <Descriptions column={3} style={{ margin: '16px 0'}}>
                         {DescripItem('附件', <div>{detailValue?.technologyItemDTOS?.[0]?.file ? getShowByValue(detailValue?.technologyItemDTOS?.[0]?.file) : '--'}</div>)}
                     </Descriptions>
                     <Descriptions column={3}>
@@ -160,8 +172,8 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                     {
                         // 已完结才能看答复内容
                         detailValue?.technologyReply && detailValue?.status === 90 &&
-                        <div>
-                            <TitleBar label={'答复内容'}></TitleBar>
+                        <div style={{ marginTop: '64px' }}>
+                            <TitleBar label={'商经部最终答复销售公司'}></TitleBar>
                             <FormDetail columns={productModelColumns(
                                 // selectionReport
                                 {

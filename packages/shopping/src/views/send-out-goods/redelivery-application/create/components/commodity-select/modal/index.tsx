@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from 'ahooks'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { Columns, FCP, State } from './interface'
-import { Alert, Button, Divider, message, Space, Table, Typography } from 'antd'
+import { Alert, Button, Divider, message, Space, Table, Typography } from '@shared/deps/antd'
 import { columns, WAREHOUSE_CODE_DEFAULT, schema } from './config'
 import { getCommodityList } from '@/api/send-out-goods/redelivery-application'
 import { space } from '@/const'
@@ -15,12 +15,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const { dependent = {} } = props
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
-	const selectedRowKeys = useMemo(() => {
-		return dependent.value?.map(item => item.id ?? '') ?? []
-	}, [dependent.value])
-	const [state, setState] = useSetState<Partial<State>>({
-		selectedRowKeys
-	})
+	const [state, setState] = useSetState<Partial<State>>({})
 
 	const actions: React.FC = () => {
 		const onReset = () => {
@@ -60,19 +55,15 @@ const Index: React.FC<Partial<FCP>> = props => {
 		}
 	}, [state.dataSource, state.selectedRowKeys])
 
-	const onSelectedRowKeysChange = useMemoizedFn(() => {
-		const { value: selectedRows } = dependent
+	// const onSelectedRowKeysChange = useMemoizedFn(() => {
+	// 	const { value: selectedRows } = dependent
+	// 	console.log(selectedRows)
+	// 	const selectedRowKeys = selectedRows?.map(item => item.id ?? Date.now())
+	// 	setState({ selectedRowKeys })
+	// })
 
-		const selectedRowKeys = selectedRows?.map(item => item.id ?? Date.now())
-		setState({ selectedRowKeys })
-	})
-
-	const onSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
-		if (!state.selectedRowKeys?.length) {
-			setState({ selectedRowKeys: selectedRowKeys })
-		} else {
-			setState({ selectedRowKeys })
-		}
+	const onSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Partial<Columns>[]) => {
+		setState({ selectedRowKeys, selectedRows })
 	})
 
 	const onOk = useMemoizedFn(() => {
@@ -93,12 +84,16 @@ const Index: React.FC<Partial<FCP>> = props => {
 		getCommodityList<Partial<Columns>[] | undefined>(params)
 			.then(({ data }) => {
 				const { latestCommodityInfo = {} } = History ?? {}
-				const { multiplePlacesUnload = 0, parent, index } = dependent
+				const { multiplePlacesUnload = 0, parent, value, index } = dependent
 				const dataSource = data?.map(item => {
 					const { id = '', canRedevelopmentQty: initCanApplyQty = 0 } = item
 					latestCommodityInfo[id] = { initCanApplyQty }
 					return { ...item, initCanApplyQty, canRedevelopmentQty: initCanApplyQty }
 				})
+				const selectedRowKeys = value
+					?.map(item => item.id ?? Date.now())
+					.filter(id => dataSource?.some(item => item.id === id))
+				const selectedRows = dataSource?.filter(item => selectedRowKeys?.includes(item.id ?? 0))
 				if (multiplePlacesUnload >= 2) {
 					const list = parent?.filter((_, ci) => ci !== index)
 					const commodityList = dataSource?.map(item => {
@@ -116,9 +111,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 						const canRedevelopmentQty = isCanApply ? initCanApplyQty - alreadyApplyQty : 0
 						return { ...item, initCanApplyQty, canRedevelopmentQty }
 					})
-					setState({ dataSource: commodityList })
+
+					setState({ dataSource: commodityList, selectedRowKeys, selectedRows })
 				} else {
-					setState({ dataSource })
+					setState({ dataSource, selectedRowKeys, selectedRows })
 				}
 				ReactBus.$emit('update-sub-menu', { ...History, latestCommodityInfo })
 			})
@@ -140,7 +136,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 				form.current?.setSchemaByPath('warehouseCode', {
 					disabled: !!_warehouseCode || value?.length
 				})
-				console.log(value)
 				form.current?.setValueByPath('orderDeliveryInfoCodeLike', orderDeliveryInfoCode)
 				form.current?.setValueByPath('warehouseCode', warehouseCode)
 				form.current?.validateFields().then(values => {
@@ -154,13 +149,12 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onFormMount = useMemoizedFn(() => {
 		const { orderDeliveryInfoCode, warehouseCode } = History ?? {}
-		console.log(History)
 		setState({ fromRenderStatus: true })
 		init({ orderDeliveryInfoCode, warehouseCode })
 		ReactBus.$emit('update-sub-menu', { ...History, orderDeliveryInfoCode: void 0, warehouseCode: void 0 })
 	})
 
-	useUpdateLayoutEffect(onSelectedRowKeysChange, [dependent?.value])
+	// useUpdateLayoutEffect(onSelectedRowKeysChange, [dependent?.value])
 
 	useUpdateLayoutEffect(init, [props.open])
 

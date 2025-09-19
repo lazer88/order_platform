@@ -1,9 +1,9 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { failureColumns, getSchema, goodsColumn } from './config'
-import { Button, message, Space, Table } from 'antd'
+import { Button, message, Space, Table } from '@shared/deps/antd'
 import modules from './index.module.scss'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import reactBus from '@/utils/react-bus'
 import ScrollBar from '@/components/scroll-bar'
 import { useLocation } from 'react-router-dom'
@@ -57,7 +57,7 @@ export default function index() {
             onChange(list)
         }
 
-        return <TableConfig columns={goodsColumn(removeCommodity)} rowKey={record => record.id!} scroll={{ x: 2500 }} dataSource={orderInfoLineList}>商品列表</TableConfig>
+        return <TableConfig columns={goodsColumn(removeCommodity)} pagination={false} rowKey={record => record.id!} scroll={{ x: 2500 }} dataSource={orderInfoLineList}>商品列表</TableConfig>
     }
     // 修改取消申请回显
     const getOrderInfoCancelApplyDetail = useMemoizedFn(async () => {

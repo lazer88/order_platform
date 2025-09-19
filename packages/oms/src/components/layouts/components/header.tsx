@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { useLocalStorageState } from 'ahooks'
-import { Dropdown, DropdownProps, Modal } from 'antd'
+import { useLocalStorageState } from '@shared/deps/ahooks'
+import { Dropdown, DropdownProps, Modal } from '@shared/deps/antd'
 import { UserOutlined, DownOutlined, ExclamationCircleFilled } from '@ant-design/icons'
 import { StoreState } from '@/store'
-import { closeLogin, getSystemToken } from '@/api/login'
+import { closeLogin, getPasswordExpiry, getSystemToken } from '@/api/login'
 import { setLayoutsLoading } from '@/store/features/counter'
 import { crossSystem } from '@/utils'
 import style from '@/components/layouts/style.module.scss'
 import TimeoutLogout from './timeout-logout'
+import PasswordDue from '@shared/src/views/login/compoents/password-due'
 
 type FCP = {
 	setRoutes: Function
@@ -17,7 +18,7 @@ type FCP = {
 
 const { VITE_APP_ENV } = import.meta.env
 
-const myChannel = new BroadcastChannel('oms_channel')
+export const myChannel = new BroadcastChannel('oms_channel')
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const navigate = useNavigate()
@@ -264,6 +265,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					</div>
 				</Dropdown>
 			</div>
+			<PasswordDue getPasswordExpiry={getPasswordExpiry} loginType='oms'></PasswordDue>
 		</section>
 	)
 }

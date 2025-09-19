@@ -1,15 +1,10 @@
-import React, { ReactNode, useImperativeHandle } from 'react'
-import { Table, PaginationProps, Typography, TableColumnsType, Space, Tag } from 'antd'
-import { useState, useEffect, useRef } from 'react'
-import TitleBar from '@/components/title-bar'
-import OverLine from '@/components/overLine'
-
+import React, { useEffect, useImperativeHandle } from '@shared/deps/react'
+import { Table, PaginationProps, Typography, TableColumnsType, Space, Tag } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns, productColumns, tabColumns } from './approve/const'
-import { useSetState } from 'ahooks'
-import dayjs from 'dayjs'
+import { useSetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
 import { getDeliveryProductList } from '@/api/send-out-goods/send-order'
 import { downloadFileFromUrl, getDictDetails } from '@/utils/common'
-import lodash from 'lodash'
 import { ExpandedDataType } from '@/views/order-center/order/detail/components/deliver-detail'
 import TableConfig from '@/components/table-config'
 
@@ -205,7 +200,7 @@ export default function index({ detail, dict, myRef }: { detail: any; dict: any;
 	return (
 		<>
 			<TableConfig
-				tableId={detail?.id + 'orderInfo'}
+				tableId="orderInfo"
 				columns={tabColumns(dict, tableData.filtersOptions, detail)}
 				rowKey={record => record.id}
 				dataSource={tableData.data}

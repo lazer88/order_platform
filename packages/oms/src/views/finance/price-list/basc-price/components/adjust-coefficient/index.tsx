@@ -1,10 +1,10 @@
 import ComDrawer from '@/components/drawer'
-import { Button, Col, DatePicker, Form, message, Row, Space, Table, Typography } from 'antd'
+import { Button, Col, DatePicker, Form, message, Row, Space, Table, Typography } from '@shared/deps/antd'
 import styles from './styles.module.scss'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { dict, PRICE_TYPE_ENUM } from '../../../config'
-import { useEffect, useState } from 'react'
-import dayjs from 'dayjs'
+import { useEffect, useState } from '@shared/deps/react'
+import dayjs from '@shared/deps/dayjs'
 import {
 	adjustBasic,
 	adjustPrice,
@@ -231,7 +231,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 					<Button type="primary" ghost onClick={() => closeDrawer()}>
 						取消
 					</Button>
-					<Button type="primary" onClick={() => onOk()}>
+					<Button type="primary" onClick={() => onOk()} loading={loading}>
 						确定
 					</Button>
 				</Space>

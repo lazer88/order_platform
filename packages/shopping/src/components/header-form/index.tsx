@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useImperativeHandle } from 'react'
-import { Form, Button, Divider } from 'antd'
+import React, { useEffect, useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
+import { Form, Button, Divider } from '@shared/deps/antd'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import modules from './index.module.scss'
 
@@ -14,11 +14,12 @@ type CompProps = {
 	initialValues?: object
 	colon?: boolean
 	disabled?: boolean
+	widgets?: object
 }
 const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	const formRef = useRef<any>(null)
 
-	const { showReset = true, hasDivider = true, colon = true, disabled } = props
+	const { showReset = true, hasDivider = true, colon = true, disabled, widgets } = props
 	const schema = useMemo(
 		() => ({
 			type: 'object',
@@ -82,7 +83,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 				ref={formRef}
 				disabled={disabled}
 				schema={schema as Schema}
-				widgets={{ searchBtnPage }}
+				widgets={{ ...widgets, searchBtnPage, }}
 			/>
 			{hasDivider && <Divider style={{ marginTop: 8, marginBottom: 16 }} />}
 		</>

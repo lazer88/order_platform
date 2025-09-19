@@ -1,7 +1,8 @@
-import { SetState } from 'ahooks/lib/useSetState'
+import { SetState } from '@shared/deps/ahooks'
 import { TConsultOpen, TFinancePriceOpen, TProduct, TOrderState } from '../../interface'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
-import { ColumnsType } from 'antd/lib/table'
+// import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType } from '@/components/table-config/interface'
 import {
 	Button,
 	Form,
@@ -14,15 +15,15 @@ import {
 	Popover,
 	Space,
 	Typography
-} from 'antd'
+} from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import OverLine from '@/components/overLine'
 import modules from '../../index.module.scss'
 import { ExclamationCircleOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
 import { downloadFileFromUrl, showStringByLength, toPrice } from '@/utils/common'
-import { memo, ReactNode, useMemo } from 'react'
+import { memo, ReactNode, useMemo } from '@shared/deps/react'
 import NewInlineUpload from '../new-inline-upload'
-import { WidgetAddonsType } from 'form-render/lib/type'
+import type { WidgetAddonsType } from '@shared/deps/form-render'
 import InputNumberCard from './myInputNumber'
 import PriceTypeSelect from '../price-type-select'
 import { TableType } from '../../../components/my-modal'
@@ -90,6 +91,7 @@ export const getTabColumns = ({
 		{
 			title: '操作',
 			dataIndex: 'operation',
+			required: true,
 			fixed: 'left',
 			width: state?.orderType == ORDER_TYPE.STANDARD_ORDER ? 250 : state?.orderType == ORDER_TYPE.DEPOSIT_ORDER ? 100 : 330,
 			render: (text: string, record: TProduct, index: number) => {
@@ -143,24 +145,24 @@ export const getTabColumns = ({
 			title: '商品编码',
 			width: 140,
 			dataIndex: 'commodityCode',
-			render: (text, record, index) => {
-				return (
-					<Form.Item
-						name={[index, 'commodityCode']}
-						rules={[
-							{
-								validator: async (rule, value, callback) => {
-									if (!value && record.isDeliveryOnOrder) {
-										throw new Error('没有商品编码，不能发货')
-									}
-								}
-							}
-						]}
-					>
-						{text ? text : '--'}
-					</Form.Item>
-				)
-			}
+			// render: (text, record, index) => {
+			// 	return (
+			// 		<Form.Item
+			// 			name={[index, 'commodityCode']}
+			// 			rules={[
+			// 				{
+			// 					validator: async (rule, value, callback) => {
+			// 						if (!value && record.isDeliveryOnOrder) {
+			// 							throw new Error('没有商品编码，不能发货')
+			// 						}
+			// 					}
+			// 				}
+			// 			]}
+			// 		>
+			// 			{text ? text : '--'}
+			// 		</Form.Item>
+			// 	)
+			// }
 		},
 		{
 			title: '规格',
@@ -253,6 +255,7 @@ export const getTabColumns = ({
 				{
 					title: '可下单数量',
 					dataIndex: 'orderQty',
+					required: true,
 					width: 120,
 					render: (text: number, record: any, index: number) => {
 						const OrderQtyShow = ({ value }: any) => {
@@ -276,6 +279,7 @@ export const getTabColumns = ({
 							选择数量
 						</>
 					),
+					required: true,
 					width: 160,
 					dataIndex: 'commodityTotalQty',
 					render: (text: string, record: any, index: number) => (
@@ -318,6 +322,7 @@ export const getTabColumns = ({
 						</>
 					),
 					width: 194,
+					required: true,
 					dataIndex: 'commodityTotalQty',
 					render: (text: any, record: TProduct, index: number) => {
 						return (
@@ -336,7 +341,7 @@ export const getTabColumns = ({
 												throw new Error(
 													state?.placeOrderType == 2
 														? '不能超过可下单数量'
-														: '不能超过价格申请单可用数量'
+														: `${goodsList?.[index]?.commodityPriceType == 4 ? '不能超过返利价格表可用数量' : '不能超过价格表可用数量'}`
 												)
 											}
 										}
@@ -357,6 +362,7 @@ export const getTabColumns = ({
 			]),
 		...state?.orderType === ORDER_TYPE.DEPOSIT_ORDER ? [] : [{
 			title: '机外余压值',
+			required: true,
 			width: 200,
 			dataIndex: 'externalResidualPressure',
 		}],
@@ -364,16 +370,17 @@ export const getTabColumns = ({
 			title: '价格(元)',
 			width: 160,
 			dataIndex: 'commodityPrice',
+			required: true,
 			align: 'right',
 		},
 		{
 			title: '价格类型',
 			width: 180,
+			required: true,
 			dataIndex: 'commodityPriceType',
 			render: (value, record, index) => {
 				// const { commodityPrice, priceApplicationNature } = props?.value ?? {}
 				// const { goodsList } = addons.getValues()
-				console.log('价格类型', record);
 				return (
 					<PriceTypeSelect
 						record={record}
@@ -384,9 +391,6 @@ export const getTabColumns = ({
 						addons={addons}
 						onChange={updateForm}
 					></PriceTypeSelect>
-					// <Form.Item name={['commodityList', index]}>
-					// 	<PriceTypeShow></PriceTypeShow>
-					// </Form.Item>
 				)
 			}
 		},
@@ -465,6 +469,7 @@ export const getTabColumns = ({
 								特殊咨询单号
 							</>
 						),
+						required: true,
 						width: 160,
 						dataIndex: 'specialInquiryNumber',
 						render: (text: any, record: TProduct, index: number) => {
@@ -531,12 +536,13 @@ export const getTabColumns = ({
 								选型报告/参数表文件
 							</div>
 						),
+						required: true,
 						width: 400,
 						render: (text: any, record: TProduct, index: number) => {
 
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
 								'--'
 							) : (
@@ -568,7 +574,7 @@ export const getTabColumns = ({
 										// islook
 										max={3}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
 										}}
@@ -584,12 +590,13 @@ export const getTabColumns = ({
 								图纸
 							</>
 						),
+						required: true,
 						width: 380,
 						render: (text: any, record: TProduct, index: number) => {
 
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
 								'--'
 							) : (
@@ -598,10 +605,11 @@ export const getTabColumns = ({
 									rules={[
 										{
 											required:
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
-												(state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
+												false
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
+											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
+											// (state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
 											,
 											message: '请选择图纸文件'
 										}
@@ -613,7 +621,7 @@ export const getTabColumns = ({
 										// islook
 										max={1}
 										maxFileSize={50}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											console.log(e)
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
@@ -644,7 +652,7 @@ export type TcommodityKeyList = {
 }[]
 export const batchItem = (
 	batchBasePrice: (selectedRowKeys: React.Key[]) => void,
-	batchAppointPrice: (selectedRowKeys: React.Key[]) => void,
+	batchAppointPrice: (selectedRowKeys: React.Key[], isRelation?: boolean) => void,
 	batchFinancePrice: (selectedRowKeys: React.Key[], isNotErLei: boolean) => void,
 	selectedRowKeys: React.Key[],
 	commodityKeyList: TcommodityKeyList,
@@ -673,7 +681,15 @@ export const batchItem = (
 				batchFinancePrice(selectedRowKeys, true)
 			},
 			key: '3'
-		}
+		},
+		...(state?.orderType == 4 ? [] : [{
+			label: '使用返利价',
+			onClick: () => {
+				console.log('使用价格申请单')
+				batchAppointPrice(selectedRowKeys, true)
+			},
+			key: '4'
+		}])
 	]
 	return hidden ? items?.filter(v => v?.key == '3') : items
 }

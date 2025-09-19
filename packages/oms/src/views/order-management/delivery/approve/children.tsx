@@ -1,6 +1,19 @@
 import TitleBar from '@/components/title-bar'
-import { useState, useEffect, useRef, useContext, useMemo } from 'react'
-import { Descriptions, Table, Button, message, Tag, Modal, Tooltip, Space, Form, Row, Col, Select } from 'antd'
+import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
+import {
+	Descriptions,
+	Table,
+	Button,
+	message,
+	Tag,
+	Modal,
+	Tooltip,
+	Space,
+	Form,
+	Row,
+	Col,
+	Select
+} from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
 import { downloadFileFromUrl, ReactBus, toPrice } from '@/utils'
@@ -12,12 +25,12 @@ import {
 	deliveryApproval,
 	deliveryApprovalStock
 } from '@/api/order-mangement/delivery'
-import dayjs from 'dayjs'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import dayjs from '@shared/deps/dayjs'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Head from '../components/head'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import {
 	DataType,
 	IStockData,
@@ -35,9 +48,10 @@ import {
 } from './config'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { OrderConfigType } from './interface'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 import BatchEditNumModal from './components/batch-edit-num-modal'
+import DeliveryLetter from './components/delivery-letter'
 export default function index() {
 	const [loading, setLoading] = useState(false)
 	const { toggle, onAsyncInit, onCancel, onSetApprovalState, onParamsHandler, processInstanceId, taskKey } =
@@ -136,6 +150,13 @@ export default function index() {
 	const [batchNumModal, setBatchNumModal] = useState(false)
 	const [form] = Form.useForm()
 	const [isSecondOrderType, setIsSecondOrderType] = useState(false)
+	useEffect(() => {
+		console.log(open, isSecondOrderType);
+		if (open && isSecondOrderType) {
+			console.log('设置默认值');
+			formRef?.current?.setValueByPath('baseDelivery', 'N42')
+		}
+	}, [open])
 	const getDetail = async (params: { orderId?: number }) => {
 		let res: any = await deliveryApproval(params)
 		if (res.code === '00000') {
@@ -185,6 +206,11 @@ export default function index() {
 				}
 			})
 			setIsSecondOrderType(res.data?.approvalItemDTOList?.[0].orderType === 4 ? true : false)
+			if (res.data?.orderFileApprovalVO?.ossUrl) {
+				//  存在发货函时回显数据
+				const { name, ossUrl, size } = res.data?.orderFileApprovalVO
+				form.setFieldsValue({ orderFile: [{ name, size, src: ossUrl }] })
+			}
 			form.setFieldsValue({ formArr: res.data?.approvalItemDTOList })
 			// 实时获取库存数据重新赋值
 			deliveryApprovalStock(state?.businessKey)
@@ -244,27 +270,27 @@ export default function index() {
 			if (res.data?.consigneeInfoDTO?.deliveryType === '6') {
 				setIsEdit(false)
 			}
-			setDetailsInfos([
-				{
-					name: '商品金额(元)',
-					value:
-						res.data?.deliveryInfoType == 2 && res.data?.isNotNeedToPay === true
-							? '--'
-							: res.data?.hasPriceVisible && isNumber(res.data?.totalAmount)
-							? toPrice(res.data?.totalAmount)
-							: '￥--.--'
-				},
-				{
-					name: '实付金额(元)',
-					value:
-						Number(res.data?.actualPaymentAmount) >= 0
-							? res.data.hasPriceVisible
-								? `${toPrice(res.data.actualPaymentAmount) + '元'}`
-								: '￥--.--'
-							: '--'
-				},
-				{ name: '交易单号', value: res.data?.orderTradeBillVOList ?? [] }
-			])
+			// setDetailsInfos([
+			// 	{
+			// 		name: '商品金额(元)',
+			// 		value:
+			// 			res.data?.deliveryInfoType == 2 && res.data?.isNotNeedToPay === true
+			// 				? '--'
+			// 				: res.data?.hasPriceVisible && isNumber(res.data?.totalAmount)
+			// 					? toPrice(res.data?.totalAmount)
+			// 					: '￥--.--'
+			// 	},
+			// 	{
+			// 		name: '实付金额(元)',
+			// 		value:
+			// 			Number(res.data?.actualPaymentAmount) >= 0
+			// 				? res.data.hasPriceVisible
+			// 					? `${toPrice(res.data.actualPaymentAmount) + '元'}`
+			// 					: '￥--.--'
+			// 				: '--'
+			// 	},
+			// 	{ name: '交易单号', value: res.data?.orderTradeBillVOList ?? [] }
+			// ])
 		}
 	}
 
@@ -321,22 +347,22 @@ export default function index() {
 			onUpdateConfig(
 				taskKey
 					? {
-							okButtonProps: {
-								onClick: taskHandlerRequest
-							},
-							cancelButtonProps: {
-								value: undefined
-							}
-					  }
+						okButtonProps: {
+							onClick: taskHandlerRequest
+						},
+						cancelButtonProps: {
+							value: undefined
+						}
+					}
 					: {
-							okButtonProps: {
-								onClick: taskHandlerRequest,
-								show: false
-							},
-							cancelButtonProps: {
-								value: '关闭'
-							}
-					  }
+						okButtonProps: {
+							onClick: taskHandlerRequest,
+							show: false
+						},
+						cancelButtonProps: {
+							value: '关闭'
+						}
+					}
 			)
 		}
 	}, [onUpdateConfig, taskKey])
@@ -347,10 +373,22 @@ export default function index() {
 			appointDeliverBaseList: []
 		}
 
-		onParamsHandler?.().then(params => {
+		onParamsHandler?.().then(async params => {
 			businessDataJson.eventName = params?.actionName
 			businessDataJson.approvalComments = params?.content
 			businessDataJson.id = state?.id
+			if (params?.actionType !== 2 && orderConfig.editableFieldTags?.includes('orderFileApprovalVO')) {
+				//  审批动作=通过时且发货涵可编辑时，需要校验发货函是否已上传
+				await form.validateFields(['orderFile'])
+				if (form.getFieldValue('orderFile')) {
+					const { src, size, name } = form.getFieldValue('orderFile')?.[0]
+					businessDataJson.orderFile = {
+						name,
+						size,
+						ossUrl: src
+					}
+				}
+			}
 			// 驳回的时候不用校验是否有发货基地
 			// 发货基地
 			for (let i in approvalConfig.approvalItemDTOList) {
@@ -390,7 +428,7 @@ export default function index() {
 		const batchNumDTOList = form.getFieldsValue()?.formArr?.map((i: { id: number; deliveryBatchNum: number }) => {
 			return { id: i.id, batchNum: i.deliveryBatchNum }
 		})
-		batchUpdateBatchNum(batchNumDTOList).then(res => {})
+		batchUpdateBatchNum(batchNumDTOList).then(res => { })
 	}
 
 	const getShowByValue = (value: string, fileUrl: string, fileName: string) => {
@@ -553,7 +591,7 @@ export default function index() {
 								const viwe = (
 									<Descriptions.Item
 										key={index}
-										contentStyle={{ color: '#333' }}
+										styles={{ content: { color: '#333' } }}
 										label={
 											<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>
 												{i.name}
@@ -611,7 +649,7 @@ export default function index() {
 					当选择的配送类型是 自提时，展现以下内容
 				*/}
 				{(approvalConfig.deliveryType === '3' || approvalConfig.deliveryType === '6') &&
-				approvalConfig.deliveryMethod === '2' ? (
+					approvalConfig.deliveryMethod === '2' ? (
 					approvalConfig.consigneeInfoDTO?.[0]?.selfPickupFile && (
 						<Descriptions.Item label="自提函">
 							{getShowByValue(
@@ -664,6 +702,11 @@ export default function index() {
 						<span style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>计划发货时间：</span>
 						<span style={{ color: '#333' }}>{approvalConfig.detail?.plannedDeliveryTime}</span>
 					</Col>
+					{isSecondOrderType && (
+						<Col span={4}>
+							<DeliveryLetter orderConfig={orderConfig} />
+						</Col>
+					)}
 				</Row>
 				<Space style={{ marginLeft: '42px' }}>
 					{isEdit === true && selectedRowKeys.length > 0 && (
@@ -697,7 +740,7 @@ export default function index() {
 					)}
 				</Form.List>
 			</Form>
-			<TitleBar
+			{/* <TitleBar
 				style={{ marginTop: '64px' }}
 				label={<span style={{ fontWeight: 'bold' }}>支付信息</span>}
 			></TitleBar>
@@ -706,7 +749,7 @@ export default function index() {
 					index != 2 ? (
 						<Descriptions.Item
 							key={index}
-							contentStyle={{ color: '#333' }}
+							styles={{ content: { color: '#333' } }}
 							label={<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>{i.name}</div>}
 						>
 							{i.value ?? ' '}
@@ -716,10 +759,10 @@ export default function index() {
 						// <></>
 					)
 				)}
-			</Descriptions>
-			<Descriptions column={3}>
+			</Descriptions> */}
+			{/* <Descriptions column={3}>
 				<Descriptions.Item
-					contentStyle={{ color: '#333', flexWrap: 'wrap' }}
+					styles={{ content: { color: '#333', flexWrap: 'wrap' } }}
 					label={<div style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>交易单号</div>}
 				>
 					{detailsInfos[2]?.value?.map((e: any, index: number) => (
@@ -739,10 +782,10 @@ export default function index() {
 										? dict.order_trade_bill_trade_status?.[e?.tradeStatus ?? '']?.includes('成功')
 											? '#45AF2E'
 											: dict.order_trade_bill_trade_status?.[e?.tradeStatus ?? '']?.includes(
-													'失败'
-											  )
-											? '#F03C3C'
-											: '#B0AEB9'
+												'失败'
+											)
+												? '#F03C3C'
+												: '#B0AEB9'
 										: ''
 								}}
 							>
@@ -751,7 +794,7 @@ export default function index() {
 						</span>
 					))}
 				</Descriptions.Item>
-			</Descriptions>
+			</Descriptions> */}
 			<Modal
 				centered
 				maskClosable={false}

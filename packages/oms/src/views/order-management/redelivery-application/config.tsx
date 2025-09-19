@@ -1,14 +1,15 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { Space, Tag, Typography } from 'antd'
+import { Space, Tag, Typography } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { DELIVERY_METHOD, DELIVERY_TYPE_LIST, dict, ORDER_WAREHOUSE_INFO } from './view/config'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
 import { getProgressKeyOfConfig } from '@/utils'
 import Actions from './actions'
+import _ from 'lodash'
 
 const { map } = dict ?? {}
 
@@ -31,6 +32,16 @@ const { LESS_THAN_TRUCKLOAD } = DELIVERY_METHOD
 const PROGRESS_KEY_OR_CONFIG_LIST = await getProgressKeyOfConfig('order_delivery_info_domestic_ship_update')
 
 const properties: Record<string, SchemaBase> = {
+	applyCodeAllLike: {
+		type: 'string',
+		title: '申请单号',
+		placeholder: '请输入申请单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	orderDeliveryInfoCodeLike: {
 		type: 'string',
 		title: '发货单号',
@@ -101,10 +112,30 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 20
 		}
 	},
+	omsOrderItemCodeAllLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	erpOrderCodeAllLike: {
 		type: 'string',
 		title: '销售单号',
 		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	orderInfoCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
@@ -209,6 +240,35 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 					<Space direction="vertical" size={0}>
 						{linkContent}
 					</Space>
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[] = []) => {
+			const url = `/order-management/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((item, index) => <div key={index}>{item.orderInfoCode}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link
+						to={`/admin${url}`}
+						state={{ businessKey: orderInfoId, status: 2 }}
+						style={{ display: 'block' }}
+						key={index}
+					>
+						{orderInfoCode}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
 				</Template>
 			)
 		}

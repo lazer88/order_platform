@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import modules from './header.module.scss'
 import { toPrice, getDictDetails, showStringByLength, DictHandler } from '@/utils/common'
@@ -6,7 +6,7 @@ import noPicture from '@/assets/images/noPicture.svg'
 import Total from './total'
 import { mallCommodityDetail } from '@/api/detail'
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
-import { Button, Descriptions, Divider, Modal } from 'antd'
+import { Button, Descriptions, Divider, Modal } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
 
 // const dict = await getDictDetails('commodity_price_type,commodity_attribute', false, 'object')
@@ -31,6 +31,7 @@ export type PriceInfo = {
 	type: number
 	price: string
 	name: string
+	priceRelationId?: number
 }
 
 export default function Index() {

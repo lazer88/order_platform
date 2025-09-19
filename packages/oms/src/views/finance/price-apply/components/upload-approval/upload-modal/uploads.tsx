@@ -1,8 +1,8 @@
-import { useRef, useState, useImperativeHandle, useEffect } from 'react'
-import { message, Typography } from 'antd'
+import { useRef, useState, useImperativeHandle, useEffect } from '@shared/deps/react'
+import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
-import { executeSecondClassCommodityPurchasePriceImport, importApproval, priceImportApproval } from '@/api/finance/price-apply'
+import { batchDisableOrder, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchExtensionSetting, priceImportApproval } from '@/api/finance/price-apply'
 import { IResponseData } from '@/interface/api'
 type props = {
     uploadRef?: any
@@ -78,6 +78,9 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
         prices: priceImportApproval,
         extension: importApproval,
         approval: executeSecondClassCommodityPurchasePriceImport,
+        disableOrder: batchDisableOrder,
+        enableOrder: importFileForBatchEnable,
+        extensionSetting: importFileForBatchExtensionSetting,
     }
 
     const uploadFile = (val: string, id?: string) => {

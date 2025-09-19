@@ -1,10 +1,10 @@
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Table } from 'antd'
-import _ from 'lodash'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Table } from '@shared/deps/antd'
+import _ from '@shared/deps/lodash'
 import HeaderForm from '@/components/header-form'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
-import { ColumnsType } from 'antd/lib/table'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useState } from '@shared/deps/react'
+import { ColumnsType } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '@/views/finance/price-list/basc-price/interface'
 
 interface IProps {
@@ -21,9 +21,11 @@ type state = {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const Index: React.FC<IProps> = (props: IProps) => {
 	const { open, initData, onClose, currentCoefficient } = props
-	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState<{ size: number; page: number }>(defaultPage)
 	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; total: number }>({
 		data: [],
 		total: 0
@@ -94,41 +96,28 @@ const Index: React.FC<IProps> = (props: IProps) => {
 	}
 
 	const submit = useMemoizedFn((e: state) => {
-		setState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setPagination(defaultPage)
+		getSelectedData({ ...e })
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetState()
+		getSelectedData
 	})
 
 	const onChangePage = useMemoizedFn((page: number, size: number) => {
-		setState((state: state) => ({
-			...state,
-			page,
-			size
-		}))
+		setPagination({ page, size })
 	})
 
-	useEffect(() => {
-		getSelectedData()
-	}, [state])
-
-	const getSelectedData = useMemoizedFn(() => {
+	const getSelectedData = useMemoizedFn((values?: state) => {
 		let filterData = initData
-		if (state.commodityModelAllLike) {
+		const { commodityModelAllLike, commodityCodeAllLike } = values ?? {}
+		if (commodityModelAllLike) {
 			filterData = filterData.filter(
-				(i: IBasicCommodityItem) => i.model.indexOf(state.commodityModelAllLike || '') > -1
+				(i: IBasicCommodityItem) => i.model.indexOf(commodityModelAllLike || '') > -1
 			)
 		}
-		if (state.commodityCodeAllLike) {
-			filterData = filterData.filter(
-				(i: IBasicCommodityItem) => i.code.indexOf(state.commodityCodeAllLike || '') > -1
-			)
+		if (commodityCodeAllLike) {
+			filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(commodityCodeAllLike || '') > -1)
 		}
 		setTableData({ data: filterData, total: filterData.length })
 	})
@@ -152,8 +141,8 @@ const Index: React.FC<IProps> = (props: IProps) => {
 				pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: state.size,
-					current: state.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],

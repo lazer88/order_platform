@@ -1,11 +1,12 @@
-import { getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
+import { downLoadFileById, getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
 import TitleBar from '@/components/title-bar'
-import { DictHandler } from '@/utils'
+import { DictHandler, downloadFileFromStream } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { FormDatas, FormDatasColumns } from '@/views/order-management/delivery/components/order-info/approve/const'
-import { useMemoizedFn } from 'ahooks'
-import React, { useEffect, useState } from 'react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import React, { useEffect, useState } from '@shared/deps/react'
 import { DetailInfo } from './interface'
+import FileShow from '@/components/file-show'
 type Props = {
     id: number
 }
@@ -69,15 +70,46 @@ export default function index(props: Props) {
         ]
         return invoiceColumns
     }
+    const maintenanceColumns = () => {
+        const columns: FormDatasColumns = [
+            {
+                value: 'noticeFile', label: '返包通知：', span: 8, render: value => {
+                    return value ? <FileShow file={[{ ...value, name: value?.fileName ?? '' }]} onClick={downFileById}></FileShow> : '--'
+                }
+            },
+        ]
+        return columns
+    }
+    const downFileById = async (file: any) => {
+        console.log('下载', file);
+        // return
+        let res: any = await downLoadFileById({ id, fileId: file.id })
+        console.log(res);
+        downloadFileFromStream(
+            res.data,
+            res.headers['Content-disposition']
+                ? decodeURIComponent(res.headers['Content-disposition'].split('=')[1])
+                : file?.name
+        )
+    }
     return (
         <div>
-            <TitleBar label='商品信息'></TitleBar>
-            <FormDatas columns={productColumns()} datas={detailInfo} />
-            <TitleBar label='排产信息'></TitleBar>
-            <FormDatas columns={producePlanColumns()} datas={detailInfo} />
-            <TitleBar label='生产信息'></TitleBar>
-            <FormDatas columns={produceInfoColunms()} datas={detailInfo} />
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='商品信息'></TitleBar>
+                <FormDatas columns={productColumns()} datas={detailInfo} />
+            </div>
 
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='排产信息'></TitleBar>
+                <FormDatas columns={producePlanColumns()} datas={detailInfo} />
+            </div>
+
+            <div style={{ marginBottom: '40px' }}>
+                <TitleBar label='生产信息'></TitleBar>
+                <FormDatas columns={produceInfoColunms()} datas={detailInfo} />
+            </div>
+            <TitleBar label='返包通知单'></TitleBar>
+            <FormDatas columns={maintenanceColumns()} datas={detailInfo} />
         </div>
     )
 }

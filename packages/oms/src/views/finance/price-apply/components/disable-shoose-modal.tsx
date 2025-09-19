@@ -1,9 +1,9 @@
 import { batchDisable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
-import { useLocalStorageState, useMemoizedFn, useSetState } from "ahooks"
-import { Button, Modal, Space, Table } from "antd"
-import { useEffect, useRef, useState } from "react"
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface props {
 	onClose: Function
@@ -42,11 +42,11 @@ export default (props: props) => {
 			title: '序号',
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
-		{ title: '价格编号', dataIndex: 'priceCode', render: (text: string, record: ItemColumn) => text ? text : '--'  },
-		{ title: '关联订单', dataIndex: 'orderCode', render: (text: string, record: ItemColumn) => text ? text : '--'  },
-		{ title: '商品型号', dataIndex: 'commodityModel', render: (text: string, record: ItemColumn) => text ? text : '--'  },
-		{ title: '商品编码', dataIndex: 'commodityCode', render: (text: string, record: ItemColumn) => text ? text : '--'  },
-		{ title: '生产用编码', dataIndex: 'productionCode', render: (text: string, record: ItemColumn) => text ? text : '--'  },
+		{ title: '价格编号', dataIndex: 'priceCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{ title: '关联订单', dataIndex: 'orderCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{ title: '商品型号', dataIndex: 'commodityModel', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{ title: '商品编码', dataIndex: 'commodityCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{ title: '生产用编码', dataIndex: 'productionCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
 	]
 	const [categoryOptions, setCategoryOptions] = useState()
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
@@ -72,6 +72,11 @@ export default (props: props) => {
 			setSelectedRows(selectedRows)
 		},
 	}
+	const onQueryChange = () => {
+		setSelectedRows([])
+		setSelectedRowKey([])
+	}
+
 	const FormFooter = useMemoizedFn(() => (
 		<div style={{ width: '100%' }}>
 			<Space
@@ -88,7 +93,7 @@ export default (props: props) => {
 					onClick={() => {
 						formRef.current?.resetFields()
 						getPageList({ page: 1, size: tableData.size })
-
+						onQueryChange()
 					}}
 				>
 					重置
@@ -102,6 +107,7 @@ export default (props: props) => {
 							page: 1,
 							size: tableData.size
 						})
+						onQueryChange()
 					}}
 				>
 					查询

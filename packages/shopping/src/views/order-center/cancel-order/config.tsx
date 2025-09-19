@@ -1,10 +1,10 @@
 import { Schema } from "@/components/form-render"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from "./interface"
-import { Popconfirm, Space, Typography } from "antd"
+import { Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 
 const dict = await DictHandler(
     'order_type,order_cancel_apply_status',

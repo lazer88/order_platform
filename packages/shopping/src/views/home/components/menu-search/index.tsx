@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { Button, Cascader, Tabs } from 'antd'
+import { Button, Cascader, Tabs } from '@shared/deps/antd'
 import { CascaderProps } from 'rc-cascader'
 import { UnorderedListOutlined } from '@ant-design/icons'
 import { items } from './config'
@@ -36,7 +36,7 @@ export default (props: Iprops) => {
 		return data
 	}
 	useEffect(() => {
-		if (defaultActiveKey === '2') {
+		if (defaultActiveKey && ['2', '9'].includes(defaultActiveKey) ){
 			_getDeliveryCategoryTree().then(res => {
 				// @ts-ignore
 				// @ts-ignore

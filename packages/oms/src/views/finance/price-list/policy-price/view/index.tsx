@@ -1,14 +1,14 @@
 import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
 import TitleBar from '@/components/title-bar'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
-import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import modules from './index.module.scss'
 import { dict, STATUS_COLOR } from '../../config'
 import OverLine from '@/components/overLine'
-import { Tabs, Typography } from 'antd'
-import { useMount } from 'ahooks'
+import { Tabs, Typography } from '@shared/deps/antd'
+import { useMount } from '@shared/deps/ahooks'
 import CommodityPrice from './components/commodity-price'
 import AdjustRecord from './components/adjust-record'
 import CustomerScope from './components/customer-scope'
@@ -62,14 +62,16 @@ const Index: React.FC<Props> = props => {
 
 	//  获取详情信息
 	const getDetails = () => {
-		getPriceDetails({
-			priceId: state?.id,
-			type: 2
-		}).then((res: any) => {
-			if (res.code == '00000') {
-				setData(res.data)
-			}
-		})
+		if (state?.id) {
+			getPriceDetails({
+				priceId: state?.id,
+				type: 2
+			}).then((res: any) => {
+				if (res.code == '00000') {
+					setData(res.data)
+				}
+			})
+		}
 	}
 
 	//  tabs页

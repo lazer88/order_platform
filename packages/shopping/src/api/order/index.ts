@@ -9,7 +9,10 @@ import {
 	FINANCE_V2_API,
 	CONSULT_API,
 	COMMODITY_API,
-	ORDER_API
+	ORDER_API,
+	CHANNEL_API_V2,
+	CHANNEL_API,
+	CHANNEL_ADMIN_API
 } from '@/api/request'
 
 // 我的订单列表
@@ -115,3 +118,12 @@ export const checkCancelDirectly = (id: number) => get(`${ORDER_CLIENT_API}/orde
 // 导出二类订单明细
 export const orderInfoLineExport = (data: object) =>
 	post(`${ORDER_CLIENT_API}/approval/orderInfoLineExport`, { data, timeout: 1000 * 60 * 30, responseType: 'arraybuffer' })
+
+// 获取当前用户下的所属销售公司
+export const getSalesChannelOutlets = () => get(`${CHANNEL_API_V2}/channelOutletsQuery/me/sales-hierarchy`)
+
+// 查询有效返利价列表-订单发货单专用
+export const getRebatePricesList = (data: object) => post(`${COMMODITY_API}/common/listInEffectRebatePricesForOrderDelivery`, { data })
+
+// 分页查询有效返利价列表-订单发货单专用
+export const getRebatePricesPage = (data: object) => post(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })

@@ -1,4 +1,16 @@
-import { Button, Dropdown, Empty, Form, Input, InputNumber, Space, Table, Typography, message, Select } from 'antd'
+import {
+	Button,
+	Dropdown,
+	Empty,
+	Form,
+	Input,
+	InputNumber,
+	Space,
+	Table,
+	Typography,
+	message,
+	Select
+} from '@shared/deps/antd'
 import {
 	FC,
 	ForwardRefRenderFunction,
@@ -8,13 +20,13 @@ import {
 	useMemo,
 	useRef,
 	useState
-} from 'react'
+} from '@shared/deps/react'
 import Styles from './index.module.scss'
 import PurchaseGroupModal from '../group-modal'
-import { useMemoizedFn, useSetState, useVirtualList } from 'ahooks'
+import { useMemoizedFn, useSetState, useVirtualList } from '@shared/deps/ahooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { TableRowSelection } from 'antd/lib/table/interface'
-import { ColumnsType } from 'antd/es/table'
+import { TableRowSelection } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import NoSrc from '@/assets/images/no-src.svg'
 import OverLine from '@/components/overLine'
@@ -30,11 +42,9 @@ import { getDictDetails, toPrice } from '@/utils/common'
 import NumberControl from '@/components/number-control'
 import {
 	addPurchaseGroup,
-	addPurchaseToGroup,
 	clearPurchaseGoods,
 	delPurchaseGroup,
 	getPurchaseGroupList,
-	commoditySearchPageList,
 	regroupPurchaseGoods,
 	removePurchaseGoods,
 	renamePurchaseGroup,
@@ -50,12 +60,12 @@ import {
 	PURCHASE_TABLE_DROPDOWN_MAP,
 	PURCHASE_TABLE_DROPDOWN_MENU
 } from '../../config'
-import { BaseOptionType } from 'antd/lib/select'
+import { BaseOptionType } from '@shared/deps/antd'
 import ChooseModal from '@/components/choose-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ResultModal, { IProps as IResultProps } from '@/components/result-modal'
 import NoData from '@/assets/images/nodata.png'
-import { pick, uniq } from 'lodash'
+import { pick, uniq } from '@shared/deps/lodash'
 import SpecSelect, { ISpecSelectChangeValue } from '@/views/home/components/spec-select'
 import CommiditySelect from '../commodity-select'
 import { LinkPrecise } from '@/router'
@@ -204,6 +214,20 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 	}, [virtualList])
 
 	useEffect(() => {
+		tableList.forEach(i => {
+			if (i.commodityList) {
+				i.commodityList.forEach((v: any) => {
+                    // 更新价格
+					form.setFieldValue([i.id, v.commodityKey, 'price'], v.price)
+                    form.setFieldValue([i.id, v.commodityKey, 'priceId'], v.priceId)
+                    form.setFieldValue([i.id, v.commodityKey, 'priceType'], v.priceType)
+                    form.setFieldValue([i.id, v.commodityKey, 'priceRelationId'], v.priceRelationId)
+				})
+			}
+		})
+	}, [tableList])
+
+	useEffect(() => {
 		const map: Record<string, boolean> = {}
 		specifiedPricesList.map(i => {
 			map[`${i.commodityId}-${i.productionCodeId}`] = true
@@ -271,6 +295,7 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 						'groupId',
 						'hasStandardPrice',
 						'hasSpecifiedPrice',
+						'hasRebatePrice',
 						'isPriceVisible',
 						'isUserCustom',
 						'model',
@@ -391,7 +416,7 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 		if (
 			record.commodityCustomType !== 2 &&
 			record.onSale &&
-			(record.hasStandardPrice || record.hasSpecifiedPrice) &&
+			(record.hasStandardPrice || record.hasSpecifiedPrice || record.hasRebatePrice) &&
 			(specifiedMap[record.commodityKey] || !priceType) &&
 			!priceType
 		) {
@@ -868,6 +893,11 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 							/>
 							<Form.Item
 								noStyle
+								name={[groupId, record.commodityKey, 'hasRebatePrice']}
+								initialValue={record.hasRebatePrice}
+							/>
+							<Form.Item
+								noStyle
 								name={[groupId, record.commodityKey, 'isUserCustom']}
 								initialValue={false}
 							/>
@@ -875,6 +905,11 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 								noStyle
 								name={[groupId, record.commodityKey, 'specifiedPriceId']}
 								initialValue={formGoodsValue?.specifiedPriceId ?? record.priceId}
+							/>
+							<Form.Item
+								noStyle
+								name={[groupId, record.commodityKey, 'priceRelationId']}
+								initialValue={formGoodsValue?.priceRelationId ?? record.priceRelationId}
 							/>
 							<Form.Item
 								noStyle
@@ -1055,7 +1090,8 @@ const PurchaseListTable: ForwardRefRenderFunction<IRef, IProps> = (
 							price: formGoodsValue.price,
 							priceType: formGoodsValue.priceType,
 							priceId: formGoodsValue.specifiedPriceId,
-							priceName: formGoodsValue.priceName
+							priceName: formGoodsValue.priceName,
+							priceRelationId: formGoodsValue.priceRelationId
 						}
 					}
 					return (
@@ -1442,8 +1478,8 @@ const AntEmpty: FC<{ text: string }> = ({ text }) => {
 	return (
 		<Empty
 			styles={{
-                image: { height: 144, marginTop: 84 }
-            }}
+				image: { height: 144, marginTop: 84 }
+			}}
 			style={{ color: '#333', marginBottom: 70 }}
 			image={NoData}
 			description={text}

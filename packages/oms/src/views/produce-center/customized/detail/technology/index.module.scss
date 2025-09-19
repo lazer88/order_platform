@@ -1,0 +1,41 @@
+.fileItem {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    width: 64px;
+    margin-right: 32px;
+
+    .fileType {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        background: rgba(81, 63, 166, 0.15);
+        border-radius: 5px;
+
+        >div {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #503FA6;
+        }
+
+        .downImg {
+            position: absolute;
+            border-radius: 5px;
+            top: 0;
+            background-color: rgba(0, 0, 0, .6);
+            opacity: 0;
+            transition: all .2s;
+            cursor: pointer;
+        }
+
+        .downImg:hover {
+            opacity: 1;
+        }
+    }
+}

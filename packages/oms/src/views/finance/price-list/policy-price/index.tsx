@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react'
-import { Typography, Button, Table, message, Space, Switch, Popover } from 'antd'
+import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { Typography, Button, Table, message, Space, Switch, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { ModalTypeEnum } from '../modal-type.enum'
 import { getPriceList } from '@/api/finance/price-list'
@@ -20,10 +20,11 @@ import OperateModal from '../components/operate-modal'
 import AdjustPrice from '../policy-price/components/adjust-price'
 import PriceListImport from '../components/price-list-import'
 import Template from '@/components/template'
-import { priceListExport } from '../until'
+import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
+import { getParamsTime } from '../../price-apply/config'
 interface Props {
 	dict: Record<string, any>
 }
@@ -48,9 +49,9 @@ const Index: React.FC<Props> = props => {
 	const [exportLoading, setExportLoading] = useState(false)
 
 	//  新增
-	const add = () => {
+	const add = useMemoizedFn(() => {
 		navigate('/admin/finance/price-list/policy-price/add')
-	}
+	})
 
 	//  操作方法
 	const operateFun = (record: ITableItem, name: string) => {
@@ -116,7 +117,20 @@ const Index: React.FC<Props> = props => {
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			getPriceList({ ...params, type: 2 })
+			const { startTime, endTime, updateTime } = params ?? {}
+			const handleParams = {
+				...params,
+				beginTimeFrom: getParamsTime(startTime?.[0]),
+				beginTimeTo: getParamsTime(startTime?.[1], true),
+				endTimeFrom: getParamsTime(endTime?.[0]),
+				endTimeTo: getParamsTime(endTime?.[1], true),
+				updatedTimeFrom: getParamsTime(updateTime?.[0]),
+				updatedTimeTo: getParamsTime(updateTime?.[1], true),
+			}
+			delete handleParams.startTime
+			delete handleParams.endTime
+			delete handleParams.updateTime
+			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.POLICY })
 				.then(({ data }) => {
 					resolve(data)
 				})
@@ -144,7 +158,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							priceListExport(selectedRowKey as number[], 2, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.POLICY, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -153,7 +169,7 @@ const Index: React.FC<Props> = props => {
 				</Template>
 			</Space>
 		)
-	}, [selectedRowKey, exportLoading, add, importPrice, priceListExport])
+	}, [selectedRowKey, exportLoading, add, importPrice, exportPriceList])
 
 	return (
 		<>
@@ -171,6 +187,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

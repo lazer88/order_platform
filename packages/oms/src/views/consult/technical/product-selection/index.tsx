@@ -1,22 +1,23 @@
 import DrawerView from "@/components/drawer";
-import { useSetState } from "ahooks";
-import { Button, Descriptions, message } from "antd";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useSetState } from '@shared/deps/ahooks';
+import { Button, Descriptions, message } from '@shared/deps/antd';
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react';
 import Checkdom from "./checkdom";
 import { assignReceiverOrder, receiveOrder, rejectApprove, viewTechnologicalConsult } from "@/api/consult/technical";
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { useBoolean } from "@/hooks";
 import ApprpvalDetail from '@/views/consult/technical/product-selection/compoments/approval'
-import { SetState } from "ahooks/es/useSetState";
+import { SetState } from '@shared/deps/ahooks';
 import ReceivePeople from "./compoments/receive-people";
 import { listOrgUserTree } from "@/api/approval";
 import store from "@/store";
-import { buildResultTree, findPaths } from "./config";
+// import { buildResultTree, findPaths } from "./config";
 import { DictHandler, getBtnJurisdiction } from "@/utils";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Columns, CONSULT_TECHNICAL_PERMISSION } from "../config";
-import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
+// import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
 import RejectModal from "./compoments/reject-modal";
+import { buildResultTree, findPaths } from "@shared/src/views/consult-technology/product-selection/config";
 
 type IProps = {
     projectOpen: { open: boolean; detailId: Columns | null, type: 'check' | 'approve' | 'receive' }
@@ -43,7 +44,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
     // 驳回窗口
     const [rejectData, setRejectData] = useSetState<{
         open: boolean,
-    }> ({ open: false})
+    }>({ open: false })
     const { user } = store.getState().counter
     const [loading, setLoading] = useBoolean(false)
     const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
@@ -116,8 +117,8 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                     {
                         getBtnJurisdiction(CONSULT_TECHNICAL_PERMISSION.REJECT) && projectOpen?.detailId?.status === 124 &&
                         <>
-                            <Button danger onClick={() => {setRejectData({ open: true })}}>
-                                    驳回
+                            <Button danger onClick={() => { setRejectData({ open: true }) }}>
+                                驳回
                             </Button>
                         </>
                     }
@@ -205,6 +206,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                 width={1232}
                 open={projectOpen.open}
                 footer={foot}
+                maskClosable={false}
                 title={title?.[projectOpen?.type]}
                 onClose={() => setProjectOpen({ open: false })}
             >
@@ -246,7 +248,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
         }
             <ResultModal {...resultModalConfig} onOk={() => setResultModalConfig({ open: false })}></ResultModal>
             {
-                receiveModalConfig?.open === true && 
+                receiveModalConfig?.open === true &&
                 <ReceivePeople
                     open={receiveModalConfig?.open}
                     // id={receiveModalConfig?.id}
@@ -260,8 +262,8 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                 ></ReceivePeople>
             }
             {
-                rejectData?.open === true && 
-                <RejectModal 
+                rejectData?.open === true &&
+                <RejectModal
                     open={rejectData?.open}
                     onOkMethod={(res) => {
                         rejectApprove({
@@ -279,7 +281,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                     onCancel={() => setRejectData({ open: false })}
                 />
             }
-            
+
         </>
     )
 }

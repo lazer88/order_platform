@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View from '../view'
@@ -7,8 +7,9 @@ import { useLocation } from 'react-router-dom'
 import { Locations } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import { State, TaskCompletedResult } from '../../redelivery-application/approval/interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FailInfo from '../../redelivery-application/approval/fail-info'
+import { message } from 'antd'
 
 const getIsLtlTask = (taskName: string = '', value: any) => {
 	return taskName === '销售公司选择发运方案' ? value : void 0
@@ -68,6 +69,9 @@ const Index: React.FC = () => {
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
 				setApprovalProps?.('okButtonProps', { onClick: onSubmit })
+			} else {
+				message.error('任务信息获取失败，请重试')
+				ReactBus.$emit('closeCurrentPage')
 			}
 		})
 	}

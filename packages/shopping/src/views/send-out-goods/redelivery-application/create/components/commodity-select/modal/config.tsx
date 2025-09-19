@@ -1,8 +1,8 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import { dict } from '../../../config'
 import Template from '@/components/template'
 
@@ -121,7 +121,6 @@ const columns: ColumnsType<Partial<Columns>> = [
 		title: '销售单号',
 		dataIndex: 'erpOrderCodes',
 		render: (value: string[], record) => {
-			console.log(record)
 			return (
 				<Template open={!!value?.length} fillers={'--'}>
 					{value?.map((item, index) => {

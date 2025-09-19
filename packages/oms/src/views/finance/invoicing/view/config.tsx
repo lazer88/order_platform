@@ -1,16 +1,16 @@
-import React from 'react'
-import { ColumnsType } from 'antd/es/table'
+import React from '@shared/deps/react'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { useBoolean } from 'ahooks'
+import { useBoolean } from '@shared/deps/ahooks'
 import type { RefundAdjustmentInfo } from './refund-adjustment-info/interface'
-import { Button, Popover, Table, Typography } from 'antd'
+import { Button, Popover, Table, Typography } from '@shared/deps/antd'
 import { DictHandler, toPrice } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { Schema } from '@/components/form-render'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
-import dayjs from 'dayjs'
-import _ from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 import { getOnePlusTaxRate } from '@/utils/finance'
 
 const { colorPrimary, colorSuccess, colorWarning, colorError } = themeConfigToken
@@ -28,7 +28,7 @@ const financeInvoiceApplicationInvoiceStatusColorMap: Record<string, string> = {
 	179: 'error'
 }
 
-const keys = `commodity_price_type,finance_invoice_type,finance_invoice_application_status,finance_invoice_application_invoice_status,global_bank,order_type,order_refund_supplement_status,order_refund_supplement_sub_status,order_refund_supplement_type,order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene`
+const keys = `commodity_price_type,finance_invoice_type,finance_invoice_application_status,finance_invoice_application_invoice_status,global_bank,order_type,order_refund_supplement_status,order_refund_supplement_sub_status,order_refund_supplement_type,order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
 
 const ViewBtn: React.FC<Partial<{ onClick: (e?: number) => Promise<void> | undefined }>> = props => {
@@ -112,6 +112,17 @@ const columns: (
 				)
 			}
 		},
+		// {
+		// 	title: '类目',
+		// 	dataIndex: 'pathName'
+		// },
+		// {
+		// 	title: '品类',
+		// 	dataIndex: 'invoiceCategory',
+		// 	render: (value: number) => {
+		// 		return dict.finance_invoice_application_category?.[value] || '--'
+		// 	}
+		// },
 		{
 			title: '商品编码',
 			dataIndex: 'commodityCode'

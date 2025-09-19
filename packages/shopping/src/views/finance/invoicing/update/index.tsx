@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import Create from '../create'
 import { getInvoiceInfo, getInvoiceOfCommodityInfo, getInvoiceOfCustomerInfo } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { Columns, Locations } from '../view/interface'
 import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { fromDataHandler } from '../create/components/invoicing-info/utils'
-import { Spin } from 'antd'
+import { Spin } from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
 import { CURRENT } from '../create/config'
 import Template from '@/components/template'
@@ -47,11 +47,13 @@ const Index: React.FC = () => {
 						deliveryTime,
 						deliveryInfoDetailId,
 						actualShippedQty,
-						applyInvoiceQtyExcludingCurrent
+						applyInvoiceQtyExcludingCurrent,
+						deliveryLineCode
 					} = item
 					return {
-						id: deliveryInfoDetailId,
 						...item,
+						id: deliveryInfoDetailId,
+						code: deliveryLineCode,
 						customerName: purchaserOutletsName,
 						channelOutletsId: purchaserOutletsId,
 						supplier: sellerSubject,

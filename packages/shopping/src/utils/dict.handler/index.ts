@@ -1,6 +1,6 @@
 import { dictDetails } from '@/api/system/dict'
 import { DictConfigProps, DictItemProps, DictProps, InterStructure } from './interface'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 const dict: DictProps = {}
 
@@ -64,7 +64,7 @@ const dictHandler = (
 	return info
 }
 
-const getDictInfo = async <K extends string, C extends DictConfigProps<C>>(code?: K, config?: C) => {
+const DictHandler = async <K extends string, C extends DictConfigProps<C>>(code?: K, config?: C) => {
 	const keys = code?.replace(/[^\da-zA-Z_,]/g, '').split(',')
 
 	const dictCode = keys?.filter(key => !(key in dict)).join(',')
@@ -99,11 +99,13 @@ const getDictDetails = async <T = any>(
 	structure?: STRUCTURE,
 	valueToNumber?: boolean
 ) => {
-	return await (getDictInfo(code, { defaults, structure, valueToNumber }) as unknown as Promise<T>)
+	return await (DictHandler(code, { defaults, structure, valueToNumber }) as unknown as Promise<T>)
 }
+// 兼容oms，shared组件用到
+const getDictInfo = getDictDetails
 
-export { STRUCTURE, ObjectStructure, ObjectMapStructure, getDictDetails }
+export { STRUCTURE, ObjectStructure, ObjectMapStructure, getDictDetails, getDictInfo }
 
 export type { DictConfigProps, DictItemProps }
 
-export default getDictInfo
+export default DictHandler

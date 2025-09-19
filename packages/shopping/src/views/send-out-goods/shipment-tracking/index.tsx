@@ -1,9 +1,4 @@
 import React, { useMemo, useRef } from 'react'
-import { Columns as DeliveryColumns } from './config/delivery/interface'
-import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
-import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
-import * as delivery from './config/delivery'
-import * as carArrangement from './config/car-arrangement'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from 'ahooks'
 import {
 	downloadDeliveryTrackFilesByUniqueId,
@@ -13,6 +8,11 @@ import {
 	getDownloadTrackDownProgress
 } from '@/api/send-out-goods/shipment-tracking'
 import { message } from 'antd'
+import { Columns as DeliveryColumns } from './config/delivery/interface'
+import { Columns as CarArrangementColumns } from './config/car-arrangement/interface'
+import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
+import * as delivery from './config/delivery'
+import * as carArrangement from './config/car-arrangement'
 import dayjs from 'dayjs'
 
 const Index: React.FC = () => {
@@ -54,15 +54,15 @@ const Index: React.FC = () => {
 
 	const onExport = useMemoizedFn(async () => {
 		const { total = 0, getParams } = tableRef.current?.itemsRef[0].current ?? {}
-		const { createTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
-		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
-		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
+		const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
+		const [plannedDeliveryTimeStart, plannedDeliveryTimeEnd] = plannedDeliveryTime ?? []
 		const params = {
 			...rest,
-			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
-			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
-			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
-			lastPlannedDeliveryTime: lastPlannedDeliveryTime ? new Date(lastPlannedDeliveryTime) : void 0
+			deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
+			deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
+			plannedDeliveryTimeStart: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
+			plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0
 		}
 		if (total > 0) {
 			setTrue()
@@ -93,30 +93,35 @@ const Index: React.FC = () => {
 				loading,
 				disabled: countdown !== 0,
 				text: `导出${COUNTDOWN}`,
-				src: '/order-center/order-tracking/download',
+				src: '/send-out-goods/shipment-tracking/download',
 				onClick: onExport
 			}
 		]
 	}, [loading, COUNTDOWN])
 
-	const onDeliveryRequest = useMemoizedFn((formData: Partial<{ plannedDeliveryTime: string[] }>) => {
-		return new Promise<TableRest<Partial<DeliveryColumns>>>((resolve, reject) => {
-			const { plannedDeliveryTime, ...rest } = formData ?? {}
-			const [timeStart, timeEnd] = plannedDeliveryTime ?? []
-			const params = {
-				...rest,
-				plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
-				plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
-			}
-			setTrue()
-			getDeliveryIngo(params)
-				.then(({ data }) => {
-					resolve(data)
-				})
-				.catch(reject)
-				.finally(setFalse)
-		})
-	})
+	const onDeliveryRequest = useMemoizedFn(
+		(formData: Partial<{ deliveryCreatedTime: string[]; plannedDeliveryTime: string[] }>) => {
+			return new Promise<TableRest<Partial<DeliveryColumns>>>((resolve, reject) => {
+				const { deliveryCreatedTime, plannedDeliveryTime, ...rest } = formData ?? {}
+				const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
+				const [timeStart, timeEnd] = plannedDeliveryTime ?? []
+				const params = {
+					...rest,
+					deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
+					deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
+					plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
+					plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+				}
+				setTrue()
+				getDeliveryIngo(params)
+					.then(({ data }) => {
+						resolve(data)
+					})
+					.catch(reject)
+					.finally(setFalse)
+			})
+		}
+	)
 
 	const onCarArrangementRequest = useMemoizedFn((formData: Partial<{ createdTime: string[] }>) => {
 		const { createdTime, ...rest } = formData ?? {}
@@ -150,7 +155,7 @@ const Index: React.FC = () => {
 				actions: deliveryActions,
 				onRequest: onDeliveryRequest,
 				scroll: {
-					x: 3600
+					x: 5000
 				}
 			},
 			{

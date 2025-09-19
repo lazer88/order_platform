@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
-import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from 'antd'
+import { useEffect } from '@shared/deps/react'
+import { Button, Checkbox, Col, Empty, Form, Input, Row, message } from '@shared/deps/antd'
 import modules from '../consult-order.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import TitleBar from '@/components/title-bar'
 import ProductType from './product-type'
 import ProductSelect from '@/views/consult/consult-order/delivery/create/components/product-select'
@@ -10,6 +10,7 @@ import useCategoryOptions from '@/views/consult/consult-order/delivery/order-del
 import { ICategoryListItem } from '@/interface/consult-order'
 import { CONSULT_SECOND_SPECIAL_NAME } from '@/views/consult/consult-order/delivery/order-delivery/config'
 import { numberToZhDict } from '@/views/consult/consult-order/delivery/create/util'
+import { fileAccept, fileAcceptWord } from '../../config'
 
 interface Props {
     value?: any[]
@@ -35,7 +36,7 @@ export default function index(props: Props) {
         form.setFieldValue(props.addons.dataPath, props.value ?? [{ technologyRequirement: '' }]);
     }, [])
 
-    useEffect(() => {        
+    useEffect(() => {
         console.log(consultInfo, 'consultInfo')
     }, [consultInfo])
 
@@ -65,7 +66,7 @@ export default function index(props: Props) {
                     marginTop: '6px',
                     position: 'absolute',
                     bottom: '-24px'
-                }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
+                }}>可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}</div>
             </div>
 
         )
@@ -80,7 +81,7 @@ export default function index(props: Props) {
                             {fields.map(({ key, name, ...restField }, index) => {
                                 return <div className={modules.item} key={key}>
                                     <div
-                                        className={cls(modules['form-list-item-title'], {
+                                        className={cx(modules['form-list-item-title'], {
                                             [modules['form-list-item-title-even']]: index % 2 === 1
                                         })}
                                     >
@@ -110,7 +111,7 @@ export default function index(props: Props) {
                                                             <>
                                                                 <Form.Item style={{ marginBottom: '28px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ span: 2 }} wrapperCol={{ span: 5 }}>
                                                                     <NewInlineUpload
-                                                                        accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.cdr,.ahus'}
+                                                                        accept={fileAccept}
                                                                         singleMaxSize={50}
                                                                         path={['consultInfo', name, 'technologyFile']}
                                                                         maxNum={10}
@@ -140,28 +141,32 @@ export default function index(props: Props) {
                                                             />
                                                         }
                                                         {
-                                                            !props?.schema?.props?.isRejected && <Form.Item>
-                                                            <div style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '50px' }}>
-                                                                <Button danger
-                                                                    onClick={() => {
-                                                                        if (fields?.length == 1) {
-                                                                            message.warning('删除失败，至少需要一个咨询卡片')
-                                                                            return
-                                                                        }
-                                                                        remove(name)
-                                                                    }}   >
-                                                                    删除
-                                                                </Button>
-                                                                {/* <Button style={{ marginLeft: 16 }} type="primary" onClick={() => add(consultInfo[key])}>
+                                                            // !props?.schema?.props?.isRejected && 
+                                                            <Form.Item>
+                                                                <div style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '50px' }}>
+                                                                    {
+                                                                        !form.getFieldValue(['consultInfo', name, 'technologyItemId']) && <Button danger
+                                                                            onClick={() => {
+                                                                                if (fields?.length == 1) {
+                                                                                    message.warning('删除失败，至少需要一个咨询卡片')
+                                                                                    return
+                                                                                }
+                                                                                remove(name)
+                                                                            }}   >
+                                                                            删除
+                                                                        </Button>
+                                                                    }
+
+                                                                    {/* <Button style={{ marginLeft: 16 }} type="primary" onClick={() => add(consultInfo[key])}>
                                                                     复制
                                                                 </Button> */}
-                                                                <Button style={{ marginLeft: 16 }} type="primary" onClick={() => add({ technologyRequirement: '' })}>
-                                                                    新增
-                                                                </Button>
-                                                            </div>
-                                                        </Form.Item>
+                                                                    <Button style={{ marginLeft: 16 }} type="primary" onClick={() => add({ technologyRequirement: '' })}>
+                                                                        新增
+                                                                    </Button>
+                                                                </div>
+                                                            </Form.Item>
                                                         }
-                                                        
+
                                                     </>
                                                 )
                                             }}

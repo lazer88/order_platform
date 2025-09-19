@@ -1,12 +1,13 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import React, { useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, Columns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils'
-import { Button, Divider, Drawer, Form, Table } from 'antd'
+import { Button, Divider, Drawer, Form, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
 import { useLocation, useNavigate } from 'react-router-dom'
+import NoticeUpload from '../components/notice-upload'
 import { MAINTENANCE_PERMISSION } from '../config'
 import { getReturnPackageMaintenanceList } from '@/api/produce-center/produce-plan'
 import TableConfig from '@/components/table-config'
@@ -20,7 +21,10 @@ export default function index() {
 		total: 0,
 		pagination
 	})
-	const [singleOpen, setSingleOpen] = useState(false)
+	const [noticeOpen, setNoticeOpen] = useSetState({
+		id: 0,
+		open: false
+	})
 
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
@@ -142,12 +146,12 @@ export default function index() {
 			key: 'check',
 			permissionId: MAINTENANCE_PERMISSION.DETAIL,
 			fn: (e: Columns) => see(e)
+		},
+		维护: {
+			key: 'approval',
+			permissionId: MAINTENANCE_PERMISSION.MAINTENANCE_BTN,
+			fn: (e: Columns) => maintenance(e)
 		}
-		// 维护: {
-		//     key: 'approval',
-		//     permissionId: MAINTENANCE_PERMISSION.MAINTENANCE_BTN,
-		//     fn: (e: Columns) => maintenance(e)
-		// }
 	}
 	const see = (e: Columns) => {
 		navigate(`/admin/produce-center/produce-plan/detail`, {
@@ -155,6 +159,7 @@ export default function index() {
 		})
 	}
 	const maintenance = (e: Columns) => {
+		setNoticeOpen({ open: true, id: e.id })
 		console.log('维护', e)
 	}
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
@@ -180,6 +185,7 @@ export default function index() {
 				columns={getColumns(handleMap)}
 				dataSource={state?.data}
 				rowKey={record => record?.id}
+				loading={state.loading}
 				pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
@@ -189,8 +195,9 @@ export default function index() {
 					showTotal: total => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
-				scroll={{ x: 1920 }}
+				scroll={{ x: 2500 }}
 			></TableConfig>
+			<NoticeUpload updataPage={getPageList} setOpenData={setNoticeOpen} openData={noticeOpen}></NoticeUpload>
 		</div>
 	)
 }

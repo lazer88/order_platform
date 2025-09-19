@@ -196,7 +196,7 @@ export const priceImportApproval = (data: object) => post(`${FINANCE_API}/financ
 export const priceDownloadFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/downloadFailRecord`, { params, responseType: 'blob' })
 
 // 价格申请-导入审批-执行导入
-export const priceHandleApproval = (id: string) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/handleApproval?id=${id}`)
+export const priceHandleApproval = (id: number) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/handleApproval?id=${id}`)
 
 // 价格申请-导入审批-终止导入
 export const priceImportApprovalStop = (id: string) => post(`${FINANCE_API}/financePriceApplicationManager/importApproval/stop?id=${id}`)
@@ -224,3 +224,39 @@ export const downloadSecondClassCommodityPurchasePriceImportFailRecord = (params
 
 // 价格申请-二类商品-采购价导入-获取导入成功数据
 export const getSecondClassCommodityPurchasePriceImportList = (key: string) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${key}`)
+
+// 批量禁用-下载模板
+export const getImportTemplateForBatchDisable = () => get(`${FINANCE_API_FIN}/import/getImportTemplateForBatchDisable`)
+
+// 批量禁用-导入文件
+export const batchDisableOrder = (data: object) => post(`${FINANCE_API_FIN}/import/batchDisable`, { data })
+
+// 批量禁用-下载失败记录
+export const downloadFailRecordForBatchDisable = (params: object) => get(`${FINANCE_API_FIN}/import/downloadFailRecordForBatchDisable`, { params, responseType: 'blob' })
+
+// 批量禁用-执行导入
+export const executeImportForBatchDisable = (key: string) => put(`${FINANCE_API_FIN}/import/executeImportForBatchDisable?successDataKey=${key}`)
+
+// 批量启用-下载模板
+export const getImportTemplateForBatchEnable = () => get(`${FINANCE_API_FIN}/import/getImportTemplateForBatchEnable`)
+
+// 批量启用-导入文件
+export const importFileForBatchEnable = (data: object) => post(`${FINANCE_API_FIN}/import/importFileForBatchEnable`, { data })
+
+// 批量启用-下载失败记录
+export const downloadFailRecordForBatchEnable = (params: object) => get(`${FINANCE_API_FIN}/import/downloadFailRecordForBatchEnable`, { params, responseType: 'blob' })
+
+// 批量启用-执行导入
+export const executeImportForBatchEnable = (key: string) => put(`${FINANCE_API_FIN}/import/executeImportForBatchEnable?successDataKey=${key}`)
+
+// 批量延期设置-下载模板
+export const getImportTemplateForBatchExtensionSetting = () => get(`${FINANCE_API_FIN}/import/getImportTemplateForBatchExtensionSetting`)
+
+// 批量延期设置-导入文件
+export const importFileForBatchExtensionSetting = (data: object) => post(`${FINANCE_API_FIN}/import/importFileForBatchExtensionSetting`, { data })
+
+// 批量延期设置-下载失败记录
+export const downloadFailRecordForBatchExtensionSetting = (params: object) => get(`${FINANCE_API_FIN}/import/downloadFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
+
+// 批量延期设置-执行导入
+export const executeImportForBatchExtensionSetting = (key: string) => put(`${FINANCE_API_FIN}/import/executeImportForBatchExtensionSetting?successDataKey=${key}`)

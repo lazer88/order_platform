@@ -1,7 +1,6 @@
-import { Space, Table, Typography } from 'antd'
-import { ColumnsType } from 'antd/es/table'
+import { Space, Table, Typography } from '@shared/deps/antd'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { BaseType } from 'antd/lib/typography/Base'
 import { dict } from '../../../config'
 import Template from '@/components/template'
 
@@ -109,22 +108,27 @@ const columns: ColumnsType<Partial<Columns>> = [
 	},
 	{
 		align: 'right',
-		title: '已排车数量',
-		dataIndex: 'allocatedQty'
-	},
-	{
-		align: 'right',
 		title: '已发货数量',
 		dataIndex: 'shippedQty'
 	},
 	{
 		align: 'right',
-		title: '可申请数量',
-		dataIndex: 'canApplyQty'
+		title: '已排车数量',
+		dataIndex: 'allocatedQty'
 	},
 	{
 		align: 'right',
-		title: '本次申请数量',
+		title: '商品数量（提单时）',
+		dataIndex: 'commodityQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '可申请数量（提单时）',
+		dataIndex: 'canApplyQtySubmit'
+	},
+	{
+		align: 'right',
+		title: '本次申请数量（提单时）',
 		dataIndex: 'currentApplyQty'
 	},
 	{

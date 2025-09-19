@@ -1,18 +1,19 @@
-import React, { useEffect } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import React, { useEffect } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
-import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder } from '@/api/order'
+import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder, getRebatePricesPage } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'
 import { deepCopy } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import modules from './index.module.scss'
 import { productColumns, TAppointPriceArr, TAppointPriceOpen, TProduct, TState } from '../../interface'
+import { WidgetAddonsType } from '@shared/deps/form-render'
 type props = {
 	appointPriceOpen: TAppointPriceOpen
 	setAppointPriceOpen: any
 	dict: any
-	isMontyly: boolean
+	addons: WidgetAddonsType
 	onChange: (value: any) => void
 	commodityList: TProduct[]
 }
@@ -20,7 +21,7 @@ const Index = ({
 	appointPriceOpen,
 	setAppointPriceOpen,
 	dict,
-	isMontyly,
+	addons,
 	onChange,
 	commodityList
 }: props) => {
@@ -68,22 +69,27 @@ const Index = ({
 			)
 			list[v.index] = newVal
 		})
+		addons.validateFields()
 		onChange(list)
 	})
 	const fixData = useMemoizedFn((e: TAppointPriceArr, thisRecord: TProduct) => {
 		const { id, commodityId, productionCodeId, commodityPrice } = thisRecord ?? {}
-		let price = e.priceCommodityVOList?.find(item =>
+		let val = e.priceCommodityVOList?.find(item =>
 			item.productionCodeId
 				? productionCodeId === item.productionCodeId && commodityId === item.commodityId
 				: commodityId === item.commodityId
-		)?.price
+		)
 		let newRecord: TProduct = {
 			...thisRecord,
 			id,
-			specifiedPriceId: e.specifiedPriceId,
-			commodityPriceType: 3,
-			actualPaymentPrice: price,
-			commodityPrice: price,
+			specifiedPriceId: e.type == 3 ? e.specifiedPriceId : e?.id,
+			priceRelationId: val?.relationId,
+			commodityPriceType: e.type,
+			canOrderNum: val?.availableRebateNum,
+			availableQuantity: val?.availableRebateNum,
+			commodityTotalQty: val?.availableRebateNum && thisRecord?.commodityTotalQty > val?.availableRebateNum ? val?.availableRebateNum : thisRecord?.commodityTotalQty,
+			actualPaymentPrice: val?.price,
+			commodityPrice: val?.price,
 			commodityPriceName: e.name,
 			selectPriceTypeKey: 0,
 			priceApplicationCode: undefined,
@@ -99,7 +105,7 @@ const Index = ({
 		return (
 			<div className={modules.batchMsg}>
 				<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-					<span style={{ fontWeight: 'bold' }}>选择指定价格表</span>
+					<span style={{ fontWeight: 'bold' }}>选择{appointPriceOpen.isRelation ? "返利价" : "指定价格表"}</span>
 					<div>
 						已选择
 						<span style={{ color: '#503fa6', fontWeight: 'bold', margin: '0 2px' }}>
@@ -128,9 +134,9 @@ const Index = ({
 				channelOutletsId: appointPriceOpen?.channelOutletsId,
 				parentChannelOutletsId: appointPriceOpen?.parentChannelOutletsId,
 				commodityKeyList: appointPriceOpen.commodityKeyList,
-				regionCode: appointPriceOpen?.regionCode
+				regionCode: appointPriceOpen?.regionCode,
 				// orderType: state?.orderType,
-				// excludeOrderId: state?.isEdit ? state?.id : void 0
+				excludeOrderId: state?.isEdit ? state?.id : void 0
 			}}
 			showNoData={appointPriceOpen.showNoData}
 			isLocalSearch
@@ -141,7 +147,7 @@ const Index = ({
 				setAppointPriceOpen({ open: false })
 			}}
 			okButtonProps={{ value: '批量使用' }}
-			getList={getAppointPriceList}
+			getList={appointPriceOpen?.isRelation ? getRebatePricesPage : getAppointPriceList}
 			batchMsg={appointPriceOpen?.isBatchAssociate ? batchMsgDom() : void 0}
 		></ChooseModal>
 	)

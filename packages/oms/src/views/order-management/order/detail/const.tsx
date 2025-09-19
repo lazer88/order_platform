@@ -1,8 +1,8 @@
 import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { Typography, Space, Tag, Popover } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { ReactNode } from 'react'
+import { Typography, Space, Tag, Popover } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
@@ -10,7 +10,7 @@ const dict = await getDictInfo(
 	ObjectStructure
 )
 
-export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean ) => {
+export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean) => {
 	const columns: ColumnsType<any> = [
 		{
 			title: '序号',
@@ -46,43 +46,79 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		{
 			title: '规格',
 			dataIndex: 'commoditySpecifications',
-			render: (text: string, record:any) => <>
-				{text ? <span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span> : '--'}
-			</>
+			render: (text: string, record: any) => (
+				<>
+					{text ? (
+						<span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span>
+					) : (
+						'--'
+					)}
+				</>
+			)
 		},
 		{
+			width: 110,
 			title: '生产用编码',
 			dataIndex: 'productionCode',
 			render: (text: string) => <>{text ? text : '--'}</>
 		},
-		...(data?.orderType == 2
-			? [
+		...(isSecondOrder
+			? []
+			: [
 					{
-						title: '是否标品',
-						dataIndex: 'attribute',
-						render: (text: number, record: any) => (
-							<span
-								style={{
-									color: text && text == 2 ? '#F1761C' : '#503FA6',
-									fontWeight: 600
-								}}
-							>
-								{text ? dict?.commodity_attribute[text] : ''}
-							</span>
-						)
+						width: 110,
+						title: '机外余压值',
+						dataIndex: 'externalResidualPressure',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-批次号',
+						dataIndex: 'batchNum',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-物料编码',
+						dataIndex: 'materialCode',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-生产用编码',
+						dataIndex: 'productionScheduleCode',
+						render: (text: string) => <>{text ? text : '--'}</>
 					}
-			  ]
-			: []),
+			  ]),
+
+		{
+			title: '是否标品',
+			dataIndex: 'commodityAttribute',
+			render: (text: number) => (
+				<span style={{ color: text && text == 2 ? '#F1761C' : '#503FA6', fontWeight: 600 }}>
+					{text ? dict?.commodity_attribute[text] : ''}
+				</span>
+			)
+		},
+		...(isSecondOrder
+			? []
+			: [
+					{
+						title: '是否定制',
+						dataIndex: 'isCustomize',
+						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
+					}
+			  ]),
 		{
 			title: '下单数量',
 			width: 100,
 			dataIndex: 'commodityTotalQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '已取消数量',
 			dataIndex: 'canceledQty',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '价格(元)',
@@ -97,11 +133,23 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 				}
 				const values: Record<string, ReactNode> = {
 					1: (
-						<Popover content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'}`} trigger="hover">
-				 			<Tag color="success" style={{ borderRadius: '15px', border: '1px solid #45AF2E', cursor: 'pointer' }}>已退补</Tag>
-				 		</Popover>
+						<Popover
+							content={`预估价￥${estimatedPriceStr ? toPrice(estimatedPriceStr) : '￥--.--'}`}
+							trigger="hover"
+						>
+							<Tag
+								color="success"
+								style={{ borderRadius: '15px', border: '1px solid #45AF2E', cursor: 'pointer' }}
+							>
+								已退补
+							</Tag>
+						</Popover>
 					),
-					2: <Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>预估</Tag>
+					2: (
+						<Tag color="error" style={{ borderRadius: '15px', border: '1px solid #f03c3c' }}>
+							预估
+						</Tag>
+					)
 				}
 				return (
 					<div>
@@ -117,6 +165,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		},
 		{
 			title: '价格类型',
+			align: 'right',
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => {
 				const {
@@ -147,28 +196,28 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 				return (
 					Object.keys(config)
 						.map(item => config[item] && values[item])
-						.find(e => e) ?? ''
+						.find(e => e) ?? '--'
 				)
 			}
 		},
 		{
 			title: '供货期(天)',
 			dataIndex: 'deliveryPeriod',
-			render: (text: number, record: any) => <>{text ? text : 0}</>
+			render: (text: number) => <>{text ? text : 0}</>
 		},
 		...(data?.orderType == 2 && data?.productLine == 1
 			? [
 					{
 						title: '特殊咨询单号',
 						dataIndex: 'specialInquiryNumber',
-						render: (text: number, record: any) => <>{text || '-'}</>
+						render: (text: number) => <>{text || '-'}</>
 					}
 			  ]
 			: []),
 		{
 			title: '备注',
 			dataIndex: 'notes',
-			render: (text: string, record: any) => <>{text ? text : '--'}</>
+			render: (text: string) => <>{text ? text : '--'}</>
 		}
 	]
 	return columns

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react'
-import { Modal, Button, Table, Space, Descriptions, message } from 'antd'
+import React, { useState, useEffect } from '@shared/deps/react'
+import { Modal, Button, Table, Space, Descriptions, message } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import {
@@ -9,7 +9,7 @@ import {
 	addedProductionList,
 	comMonthlyCreate
 } from '@/api/commodity-management/monthly-plan-commodity'
-import lodash from 'lodash'
+import lodash from '@shared/deps/lodash'
 
 interface Props {
 	title: string
@@ -61,13 +61,14 @@ const ChooseCommodity = (props: Props) => {
 	const columns = [
 		{
 			title: '序号',
+			with: 70,
 			render: (text: string, record: CommodityItem, index: number) => <>{index + 1}</>
 		},
-		{ title: '类目', dataIndex: 'category' },
-		{ title: '品牌', dataIndex: 'brand' },
-		{ title: '型号', dataIndex: 'model' },
-		{ title: '商品编码', dataIndex: 'code' },
-		{ title: '单位', dataIndex: 'unit' }
+		{ title: '类目', dataIndex: 'category', width: 300 },
+		{ title: '品牌', dataIndex: 'brand' , width: 100},
+		{ title: '型号', dataIndex: 'model', width: 220 },
+		{ title: '商品编码', dataIndex: 'code', width: 170 },
+		{ title: '单位', dataIndex: 'unit' , width: 70}
 	]
 	const fileColumns = [
 		{
@@ -184,6 +185,7 @@ const ChooseCommodity = (props: Props) => {
 
 	const reset = () => {
 		resetState()
+		setSelectedRowKey([])
 	}
 
 	const submit = (e: state) => {
@@ -215,7 +217,7 @@ const ChooseCommodity = (props: Props) => {
 			<Modal
 				title={failInfoVOList ? '新增失败' : title}
 				open={visible}
-				width={1200}
+				width={1000}
 				onCancel={() => onCancel()}
 				footer={<Footer />}
 			>
@@ -241,6 +243,7 @@ const ChooseCommodity = (props: Props) => {
 								type: type,
 								...rowSelection
 							}}
+							scroll={{ y: 420 }}
 							pagination={{
 								disabled: tableData.loading,
 								showQuickJumper: true,

@@ -1,7 +1,7 @@
-import { Button, Modal, Space, Table, TableColumnsType } from 'antd'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { Button, Modal, Space, Table, TableColumnsType } from '@shared/deps/antd'
+import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
-import { useMemoizedFn, useRequest, useSetState } from 'ahooks'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import modules from './const.module.scss'
 import { commodityPageForPriceApplication, getCurrentOrgProductLine, getLineValue, getProductLineDeliveryCategoryTree, getSecondClassCommodityCategoryTree, listEffectiveStandardPrice, mallCommoditySearch } from '@/api/finance/price-apply'
@@ -13,6 +13,7 @@ import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons'
 import { modalDataType, PAItem } from './interface'
 import { useLocation } from 'react-router-dom'
 import { MainContext } from '@/components/layouts'
+import dayjs from '@shared/deps/dayjs'
 
 type props = {
 	setChooseVisible: Function
@@ -168,6 +169,14 @@ export default (props: props) => {
 		})
 		setExpandedRows(list)
 	})
+
+	const cleanSelectKey = () => {
+		setSelectedRowKey([])
+		setSelectedRows([])
+		setSelectedRowExpendKeys({})
+		setSelectedRowKeyOptions({})
+	}
+
 	const [selectedRowExpendKeys, setSelectedRowExpendKeys] = useState<Record<number, React.Key[]>>({})
 	const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
 	const rowSelections = useMemoizedFn((myprops: { commodityId: number, productionCodeId: number, productionCodeIdList: number[] }) => {
@@ -290,41 +299,47 @@ export default (props: props) => {
 	const [loading, setLoading] = useState(false)
 	const questOnChange = useMemoizedFn(async () => {
 		setLoading(true)
+
 		const records: any = []
 		const standardPriceParam: any = []
 		const lists: any = {}
-		Object.entries(allList).map(i => {
-			if (selectedRowKey.includes(i[0] ? Number(i[0]) : 0)) {
-				// 筛选选中
-				if (selectedRowExpendKeys[i[1].commodityId]?.length > 0) {
-					i[1]?.specificationList?.map((e: { productionCodeId: number }, index: number) => {
-						if (selectedRowExpendKeys[i[1]?.commodityId]?.includes(e.productionCodeId)) {
-							standardPriceParam.push({
-								list: {
-									...i[1],
-									...e,
-									key: e.productionCodeId
-								},
-								queries: {
-									commodityId: i[1].commodityId,
-									productionCodeId: e.productionCodeId,
-								},
-								production: true
-							})
-						}
-					})
-				} else {
-					standardPriceParam.push({
-						list: i[1],
-						queries: {
-							commodityId: i[1].commodityId,
-							productionCodeId: null,
-						},
-					})
+
+		const selectedRowKeySet = new Set(selectedRowKey.map(String)); // 使用 Set 提高查找性能
+
+		// 预先计算需要处理的 commodityId 和对应的 expandKeys
+		const expandKeysMap = new Map<number, any[]>();
+
+		for (const commodityId in selectedRowExpendKeys) {
+			if (selectedRowExpendKeys[commodityId]?.length > 0) {
+				expandKeysMap.set(Number(commodityId), selectedRowExpendKeys[commodityId]);
+			}
+		}
+
+		Object.values(allList).forEach(item => {
+			// 使用 Set.has() 替代数组.includes() 提高性能
+			if (!selectedRowKeySet.has(String(item.key))) return;
+
+			const commodityId = item.commodityId;
+			const expandKeys = expandKeysMap.get(commodityId);
+
+			if (expandKeys?.length) {
+				// 使用 for-of 替代 map 提高性能
+				for (const spec of item.specificationList || []) {
+					if (expandKeys.includes(spec.productionCodeId)) {
+						standardPriceParam.push({
+							list: { ...item, ...spec, key: spec.productionCodeId },
+							queries: { commodityId, productionCodeId: spec.productionCodeId },
+							production: true
+						});
+					}
 				}
+			} else {
+				standardPriceParam.push({
+					list: item,
+					queries: { commodityId, productionCodeId: null },
+				});
 			}
 		})
-
 		await listEffectiveStandardPrice({ // 基准价
 			...(state?.type === 'edit' ? { currentOutletsId: summary.applicantId } : {}),
 			channelOutletsId: state?.type === 'edit' ? summary.receiverChannelOutletsId : supplier,
@@ -333,26 +348,37 @@ export default (props: props) => {
 			})
 		})
 			.then(res => {
-				const obj: { [key: number]: number } = {}
-				res.data?.map((i: { productionCodeId: number, commodityId: number; price: number }) => {
-					obj[i.productionCodeId ? i.productionCodeId : i.commodityId] = i.price
-				})
-				standardPriceParam.map((i: any) => {
-					const standardPriceKey = i.list.productionCodeId ? i.list.productionCodeId : i.list.commodityId
+				// 使用 Map 替代普通对象提高查找性能
+				const priceMap = new Map<number, number>();
+
+				// 创建价格映射
+				res.data?.forEach((item: { productionCodeId: number, commodityId: number; price: number }) => {
+					const key = item.productionCodeId || item.commodityId;
+					priceMap.set(key, item.price);
+				});
+
+				// 单次循环处理所有记录
+				standardPriceParam.forEach((item: any) => {
+					const list = item.list;
+					const standardPriceKey = list.productionCodeId || list.commodityId;
+					const price = priceMap.get(standardPriceKey);
+
 					const record = {
-						...i.list,
-						standardPrice: obj[standardPriceKey] ?? undefined,
-						applicationUnitPrice: props?.sceneType === 5 ? i.list.factoryPrice : obj[standardPriceKey]
-							? lodashToFixed(obj[standardPriceKey])
-							: undefined,
+						...list,
+						standardPrice: price ?? undefined,
+						applicationUnitPrice: props?.sceneType === 5
+							? list.factoryPrice
+							: price ? lodashToFixed(price) : undefined,
 						selectList: selectedRowExpendKeys[standardPriceKey] ?? [],
 						priceType: 'add',
 						id: null,
-					}
-					lists[i.list.key] = record
-					records.push(record)
-				})
-				setRecordRows({ records: records, lists: lists })
+					};
+
+					lists[list.key] = record;
+					records.push(record);
+				});
+
+				setRecordRows({ records, lists });
 			})
 			.finally(() => {
 				if (
@@ -364,12 +390,12 @@ export default (props: props) => {
 					setQuerySelect({ showQuery: false, rowList: [], reset: true })
 					form?.setFieldsValue(lists)
 					getCurtailList(deepCopy(rowSelect).concat(records)).finally(() => {
-						// console.log("** ~~ records:", records)
 						return setChooseVisible(false)
 					})
 				} else {
 					setModalData({ visible: true, operateType: ModalTypeEnum.SELECT })
 				}
+
 				setLoading(false)
 			})
 		return new Promise(reslove => {
@@ -407,13 +433,14 @@ export default (props: props) => {
 			</Space>
 		</div>
 	))
-	const AddProduct = useMemoizedFn(() => {
+	const AddProduct = useMemoizedFn(async () => {
+		setModalData({ loading: true })
+		await form?.setFieldsValue(recordRows.lists)
 		setRowSelect(recordRows.records)
-		form?.setFieldsValue(recordRows.lists)
 		setQuerySelect({ showQuery: false, rowList: [], reset: true })
 		setProductType(selectedRows[0]?.productLineValue)
 		setChooseVisible(false)
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 	const getTitleBarOne = () => (
 		<TitleBar style={{ margin: '0' }} label={<span style={{ fontWeight: 'bold' }}>选择商品线</span>} />
@@ -441,6 +468,7 @@ export default (props: props) => {
 							commodityCodeFuzzy: undefined
 						})
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, customePageSize ?? 10)
+						cleanSelectKey()
 					}}
 				>
 					重置
@@ -449,6 +477,7 @@ export default (props: props) => {
 					type="primary"
 					onClick={() => {
 						getPageCommoditiesForUniversal(formRef.current?.getValues(), 1, 10)
+						cleanSelectKey()
 					}}
 				>
 					查询

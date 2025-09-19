@@ -1,10 +1,10 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import React, { useEffect, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, Columns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils'
-import { Button, Checkbox, Divider, Drawer, Form, message, Space, Table } from 'antd'
+import { Button, Checkbox, Divider, Drawer, Form, message, Space, Table } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { STANDARD_SALES_APPROVAL_PERMISSION } from '../config'
 import SingleSubmit from '../components/single-submit'
@@ -20,6 +20,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import Submit from '../components/submit'
 import { useBoolean } from '@/hooks'
+import useDepartmentOptions from '../hooks'
 export default function index() {
 	let form = useRef<FormInstance>(null)
 	let [tabForm] = Form.useForm()
@@ -63,10 +64,13 @@ export default function index() {
 		machineType: 0,
 		id: 0
 	})
+	const [departmentOptions] = useDepartmentOptions()
 
 	const searchBtnPage: React.FC<WidgetProps> = () => {
 		const onReset = () => {
 			form.current?.resetFields()
+			setSelectedRowKeys([])
+			setSelectedRows([])
 			ReactBus.$emit('update-sub-menu', {
 				tabKey: HistoryState?.tabKey,
 				pagination,
@@ -392,7 +396,7 @@ export default function index() {
 			<FormRender
 				ref={form}
 				disabled={state.loading}
-				schema={getSchema()}
+				schema={getSchema(departmentOptions)}
 				widgets={{ searchBtnPage }}
 				watch={watch}
 				onMount={init}

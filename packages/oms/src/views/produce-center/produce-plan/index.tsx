@@ -1,15 +1,17 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef } from '@shared/deps/react'
 import * as standard from './config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { State } from './interface'
-import { Tabs } from 'antd'
+import { Tabs } from '@shared/deps/antd'
 import { getBtnJurisdiction, ReactBus } from '@/utils'
-import { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION } from './config'
+import { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION, ASSIGNBASE_PERMISSION } from './config'
 import ProductTask from './produceTask'
 import NoPermission from '@/components/no-permission'
 import Maintenance from './maintenance'
 import { useLocation } from 'react-router-dom'
+import Assignbase from './assignbase'
+import styles from './index.module.scss'
 interface HistoryState {
     tabKey: string
     id?: number
@@ -30,7 +32,7 @@ export default function index() {
                     {
                         label: '生产任务',
                         key: 'productTask',
-                        children: <ProductTask />
+                        children: <ProductTask tabKeyName="productTask" />
                     }
                 ]
                 : []),
@@ -42,12 +44,21 @@ export default function index() {
                         children: <Maintenance />
                     }
                 ]
+                : []),
+            ...(getBtnJurisdiction(ASSIGNBASE_PERMISSION.ASSIGNBASE)
+                ? [
+                    {
+                        label: '指派基地',
+                        key: 'assignbase',
+                        children: <Assignbase />
+                    }
+                ]
                 : [])
         ]
     }, [])
     return (
         busTabs?.length ?
-            <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+            <Tabs className={styles['produce-center']} items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
                 console.log(e, HistoryState);
                 ReactBus.$emit('update-sub-menu', {
                     ...HistoryState,

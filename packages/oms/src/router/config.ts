@@ -1,4 +1,4 @@
-import { createContext, lazy } from 'react'
+import { createContext, lazy } from '@shared/deps/react'
 import { RouterContextProps, RoutesProps } from './interface'
 const { VITE_APP_ENV } = import.meta.env
 const files = import.meta.glob('../assets/images/favicon/*', { eager: true })

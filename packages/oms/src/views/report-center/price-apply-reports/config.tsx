@@ -1,10 +1,10 @@
 import { Schema, } from "@/components/form-render"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { showStringByLength } from "@/utils"
-import _, { isBoolean, isNumber } from "lodash"
+import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 const dict = await getDictInfo(
@@ -63,7 +63,6 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'string',
             title: '商品型号',
             max: 100,
-            min: 5,
             hidden: tabs !== 'price-details',
             widget: 'input',
             placeholder: '请输入商品型号',
@@ -120,6 +119,12 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'array',
             widget: 'dateRange'
         },
+        unusedQty:{
+            title: '未用数量',
+            type: 'string',
+            hidden: true, // 0820 暂时屏蔽
+            widget: 'UsedQty',
+        }
     }
     return inputList
 }
@@ -179,9 +184,13 @@ const getColumns = (tabs: string) => {
             },
             {
                 title: '批复单价(元)',
-                width: 120,
+                width: 140,
                 align: 'right',
                 dataIndex: 'approvedUnitPrice',
+                // 0820 暂时屏蔽
+                // sorter: (a, b) => {
+                //     return a.approvedUnitPrice - b.approvedUnitPrice
+                // },
                 render: (text: string, record) => isNumber(text) ? `￥${lodashToFixed(text)}` : '--'
             },
             {
@@ -307,7 +316,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -551,7 +560,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },
@@ -593,7 +602,7 @@ const getColumns = (tabs: string) => {
                 width: 120,
                 dataIndex: 'status',
                 render: (text: number) => {
-                    const span = text ? <span style={{ color: getPriceStatusColor(text) }}>{dict.finance_price_application_status[text]}</span> : '--'
+                    const span = text ? <span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict.finance_price_application_status[text]}</span> : '--'
                     return span
                 }
             },

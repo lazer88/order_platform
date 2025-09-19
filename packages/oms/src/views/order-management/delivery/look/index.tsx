@@ -1,8 +1,8 @@
 import modules from '../index.module.scss'
-import { Space, Tabs } from 'antd'
-import { useState, useEffect, useMemo } from 'react'
+import { Space, Tabs } from '@shared/deps/antd'
+import { useState, useEffect, useMemo } from '@shared/deps/react'
 import { getBtnJurisdiction, getDictInfo, showFileStringByLength } from '@/utils'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import {
 	getOrderMianDetail,
@@ -11,7 +11,7 @@ import {
 	getDeliveryInfoTrajectory,
 	getRefundSupplementInfoByBusinessId
 } from '@/api/order-mangement/delivery'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import NoData from '@/components/no-data'
 import NoPermission from '@/components/no-permission'
 import Head from '../components/head'
@@ -34,7 +34,7 @@ const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_method,order_type,order_product_line,commodity_price_type,finance_invoice_type,
 	order_warehouse_info,order_payment_status,order_payment_type,order_delivery_detail_status,finance_price_application_scene_type,
 	order_delivery_type,order_trade_bill_trade_status,order_trade_bill_trade_type,order_trade_bill_scene,order_refund_supplement_status,
-	order_refund_supplement_type,order_refund_supplement_sub_status`,
+	order_refund_supplement_type,order_refund_supplement_sub_status,commodity_attribute`,
 	false,
 	ObjectMapStructure
 )
@@ -45,7 +45,7 @@ type TpaymentType = {
 	accountName: string
 	tradeStatus: string
 	tradeType: number
-	tradeAmount: string 
+	tradeAmount: string
 	tradeClosedTime: string
 	type: number
 	status: number
@@ -84,6 +84,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
 	const { state }: { state: any } = useLocation()
+	console.log(state);
 
 	const [detail, setDetail] = useSetState<any>({})
 	const [details, setDetails] = useSetState<any>({})

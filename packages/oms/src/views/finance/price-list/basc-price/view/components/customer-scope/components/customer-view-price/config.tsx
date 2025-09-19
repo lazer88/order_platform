@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IViewCustomerData } from '../../interface'
 

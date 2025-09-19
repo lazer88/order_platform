@@ -4,11 +4,18 @@ import {
 	getOrderDeliveryTypeConfig
 } from '@/api/send-out-goods/send-order/add'
 import { ICommodityTableItem, IGetDeliveryTypeParams } from './interface'
-import { RefObject } from 'react'
+import { RefObject } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import { ConfirmProps } from '@/components/confirm-modal'
-import { Button, message } from 'antd'
-import { CHOOSE_PRICE_TYPE_ENUM, dict, FIRST_POSTAGE_GROUP, SECOND_POSTAGE_GROUP } from './config'
+import { Button, message } from '@shared/deps/antd'
+import {
+	CHOOSE_PRICE_TYPE_ENUM,
+	dict,
+	FIRST_POSTAGE_GROUP,
+	SECOND_POSTAGE_GROUP,
+	POSTAGE_GRADE,
+	POSTAGE_RESULT
+} from './config'
 
 //  商品明细列表唯一值判断逻辑
 /*
@@ -135,10 +142,11 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 					if (commodityIdFind > -1) {
 						//  创建时默认选择基准价
 						const price = data[commodityIdFind]?.price
+						const priceTmp = data[commodityIdFind]?.priceTmp
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPrice: priceTmp,
 							commodityPriceType: type,
 							commodityQty: i.commodityQty,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
@@ -371,53 +379,101 @@ export const filterDuplicateObjects = (arr: ICommodityTableItem[], property: key
  * @returns
  */
 export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails: any) => {
+	// let result: POSTAGE_RESULT = POSTAGE_RESULT.NONE
 	let result: 'fail' | 'confirm' | 'none' = 'none' //  fail：失败，confirm：二次确认，none：不校验
 	const deliveryProvinceCode = deliveryDetails[0].provinceCode.toString() //  两边接口返回类型不一致
-	const orderGradeProvinceCode = arr.find(i => i.orderEquipmentDeliveryAddressDTO?.provinceCode)
+	const orderGradeProvinceCode = arr?.find(i => i.orderEquipmentDeliveryAddressDTO?.provinceCode)
 		?.orderEquipmentDeliveryAddressDTO?.provinceCode
 	const deliveryGrade = FIRST_POSTAGE_GROUP.includes(deliveryProvinceCode)
-		? 'first'
+		? POSTAGE_GRADE.FIRST
 		: SECOND_POSTAGE_GROUP.includes(deliveryProvinceCode)
-		? 'second'
-		: 'third'
+		? POSTAGE_GRADE.SECOND
+		: POSTAGE_GRADE.THIRD
 	const orderGrade = arr.some(
 		i =>
 			![...SECOND_POSTAGE_GROUP, ...FIRST_POSTAGE_GROUP].includes(
 				i?.orderEquipmentDeliveryAddressDTO?.provinceCode ?? ''
 			)
 	)
-		? 'third'
+		? POSTAGE_GRADE.THIRD
 		: arr.some(i => ![...FIRST_POSTAGE_GROUP].includes(i?.orderEquipmentDeliveryAddressDTO?.provinceCode ?? ''))
-		? 'second'
-		: 'first'
-	if (deliveryGrade === 'first') {
+		? POSTAGE_GRADE.SECOND
+		: POSTAGE_GRADE.FIRST
+	if (deliveryGrade === POSTAGE_GRADE.FIRST) {
 		//  发货单配送地址在西藏，新疆
-		if (orderGrade === 'first') {
+		if (orderGrade === POSTAGE_GRADE.FIRST) {
 			//	订单地址在西藏，新疆
 			if (deliveryProvinceCode !== orderGradeProvinceCode) {
 				//  不是同一个省份
-				result = 'confirm'
+				result = POSTAGE_RESULT.CONFIRM
 			}
 		} else {
-			result = 'fail'
+			result = POSTAGE_RESULT.FAIL
 		}
-	} else if (deliveryGrade === 'second') {
+	} else if (deliveryGrade === POSTAGE_GRADE.SECOND) {
 		//  发货单配送地址在青海，海南
-		if (orderGrade === 'first') {
+		if (orderGrade === POSTAGE_GRADE.FIRST) {
 			//  订单地址在西藏，新疆
-			result = 'confirm'
-		} else if (orderGrade === 'second') {
+			result = POSTAGE_RESULT.CONFIRM
+		} else if (orderGrade === POSTAGE_GRADE.SECOND) {
 			//  发货单配送地址和订单地址都是二级包邮
 			if (deliveryProvinceCode !== orderGradeProvinceCode) {
-				result = 'confirm'
+				result = POSTAGE_RESULT.CONFIRM
 			}
-		} else if (orderGrade === 'third') {
-			result = 'fail'
+		} else if (orderGrade === POSTAGE_GRADE.THIRD) {
+			result = POSTAGE_RESULT.FAIL
 		}
-	} else if (deliveryGrade === 'third') {
-		if (deliveryProvinceCode !== orderGradeProvinceCode) {
-			result = 'confirm'
+	} else if (deliveryGrade === POSTAGE_GRADE.THIRD) {
+		//  发货单配送地址在其他包邮地区
+		if ([POSTAGE_GRADE.FIRST, POSTAGE_GRADE.SECOND].includes(orderGrade)) {
+			//  订单地址在一级或二级包邮地区
+			result = POSTAGE_RESULT.CONFIRM
 		}
 	}
 	return result
+}
+
+//  判断两个值是否相等，特殊处理0和null视为相等的情况
+export const isEqualSpecial = (a: unknown, b: unknown) => {
+	// 检查是否为 0 和 null 的组合
+	if ((a === 0 && b === null) || (a === null && b === 0)) {
+		return true
+	}
+	return a === b
+}
+
+export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[]) => {
+	let isRebateType = false
+	let hasDifferentCommodityType = false
+	let firstCommodityType
+	let success = true
+	let message = ''
+	const isSecondOrder = commodityDetails[0].orderType === 4
+	for (let i of commodityDetails) {
+		if (firstCommodityType === undefined) {
+			firstCommodityType = i.commodityPriceType
+		}
+		if (i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE) {
+			isRebateType = true
+		}
+		if (firstCommodityType !== i.commodityPriceType) {
+			hasDifferentCommodityType = true
+		}
+		if (isRebateType && hasDifferentCommodityType) {
+			success = false
+			message = '同个发货单不能同时使用返利价和其他价格'
+			break
+		}
+		if (isRebateType && isSecondOrder) {
+			message = '二类订单不能使用返利价'
+			success = false
+			break
+		}
+	}
+
+	return {
+		success,
+		message,
+		isRebateType
+	}
 }

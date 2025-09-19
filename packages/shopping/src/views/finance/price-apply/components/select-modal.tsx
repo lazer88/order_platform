@@ -6,9 +6,9 @@ import {
 } from '@/api/finance/price-apply'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { showStringByLength } from '@/utils/common'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Modal, Space, Table } from 'antd'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { lodashToFixed } from './const'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
@@ -261,7 +261,12 @@ export default (props: props) => {
 				title: '项目状态',
 				dataIndex: 'projectStatus',
 				render: (text: number) => <span style={{ color: getOppStatusColor(text) }}>{text ? dict.oppty_project_status[text] : ''}</span>
-			}
+			},
+			{
+				title: '对口业务科室',
+				dataIndex: 'businessDepartment',
+				render: (text: string) => text ? showStringByLength(text, 12) : '--'
+			},
 		]
 		const policy = [
 			{
@@ -404,7 +409,7 @@ export default (props: props) => {
 					loading={tableData.loading}
 					rowKey={selectModal.type === 1 ? 'id' : 'policyPriceId'}
 					rowSelection={rowSelection}
-					scroll={{ y: (scrollSize?.height ?? 0) - scrollSizeY[selectModal.type] ?? 0 }}
+					scroll={{ y: (scrollSize?.height ?? 0) - scrollSizeY[selectModal.type] }}
 					// className={modules.Table}
 					pagination={{
 						disabled: tableData.loading,

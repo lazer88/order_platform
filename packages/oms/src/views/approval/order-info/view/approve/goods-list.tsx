@@ -1,8 +1,8 @@
-import { Table, Descriptions, Button, Modal, Form, Select, DatePicker, message, Space } from 'antd'
-import { useEffect, useMemo, useState, useImperativeHandle, forwardRef } from 'react'
-import { useResetState, useSetState } from 'ahooks'
+import { Table, Descriptions, Button, Modal, Form, Select, DatePicker, message, Space } from '@shared/deps/antd'
+import { useEffect, useMemo, useState, useImperativeHandle, forwardRef } from '@shared/deps/react'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import CustomerAdd from '@/components/customer-add'
 import { useBoolean } from '@/hooks'
 import { downloadFileFromStream, getDictInfo } from '@/utils'
@@ -16,9 +16,12 @@ import {
 } from '@/api/order-management/order/approve'
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
-import Detail from '@/views/consult/consult-order/futures/detail'
-import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+// import Detail from '@/views/consult/consult-order/futures/detail'
+// import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
+
 import { useLocation } from 'react-router-dom'
+import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 
 const dict = await getDictInfo(
 	`commodity_attribute,commodity_price_type,finance_price_application_scene_type,order_warehouse_info,order_file_classification`,
@@ -370,7 +373,7 @@ const Index = forwardRef((props: props, ref) => {
 			</Modal>
 			<Modal title="指定发货基地" open={warehouseOpen} onOk={handleOk} onCancel={handleCancel} forceRender>
 				<Form form={form2}>
-					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]}>
+					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]} >
 						<Select style={{ width: '188px' }} allowClear options={warehouseOptions} />
 					</Form.Item>
 				</Form>
@@ -382,7 +385,7 @@ const Index = forwardRef((props: props, ref) => {
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
 					showTablePrice={false}
-					// getPageList={getPageList}
+				// getPageList={getPageList}
 				></DetailDunAn>
 			) : (
 				<Detail

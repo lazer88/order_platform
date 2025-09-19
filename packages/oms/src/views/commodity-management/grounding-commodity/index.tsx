@@ -1,10 +1,21 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react'
-import { Button, Image, Table, Space, Popover, Modal, message, Typography, Dropdown, Descriptions } from 'antd'
+import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import dayjs from '@shared/deps/dayjs'
+import {
+	Button,
+	Image,
+	Table,
+	Space,
+	Popover,
+	Modal,
+	message,
+	Typography,
+	Dropdown,
+	Descriptions
+} from '@shared/deps/antd'
 import modules from './components/create.module.scss'
-import dayjs from 'dayjs'
-import { useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import { getDictInfo, getBtnJurisdiction } from '@/utils'
-import type { ColumnsType } from 'antd/es/table'
+import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { getDictInfo, getBtnJurisdiction, downloadFileFromStream } from '@/utils'
+import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ResultModal, { IProps } from '@/components/result-modal'
 import {
@@ -12,7 +23,8 @@ import {
 	commodityShelfPage,
 	getCommodityAttributeByCommodityId,
 	postSingleStock,
-	postMultiStock
+    postMultiStock,
+    exportGroundingCommodity
 } from '@/api/commodity-management'
 
 import noPicturePng from '@/assets/images/icons/noPicturePng.png'
@@ -84,7 +96,7 @@ export default function index() {
 	const [dimensionValue, setDimensionValue] = useLocalStorageState<{ groundingId?: number; commodityId?: number }>(
 		DIMENSION_TO_GROUNDING_KEY
 	)
-
+    const [exportLoading, setExportLoading] = useState<boolean>(false)
 	const [multiBtn, setMultiBtn] = useState<string[]>() //批量上架/批量下架
 	const [state, setState] = useSetState<State>({
 		id: 0,
@@ -96,13 +108,13 @@ export default function index() {
 		visible: Boolean
 		id?: number | React.Key[]
 		commodityId?: number
-    }>()
-    const [recordState, setRecordState] = useState<{
+	}>()
+	const [recordState, setRecordState] = useState<{
 		visible: Boolean
 		id?: number | React.Key[]
 		commodityId?: number
-    }>()
-    
+	}>()
+
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
 		visible: false,
 		single: true,
@@ -184,7 +196,7 @@ export default function index() {
 		编辑: 'edit',
 		上架: 'change-status',
 		下架: 'change-status',
-        删除: 'delete'
+		删除: 'delete'
 	}
 	// table
 	const columnsList: ColumnsType<DataType> = [
@@ -242,19 +254,20 @@ export default function index() {
 						>
 							设置库存
 						</Typography.Link>
-                    )}
-                    {getBtnJurisdiction(`/commodity-management/grounding-commodity/operation-records`) && (<Typography.Link
-                        onClick={() =>
-                            setRecordState({
-                                visible: true,
-                                id: record.id,
-                                commodityId: record.commodityId
-                            })
-                        }
-                    >
-                        操作记录
-                    </Typography.Link>)
-                    }
+					)}
+					{getBtnJurisdiction(`/commodity-management/grounding-commodity/operation-records`) && (
+						<Typography.Link
+							onClick={() =>
+								setRecordState({
+									visible: true,
+									id: record.id,
+									commodityId: record.commodityId
+								})
+							}
+						>
+							操作记录
+						</Typography.Link>
+					)}
 				</Space>
 			)
 		},
@@ -438,7 +451,65 @@ export default function index() {
 				.catch(reject)
 		})
 	}
-
+    const items =  [
+		{
+			label: '已选择',
+			key: 'item-1',
+			onClick: () =>
+				selectedRowKeys.length == 0 ? message.error('请选择需导出数据') : !exportLoading && onExport( 1)
+		}, // 菜单项务必填写 key
+        {
+            label: '全部', key: 'item-2', onClick: () => {
+                !exportLoading && onExport( 2)
+            }
+            }
+    ]
+    const { run: onExport } = useDebounceFn(
+		(type) => {
+            try {
+                setExportLoading(true )
+                const { getParams } = form.current ?? {}
+                const { categoryIdList, page, size, ...rest } = getParams?.() || {}
+                const params = {
+                    ...rest,
+                    categoryIdList: categoryIdList?.map((i: any) => {
+                        const lastItem = i[i.length - 1].split('~+')
+                        return lastItem[1]
+                    })
+			    }
+				const param = {
+					exportType: type,
+					...(type == 1
+						? {
+                            shelfIdList: selectedRowKeys
+						  }
+						: params
+						)
+                }
+                exportGroundingCommodity(param)
+					.then(res => {
+						downloadFileFromStream(
+							res.data,
+							`上下架管理-导出-${type == 1 ? '已选择' : '全部'}-${dayjs().format(
+								'YYYY-MM-DD-HHmm'
+							)}.xlsx`
+						)
+					})
+					.finally(() => {
+						setTimeout(() => {
+                            setExportLoading(false )
+                        }, 1000)
+					})
+            } catch (err) {
+                console.log(err)
+				message.error(`导出发生错误、请联系管理员`)
+			}
+		},
+		{
+			trailing: true,
+			wait: 800
+		}
+	)
 	useEffect(() => {
 		getCategoryTrees()
 	}, [])
@@ -450,7 +521,7 @@ export default function index() {
 				src: `${location.pathname.replaceAll('/admin', '')}/create`,
 				text: '新增',
 				onClick: () => onApply()
-			},
+            },
 			...(selectedRowKeys.length > 0
 				? [
 						{
@@ -498,18 +569,30 @@ export default function index() {
 							  }))
 							: [])
 				  ]
-				: [])
+                : []),
+            {
+                type: 'html',
+                src: `${location.pathname.replaceAll('/admin', '')}/export`,
+                children: (
+                    <Dropdown menu={{items: items }}>
+                        <Button type="primary" loading={exportLoading}>
+                            导出
+                        </Button>
+                    </Dropdown>
+                )
+            }
 		]
-	}, [selectedRowKeys, multiBtn])
+	}, [selectedRowKeys, multiBtn, exportLoading])
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties: headerFormdata(dict, cateOptions) }}
 				actions={actions}
 				columns={columnsList}
-                rowSelection={{
+				rowSelection={{
                     columnWidth: 40,
+                    selectedRowKeys,
 					type: 'checkbox',
 					onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 						onSelectChange(selectedRowKeys, selectedRows)
@@ -517,6 +600,9 @@ export default function index() {
 				}}
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
+                onQueryChange={() => {
+					setSelectedRowKeys([])
+				}}
 			/>
 
 			{state.open && (
@@ -575,17 +661,17 @@ export default function index() {
 						setInventoryState({ visible: false })
 					}}
 				/>
-            )}
-            {
-                recordState?.visible && <OperationRecord
-                    open={recordState.visible}
+			)}
+			{recordState?.visible && (
+				<OperationRecord
+					open={recordState.visible}
 					id={recordState.id}
-                    commId={recordState.commodityId}
-                    close={() => {
+					commId={recordState.commodityId}
+					close={() => {
 						setRecordState({ visible: false })
 					}}
-                />
-            }
+				/>
+			)}
 			<Drawer
 				title={<span style={{ fontWeight: 'bold' }}>详细信息</span>}
 				open={openDrawer}
@@ -605,9 +691,9 @@ export default function index() {
 						{drawerData.displayName && (
 							<Descriptions.Item
 								label={'展示名称'}
-                                styles={{
-                                    label: { width: '160px', color: '#9d9d9d', justifyContent: 'end' }
-                                }}
+								styles={{
+									label: { width: '160px', color: '#9d9d9d', justifyContent: 'end' }
+								}}
 								span={3}
 							>
 								<OverLine overLine={1}>{drawerData.displayName ?? ''}</OverLine>
@@ -618,14 +704,14 @@ export default function index() {
 								return (
 									<Descriptions.Item
 										label={i.name}
-                                        styles={{
-                                            label: {
-                                                width: '160px',
-                                                color: '#9d9d9d',
-                                                justifyContent: 'end',
-                                                wordBreak: 'break-all'
-                                            }
-                                        }}
+										styles={{
+											label: {
+												width: '160px',
+												color: '#9d9d9d',
+												justifyContent: 'end',
+												wordBreak: 'break-all'
+											}
+										}}
 										span={3}
 									>
 										<OverLine overLine={1}>{i.value}</OverLine>
@@ -642,6 +728,6 @@ export default function index() {
 					</Descriptions>
 				</div>
 			</Drawer>
-		</div>
+		</>
 	)
 }

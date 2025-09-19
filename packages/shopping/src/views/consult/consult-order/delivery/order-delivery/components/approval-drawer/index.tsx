@@ -1,13 +1,13 @@
 import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 import CheckDrawerContent from '../check-drawer/content'
 import { DFCP } from '@/views/approval/components/drawer-map/interface'
-import { FC, useEffect, useRef } from 'react'
+import { FC, useEffect, useRef } from '@shared/deps/react'
 import { IConsultFobListItem } from '@/interface/consult-order'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { deliveryInnerSubmit } from '@/api/consult/other-consult'
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 import { getTaskListHistoryPage } from '@/api/approval'
-import { CONSULT_TYPE_PROCESS_KEY } from '../../config'
+import { CONSULT_TYPE_PROCESS_KEY, CREATE_CONSULT_STATUS } from '../../config'
 
 const OrderConsultApprovalDrawer: FC<
 	Partial<
@@ -40,9 +40,11 @@ const OrderConsultApprovalDrawer: FC<
 	})
 
 	const handleGetTaskListPage = useMemoizedFn(async () => {
+        // 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
+        const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
 		return await getTaskListHistoryPage({
             businessId: data?.id,
-            processKeyList: CONSULT_TYPE_PROCESS_KEY[data?.consultType as 3 | 4 | 7]
+            processKeyList: CONSULT_TYPE_PROCESS_KEY[consultType as 3 | 4 | 7]
         })
 	})
 
@@ -56,7 +58,7 @@ const OrderConsultApprovalDrawer: FC<
 			title="审批"
 			{...props}
 		>
-			<CheckDrawerContent showApprove={false} data={data} />
+			<CheckDrawerContent isApprove={true} data={data} />
 		</ApprovalDrawer>
 	)
 }

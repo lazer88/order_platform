@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Table, Tabs, message } from 'antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Table, Tabs, message } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo } from '@/utils'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import HeadForm from '@/components/header-form'
 import Progress from '@/views/approval/components/progress'
 import { getOrderPage, secondCategoryOrderInfoPage } from '@/api/order-management/order/list'
 import { DataType, formInputList, getColumns } from './const'
-import dayjs from 'dayjs'
-import lodash from 'lodash'
+import dayjs from '@shared/deps/dayjs'
+import lodash from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
@@ -98,7 +98,7 @@ export default function Index() {
 		}
 	}, [state])
 	return (
-		<div>
+		<>
 			<TableRender tabs={tabs} />
 			{progressState?.open && (
 				<Progress
@@ -108,6 +108,6 @@ export default function Index() {
 					}}
 				></Progress>
 			)}
-		</div>
+		</>
 	)
 }

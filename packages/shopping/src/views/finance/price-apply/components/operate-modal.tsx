@@ -1,14 +1,14 @@
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useEffect, useState, useMemo } from 'react'
-import { Button, Input, Table, Select, Space, InputNumber, message } from 'antd'
+import { useEffect, useState, useMemo } from '@shared/deps/react'
+import { Button, Input, Table, Select, Space, InputNumber, message } from '@shared/deps/antd'
 import { menuBtnType, menuBtnFillType, ModalTypeEnum } from './const'
 import modules from './const.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from './interface'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { getDictDetails, inputLimitedReg } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 interface Props {
 	visible: boolean
@@ -132,7 +132,7 @@ const OperateModal = (props: Props) => {
 							type="primary"
 							loading={loading}
 							onClick={() => {
-								AddProduct && AddProduct()
+								AddProduct?.()
 							}}>
 							覆盖
 						</Button>
@@ -153,7 +153,7 @@ const OperateModal = (props: Props) => {
 							loading={loading}
 							style={{ borderColor: 'red', color: 'red' }}
 							onClick={() => {
-								delSelect && delSelect()
+								delSelect?.()
 							}}>
 							删除
 						</Button>
@@ -175,7 +175,7 @@ const OperateModal = (props: Props) => {
 							style={{ borderColor: 'red', color: 'red' }}
 							loading={loading}
 							onClick={() => {
-								delSelect && delSelect()
+								delSelect?.()
 							}
 							}>批量删除</Button>
 					</>
@@ -195,7 +195,7 @@ const OperateModal = (props: Props) => {
 						<Button type="primary"
 							loading={loading}
 							onClick={() => {
-								submit && submit()
+								submit?.()
 							}
 							}>提交</Button>
 					</>
@@ -258,7 +258,7 @@ const OperateModal = (props: Props) => {
 						<Button type="primary"
 							loading={loading}
 							onClick={() => {
-								getRemove && getRemove()
+								getRemove?.()
 							}
 							}>取消使用</Button>
 					</>
@@ -376,7 +376,7 @@ const OperateModal = (props: Props) => {
 							<Button type='primary' loading={loading} onClick={() => {
 								if (['declarationType', 'resourceCategory'].includes(props.type ?? '')) {
 									if (modalStatus.selectValue) {
-										batchDel && batchDel(modalStatus, failData?.title, props.type)
+										batchDel?.(modalStatus, failData?.title, props.type)
 									} else {
 										message.error('请选择填写值')
 									}
@@ -390,7 +390,7 @@ const OperateModal = (props: Props) => {
 											message.error('除数不能为0')
 											return
 										}
-										batchDel && batchDel(modalStatus, failData?.title, props.type)
+										batchDel?.(modalStatus, failData?.title, props.type)
 									} else {
 										message.error('请完成运算公式')
 									}
@@ -465,7 +465,7 @@ const OperateModal = (props: Props) => {
 								loading={loading}
 								onClick={() => {
 									if (valueInputTextArea.value.length > 0 && valueInputTextArea.error.length === 0) {
-										batchDel && batchDel(valueInputTextArea)
+										batchDel?.(valueInputTextArea)
 									} else {
 										setValueInputTextArea({
 											value: valueInputTextArea.value,
@@ -509,7 +509,7 @@ const OperateModal = (props: Props) => {
 							loading={loading}
 							type="primary"
 							onClick={() => {
-								submit && submit()
+								submit?.()
 							}}>
 							{failData?.okButtonProps?.value ?? '确定'}
 						</Button> : null}
@@ -534,7 +534,7 @@ const OperateModal = (props: Props) => {
 						<Button
 							style={{ borderColor: '#FF5F67', color: '#FF5F67' }}
 							onClick={() => {
-								getRemove && getRemove()
+								getRemove?.()
 							}
 							}>确认取消</Button>
 					</>

@@ -1,9 +1,9 @@
-import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from 'antd'
-import { PlusCircleOutlined } from '@ant-design/icons'
+import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from '@shared/deps/antd'
+import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { getDictDetails, inputLimitedReg } from '@/utils/common'
 import SearchCode from './search-code'
-import { useState } from 'react'
-import dayjs from 'dayjs'
+import { useState } from '@shared/deps/react'
+import dayjs from '@shared/deps/dayjs'
 import UploadModal from '@/components/import-modal'
 import {
 	uploadMaterialImportFile,
@@ -21,7 +21,8 @@ interface ExpandedDataType {
 	modelOrName?: string
 	qty?: number
 	type?: number
-	key?: number
+    key?: number
+    warningMsg?: string
 }
 
 interface IProps {
@@ -42,7 +43,9 @@ export type IMaterialItem = {
     qty?: number
     skuName?: string
     type: number
-    unit?:string
+    unit?: string
+    signalCode?: string
+    warningMsg?: string
 }
 export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	const TYPE = fieldName || 'materialDetailList'
@@ -56,7 +59,9 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 			commodityCode: item.commodityCode,
 			commodityProductionCode: item.productionCode,
 			modelOrName: reg.test(item.productionCode[0]) ? item.model :item.skuName ,
-			unit: item.unit
+            unit: item.unit,
+            warningMsg: item.warningMsg,
+            signalCode: item.signalCode
 		})
 		setErrObj({
 			...errObj,
@@ -69,7 +74,11 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 	}
 	const columns = ({ remove }: any): TableColumnsType<ExpandedDataType> => {
 		return type == 'edit'
-			? [
+            ? [
+                {
+                    title: '序号',
+                    render: (_,record, index) => index+1
+                },
 					{
 						title: '操作',
 						render: (_, record, index) => {
@@ -124,8 +133,9 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 						render: (_, record, index) => (
 							<Form.Item shouldUpdate>
 								{({ getFieldValue }) => {
-									const isCustomize = getFieldValue(TYPE)
-									return (
+                                    const isCustomize = getFieldValue(TYPE)
+                                    return (
+                                        <>
 										<Form.Item
 											validateStatus={
 												errObj[
@@ -210,15 +220,18 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 											]}
 										>
 											<SearchCode onSetModel={(res: object) => onSetModel(index, res)} />
-										</Form.Item>
-									)
+                                        </Form.Item>
+                                        {isCustomize[index].warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{isCustomize[index].warningMsg}</Typography.Text>}
+                                        </>
+                                    )
 								}}
 							</Form.Item>
 						)
 					},
 					{
 						title: '型号/名称',
-						dataIndex: 'modelOrName',
+                        dataIndex: 'modelOrName',
+                        width: 250,
 						render: (_, red, index) => (
 							<Form.Item shouldUpdate>
 								{({ getFieldValue }) => {
@@ -230,7 +243,7 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 					},
 					{
 						title: '商品编码(顶层码)',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityCode',
 						render: (_, record, index) => (
 							<Form.Item shouldUpdate>
@@ -291,7 +304,7 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 								{
 									title: '核价申请时间',
 									dataIndex: 'pricingApplyTime',
-									render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
 									title: '核价进度',
@@ -300,7 +313,11 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 						  ]
 						: [])
 			  ]
-			: [
+            : [
+                {
+                    title: '序号',
+                    render: (_,record, index) => index+1
+                },
 					{
 						title: '操作',
 						render: (_, record, index) => '--'
@@ -313,18 +330,19 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 					},
 					{
 						title: '生产用编码',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityProductionCode',
-						render: (_, record, index) => _ || '--'
+                        render: (_, record, index) => _ ? <div>{_}  {record.warningMsg && <Typography.Text type="warning"><ExclamationCircleOutlined style={{color: ''}} />{record.warningMsg}</Typography.Text>}</div>  : '--'
 					},
 
 					{
-						title: '型号/名称',
+                        title: '型号/名称',
+                        width: 250,
 						dataIndex: 'modelOrName'
 					},
 					{
 						title: '商品编码(顶层码)',
-						width: 150,
+						width: 250,
 						dataIndex: 'commodityCode',
 						render: (_, record, index) => _ || '--'
 					},
@@ -342,7 +360,7 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 								{
 									title: '核价申请时间',
 									dataIndex: 'pricingApplyTime',
-									render: (_: number) => dayjs(_).format('YYYY-MM-DD HH:mm:ss')
+									render: (_: number) => _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss'): '--'
 								},
 								{
 									title: '核价进度',
@@ -362,11 +380,12 @@ export default ({ form, type, fieldName, record, onSetImport }: IProps) => {
 						: form.getFieldValue(TYPE)
 				return (
 					<>
-						<div style={{ width: '1200px' }}>
+						<div style={{ width: '1500px' }}>
 							<Table
 								rowKey={(record: ExpandedDataType) =>
 									`${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
 								}
+                                scroll={{y: 400}} 
 								columns={columns({ remove: remove })}
 								dataSource={fieldsData}
 								pagination={false}

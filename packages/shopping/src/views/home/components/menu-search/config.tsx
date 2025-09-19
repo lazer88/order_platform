@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
-import { TabsProps } from 'antd'
+import { TabsProps } from '@shared/deps/antd'
 import Contract from '../contract/index'
 import { getBtnJurisdiction } from '@/utils/common'
 import Quick from '../quick'
@@ -63,9 +63,9 @@ const schema = (type: number) => {
 				labelWidth: 80,
 				placeholder: '请选择状态',
 				props: {
-                    mode: 'multiple',
-                    allowClear: true,
-                    
+					mode: 'multiple',
+					allowClear: true,
+
 					options: [
 						{
 							label: '标品',
@@ -147,7 +147,24 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 			label: '快捷下单',
 			key: '8',
 			children: <Quick />
-		}
+		},
+		...getBtnJurisdiction('/home/rebate') ? [{
+			label: '返利专区',
+			key: '9',
+			children: (
+				<HeaderForm
+					colon={false}
+					hasDivider={false}
+					schema={schema(1)}
+					submit={(e: any) => {
+						setState?.(handleData(e))
+					}}
+					reset={() => resetState?.()}
+					disabled={!getBtnJurisdiction('/home/rebate')}
+					ref={formRef}
+				/>
+			)
+		}]:[]
 	]
 }
 

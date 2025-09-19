@@ -1,18 +1,16 @@
-import { ColumnsType } from 'antd/es/table'
+import { TableRowSelection } from '@shared/deps/antd'
 import { Columns } from '../commodity-select/interface'
-import { Form, InputNumber, Popover, Table, Typography } from 'antd'
+import { Form, InputNumber, Popover, Table, Typography } from '@shared/deps/antd'
 import { Schema, WidgetProps } from '@/components/form-render'
 import { dict } from '../commodity-select/config'
 import { toPrice } from '@/utils/common'
 import Template from '@/components/template'
-import { TableRowSelection } from 'antd/es/table/interface'
-import React, { useContext } from 'react'
+import React, { useContext } from '@shared/deps/react'
 import { FormTableContext } from '@/components/form-render/components/table'
-import _ from 'lodash'
-import dayjs from 'dayjs'
 import { getOnePlusTaxRate } from '@/utils/finance'
-
-const { Summary } = Table
+import { ColumnsType } from '@/components/table-config/interface'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 
 const Actions: React.FC<{ index: number }> = props => {
 	const { onDelete } = useContext(FormTableContext)
@@ -81,6 +79,17 @@ const columns: ColumnsType<Columns> = [
 		dataIndex: 'code',
 		render: value => {
 			return value || '--'
+		}
+	},
+	{
+		title: '类目',
+		dataIndex: 'pathName'
+	},
+	{
+		title: '品类',
+		dataIndex: 'invoiceCategory',
+		render: value => {
+			return dict.finance_invoice_application_category?.[value] || '--'
 		}
 	},
 	{
@@ -220,12 +229,18 @@ const columns: ColumnsType<Columns> = [
 	{
 		align: 'right',
 		title: '已下达数量',
-		dataIndex: 'releaseQty'
+		dataIndex: 'releaseQty',
+		render: value => {
+			return value ?? '--'
+		}
 	},
 	{
 		align: 'right',
 		title: '已申请开票数量',
-		dataIndex: 'appliedInvoicesQty'
+		dataIndex: 'appliedInvoicesQty',
+		render: value => {
+			return value ?? '--'
+		}
 	},
 	{
 		align: 'right',
@@ -235,7 +250,7 @@ const columns: ColumnsType<Columns> = [
 			if (releaseQty <= commodityQty) {
 				return releaseQty - appliedInvoicesQty
 			} else if (releaseQty > commodityQty) {
-				return commodityQty - releaseQty
+				return commodityQty - appliedInvoicesQty
 			}
 			return 0
 		}
@@ -245,15 +260,15 @@ const columns: ColumnsType<Columns> = [
 		align: 'right',
 		title: '本次开票数量',
 		dataIndex: 'currentInvoiceQuantity',
+		required: true,
 		render: (value, record, index) => {
 			const { commodityQty = 0, releaseQty = 0, appliedInvoicesQty = 0 } = record ?? {}
 			const max =
 				releaseQty <= commodityQty
 					? releaseQty - appliedInvoicesQty
 					: releaseQty > commodityQty
-					? commodityQty - releaseQty
+					? commodityQty - appliedInvoicesQty
 					: 0
-
 			return (
 				<Form.Item
 					name={['commodityList', index, 'currentInvoiceQuantity']}
@@ -424,7 +439,7 @@ const schema: (config: {
 						}
 					],
 					scroll: {
-						x: 4360,
+						x: 5200,
 						y: 360
 					}
 				}

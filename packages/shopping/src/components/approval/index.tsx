@@ -1,18 +1,18 @@
-import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
-import { useBoolean, useMemoizedFn, useSetState } from 'ahooks'
+import React, { useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ApproveTaskProps, FCP, Locations, ParamsProps, State, ACP, TaskInfo } from './interface'
-import { Button, Spin, Table, message } from 'antd'
+import { Button, Spin, Table, message } from '@shared/deps/antd'
 import { AContext, columns } from './config'
 import { useLocation } from 'react-router-dom'
 import { getUserTaskState, getTaskListPage as getDefaultTaskListPage, setUserTaskComplete } from '@/api/approval'
 import { FormInstance } from '@/components/form-render'
-import { isArray } from 'lodash'
+import { isArray } from '@shared/deps/lodash'
 import Title from '@/components/title-bar'
 import Template from '@/components/template'
 import ApprovalTemplate, { FCP as TFCP } from './components/template'
 import ScrollBar from '../scroll-bar'
 import ReactBus from '@/utils/react-bus'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import style from './style.module.scss'
 
 const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
@@ -43,12 +43,6 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const [state, setState] = useSetState<Partial<State>>({ list: [], options: [], submit: false })
 
 	const showDefaultFooter = !!(state.formKey || cancelButtonProps || okButtonProps)
-
-	const getDefaultHeight = props.subtractHeight
-		? props.subtractHeight
-		: !!(state.formKey || cancelButtonProps || okButtonProps)
-		? 222
-		: 157
 
 	const onCancel = () => {
 		ReactBus.$emit('closeCurrentPage', { to: path })
@@ -188,59 +182,61 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 		<div className={cx(style.approval, className)}>
 			<AContext.Provider value={approvalContextValue}>
 				<Spin spinning={loading}>
-					<ScrollBar ref={scrollRef} style={{ height: `calc(100vh - ${getDefaultHeight}px)` }}>
-						{props.children}
-						<div className={'approval_class'}>
-							<Template open={!!state.taskName}>
-								<Title className={style.title} label={state.taskName ?? ''} />
-								<ApprovalTemplate
-									ref={form}
-									formKey={state.formKey}
-									assignOrg={state.assignOrg}
-									assignPost={state.assignPost}
-									conditionExpressionMap={state.conditionExpressionMap}
-									variablesMap={state.variablesMap}
-									onAsyncEffect={onAsyncEffect}
-								/>
-							</Template>
-							<Template open={!!processInstanceId && showTaskInfo}>
-								<Title className={style.title} label="审批记录" />
-								<Table
-									className="table-wrapper-margin"
-									rowKey="id"
-									columns={columns}
-									dataSource={state.list}
-									pagination={false}
-								/>
-							</Template>
-						</div>
-					</ScrollBar>
-					<Template
-						open={footer !== void 0}
-						fillers={
-							<Template open={showDefaultFooter}>
-								<div className={style.btns}>
-									<Template open={cancelButtonProps?.show ?? true}>
-										<Button type="primary" ghost onClick={onCancel} {...cancelButtonProps}>
-											{cancelButtonProps?.value ?? '取消'}
-										</Button>
-									</Template>
-									<Template open={okButtonProps?.show ?? true}>
-										<Button
-											type="primary"
-											loading={state.submit}
-											onClick={onSubmit}
-											{...okButtonProps}
-										>
-											{okButtonProps?.value ?? '提交'}
-										</Button>
-									</Template>
-								</div>
-							</Template>
-						}
-					>
-						{footer ?? <></>}
-					</Template>
+					<div className={style.approval_container}>
+						<ScrollBar ref={scrollRef} className={style.approval_scroll}>
+							{props.children}
+							<div className={'approval_class'}>
+								<Template open={!!state.taskName}>
+									<Title className={style.title} label={state.taskName ?? ''} />
+									<ApprovalTemplate
+										ref={form}
+										formKey={state.formKey}
+										assignOrg={state.assignOrg}
+										assignPost={state.assignPost}
+										conditionExpressionMap={state.conditionExpressionMap}
+										variablesMap={state.variablesMap}
+										onAsyncEffect={onAsyncEffect}
+									/>
+								</Template>
+								<Template open={!!processInstanceId && showTaskInfo}>
+									<Title className={style.title} label="审批记录" />
+									<Table
+										className="table-wrapper-margin"
+										rowKey="id"
+										columns={columns}
+										dataSource={state.list}
+										pagination={false}
+									/>
+								</Template>
+							</div>
+						</ScrollBar>
+						<Template
+							open={footer !== void 0}
+							fillers={
+								<Template open={showDefaultFooter}>
+									<div className={style.btns}>
+										<Template open={cancelButtonProps?.show ?? true}>
+											<Button type="primary" ghost onClick={onCancel} {...cancelButtonProps}>
+												{cancelButtonProps?.value ?? '取消'}
+											</Button>
+										</Template>
+										<Template open={okButtonProps?.show ?? true}>
+											<Button
+												type="primary"
+												loading={state.submit}
+												onClick={onSubmit}
+												{...okButtonProps}
+											>
+												{okButtonProps?.value ?? '提交'}
+											</Button>
+										</Template>
+									</div>
+								</Template>
+							}
+						>
+							{footer ?? <></>}
+						</Template>
+					</div>
 				</Spin>
 			</AContext.Provider>
 		</div>

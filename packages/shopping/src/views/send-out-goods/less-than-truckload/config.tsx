@@ -1,27 +1,26 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns, ProgressOptions } from './interface'
-import { message, Popconfirm, Popover, Space, Typography } from 'antd'
+import { message, Popconfirm, Popover, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
-import { BaseType } from 'antd/lib/typography/Base'
 import { getBtnJurisdiction } from '@/utils/common'
 import { dict, map, ORDER_WAREHOUSE_INFO } from './create/config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { getProgressKeyOfConfigList } from '@/api/approval'
-import { VIEW_STATUS } from '../redelivery-application/view/config'
-import { COMPONENT_STATUS, DELIVERY_CONFIG, DELIVERY_METHOD } from '../redelivery-application/create/config'
+import { ACTION_STATUS } from '../redelivery-application/view/config'
+import { COMPONENT_ACTION, DELIVERY_CONFIG, DELIVERY_METHOD } from '../redelivery-application/create/config'
 import { DELIVERY_TYPE } from '../redelivery-application/create/components/receive-info-select/modal/config'
 import { TableContext } from '@/components/table-render'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
-import dayjs from 'dayjs'
-import React, { useContext } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import React, { useContext } from '@shared/deps/react'
 import { setApplicationDelete } from '@/api/send-out-goods/redelivery-application'
 import { setApplicationCancel } from '@/api/send-out-goods/less-than-truckload'
 import { colorStatus } from '../redelivery-application/config'
 import { ExclamationCircleFilled } from '@ant-design/icons'
-import status from '@/views/approval/components/status'
+import _ from 'lodash'
 
 const PAY_STATUS_ENUM = [
 	{
@@ -121,6 +120,16 @@ const properties: Record<string, Schema> = {
 			maxLength: 20
 		}
 	},
+	orderInfoCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	paymentMethod: {
 		type: 'string',
 		title: '付款方式',
@@ -190,14 +199,14 @@ const Operate: React.FC<Columns> = props => {
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, processInstanceId, status: VIEW_STATUS.APPROVAL, path: toClosePath } })
+				navigate(key, { state: { id, processInstanceId, action: ACTION_STATUS.APPROVAL, path: toClosePath } })
 			}
 		},
 		{
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: COMPONENT_STATUS.UPDATE, toClosePath }
+				const state = { id, processInstanceId, action: COMPONENT_ACTION.UPDATE, toClosePath }
 				navigate(key, { state })
 			}
 		},
@@ -212,8 +221,8 @@ const Operate: React.FC<Columns> = props => {
 			title: '上传打款证明',
 			code: 'upload-payment-file',
 			onClick: (key = '') => {
-				const { UPLOAD_PAYMENT_FILE } = VIEW_STATUS
-				navigate(key, { state: { id, processInstanceId, status: UPLOAD_PAYMENT_FILE } })
+				const { UPLOAD_PAYMENT_FILE } = ACTION_STATUS
+				navigate(key, { state: { id, processInstanceId, action: UPLOAD_PAYMENT_FILE } })
 			}
 		},
 		{
@@ -223,7 +232,7 @@ const Operate: React.FC<Columns> = props => {
 				const state = {
 					id,
 					processInstanceId,
-					status: VIEW_STATUS.UPDATE_LOGISTICS_INFO,
+					action: ACTION_STATUS.UPDATE_LOGISTICS_INFO,
 					toClosePath
 				}
 				navigate(key, { state })
@@ -370,6 +379,30 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[]) => {
+			const url = `/order-center/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link to={url} state={{ id: orderInfoId }} style={{ display: 'block' }} key={index}>
+						{orderInfoCode}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
+				</Template>
+			)
+		}
+	},
+	{
 		title: '发货计划明细行号',
 		dataIndex: 'orderDeliveryPlanItemCodes',
 		render: (value: string[]) => {
@@ -397,7 +430,7 @@ const columns: ColumnsType<Columns> = [
 			})
 			return (
 				<Template open={!!value?.length} fillers={'--'}>
-					<Space direction="vertical" size={8}>
+					<Space direction="vertical" size={0}>
 						{content}
 					</Space>
 				</Template>

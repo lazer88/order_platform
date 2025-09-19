@@ -3,19 +3,19 @@ import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 // import produceList from '../produceForm'
 import { useBoolean } from '@/hooks'
-import { Button, Drawer, Form, message, Space, Spin, Table } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getBaseSchema, getSchema } from './config'
 import CommonForm from '../commonForm'
-import { SetState } from 'ahooks/lib/useSetState'
-import { useMemoizedFn } from 'ahooks'
+import { SetState } from '@shared/deps/ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getDetailForSingleSubmit, getDetailForUpdate, produceSingleSubmit, updateOrderProductionTask } from '@/api/produce-center/sales-approval'
 import ScrollBar from '@/components/scroll-bar'
 import styles from './index.module.scss'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { supportingColumns } from '../../detail/stock-detail/config'
 import noData from '@/components/no-data'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 type Props = {
     orderType: number
     openData: { open: boolean, id: number, isEdit: boolean, deliveryTime: number }
@@ -39,6 +39,8 @@ export default function submit(props: Props) {
     const [produceModelOptions, setProduceModelOptions] = useState<{ value: number, label: string }[]>([])
     const [loading, setLoading] = useBoolean(false)
     const [pageLoading, setPageLoading] = useBoolean(false)
+    //用于判断修改时候，生产基地的控件是否可编辑
+    const [issuanceStatusDisable, setIssuanceStatusDisable] = useState(false)
     const submit = () => {
         ref2?.current?.validateFields().then(async res => {
             setLoading.on()
@@ -95,7 +97,7 @@ export default function submit(props: Props) {
             ref1?.current?.setValues({
                 commodityModel,
                 commodityCode,
-                productionCode,
+                productionCode: productionCode ? productionCode : '--',
                 tableData
             })
         } catch (error) {
@@ -111,10 +113,15 @@ export default function submit(props: Props) {
         let res = await getDetailForUpdate(openData.id)
         let { commodityCode, commodityModel, productionCode, commodityMatchingRelationList: tableData, productionInformationList } = res.data ?? {}
         let obj: Record<number, any> = {}
-        let options = productionInformationList?.map((val: { commodityModel: string, deliveryTime: number }, index: number) => {
+        let options = productionInformationList?.map((val: {
+            issuanceStatus: number, commodityModel: string, deliveryTime: number
+        }, index: number) => {
             obj[index] = {
                 ...val,
                 deliveryTime: val.deliveryTime ? dayjs(val.deliveryTime) : null
+            }
+            if (val.issuanceStatus != 202) {
+                setIssuanceStatusDisable(true)
             }
             return {
                 label: val.commodityModel,
@@ -137,10 +144,11 @@ export default function submit(props: Props) {
     const tableDom = (params: any) => {
         console.log(params);
 
-        return <div>
+        return <>
             <Table style={{ overflow: 'hidden' }} pagination={false} columns={supportingColumns} dataSource={params?.value ?? []}></Table>
-        </div>
+        </>
     }
+
     const [produceModel, setProduceModel] = useState([])
     const watch = {
         'produceModel': (e: any) => {
@@ -167,12 +175,12 @@ export default function submit(props: Props) {
             <div>
                 {
                     produceModel?.map(v => {
-                        return <div>
-                            <div style={{ marginBottom: '16px', fontSize: '14px', color: '#333' }}>
-                                <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>商品型号：</span>
-                                <span>{produceModelOptions?.find(val => val.value == v)?.label}</span>
+                        return <div style={{ marginBottom: '30px' }}>
+                            <div style={{ display: 'flex', marginBottom: '16px', fontSize: '14px', color: '#333' }}>
+                                <span style={{ color: '#9D9D9D', fontWeight: 'bold', width: '95px', textAlign: 'right' }}>商品型号：</span>
+                                <span style={{ color: '#666' }}>{produceModelOptions?.find(val => val.value == v)?.label}</span>
                             </div>
-                            <CommonForm labelCol={5} formKey={v} orderType={orderType}></CommonForm>
+                            <CommonForm labelCol={5} isEdit={openData.isEdit} issuanceStatusDisable={issuanceStatusDisable} formKey={v} orderType={orderType}></CommonForm>
                         </div>
                     })
                 }
@@ -203,7 +211,7 @@ export default function submit(props: Props) {
                 <div style={{ marginRight: '5px', borderRight: '1px solid #ECEBF0' }}>
                     <ScrollBar style={{ height: `100%` }}>
                         <Spin spinning={pageLoading}>
-                            <FormRender ref={ref1} schema={getBaseSchema()} widgets={{ TitleBar, tableDom }} ></FormRender>
+                            <FormRender ref={ref1} style={{ paddingRight: '16px' }} schema={getBaseSchema()} widgets={{ TitleBar, tableDom }} ></FormRender>
                         </Spin>
                     </ScrollBar>
                 </div>

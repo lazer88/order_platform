@@ -1,6 +1,6 @@
 import { getInvoiceDownload, getInvoiceFiles as getInvoiceFilesRequst } from '@/api/finance/invoicing'
 import { files, filesMap } from './config'
-import QRCode from 'qrcode'
+import { QRCode } from '@shared/deps'
 
 const getInvoiceFiles = (id: number = 0) => {
 	return new Promise<number[] | null>((resolve, reject) => {

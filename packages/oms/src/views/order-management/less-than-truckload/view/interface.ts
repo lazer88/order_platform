@@ -1,5 +1,5 @@
 import { Location } from 'react-router-dom'
-import { VIEW_STATUS } from './config'
+import { ACTION_STATUS } from './config'
 import { FormInstance, WatchProperties } from '@/components/form-render'
 
 interface Locations extends Location {
@@ -8,7 +8,7 @@ interface Locations extends Location {
 interface HistoryState {
 	id: number
 	businessKey: string
-	status: VIEW_STATUS
+	action: ACTION_STATUS
 	processInstanceId: string
 	formData: {
 		[key: string]: any

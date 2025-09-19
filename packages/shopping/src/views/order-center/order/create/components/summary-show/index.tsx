@@ -1,16 +1,18 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import modules from '../../index.module.scss'
-import { DatePicker, Form } from 'antd'
+import { DatePicker, Form } from '@shared/deps/antd'
 import { WidgetProps } from '@/components/form-render'
 import { disabledDate } from '../../handle'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { TProduct } from '../../interface'
 import { toPrice } from '@/utils/common'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 const Index: React.FC<WidgetProps> = props => {
-	let { addons, productLine, state, detail, linkInfo } = props ?? {}
+	let { addons, productLine, FormIndex, state, detail, linkInfo } = props ?? {}
 	// console.log(props)
-	const { goodsList }: { goodsList: TProduct[] } = addons?.getValues()
+	console.log(addons?.getValues());
+
+	const { goodsList }: { goodsList: TProduct[] } = addons?.getValues() ?? {}
 	const { payTotalAmount, thisPayAmount, showThisTxt } = useMemo(() => {
 		let showNull = false // 显示暂无
 		let showString = false // 显示--.--
@@ -63,7 +65,7 @@ const Index: React.FC<WidgetProps> = props => {
 				<Form.Item
 					label="预计发货日期"
 					style={{ width: '400px' }}
-					name={'plannedDeliveryTime'}
+					name={['plannedDeliveryTime']}
 					rules={[{ required: true, message: '请选择预计发货日期' }]}
 					initialValue={dayjs(+new Date() + 86400000)}
 				>

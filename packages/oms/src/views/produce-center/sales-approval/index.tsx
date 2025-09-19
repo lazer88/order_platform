@@ -1,15 +1,17 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef } from '@shared/deps/react'
 import * as standard from './config'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { State } from './interface'
-import { Tabs } from 'antd'
+import { Tabs } from '@shared/deps/antd'
 import { getBtnJurisdiction, ReactBus } from '@/utils'
 import { NO_STANDARD_SALES_APPROVAL_PERMISSION, STANDARD_SALES_APPROVAL_PERMISSION } from './config'
 import StandardOrder from './standard-order'
 import NostandardOrder from './nostandard-order'
 import { useLocation } from 'react-router-dom'
 import NoPermission from '@/components/no-permission'
+import styles from './index.module.scss'
+
 interface HistoryState {
     tabKey: string
     id?: number
@@ -46,7 +48,7 @@ export default function index() {
         ]
     }, [])
     return (busTabs?.length ?
-        <Tabs items={busTabs} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
+        <Tabs items={busTabs} className={styles['produce-center']} defaultActiveKey={HistoryState?.tabKey} onChange={e => {
             console.log(e, HistoryState);
             ReactBus.$emit('update-sub-menu', {
                 ...HistoryState,

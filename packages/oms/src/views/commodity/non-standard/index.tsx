@@ -1,17 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { useMemoizedFn, useMount } from 'ahooks'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { useNavigate } from 'react-router-dom'
 import { PlusOutlined } from '@/assets/images/icons'
-import { message, Space, Typography } from 'antd'
+import { message, Space, Typography } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { getDictInfo, showStringByLength } from '@/utils'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
 import { CounterState } from '@/store'
 import { useSelector } from 'react-redux'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { colorConf, formInputList } from './config'
 import {
@@ -307,6 +307,7 @@ export default () => {
 		}
 	]
 	const handleItem = (id: React.Key, type: number) => {
+		return new Promise<void>((resolve, reject) => {
 		const typeConf: { [key: number]: { func: Function; title: string } } = {
 			1: {
 				title: '启用',
@@ -350,6 +351,7 @@ export default () => {
 						message.error(`${res.msg}`)
 					}
 				}
+				resolve()
 			})
 			.catch((res: any) => {
 				setModalData({
@@ -368,7 +370,9 @@ export default () => {
 					]
 				})
 				confirmModal.on()
+				reject(res)
 			})
+		})
 	}
 	const updateSubmit = async (id: React.Key) => {
 		handleSubmit(id)
@@ -420,7 +424,7 @@ export default () => {
 	}
 
 	return (
-		<div>
+		<>
 			<TabRender
 				tableId="apply"
 				ref={tableForm}
@@ -444,6 +448,6 @@ export default () => {
 			/>
 			{confirmModalVisible && <CompConfirmModal visible={confirmModalVisible} {...modalData} />}
 			{showResult && <ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />}
-		</div>
+		</>
 	)
 }

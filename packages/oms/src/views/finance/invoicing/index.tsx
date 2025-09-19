@@ -1,19 +1,18 @@
-import React, { useMemo, useRef } from 'react'
-import { Button, Dropdown, message } from 'antd'
+import React, { useMemo, useRef } from '@shared/deps/react'
+import { Form, Button, Dropdown, message, Space, Typography, Checkbox } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
-import { useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
 import { getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
 import Download from './view/download/modal'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
-import Link from 'antd/lib/typography/Link'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
@@ -24,11 +23,11 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
 				const formData = form.current?.getParams()
-				const { invoiceDate, ...values } = formData ?? {}
+				const { invoiceDate, isMyApproval, ...values } = formData ?? {}
 				const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
 				const params = _.assign(values, {
 					exportType,
@@ -60,7 +59,7 @@ const Index: React.FC = () => {
 				reject()
 			}
 		})
-	}
+	})
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
 
@@ -75,12 +74,17 @@ const Index: React.FC = () => {
 				menu={{
 					items: [
 						{
-							label: '已选择',
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
+							onClick: () => onStart(EXPORT_TYPE.APPROVAL),
+							key: 0
+						},
+						{
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							disabled: (state.selectedRowKeys?.length ?? 0) === 0,
 							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
 							key: 1
 						},
-						{ label: '全部', onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
 					]
 				}}
 			>
@@ -104,9 +108,14 @@ const Index: React.FC = () => {
 
 	const dependencies = useMemo(() => {
 		return (
-			<Template open={!!state.selectedRowKeys?.length}>
-				已选择 <Link>{state.selectedRowKeys?.length} </Link>项
-			</Template>
+			<Space>
+				<Template open={!!state.selectedRowKeys?.length}>
+					已选择 <Typography.Link>{state.selectedRowKeys?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看{EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL]}</Checkbox>
+				</Form.Item>
+			</Space>
 		)
 	}, [state.selectedRowKeys])
 
@@ -117,7 +126,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/view',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/view', {
-					state: { ...value, linkStatus: 'view', path: currentPath }
+					state: { ...value, linkStatus: 'view' }
 				})
 			}
 		},
@@ -126,7 +135,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/approval',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/approval', {
-					state: { ...value, linkStatus: 'approval', path: currentPath }
+					state: { ...value, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -147,7 +156,11 @@ const Index: React.FC = () => {
 		}
 	] as const
 
-	const onRequest = (formData?: Partial<{ invoiceDate: number[] }>) => {
+	const onQueryChange = useMemoizedFn(() => {
+		setState({ selectedRowKeys: [] })
+	})
+
+	const onRequest = useMemoizedFn((formData?: Partial<{ invoiceDate: number[] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { invoiceDate, ...values } = formData ?? {}
 			const [invoiceDateStart, invoiceDateEnd] = invoiceDate ?? []
@@ -166,23 +179,24 @@ const Index: React.FC = () => {
 					setState({ loading: false })
 				})
 		})
-	}
+	})
 
-	const onRowSelect = (selectedRowKeys: React.Key[]) => {
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
 		setState({ selectedRowKeys })
-	}
+	})
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties }}
 				actions={actions}
 				dependencies={dependencies}
 				rowKey={'id'}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={columns({ actions: tableActions })}
 				scroll={{ x: 2950 }}
+				onQueryChange={onQueryChange}
 				onRequest={onRequest}
 			/>
 			<Download
@@ -195,7 +209,7 @@ const Index: React.FC = () => {
 				processInstanceId={state.progress?.id}
 				onClose={() => setState({ progress: void 0 })}
 			/>
-		</div>
+		</>
 	)
 }
 

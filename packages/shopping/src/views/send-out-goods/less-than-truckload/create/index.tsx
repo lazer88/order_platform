@@ -1,9 +1,9 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { Button, Checkbox, Divider, message, Modal, Space, Typography } from 'antd'
+import { Button, Checkbox, Divider, message, Modal, Space, Typography } from '@shared/deps/antd'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import { schema } from './config'
 import { FCP, Locations, State } from './interface'
@@ -21,7 +21,7 @@ import FormRender, { FormInstance, WatchProperties } from '@/components/form-ren
 import Statement from './components/statement'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
-import { COMPONENT_STATUS } from '../../redelivery-application/create/config'
+import { COMPONENT_ACTION } from '../../redelivery-application/create/config'
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const form = ref === null || typeof ref === 'function' ? useRef<FormInstance>(null) : ref
@@ -183,14 +183,14 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	})
 
 	const init = () => {
-		const { CREATE, UPDATE } = COMPONENT_STATUS
-		const { status = CREATE, formData } = History ?? {}
+		const { CREATE, UPDATE } = COMPONENT_ACTION
+		const { action = CREATE, formData } = History ?? {}
 		if (formData) {
 			form.current?.setValues(formData)
-		} else if (status === CREATE) {
+		} else if (action === CREATE) {
 			const { nickname, orgName } = user
 			form.current?.setValues({ createdName: nickname, rootOrgName: orgName })
-		} else if (status === UPDATE) {
+		} else if (action === UPDATE) {
 			props.onAsyncInit?.()
 		}
 	}

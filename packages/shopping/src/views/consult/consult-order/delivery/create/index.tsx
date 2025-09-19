@@ -11,9 +11,9 @@ import {
 	productionSelectionFormConfig
 } from '../order-delivery/config'
 import Description from '../order-delivery/components/description'
-import { Button, Col, Empty, Form, Input, Space, Spin, message } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { useEffect, useMemo, useState } from 'react'
+import { Button, Col, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
 import ScrollBar from '@/components/scroll-bar'
 import ChooseModal from '@/components/choose-modal'
@@ -31,8 +31,8 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IResponseData } from '@/interface/api'
 import { useLocation } from 'react-router-dom'
 import reactBus from '@/utils/react-bus'
-import { get } from 'lodash'
-import { DefaultOptionType } from 'antd/lib/select'
+import { get } from '@shared/deps/lodash'
+import { DefaultOptionType } from '@shared/deps/antd'
 import {
 	genConfigFormItem,
 	getCategoryMachineType,
@@ -47,11 +47,11 @@ import {
 import useCategoryOptions from '../order-delivery/hooks'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { ICategoryListItem, IOrderDeliveryReplyVO } from '@/interface/consult-order'
+import { ICategoryListItem, IEditConsultOrderDeliveryDetail, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import Template from '@/components/template'
 import { secondaryConsultFormConfig } from '../order-delivery/second.config'
 import noData from '@/assets/images/nodata.png'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 interface ILocationProps {
 	state?: {
 		type?: 'reConsult'
@@ -109,7 +109,7 @@ const CreateConsult = () => {
 
 	// 咨询单回复产品信息
 	const [deliveryReplyData, setDeliveryReplyData] = useState<IOrderDeliveryReplyVO>()
-
+	const [isRejectConsult, setIsRejectConsult] = useState<boolean>(false)
 	// 通用模板环境变量
 	const [waterMachineData, setWaterMachineData] = useSetState<{
 		envInfoOptions: DefaultOptionType[]
@@ -120,6 +120,14 @@ const CreateConsult = () => {
 		envUsageOptionsMap: {},
 		envCorrosiveOptionsMap: {}
 	})
+
+    const [consultData, setConsultData] = useState<IEditConsultOrderDeliveryDetail>()
+
+	// 再次咨询
+	const isReConsult = useMemo(() => {
+        // 再次咨询或者再次咨询编辑
+		return HistoryState?.type === 'reConsult' || !!consultData?.relationId
+	}, [HistoryState?.type, consultData?.relationId])
 
 	const [nonStandardDataMap, setNonStandardDataMap] = useSetState<Record<string, DefaultOptionType[]>>({})
 
@@ -192,8 +200,12 @@ const CreateConsult = () => {
 				id,
 				engineeringDescription,
 				sourceId,
-				deliveryReplyVO
+				deliveryReplyVO,
+				status,
+				relationId
 			} = res.data
+
+            setConsultData(res.data)
 
 			if (opptyProjectId) {
 				handleSelectModalGoods({ id: opptyProjectId })
@@ -212,11 +224,12 @@ const CreateConsult = () => {
 					envCorrosiveOptionsMap
 				})
 				form.setFieldsValue({
-					[DELIVERY_CREATE_FORM_LIST_NAME]: consultList,
+                    [DELIVERY_CREATE_FORM_LIST_NAME]: consultList,
 					engineeringDescription,
 					id: HistoryState?.type === 'reConsult' ? undefined : id, // 再次咨询不要id
 					consultType,
 					code,
+                    relationId: HistoryState?.type === 'reConsult' ? id : relationId,
 					sourceId: sourceId
 				})
 			}
@@ -226,6 +239,10 @@ const CreateConsult = () => {
 			// 有单号的都不能复制
 			if (code) {
 				setCopyDisabled(true)
+			}
+			// 已驳回23,待修改192，一个是管理端驳回，一个是客户端驳回，的可以新增卡片
+			if (status === 23 || status === 192) {
+				setIsRejectConsult(true)
 			}
 		}
 		setLoading(false)
@@ -277,7 +294,8 @@ const CreateConsult = () => {
 				consultType: HistoryState?.consultType ?? values?.consultType,
 				sourceId: HistoryState?.sourceId ?? values?.sourceId,
 				projectDetail: projectDetail,
-				deliveryReplyData: deliveryReplyData
+				deliveryReplyData: deliveryReplyData,
+                isReConsult
 			})
 			res = await addConsultOrderDelivery(params)
 			if (res?.code === '00000') {
@@ -311,7 +329,8 @@ const CreateConsult = () => {
 				consultType: HistoryState?.consultType ?? values?.consultType,
 				sourceId: HistoryState?.sourceId ?? values?.sourceId,
 				projectDetail: projectDetail,
-				deliveryReplyData: deliveryReplyData
+				deliveryReplyData: deliveryReplyData,
+                isReConsult
 			})
 			const res = await addConsultOrderDeliveryDraft(params)
 			if (res?.code === '00000') {
@@ -512,12 +531,12 @@ const CreateConsult = () => {
 				<div className={Style['create-consult-desc-empty']}>
 					<Empty
 						className={Style['create-consult-desc-empty-img']}
-                        styles={{
-                            image: {
-                                width: '246px',
-                                height: '144px',
-                                marginBottom: 24
-                            }
+						styles={{
+							image: {
+								width: '246px',
+								height: '144px',
+								marginBottom: 24
+							}
 						}}
 						description="请先选择对应的项目进行编辑"
 						image={noData}
@@ -592,6 +611,9 @@ const CreateConsult = () => {
 							<Form.Item hidden name="id">
 								<Input />
 							</Form.Item>
+                            <Form.Item hidden name="relationId">
+								<Input />
+							</Form.Item>
 							<Form.Item hidden name="opptyProjectId">
 								<Input />
 							</Form.Item>
@@ -612,7 +634,7 @@ const CreateConsult = () => {
 										return (
 											<div className={Style['form-list-item']} key={index}>
 												<div
-													className={cls(Style['form-list-item-title'], {
+													className={cx(Style['form-list-item-title'], {
 														[Style['form-list-item-title-even']]: index % 2 === 1
 													})}
 												>
@@ -623,7 +645,8 @@ const CreateConsult = () => {
 													{genConfigFormItem(
 														productInfoFormConfig({
 															onChangeCategory: handleChangeCategory,
-															cateOptions
+															cateOptions,
+                                                            isReConsult
 														}),
 														index
 													)}
@@ -656,7 +679,13 @@ const CreateConsult = () => {
 																index,
 																'sourceId'
 															])
-
+															const deliveryItemId = getFieldValue([
+																DELIVERY_CREATE_FORM_LIST_NAME,
+																index,
+																'deliveryItemId'
+															])
+															// 不能删除被驳回且有id的卡片
+															const isRejectCard = !!deliveryItemId && isRejectConsult
 															return (
 																<div className="mt-48">
 																	<TitleBar
@@ -688,6 +717,7 @@ const CreateConsult = () => {
 																	<div className={Style['form-list-item-btn']}>
 																		<Button
 																			danger
+																			disabled={isRejectCard}
 																			onClick={() => {
 																				if (data.length === 1) {
 																					message.warning(
@@ -712,7 +742,10 @@ const CreateConsult = () => {
 																		</Button> */}
 																		<Template open={data.length - 1 === index}>
 																			<Button
-																				disabled={copyDisabled || !!sourceId}
+																				disabled={
+																					(!!sourceId && !isRejectConsult) ||
+																					isReConsult // 再次咨询不能新增
+																				}
 																				type="primary"
 																				className="ml-16"
 																				onClick={() =>

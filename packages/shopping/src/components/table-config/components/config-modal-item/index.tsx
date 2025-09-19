@@ -1,7 +1,7 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { FCP, State } from './interface'
-import { Form, Modal, Table, Typography } from 'antd'
-import { useBoolean, useMemoizedFn, useSetState } from 'ahooks'
+import { Form, Modal, Table, Typography } from '@shared/deps/antd'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { columns } from '../config-modal/config'
 import { DndContext, DragEndEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -78,6 +78,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 							<Form.List name={'items'}>
 								{() => (
 									<Table
+										rowKey={'code'}
 										columns={columns}
 										dataSource={state.columns}
 										components={{ body: { row: SortRow } }}

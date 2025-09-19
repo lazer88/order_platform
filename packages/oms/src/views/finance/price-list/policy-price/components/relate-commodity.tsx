@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Modal, Button, Table, Space } from 'antd'
-import { useMount, useResetState, useSetState } from 'ahooks'
+import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import { Modal, Button, Table, Space } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FormInstance, Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import OperateModal from '../../components/operate-modal'
 import { IConfirmModalData } from '../../interface'
-import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
+import { getRelationList } from '@/api/finance/price-list'
 import store from '@/store'
 
 interface Props {
@@ -39,11 +39,13 @@ export interface CommodityItem {
 	productionCodeId: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const RelateCommodity = (props: Props) => {
 	const { visible, onClose, onConfirm, id } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
-	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
 	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: CommodityItem[]; loading: boolean; total: number }>({
 		data: [],
@@ -74,9 +76,9 @@ const RelateCommodity = (props: Props) => {
 	useEffect(() => {
 		if (visible) {
 			setSelectedRowKey([])
-			getListData()
+			getListData(defaultPage)
 		}
-	}, [state, visible])
+	}, [visible])
 
 	//  调整页面选择商品搜索表单
 	const schema: Schema = {
@@ -95,10 +97,10 @@ const RelateCommodity = (props: Props) => {
 	}
 
 	//  获取商品数据
-	const getListData = () => {
+	const getListData = useMemoizedFn((values?: state) => {
 		setTableData({ loading: true })
 		const params = {
-			...state,
+			...values,
 			priceId: id,
 			type: 2
 		}
@@ -115,7 +117,7 @@ const RelateCommodity = (props: Props) => {
 			.catch(() => {
 				setTableData({ loading: false })
 			})
-	}
+	})
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
@@ -143,44 +145,35 @@ const RelateCommodity = (props: Props) => {
 		</div>
 	)
 
-	const onOk = () => {
+	const onOk = useMemoizedFn(() => {
 		const chooseData = tableData.data.filter((item: CommodityItem) => selectedRowKey.includes(item.custId))
 		onConfirm(chooseData)
 		onClose()
-	}
+	})
 
-	const reset = () => {
-		resetState()
-	}
+	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getListData(defaultPage)
+	})
 
-	const submit = (e: state) => {
-		setState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: state) => {
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
+	})
 
-	const sizeChangeHandle = (page: number, size: number) => {
-		setState((state: state) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setState((state: state) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
+	})
 
 	return (
 		<>
 			<Modal title="选择商品" open={visible} width={1200} onCancel={() => onClose()} footer={<Footer />}>
-				<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} />
+				<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} ref={formRef} />
 				<Table
 					columns={columns}
 					dataSource={tableData.data}
@@ -194,13 +187,12 @@ const RelateCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: state.size,
-						current: state.page,
+						pageSize: pagination.size,
+						current: pagination.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
-						onShowSizeChange: sizeChangeHandle,
-						onChange: pageChangeHandler
+						onChange: onPaginationChange
 					}}
 				></Table>
 			</Modal>

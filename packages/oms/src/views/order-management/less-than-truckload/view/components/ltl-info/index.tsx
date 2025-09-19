@@ -1,16 +1,16 @@
-import { Button, Form, FormListFieldData, Space, Table } from 'antd'
-import React, { useCallback, useEffect, useMemo } from 'react'
+import { Button, Form, FormListFieldData, Space, Table } from '@shared/deps/antd'
+import React, { useCallback, useEffect, useMemo } from '@shared/deps/react'
 import { Columns, FCP } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { columns } from './config'
 import style from '../../../../redelivery-application/view/components/redelivery-commodity-info-list/style.module.scss'
 import Template from '@/components/template'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import ColumnRender from './column-render'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
-import { TASK_NAME, VIEW_STATUS } from '../../config'
-import { TableRowSelection } from 'antd/es/table/interface'
+import { TASK_NAME, ACTION_STATUS } from '../../config'
+import { TableRowSelection } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 
 const Index: React.FC<FCP> = props => {
@@ -23,7 +23,7 @@ const Index: React.FC<FCP> = props => {
 	}, [props.value])
 
 	const rowSelection = useMemo(() => {
-		if (History?.status === VIEW_STATUS.REPLY_LOGISTICS_INFO) {
+		if (History?.action === ACTION_STATUS.REPLY_LOGISTICS_INFO || props.value?.some(item => item.isSelected)) {
 			return {
 				columnWidth: 32,
 				type: 'radio',
@@ -52,10 +52,10 @@ const Index: React.FC<FCP> = props => {
 
 	const columnsMerge = useCallback(
 		(remove: (index: number) => void) => {
-			const { status } = History ?? {}
+			const { action } = History ?? {}
 			const { id, taskName } = props
 			const { logisticsCompany } = state
-			return columns({ status, taskName, logisticsCompany, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(
+			return columns({ action, taskName, logisticsCompany, ALL_QUOTATION_REQUIRED, removeDisabled, remove }).map(
 				item => {
 					const { editable, dataIndex, ...restProps } = item
 					if (editable) {
@@ -123,7 +123,7 @@ const Index: React.FC<FCP> = props => {
 							scroll={{ y: 300 }}
 							pagination={false}
 						/>
-						<Template open={state.logisticsCompany !== 'SF'}>
+						<Template open={state.logisticsCompany !== 'SF' && props.taskName === TASK_NAME.JD}>
 							<Button type="dashed" block onClick={() => add({})}>
 								新增
 							</Button>

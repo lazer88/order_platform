@@ -1,10 +1,11 @@
-import React, { createContext, useEffect, useState } from 'react'
-import { Tabs } from 'antd'
+import React, { createContext, useEffect, useState } from '@shared/deps/react'
+import { Tabs } from '@shared/deps/antd'
 import BascPrice from './basc-price'
 import AuthWrapper from '@/components/auth-wrapper'
 import NoPer from '@/components/no-permission'
 import PolicyPrice from './policy-price'
 import DesignatedPrice from './designated-price'
+import RebatePrice from './rebate-price'
 import ReactBus from '@/utils/react-bus'
 import { useLocation } from 'react-router-dom'
 import { dict } from './config'
@@ -40,11 +41,21 @@ const Index = () => {
 					<DesignatedPrice dict={dict} />
 				</AuthWrapper>
 			)
+		},
+		{
+			label: '返利价',
+			key: '4',
+			children: (
+				<AuthWrapper permissionId="/finance/price-list/rebate-price" fillers={<NoPer />}>
+					<RebatePrice dict={dict} />
+				</AuthWrapper>
+			)
 		}
 	]
 
 	useEffect(() => {
-		setActivePane(state?.tabKey)
+		const tabKey = [1, 2, 3, 4].includes(Number(state?.tabKey)) ? state?.tabKey : '1'
+		setActivePane(tabKey)
 	}, [])
 
 	const changeTab = (key: string) => {

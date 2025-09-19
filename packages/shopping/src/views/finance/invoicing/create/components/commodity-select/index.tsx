@@ -1,18 +1,18 @@
-import React, { useContext, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, Space, Table, Typography } from 'antd'
+import React, { useContext, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, Space, Table, Typography } from '@shared/deps/antd'
 import { Columns, FCP, State } from './interface'
 import { pagination } from '@/const'
 import { columns, schema } from './config'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
-import { TableRowSelection } from 'antd/es/table/interface'
+import { TableRowSelection } from '@shared/deps/antd'
 import { getCommodityOfInvoiceTableInfo } from '@/api/finance/invoicing'
 import { InvoiceContext } from '../..'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import TableConfig from '@/components/table-config'
 import ReactBus from '@/utils/react-bus'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const form = useRef<FormInstance>(null)
@@ -95,7 +95,7 @@ const Index: React.FC<FCP> = props => {
 								releaseQty <= commodityQty
 									? releaseQty - appliedInvoicesQty
 									: releaseQty > commodityQty
-									? commodityQty - releaseQty
+									? commodityQty - appliedInvoicesQty
 									: 0
 						}
 					})
@@ -123,17 +123,14 @@ const Index: React.FC<FCP> = props => {
 				const { releaseQty = 0, commodityQty = 0, appliedInvoicesQty = 0 } = record
 				return {
 					disabled:
-						releaseQty <= commodityQty
-							? releaseQty - appliedInvoicesQty <= 0
-							: releaseQty > commodityQty
-							? commodityQty - releaseQty <= 0
-							: false ||
-							  selectedRows?.some(
-									item =>
-										item?.customerName !== record.customerName ||
-										item.supplier !== record.supplier ||
-										item.productLine !== record.productLine
-							  )
+						appliedInvoicesQty === releaseQty ||
+						commodityQty === appliedInvoicesQty ||
+						selectedRows?.some(
+							item =>
+								item?.customerName !== record.customerName ||
+								item.supplier !== record.supplier ||
+								item.productLine !== record.productLine
+						)
 				}
 			},
 			onChange(selectedRowKeys, selectedRows) {
@@ -143,9 +140,12 @@ const Index: React.FC<FCP> = props => {
 				// 不存在已选中时以第一行为基准
 				if ((HistoryState?.[current]?.selectedRowKeys?.length ?? 0) === 0) {
 					const [commodityItem] = selectedRows ?? []
-					const { customerName, productLine } = commodityItem ?? {}
+					const { customerName, productLine, supplier } = commodityItem ?? {}
 					selectedRows = selectedRows?.filter(
-						item => item.customerName === customerName && item.productLine === productLine
+						item =>
+							item.customerName === customerName &&
+							item.productLine === productLine &&
+							item.supplier === supplier
 					)
 					selectedRowKeys = selectedRows.map(item => item.id).filter(Boolean) as React.Key[]
 				}
@@ -175,10 +175,10 @@ const Index: React.FC<FCP> = props => {
 					total: state.total,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					showTotal: total => `共 ${total} 条`,
+					showTotal: (total: number) => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
-				scroll={{ x: 2800 }}
+				scroll={{ x: 3200 }}
 			/>
 		</div>
 	)

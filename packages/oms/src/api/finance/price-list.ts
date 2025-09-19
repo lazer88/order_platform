@@ -89,7 +89,7 @@ export const getSuccessData = (params: object) => get(`${COMMODITY_API}/commodit
 export const listPriceTypeByIdList = (data: object) => post(`${COMMODITY_API}/commodityPrice/listPriceTypeByIdList`, { data })
 
 // 价格表-导出
-export const priceExport = (data: object) => post(`${COMMODITY_API}/commodityPrice/price/export`, { data, timeout: 1000 * 60 * 30, responseType: 'arraybuffer' })
+export const exportPrice = (data: object) => post(`${COMMODITY_API}/commodityPrice/price/export`, { data, timeout: 1000 * 60 * 30, responseType: 'arraybuffer' })
 
 // 查看-收获地址价格系数详情
 export const getCommodityPriceRegionPriceCoeff = (params: object) => get(`${COMMODITY_API}/commodityPriceRegionPriceCoeff/detail`, { params })
@@ -135,3 +135,30 @@ export const pageCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API
 
 // 分页获取指定价格单，指定客户下的价格配置集合（调整单）
 export const pagePriceAdjustCommodityPriceConfigs = (data: object) => post(`${COMMODITY_API}/commodityPriceAdjustDetail/pagePriceAdjustCommodityPriceConfigs`, { data })
+
+// 调整单导出（审批单）
+export const exportPriceAdjust = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjust/exportForApproval`, { params, responseType: 'arraybuffer' })
+
+// 基准价前置校验
+export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkStandardPriceReady`, { data })
+
+// 上下架前置校验
+export const checkShelfReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkShelfReady`, { data })
+
+// 新建价格单
+export const rebatePricecreate = (data: object) => post(`${COMMODITY_API}/commodityPrice/create`, { data })
+
+// 价格表调整记录-适用于返利价
+export const listForRebatePrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForRebatePrice`, { params })
+
+// 价格单调整单详情-适用于返利价
+export const getPriceAdjustDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustDetailForRebatePrice/${adjustId}`)
+
+//  返利价  获取指定价格单所以商品价格版本号
+export const listCommodityPriceRelationVersions = (params: object) => get(`${COMMODITY_API}/commodityPriceRelation/listCommodityPriceRelationVersions`, { params })
+
+//  返利价  订单价格表使用情况
+export const getOrderPriceUsage = (data: object) => post(`/gree-business-order-order/order-api/v1/client/orderInfo/getOrderPriceUsage`, { data })
+
+// 获取调整单审批页详情-适用于返利价
+export const getPriceAdjustApprovalDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustApprovalDetailForRebatePrice/${adjustId}`)

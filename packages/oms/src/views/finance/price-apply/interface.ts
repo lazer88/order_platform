@@ -19,6 +19,9 @@ interface Columns {
 	priceCode?: string
 	estimateDeliveryTime?: number
 	code?: string
+	extensionDescription?: string
+	extendTimes?: number
+	extensionApplicationStatus?: number
 }
 
 interface ColumnsConfig {

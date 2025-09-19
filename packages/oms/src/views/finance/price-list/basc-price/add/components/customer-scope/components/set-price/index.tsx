@@ -1,6 +1,6 @@
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Button, Drawer, Dropdown, Form, message, Space, Table } from 'antd'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Drawer, Dropdown, Form, message, Space, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CloseOutlined } from '@ant-design/icons'
 import { IBasicCommodityItem } from '@/views/finance/price-list/basc-price/interface'
 import { getSetPriceColumns } from './config'
@@ -23,12 +23,14 @@ interface IProps {
 	confirm: (values: ISetPriceData[]) => void
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const SetPrice: FC<IProps> = (props: IProps) => {
 	const { open, onClose, customerNameList, priceConfigList, confirm } = props
 	const [form] = Form.useForm()
-	const [stateData, setStateData, resetStateData] = useResetState<ISearchState>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
+	const formRef = useRef<any>(null)
 	const closeDrawer = useMemoizedFn(() => {
-		setStateData({ page: 1, size: 10 })
 		setSelectedRowKey([])
 		form.resetFields()
 		reset()
@@ -110,55 +112,41 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 		})
 	})
 
-	//  分页获取数据
-	useEffect(() => {
-		getSelectedData()
-	}, [stateData])
-
 	//  需前端手动筛选
-	const getSelectedData = useMemoizedFn(() => {
+	const getSelectedData = useMemoizedFn((values?: ISearchState) => {
 		let filterData = form.getFieldsValue().setPrice ?? []
-		if (stateData.categoryIdList && stateData.categoryIdList?.length > 0) {
-			const filterIds = stateData.categoryIdList.map(i => {
+		const { categoryIdList, code, model } = values || {}
+		if (categoryIdList && categoryIdList?.length > 0) {
+			const filterIds = categoryIdList.map(i => {
 				return i[i.length - 1]
 			})
 			filterData = filterData.filter((i: IBasicCommodityItem) => filterIds.includes(i.categoryId))
 		}
-		if (stateData.code) {
-			filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(stateData.code || '') > -1)
+		if (code) {
+			filterData = filterData.filter((i: IBasicCommodityItem) => i.code.indexOf(code || '') > -1)
 		}
-		if (stateData.model) {
-			filterData = filterData.filter((i: IBasicCommodityItem) => i.model.indexOf(stateData.model || '') > -1)
+		if (model) {
+			filterData = filterData.filter((i: IBasicCommodityItem) => i.model.indexOf(model || '') > -1)
 		}
 		setTableData({ data: filterData, total: filterData.length })
 	})
 
 	const submit = useMemoizedFn((e: ISearchState) => {
-		setStateData(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getSelectedData({ ...e })
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetStateData()
+		setSelectedRowKey([])
+		setPagination(defaultPage)
+		getSelectedData(defaultPage)
 	})
 
-	const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
-		setStateData((state: ISearchState) => ({
-			...state,
-			page,
-			size
-		}))
-	})
-
-	const pageChangeHandler = useMemoizedFn((page: number, pageSize: number) => {
-		setStateData((state: ISearchState) => ({
-			...state,
-			page
-		}))
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getSelectedData({ ...formData, size, page })
 	})
 
 	//  批量/全量设置是否可见，可直接下单，价格系数
@@ -321,13 +309,12 @@ const SetPrice: FC<IProps> = (props: IProps) => {
 								pagination={{
 									showQuickJumper: true,
 									showSizeChanger: true,
-									pageSize: stateData.size,
-									current: stateData.page,
+									pageSize: pagination.size,
+									current: pagination.page,
 									total: tableData.total,
 									showTotal: () => `共 ${tableData.total} 条记录`,
 									pageSizeOptions: [10, 20, 30, 50],
-									onShowSizeChange: sizeChangeHandle,
-									onChange: pageChangeHandler
+									onChange: onPaginationChange
 								}}
 							></Table>
 						)

@@ -5,6 +5,7 @@
 	:global {
 		.title-left {
 			display: flex;
+            align-items: center;
 			.name {
 				flex: none;
 				height: 32px;

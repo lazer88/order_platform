@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { ICustomerTable } from './interface'
 
 const dict = await getDictInfo(
@@ -26,23 +26,29 @@ const getSchema = (cateOptions: any) => {
 					value: 'id',
 					children: 'children'
 				},
+				showSearch: true,
 				options: cateOptions,
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
 				maxTagCount: 'responsive',
 				displayRender: (label: string[]) => label.join('/'),
-				
 			}
 		},
 		model: {
 			title: '型号',
 			type: 'string',
-			placeholder: '请输入型号'
+			placeholder: '请输入型号',
+			props: {
+				maxLength: 100
+			}
 		},
 		code: {
 			title: '商品编码',
 			type: 'string',
-			placeholder: '请输入商品编码'
+			placeholder: '请输入商品编码',
+			props: {
+				maxLength: 100
+			}
 		}
 	}
 	return schema

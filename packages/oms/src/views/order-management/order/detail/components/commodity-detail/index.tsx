@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { Typography, Table } from 'antd'
-import { useSetState, useResetState } from 'ahooks'
+import { useEffect } from '@shared/deps/react'
+import { Typography, Table } from '@shared/deps/antd'
+import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { pageOrderLineList } from '@/api/order-management/order/order-detail'
 import { useBoolean } from '@/hooks'
@@ -97,7 +97,7 @@ export default function index(props: props) {
 			{/* <TitleBar label="商品明细" /> */}
 			<TableConfig
 				tableId={data?.orderType + '' + data?.productLine + '' + 'orderDetailCommodityDetail'}
-				scroll={{ x: 1300 }}
+				scroll={{ x: isSecondOrder ? 1400 : 2100 }}
 				columns={
 					showColumn
 						? getGoodsListColumns(openModal, data, isSecondOrder)

@@ -1,8 +1,8 @@
-import React, { useMemo, useRef } from 'react'
-import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from 'antd'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
+import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from '@shared/deps/antd'
 import { ACTION, Columns, State } from './interface'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { pagination } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, dict, EXPORT_TYPE, properties } from './config'
@@ -17,7 +17,7 @@ import useCountDown from '@/hooks/use-count-down'
 import TableRender, { TableRefProps, Actions } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import Template from '@/components/template'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
@@ -177,7 +177,7 @@ const Index: React.FC = () => {
 		}
 	] as const
 
-	const onSubmitInvoiceHandler = () => {
+	const onSubmitInvoiceHandler = useMemoizedFn(() => {
 		setState({ submitConfirm: { ...state.submitConfirm, submit: true } })
 		onSubmitInvoice(state.submitConfirm?.data?.id ?? 0)
 			.then(({ data }) => {
@@ -201,9 +201,9 @@ const Index: React.FC = () => {
 			.catch(() => {
 				setState({ submitConfirm: { ...state.submitConfirm, submit: false } })
 			})
-	}
+	})
 
-	const onDeleteInvoiceHandler = () => {
+	const onDeleteInvoiceHandler = useMemoizedFn(() => {
 		setState({ deleteConfirm: { ...state.deleteConfirm, loading: true } })
 		setDeleteInvoice(state.deleteConfirm?.id ?? 0)
 			.then(({ data }) => {
@@ -227,7 +227,11 @@ const Index: React.FC = () => {
 			.catch(() => {
 				setState({ deleteConfirm: { ...state.deleteConfirm, loading: false } })
 			})
-	}
+	})
+
+	const onQueryChange = useMemoizedFn(() => {
+		setState({ selectedRowKeys: [] })
+	})
 
 	const onRequest = useMemoizedFn(formData => {
 		return new Promise<Partial<{ records: Partial<Columns>[]; total: number }>>((resolve, reject) => {
@@ -251,21 +255,22 @@ const Index: React.FC = () => {
 		})
 	})
 
-	const onRowSelect = (selectedRowKeys: React.Key[]) => {
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[]) => {
 		setState({ selectedRowKeys })
-	}
+	})
 
 	return (
-		<div>
+		<>
 			<TableRender
 				ref={form}
 				query={{ properties }}
 				actions={actions}
 				dependencies={dependencies}
 				rowKey={'id'}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={columns({ actions: tableActions, data: state.data })}
 				scroll={{ x: 2900 }}
+				onQueryChange={onQueryChange}
 				onRequest={onRequest}
 			/>
 			<Modal
@@ -377,7 +382,7 @@ const Index: React.FC = () => {
 				processInstanceId={state.progress?.id}
 				onClose={() => setState({ progress: { open: false } })}
 			/>
-		</div>
+		</>
 	)
 }
 

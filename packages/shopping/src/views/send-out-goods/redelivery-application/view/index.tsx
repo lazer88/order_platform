@@ -1,15 +1,15 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useMemo, useRef } from '@shared/deps/react'
 import { headerSchema, schemaFactory, ViewContext } from './config'
 import { FCP, Locations, State } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, Space, Spin, Typography } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, Space, Spin, Typography } from '@shared/deps/antd'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance } from '@/components/form-render'
 import widgets from './widgets'
 import style from './style.module.scss'
 import { useLocation } from 'react-router-dom'
 import { getRedeliveryApplicationInfoValues } from './utils'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const form = ref === null || typeof ref === 'function' ? useRef(null) : ref
@@ -27,9 +27,9 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		)
 	}, [state.view])
 	const schema = useMemo(() => {
-		const { status } = History ?? {}
-		return schemaFactory({ status, suffix })
-	}, [state.view])
+		const { action } = History ?? {}
+		return schemaFactory({ action, suffix })
+	}, [state.view, History?.action])
 
 	const init = useMemoizedFn(() => {
 		const { id, businessKey } = History ?? {}

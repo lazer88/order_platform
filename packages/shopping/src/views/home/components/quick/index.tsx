@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react'
-import { useMemoizedFn, useSetState, useSize } from 'ahooks'
-import { Alert, Button, Form, Modal, Table, Typography } from 'antd'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
+import { Alert, Button, Form, Modal, Table, Typography } from '@shared/deps/antd'
 import { toPrice } from '@/utils/common'
 import { NAME_KEY_ENUM, PriceIcon, failCommondityColumns } from './config'
 import { CheckResult, QuickContextProps, State, SubmitOrderResult } from './interface'
@@ -15,7 +15,7 @@ import ScrollBar from '@/components/scroll-bar'
 import CommodityImport from './components/commodity-import'
 import CommodityTabs from './components/commodity-tabs'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const QuickContext = React.createContext<Partial<QuickContextProps>>({})
 
@@ -50,16 +50,10 @@ const Index: React.FC = () => {
 			const list = quickContextValue[`${TABS_NAME}_LIST`]
 			const keys = quickContextValue[`${TABS_NAME}_SELECTED_ROW_KEYS`]
 			const amount = keys?.reduce<number>((n, key) => {
-				const { price, num, productionCodeId, specificationList } =
-					list?.find(item => item.commodityRowKey === key) ?? {}
-				if (productionCodeId) {
-					const { price } = specificationList?.find(item => item.productionCodeId === productionCodeId) ?? {}
-					const _price = Number(price ?? 0)
-					n += (isNaN(_price) ? 0 : _price) * (num ?? 0)
-				} else {
-					const _price = Number(price ?? 0)
-					n += (isNaN(_price) ? 0 : _price) * (num ?? 0)
-				}
+				const { price, num } = list?.find(item => item.commodityRowKey === key) ?? {}
+				const _price = Number(price ?? 0)
+				n += (isNaN(_price) ? 0 : _price) * (num ?? 0)
+
 				nums += num ?? 0
 				return n
 			}, 0)
@@ -104,8 +98,8 @@ const Index: React.FC = () => {
 				const { consignee, customerName, orderSettleKey, supplier, supplierName, supplierOutletsId } =
 					data ?? {}
 				if (orderSettleKey) {
-                    const tabKey = Number(quickContextValue.tabsKey)
-                    const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
+					const tabKey = Number(quickContextValue.tabsKey)
+					const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
 					navigate(`/order-center/order/create`, {
 						state: {
 							consignee,

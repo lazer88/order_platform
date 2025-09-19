@@ -3,9 +3,9 @@ import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
 // import { DictHandler } from "@/utils";
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { Button, Popover, Space, Typography } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import dayjs from 'dayjs'
+import { Button, Popover, Space, Typography } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { Link } from 'react-router-dom'
 
 type LocationState = {
@@ -29,6 +29,31 @@ type Columns = {
 	id: number
 	statusActionList?: string[]
 	status?: number
+}
+
+interface State {
+	loading: boolean
+	total: number
+	download: Partial<{
+		id: number
+		open: boolean
+	}>
+	selectedRowKeys: React.Key[]
+	selectedRows: Columns[]
+	progress: Partial<{
+		open: boolean
+		id: string
+	}>
+}
+
+enum EXPORT_TYPE {
+	PART = 1,
+	ALL = 2,
+}
+
+const EXPORT_TYPE_MAP = {
+	[EXPORT_TYPE.PART]: '已选择',
+	[EXPORT_TYPE.ALL]: '全部',
 }
 
 const keys = `consult_technology_type,consult_technology_status,oppty_project_status,`
@@ -110,13 +135,13 @@ export const defaultTime = [
 ]
 
 export const properties: SchemaBase['properties'] = {
-	code: {
+	codeAllLike: {
 		title: '咨询单号',
 		placeholder: '请输入单号',
 		type: 'string',
 		max: 15
 	},
-	projectCode: {
+	projectCodeLike: {
 		title: '项目编号',
 		placeholder: '请输入项目编号',
 		type: 'string',
@@ -169,7 +194,13 @@ export const properties: SchemaBase['properties'] = {
 			allowClear: true,
 			options: dict?.map?.consult_technology_status ?? []
 		}
-	}
+	},
+	projectNameLike: {
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		type: 'string',
+		max: 255
+	},
 }
 
 // 搜索表单
@@ -513,5 +544,5 @@ any) => {
 	return tabColumnss
 }
 
-export type { LocationState, Columns }
-export { searchSchema, tabColumns, projectProgessDict }
+export type { LocationState, Columns, State}
+export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP  }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import Icon from '@ant-design/icons'
 import type { CustomIconComponentProps, IconComponentProps } from '@ant-design/icons/lib/components/Icon'
 

@@ -1,9 +1,8 @@
 import { closeLogin } from "@/api/login";
-import { useMemoizedFn, useSetState } from "ahooks";
-import { Modal } from "antd";
-import { ReactNode, useEffect, useState } from "react";
-
-const myChannel = new BroadcastChannel('my_channel')
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
+import { Modal } from '@shared/deps/antd';
+import { ReactNode, useEffect, useState } from '@shared/deps/react';
+import { myChannel } from "..";
 
 interface IModalData {
     open?: boolean
@@ -89,12 +88,14 @@ export default function Index() {
                 time -= 1
                 if (timer && time >= 0) {
                     setModalData({
+                        open: true,
                         content: `用户长时间未操作、将在${time}秒后退出登录状态`,
                     })
                     myChannel.onmessage = function (event) {
                         // console.log(event.data);
                         if (event.data === '退出登录') {
                             clearUserInfo()
+                            window.close()
                         } else {
                             clearInterval(timer)
                             resetUserActivityTimer()
@@ -119,6 +120,7 @@ export default function Index() {
         myChannel.onmessage = function (event) {
             if (event.data === '退出登录') {
                 clearUserInfo()
+                window.close()
             } else {
                 resetUserActivityTimer()
             }

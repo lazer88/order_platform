@@ -1,17 +1,19 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { AdvanceBillFailColumns, Columns } from './interface'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
+import { Typography } from 'antd/lib'
+import { ChangeEvent } from 'react'
 
-const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type`
+const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type,order_delivery_method`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
 
 const warehouseInfo = dict.map.order_warehouse_info?.map(e => ({
@@ -102,21 +104,17 @@ const properties: SchemaBase = {
 			options: dict.map.order_delivery_plan_item_status
 		}
 	},
-	deliveryPlanItemCode: {
+	deliveryPlanItemCodeLike: {
 		type: 'string',
 		title: '发货计划明细行号',
 		placeholder: '请输入',
 		props: {
 			allowClear: true,
-			maxLength: 21
-		}
-	},
-	commodityCodeLike: {
-		type: 'string',
-		title: '商品编码（成品码）',
-		placeholder: '请输入',
-		props: {
-			allowClear: true
+			maxLength: 21,
+			onInput: (e: React.ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
 		}
 	},
 	commodityModelLike: {
@@ -127,6 +125,70 @@ const properties: SchemaBase = {
 		props: {
 			allowClear: true,
 			maxLength: 32
+		}
+	},
+	commodityCodeLike: {
+		type: 'string',
+		title: '商品编码（成品码）',
+		placeholder: '请输入',
+		props: {
+			allowClear: true
+		}
+	},
+	deliveryInfoDetailCodeLike: {
+		type: 'string',
+		title: '发货单行号',
+		placeholder: '请输入发货单行号',
+		props: {
+			allowClear: true,
+			maxLength: 21,
+			onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
+		}
+	},
+	omsOrderItemCodeLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
+		props: {
+			allowClear: true,
+			maxLength: 21,
+			onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
+		}
+	},
+	priceApplicationPriceCodeLike: {
+		type: 'string',
+		title: '价格编号',
+		placeholder: '请输入价格编号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	deliveryCreatedTime: {
+		type: 'array',
+		title: '申请发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 6,
+			cycleUnit: 'month'
+		}
+	},
+	plannedDeliveryTime: {
+		type: 'array',
+		title: '计划发货时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 3,
+			cycleUnit: 'month'
 		}
 	},
 	deliveryTypeList: {
@@ -142,14 +204,15 @@ const properties: SchemaBase = {
 			options: dict.map.order_delivery_type
 		}
 	},
-	customerNameLike: {
-		type: 'string',
-		title: '客户名称',
-		placeholder: '请输入客户名称',
-		rules: CN_BOOLEAN,
+	isBilling: {
+		type: 'boolean',
+		title: '是否开单',
+		placeholder: '请选择是否开单',
+		widget: 'select',
+		enum: [true, false],
+		enumNames: ['是', '否'],
 		props: {
-			allowClear: true,
-			maxLength: 32
+			allowClear: true
 		}
 	},
 	erpOrderCodeLike: {
@@ -162,14 +225,14 @@ const properties: SchemaBase = {
 			maxLength: 32
 		}
 	},
-	plannedDeliveryTime: {
-		type: 'array',
-		title: '计划发货时间',
-		widget: 'dateRangePlus',
+	erpTransferCodeLike: {
+		type: 'string',
+		title: '转移单号',
+		placeholder: '请输入转移单号',
+		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
-			cycle: 3,
-			cycleUnit: 'month'
+			maxLength: 20
 		}
 	},
 	warehouseCode: {
@@ -180,6 +243,16 @@ const properties: SchemaBase = {
 		props: {
 			allowClear: true,
 			options: warehouseInfo
+		}
+	},
+	customerNameLike: {
+		type: 'string',
+		title: '客户名称',
+		placeholder: '请输入客户名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 32
 		}
 	},
 	notificationNumLike: {
@@ -208,17 +281,6 @@ const properties: SchemaBase = {
 			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree
-		}
-	},
-	isBilling: {
-		type: 'boolean',
-		title: '是否开单',
-		placeholder: '请选择是否开单',
-		widget: 'select',
-		enum: [true, false],
-		enumNames: ['是', '否'],
-		props: {
-			allowClear: true
 		}
 	}
 }
@@ -269,6 +331,27 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
+		fixed: 'left',
+		width: 180,
+		title: '月计划单号',
+		dataIndex: 'orderMonthPlanCode',
+		render: (value, record) => {
+			const { orderMonthPlanId } = record
+			return (
+				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
+						<Link
+							to="/admin/order-management/monthly/plan/detail"
+							state={{ businessKey: orderMonthPlanId }}
+						>
+							{value || '--'}
+						</Link>
+					</Template>
+				</Template>
+			)
+		}
+	},
+	{
 		width: 120,
 		title: '发货单状态',
 		dataIndex: 'deliveryStatus',
@@ -279,6 +362,10 @@ const columns: ColumnsType<Columns> = [
 				</span>
 			)
 		}
+	},
+	{
+		title: '发货单行号',
+		dataIndex: 'orderDeliveryInfoDetailCode'
 	},
 	// {
 	// 	width: 120,
@@ -331,7 +418,11 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '配送信息',
-		dataIndex: 'consigneeInfoStr'
+		dataIndex: 'consigneeInfo',
+		render: (val, record) => {
+			return ['3', '6'].includes(val?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+		}
 	},
 	{
 		title: '型号',
@@ -443,9 +534,16 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
-		title: '销售单号',
 		width: 140,
+		title: '销售单号',
 		dataIndex: 'saleCode'
+	},
+	{
+		title: 'ERP转移单号',
+		dataIndex: 'erpTransferCode',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		align: 'right',

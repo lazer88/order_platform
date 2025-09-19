@@ -1,14 +1,14 @@
-import React, { memo, useEffect, useMemo, useState } from 'react'
+import React, { memo, useEffect, useMemo, useState } from '@shared/deps/react'
 import modules from '../../index.module.scss'
-import { Button, Dropdown, Form, message, Space, Table } from 'antd'
-import { WidgetProps } from 'form-render'
+import { Button, Dropdown, Form, message, Space, Table } from '@shared/deps/antd'
+import { WidgetProps } from '@shared/deps/form-render'
 import SelectFinancePrice from '../select-finance-price'
 import { useSelector } from 'react-redux'
 import SelectConsult from '../select-consult'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import SelectGoods from '../select-goods'
 import NewInlineUpload, { TFile } from '../new-inline-upload'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
 import { CounterState } from '@/store'
 import { batchItem, chooseGoodsColumns, chooseGoodsList, getTabColumns, noBasePriceColumns, TChooseProduct, TcommodityKeyList } from './config'
@@ -42,7 +42,7 @@ interface Props extends WidgetProps {
 }
 
 const Index: React.FC<Props> = props => {
-	let { addons, tableList: commodityList, state, detail, dict, isFromConsult, productLine, onChange } = props
+	let { addons, tableList: commodityList, state, detail, dict, isFromConsult, productLine, onChange, FormIndex } = props
 	console.log(props);
 
 	const { setErrorFields, getValueByPath } = addons ?? {}
@@ -100,6 +100,7 @@ const Index: React.FC<Props> = props => {
 		regionCode: undefined,
 		selectedRowKeys: [],
 		isBatchAssociate: false,
+		isRelation: false,
 		parentChannelOutletsId: state?.parentChannelOutletsId,
 		commodityKeyList: []
 	}) // 指定价价格单弹窗
@@ -124,7 +125,7 @@ const Index: React.FC<Props> = props => {
 	}, [commodityList?.length])
 	const updateForm = useMemoizedFn((data) => {
 		// onChange(data)
-		console.log(data);
+		console.log('88888888888888888', data);
 
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
@@ -296,6 +297,7 @@ const Index: React.FC<Props> = props => {
 			message.error('请先选择设备运达地点')
 			return
 		}
+		let goodsList = addons?.getValueByPath('goodsList')
 		let commodityKeyList = getFinancePriceKeyOrParams(2)
 		let list: TProduct[] = deepCopy(goodsList)
 		let { data: basePriceArr }: { data: TBasePriceArr[] } = await getInEffectStandardPriceList({
@@ -311,7 +313,6 @@ const Index: React.FC<Props> = props => {
 					? v.commodityId === item.commodityId && v.productionCodeId === item.productionCodeId
 					: v.commodityId === item.commodityId
 			)
-			console.log(key, basePriceArr, list);
 
 			if (key > -1) {
 				item = {
@@ -321,6 +322,8 @@ const Index: React.FC<Props> = props => {
 					commodityPrice: basePriceArr[key]?.price,
 					commodityPriceType: 1,
 					selectPriceTypeKey: 0,
+					canOrderNum: void 0,
+					availableQuantity: void 0,
 					priceApplicationId: void 0,
 					priceApplicationCode: void 0,
 					specifiedPriceId: void 0,
@@ -333,10 +336,11 @@ const Index: React.FC<Props> = props => {
 					priceListId: void 0,
 					approvedUnitPrice: void 0
 				}
+
 			}
 			return item
 		})
-
+		addons?.validateFields()
 		updateForm(list)
 		let noBasePriceArr: {
 			commodityModel: string
@@ -375,7 +379,7 @@ const Index: React.FC<Props> = props => {
 		})
 	})
 	// 批量关联指定价
-	const batchAppointPrice = useMemoizedFn(async (selectedRowKeys: React.Key[]) => {
+	const batchAppointPrice = useMemoizedFn(async (selectedRowKeys: React.Key[], isRelation?: boolean) => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
 		console.log('请先选择设备运达地点', arriveAddress);
 
@@ -390,6 +394,7 @@ const Index: React.FC<Props> = props => {
 			title: '批量-使用价格表',
 			productLine,
 			isBatchAssociate: true,
+			isRelation: isRelation,
 			showNoData: selectedRowKeys?.length != commodityKeyList.length && !state?.opptyInfo,
 			selectedRowKeys,
 			regionCode: arriveAddress?.code?.[0]?.value,
@@ -437,6 +442,7 @@ const Index: React.FC<Props> = props => {
 					index: currentIndex,
 					record,
 					dataIndex,
+					productLine,
 					state,
 				})
 			}
@@ -471,13 +477,13 @@ const Index: React.FC<Props> = props => {
 							)}
 
 						{((state?.orderType == 4 && getFinancePriceKeyOrParams(2)?.findIndex(v => v.commodityAttribute == 1) == -1 && isFromContract)
-							|| (isFromConsult) || (state?.orderType == 2 && !Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => v.customizedItemList?.length == 1 || !v.isCustomize) > -1))) && (
+							|| (isFromConsult) || (state?.orderType == 2 && !Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => !v.isCustomize) > -1))) && (
 								<div>
 									<NewInlineUpload
 										onlyUpload
 										maxFileSize={50}
 										// max={1}
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onChange={(e: string | any[]) => {
 											console.log(e, getFinancePriceKeyOrParams(2));
 
@@ -503,7 +509,7 @@ const Index: React.FC<Props> = props => {
 				)}
 				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
-			<Form.List name='goodsList'>
+			<Form.List name={['goodsList']}>
 				{
 					(fields) => <div>
 						<TableConfig
@@ -638,18 +644,19 @@ const Index: React.FC<Props> = props => {
 							}
 							return item
 						})
-						console.log('修改form', list);
-						updateForm(list)
 					}
+					console.log('修改form', list);
+					updateForm(list)
+
 				}}
 			></CustomerAdd>}
-			{/* 指定价批量选择 */}
+			{/* 指定价批量选择&返利价选择 */}
 			{appointPriceOpen.open && <SelectAppointPrice
-				isMontyly={state?.orderType == 3}
 				appointPriceOpen={appointPriceOpen}
 				setAppointPriceOpen={setAppointPriceOpen}
 				commodityList={goodsList}
 				dict={dict}
+				addons={addons}
 				onChange={updateForm}
 			></SelectAppointPrice>}
 			{/* 定制详情 */}

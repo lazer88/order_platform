@@ -36,6 +36,7 @@ interface AppointPriceResult {
 	name: string
 	price: string
 	productionCodeId: number
+	priceRelationId: number
 	type: number
 }
 
@@ -44,8 +45,8 @@ interface Results {
 	failNum: number
 	nonStandardList: Partial<Columns>[]
 	standardList: Partial<Columns>[]
-	successNum: number,
-    secondClassList: Partial<Columns>[]
+	successNum: number
+	secondClassList: Partial<Columns>[]
 }
 
 interface FailCommodity {
@@ -57,7 +58,7 @@ interface FailCommodity {
 interface RepeatRowKeys {
 	standardRepeatRowKeys?: (number | undefined)[]
 	nonStandardRepeatRowKeys?: (number | undefined)[]
-    secondRepeatRowKeys?: (number | undefined)[]
+	secondRepeatRowKeys?: (number | undefined)[]
 }
 
 export type { State, Countdown, AppointPriceParams, AppointPriceResult, Results, FailCommodity, RepeatRowKeys }

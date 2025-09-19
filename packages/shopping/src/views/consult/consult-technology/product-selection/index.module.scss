@@ -1,6 +1,6 @@
 .index{
     width: 100%;
-    min-height: calc(100vh - 155px);
+    // min-height: calc(100vh - 155px);
     overflow: hidden;
     :global{
         .ant-form{
@@ -26,10 +26,11 @@
     }
     .btns {
 		display: flex;
-		justify-content: flex-end;
+		justify-content: center;
 		gap: 16px;
-		margin-top: 16px;
-		padding-top: 16px;
+		// margin-top: 16px;
+		// padding-top: 16px;
+        padding-top: 26px;
 		border-top: 1px solid $color-border-secondary;
 	}
     .noData {

@@ -1,11 +1,10 @@
 import { closeLogin } from "@/api/login";
 import { setLayoutsLoading } from "@/store/features/counter";
-import { useMemoizedFn, useSetState } from "ahooks";
-import { Modal } from "antd";
-import { ReactNode, useEffect, useState } from "react";
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
+import { Modal } from '@shared/deps/antd';
+import { ReactNode, useEffect, useState } from '@shared/deps/react';
 import { useDispatch } from "react-redux";
-
-const myChannel = new BroadcastChannel('oms_channel')
+import { myChannel } from "./header";
 
 interface IModalData {
     open?: boolean
@@ -98,6 +97,7 @@ export default function Index() {
                 time -= 1
                 if (timer && time >= 0) {
                     setModalData({
+                        open: true,
                         content: `用户长时间未操作、将在${time}秒后退出登录状态`,
                     })
                     myChannel.onmessage = function (event) {
@@ -127,6 +127,7 @@ export default function Index() {
         myChannel.postMessage('打开页签')
         myChannel.onmessage = function (event) {
             if (event.data === '退出登录') {
+                console.log('来着了')
                 clearUserInfo()
             } else {
                 resetUserActivityTimer()

@@ -1,9 +1,9 @@
-import { Button, Space, Table, Tabs, Tooltip } from 'antd'
-import { formHead, getOrderStatusColor, lodashToFixed } from '../components/const'
+import { Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
-import { useState, useEffect, useRef } from 'react'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useState, useEffect, useRef } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import DetailConf from '../components/detailConf'
 import ShooseCommodity from '../components/shoose-commodity'
@@ -25,6 +25,7 @@ import ContractInformation from '../components/contract-information'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import ConstModules from '../components/const.module.scss'
 import { Item } from '../components/interface'
+import { priceListFormHead } from '@shared/src/views/price-apply/config'
 
 const dict = await getDictInfo(
 	`
@@ -110,16 +111,16 @@ export default () => {
 							}
 						)
 						return record.propertyPairVOList?.length > 0 ? (
-                            <Tooltip
-                                styles={{
-                                    root: {
-                                        minWidth: '300px',
-                                        maxWidth: '450px'
-                                    },
-                                    body: {
-                                        color: '#333'
-                                    }
-                                }}
+							<Tooltip
+								styles={{
+									root: {
+										minWidth: '300px',
+										maxWidth: '450px'
+									},
+									body: {
+										color: '#333'
+									}
+								}}
 								placement="topLeft"
 								title={
 									<div style={{ padding: '12px' }}>
@@ -247,7 +248,7 @@ export default () => {
 			children: (
 				<div>
 					<HeadForm
-						schema={formHead(1)}
+						schema={priceListFormHead(1)}
 						submit={(e: { [key: string]: string }) => {
 							submits(e)
 						}}

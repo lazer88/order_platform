@@ -1,7 +1,7 @@
 import { PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Dropdown, Form, Space, Table } from 'antd'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Dropdown, Form, Space, Table } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import { COMMODITY_ADJUST_ENUM, IBasicAdjustTableItem, IBasicCommodityItem } from '../../../../interface'
 import { getColumns } from '../../config'
 import RelateCommodity from '../../../relate-commodity'
@@ -9,8 +9,9 @@ import ChooseCommodity from '../../../choose-commodity'
 import PriceListImport from '@/views/finance/price-list/components/price-list-import'
 import { getListCommodityKey } from '@/api/finance/price-list'
 import TitleBar from '@/components/title-bar'
-import React from 'react'
+import React from '@shared/deps/react'
 import { ICustomerData, ISetPriceData } from '../../../../add/components/customer-scope/interface'
+import _ from 'lodash'
 
 interface IProps {
 	businessClassification: number
@@ -65,6 +66,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 		commodityAdjust?.forEach((i: IBasicAdjustTableItem, index: number) => {
 			if (selectedRowKey.includes(i.key) && i.type === 10) delAddDataIndexArr.push(index)
 		})
+		handleChangePage(newData?.length)
 		if (delAddDataIndexArr?.length > 0) {
 			//  删除了新增类型的商品
 			const newCustomerScope = customerScope?.map((i: ICustomerData) => {
@@ -87,6 +89,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 		const currentType = currentData?.type
 		const newData = commodityAdjust.filter((i: IBasicAdjustTableItem, index: number) => currentIndex !== index)
 		form.setFieldsValue({ commodityAdjust: newData })
+		handleChangePage(newData?.length)
 		if (currentType === 10) {
 			// 删除了新增类型的商品
 			const newCustomerScope = customerScope?.map((i: ICustomerData) => {
@@ -97,6 +100,17 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				return { ...i, priceConfigList: newPriceConfigList }
 			})
 			form.setFieldsValue({ customerScope: newCustomerScope })
+		}
+	})
+
+	//  删除完当前页数据时处理page
+	const handleChangePage = useMemoizedFn((newDataLength: number) => {
+		if (newDataLength > 0) {
+			const changePage = _.ceil(newDataLength / page.size)
+			if (changePage < page.page) {
+				console.log({ ...page, page: changePage })
+				setPage({ ...page, page: changePage })
+			}
 		}
 	})
 
@@ -268,6 +282,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 							pagination={{
 								showQuickJumper: true,
 								showSizeChanger: true,
+								hideOnSinglePage: true,
 								showTotal: () => `共 ${value?.length} 条记录`,
 								pageSizeOptions: [10, 20, 30, 50],
 								onChange: (page: number, size: number) => {
@@ -295,7 +310,9 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				selectedProductLine={productLineValue}
 				businessClassification={businessClassification}
 				productLineDisabled={true}
-			/>
+				type={PRICE_TYPE_ENUM.BASIC}
+				/>					
+			
 			<PriceListImport
 				{...importModal}
 				onClose={() => setImportModal({ open: false })}

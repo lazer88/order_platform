@@ -1,6 +1,6 @@
-import { Button, Divider, Dropdown, PaginationProps, Popover, Table, Tooltip, message } from 'antd'
+import { Button, Divider, Dropdown, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
 	CONSULT_APPLY_CODE_LOCAL_KEY,
 	CONSULT_LIST_TYPE,
@@ -10,7 +10,7 @@ import {
 	orderFobSearchSchema,
 	orderFobTableColumns
 } from './order-delivery/config'
-import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { TabState } from './order-delivery/interface'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ReactBus from '@/utils/react-bus'
@@ -19,7 +19,7 @@ import CheckDrawer from './order-delivery/components/check-drawer'
 import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import { useBoolean } from '@/hooks'
-import { TableRowSelection } from 'antd/lib/table/interface'
+import { TableRowSelection } from '@shared/deps/antd'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import {
@@ -29,17 +29,18 @@ import {
 	orderSettleDeliveryConsult
 } from '@/api/consult/order-fob'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import useCategoryOptions from './order-delivery/hooks'
 import { getBtnJurisdiction } from '@/utils/common'
-import { IConsultFobListItem } from '@/interface/consult-order'
+import { IConsultFobListItem, MyDrawerProps } from '@/interface/consult-order'
 import AuthWrapper from '@/components/auth-wrapper'
 import Template from '@/components/template'
-import cls from 'classnames'
-import { omit } from 'lodash'
+import { cx } from '@shared/deps'
+import { omit } from '@shared/deps/lodash'
 import { checkOrderSubmit } from './order-delivery/util'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import OrderConsultApprovalDrawer from './order-delivery/components/approval-drawer'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 
 const dict = await getDictDetails(
 	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode`,
@@ -98,6 +99,15 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			defaultValue: {}
 		}
 	)
+
+	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 2, // 1是查看，接单 2是审批 34是盾安的查看和审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1200
+	})
 
 	const [applyCode, setApplyCode] = useSetState<Record<string, number | undefined>>(applyLocalCode ?? {})
 
@@ -331,10 +341,26 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	})
 
 	const handleApprove = useMemoizedFn((record: IConsultFobListItem) => {
-		setCheckState({
-			data: record
-		})
-		setApprovalOpen(true)
+		// 走内部审批
+		if (record.innerProcessInstanceId) {
+			setCheckState({
+				data: record
+			})
+			setApprovalOpen(true)
+		} else { // 走总部审批
+			setDrawerConfig({
+				open: true,
+				type: 2,
+				state: {
+					id: record.id,
+					processInstanceId: record?.processInstanceId,
+					showType: 'approval',
+					consultType: record?.consultType
+				},
+				statusActionList: record?.statusActionList,
+				footer: void 0
+			})
+		}
 	})
 
 	const actionMap = useMemo(() => {
@@ -501,7 +527,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 					deliveryPeriod: i.deliveryPeriod, // 交货周期
 					consultOrderDeliveryId: i.consultOrderDeliveryId, // 咨询单id
 					isCustomize: i.productType !== 1, // 标准机：非定制 衍生机：定制 全新开发：定制
-					commodityAttribute: i.productType === 1 ? 1 : 2, // 标准机:标准 衍生机:非标 全新开发:非标
+					// commodityAttribute: i.productType === 1 ? 1 : 2, // 标准机:标准 衍生机:非标 全新开发:非标
+					commodityAttribute: i.commodityAttribute, // 标准机:标准 衍生机:非标 全新开发:非标
 					selectionNum: i.selectionNum, // 二类选型单号
 					consultType: i.consultType // 咨询单类型
 				}
@@ -546,7 +573,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 							<Button type="primary">
 								新建咨询单
 								<span
-									className={cls([Style['arrow-icon']], {
+									className={cx([Style['arrow-icon']], {
 										[Style['arrow-icon-up']]: dropdownOpen
 									})}
 								>
@@ -577,7 +604,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	})
 
 	return (
-		<div>
+		<>
 			<TableRender
 				className={Style['table-render']}
 				ref={tableRef}
@@ -588,8 +615,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 							<span onClick={handleToggleMultiConsult} className="mr-8">
 								{multiConsole ? '取消批量下单' : '选择多个咨询单下单'}
 							</span>
-                            <Tooltip
-                                arrow={{ pointAtCenter: false }}
+							<Tooltip
+								arrow={{ pointAtCenter: false }}
 								placement="topRight"
 								title="针对同一个项目的多个货期咨询或者货期+价格咨询可批量下单，或者针对同一个项目的多个二类订单咨询也可以批量下单"
 							>
@@ -634,7 +661,14 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				businessKey={`${checkState.data?.id}`}
 				onUpdated={() => tableRef.current?.tableInit()}
 			/>
-		</div>
+			<Approval
+				drawerConfig={drawerConfig}
+				setDrawerConfig={setDrawerConfig}
+				state={{ ...drawerConfig?.state }}
+				getPageList={() => tableRef.current?.tableInit()}
+				showTablePrice={true}
+			></Approval>
+		</>
 	)
 }
 

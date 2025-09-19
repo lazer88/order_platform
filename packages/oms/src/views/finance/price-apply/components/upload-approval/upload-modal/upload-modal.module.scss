@@ -1,11 +1,65 @@
 .upload-modal {
-   :global {
-    .ant-steps-item-content {
-        width: 130px;
+    :global {
+        .ant-steps-item-content {
+            width: 130px;
+        }
+
+        .ant-steps-item-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
     }
-    .ant-steps-item-title {
+}
+
+.statusSpan {
+    >span:nth-child(n+2) {
+        margin-left: 20px;
+    }
+
+    >span>* {
+        font-weight: 700;
+        padding: 0 5px;
+    }
+}
+
+.finalResult {
+    >* {
+        margin-bottom: 10px;
+    }
+
+    &_title {
+        font-weight: 700;
+        color: #666666;
+    }
+
+    &_status {
+        >span:nth-child(n+2) {
+            margin-left: 20px;
+        }
+
+        >span>* {
+            font-weight: 700;
+            padding: 0 5px;
+        }
+    }
+}
+
+.rowWarning {
+    background-color: #ffe1e4;
+    padding: 4px 10px;
+    position: relative;
+    left: -16px;
+    bottom: -28px;
+
+    .img {
+        font-size: 15px;
+        color: #ff5f67;
+        display: inline-block;
+        margin-right: 10px;
+    }
+
+    >span {
+        color: #ff5f67;
         font-size: 14px;
-        font-weight: 500;
     }
-   }
 }

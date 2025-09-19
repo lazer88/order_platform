@@ -2,12 +2,12 @@ import { getCommodityList } from '@/api/home'
 import FormRender, { Schema } from '@/components/form-render'
 import store from '@/store'
 import { BarsOutlined, AppstoreOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useResetState, useUpdateEffect } from 'ahooks'
-import { Button, Pagination, Spin } from 'antd'
+import { useMemoizedFn, useResetState, useUpdateEffect } from '@shared/deps/ahooks'
+import { Button, Pagination, Spin } from '@shared/deps/antd'
 import Card, { DataType } from '@/components/card'
-import type { FormInstance } from 'form-render'
-import { useEffect, useRef, useState } from 'react'
-import { Empty } from 'antd'
+import type { FormInstance } from '@shared/deps/form-render'
+import { useEffect, useRef, useState } from '@shared/deps/react'
+import { Empty } from '@shared/deps/antd'
 import noData from '@/assets/images/nodata.png'
 import { getBtnJurisdiction, lazyImage } from '@/utils/common'
 import NoPermission from '@/components/no-permission'
@@ -20,7 +20,7 @@ type IState = {
 	commodityCodeFuzzy?: string
 	commodityModelFuzzy?: string
 }
-const SearchList = ({ params }: { params: object | null }) => {
+const SearchList = ({ params, type = 1 }: { params: object | null;type?: number }) => {
 	const formRef = useRef<FormInstance>(null)
 	const [loading, setLoading] = useState(false)
 	const [state, setState, resetState] = useResetState<IState>({
@@ -33,7 +33,7 @@ const SearchList = ({ params }: { params: object | null }) => {
 	const onSearch = useMemoizedFn(async () => {
 		try {
 			setLoading(true)
-			const res = await getCommodityList({ ...(params ?? {}), ...state, type: 1 })
+			const res = await getCommodityList({ ...(params ?? {}), ...state, type })
 			setList({
 				total: res.data.total,
 				data: res.data.records
@@ -68,7 +68,7 @@ const SearchList = ({ params }: { params: object | null }) => {
 	}
 
 	return (
-		<Template type="link" src="/home/browser" fillers={<NoPermission />}>
+        <Template type="link" src={type == 3 ? '/home/rebate' : "/home/browser"} fillers={<NoPermission />}>
 			<Spin spinning={loading}>
 				{list.total == 0 ? (
 					<Empty
@@ -114,7 +114,7 @@ const SearchList = ({ params }: { params: object | null }) => {
 						</div>
 						<div className="flex" style={{ width: 1320, flexWrap: 'wrap', gap: 16 }}>
 							{cardType ? (
-								list.data.map(i => <Card key={i.commodityId} item={i as any} />)
+                                    list.data.map(i => <Card key={i.commodityId} item={i as any} type={type == 3 ? 4:1 } />)
 							) : (
 								<div style={{ marginTop: '16px' }}>
 									<ListTable
@@ -138,11 +138,15 @@ const SearchList = ({ params }: { params: object | null }) => {
 													attribute: o.attribute,
 													stockDisplay: o.stockDisplay,
                                                     businessClassification: o.businessClassification
-												},
+                                                },
+                                                priceRelationId: o.priceRelationId,
+                                                productLineValue: o.productLineValue,
+                                                priceId: o.priceId,
 												applicationDimension: o.applicationDimension,
 												specificationList: o.specificationList
 											})) as any
 										}
+                                        type={type} //和返利专区公用列表
 									/>
 								</div>
 							)}

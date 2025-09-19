@@ -3,17 +3,17 @@ import { Schema } from '@/components/form-render/interface'
 import OverLine from '@/components/overLine'
 import themeConfigToken from '@/const/theme-config-token'
 import { getBtnJurisdiction, getDictDetails, toPrice } from '@/utils/common'
-import { Button, Dropdown, Popover, Space, Tooltip, Typography } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import dayjs from 'dayjs'
-import { ChangeEvent, ReactElement, useState } from 'react'
+import { Button, Dropdown, Popover, Space, Tooltip, Typography } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
+import { ChangeEvent, ReactElement, useState } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import { RangePickerProps } from '@shared/deps/antd'
 import { FormDatasColumns } from '@/views/order-center/order/detail/components/common'
 import { getDeliveryDetail, sendOrderPaymentCreate } from '@/api/send-out-goods/send-order'
 import { TypeDeliveryType } from './add/components/delivery-info/interface'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
 import { getDeliveryPaymentAccountTypeList } from '@/api/send-out-goods/send-order/add'
 import Template from '@/components/template'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -263,7 +263,7 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/approval/order-delivery-info/view', {
+							navigate('/send-out-goods/send-order/approve', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,

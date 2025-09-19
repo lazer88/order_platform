@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import {
 	Tooltip,
 	Row,
@@ -15,20 +15,19 @@ import {
 	Popover,
 	Typography,
 	MenuProps
-} from 'antd'
+} from '@shared/deps/antd'
 import OverLine from '@/components/overLine'
 import AuthWrapper from '@/components/auth-wrapper'
 
 import modules from './head.module.scss'
 
 import { showStringByLength, getDictDetails, toPrice, getBtnJurisdiction } from '@/utils/common'
-import Item from 'antd/lib/list/Item'
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import EditDelivery from './edit-delivery'
 import FormRender, { FormInstance } from '@/components/form-render'
 import ComModal from '@/components/confirm-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	cancleDelivery,
@@ -38,7 +37,7 @@ import {
 	getDeliveryDetail,
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import store from '@/store'
 import { getDeliveryMethod, getDeliveryPaymentAccountTypeList } from '@/api/send-out-goods/send-order/add'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'

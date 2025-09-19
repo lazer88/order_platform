@@ -1,5 +1,5 @@
-import { useRef, useState, useImperativeHandle, useEffect } from 'react'
-import { message, Typography } from 'antd'
+import { useRef, useState, useImperativeHandle, useEffect } from '@shared/deps/react'
+import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
 import { IResponseData } from '@/interface/api'

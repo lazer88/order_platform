@@ -1,11 +1,11 @@
-import { Button, Form, Input, FormInstance, message } from "antd"
+import { Button, Form, Input, FormInstance, message } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
-import { ChangeEvent } from "react"
+import { ChangeEvent } from '@shared/deps/react'
 import { customRegExp } from "@/utils/common"
 
 import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"
-import { SetState } from "ahooks/lib/useSetState"
+import { SetState } from '@shared/deps/ahooks'
 import { User } from "@/store/features/counter"
 
 interface props{

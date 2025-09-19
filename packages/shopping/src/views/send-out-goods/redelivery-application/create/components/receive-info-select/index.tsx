@@ -1,16 +1,16 @@
-import React, { useEffect, useMemo, useRef } from 'react'
-import { useSetState } from 'ahooks'
-import { Button, Space, Table } from 'antd'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Button, Space, Table } from '@shared/deps/antd'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { getColumnsHandler } from './utils'
 import { Columns, FCP, State } from './interface'
 import { space } from '@/const'
 import { DELIVERY_TYPE, INFO_UPDATE_STATUS } from './modal/config'
 import Modal, { RFP } from './modal'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
-import { COMPONENT_STATUS } from '../../config'
+import { COMPONENT_ACTION } from '../../config'
 
 const { UPDATE } = INFO_UPDATE_STATUS
 
@@ -33,10 +33,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.value])
 
 	const onUpdate = (params?: Partial<Columns>, updateStatus: INFO_UPDATE_STATUS = UPDATE) => {
-		const { status = COMPONENT_STATUS.CREATE } = History ?? {}
-		const { CREATE } = COMPONENT_STATUS
+		const { action = COMPONENT_ACTION.CREATE } = History ?? {}
+		const { CREATE } = COMPONENT_ACTION
 		const { value, onChange } = props
-		const isCreate = status === CREATE
+		const isCreate = action === CREATE
 		const INFO_UPDATE = (!_.isEqual(value, params) && index === 0) || (value?.id && !_.isEqual(value, params))
 		// 数据变更并且是第一个，则更新
 		if (updateStatus === UPDATE || (isCreate && !value?.id && INFO_UPDATE)) {

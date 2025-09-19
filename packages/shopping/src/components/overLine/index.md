@@ -22,7 +22,7 @@
 ### 使用示例
 
 ```tsx
-import React, { useState } from 'react'
+import React, { useState } from '@shared/deps/react'
 import OverLine from '@/components/overLine'
 
 const Index: React.FC = () => {

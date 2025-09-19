@@ -2,11 +2,11 @@ import { getAddCustomer, getDelCustomer } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { CounterState } from '@/store'
 import { FilterByName } from '@/utils'
-import { useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Space, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 
 interface Props {
@@ -29,11 +29,14 @@ interface ITableItem {
 	channelOutletsName: string
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const ChooseCustomer: React.FC<Props> = props => {
 	const { type, open, id, selectedIds, onClose, onConfirm } = props
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const [tableData, setTableData] = useSetState({ data: [], loading: false, total: 0 })
-	const [headerState, setHeaderState, resetHeaderState] = useResetState<IHeaderState>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
+	const formRef = useRef<any>(null)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedData, setSelectedData] = useState<ITableItem[]>([])
 
@@ -58,28 +61,26 @@ const ChooseCustomer: React.FC<Props> = props => {
 	]
 
 	useEffect(() => {
-		getData()
-	}, [headerState])
-
-	useEffect(() => {
 		if (open) {
-			getData()
+			getData(defaultPage)
 		}
 	}, [open])
 
-	const getData = () => {
-		type === 'add' ? getAddData() : getDelData()
-	}
+	const getData = useMemoizedFn((values: IHeaderState) => {
+		type === 'add' ? getAddData(values) : getDelData(values)
+	})
 
 	//  获取新增客户范围
-	const getAddData = () => {
-		setTableData({ loading: true })
-		console.log(user.outletsId)
-		getAddCustomer({
-			...headerState,
-			nameAllLike: headerState.channelOutletsNameAllLike,
+	const getAddData = useMemoizedFn((values: IHeaderState) => {
+		const { channelOutletsNameAllLike } = values
+		const params = {
+			...values,
+			nameAllLike: channelOutletsNameAllLike,
 			outletsId: user.outletsId
-		})
+		}
+		delete params.channelOutletsNameAllLike
+		setTableData({ loading: true })
+		getAddCustomer(params)
 			.then((res: any) => {
 				if (res.code === '00000') {
 					console.log(res)
@@ -95,12 +96,12 @@ const ChooseCustomer: React.FC<Props> = props => {
 			.finally(() => {
 				setTableData({ loading: false })
 			})
-	}
+	})
 
 	//  获取删除客户范围
-	const getDelData = () => {
+	const getDelData = useMemoizedFn((values: IHeaderState) => {
 		setTableData({ loading: true })
-		getDelCustomer({ ...headerState, priceId: id })
+		getDelCustomer({ ...values, priceId: id })
 			.then((res: any) => {
 				if (res.code === '00000') {
 					console.log(res)
@@ -116,39 +117,31 @@ const ChooseCustomer: React.FC<Props> = props => {
 			.finally(() => {
 				setTableData({ loading: false })
 			})
-	}
+	})
 
 	//  分页
-	const sizeChangeHandle = (page: number, size: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	//  分页
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getData({ ...formData, size, page })
+	})
 
 	//  重置列表表单
-	const reset = () => {
-		resetHeaderState()
-	}
+	const reset = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		setSelectedData([])
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getData(defaultPage)
+	})
 
 	//  提交列表表单
-	const submit = (e: IHeaderState) => {
-		setHeaderState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: IHeaderState) => {
+		setSelectedRowKey([])
+		setSelectedData([])
+		setPagination(defaultPage)
+		getData({ ...e, ...defaultPage })
+	})
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
@@ -214,14 +207,14 @@ const ChooseCustomer: React.FC<Props> = props => {
 		}
 	}
 
-	const closeDrawer = () => {
+	const closeDrawer = useMemoizedFn(() => {
 		onClose()
 		setSelectedData([])
 		setSelectedRowKey([])
 		reset()
-	}
+	})
 
-	const onOk = () => {
+	const onOk = useMemoizedFn(() => {
 		// const data = tableData.data.filter((i: { id: number }) => selectedRowKey.includes(i.id))
 		onConfirm(
 			selectedData.map((i: any) => {
@@ -233,7 +226,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 			})
 		)
 		closeDrawer()
-	}
+	})
 
 	const Footer = () => (
 		<div
@@ -257,7 +250,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 
 	return (
 		<Modal open={open} onCancel={closeDrawer} title="选择客户" width={961} footer={<Footer />}>
-			<HeaderForm schema={schema} submit={(e: IHeaderState) => submit(e)} reset={reset} />
+			<HeaderForm schema={schema} submit={(e: IHeaderState) => submit(e)} reset={reset} ref={formRef} />
 			<Table
 				columns={columns}
 				dataSource={tableData.data}
@@ -271,13 +264,12 @@ const ChooseCustomer: React.FC<Props> = props => {
 					disabled: tableData.loading,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: headerState.size,
-					current: headerState.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],
-					onShowSizeChange: sizeChangeHandle,
-					onChange: pageChangeHandler
+					onChange: onPaginationChange
 				}}
 			></Table>
 		</Modal>

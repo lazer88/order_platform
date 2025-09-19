@@ -1,5 +1,5 @@
-import { ColumnsType } from 'antd/es/table'
-import { Form, InputNumber, Radio, Space, Switch } from 'antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { Form, InputNumber, Radio, Space, Switch } from '@shared/deps/antd'
 import ConfigModalItem from '../config-modal-item'
 import { DragHandle } from '../sort-row'
 import Template from '@/components/template'
@@ -47,7 +47,7 @@ const columns: ColumnsType<Partial<TableConfigColumns>> = [
 		render: (value, record, index) => {
 			return (
 				<Form.Item name={[index, 'show']} valuePropName="checked">
-					<Switch checkedChildren="显示" unCheckedChildren="隐藏" />
+					<Switch disabled={record.required} checkedChildren="显示" unCheckedChildren="隐藏" />
 				</Form.Item>
 			)
 		}

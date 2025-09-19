@@ -1,9 +1,10 @@
-import { Space, Typography } from 'antd'
-import { Schema } from 'form-render'
+import { Space, Typography } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import dayjs from '@shared/deps/dayjs'
+import { ColumnsType } from '@shared/deps/antd'
+import { getAuthorizationCategoryTree } from '@/api/commodity-management'
 
 export interface DataType {
 	id: number
@@ -25,7 +26,37 @@ export const getStatusColor = (status: number) => {
 	}
 	return obj[status]
 }
-export const formInputList = (dict: Record<string, any>, cateOptions: any[]) => {
+export const getMonthlyTabs = (list: { value: string; label: string }[]) => {
+	const valueKeyMap: Record<string, string> = {
+		'1': 'channel', //1 渠道
+		'2': 'production' //2 生产
+	}
+	return list?.map(item => ({
+		label: item?.label,
+		activePane: item?.value,
+		key: valueKeyMap[item?.value]
+	}))
+}
+export const getExportName = (monthlyTabs: { activePane: string; label: string }[], activePane: string) => {
+	const tab = monthlyTabs?.find(tab => tab.activePane === activePane)
+	return tab ? tab.label : ''
+}
+
+const getCategoryTreeHandler = async () => {
+	try {
+		const res = await getAuthorizationCategoryTree()
+		if (!res || !res.data) {
+			return []
+		}
+		return res.data
+	} catch (error) {
+		console.error('Failed to fetch category tree:', error)
+		return []
+	}
+}
+const cateOptions = await getCategoryTreeHandler()
+
+export const formInputList = (dict: Record<string, any>) => {
 	const inputList: Schema = {
 		statusList: {
 			type: 'array',
@@ -149,7 +180,6 @@ export const getColumns = (dict: Record<string, any>, actionConf: Object, showCo
 					}
 			  ]
 			: []),
-
 		{
 			width: 280,
 			title: '类目',
@@ -198,7 +228,49 @@ export const getColumns = (dict: Record<string, any>, actionConf: Object, showCo
 	]
 	return column
 }
-
+export const chooseSchema = () => {
+	const inputList: Schema = {
+		categoryIdList: {
+			title: '类目',
+			type: 'array',
+			widget: 'cascader',
+			cellSpan: 2,
+			placeholder: '请输入类目',
+			props: {
+				multiple: true,
+				fieldNames: {
+					label: 'name',
+					value: 'id',
+					children: 'children'
+				},
+				options: cateOptions,
+				style: { width: '100%' },
+				showCheckedStrategy: 'SHOW_CHILD',
+				maxTagCount: 'responsive',
+				displayRender: (label: string[]) => label.join('/')
+			}
+		},
+		brand: {
+			title: '品牌',
+			type: 'string',
+			max: 20,
+			placeholder: '请输入品牌'
+		},
+		model: {
+			title: '型号',
+			type: 'string',
+			max: 100,
+			placeholder: '请输入型号'
+		},
+		code: {
+			title: '商品编码',
+			type: 'string',
+			max: 100,
+			placeholder: '请选择商品编码'
+		}
+	}
+	return inputList
+}
 export const schema = (dict: Record<string, any>, logVOList: any) => {
 	return {
 		type: 'object',
@@ -215,8 +287,7 @@ export const schema = (dict: Record<string, any>, logVOList: any) => {
 			},
 			content1: {
 				type: 'string',
-				widget: 'content',
-				props: {}
+				widget: 'content'
 			},
 
 			titleBar2: {

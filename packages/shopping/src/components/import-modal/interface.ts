@@ -1,5 +1,5 @@
 import { IResponseData } from '@/interface/api'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export interface File {
     failKey: string
@@ -24,6 +24,7 @@ export interface IProps {
     uploadConfig: UploadConfig
     onClose: Function
     columns?: ColumnsType<FailList>
+    downloadFailedFileName?: string   // 下载失败文件重命名
 }
 
 export interface TextData {

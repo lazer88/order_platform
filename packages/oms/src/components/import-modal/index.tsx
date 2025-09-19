@@ -1,14 +1,14 @@
-import React, { useRef, useState } from 'react'
-import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from 'antd'
+import React, { useRef, useState } from '@shared/deps/react'
+import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import Uploads from './uploads'
 import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {
@@ -17,7 +17,8 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
 		textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
 		hasTip = false,
-		columns
+		columns,
+		maxSize = 2000,
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
@@ -38,7 +39,7 @@ const UploadModal: React.FC<IProps> = props => {
 		failNum: 0,
 		isFinish: false
 	})
-	const [failTableData, setFailTableData] = useSetState<FailList[]>([])
+	const [failTableData, setFailTableData] = useState<FailList[]>([])
 
 	const setFileSuccess = (file: File) => {
 		setFile(file)
@@ -129,7 +130,7 @@ const templateDom = (template: TemplateInfo) => {
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
 							说明:
 							<div>1.请按照模板上传对应文件</div>
-							<div>2.每个文件不能超过2000条记录</div>
+							<div>2.每个文件不能超过{maxSize}条记录</div>
 						</div>
 					)}
 				</div>
@@ -145,7 +146,7 @@ const templateDom = (template: TemplateInfo) => {
 		},
 		{
 			title: stepsTitle[1],
-			content: TxtContent(props.downloadFailedFile, file),
+			content: TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName),
 			footer: [
 				<Button
 					key="back"

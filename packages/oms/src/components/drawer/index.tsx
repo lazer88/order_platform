@@ -1,15 +1,16 @@
-import React, { RefObject, forwardRef, createContext, useContext, useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { Button, Drawer } from 'antd'
+import React, { RefObject, forwardRef, createContext, useContext, useEffect, useRef } from '@shared/deps/react'
+import { ReactDOM } from '@shared/deps'
+import { Button, Drawer } from '@shared/deps/antd'
 import { CloseOutlined } from '@ant-design/icons'
 import { ButtonProps, DrawerProps, DFCP } from './interface'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './index.module.scss'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 
 const ContentContext = createContext<RefObject<HTMLDivElement> | null>(null)
 
 const drawer = forwardRef<HTMLDivElement, DrawerProps>(({ title, className, getContainer, onOk, ...props }, ref) => {
+
 	const body = useRef<HTMLDivElement>(null)
 	return (
 		<Drawer
@@ -36,24 +37,24 @@ const drawer = forwardRef<HTMLDivElement, DrawerProps>(({ title, className, getC
 					)}
 				</div>
 			}
-            styles={{
-                header: {
-                  padding: '16px'
-                },
-                body: {
-                  padding: '16px'
-                },
-                mask: {
-                  background: getContainer === false ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.45)'
-                }
-              }}
+			styles={{
+				header: {
+					padding: '16px'
+				},
+				body: {
+					padding: '16px'
+				},
+				mask: {
+					background: getContainer === false ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.45)'
+				}
+			}}
 
 			rootStyle={{ position: getContainer ? 'absolute' : 'fixed' }}
 			onClose={props.onClose}
 			{...props}
-        >
+		>
 			<div className="drawer-body" ref={body}>
-                <ScrollBar ref={ref} autoHide>
+				<ScrollBar ref={ref} autoHide>
 					<ContentContext.Provider value={body}>{props.children}</ContentContext.Provider>
 				</ScrollBar>
 			</div>
@@ -102,7 +103,7 @@ Index.Item = forwardRef((props, ref) => {
 		}
 	}, [open])
 
-	return createPortal(
+	return ReactDOM.createPortal(
 		<div ref={box} className={modules.drawer_item}>
 			<div
 				className="drawer-item-mask"

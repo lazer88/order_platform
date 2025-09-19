@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from '@shared/deps/react'
 import { Columns } from './interface'
 import { useNavigate } from 'react-router-dom'
-import { VIEW_STATUS } from './view/config'
-import { Space, Typography } from 'antd'
+import { ACTION_STATUS } from './view/config'
+import { Space, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
 
 enum ACTION_TYPE {
@@ -19,20 +19,20 @@ interface FCP extends Columns {
 const Index: React.FC<Partial<FCP>> = props => {
 	const navigate = useNavigate()
 	const { id, statusActionList, processInstanceId } = props
-	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE } = VIEW_STATUS
+	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE } = ACTION_STATUS
 	const config = useMemo(() => {
 		return {
 			[ACTION_TYPE.VIEW]: {
 				code: 'view',
 				onClick(key: string) {
-					const state = { id, status: VIEW, processInstanceId }
+					const state = { id, action: VIEW, processInstanceId }
 					navigate(key, { state })
 				}
 			},
 			[ACTION_TYPE.APPROVAL]: {
 				code: 'approval',
 				onClick(key: string) {
-					const state = { id, processInstanceId, status: APPROVAL }
+					const state = { id, processInstanceId, action: APPROVAL }
 					navigate(key, { state })
 				}
 			},
@@ -45,7 +45,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			[ACTION_TYPE.UPLOAD_INVOICE]: {
 				code: 'upload-invoice',
 				onClick(key: string) {
-					const state = { id, processInstanceId, status: UPLOAD_INVOICE_FILE }
+					const state = { id, processInstanceId, action: UPLOAD_INVOICE_FILE }
 					navigate(key, { state })
 				}
 			}

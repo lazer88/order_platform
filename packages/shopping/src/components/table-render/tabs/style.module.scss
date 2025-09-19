@@ -1,16 +1,20 @@
 .tabs {
+	height: 100%;
 	:global {
-		.ant-tabs .ant-tabs-tab {
-			padding-top: 0;
-		}
-		.ant-table {
-			min-height: calc(var(--content-scroll-height) - var(--fold-height) - var(--actions-height) - 130px);
-			.ant-table-body,
-			.ant-table-tbody-virtual-holder {
-				max-height: calc(
-					var(--content-scroll-height) - var(--fold-height) - var(--actions-height) -
-						var(--table-header-height) - 132px
-				) !important;
+		.ant-tabs {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+			.ant-tabs-tab {
+				padding-top: 0;
+			}
+			.ant-tabs-content-holder {
+				flex-grow: 1;
+				min-height: 0;
+				.ant-tabs-content,
+				.ant-tabs-tabpane {
+					height: 100%;
+				}
 			}
 		}
 		.ant-table-wrapper .ant-table-cell {

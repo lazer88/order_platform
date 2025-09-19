@@ -1,10 +1,10 @@
-import { ColumnGroupType, ColumnsType } from 'antd/es/table'
+import { ColumnGroupType, ColumnsType } from '@shared/deps/antd'
 import { getColumnKey, getTextContent } from './components/config-modal/utils'
 import { TableConfigColumns } from './interface'
-import { ColumnType } from 'antd/lib/table'
-import { AnyObject } from 'antd/es/_util/type'
+import { ColumnType } from '@shared/deps/antd'
+import type { AnyObject } from '@shared/deps/antd'
 import style from './style.module.scss'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 // 如果存在多个相同的 dataIndex，则使用title作为唯一标识
 const getColumn = <RecordType = AnyObject>(
@@ -23,7 +23,14 @@ const getTableConfigColumnsDefault = <RecordType = AnyObject>(
 ): Partial<TableConfigColumns<RecordType>>[] => {
 	return columns
 		.map((col, index) => {
-			const { title, width: _width, fixed: _fixed, align = 'left', children } = col as ColumnGroupType<RecordType>
+			const {
+				title,
+				width: _width,
+				fixed: _fixed,
+				align = 'left',
+				required,
+				children
+			} = col as ColumnGroupType<RecordType> & { required?: boolean }
 			const column = getColumn(columns, col, index)
 			const code = getColumnKey(column)
 			const width = typeof _width === 'number' ? _width : void 0
@@ -36,6 +43,7 @@ const getTableConfigColumnsDefault = <RecordType = AnyObject>(
 				fixed,
 				align,
 				show: true,
+				required,
 				sort: index + 1,
 				items: getTableConfigColumnsDefault(children)
 			}
@@ -65,8 +73,15 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 		const columnKey = getColumnKey(getColumn(originalColumns, col, index))
 		const savedConfig = configMap.get(columnKey)
 
-		const { title, width: _width, fixed: _fixed, align = 'left', children } = col as ColumnGroupType<RecordType>
-		const width = typeof _width === 'number' ? _width : undefined
+		const {
+			title,
+			width: _width,
+			fixed: _fixed,
+			align = 'left',
+			required,
+			children
+		} = col as ColumnGroupType<RecordType> & { required?: boolean }
+		const width = typeof _width === 'number' ? _width : void 0
 
 		if (savedConfig) {
 			configuredColumns.push({
@@ -74,6 +89,7 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 				title: getTextContent(title),
 				code: columnKey,
 				originalWidth: width,
+				required,
 				items: getTableConfigColumnsMerge(children, savedConfig.items)
 			})
 		} else {
@@ -82,9 +98,10 @@ const getTableConfigColumnsMerge = <RecordType = AnyObject>(
 				title: getTextContent(title),
 				width,
 				originalWidth: width,
-				fixed: _fixed === true ? 'left' : typeof _fixed === 'string' ? _fixed : undefined,
+				fixed: _fixed === true ? 'left' : typeof _fixed === 'string' ? _fixed : void 0,
 				align,
 				show: true,
+				required,
 				items: getTableConfigColumnsDefault(children)
 			})
 		}
@@ -159,9 +176,10 @@ const getTableConfigColumns = (
 				width: _width,
 				fixed: _fixed,
 				align: _align = 'left',
+				required,
 				children,
 				...rest
-			} = item as ColumnGroupType<any>
+			} = item as ColumnGroupType<any> & { required?: boolean }
 			const {
 				width = typeof _width === 'number' ? _width : void 0,
 				fixed,
@@ -190,6 +208,7 @@ const getTableConfigColumns = (
 					width,
 					fixed,
 					show,
+					required,
 					align,
 					sort,
 					key,

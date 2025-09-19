@@ -1,14 +1,17 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Space, Tabs } from 'antd'
-import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Space, Tabs } from '@shared/deps/antd'
+import { downloadFileFromStream, eventBus, getBtnJurisdiction } from '@/utils'
 import { useLocation } from 'react-router-dom'
 import { getColumns, getParamsTime, getProperties, priceApplyReportsTabs } from './config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { priceDetailReportPageListForClient, clientPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
 import { deepCopy } from '@/utils/common'
+import UsedQty from '@shared/src/views/price-apply/used-qtys'
+import { isNumber } from '@shared/deps/lodash'
+import Style from '@shared/src/views/price-apply/style.module.scss'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -28,6 +31,12 @@ export default function index() {
                 delete val[i]
             }
         })
+        if (key === 'price-details') {
+            val.rule ? val.unusedQtyRule = val.rule : null
+            isNumber(val.num) ? val.unusedQty = val.num : null
+            delete val.rule
+            delete val.num
+        }
         return val
     })
 
@@ -101,7 +110,8 @@ export default function index() {
                     ...item,
                     ref: tableRef,
                     query: {
-                        properties: getProperties(item.key)
+                        properties: getProperties(item.key),
+                        widgets: { UsedQty }
                     },
                     virtual: false,
                     columns: getColumns(item.key),
@@ -112,6 +122,14 @@ export default function index() {
         }
     }, [HistoryState, exportLoading])
 
+    useEffect(() => {
+        if (HistoryState?.tabKey !== 'price-details') {
+            // 单个tabs用,多个删除
+            eventBus.$emit('update-sub-menu', { ...HistoryState, tabKey: 'price-details' })
+        }
+    }, [HistoryState])
 
-    return <TableRender tabs={tabs} />
+    return <div className={Style['price-apply-reports']}>
+        <TableRender tabs={tabs} />
+    </div>
 }

@@ -1,9 +1,9 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ColumnsProps } from './interface'
 import { toPrice } from '@/utils/common'
-import { Popover, Typography } from 'antd'
+import { Popover, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
-import { useMemo } from 'react'
+import { useMemo } from '@shared/deps/react'
 
 const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config => {
 	const { type, Operate, Commodity, NumUpdate, PriceRender } = config
@@ -67,7 +67,7 @@ const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config 
 				const { isPriceVisible = false, price = 0, num = 0 } = record
 				const n = Number(price) * num
 				const content = isPriceVisible
-					? price !== null && isPriceVisible
+					? price && isPriceVisible
 						? `¥ ${toPrice(isNaN(n) ? 0 : n)}`
 						: '--'
 					: '¥ --.--'
@@ -82,11 +82,24 @@ const columns: (config: ColumnsProps) => ColumnsType<Partial<Columns>> = config 
 }
 
 const PriceName: React.FC<{ name?: string }> = props => {
-	const popverShow = useMemo(() => (props.name?.length ?? 0) > 6, [props.name])
+	const popverShow = useMemo(() => {
+		const { name = '' } = props
+		const [, code = ''] = name.match(/\(([^)]+)\)/) ?? []
+		return code.length > 5
+	}, [props.name])
+
+	const priceNameContent = useMemo(() => {
+		const { name = '' } = props
+		return name.replace(/\(([^)]+)\)/g, function (match, p1) {
+			// 保留前n个字符，其余用省略号替换
+			return `(${p1.length > 5 ? p1.substring(0, 3) + '...' : p1})`
+		})
+	}, [props.name])
+
 	return (
 		<Template open={popverShow} fillers={props.name}>
 			<Popover content={props.name} placement="right">
-				{props.name?.slice(0, 6)}...
+				{priceNameContent}
 			</Popover>
 		</Template>
 	)

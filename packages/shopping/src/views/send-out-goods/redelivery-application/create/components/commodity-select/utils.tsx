@@ -1,10 +1,9 @@
 import { Columns } from './modal/interface'
-import { Popover, Space, Typography } from 'antd'
-import { BaseType } from 'antd/lib/typography/Base'
+import { Popover, Space, Typography, BaseType } from '@shared/deps/antd'
 import { dict } from './modal/config'
-import React from 'react'
+import React from '@shared/deps/react'
 import Template from '@/components/template'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 interface ColumnsHandlerProps {
 	Actions: React.FC<Partial<Columns>>
@@ -154,7 +153,8 @@ const getColumnsHandler = (config: ColumnsHandlerProps) => {
 			width: 200,
 			align: 'right',
 			title: '本次申请数量',
-			dataIndex: 'currentApplyQty'
+			dataIndex: 'currentApplyQty',
+			required: true
 		}
 	]
 	return columns

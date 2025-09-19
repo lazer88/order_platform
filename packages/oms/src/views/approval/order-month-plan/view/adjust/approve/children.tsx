@@ -1,4 +1,4 @@
-import { useEffect, useContext, useState } from 'react'
+import { useEffect, useContext, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AContext } from '@/components/approval'
 import Detail from '../detail/index'

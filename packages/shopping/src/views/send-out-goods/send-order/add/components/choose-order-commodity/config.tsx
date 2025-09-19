@@ -1,12 +1,13 @@
 import { Schema } from '@/components/form-render'
-import { title } from 'process'
 import { dict } from '../../config'
-import { Form, FormInstance, Input, Popover, Typography } from 'antd'
+import { Form, FormInstance, Input, Popover, Typography } from '@shared/deps/antd'
 import { ICommodityTableItem } from '../../interface'
-import { toPrice } from '@/utils'
-import { ChangeEvent, Key } from 'react'
-import dayjs from 'dayjs'
-import { ColumnsType } from 'antd/lib/table'
+import React, { ChangeEvent, Key } from '@shared/deps/react'
+import dayjs from '@shared/deps/dayjs'
+import { ColumnsType } from '@/components/table-config/interface'
+import CommodityQty from './components/commodity-qty'
+import CommodityPriceType from './components/commodity-price-type'
+import CommodityPrice from './components/commodity-price'
 
 /**
  * 搜索表单配置
@@ -108,9 +109,7 @@ export const getSchema = (): Schema => {
 }
 
 export const getColumns = (
-	form: FormInstance,
-	selectedRowKeys: string | Key[],
-	onQtyBlur: (e: ChangeEvent<HTMLInputElement>, record: ICommodityTableItem) => void,
+	onQtyBlur: (e: ChangeEvent<HTMLInputElement>, code: string) => void,
 	toOrderDetails: (id: number) => void
 ) => {
 	const columns: ColumnsType<ICommodityTableItem> = [
@@ -168,33 +167,18 @@ export const getColumns = (
 		{
 			title: '价格（元）',
 			dataIndex: 'commodityPrice',
-			render: (text: number, record: ICommodityTableItem) => (
-				/*
-				价格展示逻辑：
-				1.noPriceAvailable为true，前端展示暂无二字
-				2.noPriceAvailable为false，isShowPrice为true时,展示'--,--',
-				3.isShowPrice为false或null时,展示commodityPrice
-				*/
-				<>
-					{record?.isEstimatedPrice === true && (
-						<span
-							style={{
-								border: '1px solid #f03c3c',
-								borderRadius: '16px',
-								padding: '2px 4px',
-								color: '#F03C3C',
-								background: '#fdebeb',
-								marginRight: '6px'
-							}}
-						>
-							预估
-						</span>
-					)}
-					{(record.noPriceAvailable && '暂无') ||
-						(record.isShowPrice === true && '￥--.--') ||
-						(text && toPrice(text))}
-				</>
-			)
+			render: (text: number, record: ICommodityTableItem, index: number) => {
+				const { isEstimatedPrice, noPriceAvailable, isShowPrice } = record
+				return (
+					<CommodityPrice
+						key={index}
+						isEstimatedPrice={isEstimatedPrice}
+						noPriceAvailable={noPriceAvailable}
+						isShowPrice={isShowPrice}
+						commodityPrice={text}
+					/>
+				)
+			}
 		},
 		{
 			title: '价格类型',
@@ -202,26 +186,16 @@ export const getColumns = (
 			ellipsis: {
 				showTitle: false
 			},
-			render: (text: number, record: ICommodityTableItem) => {
-				//  优先级：noPriceAvailable>isPriceTypeIsNone>priceType>specifiedPriceType>commodityPriceType
-				const content = (
-					<>
-						{(record?.noPriceAvailable === true && '暂无') || (record.priceType && record.priceType) || (
-							<>
-								<span>
-									{dict.map.commodity_price_type.find(
-										(i: { label: string; value: number }) => i.value == text
-									)?.label || ''}
-								</span>
-								{record.specifiedPriceName && <span>({record.specifiedPriceName})</span>}
-							</>
-						)}
-					</>
-				)
+			render: (text: number, record: ICommodityTableItem, index: number) => {
+				const { noPriceAvailable, priceType, specifiedPriceName } = record
 				return (
-					<Popover content={content} placement="topLeft">
-						{content}
-					</Popover>
+					<CommodityPriceType
+						key={index}
+						noPriceAvailable={noPriceAvailable}
+						priceType={priceType}
+						commodityPriceType={text}
+						specifiedPriceName={specifiedPriceName}
+					/>
 				)
 			}
 		},
@@ -262,38 +236,23 @@ export const getColumns = (
 		},
 		{
 			title: '本次申请数量',
+            required: true,
 			dataIndex: 'commodityQty',
 			fixed: 'right',
-			render: (text: string, record: ICommodityTableItem, index: number) => (
-				<Form.Item
-					name={[index, 'commodityQty']}
-					initialValue={text}
-					rules={[
-						{
-							required: true,
-							validator: async (rule, value) => {
-								if (value > record.notShippedQtySum) {
-									throw new Error('不能超过未申请发货数量')
-								}
-							}
-						},
-						{
-							validator: async (rule, value) => {
-								if (value && /[^0-9]/.test(value)) {
-									throw new Error('请输入数字')
-								} else if (value && +value == 0) {
-									throw new Error('最低数量不能小于1')
-								}
-							}
-						},
-						...(selectedRowKeys.includes(record.code)
-							? [{ required: true, message: '请填写本次申请发货数量' }]
-							: [])
-					]}
-				>
-					<Input style={{ width: '80px' }} onBlur={e => onQtyBlur(e, record)}></Input>
-				</Form.Item>
-			)
+            
+			render: (text: string, record: ICommodityTableItem, index: number) => {
+				const { notShippedQtySum, code } = record
+				return (
+					<CommodityQty
+						key={index}
+						index={index}
+						initialValue={text}
+						onQtyBlur={onQtyBlur}
+						code={code}
+						notShippedQtySum={notShippedQtySum}
+					/>
+				)
+			}
 		}
 	]
 	return columns

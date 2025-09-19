@@ -1,8 +1,8 @@
 import ProductSelection from '@/views/consult/technical/product-selection';
 import Other from '@/views/consult/technical/other-technology/approval';
 import { DFCP } from '../../components/drawer-map/interface'
-import { useSetState, useUpdateLayoutEffect } from 'ahooks';
-import { useEffect, useState } from 'react';
+import { useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks';
+import { useEffect, useState } from '@shared/deps/react';
 import { viewTechnologicalConsult } from '@/api/consult/technical';
 import { MyDrawerProps } from '@/views/consult/consult-order/futures';
 import { Columns } from '@/views/consult/technical/config'
@@ -71,6 +71,15 @@ const Index: React.FC<DFCP> = props => {
 			props?.onClose?.(event)
 		}
 	}, [projectOpen.open])
+
+    useUpdateLayoutEffect(() => {
+		if (!otherDrawer?.open) {
+			const event = null as unknown as React.MouseEvent
+			props?.onClose?.(event)
+		}
+	}, [otherDrawer?.open])
+
+
     return (
         <>
             {

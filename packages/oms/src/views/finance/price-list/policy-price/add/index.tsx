@@ -1,15 +1,15 @@
 import FormRender from '@/components/form-render'
-import React, { useState, useRef, useEffect } from 'react'
-import type { FormInstance } from 'form-render'
-import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } from 'antd'
+import React, { useState, useRef, useEffect } from '@shared/deps/react'
+import type { FormInstance } from '@shared/deps/form-render'
+import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import ScrollBar from 'react-custom-scrollbars'
-import { useMount, useResetState, useSetState } from 'ahooks'
+import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import {
 	getProductLineAuthorizationCategoryTree,
 	getPriceDetails,
@@ -23,9 +23,9 @@ import {
 import { getDictInfo, showStringByLength } from '@/utils'
 import OperateModal from '../components/operate-modal'
 import { ModalTypeEnum } from '../../modal-type.enum'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import type { ColumnsType } from 'antd/es/table'
-import lodash from 'lodash'
+import { RangePickerProps } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
+import lodash from '@shared/deps/lodash'
 import SelectedCommodityModal from './../components/selected-commodity-modal'
 import HeaderForm from '@/components/header-form'
 import store from '@/store'
@@ -57,6 +57,7 @@ const Index = () => {
 	const [forms] = Form.useForm()
 	const { state } = useLocation()
 	const { user } = store.getState().counter
+	const [loading, setLoading] = useState(false)
 
 	const disabledDate: RangePickerProps['disabledDate'] = current => {
 		return current && current < dayjs().subtract(1, 'days').endOf('day')
@@ -169,19 +170,19 @@ const Index = () => {
 
 	// 商品查询
 	const getSelectedData = (param?: { categoryIdList: number[][]; code: string; model: string }) => {
-		let filterData = JSON.parse(JSON.stringify(commodityTable))
+		let filterData = [...commodityTable?.data]
 		// console.log('***** ~ param:', param)
 		if (param?.categoryIdList && param?.categoryIdList?.length > 0) {
 			const filterIds = param?.categoryIdList.map(i => {
 				return i[i.length - 1]
 			})
-			filterData = filterData.filter((i: CommodityItem) => filterIds.includes(i.categoryId))
+			filterData = filterData?.filter((i: CommodityItem) => filterIds.includes(i.categoryId))
 		}
 		if (param?.code) {
-			filterData = filterData.filter((i: CommodityItem) => i.code.includes(param.code))
+			filterData = filterData?.filter((i: CommodityItem) => i.code.includes(param.code))
 		}
 		if (param?.model) {
-			filterData = filterData.filter((i: CommodityItem) => i.model.includes(param.model))
+			filterData = filterData?.filter((i: CommodityItem) => i.model.includes(param.model))
 		}
 		setCommoditySelectTable({
 			show: param ? true : false,
@@ -203,6 +204,7 @@ const Index = () => {
 					ghost
 					onClick={() => {
 						formRef.current?.resetFields()
+						setCommodityRowKey([])
 						getSelectedData()
 					}}
 				>
@@ -212,6 +214,7 @@ const Index = () => {
 					type="primary"
 					onClick={() => {
 						const param = formRef.current?.getValues()
+						setCommodityRowKey([])
 						getSelectedData(param)
 					}}
 				>
@@ -672,6 +675,7 @@ const Index = () => {
 				param.type = 2
 				console.log(param)
 				// return
+				setLoading(true)
 				if (state?.id) {
 					param.commodityPriceRelationDeletedIdList = deletedIdList
 					editPrice({ ...param, id: state?.id })
@@ -690,7 +694,7 @@ const Index = () => {
 								})
 							} else {
 								message.success('编辑保存政策价格表成功')
-								navigate('/admin/finance/price-list', { state: { tab: '2' } })
+								navigate('/admin/finance/price-list', { state: { tabKey: '2' } })
 							}
 						})
 						.catch(res => {
@@ -707,25 +711,32 @@ const Index = () => {
 								}
 							})
 						})
+						.finally(() => {
+							setLoading(false)
+						})
 				} else {
-					createPrice(param).then(res => {
-						if (!res.data.result) {
-							setModalData({
-								visible: true,
-								operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-								failData: {
-									type: '操作',
-									name: '新增价格表',
-									failMsg: res.data.failMsg,
-									data: getFailData(res.data),
-									context: ''
-								}
-							})
-						} else {
-							message.success('新增政策价格表成功')
-							navigate('/admin/finance/price-list', { state: { tab: '2' } })
-						}
-					})
+					createPrice(param)
+						.then(res => {
+							if (!res.data.result) {
+								setModalData({
+									visible: true,
+									operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+									failData: {
+										type: '操作',
+										name: '新增价格表',
+										failMsg: res.data.failMsg,
+										data: getFailData(res.data),
+										context: ''
+									}
+								})
+							} else {
+								message.success('新增政策价格表成功')
+								navigate('/admin/finance/price-list', { state: { tabKey: '2' } })
+							}
+						})
+						.finally(() => {
+							setLoading(false)
+						})
 				}
 			})
 		})
@@ -1088,13 +1099,13 @@ const Index = () => {
 			<div className={modules['bottom-bth']}>
 				<Space>
 					<Button
-						onClick={() => navigate('/admin/finance/price-list', { state: { tab: '2' } })}
+						onClick={() => navigate('/admin/finance/price-list', { state: { tabKey: '2' } })}
 						type="primary"
 						ghost
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={add}>
+					<Button type="primary" onClick={add} loading={loading}>
 						{state?.id ? '保存' : '新增'}
 					</Button>
 				</Space>
@@ -1163,6 +1174,8 @@ const Index = () => {
 									onClick={() => {
 										const param = forms.getFieldsValue()
 										getCustomPageList({ page: 1, ...param })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									查询
@@ -1173,6 +1186,8 @@ const Index = () => {
 									onClick={() => {
 										forms.resetFields()
 										getCustomPageList({ page: 1 })
+										setSelectCustomTableRowKey([])
+										setselectCustomTableRows([])
 									}}
 								>
 									重置

@@ -1,10 +1,10 @@
-import { useEffect, useState, useRef } from 'react'
-import { ReactNode, Key } from 'react'
-import { Tooltip, Row, Col, Statistic, Space, Tag } from 'antd'
+import { useEffect, useState, useRef } from '@shared/deps/react'
+import { ReactNode, Key } from '@shared/deps/react'
+import { Tooltip, Row, Col, Statistic, Space, Tag } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import modules from './head.module.scss'
-import {  showStringByLength, toPrice } from '@/utils/common'
-import dayjs from 'dayjs'
+import { showStringByLength, toPrice } from '@/utils/common'
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import { statusColor } from '../../detail/components/head'
 
@@ -18,7 +18,7 @@ interface props {
 	headData?: any
 	type: number
 	onFinish?: Function
-	isSecondOrder?:boolean
+	isSecondOrder?: boolean
 }
 type FormDatasColumns = {
 	value: string
@@ -27,7 +27,7 @@ type FormDatasColumns = {
 	render?: (value: any) => ReactNode
 }[]
 export default function index(props: props) {
-	const { headData , isSecondOrder} = props
+	const { headData, isSecondOrder } = props
 	const { Countdown } = Statistic
 
 	const baseConf: FormDatasColumns =
@@ -44,7 +44,7 @@ export default function index(props: props) {
 											? '--'
 											: headData?.totalAmount
 											? `${toPrice(headData?.totalAmount)}元`
-											: '￥--.--'} 
+											: '￥--.--'}
 									</span>
 								</>
 							)
@@ -74,13 +74,15 @@ export default function index(props: props) {
 										return (
 											<>
 												<span style={{ color: '#503fa6' }}>
-													{headData?.nowPayableAmount 
+													{headData?.nowPayableAmount
 														? `${toPrice(+headData?.nowPayableAmount)}元`
 														: '￥--.--'}
 												</span>
 												{!headData?.isLastPayNode && (
-													<div style={{ color: '#FF0000', fontSize:'12px' }}>
-														<ExclamationCircleOutlined style={{ color: '#FF0000', marginRight: '4px' }} />
+													<div style={{ color: '#FF0000', fontSize: '12px' }}>
+														<ExclamationCircleOutlined
+															style={{ color: '#FF0000', marginRight: '4px' }}
+														/>
 														未付金额在后续环节支付
 													</div>
 												)}
@@ -113,15 +115,17 @@ export default function index(props: props) {
 							return dayjs(value).format('YYYY-MM-DD')
 						}
 					},
-					...(isSecondOrder ? [
-						{
-							value: 'expectedFinishTime',
-							title: '预计完工时间',
-							render: (value: string) => {
-								return <>{value ? dayjs(value).format('YYYY-MM-DD') : '待答复'}</>
-							}
-						}
-					] : [])
+					...(isSecondOrder
+						? [
+								{
+									value: 'expectedFinishTime',
+									title: '预计完工时间',
+									render: (value: string) => {
+										return <>{value ? dayjs(value).format('YYYY-MM-DD') : '待答复'}</>
+									}
+								}
+						  ]
+						: [])
 					// ...(headData?.consigneeInfoDTO?.id
 					// 	? [
 					// 			{
@@ -219,6 +223,20 @@ export default function index(props: props) {
 						render: (value: string) => {
 							return <span>{dayjs(value).format('YYYY-MM-DD')}</span>
 						}
+					},
+					{
+						value: 'pickupMerchantName',
+						title: '提货商家',
+						render: (value: string) => {
+							return <span>{showStringByLength(value, 12)}</span>
+						}
+					},
+					{
+						value: 'salesCompanyFollowUp',
+						title: '销售公司跟进人',
+						render: (value: string) => {
+							return <span>{showStringByLength(value, 12)}</span>
+						}
 					}
 			  ]
 
@@ -281,18 +299,22 @@ export default function index(props: props) {
 					</div>
 				</div>
 				<Row className={modules['header-cont']}>
-					{baseConf.map(({ value, title, span, render }, index) => (
-						<Col
-							span={span || 4}
-							key={index}
-							className={`${modules.item} ${index == baseConf.length - 1 ? '' : modules.line}`}
-						>
-							<div className={modules.title}>{title}</div>
-							<div className={modules.cont}>
-								{headData && (render ? render(headData[value]) : headData[value])}
-							</div>
-						</Col>
-					))}
+					{baseConf.map(({ value, title, span, render }, index) => {
+						return (
+							headData[value] && (
+								<Col
+									span={span || 4}
+									key={index}
+									className={`${modules.item} ${index == baseConf.length - 1 ? '' : modules.line}`}
+								>
+									<div className={modules.title}>{title}</div>
+									<div className={modules.cont}>
+										{headData && (render ? render(headData[value]) : headData[value])}
+									</div>
+								</Col>
+							)
+						)
+					})}
 				</Row>
 			</div>
 		</>

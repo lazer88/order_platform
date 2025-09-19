@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from '@shared/deps/react'
 import Drawer from '@/components/drawer'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import Approval from '@/components/approval'
 import { PContextProps } from '@/views/approval/finance-price-application/view/interface'
 import Children from './children'
@@ -70,7 +70,7 @@ const Index: React.FC<Partial<DFCP>> = props => {
 				// title={<span style={{ fontWeight: 'bold' }}></span>}
 				// open={true}
 				open={advanceShipmentDrawerState.open}
-				width={1000}
+				width={1010}
 				onClose={onClose}
 				footer={footerList}
 			>

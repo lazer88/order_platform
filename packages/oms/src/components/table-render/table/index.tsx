@@ -1,19 +1,43 @@
-import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from 'react'
-import { Button, Form, Space, Typography, FormInstance as AntFormInstance, Divider, Alert, AlertProps } from 'antd'
+import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import {
+	Button,
+	Form,
+	Space,
+	Typography,
+	FormInstance as AntFormInstance,
+	Divider,
+	Alert,
+	AlertProps
+} from '@shared/deps/antd'
 import type { Reference } from 'rc-table'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { TableRest, State, TableProps, TableRefProps, Actions } from './interface'
-import { useMemoizedFn, useSize } from 'ahooks'
+import { useMemoizedFn, useSize } from '@shared/deps/ahooks'
 import { actionsFactory, TableContext } from './config'
 import { useAsyncState } from '@/hooks'
 import { pagination } from '@/const'
-import { MainContext } from '@/components/layouts'
 import { getSchemaCount } from './utils'
+import { cx } from '@shared/deps'
 import Template from '@/components/template'
 import TableConfig from '@/components/table-config'
 import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import cx from 'classnames'
+
+const getChildrenByClassName = (element?: HTMLElement, className: string = ''): HTMLElement | null => {
+	const children = element?.children ?? []
+	for (let i = 0; i < children.length; i++) {
+		const child = children[i] as HTMLElement
+		if (child.classList.contains(className)) {
+			return child
+		} else if (child.children.length > 0) {
+			const result = getChildrenByClassName(child, className)
+			if (result) {
+				return result
+			}
+		}
+	}
+	return null
+}
 
 const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
@@ -22,8 +46,17 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	const actionsFormRef = useRef<AntFormInstance>(null)
 	const tableRef = useRef<Reference>(null)
 	const tableHeaderRef = useRef<HTMLTableSectionElement>(null)
-	const { scrollSize } = useContext(MainContext)
-	const { history = {}, query = {}, dependencies, alert, actions: defaultActions, virtual = true, setHistory, ...rest } = props
+	const {
+		history = {},
+		query = {},
+		dependencies,
+		alert,
+		actions: defaultActions,
+		className,
+		setHistory,
+		onQueryChange,
+		...rest
+	} = props
 	const [state, setState] = useAsyncState<Partial<State>>({ loading: false })
 
 	// 获取表格列宽配置
@@ -62,20 +95,24 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 
 	const onReset = useMemoizedFn(async () => {
 		form?.current?.resetFields?.()
-		const actions = await actionsFormRef?.current?.validateFields()
-		form?.current?.validateFields?.().then(values => {
+		try {
+			const values = await form?.current?.validateFields()
+			const actions = await actionsFormRef?.current?.validateFields()
 			const params = { ...values, ...actions, ...pagination }
 			setHistory?.({ formData: {}, pagination, params })
+			onQueryChange?.(params)
 			onRequest(params)
-		})
+		} catch {}
 	})
 
 	const onSearch = useMemoizedFn(async () => {
 		try {
 			const values = await form?.current?.validateFields()
 			const actions = await actionsFormRef?.current?.validateFields()
-			const params = { ...values, ...actions, ...pagination }
-			setHistory?.({ pagination, params })
+			const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
+			const params = { ...values, ...actions, ...searchpagination }
+			setHistory?.({ pagination: searchpagination, params })
+			onQueryChange?.(params)
 			onRequest(params)
 		} catch {}
 	})
@@ -113,23 +150,12 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		)
 	}, [history?.fold])
 
-	const foldSize = useSize(foldRef)
-	const actionsSize = useSize(actionsRef)
+	const tableSize = useSize(getChildrenByClassName(tableRef.current?.nativeElement, 'ant-table'))
 	const tableHeaderSize = useSize(tableHeaderRef)
 
 	const tableHeaderWrapper = useMemo(() => {
 		return (props: object) => <thead ref={tableHeaderRef} {...props} />
 	}, [rest.columns])
-
-	const contentStyle = useMemo(() => {
-		const { height: headerHeight = 0 } = tableHeaderSize ?? {}
-		return {
-			width: '100%',
-			'--fold-height': foldSize?.height + 'px',
-			'--actions-height': (actionsSize?.height ? actionsSize.height + 16 : 0) + 'px',
-			'--table-header-height': headerHeight + 'px'
-		} as React.CSSProperties
-	}, [foldSize?.height, actionsSize?.height, tableHeaderSize?.height])
 
 	const watch: WatchProperties = useMemo(() => {
 		return {
@@ -155,23 +181,15 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	}, [defaultActions])
 
 	const scrollHeight = useMemo(() => {
-		const { type = 'table' } = props
-		const { height: scrollHeight = 0 } = scrollSize ?? {}
-		const { height: foldHeight = 0 } = foldSize ?? {}
-		const { height: actionsHeight = 0 } = actionsSize ?? {}
+		const { height: tableHeight = 0 } = tableSize ?? {}
 		const { height: tableHeaderHeight = 0 } = tableHeaderSize ?? {}
-		return (
-			scrollHeight -
-			foldHeight -
-			(actionsHeight ? actionsHeight + 16 : 0) -
-			tableHeaderHeight -
-			(79 + (type === 'tab' ? 49 : 0))
-		)
-	}, [scrollSize?.height, foldSize?.height, actionsSize?.height, tableHeaderSize?.height])
+		return tableHeight - tableHeaderHeight
+	}, [tableSize, tableHeaderSize?.height, state.records])
 
 	const onActionsChange = useMemoizedFn((actions: object) => {
 		const params = { ...history?.params, ...actions }
 		setHistory?.({ actions, params })
+		onQueryChange?.(params)
 		onRequest(params)
 	})
 
@@ -245,7 +263,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 	}))
 
 	return (
-		<div className={style.content} style={contentStyle}>
+		<div className={style.content}>
 			<TableContext.Provider value={{ tableInit }}>
 				<div ref={foldRef} className={cx(style.fold, { [style.fold_show]: history?.fold })}>
 					<FormRender
@@ -288,6 +306,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 						rowKey={'id'}
 						ref={tableRef}
 						{...rest}
+						className={cx(className, style.table_config)}
 						loading={state.loading}
 						columns={columns}
 						dataSource={state.records}
@@ -308,7 +327,6 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 							showQuickJumper: true,
 							showTotal: total => `共 ${total} 条`
 						}}
-						virtual={virtual}
 						scroll={{
 							...props.scroll,
 							y: scrollHeight

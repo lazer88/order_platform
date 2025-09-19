@@ -1,17 +1,16 @@
-import { Schema, SchemaBase } from '@/components/form-render'
+import { SchemaBase } from '@/components/form-render'
 import { Link } from 'react-router-dom'
 import { CN_BOOLEAN } from '@/const'
 import { rootOrgTree } from '@/const/async-resources'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { Popover, Typography } from 'antd'
-import Template from '@/components/template'
-import dayjs from 'dayjs'
-import _ from 'lodash'
-import { getBtnJurisdiction } from '@/utils/common'
+import { Typography } from '@shared/deps/antd'
 import { statusColor } from '../order/detail/components/head'
-import { BaseType } from 'antd/lib/typography/Base'
+import { BaseType } from '@shared/deps/antd'
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import Template from '@/components/template'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
 
 const keys = `order_warehouse_info,order_type,order_status`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
@@ -67,6 +66,46 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 32
 		}
 	},
+	finishedProductCodeLike: {
+		type: 'string',
+		title: '成品码',
+		placeholder: '请输入成品码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	productionCodeLike: {
+		type: 'string',
+		title: '商品规格（生产用编码）',
+		placeholder: '请输入商品规格（生产用编码）',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	materialCodeLike: {
+		type: 'string',
+		title: '排产-物料编码',
+		placeholder: '请输入排产-物料编码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	productionScheduleCodeLike: {
+		type: 'string',
+		title: '排产-生产用编码',
+		placeholder: '请输入排产-生产用编码',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
 	customerNameLike: {
 		type: 'string',
 		title: '客户名称',
@@ -107,6 +146,16 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 32
 		}
 	},
+	projectNameLike: {
+		type: 'string',
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 255
+		}
+	},
 	rootOrgId: {
 		type: 'string',
 		title: '所属公司',
@@ -125,11 +174,15 @@ const properties: Record<string, SchemaBase> = {
 			treeData: rootOrgTree
 		}
 	},
-	searchBtn: {
-		type: 'html',
-		widget: 'searchBtn',
-		span: 12,
-		fieldCol: 24
+	pickupMerchantNameLike: {
+		type: 'string',
+		title: '提货商家',
+		placeholder: '请输入提货商家',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 255
+		}
 	}
 }
 
@@ -218,7 +271,10 @@ const columns: ColumnsType<Columns> = [
 	{
 		width: 120,
 		title: '批次号',
-		dataIndex: 'batchNum'
+		dataIndex: 'batchNum',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		title: '下单数量',
@@ -227,7 +283,24 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '订单行备注',
-		dataIndex: 'notes'
+		dataIndex: 'notes',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '提货商家',
+		dataIndex: 'pickupMerchantName',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '销售公司跟进人',
+		dataIndex: 'salesCompanyFollowUp',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		title: '已取消数量',
@@ -273,7 +346,10 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '产地',
-		dataIndex: 'productionPlace'
+		dataIndex: 'productionPlace',
+		render: value => {
+			return value || '--'
+		}
 	},
 	{
 		width: 180,
@@ -281,6 +357,34 @@ const columns: ColumnsType<Columns> = [
 		dataIndex: 'productionScheduleDate',
 		render: value => {
 			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '排产-物料编码',
+		dataIndex: 'materialCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '排产-生产用编码',
+		dataIndex: 'productionScheduleCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '规格-生产用编码',
+		dataIndex: 'productionCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		title: '机外余压值',
+		dataIndex: 'externalResidualPressure',
+		render: value => {
+			return value || '--'
 		}
 	},
 	{

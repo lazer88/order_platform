@@ -19,6 +19,12 @@
         "vite/client",
         "vitest/importMeta",
         "@testing-library/jest-dom"
-      ]
+      ],
+      "baseUrl": ".",
+        "paths": {
+            "@shared/*": [
+                "shared/*"
+            ]
+        }
     }
   }

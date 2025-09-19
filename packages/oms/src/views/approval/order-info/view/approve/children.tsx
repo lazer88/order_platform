@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useContext, useMemo } from 'react'
-import { message, Space } from 'antd'
+import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
+import { message, Space } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -14,7 +14,7 @@ import { AContext } from '@/components/approval'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { setUserTaskComplete } from '@/api/approval'
 import { PContextProps } from './interface'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import PrintModal from './print-modal'
 
 interface Item {
@@ -215,10 +215,10 @@ export default function index(props: Partial<PContextProps>) {
 					isSecondOrder={isSecondOrder}
 				></GoodsList>
 			</div>
-			<div style={{ marginTop: '64px' }}>
+			{/* <div style={{ marginTop: '64px' }}>
 				<TitleBar label="支付信息" />
 				<FormDatas columns={payColumns(data?.hasPriceVisible, data?.isNeedPay, dict)} datas={data} />
-			</div>
+			</div> */}
 			{printVisible && (
 				<PrintModal visible={printVisible} orderId={data?.id} onClose={() => setPrintVisible(false)} />
 			)}

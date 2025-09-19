@@ -1,8 +1,8 @@
 import { getCommodityPriceRegionPriceCoeff } from '@/api/finance/price-list'
 import { StoreState } from '@/store'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Table, Typography } from 'antd'
-import { useEffect, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Table, Typography } from '@shared/deps/antd'
+import { useEffect, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import ViewPriceDetail from './components/view-price-detail'
 
@@ -29,10 +29,12 @@ const Index: React.FC<IProps> = (props: IProps) => {
 	const columns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (value: string, record: ICoefficientTableData, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
+			width: 100,
 			render: (value: string, record: ICoefficientTableData) => (
 				<Typography.Link
 					onClick={() =>
@@ -59,6 +61,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		{
 			title: '价格系数',
 			dataIndex: 'coefficient',
+			width: 100,
 			render: (value: string) => <>{Number(value).toFixed(2)}</>
 		}
 	]

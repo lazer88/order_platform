@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react'
+import { CSSProperties } from '@shared/deps/react'
 
 interface FCP {
 	span?: number

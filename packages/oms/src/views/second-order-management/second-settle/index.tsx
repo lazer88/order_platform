@@ -1,8 +1,8 @@
-import { useMemo, useRef } from 'react'
-import { Button, Dropdown, Typography, message } from 'antd'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import lodash from 'lodash'
-import dayjs from 'dayjs'
+import { useMemo, useRef } from '@shared/deps/react'
+import { Button, Dropdown, Typography, message } from '@shared/deps/antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import lodash from '@shared/deps/lodash'
+import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import {
 	DownloadFunction,
@@ -270,9 +270,12 @@ export default function Index() {
 				dependencies={dependencies}
 				rowKey={'id'}
 				scroll={{ x: 1600 }}
-				rowSelection={{ type: 'checkbox', onChange: onRowSelect }}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
 				columns={getColumns()}
 				onRequest={onRequest}
+				onQueryChange={() => {
+					setState({ selectedRowKeys: [] })
+				}}
 			/>
 			{showModal && (
 				<UploadModal

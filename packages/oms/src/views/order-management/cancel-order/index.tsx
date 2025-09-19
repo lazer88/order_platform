@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'
 import { State, FormData, Columns } from './interface'
 import { CANCEL_ORDER_PERMISSION, getColumns, schema } from './config'
-import { Button, Divider, PaginationProps, Space, Table } from 'antd'
+import { Button, Divider, PaginationProps, Space, Table } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import TableConfigurable from '@/components/table-config'
 import { orderInfoCancelApplyList } from '@/api/order-management/cancel-order'
@@ -74,10 +74,11 @@ export default function index() {
 
     const getTableList = useMemoizedFn(async () => {
         try {
+            setState({ loading: true })
             let formData = await form.current?.validateFields()
             console.log('formData', formData, state);
             ReactBus.$emit('update-sub-menu', { ...state })
-            let res = await orderInfoCancelApplyList({ ...formData, createdTimeStart: formData?.createdTime?.[0]?.split(' ')?.[0], createdTimeEnd: formData?.createdTime?.[1]?.split(' ')?.[0], ...state?.pagination })
+            let res = await orderInfoCancelApplyList({ ...formData, createdTimeStart: formData?.createdTime?.[0], createdTimeEnd: formData?.createdTime?.[1], ...state?.pagination })
             setState({
                 list: res.data.records,
                 total: res.data.total,

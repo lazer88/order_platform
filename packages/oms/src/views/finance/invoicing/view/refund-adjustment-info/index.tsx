@@ -1,12 +1,12 @@
-import React from 'react'
-import { Descriptions, Space, Table, Tag, Typography } from 'antd'
+import React from '@shared/deps/react'
+import { Descriptions, Space, Table, Tag, Typography } from '@shared/deps/antd'
 import { toPrice } from '@/utils'
 import { FCP } from './interface'
 import { columns, dict, refundAdjustmentStatusColorMap, transactionBillStatusColorMap } from './config'
 import TableConfig from '@/components/table-config'
 import style from './style.module.scss'
-import dayjs from 'dayjs'
-import cx from 'classnames'
+import dayjs from '@shared/deps/dayjs'
+import { cx } from '@shared/deps'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { refundAdjustment, transactionBill } = props.value ?? {}

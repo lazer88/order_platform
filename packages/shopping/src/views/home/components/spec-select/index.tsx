@@ -1,11 +1,11 @@
 import { IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import { COMMODITY_SPEC_DISPLAY_TYPE } from '@/views/purchase-list/config'
-import { useMap, useMemoizedFn } from 'ahooks'
-import { Popover, Select, SelectProps, Typography } from 'antd'
-import { DefaultOptionType } from 'antd/lib/select'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { useMap, useMemoizedFn } from '@shared/deps/ahooks'
+import { Popover, Select, SelectProps, Typography } from '@shared/deps/antd'
+import { DefaultOptionType } from '@shared/deps/antd'
+import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import { getCommoditySpec } from '@/api/purchase-list'
 interface IProps extends SelectProps {
@@ -17,8 +17,12 @@ interface IProps extends SelectProps {
 }
 
 export interface ISpecSelectChangeValue {
-	productionCodeId?: number
-	price?: string
+    productionCodeId?: number
+    productionCode?: string
+    price?: string
+    displayName?: string
+    priceId?: number
+    priceRelationId?: number
 	isAddedGroup?: boolean
 }
 
@@ -75,7 +79,8 @@ const SpecSelect: FC<IProps> = ({
 			const opt = res.data.map<IGoodsSpecificationListItem>(i => {
 				return {
 					price: '' + i.standardPrice,
-					productionCode: i.productionCode,
+                    productionCode: i.productionCode,
+                    priceRelationId: i.priceRelationId,
 					productionCodeId: i.productionCodeId,
 					displayName: i.displayName,
 					propertyList: i.commodityPropertyPairList?.map(j => {
@@ -112,11 +117,7 @@ const SpecSelect: FC<IProps> = ({
 		if (specList?.length) {
 			setValue(specList[0].productionCodeId)
 			if (needFirstOnChange) {
-				onChange?.({
-					productionCodeId: specList[0].productionCodeId,
-					price: specList[0].price,
-					isAddedGroup: specList[0].isAddedGroup
-				})
+				onChange?.(specList[0])
 			}
 		}
 	}, [])
@@ -126,8 +127,12 @@ const SpecSelect: FC<IProps> = ({
 		setValue(v?.value)
 		const spec = specMap.get(v?.value)
 		onChange?.({
-			productionCodeId: spec?.productionCodeId,
-			price: spec?.price,
+            productionCodeId: spec?.productionCodeId,
+            productionCode: spec?.productionCode,
+            price: spec?.price,
+            priceId: spec?.priceId,
+            displayName: spec?.displayName,
+            priceRelationId: spec?.priceRelationId,
 			isAddedGroup: spec?.isAddedGroup
 		})
 	}
@@ -162,7 +167,7 @@ const SpecSelect: FC<IProps> = ({
 
 	return (
 		<div
-			className={cls(styles['spec-select-wrapper'], {
+			className={cx(styles['spec-select-wrapper'], {
 				[styles['spec-select-error']]:
 					displayType === COMMODITY_SPEC_DISPLAY_TYPE.SPEC_NOT_EXIST ||
 					displayType === COMMODITY_SPEC_DISPLAY_TYPE.SPEC_NOT_SELECTED

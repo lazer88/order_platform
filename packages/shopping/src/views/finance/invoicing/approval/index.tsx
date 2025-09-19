@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
 	getInvoicingApprovalInfo,
@@ -9,10 +9,10 @@ import { useLocation } from 'react-router-dom'
 import { Locations, Columns, State } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
-import { Divider, Popover, Tag, Typography } from 'antd'
+import { Divider, Popover, Tag, Typography } from '@shared/deps/antd'
 import style from '../view/style.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useBoolean, useSetState } from 'ahooks'
+import { useBoolean, useSetState } from '@shared/deps/ahooks'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { fromDataHandler } from '../create/components/invoicing-info/utils'
 import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
@@ -22,7 +22,7 @@ import {
 	financeInvoiceApplicationStatusColorMap,
 	schema
 } from '../view/config'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 const Index: React.FC = () => {
 	const aref = useRef<ACP>(null)
@@ -66,9 +66,8 @@ const Index: React.FC = () => {
 				setState({
 					data: {
 						...invoiceOfCustomerInfo,
-						applicationTime: applicationTime
-							? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss')
-							: '--'
+						sellerSubjectName: '珠海格力电器股份有限公司香洲分公司', // 临时写死销售方主体
+						applicationTime: applicationTime ? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'
 					}
 				})
 				ReactBus.$emit('update-sub-menu', { ...HistoryState })

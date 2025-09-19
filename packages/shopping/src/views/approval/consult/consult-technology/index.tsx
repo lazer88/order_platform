@@ -1,8 +1,8 @@
 import ProductSelection from './components/product-selection';
 import Other from './components/other';
 import { DFCP } from '../../components/drawer-map/interface'
-import { useSetState, useUpdateLayoutEffect } from 'ahooks';
-import { useEffect, useState } from 'react';
+import { useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks';
+import { useEffect, useState } from '@shared/deps/react';
 import { getDetailConsult, viewTechnologicalConsult } from '@/api/consult/technical';
 
 interface IProps extends DFCP{

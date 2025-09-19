@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { Dependent } from '../../order-redelivery-apply-list/interface'
 import { DrawerProps } from '@/components/drawer'
 import { ErpDTO } from '@/views/send-out-goods/redelivery-application/update/interface'
@@ -13,6 +13,7 @@ interface State {
 	fromRenderStatus: boolean
 	dataSource: Partial<Columns>[]
 	selectedRowKeys: React.Key[]
+	selectedRows: Partial<Columns>[]
 }
 
 interface Columns {

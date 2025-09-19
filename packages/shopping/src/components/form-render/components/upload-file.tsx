@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Button, Image, Popconfirm, Space, Tooltip } from 'antd'
+import { useEffect, useState } from '@shared/deps/react'
+import { Button, Image, Popconfirm, Space, Tooltip } from '@shared/deps/antd'
 import { EyeOutlined, DeleteOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import { FormInstance, Schema } from '../index'
 import uploadHandle from './config/upload-handle'

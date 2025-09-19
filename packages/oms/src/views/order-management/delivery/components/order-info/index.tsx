@@ -1,11 +1,11 @@
-import { Table, PaginationProps, Typography, TableColumnsType, Space, Tag } from 'antd'
-import { useState, useEffect, useRef } from 'react'
+import { Table, PaginationProps, Typography, TableColumnsType, Space, Tag } from '@shared/deps/antd'
+import { useState, useEffect, useRef } from '@shared/deps/react'
 
 import { FormDatas, FormDatasColumns, productColumns, tabColumns } from './approve/const'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import { deliveryInfoDetail } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import modules from '../../index.module.scss'
 import { downloadFileFromUrl } from '@/utils'
 import TableConfig from '@/components/table-config'
@@ -201,7 +201,7 @@ export default function index({ detail, dict, listType }: { detail: any; dict: a
 	return (
 		<>
 			<TableConfig
-				columns={tabColumns(dict, tableData.filtersOptions, handleExpandedRowsChange, detail, listType)}
+				columns={tabColumns(dict, tableData, handleExpandedRowsChange, detail, listType)}
 				rowKey={record => record.id}
 				className={modules.expanded_table}
 				dataSource={tableData.data}

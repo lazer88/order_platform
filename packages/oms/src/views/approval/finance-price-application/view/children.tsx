@@ -1,9 +1,9 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ModalTypeEnum, lodashToFixed, visibleFieldTags } from '@/views/finance/price-apply/components/const'
 import modules from './index.module.scss'
 import ShooseCommodity from '@/views/finance/price-apply/components/shoose-commodity'
-import { useState, useEffect, useContext } from 'react'
-import { Form, Tabs, message } from 'antd'
+import { useState, useEffect, useContext } from '@shared/deps/react'
+import { Form, Tabs, message } from '@shared/deps/antd'
 import ModifyRecord from '@/views/finance/price-apply/components/modify-record'
 import { showStringByLength } from '@/utils'
 import { useLocation } from 'react-router-dom'
@@ -28,7 +28,7 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { PContextProps } from './interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { AContext } from '@/components/approval'
-import _ from 'lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import ConstModules from '@/views/finance/price-apply/components/const.module.scss'
 import { Item, modalDataType, todoTaskType } from '@/views/finance/price-apply/components/interface'
 import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
@@ -67,7 +67,8 @@ export default (props: Partial<PContextProps>) => {
 	const [valInput, setValInput] = useState({
 		validityDuration: 0,
 		correspondingBusinessDept: 0,
-		contractOption: 0
+		contractOption: 0,
+		isCompanySpecialApproval: undefined,
 	})
 
 	const [todoTask, setTodoTask] = useSetState<todoTaskType>({
@@ -194,12 +195,11 @@ export default (props: Partial<PContextProps>) => {
 		return list
 	})
 	const info = useMemoizedFn(async () => {
+		toggle?.()
 		// 简要信息
 		let isNoPermission = false // 数据权限
-		let summaryData: any = {}
 		HisPriceId > 0 && await getApprovalSummary(Number(HisPriceId)).then(async (res) => {
 			// 详细信息			
-			summaryData = res.data
 			await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
 				setDetailState({
 					...data,
@@ -237,6 +237,7 @@ export default (props: Partial<PContextProps>) => {
 			}
 		})
 		if (isNoPermission) {
+			toggle?.()
 			return
 		}
 		// 价格清单
@@ -288,6 +289,7 @@ export default (props: Partial<PContextProps>) => {
 	})
 
 	const getErr = useMemoizedFn(async (err: any, params?: any) => {
+		setSubmitLoading(false)
 		if (err.response?.data?.popupType == 2 || err.popupType == 2) {
 			if (err.code === 'G2871') {
 				const { type, msg, failedCommodityList = [] } = err.data ?? {}
@@ -306,12 +308,15 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 					if (failedCommodityList?.length) {
-						const commodList = failedCommodityList?.map((i: any) => {
-							if (i.reason === '调整单价不能小于出厂价') {
-								return { name: [i.priceListId, 'adjustPrice'], errors: ['不能小于出厂价'] }
-							}
-						})
-						form?.setFields(commodList)
+						const commodList = failedCommodityList
+							?.filter((i: { reason: string }) => i.reason === '调整单价不能小于出厂价')
+							?.map((i: { priceListId: number }) => ({
+								name: [i.priceListId, 'adjustPrice'],
+								errors: ['不能小于出厂价']
+							})) || [];
+						if (commodList.length > 0) {
+							form?.setFields(commodList)
+						}
 					}
 				}
 				if (type === 2) {
@@ -350,7 +355,6 @@ export default (props: Partial<PContextProps>) => {
 				})
 			}
 		}
-		setSubmitLoading(false)
 	})
 
 	const onSubmitFn = useMemoizedFn((params: object) => {
@@ -378,6 +382,7 @@ export default (props: Partial<PContextProps>) => {
 			editableFieldTags?.includes('correspondingBusinessDept') ? businessData.correspondingBusinessDeptId = valInput.correspondingBusinessDept : null;
 			editableFieldTags?.includes('validityDuration') ? businessData.validityDuration = valInput.validityDuration : null;
 			[2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1 ? businessData.contractOption = valInput.contractOption : null
+			editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval : null;
 			businessData.priceLists = rowSelect?.map(i => {
 				let priceList: Record<string, string | number> = {};
 				checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -413,6 +418,11 @@ export default (props: Partial<PContextProps>) => {
 					setSubmitLoading(false)
 					return
 				}
+				if (detailState?.nature === 1 && !isNumber(valInput.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
+					message.error('请选择是否公司特批')
+					setSubmitLoading(false)
+					return
+				}
 				form?.validateFields()
 					.then(async (val) => {
 						if (
@@ -431,7 +441,9 @@ export default (props: Partial<PContextProps>) => {
 							onSubmitFn(params)
 						}
 					})
-					.catch(() => {
+					.catch((err) => {
+						console.log(222222, err);
+
 						message.error('请填写价格清单')
 						setSubmitLoading(false)
 					})
@@ -491,7 +503,6 @@ export default (props: Partial<PContextProps>) => {
 						setChangeRow({ todoTask: true })
 					}, 200)
 				})
-				.finally(toggle)
 		}
 	}, [processInstanceId])
 

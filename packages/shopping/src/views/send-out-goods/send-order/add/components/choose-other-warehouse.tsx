@@ -1,11 +1,10 @@
 import { getOtherExternalWarehouseCommodityList } from '@/api/send-out-goods/send-order/add'
-import { useSetState } from 'ahooks'
-import { Button, Form, Input, Modal, Space, Table, message } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { useEffect, useState } from 'react'
+import { useSetState } from '@shared/deps/ahooks'
+import { Button, Form, Input, Modal, Space, Table, message } from '@shared/deps/antd'
+import { Rule } from '@shared/deps/antd'
+import { ColumnsType } from '@/components/table-config/interface'
+import { useEffect, useState } from '@shared/deps/react'
 import { ICommodityTableItem } from '../interface'
-import { NamePath } from 'antd/lib/form/interface'
-import { Rule } from 'antd/lib/form'
 import { useLocation } from 'react-router-dom'
 import { checkBasicPrice, getStock } from '../until'
 
@@ -98,6 +97,7 @@ const ChooseOtherWarehouse = (props: Props) => {
 		{
 			title: '本次申请数量',
 			dataIndex: 'commodityQty',
+            required: true,
 			render: (text: number, record: IWarehouseData, index: number) => (
 				<Form.Item
 					name={[index, 'commodityQty']}
@@ -153,7 +153,7 @@ const ChooseOtherWarehouse = (props: Props) => {
 					otherWarehouse: data.map((i: { deliveryInfoDetailCode: string }) => {
 						return {
 							...i,
-							commodityQty: selectedData.find(j =>
+							commodityQty: selectedData?.find(j =>
 								state?.deliveryId && j.externalWarehouseDeliveryDetailCode
 									? j.externalWarehouseDeliveryDetailCode === i.deliveryInfoDetailCode
 									: j.deliveryInfoDetailCode === i.deliveryInfoDetailCode

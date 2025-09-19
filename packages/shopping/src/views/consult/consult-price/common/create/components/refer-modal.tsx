@@ -1,10 +1,10 @@
 import HeaderForm from "@/components/header-form"
-import { Button, Modal, Space, Table } from "antd"
+import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { chooseConsultList, referConsultColumn } from "../config"
-import { useDebounceFn, useResetState, useSafeState } from "ahooks"
-import { useEffect, useState, memo } from 'react'
+import { useDebounceFn, useResetState, useSafeState } from '@shared/deps/ahooks'
+import { useEffect, useState, memo } from '@shared/deps/react'
 import { getDeliveryList, getDeliveryReplyList, getTechList } from "@/api/consult/price"
-import { omit } from 'lodash'
+import { omit } from '@shared/deps/lodash'
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import modules from '@/components/choose-modal/choose.module.scss'
 
@@ -12,7 +12,7 @@ interface detailItem {
 	adjustmentType: number
 	code: string
 	consultId: number
-	consultType: number
+    consultType: number
 	id: number
 	qty: number
 }
@@ -21,7 +21,8 @@ interface column {
 	applicationModelCommodityId?: number
 	categoryId?: number
 	categoryPathName?: string
-	code?: string
+    code?: string
+    signalCode?: string
 	consultTechnologyId?: number
 	consultOrderDeliveryId?: number
 	consultType: number
@@ -89,7 +90,8 @@ const ReferModal = ({
 		if (params.type1 != '2') {
 			res = await getTechList({
 				...omit(params, ['type1', 'codeLike', 'referenceModelLike', 'applicationModelLike', 'consultTypeList']),
-				consultType: 1,
+                consultType: 1,
+                opptyProjectId: oppoId,
 				technologyCodeAllLike: params.codeLike,
 				referenceModelAllLike: params.referenceModelLike,
 				applicationModelAllLike: params.applicationModelLike
@@ -97,7 +99,8 @@ const ReferModal = ({
 		} else {
 			res = await getDeliveryList({
 				...omit(params, ['type1']),
-				consultTypeList: [3, 4]
+                consultTypeList: [3, 4],
+                opptyProjectId: oppoId
 			})
 		}
 		const { code, data } = res
@@ -136,29 +139,21 @@ const ReferModal = ({
 								?.filter(
 									o => o.consultId == i.consultOrderDeliveryId || o.consultId == i.consultTechnologyId
 								)
-								.map(i => ({ ...i, commodityProductionCode: i.code }))
+								.map(i => ({ ...omit(i, ['id']), commodityProductionCode: i.code }))
 						: []
 
-					return {
-						referenceModelCommodityId: i.referenceModelCommodityId,
-						referenceModel: i.referenceModel,
-						referenceModelMaterialCode: i.referenceModelMaterialCode,
-						applicationModel: i.applicationModel,
-						applicationModelCommodityId: i.applicationModelCommodityId,
+                    return {
+                        ...omit(i, ['code']),
 						model: i.applicationModel,
-						categoryId: i.categoryId,
-						categoryPathName: i.categoryPathName,
-						commodityId: i.commodityId,
 						commodityCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[0],
 						commodityProductionCode: i.productType > 1 ? '' : i.referenceModelMaterialCode?.split('/')[1],
 						isCustomize: 1,
 						isCustomizable: false,
 						sourceType: i.consultType > 2 ? 4 : 3,
-						qty: 1,
-						productType: i.productType,
+                        qty: 1,
+                        signalCode: i.signalCode,
 						consultId: i.consultOrderDeliveryId || i.consultTechnologyId,
 						consultCode: i.code,
-						opptyProjectId: i.opptyProjectId,
 						materialDetailList: items,
 						key: Math.random()
 					}

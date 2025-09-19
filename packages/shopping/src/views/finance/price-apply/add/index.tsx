@@ -1,12 +1,11 @@
 import FormRender, { FormInstance, Schema, WidgetProps } from '@/components/form-render'
-import TitleBar from '@/components/title-bar'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CN_RULES_BOOLEAN } from '@/const'
-import { Button, Form, Input, Select, Space, Table, Tabs, Tooltip, Typography, message } from 'antd'
+import { Button, Form, Input, Select, Space, Table, Tabs, Tooltip, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useLocalStorageState, useSetState } from 'ahooks'
+import { useLocalStorageState, useMemoizedFn, useMount, useSetState, useUnmount } from '@shared/deps/ahooks'
 import ShooseCommodity from '../components/shoose-commodity'
 import ShooseCommodityModal from '../components/shoose-commodity-modal'
 import ScrollBar from 'react-custom-scrollbars'
@@ -35,125 +34,139 @@ import { StoreState } from '@/store'
 import ProjectInformation from '../components/project-information'
 import ContractInformation from '../components/contract-information'
 import ModifyRecord from '../components/modify-record'
-import { RangePickerProps } from 'antd/lib/date-picker'
-import dayjs from 'dayjs'
-import { ObjectMapStructure } from '@/utils/dict.handler'
-import { modalDataType, PAItem } from '../components/interface'
+import { RangePickerProps } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
+import { conditionDataSourceType, conditionType, modalType, orderCommodityModalType, PAItem, querySelectType, selectModalType, statusDataType } from '../components/interface'
 import { ExclamationCircleFilled } from '@ant-design/icons'
-import ReactBus from '@/utils/react-bus'
 import reactBus from '@/utils/react-bus'
 import My_address from '../components/my_address'
+import { detailsInfo, dict, getTakeDeliveryAddressList, getTitleBar, MODAL_TYPES, RegExpRules, SiteInput } from './const'
 
-const dict = await getDictDetails(
-	`finance_price_application_status,finance_price_application_scene_type,oppty_cross_regional_approval_result,
-commodity_product_line_value,commodity_attribute,finance_price_application_modification_type,
-oppty_project_type,oppty_project_status,finance_price_application_contract_option,contract_type,
-contract_terms_type,contract_price_type,contract_payment_collection_condition,order_type,order_status,
-finance_price_application_commodity_source,contract_performance_clause_settlement_method,contract_terms_type,
-commodity_application_dimension,finance_price_application_declaration_type,finance_price_application_resource_category,
-finance_price_application_import_scene_type
-`,
-	false,
-	ObjectMapStructure
-)
 
 export default () => {
 	const { state, pathname } = useLocation()
+	const [form] = Form.useForm()
 	const formRef = useRef<FormInstance>(null)
 	const [paymentForm] = Form.useForm()
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const navigate = useNavigate()
-	const [recordData, setRecordData] = useState([])
-	const [summary, setSummary] = useState<any>({})
-	const [form] = Form.useForm()
 	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
-	const [supplier, setSupplier] = useState(0) // 顶级组织ID
-	// 产品线
-	const [productType, setProductType] = useState('')
-	// 场景类型
-	const [sceneType, setSceneType] = useState(0)
-	// 项目信息
-	const [projectDetailState, setProjectDetailState] = useState<any>({})
-	// 关联合同
-	const [contractOptionList, setContractOptionList] = useState<any>([])
-	// 合同信息
-	const [contractDetailState, setContractDetailState] = useState({})
-	// 合同履约条款
-	const [contractTable, setContractTable] = useState<any>([])
-	// 选择商品
+
+	const [requestData, setRequestData] = useSetState<any>({
+		recordData: [],
+		summary: {},
+		projectDetailState: {},
+		contractOptionList: [],
+		contractDetailState: {},
+		contractTable: [],
+		outletsList: []
+	})
+
+	const [statusData, setStatusData] = useSetState<statusDataType>({
+		supplier: 0, // 顶级组织ID
+		productType: '', // 产品线
+		sceneType: 0, // 场景类型
+		querySelect: { // 表格查询
+			showQuery: false,
+			rowList: [],
+			params: {}
+		},
+		chosenData: {
+			label: '',
+			value: 0,
+			correspondingBusinessDeptName: '',
+			correspondingBusinessDept: 0
+		}
+	})
+
+
+	// 付款条件
+	const [condition, setCondition] = useSetState<conditionType>({
+		conditionDataSource: [], // data
+		termOptions: [], // 条款
+		termSelect: {}, // 已选择条款
+		setTlementOptions: [], // 结算方式
+	})
+
+	// 价格清单
 	const [rowSelect, setRowSelect] = useState<PAItem[]>([])
-	// 申请方的下级渠道网点集合
-	const [outletsList, setOutletsList] = useState<any>({})
+
 	// 缓存
 	const [cachesData, setCachesData] = useSetState<any>({})
-	const [querySelect, setQuerySelect] = useState<{
-		showQuery: boolean
-		rowList: PAItem[]
-		params?: Record<string, string>
-	}>({
-		showQuery: false,
-		rowList: []
+
+	const [modalStatus, setModalStatus] = useSetState<modalType>({
+		chooseVisible: false,
+		selectModal: {
+			type: 1, // 1-选择项目 2-选择政策 3-批量使用政策
+			visible: false,
+			id: 0,
+			key: '',
+			productionCodeId: 0,
+			keyList: []
+		},
+		orderCommodityModal: {
+			id: 0,
+			visible: false,
+			loading: false
+		},
+		operateModal: {
+			visible: false,
+			operateType: '',
+			id: 0,
+			failData: { title: '', msg: '', warningMsg: '' }
+		}
 	})
-	const [selectModal, setSelectModal] = useSetState<{
-		visible: boolean
-		type: number // 1-选择项目 2-选择政策 3-批量使用政策
-		id: number
-		productionCodeId: number
-		key: string
-		commodityKeyList?: { [key: string]: number | string }[]
-		keyList?: string[]
-	}>({
-		type: 1,
-		visible: false,
-		id: 0,
-		key: '',
-		productionCodeId: 0,
-		keyList: []
-	})
-	const [changeFormRender, setChangeFormRender] = useState(false)
-	// 关联项目|选择政策
-	const [chosenData, setChosenData] = useSetState({
-		label: '',
-		value: 0,
-		correspondingBusinessDeptName: '',
-		correspondingBusinessDept: 0
-	})
-	const modalAdd = async (val: any) => {
-		if (val.type === 1) {
-			if (val.id) {
-				formRef.current?.setValues({
-					projectId: val.id,
+
+	const modalAdd = useMemoizedFn(async (val: any) => {
+		if (val?.type === 1) {
+			if (val?.id) {
+				formRef?.current?.setValues({
+					projectId: val?.id,
 					contractId: undefined
 				})
 				setCachesData({
-					projectId_c: val.id,
-					projectName_c: val.name,
+					projectId_c: val?.id,
+					projectName_c: val?.name,
 					contractId_c: undefined
 				})
-				await getContractInfoByProjectId(val.id).then(res => {
-					setContractOptionList(
-						res.data?.map((i: any) => {
-							return { label: i.contractName, value: i.id }
-						})
-					)
+				const requestDataObject = {
+					contractOptionList: [],
+					projectDetailState: {},
+					outletsList: {},
+				}
+				await getContractInfoByProjectId(val?.id).then(res => {
+					requestDataObject.contractOptionList = res?.data?.map((i: { contractName: string, id: string }) => {
+						return { label: i.contractName, value: i.id }
+					})
 				})
-				await getProjectInfoByParam({ id: val.id }).then(res => {
-					setChosenData({
-						label: val.name,
-						value: val.id,
-						correspondingBusinessDeptName: res.data.correspondingBusinessDeptName,
-						correspondingBusinessDept: res.data.correspondingBusinessDept
+				await getProjectInfoByParam({ id: val?.id }).then(res => {
+					setStatusData({
+						chosenData: {
+							label: val.name,
+							value: val.id,
+							correspondingBusinessDeptName: res.data.correspondingBusinessDeptName,
+							correspondingBusinessDept: res.data.correspondingBusinessDept
+						}
 					})
 					formRef.current?.setValues({
 						customerName: res.data.customerName ?? '--',
 						correspondingBusinessDeptName: res.data.correspondingBusinessDeptName
 					})
-					setProjectDetailState({ ...res.data, projectSetId: val.id })
+					requestDataObject.projectDetailState = { ...res.data, projectSetId: val.id }
 				})
-				await getSubordinateOutletsLists(user.outletsId ?? 0, user.currentOrgId ?? 0)
+				await getSubordinateOutletsList({ outletsId: user.outletsId ?? 0, saleSystemOrgId: user.currentOrgId ?? 0 }).then(res => {
+					let list: Record<string, object> = {}
+					res.data?.map((i: { id: number }) => {
+						list[i.id] = i
+					})
+					requestDataObject.outletsList = list
+				})
+				setRequestData({
+					...requestData,
+					...requestDataObject,
+				})
 			}
 			setRowSelect([])
-			setChangeFormRender(!changeFormRender)
 		} else {
 			const list: PAItem[] = []
 			const formList: Record<string, PAItem[]> = {}
@@ -168,8 +181,8 @@ export default () => {
 			})
 			rowSelect?.map((i: PAItem) => {
 				if (
-					(i.key === selectModal.key && val.type === 2) ||
-					(val.type === 3 && selectModal.keyList?.includes(i.key))
+					(i.key === modalStatus.selectModal.key && val.type === 2) ||
+					(val.type === 3 && modalStatus.selectModal.keyList?.includes(i.key))
 				) {
 					let record =
 						val.type === 2
@@ -182,7 +195,7 @@ export default () => {
 							}
 							: {
 								...i,
-								...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0]
+								...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0],
 							}
 					list.push(record)
 					formList[i.key] = record
@@ -191,112 +204,62 @@ export default () => {
 				}
 			})
 			setRowSelect(list)
-			form?.setFieldsValue(formList)
 		}
-		setSelectModal({ type: 0, visible: false })
-	}
-	const modalClose = (type: number, row: any, rowId: any) => {
-		setSelectModal({ visible: false })
-	}
-	const [orderCommodityModal, setOrderCommodityModal] = useSetState({
-		id: 0,
-		visible: false,
-		loading: false
+		selectModalClose()
 	})
-	const disabledDate: RangePickerProps['disabledDate'] = current => {
+
+	const disabledDate: RangePickerProps['disabledDate'] = useMemoizedFn(current => {
 		return current && current < dayjs().subtract(1, 'days').endOf('day')
-	}
-	// 付款条件
-	const [rowCondition, setRowCondition] = useState<any>([])
-	const [condition, setCondition] = useSetState<any>({
-		termOptions: [],
-		termSelect: {},
-		setTlementOptions: []
 	})
-	// 简要信息
-	const detailsInfo = [
-		{ name: '创建人', value: 'createdByName', type: 1 },
-		{ name: '申请方', value: 'applicantName', type: 2 },
-		{ name: '受理方', value: 'receiverCompanyName', type: 2 }
-	]
-	const getTitleBar = (props: any) => (
-		<TitleBar
-			style={{ marginBottom: '0px' }}
-			label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{props.label}</span>}
-		/>
-	)
-	const SiteInput = ({ readOnly, value, ...rest }: WidgetProps) => {
-		const len = rest.schema.title == '创建人' ? 5 : 12
-		return value && value?.length > len ? (
-			<Tooltip placement="top" title={value} color="#fff" styles={{
-                                body: { color: '#333' }
-                            }}>
-				{value.slice(0, len)}...
-			</Tooltip>
-		) : (
-			value ?? ''
-		)
-		// <span>{showStringByLength(value, rest.schema.title == '创建人' ? 5 : 12)}</span>
-	}
-	const getTitleEdit = () => (
-		<>
-			<div className={modules['info']} style={{ marginTop: '8px', marginLeft: '16px' }}>
-				{detailsInfo.map((item, index) => {
-					return (
-						<div className={modules['layout']} key={index}>
-							<span className={modules['info-name']}>{item.name}</span>
-							<div style={{ maxWidth: '350px' }} className={modules['value']}>
-								{[1, 2].includes(item.type)
-									? showStringByLength(summary[item.value], item.type == 1 ? 5 : 12)
-									: summary[item.value] ?? ''}
-							</div>
+
+	const getTitleEdit = useMemoizedFn((props: any) => {
+		return <div className={modules['info']} style={{ marginTop: '8px', marginLeft: '16px' }}>
+			{detailsInfo.map((item, index) => {
+				const val = requestData?.summary?.[item.value] ?? ''
+				return (
+					<div className={modules['layout']} key={index}>
+						<span className={modules['info-name']}>{item.name}</span>
+						<div style={{ maxWidth: '350px' }} className={modules['value']}>
+							{[1, 2].includes(item.type)
+								? showStringByLength(val, item.type == 1 ? 5 : 12)
+								: val}
 						</div>
-					)
-				})}
-			</div>
-		</>
-	)
+					</div>
+				)
+			})}
+		</div>
+	})
+
 	const blank = () => <></>
-	const chooseInput = () =>
-		state?.type === 'edit' ? (
-			<Input disabled value={chosenData.label} />
-		) : (
-			<div className="project_choose_input" style={{ justifyContent: 'space-between' }}>
-				<div style={{ justifyContent: 'space-between', flexGrow: 1, display: 'flex' }}>
-					{chosenData.label ? (
-						<div>{showStringByLength(chosenData.label, 12)}</div>
-					) : (
-						<span style={{ color: '#b9b9b9' }}>请选择项目</span>
-					)}
-					{state?.type === 'edit' ? null : (
-						<Typography.Link onClick={() => setSelectModal({ type: 1, visible: true })}>
-							选择
-						</Typography.Link>
-					)}
-				</div>
+
+	const chooseInput = useMemoizedFn(() => {
+		const { label } = statusData?.chosenData
+		if (state?.type === 'edit') {
+			return <Input disabled value={label} />
+		}
+		return <div className="project_choose_input" style={{ justifyContent: 'space-between' }}>
+			<div style={{ justifyContent: 'space-between', flexGrow: 1, display: 'flex' }}>
+				{label ? (
+					<div>{showStringByLength(label, 12)}</div>
+				) : (
+					<span style={{ color: '#b9b9b9' }}>请选择项目</span>
+				)}
+				{state?.type === 'edit' ? null : (
+					<Typography.Link onClick={() => setModalStatus({
+						selectModal: {
+							...modalStatus.selectModal,
+							type: 1,
+							visible: true
+						}
+					})}>
+						选择
+					</Typography.Link>
+				)}
 			</div>
-		)
-	const RegExpRules = (label: string) => {
-		return [
-			{
-				validator: (_: any, value: any) => {
-					if (!value || !value.length) {
-						return true
-					} else if (!/^(([1-9][0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/g.test(value)) {
-						throw new Error('请输入两位小数')
-					} else if (value > 99999999.99) {
-						throw new Error('超过最大值')
-					} else if (value <= 0) {
-						throw new Error('需大于0')
-					} else {
-						return true
-					}
-				},
-				required: false
-			}
-		]
-	}
-	const paymentTable = () => {
+		</div>
+	})
+
+	const paymentTable = useMemoizedFn(() => {
 		return (
 			<div>
 				<Button
@@ -305,17 +268,12 @@ export default () => {
 					type="primary"
 					onClick={() => {
 						// 添加
-						const list: any = paymentForm.getFieldsValue()
-						const tabs: any = deepCopy(rowCondition)
-						const len: string = `-${new Date().getTime()}`
-						list[len] = { id: len, termType: undefined, ratio: undefined, settlementMethod: undefined }
-						setRowCondition([
-							...tabs,
-							{ id: len, termType: undefined, ratio: undefined, settlementMethod: undefined }
-						])
-						paymentForm.setFieldsValue(list)
+						const key: string = `${new Date().getTime()}`
+						const list: conditionDataSourceType = { id: key, termType: undefined, ratio: undefined, settlementMethod: undefined }
+						const concatList = condition.conditionDataSource.concat(list)
+						setCondition({ conditionDataSource: concatList })
 						setCachesData({
-							paymentTerms_c: Object.values(list)
+							paymentTerms_c: Object.values(concatList)
 						})
 					}}
 				>
@@ -323,7 +281,7 @@ export default () => {
 				</Button>
 			</div>
 		)
-	}
+	})
 
 	const formList: Schema = {
 		type: 'object',
@@ -420,13 +378,13 @@ export default () => {
 					}
 				],
 				props: {
-					// options: dict.map?.finance_price_application_scene_type ?? []
-					options: [
-						{ label: '备货价', value: 1 },
-						{ label: '项目价', value: 2 },
-						{ label: '指定价', value: 3 },
-						{ label: '二类商品', value: 5 }
-					]
+					options: dict.map?.finance_price_application_scene_type?.flatMap((i: { label: string, value: string }) => i.label === '合同生成价' ? [] : [{ ...i, value: Number(i.value) }]) ?? []
+					// options: [
+					// 	{ label: '备货价', value: 1 },
+					// 	{ label: '项目价', value: 2 },
+					// 	{ label: '指定价', value: 3 },
+					// 	{ label: '二类商品', value: 5 }
+					// ]
 				}
 			},
 			blank: {
@@ -479,7 +437,7 @@ export default () => {
 					}
 				],
 				props: {
-					options: contractOptionList
+					options: requestData?.contractOptionList ?? []
 				}
 			},
 			contractFile: {
@@ -520,7 +478,7 @@ export default () => {
 			specialApproval: {
 				type: 'string',
 				title: '申请特批',
-				hidden: ['add', 'import'].includes(state?.type) || summary.status !== 23,
+				hidden: ['add', 'import'].includes(state?.type) || requestData?.summary?.status !== 23,
 				widget: 'select',
 				placeholder: '请选择',
 				rules: [
@@ -591,6 +549,7 @@ export default () => {
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
+					singleDocumentMaxSize: 10,
 					maxNum: 10,
 					multiple: true,
 					upName: '上传附件'
@@ -671,71 +630,79 @@ export default () => {
 			}
 		}
 	}
-	const [chooseVisible, setChooseVisible] = useState<boolean>(false)
-	const itemsTabs = () => {
+
+	const itemsTabs = useMemoizedFn(() => {
+		const children_ShooseCommodity = useMemo(() => {
+			return <ShooseCommodity
+				setRowSelect={setRowSelect}
+				rowSelect={rowSelect}
+				productType={statusData?.productType}
+				setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
+				dict={dict}
+				form={form}
+				status={requestData?.summary?.status}
+				querySelect={statusData?.querySelect}
+				setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+				sceneType={statusData?.sceneType}
+				setSelectModal={(val: selectModalType) => setModalStatus({ selectModal: val })}
+				setOrderCommodityModal={(val: orderCommodityModalType) => setModalStatus({ orderCommodityModal: val })}
+				detail={requestData?.summary}
+				outletsList={requestData?.outletsList}
+				projectDetailState={requestData?.projectDetailState}
+			/>
+		}, [rowSelect, statusData])
+		const children_ShooseCommodityModal = useMemo(() => {
+
+			return <ShooseCommodityModal
+				setRowSelect={setRowSelect}
+				rowSelect={rowSelect}
+				productType={statusData?.productType}
+				setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+				setProductType={(val: string) => setStatusData({ productType: val })}
+				chooseVisible={modalStatus.chooseVisible}
+				setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
+				summary={requestData?.summary}
+				supplier={statusData?.supplier}
+				form={form}
+				dict={dict}
+				sceneType={statusData?.sceneType}
+				cachesData={cachesData}
+				projectDetailState={requestData?.projectDetailState}
+				customePageSize={customePageSize}
+				setCustomePageSize={setCustomePageSize}
+			/>
+		}, [modalStatus.chooseVisible, statusData])
+
 		const list_A = {
 			key: '1',
 			label: '价格清单',
 			children: (
 				<div className={modules['content']}>
-					<ShooseCommodity
-						setRowSelect={setRowSelect}
-						rowSelect={rowSelect}
-						productType={productType}
-						setChooseVisible={setChooseVisible}
-						dict={dict}
-						form={form}
-						status={summary.status}
-						querySelect={querySelect}
-						setQuerySelect={setQuerySelect}
-						sceneType={sceneType}
-						setSelectModal={setSelectModal}
-						setOrderCommodityModal={setOrderCommodityModal}
-						detail={summary}
-						outletsList={outletsList}
-						projectDetailState={projectDetailState}
-					/>
-					<ShooseCommodityModal
-						setRowSelect={setRowSelect}
-						rowSelect={rowSelect}
-						productType={productType}
-						setQuerySelect={setQuerySelect}
-						setProductType={setProductType}
-						chooseVisible={chooseVisible}
-						setChooseVisible={setChooseVisible}
-						summary={summary}
-						supplier={supplier}
-						form={form}
-						dict={dict}
-						sceneType={sceneType}
-						cachesData={cachesData}
-						projectDetailState={projectDetailState}
-						customePageSize={customePageSize}
-						setCustomePageSize={setCustomePageSize}
-					/>
+					{children_ShooseCommodity}
+					{children_ShooseCommodityModal}
 				</div>
 			)
 		}
 		const list_B = {
 			key: '2',
 			label: '修改记录',
-			children: <ModifyRecord recordData={recordData} dict={dict} />
+			children: <ModifyRecord recordData={requestData?.recordData} dict={dict} />
 		}
 		const list_C = {
 			key: '3',
 			label: '项目信息',
-			children: <ProjectInformation detailState={projectDetailState} dict={dict} />
+			children: <ProjectInformation detailState={requestData?.projectDetailState} dict={dict} />
 		}
 		const list_D = {
 			key: '4',
 			label: '合同信息',
 			children: (
-				<ContractInformation detailState={contractDetailState} contractTable={contractTable} dict={dict} />
+				<ContractInformation detailState={requestData?.contractDetailState} contractTable={requestData?.contractTable} dict={dict} />
 			)
 		}
 		const val = formRef.current?.getValues()
 		const list: any = [list_A]
-		if (state?.type == 'edit' && summary.status == 23) {
+		if (state?.type == 'edit' && requestData?.summary?.status == 23) {
 			list.push(list_B)
 		}
 		if (val?.sceneType == 2 || val?.sceneType == 5) {
@@ -747,33 +714,44 @@ export default () => {
 			}
 		}
 		return list
-	}
-	const [modalData, setModalData] = useSetState<modalDataType>({
-		visible: false,
-		operateType: '',
-		id: 0,
-		failData: { title: '', msg: '', warningMsg: '' }
 	})
-	const onClose = () => {
-		setModalData({ visible: false, operateType: '' })
-	}
 
-	const getSubordinateOutletsLists = async (outletsId: number, saleSystemOrgId: number) => {
-		await getSubordinateOutletsList({ outletsId, saleSystemOrgId }).then(res => {
-			let list: any = {}
-			res.data?.map((i: { id: number }) => {
-				list[i.id] = i
-			})
-			setOutletsList(list)
+	const selectModalClose = useMemoizedFn(() => {
+		setModalStatus({
+			selectModal: {
+				...modalStatus.selectModal,
+				type: 0,
+				visible: false
+			}
 		})
-	}
+	})
+
+	const operateModalClose = useMemoizedFn(() => {
+		setModalStatus({
+			operateModal: {
+				...modalStatus.operateModal,
+				operateType: '',
+				visible: false
+			}
+		})
+	})
+
+	const orderCommodityModalClose = useMemoizedFn(() => {
+		setModalStatus({
+			orderCommodityModal: {
+				...modalStatus.orderCommodityModal,
+				visible: false,
+				loading: false
+			}
+		})
+	})
 
 	// 项目-付款条件
-	const getPaymentTerm = (paymentTermVOList: any) => {
+	const getPaymentTerm = useMemoizedFn((paymentTermVOList: any) => {
 		const aa: any = []
 		const bb: any = {}
-		const cc: any = {}
-		paymentTermVOList?.map((i: any, index: number) => {
+		const cc: Record<string, string> = {}
+		paymentTermVOList?.length && paymentTermVOList?.map((i: any, index: number) => {
 			bb[index] = {
 				...i,
 				termType: i.termType ? i.termType.toString() : undefined,
@@ -787,28 +765,28 @@ export default () => {
 				return { ...i, disabled: Object.values(cc).includes(i.value) }
 			}),
 			termSelect: cc,
-			setTlementOptions: dict.map.contract_performance_clause_settlement_method
+			setTlementOptions: dict.map.contract_performance_clause_settlement_method ?? [],
+			conditionDataSource: aa,
 		}
-		setRowCondition(aa)
 		setCondition(conditionList)
-		paymentForm.setFieldsValue(bb)
-		// 缓存
-		setCachesData({
-			paymentTerms_c: paymentTermVOList
-		})
-	}
+	})
 
-	const getContractData = async (contractId: number) => {
-		// 合同信息
+	// 合同信息
+	const getContractData = useMemoizedFn(async (contractId: number) => {
+		const requestDataObject = {
+			contractDetailState: {},
+			contractTable: {},
+		}
 		await getContractInfo(contractId).then(res => {
-			setContractDetailState(res.data)
+			requestDataObject.contractDetailState = res.data
 		})
 		await getContractInfoDetails(contractId).then(res => {
-			setContractTable(res.data.performanceClauseList ?? [])
+			requestDataObject.contractTable = res.data.performanceClauseList ?? []
 		})
-	}
+		return { requestDataObject }
+	})
 
-	const setPriceList = async (setData: any, setPrice?: Record<string, { [key: string]: number }>) => {
+	const setPriceList = useMemoizedFn(async (setData: any, setPrice?: Record<string, { [key: string]: number }>) => {
 		const list: any = {}
 		const lists = deepCopy(
 			await setData?.map((i: any) => {
@@ -836,11 +814,12 @@ export default () => {
 				return item
 			})
 		)
-		setRowSelect(lists)
 		form.setFieldsValue(list)
-	}
 
-	const getListCommodityPriceForPriceApplication = async (
+		setRowSelect(lists)
+	})
+
+	const getListCommodityPriceForPriceApplication = useMemoizedFn(async (
 		receiverChannelOutletsId: number,
 		list: any,
 		regionCode: number
@@ -861,289 +840,49 @@ export default () => {
 			})
 			await setPriceList(list, setPrice)
 		})
-	}
+	})
 
-	const getTakeDeliveryAddressList = (val: number) => {
-		const list = val
-			? [
-				Number(val.toString()?.substring(0, 2) + '0000'),
-				Number(val.toString()?.substring(0, 4) + '00'),
-				Number(val.toString()?.substring(0, 6)),
-				Number(val)
-			]
-			: undefined
-		return list
-	}
+	// 项目信息
+	const getProjectData = useMemoizedFn(async (projectId: number, paymentTerms_c?: conditionDataSourceType[]) => {
+		const requestDataObject = {
+			projectDetailState: {},
+			contractOptionList: [],
+		}
+		const statusDataObject = {
+			chosenData: {}
+		}
+		const projectInfoObject = {
+			projectInfo: {},
+			associations: { paymentTermVOList: [] }
+		}
+		await getProjectInfoByParam({ id: projectId }).then(res => {
+			projectInfoObject.projectInfo = res.data
+			requestDataObject.projectDetailState = { ...res.data, projectSetId: projectId }
 
-	const init = () => {
-		let projectData = {}
-		let newProjectData: any = {}
-		const stateCachesData = state?.cachesData && !state?.newOpen ? state?.cachesData ?? {} : {}
-		setCachesData(state?.cachesData ?? {})
-		const {
-			contractId_c,
-			productType_c,
-			formRefValue_c,
-			rowSelect_c,
-			outletsId_c,
-			currentOrgId_c,
-			projectId_c,
-			projectName_c,
-			paymentTerms_c,
-			querySelect_c
-		} = stateCachesData ?? {}
-
-		// 顶级组织id
-		getSuperiorChannelOutletsRootOrgInfo({}).then(res => {
-			setSupplier(res.data.id)
 		})
-		// 付款条件select-option
-		setCondition({
-			termOptions: dict.map.contract_terms_type.map((i: any) => {
-				return {
-					...i,
-					disabled: false
+		// 项目合同选项
+		await getContractInfoByProjectId(projectId).then(res => {
+			requestDataObject.contractOptionList = res.data?.map((i: { contractName: string, id: number }) => {
+				return { label: i.contractName, value: i.id }
+			})
+		})
+
+		if (state?.id) {
+			await associations(state?.id).then(res => {
+				projectInfoObject.associations = {
+					...res.data,
+					isStrategicHeadquartersCustomer: res.data.isStrategicHeadquartersCustomer ? 1 : 0
 				}
-			}),
-			setTlementOptions: dict.map.contract_performance_clause_settlement_method
-		})
-		const getProjectData = async (projectId: number) => {
-			// 项目信息
-			await getProjectInfoByParam({ id: projectId }).then(res => {
-				newProjectData = res.data
-				setChosenData({ correspondingBusinessDeptName: res.data.correspondingBusinessDeptName })
-				setProjectDetailState({ ...res.data, projectSetId: projectId })
+				getPaymentTerm(!paymentTerms_c ? projectInfoObject?.associations?.paymentTermVOList ?? [] : paymentTerms_c)
 			})
-			// 项目合同选项
-			await getContractInfoByProjectId(projectId).then(res => {
-				const optionList = res.data?.map((i: any) => {
-					return { label: i.contractName, value: i.id }
-				})
-				setContractOptionList(optionList)
-			})
-			// 付款条件
-			if (!paymentTerms_c) {
-				(await state?.id) &&
-					associations(state?.id).then(res => {
-						projectData = {
-							...res.data,
-							isStrategicHeadquartersCustomer: res.data.isStrategicHeadquartersCustomer ? 1 : 0
-						}
-						getPaymentTerm(res.data.paymentTermVOList ?? [])
-					})
-			} else {
-				// 使用缓存
-				getPaymentTerm(paymentTerms_c ?? [])
-			}
+		} else {
+			getPaymentTerm(!paymentTerms_c ? projectInfoObject?.associations?.paymentTermVOList ?? [] : paymentTerms_c)
 		}
 
-		if (state?.type === 'edit' && state?.id) {
-			getSummary(state?.id).then(async res => {
-				// 项目相关
-				res.data.projectId && (await getProjectData(res.data.projectId))
-				// 项目合同相关
-				if (contractId_c || res.data.contractId) {
-					await getContractData(contractId_c || res.data.contractId)
-				}
-				// 产品线
-				setProductType(productType_c || res.data.productLineValue)
-				// 关联项目
-				setChosenData({ label: res.data?.projectName ?? '', value: res.data?.projectId ?? '' })
-				await getDetail(state?.id).then(async ({ data }) => {
-					const summarydata = { ...res.data, ...data }
-					const formRefValues = {
-						...res.data,
-						...data,
-						...projectData,
-						estimateDeliveryTime: data.estimateDeliveryTime
-							? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD')
-							: undefined,
-						sceneType: data.sceneType,
-						projectId: res.data.projectId,
-						contractId: res.data.contractId,
-						specialApproval:
-							data.specialApproval?.toString() === 'true'
-								? 1
-								: data.specialApproval?.toString() === 'false'
-									? 0
-									: undefined,
-						fileVO: data.fileVO ? [data.fileVO] : undefined,
-						file: data.attachmentFileVOList?.length > 0 ? data.attachmentFileVOList : undefined,
-						contractOption: res.data.contractOption?.toString(),
-						contractFile: res.data.contractFile
-							? [
-								{
-									id: res.data.contractFile.id,
-									name: res.data.contractFile.name,
-									src: res.data.contractFile.ossUrl ?? '',
-									type: res.data.contractFile.type
-								}
-							]
-							: null,
-						explainFile: res.data.explainFile
-							? [
-								{
-									id: res.data.explainFile.id,
-									name: res.data.explainFile.name,
-									src: res.data.explainFile.ossUrl ?? '',
-									type: res.data.explainFile.type
-								}
-							]
-							: null,
-						correspondingBusinessDeptName: newProjectData.correspondingBusinessDeptName ?? '--',
-						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode)
-					}
-					setSceneType(Number(data.sceneType))
-					setSummary(summarydata)
-					formRef.current?.setValues(formRefValue_c || formRefValues)
-					setCachesData({
-						formRefValue_c: formRefValue_c || formRefValues
-					})
-					if (rowSelect_c) {
-						const list: Record<string, PAItem> = {}
-						rowSelect_c?.map((i: any, index: number) => {
-							list[`${i.key}`] = i
-						})
-						querySelect_c?.showQuery && setQuerySelect(querySelect_c)
-						setRowSelect(rowSelect_c ?? [])
-						form.setFieldsValue(list ?? {})
-					} else {
-						await getPriceList(state?.id).then(async res_a => {
-							// 驳回 - 获取出厂价/采购价
-							if (res?.data?.status === 23 && data?.sceneType === 5) {
-								getListCommodityPriceForPriceApplication(
-									res.data?.receiverChannelOutletsId,
-									res_a.data,
-									Number(data?.shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
-								)
-							} else {
-								setPriceList(res_a.data)
-							}
-						}).catch(() => {
-							setCachesData({ rowSelect_c: false })
-						})
-					}
-				})
-			})
-			// 修改记录
-			getModificationHistory(state?.id).then(({ data }) => {
-				setRecordData(data)
-			})
-			getSubordinateOutletsLists(outletsId_c || (user.outletsId ?? 0), currentOrgId_c || (user.currentOrgId ?? 0))
-		} else if ((state?.type === 'import' && state?.importData) || ['add'].includes(state?.type)) {
-			const data = state.importData ?? {}
-			const importData: any = {
-				outletsId_c: outletsId_c || (user.outletsId ?? 0),
-				currentOrgId_c: currentOrgId_c || (user.currentOrgId ?? 0),
-				sceneType_c: formRefValue_c?.sceneType || (data?.sceneType ?? 0),
-				productType_c: productType_c || (data?.productLineValue ?? 0),
-				projectId_c: projectId_c || (data?.projectId ?? 0),
-				projectName_c: projectName_c || (data?.projectName ?? ''),
-				contractId_c: contractId_c || (data?.contractId ?? undefined),
-				paymentTerms_c: paymentTerms_c || (data?.paymentTerms ?? [])
-			}
-			setCachesData({ ...cachesData, ...importData })
-			getSubordinateOutletsLists(importData.outletsId_c, importData.currentOrgId_c)
-			const fn = async () => {
-				// 场景类型
-				setSceneType(importData.sceneType_c)
-				// 产品线
-				setProductType(importData.productType_c)
-				// 项目相关
-				if ([2, 5].includes(Number(importData.sceneType_c))) {
-					if (importData.projectId_c) {
-						// 关联项目
-						setChosenData({ label: importData.projectName_c, value: importData.projectId_c })
-						await getProjectData(importData.projectId_c)
-					}
-					// 项目合同相关
-					importData.contractId_c && getContractData(importData.contractId_c)
-					// 付款条件
-					getPaymentTerm(importData.paymentTerms_c)
-				}
-				// 基础信息
-				if (!formRefValue_c) {
-					const formRefValues = {
-						createdByName: user.nickname,
-						applicantName: user.outletsName,
-						receiverCompanyName: state?.name ?? '',
+		return { requestDataObject, statusDataObject, projectInfoObject }
+	})
 
-						priceCode: data?.priceCode,
-						estimateDeliveryTime: data?.estimateDeliveryTime
-							? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD')
-							: undefined,
-						sceneType: data?.sceneType,
-						applicationReason: data?.applicationReason,
-						contractOption: data?.contractId ? '1' : undefined,
-						contractId: data?.contractId ?? undefined, // 关联合同
-						projectId: data?.projectId,
-						productLineValue: data?.productLineValue,
-						correspondingBusinessDeptName: newProjectData.correspondingBusinessDeptName ?? '--', // 业务科室
-						customerName: newProjectData.customerName, // 客户名称
-						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode),
-						// 造价-总价-安装费
-						engineeringContractTotalCost: data?.engineeringContractTotalCost,
-						bidTotalPrice: data?.bidTotalPrice,
-						installationFee: data?.installationFee
-					}
-					formRef.current?.setValues(formRefValues)
-					setCachesData({
-						formRefValue_c: formRefValues
-					})
-				} else {
-					// const
-					const formRefValues = {
-						...formRefValue_c,
-						correspondingBusinessDeptName: newProjectData.correspondingBusinessDeptName ?? '--', // 业务科室
-						customerName: newProjectData.customerName, // 客户名称
-						contractId: importData.contractId_c,
-						projectId: importData.projectId_c
-					}
-					formRef.current?.setValues(formRefValues)
-					// cachesData.formRefValue_c = formRefValues
-				}
-				// 价格清单
-				if (rowSelect_c) {
-					const list: Record<string, PAItem> = {}
-					rowSelect_c?.map((i: any, index: number) => {
-						list[`${i.key}`] = i
-					})
-					setRowSelect(rowSelect_c ?? [])
-					querySelect_c?.showQuery && setQuerySelect(querySelect_c)
-					form.setFieldsValue(list ?? {})
-				} else {
-					let timeKey = new Date().getTime()
-					const list: Record<string, PAItem> = {}
-					const lists = data?.priceList?.map((i: any, index: number) => {
-						return {
-							...i,
-							totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-							key: `${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`,
-							orderInfoCode: i.orderInfoCode ?? null,
-							priceType: 'import'
-						}
-					})
-					lists?.map((i: any, index: number) => {
-						list[`${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`] = i
-					})
-					if (data?.priceList?.length && data.shippingAddressDowntownCode && data?.sceneType === 5) {
-						getListCommodityPriceForPriceApplication(
-							state?.receiverOutletsId,
-							lists,
-							Number(data?.shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
-						)
-					} else {
-						setRowSelect(lists ?? [])
-					}
-					form.setFieldsValue(list ?? {})
-				}
-				setChangeFormRender(!changeFormRender)
-			}
-			fn()
-		}
-	}
-
-	const getErrorData = (data: any) => {
+	const getErrorData = useMemoizedFn((data: any) => {
 		const PolicyErrList: string[] = []
 		const modelErrList: string[] = []
 		const applicationErrList: string[] = []
@@ -1195,51 +934,634 @@ export default () => {
 				}
 			})
 		)
-		form.setFields(datList)
-		setOrderCommodityModal({ loading: false })
-	}
+		orderCommodityModalClose()
+	})
 
-	const setStateToMenu = (val?: boolean) => {
-		val ? navigate('/finance/price-apply') : reactBus.$emit('closeCurrentPage')
-	}
+	const setStateToMenu = useMemoizedFn((val?: boolean) => {
+		if (val) {
+			navigate('/finance/price-apply')
+		} else {
+			localStorage.removeItem(`price_apply_${state?.type}_cachesData`)
+			reactBus.$emit('closeCurrentPage')
+		}
+	})
 
-	useEffect(init, [])
+	const init = useMemoizedFn(async () => {
+		const editRequestData: any = {}
+		const editStatusData: any = {}
+		const stateCachesData = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
+		setCachesData(stateCachesData)
+		const {
+			contractId_c,
+			productType_c,
+			formRefValue_c,
+			rowSelect_c,
+			outletsId_c,
+			currentOrgId_c,
+			projectId_c,
+			projectName_c,
+			paymentTerms_c,
+			querySelect_c,
+			formAllValue
+		} = stateCachesData ?? {}
+
+		// 顶级组织id
+		await getSuperiorChannelOutletsRootOrgInfo({}).then(res => {
+			editStatusData.supplier = res.data.id
+		})
+		// 付款条件select-option
+		setCondition({
+			termOptions: dict.map.contract_terms_type.map((i: {}) => {
+				return {
+					...i,
+					disabled: false
+				}
+			}),
+			setTlementOptions: dict.map.contract_performance_clause_settlement_method
+		})
+
+		if (state?.type === 'edit' && state?.id) {
+			await getSummary(state?.id).then(async res => {
+				editStatusData.productType = productType_c || res.data.productLineValue // 产品线
+				// 项目相关
+				const projectDatas: any = res.data.projectId ? (await getProjectData(res.data.projectId, paymentTerms_c)) : {}
+				editRequestData.projectDetailState = projectDatas?.requestDataObject?.projectDetailState
+				editRequestData.contractOptionList = projectDatas?.requestDataObject?.contractOptionList
+				editStatusData.chosenData = {
+					...statusData?.chosenData,
+					correspondingBusinessDeptName: projectDatas?.requestDataObject?.correspondingBusinessDeptName,
+					label: res.data?.projectName ?? '',
+					value: res.data?.projectId ?? ''
+				}
+				const contractData: Record<string, Record<string, object>> = contractId_c || res.data.contractId ? (await getContractData(contractId_c || res.data.contractId)) : {}
+				editRequestData.contractDetailState = contractData?.requestDataObject?.contractDetailState
+				editRequestData.contractTable = contractData?.requestDataObject?.contractTable
+
+				await getDetail(state?.id).then(async ({ data }) => {
+					const summarydata = { ...res.data, ...data }
+					const formRefValues = {
+						...res.data,
+						...data,
+						...projectDatas?.projectInfoObject?.associations,
+						estimateDeliveryTime: data.estimateDeliveryTime
+							? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD')
+							: undefined,
+						sceneType: data.sceneType,
+						projectId: res.data.projectId,
+						contractId: res.data.contractId,
+						specialApproval:
+							data.specialApproval?.toString() === 'true'
+								? 1
+								: data.specialApproval?.toString() === 'false'
+									? 0
+									: undefined,
+						fileVO: data.fileVO ? [data.fileVO] : undefined,
+						file: data.attachmentFileVOList?.length > 0 ? data.attachmentFileVOList : undefined,
+						contractOption: res.data.contractOption?.toString(),
+						contractFile: res.data.contractFile
+							? [
+								{
+									id: res.data.contractFile.id,
+									name: res.data.contractFile.name,
+									src: res.data.contractFile.ossUrl ?? '',
+									type: res.data.contractFile.type
+								}
+							]
+							: null,
+						explainFile: res.data.explainFile
+							? [
+								{
+									id: res.data.explainFile.id,
+									name: res.data.explainFile.name,
+									src: res.data.explainFile.ossUrl ?? '',
+									type: res.data.explainFile.type
+								}
+							]
+							: null,
+						correspondingBusinessDeptName: projectDatas?.projectInfoObject?.projectInfo?.correspondingBusinessDeptName ?? '--',
+						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode)
+					}
+					editStatusData.sceneType = Number(data.sceneType) // 产品线
+					editRequestData.summary = summarydata
+					formRef.current?.setValues(formRefValue_c || formRefValues)
+					setCachesData({formRefValue_c: formRefValue_c || formRefValues})
+
+					if (rowSelect_c) {
+						const list = rowSelect_c?.map((i: PAItem, index: number) => {
+							return {
+								...i,
+								...formAllValue?.[index],
+							}
+						})
+						querySelect_c?.showQuery ? editRequestData.querySelect = querySelect_c : null
+						form.setFieldsValue(formAllValue)
+
+						setRowSelect(list ?? [])
+					} else {
+						await getPriceList(state?.id).then(async res_a => {
+							// 驳回 - 获取出厂价/采购价
+							if (res?.data?.status === 23 && data?.sceneType === 5) {
+								await getListCommodityPriceForPriceApplication(
+									res.data?.receiverChannelOutletsId,
+									res_a.data,
+									Number(data?.shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
+								)
+							} else {
+								setPriceList(res_a.data)
+							}
+						}).catch(() => {
+							setCachesData({ rowSelect_c: [] })
+						})
+					}
+				})
+				// 修改记录
+				await getModificationHistory(state?.id).then(({ data }) => {
+					editRequestData.recordData = data
+				})
+				await getSubordinateOutletsList({ outletsId: outletsId_c || (user.outletsId ?? 0), saleSystemOrgId: currentOrgId_c || (user.currentOrgId ?? 0) }).then(res => {
+					let list: any = {}
+					res.data?.map((i: { id: number }) => {
+						return list[i.id] = i
+					})
+					editRequestData.outletsList = list
+				})
+				setRequestData(editRequestData)
+				setStatusData(editStatusData)
+			})
+
+		} else if ((state?.type === 'import' && stateCachesData) || ['add'].includes(state?.type)) {
+			const {
+				sceneType,
+				productLineValue,
+				projectId,
+				projectName,
+				contractId,
+				paymentTerms,
+				applicationReason,
+				estimateDeliveryTime,
+				priceCode,
+				installationFee,
+				bidTotalPrice,
+				engineeringContractTotalCost,
+				shippingAddressDowntownCode,
+				priceList,
+			} = stateCachesData
+			const importData: any = {
+				outletsId_c: outletsId_c || (user.outletsId ?? 0),
+				currentOrgId_c: currentOrgId_c || (user.currentOrgId ?? 0),
+				sceneType_c: formRefValue_c?.sceneType || (sceneType ?? 0),
+				productType_c: productType_c || (productLineValue ?? 0),
+				projectId_c: projectId_c || (projectId ?? 0),
+				projectName_c: projectName_c || (projectName ?? ''),
+				contractId_c: contractId_c || (contractId ?? undefined),
+				paymentTerms_c: paymentTerms_c || (paymentTerms ?? [])
+			}
+			let projectInfo: any = {}
+			await getSubordinateOutletsList({ outletsId: importData.outletsId_c, saleSystemOrgId: importData.currentOrgId_c }).then(res => {
+				let list: any = {}
+				res.data?.map((i: { id: number }) => {
+					return list[i.id] = i
+				})
+				editRequestData.outletsList = list
+			})
+
+			// 场景类型
+			editStatusData.sceneType = Number(importData.sceneType_c)
+			// 产品线
+			editStatusData.productType = Number(importData.productType_c)
+
+			if ([2, 5].includes(Number(importData.sceneType_c))) {
+				// 项目相关
+				if (importData.projectId_c) {
+					const projectDatas: Record<string, Record<string, object>> = (await getProjectData(importData.projectId_c, importData.paymentTerms_c))
+					editRequestData.projectDetailState = projectDatas?.requestDataObject?.projectDetailState
+					editRequestData.contractOptionList = projectDatas?.requestDataObject?.contractOptionList
+					projectInfo = projectDatas?.projectInfoObject?.projectInfo
+					editStatusData.chosenData = {
+						...statusData?.chosenData,
+						correspondingBusinessDeptName: projectDatas?.projectInfoObject?.correspondingBusinessDeptName,
+						label: importData.projectName_c,
+						value: importData.projectId_c
+					}
+				}
+				// 项目合同相关
+				if (importData.contractId_c) {
+					const contractData: Record<string, Record<string, object>> = (await getContractData(importData.contractId_c))
+					editRequestData.contractDetailState = contractData?.requestDataObject?.contractDetailState
+					editRequestData.contractTable = contractData?.requestDataObject?.contractTable
+				}
+			}
+			// 基础信息
+			if (!formRefValue_c) {
+				const formRefValues = {
+					createdByName: user.nickname,
+					applicantName: user.outletsName,
+					receiverCompanyName: state?.name ?? '',
+
+					priceCode,
+					estimateDeliveryTime: estimateDeliveryTime
+						? dayjs(estimateDeliveryTime).format('YYYY-MM-DD')
+						: undefined,
+					sceneType,
+					applicationReason,
+					contractOption: contractId ? '1' : undefined,
+					contractId: contractId ?? undefined, // 关联合同
+					projectId,
+					productLineValue,
+					correspondingBusinessDeptName: projectInfo?.correspondingBusinessDeptName ?? '--', // 业务科室
+					customerName: projectInfo?.customerName, // 客户名称
+					takeDeliveryAddress: getTakeDeliveryAddressList(shippingAddressDowntownCode),
+					// 造价-总价-安装费
+					engineeringContractTotalCost,
+					bidTotalPrice,
+					installationFee
+				}
+				formRef.current?.setValues(formRefValues)
+			} else {
+				const formRefValues = {
+					...formRefValue_c,
+					correspondingBusinessDeptName: projectInfo?.correspondingBusinessDeptName ?? '--', // 业务科室
+					customerName: projectInfo?.customerName, // 客户名称
+					contractId: importData.contractId_c,
+					projectId: importData.projectId_c
+				}
+				formRef.current?.setValues(formRefValues)
+			}
+			// 价格清单
+			if (rowSelect_c?.length) {
+				const list = rowSelect_c?.map((i: PAItem, index: number) => {
+					return {
+						...i,
+						...formAllValue?.[index],
+					}
+				})
+				querySelect_c?.showQuery ? editRequestData.querySelect = querySelect_c : null
+
+				setRowSelect(list ?? [])
+			} else {
+				let timeKey = new Date().getTime()
+				const list: Record<string, PAItem> = {}
+				const lists = priceList?.map((i: any, index: number) => {
+					return {
+						...i,
+						totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
+						key: `${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`,
+						orderInfoCode: i.orderInfoCode ?? null,
+						priceType: 'import'
+					}
+				})
+				lists?.map((i: any, index: number) => {
+					list[`${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`] = i
+				})
+				if (priceList?.length && shippingAddressDowntownCode && sceneType === 5) {
+					await getListCommodityPriceForPriceApplication(
+						state?.receiverOutletsId,
+						lists,
+						Number(shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
+					)
+				} else {
+					setRowSelect(lists ?? [])
+				}
+			}
+			console.log("** ~~ requestData01: end-end-end", editStatusData, editRequestData)
+			setRequestData(editRequestData)
+			setStatusData(editStatusData)
+		}
+	})
+
+	const onClickSubmit = useMemoizedFn(() => {
+		setModalStatus({
+			orderCommodityModal: {
+				...modalStatus.orderCommodityModal,
+				loading: true
+			}
+		})
+		setTimeout(() => {
+			formRef.current
+				?.validateFields()
+				.then(async val => {
+					await paymentForm
+						.validateFields()
+						.then(async val_paymentForm => {
+							const param = {
+								priceCode: val.priceCode,
+								estimateDeliveryTime: new Date(val.estimateDeliveryTime).getTime(),
+								sceneType: val.sceneType, // 场景类型
+								projectId:
+									[2, 5].includes(val.sceneType) && Number(statusData?.chosenData.value) > 0
+										? statusData?.chosenData.value
+										: null, // 关联项目
+								projectName: [2, 5].includes(val.sceneType)
+									? statusData?.chosenData.label
+									: null,
+								contractOption: val.contractOption, // 合同信息
+								contractId: val.contractId, // 关联合同
+								contractName:
+									requestData?.contractOptionList?.filter(
+										(i: any) => i.value == val.contractId
+									)[0]?.label ?? '',
+								correspondingBusinessDept: statusData?.chosenData.correspondingBusinessDept, // 业务科室
+								contractFile: val.contractFile
+									? {
+										// 上传合同
+										id: val.contractFile[0].id,
+										name: val.contractFile[0].name,
+										ossUrl: val.contractFile[0].src,
+										type: isImage(val.contractFile[0].name) ? '1' : '2'
+									}
+									: null,
+								explainFile: val.explainFile
+									? {
+										// 说明文件
+										id: val.explainFile[0].id,
+										name: val.explainFile[0].name,
+										ossUrl: val.explainFile[0].src,
+										type: isImage(val.explainFile[0].name) ? '1' : '2'
+									}
+									: null,
+								attachmentFileList: val.file?.map((i: any) => {
+									return {
+										// 附件文件
+										id: i.id,
+										name: i.name,
+										ossUrl: i.src,
+										type: isImage(i.name) ? '1' : '2'
+									}
+								}),
+								applicationReason: val.applicationReason,
+								projectInfo:
+									[2, 5].includes(val.sceneType) && statusData?.chosenData.value
+										? {
+											// 项目信息
+											customerName:
+												val.customerName !== '--'
+													? val.customerName
+													: null,
+											isStrategicHeadquartersCustomer:
+												val.isStrategicHeadquartersCustomer
+													? true
+													: false,
+											engineeringContractTotalCost:
+												val.engineeringContractTotalCost,
+											bidTotalPrice: val.bidTotalPrice,
+											installationFee: val.installationFee,
+											paymentTermList: statusData?.chosenData.value
+												? Object.values(val_paymentForm)
+												: null
+										}
+										: null, // 付款条件
+								shippingAddressDowntownCode: val.takeDeliveryAddress?.[3]
+									? val.takeDeliveryAddress?.[3]
+									: null
+							}
+							await form.validateFields()
+								.then(async vals => {
+									let okk = false
+									const formRow: Record<string, PAItem[]> = form.getFieldsValue()
+
+									const params = {
+										...param,
+										productLineValue: statusData?.productType, // 产品线
+										priceList: rowSelect?.map((e: any, index) => {
+											const i = { ...e, ...formRow[e.key ?? ''] }
+											i.pricesname &&
+												i.applicationQuantity &&
+												Number(i.pricesk) < Number(i.applicationQuantity)
+												? (okk = true)
+												: null
+											return {
+												applicationQuantity: i.applicationQuantity,
+												applicationUnitPrice: i.applicationUnitPrice,
+												commodityId: i.commodityId ?? null,
+												commoditySource: i.commoditySource ?? 1,
+												orderId: i.orderId || i.orderInfoId || null,
+												orderCode: i.orderCode || i.orderInfoCode || null,
+												orderLineId:
+													i.commoditySource == 2
+														? i.orderInfoLineId || i.orderLineId || i.id
+														: null,
+												orderType: i.orderType ?? null,
+												commodityPriceId: i.policyPriceId ?? null,
+												commodityPriceName: i.policyPriceName ?? null,
+												id: i.id ?? null,
+												productionCodeId: i.productionCodeId,
+												executorUnitPrice: requestData?.outletsList?.[
+													requestData?.projectDetailState
+														?.executiveSubjectChannelOutletsId
+												]
+													? i.executorUnitPrice
+													: null,
+												contractUnitPrice: i.contractUnitPrice,
+												similarCode: i.similarCode,
+												similarModel: i.similarModel
+											}
+										})
+									}
+									if (okk) {
+										message.error('可使用政策数量不足')
+									} else {
+										if (['add', 'import'].includes(state?.type)) {
+											await getCreate(params)
+												.then(res => {
+													message.success('新增价格申请单成功')
+													setStateToMenu()
+												})
+												.catch(({ code, msg, data, popupType }) => {
+													operateModalClose()
+													if (msg && popupType == 2) {
+														setModalStatus({
+															operateModal: {
+																...modalStatus.operateModal,
+																visible: true,
+																loading: false,
+																operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+																failData: {
+																	title: '新增价格申请',
+																	type: '操作',
+																	msg: msg,
+																	warningMsg: '',
+																	table:
+																		code === 'G2664'
+																			? data?.map(
+																				(
+																					i: any,
+																					index: number
+																				) => {
+																					return {
+																						...i,
+																						id: index
+																					}
+																				}
+																			)
+																			: ''
+																}
+															}
+														})
+														if (code === 'G2664') {
+															getErrorData(data)
+														} else {
+															orderCommodityModalClose()
+														}
+													}
+												})
+												.catch(() =>
+													orderCommodityModalClose()
+												)
+										}
+										if (state?.type === 'edit') {
+											const list = {
+												...param,
+												...params,
+												id: state?.id,
+												specialApproval: val.specialApproval ? true : false,
+												specialApprovalFile: val.specialApproval
+													? {
+														...val.fileVO?.[0],
+														name: val.fileVO?.[0]?.name ?? '',
+														ossUrl: val.fileVO?.[0]?.src ?? '',
+														type: isImage(val.fileVO?.[0]?.name ?? '')
+															? 1
+															: 2
+													}
+													: null
+											}
+											await getUpdate(list)
+												.then(res => {
+													message.success('编辑保存价格申请单成功')
+													setStateToMenu()
+												})
+												.catch(({ code, msg, data, popupType }) => {
+													operateModalClose()
+													if (msg && popupType == 2) {
+														setModalStatus({
+															operateModal: {
+																...modalStatus.operateModal,
+																visible: true,
+																operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+																failData: {
+																	title: '编辑价格申请',
+																	type: '操作',
+																	msg: msg,
+																	warningMsg: '',
+																	table:
+																		code === 'G2664'
+																			? data?.map(
+																				(
+																					i: any,
+																					index: number
+																				) => {
+																					return {
+																						...i,
+																						id: index
+																					}
+																				}
+																			)
+																			: undefined
+																}
+															}
+														})
+														if (code === 'G2664') {
+															getErrorData(data)
+														} else {
+															orderCommodityModalClose()
+														}
+													}
+												})
+												.catch(() =>
+													orderCommodityModalClose()
+												)
+										}
+									}
+								})
+								.catch(err => {
+									if (err?.errorFields?.[0].errors?.[0]?.length > 0) {
+										message.error(err?.errorFields?.[0].errors?.[0])
+									}
+								})
+								.finally(() => orderCommodityModalClose())
+						})
+						.finally(() => orderCommodityModalClose())
+				})
+				.catch(err => {
+					if (err?.errorFields?.[0].errors?.[0]?.length > 0) {
+						message.error(err?.errorFields?.[0].errors?.[0])
+					}
+				})
+				.finally(() => {
+					orderCommodityModalClose()
+				})
+		}, 300)
+	})
+
+	const getOrderCommodity = useMemo(() => {
+		return <OrderCommodity
+			dict={dict}
+			orderCommodityModal={modalStatus.orderCommodityModal}
+			setOrderCommodityModal={(val: orderCommodityModalType) => setModalStatus({
+				orderCommodityModal: {
+					...modalStatus.orderCommodityModal,
+					...val
+				}
+			})}
+			rowSelect={rowSelect}
+			productType={statusData?.productType}
+			sceneType={statusData?.sceneType}
+			setProductType={(val: string) => setStatusData({ productType: val })}
+			setRowSelect={setRowSelect}
+			setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+			summary={requestData?.summary}
+			supplier={statusData?.supplier}
+			form={form}
+			customePageSize={customePageSize}
+			setCustomePageSize={setCustomePageSize}
+		/>
+	}, [statusData, requestData, modalStatus.orderCommodityModal])
+
+	const setChangeCachesData = useMemoizedFn(() => {
+		if (Object.keys(cachesData).length !== 0) {
+			const submenu = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
+			localStorage.setItem(`price_apply_${state?.type}_cachesData`, JSON.stringify({ ...submenu, ...cachesData }))
+		}
+	})
+
+	const headTitle = useMemo(() => {
+		const { code, status } = requestData?.summary
+		return state?.type === 'edit' ?
+			<div style={{ marginLeft: '16px' }}>
+				<span className={modules['headName']}>价格单号 : {code ?? ''}</span>
+				{status ? (
+					<span
+						className={modules['status']}
+						style={{ background: getOrderStatusColor(status), color: '#ffffff' }}
+					>
+						{dict.finance_price_application_status[status] ?? ''}
+					</span>
+				) : null}
+			</div>
+			: ""
+	}, [requestData])
+
+
+	useEffect(() => {
+		init()
+	}, [])
 
 	useEffect(() => {
 		setCachesData({
-			querySelect_c: querySelect,
+			querySelect_c: statusData?.querySelect,
 			rowSelect_c: rowSelect,
-			productType_c: productType,
-			pathname_c: pathname
+			productType_c: statusData?.productType,
 		})
-	}, [changeFormRender, querySelect, rowSelect, productType])
+	}, [statusData?.querySelect, rowSelect, statusData?.productType])
 
 	useEffect(() => {
-		if (Object.keys(cachesData).length !== 0) {
-			ReactBus.$emit('update-sub-menu', {
-				...state,
-				cachesData: cachesData ? cachesData : null,
-				newOpen: false
-			})
-		}
+		setChangeCachesData()
 	}, [cachesData])
 
 	return (
 		<>
 			<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 196px)' }}>
-				{state?.type === 'edit' ? (
-					<div style={{ marginLeft: '16px' }}>
-						<span className={modules['headName']}>价格单号 : {`${summary.code ?? ''}`}</span>
-						{summary.status ? (
-							<span
-								className={modules['status']}
-								style={{ background: getOrderStatusColor(summary.status), color: '#ffffff' }}
-							>
-								{dict.finance_price_application_status[summary.status] ?? ''}
-							</span>
-						) : null}
-					</div>
-				) : null}
+				{headTitle}
 				<FormRender
 					className={modules['content']}
 					style={{ width: '100%', marginRight: '4px' }}
@@ -1247,33 +1569,27 @@ export default () => {
 					colon={false}
 					schema={formList}
 					watch={{
-						contractOption: val => {
-							setChangeFormRender(!changeFormRender)
-						},
 						contractId: val => {
 							setCachesData({
 								contractId_c: val
 							})
 							getContractInfo(val).then(res => {
-								setContractDetailState(res.data)
+								setRequestData({ contractDetailState: res.data })
 							})
 							getContractInfoDetails(val).then(res => {
-								setContractTable(res.data.performanceClauseList ?? [])
+								setRequestData({ contractTable: res.data.performanceClauseList ?? [] })
 							})
-							setChangeFormRender(!changeFormRender)
 						},
 						sceneType: val => {
-							setChangeFormRender(!changeFormRender)
-							setSceneType(val)
-							form.resetFields()
+							form.resetFields(rowSelect?.map((i) => i.key))
 							formRef.current?.setValueByPath(
 								'correspondingBusinessDeptName',
-								chosenData.correspondingBusinessDeptName && [2, 5].includes(val)
-									? chosenData.correspondingBusinessDeptName
+								statusData?.chosenData?.correspondingBusinessDeptName && [2, 5].includes(val)
+									? statusData?.chosenData?.correspondingBusinessDeptName
 									: '--'
 							)
 							setRowSelect([])
-							setQuerySelect({ showQuery: false, rowList: [] })
+							setStatusData({ sceneType: val, querySelect: { showQuery: false, rowList: [] } })
 						},
 						takeDeliveryAddress: val => {
 							if (
@@ -1285,7 +1601,7 @@ export default () => {
 								getListCommodityPriceForPriceApplication(
 									['add', 'import'].includes(state?.type)
 										? state?.receiverOutletsId
-										: summary.receiverChannelOutletsId,
+										: requestData?.summary?.receiverChannelOutletsId,
 									rowSelect,
 									val[0]
 								)
@@ -1297,14 +1613,22 @@ export default () => {
 							})
 						}
 					}}
-					widgets={{ getTitleEdit, getTitleBar, SiteInput, chooseInput, blank, paymentTable, My_address }}
+					widgets={{
+						getTitleEdit,
+						getTitleBar,
+						SiteInput,
+						chooseInput,
+						blank,
+						paymentTable,
+						My_address
+					}}
 				/>
-				{[2, 5].includes(sceneType) && (
+				{[2, 5].includes(statusData?.sceneType) && (
 					<div style={{ display: 'flex', width: '100%' }} className={modules['conditionClass']}>
 						<div style={{ width: '150px' }}></div>
 						<Form form={paymentForm} style={{ width: 'calc(100% - 150px)' }}>
 							<Table
-								dataSource={rowCondition}
+								dataSource={condition.conditionDataSource}
 								pagination={false}
 								rowKey={'id'}
 								columns={[
@@ -1318,31 +1642,30 @@ export default () => {
 										dataIndex: 'id',
 										render: (text: string, record: any) => (
 											<a
-												// type="link"
 												style={{ color: 'red' }}
 												onClick={() => {
 													// 删除
-													const list: any = deepCopy(paymentForm.getFieldsValue())
-													const tabs: any = deepCopy(rowCondition)
-													const aa: any = deepCopy(condition.termSelect)
+													const list: Record<string, conditionDataSourceType> = paymentForm.getFieldsValue()
+													const tabs: conditionDataSourceType[] = deepCopy(condition.conditionDataSource.filter((i) => i.id !== record.id))
+													const aa: Record<string, string> = deepCopy(condition.termSelect)
+													const bb = condition.termOptions.map((i) => {
+														return {
+															...i,
+															disabled: aa[record.id] == i.value
+																? false
+																: i.disabled
+														}
+													})
 													delete aa[record.id]
-													setRowCondition(tabs.filter((i: any) => i.id !== record.id))
 													setCondition({
-														termOptions: condition.termOptions.map((i: any) => {
-															return {
-																...i,
-																disabled:
-																	list[record.id]?.termType == i.value
-																		? false
-																		: i.disabled
-															}
-														}),
-														termSelect: aa
+														conditionDataSource: tabs,
+														termSelect: aa,
+														termOptions: bb
 													})
 													delete list[record.id]
 													paymentForm.setFieldsValue(list)
 													setCachesData({
-														paymentTerms_c: Object.values(list)
+														paymentTerms_c: tabs
 													})
 												}}
 											>
@@ -1360,6 +1683,7 @@ export default () => {
 										render: (text: string, record: any, index: number) => (
 											<Form.Item
 												name={[record.id, 'termType']}
+												initialValue={record?.termType?.toString()}
 												rules={[
 													{
 														required: true,
@@ -1371,10 +1695,10 @@ export default () => {
 													style={{ width: '220px' }}
 													placeholder="请选择"
 													onChange={e => {
-														const list = condition.termSelect
+														const list: Record<string, string> = condition.termSelect
 														list[record.id] = e
 														setCondition({
-															termOptions: condition.termOptions.map((i: any) => {
+															termOptions: condition.termOptions.map((i) => {
 																return {
 																	...i,
 																	disabled: Object.values(list).includes(i.value)
@@ -1401,6 +1725,7 @@ export default () => {
 										render: (text: string, record: any, index: number) => (
 											<Form.Item
 												name={[record.id, 'ratio']}
+												initialValue={record.ratio}
 												rules={[
 													{
 														required: true,
@@ -1446,6 +1771,7 @@ export default () => {
 										render: (text: string, record: any, index: number) => (
 											<Form.Item
 												name={[record.id, 'settlementMethod']}
+												initialValue={record.settlementMethod}
 												rules={[
 													{
 														required: true,
@@ -1479,7 +1805,7 @@ export default () => {
 						</div>
 					</div>
 				)}
-				<Tabs style={{paddingBottom: '16px'}} defaultActiveKey="1" items={itemsTabs()}></Tabs>
+				<Tabs style={{ paddingBottom: '16px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
@@ -1487,294 +1813,28 @@ export default () => {
 					<Button
 						type="primary"
 						disabled={rowSelect.length == 0}
-						loading={orderCommodityModal.loading}
+						loading={modalStatus.orderCommodityModal.loading}
 						onClick={() => {
-							setOrderCommodityModal({ loading: true })
-							setTimeout(() => {
-								formRef.current
-									?.validateFields()
-									.then(async val => {
-										await paymentForm
-											.validateFields()
-											.then(async val_paymentForm => {
-												const param = {
-													priceCode: val.priceCode,
-													estimateDeliveryTime: new Date(val.estimateDeliveryTime).getTime(),
-													sceneType: val.sceneType, // 场景类型
-													projectId:
-														[2, 5].includes(val.sceneType) && Number(chosenData.value) > 0
-															? chosenData.value
-															: null, // 关联项目
-													projectName: [2, 5].includes(val.sceneType)
-														? chosenData.label
-														: null,
-													contractOption: val.contractOption, // 合同信息
-													contractId: val.contractId, // 关联合同
-													contractName:
-														contractOptionList.filter(
-															(i: any) => i.value == val.contractId
-														)[0]?.label ?? '',
-													correspondingBusinessDept: chosenData.correspondingBusinessDept, // 业务科室
-													contractFile: val.contractFile
-														? {
-															// 上传合同
-															id: val.contractFile[0].id,
-															name: val.contractFile[0].name,
-															ossUrl: val.contractFile[0].src,
-															type: isImage(val.contractFile[0].name) ? '1' : '2'
-														}
-														: null,
-													explainFile: val.explainFile
-														? {
-															// 说明文件
-															id: val.explainFile[0].id,
-															name: val.explainFile[0].name,
-															ossUrl: val.explainFile[0].src,
-															type: isImage(val.explainFile[0].name) ? '1' : '2'
-														}
-														: null,
-													attachmentFileList: val.file?.map((i: any) => {
-														return {
-															// 附件文件
-															id: i.id,
-															name: i.name,
-															ossUrl: i.src,
-															type: isImage(i.name) ? '1' : '2'
-														}
-													}),
-													applicationReason: val.applicationReason,
-													projectInfo:
-														[2, 5].includes(val.sceneType) && chosenData.value
-															? {
-																// 项目信息
-																customerName:
-																	val.customerName !== '--'
-																		? val.customerName
-																		: null,
-																isStrategicHeadquartersCustomer:
-																	val.isStrategicHeadquartersCustomer
-																		? true
-																		: false,
-																engineeringContractTotalCost:
-																	val.engineeringContractTotalCost,
-																bidTotalPrice: val.bidTotalPrice,
-																installationFee: val.installationFee,
-																paymentTermList: chosenData.value
-																	? Object.values(val_paymentForm)
-																	: null
-															}
-															: null, // 付款条件
-													shippingAddressDowntownCode: val.takeDeliveryAddress?.[3]
-														? val.takeDeliveryAddress?.[3]
-														: null
-												}
-												await form
-													.validateFields()
-													.then(async vals => {
-														let okk = false
-														const params = {
-															...param,
-															productLineValue: productType, // 产品线
-															priceList: rowSelect?.map((i: any) => {
-																i.pricesname &&
-																	i.applicationQuantity &&
-																	Number(i.pricesk) < Number(i.applicationQuantity)
-																	? (okk = true)
-																	: null
-																return {
-																	applicationQuantity: i.applicationQuantity,
-																	applicationUnitPrice: i.applicationUnitPrice,
-																	commodityId: i.commodityId ?? null,
-																	commoditySource: i.commoditySource ?? 1,
-																	orderId: i.orderId || i.orderInfoId || null,
-																	orderCode: i.orderCode || i.orderInfoCode || null,
-																	orderLineId:
-																		i.commoditySource == 2
-																			? i.orderInfoLineId || i.orderLineId || i.id
-																			: null,
-																	orderType: i.orderType ?? null,
-																	commodityPriceId: i.policyPriceId ?? null,
-																	commodityPriceName: i.policyPriceName ?? null,
-																	id: i.id ?? null,
-																	productionCodeId: i.productionCodeId,
-																	executorUnitPrice: outletsList?.[
-																		projectDetailState
-																			?.executiveSubjectChannelOutletsId
-																	]
-																		? i.executorUnitPrice
-																		: null,
-																	contractUnitPrice: i.contractUnitPrice,
-																	similarCode: i.similarCode,
-																	similarModel: i.similarModel
-																}
-															})
-														}
-														if (okk) {
-															message.error('可使用政策数量不足')
-														} else {
-															if (['add', 'import'].includes(state?.type)) {
-																await getCreate(params)
-																	.then(res => {
-																		message.success('新增价格申请单成功')
-																		setStateToMenu()
-																	})
-																	.catch(({ code, msg, data, popupType }) => {
-																		onClose()
-																		if (msg && popupType == 2) {
-																			setModalData({
-																				visible: true,
-																				operateType:
-																					ModalTypeEnum.OPERATE_FAIL_TABLE,
-																				failData: {
-																					title: '新增价格申请',
-																					type: '操作',
-																					msg: msg,
-																					warningMsg: '',
-																					table:
-																						code === 'G2664'
-																							? data?.map(
-																								(
-																									i: any,
-																									index: number
-																								) => {
-																									return {
-																										...i,
-																										id: index
-																									}
-																								}
-																							)
-																							: ''
-																				}
-																			})
-																			if (code === 'G2664') {
-																				getErrorData(data)
-																			} else {
-																				setOrderCommodityModal({
-																					loading: false
-																				})
-																			}
-																		}
-																	})
-																	.catch(() =>
-																		setOrderCommodityModal({ loading: false })
-																	)
-															}
-															if (state?.type === 'edit') {
-																const list = {
-																	...param,
-																	...params,
-																	id: state?.id,
-																	specialApproval: val.specialApproval ? true : false,
-																	specialApprovalFile: val.specialApproval
-																		? {
-																			name: val.fileVO[0]?.name ?? '',
-																			ossUrl: val.fileVO[0]?.src ?? '',
-																			type: isImage(val.fileVO[0]?.name ?? '')
-																				? 1
-																				: 2
-																		}
-																		: null
-																}
-																await getUpdate(list)
-																	.then(res => {
-																		message.success('编辑保存价格申请单成功')
-																		setStateToMenu()
-																	})
-																	.catch(({ code, msg, data, popupType }) => {
-																		onClose()
-																		if (msg && popupType == 2) {
-																			setModalData({
-																				visible: true,
-																				operateType:
-																					ModalTypeEnum.OPERATE_FAIL_TABLE,
-																				failData: {
-																					title: '编辑价格申请',
-																					type: '操作',
-																					msg: msg,
-																					warningMsg: '',
-																					table:
-																						code === 'G2664'
-																							? data?.map(
-																								(
-																									i: any,
-																									index: number
-																								) => {
-																									return {
-																										...i,
-																										id: index
-																									}
-																								}
-																							)
-																							: undefined
-																				}
-																			})
-																			if (code === 'G2664') {
-																				getErrorData(data)
-																			} else {
-																				setOrderCommodityModal({
-																					loading: false
-																				})
-																			}
-																		}
-																	})
-																	.catch(() =>
-																		setOrderCommodityModal({ loading: false })
-																	)
-															}
-														}
-													})
-													.catch(err => {
-														if (err?.errorFields?.[0].errors?.[0]?.length > 0) {
-															message.error(err?.errorFields?.[0].errors?.[0])
-														}
-													})
-													.finally(() => setOrderCommodityModal({ loading: false }))
-											})
-											.finally(() => setOrderCommodityModal({ loading: false }))
-									})
-									.catch(err => {
-										if (err?.errorFields?.[0].errors?.[0]?.length > 0) {
-											message.error(err?.errorFields?.[0].errors?.[0])
-										}
-									})
-									.finally(() => {
-										setOrderCommodityModal({ loading: false })
-									})
-							}, 300)
+							onClickSubmit()
 						}}
 					>
 						{['add', 'import'].includes(state?.type) ? '新增' : '保存'}
 					</Button>
 				</Space>
 			</div>
-			<OperateModal {...modalData} onClose={onClose} />
+			<OperateModal {...modalStatus.operateModal} onClose={operateModalClose} />
 			<SelectModal
-				selectModal={selectModal}
-				summary={summary}
-				onClose={modalClose}
+				selectModal={modalStatus.selectModal}
+				summary={requestData?.summary}
+				onClose={selectModalClose}
 				onAdd={modalAdd}
 				dict={dict}
-				supplier={supplier}
+				supplier={statusData?.supplier}
 				proiectId={[]}
 				customePageSize={customePageSize}
 				setCustomePageSize={setCustomePageSize}
 			/>
-			<OrderCommodity
-				dict={dict}
-				orderCommodityModal={orderCommodityModal}
-				setOrderCommodityModal={setOrderCommodityModal}
-				rowSelect={rowSelect}
-				productType={productType}
-				sceneType={sceneType}
-				setProductType={setProductType}
-				setRowSelect={setRowSelect}
-				setQuerySelect={setQuerySelect}
-				summary={summary}
-				supplier={supplier}
-				form={form}
-				customePageSize={customePageSize}
-				setCustomePageSize={setCustomePageSize}
-			/>
+			{getOrderCommodity}
 		</>
 	)
 }

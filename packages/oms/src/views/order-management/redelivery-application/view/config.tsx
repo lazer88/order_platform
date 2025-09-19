@@ -1,14 +1,14 @@
 import { Schema } from '@/components/form-render'
-import React, { createContext } from 'react'
+import React, { createContext } from '@shared/deps/react'
 import { RedevelopmentFailRecord, State } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { Tag } from 'antd'
+import { Tag } from '@shared/deps/antd'
 import style from './style.module.scss'
 
 interface SchemaHandlerProps {
-	status: VIEW_STATUS
+	action: ACTION_STATUS
 	taskName: string
 	suffix: React.FC<Record<string, any>>
 	uneditableFieldTags: string[]
@@ -17,7 +17,7 @@ interface SchemaHandlerProps {
 
 type SFC = (config: Partial<SchemaHandlerProps>) => Schema
 
-enum VIEW_STATUS {
+enum ACTION_STATUS {
 	VIEW = 1,
 	APPROVAL = 2,
 	UPLOAD_INVOICE_FILE = 3,
@@ -83,8 +83,8 @@ const failRecordColumns: ColumnsType<Partial<RedevelopmentFailRecord>> = [
 ]
 
 const schemaFactory: SFC = config => {
-	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE } = VIEW_STATUS
-	const { status = VIEW, taskName, suffix, visibleFieldTags, uneditableFieldTags } = config
+	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE } = ACTION_STATUS
+	const { action = VIEW, taskName, suffix, visibleFieldTags, uneditableFieldTags } = config
 	const BASE_READ_ONLY = taskName !== '基地人员审批'
 	return {
 		type: 'object',
@@ -269,7 +269,7 @@ const schemaFactory: SFC = config => {
 				placeholder: '请输入备注',
 				widget: 'textArea',
 				span: 24,
-				readOnly: uneditableFieldTags?.includes('finalProductStorageRemark') || status === VIEW,
+				readOnly: uneditableFieldTags?.includes('finalProductStorageRemark') || action === VIEW,
 				hidden: !visibleFieldTags?.includes('finalProductStorageRemark'),
 				props: {
 					maxLength: 500,
@@ -413,8 +413,8 @@ const schemaFactory: SFC = config => {
 				title: '电子发票',
 				widget: 'inlineUpload',
 				readOnlyWidget: 'fileView',
-				readOnly: status !== UPLOAD_INVOICE_FILE,
-				hidden: `{{ ${status === VIEW} ? !formData.paymentProof?.length : ${status !== UPLOAD_INVOICE_FILE} }}`,
+				readOnly: action !== UPLOAD_INVOICE_FILE,
+				hidden: `{{ ${action === VIEW} ? !formData.paymentProof?.length : ${action !== UPLOAD_INVOICE_FILE} }}`,
 				rules: [{ required: true, message: '请上传电子发票' }],
 				props: {
 					accept: '.jpeg,.jpg,.doc,.docx,.pdf,.jpg'
@@ -466,7 +466,7 @@ const schemaFactory: SFC = config => {
 				type: 'html',
 				readOnlyWidget: 'title',
 				span: 24,
-				hidden: status === APPROVAL,
+				hidden: action === APPROVAL,
 				props: {
 					name: '审批记录'
 				}
@@ -476,7 +476,7 @@ const schemaFactory: SFC = config => {
 				span: 24,
 				fieldCol: 24,
 				readOnlyWidget: 'progress',
-				hidden: status === APPROVAL
+				hidden: action === APPROVAL
 			}
 		}
 	}
@@ -490,7 +490,7 @@ const ORDER_WAREHOUSE_INFO = map?.order_warehouse_info?.map(({ label, value }) =
 }))
 
 export {
-	VIEW_STATUS,
+	ACTION_STATUS,
 	DELIVERY_METHOD,
 	dict,
 	map,

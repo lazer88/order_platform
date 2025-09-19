@@ -1,14 +1,23 @@
-import { Button, Dropdown, Form } from 'antd'
-import { FC, RefObject } from 'react'
+import { Button, Dropdown, Form } from '@shared/deps/antd'
+import { FC, RefObject } from '@shared/deps/react'
 import { CHOOSE_PRICE_TYPE_ENUM, choosePriceDropdown, dict } from '../config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
-import { ICommodityInfo, ICommodityTableItem, IPriceApply, IPriceListData, IPriceListModalState } from '../interface'
-import { getTableKey, uniqueByTwoProperties } from '../until'
+import {
+	ICommodityInfo,
+	ICommodityTableItem,
+	IInEffectRebateItem,
+	IInEffectRebatePageItem,
+	IPriceApply,
+	IPriceListData,
+	IPriceListModalState
+} from '../interface'
+import { getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
 import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
 import BatchUseResult from './batch-use-result'
 import PriceListModal from './price-list-modal'
 import PriceApplyModal, { IPriceApplyItem } from './price-apply-modal'
+import PriceRefundModal from './price-refund-modal'
 
 interface IProps {
 	baseForm: RefObject<FormInstance>
@@ -44,6 +53,16 @@ const ChoosePrice: FC<IProps> = ({
 		existIsCustomize: false,
 		orderType: 0
 	})
+	//  使用返利价格表
+	const [priceRefundState, setPriceRefundState] = useSetState<IPriceListModalState>({
+		open: false,
+		channelOutletsId: 0,
+		batchNum: 0,
+		commodityKeyList: [],
+		supplierOutletsId: 0,
+		existIsCustomize: false,
+		orderType: 0
+	})
 	//  使用价格申请单
 	const [priceApplyData, setPriceApplyData] = useSetState<IPriceApply>({
 		open: false,
@@ -68,6 +87,9 @@ const ChoosePrice: FC<IProps> = ({
 				useDesignatedPrice()
 				break
 			case '3':
+				useRefundPrice()
+				break
+			case '4':
 				usePriceApply()
 				break
 			default:
@@ -100,15 +122,18 @@ const ChoosePrice: FC<IProps> = ({
 						(j: { commodityId: number; productionCodeId: number }) =>
 							//  匹配商品
 							j.commodityId === i.commodityId &&
-							j.productionCodeId === i.productionCodeId &&
+							// j.productionCodeId === i.productionCodeId &&
+							isEqualSpecial(j.productionCodeId, i.productionCodeId) && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+							//  定制商品没有基
 							i.isCustomize !== 1 //  定制商品没有基准价
 					)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price
+						const priceTmp = data[commodityIdFind]?.priceTmp
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: data[commodityIdFind]?.priceTmp,
+							commodityPrice: priceTmp,
 							commodityPriceType: type,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
@@ -117,6 +142,7 @@ const ChoosePrice: FC<IProps> = ({
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
+                            priceRebateId: void 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 						}
 					} else {
@@ -150,6 +176,28 @@ const ChoosePrice: FC<IProps> = ({
 		})
 		const duplicateData = uniqueByTwoProperties(commodityKeyList, 'commodityId', 'productionCodeId') //  去重
 		setPriceListState({
+			open: true,
+			channelOutletsId: commodityInfo.channelOutletsId,
+			commodityKeyList: duplicateData,
+			batchNum: choosePriceBth,
+			supplierOutletsId: filterData[0]?.supplierOutletsId,
+			existIsCustomize: existIsCustomize,
+			orderType: filterData[0]?.supplierOutletsId
+		})
+	})
+
+	// 使用返利价
+	const useRefundPrice = useMemoizedFn(() => {
+		const value = form.getFieldValue('commodityDetails')
+		const filterData = value?.filter((i: ICommodityTableItem) => {
+			const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
+			return selectedRowKeys.includes(i?.[key] as React.Key)
+		})
+		const commodityKeyList = filterData?.map((i: ICommodityTableItem) => {
+			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
+		})
+		const duplicateData = uniqueByTwoProperties(commodityKeyList, 'commodityId', 'productionCodeId') //  去重
+		setPriceRefundState({
 			open: true,
 			channelOutletsId: commodityInfo.channelOutletsId,
 			commodityKeyList: duplicateData,
@@ -203,10 +251,10 @@ const ChoosePrice: FC<IProps> = ({
 				const { name, priceCommodityVOList, priceId } = data[0] ?? {}
 				//  根据商品id和生产用编码id匹配找到对应的商品价格
 				const price = priceCommodityVOList?.find(
-					j => j.commodityId === i.commodityId && j.productionCodeId === i.productionCodeId
+					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
 				)?.price
 				const priceTmp = priceCommodityVOList?.find(
-					j => j.commodityId === i.commodityId && j.productionCodeId === i.productionCodeId
+					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId)
 				)?.priceTmp
 				return {
 					...i,
@@ -220,6 +268,8 @@ const ChoosePrice: FC<IProps> = ({
 					priceApplicationId: void 0,
 					isEstimatedPrice: void 0,
 					noPriceAvailable: void 0,
+					priceRelationId: void 0,
+					priceRebateId: void 0,
 					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`
 				}
 			} else {
@@ -228,6 +278,57 @@ const ChoosePrice: FC<IProps> = ({
 		})
 		form.setFieldsValue({ commodityDetails: newData })
 		getPayableAmount()
+	}
+
+	// 确认选择返利价
+	const onConfirmRebatePrice = (data: IInEffectRebatePageItem[]) => {
+		if (data?.length > 0) {
+			const value = form.getFieldValue('commodityDetails')
+			const newTableData = value.map((i: ICommodityTableItem) => {
+				const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
+				if (selectedRowKeys.includes(i?.[key] as React.Key)) {
+					if (data?.length > 0) {
+						const priceCommodityVOList = data[0]?.priceCommodityVOList
+						const matchRebate = priceCommodityVOList?.find(
+							j =>
+								j.commodityId === i.commodityId &&
+								isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+						)
+						if (matchRebate) {
+							return {
+								...i,
+								availableQty: matchRebate?.availableRebateNum,
+								commodityPrice: matchRebate?.price,
+								commodityPriceType: 4,
+                                priceRebateId: data[0]?.id,
+								commodityQty: matchRebate?.availableRebateNum
+									? Number(i.commodityQty) > matchRebate?.availableRebateNum
+										? matchRebate?.availableRebateNum
+										: i.commodityQty
+									: i.commodityQty,
+								priceApplicationPriceListId: void 0,
+								specifiedPriceId: data[0]?.id,
+								specifiedPriceName: data[0]?.name,
+								priceApplicationId: void 0,
+								isEstimatedPrice: void 0,
+								noPriceAvailable: void 0,
+								priceRelationId: matchRebate?.relationId,
+								isShowPrice: data[0]?.priceCommodityVOList?.[0]?.price === '' ? true : false, // 空字符串时表示无价格权限
+								customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`
+							}
+						} else {
+							return i
+						}
+					} else {
+						return i
+					}
+				} else {
+					return i
+				}
+			})
+			form.setFieldsValue({ commodityDetails: newTableData })
+			getPayableAmount()
+		}
 	}
 
 	//  批量关联价格申请单
@@ -244,18 +345,18 @@ const ChoosePrice: FC<IProps> = ({
 							1: matchData[0]?.approvedUnitPrice,
 							2: matchData[0]?.estimatedUnitPrice
 						}
-						const priceTemTypeObj: Record<number, string> = {
+						const priceTmpTypeObj: Record<number, string> = {
 							1: matchData[0]?.approvedUnitPriceTmp,
 							2: matchData[0]?.estimatedUnitPriceTmp
 						}
 						const price = priceTypeObj[matchData[0]?.priceApplicationNature]
-						const priceTem = priceTemTypeObj[matchData[0]?.priceApplicationNature]
+						const priceTmp = priceTmpTypeObj[matchData[0]?.priceApplicationNature]
 						return {
 							...i,
 							priceApplicationPriceListId: matchData[0]?.priceListId,
 							priceApplicationId: matchData[0]?.id,
 							// isPriceApplication: false,
-							commodityPrice: priceTem,
+							commodityPrice: priceTmp,
 							noPriceAvailable: false,
 							availableQty: matchData[0]?.availableQuantity,
 							priceType: `${dict.finance_price_application_scene_type?.[matchData[0]?.sceneType]}申请单(${
@@ -269,6 +370,8 @@ const ChoosePrice: FC<IProps> = ({
 									: i.commodityQty,
 							isEstimatedPrice: matchData[0]?.priceApplicationNature === 2, //  预估价展示预估标签
 							isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
+							priceRelationId: void 0,
+							priceRebateId: void 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${matchData[0]?.priceListId}`
 						}
 					} else {
@@ -282,7 +385,6 @@ const ChoosePrice: FC<IProps> = ({
 			getPayableAmount()
 		}
 	})
-
 	return (
 		<>
 			<Dropdown
@@ -306,6 +408,11 @@ const ChoosePrice: FC<IProps> = ({
 				dict={dict}
 				onBatchConfirm={confirmPriceApplyBatch}
 				selectedIds={[priceApplyData.priceApplicationPriceListId]}
+			/>
+			<PriceRefundModal
+				{...priceRefundState}
+				onClose={() => setPriceRefundState({ open: false })}
+				onConfirm={onConfirmRebatePrice}
 			/>
 		</>
 	)

@@ -6,13 +6,13 @@ import {
 } from '@/api/order'
 import { productColumns, TDeliveryType, TInfoVO, TOrderState, TProduct, TState, TSubmitData } from './interface'
 import { FormInstance } from '@/components/form-render'
-import dayjs from 'dayjs'
-import { RangePickerProps } from 'antd/lib/date-picker'
+import dayjs from '@shared/deps/dayjs'
+import { RangePickerProps } from '@shared/deps/antd'
 import { getCustomList } from '@/api/shopping-cart'
 import { getOpptyAddressList } from '@/api/order/detail'
 import { TFile } from './components/new-inline-upload'
-import { useMemoizedFn } from 'ahooks'
-import { SetState } from 'ahooks/lib/useSetState'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { SetState } from '@shared/deps/ahooks'
 import { ModalState } from '../components/my-modal'
 import { failureColumns } from './newConfig'
 import reactBus from '@/utils/react-bus'
@@ -53,17 +53,19 @@ export const handleOrderData = async (
 	let commodityIds: number[] = []
 	tabData?.map(v => {
 		// v.linkInfo.payRatio = '0.5'
-		// v.linkInfo.isNeedPayForOrder = true
-		// v.linkInfo.isDeliveryOnOrder = true
+		// v.linkInfo.isNeedPayForOrder = true //调试使用
+		// v.linkInfo.isDeliveryOnOrder = true //调试使用
 		v.commodityList?.map((item, index) => {
 			// item.commodityPrice = 450.33
+			item.commodityPrice = item.actualPaymentPrice
 			item?.commodityId && commodityIds.push(item?.commodityId)
 			item.originalPrice = item.commodityPrice // 记录原始价格
 			item.index = index
 			item.canPay = v.linkInfo?.isNeedPayForOrder
 			item.isDeliveryOnOrder = v.linkInfo?.isDeliveryOnOrder
 			item.externalResidualPressureMin = item.externalResidualPressureMin ? item.externalResidualPressureMin : 0
-			item.orderQty = item.canOrderNum // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
+			item.orderQty = item.canOrderNum  // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
+			item.availableQuantity = item?.priceRelationId ? item.availableRebateNum : void 0 // availableRebateNum返利价可用数量
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
@@ -165,7 +167,7 @@ export const handleEditOrderData = async (resData: any, { state }: TState, dict:
 		isConsultOrder,
 		orderType,
 		orderInfoLineList,
-		equipmentDeliveryAddress
+		equipmentDeliveryAddress,
 	} = resData
 	let commodityIds: number[] = []
 
@@ -711,6 +713,7 @@ export const failureModal = ({
 			loading: false,
 			width: 720,
 			closeButtonProps: { show: false },
+			okButtonProps: { value: '确定' },
 			onOk: () => {
 				setModal_obj({ open: false })
 				//TODO 对商品列表中的错误商品添加错误信息
@@ -788,6 +791,7 @@ export const failureModal = ({
 			loading: false,
 			title: '操作失败',
 			closeButtonProps: { show: false },
+			okButtonProps: { show: true, value: '确认' },
 			onOk: () => {
 				setModal_obj({ open: false })
 				// let data: productColumns[] = deepCopy(tableData)

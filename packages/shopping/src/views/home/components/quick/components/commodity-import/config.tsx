@@ -1,8 +1,8 @@
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { FailCommodity } from './interface'
 import { DictHandler } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { Popover } from 'antd'
+import { Popover } from '@shared/deps/antd'
 
 const keys = `commodity_price_type,commodity_sale_type,commodity_attribute,global_business_classification`
 

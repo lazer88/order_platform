@@ -3,7 +3,7 @@ import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { getDictInfo } from '@/utils'
 import { AxiosResponse } from 'axios'
-import { RefObject } from 'react'
+import { RefObject } from '@shared/deps/react'
 import { dict } from '../config'
 import { IResponseData } from '@/interface/api'
 

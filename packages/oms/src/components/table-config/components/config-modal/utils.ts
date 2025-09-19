@@ -1,9 +1,9 @@
 import { FormData } from './interface'
 import { getTextHash } from '@/utils'
-import { ColumnGroupType, ColumnsType, ColumnType } from 'antd/es/table'
-import React from 'react'
+import { ColumnType } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 import { TableConfigColumns } from '../../interface'
-import { AnyObject } from 'antd/es/_util/type'
+import type { AnyObject } from '@shared/deps/antd'
 import { SummaryColumnType } from '../summary/interface'
 
 const getTextContent = (node?: React.ReactNode): string => {

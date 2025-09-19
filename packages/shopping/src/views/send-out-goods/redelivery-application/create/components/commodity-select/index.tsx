@@ -1,22 +1,20 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { FCP, Locations, State } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Popconfirm, Space, Typography } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { space } from '@/const'
 import { getColumnsHandler } from './utils'
 import { Columns } from './modal/interface'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
+import { COMPONENT_ACTION } from '../../config'
 import Modal from './modal'
 import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import EditableCell from './editable-cell'
-import { COMPONENT_STATUS } from '../../config'
 import Table from '@/components/table-config'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	console.log(props);
-
 	const { id = '', dependent = {} } = props
 	const { state: History } = useLocation() as Locations
 	const [state, setState] = useSetState<Partial<State>>({})
@@ -54,15 +52,21 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.id, props.value, props.dependent])
 
 	const onUpdate = (data?: Partial<Columns>[]) => {
-		const list = data?.map(item => {
-			const { id = '', deliveryPlanItemStatus, initCanApplyQty } = item
-			const { currentApplyQty } = props.value?.find(cur => cur.id === id) ?? {}
-			return {
-				...item,
-				currentApplyQty: [81, 83].includes(deliveryPlanItemStatus ?? 0) ? initCanApplyQty : currentApplyQty
+		// 原数据更新
+		const records = props.value?.map(item => {
+			if (data?.some(cur => cur.id === item.id)) {
+				const { deliveryPlanItemStatus, initCanApplyQty } = data?.find(cur => cur.id === item.id) ?? {}
+				return {
+					...item,
+					deliveryPlanItemStatus,
+					initCanApplyQty
+				}
 			}
+			return item
 		})
-		props.onChange?.(list)
+		// 新增过滤已经存在的数据
+		const list = data?.filter(item => !records?.some(cur => cur.id === item.id))
+		props.onChange?.([...(records ?? []), ...(list ?? [])])
 		setState({ open: false })
 	}
 
@@ -77,8 +81,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}
 
 	const init = () => {
-		const { status = COMPONENT_STATUS.CREATE, commoditySelectOpen } = History ?? {}
-		if (status === COMPONENT_STATUS.CREATE && !commoditySelectOpen) {
+		const { action = COMPONENT_ACTION.CREATE, commoditySelectOpen } = History ?? {}
+		if (action === COMPONENT_ACTION.CREATE && !commoditySelectOpen) {
 			setState({ open: true })
 			ReactBus.$emit('update-sub-menu', { ...History, commoditySelectOpen: true })
 		}

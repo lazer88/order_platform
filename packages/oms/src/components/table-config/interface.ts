@@ -1,23 +1,27 @@
-import { TableProps } from 'antd'
-import { ColumnType } from 'antd/lib/table'
-import { ColumnsType } from 'antd/es/table'
-import React from 'react'
-import { AnyObject } from 'antd/es/_util/type'
+import React from '@shared/deps/react'
+import type { AnyObject, ColumnGroupType, TableProps, ColumnType as AntdColumnType } from '@shared/deps/antd'
 import { EXPAND_COLUMN, Reference, Summary } from 'rc-table'
 import { SELECTION_ALL, SELECTION_COLUMN, SELECTION_INVERT, SELECTION_NONE } from 'antd/es/table/hooks/useSelection'
 import { SummaryProps } from './components/summary/interface'
 import Column from 'antd/es/table/Column'
 import ColumnGroup from 'antd/es/table/ColumnGroup'
 
-interface TableConfigProps<RecordType = AnyObject> extends Omit<TableProps<RecordType>, 'summary'> {
+interface TableConfigProps<RecordType = AnyObject> extends Omit<TableProps<RecordType>, 'summary' | 'columns'> {
 	tableId: string
 	showResizableTitle: boolean
+	columns: ColumnsType<RecordType>
 	summary: SummaryProps<RecordType>
 }
 
+interface ColumnType<RecordType = AnyObject> extends AntdColumnType<RecordType> {
+	required?: boolean
+}
+
+type ColumnsType<RecordType = AnyObject> = (ColumnGroupType<RecordType> | ColumnType<RecordType>)[]
+
 interface TableContextProps {
 	onTitleResize: (paths: string[], width: number) => void
-	onTitleResizeEnd: (differ: number) => void
+	onTitleResizeStop: (differ: number) => void
 }
 
 interface State {
@@ -37,6 +41,7 @@ interface TableConfigColumns<RecordType = AnyObject> {
 	originalWidth: number
 	align: ColumnType<RecordType>['align']
 	fixed: ColumnType<RecordType>['fixed']
+	required: boolean
 	sort: number
 	items: Partial<TableConfigColumns>[]
 }
@@ -57,4 +62,13 @@ type ForwardTable = RefTable & {
 	Summary: typeof Summary
 }
 
-export type { TableConfigProps, State, TableConfigColumns, SummaryProps, TableContextProps, RefTable, ForwardTable }
+export type {
+	TableConfigProps,
+	State,
+	TableConfigColumns,
+	SummaryProps,
+	TableContextProps,
+	RefTable,
+	ForwardTable,
+	ColumnsType
+}

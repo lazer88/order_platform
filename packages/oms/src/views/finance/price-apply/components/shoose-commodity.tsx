@@ -1,8 +1,7 @@
-import { Button, Dropdown, Form, Space, Table, message } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
-	formHead,
 	lodashToFixed,
 	getTabColumns,
 	getTabSummary,
@@ -11,21 +10,26 @@ import {
 	menuBtnFillType,
 	getAdjustRowPrice,
 	visibleFieldTags,
-	exportFlie
 } from './const'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { exportFlie, getSubmitFilter, priceListFormHead } from '@shared/src/views/price-apply/config'
+import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'
-import _, { isNumber } from 'lodash'
+import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'
 import { Item, ModalData, TabColumnsType, excelRoundType, props } from './interface'
 import { getPriceListDisable, getPriceListEnable } from '@/api/finance/price-apply'
-import CheckDrawer from '@/views/consult/consult-order/futures/approval'
+// import CheckDrawer from '@/views/consult/consult-order/futures/approval'
+import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import { getBtnJurisdiction } from '@/utils'
 import ResultModal, { IProps } from '@/components/result-modal'
 import TableConfig from '@/components/table-config'
 import UploadApproval from './upload-approval'
+import ColumnRender from './column-render'
+import { FilterProps } from '@shared/src/views/price-apply/interface'
+import UsedQtys from '@shared/src/views/price-apply/used-qtys'
+import Style from '../style.module.scss'
 
 export default (props: props) => {
 	const {
@@ -65,6 +69,7 @@ export default (props: props) => {
 		visible: false,
 		operateType: '',
 		commodityId: 0,
+		loading: false,
 		failData: {
 			title: '编辑保存失败',
 			msg: '此价格申请单已不存在',
@@ -72,6 +77,75 @@ export default (props: props) => {
 			table: undefined
 		}
 	})
+
+	const [formValuesChangeAll, setFormValuesChangeAll] = useState<Record<string, Item>>({})
+
+	const getSummaryVal = async () => {
+		const list = rowSelect?.map((i) => {
+			if (formValuesChangeAll[i.key]) {
+				if (formValuesChangeAll[i.key].purchasePrice) {
+					return {
+						...i,
+						...formValuesChangeAll[i.key],
+						estimatePurchasePrice: formValuesChangeAll[i.key].purchasePrice,
+						formalPurchasePrice: formValuesChangeAll[i.key].purchasePrice
+					}
+				} else {
+					return {
+						...i,
+						...formValuesChangeAll[i.key],
+					}
+				}
+			} else {
+				return i
+			}
+		})
+		setFormValuesChangeAll({})
+		setRowSelect(list)
+	}
+	const { runAsync } = useRequest(getSummaryVal, {
+		debounceWait: 500,
+		manual: true
+	})
+
+	const columnsMerge = useCallback(() => {
+		const param = {
+			state,
+			dict,
+			detail,
+			todoTask,
+			rowSelect,
+			toNavigate,
+			changeStatus,
+			changeValues,
+			inputOnBlur,
+		}
+		const columns = getTabColumns(param)?.map((item: any) => {
+			const { editTable, dataIndex, ...restProps } = item
+			if (editTable) {
+				return {
+					...restProps,
+					editTable,
+					dataIndex,
+					onCell: (record: Partial<any>, index: number) => {
+						return {
+							index,
+							dataIndex,
+							editTable,
+							record,
+							state,
+							dict,
+							detail,
+							todoTask,
+						}
+					}
+				}
+			}
+			return item
+		})
+
+		return columns ?? []
+	}, [detail, todoTask, dict, status])
 
 	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
 	const grossMarginTitle: Record<string, { [key: string]: string }> = {
@@ -85,7 +159,7 @@ export default (props: props) => {
 		selectedRowKeys: selectedRowKey,
 		onChange: (selectedRowKeys: React.Key[], selectedRows: Item[]) => {
 			setSelectedRowKey(selectedRowKeys)
-			onSelect && onSelect(selectedRowKeys)
+			onSelect?.(selectedRowKeys)
 		}
 	}
 	// 审批-弹窗-调整
@@ -102,6 +176,7 @@ export default (props: props) => {
 	})
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
+		setModalData({ loading: true })
 		const rowList: Item[] = []
 		const formRowList: Record<string, Item> = {}
 		const errorList: Item[] = []
@@ -143,7 +218,7 @@ export default (props: props) => {
 				failList: errorList
 			})
 		}
-		setModalData({ visible: false, operateType: '' })
+		setModalData({ visible: false, operateType: '', loading: false })
 	})
 
 	const changeValues = useMemoizedFn((name: string, values: string, records: any, other: Record<string, string>) => {
@@ -205,7 +280,7 @@ export default (props: props) => {
 			getPriceListEnable(record.id)
 				.then(() => {
 					message.success('启用商品成功')
-					updatePriceList && updatePriceList()
+					updatePriceList?.()
 				})
 				.catch(err => {
 					if (err.response?.data?.popupType == 2 || err.popupType == 2) {
@@ -223,7 +298,7 @@ export default (props: props) => {
 			getPriceListDisable(record.id)
 				.then(() => {
 					message.success('禁用商品成功')
-					updatePriceList && updatePriceList()
+					updatePriceList?.()
 				})
 				.catch(err => {
 					if (err.response?.data?.popupType == 2 || err.popupType == 2) {
@@ -284,22 +359,15 @@ export default (props: props) => {
 	})
 
 	// 查询
-	const submit = useMemoizedFn((e: { [key: string]: string }) => {
-		let list: Item[] = []
-
-		if (!e.code && !e.model) {
-			setQuerySelect({ showQuery: false, rowList: [] })
-		} else {
-			list = rowSelect?.filter(
-				i =>
-					(e.model ? i.commodityModel.includes(e.model) : true) &&
-					(e.code ? i.commodityCode.includes(e.code) : true)
-			)
-			setQuerySelect({ showQuery: true, rowList: list })
-		}
+	const submit = useMemoizedFn((e: FilterProps['params']) => {
+		setSelectedRowKey([])
+		getSubmitFilter({ item: rowSelect, params: e, nature: detail?.nature }).then((res) => {
+			setQuerySelect({ ...res, params: e })
+		})
 	})
 
 	const resetParams = useMemoizedFn(() => {
+		setSelectedRowKey([])
 		headFormRef.current?.current.resetFields()
 		setQuerySelect({ showQuery: false, rowList: [] })
 	})
@@ -379,17 +447,21 @@ export default (props: props) => {
 	}
 	return (
 		<>
-			<HeadForm
-				schema={formHead()}
-				submit={(e: { [key: string]: string }) => {
-					submit(e)
-				}}
-				reset={() => resetParams()}
-				ref={headFormRef}
-				hasDivider={false}
-				colon={false}
-			></HeadForm>
-			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? (
+			<div className={Style['headForm-schema']}>
+				<HeadForm
+					key={detail?.status || 0}
+					schema={priceListFormHead([70, 33, 68, 39].includes(detail.status ?? 0) && ['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type) ? 2 : 0)}
+					submit={(e: { [key: string]: string }) => {
+						submit(e)
+					}}
+					reset={() => resetParams()}
+					ref={headFormRef}
+					hasDivider={false}
+					colon={false}
+					widgets={{ UsedQtys }}
+				></HeadForm>
+			</div>
+			{['ASapprove', 'approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type) && rowSelect?.length > 0 ? (
 				<div className="price_dropdown_menu" style={{ display: 'flex', justifyContent: 'space-between' }}>
 					<Space size={16} style={{ marginBottom: '16px' }}>
 						{['approve'].includes(state?.type) &&
@@ -507,19 +579,19 @@ export default (props: props) => {
 					</div>
 				</div>
 			) : null}
-			<Form form={form}>
+			<Form
+				form={form}
+				onValuesChange={(changedValues, allValues) => {
+					setFormValuesChangeAll({
+						...formValuesChangeAll,
+						...allValues
+					})
+					runAsync()
+				}}
+			>
 				<TableConfig
-					columns={getTabColumns({
-						state,
-						changeValues,
-						changeStatus,
-						toNavigate,
-						inputOnBlur,
-						dict,
-						detail,
-						todoTask,
-						rowSelect
-					})}
+					columns={columnsMerge()}
+					virtual={rowSelect.length > 20}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
 					rowKey="key"
 					rowSelection={
@@ -544,7 +616,12 @@ export default (props: props) => {
 					loading={loading}
 					scroll={getTableScroll()}
 					className="approve_price_calss"
-					tableId={`${state?.type ?? ''}-${HistoryId ?? ''}-${todoTask?.taskKey ?? ''}`}
+					tableId={`${state?.type ?? ''}-${detail?.sceneType ?? ''}`}
+					components={{
+						body: {
+							cell: ColumnRender
+						}
+					}}
 					summary={(currentData, columns) => {
 						const keyList: {
 							align?: 'right' | undefined

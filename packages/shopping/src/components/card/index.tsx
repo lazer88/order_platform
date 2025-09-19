@@ -1,5 +1,5 @@
-import { Button, Select, Tabs, message } from 'antd'
-import { useMemo, useState } from 'react'
+import { Button, Select, Tabs, message } from '@shared/deps/antd'
+import { useMemo, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import OverLine from '../overLine'
 import NumberControl from '../number-control'
@@ -14,15 +14,16 @@ import { useBoolean } from '@/hooks'
 import NoSrc from '@/assets/images/no-src.svg'
 import { customCheck } from '@/api/detail'
 import PurchaseBtn, { changeToSaleType } from '@/views/home/components/purchase-btn'
-import { isNull } from 'lodash'
-import cls from 'classnames'
+import { isNull } from '@shared/deps/lodash'
+import { cx } from '@shared/deps'
 import { BUSINESS_CLASSIFICATION, IGoodsSpecificationListItem } from '@/interface/purchase-list'
 import SpecSelect from '@/views/home/components/spec-select'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { PRODUCTION_CODE_STATUS } from '@/views/home/components/search-list/config'
 import { LinkPrecise } from '@/router'
 export interface DataType {
-	price: string
+    price: string
+    priceId?: number 
 	deliveryPeriod: number
 	unit: string
 	commodityId: number
@@ -39,7 +40,9 @@ export interface DataType {
 	commodityName: string
 	isAddedGroup: boolean
 	stockDisplay: string
-	applicationDimension: number
+    applicationDimension: number
+    productLineValue?: string
+    priceRelationId: number
 	specificationList: IGoodsSpecificationListItem[]
     businessClassification: BUSINESS_CLASSIFICATION
 }
@@ -82,16 +85,17 @@ const iconCustom = () => (
 	</svg>
 )
 
-export default ({ item }: { item: DataType }) => {
+export default ({ item, type = 1}: { item: DataType, type: number }) => {
 	const [state, setState] = useState<any>({ num: 1 })
 	const dispatch = useDispatch()
 	const [showModal, modal] = useBoolean()
-	const addCart = useMemoizedFn(() => {
+    const addCart = useMemoizedFn(() => {
 		const data = {
-			commodityId: item.commodityId,
-			num: state.num,
+            commodityId: item.commodityId,
+            commodityPriceId:type == 4? item.priceId || specData?.priceId: undefined,
+            num: state.num,
 			commodityCustomType: '1',
-			commodityPriceType: 1,
+			commodityPriceType: type, // 返利专区4 浏览采购1
             productionCodeId: specData?.productionCodeId
 		}
 		addCartBesidesCart(data).then((res: any) => {
@@ -108,7 +112,8 @@ export default ({ item }: { item: DataType }) => {
 	const [specData, setSpecData] = useState<{
 		price?: string
 		isAddedGroup?: boolean
-		productionCodeId?: number
+        productionCodeId?: number
+        priceId?: number
 	}>()
 
 	const hasDimension = useMemo(() => {
@@ -188,7 +193,7 @@ export default ({ item }: { item: DataType }) => {
 				</div>
 			</div>
 			<div className="flex-between">
-				<div className={cls('flex-between flex-v-center', modules['card-num'])}>
+				<div className={cx('flex-between flex-v-center', modules['card-num'])}>
 					数量：
 					<NumberControl
 						value={1}
@@ -207,7 +212,9 @@ export default ({ item }: { item: DataType }) => {
 						disabled={item.isMonthPlanModel}
 						type="icon"
 						data={{
-							commodityId: item.commodityId,
+                            commodityId: item.commodityId,
+                            priceId: type == 4?item.priceId || specData?.priceId: undefined,
+                            priceType: type,
 							saleType: changeToSaleType(item.businessClassification, item.attribute),
 							model: item.commodityModel,
 							code: item.commodityCode,

@@ -1,12 +1,12 @@
-import { Button, Spin, Tabs } from 'antd'
-import { useEffect, useState, useRef, ElementRef, useMemo, useLayoutEffect } from 'react'
+import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { useEffect, useState, useRef, ElementRef, useMemo, useLayoutEffect } from '@shared/deps/react'
 import { getDictDetails, showStringByLength, toPrice } from '@/utils/common'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'
 import modules from '@/components/layouts/style.module.scss'
-import { useMap, useMemoizedFn, useRequest } from 'ahooks'
+import { useMap, useMemoizedFn, useRequest } from '@shared/deps/ahooks'
 import ShoppingCartEmpty from '@/assets/images/shopping-cart-empty.png'
 import { IconSettle } from '../shopping-cart/components/list-table'
 import Icon from '@ant-design/icons'
@@ -15,13 +15,14 @@ import PurchaseListTable from './components/list-table'
 import Styles from './index.module.scss'
 import {
 	getPurchaseGoodsList,
+	getPurchaseRefundPricesList,
 	getPurchaseSpecifiedPricesList,
 	getPurchaseSpecifiedPricesListV2,
 	purchaseSettleCheck
 } from '@/api/purchase-list'
 import { PurchaseOutlined } from '@/assets/images/icons'
 import { ICommodityCheckListItem } from '@/interface/purchase-list'
-import { isNull } from 'lodash'
+import { isNull } from '@shared/deps/lodash'
 import { PURCHASE_SPLIT } from './config'
 import ScrollBar from '@/components/scroll-bar'
 
@@ -76,7 +77,6 @@ export default () => {
 						}
 					})
 				})
-				console.log('flat', productIDArr.flat())
 				setGoodsIDList(productIDArr.flat())
 				resolve(
 					res.data.groupList.map(o => {
@@ -134,29 +134,53 @@ export default () => {
 		refreshDeps: [activeKey]
 	})
 
-	const _getSpecifiedPrices = async () => {
+	const apiGetSpecifiedPrice = useMemoizedFn(async () => {
+		const res: {
+			data: {
+				commodityId: number
+				productionCodeId: number
+				specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
+			}[]
+		} = await getPurchaseSpecifiedPricesListV2(goodsIDList)
+		const { data } = res
+
+		const commodityIdArr = data.map(item => {
+			return {
+				commodityId: item.commodityId,
+				productionCodeId: item.productionCodeId
+			}
+		})
+		return commodityIdArr
+	})
+
+	const apiGetRebatePrice = useMemoizedFn(async () => {
+		const res: {
+			data: {
+				commodityId: number
+				productionCodeId: number
+				specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
+			}[]
+		} = await getPurchaseRefundPricesList(goodsIDList)
+		const { data } = res
+		const commodityIdArr = data.map(item => {
+			return {
+				commodityId: item.commodityId,
+				productionCodeId: item.productionCodeId
+			}
+		})
+		return commodityIdArr
+	})
+
+	const _getSpecifiedPrices = useMemoizedFn(async () => {
 		try {
-			const res: {
-				data: {
-					commodityId: number
-					productionCodeId: number
-					specifiedPriceList: { commodityId: number; id: number; name: string; price: string; type: number }[]
-				}[]
-			} = await getPurchaseSpecifiedPricesListV2(goodsIDList)
-			const { data } = res
-
-			const commodityIdArr = data.map(item => {
-				return {
-					commodityId: item.commodityId,
-					productionCodeId: item.productionCodeId
-				}
-			})
-
-			setSpecifiedPricesList(commodityIdArr)
+			const specifiedPriceList = (await apiGetSpecifiedPrice()) ?? []
+			const refundPriceList = (await apiGetRebatePrice()) ?? []
+			setSpecifiedPricesList([...specifiedPriceList, ...refundPriceList])
 		} catch (e) {
 			console.log('e', e)
 		}
-	}
+	})
+
 	useEffect(() => {
 		_getSpecifiedPrices()
 	}, [goodsIDList])
@@ -315,7 +339,10 @@ export default () => {
 		const calcTotalPrice = selectList.map((o: any) => o.total).reduce((prev: number, cur: number) => prev + cur, 0)
 		const conditionOne = selectList.findIndex(
 			// 无基准价或定制商品
-			(i: any) => i.price === '暂无价格' || isNull(i.price) || (!i.hasStandardPrice && !i.hasSpecifiedPrice)
+			(i: any) =>
+				i.price === '暂无价格' ||
+				isNull(i.price) ||
+				(!i.hasStandardPrice && !i.hasSpecifiedPrice && !i.hasRebatePrice)
 		)
 		const conditionTwo = selectList.findIndex((i: any) => {
 			return i.price === '--.--' || !i.isPriceVisible
@@ -370,7 +397,9 @@ export default () => {
 	const submitConfirm = (list: any[]) => {
 		const data: any = ([] = list.map((o: any) => ({
 			actualPaymentPrice:
-				o.price == '暂无价格' || (!o.hasStandardPrice && !o.hasSpecifiedPrice) || o.commodityCustomType === 2
+				o.price == '暂无价格' ||
+				(!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) ||
+				o.commodityCustomType === 2
 					? null
 					: o.price,
 			commodityAttribute: o.attribute,
@@ -381,7 +410,7 @@ export default () => {
 			commodityPrice:
 				o.price == '暂无价格' ||
 				o.isCustomizable ||
-				(!o.hasStandardPrice && !o.hasSpecifiedPrice) ||
+				(!o.hasStandardPrice && !o.hasSpecifiedPrice && !o.hasRebatePrice) ||
 				o.commodityCustomType === 2
 					? null
 					: o.price,
@@ -394,6 +423,7 @@ export default () => {
 			productionCodeId: o.productionCodeId,
 			productionCode: o.productionCode,
 			displayName: o.displayName,
+			priceRelationId: o.priceRelationId, //返利价明细id
 			commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null
 		})))
 		const orderType = Number(activeKey) === 3 ? 4 : Number(activeKey) // activeKey 3 是二类订单

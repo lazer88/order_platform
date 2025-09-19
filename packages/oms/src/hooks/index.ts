@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback } from '@shared/deps/react'
 import { useLocation as useLocations, Location } from 'react-router-dom'
 import useCountDown from './use-count-down'
 import useHistoryState from './use-history-state'
@@ -70,7 +70,7 @@ export function useBoolean(initialState: InitialState = false) {
 
 // 定时器
 export function useInterval(callback: any, timeout = 1000) {
-	const latestCallback = useRef(() => {})
+	const latestCallback = useRef(() => { })
 
 	useEffect(() => {
 		latestCallback.current = callback

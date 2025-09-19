@@ -1,17 +1,17 @@
 import { Schema } from '@/components/form-render'
 import { IFormConfigItem, IListConfigItem, IListConfigListItem } from './interface'
-import { Popconfirm, Space, TableColumnProps, Typography } from 'antd'
+import { Popconfirm, Space, TableColumnProps, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultFobListItem } from '@/interface/consult-order'
-import dayjs from 'dayjs'
-import { DefaultOptionType } from 'antd/lib/select'
+import dayjs from '@shared/deps/dayjs'
+import { DefaultOptionType } from '@shared/deps/antd'
 import { optionsToMap } from './util'
 import FileShow from '@/components/file-show'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from '../create/config'
 import { downloadFileFromUrl, getBtnJurisdiction } from '@/utils/common'
 import { IListResponseData, IResponseData } from '@/interface/api'
 import { getConsultOrderFobList, getConsultOrderSecondList } from '@/api/consult/order-fob'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 export const CONSULT_PERMISSION_PREFIX = '/consult/consult-order/delivery'
 
@@ -21,6 +21,12 @@ export enum CONSULT_LIST_TYPE {
 	CONSULT_ORDER = 1,
 	CONSULT_SECOND_ORDER = 2
 }
+
+export const FILE_UPLOAD_TYPES = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const FILE_UPLOAD_JOIN_DOT = FILE_UPLOAD_TYPES.join(',')
+
+export const FILE_UPLOAD_JOIN_BLOCK = FILE_UPLOAD_TYPES.join(' ')
 
 export const CONSULT_ORDER_PERMISSION = (CONSULT_PERMISSION_PREFIX: string) => {
 	return {
@@ -58,16 +64,15 @@ export enum CREATE_CONSULT_STATUS {
 }
 
 export const CONSULT_PROCESS_KEY = {
-    [CONSULT_LIST_TYPE.CONSULT_ORDER]: ["consult_order_delivery","consult_order_delivery_inner"],
-    [CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER]: ['consult_order_erlei_submit', 'consult_order_erlei_inner_submit'] 
+	[CONSULT_LIST_TYPE.CONSULT_ORDER]: ['consult_order_delivery', 'consult_order_delivery_inner'],
+	[CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER]: ['consult_order_erlei_submit', 'consult_order_erlei_inner_submit']
 }
 
 export const CONSULT_TYPE_PROCESS_KEY = {
-    [CREATE_CONSULT_STATUS.FOB]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_ORDER],
-    [CREATE_CONSULT_STATUS.FOB_PRICE]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_ORDER],
-    [CREATE_CONSULT_STATUS.SECOND_ORDER]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER],
-
-} 
+	[CREATE_CONSULT_STATUS.FOB]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_ORDER],
+	[CREATE_CONSULT_STATUS.FOB_PRICE]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_ORDER],
+	[CREATE_CONSULT_STATUS.SECOND_ORDER]: CONSULT_PROCESS_KEY[CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER]
+}
 
 export const CONSULT_LIST_TYPE_MAP: Record<
 	CONSULT_LIST_TYPE,
@@ -114,7 +119,7 @@ export const CONSULT_APPLY_CODE_LOCAL_KEY = 'CONSULT_APPLY_CODE'
 
 export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CONSULT_LIST_TYPE): Schema => {
 	return {
-		code: {
+		codeAllLike: {
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
@@ -123,7 +128,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true
 			}
 		},
-		opptyProjectCode: {
+		opptyProjectCodeLike: {
 			type: 'string',
 			title: '项目编号',
 			placeholder: '请输入项目编号',
@@ -132,6 +137,12 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			props: {
 				allowClear: true
 			}
+		},
+        projectNameLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			max: 255
 		},
 		...(listType === CONSULT_LIST_TYPE.CONSULT_ORDER
 			? {
@@ -150,6 +161,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 					}
 			  }
 			: {}),
+
 		createdTime: {
 			type: 'array',
 			title: '创建时间',
@@ -188,6 +200,20 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true
 			}
 		},
+		...(listType === CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER
+			? {
+					selectionNumLike: {
+						type: 'string',
+						title: '选型单号',
+						placeholder: '请输入选型单号',
+						widget: 'input',
+						max: 32,
+						props: {
+							allowClear: true
+						}
+					}
+			  }
+			: {}),
 		status: {
 			type: 'string',
 			title: '单据状态',
@@ -197,7 +223,9 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true,
 				options: dict?.map?.consult_order_delivery_status
 			}
-		}
+		},
+		
+
 		// searchBtn: {
 		//     cellSpan: listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? '1' : '2',
 		//     type: 'html',
@@ -525,13 +553,14 @@ export const commonConsultFormConfig: (
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传附件',
-				description: '其他相关资料可在此上传，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip,.ahus,.cdr'
+				description:
+					`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 			},
 			render: v => {
 				return v?.file ? (
@@ -750,13 +779,14 @@ export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfi
 			span: 8,
 			widget: 'file',
 			props: {
-				accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr',
+				accept: FILE_UPLOAD_JOIN_DOT,
 				singleMaxSize: 50,
 				singleDocumentMaxSize: 50,
 				maxNum: 10,
 				multiple: true,
 				upName: '上传附件',
-				description: '其他相关资料可在此上传，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .ahus .cdr'
+				description:
+					`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 			},
 			render: v => {
 				return v?.file ? (
@@ -783,6 +813,7 @@ export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfi
 export const productInfoFormConfig: (props?: {
 	onChangeCategory: any
 	cateOptions: any
+    isReConsult?: boolean
 }) => (IFormConfigItem & IListConfigListItem)[] = props => [
 	{
 		key: 'category',
@@ -800,7 +831,7 @@ export const productInfoFormConfig: (props?: {
 			title: '产品选择',
 			onChange: props?.onChangeCategory,
 			treeData: props?.cateOptions,
-			disabled: (v: any) => !!v
+			disabled: (v: any) => !!v || !!props?.isReConsult
 		},
 		shouldUpdate: {
 			key: 'sourceId'
@@ -819,7 +850,7 @@ export const productInfoFormConfig: (props?: {
 		},
 		props: {
 			placeholder: '请选择产品机型',
-			disabled: (v: any) => !!v?.sourceId
+			disabled: (v: any) => !!v?.sourceId || !!props?.isReConsult
 		},
 		render: v => {
 			return v?.['model']?.label ?? v?.['model']?.value
@@ -883,13 +914,13 @@ export const productionSelectionFormConfig: (IFormConfigItem & IListConfigListIt
 			}
 		],
 		props: {
-			accept: '.doc,.docx,.pdf,.jpg,.xls,.xlsx,.zip,.ahus,.cdr',
+			accept: FILE_UPLOAD_JOIN_DOT,
 			singleMaxSize: 50,
 			singleDocumentMaxSize: 50,
 			maxNum: 10,
 			multiple: true,
 			upName: '上传附件',
-			description: '可上传参数表或者技术相关资料，文件格式为.doc .docx .pdf .jpg .xls .xlsx .zip .ahus .cdr'
+			description: `可上传参数表或者技术相关资料，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 		},
 		span: 8,
 		render: v => {
@@ -1002,7 +1033,9 @@ export const answerContentConfigList: IListConfigListItem[] = [
 		key: 'deliveryCycle',
 		label: '交货周期',
 		render: v => {
-			return (v?.deliveryCycle !== undefined && v?.deliveryCycle !== null) ? `${v?.deliveryCycle}天(接单到发货日)` : '待回复'
+			return v?.deliveryCycle !== undefined && v?.deliveryCycle !== null
+				? `${v?.deliveryCycle}天(接单到发货日)`
+				: '待回复'
 		}
 	}
 	// {
@@ -1070,7 +1103,9 @@ export const orderFobTableColumns: (
 											</Typography.Link>
 										)
 									}
-									return <Typography.Link onClick={() => actionMap[i]?.fn(record)}>{i}</Typography.Link>
+									return (
+										<Typography.Link onClick={() => actionMap[i]?.fn(record)}>{i}</Typography.Link>
+									)
 								}
 							} else {
 								return (
@@ -1136,6 +1171,19 @@ export const orderFobTableColumns: (
 				return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
 			}
 		},
+		...(listType === CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER
+			? [
+					{
+						title: '选型单号',
+						width: 150,
+						dataIndex: 'selectionNum',
+						render: (v: any) => {
+							const text = v ?? '--'
+							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+						}
+					}
+			  ]
+			: []),
 		{
 			title: '咨询单号',
 			width: 200,
@@ -1269,7 +1317,9 @@ export const CONSULT_STATUS_COLOR: Record<string, string> = {
 	已完结: '#B0AEB9',
 	已驳回: '#F03C3C',
 	待提交: '#503FA6',
-	答复中: '#503FA6'
+	答复中: '#503FA6',
+    待确认: '#f3b715',
+    待修改: '#F03C3C',
 }
 
 // 咨询单项目状态颜色

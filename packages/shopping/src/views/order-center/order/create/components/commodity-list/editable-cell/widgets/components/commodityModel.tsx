@@ -1,8 +1,10 @@
 import { TProduct } from '@/views/order-center/order/create/interface';
-import { Form, Input } from 'antd'
-import React from 'react'
+import { Form, Input } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 const Index: React.FC<{ id: string; index: number; dataIndex: string; record: TProduct, isFromConsult: boolean }> = props => {
+    console.log(props);
+
     const ValueShow = ({ value }: any) => {
 
         return value ?? '--'

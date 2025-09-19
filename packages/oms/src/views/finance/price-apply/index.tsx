@@ -1,9 +1,9 @@
 import { ModalTypeEnum } from './components/const'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import dayjs from 'dayjs'
-import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form } from 'antd'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
+import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	cancelEstimate,
@@ -25,18 +25,10 @@ import UploadApproval from './components/upload-approval'
 import Progress from '@/views/approval/components/progress'
 import DisableShooseModal from './components/disable-shoose-modal'
 import TableRender, { TabsProps, TableRefProps } from '@/components/table-render'
-import {
-	applyTabs,
-	bntList,
-	columns,
-	getParamsTime,
-	operatePermiss,
-	pricePage,
-	properties,
-	timeObject
-} from './config'
+import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
 import { Columns } from './interface'
-
+import { importType } from './components/upload-approval/upload-modal/interface'
+import Style from './style.module.scss'
 
 export default () => {
 	const navigate = useNavigate()
@@ -49,6 +41,7 @@ export default () => {
 	const [modalData, setModalData] = useSetState<modalDataType>({
 		visible: false,
 		operateType: '',
+		loading: false,
 		id: 0,
 		failData: {
 			title: '编辑保存失败',
@@ -81,7 +74,7 @@ export default () => {
 	const [disableState, setDisableState] = useSetState({ visible: false })
 
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false })
+		setModalData({ visible: false, loading: false })
 	})
 
 	const getDel = useMemoizedFn(() => {
@@ -93,8 +86,8 @@ export default () => {
 			})
 			.catch(({ code, msg }) => {
 				if (msg) {
-					onClose()
 					setModalData({
+						loading: false,
 						visible: true,
 						operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 						failData: {
@@ -107,7 +100,9 @@ export default () => {
 				}
 			})
 	})
+
 	const getDisables = useMemoizedFn((type?: string) => {
+		setModalData({ loading: true })
 		if (type === 'prices') {
 			getDisable(modalData.id)
 				.then(res => {
@@ -117,9 +112,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -140,9 +135,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -155,7 +150,9 @@ export default () => {
 				})
 		}
 	})
+
 	const getEnables = useMemoizedFn((type?: string) => {
+		setModalData({ loading: true })
 		if (['prices1', 'prices2'].includes(type ?? '')) {
 			getEnable(modalData.id)
 				.then(res => {
@@ -165,9 +162,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -188,9 +185,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -203,7 +200,9 @@ export default () => {
 				})
 		}
 	})
+
 	const getCancels = useMemoizedFn((type?: string) => {
+		setModalData({ loading: true })
 		if (type === 'prices') {
 			getCancel(modalData.id)
 				.then(res => {
@@ -213,9 +212,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -236,9 +235,9 @@ export default () => {
 				})
 				.catch(({ code, msg }) => {
 					if (msg) {
-						onClose()
 						setModalData({
 							visible: true,
+							loading: false,
 							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
@@ -253,6 +252,7 @@ export default () => {
 	})
 
 	const getSub = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		getSubmit(modalData.id)
 			.then(res => {
 				onClose()
@@ -261,9 +261,9 @@ export default () => {
 			})
 			.catch(({ code, msg, data }) => {
 				if (msg) {
-					onClose()
 					setModalData({
 						visible: true,
+						loading: false,
 						operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
 						failData: {
 							type: '操作',
@@ -431,14 +431,13 @@ export default () => {
 	}
 
 	const [selectedRowKey, setSelectedRowKey] = useSetState<Record<string, React.Key[]>>({})
-	const [selectedRows, setSelectedRows] = useSetState<Record<string, DataType[]>>({})
+
 	const rowSelection = (key: string) => {
 		return {
 			selectedRowKeys: selectedRowKey[key] ?? [],
 			preserveSelectedRowKeys: true,
 			onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 				setSelectedRowKey({ [key]: selectedRowKeys })
-				setSelectedRows({ [key]: selectedRows })
 			}
 		}
 	}
@@ -506,8 +505,12 @@ export default () => {
 			</Space>
 		)
 	}
+
 	const ExportFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
+		const params =
+			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
+				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
+				: {}
 		getExport({ exportType: btnKey, ...params, ...ExpParam })
 			.then((res: any) => {
 				const { data, headers } = res
@@ -522,8 +525,12 @@ export default () => {
 			})
 			.catch(() => setExportLoading(false))
 	}
+
 	const ExportEXTFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params ? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params) : {}
+		const params =
+			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
+				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
+				: {}
 		getExportEXT({
 			exportType: btnKey,
 			...params,
@@ -542,6 +549,7 @@ export default () => {
 			})
 			.catch(() => setExportLoading(false))
 	}
+
 	const actionsOperate = (key: string) => {
 		return (
 			<Space size={16}>
@@ -597,13 +605,34 @@ export default () => {
 				)}
 				<UploadApproval
 					importConfig={{
-						type: key,
+						type: key as importType,
 						show: getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`),
 						modalTitle: key === 'prices' ? '导入审批-价格申请' : '导入审批-延期申请'
-					}}></UploadApproval>
+					}}
+				></UploadApproval>
+				<UploadApproval
+					importConfig={{
+						type: 'enableOrder',
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
+						modalTitle: '批量导入-启用整单',
+						btnName: '批量启用整单',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
+				<UploadApproval
+					importConfig={{
+						type: 'extensionSetting',
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices',
+						modalTitle: '批量导入-延期设置',
+						btnName: '批量延期设置',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
 				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
 					<Button
 						type="primary"
+						ghost
+						danger
 						onClick={() => {
 							setDisableState({ visible: true })
 						}}
@@ -611,6 +640,16 @@ export default () => {
 						批量禁用商品
 					</Button>
 				)}
+				<UploadApproval
+					importConfig={{
+						type: 'disableOrder',
+						danger: true,
+						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
+						modalTitle: '批量导入-禁用整单',
+						btnName: '批量禁用整单',
+						fileTitle: '价格申请单'
+					}}
+				></UploadApproval>
 			</Space>
 		)
 	}
@@ -622,8 +661,6 @@ export default () => {
 			</Form.Item>
 		)
 	}
-
-
 
 	const getParamsTimeObject = useMemoizedFn((key, values) => {
 		const val = deepCopy(values)
@@ -705,15 +742,20 @@ export default () => {
 							: undefined,
 					actions: actionsOperate(item.key),
 					dependencies: dependenciesOperate(item.key),
-					scroll: { x: 2500 }
+					scroll: { x: 2500 },
+					onQueryChange: () => {
+						setSelectedRowKey({ [item.key]: [] })
+					}
 				}
 			})
 		}
 	}, [selectedRowKey, exportLoading, HistoryState])
 
 	return (
-		<div>
-			<TableRender tabs={tabs} />
+		<>
+			<div className={Style['pirce-apply-index']}>
+				<TableRender tabs={tabs} />
+			</div>
 			<OperateModal
 				{...modalData}
 				delSelect={getDel}
@@ -753,6 +795,6 @@ export default () => {
 					setDisableState({ visible: false })
 				}}
 			></DisableShooseModal>
-		</div>
+		</>
 	)
 }

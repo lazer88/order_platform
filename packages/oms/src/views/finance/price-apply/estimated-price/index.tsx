@@ -1,9 +1,9 @@
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ModalTypeEnum, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import ShooseCommodity from '../components/shoose-commodity'
-import { useState, useEffect } from 'react'
-import { Button, Form, Space, Tabs, message } from 'antd'
+import { useState, useEffect } from '@shared/deps/react'
+import { Button, Form, Space, Tabs, message } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	associations,
@@ -21,7 +21,7 @@ import ProjectInformation from '../components/project-information'
 import ContractInformation from '../components/contract-information'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import OperateModal from '../components/operate-modal'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import ScrollBar from 'react-custom-scrollbars'
 import ConstModules from '../components/const.module.scss'
 import { useSelector } from 'react-redux'
@@ -72,6 +72,7 @@ export default () => {
 		showQuery: false,
 		rowList: []
 	})
+	const [loading, setLoading] = useState(false)
 	const itemsTabs = useMemoizedFn(() => {
 		const list = [
 			{
@@ -229,7 +230,9 @@ export default () => {
 					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>取消</Button>
 					<Button
 						type="primary"
+						loading={loading}
 						onClick={() => {
+							setLoading(true)
 							if (!valInput.validityDuration) {
 								message.error('请填写价格有效期')
 							} else {
@@ -270,6 +273,8 @@ export default () => {
 											fnSun()
 										}).catch((err) => {
 											fnErr(err)
+										}).finally(() => {
+											setLoading(false)
 										})
 									}
 									if (HistoryState?.type === 'editEstimatedPrice') {
@@ -277,13 +282,15 @@ export default () => {
 											fnSun()
 										}).catch((err) => {
 											fnErr(err)
+										}).finally(() => {
+											setLoading(false)
 										})
 									}
 								}).catch((val) => {
 									message.error('请填写价格清单')
+									setLoading(false)
 								})
 							}
-
 						}}
 					>
 						提交

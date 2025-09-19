@@ -1,17 +1,17 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { message, Button } from 'antd'
+import { message, Button } from '@shared/deps/antd'
 import ComDawer from '@/components/drawer'
 import modules from './config.module.scss'
 import { configWallet } from '@/api/finance/customer-wallet'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 interface Props {
 	open: boolean
 	onClose: Function
 	customerName: string
 	availableAccountTypeList: string[]
-	openedAccountTypeList: string[]
+	openedAccountTypeList: number[]
 	dict: Record<string, any>
 	id: number
 	getList: () => void
@@ -50,7 +50,15 @@ const ConfigModal = (props: Props) => {
 				required: true,
 				props: {
 					mode: 'multiple',
-					options: dict?.map.finance_wallet_account_type
+					options: dict?.map.finance_wallet_account_type.map((v: { value: string }) => {
+						if (openedAccountTypeList.includes(Number(v.value))) {
+							return {
+								...v,
+								disabled: true
+							}
+						}
+						return v
+					})
 				}
 			}
 		}
@@ -64,26 +72,30 @@ const ConfigModal = (props: Props) => {
 					openedAccountTypeList.map(code => dict?.finance_wallet_account_type?.[code]).join(',') ?? '-',
 				openAccount: availableAccountTypeList
 			})
-			getOptions()
+			// getOptions()
 		}
 	}, [open])
+	useEffect(() => {
+		console.log(openedAccountTypeList);
+
+	}, [options])
 
 	//  禁用的选项处理
-	const getOptions = () => {
-		const options = dict.map.finance_wallet_account_type.filter((i: { name: string; value: string }) => {
-			if (availableAccountTypeList.includes(i.value)) {
-				return { ...i, disabled: true }
-			}
-		})
-		setOptions(options)
-	}
+	// const getOptions = () => {
+	// 	const options = dict.map.finance_wallet_account_type.filter((i: { name: string; value: string }) => {
+	// 		if (openedAccountTypeList.includes(i.value)) {
+	// 			return { ...i, disabled: true }
+	// 		}
+	// 	})
+	// 	setOptions(options)
+	// }
 
-	const getContext = () => {
-		const context = openedAccountTypeList.map((i: string) => {
-			return dict.finance_wallet_account_type[i]
-		})
-		return context.join(',')
-	}
+	// const getContext = () => {
+	// 	const context = openedAccountTypeList.map((i: string) => {
+	// 		return dict.finance_wallet_account_type[i]
+	// 	})
+	// 	return context.join(',')
+	// }
 
 	const onOk = () => {
 		formRef.current?.validateFields().then((values: any) => {

@@ -1,9 +1,9 @@
 import { downloadOrderLinkOpptyFile } from "@/api/order/detail"
 import { DictHandler, downLoadFileFromID, showFileStringByLength } from "@/utils/common"
 import { DownloadOutlined } from "@ant-design/icons"
-import { ColumnsType } from "antd/lib/table"
+import { ColumnsType } from '@shared/deps/antd'
 import { TProduct } from "./interface"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from "@/utils/dict.handler"
 import FileShow from "@/components/file-show"
 const dict = await DictHandler(

@@ -1,8 +1,9 @@
 import { showStringByLength, toPrice } from "@/utils/common"
-import { FormDatasColumns } from "@/views/order-center/order/detail/components/common"
-import { Schema } from "form-render"
+// import { FormDatasColumns } from "@/views/order-center/order/detail/components/common"
+import { FormDatasColumns } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
+import { Schema } from '@shared/deps/form-render'
 import { PROJECT_PROCESS_STATUS_MAP } from "../../consult-order/delivery/order-delivery/config"
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getOpptyInfoById, getProjectInfoByParam } from "@/api/consult/other-consult"
 
 export const schema = (isRejected?: boolean) => {
@@ -64,18 +65,23 @@ export const baseColumns: FormDatasColumns = [
 	{
 		value: 'code',
 		label: '咨询单号：',
-		span: 8,
+		span: 6,
 		render: (text: string) => <>{text ? text : '/'}</>
 	},
 	{
 		value: 'applicationPerson',
 		label: '申请人：',
-		span: 8,
+		span: 6,
+	},
+	{
+		value: 'applicationPersonPhone',
+		label: '申请人联系电话：',
+		span: 6,
 	},
 	{
 		value: 'applicationTime',
 		label: '申请时间：',
-		span: 8,
+		span: 6,
 		render: (text: string) => dayjs(text).format('YYYY-MM-DD HH:mm:ss')
 	},
 ]

@@ -1,15 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Checkbox, Divider, Space, Table, message } from 'antd'
-import { getConsultPermission, getPageColumns, getSchema, pagination } from '../consult-order/futures/config'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Checkbox, Divider, Dropdown, MenuProps, Space, Table, message } from '@shared/deps/antd'
+import { getPageColumns, getProperties, pagination } from '../consult-order/futures/config'
 import type { HistoryState, FormData, Pagination, Columns } from '../consult-order/futures/interface'
-import { useMemoizedFn, useMount, useSetState } from 'ahooks'
+import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from '../consult-order/futures/style.module.scss'
 import { getCategoryTree } from '@/api/commodity'
 import {
+	exportSecondConsultFile,
 	getConsultOrderDeliveryPage,
 	receiveConsultOrder,
 	secondOrderConsultManualEntryCommodityList,
@@ -19,12 +20,19 @@ import Drawer, { DrawerProps } from '@/components/drawer'
 import { useSelector } from 'react-redux'
 import { CounterState } from '@/store'
 import AuthWrapper from '@/components/auth-wrapper'
-import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
+// import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
-import Approval from '../consult-order/futures/approval'
+// import Approval from '../consult-order/futures/approval'
 import InputGoodsDrawers from '../components/input-goods-drawer'
 import useCategoryOptions from '../consult-order/futures/hooks'
 import TableConfig from '@/components/table-config'
+import { useBoolean } from '@/hooks'
+import TableRender, { TableRefProps } from '@/components/table-render'
+import AsyncButton from '@shared/src/components/async-button'
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
+import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
+import dayjs from 'dayjs'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -42,8 +50,8 @@ export type TShowType = {
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
+	const form = useRef<TableRefProps>(null)
 
-	const form = useRef<FormInstance>(null)
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -55,7 +63,7 @@ const Index: React.FC = () => {
 		title: '查看咨询单',
 		open: false,
 		loading: false,
-		width: 1200
+		width: 1400
 	})
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '接单失败',
@@ -71,104 +79,18 @@ const Index: React.FC = () => {
 		list: []
 	})
 
-	const watch = {
-		'#': (formData: object) => {
-			ReactBus.$emit('update-sub-menu', {
-				...HistoryState,
-				formData
-			})
-		}
-	}
-
 	const [cateOptions] = useCategoryOptions()
-
-	const searchBtnPage: React.FC<WidgetProps> = () => {
-		const onReset = () => {
-			form.current?.resetFields()
-			ReactBus.$emit('update-sub-menu')
-			getDataSource({ data: { pagination } })
+	const [exportLoading, setExportLoading] = useBoolean(false)
+	const exportItems: MenuProps['items'] = [
+		{
+			key: 1,
+			label: <div onClick={e => exportFile(selectedRowKeys)} >已选择</div>
+		},
+		{
+			key: 2,
+			label: <div onClick={e => exportFile()}>全部</div>
 		}
-		const onSearch = (e: React.MouseEvent) => {
-			e.preventDefault()
-			form.current?.validateFields().then(formData => {
-				const params = getParams({ formData, pagination })
-				getDataSource({ params, data: { pagination } })
-			})
-		}
-		return (
-			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
-				<Button type="primary" ghost onClick={onReset}>
-					重置
-				</Button>
-				<Button type="primary" htmlType="submit" onClick={onSearch}>
-					查询
-				</Button>
-			</div>
-		)
-	}
-
-	const getParams = useMemoizedFn((info: Partial<{ formData: Partial<FormData>; pagination: Pagination }>) => {
-		const { formData, pagination } = info ?? {}
-		const { createdTime, ..._formData } = formData ?? {}
-		const [timeStart, timeEnd] = createdTime ?? []
-
-		let list: number[] = []
-		formData?.categoryIds?.map((v: number[]) => {
-			list.push(v[v?.length - 1])
-		})
-		const params = {
-			..._formData,
-			...pagination,
-			categoryIds: list,
-			createdTimeStart: timeStart ? +new Date(timeStart) : null,
-			createdTimeEnd: timeEnd ? +new Date(timeEnd) : null
-		}
-		const history = {
-			formData,
-			pagination,
-			params
-		}
-		ReactBus.$emit('update-sub-menu', history)
-		return params
-	})
-
-	const getDataSource = useMemoizedFn((value?: Partial<{ params: object; data: object }>) => {
-		const { params, data } = value ?? {}
-		setState({ loading: true, ...data })
-		secondOrderPageList(params ? { ...params, consultType: '7' } : { ...pagination, consultType: '7' })
-			.then(({ data }) => {
-				const { records, total } = data ?? {}
-				// records[0].statusActionList = ['查看', '审批']
-				setState({ data: records, total })
-			})
-			.finally(() => {
-				setState({ loading: false })
-			})
-	})
-
-	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		setSelectedRowKeys([])
-		setSelectedRows([])
-		const { formData } = HistoryState ?? {}
-		const pagination = { ...state.pagination, page: size === state.pagination.size ? page : 1, size }
-		const params = getParams({ formData, pagination })
-		getDataSource({ params, data: { pagination } })
-	})
-
-	const init = () => {
-		getPageList()
-	}
-	// 获取数据
-	const getPageList = useMemoizedFn(() => {
-		const { formData, params, pagination: hisPagination } = HistoryState ?? {}
-		form.current?.setValues(formData)
-		setSelectedRowKeys([])
-		setSelectedRows([])
-		getDataSource({ params, data: { pagination: hisPagination ?? pagination } })
-	})
-	useEffect(() => {
-		console.log(selectedRowKeys)
-	}, [selectedRowKeys])
+	]
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -184,10 +106,37 @@ const Index: React.FC = () => {
 			ReactBus.$emit('setLocationsState', { ...HistoryState, sysCRM: false })
 		}
 	}, [])
-	//快速筛选
-	// const quickFilterFn = (e: CheckboxValueType[]) => {
-	// 	console.log(e)
-	// }
+	/** 文件导出 */
+	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
+		if (ids?.length === 0) {
+			message.error('请选择需要导出的咨询单！')
+			return
+		}
+		setExportLoading.on()
+		let values = form?.current?.getValues?.()
+		console.log(values)
+		let res = await exportSecondConsultFile({
+			exportType: ids ? 1 : 2,
+			ids,
+			pageQuery: {
+				...(ids ? {} : {
+					...values,
+					consultType: 7,
+					createdTimeStart: values?.createdTime?.[0],
+					createdTimeEnd: values?.createdTime?.[1],
+					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+				})
+			}
+		})
+		console.log(res);
+		setExportLoading.off()
+
+		downloadFileFromStream(
+			res.data,
+			`二类咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+		)
+
+	})
 	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
 		setSelectedRowKeys(newSelectedRowKeys)
 		setSelectedRows(newSelectedRows)
@@ -198,7 +147,6 @@ const Index: React.FC = () => {
 	}
 	const handleMap = useMemo(() => {
 		console.log('产品系列', cateOptions);
-
 		return {
 			查看: {
 				key: 'check',
@@ -227,6 +175,58 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
+	const onRequest = (values: Partial<{ createdTime?: number[], categoryIds?: number[][] }>) => {
+		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
+			console.log(values);
+
+			const { createdTime, categoryIds, ...rest } = values
+			let list: number[] = []
+			categoryIds?.map(v => {
+				list.push(v[v?.length - 1])
+			})
+			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
+			const params = {
+				...rest,
+				categoryIds: list,
+				consultType: '7',
+				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
+				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
+			}
+			secondOrderPageList(params)
+				.then(({ data }) => {
+					resolve(data)
+				})
+				.catch(reject)
+		})
+	}
+	const actions = useMemo(() => {
+		return [
+			{
+				type: 'html',
+				children: (
+					<Space
+					>
+						{
+							selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
+						}
+						{
+							selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) > -1 && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
+							<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
+						}
+						{
+							(getBtnJurisdiction('/consult/erlei-order/export')) &&
+							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
+								<Button loading={exportLoading} type="primary" >
+									导出
+								</Button>
+							</Dropdown>
+						}
+					</Space>
+				)
+			}
+		]
+	}, [selectedRowKeys, exportLoading])
 	// 查看
 	const see = useMemoizedFn((e: Columns) => {
 		// e.processInstanceId='468c30a1-aede-11ef-9deb-cae7bcf2aa01'
@@ -327,37 +327,46 @@ const Index: React.FC = () => {
 	})
 	// 批量接单
 	const batchTakeOrder = useMemoizedFn(async () => {
-		let takeArr = selectedRows?.filter(v => v.status === 124)
-		if (takeArr.length > 20) {
-			message.warning('批量接单每次操作不能超过20条')
-			return
-		}
-		let res: any = await receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) })
-		if (res.data.failConsultList?.length) {
-			setModal_obj({
-				open: true,
-				closeButtonProps: { show: false },
-				okButtonProps: { value: '确定', loading: false },
-				tips: false,
-				contTxt: {
-					title: '接单失败',
-					txt: '以下咨询单接单失败',
-					warn: '操作失败，请检查！',
-					list: res.data.failConsultList,
-					columns: [
-						{ dataIndex: 'consultCode', title: '咨询单号', width: '200px' },
-						{
-							dataIndex: 'failReason',
-							title: '失败原因',
-							width: '200px',
-							ellipsis: { showTitle: true }
+		return new Promise<void>(resolve => {
+			let takeArr = selectedRows?.filter(v => v.status === 124)
+			if (takeArr.length > 20) {
+				message.warning('批量接单每次操作不能超过20条')
+				resolve()
+				return
+			}
+			receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) }).then(res => {
+				if (res.data.failConsultList?.length) {
+					setModal_obj({
+						open: true,
+						closeButtonProps: { show: false },
+						okButtonProps: { value: '确定', loading: false },
+						tips: false,
+						contTxt: {
+							title: '接单失败',
+							txt: '以下咨询单接单失败',
+							warn: '操作失败，请检查！',
+							list: res.data.failConsultList,
+							columns: [
+								{ dataIndex: 'consultCode', title: '咨询单号', width: '200px' },
+								{
+									dataIndex: 'failReason',
+									title: '失败原因',
+									width: '200px',
+									ellipsis: { showTitle: true }
+								}
+							]
 						}
-					]
+					})
 				}
+				message.success(`成功接单${res?.data?.successNum}条，失败${res?.data?.failNum}条。`)
+				form?.current?.tableInit()
+			}).finally(() => {
+				resolve()
 			})
-		}
-		message.success(`成功接单${res?.data?.successNum}条，失败${res?.data?.failNum}条。`)
-		getPageList()
+		})
+
+		// let res: any = await receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) })
+
 	})
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
@@ -401,69 +410,27 @@ const Index: React.FC = () => {
 		})
 	})
 	return (
-		<div className="shipment-tracking">
-			<FormRender
-				ref={form}
-				disabled={state.loading}
-				schema={getSchema(cateOptions, true)}
-				widgets={{ searchBtnPage }}
-				watch={watch}
-				onMount={init}
-			/>
-			<Divider style={{ marginTop: '8px', marginBottom: '16px' }} />
-
-			<div className={style['handle-tool']}>
-				<Space>
-					{
-						<AuthWrapper permissionId={handleMap['接单']?.permissionId}>
-							{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) >
-								-1 ? (
-								<Button type="primary" onClick={() => batchTakeOrder()}>
-									接单
-								</Button>
-							) : (
-								<></>
-							)}
-						</AuthWrapper>
-					}
-					{
-						<AuthWrapper permissionId={handleMap['录入商品']?.permissionId}>
-							{selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) >
-								-1 ? (
-								<Button type="primary" onClick={() => batchInputProduct()}>
-									录入商品
-								</Button>
-							) : (
-								<></>
-							)}
-						</AuthWrapper>
-					}
-				</Space>
-			</div>
-			<TableConfig
-				className={style.table}
-				loading={state.loading}
-				columns={getPageColumns({ handleMap, user })}
-				dataSource={state.data?.map((v: any, inx) => ({ ...v, key: inx }))}
+		<>
+			<TableRender
+				// rowKey={record => record?.orderDeliveryInfoId}
+				actions={actions}
 				rowSelection={rowSelection}
-				pagination={{
-					showQuickJumper: true,
-					showSizeChanger: true,
-					current: state.pagination.page,
-					pageSize: state.pagination.size,
-					total: state.total,
-					showTotal: total => `共 ${total} 条`,
-					onChange: onPaginationChange
+				ref={form}
+				query={{ properties: getProperties(cateOptions, true) }}
+				onQueryChange={() => {
+					setSelectedRowKeys([])
+					setSelectedRows([])
 				}}
+				columns={getPageColumns({ handleMap, user, isErlei: true })}
 				scroll={{ x: 1920 }}
-			/>
+				onRequest={onRequest} />
 			{/* 盾安咨询单的查看详情和接单 */}
 			{drawerConfig.type == 3 && drawerConfig.open ? (
 				<DetailDunAn
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
-					getPageList={getPageList}
+					getPageList={form?.current?.tableInit}
 					showTablePrice={false}
 				></DetailDunAn>
 			) : (
@@ -475,7 +442,7 @@ const Index: React.FC = () => {
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
-					getPageList={getPageList}
+					getPageList={form?.current?.tableInit}
 					showTablePrice={true}
 				></Approval>
 			) : (
@@ -487,7 +454,7 @@ const Index: React.FC = () => {
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
-					getPageList={getPageList}
+					getPageList={form?.current?.tableInit}
 					showTablePrice={true}
 				></DetailDunAn>
 			) : (
@@ -513,7 +480,7 @@ const Index: React.FC = () => {
 			>
 				{modal_obj.children}
 			</ResultModal>
-		</div>
+		</>
 	)
 }
 

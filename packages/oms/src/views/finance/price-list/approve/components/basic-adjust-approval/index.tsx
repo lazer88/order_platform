@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
 import TitleBar from '@/components/title-bar'
-import { Col, Descriptions, Row, Table } from 'antd'
-import dayjs from 'dayjs'
+import { Button, Col, Descriptions, Row, Table } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import modules from './../adjust-approval.module.scss'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { useBoolean } from '@/hooks'
 import { UpOutlined, DownOutlined } from '@ant-design/icons'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import {
 	IAddCommodityCustomerTable,
 	IAdjustCoefficientTable,
@@ -24,14 +24,18 @@ import {
 } from './config'
 import CustomerViewPrice from '../../../basc-price/view/components/customer-scope/components/customer-view-price'
 import { pagePriceAdjustCommodityPriceConfigs } from '@/api/finance/price-list'
+import { exportBasicPriceAdjust } from '../../../until'
+import Template from '@/components/template'
+import { getBtnJurisdiction } from '@/utils'
 
 interface IProps {
 	adjustData: { createdTime: number; createdByName: string; detailVOList: any; customerInfoList: [] }
 	businessClassification: number
+	adjustId: number
 }
 
 const Index: React.FC<IProps> = (props: IProps) => {
-	const { adjustData, businessClassification } = props
+	const { adjustData, businessClassification, adjustId } = props
 	const [adjustDetail, setAdjustDetail] = useState<{
 		createdTime: number
 		createdByName: string
@@ -66,6 +70,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		}) ?? []
 	const [isShowOrigin, setIsShowOrigin] = useBoolean(false)
 	const [expandedRows, setExpandedRows] = useState<number[]>([])
+	const [exportLoading, setExportLoading] = useState<boolean>(false)
 	const openExpandRows = useMemoizedFn((id: number) => {
 		if (expandedRows.includes(id)) {
 			const filterExpandedRows = expandedRows.filter(i => i !== id)
@@ -157,9 +162,31 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		setAdjustDetail(handleData)
 	}
 
+	const titleLabel = useMemo(() => {
+		return (
+			<div>
+				<span style={{ marginRight: 8 }}>调整申请</span>
+				<Template
+					open={
+						adjustDetail?.adjustPriceList?.length > 0 &&
+						getBtnJurisdiction('/finance/price-list/basc-price/export')
+					}
+				>
+					<Button
+						type="primary"
+						onClick={() => exportBasicPriceAdjust(adjustId, setExportLoading)}
+						loading={exportLoading}
+					>
+						导出
+					</Button>
+				</Template>
+			</div>
+		)
+	}, [adjustDetail, exportLoading, adjustId, exportBasicPriceAdjust, setExportLoading, getBtnJurisdiction])
+
 	return (
 		<>
-			<TitleBar label="调整申请" />
+			<TitleBar label={titleLabel} />
 			<div style={{ marginBottom: 64 }}>
 				<div className={modules.record}>
 					<Descriptions column={6} style={{ marginLeft: '18px' }}>

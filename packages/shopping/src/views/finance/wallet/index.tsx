@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import noData from '@/assets/images/nodata.png'
 import modules from './index.module.scss'
-import { Button, Spin, message } from 'antd'
+import { Button, Spin, message } from '@shared/deps/antd'
 import store from '@/store'
 import { getJumpToken, getWalletList, openAccount } from '@/api/finance'
 import { getDictDetails } from '@/utils/common'
@@ -38,6 +38,7 @@ export default function index() {
 		customerName: string
 		walletAccountConfigVOList: WalletAc[]
 		creditAccountConfigList: WalletAc[]
+		rebateAccountConfigList: WalletAc[]
 	}>()
 	useEffect(() => {
 		getList()
@@ -50,15 +51,13 @@ export default function index() {
 			let { data } = res
 			setAccount({
 				customerName: data.customerName,
-				walletAccountConfigVOList: data.balanceAccountConfigList.concat(data.creditAccountConfigList),
-				creditAccountConfigList: data.creditAccountConfigList
+				walletAccountConfigVOList: [...data?.balanceAccountConfigList ?? [], ...data.creditAccountConfigList ?? [], ...data?.rebateAccountConfigList ?? []],
+				creditAccountConfigList: data?.creditAccountConfigList,
+				rebateAccountConfigList: data?.rebateAccountConfigList
 			})
 			console.log('account', account)
 		}
 	}
-	useEffect(() => {
-		console.log('account', account)
-	}, [account])
 	const goJump = async (item: WalletAc) => {
 		console.log(item)
 		setLoading(true)

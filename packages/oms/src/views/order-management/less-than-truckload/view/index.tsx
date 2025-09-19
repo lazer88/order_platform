@@ -1,8 +1,8 @@
-import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from 'react'
+import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { headerSchema, schemaFactory } from './config'
 import { FCP, Locations, State, ViewRefProps } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, Space, Spin, Typography } from 'antd'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Divider, Space, Spin, Typography } from '@shared/deps/antd'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { ViewContext } from '../../redelivery-application/view/config'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -20,7 +20,7 @@ import { TaskInfo } from '@/components/approval/interface'
 const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
-	const { taskName, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
+	const { taskName, toggle, onAsyncInit = () => Promise.resolve({}) } = useContext(AContext)
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const suffix: React.FC = useCallback(() => {
@@ -36,9 +36,9 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [state.view])
 
 	const schema = useMemo(() => {
-		const { status } = History ?? {}
+		const { action } = History ?? {}
 		const { visibleFieldTags, uneditableFieldTags } = state
-		return schemaFactory({ status, taskName, suffix, visibleFieldTags, uneditableFieldTags })
+		return schemaFactory({ action, taskName, suffix, visibleFieldTags, uneditableFieldTags })
 	}, [state.view, taskName, state.visibleFieldTags])
 
 	const getParamPermission = useCallback(async (taskInfo: Partial<TaskInfo> = {}) => {
@@ -52,9 +52,9 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [])
 
 	const getCurrentFormData = useCallback(async () => {
-		const { id, status, businessKey } = History ?? {}
+		const { id, action, businessKey } = History ?? {}
 		try {
-			const data = await getRedeliveryApplicationInfoValues(businessKey ?? id, status)
+			const data = await getRedeliveryApplicationInfoValues(businessKey ?? id, action)
 			const { applyCode, createdName, rootOrgName, ...result } = data
 			const values = {
 				applyCode,
@@ -67,8 +67,10 @@ const Index = React.forwardRef<Partial<ViewRefProps>, Partial<FCP>>((props, ref)
 	}, [])
 
 	const init = useMemoizedFn(() => {
+		toggle?.()
 		onAsyncInit?.().then(taskInfo => {
 			Promise.all([getParamPermission(taskInfo), getCurrentFormData()]).finally(() => {
+				toggle?.()
 				props.onAsyncInit?.()
 				setState({ loading: false })
 			})

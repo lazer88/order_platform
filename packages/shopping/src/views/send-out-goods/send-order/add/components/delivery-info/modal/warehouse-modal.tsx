@@ -1,8 +1,8 @@
-import { Modal, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
+import { Modal, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
 import index from '@/components/card-customer-add'
-import { useSetState } from 'ahooks'
-import { useEffect, useState } from 'react'
+import { useSetState } from '@shared/deps/ahooks'
+import { useEffect, useState } from '@shared/deps/react'
 import { getOrderDeliveryExternalWarehouse } from '@/api/send-out-goods/send-order/add'
 import { columnsConfig } from '../config'
 import { ISelfReceiveTable } from '../interface'
@@ -69,6 +69,7 @@ const WareHouseModal = (props: Props) => {
 				dataSource={tableData.data}
 				loading={tableData.loading}
 				rowKey="id"
+				scroll={{ y: 500 }}
 				rowSelection={{ type: 'radio', ...rowSelection }}
 				pagination={false}
 			></Table>

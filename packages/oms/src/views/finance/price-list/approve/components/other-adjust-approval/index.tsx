@@ -1,6 +1,6 @@
 import TitleBar from '@/components/title-bar'
-import { Col, Descriptions, Row, Table } from 'antd'
-import dayjs from 'dayjs'
+import { Col, Descriptions, Row, Table } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import modules from './../adjust-approval.module.scss'
 import { showStringByLength, toPrice } from '@/utils'
 import { dict } from '../../config'
@@ -23,10 +23,11 @@ const Index: React.FC<IProps> = (props: IProps) => {
 	const { priceType, adjustData } = props
 
 	const adjustColumns = [
-		{ title: '序号', render: (text: string, record: ITableItem, index: number) => <>{index + 1}</> },
+		{ title: '序号', width: '80px', render: (text: string, record: ITableItem, index: number) => <>{index + 1}</> },
 		{
 			title: '调整类型',
 			dataIndex: 'type',
+			width: '120px',
 			render: (text: string) => <>{dict.commodity_price_adjust_detail_type[text]}</>
 		},
 		{
@@ -39,6 +40,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		{
 			title: '调整前',
 			dataIndex: 'beforeValue',
+			width: '150px',
 			render: (text: string, record: ITableItem) => {
 				//  政策价的调整点位要手动拼符号
 				const prefix = (priceType === 2 && record.type === 5 && '-') || ''
@@ -50,6 +52,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		{
 			title: '调整后',
 			dataIndex: 'afterValue',
+			width: '150px',
 			render: (text: string, record: ITableItem) => {
 				const prefix = (priceType === 2 && record.type === 5 && '-') || ''
 				const content = record.type === 5 ? Number(text)?.toFixed(2) : text
@@ -99,6 +102,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 							columns={adjustColumns}
 							dataSource={adjustData.detailVOList.filter((i: { type: number }) => i.type !== 3)}
 							pagination={false}
+							scroll={{ y: 400 }}
 						></Table>
 					</div>
 				</div>

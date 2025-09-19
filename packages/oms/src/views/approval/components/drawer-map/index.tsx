@@ -1,4 +1,4 @@
-import React from 'react'
+import React from '@shared/deps/react'
 import { DFCP } from './interface'
 import ConsultOrderDeliveryAndErLeiSubmit from '@/views/approval/consult/consult-order-delivery-and-erlei-submit'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'

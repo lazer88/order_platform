@@ -1,6 +1,6 @@
-import React, { memo, useImperativeHandle, useState } from 'react'
+import React, { memo, useImperativeHandle, useState } from '@shared/deps/react'
 import modules from '../../index.module.scss'
-import { Button, Space } from 'antd'
+import { Button, Space } from '@shared/deps/antd'
 import { FormInstance } from '@/components/form-render'
 type Props = {
     pageHandle: any
@@ -22,8 +22,9 @@ const Index = React.forwardRef((props: Props, ref) => {
         let itemNum: number = 0
         let totalNum: number = 0
 
-        childRefs?.current?.map(v => {
+        childRefs?.current?.map((v, index) => {
             let data = v?.current?.getValues()
+            console.log(data);
 
             itemNum += data?.goodsList?.length
             totalNum += data?.goodsList?.reduce(

@@ -1,5 +1,5 @@
-import { WidgetProps } from 'form-render'
-import React from 'react'
+import { WidgetProps } from '@shared/deps/form-render'
+import React from '@shared/deps/react'
 import Template from '@/components/template'
 
 // 敏感信息处理

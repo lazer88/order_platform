@@ -1,5 +1,5 @@
-import React, { useRef } from 'react'
-import { useDrop, useDrag } from 'react-dnd'
+import React, { useRef } from '@shared/deps/react'
+import { useDrop, useDrag } from '@shared/deps/react-dnd'
 
 interface FCP {
 	index: number

@@ -1,8 +1,9 @@
-import { Modal, Button } from 'antd'
-import React from 'react'
+import { Modal, Button, Form } from '@shared/deps/antd'
+import React, { MouseEventHandler } from '@shared/deps/react'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
-import type { ButtonProps } from 'antd/es/button'
+import type { ButtonProps } from '@shared/deps/antd'
 import modules from './confirm-modal.module.scss'
+import AsyncButton from '@shared/src/components/async-button'
 
 interface iButtonType extends ButtonProps {
 	showLoading?: boolean
@@ -12,6 +13,7 @@ interface iButtonType extends ButtonProps {
 
 export type ConfirmProps = {
 	title: string | JSX.Element
+	type?: 'text' | 'table' | 'form'
 	description?: string | JSX.Element
 	warningMsg?: string | JSX.Element //警示性文字
 	visible: boolean
@@ -23,16 +25,47 @@ export type ConfirmProps = {
 	content?: JSX.Element
 	errList?: JSX.Element
 	width?: number
+	tableContent?: JSX.Element
 	extra?: string
+	formConfig?: any
 }
 const ConfirmModal: React.FC<ConfirmProps> = props => {
-	const { title, description, loading, visible, num, footer, warningMsg, onCancel, onConfirm, content, width, extra, errList } = props
+	const {
+		title,
+		description,
+		loading,
+		visible,
+		num,
+		footer,
+		warningMsg,
+		onCancel,
+		onConfirm,
+		content,
+		type,
+		width,
+		extra,
+		tableContent,
+		errList,
+		formConfig
+	} = props
+	const { useForm } = Form
+	const [form] = useForm()
+	const formConfirm: any = (fn: MouseEventHandler<HTMLElement>) => {
+		form.validateFields().then(values => {
+			fn?.(values)
+		})
+	}
 
 	const defaultFooter = [
 		<Button key="back" type="primary" ghost onClick={() => onCancel && onCancel()}>
 			取消
 		</Button>,
-		<Button key="submit" type="primary" loading={loading} onClick={() => onConfirm && onConfirm()}>
+		<Button
+			key="submit"
+			type="primary"
+			loading={loading}
+			onClick={() => (type == 'form' ? formConfirm(onConfirm) : onConfirm?.())}
+		>
 			确认
 		</Button>
 	]
@@ -43,17 +76,26 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 		) : (
 			<>
 				{footer &&
-					(footer as iButtonType[]).map(o => (
-						<Button {...o} loading={o.showLoading ? loading : undefined}>
-							{o.btnText}
-						</Button>
-					))}
+					(footer as iButtonType[]).map((o, index) => {
+						return (
+							<AsyncButton
+								{...o}
+								onClick={async e =>
+									type == 'form' && o.key == 'submit'
+										? await formConfirm(o.onClick)
+										: await o.onClick?.(e)
+								}
+							>
+								{o.btnText}
+							</AsyncButton>
+						)
+					})}
 			</>
 		)
 
 	return (
 		<Modal
-			destroyOnClose
+            destroyOnHidden
 			closable
 			title={title}
 			open={visible}
@@ -86,6 +128,17 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 					''
 				)}
 				{errList ? <div>{errList}</div> : <></>}
+				{type == 'table' && tableContent ? tableContent : null}
+				{type == 'form' && (
+					<Form
+						form={form}
+						labelCol={{ span: formConfig.span || 10 }}
+						initialValues={formConfig.initialValues}
+						layout="horizontal"
+					>
+						{formConfig.content}
+					</Form>
+				)}
 			</div>
 		</Modal>
 	)

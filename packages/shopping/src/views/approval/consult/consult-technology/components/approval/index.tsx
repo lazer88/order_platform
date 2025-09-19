@@ -1,7 +1,7 @@
-import React, { useEffect, useImperativeHandle, useRef } from 'react'
-import { useBoolean, useMemoizedFn, useSetState } from 'ahooks'
+import React, { useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ApproveTaskProps, FCP, Locations, ParamsProps, State, ACP, TaskInfo } from './interface'
-import { Button, Spin, Table, message } from 'antd'
+import { Button, Spin, Table, message } from '@shared/deps/antd'
 import { AContext, columns } from './config'
 import { useLocation } from 'react-router-dom'
 import { getUserTaskState, getTaskListPage, setUserTaskComplete } from '@/api/approval'
@@ -11,11 +11,18 @@ import Template from '@/components/template'
 import ApprovalTemplate, { FCP as TFCP } from '@/components/approval/components/template'
 import ScrollBar from '@/components/scroll-bar'
 import ReactBus from '@/utils/react-bus'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import style from './style.module.scss'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getConsultListPage } from '@/api/consult/technical'
+import { DictHandler, getBtnJurisdiction, showStringByLength } from "@/utils/common";
+import { ObjectMapStructure } from '@/utils/dict.handler'
+
+const keys = `consult_technology_root_org_whitelist_config`
+const dict = await DictHandler(keys, {
+    structure: ObjectMapStructure
+})
 
 const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 	const form = useRef<FormInstance>(null)
@@ -80,13 +87,20 @@ const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 		})
 	}
 
+	const whiteTrue = useMemo(() => {
+		const rootOrgId = user.rootOrgId || ''
+		return dict?.consult_technology_root_org_whitelist_config?.[rootOrgId] !== undefined
+	}, [user, dict])
+
 	const getTaskInfo = () => {
 		return new Promise<void>((resolve, reject) => {
 			console.log(state)
 			if (processInstanceId) {
 				// getTaskListPage({ processInstanceId: processInstanceId })
 				getConsultListPage({
-					processKeyList: ['consult_technology_inner', 'consult_technology'],
+					processKeyList: [
+						'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
+					],
 					businessId: id
 				})
 					.then(({ data }) => {
@@ -113,11 +127,12 @@ const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 					}
 					resolve(info)
 				}
-				todoTasks
-					? setInfoData(
-							todoTasks?.filter((item: { assignee: number | undefined }) => item?.assignee === user?.id)
-					  )
-					: getUserTaskState({ processInstanceId })
+				// todoTasks
+				// 	? setInfoData(
+				// 			todoTasks?.filter((item: { assignee: number | undefined }) => item?.assignee === user?.id)
+				// 	  )
+				// 	: 
+					getUserTaskState({ processInstanceId })
 							.then(({ data }) => {
 								setInfoData(data)
 							})

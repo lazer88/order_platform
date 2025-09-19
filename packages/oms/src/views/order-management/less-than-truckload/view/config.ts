@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import {
-	VIEW_STATUS,
+	ACTION_STATUS,
 	dict,
 	map,
 	ORDER_WAREHOUSE_INFO,
@@ -9,7 +9,7 @@ import {
 } from '../../redelivery-application/view/config'
 
 interface SchemaHandlerProps {
-	status: VIEW_STATUS
+	action: ACTION_STATUS
 	taskName: string
 	uneditableFieldTags: string[]
 	visibleFieldTags: string[]
@@ -25,8 +25,8 @@ enum TASK_NAME {
 }
 
 const schemaFactory: SFC = config => {
-	const { VIEW, UPLOAD_INVOICE_FILE, APPROVAL } = VIEW_STATUS
-	const { status = VIEW, taskName = '', suffix, visibleFieldTags, uneditableFieldTags } = config
+	const { VIEW, UPLOAD_INVOICE_FILE, APPROVAL } = ACTION_STATUS
+	const { action = VIEW, taskName = '', suffix, visibleFieldTags, uneditableFieldTags } = config
 	return {
 		type: 'object',
 		displayType: 'row',
@@ -180,7 +180,7 @@ const schemaFactory: SFC = config => {
 				placeholder: '请输入备注',
 				widget: 'textArea',
 				span: 24,
-				readOnly: uneditableFieldTags?.includes('finalProductStorageRemark') || status === VIEW,
+				readOnly: uneditableFieldTags?.includes('finalProductStorageRemark') || action === VIEW,
 				hidden: !visibleFieldTags?.includes('finalProductStorageRemark'),
 				props: {
 					maxLength: 500,
@@ -244,8 +244,8 @@ const schemaFactory: SFC = config => {
 				title: '电子发票',
 				widget: 'inlineUpload',
 				readOnlyWidget: 'fileView',
-				readOnly: status !== UPLOAD_INVOICE_FILE,
-				hidden: `{{ ${status === VIEW} ? !formData.paymentProof?.length : ${status !== UPLOAD_INVOICE_FILE} }}`,
+				readOnly: action !== UPLOAD_INVOICE_FILE,
+				hidden: `{{ ${action === VIEW} ? !formData.paymentProof?.length : ${action !== UPLOAD_INVOICE_FILE} }}`,
 				rules: [{ required: true, message: '请上传电子发票' }],
 				props: {
 					accept: '.jpeg,.jpg,.doc,.docx,.pdf,.jpg'
@@ -296,7 +296,7 @@ const schemaFactory: SFC = config => {
 				type: 'html',
 				readOnlyWidget: 'title',
 				span: 24,
-				hidden: status === APPROVAL,
+				hidden: action === APPROVAL,
 				props: {
 					name: '审批记录'
 				}
@@ -306,10 +306,10 @@ const schemaFactory: SFC = config => {
 				span: 24,
 				fieldCol: 24,
 				readOnlyWidget: 'progress',
-				hidden: status === APPROVAL
+				hidden: action === APPROVAL
 			}
 		}
 	}
 }
 
-export { VIEW_STATUS, TASK_NAME, headerSchema, dict, map, schemaFactory, ORDER_WAREHOUSE_INFO }
+export { ACTION_STATUS, TASK_NAME, headerSchema, dict, map, schemaFactory, ORDER_WAREHOUSE_INFO }

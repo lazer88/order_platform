@@ -1,14 +1,14 @@
 import { getDictInfo, showFileStringByLength, showStringByLength, toPrice } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { EyeOutlined, EyeInvisibleOutlined, InfoCircleOutlined } from '@ant-design/icons'
-import { SetState } from "ahooks/lib/useSetState"
-import { Button, Col, Divider, Form, Input, Popover, Row, Spin, Tooltip, Typography } from "antd"
+import { SetState } from '@shared/deps/ahooks'
+import { Button, Col, Divider, Form, Input, Popover, Row, Spin, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 import { erpSingleStock, getOrderInfoConsigneeDesensitizationInfo, getscheduling, omsSingleStock, singleStockAndSchedule } from "@/api/order-mangement/delivery"
 import OverLine from "@/components/overLine"
-import { isNumber } from 'lodash'
-import dayjs from "dayjs"
+import { isNumber } from '@shared/deps/lodash'
+import dayjs from '@shared/deps/dayjs'
 
 export interface DataType {
     batchNum: number
@@ -20,7 +20,7 @@ export interface DataType {
     isDisplayRiskIcon: boolean
     projectCode: string
     deliveryBatchNum: number
-    productionScheduleDate:number
+    productionScheduleDate: number
 }
 
 export interface IStockData {
@@ -28,7 +28,7 @@ export interface IStockData {
     assignedQuantity: string
     financeQuantity: string
     occupancyQuantity: string
-    sellableQuantity: string 
+    sellableQuantity: string
 }
 
 interface ModalDataType {
@@ -73,7 +73,7 @@ export type InfoType = {
 
 export const dict = await getDictInfo(
     `order_delivery_status,order_delivery_type,order_warehouse_info,order_type,order_product_line,order_delivery_method,order_delivery_type,finance_invoice_type,order_trade_bill_trade_status,
-    oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type`,
+    oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type,commodity_attribute`,
     false,
     ObjectMapStructure
 )
@@ -449,7 +449,7 @@ const DescriItem: React.FC<{ label: string; span?: number }> = props => {
 
 export const getDTOColumns = (
     setOpen: React.Dispatch<React.SetStateAction<boolean>>,
-    setStockDetail: React.Dispatch<React.SetStateAction<{ isErp: boolean, open: boolean,data:IStockData[],warehouseName:string }>>,
+    setStockDetail: React.Dispatch<React.SetStateAction<{ isErp: boolean, open: boolean, data: IStockData[], warehouseName: string }>>,
     setAddId: any,
     isEdit: boolean,
     deliveryType: string | number,
@@ -479,8 +479,8 @@ export const getDTOColumns = (
     //     }
     //     wareHoses.push(one)
     // }
-    let stockColumns:Record<string,string> = {}
-    for(let i in dict?.order_warehouse_info) {
+    let stockColumns: Record<string, string> = {}
+    for (let i in dict?.order_warehouse_info) {
         stockColumns[i] = dict?.order_warehouse_info[i]
         stockColumns[`${i}-erp`] = dict?.order_warehouse_info[i] + 'erp'
     }
@@ -498,7 +498,7 @@ export const getDTOColumns = (
                         {
                             name !== void 0 ? < Button type="link" loading={loading} onClick={() => {
                                 // getStockNum(`${dict.order_warehouse_info[i]}`, record?.batchNum, record.commodityCode, record?.commodityModel, supplierOutletsId, i, record?.commodityAttribute, record?.schedulBatchNum)
-                                getStockDetail(isErp,record?.productionScheduleBatchNum,supplierOutletsId,record?.commodityCode,stockName,`${stockColumns[i]}`,record?.commodityAttribute)
+                                getStockDetail(isErp, record?.productionScheduleBatchNum, supplierOutletsId, record?.commodityCode, stockName, `${stockColumns[i]}`, record?.commodityAttribute)
                             }}>
                                 {name}
                             </Button > : '暂无库存'
@@ -529,16 +529,17 @@ export const getDTOColumns = (
         // setOutputData(params)
         // setOutputOpen({ name: type, open: true })
     }
-    const getStockDetail = async (isErp:boolean,batch:string,channelOutletsId:number,commodityCode:string,warehouseCode:string,warehouseName:string,commodityAttribute:number) => {
+    const getStockDetail = async (isErp: boolean, batch: string, channelOutletsId: number, commodityCode: string, warehouseCode: string, warehouseName: string, commodityAttribute: number) => {
         const params = {
-            batch:commodityAttribute === 1 ? undefined : batch,
+            batch: commodityAttribute === 1 ? undefined : batch,
             channelOutletsId,
             commodityCode,
             warehouseCode
         }
-        const result =  isErp ? await erpSingleStock(params) : await omsSingleStock(params)
-        setStockDetail({data:result?.data,open:true,isErp:isErp,warehouseName:warehouseName})
+        const result = isErp ? await erpSingleStock(params) : await omsSingleStock(params)
+        setStockDetail({ data: result?.data, open: true, isErp: isErp, warehouseName: warehouseName })
     }
+    const hasCustomizeColumn = [1, 2, 3].includes((Number(approvalConfig.approvalItemDTOList?.[0]?.orderType) as number) ?? '')
     const columnsDTOList: ColumnsType<DataType> = [
         {
             title: '序号',
@@ -568,30 +569,30 @@ export const getDTOColumns = (
             width: 170,
         },
         {
-			title: '设备运达地点',
-			dataIndex: 'equipmentDeliveryAddressDTO',
-			width: 120,
-			ellipsis: {
-				showTitle: false
-			},
-			render: (text: {
-				provinceName: string
-				cityName: string
-				areaName: string
-				townName: string
-				detailedAddress: string
-			}) => {
-				const { provinceName, cityName, areaName, townName, detailedAddress } = text ?? {}
-				const content = text ? `${provinceName}${cityName}${areaName}${townName}${detailedAddress}` : ''
-				return content ? (
-					<Popover content={content}>
-						<span style={{ cursor: 'pointer' }}>{content}</span>
-					</Popover>
-				) : (
-					'--'
-				)
-			}
-		},
+            title: '设备运达地点',
+            dataIndex: 'equipmentDeliveryAddressDTO',
+            width: 120,
+            ellipsis: {
+                showTitle: false
+            },
+            render: (text: {
+                provinceName: string
+                cityName: string
+                areaName: string
+                townName: string
+                detailedAddress: string
+            }) => {
+                const { provinceName, cityName, areaName, townName, detailedAddress } = text ?? {}
+                const content = text ? `${provinceName}${cityName}${areaName}${townName}${detailedAddress}` : ''
+                return content ? (
+                    <Popover content={content}>
+                        <span style={{ cursor: 'pointer' }}>{content}</span>
+                    </Popover>
+                ) : (
+                    '--'
+                )
+            }
+        },
         {
             title: '项目编号',
             dataIndex: 'projectCode',
@@ -744,33 +745,56 @@ export const getDTOColumns = (
             width: 150,
             render: (val: string) => (val ? val : '--'),
         },
+         {
+			title: '是否标品',
+			width: 160,
+			dataIndex: 'commodityAttribute',
+			render: value => {
+				return value ? dict?.commodity_attribute?.[value] ?? '--' : '--'
+			}
+		},
+		...(hasCustomizeColumn
+			? [
+					{
+						title: '是否定制',
+						width: 160,
+						dataIndex: 'isCustomize',
+						render: (value: number) => {
+							if (!isNumber(value)) {
+								return '--'
+							}
+							return value ? '定制' : '非定制'
+						}
+					}
+			  ]
+			: []),
         {
-            title:'下单时间',
-            dataIndex:'orderTime',
+            title: '下单时间',
+            dataIndex: 'orderTime',
             width: 160,
-            render:(text:number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss'): '--'}</>
+            render: (text: number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
         },
         {
-            title:'交货时间',
-            dataIndex:'deliveryTime',
+            title: '交货时间',
+            dataIndex: 'deliveryTime',
             width: 160,
-            render:(text:number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss'): '--'}</>
+            render: (text: number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
         },
         {
-            title:'排产时间',
-            dataIndex:'productionScheduleDate',
+            title: '排产时间',
+            dataIndex: 'productionScheduleDate',
             width: 160,
-            render:(text:number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss'): '--'}</>
+            render: (text: number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
         },
         {
-            title:'排产批次号',
-            dataIndex:'productionScheduleBatchNum',
+            title: '排产批次号',
+            dataIndex: 'productionScheduleBatchNum',
             width: 120,
             render: (val: string) => (val ? val : '--'),
         },
         {
-            title:'排产基地',
-            dataIndex:'productionBase',
+            title: '排产基地',
+            dataIndex: 'productionBase',
             width: 120,
             render: (val: string) => (val ? dict.order_warehouse_info?.[val] : '--'),
         },
@@ -779,7 +803,7 @@ export const getDTOColumns = (
             dataIndex: 'deliveryBatchNum',
             width: 150,
             // render: (val: string) => (val ? val : '/')
-            render:(val:string, record: any, index: number) => 
+            render: (val: string, record: any, index: number) =>
                 <Form.Item name={[index, 'deliveryBatchNum']}>
                     <Input maxLength={8} placeholder="请输入" disabled={isEditBatchNum === false || approvalConfig.deliveryInfoType === 2}></Input>
                 </Form.Item>
@@ -868,7 +892,7 @@ export const getDTOColumns = (
             dataIndex: 'completionQty',
             width: 120,
             render(value, record, index) {
-                return record.productionScheduleDate ? (value ?? '--') :  '--'
+                return record.productionScheduleDate ? (value ?? '--') : '--'
             },
         },
 
@@ -903,15 +927,15 @@ export const schemaModal: Schema = {
     }
 }
 
-export const batchNumSchema:Schema = {
-    type:'object',
-    displayType:'row',
-    properties : {
-        deliveryBatchNum:{
-            type:'string',
-            title:'发货批次号',
-            placeholder:'请输入',
-            widget:'input',
+export const batchNumSchema: Schema = {
+    type: 'object',
+    displayType: 'row',
+    properties: {
+        deliveryBatchNum: {
+            type: 'string',
+            title: '发货批次号',
+            placeholder: '请输入',
+            widget: 'input',
             max: 8
         }
     }
@@ -967,35 +991,35 @@ export const wareHosesOutputSchedule: ColumnsType<ModalDataType> = [
     ...outputSchedule,
 ]
 
-export const getStockDetailColumns = (isErp:boolean) => {
-    const columns : ColumnsType<IStockData> = [
+export const getStockDetailColumns = (isErp: boolean) => {
+    const columns: ColumnsType<IStockData> = [
         {
-            title:'商品编码',
-            dataIndex:'commodityCode'
+            title: '商品编码',
+            dataIndex: 'commodityCode'
         },
         {
-            title:'可销售库存',
-            dataIndex:'sellableQuantity'
+            title: '可销售库存',
+            dataIndex: 'sellableQuantity'
         },
         {
-            title:'发货单占用库存',
-            dataIndex:'occupancyQuantity'
+            title: '发货单占用库存',
+            dataIndex: 'occupancyQuantity'
         },
         ...isErp === true ? [
             {
-                title:'现有库存',
-                dataIndex:'erpFinanceQuantity'
+                title: '现有库存',
+                dataIndex: 'erpFinanceQuantity'
             }
-        ] : [  
-        {
-            title:'良品库存',
-            dataIndex:'financeQuantity'
-        },
-        {
-            title:'锁定库存',
-            dataIndex:'assignedQuantity'
-        }]
-      
+        ] : [
+            {
+                title: '良品库存',
+                dataIndex: 'financeQuantity'
+            },
+            {
+                title: '锁定库存',
+                dataIndex: 'assignedQuantity'
+            }]
+
     ]
     return columns
 }

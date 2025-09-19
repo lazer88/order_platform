@@ -1,9 +1,8 @@
-import React, { Key, useContext, useRef } from 'react'
-import { useMemoizedFn } from 'ahooks'
-import { Space, Spin } from 'antd'
+import React, { Key, useContext, useRef } from '@shared/deps/react'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { Space, Spin, TableRowSelection } from '@shared/deps/antd'
 import { schema } from './config'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
-import { TableRowSelection } from 'antd/es/table/interface'
 import { FCP } from './interface'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
@@ -17,7 +16,7 @@ import Template from '@/components/template'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import InvoiceSelect from './invoice-select'
 import empty from './empty'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 	const form = typeof ref === 'function' || ref === null ? useRef<FormInstance>(null) : ref
@@ -104,7 +103,11 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 		const { formData, invoiceSelect } = HistoryState?.[current] || {}
 		const [commodityItem] = selectedRows ?? []
 		const { customerName, supplierName, channelOutletsId } = commodityItem ?? {}
-		const values = _.assign(formData, { customerName, supplierName, commodityList: selectedRows })
+		const values = _.assign(formData, {
+			customerName,
+			supplierName: '珠海格力电器股份有限公司香洲分公司',
+			commodityList: selectedRows
+		})
 
 		// 不存在发票信息时加载默认
 		if (invoiceSelect) {

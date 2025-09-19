@@ -1,21 +1,21 @@
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { message, Popconfirm, Space, Typography } from 'antd'
+import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
-import { BaseType } from 'antd/lib/typography/Base'
 import { dict, map, ORDER_WAREHOUSE_INFO } from './view/config'
-import { useSetState } from 'ahooks'
-import { VIEW_STATUS } from './view/config'
+import { useSetState } from '@shared/deps/ahooks'
+import { ACTION_STATUS } from './view/config'
 import { TableContext } from '@/components/table-render'
 import { setApplicationCancel } from '@/api/order-management/less-than-truckload'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
-import dayjs from 'dayjs'
-import React, { useContext } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import React, { useContext } from '@shared/deps/react'
 import { getProgressKeyOfConfig } from '@/utils'
 import { STATUS_TYPE_MAP } from '../redelivery-application/config'
+import _ from 'lodash'
 
 const PAY_STATUS_ENUM = [
 	{
@@ -31,6 +31,16 @@ const PAY_STATUS_ENUM = [
 const PROGRESS_KEY_OR_CONFIG_LIST = await getProgressKeyOfConfig('order_delivery_info_ltl')
 
 const properties: SchemaBase['properties'] = {
+	applyCodeAllLike: {
+		type: 'string',
+		title: '申请单号',
+		placeholder: '请输入申请单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	orderDeliveryInfoCodeLike: {
 		type: 'string',
 		title: '发货单号',
@@ -91,10 +101,30 @@ const properties: SchemaBase['properties'] = {
 			maxLength: 20
 		}
 	},
+	omsOrderItemCodeAllLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
 	erpOrderCodeAllLike: {
 		type: 'string',
 		title: '销售单号',
 		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	orderInfoCodeLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
 		rules: CN_BOOLEAN,
 		props: {
 			allowClear: true,
@@ -152,7 +182,7 @@ const Operate: React.FC<Columns> = props => {
 	const { statusActionList, id, processInstanceId } = props
 	const { tableInit } = useContext(TableContext)
 	const [state, setState] = useSetState({ progressOpen: false, loading: false })
-	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE, REPLY_LOGISTICS_INFO } = VIEW_STATUS
+	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE, REPLY_LOGISTICS_INFO } = ACTION_STATUS
 	const toClosePath = '/send-out-goods/redelivery-application'
 	const config: Partial<{
 		title: string
@@ -165,14 +195,14 @@ const Operate: React.FC<Columns> = props => {
 			title: '查看',
 			code: 'view',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, status: VIEW, processInstanceId } })
+				navigate(key, { state: { id, action: VIEW, processInstanceId } })
 			}
 		},
 		{
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, status: APPROVAL, processInstanceId, path: toClosePath } })
+				navigate(key, { state: { id, action: APPROVAL, processInstanceId, path: toClosePath } })
 			}
 		},
 		{
@@ -186,7 +216,7 @@ const Operate: React.FC<Columns> = props => {
 			title: '上传发票',
 			code: 'upload-invoice',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: UPLOAD_INVOICE_FILE }
+				const state = { id, processInstanceId, action: UPLOAD_INVOICE_FILE }
 				navigate(key, { state })
 			}
 		},
@@ -197,7 +227,7 @@ const Operate: React.FC<Columns> = props => {
 				const state = {
 					id,
 					processInstanceId,
-					status: REPLY_LOGISTICS_INFO,
+					action: REPLY_LOGISTICS_INFO,
 					toClosePath
 				}
 				navigate(key, { state })
@@ -312,6 +342,35 @@ const columns: ColumnsType<Columns> = [
 					<Space direction="vertical" size={0}>
 						{linkContent}
 					</Space>
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[]) => {
+			const url = `/order-management/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((item, index) => <div key={index}>{item.orderInfoCode}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link
+						to={`/admin${url}`}
+						state={{ businessKey: orderInfoId, status: 2 }}
+						style={{ display: 'block' }}
+						key={index}
+					>
+						{orderInfoCode}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
 				</Template>
 			)
 		}

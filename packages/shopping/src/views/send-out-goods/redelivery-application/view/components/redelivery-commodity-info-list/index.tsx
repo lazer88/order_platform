@@ -1,5 +1,5 @@
-import React from 'react'
-import { Space, Typography } from 'antd'
+import React from '@shared/deps/react'
+import { Space, Typography } from '@shared/deps/antd'
 import { columns } from './config'
 import { FCP } from './interface'
 import Table from '@/components/table-config'
@@ -13,7 +13,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				columns={columns}
 				dataSource={props.value}
 				pagination={false}
-				scroll={{ x: 2600 }}
+				scroll={{ x: 3000 }}
 			/>
 			<Typography.Text style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
 				本次改派共计

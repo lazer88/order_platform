@@ -1,11 +1,11 @@
 import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { toPrice } from '@/utils'
-import { useResetState, useSetState } from 'ahooks'
-import { Descriptions, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { Schema } from 'form-render'
-import { useEffect, useState } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Descriptions, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 
 interface Props {
@@ -31,10 +31,13 @@ interface ITableItems {
 	specifiedUnitPrice: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const CommodityPrice = (props: Props) => {
 	const { dict, specifiedTypeConfig } = props
 	const [cateOptions, setCateOptions] = useState([])
-	const [headerState, setHeaderState, resetHeaderState] = useResetState<IHeaderState>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
+	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState({ data: [], loading: true, total: 0 })
 	const { state } = useLocation()
 
@@ -114,7 +117,7 @@ const CommodityPrice = (props: Props) => {
 			align: 'center',
 			dataIndex: 'specifiedPoint',
 			render: (text: number, record: ITableItems) => {
-				return <>{!record.price && specifiedTypeConfig === 2 ? '--' :  Number(text)?.toFixed(2) + '%'}</>
+				return <>{!record.price && specifiedTypeConfig === 2 ? '--' : Number(text)?.toFixed(2) + '%'}</>
 			}
 		},
 		{
@@ -129,23 +132,22 @@ const CommodityPrice = (props: Props) => {
 
 	useEffect(() => {
 		getListData()
-	}, [headerState])
-
-	useEffect(() => {
 		getCateData()
 	}, [])
-	const getCateData = async () => {
+
+	const getCateData = useMemoizedFn(async () => {
 		const res = await getAuthorizationCategoryTree()
 		setCateOptions(res.data)
-	}
+	})
 
-	const getListData = () => {
+	const getListData = useMemoizedFn((values?: IHeaderState) => {
+		const { categoryIdList } = values ?? {}
 		const ids: number[] =
-			headerState.categoryIdList?.map((item: number[]) => {
+			categoryIdList?.map((item: number[]) => {
 				return item[item.length - 1]
 			}) || []
 		const params = {
-			...headerState,
+			...values,
 			categoryIdList: ids,
 			priceId: state?.id,
 			type: 3
@@ -153,39 +155,27 @@ const CommodityPrice = (props: Props) => {
 		getRelationList(params).then((res: any) => {
 			setTableData({ data: res.data.records, total: res.data.total })
 		})
-	}
+	})
 
 	//  重置列表表单
-	const reset = () => {
-		resetHeaderState()
-	}
+	const reset = useMemoizedFn(() => {
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
+		getListData(defaultPage)
+	})
 
 	//  提交列表表单
-	const submit = (e: IHeaderState) => {
-		setHeaderState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
-	}
+	const submit = useMemoizedFn((e: IHeaderState) => {
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
+	})
 
 	//  分页
-	const sizeChangeHandle = (page: number, size: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page,
-			size
-		}))
-	}
-
-	//  分页
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page
-		}))
-	}
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
+	})
 
 	return (
 		<>
@@ -206,13 +196,13 @@ const CommodityPrice = (props: Props) => {
 				pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: headerState.size,
-					current: headerState.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],
-					onShowSizeChange: sizeChangeHandle,
-					onChange: pageChangeHandler
+					onShowSizeChange: onPaginationChange,
+					onChange: onPaginationChange
 				}}
 			></Table>
 		</>

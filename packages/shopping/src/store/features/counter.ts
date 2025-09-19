@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { TreeSelectProps } from 'antd/lib/tree-select'
-import React from 'react'
+import { TreeSelectProps } from '@shared/deps/antd'
+import React from '@shared/deps/react'
 
 type Menus = {
 	key: string
@@ -47,6 +47,7 @@ export type User = {
 	loginDate?: number
 	isNewUser?: boolean
 	tenantIds?: Array<string>
+	mobile?: string
 }
 
 export type CounterState = {

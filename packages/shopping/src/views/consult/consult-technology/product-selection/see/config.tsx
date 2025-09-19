@@ -1,7 +1,7 @@
 import themeConfigToken from "@/const/theme-config-token"
-import { Descriptions, Popover, Tooltip } from "antd"
-import { ColumnsType } from "antd/lib/table"
-import dayjs from "dayjs"
+import { Descriptions, Popover, Tooltip } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { IPricingReplies } from "../interface"
 import { ITodoTasks } from "../../other/interface"
 import FileShow from "@/components/file-show"
@@ -32,7 +32,8 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) =>{
             styles={{
                 label: {
                     justifyContent: 'right',
-                    width: 130
+                    width: 130,
+					fontWeight: 'bold'
                 }
             }}
             label={label}

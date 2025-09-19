@@ -1,7 +1,7 @@
 import { FormInstance, Schema } from '@/components/form-render'
-import React, { ChangeEvent, RefObject } from 'react'
-import { characterLevel, passwordExp, passwordStrengthValidator } from '../login/config';
+import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { REG_EXP } from '@/const';
+import { characterLevel, newPasswordExp, passwordExp, passwordStrengthValidator } from '@shared/src/views/login/config';
 
 const POSITION: Record<string, string> = {
 	1: '负责人',
@@ -108,7 +108,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 				],
 				props: {
 					maxLength: 16,
-					replace: passwordExp
+					replace: newPasswordExp
 				}
 			},
 			passwordStrength: {
@@ -146,7 +146,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 				],
 				props: {
 					maxLength: 16,
-					replace: passwordExp
+					replace: newPasswordExp
 				}
 			}
 		}

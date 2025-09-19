@@ -1,16 +1,16 @@
-import { Button, Checkbox, Col, Descriptions, Empty, Form, FormInstance, Input, InputNumber, Modal, PaginationProps, Row, Select, Space, Table, message } from "antd";
+import { Button, Checkbox, Col, Descriptions, Empty, Form, FormInstance, Input, InputNumber, Modal, PaginationProps, Row, Select, Space, Table, message } from '@shared/deps/antd';
 import Icon, { HomeOutlined, PlusOutlined, DeleteOutlined, MinusCircleOutlined } from '@ant-design/icons';
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from '@shared/deps/react';
 import modules from './index.module.scss'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import TitleBar from "@/components/title-bar";
 import { useBoolean } from "@/hooks";
-import { useMemoizedFn, useSetState } from "ahooks";
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import ProductType from "@/views/consult/consult-technology/other/components/product-type"
 import ProductSelect from "@/views/consult/consult-order/delivery/create/components/product-select";
 // import InlineUpload from "../../components/inline-upload";
 import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
-import lodash from "lodash";
+import lodash from '@shared/deps/lodash';
 import { delByIdAndItemId, getConvertDeliveryData } from "@/api/consult/technical";
 import reactBus from "@/utils/react-bus";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ import { CONSULT_SECOND_SPECIAL_NAME } from "@/views/consult/consult-order/deliv
 import InlineUpload from "@/components/form-render/components/inline-upload";
 import { numberToZhDict } from "@/views/consult/consult-order/delivery/create/util";
 import { ITechnologyItemDTOS } from "../interface";
+import { fileAccept, fileAcceptWord } from '../../config';
 
 interface IProps {
     projectForm: FormInstance<any>
@@ -51,7 +52,7 @@ export default function Index(props: IProps) {
 
     const getTechnologyList = useMemoizedFn(() => {
         // console.log('technologyItemDTOSsssssssssss', technologyItemDTOS);
-        
+
         if (technologyItemDTOS && technologyItemDTOS?.length > 0) {
             // consultTechnologyId 技术咨询id
             let consultInfo = []
@@ -166,9 +167,9 @@ export default function Index(props: IProps) {
                     }}
                     isTiled={true}
                     {...props}
-                    // disable={true}
+                // disable={true}
                 />
-                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为.pdf .doc .docx .jpg .jpeg .png .xls .xlsx .zip .cdr .ahus</div>
+                <div style={{ color: '#9d9d9d', fontSize: '12px', whiteSpace: 'nowrap', marginTop: '6px' }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
             </div>
 
         )
@@ -189,7 +190,7 @@ export default function Index(props: IProps) {
                             {fields.map(({ key, name, ...restField }, index) => (
                                 <div className={modules['card']} key={key}>
                                     <div
-                                        className={cls(modules['form-list-item-title'], {
+                                        className={cx(modules['form-list-item-title'], {
                                             [modules['form-list-item-title-even']]: index % 2 === 1
                                         })}
                                     >
@@ -277,12 +278,12 @@ export default function Index(props: IProps) {
                                                                 // label="附件"
                                                                 style={{ width: '220px' }}
                                                                 name={[name, 'selfPickupFile']}
-                                                                // rules={[
-                                                                //     { required: true, message: '请选择文件' }
-                                                                // ]}
+                                                            // rules={[
+                                                            //     { required: true, message: '请选择文件' }
+                                                            // ]}
                                                             >
                                                                 <FormInlineUploadAdapter
-                                                                    accept={'.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.cdr,.ahus'}
+                                                                    accept={fileAccept}
                                                                     singleMaxSize={50}
                                                                     dataPath={['consultInfo', name, 'selfPickupFile']}
                                                                     maxNum={10}
@@ -325,14 +326,17 @@ export default function Index(props: IProps) {
                                                 </div>
                                         }
                                         {
-                                            !isRejected && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
-                                                <Button onClick={() => {
-                                                    if (fields.length === 1) {
-                                                        message.error('删除失败，至少需要一个咨询卡片')
-                                                    } else {
-                                                        remove(name)
+                                            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
+                                                {
+                                                    !form.getFieldValue(['consultInfo', name, 'technologyItemId']) && <Button onClick={() => {
+                                                        if (fields.length === 1) {
+                                                            message.error('删除失败，至少需要一个咨询卡片')
+                                                        } else {
+                                                            remove(name)
+                                                        }
+                                                    }} danger style={{ marginRight: 16 }}>删除</Button>
                                                     }
-                                                }} danger style={{ marginRight: 16 }}>删除</Button>
+                                                
                                                 {/* <Button onClick={() => {
                                         let defaultValue = lodash.cloneDeep(form.getFieldValue(['consultInfo', name]))
                                         if(defaultValue?.technologyItemId){

@@ -1,7 +1,7 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Space, Tabs } from 'antd'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Space, Tabs } from '@shared/deps/antd'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, ReactBus } from '@/utils'
 import { useLocation } from 'react-router-dom'
 import { getColumns, getProperties, priceApplyReportsTabs } from './config'
@@ -9,7 +9,9 @@ import { getParamsTime, } from '@/views/finance/price-apply/config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
 import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
-import { isNumber } from 'lodash'
+import { isNumber } from '@shared/deps/lodash'
+import UsedQty from '@shared/src/views/price-apply/used-qtys'
+import Style from '@shared/src/views/price-apply/style.module.scss'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -28,6 +30,12 @@ export default function index() {
                 delete val[i]
             }
         })
+        if (key === 'price-details') {
+            val.rule ? val.unusedQtyRule = val.rule : null
+            isNumber(val.num) ? val.unusedQty = val.num : null
+            delete val.rule
+            delete val.num
+        }
         return val
     })
 
@@ -127,7 +135,8 @@ export default function index() {
                     ...item,
                     ref: tableRef,
                     query: {
-                        properties: getProperties(item.key)
+                        properties: getProperties(item.key),
+                        widgets: { UsedQty }
                     },
                     virtual: false,
                     columns: item.key === 'price-approval' ? columns : getColumns(item.key),
@@ -153,5 +162,7 @@ export default function index() {
             setColumns(list.concat(TableColumns))
         })
     }, [])
-    return <TableRender tabs={tabs} />
+    return <div className={Style['price-apply-reports']}>
+        <TableRender tabs={tabs} />
+    </div>
 }

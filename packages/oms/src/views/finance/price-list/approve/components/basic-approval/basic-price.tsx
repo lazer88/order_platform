@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from '../header-info'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from 'react'
-import { useMemoizedFn, useMount, useResetState, useSetState } from 'ahooks'
-import { Table, Typography } from 'antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
+import { Button, Table, Typography } from '@shared/deps/antd'
 import {
 	getAuthorizationCategoryTree,
 	getCommodityPriceRegionPriceCoeff,
@@ -19,18 +19,20 @@ import ViewPriceDetail from '../../../basc-price/view/components/price-coefficie
 import { customerSearchSchema, getCoefficientColumns, getColumns, getCustomerColumns } from './config'
 import { ICustomerScopeData, ICustomerSearchState, IHeaderState } from './interface'
 import CustomerViewPrice from '../../../basc-price/view/components/customer-scope/components/customer-view-price'
+import { PRICE_TYPE_ENUM } from '../../../config'
+import ExportBtn from '../export-btn'
 
 interface Props {
 	priceId: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const BasicPrice: React.FC<Props> = props => {
 	const { priceId } = props
 	const [cateOptions, setCateOptions] = useState([])
-	const [headerState, setHeaderState, resetHeaderState] = useResetState<IHeaderState>({ size: 10, page: 1 })
-	const [customerHeaderState, setCustomerHeaderState, resetCustomerHeaderState] = useResetState<ICustomerSearchState>(
-		{}
-	)
+	const [pagination, setPagination] = useState(defaultPage)
+	const commodityRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: []; loading: boolean; total: number }>({
 		data: [],
 		loading: false,
@@ -104,17 +106,18 @@ const BasicPrice: React.FC<Props> = props => {
 	})
 
 	useEffect(() => {
-		getListData()
-	}, [headerState])
+		getListData({ ...pagination })
+	}, [])
 
-	const getListData = useMemoizedFn(() => {
+	const getListData = useMemoizedFn((values?: IHeaderState) => {
 		if (priceId) {
+			const { categoryIdList } = values ?? {}
 			const ids: number[] =
-				headerState.categoryIdList?.map((item: number[]) => {
+				categoryIdList?.map((item: number[]) => {
 					return item[item.length - 1]
 				}) || []
 			const params = {
-				...headerState,
+				...values,
 				categoryIdList: ids,
 				priceId: priceId,
 				type: 1
@@ -129,55 +132,38 @@ const BasicPrice: React.FC<Props> = props => {
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetHeaderState()
+		setPagination(defaultPage)
+		getListData(defaultPage)
 	})
 
 	const resetCustomer = useMemoizedFn(() => {
-		resetCustomerHeaderState()
+		onFilterCustomerData()
 	})
 
 	const submit = useMemoizedFn((e: IHeaderState) => {
-		setHeaderState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setPagination(defaultPage)
+		getListData({ ...e, ...defaultPage })
 	})
 
 	const submitCustomer = useMemoizedFn((e: ICustomerSearchState) => {
-		setCustomerHeaderState(prev => ({
-			...prev,
-			...e
-		}))
+		onFilterCustomerData(e)
 	})
 
-	const sizeChangeHandle = useMemoizedFn((page: number, size: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page,
-			size
-		}))
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = commodityRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getListData({ ...formData, size, page })
 	})
-
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setHeaderState((state: IHeaderState) => ({
-			...state,
-			page
-		}))
-	}
 
 	//  接口返回全量数据，前端进行筛选查询
-	useEffect(() => {
+	const onFilterCustomerData = useMemoizedFn((values?: ICustomerSearchState) => {
+		const { channelOutletsName } = values ?? {}
 		let filterData = customerTableData.allData
-		if (customerHeaderState.channelOutletsName) {
-			filterData = filterData.filter(
-				(i: ICustomerScopeData) =>
-					i.channelOutletsName.indexOf(customerHeaderState.channelOutletsName || '') > -1
-			)
-		}
+		filterData = filterData.filter(
+			(i: ICustomerScopeData) => i.channelOutletsName.indexOf(channelOutletsName || '') > -1
+		)
 		setCustomerTableData({ data: filterData })
-	}, [customerHeaderState])
+	})
 
 	return (
 		<>
@@ -186,7 +172,7 @@ const BasicPrice: React.FC<Props> = props => {
 			</div>
 			<TitleBar label="客户范围" />
 			<div style={{ marginBottom: 16 }}>
-				<span style={{ color: '#9D9D9D' }}>适用客户：</span>
+				<span style={{ color: '#9D9D9D', fontWeight: 600 }}>适用客户：</span>
 				<span>{dict.commodity_price_customer_scope_config[2]}</span>
 			</div>
 			<HeaderForm
@@ -195,40 +181,64 @@ const BasicPrice: React.FC<Props> = props => {
 				reset={resetCustomer}
 				colon={false}
 			/>
-			<Table
-				dataSource={customerTableData.data}
-				columns={getCustomerColumns(setViewPrice)}
-				pagination={false}
-				loading={customerTableData.loading}
-			></Table>
-			<TitleBar label="商品价格" />
-			{cateOptions && cateOptions.length > 0 && (
-				<HeaderForm schema={getSchema(cateOptions)} submit={(e: IHeaderState) => submit(e)} reset={reset} />
-			)}
-			<Table
-				columns={getColumns(headInfo)}
-				dataSource={tableData.data}
-				loading={tableData.loading}
-				rowKey="relationId"
-				pagination={{
-					showQuickJumper: true,
-					showSizeChanger: true,
-					pageSize: headerState.size,
-					current: headerState.page,
-					total: tableData.total,
-					showTotal: () => `共 ${tableData.total} 条记录`,
-					pageSizeOptions: [10, 20, 30, 50, 100],
-					onShowSizeChange: sizeChangeHandle,
-					onChange: pageChangeHandler
-				}}
-			></Table>
-			{headInfo?.businessClassification === 2 && (
+			<div style={{ marginBottom: 64 }}>
 				<Table
-					columns={getCoefficientColumns(PROVINCE_DATA, setViewPriceModal)}
-					dataSource={coefficientTableData.data}
+					dataSource={customerTableData.data}
+					columns={getCustomerColumns(setViewPrice)}
 					pagination={false}
-					loading={coefficientTableData.loading}
+					scroll={{ y: 400 }}
+					loading={customerTableData.loading}
 				></Table>
+			</div>
+			<div style={{ marginBottom: 64 }}>
+				<TitleBar
+					label={
+						<div>
+							<span style={{ marginRight: 8 }}>商品价格</span>
+							<ExportBtn
+								priceId={priceId}
+								priceType={PRICE_TYPE_ENUM.BASIC}
+								permission="/finance/price-list/basc-price/export"
+							/>
+						</div>
+					}
+				/>
+				{cateOptions && cateOptions.length > 0 && (
+					<HeaderForm
+						schema={getSchema(cateOptions)}
+						submit={(e: IHeaderState) => submit(e)}
+						reset={reset}
+						ref={commodityRef}
+						colon={false}
+					/>
+				)}
+				<Table
+					columns={getColumns(headInfo)}
+					dataSource={tableData.data}
+					loading={tableData.loading}
+					rowKey="relationId"
+					pagination={{
+						showQuickJumper: true,
+						showSizeChanger: true,
+						pageSize: pagination.size,
+						current: pagination.page,
+						total: tableData.total,
+						showTotal: () => `共 ${tableData.total} 条记录`,
+						pageSizeOptions: [10, 20, 30, 50, 100],
+						onChange: onPaginationChange
+					}}
+				></Table>
+			</div>
+			{headInfo?.businessClassification === 2 && (
+				<>
+					<TitleBar label="收货地价格系数" />
+					<Table
+						columns={getCoefficientColumns(PROVINCE_DATA, setViewPriceModal)}
+						dataSource={coefficientTableData.data}
+						pagination={false}
+						loading={coefficientTableData.loading}
+					></Table>
+				</>
 			)}
 			<ViewPriceDetail {...viewPriceModal} onClose={() => setViewPriceModal({ open: false })} />
 			<CustomerViewPrice

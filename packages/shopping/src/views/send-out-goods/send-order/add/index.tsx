@@ -1,13 +1,22 @@
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema } from './config'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema, POSTAGE_RESULT } from './config'
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
-import CommodityDetails from './components/commodity-details'
 import modules from './index.module.scss'
-import { Button, Descriptions, Form, Modal, Popconfirm, Popover, RadioChangeEvent, Spin, message } from 'antd'
+import {
+	Button,
+	Descriptions,
+	Form,
+	Modal,
+	Popconfirm,
+	Popover,
+	RadioChangeEvent,
+	Spin,
+	message
+} from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem, IFailTableItem, IMount } from './interface'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -17,7 +26,7 @@ import {
 	getSelectedExternalWarehouseCommodityListForEditEcho,
 	updateDeliver
 } from '@/api/send-out-goods/send-order/add'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
@@ -30,6 +39,7 @@ import {
 	roundToNearestQuarterHour,
 	setDeliveryMethodOptions,
 	setDirectFileDisplay,
+	verifyCommodityRebateType,
 	verifyPostageRegion
 } from './until'
 import { getCurrentTime } from '@/api/utils'
@@ -37,6 +47,7 @@ import Template from '@/components/template'
 import RejectReasonBth from './components/reject-reason-bth'
 import SubmitFooter from './components/submit-footer'
 import DuplicateCommodity from './components/duplicate-commodity'
+import CommodityList from './components/commodity-list/commodity-list'
 
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)
@@ -172,15 +183,21 @@ const Index = () => {
 				//  价格类型回显数据处理
 				editCommodityData = editCommodityData.map(i => {
 					let val = ''
+                    let priceRebateId = undefined
 					if (i?.priceApplicationPriceListId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
-						val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
-					} else {
-						//  默认选中基准价
+						if (Number(i.commodityPriceType) === 4) {
+							// 返利价
+							val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
+                            priceRebateId = i?.specifiedPriceId
+						} else {
+							val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
+						}
+					} else if (i?.commodityPriceType === 1) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
-					return { ...i, customizeType: val }
+					return { ...i, customizeType: val, priceRebateId }
 				})
 				editCommodityData = await getStock(editCommodityData)
 				setCommodityInfo({
@@ -322,7 +339,8 @@ const Index = () => {
 					commodityPrice: i.commodityPrice,
 					nodeCode: i.nodeCode,
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
-					commodityPriceType: i.commodityPriceType,
+					commodityPriceType: i.commodityPriceType, //  价格类型
+					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					...(state?.deliveryId
 						? {
 								...(i.externalWarehouseDeliveryDetailCode
@@ -363,6 +381,7 @@ const Index = () => {
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
 					commodityPriceType: i.commodityPriceType,
 					purchasePrice: i.purchasePrice,
+					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -451,25 +470,42 @@ const Index = () => {
 			form.validateFields()
 		])
 		const [baseForm, footForm, commodityForm] = result
-		if (commodityForm?.commodityDetails?.length == 0) {
+		const { deliveryType, deliveryDetails } = baseForm ?? {}
+		const { commodityDetails } = commodityForm ?? {}
+		if (commodityDetails?.length === 0) {
 			return message.error('请选择订单商品')
 		}
-		if (baseForm.deliveryDetails?.length == 0) return message.error('请选择收货人或自提人')
-		if (
-			baseForm.deliveryType !== '6' &&
-			filterDuplicateObjects(commodityForm?.commodityDetails, 'commodityId').length > 0
-		) {
+		if (deliveryDetails?.length === 0) return message.error('请选择收货人或自提人')
+		if (deliveryType === '4' && commodityDetails?.length > 8)
+			return message.error('单个外仓发货单，最多只能选择8个商品，请修改后提交')
+		if (deliveryType !== '6' && filterDuplicateObjects(commodityDetails, 'commodityId').length > 0) {
 			//  校验是否存在不同订单相同商品的情况
-			const failData = filterDuplicateObjects(commodityForm?.commodityDetails, 'commodityId')
+			const failData = filterDuplicateObjects(commodityDetails, 'commodityId')
 			setDuplicateModal({ open: true, failData: failData })
 			return
 		}
+		if (commodityDetails?.some((i: ICommodityTableItem) => !i.commodityQty)) {
+			return message.error('存在未填写本次申请数量的商品')
+		}
 		if (
-			commodityForm?.commodityDetails[0].orderType === 4 &&
-			commodityForm?.commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
+			commodityDetails?.some(
+				(
+					i: ICommodityTableItem //  存在可选价格类型却没有选择的情况
+				) =>
+					!i.customizeType &&
+					i.isShowPriceTypeOptions === true &&
+					!commodityInfo?.isOperate &&
+					i.orderType !== 4
+			)
 		) {
-			const res = verifyPostageRegion(commodityForm?.commodityDetails, baseForm.deliveryDetails)
-			if (res === 'fail') {
+			return message.error('存在未选择价格类型的商品')
+		}
+		if (
+			commodityDetails[0].orderType === 4 &&
+			commodityDetails.some((i: ICommodityTableItem) => i?.orderEquipmentDeliveryAddressDTO)
+		) {
+			const res = verifyPostageRegion(commodityDetails, deliveryDetails)
+			if (res === POSTAGE_RESULT.FAIL) {
 				return setModalData({
 					title: '操作失败',
 					visible: true,
@@ -482,7 +518,7 @@ const Index = () => {
 						</Button>
 					]
 				})
-			} else if (res === 'confirm') {
+			} else if (res === POSTAGE_RESULT.CONFIRM) {
 				return Modal.confirm({
 					keyboard: false,
 					title: '提交确认',
@@ -501,7 +537,42 @@ const Index = () => {
 				})
 			}
 		}
-
+		const verifyCommodityRebateRes = verifyCommodityRebateType(commodityDetails)
+		if (verifyCommodityRebateRes.isRebateType) {
+			if (verifyCommodityRebateRes.success) {
+				return setModalData({
+					title: '提交确认',
+					visible: true,
+					description: '提交发货单',
+					content: `返利价只能使用返利账户进行支付，`,
+					warningMsg: '请确认，是否继续？',
+					footer: [
+						<Button
+							type="primary"
+							onClick={() => {
+								setModalData({ visible: false })
+								submit(result)
+							}}
+						>
+							继续提交
+						</Button>
+					]
+				})
+			} else {
+				return setModalData({
+					title: '操作失败',
+					visible: true,
+					description: '提交发货单',
+					content: `${verifyCommodityRebateRes.message}，`,
+					warningMsg: '操作失败，请检查！',
+					footer: [
+						<Button type="primary" onClick={() => setModalData({ visible: false })}>
+							确定
+						</Button>
+					]
+				})
+			}
+		}
 		submit(result)
 	})
 
@@ -753,7 +824,10 @@ const Index = () => {
 	return (
 		<Spin spinning={loading}>
 			<div className={modules.add} ref={contentRef}>
-				<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 206px)' }}>
+				<ScrollBar
+					autoHide
+					style={{ width: 'calc(100% - 10px)', height: 'calc(var(--content-scroll-height) - 48px)' }}
+				>
 					<TitleBar name="基本信息" />
 					<Descriptions column={1}>
 						<Descriptions.Item
@@ -770,7 +844,7 @@ const Index = () => {
 					</Descriptions>
 					<FormRender ref={formRef} schema={schema} widgets={{ DeliveryDetails }} />
 					<Form form={form}>
-						<CommodityDetails
+						<CommodityList
 							baseForm={formRef}
 							commodityInfo={commodityInfo}
 							setCommodityInfo={setCommodityInfo}

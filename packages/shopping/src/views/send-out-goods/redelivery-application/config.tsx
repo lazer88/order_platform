@@ -1,10 +1,9 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns, TableContextProps } from './interface'
-import { message, Popconfirm, Space, Tag, Typography } from 'antd'
+import { message, Popconfirm, Space, Tag, Typography } from '@shared/deps/antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { BaseType } from 'antd/lib/typography/Base'
 import {
 	CREATE_BTN_LIST,
 	DELIVERY_CONFIG,
@@ -13,16 +12,17 @@ import {
 	dict,
 	map,
 	ORDER_WAREHOUSE_INFO,
-	COMPONENT_STATUS
+	COMPONENT_ACTION
 } from './create/config'
-import { VIEW_STATUS } from './view/config'
-import { useSetState } from 'ahooks'
+import { ACTION_STATUS } from './view/config'
+import { useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
-import dayjs from 'dayjs'
-import { createContext, useContext } from 'react'
+import dayjs from '@shared/deps/dayjs'
+import { createContext, useContext } from '@shared/deps/react'
 import { setApplicationDelete } from '@/api/send-out-goods/redelivery-application'
 import { ExclamationCircleFilled } from '@ant-design/icons'
+import _ from 'lodash'
 
 const colorStatus: Record<string, BaseType> = {
 	0: 'warning',
@@ -129,6 +129,16 @@ const schema: Schema = {
 				maxLength: 20
 			}
 		},
+		orderInfoCodeLike: {
+			type: 'string',
+			title: '订单号',
+			placeholder: '请输入订单号',
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		},
 		payPriceDifference: {
 			type: 'number',
 			title: '是否补差',
@@ -174,7 +184,7 @@ const schema: Schema = {
 		searchBtn: {
 			type: 'html',
 			widget: 'searchBtnPage',
-			span: 24,
+			span: 18,
 			fieldCol: 24
 		}
 	}
@@ -202,14 +212,14 @@ const Operate: React.FC<Partial<Columns>> = props => {
 			title: '审批',
 			code: 'approval',
 			onClick: (key = '') => {
-				navigate(key, { state: { id, processInstanceId, status: VIEW_STATUS.APPROVAL, path: pathname } })
+				navigate(key, { state: { id, processInstanceId, action: ACTION_STATUS.APPROVAL, path: pathname } })
 			}
 		},
 		{
 			title: '修改',
 			code: 'update',
 			onClick: (key = '') => {
-				const state = { id, processInstanceId, status: COMPONENT_STATUS.UPDATE, toClosePath: pathname }
+				const state = { id, processInstanceId, action: COMPONENT_ACTION.UPDATE, toClosePath: pathname }
 				navigate(key, { state })
 			}
 		},
@@ -251,8 +261,8 @@ const Operate: React.FC<Partial<Columns>> = props => {
 			title: '上传打款证明',
 			code: 'upload-payment-file',
 			onClick: (key = '') => {
-				const { UPLOAD_PAYMENT_FILE } = VIEW_STATUS
-				navigate(key, { state: { id, processInstanceId, status: UPLOAD_PAYMENT_FILE } })
+				const { UPLOAD_PAYMENT_FILE } = ACTION_STATUS
+				navigate(key, { state: { id, processInstanceId, action: UPLOAD_PAYMENT_FILE } })
 			}
 		},
 		{
@@ -342,6 +352,30 @@ const columns: ColumnsType<Partial<Columns>> = [
 				return (
 					<Link to={url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
 						{key}
+					</Link>
+				)
+			})
+
+			return (
+				<Template type="link" src={url} fillers={content}>
+					{linkContent}
+				</Template>
+			)
+		}
+	},
+	{
+		width: 170,
+		title: '订单单号',
+		dataIndex: 'orderRedevelopmentOrderInfoPageDTOList',
+		render: (value: Partial<{ orderInfoCode: string; orderInfoId: number }>[]) => {
+			const url = `/order-center/order/detail`
+			const list = _.uniqBy(value, 'orderInfoId')
+			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
+			const linkContent = list?.map((item, index) => {
+				const { orderInfoCode, orderInfoId } = item
+				return (
+					<Link to={url} state={{ id: orderInfoId }} style={{ display: 'block' }} key={index}>
+						{orderInfoCode}
 					</Link>
 				)
 			})

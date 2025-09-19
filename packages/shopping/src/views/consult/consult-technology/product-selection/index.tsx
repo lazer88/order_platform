@@ -1,13 +1,12 @@
 import TitleBar from "@/components/title-bar";
-import { Button, Descriptions, Form, Input, Modal, PaginationProps, Table, message } from "antd";
+import { Button, Descriptions, Form, Input, Modal, PaginationProps, Table, message } from '@shared/deps/antd';
 import { Columns, projectInfo, projectSchema, ProjectValue, searchSchema, tabColumns } from "./config";
 import { useBoolean } from "@/hooks";
 import FormRender, { FormInstance } from "@/components/form-render";
-import { useEffect, useRef, useState } from "react";
-import { useMemoizedFn, useSetState } from "ahooks";
-import TextArea from "antd/lib/input/TextArea";
+import { useEffect, useRef, useState } from '@shared/deps/react';
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import modules from './index.module.scss'
-import lodash from "lodash";
+import lodash from '@shared/deps/lodash';
 import Cards from "./cards";
 import ScrollBar from "@/components/scroll-bar";
 import Template from '@/components/template'
@@ -19,10 +18,10 @@ import { getUserProjectPageList } from "@/api/consult/order-fob";
 import reactBus from "@/utils/react-bus";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/store";
-import dayjs from "dayjs";
+import dayjs from '@shared/deps/dayjs';
 import noData from '@/assets/images/nodata.png'
 import { ITechnologyItemDTOS } from "./interface";
-import { debounce, throttle } from 'lodash'
+import { debounce, throttle } from '@shared/deps/lodash'
 
 interface Props {
     type: 'add' | 'edit' | 'see'
@@ -55,11 +54,14 @@ export default function Index(props: Props) {
         setCardForm(v)
     }
 
+    const [copyDisabled, setCopyDisabled] = useState(false)
+
     const [editData, setEditData] = useState<{
         code: string
         applicationPerson?: string
         applicationTime?: string
         technologyItemDTOS?: ITechnologyItemDTOS[]
+        applicationPersonPhone?: string
     } | null>()
 
     const [btnLoading, setBtnLoading] = useState(false)
@@ -86,7 +88,7 @@ export default function Index(props: Props) {
 
                     let endItem = {
                         file: file?.length > 0 ? JSON.stringify(file) : undefined,
-                        categoryId: item.category?.value,
+                        categoryId: item?.category?.value,
                         selectionRequirement: item?.stylingRequirements,
                         technologyItemId: !props?.isReConsult ? item?.technologyItemId : undefined,
                         // 产品机型，有选择传commodityId和model，直接输入只传model
@@ -217,6 +219,9 @@ export default function Index(props: Props) {
                 } else {
                     modal.on()
                 }
+                if(data?.code && !props?.isReConsult){
+                    setCopyDisabled(true)
+                }
             })
         } else {
             modal.on()
@@ -228,7 +233,7 @@ export default function Index(props: Props) {
             <ScrollBar style={{ height: 'calc(100vh - 222px)' }}>
                 <TitleBar label={'申请信息'}></TitleBar>
                 <div style={{ padding: '0 16px' }}>
-                    <Descriptions column={3} colon={false}>
+                    <Descriptions column={4} colon={false}>
                         <Descriptions.Item
                             styles={{
                                 label: {
@@ -264,6 +269,18 @@ export default function Index(props: Props) {
                                     width: 130
                                 }
                             }}
+                            label='申请人联系电话:'
+                        >
+                            {props.id ? editData?.applicationPersonPhone ?? '--' : user?.mobile}
+                        </Descriptions.Item>
+                        <Descriptions.Item
+                            styles={{
+                                label: {
+                                    color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 130
+                                }
+                            }}
                             label='申请时间:'
                         >
                             {props.id ? dayjs(editData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') ?? '--' : dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')}
@@ -277,7 +294,7 @@ export default function Index(props: Props) {
                         projectDetail?.id ?
                             <div style={{ padding: '0 16px' }}>
                                 {projectInfo(projectDetail, dict, openModal)}
-                                <Descriptions column={1} colon={false}>
+                                <Descriptions column={1} colon={false} style={{ marginTop: '16px' }}>
                                     <Descriptions.Item
                                         styles={{
                                             label: {
@@ -286,7 +303,7 @@ export default function Index(props: Props) {
                                                 width: 130
                                             }
                                         }}
-                                        label={<span ><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
+                                        label={<span style={{ fontWeight: 'bold' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
                                     >
                                         <div style={{ width: '100%' }}>
                                             <Form form={projectForm} name="project-detail">
@@ -336,7 +353,7 @@ export default function Index(props: Props) {
                     >
                         取消
                     </Button>
-                    <Button loading={btnLoading} onClick={debounce(() => onSubmitData('draft'), 500)} ghost type="primary">存草稿</Button>
+                    {!copyDisabled && <Button loading={btnLoading} onClick={debounce(() => onSubmitData('draft'), 500)} ghost type="primary">存草稿</Button>}
                     <Button loading={btnLoading} onClick={debounce(() => onSubmitData('new'), 500)} type="primary">提交</Button>
                 </div>
             </Template>

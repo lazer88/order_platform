@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef } from '@shared/deps/react'
 import { FormInstance, WatchProperties } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View, { ViewRefProps } from '../view'
@@ -6,8 +6,8 @@ import { setTaskHandler } from '@/api/order-management/redelivery-application'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../view/interface'
 import { ReactBus } from '@/utils'
-import _ from 'lodash'
-import { useSetState, useMemoizedFn } from 'ahooks'
+import _ from '@shared/deps/lodash'
+import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { State, TaskCompletedResult } from './interface'
 import {
 	getAllocateVehicleInfoList,
@@ -19,7 +19,7 @@ import { Columns } from '../view/components/redelivery-commodity-info-list/inter
 import FailInfo from './fail-info'
 import { dict } from '../view/config'
 import style from '../view/style.module.scss'
-import { message } from 'antd'
+import { message } from '@shared/deps/antd'
 
 const Index: React.FC = () => {
 	const atr = useRef<ACP>(null)
@@ -57,8 +57,8 @@ const Index: React.FC = () => {
 			if (actionType === 1) {
 				form.current?.validateFields().then(resolve)
 			} else {
-				const { orderRedeliveryApplyList } = form.current?.getValues() ?? {}
-				resolve({ orderRedeliveryApplyList })
+				const { orderRedeliveryApplyList, finalProductStorageRemark } = form.current?.getValues() ?? {}
+				resolve({ orderRedeliveryApplyList, finalProductStorageRemark })
 			}
 		})
 	})
@@ -137,6 +137,9 @@ const Index: React.FC = () => {
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
+			} else {
+				message.error('任务信息获取失败，请重试')
+				ReactBus.$emit('closeCurrentPage')
 			}
 		})
 	}

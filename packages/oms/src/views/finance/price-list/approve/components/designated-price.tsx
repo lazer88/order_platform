@@ -1,13 +1,15 @@
 import TitleBar from '@/components/title-bar'
 import HeaderInfo from './header-info'
-import { Descriptions, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import { useMemoizedFn, useMount, useResetState, useSetState } from 'ahooks'
+import { Button, Descriptions, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
-import { useEffect, useState } from 'react'
-import { showStringByLength, toPrice } from '@/utils'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import { getAuthorizationCategoryTree, getPriceDetails, getPriceScope, getRelationList } from '@/api/finance/price-list'
 import { customerColumns, dict, getSchema } from '../config'
+import { PRICE_TYPE_ENUM } from '../../config'
+import ExportBtn from './export-btn'
 interface ICommodityTable {
 	category: string
 	code: string
@@ -30,6 +32,8 @@ interface Props {
 	priceId: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const DesignatedPrice: React.FC<Props> = props => {
 	const { priceId } = props
 	const [commodityData, setCommodityData] = useSetState<{ total: number; data: []; loading: boolean }>({
@@ -38,10 +42,8 @@ const DesignatedPrice: React.FC<Props> = props => {
 		loading: false
 	})
 	const [customerData, setCustomerData] = useSetState<{ data: []; loading: boolean }>({ data: [], loading: false })
-	const [commodityState, setCommodityState, resetCommodityState] = useResetState<ICommodityState>({
-		size: 10,
-		page: 1
-	})
+	const formRef = useRef<any>(null)
+	const [pagination, setPagination] = useState(defaultPage)
 	const [cateOptions, setCateOptions] = useState([])
 	const [headInfo, setHeadInfo] = useState()
 	const [customerScopeConfig, setCustomerScopeConfig] = useState(0)
@@ -116,8 +118,8 @@ const DesignatedPrice: React.FC<Props> = props => {
 	}, [])
 
 	useEffect(() => {
-		getCommodityData()
-	}, [commodityState])
+		getCommodityData({ ...pagination })
+	}, [])
 
 	const getHeadData = useMemoizedFn(() => {
 		if (priceId) {
@@ -132,14 +134,15 @@ const DesignatedPrice: React.FC<Props> = props => {
 		}
 	})
 
-	const getCommodityData = useMemoizedFn(() => {
+	const getCommodityData = useMemoizedFn((values?: ICommodityState) => {
 		if (priceId) {
+			const { categoryIdList } = values ?? {}
 			const ids: number[] =
-				commodityState.categoryIdList?.map((item: number[]) => {
+				categoryIdList?.map((item: number[]) => {
 					return item[item.length - 1]
 				}) || []
 			const params = {
-				...commodityState,
+				...values,
 				categoryIdList: ids,
 				priceId: priceId,
 				type: 3
@@ -164,6 +167,22 @@ const DesignatedPrice: React.FC<Props> = props => {
 		}
 	})
 
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getCommodityData({ ...formData, size, page })
+	})
+
+	const submit = useMemoizedFn((e: ICommodityState) => {
+		setPagination(defaultPage)
+		getCommodityData({ ...e, ...defaultPage })
+	})
+
+	const reset = useMemoizedFn(() => {
+		setPagination(defaultPage)
+		getCommodityData(defaultPage)
+	})
+
 	return (
 		<>
 			<div style={{ marginBottom: 16 }}>
@@ -185,21 +204,23 @@ const DesignatedPrice: React.FC<Props> = props => {
 				)}
 			</div>
 			<div>
-				<TitleBar label="商品价格" />
+				<TitleBar
+					label={
+						<div>
+							<span style={{ marginRight: 8 }}>商品价格</span>
+							<ExportBtn
+								priceId={priceId}
+								priceType={PRICE_TYPE_ENUM.DESIGNATED}
+								permission="/finance/price-list/designated-price/export"
+							/>
+						</div>
+					}
+				/>
 				{cateOptions && cateOptions.length > 0 && (
 					<HeaderForm
 						schema={getSchema(cateOptions)}
-						submit={(e: ICommodityState) => {
-							setCommodityState(prev => ({
-								...prev,
-								...e,
-								page: 1,
-								size: 10
-							}))
-						}}
-						reset={() => {
-							resetCommodityState()
-						}}
+						submit={(e: ICommodityState) => submit(e)}
+						reset={reset}
 					/>
 				)}
 				<Descriptions>
@@ -215,24 +236,12 @@ const DesignatedPrice: React.FC<Props> = props => {
 					pagination={{
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: commodityState.size,
-						current: commodityState.page,
+						pageSize: pagination.size,
+						current: pagination.page,
 						total: commodityData.total,
 						showTotal: () => `共 ${commodityData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
-						onShowSizeChange: (page: number, size: number) => {
-							setCommodityState((state: ICommodityState) => ({
-								...state,
-								page,
-								size
-							}))
-						},
-						onChange: (page: number, pageSize: number) => {
-							setCommodityState((state: ICommodityState) => ({
-								...state,
-								page
-							}))
-						}
+						onChange: onPaginationChange
 					}}
 				></Table>
 			</div>

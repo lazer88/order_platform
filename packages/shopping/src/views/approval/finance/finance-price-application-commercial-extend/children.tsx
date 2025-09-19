@@ -1,16 +1,16 @@
 import FormRender, { FormInstance, Schema, WidgetProps } from "@/components/form-render"
 import modules from '@/views/finance/price-apply/components/const.module.scss'
-import { useContext, useEffect, useRef } from "react"
+import { useContext, useEffect, useRef } from '@shared/deps/react'
 import TitleBar from "@/components/title-bar"
-import { Button, Space, Tooltip, message, Typography } from "antd"
-import { SetState } from "ahooks/lib/useSetState"
+import { Button, Space, Tooltip, message, Typography } from '@shared/deps/antd'
+import { SetState } from '@shared/deps/ahooks'
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import { AContext } from "@/components/approval"
 import { TaskInfo } from "@/components/approval/interface"
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import OperateModal from "@/views/finance/price-apply/components/operate-modal"
 import { completeTask, financeFileDownLoad, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
-import dayjs from "dayjs"
+import dayjs from '@shared/deps/dayjs'
 import { drawerStateType, modalDataType, todoTaskType } from "@/views/finance/price-apply/components/interface"
 import { getFileCustomName, ModalTypeEnum } from "@/views/finance/price-apply/components/const"
 import { downloadFileFromStream, showStringByLength } from "@/utils/common"
@@ -18,7 +18,7 @@ import InlineUpload from "@/components/form-render/components/inline-upload"
 import { REG_EXP } from "@/const"
 import { getDictInfo } from "@/utils"
 import { ObjectMapStructure } from "@/utils/dict.handler"
-import { RangePickerProps } from "antd/lib/date-picker"
+import { RangePickerProps } from '@shared/deps/antd'
 
 const dict = await getDictInfo(
     `finance_price_application_extension_classification,finance_price_application_scene_type,finance_price_application_extension_application_extension_mode`,
@@ -468,6 +468,7 @@ const drawerFormRender = (props: props) => {
                 extensionDate: extensionState?.extensionDate ? dayjs(extensionState?.extensionDate).format('YYYY-MM-DD') : undefined,
             })
             if (extensionState?.processInstanceId) {
+                toggle?.()
                 onAsyncInit?.()
                     .then(res => {
                         if (res?.processInstanceId || extensionState?.processInstanceId) {
@@ -486,11 +487,7 @@ const drawerFormRender = (props: props) => {
                             }).finally(() => setTaskState({ state: res }))
                         }
                     }).finally(() => toggle?.())
-            } else {
-                toggle?.()
             }
-        } else {
-            drawerState.open && toggle?.()
         }
     }, [extensionState?.id])
 

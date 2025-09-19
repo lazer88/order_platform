@@ -1,11 +1,12 @@
 import { Schema } from '@/components/form-render'
 import { ReactBus, formatTime, getDictInfo } from '@/utils'
 import { Location, Columns, DP } from './interface'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
-import { Badge, Popover, Typography } from 'antd'
-import { ChangeEvent } from 'react'
+import { Badge, Popover, Typography } from '@shared/deps/antd'
+import { ChangeEvent } from '@shared/deps/react'
 import { CN_BOOLEAN } from '@/const'
+import { estimated_prict_update_eventList } from '../estimated-price-update-push/config'
 
 const order_interface_event_type = await getDictInfo('order_interface_event_type')
 
@@ -22,6 +23,8 @@ const dict: DP = {
 	]
 }
 
+export const oms_push_records_eventData = dict?.order_interface_event_type?.filter(item => !estimated_prict_update_eventList?.includes(item.label))?.map(item => item.value)
+
 const schema: Schema = {
 	type: 'object',
 	colon: false,
@@ -37,7 +40,7 @@ const schema: Schema = {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.order_interface_event_type
+				options: dict.order_interface_event_type?.filter((item: { label: string }) => !estimated_prict_update_eventList?.includes(item?.label))
 			}
 		},
 		codeAllLike: {

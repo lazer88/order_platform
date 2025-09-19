@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react'
+import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { Schema } from '@/components/form-render'
-import { Typography, Button, Table, message, Space, Switch, Popover, Dropdown } from 'antd'
+import { Typography, Button, Table, message, Space, Switch, Popover, Dropdown } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import AdjustPrice from './components/adjust-price/adjust-price'
 import OperateModal from '../components/operate-modal'
@@ -14,12 +14,13 @@ import { IConfirmModalData, IHeaderState, ITableItem } from './../interface'
 import Template from '@/components/template'
 import { getPriceListColumns, getSchema, PRICE_TYPE_ENUM } from '../config'
 import PriceListImport from '../components/price-list-import'
-import { priceListExport } from '../until'
+import { exportPriceList } from '../until'
 import style from './../style.module.scss'
 import TabTable from '@/components/table-render/tab-table'
 import { TableRefProps } from '@/components/table-render/table/interface'
 import AdjustCoefficient from './components/adjust-coefficient'
 import AdjustCustomer from './components/adjust-customer'
+import { getParamsTime } from '../../price-apply/config'
 
 interface Props {
 	dict: Record<string, any>
@@ -123,7 +124,7 @@ const Index: React.FC<Props> = props => {
 		setModalData({ failData: obj, visible: true, operateType: ModalTypeEnum.OPERATE_FAIL })
 	})
 
-	const handleClickDropMenu = (key: string) => {
+	const handleClickDropMenu = useMemoizedFn((key: string) => {
 		switch (key) {
 			case '1':
 				add()
@@ -134,7 +135,7 @@ const Index: React.FC<Props> = props => {
 			default:
 				break
 		}
-	}
+	})
 
 	const handleClickImport = useMemoizedFn((key: string) => {
 		setImportModal({ open: true, importType: Number(key), priceType: PRICE_TYPE_ENUM.BASIC })
@@ -149,12 +150,22 @@ const Index: React.FC<Props> = props => {
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
+			const { startTime, commodityCodeAllLike, commodityModelAllLike, endTime, updateTime } = params ?? {}
 			const handleParams = {
 				...params,
 				//  商品型号和商品编码只能输入5-100,不进行筛选时字段不传
-				commodityCodeAllLike: params.commodityCodeAllLike ? params.commodityCodeAllLike : void 0,
-				commodityModelAllLike: params.commodityModelAllLike ? params.commodityModelAllLike : void 0
+				commodityCodeAllLike: commodityCodeAllLike ? commodityCodeAllLike : void 0,
+				commodityModelAllLike: commodityModelAllLike ? commodityModelAllLike : void 0,
+				beginTimeFrom: getParamsTime(startTime?.[0]),
+				beginTimeTo: getParamsTime(startTime?.[1], true),
+				endTimeFrom: getParamsTime(endTime?.[0]),
+				endTimeTo: getParamsTime(endTime?.[1], true),
+				updatedTimeFrom: getParamsTime(updateTime?.[0]),
+				updatedTimeTo: getParamsTime(updateTime?.[1], true),
 			}
+			delete handleParams.startTime
+			delete handleParams.endTime
+			delete handleParams.updateTime
 			getPriceList({ ...handleParams, type: PRICE_TYPE_ENUM.BASIC })
 				.then(({ data }) => {
 					resolve(data)
@@ -201,7 +212,9 @@ const Index: React.FC<Props> = props => {
 					<Button
 						type="primary"
 						onClick={() =>
-							priceListExport(selectedRowKey as number[], 1, (val: boolean) => setExportLoading(val))
+							exportPriceList(selectedRowKey as number[], PRICE_TYPE_ENUM.BASIC, (val: boolean) =>
+								setExportLoading(val)
+							)
 						}
 						loading={exportLoading}
 					>
@@ -210,7 +223,7 @@ const Index: React.FC<Props> = props => {
 				</Template>
 			</Space>
 		)
-	}, [selectedRowKey, exportLoading, setExportLoading, handleClickDropMenu, handleClickImport, priceListExport])
+	}, [selectedRowKey, exportLoading, setExportLoading, handleClickDropMenu, handleClickImport, exportPriceList])
 
 	const handleAdjustClickDropMenu = useMemoizedFn((key: string, record: ITableItem) => {
 		const { id, productLineValue, businessClassification } = record
@@ -245,6 +258,9 @@ const Index: React.FC<Props> = props => {
 						...rowSelection
 					}}
 					onRequest={onRequest}
+					onQueryChange={() => {
+						setSelectedRowKey([])
+					}}
 				/>
 			</div>
 			<AdjustPrice

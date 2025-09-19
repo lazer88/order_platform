@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import {
@@ -10,13 +10,13 @@ import {
 	ManagerCustomerList,
 	saleComnapyList
 } from '@/api/send-out-goods/billing-detail'
-import { message, Spin } from 'antd'
+import { message, Spin } from '@shared/deps/antd'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { columns, formInputList } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Columns, PageState, Params } from './interface'
 import { pagination } from '@/const'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getBtnJurisdiction } from '@/utils/common'
 import useCountDown from '@/hooks/use-count-down'
 
@@ -54,7 +54,11 @@ const Index: React.FC = () => {
 						odate: lastOrderTime ? dayjs(new Date(lastOrderTime)).format('YYYY-MM-DD HH:mm:ss') : void 0,
 						page_num: state?.pagination?.page,
 						page_size: state?.pagination?.size,
-						orno: _formData?.orno ? _formData?.orno : undefined
+						orno: _formData?.orno ? _formData?.orno : undefined,
+						itemNameAllLike: _formData?.itemNameAllLike ? _formData?.itemNameAllLike : undefined,
+						orderDeliveryInfoCodeAllLike: _formData?.orderDeliveryInfoCodeAllLike ? _formData?.orderDeliveryInfoCodeAllLike : undefined,
+						vehicleLicenseNoAllLike: _formData?.vehicleLicenseNoAllLike ? _formData?.vehicleLicenseNoAllLike : undefined,
+						warehouseCode: _formData?.warehouseCode ? _formData?.warehouseCode : undefined
 					}
 					const getDownloadBillingKey =
 						user?.customerType === 1 ? getDownloadCustomerBillingKey : getDownloadSaleBillingKey
@@ -165,7 +169,11 @@ const Index: React.FC = () => {
 				ofbp: values?.ofbp,
 				page_num: values?.page,
 				page_size: values?.size,
-				orno: values?.orno ? values?.orno : undefined
+				orno: values?.orno ? values?.orno : undefined,
+				itemNameAllLike: values?.itemNameAllLike ? values?.itemNameAllLike : undefined,
+				orderDeliveryInfoCodeAllLike: values?.orderDeliveryInfoCodeAllLike ? values?.orderDeliveryInfoCodeAllLike : undefined,
+				vehicleLicenseNoAllLike: values?.vehicleLicenseNoAllLike ? values?.vehicleLicenseNoAllLike : undefined,
+				warehouseCode: values?.warehouseCode ? values?.warehouseCode : undefined
 			}
 			const getList = user?.customerType === 1 ? ManagerCustomerList : saleComnapyList
 			// 如果没有客户，则不调用接口查询

@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Modal, Steps, Button, Row, Col, message, Popover } from 'antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
+import { Modal, Steps, Button, Row, Col, message, Popover } from '@shared/deps/antd'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -8,7 +8,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import { useLocation, useNavigate } from 'react-router-dom'
 import store, { StoreState } from '@/store'
 import { downloadFailRecord, downloadFile, getCurrentOrgProductLine, getLineValue, getReceiverCompanyName, getSuccessData, getSuperiorChannelOutletsRootOrgInfo, importFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { useSelector } from 'react-redux'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 
@@ -78,7 +78,8 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 						})
 					})
 				}).finally(() => {
-					navigate('/finance/price-apply/add', { state: { type: 'import', importData: priceListData, name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
+					navigate('/finance/price-apply/add', { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
+					localStorage.setItem(`price_apply_import_cachesData`, JSON.stringify(priceListData))
 				})
 			} finally {
 				setStates({ loading: false })
@@ -162,7 +163,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					}
 				],
 				props: {
-					options: dict.map?.finance_price_application_import_scene_type ?? []
+					options: dict.map?.finance_price_application_scene_type?.filter((i: { label: string }) => i.label !== '合同生成价') ?? []
 				}
 			},
 			productLineValue: {
@@ -250,7 +251,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 							if (!downFileState.disabled) {
 								// console.log('下载',);
 								downloadFile(downFileState.sceneType).then(({ data }) => {
-									downloadFileFromUrl(data, `【${dict?.finance_price_application_import_scene_type?.[downFileState.sceneType]}】价格申请单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+									downloadFileFromUrl(data, `【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】价格申请单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 								})
 							} else {
 								message.error('请先选择场景类型')
@@ -417,7 +418,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 								onClick={() => {
 									downloadFailRecord({ failKey: file.failKey, sceneType: downFileState.sceneType }).then((res: any) => {
 										const { data, headers } = res
-										downloadFileFromStream(data, `【${dict?.finance_price_application_import_scene_type?.[downFileState.sceneType]}】价格申请单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+										downloadFileFromStream(data, `【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】价格申请单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 									})
 								}}>
 								<DownloadOutlined />

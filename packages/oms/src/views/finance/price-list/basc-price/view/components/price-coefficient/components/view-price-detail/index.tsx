@@ -1,11 +1,11 @@
 import { pageViewPrice } from '@/api/finance/price-list'
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
-import { useMemoizedFn, useResetState, useSetState } from 'ahooks'
-import { Button, Modal, Table } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import _ from 'lodash'
-import { useEffect } from 'react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { Button, Modal, Table } from '@shared/deps/antd'
+import { ColumnsType } from '@shared/deps/antd'
+import _ from '@shared/deps/lodash'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface IProps {
 	open: boolean
@@ -21,6 +21,8 @@ type state = {
 	page: number
 }
 
+const defaultPage = { size: 10, page: 1 }
+
 const Index: React.FC<IProps> = (props: IProps) => {
 	const { open, onClose, priceId, coefficient } = props
 	const [tableData, setTableData] = useSetState({
@@ -28,7 +30,8 @@ const Index: React.FC<IProps> = (props: IProps) => {
 		loading: false,
 		total: 0
 	})
-	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
+	const [pagination, setPagination] = useState(defaultPage)
+	const formRef = useRef<any>(null)
 
 	const columns: ColumnsType<any> = [
 		{
@@ -56,14 +59,14 @@ const Index: React.FC<IProps> = (props: IProps) => {
 
 	useEffect(() => {
 		if (open) {
-			getData()
+			getData(defaultPage)
 		}
-	}, [state, open])
+	}, [open])
 
-	const getData = useMemoizedFn(() => {
+	const getData = useMemoizedFn((values?: state) => {
 		setTableData({ loading: true })
 		const params = {
-			...state,
+			...values,
 			priceId: priceId,
 			coefficient: coefficient
 		}
@@ -93,24 +96,19 @@ const Index: React.FC<IProps> = (props: IProps) => {
 	}
 
 	const submit = useMemoizedFn((e: state) => {
-		setState(prev => ({
-			...prev,
-			...e,
-			page: 1,
-			size: 10
-		}))
+		setPagination(defaultPage)
+		getData({ ...e, ...pagination })
 	})
 
 	const reset = useMemoizedFn(() => {
-		resetState()
+		setPagination(defaultPage)
+		getData(defaultPage)
 	})
 
 	const onChangePage = useMemoizedFn((page: number, size: number) => {
-		setState((state: state) => ({
-			...state,
-			page,
-			size
-		}))
+		const formData = formRef.current?.current?.getValues()
+		setPagination({ size, page })
+		getData({ ...formData, size, page })
 	})
 
 	return (
@@ -125,7 +123,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 			width={1200}
 			onCancel={closeModal}
 		>
-			<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} />
+			<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} ref={formRef} />
 			<Table
 				dataSource={tableData.data}
 				columns={columns}
@@ -134,8 +132,8 @@ const Index: React.FC<IProps> = (props: IProps) => {
 					disabled: tableData.loading,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: state.size,
-					current: state.page,
+					pageSize: pagination.size,
+					current: pagination.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],

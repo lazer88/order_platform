@@ -1,14 +1,14 @@
 import themeConfigToken from '@/const/theme-config-token'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { Button, Popover, Space, Table, Typography } from 'antd'
+import { Button, Popover, Space, Table, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
 import { toPrice } from '@/utils/common'
 import { Schema } from '@/components/form-render'
 import { dict } from '../create/components/commodity-select/config'
-import dayjs from 'dayjs'
-import _ from 'lodash'
-import React from 'react'
+import dayjs from '@shared/deps/dayjs'
+import _ from '@shared/deps/lodash'
+import React from '@shared/deps/react'
 import { getOnePlusTaxRate } from '@/utils/finance'
 
 const { colorPrimary, colorSuccess, colorWarning, colorError } = themeConfigToken
@@ -71,6 +71,17 @@ const columns: ColumnsType<Columns> = [
 			return value || '--'
 		}
 	},
+	// {
+	// 	title: '类目',
+	// 	dataIndex: 'pathName'
+	// },
+	// {
+	// 	title: '品类',
+	// 	dataIndex: 'invoiceCategory',
+	// 	render: value => {
+	// 		return dict.finance_invoice_application_category?.[value] || '--'
+	// 	}
+	// },
 	{
 		title: '型号',
 		dataIndex: 'commodityModel',
@@ -318,7 +329,7 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 						}
 					],
 					scroll: {
-						x: 4500
+						x: 4800
 					}
 				}
 			},

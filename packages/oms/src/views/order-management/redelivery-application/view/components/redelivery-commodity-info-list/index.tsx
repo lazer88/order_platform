@@ -1,19 +1,37 @@
-import React, { useContext, useMemo } from 'react'
-import { Button, Form, Input, Radio, Select, Space, Typography } from 'antd'
+import React, { useContext, useMemo } from '@shared/deps/react'
+import { Button, Form, Input, Radio, Select, Space, Typography } from '@shared/deps/antd'
 import { columns as defaultColumns } from './config'
 import { Columns, FCP, State } from './interface'
 import { dict, map } from '../../config'
 import style from './style.module.scss'
 import Template from '@/components/template'
-import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from 'ahooks'
+import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { getNewDeliveryInfo } from '@/api/order-management/redelivery-application'
 import { AContext } from '@/components/approval'
 import { space } from '@/const'
 import Table from '@/components/table-config'
+import _ from 'lodash'
 
 const Index: React.FC<FCP> = props => {
 	const { taskName } = useContext(AContext)
 	const [state, setState] = useSetState<Partial<State>>({ loading: false, list: props.value })
+
+	const grossWeightTotal = useMemo(() => {
+		const { list = [] } = state
+		return list.reduce((total, item) => {
+			const { grossWeight = 0 } = item
+			return _.round(total + Number(grossWeight), 2)
+		}, 0)
+	}, [state.list])
+
+	const CGMTotal = useMemo(() => {
+		const { list = [] } = state
+		return list.reduce((total, item) => {
+			const { width, depth, height } = item
+			const CGM = _.round((Number(width) * Number(depth) * Number(height)) / 1000000000, 2)
+			return _.round(total + CGM, 2)
+		}, 0)
+	}, [state.list])
 
 	const actionsWidth = useMemo(() => {
 		return Math.max(
@@ -173,14 +191,15 @@ const Index: React.FC<FCP> = props => {
 				columns={columns}
 				dataSource={state.list}
 				pagination={false}
-				scroll={{ x: 3500 }}
+				scroll={{ x: 3800 }}
 			/>
 			<Typography.Text style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
 				本次改派共计
 				<Typography.Link strong>
 					{state.list?.reduce((pre, cur) => pre + (cur.currentApplyQty ?? 0), 0) ?? 0}
 				</Typography.Link>
-				件{/* ,共 <Typography.Link>200</Typography.Link> KG ,共 <Typography.Link>210</Typography.Link> CGM */}
+				件 ,共 <Typography.Link strong>{grossWeightTotal}</Typography.Link> KG ,共{' '}
+				<Typography.Link strong>{CGMTotal}</Typography.Link> CGM
 			</Typography.Text>
 		</Space>
 	)

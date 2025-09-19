@@ -1,12 +1,12 @@
 import HeaderForm from '@/components/header-form'
-import { useEffect, useMemo, useState } from 'react'
-import { useResetState, useMount, useUnmount, useLocalStorageState } from 'ahooks'
+import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { useResetState, useMount, useUnmount, useLocalStorageState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
-import { Table, Modal, Button, Space, Badge } from 'antd'
-import type { ColumnsType } from 'antd/es/table'
+import { Table, Modal, Button, Space, Badge } from '@shared/deps/antd'
+import type { ColumnsType } from '@shared/deps/antd'
 import { middleFormList } from '../config'
 import { getDictInfo, showStringByLength } from '@/utils'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { getMiddlePlatformCategoryTree, getMiddlePlatformCommodityPage } from '@/api/commodity'
 import module from './choose-table.module.scss'
 
@@ -175,17 +175,17 @@ const ChooseTable: React.FC<IProps> = props => {
 			setTreeData(tempData)
 		})
 	})
-
-	useUnmount(() => {
-		resetState()
+    const onReset = () => {
+        resetState()
 		setSelectData([])
 		setSelectedRowKeys([])
+    }
+	useUnmount(() => {
+		onReset()
 	})
 
 	const onClose = () => {
-		resetState()
-		setSelectedRowKeys([])
-		setSelectData([])
+		onReset()
 		onCancel()
 	}
 	const handleOk = () => {
@@ -220,7 +220,7 @@ const ChooseTable: React.FC<IProps> = props => {
 				<HeaderForm
 					schema={middleFormList(treeData, props.options)}
 					submit={(e: any) => setState((prev: Param) => ({ ...prev, ...e, page: 1, size: pageSize }))}
-					reset={() => resetState()}
+					reset={() => onReset()}
 				/>
 			)}
 			<Table

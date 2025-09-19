@@ -1,5 +1,5 @@
-import React, { useImperativeHandle } from 'react'
-import formRender, { FormInstance, useForm, WidgetProps, SchemaBase, WatchProperties } from 'form-render'
+import React, { useImperativeHandle } from '@shared/deps/react'
+import formRender, { FormInstance, useForm, WidgetProps, SchemaBase, WatchProperties } from '@shared/deps/form-render'
 import type { Rules } from 'async-validator'
 import type { RuleItem, FRP, NFRP, Schema } from './interface'
 import inlineUpload from './components/inline-upload'
@@ -17,7 +17,7 @@ import fileView from './components/file-view'
 import dayRange from '@/views/commodity/produce/components/range'
 import modules from './index.module.scss'
 
-const FormRender = formRender as React.FC<FRP>
+const FormRender = formRender as unknown as React.FC<FRP>
 
 const widgetsDefault = {
 	inlineUpload,

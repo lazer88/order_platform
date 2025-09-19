@@ -1,10 +1,10 @@
-import { Table, TableColumnProps, Tooltip } from 'antd'
+import { Table, TableColumnProps, Tooltip } from '@shared/deps/antd'
 import { IListConfigListItem, IOrderDeliveryReplyRecordListItem } from '../../interface'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import Description from '../description'
 import { secondaryConsultFormConfig } from '../../second.config'
 import Template from '@/components/template'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from '@/components/approval/interface'
 import themeConfigToken from '@/const/theme-config-token'
 import FileShow from '@/components/file-show'
@@ -88,8 +88,9 @@ export const orderDeliveryCheckSecondContent = (props: {
 	isFinish: boolean
 	dict?: any
 	visibleFieldTags?: string[]
+    isApprove: boolean
 }) => {
-	const { data, isFinish, dict } = props
+	const { data, isFinish, dict, isApprove } = props
 	let configList = secondaryConsultFormConfig()
 	if (!data?.isRepeatConsult) {
 		// 是否重复咨询否，去掉表格
@@ -105,6 +106,7 @@ export const orderDeliveryCheckSecondContent = (props: {
 					ellipsisExclude={['file', 'selectionChecklist', 'itemHistoryConsultList']}
 				/>
 			</div>
+			{/* <Template open={isFinish || isApprove}> */}
 			<Template open={isFinish}>
 				<div className="mb-64">
 					<Description

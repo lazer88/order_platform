@@ -1,20 +1,21 @@
-import { Schema } from '@/components/form-render'
+import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
-import { ChangeEvent } from 'react'
+import { ColumnsType } from '@shared/deps/antd'
+import { ChangeEvent } from '@shared/deps/react'
 import { Columns } from './interface'
 import { DictHandler } from '@/utils'
-import { Popover, Space, Typography } from 'antd'
-import { isNumber } from 'lodash'
+import { Popover, Space, Typography } from '@shared/deps/antd'
+import _ from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
 import Template from '@/components/template'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 
 const dict = await DictHandler(
-	'consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,commodity_manual_entry_category_type',
+	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
+	commodity_manual_entry_category_type,channel_commercial_area_location`,
 	{
 		structure: ObjectMapStructure
 	}
@@ -59,107 +60,119 @@ export const processList: { label: string; value: number }[] = [
 	{ label: '取消', value: 18 }
 ]
 console.log(dict)
-
-const getSchema = (treeData: any, isErlei?: boolean) => {
-	const schema: Schema = {
-		type: 'object',
-		colon: false,
-		labelCol: 7,
-		fieldCol: 17,
-		column: 4,
-		displayType: 'row',
-		properties: {
-			code: {
-				type: 'string',
-				title: '咨询单号',
-				placeholder: '请输入单号',
-				props: {
-					allowClear: true,
-					maxLength: 15
-					// onInput: (e: ChangeEvent<HTMLInputElement>) => {
-					// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
-					// 	return e
-					// }
-				}
-			},
-			opptyProjectCode: {
-				type: 'string',
-				title: '项目编号',
-				placeholder: '请输入项目编号',
-				props: {
-					allowClear: true,
-					maxLength: 32
-				}
-			},
-			consultType: {
-				type: 'string',
-				title: '咨询类型',
-				placeholder: '请选择',
-				hidden: isErlei,
-				widget: 'select',
-				props: {
-					allowClear: true,
-					options: dict?.map?.consult_order_delivery_type?.filter(v => v.value != '7')
-				}
-			},
-			createdTime: {
-				type: 'array',
-				title: '创建时间',
-				widget: 'dateRangePlus',
-				props: {
-					allowClear: true,
-					cycle: 3,
-					cycleUnit: 'month'
-				}
-			},
-			categoryIds: {
-				title: '产品系列',
-				widget: 'cascader',
-				type: 'array',
-				placeholder: '请选择',
-				props: {
-					multiple: true,
-					options: treeData,
-					fieldNames: {
-						label: 'name',
-						value: 'key',
-						children: 'children'
-					},
-					style: { width: '100%' },
-					showCheckedStrategy: 'SHOW_CHILD',
-					maxTagCount: 'responsive',
-					displayRender: (label: string[]) => label.join('/')
-				}
-			},
-			model: {
-				type: 'string',
-				title: '产品型号',
-				placeholder: '请输入型号',
-				// rules: CN_BOOLEAN,
-				props: {
-					allowClear: true,
-					maxLength: 32
-				}
-			},
-			status: {
-				type: 'string',
-				title: '单据状态',
-				placeholder: '请选择',
-				widget: 'select',
-				props: {
-					allowClear: true,
-					options: dict?.map?.consult_order_delivery_status
-				}
-			},
-			searchBtn: {
-				type: 'html',
-				widget: 'searchBtnPage',
-				span: isErlei ? 12 : 6,
-				fieldCol: 24
+const getProperties = (treeData: any, isErlei?: boolean) => {
+	const properties: SchemaBase['properties'] = {
+		codeAllLike: {
+			type: 'string',
+			title: '咨询单号',
+			placeholder: '请输入单号',
+			props: {
+				allowClear: true,
+				maxLength: 15
+				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
+				// 	return e
+				// }
 			}
-		}
+		},
+		opptyProjectCodeLike: {
+			type: 'string',
+			title: '项目编号',
+			placeholder: '请输入项目编号',
+			props: {
+				allowClear: true,
+				maxLength: 32
+			}
+		},
+		consultType: {
+			type: 'string',
+			title: '咨询类型',
+			placeholder: '请选择',
+			hidden: isErlei,
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_order_delivery_type?.filter(v => v.value != '7')
+			}
+		},
+		createdTime: {
+			type: 'array',
+			title: '创建时间',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true,
+				cycle: 3,
+				cycleUnit: 'month'
+			}
+		},
+		categoryIds: {
+			title: '产品系列',
+			widget: 'cascader',
+			type: 'array',
+			placeholder: '请选择',
+			props: {
+				multiple: true,
+				options: treeData,
+				fieldNames: {
+					label: 'name',
+					value: 'key',
+					children: 'children'
+				},
+				style: { width: '100%' },
+				showCheckedStrategy: 'SHOW_CHILD',
+				maxTagCount: 'responsive',
+				displayRender: (label: string[]) => label.join('/')
+			}
+		},
+		model: {
+			type: 'string',
+			title: '产品型号',
+			placeholder: '请输入型号',
+			// rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 32
+			}
+		},
+		status: {
+			type: 'string',
+			title: '单据状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_order_delivery_status
+			}
+		},
+		projectNameLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			max: 255
+		},
+		selectionNumLike: {
+			type: 'string',
+			title: '选型单号',
+			placeholder: '请输入选型单号',
+			widget: 'input',
+			hidden: !isErlei,
+			max: 32,
+			props: {
+				allowClear: true
+			}
+		},
+		areaLocation: {
+			type: 'array',
+			title: '区域',
+			widget: 'multiSelect',
+			hidden: isErlei,
+			placeholder: '请选择',
+			props: {
+				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
+			}
+		},
 	}
-	return schema
+	return properties
 }
 
 const pagination = { page: 1, size: 10 }
@@ -185,56 +198,10 @@ const projectStatusColor: Record<number, string> = {
 	132: '#F03C3C' //已流标
 }
 
-const CONSULT_PERMISSION_PREFIX = '/consult/consult-order/futures'
-const CONSULT_PERMISSION_PREFIX_ERLEI = '/consult/erlei-order'
-
-export const getConsultPermission = (prefix: string) => {
-	let prefix_path = ''
-	if (prefix === 'futures') {
-		prefix_path = CONSULT_PERMISSION_PREFIX
-	} else if (prefix === 'erlei') {
-		prefix_path = CONSULT_PERMISSION_PREFIX_ERLEI
-	}
-	const CONSULT_ORDER_PERMISSION = {
-		// 查看
-		CHECK: `${prefix_path}/see`,
-		// 审批
-		APPROVAL: `${prefix_path}/approval`,
-		// 接单
-		RECEIVE: `${prefix_path}/receive`,
-		// 录入
-		INPUT: `${prefix_path}/input`,
-		// 调整价格
-		ADJUST: `${prefix_path}/adjust`,
-		// 申请成品码
-		APPLY: `${prefix_path}/apply`,
-		// 指派他人接单
-		ASSGIN: `${prefix_path}/assgin`,
-		// 驳回
-		REJECT:`${prefix_path}/reject`,
-	}
-	return CONSULT_ORDER_PERMISSION
-}
-// export const CONSULT_ORDER_PERMISSION = {
-// 	// 查看
-// 	CHECK: `${CONSULT_PERMISSION_PREFIX}/see`,
-// 	// 审批
-// 	APPROVAL: `${CONSULT_PERMISSION_PREFIX}/approval`,
-// 	// 接单
-// 	RECEIVE: `${CONSULT_PERMISSION_PREFIX}/receive`,
-// 	// 录入
-// 	INPUT: `${CONSULT_PERMISSION_PREFIX}/input`,
-// 	// 调整价格
-// 	ADJUST: `${CONSULT_PERMISSION_PREFIX}/adjust`,
-// 	// 申请成品码
-// 	APPLY: `${CONSULT_PERMISSION_PREFIX}/apply`,
-// 	// 指派他人接单
-// 	ASSGIN: `${CONSULT_PERMISSION_PREFIX}/assgin`
-// }
-
 const getPageColumns = ({
 	handleMap,
-	user
+	user,
+	isErlei
 }: {
 	handleMap: Record<
 		string,
@@ -245,20 +212,21 @@ const getPageColumns = ({
 		}
 	>
 	user: User
+	isErlei?: boolean
 }) => {
 	const columns: ColumnsType<Columns> = [
 		{
 			width: 70,
 			title: '序号',
 			dataIndex: 'index',
-			fixed: true,
+			fixed: 'left',
 			render: (value, record, index) => {
 				return index + 1
 			}
 		},
 		{
 			title: '操作',
-			fixed: true,
+			fixed: 'left',
 			width: 210,
 			render: (text: string, record) => (
 				<Space size="small">
@@ -310,6 +278,12 @@ const getPageColumns = ({
 				)
 			}
 		},
+		...(!isErlei ? [{
+			title: '区域',
+			width: 110,
+			dataIndex: 'areaLocation',
+			render: (v: string) => v ? v : '--'
+		}] : []),
 		{
 			title: '项目编号',
 			width: 160,
@@ -349,7 +323,19 @@ const getPageColumns = ({
 				)
 			}
 		},
-
+		...(isErlei
+			? [
+				{
+					title: '选型单号',
+					width: 150,
+					dataIndex: 'selectionNum',
+					render: (v: any) => {
+						const text = v ?? '--'
+						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+					}
+				}
+			]
+			: []),
 		{
 			title: '咨询类型',
 			width: 150,
@@ -441,4 +427,4 @@ const getPageColumns = ({
 	return columns
 }
 
-export { getSchema, pagination, getPageColumns }
+export { pagination, getPageColumns, getProperties }

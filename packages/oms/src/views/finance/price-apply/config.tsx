@@ -1,17 +1,18 @@
 import { Schema } from '@/components/form-render'
 import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
 import { getAdvancePage, getExtensionPage, getPage } from '@/api/finance/price-apply'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import modules from './style.module.scss'
-import { Tooltip, Typography } from 'antd'
+import { Tooltip, Typography } from '@shared/deps/antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import OverLine from '@/components/overLine'
 import { getSystemToken } from '@/api/login'
 import { ShowLineUpload } from './components/const'
+import { isNumber } from '@shared/deps/lodash'
 
 const dictKey = `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,finance_price_application_extension_application_status,
 	finance_price_application_advance_delivery_application_status,finance_price_application_status,finance_price_application_extension_classification,finance_price_application_extension_application_extension_mode`
@@ -194,6 +195,53 @@ const properties: (tabs: string) => Schema = tabs => {
 						{ label: '否', value: false }
 					]
 				}
+			},
+			isExtendable: {
+				type: 'string',
+				title: '允许延期',
+				widget: 'select',
+				placeholder: '请选择是否完结',
+				props: {
+					allowClear: true,
+					options: [
+						{ label: '是', value: 1 },
+						{ label: '否', value: 0 }
+					]
+				}
+			},
+			extensionApplicationStatusList: {
+				type: 'string',
+				title: '延期申请',
+				widget: 'select',
+				placeholder: '请选择延期申请状态',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: dict?.map?.finance_price_application_extension_application_status
+				}
+			},
+			ownerNameAllLike: {
+				title: '所属人',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入所属人'
+			},
+			projectCodeAllLike: {
+				title: '项目编号',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目编号',
+			},
+			projectNameAllLike: {
+				title: '项目名称',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目名称',
 			},
 		},
 		extension: {
@@ -416,6 +464,43 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: string) => (text ? text : '--')
 			},
 			{
+				title: '允许延期',
+				width: 150,
+				dataIndex: 'isExtendable',
+				render: (text: number | undefined, record) => {
+					return <div>
+						<div>{isNumber(text) ? text ? '是' : '否' : '--'}</div>
+						{
+							record?.extensionDescription &&
+							<div style={{ fontSize: '12px', color: '#666666' }}>
+								<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
+							</div>
+						}
+					</div>
+				}
+			},
+			{
+				title: '延期申请',
+				dataIndex: 'extensionApplicationStatus',
+				width: 150,
+				render: (text: number, record) => (
+					<div>
+						{
+							record.extensionApplicationStatus ?
+								<div>
+									<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+										{dict?.finance_price_application_extension_application_status[text]}
+									</div>
+									<div style={{ color: '#666666', fontSize: '12px' }}>
+										{`(已申请: ${record.extendTimes ?? 0}次)`}
+									</div>
+								</div> :
+								'--'
+						}
+					</div>
+				)
+			},
+			{
 				title: <>
 					<span>
 						是否完结
@@ -463,6 +548,18 @@ const columns = (config: ColumnsConfig) => {
 				width: 110,
 				dataIndex: 'sceneType',
 				render: (text: number) => dict?.finance_price_application_scene_type[text]
+			},
+			{
+				title: '项目编号',
+				width: 200,
+				dataIndex: 'projectCode',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+			},
+			{
+				title: '项目名称',
+				width: 300,
+				dataIndex: 'projectName',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},
 			{
 				title: '申请方',
@@ -879,6 +976,12 @@ const timeObject = [
 	'applicationTime'
 ]
 
-const getParamsTime = (val: string, type?: boolean) => dayjs(val).format('YYYY-MM-DD') + ` ${type ? '23:59:59' : '00:00:00'}`
+const getParamsTime: (val: string, type?: boolean) => string | null = (val, type) => {
+	if (!val) {
+		return null
+	}
+	const time = dayjs(val).format('YYYY-MM-DD') + ` ${type ? '23:59:59' : '00:00:00'}`
+	return time
+}
 
 export { applyTabs, properties, columns, pricePage, getParamsTime, bntList, operatePermiss, tableScrollX, timeObject }

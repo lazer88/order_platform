@@ -1,9 +1,9 @@
 import TitleBar from '@/components/title-bar'
-import { Table } from 'antd'
+import { Table } from '@shared/deps/antd'
 import Icon from '@ant-design/icons'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import { customizedColumns } from './config'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn } from '@shared/deps/ahooks'
 import { getTabTechnicalInfo, orderProductionTaskDownFile } from '@/api/produce-center/sales-approval'
 import { TechnologyInfo } from '../interface'
 import styles from './index.module.scss'
@@ -38,14 +38,16 @@ export default function index(props: Props) {
 
     return (
         <div>
-            <TitleBar label={'定制要求'}></TitleBar>
-            {
-                !technologyInfo?.isUserCustomization ? <Table columns={customizedColumns} dataSource={technologyInfo?.customizedItemList ?? []}></Table>
-                    : <div>
-                        <span>详细描述：</span>
-                        <span>{technologyInfo?.userCustomizationContent}</span>
-                    </div>
-            }
+            <div style={{ marginBottom: '55px' }}>
+                <TitleBar label={'定制要求'}></TitleBar>
+                {
+                    !technologyInfo?.isUserCustomization ? <Table columns={customizedColumns} dataSource={technologyInfo?.customizedItemList ?? []}></Table>
+                        : <div>
+                            <span>详细描述：</span>
+                            <span>{technologyInfo?.userCustomizationContent}</span>
+                        </div>
+                }
+            </div>
 
             <TitleBar label={`附件(${technologyInfo?.fileList?.length ?? 0})`}></TitleBar>
 

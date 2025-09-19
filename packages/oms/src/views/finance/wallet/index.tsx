@@ -1,17 +1,17 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from '@shared/deps/react'
 import { Schema } from '@/components/form-render'
-import { Typography, Button, Table, Space, Popover } from 'antd'
+import { Typography, Button, Table, Space, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { useResetState, useSetState } from 'ahooks'
+import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import HeaderForm from '@/components/header-form'
 import View from './components/view-drawer'
 import ConfigModal from './components/config-drawer'
 import { getDictInfo, showStringByLength } from '@/utils'
 import { getWalletList } from '@/api/finance/customer-wallet'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType } from '@shared/deps/antd'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 
 type state = {
@@ -25,7 +25,7 @@ interface Item {
 	id: number
 	customerName: string
 	availableAccountTypeList: string[]
-	openedAccountTypeList: string[]
+	openedAccountTypeList: number[]
 	createdByName: string
 	updatedByName: string
 	updatedTime: number
@@ -41,7 +41,7 @@ const Index = () => {
 		open: boolean
 		customerName: string
 		availableAccountTypeList: string[]
-		openedAccountTypeList: string[]
+		openedAccountTypeList: number[]
 		id: number
 	}>({
 		open: false,
@@ -71,7 +71,7 @@ const Index = () => {
 			props: {
 				mode: 'multiple',
 				options: dict.map.finance_wallet_account_type,
-				
+
 			}
 		}
 	}
@@ -206,7 +206,7 @@ const Index = () => {
 		{
 			title: '更新时间',
 			dataIndex: 'updatedTime',
-			render: (text: string) => <>{dayjs(text).format('YYYY-MM-DD hh:mm:ss')}</>
+			render: (text: string) => <>{dayjs(text).format('YYYY-MM-DD HH:mm:ss')}</>
 		}
 	]
 

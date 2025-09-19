@@ -1,6 +1,6 @@
-import React, { createRef, useCallback, useEffect, useRef, useState } from 'react'
+import React, { createRef, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 
-import { Button, message, Space, Spin } from 'antd'
+import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './index.module.scss'
@@ -8,13 +8,13 @@ import { getBaseColumns, getOrderType, getSchema } from './newConfig'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { productColumns, TDeliveryType, TPageHandle, TProduct, TState, TSubmitData } from './interface'
 import { useBoolean } from '@/hooks'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { get } from 'lodash'
+import { get } from '@shared/deps/lodash'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { getEditOrderDetail, getOrderSettleData, orderEditPost } from '@/api/order'
+import { getEditOrderDetail, getOrderSettleData, getSalesChannelOutlets, orderEditPost } from '@/api/order'
 import {
 	failureModal,
 	getDeliveryConfig,
@@ -37,7 +37,7 @@ import reactBus from '@/utils/react-bus'
 import MyModal, { ModalState } from '../components/my-modal'
 import { TFile } from './components/new-inline-upload'
 import { getMonthPlanOrderSplitResult } from '@/api/monthly'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import address from './components/address/address'
 import { OptionType } from '@/store/features/counter'
 import { listOrderInfoTrajectory } from '@/api/order/detail'
@@ -46,7 +46,7 @@ import SummaryTotal from './components/summary-total'
 const dict = await getDictDetails(
 	`order_status,order_product_line,finance_invoice_type,global_bank,tool_shipping_address_info_address_type,order_delivery_method,finance_price_application_applicant_type,
 	order_warehouse_info,commodity_price_type,commodity_attribute,tool_link_node_type,oppty_project_status,oppty_project_type,global_business_classification,global_price_nature,
-	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type`,
+	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type,commodity_price_num_config`,
 	false,
 	ObjectMapStructure
 )
@@ -84,17 +84,24 @@ export default function Index() {
 		contTxt: undefined,
 		children: <></>
 	}) // 提交错误后的提示弹窗
-
+	const [saleOutletsOptions, setSaleOutletsOptions] = useState<{ value: number, label: string }[]>([])
 
 	const isMontyly = state?.orderType == 3 ? true : false
 	useEffect(() => {
+		getChannelOutlets()
 		if (state?.isEdit) {
 			getEditDetial()
-
 		} else {
 			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
 		}
 	}, [])
+	// 获取旗下经销商列表
+	const getChannelOutlets = useMemoizedFn(async () => {
+		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
+		let res = await getSalesChannelOutlets()
+		console.log(res);
+		setSaleOutletsOptions(res.data?.map((v: { id: number, name: string }) => ({ value: v.id, label: v.name })))
+	})
 	// 新增寄存订单获取基础数据
 	const getDepositDetail = useMemoizedFn(() => {
 		setPageHandle({
@@ -132,8 +139,11 @@ export default function Index() {
 			tableData: handFixData.tabData,
 			pageLoading: false,
 		})
+		console.log('childRefs', childRefs);
 
 		handFixData.tabData?.map((v, index) => {
+			console.log('v', v);
+
 			let addod = childRefs?.current?.[index]?.current
 			addod?.setValues({
 				goodsList: v.commodityList,
@@ -154,6 +164,14 @@ export default function Index() {
 
 		console.log('handFixData', handFixData);
 		setDetail(data)
+		form.setFieldsValue({
+			shopping: {
+				pickupMerchantType: data?.pickupMerchantType?.toString(),
+				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId ? data?.pickupMerchantChannelOutletsId : void 0,
+				pickupMerchantName: data?.pickupMerchantName
+			},
+			salesCompanyFollowUp: data?.salesCompanyFollowUp
+		})
 		setPageHandle({
 			canSubmit: handFixData.tabData[0]?.linkInfo ? true : false,
 			isFromConsult: handFixData.isConsultOrder ? true : false,
@@ -247,10 +265,20 @@ export default function Index() {
 	//订单提交
 	const submit = async (isIgnore?: boolean) => {
 		let arr: TSubmitData = []
+		childRefs?.current?.map(async v => {
+			console.log(v?.current?.getValues());
+		})
 		try {
 			// childRefs?.current?.map
 			// arr=	await Promise.all(childRefs.current.map(e => e.current?.validateFields()))
 			// await Promise.all(childRefs.current.map(e => e.current?.getValues()))
+			let pickupData: any
+			if (state?.placeOrderType == 1 || (!detail?.contractInfoId && state?.isEdit)) {
+				form.validateFields().then(res => {
+					console.log(res);
+					pickupData = res
+				})
+			}
 
 			arr = await Promise.all(
 				await childRefs?.current?.map(async v => {
@@ -273,6 +301,10 @@ export default function Index() {
 				supplier: state?.supplier || detail?.supplier,
 				channelOutletsId: state?.channelOutletsId, // 咨询单下单携带的渠道id
 				isConsultOrder: pageHandle.isFromConsult, //是否为咨询单直接下单
+				pickupMerchantChannelOutletsId: pickupData?.shopping?.pickupMerchantChannelOutletsId,
+				pickupMerchantType: pickupData?.shopping?.pickupMerchantType,
+				pickupMerchantName: shoopingType == 1 ? saleOutletsOptions?.find(v => v.value == pickupData?.shopping?.pickupMerchantChannelOutletsId)?.label : pickupData?.shopping?.pickupMerchantName,
+				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
@@ -341,7 +373,8 @@ export default function Index() {
 							item.commodityPriceType = item.commodityPriceType
 							item.quotationPriceListId = item?.quotationPriceListId ? item?.quotationPriceListId : void 0
 							item.priceApplicationId = item?.priceApplicationId ? item?.priceApplicationId : void 0
-							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0
+							item.specifiedPriceId = item?.specifiedPriceId ? item?.specifiedPriceId : void 0 // 指定价和返利价的价格表id
+							item.priceRelationId = item?.priceRelationId ? item?.priceRelationId : void 0 //返利价 价格表明细id
 							item.priceApplicationPriceListId = item?.priceApplicationPriceListId
 								? item?.priceApplicationPriceListId
 								: void 0
@@ -391,6 +424,64 @@ export default function Index() {
 				})
 			}
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
+			let isAllOk = true
+			let isRelation: boolean = false
+			console.log('params', params);
+
+			params.fulfillmentOrderList.map(v => {
+				let relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
+				console.log('relationLength', relationLength);
+				if (relationLength > 0) {
+					isRelation = true
+				}
+				if (relationLength > 0 && relationLength != v.commodityList?.length) {
+					isAllOk = false
+				}
+			})
+			if (!isAllOk) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `同个订单不能同时使用返利价和其他价格`,
+						warn: '操作失败，请检查！'
+					}
+				})
+				return
+			}
+			if (isRelation && !isIgnore) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					width: 360,
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '继续提交' },
+					onOk: () => {
+						submit(true)
+					},
+					onCancel: () => {
+						setModal_obj({ open: false })
+						setPageHandle({ btnLoading: false })
+					},
+					contTxt: {
+						title: '提交订单',
+						txt: `返利价只能使用返利账户进行支付`,
+						warn: '请确认，是否继续？'
+					}
+				})
+				return
+			}
 			// return console.log('params', params, arr)
 			if (state.isEdit) {
 				editSubmit(params, arr)
@@ -401,7 +492,6 @@ export default function Index() {
 				// return
 
 				let res: any = await orderSubmit(params)
-				setPageHandle({ btnLoading: false })
 				if (res.data.success) {
 					message.success('订单创建成功！')
 					closePage()
@@ -417,6 +507,8 @@ export default function Index() {
 				} else {
 					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit })
 				}
+				setPageHandle({ btnLoading: false })
+
 			} catch (error: any) {
 				let { popupType, msg } = error?.response?.data ?? {}
 				if (popupType == 2) {
@@ -487,6 +579,10 @@ export default function Index() {
 			// invoiceInfo: orderObj?.invoiceInfo,
 			opptyInfo: orderObj?.opptyInfo,
 			equipmentDeliveryAddress: orderObj?.equipmentDeliveryAddress,
+			pickupMerchantChannelOutletsId: pa.pickupMerchantChannelOutletsId,
+			pickupMerchantName: pa.pickupMerchantName,
+			pickupMerchantType: pa.pickupMerchantType,
+			salesCompanyFollowUp: pa.salesCompanyFollowUp,
 		}
 		console.log(params, pa);
 
@@ -538,6 +634,7 @@ export default function Index() {
 			},
 			'#': (value: any) => {
 				console.log(value);
+
 			}
 		}
 	}
@@ -566,8 +663,20 @@ export default function Index() {
 		// 	}
 		// })
 	})
-	const ref = createRef<FormInstance>()
 	const summRef = useRef<{ computeFn: () => void }>()
+	const [form] = Form.useForm();
+	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
+	// useEffect(() => {
+	// 	console.log(shoopingType);
+
+
+	// }, [shoopingType])
+	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
+	const shoopingTypeChange = useMemoizedFn(() => {
+		form.setFieldsValue({
+			shopping: { pickupMerchantName: void 0, pickupMerchantChannelOutletsId: void 0 },
+		})
+	})
 	return (
 		<div className={modules['order-create']}>
 			<Spin spinning={pageHandle.pageLoading}>
@@ -575,11 +684,14 @@ export default function Index() {
 					<div className={modules.orderType}>
 						<span>{getOrderType(state?.orderType)}</span>
 					</div>
-					<FormDatas columns={getBaseColumns({ state }, detail)} datas={baseData} />
+					<Form form={form}>
+						<FormDatas columns={getBaseColumns({ state }, detail, shoopingType, saleOutletsOptions, shoopingTypeChange)} datas={baseData} />
+					</Form>
+
 					{Boolean(pageHandle.tableData?.length) &&
 						pageHandle.tableData?.map((item, index: number) => {
 							// const { isDeliveryOnOrder: haveDelivery, deliveryConfig,isNeedPayForOrder } = item.linkInfo ?? {}
-
+							const ref = createRef<FormInstance>()
 							childRefs.current[index] = ref
 							return (
 								<div className={modules.productList} key={index}>

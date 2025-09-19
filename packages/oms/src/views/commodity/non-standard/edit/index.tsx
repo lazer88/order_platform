@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	createNonStandard,
 	editNonStandard,
@@ -9,11 +9,11 @@ import {
 import { NonStandardDetail, NonStandardJustifyItem } from '../types'
 import { PlusOutlined } from '@/assets/images/icons'
 import TitleBar from '@/components/title-bar'
-import { Cascader, Button, Table, message, Form } from 'antd'
+import { Cascader, Button, Table, message, Form } from '@shared/deps/antd'
 import EditTable from '../components/edit-table'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
-import { isNumber } from 'lodash'
+import _ from '@shared/deps/lodash'
 type CateNode = {
     id: number
     name:string
@@ -77,7 +77,7 @@ const Index = () => {
 			if (state?.id) {
 				editNonStandard({
 					id: state.id,
-					itemList: ref?.current?.list.map((i: any) => ({ ...i, id: isNumber(i.id) ? i.id : null })),
+					itemList: ref?.current?.list.map((i: any) => ({ ...i, id: _.isNumber(i.id) ? i.id : null })),
 					isUserCustomization: Number(isUserCustomization),
 					categoryIdList: form.getFieldValue('categoryIdList')?.map((i: any) => {
 						return i[i.length - 1]

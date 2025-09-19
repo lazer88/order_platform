@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
-import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space } from 'antd'
+import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
+import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import { getAdjustDetail } from '@/api/finance/price-list'
 import { getBtnJurisdiction, toPrice } from '@/utils'
@@ -33,10 +33,11 @@ const adjustRecord = (props: Props) => {
 	const [recordData, setRecordData] = useState([])
 	const navigate = useNavigate()
 	const adjustColumns = [
-		{ title: '序号', render: (text: string, record: Item, index: number) => <>{index + 1}</> },
+		{ title: '序号', width: '80px', render: (text: string, record: Item, index: number) => <>{index + 1}</> },
 		{
 			title: '调整类型',
 			dataIndex: 'type',
+			width: '120px',
 			render: (text: string) => <>{dict.commodity_price_adjust_detail_type[text]}</>
 		},
 		{
@@ -46,6 +47,7 @@ const adjustRecord = (props: Props) => {
 		{
 			title: '调整前',
 			dataIndex: 'beforeValue',
+			width: '150px',
 			render: (text: number, record: Item) => {
 				return (
 					<>
@@ -59,6 +61,7 @@ const adjustRecord = (props: Props) => {
 		{
 			title: '调整后',
 			dataIndex: 'afterValue',
+			width: '150px',
 			render: (text: number, record: Item) => {
 				return (
 					<>
@@ -188,6 +191,11 @@ const adjustRecord = (props: Props) => {
 									columns={adjustColumns}
 									dataSource={i.detailVOList.filter((i: any) => i.type != 3)}
 									pagination={false}
+									scroll={{ y: 400 }}
+									rowKey={'id'}
+									virtual={
+										i.detailVOList.filter((i: any) => i.type != 3)?.length > 100 ? true : false
+									}
 								></Table>
 							)}
 						</div>

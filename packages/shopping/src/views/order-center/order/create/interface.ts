@@ -2,7 +2,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import { OptionType } from '@/store/features/counter'
 import { TFile } from './components/new-inline-upload'
 import { TProject } from './components/select-oppty'
-import { Dayjs } from 'dayjs'
+import { Dayjs } from '@shared/deps/dayjs'
 export type TProduct = {
 	externalResidualPressure?: number
 	externalResidualPressureMax: number
@@ -80,6 +80,10 @@ export type TProduct = {
 	specifiedPriceId?: number
 	priceListId?: number
 	priceApplicationPriceCode?: string
+	rebatePriceId?: number
+	priceRelationId?: number
+	availableRebateNum?: number
+	numConfig?: number
 }
 export type TState = {
 	state: TOrderState
@@ -280,6 +284,7 @@ export type TAppointPriceOpen = {
 	productLine?: number
 	index?: { index: number }[]
 	isBatchAssociate?: boolean
+	isRelation?: boolean
 	commodityKeyList?: any[]
 }
 export type TBasePriceArr = {
@@ -288,11 +293,25 @@ export type TBasePriceArr = {
 	productionCodeId?: number
 }
 export type TAppointPriceArr = {
-	priceCommodityVOList: { commodityId: number; productionCodeId?: number; price: number }[]
+	priceCommodityVOList: { commodityId: number; productionCodeId?: number; price: number; relationId?: number; availableRebateNum?: number }[]
 	type: number
 	name: string
 	priceId: number
 	specifiedPriceId?: number
+	commodityId?: number
+	id?: number
+	price?: number
+	productionCodeId?: number
+}
+export type TRebatePriceArr = {
+	availableRebateNum: number
+	id: number
+	name: string
+	commodityId: number
+	numConfig?: number
+	price: number
+	relationId: number //价格明细ID
+	type: number //
 }
 export type TPageHandle = {
 	pageLoading: boolean

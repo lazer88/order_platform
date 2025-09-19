@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import { FormDatas, FormDatasColumns } from '../common'
 import { getOppColumns } from './const'
 import { getDictDetails } from '@/utils/common'

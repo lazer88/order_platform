@@ -1,17 +1,17 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react'
-import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Descriptions, Space } from 'antd'
+import React, { useEffect, useState, useCallback, useRef } from '@shared/deps/react'
+import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Descriptions, Space } from '@shared/deps/antd'
 import Head from './components/head'
 import OrderInfo from './components/order-info'
 import PayOrder from './components/pay-order'
 import Track from './components/track'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { getDeliveryDetail, getDeliveryInfoTrajectory, getDeliveryInvoiceInfo } from '@/api/send-out-goods/send-order'
-import { useBoolean, useSetState } from 'ahooks'
+import { useBoolean, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showFileStringByLength } from '@/utils/common'
 import Progress from './components/progress'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import style from './index.module.scss'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import { CloseOutlined } from '@ant-design/icons'
 import ScrollBar from '@/components/scroll-bar'
 import RejectReason from './components/reject-reason'
@@ -24,7 +24,7 @@ interface ItabList {
 }
 const dict = await getDictDetails(
 	`commodity_price_type,order_delivery_status,order_type,order_status,order_delivery_method,finance_price_application_scene_type,
-	tool_shipping_address_info_address_type,order_product_line,order_delivery_type,finance_invoice_type,order_delivery_detail_status,order_warehouse_info,finance_wallet_account_type`,
+	tool_shipping_address_info_address_type,order_product_line,order_delivery_type,finance_invoice_type,order_delivery_detail_status,order_warehouse_info,finance_wallet_account_type,commodity_attribute`,
 	false,
 	ObjectMapStructure
 )

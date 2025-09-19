@@ -1,9 +1,9 @@
 import { ModalTypeEnum, formInputList, getColumns } from './components/const'
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
-import { useMemo, useRef, useState } from 'react'
-import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from 'ahooks'
-import dayjs from 'dayjs'
-import { Button, Dropdown, MenuProps, Space, Table, message, Typography } from 'antd'
+import { useMemo, useRef, useState } from '@shared/deps/react'
+import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import dayjs from '@shared/deps/dayjs'
+import { Button, Dropdown, MenuProps, Space, Table, message, Typography } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
 import {
 	batchCreate,
@@ -40,10 +40,10 @@ export default () => {
 
 	const [loading, setLoading] = useState(false)
 	const [exportLoading, setExportLoading] = useState(false)
-	const [params, setParams] = useState({
-		page: 1,
-		size: customePageSize ?? 10
-	})
+	// const [params, setParams] = useState({
+	// 	page: 1,
+	// 	size: customePageSize ?? 10
+	// })
 	const [tableData, setTableData] = useState({
 		data: [],
 		total: 0
@@ -108,6 +108,7 @@ export default () => {
 	})
 
 	const getDel = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		getDelete(modalData.id)
 			.then(res => {
 				onClose()
@@ -116,9 +117,9 @@ export default () => {
 			})
 			.catch(({ code, msg }) => {
 				if (msg) {
-					onClose()
 					setModalData({
 						visible: true,
+						loading: false,
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: {
 							title: '删除失败',
@@ -207,8 +208,8 @@ export default () => {
 							table:
 								code === 'G2664'
 									? data?.map((i: any, index: number) => {
-											return { ...i, id: index }
-									  })
+										return { ...i, id: index }
+									})
 									: ''
 						}
 					})
@@ -217,6 +218,7 @@ export default () => {
 	})
 
 	const getRemove = useMemoizedFn(() => {
+		setModalData({ loading: true })
 		abolish(modalData.id)
 			.then(({ data }) => {
 				message.success('取消价格申请单成功')
@@ -268,6 +270,7 @@ export default () => {
 			getSummary(record?.id)
 				.then(res => {
 					navigate('/finance/price-apply/edit', { state: { id: record.id, type: 'edit', newOpen: true } })
+					localStorage.removeItem(`price_apply_edit_cachesData`)
 				})
 				.catch(({ msg, code, data }) => {
 					if (msg) {
@@ -282,8 +285,8 @@ export default () => {
 								table:
 									code === 'G2664'
 										? data?.map((i: any, index: number) => {
-												return { ...i, id: index }
-										  })
+											return { ...i, id: index }
+										})
 										: ''
 							}
 						})
@@ -421,8 +424,8 @@ export default () => {
 	})
 
 	const onRequest = useMemoizedFn(values => {
-		const newParams: any = values
-		;['startTime', 'endTime'].map(i => {
+		const newParams: any = values;
+		['startTime', 'endTime'].map(i => {
 			if (newParams[i]) {
 				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
 				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'
@@ -472,6 +475,7 @@ export default () => {
 										navigate('/finance/price-apply/add', {
 											state: { type: 'add', name: data.name, receiverOutletsId: data.id }
 										})
+										localStorage.removeItem(`price_apply_add_cachesData`)
 									} else {
 										message.error('不存在受理方，无法新增！')
 									}
@@ -515,8 +519,7 @@ export default () => {
 							批量申请延期
 						</Button>
 					)}
-					{
-						getBtnJurisdiction(`/finance/price-apply/export`)  &&
+					{getBtnJurisdiction(`/finance/price-apply/export`) && (
 						<Dropdown
 							overlayClassName={'popcascc'}
 							menu={{
@@ -533,8 +536,6 @@ export default () => {
 										}
 									} else if (v.key === '2') {
 										const formData = form.current?.getParams()
-										console.log(formData)
-
 										getExprotFile({ exportType: 2, ...formData })
 									}
 								}
@@ -547,13 +548,13 @@ export default () => {
 								导出
 							</Button>
 						</Dropdown>
-					}
+					)}
 				</Space>
 			</div>
 		)
 	}
 	return (
-		<div style={{ marginRight: '4px' }}>
+		<div style={{ marginRight: '4px', height: '100%' }}>
 			<TableRender
 				ref={form}
 				query={{
@@ -585,6 +586,12 @@ export default () => {
 				}
 				columns={getColumns(recordBntFun, dict, tableData.data)}
 				rowSelection={rowSelection}
+				onQueryChange={() => {
+					setSelectedRow({
+						selectedRowKey: [],
+						selectedRows: []
+					})
+				}}
 				scroll={{ x: 3000 }}
 			/>
 			<OperateModal

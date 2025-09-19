@@ -87,13 +87,13 @@ const schema: (config: { invoiceType?: number }) => Schema = config => {
 				required: true,
 				rules: [
 					{
-						validator: (rules, value) => (value ? /^\d{16,19}$/.test(value) : true),
-						message: '请输入16-19位数字'
+						validator: (rules, value) => (value ? /^[\d]+$/.test(value) : true),
+						message: '请输入数字'
 					}
 				],
 				props: {
 					allowClear: true,
-					maxLength: 19
+					maxLength: 25
 				}
 			},
 			registrationAddress: {

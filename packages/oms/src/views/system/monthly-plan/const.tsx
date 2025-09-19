@@ -1,8 +1,8 @@
-import { Space } from 'antd'
-import { Schema } from 'form-render'
+import { Space } from '@shared/deps/antd'
+import { Schema } from '@shared/deps/form-render'
 import { showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 
 export type OptionType = {
 	label: string
@@ -165,7 +165,9 @@ export const schema = (dict: Record<string, any>, type: number, productLineOptio
 				placeholder: '请选择应用范围',
 				props: {
 					allowClear: true,
-					options: areaOptions
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					options: areaOptions,
 				},
 				rules: [{ required: true, message: '请选择应用范围' }],
 				cellSpan: 6,

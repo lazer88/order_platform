@@ -1,9 +1,9 @@
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '../../../basc-price/interface'
 import { AlignType } from 'rc-table/lib/interface'
 import { showStringByLength } from '@/utils'
 import { ICoefficientTableData, ICustomerScopeData } from './interface'
-import { Typography } from 'antd'
+import { Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
 
 export const getColumns = (headInfo: { businessClassification: number }) => {
@@ -66,10 +66,12 @@ export const getCoefficientColumns = (
 	const columns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (value: string, record: ICoefficientTableData, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
+			width: 100,
 			render: (value: string, record: ICoefficientTableData) => (
 				<Typography.Link
 					onClick={() =>
@@ -96,6 +98,7 @@ export const getCoefficientColumns = (
 		{
 			title: '价格系数',
 			dataIndex: 'coefficient',
+			width: 100,
 			render: (value: string) => <>{Number(value).toFixed(2)}</>
 		}
 	]

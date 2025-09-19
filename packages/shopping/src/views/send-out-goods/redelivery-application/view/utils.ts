@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 import { Result } from '../update/interface'
 import {
 	getPaymentProofInfo,
@@ -8,7 +8,7 @@ import {
 	getVehicleAllocationPlan,
 	getVehicleModelSpecificationInfo
 } from '@/api/send-out-goods/redelivery-application'
-import _ from 'lodash'
+import _ from '@shared/deps/lodash'
 import { PayPriceDifferenceInfo, Values, CommodityInfo } from './interface'
 
 const getSelfPickupFile = (value?: string) => {
@@ -58,7 +58,10 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 			releaseQty,
 			redevelopmentSatisfiable,
 			redevelopmentNotSatisfiableReason,
-			redevelopmentNotSatisfiableReasonMsg
+			redevelopmentNotSatisfiableReasonMsg,
+			commodityQtySubmit = 0,
+			canApplyQtySubmit = 0,
+			applyQtySubmit = 0
 		} = item
 		return {
 			id,
@@ -78,7 +81,10 @@ const getCommodityInfo = (list: Partial<CommodityInfo>[] = [], warehouseCode?: s
 			warehouseCode,
 			redevelopmentSatisfiable,
 			redevelopmentNotSatisfiableReason,
-			redevelopmentNotSatisfiableReasonMsg
+			redevelopmentNotSatisfiableReasonMsg,
+			commodityQtySubmit,
+			canApplyQtySubmit,
+			applyQtySubmit
 		}
 	})
 }

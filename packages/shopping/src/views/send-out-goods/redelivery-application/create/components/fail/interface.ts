@@ -1,4 +1,4 @@
-import { ModalProps } from 'antd'
+import { ModalProps } from '@shared/deps/antd'
 
 interface Fail extends ModalProps {
 	commodityStatusError: Partial<FailCommodityStatus>[]
@@ -14,6 +14,7 @@ interface SubmitResult {
 	errorStatusList: Partial<FailCommodityStatus>[]
 	errorErpCodeList: Partial<ErrorErpCode>[]
 	notExistList: Partial<FailCommodityQty>[]
+	issuedInAdvanceNotShipList: Partial<FailCommodityStatus>[]
 	failMsg: string
 }
 

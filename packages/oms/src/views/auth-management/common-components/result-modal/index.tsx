@@ -1,10 +1,10 @@
-import { ReactNode } from 'react'
-import { Button, ButtonProps, Modal, ModalProps, Table } from 'antd'
+import { ReactNode } from '@shared/deps/react'
+import { Button, ButtonProps, Modal, ModalProps, Table } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import modules from './index.module.scss'
-import React from 'react'
+import React from '@shared/deps/react'
 import OverLine from '@/components/overLine'
-import { ColumnsType } from 'antd/lib/table'
+import { ColumnsType } from '@shared/deps/antd'
 
 // 用于接口返回错误时候的各类弹窗，包括普通，表格，普通列项
 interface iButtonType extends ButtonProps {
@@ -21,7 +21,7 @@ export type ModuleProps = {
 	onOk?: () => void
 	loading?: boolean
 	tips?: boolean
-	contTxt?: { title?: string; txt: string | JSX.Element; warn?: string; list?: any[]; columns?: ColumnsType<TableType> }
+	contTxt?: { title?: string; txt?: string | JSX.Element; warn?: string; list?: any[]; columns?: ColumnsType<TableType> }
 	onCancel?: () => void
 	footer?: JSX.Element[] | iButtonType[]
 } & ModalProps
@@ -50,7 +50,7 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 	return (
 		<Modal
 			width={500}
-			className={`${modules.modal}   ${className ? ' ' + className : ''}`}
+			className={`${modules.myModal}   ${className ? ' ' + className : ''}`}
 			closable={false}
 			footer={
 				footer ? (
@@ -83,12 +83,14 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 				<></>
 			)}
 			<div className={modules['tips-cont']}>
-				<p style={{ color: '#000', fontSize: '15px', fontWeight: 'bold', paddingBottom: '5px' }}>
-					{contTxt?.title}
-				</p>
-				<p style={{ color: '#000', fontSize: '14px', paddingBottom: '5px' }}>{contTxt?.txt}</p>
+				<div style={{ paddingLeft: '25px' }}>
+					{contTxt?.title && <p style={{ color: '#333', fontSize: '15px', fontWeight: 'bold', paddingBottom: '8px' }}>
+						{contTxt?.title}
+					</p>}
+					{contTxt?.txt && <p style={{ color: '#333', fontSize: '14px', paddingBottom: '8px' }}>{contTxt?.txt}</p>}
+				</div>
 				{contTxt?.warn ? (
-					<p style={{ color: '#f14646', fontSize: '14px' }}>
+					<p style={{ color: '#FF5F67', fontSize: '14px' }}>
 						<ExclamationCircleOutlined style={{ marginRight: '5px' }} /> {contTxt.warn}
 					</p>
 				) : (
@@ -108,7 +110,7 @@ export default ({ className, footer, loading, onCancel, contTxt, tips, onOk, ...
 					<></>
 				)}
 				{contTxt?.columns ? (
-					<Table dataSource={contTxt?.list} columns={contTxt?.columns} pagination={false}></Table>
+					<Table rowKey={record => JSON.stringify(record)} dataSource={contTxt?.list} columns={contTxt?.columns} pagination={false}></Table>
 				) : (
 					<></>
 				)}

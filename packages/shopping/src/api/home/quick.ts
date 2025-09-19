@@ -9,6 +9,10 @@ const setImportText = <T>(data: object) => post<T>(`${COMMODITY_API}/quickOrder/
 
 const getCheckCommondityInfo = <T>(data: object[]) => post<T>(`${COMMODITY_API}/quickOrder/settleCheck`, { data })
 
-const getAppointPrice = <T>(data: object) => post<T>(`${COMMODITY_API}/common/specifiedPrice`, { data })
+// 获取商品指定价格
+const getAppointPrice = <T = any>(data: object) => post<T>(`${COMMODITY_API}/common/specifiedPrice`, { data })
 
-export { getUploadTemplate, setUploadFile, setImportText, getCheckCommondityInfo, getAppointPrice }
+// 查询商品返利价格
+const getRebatePrice = <T = any>(data: object) => post<T>(`${COMMODITY_API}/common/rebatePrice`, { data })
+
+export { getUploadTemplate, setUploadFile, setImportText, getCheckCommondityInfo, getAppointPrice, getRebatePrice }

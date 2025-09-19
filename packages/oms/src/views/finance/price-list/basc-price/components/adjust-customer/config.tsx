@@ -1,5 +1,5 @@
 import { showStringByLength } from '@/utils'
-import { Form, Select, Space, Typography } from 'antd'
+import { Form, Select, Space, Typography } from '@shared/deps/antd'
 import { COEFFICIENT_DISPLAY, COMMODITY_PRICE_DISPLAY, IAdjustCustomerData } from './interface'
 
 export const getAdjustCustomerColumns = (

@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from '@shared/deps/react'
 import AMapLoader from '@amap/amap-jsapi-loader'
-import { Drawer, Modal } from 'antd'
+import { Drawer, Modal } from '@shared/deps/antd'
 import StartIcon from '@/assets/images/icons/start-icon.png'
 import EndIcon from '@/assets/images/icons/end-icon.png'
 import van from '@/assets/images/icons/van.png'
 import Table from './table'
 import modules from './index.module.scss'
 import { getCurrentPosition, getDeliveryPath } from '@/api/send-out-goods/send-order'
-import dayjs from 'dayjs'
+import dayjs from '@shared/deps/dayjs'
 type TrackItem = {
 	address: string
 	longitude: number
@@ -31,11 +31,11 @@ const Index = ({ open, onClose, item }: { open: boolean; onClose: () => void; it
 					if (res.data) {
 						const { data }: { data: Path } = res
 						resolve({
-							fromLocation: data.fromLocation.split(',').map(Number),
-							destination: data.destination.split(',').map(Number),
-							lineArr: data.trackList.map(o => o.location.split(',').map(Number)),
+							fromLocation: data.fromLocation?.split(',').map(Number),
+							destination: data.destination?.split(',').map(Number),
+							lineArr: data.trackList.map(o => o.location?.split(',').map(Number)),
 							currentAddress: posRes.data?.addressDetail || '位置位置位置位置位置位置',
-							currentPosition: posRes.data?.location.split(','),
+							currentPosition: posRes.data?.location?.split(','),
 							currentTime: posRes.data?.locationTime
 						})
 					} else {

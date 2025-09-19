@@ -1,10 +1,10 @@
 import { Schema, SchemaBase } from '@/components/form-render'
 import { Columns, ICustomerValue, Params } from './interface'
 import { CN_BOOLEAN } from '@/const'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-import dayjs from 'dayjs'
-import { Popover } from 'antd'
+import dayjs from '@shared/deps/dayjs'
+import { Popover } from '@shared/deps/antd'
 
 const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
 
@@ -96,12 +96,53 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 			},
 			...CN_BOOLEAN
 		],
-		span: 7,
+		// span: 7,
 		props: {
 			allowClear: true,
 			maxLength: 9
 		}
-	}
+	},
+	itemNameAllLike: {
+		type: 'string',
+		title: '商品型号',
+		placeholder: '请输入商品型号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 32
+		}
+	},
+	vehicleLicenseNoAllLike: {
+		type: 'string',
+		title: '车牌号',
+		placeholder: '请输入车牌号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 12
+		}
+	},
+	orderDeliveryInfoCodeAllLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		// span: 7,
+		props: {
+			allowClear: true,
+			maxLength: 20
+		}
+	},
+	warehouseCode: {
+		type: 'string',
+		title: '发货基地',
+		placeholder: '请选择发货基地',
+		widget: 'select',
+		// span: 7,
+		props: {
+			allowClear: true,
+			options: dict?.map?.order_warehouse_info
+		}
+	},
 })
 
 // 分页默认配置

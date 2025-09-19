@@ -1,15 +1,15 @@
 import { Schema } from "@/components/form-render";
 import { DictHandler, getBtnJurisdiction, showStringByLength } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
-import { Popconfirm, Popover, Typography, message } from "antd";
-import { ColumnsType } from "antd/lib/table";
-import dayjs from "dayjs";
+import { Popconfirm, Popover, Typography, message } from '@shared/deps/antd';
+import { ColumnsType } from '@shared/deps/antd';
+import dayjs from '@shared/deps/dayjs';
 import { Link, useNavigate } from "react-router-dom";
 import { CONSULT_ORDER_PERMISSION, CONSULT_PERMISSION_PREFIX, CONSULT_PROJECT_STATUS_COLOR, CONSULT_STATUS_COLOR } from "@/views/consult/consult-order/delivery/order-delivery/config";
 import { deleteById, getConvertOrderPriceData, getDetailConsult, getReplyList } from "@/api/consult/technical";
 import OverLine from "@/components/overLine";
 import { IOtherDrawer, IProjectOpen } from "./product-selection/interface";
-import { SetState } from "ahooks/es/useSetState";
+import { SetState } from '@shared/deps/ahooks';
 import { IApprovalView } from "./interface";
 
 type LocationState = {
@@ -31,10 +31,15 @@ interface OperationsProps {
     onReset: () => void
     setApprovalView: SetState<IApprovalView>
 }
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_order_delivery_root_org_whitelist_config,consult_adjustment_type`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_technology_root_org_whitelist_config,consult_adjustment_type`
 const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
+
+const fileAcceptList = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+
+export const fileAccept = fileAcceptList.join(',')
+export const fileAcceptWord = fileAcceptList.join(' ')
 
 export const defaultTime = [
     `${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
@@ -72,13 +77,13 @@ const participationModeOption = [
 ]
 
 export const properties: Record<string, Schema> = {
-    code: {
+    codeAllLike: {
         title: '咨询单号',
         placeholder: '请输入单号',
         type: 'string',
         max: 15
     },
-    projectCode: {
+    projectCodeLike: {
         title: '项目编号',
         placeholder: '请输入项目编号',
         type: 'string',
@@ -145,6 +150,12 @@ export const properties: Record<string, Schema> = {
             options: dict?.map?.consult_technology_status ?? []
         }
     },
+    projectNameLike: {
+        title: '项目名称',
+        placeholder: '请输入项目名称',
+        type: 'string',
+        max: 255
+    },
 }
 
 // 搜索表单
@@ -155,13 +166,13 @@ const searchSchema = (categoryData: any): Schema => {
         labelWidth: 100,
         displayType: 'row',
         properties: {
-            code: {
+            codeAllLike: {
                 title: '咨询单号',
                 placeholder: '请输入单号',
                 type: 'string',
                 max: 15
             },
-            projectCode: {
+            projectCodeLike: {
                 title: '项目编号',
                 placeholder: '请输入项目编号',
                 type: 'string',
@@ -300,7 +311,9 @@ const Operations: React.FC<OperationsProps> = props => {
                 setApprovalView({
                     open: true,
                     businessKey: record?.id,
-                    processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
+                    // processInstanceId: record?.todoTasks?.[0]?.processInstanceId,
+                    // 有审批按钮的情况下，先拿列表里的innerprocessinstanceid，有就走内部审批，没有就拿processinstanceid，走管理端审批
+                    processInstanceId: record?.innerProcessInstanceId || record?.processInstanceId,
                     innerProcessInstanceId: record?.innerProcessInstanceId,
                     todoTasks: record?.todoTasks,
                     VIEW_TEXT: '审批'
@@ -370,8 +383,9 @@ const Operations: React.FC<OperationsProps> = props => {
         {
             title: '编辑',
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
+            // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id } })
+                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据
@@ -438,7 +452,7 @@ const Operations: React.FC<OperationsProps> = props => {
     const operateWidth = list.length * 66 + (list.length - 1) * 8
 
     return (
-        <div style={{ display: 'flex', gap: 8, width: operateWidth }}>
+        <div style={{ display: 'flex', gap: 16, width: operateWidth }}>
             {
                 list.map((item, index) => {
                     return (
@@ -485,6 +499,7 @@ const tabColumns = ({
             title: '操作',
             dataIndex: "oper",
             width: 340,
+            fixed: 'left',
             render: (_, record, i) => {
                 return (
                     <Operations record={record} setProjectOpen={setProjectOpen} setOtherDrawer={setOtherDrawer} onReset={onReset} setApprovalView={setApprovalView}/>

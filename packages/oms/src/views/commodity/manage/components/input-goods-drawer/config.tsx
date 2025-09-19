@@ -1,9 +1,7 @@
-import { Button, Cascader, Form, Input, InputNumber, Select, Space, Tooltip } from 'antd'
-import { ColumnsType } from 'antd/lib/table'
-import Link from 'antd/lib/typography/Link'
+import { Button, Cascader, Form, Input, InputNumber, Typography, Space, Tooltip } from '@shared/deps/antd'
+import { ColumnsType, FormInstance } from '@shared/deps/antd'
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
-import { FormInstance } from 'antd/es/form'
-import get from 'lodash/get'
+import { get } from '@shared/deps/lodash'
 import modules from './index.module.scss'
 import { REG_EXP } from '@/const'
 
@@ -35,9 +33,9 @@ export const inputDrawerColumns = (params: {
 			width: 70,
 			render: (_, record, index) => {
 				return (
-					<Link type="danger" onClick={() => delFn?.(index)}>
+					<Typography.Link type="danger" onClick={() => delFn?.(index)}>
 						删除
-					</Link>
+					</Typography.Link>
 				)
 			}
 		},
@@ -192,7 +190,7 @@ export const inputDrawerColumns = (params: {
 										return Promise.reject('前后不能有空格')
 									}
 									const reg =
-										/[^a-z0-9A-Z\u4e00-\u9fa5',.():;"![\]{}<>=?$，。《》【】（）：；…“”、？！‘’=~@#^+_－¥%&*|/￥——ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ\- ]/g
+										/[^a-z0-9A-Z\u4e00-\u9fa5',.():;"![\]\\{}<>=?$，。《》【】（）：；…“”、？！‘’=~@#^+_－¥%&*|/￥——ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ\- ]/g
 
 									// /(?:^[\￥\da-zA-Z\u4e00-\u9fa5+-~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥%^&|\/￥\[\]]+?(?:[\ \da-zA-Z\u4e00-\u9fa5+-~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥\%^&|\/￥\[\]]+[\da-zA-Z\u4e00-\u9fa5+-_~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥\%^&*|\/￥\[\]])?$)/g
 									if (reg.test(value)) {

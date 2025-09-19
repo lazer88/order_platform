@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react'
-import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Steps, Timeline } from 'antd'
+import React, { useEffect, useState, useCallback, useRef, useMemo } from '@shared/deps/react'
+import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Steps, Timeline } from '@shared/deps/antd'
 import Head from './components/head'
 import Record from './components/record'
 import MainRecord from './components/main-record'
@@ -28,6 +28,8 @@ export default function index() {
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
 
 	useEffect(() => {
+		console.log('state', state);
+
 		if (state?.businessKey) {
 			setId(state?.businessKey)
 			getHeadData(state?.businessKey)

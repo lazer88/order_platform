@@ -1,21 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from 'antd'
+import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
 import { DownOutlined, ExclamationCircleFilled } from '@ant-design/icons'
 import { PurchaseOutlined, ShoppingCartOutlined } from '@/assets/images/icons'
-import { closeLogin, getSystemToken, updatePassword } from '@/api/login'
+import { closeLogin, getPasswordExpiry, getSystemToken, updatePassword } from '@/api/login'
 import { Link } from 'react-router-dom'
 import style from './style.module.scss'
-import { useSetState } from 'ahooks'
+import { useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance } from '@/components/form-render'
 import Drawer from '@/components/drawer-view'
 import { getUserDetail } from '@/api/personal'
 import { passwordInspect, updatePasswordSchema } from './config'
 import { setEncrypt, tagColor } from '@/views/login/config'
 import { crossSystem } from '@/utils/common'
-import cx from 'classnames'
+import { cx } from '@shared/deps'
 import TimeoutLogout from './compoents/timeout-logout'
+import PasswordDue from '@shared/src/views/login/compoents/password-due'
 
 interface FCP {
 	className: string
@@ -28,7 +29,7 @@ interface FCP {
 
 const { VITE_APP_ENV } = import.meta.env
 
-const myChannel = new BroadcastChannel('my_channel')
+export const myChannel = new BroadcastChannel('shopping_channel')
 
 const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 	const { user, shoppingCartNum, routes, token } = useSelector((store: StoreState) => store.counter)
@@ -91,6 +92,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					oldPassword: setEncrypt(oldPassword),
 					newPassword,
 					newPasswordConfirm: newPassword,
+					updatePasswordType: 1,
 					...obj
 				}
 				// const params = {
@@ -379,6 +381,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				</Drawer>
 			</div>
+			<PasswordDue getPasswordExpiry={getPasswordExpiry} setPasswordOpen={setPassword} loginType='shopping'></PasswordDue>
 		</header>
 	)
 }

@@ -8,13 +8,13 @@ import {
 import { CONSULT_ORDER_TEMPLATE_TYPE, CONSULT_SOURCE_TYPE } from '../order-delivery/config'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from './config'
 import { IFormConfigItem, IOrderHistoryConsultListItem } from '../order-delivery/interface'
-import { Col, Form, Input, InputNumber, Row, Select, Switch } from 'antd'
+import { Col, Form, Input, InputNumber, Row, Select, Switch } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { get, isFunction, pick } from 'lodash'
-import React from 'react'
+import { get, isFunction, pick } from '@shared/deps/lodash'
+import React from '@shared/deps/react'
 import ProductSelect from './components/product-select'
 import ProductType from '../../../consult-technology/other/components/product-type'
-import cls from 'classnames'
+import { cx } from '@shared/deps'
 import Styles from './index.module.scss'
 import { ICategoryListItem, IConsultDeliveryVOListItem, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import HistoryOrderTable from './components/history-order-table'
@@ -88,8 +88,9 @@ export const handleDeliverySubmitData = (props: {
 	consultType?: number
 	sourceId?: number
 	deliveryReplyData?: IOrderDeliveryReplyVO
+    isReConsult?: boolean
 }) => {
-	const { values, projectDetail, consultType, deliveryReplyData } = props
+	const { values, projectDetail, consultType, deliveryReplyData, isReConsult } = props
 	console.log('values', values)
 	const sourceId = props.sourceId ?? values?.sourceId
 	let params: any = {
@@ -100,7 +101,8 @@ export const handleDeliverySubmitData = (props: {
         correspondingBusinessDept: projectDetail?.correspondingBusinessDept, // 业务部门id
 		sourceId, // 产品选型咨询单id
 		consultType, // 3 货期咨询，4 货期+价格
-		sourceType: sourceId ? CONSULT_SOURCE_TYPE.PRODUCT_SELECT : CONSULT_SOURCE_TYPE.NEW // 1:全新发起,2:产品选型
+		sourceType: sourceId ? CONSULT_SOURCE_TYPE.PRODUCT_SELECT : CONSULT_SOURCE_TYPE.NEW, // 1:全新发起,2:产品选型
+        relationId: isReConsult ? values.relationId: undefined, // 再次咨询或者再次咨询编辑需要带上
 	}
 	let deliveryItemId: any // 产品回复信息只有一条，所以可以直接赋值
 	params = {
@@ -351,7 +353,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 					<Col key={item.key} span={item.span ?? 24}>
 						<Form.Item
 							{...formProps}
-							className={cls({
+							className={cx({
 								[Styles['form-item-spread']]: item.spread
 							})}
 							required={item.required as boolean}
@@ -416,7 +418,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 									<Col key={item.key} span={item.span ?? 24}>
 										<Form.Item
 											{...formProps}
-											className={cls({
+											className={cx({
 												[Styles['form-item-spread']]: item.spread
 											})}
 											required={isFunction(item.required) ? item.required(value) : item.required}

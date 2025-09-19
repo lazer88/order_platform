@@ -1,6 +1,6 @@
 import { CN_BOOLEAN } from "@/const";
 import { SchemaBase } from '@/components/form-render'
-import dayjs from "dayjs";
+import dayjs from '@shared/deps/dayjs';
 type Kets = {
     NOSTANDARD_ORDER: string
     STANDARD_ORDER: string,
