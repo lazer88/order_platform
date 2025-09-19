@@ -176,21 +176,6 @@ const AdjustPrice = (props: Props) => {
 							return { ...i, key: index }
 						})
 						const failList = data.commodityFailList || applicationScopeFailList
-						setModalData({
-							visible: true,
-							operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作失败',
-								name: '提交价格表',
-								failMsg: data.failMsg,
-								data: <Table
-									columns={[{ title: '序号', dataIndex: 'key' }, { title: '客户名称', dataIndex: 'channelOutletsName' }, { title: '失败原因', dataIndex: 'failReason' }]}
-									dataSource={failList}
-									rowKey="key"
-									pagination={false}
-								/>,
-							},
-						})
 						setFailModalData({
 							visible: true,
 							tipTitle: '提交调整单',
