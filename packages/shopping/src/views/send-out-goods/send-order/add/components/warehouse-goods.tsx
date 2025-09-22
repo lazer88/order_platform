@@ -7,7 +7,7 @@ import { getExternalWarehouseCustomerList, getExternalWarehouseCommodityList, ge
 import { FormInstance } from '@shared/deps/form-render'
 import { Schema } from '@/components/form-render/interface'
 import { dict } from '../config'
-import { useResetState, useSetState } from '@shared/deps/ahooks';
+import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks';
 import FormRender from "@/components/form-render";
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
@@ -24,6 +24,7 @@ type Props = {
     commodityInfo: ICommodityInfo
     dataSource: TypeTableItem[]
     getGoods: (data: ICommodityTableItem[], goodsObj: { customerSource: number, channelOutletsId?: number, customerArchivesId?: number, productLine: number, customerName: string, warehouseList: { label: string, value: string }[] }) => void
+    warehouseCode: string
 }
 
 type TypeTableItem = {
@@ -65,7 +66,7 @@ export const getMessage = (val: string) => (
 )
 
 export default function index(props: Props) {
-    const { open, onClose, commodityInfo, getGoods, dataSource } = props
+    const { open, onClose, commodityInfo, getGoods, dataSource, warehouseCode } = props
     const { state } = useLocation()
     const [form] = Form.useForm()
 
@@ -108,6 +109,7 @@ export default function index(props: Props) {
             }
             // setModalInfo({ data: param })
             getCommodityList(param)
+            backFillCommodity(val?.warehouseName)
         })
     }
     const onReset = () => {
@@ -115,6 +117,7 @@ export default function index(props: Props) {
             warehouseName: undefined,
             commodityModelLike: undefined,
         })
+        setRowList([])
         getCustomerList()
     }
     const searchBtnPage = () => {
@@ -434,20 +437,6 @@ export default function index(props: Props) {
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [selectedRows, setSelectedRows] = useState<TypeTableItem[]>([])
 
-    useEffect(() => {
-		if (open && dataSource?.length) {
-			setSelectedRowKey(dataSource.map(i => i.commodityModel))
-			setSelectedRows(
-				dataSource.map(i => {
-					return {
-						...i,
-                        currentRequestCommodityQty: i.commodityQty
-					}
-				})
-			)
-		}
-	}, [dataSource, open])
-
 	const rowSelection = useMemo(() => {
 		return {
 			selectedRowKeys: selectedRowKey,
@@ -604,6 +593,26 @@ export default function index(props: Props) {
             formRef.current?.setValues({ productLine: commodityInfo.productLine })
         }
     }, [commodityInfo])
+
+    //  查询列表数据时回填已选商品操作
+    const backFillCommodity= useMemoizedFn((value: string) => {
+        if(value === warehouseCode) {
+            setSelectedRowKey(dataSource.map(i => i.commodityModel))
+			setSelectedRows(
+				dataSource.map(i => {
+					return {
+						...i,
+                        currentRequestCommodityQty: i.commodityQty
+					}
+				})
+			)
+        } else {
+            //  切换外仓仓库选项时，非已选仓库，重置勾选项
+            setSelectedRowKey([])
+			setSelectedRows([])
+        }
+    })
+
     return <>
         <Modal
             open={open}
