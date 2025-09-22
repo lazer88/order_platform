@@ -27,7 +27,7 @@ export interface Iprops {
 	state: TShowType
 	getPageList?: () => void
     showTablePrice?: boolean
-    source: 'price' | undefined //价格咨询查看
+    source?: string //价格咨询查看
 }
 const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 	structure: ObjectMapStructure
