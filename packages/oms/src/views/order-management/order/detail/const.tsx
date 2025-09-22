@@ -10,7 +10,7 @@ const dict = await getDictInfo(
 	ObjectStructure
 )
 
-export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean) => {
+export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig: any, data: any, isSecondOrder: boolean) => {
 	const columns: ColumnsType<any> = [
 		{
 			title: '序号',
@@ -205,12 +205,34 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 			dataIndex: 'deliveryPeriod',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...(data?.orderType == 2 && data?.productLine == 1
+		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4 
 			? [
+					// {
+					// 	title: '特殊咨询单号',
+					// 	dataIndex: 'specialInquiryNumber',
+					// 	render: (text: number) => <>{text || '-'}</>
+					// },
+					// 点击之后弹出 货期咨询 详情
 					{
 						title: '特殊咨询单号',
-						dataIndex: 'specialInquiryNumber',
-						render: (text: number) => <>{text || '-'}</>
+						dataIndex: 'consultOrderDeliveryId',
+						render: (text: number, record: any) => (
+							<Typography.Link
+								onClick={() =>
+									setDrawerConfig({
+										open: true,
+										type: 1,
+										state: {
+											id: record.consultOrderDeliveryId,
+											showType: 'see'
+										},
+										footer: void 0
+									})
+								}
+							>
+								{text || '-'}
+							</Typography.Link>
+						)
 					}
 			  ]
 			: []),
