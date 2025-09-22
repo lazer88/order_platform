@@ -12,6 +12,11 @@ export const getColumns = (
 			span: 24
 		},
 		{
+			value: 'warehouseCode',
+			label: '仓库编码:',
+			span: 24
+		},
+		{
 			value: 'detailedAddress',
 			label: '地址信息:',
 			span: 24,
