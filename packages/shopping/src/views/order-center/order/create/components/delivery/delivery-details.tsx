@@ -182,6 +182,11 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 				render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
 			},
 			{
+				title: '仓库编码',
+				dataIndex: 'companyWarehouseCode',
+				render: (text: string) => text ? text : '--'
+			},
+			{
 				title: '详细地址',
 				dataIndex: 'detailAddress',
 				editable: true,

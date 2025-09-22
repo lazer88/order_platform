@@ -128,6 +128,14 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 			width: '150px',
 			render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
 		},
+		...(type == 1 ? [
+			{
+				title: '仓库编码',
+				dataIndex: 'companyWarehouseCode',
+				width: '160px',
+				render: (text: string) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+			},
+		] : []),
 		...(type != 3
 			? [
 				{

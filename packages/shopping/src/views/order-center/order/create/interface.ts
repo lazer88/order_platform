@@ -229,6 +229,7 @@ export type invoiceType = {
 }
 
 export type TSubmitData = {
+	companyWarehouseCode: any
 	userCustomizationContent?: string
 	userCustomization?: boolean
 	isEditCommodity: boolean
