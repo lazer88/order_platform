@@ -711,7 +711,7 @@ const getApproveGoodsListColumns = (
 					{
 						align: 'right',
 						title: '特殊咨询单号',
-						dataIndex: 'consultOrderDeliveryId',
+						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
 								onClick={() =>

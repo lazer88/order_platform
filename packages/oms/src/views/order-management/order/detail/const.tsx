@@ -215,7 +215,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 					// 点击之后弹出 货期咨询 详情
 					{
 						title: '特殊咨询单号',
-						dataIndex: 'consultOrderDeliveryId',
+						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
 								onClick={() =>
