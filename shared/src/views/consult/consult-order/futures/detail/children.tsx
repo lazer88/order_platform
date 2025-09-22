@@ -35,7 +35,7 @@ import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
 import ProductType from '../../../components/product-type'
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
-import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail } from '@/api/consult/order'
+import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail, getReferDetailFuture } from '@/api/consult/order'
 import dayjs from '@shared/deps/dayjs'
 import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
 import pricingRepliesDom from './pricingReplies'
@@ -53,7 +53,8 @@ interface PContextProps extends AFCP {
   onUpdateConfig: SetState<Partial<PContextProps>>
   setDrawerConfig: SetState<MyDrawerProps>
   state: TShowType
-  getPageList: () => void
+    getPageList: () => void
+    source: string
 }
 export enum REPLY_TYPE {
   /**咨询答复vo，包含产品选型、交货周期和待报价*/
@@ -68,7 +69,7 @@ export enum REPLY_TYPE {
   PRODUCTIONREPLY = 'productionReply'
 }
 export default function index(props: Partial<PContextProps>) {
-  const { onUpdateConfig, setDrawerConfig, state, getPageList } = props
+  const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
   const { showType } = state ?? {}
   const [loading, setLoading] = useBoolean(false)
   const replyForm = useRef<FormInstance>(null)
@@ -482,7 +483,7 @@ export default function index(props: Partial<PContextProps>) {
       setSpinning.on()
       let res: any
       if (showType == 'see') {
-        res = await viewConsultDetail({ consultId: state?.id })
+        res =  source == 'price' ?await getReferDetailFuture({ consultId: state?.id }):await viewConsultDetail({ consultId: state?.id })
       } else {
         res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
       }

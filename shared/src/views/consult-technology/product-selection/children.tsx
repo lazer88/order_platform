@@ -14,6 +14,7 @@ import ApplyDom from "./components/apply-dom"
 import ConfirmModal from "@shared/src/components/confirm-modal"
 import { ACP } from './components/approval/interface'
 import { IResponseData } from "../../login/interface"
+import { getReferDetailTech } from "@/api/consult/order"
 
 interface Item {
     key: string;
@@ -32,7 +33,8 @@ interface IProps extends ICommodityApi {
     onReset: () => void
     setProjectOpen: SetState<{
         open: boolean
-    }>,
+    }>
+    source?: string
     AContext: React.Context<Partial<ACP>>
     queryTaskFormFieldPermission: (data: any) => Promise<IResponseData<any>>
 }
@@ -248,7 +250,7 @@ export default function Index(props: IProps) {
                     const taskName = res?.taskName
                     // getOrderApproveDetail(state?.id)
                     const checkMethod = async (id: number | string) => {
-                        const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : await checkTechnologicalConsult(id)
+                        const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : props.source == 'price'? await getReferDetailTech(id): await checkTechnologicalConsult(id)
                         return endData
                     }
                     checkMethod(state?.id).then(async ({ data }) => {

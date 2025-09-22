@@ -17,7 +17,8 @@ interface IProps {
     onReset: () => void
     setProjectOpen: SetState<{
         open: boolean
-    }>,
+    }>
+    source?: string
 }
 
 export default function Index(props: IProps) {
