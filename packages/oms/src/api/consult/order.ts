@@ -113,7 +113,7 @@ export const exportConsultFile = (data: object) => post(`${CONSULT_API}/manager/
 export const exportSecondConsultFile = (data: object) => post(`${CONSULT_API}/manager/second-order-consult/export`, { data, responseType: 'blob' })
 
 // 价格咨询查看引用技术咨询单
-export const getReferDetailTech = (id: number) => get(`${CONSULT_API}/manager/consultTechnology/detailForPriceConsult/${id}`)
+export const getReferDetailTech = (id: string | number) => get(`${CONSULT_API}/manager/consultTechnology/detailForPriceConsult/${id}`)
 
 // 价格咨询查看引用技术咨询单
 export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/detailForPriceConsult`, { data })
