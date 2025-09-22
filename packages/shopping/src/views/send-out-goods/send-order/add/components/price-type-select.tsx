@@ -218,6 +218,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
 				priceRelationId: void 0,
+                sceneType: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 			}
 		} else if (type === '2') { // 指定价
@@ -244,6 +245,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
 				priceRelationId: void 0,
+                sceneType: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
 		} else if (type === '3') { // 价格申请单
@@ -298,6 +300,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
+                sceneType: void 0,
 				commodityPriceType: 4, // 返利价类型
 				priceRelationId: data?.relationId,
 				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
