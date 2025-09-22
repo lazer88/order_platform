@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar";
 import { Button, Col, Form, Input, Modal, PaginationProps, Row, NamePath, Space, Table, message } from '@shared/deps/antd';
-import { ChangeEvent, useEffect, useRef, useState } from '@shared/deps/react';
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react';
 import { ICommodityInfo, ICommodityTableItem, IOrderTableItem } from '../interface'
 import { useLocation } from "react-router-dom";
 import { getExternalWarehouseCustomerList, getExternalWarehouseCommodityList, getSelectedExternalWarehouseCommodityList, getExternalWarehouseCommodityListForUpdate } from "@/api/send-out-goods/send-order/add";
@@ -14,7 +14,8 @@ import modules from '../../index.module.scss'
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import warningIcon from '@/assets/images/icons/warning.png'
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";
-import { checkBasicPrice, getStock } from "../until";
+import { checkBasicPrice, filterDuplicateObjects, getStock } from "../until";
+import DuplicateCommodity from "./duplicate-commodity";
 // import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal";
 
 type Props = {
@@ -72,7 +73,10 @@ export default function index(props: Props) {
     const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
 
     const [customerOptions, setCustomerOptions] = useState<IOrderCustomer[]>([]) // 客户数据
-
+    const [duplicateModal, setDuplicateModal] = useState<{ open: boolean; failData: ICommodityTableItem[] }>({
+            open: false,
+            failData: []
+    })
     const [customerChangeOptions, setCustomerChangeOptions] = useSetState<{ [key: string]: { value: number | string, label: string }[] }>({
         productLineOptions: [],// 产品线
         externalWarehouseList: [],// 仓库名称
@@ -386,6 +390,11 @@ export default function index(props: Props) {
                                 getSelectedExternalWarehouseCommodityList(params).then(async ({ data }) => {
                                     let commodityData = await getStock(data)
                                     commodityData = await checkBasicPrice(commodityData)
+                                    const duplicateList = filterDuplicateObjects(commodityData, 'commodityId')
+                                    if (duplicateList.length) {
+                                        setDuplicateModal({ open: true, failData: duplicateList })
+                                        return
+                                    }
                                     getGoods(commodityData, {
                                         ...customerSource === 1
                                             ? { channelOutletsId: formRef.current?.getValues().customerName }
@@ -424,26 +433,64 @@ export default function index(props: Props) {
     const [rowList, setRowList] = useState<TypeTableItem[]>([])
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [selectedRows, setSelectedRows] = useState<TypeTableItem[]>([])
-    const rowSelection = {
-        selectedRowKeys: selectedRowKey,
-        preserveSelectedRowKeys: true,
-        onChange: (selectedRowKeys: React.Key[], selectedRows: TypeTableItem[]) => {
-            setSelectedRowKey(selectedRowKeys)
-            setSelectedRows(selectedRows)
-            // rowList.map((i) => {
-            //     if (selectedRowKeys.includes(i.commodityModel) && Number(i.currentRequestCommodityQty) > Number(i.orderCommodityTotalQty) - Number(i.requestedShipmentQty) - Number(i.commodityQty)) {
-            //         form.validateFields([[i.commodityModel, 'currentRequestCommodityQty']])
-            //     } else {
-            //         form.setFields([
-            //             { name: [i.commodityModel, 'currentRequestCommodityQty'], errors: [] }
-            //         ])
-            //     }
-            // })
-        },
-        getCheckboxProps: (record: TypeTableItem) => ({
-            disabled: false
-        })
-    }
+
+    useEffect(() => {
+		if (open && dataSource?.length) {
+			setSelectedRowKey(dataSource.map(i => i.commodityModel))
+			setSelectedRows(
+				dataSource.map(i => {
+					return {
+						...i,
+                        currentRequestCommodityQty: i.commodityQty
+					}
+				})
+			)
+		}
+	}, [dataSource, open])
+
+	const rowSelection = useMemo(() => {
+		return {
+			selectedRowKeys: selectedRowKey,
+			preserveSelectedRowKeys: true,
+			onChange: (selectedRowKeys: React.Key[], selectedRows: TypeTableItem[]) => {
+				
+				const selectedDataSource = dataSource?.filter(i => selectedRowKeys.includes(i.commodityModel)) ?? []
+				const selectedRowList: TypeTableItem[] = []
+				const modalMap: Record<string, boolean> = {}
+				selectedRows.forEach(i => {
+					if (i) {
+						modalMap[i.commodityModel] = true
+						selectedRowList.push({
+							...i
+						})
+					}
+				})
+				selectedDataSource.forEach(i => {
+					if (!modalMap[i.commodityModel]) {
+						selectedRowList.push({
+							...i,
+                            currentRequestCommodityQty: i.commodityQty
+						})
+					}
+				})
+				setSelectedRowKey(selectedRowKeys)
+				setSelectedRows(selectedRowList)
+				// rowList.map((i) => {
+				//     if (selectedRowKeys.includes(i.commodityModel) && Number(i.currentRequestCommodityQty) > Number(i.orderCommodityTotalQty) - Number(i.requestedShipmentQty) - Number(i.commodityQty)) {
+				//         form.validateFields([[i.commodityModel, 'currentRequestCommodityQty']])
+				//     } else {
+				//         form.setFields([
+				//             { name: [i.commodityModel, 'currentRequestCommodityQty'], errors: [] }
+				//         ])
+				//     }
+				// })
+			},
+			getCheckboxProps: (record: TypeTableItem) => ({
+				disabled: false
+			})
+		}
+	}, [selectedRowKey, dataSource])
+
     const getCustomerList = async () => {
         await getExternalWarehouseCustomerList().then((res) => {
             const customerData = res.data.map((i: any) => {
@@ -639,5 +686,10 @@ export default function index(props: Props) {
         </Modal>
 
         <ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
+        <DuplicateCommodity
+            open={duplicateModal.open}
+            failData={duplicateModal.failData}
+            onClose={() => setDuplicateModal({ open: false, failData: [] })}
+        />
     </>
 }
