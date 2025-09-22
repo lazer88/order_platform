@@ -34,6 +34,7 @@ interface Columns extends General {
 	idCardNumber: string
 	licensePlateNumber: string
 	deliveryType: DELIVERY_TYPE
+	warehouseCode: string
 }
 
 interface General {
