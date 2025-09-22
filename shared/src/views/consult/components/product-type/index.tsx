@@ -3,12 +3,16 @@ import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
-import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
+import { checkModelForConsultOrder, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { REG_EXP } from '@/const'
 import { TModelOrlData } from '../../consult-order/futures/detail/interface'
 import { SetState } from '@shared/deps/ahooks'
+import { FormInstance } from '@shared/deps/form-render'
 
 interface Props {
+	addons: {
+		dataPath: string
+	} & FormInstance
 	path: string | (string | number)[]
 	value?: string
 	id: string
@@ -23,7 +27,9 @@ const apiDataV2: Record<string, { label: string; value: number }[] | null> = {} 
 const apiDataV3: Record<string, { label: string; value: number }[] | null> = {} //参考型号
 
 const Index = (props: Props) => {
-	const { path, mode, disabled, hidden, setModelOrlData, modelOrlData } = props
+	console.log(props);
+
+	const { path, mode, disabled, hidden, setModelOrlData, modelOrlData, addons } = props
 	const form = Form.useFormInstance()
 	let timeout = useRef<any>(null)
 	let currentValue: string
@@ -53,10 +59,10 @@ const Index = (props: Props) => {
 			})
 		} else {
 			setModelOrlData({
-				canSubmitApplicationModel:
+				submitApplicationModelErr:
 					modelOrlData?.applicationModel?.label === newValue || apiDataV2[newValue]?.length == 1
-						? true
-						: false,
+						? void 0
+						: '请选择申请型号',
 				applicationModel: apiDataV2[newValue]?.[0] ?? modelOrlData.applicationModel
 			})
 		}
@@ -152,19 +158,31 @@ const Index = (props: Props) => {
 			setModelOrlData({ referenceModel: option, canSubmitReferenceModel: true })
 			apiDataV3[e] = [{ ...option }]
 		} else {
-			setModelOrlData({ applicationModel: option, canSubmitApplicationModel: true })
+			setModelOrlData({ applicationModel: option, submitApplicationModelErr: void 0 })
 			apiDataV2[e] = [{ ...option }]
+			// 如果是标准机，申请型号需要去校验是否已上架
+			let productType = addons.getValueByPath('productType')
+			console.log('productType', productType);
+
+			productType == 1 && checkModelStatus(option)
 		}
 		// 如果不是选择选项进行提交的，需要提示先选择型号
 		setTimeout(() => {
 			props.onChange && props.onChange(e)
 		}, 0)
 	}
+	const checkModelStatus = async (option: any) => {
+		let { data } = await checkModelForConsultOrder({ model: option.commodityModel })
+		if (data) return
+		addons.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+		setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
+
+	}
 	const dealText = () => {
 		if (mode == 1) {
 			setModelOrlData({ referenceModel: null, canSubmitReferenceModel: true })
 		} else {
-			setModelOrlData({ applicationModel: null, canSubmitApplicationModel: true })
+			setModelOrlData({ applicationModel: null, submitApplicationModelErr: void 0 })
 		}
 		// 如果不是选择选项进行提交的，需要提示先选择型号
 

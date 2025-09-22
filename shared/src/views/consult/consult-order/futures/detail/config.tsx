@@ -787,8 +787,8 @@ const consultFormConfig = (
 									throw Error('请输入申请型号')
 								} else if (!REG_EXP[7].test(value)) {
 									throw Error('格式有误，请检查！')
-								} else if (!modelOrlData.canSubmitApplicationModel) {
-									throw Error('请选择申请型号')
+								} else if (modelOrlData.submitApplicationModelErr) {
+									throw Error(modelOrlData.submitApplicationModelErr)
 								}
 
 								return true

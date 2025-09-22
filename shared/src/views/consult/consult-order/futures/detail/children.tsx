@@ -35,7 +35,7 @@ import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
 import ProductType from '../../../components/product-type'
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
-import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail } from '@/api/consult/order'
+import { checkModelForConsultOrder, consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail } from '@/api/consult/order'
 import dayjs from '@shared/deps/dayjs'
 import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
 import pricingRepliesDom from './pricingReplies'
@@ -83,7 +83,7 @@ export default function index(props: Partial<PContextProps>) {
   const [modelOrlData, setModelOrlData] = useSetState<TModelOrlData>({
     applicationModel: {},
     referenceModel: {},
-    canSubmitApplicationModel: false,
+    submitApplicationModelErr: void 0,
     canSubmitReferenceModel: false
   })
   // 审批 和查看的弹窗配置
@@ -99,6 +99,8 @@ export default function index(props: Partial<PContextProps>) {
 
   const [consultDetail, setConsultDetail] = useState<ConsultData>() // 咨询信息详细
   const [projectDetail, setProjectDetail] = useState({}) //项目信息
+  const [lastProductTypeVal, setLastProductTypeVal] = useState<string | undefined>('')
+
   const [deliveryCycleEdit, setDeliveryCycleEdit] = useSetState<{ edit: boolean; isError: boolean; value?: number }>({
     edit: false,
     isError: false,
@@ -490,6 +492,7 @@ export default function index(props: Partial<PContextProps>) {
       setConsultDetail({
         ...res.data
       })
+      setLastProductTypeVal(res?.data?.deliveryReply?.productType?.toString())
       setDeliveryCycleEdit({ value: res?.data?.deliveryReply?.deliveryCycle })
       //根据项目id查询项目详情信息
       let res2: any = await getProjectDetailById({ id: res?.data?.opptyProjectId })
@@ -517,7 +520,7 @@ export default function index(props: Partial<PContextProps>) {
         setModelOrlData({
           referenceModel: referenceModel,
           applicationModel: applicationModel,
-          canSubmitApplicationModel: true,
+          submitApplicationModelErr: void 0,
           canSubmitReferenceModel: true
         })
 
@@ -606,6 +609,35 @@ export default function index(props: Partial<PContextProps>) {
     satisfyReceiveCondition: (e?: number) => {
       console.log(e);
       setSatisfyReceiveCondition(e)
+    },
+    productType: (e?: string) => {
+      if (e == '1') {
+        setResultModalConfig({
+          title: '提示',
+          open: true,
+          contTxt: {
+            title: '更改提醒',
+            txt: `标准机的申请型号必须是已上架的产品`,
+            warn: '更改产品类型后需要重新选择申请型号，你还要继续吗？'
+          }
+        })
+      } else {
+        setLastProductTypeVal(e)
+        if (modelOrlData.submitApplicationModelErr === '商品未上架，请修改产品类型为衍生机或者全新开发') {
+          consultForm?.current?.removeErrorField('applicationModel')
+          setModelOrlData({ submitApplicationModelErr: '' })
+        }
+      }
+
+      // if (e == 1 && !modelOrlData.submitApplicationModelErr) {// 标准机，要校验申请型号是否上架
+      //   let { data } = await checkModelForConsultOrder({ model: modelOrlData.applicationModel?.commodityModel })
+      //   if (!data) return
+      //   consultForm?.current?.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+      //   setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
+      // } else if (modelOrlData.submitApplicationModelErr === '商品未上架，请修改产品类型为衍生机或者全新开发') {
+      //   consultForm?.current?.removeErrorField('applicationModel')
+      //   setModelOrlData({ submitApplicationModelErr: '' })
+      // }
     }
   }
   //   产品选型描述组件
@@ -989,11 +1021,23 @@ export default function index(props: Partial<PContextProps>) {
       <ResultModal
         {...resultModalConfig}
         onOk={() => {
+          if (resultModalConfig.title == '提示') {
+            consultForm.current?.setValueByPath('applicationModel', '')
+            setResultModalConfig({ open: false })
+            return
+          }
           showWarnList = false
           setResultModalConfig({ open: false })
           onSubmit()
         }}
         onCancel={() => {
+          if (resultModalConfig.title == '提示') {
+            console.log(lastProductTypeVal);
+
+            consultForm.current?.setValueByPath('productType', lastProductTypeVal)
+            setResultModalConfig({ open: false });
+            return
+          }
           showWarnList = true
           setResultModalConfig({ open: false })
 
