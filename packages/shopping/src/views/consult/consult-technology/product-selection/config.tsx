@@ -368,12 +368,45 @@ const productModelColumns = (checkEditPermission: Record<any, { check: boolean; 
 			label: '说明：',
 			hidden:  !checkEditPermission['instruction'].check,
 			span: 24,
-            render: text => {
-                return (
-                    <div style={{ overflowWrap: 'break-word'}}>{text}</div>
-                )
-            }
-		}
+            render: text => text ? <div style={{ overflowWrap: 'break-word'}}>{text}</div> : undefined
+            // render: text => {
+            //     return (
+            //         <div style={{ overflowWrap: 'break-word'}}>{text}</div>
+            //     )
+            // }
+		},
+	]
+	return columns
+}
+
+const sjbReplyColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, dict: any) => {
+	const columns: FormDatasColumns = [
+        {
+			value: 'replyContent',
+			label: '商经部答复内容：',
+			hidden:  !checkEditPermission['replyContent'].check,
+			span: 24,
+            render: text => text ? <div style={{ overflowWrap: 'break-word'}}>{text}</div> : undefined
+            // render: text => {
+            //     return (
+            //         <div style={{ overflowWrap: 'break-word'}}>{text}</div>
+            //     )
+            // }
+		},
+		{
+			value: 'file',
+			label: '附件：',
+			hidden:  !checkEditPermission['file'].check,
+			span: 24,
+			render: text =>
+				text ? (
+                    getShowByValue(text)
+					// />
+				) : (
+					'--'
+				)
+		},
+		
 	]
 	return columns
 }
@@ -442,4 +475,4 @@ export interface ProjectValue {
 }
 
 export type { Columns }
-export { projectInfo, searchSchema, tabColumns, projectSchema, productModelColumns, getShowByValue }
+export { projectInfo, searchSchema, tabColumns, projectSchema, productModelColumns, getShowByValue, sjbReplyColumns }
