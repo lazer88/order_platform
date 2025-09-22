@@ -43,6 +43,19 @@ export const schema: Schema = {
 			],
 			max: 32
 		},
+		warehouseCode: {
+			type: 'string',
+			title: '仓库编码',
+			placeholder: '请输入仓库名称',
+			rules: [
+				{
+					required: true,
+					validator: (_: object, value) => !!value,
+					message: getMessage('仓库名称不能为空')
+				}
+			],
+			max: 32
+		},
 		address: {
 			type: 'html',
 			title: '地址信息',
