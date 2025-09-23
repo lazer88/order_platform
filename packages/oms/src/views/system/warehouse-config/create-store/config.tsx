@@ -3,7 +3,13 @@ import { REG_EXP } from '@/const'
 
 import warningIcon from '@/assets/images/icons/warning.png'
 import { getTreesFromUsageScenario } from '@/api/system/line-config'
-
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+const dict = await DictHandler(
+	`order_company_warehouse_info,`,
+	{
+		structure: ObjectMapStructure
+	}
+)
 export const getMessage = (val: string) => (
 	<>
 		<img style={{ width: '12px', height: '12px', marginRight: '4px', marginTop: '-2px' }} src={warningIcon} />
@@ -46,6 +52,7 @@ export const schema: Schema = {
 		warehouseCode: {
 			type: 'string',
 			title: '仓库编码',
+			widget: 'select',
 			placeholder: '请输入仓库名称',
 			rules: [
 				{
@@ -54,7 +61,11 @@ export const schema: Schema = {
 					message: getMessage('仓库名称不能为空')
 				}
 			],
-			max: 32
+			max: 32,
+			props: {
+				options: dict?.map?.order_company_warehouse_info ?? [],
+				allowClear: true,
+			}
 		},
 		address: {
 			type: 'html',
