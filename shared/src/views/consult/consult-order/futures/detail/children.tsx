@@ -44,22 +44,12 @@ import { SetState } from "@shared/deps/ahooks";
 import { MyDrawerProps, TShowType } from "../interface";
 import ProductType from "../../../components/product-type";
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
-import {
-  consultApprove,
-  getConsultDetailById,
-  getProjectDetailById,
-  viewConsultDetail,
-} from "@/api/consult/order";
-import dayjs from "@shared/deps/dayjs";
-import {
-  ConsultData,
-  IOpptyPermissionKeyRes,
-  TModelOrlData,
-  TPricingReplies,
-} from "./interface";
-import pricingRepliesDom from "./pricingReplies";
-import { TaskInfo } from "../../../components/approval/interface";
-import Detail from ".";
+import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail, getReferDetailFuture } from '@/api/consult/order'
+import dayjs from '@shared/deps/dayjs'
+import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
+import pricingRepliesDom from './pricingReplies'
+import { TaskInfo } from '../../../components/approval/interface'
+import Detail from '.'
 interface Item {
   id: number;
   commodityModel?: string;
@@ -69,10 +59,11 @@ interface Item {
   deliveryPeriod?: number;
 }
 interface PContextProps extends AFCP {
-  onUpdateConfig: SetState<Partial<PContextProps>>;
-  setDrawerConfig: SetState<MyDrawerProps>;
-  state: TShowType;
-  getPageList: () => void;
+  onUpdateConfig: SetState<Partial<PContextProps>>
+  setDrawerConfig: SetState<MyDrawerProps>
+  state: TShowType
+  getPageList: () => void
+  source: string
 }
 export enum REPLY_TYPE {
   /**咨询答复vo，包含产品选型、交货周期和待报价*/
@@ -87,19 +78,17 @@ export enum REPLY_TYPE {
   PRODUCTIONREPLY = "productionReply",
 }
 export default function index(props: Partial<PContextProps>) {
-  const { onUpdateConfig, setDrawerConfig, state, getPageList } = props;
-  const { showType } = state ?? {};
-  const [loading, setLoading] = useBoolean(false);
-  const replyForm = useRef<FormInstance>(null);
-  const consultForm = useRef<FormInstance>(null);
-  const technologyForm = useRef<FormInstance>(null);
-  const pricingForm = useRef<FormInstance>(null);
-  const procureForm = useRef<FormInstance>(null);
-  const productForm = useRef<FormInstance>(null);
-  const [spinning, setSpinning] = useBoolean(false);
-  const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>(
-    {}
-  );
+  const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
+  const { showType } = state ?? {}
+  const [loading, setLoading] = useBoolean(false)
+  const replyForm = useRef<FormInstance>(null)
+  const consultForm = useRef<FormInstance>(null)
+  const technologyForm = useRef<FormInstance>(null)
+  const pricingForm = useRef<FormInstance>(null)
+  const procureForm = useRef<FormInstance>(null)
+  const productForm = useRef<FormInstance>(null)
+  const [spinning, setSpinning] = useBoolean(false)
+  const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 
   const [modelOrlData, setModelOrlData] = useSetState<TModelOrlData>({
     applicationModel: {},
@@ -563,19 +552,38 @@ export default function index(props: Partial<PContextProps>) {
     });
   });
   /* 获取咨询单详情 */
-  const getConsultDetail = useMemoizedFn(
-    async (processParams?: Partial<TaskInfo> | undefined) => {
-      try {
-        setSpinning.on();
-        let res: any;
-        if (showType == "see") {
-          res = await viewConsultDetail({ consultId: state?.id });
-        } else {
-          res = await getConsultDetailById({
-            consultId: state?.id,
-            processInstanceId: processParams?.processInstanceId,
-            taskKey: processParams?.taskKey,
-          });
+  const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
+
+    try {
+      setSpinning.on()
+      let res: any
+      if (showType == 'see') {
+        res = source == 'price' ? await getReferDetailFuture({ consultId: state?.id }) : await viewConsultDetail({ consultId: state?.id })
+      } else {
+        res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
+      }
+      // res.data.templateType=1
+      setConsultDetail({
+        ...res.data
+      })
+      setDeliveryCycleEdit({ value: res?.data?.deliveryReply?.deliveryCycle })
+      //根据项目id查询项目详情信息
+      let res2: any = await getProjectDetailById({ id: res?.data?.opptyProjectId })
+      setProjectDetail({ ...res2.data, engineeringDescription: res.data.engineeringDescription })
+      setSpinning.off()
+      // 如果是审批，需要把字段回填
+      if (state?.processInstanceId && state.showType == 'approval') {
+        let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
+        let referenceModelMaterialCode = deliveryReply?.referenceModelMaterialCode?.split('/')
+        let referenceModel = {
+          series: deliveryReply?.series,
+          category: deliveryReply?.categoryId,
+          commodityModel: deliveryReply?.referenceModel,
+          commodityId: deliveryReply?.referenceModelCommodityId,
+          commodityCode: referenceModelMaterialCode?.[0],
+          productionCode: referenceModelMaterialCode?.[1],
+          label: `${deliveryReply?.series ? deliveryReply?.series + '/' : ''}${deliveryReply?.referenceModel ? deliveryReply?.referenceModel + '/' : ''
+            }${deliveryReply?.referenceModelMaterialCode}`
         }
         // res.data.templateType=1
         setConsultDetail({
@@ -693,13 +701,13 @@ export default function index(props: Partial<PContextProps>) {
             ); //
           }
         }
-      } catch (error) {
-        console.log(error);
-
-        setSpinning.off();
       }
+    } catch (error) {
+      console.log(error);
+      setSpinning.off();
     }
-  );
+
+  })
   const watch = {
     wholeMachineProductionCycle: (e: any) => {
       let { deliveryReply, procurementReply, productionReply, technicalReply } =

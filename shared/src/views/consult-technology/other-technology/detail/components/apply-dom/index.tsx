@@ -6,6 +6,7 @@ import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText, tec
 import { useEffect, useMemo, useState } from "@shared/deps/react"
 import { message } from "@shared/deps/antd"
 import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
+import modules from '../../index.module.scss'
 
 interface IProps {
     showType?: string //showType =see 是查看，receive是接单， approval 是审批
@@ -15,9 +16,10 @@ interface IProps {
         technologyReply?: string
         file?: string
         needTechReply?: number
+        replyContent?: string
     }
     // 答复类型 1是商经部 2是商技部
-    replyType: 1 | 2
+    replyType: 1 | 2 | 3
     isAllDisabled?: boolean
     isReplyForm: React.RefObject<FormInstance>
     techReplyForm: React.RefObject<FormInstance>
@@ -44,7 +46,13 @@ export default function Index(props: IProps) {
         setSJBOpen,
         needTechReplyCanChange = true
     } = props
-    const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const titleNameList = {
+        1: '商经部处理',
+        2: '商技部答复',
+        3: '商经部最终答复销售公司'
+    }
+    // const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const titleName = titleNameList[replyType]
     const [isShowReply, setIsShowReply] = useState(true)
 
     const isReplywatch = {
@@ -87,12 +95,15 @@ export default function Index(props: IProps) {
         }
     }, [technologyReply?.needTechReply])
 
+     // 第三个节点且有最终答复 或 不是第三个节点
+    const isThird = (replyType === 3 && !technologyReply?.replyContent) || (replyType !== 3)
+
     return <>
-        {showType == 'approve' &&
+        {showType == 'approve' && 
             <>
                 <TitleBar label={titleName}></TitleBar>
                 {
-                    replyType === 1 && <div style={{ position: 'relative' }}>
+                    replyType === 1 && <div style={{ position: 'relative', padding: '0 20px' }}>
                         <FormRender
                             ref={isReplyForm}
                             schema={isReplySchema(checkEditPermission, 'deliveryReply')}
@@ -103,17 +114,25 @@ export default function Index(props: IProps) {
                         }
                     </div>
                 }
-                <FormRender
-                    ref={replyForm}
-                    schema={replySchema(permissionKey, isAllDisabled)}
-                ></FormRender>
                 {
-                    replyType === 1 && isShowReply && <FormRender
-                        widgets={{ remarkText }}
-                        ref={techReplyForm}
-                        schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled, true)}
-                    ></FormRender>
+                    replyType === 1 && isShowReply && <div className={modules['card']}>
+                        <FormRender
+                            widgets={{ remarkText }}
+                            ref={techReplyForm}
+                            schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled, true)}
+                        ></FormRender>
+                    </div>
                 }
+                {
+                    replyType !== 1 && <div className={modules['card']}>
+                        <FormRender
+                            ref={replyForm}
+                            schema={replySchema(permissionKey, replyType, isAllDisabled, )}
+                        ></FormRender>
+                    </div>
+                }
+                
+                
             </>
         }
         {showType !== 'approve' && technologyReply &&

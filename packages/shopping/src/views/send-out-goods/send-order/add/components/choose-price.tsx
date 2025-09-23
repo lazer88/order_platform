@@ -143,6 +143,7 @@ const ChoosePrice: FC<IProps> = ({
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
                             priceRebateId: void 0,
+                            sceneType: void 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 						}
 					} else {
@@ -270,6 +271,7 @@ const ChoosePrice: FC<IProps> = ({
 					noPriceAvailable: void 0,
 					priceRelationId: void 0,
 					priceRebateId: void 0,
+                    sceneType: void 0,
 					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`
 				}
 			} else {
@@ -312,6 +314,7 @@ const ChoosePrice: FC<IProps> = ({
 								priceApplicationId: void 0,
 								isEstimatedPrice: void 0,
 								noPriceAvailable: void 0,
+                                sceneType: void 0,
 								priceRelationId: matchRebate?.relationId,
 								isShowPrice: data[0]?.priceCommodityVOList?.[0]?.price === '' ? true : false, // 空字符串时表示无价格权限
 								customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`
@@ -372,6 +375,7 @@ const ChoosePrice: FC<IProps> = ({
 							isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 							priceRelationId: void 0,
 							priceRebateId: void 0,
+                            sceneType: matchData[0]?.sceneType,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${matchData[0]?.priceListId}`
 						}
 					} else {

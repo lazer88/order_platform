@@ -16,8 +16,10 @@ const full = `${cn}\uff01-\uff65\u3001-\u3011“”¥。￠￡￢￣￤￥￦￨
 
 // 希腊字母
 const ga = `\u0391-\u03a1\u03a3-\u03a9\u03b1-\u03c9`
+// 罗马字母
+const lm = `ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ`
 
-const all = `${half}${full}${ga}`
+const all = `${half}${full}${ga}${lm}`
 
 const REG_EXP: Record<string, RegExp> = {
 	1: /^1[3-9]\d{9}$/, // 手机号,粗略检查、号段存在变更
