@@ -2168,7 +2168,7 @@ export const getTabColumns = ({
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(sType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...([1, 2, 3, 6].includes(sType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
 					? [col.col_11]
 					: col.col_0),
 				// 浮动点位-采购价
@@ -2190,7 +2190,7 @@ export const getTabColumns = ({
 				// 调整点位-基于申请单价
 				...(['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'applicationUnitPrice')) ? col.col_36 : col.col_0,
 				// 调整点位-基准价
-				...([1, 2, 3].includes(sType) && ['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'standardPrice') ? col.col_18 : col.col_0),
+				...([1, 2, 3, 6].includes(sType) && ['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('adjustPrice') && visibleFieldTags(todoTask, 'standardPrice') ? col.col_18 : col.col_0),
 				// 调整点位-采购价
 				...([5].includes(sType) && ['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('adjustPrice') ? col.col_33 : col.col_0),
 				// 调整点位-出厂价
@@ -2204,7 +2204,7 @@ export const getTabColumns = ({
 				// 预估点位-基于申请单价
 				...!['approve'].includes(state?.type) ? col.col_38 : col.col_0,
 				// 预估点位-基准价
-				...(!['approve'].includes(state?.type) && [1, 2, 3].includes(sType) ? col.col_21 : col.col_0),
+				...(!['approve'].includes(state?.type) && [1, 2, 3, 6].includes(sType) ? col.col_21 : col.col_0),
 				// 预估点位-采购价
 				...(!['approve'].includes(state?.type) && [5].includes(sType) ? col.col_31 : col.col_0),
 				// 预估点位-出厂价
@@ -2228,7 +2228,7 @@ export const getTabColumns = ({
 					? col.col_44
 					: col.col_0),
 				// 定价点位(基于基准价)
-				...([1, 2, 3].includes(sType) && ['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
+				...([1, 2, 3, 6].includes(sType) && ['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && visibleFieldTags(todoTask, 'standardPrice')
 					? col.col_45
 					: col.col_0),
 				// 定价点位(基于采购价)
@@ -2277,7 +2277,7 @@ export const getTabColumns = ({
 				// 申请总额
 				...(visibleFieldTags(todoTask, 'applicationUnitPrice') ? [col.col_9[2]] : col.col_0),
 				// 浮动点位-基准价
-				...([1, 2, 3].includes(sType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice') ? [col.col_11] : col.col_0),
+				...([1, 2, 3, 6].includes(sType) && visibleFieldTags(todoTask, 'applicationUnitPrice') && visibleFieldTags(todoTask, 'standardPrice') ? [col.col_11] : col.col_0),
 				// 浮动点位-采购价
 				...([5].includes(sType) &&
 					(!['approve'].includes(state?.type) ||
@@ -2295,7 +2295,7 @@ export const getTabColumns = ({
 				// 预估点位-基于申请单价
 				...!['approve'].includes(state?.type) || (['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice')) ? col.col_38 : col.col_0,
 				// 预估点位-基准价
-				...([1, 2, 3].includes(sType) && (!['approve'].includes(state?.type) || (['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice'))) ? col.col_21 : col.col_0),
+				...([1, 2, 3, 6].includes(sType) && (!['approve'].includes(state?.type) || (['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice'))) ? col.col_21 : col.col_0),
 				// 预估点位-采购价
 				...([5].includes(sType) && (!['approve'].includes(state?.type) || (['approve'].includes(state?.type) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') && todoTask?.visibleFieldTags?.includes('purchasePrice'))) ? col.col_31 : col.col_0),
 				// 预估点位-出厂价
@@ -2318,7 +2318,7 @@ export const getTabColumns = ({
 			// 申请单价-申请数量-申请总额
 			...col.col_9,
 			// 浮动点位-基准价
-			...[1, 2, 3].includes(sType) ? [col.col_11] : col.col_0,
+			...[1, 2, 3, 6].includes(sType) ? [col.col_11] : col.col_0,
 			// 浮动点位-采购价
 			...([5].includes(sType) && todoTask?.visibleFieldTags?.includes('purchasePrice') ? [col.col_29] : col.col_0),
 			// 浮动点位-出厂价
@@ -2332,7 +2332,7 @@ export const getTabColumns = ({
 			// 预估点位-基于申请单价
 			...todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') ? col.col_38 : col.col_0,
 			// 预估点位-基准价
-			...[1, 2, 3].includes(sType) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') ? col.col_21 : col.col_0,
+			...[1, 2, 3, 6].includes(sType) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') ? col.col_21 : col.col_0,
 			// 预估点位-采购价
 			...([5].includes(sType) && todoTask?.visibleFieldTags?.includes('estimatedUnitPrice') && todoTask?.visibleFieldTags?.includes('purchasePrice') ? col.col_31 : col.col_0),
 			// 预估点位-出厂价
@@ -2349,7 +2349,7 @@ export const getTabColumns = ({
 	}
 	else {
 		// 查看
-		if ([1, 2, 3, 5].includes(sType)) {
+		if ([1, 2, 3, 5, 6].includes(sType)) {
 			tabCol = [
 				...tabCol,
 				// 批复数量-批复单价-批复总额 / 生效中、已失效、已禁用、已作废 & 正式
@@ -2361,7 +2361,7 @@ export const getTabColumns = ({
 				// 申请单价-申请数量-申请总额
 				...col.col_9,
 				// 浮动点位-基准价 / 待提交、审批中、已驳回
-				...([21, 22, 23].includes(detail?.status ?? 0) && [1, 2, 3].includes(sType) ? [col.col_11] : col.col_0),
+				...([21, 22, 23].includes(detail?.status ?? 0) && [1, 2, 3, 6].includes(sType) ? [col.col_11] : col.col_0),
 				// 浮动点位-出厂价
 				...([5].includes(sType) && [21, 22, 23].includes(detail?.status ?? 0) ? [col.col_30] : col.col_0),
 				// 执行方单价-执行方总额 - 关联项目的执行单位=申请方的下级渠道网点
@@ -2682,21 +2682,21 @@ export const getMenuBtnList = (sceneType: number, todoTask: todoTaskType, natrue
 	}
 	const menuBtnAdjust = [
 		todoTaskTags.adjustPrice && todoTaskTags.applicationUnitPrice,
-		[1, 2, 3].includes(sceneType ?? 0) && todoTaskTags.adjustPrice && todoTaskTags.standardPrice,
+		[1, 2, 3, 6].includes(sceneType ?? 0) && todoTaskTags.adjustPrice && todoTaskTags.standardPrice,
 		sceneType === 5 && todoTaskTags.adjustPrice && todoTaskTags.purchasePrice,
 		sceneType === 5 && todoTaskTags.adjustPrice && todoTaskTags.factoryPrice && !todoTaskTags.purchasePrice
 	]
 
 	const menuBtnEstimated = [
 		todoTaskTags.estimatedUnitPrice,
-		[1, 2, 3].includes(sceneType ?? 0) && todoTaskTags.estimatedUnitPrice,
+		[1, 2, 3, 6].includes(sceneType ?? 0) && todoTaskTags.estimatedUnitPrice,
 		sceneType === 5 && todoTaskTags.estimatedUnitPrice && todoTaskTags.purchasePrice,
 		sceneType === 5 && todoTaskTags.estimatedUnitPrice && !todoTaskTags.purchasePrice,
 	]
 
 	const menuBtnEditEstimated = [
 		true,
-		[1, 2, 3].includes(sceneType ?? 0),
+		[1, 2, 3, 6].includes(sceneType ?? 0),
 		[5].includes(sceneType ?? 0),
 		false,
 	]
