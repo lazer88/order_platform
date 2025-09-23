@@ -63,7 +63,7 @@ interface PContextProps extends AFCP {
   setDrawerConfig: SetState<MyDrawerProps>
   state: TShowType
   getPageList: () => void
-  source: string
+  source?: string
 }
 export enum REPLY_TYPE {
   /**咨询答复vo，包含产品选型、交货周期和待报价*/
