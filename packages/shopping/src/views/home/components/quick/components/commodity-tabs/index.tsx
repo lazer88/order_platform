@@ -133,6 +133,7 @@ const Index: React.FC = () => {
 						item.price = price
 						item.priceType = type
 						item.priceId = priceRelationId
+                        form?.setFieldValue([TABS_NAME ?? '', item.commodityRowKey ?? '', 'priceId'], priceRelationId)
 					} else {
 						item.price = price
 					}
@@ -245,7 +246,7 @@ const Index: React.FC = () => {
 			elementStatus,
 			isPriceVisible = false,
 			price,
-			priceType = 1,
+			priceType = 0,
 			priceId,
 			priceList = [],
 			productionCodeId,
@@ -287,16 +288,6 @@ const Index: React.FC = () => {
 				return setSpecifyPrice(priceList)
 			}
 		}, [currentSpeciPriceList])
-
-		const priceSelectShow = useMemo(() => {
-			if (productionCodeId) {
-				const { priceList = [] } =
-					specificationList?.find(speciItem => speciItem.productionCodeId === productionCodeId) ?? {}
-				return priceList.length > 1
-			} else {
-				return priceList.length > 1
-			}
-		}, [productionCodeId])
 
 		const priceTypeName = useMemo(() => {
 			const { name } =
@@ -341,11 +332,11 @@ const Index: React.FC = () => {
 					</Typography.Text>
 				</div>
 				<Template
-					open={isPriceVisible}
+					open={!!(priceType || priceOptions?.length) && isPriceVisible}
 					fillers={<div className={cx(style.commodity_price_text, style.commodity_price_not)}>暂无价格</div>}
 				>
 					<Template
-						open={priceSelectShow}
+						open={!!priceOptions?.length}
 						fillers={
 							<div className={cx(style.commodity_price_text, style.commodity_price_guide)}>
 								{priceTypeName}

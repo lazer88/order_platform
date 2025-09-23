@@ -525,7 +525,7 @@ const DeliveryManager = (props: Props) => {
 		// 				)
 		// 			}
 		// 	  ])
-		...columnsConfig[deliveryType]
+		...columnsConfig(deliveryType)
 	]
 
 	const mergedColumns = columns.map((col: any) => {

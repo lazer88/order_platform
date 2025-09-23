@@ -19,15 +19,17 @@ type IProps = {
         open: boolean
     }>,
     onReset: () => void
+    source?: string
 }
 
 export default function Index ({
     modalData,
     setModalData,
-    onReset
+    onReset,
+    source
 } : IProps) {
     const [config, setConfig] = useSetState<Partial<PContextProps>>({})
-    return(
+    return (
         <>
             <Approval 
                 {...config} 
@@ -46,6 +48,7 @@ export default function Index ({
                         id: modalData?.id,
                         processInstanceId: modalData?.processInstanceId
                     }}
+                    source={source}
                     setProjectOpen={setModalData}
                 />
             </Approval>

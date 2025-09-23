@@ -7,7 +7,7 @@ interface IProps {
 	onClose: () => void
 }
 
-const Index: React.FC<IProps> = ({ failData, open, onClose }) => {
+const DuplicateCommodity: React.FC<IProps> = ({ failData, open, onClose }) => {
 	const columns = [
 		{
 			title: '订单号',
@@ -40,4 +40,4 @@ const Index: React.FC<IProps> = ({ failData, open, onClose }) => {
 	)
 }
 
-export default Index
+export default DuplicateCommodity

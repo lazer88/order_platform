@@ -482,7 +482,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		// 检查商品是否可以下单
 		const res = await checkOrderSubmit({
 			selectedRows,
-			setResultData
+			setResultData,
+            setConfirmData
 		})
 		if (!res) {
 			return

@@ -10,7 +10,7 @@ const dict = await getDictInfo(
 	ObjectStructure
 )
 
-export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSecondOrder: boolean) => {
+export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig: any, data: any, isSecondOrder: boolean) => {
 	const columns: ColumnsType<any> = [
 		{
 			title: '序号',
@@ -165,46 +165,74 @@ export const getGoodsListColumns = (openModal: (e: any) => void, data: any, isSe
 		},
 		{
 			title: '价格类型',
+			align: 'right',
 			dataIndex: 'commodityPriceType',
-			render: (text: string, record: any) => (
-				<>
-					{record.noNeedToPayed && !(data?.orderType == 4) ? (
-						'--'
-					) : (
-						<>
-							{record?.sceneType && record?.priceApplicationPriceCode ? (
-								<span>
-									{dict?.finance_price_application_scene_type[record?.sceneType]}
-									申请单({record?.priceApplicationPriceCode})
-								</span>
-							) : (
-								<>
-									{record?.commodityPriceType == 1 ? (
-										<span>{dict?.commodity_price_type[record?.commodityPriceType]}</span>
-									) : (
-										<span>
-											{dict?.commodity_price_type[record?.commodityPriceType]}(
-											{showStringByLength(record?.specifiedPriceName, 6)})
-										</span>
-									)}
-								</>
-							)}
-						</>
-					)}
-				</>
-			)
+			render: (text: string, record: any) => {
+				const {
+					noNeedToPayed,
+					sceneType,
+					priceApplicationCode,
+					commodityPriceType,
+					specifiedPriceName,
+					specifiedPriceType
+				} = record ?? {}
+				const config: Record<string, boolean> = {
+					1: !!noNeedToPayed && !isSecondOrder,
+					2: !!sceneType,
+					3: +commodityPriceType === 1,
+					4: !!(specifiedPriceType && specifiedPriceName)
+				}
+				const values: Record<string, ReactNode> = {
+					1: '--',
+					2: `${dict?.finance_price_application_scene_type[sceneType + '']}申请单(${priceApplicationCode})`,
+					3: `${dict?.commodity_price_type[commodityPriceType + '']}`,
+					4: (
+						<span>
+							{dict?.commodity_price_type[specifiedPriceType + '']}(
+							{showStringByLength(specifiedPriceName, 6)})
+						</span>
+					)
+				}
+				return (
+					Object.keys(config)
+						.map(item => config[item] && values[item])
+						.find(e => e) ?? '--'
+				)
+			}
 		},
 		{
 			title: '供货期(天)',
 			dataIndex: 'deliveryPeriod',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...(data?.orderType == 2 && data?.productLine == 1
+		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4 
 			? [
+					// {
+					// 	title: '特殊咨询单号',
+					// 	dataIndex: 'specialInquiryNumber',
+					// 	render: (text: number) => <>{text || '-'}</>
+					// },
+					// 点击之后弹出 货期咨询 详情
 					{
 						title: '特殊咨询单号',
 						dataIndex: 'specialInquiryNumber',
-						render: (text: number) => <>{text || '-'}</>
+						render: (text: number, record: any) => (
+							<Typography.Link
+								onClick={() =>
+									setDrawerConfig({
+										open: true,
+										type: 1,
+										state: {
+											id: record.consultOrderDeliveryId,
+											showType: 'see'
+										},
+										footer: void 0
+									})
+								}
+							>
+								{text || '-'}
+							</Typography.Link>
+						)
 					}
 			  ]
 			: []),

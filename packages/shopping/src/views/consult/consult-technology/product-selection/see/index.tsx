@@ -1,7 +1,7 @@
 import DrawerView from "@/components/drawer-view"
 import TitleBar from "@/components/title-bar";
 import { Descriptions, Table } from '@shared/deps/antd';
-import { getShowByValue, productModelColumns, projectInfo, ProjectValue } from "../config";
+import { getShowByValue, productModelColumns, projectInfo, ProjectValue, sjbReplyColumns } from "../config";
 import modules from './index.module.scss'
 import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "./config";
 import { downloadFileFromUrl, getDictDetails } from "@/utils/common";
@@ -200,7 +200,14 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                     ></Table>
                                 </div>
                             }
-
+                            {/*  */}
+                            <FormDetail columns={sjbReplyColumns(
+                                // selectionReport
+                                {
+                                    replyContent: { check: true, edit: true }, // 商经部答复内容
+                                    file: { check: true, edit: true}            // 附件
+                                }, dict
+                            )} datas={detailValue?.technologyReply}></FormDetail>
                         </div>}
                 </div>
                 {

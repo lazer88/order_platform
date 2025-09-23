@@ -103,3 +103,9 @@ export const getConsultOrderImportSuccessData = (params: object) => get(`${CONSU
 
 // 导入失败数据
 export const getMaterialFailData = (params: object) => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/downloadFailRecord`, { params, responseType: 'blob' })
+
+// 价格咨询查看引用技术咨询单
+export const getReferDetailTech = (id: string | number) => get(`${CONSULT_API}/manager/consultTechnology/detailForPriceConsult/${id}`)
+
+// 价格咨询查看引用技术咨询单
+export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/detailForPriceConsult`, { data })

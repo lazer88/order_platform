@@ -22,6 +22,8 @@ export interface IPriceApplyItem {
 	commodityId?: number
 	productionCodeId?: number
 	no: string
+	estimatedUnitPriceTmp: string
+	approvedUnitPriceTmp: string
 }
 
 interface IHeaderState {
