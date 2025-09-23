@@ -226,7 +226,7 @@ export default function Index(props: IProps) {
                         {
                             // 是核价，可查看
                             technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 && replyType !== 1 ?
-                                <>
+                                <div style={{ marginBottom: '20px'}}>
                                     <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
                                     {/* <FormDetail
                                     columns={pricingColumns(
@@ -244,11 +244,11 @@ export default function Index(props: IProps) {
                                         pagination={false}
                                     ></Table>
                                     {/* <div style={{ marginBottom: '45px' }}></div> */}
-                                </> : <></>
+                                </div> : <></>
                         }
                         {
                             replyType === 3 && <>
-                            <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar>
+                            {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
                             <FormDetail
                                 labelStyle={{
                                     fontWeight: 'bold'
@@ -296,11 +296,11 @@ export default function Index(props: IProps) {
                                 // 是核价，可编辑
                                 technologyItem?.consultPricingInfo ? (
                                     Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.edit) > -1 && !isAllDisabled ?
-                                        <>
+                                        <div style={{ marginBottom: '20px'}}>
                                             <TitleBar label={'核价物料信息'} style={{ marginTop: '48px' }}></TitleBar>
                                             {prictDommm}
-                                        </> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                                            <>
+                                        </div> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
+                                            <div style={{ marginBottom: '20px'}}>
                                                 <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
                                                 {/* <FormDetail
                                                 columns={pricingColumns(
@@ -317,7 +317,7 @@ export default function Index(props: IProps) {
                                                     pagination={false}
                                                 ></Table>
                                                 {/* <div style={{ marginBottom: '45px' }}></div> */}
-                                            </> : <></>
+                                            </div> : <></>
                                 ) : <></>
                             }
                             {
