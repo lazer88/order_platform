@@ -302,6 +302,7 @@ export interface IConsultSubmitOrderListItem {
     selectionChecklist?: string
     consultType: number
     selectionNum?: number
+    remark?: string // 无法引用商品
 }
 
 /** 二类订单答复内容设备明细表 */

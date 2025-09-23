@@ -114,3 +114,8 @@ export const exportSecondConsultFile = (data: object) => post(`${CONSULT_API}/ma
 
 // 咨询单商品型号校验
 export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })
+// 价格咨询查看引用技术咨询单
+export const getReferDetailTech = (id: string | number) => get(`${CONSULT_API}/manager/consultTechnology/detailForPriceConsult/${id}`)
+
+// 价格咨询查看引用技术咨询单
+export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/detailForPriceConsult`, { data })

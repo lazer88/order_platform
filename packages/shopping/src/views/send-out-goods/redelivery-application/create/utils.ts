@@ -39,7 +39,7 @@ const getSubmitDataHandler = (values: Record<string, any>) => {
 		if (redevelopmentPlanItemList?.length) {
 			const orderRedevelopmentDetailDTOList = orderRedeliveryApplyList.map((item: Partial<Values>) => {
 				const { orderConsigneeInfoDTO: consigneeInfo = {}, redevelopmentPlanItemList: commodityList } = item
-				const { id, isDefault, addressType, ...result } = consigneeInfo
+				const { id, isDefault, addressType, warehouseCode: companyWarehouseCode, ...result } = consigneeInfo
 				const multiplePlacesUnload = multiplePlacesUnloadCopy
 					? multiplePlacesUnloadCopy === 1
 						? false
@@ -56,6 +56,7 @@ const getSubmitDataHandler = (values: Record<string, any>) => {
 				)
 				const orderConsigneeInfoDTO = {
 					...result,
+					companyWarehouseCode,
 					deliveryType,
 					deliveryMethod,
 					pickupTime: pickupTime ? new Date(pickupTime) : void 0,
