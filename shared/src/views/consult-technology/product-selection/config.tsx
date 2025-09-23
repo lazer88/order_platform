@@ -668,15 +668,15 @@ const addConsultFormConfig = (
 		column: 3,
 		displayType: 'row',
 		properties: {
-			productTitleBar: {
-				type: 'string',
-				widget: 'TitleBar',
-				props: {
-					label: '商经部说明',
-					// style: { marginLeft: '40px' }
-				},
-				span: 24
-			},
+			// productTitleBar: {
+			// 	type: 'string',
+			// 	widget: 'TitleBar',
+			// 	props: {
+			// 		label: '商经部说明',
+			// 		// style: { marginLeft: '40px' }
+			// 	},
+			// 	span: 24
+			// },
 			replyContent: {
 				type: 'string',
 				title: '商经部答复内容',
