@@ -110,12 +110,7 @@ export const approveConsultColumn = (params: any) => {
             width: 180,
             dataIndex: 'consultCode',
             render: (_: string, record: any) => {
-                const getPer = (type: number) => {
-                    if (type == 4 && getBtnJurisdiction(getConsultPermission('futures').CHECK)) return true
-                    if (type == 3 && getBtnJurisdiction(CONSULT_TECHNICAL_PERMISSION.CHECK)) return true
-                    return false
-                }
-                return record.consultCode ? getPer(record.sourceType) ? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link> : record.consultCode : '--'
+                return record.consultCode ? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link> : '--'
             }
         },
         {
