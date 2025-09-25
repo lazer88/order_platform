@@ -21,26 +21,26 @@ import HistoryOrderTable from './components/history-order-table'
 
 const FormInlineUploadAdapter = (props: any) => {
 	const form = Form.useFormInstance()
-        const setValueByPath = (path: string | string[], value: any) => {
-            form.setFieldValue(path, value)
-            if(value){
-                form.setFields([{ name: path, errors: []}])
-            }
-        }
-        const getFieldError = (path: string | string[]) => {
-            return form.getFieldError(path)
-        }
-        return (
-            <InlineUpload
-                addons={{
-                    dataPath: props.dataPath,
-                    setValueByPath: setValueByPath,
-                    getFieldError: getFieldError
-                }}
-                isTiled={true}
-                {...props}
-            />
-        )
+	const setValueByPath = (path: string | string[], value: any) => {
+		form.setFieldValue(path, value)
+		if (value) {
+			form.setFields([{ name: path, errors: [] }])
+		}
+	}
+	const getFieldError = (path: string | string[]) => {
+		return form.getFieldError(path)
+	}
+	return (
+		<InlineUpload
+			addons={{
+				dataPath: props.dataPath,
+				setValueByPath: setValueByPath,
+				getFieldError: getFieldError
+			}}
+			isTiled={true}
+			{...props}
+		/>
+	)
 }
 
 const FORM_WIDGET: Record<string, any> = {
@@ -88,7 +88,7 @@ export const handleDeliverySubmitData = (props: {
 	consultType?: number
 	sourceId?: number
 	deliveryReplyData?: IOrderDeliveryReplyVO
-    isReConsult?: boolean
+	isReConsult?: boolean
 }) => {
 	const { values, projectDetail, consultType, deliveryReplyData, isReConsult } = props
 	console.log('values', values)
@@ -98,11 +98,11 @@ export const handleDeliverySubmitData = (props: {
 		id: values.id,
 		engineeringDescription: values.engineeringDescription,
 		opptyProjectId: projectDetail?.id,
-        correspondingBusinessDept: projectDetail?.correspondingBusinessDept, // 业务部门id
+		correspondingBusinessDept: projectDetail?.correspondingBusinessDept, // 业务部门id
 		sourceId, // 产品选型咨询单id
 		consultType, // 3 货期咨询，4 货期+价格
 		sourceType: sourceId ? CONSULT_SOURCE_TYPE.PRODUCT_SELECT : CONSULT_SOURCE_TYPE.NEW, // 1:全新发起,2:产品选型
-        relationId: isReConsult ? values.relationId: undefined, // 再次咨询或者再次咨询编辑需要带上
+		relationId: isReConsult ? values.relationId : undefined // 再次咨询或者再次咨询编辑需要带上
 	}
 	let deliveryItemId: any // 产品回复信息只有一条，所以可以直接赋值
 	params = {
@@ -198,6 +198,7 @@ export const handleReceiveDeliveryConsultData = async (
 
 		const params: any = {
 			...item,
+			code: consultType === 'reConsult' ? undefined : item.code,
 			deliveryItemId: consultType === 'reConsult' ? undefined : item.deliveryItemId, // 再次咨询不要模板id
 			file: changeJsonFileToArray(item.file), // 通用文件
 			selectionChecklist: changeJsonFileToArray(item.selectionChecklist), // 二类订单文件
@@ -312,9 +313,9 @@ export const getWaterMachineCorrosive = async (usageId: any) => {
 
 // 获取非标点
 export const getStandardPoint = async (categoryId: any) => {
-    if(!categoryId) {
-        return []
-    }
+	if (!categoryId) {
+		return []
+	}
 	const res = await getNonStandardPoint(categoryId)
 	if (res.data) {
 		const opts = res.data.map(item => {
