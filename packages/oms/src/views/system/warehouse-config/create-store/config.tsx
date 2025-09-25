@@ -53,12 +53,12 @@ export const schema: Schema = {
 			type: 'string',
 			title: '仓库编码',
 			widget: 'select',
-			placeholder: '请输入仓库名称',
+			placeholder: '请输入仓库编码',
 			rules: [
 				{
 					required: true,
 					validator: (_: object, value) => !!value,
-					message: getMessage('仓库名称不能为空')
+					message: getMessage('仓库编码不能为空')
 				}
 			],
 			max: 32,

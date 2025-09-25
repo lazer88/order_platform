@@ -585,6 +585,7 @@ export default function index(props: Partial<PContextProps>) {
             }${deliveryReply?.referenceModelMaterialCode}`
         }
         let applicationModel = {
+          value: deliveryReply?.applicationModel,
           label: deliveryReply?.applicationModel,
           commodityModel: deliveryReply?.applicationModel,
           commodityId: deliveryReply?.applicationModelCommodityId
@@ -700,7 +701,7 @@ export default function index(props: Partial<PContextProps>) {
       setSatisfyReceiveCondition(e)
     },
     productType: (e?: string) => {
-      if (e == '1') {
+      if (e == '1' && Number(lastProductTypeVal)) {
         setResultModalConfig({
           title: '提示',
           open: true,
