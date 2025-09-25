@@ -3,11 +3,12 @@ import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { useBoolean } from '@/hooks'
-import { checkModelForConsultOrder, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
+import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { REG_EXP } from '@/const'
 import { TModelOrlData } from '../../consult-order/futures/detail/interface'
 import { SetState } from '@shared/deps/ahooks'
 import { FormInstance } from '@shared/deps/form-render'
+import { checkModelForConsultOrder } from '@/api/consult/technical'
 
 interface Props {
 	addons: {
