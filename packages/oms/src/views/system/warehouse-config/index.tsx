@@ -15,7 +15,13 @@ import { warehouseConfigPage, warehouseConfigUpdate } from "@/api/system/warehou
 import modules from './index.module.scss'
 import DetailStore from "./detail-store"
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal"
-
+import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
+const dict = await DictHandler(
+    `order_company_warehouse_info,`,
+    {
+        structure: ObjectMapStructure
+    }
+)
 interface Params {
     nameAllLike?: string
     page: number,
@@ -143,7 +149,7 @@ export default function Index() {
             title: '仓库编码',
             dataIndex: 'warehouseCode',
             width: 150,
-            render: (text: string, record: Items) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+            render: (text: string, record: Items) => <OverLine overLine={1}>{text ? dict?.order_company_warehouse_info?.[text] : '--'}</OverLine>
         },
         {
             title: '省',
