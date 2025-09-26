@@ -442,29 +442,39 @@ export const isEqualSpecial = (a: unknown, b: unknown) => {
 	return a === b
 }
 
+// 检验返利价和激励价
 export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[]) => {
-	let isRebateType = false
+	let isRebateType = false // 返利价
 	let hasDifferentCommodityType = false
 	let firstCommodityType
 	let success = true
 	let message = ''
+	let isMotivateType = false // 激励价
 	const isSecondOrder = commodityDetails[0].orderType === 4
 	for (let i of commodityDetails) {
 		if (firstCommodityType === undefined) {
 			firstCommodityType = i.commodityPriceType
 		}
+		// 价格申请单&&是激励价的情况
+		if (i.priceApplicationPriceListId && i.sceneType === 6) {
+			isMotivateType = true
+		}
+
 		if (i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE) {
 			isRebateType = true
 		}
+
 		if (firstCommodityType !== i.commodityPriceType) {
 			hasDifferentCommodityType = true
 		}
-		if (isRebateType && hasDifferentCommodityType) {
+        
+		if ((isRebateType || isMotivateType) && hasDifferentCommodityType) {
 			success = false
 			message = '同个发货单不能同时使用返利价和其他价格'
 			break
 		}
-		if (isRebateType && isSecondOrder) {
+
+		if ((isRebateType || isMotivateType) && isSecondOrder) {
 			message = '二类订单不能使用返利价'
 			success = false
 			break
@@ -474,6 +484,7 @@ export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[
 	return {
 		success,
 		message,
-		isRebateType
+		isRebateType,
+        isMotivateType
 	}
 }

@@ -112,6 +112,10 @@ export const getCommodityCategoryTree = () =>
 export const getCommodityCategoryTreeV2 = () =>
 	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissions`)
 
+// 获取所有类目树
+export const getCommodityCategoryTreeV3 = () =>
+	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
+
 // 获取机组类型配置列表
 export const getOrderMachineType = (categoryIdList: number[]) =>
 	post<IMachineTypeItem[]>(`${ORDER_CLIENT_API}/orderMachineTypeConfig/list`, {

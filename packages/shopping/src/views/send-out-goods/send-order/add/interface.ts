@@ -31,6 +31,7 @@ interface ICommodityTableItem {
 	priceType: string //  存在价格申请单时,要展示的价格类型
 	specifiedPriceId?: number
 	priceRebateId?: number // 返利价id
+	sceneType?: number //  场景类型
 	specifiedPriceName: string
 	isPriceApplication: boolean
 	noPriceAvailable?: boolean

@@ -29,18 +29,18 @@ type IProps = {
     onReset: () => void
     fromApproveValue?: { id: number | string, processInstanceId: string }
     dict?: any
+    source?: string
 }
 // const keys = `consult_order_technology_assign_orgs`
 // const dict = await DictHandler(keys, {
 //     structure: ObjectMapStructure
 // })
-export default function Index({ projectOpen, setProjectOpen, onReset, fromApproveValue, dict }: IProps) {
+export default function Index({ projectOpen, setProjectOpen, onReset, fromApproveValue, dict,source }: IProps) {
     // 指派他人接单
     const [receiveModalConfig, setReceiveModalConfig] = useSetState<{
         open: boolean,
         orgList: any
     }>({ open: false, orgList: [] })
-
     // 驳回窗口
     const [rejectData, setRejectData] = useSetState<{
         open: boolean,
@@ -237,6 +237,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                                             }}
                                             setModalData={setProjectOpen}
                                             onReset={onReset}
+                                            source={source} // 价格咨询查看
                                         />
 
                                 }

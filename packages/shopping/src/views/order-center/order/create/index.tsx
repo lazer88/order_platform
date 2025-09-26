@@ -391,6 +391,7 @@ export default function Index() {
 								consigneePhoneNumber: val?.delivery[0]?.mobilePhone,
 								deliveryMethod: val?.send_way,
 								deliveryType: val?.send_type,
+								companyWarehouseCode: val?.companyWarehouseCode,
 								detailedAddress:
 									val?.delivery[0]?.detailAddress || val?.delivery[0]?.detailedAddress,
 								idCardNumber: val?.delivery[0]?.idCardNumber,
@@ -427,14 +428,19 @@ export default function Index() {
 			let isAllOk = true
 			let isRelation: boolean = false
 			console.log('params', params);
-
+			let relationLength = 0
+			let incentiveLength = 0
 			params.fulfillmentOrderList.map(v => {
-				let relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
+				relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
+				incentiveLength = v.commodityList?.filter(val => val.sceneType == 6 || val.priceApplicationSceneType == 6).length || 0
 				console.log('relationLength', relationLength);
-				if (relationLength > 0) {
+				if (relationLength > 0 || incentiveLength > 0) {
 					isRelation = true
 				}
 				if (relationLength > 0 && relationLength != v.commodityList?.length) {
+					isAllOk = false
+				}
+				if (incentiveLength > 0 && incentiveLength != v.commodityList?.length) {
 					isAllOk = false
 				}
 			})
@@ -454,7 +460,7 @@ export default function Index() {
 					},
 					contTxt: {
 						title: '提交订单',
-						txt: `同个订单不能同时使用返利价和其他价格`,
+						txt: `同个订单不能同时使用${incentiveLength ? '激励价' : '返利价'}和其他价格`,
 						warn: '操作失败，请检查！'
 					}
 				})
@@ -462,7 +468,7 @@ export default function Index() {
 			}
 			if (isRelation && !isIgnore) {
 				setModal_obj({
-					title: '操作失败',
+					title: '操作提示',
 					open: true,
 					width: 360,
 					closeButtonProps: { show: false },

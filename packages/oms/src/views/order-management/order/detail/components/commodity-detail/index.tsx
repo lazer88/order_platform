@@ -7,6 +7,9 @@ import { useBoolean } from '@/hooks'
 import CustomerAdd from '@/components/customer-add'
 import { getGoodsListColumns } from '../../const'
 import TableConfig from '@/components/table-config'
+import { MyDrawerProps } from '@/views/consult/consult-order/futures'
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
+import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 
 type Data = {
 	loading: boolean
@@ -41,6 +44,14 @@ export default function index(props: props) {
 		loading: false,
 		data: [],
 		total: 0
+	})
+	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 1, // 1是查看，接单 2是审批
+		state: { id: 0, showType: 'see' },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1200
 	})
 	useEffect(() => {
 		if (id) {
@@ -100,8 +111,8 @@ export default function index(props: props) {
 				scroll={{ x: isSecondOrder ? 1400 : 2100 }}
 				columns={
 					showColumn
-						? getGoodsListColumns(openModal, data, isSecondOrder)
-						: getGoodsListColumns(openModal, data, isSecondOrder).filter(
+						? getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder)
+						: getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder).filter(
 								(i: any) => i.dataIndex != 'operation'
 						  )
 				}
@@ -127,6 +138,21 @@ export default function index(props: props) {
 				commodityCode={state.commodityCode}
 				onClose={() => onOpen.off()}
 			></CustomerAdd>
+			{/* 特殊咨询单号 货期咨询详情 */}
+			{isSecondOrder ? (
+				<DetailDunAn
+					drawerConfig={drawerConfig}
+					setDrawerConfig={setDrawerConfig}
+					state={{ ...drawerConfig?.state }}
+					showTablePrice={false}
+				></DetailDunAn>
+			) : (
+				<Detail
+					drawerConfig={drawerConfig}
+					setDrawerConfig={setDrawerConfig}
+					state={{ ...drawerConfig?.state }}
+				></Detail>
+			)}
 		</>
 	)
 }

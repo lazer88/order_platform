@@ -44,22 +44,12 @@ import { SetState } from "@shared/deps/ahooks";
 import { MyDrawerProps, TShowType } from "../interface";
 import ProductType from "../../../components/product-type";
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
-import {
-  consultApprove,
-  getConsultDetailById,
-  getProjectDetailById,
-  viewConsultDetail,
-} from "@/api/consult/order";
-import dayjs from "@shared/deps/dayjs";
-import {
-  ConsultData,
-  IOpptyPermissionKeyRes,
-  TModelOrlData,
-  TPricingReplies,
-} from "./interface";
-import pricingRepliesDom from "./pricingReplies";
-import { TaskInfo } from "../../../components/approval/interface";
-import Detail from ".";
+import { consultApprove, getConsultDetailById, getProjectDetailById, viewConsultDetail, getReferDetailFuture } from '@/api/consult/order'
+import dayjs from '@shared/deps/dayjs'
+import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
+import pricingRepliesDom from './pricingReplies'
+import { TaskInfo } from '../../../components/approval/interface'
+import Detail from '.'
 interface Item {
   id: number;
   commodityModel?: string;
@@ -69,10 +59,11 @@ interface Item {
   deliveryPeriod?: number;
 }
 interface PContextProps extends AFCP {
-  onUpdateConfig: SetState<Partial<PContextProps>>;
-  setDrawerConfig: SetState<MyDrawerProps>;
-  state: TShowType;
-  getPageList: () => void;
+  onUpdateConfig: SetState<Partial<PContextProps>>
+  setDrawerConfig: SetState<MyDrawerProps>
+  state: TShowType
+  getPageList: () => void
+  source?: string
 }
 export enum REPLY_TYPE {
   /**咨询答复vo，包含产品选型、交货周期和待报价*/
@@ -87,26 +78,24 @@ export enum REPLY_TYPE {
   PRODUCTIONREPLY = "productionReply",
 }
 export default function index(props: Partial<PContextProps>) {
-  const { onUpdateConfig, setDrawerConfig, state, getPageList } = props;
-  const { showType } = state ?? {};
-  const [loading, setLoading] = useBoolean(false);
-  const replyForm = useRef<FormInstance>(null);
-  const consultForm = useRef<FormInstance>(null);
-  const technologyForm = useRef<FormInstance>(null);
-  const pricingForm = useRef<FormInstance>(null);
-  const procureForm = useRef<FormInstance>(null);
-  const productForm = useRef<FormInstance>(null);
-  const [spinning, setSpinning] = useBoolean(false);
-  const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>(
-    {}
-  );
+  const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
+  const { showType } = state ?? {}
+  const [loading, setLoading] = useBoolean(false)
+  const replyForm = useRef<FormInstance>(null)
+  const consultForm = useRef<FormInstance>(null)
+  const technologyForm = useRef<FormInstance>(null)
+  const pricingForm = useRef<FormInstance>(null)
+  const procureForm = useRef<FormInstance>(null)
+  const productForm = useRef<FormInstance>(null)
+  const [spinning, setSpinning] = useBoolean(false)
+  const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 
   const [modelOrlData, setModelOrlData] = useSetState<TModelOrlData>({
     applicationModel: {},
     referenceModel: {},
-    canSubmitApplicationModel: false,
-    canSubmitReferenceModel: false,
-  });
+    submitApplicationModelErr: void 0,
+    canSubmitReferenceModel: false
+  })
   // 审批 和查看的弹窗配置
   const [drawerConfig, setHistoryDrawerConfig] = useSetState<MyDrawerProps>({
     type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
@@ -125,13 +114,11 @@ export default function index(props: Partial<PContextProps>) {
     taskKey,
   } = useContext(AContext);
 
-  const [consultDetail, setConsultDetail] = useState<ConsultData>(); // 咨询信息详细
-  const [projectDetail, setProjectDetail] = useState({}); //项目信息
-  const [deliveryCycleEdit, setDeliveryCycleEdit] = useSetState<{
-    edit: boolean;
-    isError: boolean;
-    value?: number;
-  }>({
+  const [consultDetail, setConsultDetail] = useState<ConsultData>() // 咨询信息详细
+  const [projectDetail, setProjectDetail] = useState({}) //项目信息
+  const [lastProductTypeVal, setLastProductTypeVal] = useState<string | undefined>('')
+
+  const [deliveryCycleEdit, setDeliveryCycleEdit] = useSetState<{ edit: boolean; isError: boolean; value?: number }>({
     edit: false,
     isError: false,
     value: void 0,
@@ -563,143 +550,123 @@ export default function index(props: Partial<PContextProps>) {
     });
   });
   /* 获取咨询单详情 */
-  const getConsultDetail = useMemoizedFn(
-    async (processParams?: Partial<TaskInfo> | undefined) => {
-      try {
-        setSpinning.on();
-        let res: any;
-        if (showType == "see") {
-          res = await viewConsultDetail({ consultId: state?.id });
-        } else {
-          res = await getConsultDetailById({
-            consultId: state?.id,
-            processInstanceId: processParams?.processInstanceId,
-            taskKey: processParams?.taskKey,
-          });
-        }
-        // res.data.templateType=1
-        setConsultDetail({
-          ...res.data,
-        });
-        setDeliveryCycleEdit({
-          value: res?.data?.deliveryReply?.deliveryCycle,
-        });
-        //根据项目id查询项目详情信息
-        let res2: any = await getProjectDetailById({
-          id: res?.data?.opptyProjectId,
-        });
-        setProjectDetail({
-          ...res2.data,
-          engineeringDescription: res.data.engineeringDescription,
-        });
-        setSpinning.off();
-        // 如果是审批，需要把字段回填
-        if (state?.processInstanceId && state.showType == "approval") {
-          let {
-            deliveryReply,
-            technicalReply,
-            procurementReply,
-            productionReply,
-            pricingReplies,
-          } = res.data;
-          let referenceModelMaterialCode =
-            deliveryReply?.referenceModelMaterialCode?.split("/");
-          let referenceModel = {
-            series: deliveryReply?.series,
-            category: deliveryReply?.categoryId,
-            commodityModel: deliveryReply?.referenceModel,
-            commodityId: deliveryReply?.referenceModelCommodityId,
-            commodityCode: referenceModelMaterialCode?.[0],
-            productionCode: referenceModelMaterialCode?.[1],
-            label: `${deliveryReply?.series ? deliveryReply?.series + "/" : ""
-              }${deliveryReply?.referenceModel
-                ? deliveryReply?.referenceModel + "/"
-                : ""
-              }${deliveryReply?.referenceModelMaterialCode}`,
-          };
-          let applicationModel = {
-            label: deliveryReply?.applicationModel,
-            commodityModel: deliveryReply?.applicationModel,
-            commodityId: deliveryReply?.applicationModelCommodityId,
-          };
-          setModelOrlData({
-            referenceModel: referenceModel,
-            applicationModel: applicationModel,
-            canSubmitApplicationModel: true,
-            canSubmitReferenceModel: true,
-          });
+  const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
 
-          consultForm?.current?.setValues({
-            productType: deliveryReply?.productType
-              ? deliveryReply?.productType?.toString()
-              : null,
-            referenceModel: deliveryReply ? referenceModel.label : null,
-            referenceModelMaterialCode:
-              referenceModelMaterialCode?.length > 1
-                ? referenceModelMaterialCode?.[1]
-                : referenceModelMaterialCode?.[0],
-            applicationModel: deliveryReply ? applicationModel.label : null,
-            series: deliveryReply?.series,
-            selectionReportFile: deliveryReply?.selectionReportFile
-              ? JSON.parse(deliveryReply?.selectionReportFile)?.map(
-                (v: { fileName: any; fileUrl: any }) => ({
-                  name: v.fileName,
-                  src: v.fileUrl,
-                })
-              )
-              : null,
-            description: deliveryReply?.description,
-            satisfyReceiveCondition:
-              technicalReply?.satisfyReceiveCondition === null
-                ? 1
-                : technicalReply?.satisfyReceiveCondition,
-            dissatisfyConditionDescription:
-              technicalReply?.dissatisfyConditionDescription,
-          }); //答复信息
-
-          replyForm?.current?.setValues({
-            financialQuotation: deliveryReply?.financialQuotation
-              ? deliveryReply?.financialQuotation
-              : "待报价",
-            deliveryCycle: deliveryReply?.deliveryCycle
-              ? deliveryReply?.deliveryCycle
-              : "待回复",
-          });
-          pricingForm?.current?.setValues({
-            pricingReplies: {
-              pricingReplies: pricingReplies
-                ?.sort((a: { type: number }, b: { type: number }) => {
-                  if (a?.type?.toString() === "3") return -1;
-                  if (b?.type?.toString() === "3") return 1;
-                  return 0; // 其余元素位置不变
-                })
-                ?.map((v: any, index: number) => ({
-                  ...v,
-                  type: v.type.toString(),
-                  model: v.modelOrName,
-                  key: (index + 1).toString(),
-                })),
-              editingKey: "修改",
-            },
-          }); // 核价答复
-          technologyForm?.current?.setValues({ ...technicalReply }); //技术信息
-          procureForm?.current?.setValues({ ...procurementReply }); //采购信息
-          productForm?.current?.setValues({ ...productionReply }); //生产信息
-          if (technicalReply) {
-            setSatisfyReceiveCondition(
-              technicalReply?.satisfyReceiveCondition === null
-                ? 1
-                : technicalReply?.satisfyReceiveCondition
-            ); //
-          }
-        }
-      } catch (error) {
-        console.log(error);
-
-        setSpinning.off();
+    try {
+      setSpinning.on()
+      let res: any
+      if (showType == 'see') {
+        res = source == 'price' ? await getReferDetailFuture({ consultId: state?.id }) : await viewConsultDetail({ consultId: state?.id })
+      } else {
+        res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
       }
+      // res.data.templateType=1
+      setConsultDetail({
+        ...res.data
+      })
+      setLastProductTypeVal(res?.data?.deliveryReply?.productType?.toString())
+      setDeliveryCycleEdit({ value: res?.data?.deliveryReply?.deliveryCycle })
+      //根据项目id查询项目详情信息
+      let res2: any = await getProjectDetailById({ id: res?.data?.opptyProjectId })
+      setProjectDetail({ ...res2.data, engineeringDescription: res.data.engineeringDescription })
+      setSpinning.off()
+      // 如果是审批，需要把字段回填
+      if (state?.processInstanceId && state.showType == 'approval') {
+        let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
+        let referenceModelMaterialCode = deliveryReply?.referenceModelMaterialCode?.split('/')
+        let referenceModel = {
+          series: deliveryReply?.series,
+          category: deliveryReply?.categoryId,
+          commodityModel: deliveryReply?.referenceModel,
+          commodityId: deliveryReply?.referenceModelCommodityId,
+          commodityCode: referenceModelMaterialCode?.[0],
+          productionCode: referenceModelMaterialCode?.[1],
+          label: `${deliveryReply?.series ? deliveryReply?.series + '/' : ''}${deliveryReply?.referenceModel ? deliveryReply?.referenceModel + '/' : ''
+            }${deliveryReply?.referenceModelMaterialCode}`
+        }
+        let applicationModel = {
+          value: deliveryReply?.applicationModel,
+          label: deliveryReply?.applicationModel,
+          commodityModel: deliveryReply?.applicationModel,
+          commodityId: deliveryReply?.applicationModelCommodityId
+        }
+        setModelOrlData({
+          referenceModel: referenceModel,
+          applicationModel: applicationModel,
+          submitApplicationModelErr: void 0,
+          canSubmitReferenceModel: true
+        })
+
+        consultForm?.current?.setValues({
+          productType: deliveryReply?.productType
+            ? deliveryReply?.productType?.toString()
+            : null,
+          referenceModel: deliveryReply ? referenceModel.label : null,
+          referenceModelMaterialCode:
+            referenceModelMaterialCode?.length > 1
+              ? referenceModelMaterialCode?.[1]
+              : referenceModelMaterialCode?.[0],
+          applicationModel: deliveryReply ? applicationModel.label : null,
+          series: deliveryReply?.series,
+          selectionReportFile: deliveryReply?.selectionReportFile
+            ? JSON.parse(deliveryReply?.selectionReportFile)?.map(
+              (v: { fileName: any; fileUrl: any }) => ({
+                name: v.fileName,
+                src: v.fileUrl,
+              })
+            )
+            : null,
+          description: deliveryReply?.description,
+          satisfyReceiveCondition:
+            technicalReply?.satisfyReceiveCondition === null
+              ? 1
+              : technicalReply?.satisfyReceiveCondition,
+          dissatisfyConditionDescription:
+            technicalReply?.dissatisfyConditionDescription,
+        }); //答复信息
+
+        replyForm?.current?.setValues({
+          financialQuotation: deliveryReply?.financialQuotation
+            ? deliveryReply?.financialQuotation
+            : "待报价",
+          deliveryCycle: deliveryReply?.deliveryCycle
+            ? deliveryReply?.deliveryCycle
+            : "待回复",
+        });
+        pricingForm?.current?.setValues({
+          pricingReplies: {
+            pricingReplies: pricingReplies
+              ?.sort((a: { type: number }, b: { type: number }) => {
+                if (a?.type?.toString() === "3") return -1;
+                if (b?.type?.toString() === "3") return 1;
+                return 0; // 其余元素位置不变
+              })
+              ?.map((v: any, index: number) => ({
+                ...v,
+                type: v.type.toString(),
+                model: v.modelOrName,
+                key: (index + 1).toString(),
+              })),
+            editingKey: "修改",
+          },
+        }); // 核价答复
+        technologyForm?.current?.setValues({ ...technicalReply }); //技术信息
+        procureForm?.current?.setValues({ ...procurementReply }); //采购信息
+        productForm?.current?.setValues({ ...productionReply }); //生产信息
+        if (technicalReply) {
+          setSatisfyReceiveCondition(
+            technicalReply?.satisfyReceiveCondition === null
+              ? 1
+              : technicalReply?.satisfyReceiveCondition
+          ); //
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      setSpinning.off();
     }
-  );
+
+  })
   const watch = {
     wholeMachineProductionCycle: (e: any) => {
       let { deliveryReply, procurementReply, productionReply, technicalReply } =
@@ -731,9 +698,38 @@ export default function index(props: Partial<PContextProps>) {
     },
     satisfyReceiveCondition: (e?: number) => {
       console.log(e);
-      setSatisfyReceiveCondition(e);
+      setSatisfyReceiveCondition(e)
     },
-  };
+    productType: (e?: string) => {
+      if (e == '1' && Number(lastProductTypeVal)) {
+        setResultModalConfig({
+          title: '提示',
+          open: true,
+          contTxt: {
+            title: '更改提醒',
+            txt: `标准机的申请型号必须是已上架的产品`,
+            warn: '更改产品类型后需要重新选择申请型号，你还要继续吗？'
+          }
+        })
+      } else {
+        setLastProductTypeVal(e)
+        if (modelOrlData.submitApplicationModelErr === '商品未上架，请修改产品类型为衍生机或者全新开发') {
+          consultForm?.current?.removeErrorField('applicationModel')
+          setModelOrlData({ submitApplicationModelErr: '' })
+        }
+      }
+
+      // if (e == 1 && !modelOrlData.submitApplicationModelErr) {// 标准机，要校验申请型号是否上架
+      //   let { data } = await checkModelForConsultOrder({ model: modelOrlData.applicationModel?.commodityModel })
+      //   if (!data) return
+      //   consultForm?.current?.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+      //   setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
+      // } else if (modelOrlData.submitApplicationModelErr === '商品未上架，请修改产品类型为衍生机或者全新开发') {
+      //   consultForm?.current?.removeErrorField('applicationModel')
+      //   setModelOrlData({ submitApplicationModelErr: '' })
+      // }
+    }
+  }
   //   产品选型描述组件
   const productModelDom = useMemoizedFn(() => {
     if (!consultDetail?.deliveryReply) return "";
@@ -1173,13 +1169,26 @@ export default function index(props: Partial<PContextProps>) {
       <ResultModal
         {...resultModalConfig}
         onOk={() => {
-          showWarnList = false;
-          setResultModalConfig({ open: false });
-          onSubmit();
+          if (resultModalConfig.title == '提示') {
+            consultForm.current?.setValueByPath('applicationModel', '')
+            setResultModalConfig({ open: false })
+            return
+          }
+          showWarnList = false
+          setResultModalConfig({ open: false })
+          onSubmit()
         }}
         onCancel={() => {
-          showWarnList = true;
-          setResultModalConfig({ open: false });
+          if (resultModalConfig.title == '提示') {
+            console.log(lastProductTypeVal);
+
+            consultForm.current?.setValueByPath('productType', lastProductTypeVal)
+            setResultModalConfig({ open: false });
+            return
+          }
+          showWarnList = true
+          setResultModalConfig({ open: false })
+
         }}
       ></ResultModal>
       <Detail

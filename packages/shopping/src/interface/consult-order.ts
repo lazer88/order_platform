@@ -118,6 +118,7 @@ export interface IConsultDeliveryVOListItem {
     urgentLevel?: number
     isRepeatConsult: number
     series: string
+    code?: string
 }
 // 咨询答复vo，包含产品选型、交货周期和待报价
 interface IDeliveryReply {
@@ -302,6 +303,7 @@ export interface IConsultSubmitOrderListItem {
     selectionChecklist?: string
     consultType: number
     selectionNum?: number
+    remark?: string // 无法引用商品
 }
 
 /** 二类订单答复内容设备明细表 */

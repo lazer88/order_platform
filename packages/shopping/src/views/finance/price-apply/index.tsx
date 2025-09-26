@@ -425,7 +425,7 @@ export default () => {
 
 	const onRequest = useMemoizedFn(values => {
 		const newParams: any = values;
-		['startTime', 'endTime'].map(i => {
+		['startTime', 'endTime', 'applicationTime'].map(i => {
 			if (newParams[i]) {
 				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
 				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'

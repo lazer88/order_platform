@@ -6,6 +6,7 @@ import { useEffect, useState } from '@shared/deps/react'
 import { getOrderDeliveryExternalWarehouse } from '@/api/send-out-goods/send-order/add'
 import { columnsConfig } from '../config'
 import { ISelfReceiveTable } from '../interface'
+import { useEye } from '../use-eye'
 
 interface Props {
 	open: boolean
@@ -21,6 +22,7 @@ const WareHouseModal = (props: Props) => {
 		loading: false,
 		data: []
 	})
+    const [eyeOpen, EyeWrapper] = useEye()
 
 	const closeModal = () => {
 		onClose()
@@ -64,8 +66,9 @@ const WareHouseModal = (props: Props) => {
 
 	return (
 		<Modal open={open} title="选择外仓" onCancel={closeModal} width={1200} onOk={onOk}>
+            {EyeWrapper}
 			<Table
-				columns={columnsConfig[4]}
+				columns={columnsConfig('4', eyeOpen)}
 				dataSource={tableData.data}
 				loading={tableData.loading}
 				rowKey="id"
