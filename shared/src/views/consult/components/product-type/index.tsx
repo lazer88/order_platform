@@ -192,7 +192,11 @@ const Index = (props: Props) => {
 			setModelOrlData({ applicationModel: null, submitApplicationModelErr: void 0 })
 		}
 		// 如果不是选择选项进行提交的，需要提示先选择型号
-
+		console.log(textRef.current);
+		// 如果是标准机，申请型号需要去校验是否已上架
+		let productType = addons.getValueByPath('productType')
+		console.log('productType', productType);
+		productType == 1 && checkModelStatus({ commodityModel: textRef.current })
 		setTimeout(() => {
 			props.onChange && props.onChange(textRef.current)
 			selectRef.current?.blur()
