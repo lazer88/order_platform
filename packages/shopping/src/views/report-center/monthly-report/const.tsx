@@ -53,7 +53,8 @@ export const formInputList = (dict: Record<string, any>) => {
 			type: 'array',
 			widget: 'dateRangePlus',
 			props: {
-				picker: 'month'
+				picker: 'month',
+				format: 'YYYY-MM'
 			}
 		},
 		codeAllLike: {
