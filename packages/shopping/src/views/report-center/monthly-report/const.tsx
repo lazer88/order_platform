@@ -83,8 +83,7 @@ export const formInputList = (dict: Record<string, any>) => {
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: dict?.order_month_plan_status,
-			
+				options: dict?.order_month_plan_status?.filter((item: { label: string }) => ['生效中', '已失效']?.includes(item.label)),
 			}
 		},
 		createdTime: {

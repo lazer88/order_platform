@@ -39,63 +39,6 @@ export interface DataType {
 	shippedQty?: string
 }
 
-// export const getDeliveryStatusColor = (status: string) => {
-// 	const obj: { [key: string]: string } = {
-// 		已完成: '#45af2e', //已完成
-// 		待付款: '#503fa6', // 待付款
-// 		待发货: '#503fa6', // 待发货
-// 		部分发货: '#f3b617', // 部分发货
-// 		已发货: '#f1761c', // 已发货
-// 		部分签收: '#f3b617', // 部分签收
-// 		已取消: '#bcbcbc', // 已取消
-// 		部分付款: '#f3b617', // 部分付款
-// 		已付款: '#f1761d', // 已付款
-// 		待审批: '#503fa6', // 待审批
-// 		审批中: '#F3B617', // 审批中
-// 		已驳回: '#f03c3c', //已驳回
-// 		已通过: '#f1761c', //已通过
-// 		取消处理中: '#B0AEB9' // 取消处理中
-// 	}
-// 	return obj[status]
-// }
-
-// export const getDeliveryInfoStatusColor = (status: string) => {
-// 	const obj: { [key: string]: string } = {
-// 		已取消: '#f08b2e', //已取消
-// 		部分发货: '#f3b617', //部分发货
-// 		已发货: '#45af2e', //已发货
-// 		部分签收: '#F3B617', //部分签收
-// 		待寻源: '#503fa6', //待寻源
-// 		已寻源: '#45af2e', //已寻源
-// 		部分排车: '#f3b617', //部分排车
-// 		已排车: '#45af2e', //已排车
-// 		已签收: '#45af2e', //已签收
-// 		已计划: '#45af2e', //已计划
-// 		排车中: '#503fa6' //排车中
-// 	}
-// 	return obj[status]
-// }
-
-const handeNumber = (num: number) => {
-	const obj: { [key: number]: { color: string; type: string } } = {
-		0: { color: '#333333', type: '' },
-		1: { color: '#F03C3C', type: '+' },
-		2: { color: '#45AF2E', type: '-' }
-	}
-	return num > 0 ? obj[1] : num < 0 ? obj[2] : obj[0]
-}
-const renderValue = (value: number | null) => {
-	if (value == null) return '--'
-	const { color, type } = handeNumber(+value) || {}
-	const newValue = value < 0 ? value * -1 : value
-	return (
-		<span style={{ color: color }}>
-			{type}
-			{toPrice(newValue)}
-		</span>
-	)
-}
-
 export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]) => {
 	const inputList: Schema = {
 		customerNameLike: {
@@ -120,8 +63,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: dict?.order_month_plan_status,
-			
+				options: dict?.order_month_plan_status?.filter((item: { label: string }) => ['生效中', '已失效']?.includes(item.label)),
 			}
 		},
 		createdTime: {
