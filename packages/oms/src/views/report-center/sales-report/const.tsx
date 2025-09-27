@@ -226,9 +226,12 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 				mode: 'multiple',
 				maxTagCount: 1,
 				allowClear: true,
-				
 				options: [
+					{ label: 'S05', value: 'S05' },
 					{ label: 'S15', value: 'S15' },
+					{ label: 'S07', value: 'S07' },
+					{ label: 'S17', value: 'S17' },
+					{ label: 'S09', value: 'S09' },
 					{ label: 'S19', value: 'S19' }
 				]
 			}
@@ -276,7 +279,8 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 					{ label: '备货价申请单', value: '备货价申请单' },
 					{ label: '二类商品申请单', value: '二类商品申请单' },
 					{ label: '基准价', value: '基准价' },
-					{ label: '指定价格表', value: '指定价格表' }
+					{ label: '指定价格表', value: '指定价格表' },
+					{ label: '返利价格表', value: '返利价格表' }
 				]
 			}
 		},
