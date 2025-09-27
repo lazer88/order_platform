@@ -32,15 +32,6 @@ export default function Index() {
 		loading: false,
 		total: 0
 	})
-
-	useEffect(() => {
-		getCategoryTrees()
-	}, [])
-	const getCategoryTrees = async () => {
-		const res = await getCategoryTreeWithinUserProductLinePermissions()
-		let tempData = res.data
-		setCateOptions(tempData)
-	}
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const { categoryList, createdTime, planMonth, ...rest } = params
