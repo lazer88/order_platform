@@ -50,6 +50,7 @@ import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } f
 import pricingRepliesDom from './pricingReplies'
 import { TaskInfo } from '../../../components/approval/interface'
 import Detail from '.'
+import { checkModelForConsultOrder } from "@/api/consult/technical";
 interface Item {
   id: number;
   commodityModel?: string;
@@ -382,6 +383,16 @@ export default function index(props: Partial<PContextProps>) {
             consultOrderDeliveryId: state?.id,
             id: consultDetail?.technicalReply?.id,
           };
+          // 订单提交的时候还要校验一次标准机类型时的申请型号
+          if (obj.deliveryReply?.productType == 1) {
+            let { data } = await checkModelForConsultOrder({ model: obj.deliveryReply?.applicationModel })
+            if (!data) {
+              consultForm?.current?.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+              setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
+              return
+            }
+          }
+
         }
         if (pricingRes) {
           let {
@@ -585,6 +596,7 @@ export default function index(props: Partial<PContextProps>) {
             }${deliveryReply?.referenceModelMaterialCode}`
         }
         let applicationModel = {
+          value: deliveryReply?.applicationModel,
           label: deliveryReply?.applicationModel,
           commodityModel: deliveryReply?.applicationModel,
           commodityId: deliveryReply?.applicationModelCommodityId
@@ -700,7 +712,7 @@ export default function index(props: Partial<PContextProps>) {
       setSatisfyReceiveCondition(e)
     },
     productType: (e?: string) => {
-      if (e == '1') {
+      if (e == '1' && Number(lastProductTypeVal)) {
         setResultModalConfig({
           title: '提示',
           open: true,
