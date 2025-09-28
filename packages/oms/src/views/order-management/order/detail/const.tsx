@@ -221,19 +221,18 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 						render: (text: number, record: any) => (
 							<Typography.Link
 								onClick={() => {
-									if (getBtnJurisdiction(`/consult/consult-order/futures/see`)) {
-										setDrawerConfig({
-											open: true,
-											type: 1,
-											state: {
-												id: record.consultOrderDeliveryId,
-												showType: 'see'
-											},
-											footer: void 0
-										})
-									} else {
-										message.error('没有数据查看权限，请联系管理员')
-									}
+									setDrawerConfig({
+										open: true,
+										type: 2,
+										state: {
+											id: record.consultOrderDeliveryId,
+											processInstanceId: record?.processInstanceId,
+											showType: 'approval',
+											consultType: data?.orderType == 4 ? 7 : 3
+										},
+										statusActionList:[],
+										footer: void 0
+									})
 								}}
 							>
 								{text || '-'}
