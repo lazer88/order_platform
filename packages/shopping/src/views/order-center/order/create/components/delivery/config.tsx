@@ -131,7 +131,7 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 		...(type == 1 ? [
 			{
 				title: '仓库编码',
-				dataIndex: 'companyWarehouseCode',
+				dataIndex: 'warehouseCode',
 				width: '160px',
 				render: (text: string) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},

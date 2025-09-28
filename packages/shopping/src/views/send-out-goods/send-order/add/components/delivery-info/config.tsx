@@ -48,8 +48,8 @@ const renderLicensePlateNumber = (text: string, eyeOpen?: boolean) => {
 			{eyeOpen
 				? text
 				: text
-				? text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))
-				: ''}
+					? text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))
+					: ''}
 		</span>
 	)
 }
@@ -174,6 +174,11 @@ const columns = (deliveryType: 1 | 2 | 3 | 4, eyeOpen?: boolean) => {
 					return renderPhone(text, eyeOpen)
 				}
 			},
+			// {
+			// 	title: '仓库编码',
+			// 	dataIndex: 'warehouseCode',
+			// 	render: (val: string) => val ? val : '--'
+			// },
 			{
 				title: '详细地址',
 				dataIndex: 'detailAddress',

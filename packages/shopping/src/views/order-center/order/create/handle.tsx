@@ -34,9 +34,9 @@ export const handleOrderData = async (
 ) => {
 	// 获取可用配送信息
 	let deliveryConfig: TDeliveryType[] = []
-	// tabData[0].linkInfo.payRatio = '0.5'
-	// tabData[0].linkInfo.isNeedPayForOrder = true
-	// tabData[0].linkInfo.isDeliveryOnOrder = true
+	tabData[0].linkInfo.payRatio = '0.5'
+	tabData[0].linkInfo.isNeedPayForOrder = true
+	tabData[0].linkInfo.isDeliveryOnOrder = true
 	// tabData[1].linkInfo.payRatio = '0.5'
 	// tabData[1].linkInfo.isNeedPayForOrder = true
 	// tabData[1].linkInfo.isDeliveryOnOrder = true
@@ -278,6 +278,7 @@ export const handleEditOrderData = async (resData: any, { state }: TState, dict:
 			? [
 				{
 					...consigneeInfo,
+					warehouseCode: consigneeInfo?.companyWarehouseCode,
 					name: consigneeInfo?.consigneeName,
 					mobilePhone: consigneeInfo?.consigneePhoneNumber,
 					downtownName: consigneeInfo?.areaName,

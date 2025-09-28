@@ -63,7 +63,7 @@ export const schema: Schema = {
 			],
 			max: 32,
 			props: {
-				options: dict?.map?.order_company_warehouse_info ?? [],
+				options: dict?.map?.order_company_warehouse_info?.map(v => ({ ...v, label: v.value, })) ?? [],
 				allowClear: true,
 			}
 		},
