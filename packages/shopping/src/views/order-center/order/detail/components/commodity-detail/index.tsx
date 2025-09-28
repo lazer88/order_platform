@@ -319,14 +319,10 @@ export default function index(props: props) {
 					render: (text: number, record: any) => (
 						<Typography.Link
 							onClick={() => {
-								if (getBtnJurisdiction(`/consult/consult-order/delivery/check`)) {
-									setCheckState({
-										open: true,
-										data: { id: record?.consultOrderDeliveryId }
-									})
-								} else {
-									message.error('没有数据查看权限，请联系管理员')
-								}
+								setCheckState({
+									open: true,
+									data: { id: record?.consultOrderDeliveryId }
+								})
 							}}
 						>
 							{text || '-'}
