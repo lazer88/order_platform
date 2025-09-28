@@ -84,7 +84,7 @@ const Index = forwardRef((props: props, ref) => {
 	// const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
 		const [checkState, setCheckState] = useSetState<{
 			open: boolean
-			data: Pick<IConsultFobListItem, "consultType" | "id"> | undefined
+			data: Pick<IConsultFobListItem, "consultType" | "id" | 'processInstanceId'> | undefined
 		}>({
 			open: false,
 			data: undefined
