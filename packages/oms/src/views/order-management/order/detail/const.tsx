@@ -227,7 +227,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 										state: {
 											id: record.consultOrderDeliveryId,
 											processInstanceId: record?.processInstanceId,
-											showType: 'approval',
+											showType: 'see',
 											consultType: data?.orderType == 4 ? 7 : 3
 										},
 										statusActionList:[],
