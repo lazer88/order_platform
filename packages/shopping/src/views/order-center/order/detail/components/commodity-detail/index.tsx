@@ -57,7 +57,7 @@ export default function index(props: props) {
 	})
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
-		data: Pick<IConsultFobListItem, "consultType" | "id"> | undefined
+		data: Pick<IConsultFobListItem, "consultType" | "id" | "processInstanceId" > | undefined
 	}>({
 		open: false,
 		data: undefined
