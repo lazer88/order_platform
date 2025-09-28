@@ -311,7 +311,7 @@ export default function index(props: props) {
 			align: 'right',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...(detail?.orderType == 2
+		...((detail?.orderType == 2 && detail?.productLine == 1)  || detail?.orderType == 4
 			? [
 				{
 					title: '特殊咨询单号',
@@ -321,7 +321,10 @@ export default function index(props: props) {
 							onClick={() => {
 								setCheckState({
 									open: true,
-									data: { id: record?.consultOrderDeliveryId }
+									data: {
+										id: record?.consultOrderDeliveryId,
+										processInstanceId: record?.processInstanceId
+									}
 								})
 							}}
 						>

@@ -149,7 +149,7 @@ export default function Index() {
             title: '仓库编码',
             dataIndex: 'warehouseCode',
             width: 150,
-            render: (text: string, record: Items) => <OverLine overLine={1}>{text ? dict?.order_company_warehouse_info?.[text] : '--'}</OverLine>
+            render: (text: string, record: Items) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
         },
         {
             title: '省',

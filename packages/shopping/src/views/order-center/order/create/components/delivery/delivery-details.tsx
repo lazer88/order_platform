@@ -183,7 +183,7 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 			},
 			{
 				title: '仓库编码',
-				dataIndex: 'companyWarehouseCode',
+				dataIndex: 'warehouseCode',
 				render: (text: string) => text ? text : '--'
 			},
 			{
