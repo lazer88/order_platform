@@ -1,5 +1,5 @@
 import { ReactNode } from '@shared/deps/react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, Tooltip } from '@shared/deps/antd'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, Tooltip, message } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'
@@ -14,7 +14,7 @@ import {
 } from '@/utils'
 import { customizeDownloadByFileIds, downloadOrderLinkOpptyFile } from '@/api/order-management/order/order-detail'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-
+import { getBtnJurisdiction } from '@/utils'
 
 type File = {
 	classification: number
@@ -714,17 +714,21 @@ const getApproveGoodsListColumns = (
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() =>
-									setDrawerConfig({
-										open: true,
-										type: 1,
-										state: {
-											id: record.consultOrderDeliveryId,
-											showType: 'see'
-										},
-										footer: void 0
-									})
-								}
+								onClick={() => {
+									if (getBtnJurisdiction(`/consult/consult-order/futures/see`)) {
+										setDrawerConfig({
+											open: true,
+											type: 1,
+											state: {
+												id: record.consultOrderDeliveryId,
+												showType: 'see'
+											},
+											footer: void 0
+										})
+									} else {
+										message.error('没有数据查看权限，请联系管理员')
+									}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>
