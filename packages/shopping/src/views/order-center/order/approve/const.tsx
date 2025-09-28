@@ -1,5 +1,5 @@
 import { ReactNode } from '@shared/deps/react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin } from '@shared/deps/antd'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, message } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'
@@ -13,6 +13,8 @@ import {
 	showStringAndTitleByLength
 } from '@/utils/common'
 import { downloadOrderLinkOpptyFile } from '@/api/order/detail'
+import { getBtnJurisdiction } from '@/utils/common'
+
 
 type File = {
 	classification: number
@@ -661,12 +663,16 @@ const getApproveGoodsListColumns = (
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() =>
-									setCheckState({
-										open: true,
-										data: { id: record?.consultOrderDeliveryId }
-									})
-								}
+								onClick={() => {
+									if (getBtnJurisdiction(`/consult/consult-order/delivery/check`)) {
+										setCheckState({
+											open: true,
+											data: { id: record?.consultOrderDeliveryId }
+										})
+									} else {
+										message.error('没有数据查看权限，请联系管理员')
+									}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>
