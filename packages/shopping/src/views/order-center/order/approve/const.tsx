@@ -666,7 +666,10 @@ const getApproveGoodsListColumns = (
 								onClick={() => {
 									setCheckState({
 										open: true,
-										data: { id: record?.consultOrderDeliveryId }
+										data: {
+											id: record?.consultOrderDeliveryId,
+											processInstanceId: record?.processInstanceId
+										}
 									})
 								}}
 							>
