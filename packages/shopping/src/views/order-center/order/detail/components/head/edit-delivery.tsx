@@ -44,7 +44,7 @@ export default memo((props: Props) => {
 				return
 			}
 			console.log(values, consigneeInfoDTO)
-			let choose_delivery = values.editDelivery[0]
+			let choose_delivery = values.editDelivery?.[0]
 			const params = {
 				deliveryMethod: consigneeInfoDTO?.deliveryMethod,
 				deliveryType: consigneeInfoDTO?.deliveryType,
@@ -57,25 +57,26 @@ export default memo((props: Props) => {
 				orderInfoId: detail.id,
 				id: consigneeInfoDTO?.id || 66,
 				warehouseCode: values.warehouseCode,
+				companyWarehouseCode: choose_delivery?.warehouseCode,
 				...(consigneeInfoDTO?.deliveryType == '3'
 					? {
-							//  自提
-							idCardNumber: choose_delivery.idCardNumber,
-							licensePlateNumber: choose_delivery.licensePlateNumber,
-							pickupTime: new Date(values.selfPickUp).getTime()
-					  }
+						//  自提
+						idCardNumber: choose_delivery.idCardNumber,
+						licensePlateNumber: choose_delivery.licensePlateNumber,
+						pickupTime: new Date(values.selfPickUp).getTime()
+					}
 					: {
-							//  收货
-							provinceName: choose_delivery.provinceName,
-							provinceCode: choose_delivery.provinceCode,
-							cityName: choose_delivery.cityName,
-							cityCode: choose_delivery.cityCode,
-							areaName: choose_delivery.downtownName || choose_delivery.areaName,
-							areaCode: choose_delivery.downtownCode || choose_delivery.areaCode,
-							townName: choose_delivery.townName,
-							townCode: choose_delivery.townCode,
-							detailedAddress: choose_delivery.detailAddress || choose_delivery.detailedAddress
-					  })
+						//  收货
+						provinceName: choose_delivery.provinceName,
+						provinceCode: choose_delivery.provinceCode,
+						cityName: choose_delivery.cityName,
+						cityCode: choose_delivery.cityCode,
+						areaName: choose_delivery.downtownName || choose_delivery.areaName,
+						areaCode: choose_delivery.downtownCode || choose_delivery.areaCode,
+						townName: choose_delivery.townName,
+						townCode: choose_delivery.townCode,
+						detailedAddress: choose_delivery.detailAddress || choose_delivery.detailedAddress
+					})
 			}
 			// return console.log(params)
 
