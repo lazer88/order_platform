@@ -1,5 +1,5 @@
 import { useState, useEffect, ReactNode } from '@shared/deps/react'
-import { Typography, Table, Form, Tooltip } from '@shared/deps/antd'
+import { Typography, Table, Form, Tooltip, message } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { editOrderGoods, getCustomizedByOrderLineId, pageList } from '@/api/order/detail'
@@ -15,6 +15,7 @@ import { beautySpecification } from '../../const'
 import TableConfig from '@/components/table-config'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
+import { getBtnJurisdiction } from '@/utils/common'
 
 type Data = {
 	loading: boolean
@@ -317,12 +318,12 @@ export default function index(props: props) {
 					dataIndex: 'specialInquiryNumber',
 					render: (text: number, record: any) => (
 						<Typography.Link
-							onClick={() =>
+							onClick={() => {
 								setCheckState({
 									open: true,
 									data: { id: record?.consultOrderDeliveryId }
 								})
-							}
+							}}
 						>
 							{text || '-'}
 						</Typography.Link>
