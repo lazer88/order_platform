@@ -10,6 +10,7 @@ import TableConfig from '@/components/table-config'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
 import Detail from '@shared/src/views/consult/consult-order/futures/detail'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 
 type Data = {
 	loading: boolean
@@ -138,8 +139,16 @@ export default function index(props: props) {
 				commodityCode={state.commodityCode}
 				onClose={() => onOpen.off()}
 			></CustomerAdd>
+			{/* 特殊咨询单号 货期咨询详情 权限弹窗 consultType 7为二类*/}
+			<Approval
+				drawerConfig={drawerConfig}
+				setDrawerConfig={setDrawerConfig}
+				state={{ ...drawerConfig?.state }}
+				// getPageList={form?.current?.tableInit}
+				showTablePrice={true}
+			></Approval>
 			{/* 特殊咨询单号 货期咨询详情 */}
-			{isSecondOrder ? (
+			{/* {isSecondOrder ? (
 				<DetailDunAn
 					drawerConfig={drawerConfig}
 					setDrawerConfig={setDrawerConfig}
@@ -152,7 +161,7 @@ export default function index(props: props) {
 					setDrawerConfig={setDrawerConfig}
 					state={{ ...drawerConfig?.state }}
 				></Detail>
-			)}
+			)} */}
 		</>
 	)
 }

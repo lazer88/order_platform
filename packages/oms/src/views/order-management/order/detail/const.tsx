@@ -1,9 +1,11 @@
 import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
 import { ObjectStructure } from '@/utils/dict.handler'
-import { Typography, Space, Tag, Popover } from '@shared/deps/antd'
+import { Typography, Space, Tag, Popover, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
+import { getBtnJurisdiction } from '@/utils'
+
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
 	false,
@@ -218,17 +220,20 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() =>
+								onClick={() => {
 									setDrawerConfig({
 										open: true,
-										type: 1,
+										type: 2,
 										state: {
 											id: record.consultOrderDeliveryId,
-											showType: 'see'
+											processInstanceId: record?.processInstanceId,
+											showType: 'approval',
+											consultType: data?.orderType == 4 ? 7 : 3
 										},
+										statusActionList:[],
 										footer: void 0
 									})
-								}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>
