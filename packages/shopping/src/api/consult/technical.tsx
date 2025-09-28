@@ -55,7 +55,7 @@ export const getOpptyInfoById = (id: number) => post(`${OPPTY_API}/pc/opptyInfo/
 export const getProjectInfoByParam = (data: object) => post(`${OPPTY_API}/pc/opptyProjectInfo/getProjectInfoByParam`, { data })
 
 //咨询单审批，通过时完成本次审批节点
-export const consultApprove = (data: object) => put(`${CONSULT_API}/manager/consultTechnology/technologyApprovalCompleteTask`, { data })
+export const consultApprove = (data: object) => put(`${CONSULT_API}/client/consultTechnology/technologyApprovalCompleteTaskForManger`, { data })
 
 // 获取商品分页（适用于咨询单）V3，产品机型交互
 export const commodityPageForConsultOrderV3 = (params: object) =>

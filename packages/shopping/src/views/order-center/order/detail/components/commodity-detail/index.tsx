@@ -13,6 +13,8 @@ import { ObjectStructure } from '@/utils/dict.handler'
 import modules from './index.module.scss'
 import { beautySpecification } from '../../const'
 import TableConfig from '@/components/table-config'
+import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
+import { IConsultFobListItem } from '@/interface/consult-order'
 
 type Data = {
 	loading: boolean
@@ -43,7 +45,6 @@ export default function index(props: props) {
 	const [open, onOpen] = useBoolean(false)
 	const [showColumn, onShowColumn] = useBoolean(false)
 	const [state, setState] = useResetState<customizedObj>(undefined)
-
 	const [params, setParams, resetParams] = useResetState({
 		page: 1,
 		size: 10
@@ -53,7 +54,13 @@ export default function index(props: props) {
 		data: [],
 		total: 0
 	})
-
+	const [checkState, setCheckState] = useSetState<{
+		open: boolean
+		data: Pick<IConsultFobListItem, "consultType" | "id"> | undefined
+	}>({
+		open: false,
+		data: undefined
+	})
 	useEffect(() => {
 		setEdit(false)
 		form.resetFields()
@@ -308,7 +315,18 @@ export default function index(props: props) {
 				{
 					title: '特殊咨询单号',
 					dataIndex: 'specialInquiryNumber',
-					render: (text: number) => <>{text || '-'}</>
+					render: (text: number, record: any) => (
+						<Typography.Link
+							onClick={() =>
+								setCheckState({
+									open: true,
+									data: { id: record?.consultOrderDeliveryId }
+								})
+							}
+						>
+							{text || '-'}
+						</Typography.Link>
+					)
 				}
 			]
 			: []),
@@ -371,6 +389,18 @@ export default function index(props: props) {
 				onOk={onOpen.off}
 				closeButtonProps={{ show: false }}
 			></CustomizedModal>
+			{checkState.open && (
+				<CheckDrawer
+					onClose={() =>
+						setCheckState({
+							open: false,
+							data: undefined
+						})
+					}
+					data={checkState.data}
+					open={checkState.open}
+				/>
+			)}
 		</>
 	)
 }

@@ -2,6 +2,7 @@ import { IConsultFobListItem } from '@/interface/consult-order'
 import { CONSULT_ORDER_TEMPLATE_TYPE, CREATE_CONSULT_STATUS } from './config'
 import { getConsultListOrderForSubmit } from '@/api/consult/order-fob'
 import { IDeliveryOrderSubmitFlatGoodsItem } from './interface'
+import { ConfirmProps } from '@/components/confirm-modal'
 
 /** 检查是哪种咨询模板 */
 export const checkConsultOrderTemplateType = () => {
@@ -31,8 +32,9 @@ const errorColumns = [
 export const checkOrderSubmit = async (props: {
 	selectedRows: IConsultFobListItem[]
 	setResultData: (data: any) => void
+	setConfirmData: (data: ConfirmProps) => void
 }) => {
-	const { selectedRows, setResultData } = props
+	const { selectedRows, setResultData, setConfirmData } = props
 	let isSecondOrder = false
 	const ids = selectedRows.map(i => {
 		if (i.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER) {
@@ -47,6 +49,8 @@ export const checkOrderSubmit = async (props: {
 		const flatGoods: IDeliveryOrderSubmitFlatGoodsItem[] = []
 		const recordMap: Record<string, boolean> = {}
 		const sameGoodsList: IDeliveryOrderSubmitFlatGoodsItem[] = []
+		let hasRemarkGoods = false
+		let hasNewCommonGoods = false
 		infoGoods.forEach(i => {
 			if (isSecondOrder) {
 				i.replyDeviceDetailsOrderList?.forEach(j => {
@@ -61,7 +65,7 @@ export const checkOrderSubmit = async (props: {
 						productType: j.productType,
 						file: i.selectionChecklist,
 						num: j.quantity,
-                        commodityAttribute: j.commodityAttribute
+						commodityAttribute: j.commodityAttribute
 					}
 					if (!recordMap[item.commodityId]) {
 						recordMap[item.commodityId] = true
@@ -72,6 +76,9 @@ export const checkOrderSubmit = async (props: {
 				})
 			} else {
 				const replyData = i.replyOrderVO
+				if (i.remark) {
+					hasRemarkGoods = true
+				}
 				if (replyData) {
 					const item = {
 						code: i.code,
@@ -82,7 +89,11 @@ export const checkOrderSubmit = async (props: {
 						model: replyData.applicationModel,
 						productType: replyData.productType,
 						file: replyData.selectionReportFile,
-                        commodityAttribute: replyData.commodityAttribute
+						commodityAttribute: replyData.commodityAttribute
+					}
+					// 新的标准机无法下单
+					if (hasRemarkGoods && replyData.productType === 1) {
+						hasNewCommonGoods = true
 					}
 					if (!recordMap[item.commodityId]) {
 						recordMap[item.commodityId] = true
@@ -93,6 +104,29 @@ export const checkOrderSubmit = async (props: {
 				}
 			}
 		})
+		if (hasNewCommonGoods) {
+			setConfirmData({
+				visible: true,
+				title: '操作失败',
+				description: '无法下订单',
+				warningMsg: '产品类型为标准机，请到商城端选择对应商品下单',
+				onConfirm: () => setConfirmData({ visible: false, title: '操作失败' }),
+				footer: [
+					{
+						key: 'cancel',
+						onClick: () => setConfirmData({ visible: false, title: '操作失败' }),
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						type: 'primary',
+						onClick: () => setConfirmData({ visible: false, title: '操作失败' }),
+						btnText: '继续'
+					}
+				]
+			})
+			return
+		}
 
 		const noGoodsRows = flatGoods.filter(i => !i.commodityId)
 		if (noGoodsRows.length) {

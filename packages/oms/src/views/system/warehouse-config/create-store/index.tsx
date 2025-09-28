@@ -44,7 +44,8 @@ export default function index(props: IProps) {
 				provinceName: res?.address?.selectOptions[0],
 				townCode: res?.address?.code[3]?.toString(),
 				townName: res?.address?.selectOptions[3],
-				name: res?.name
+				name: res?.name,
+				warehouseCode: res?.warehouseCode
 			}
 			if (drawerObj.type === 1) {
 				warehouseConfigSave(params).then(({ data }) => {
@@ -105,6 +106,7 @@ export default function index(props: IProps) {
 				const editAddressOption = async () => {
 					let obj = {
 						name: data.name,
+						warehouseCode: data.warehouseCode,
 						address: {
 							code: [Number(data.provinceCode), Number(data.cityCode), Number(data.areaCode), Number(data.townCode)],
 							selectOptions: [data.provinceName, data.cityName, data.areaName, data.townName],
