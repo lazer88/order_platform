@@ -280,7 +280,8 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 					{ label: '二类商品申请单', value: '二类商品申请单' },
 					{ label: '基准价', value: '基准价' },
 					{ label: '指定价格表', value: '指定价格表' },
-					{ label: '返利价格表', value: '返利价格表' }
+					{ label: '返利价格表', value: '返利价格表' },
+					{ label: '激励价申请单', value: '激励价申请单' }
 				]
 			}
 		},
