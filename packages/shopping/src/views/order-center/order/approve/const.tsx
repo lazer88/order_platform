@@ -12,7 +12,7 @@ import {
 	showStringByLength,
 	showStringAndTitleByLength
 } from '@/utils/common'
-import { downloadOrderLinkOpptyFile } from '@/api/order/detail'
+import { downloadOrderLinkOpptyFile, listConsultApproval } from '@/api/order/detail'
 import { getBtnJurisdiction } from '@/utils/common'
 
 
@@ -586,12 +586,8 @@ const getApproveGoodsListColumns = (
 			align: 'right',
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => {
-				const {
-					priceApplicationSceneType,
-					priceApplicationCode,
-					commodityPriceType,
-					commodityPriceName
-				} = record ?? {}
+				const { priceApplicationSceneType, priceApplicationCode, commodityPriceType, commodityPriceName } =
+					record ?? {}
 				const config: Record<string, boolean> = {
 					1: !!priceApplicationSceneType,
 					2: +commodityPriceType === 1,
@@ -602,7 +598,7 @@ const getApproveGoodsListColumns = (
 						dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
 					}申请单(${priceApplicationCode})`,
 					2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-					3:(
+					3: (
 						<span>
 							{dict?.commodity_price_type[commodityPriceType + '']}(
 							{showStringByLength(commodityPriceName, 6)})
@@ -663,12 +659,13 @@ const getApproveGoodsListColumns = (
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() => {
+								onClick={async () => {
+									// 管理端listConsultApproval 接口获取processInstanceId，客户端随意字符串 processKeyList
 									setCheckState({
 										open: true,
 										data: {
 											id: record?.consultOrderDeliveryId,
-											processInstanceId: record?.processInstanceId
+											processInstanceId: '123'
 										}
 									})
 								}}
