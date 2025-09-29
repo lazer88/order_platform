@@ -256,7 +256,7 @@ export default function Index(props: IProps) {
                                 schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
                                 watch={isReplywatch}
                             ></FormRender>
-                            {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText}
+                            {/* {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText} */}
                         </div>
                     }
                     {
