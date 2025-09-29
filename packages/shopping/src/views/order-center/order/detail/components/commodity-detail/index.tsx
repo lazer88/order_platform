@@ -322,7 +322,7 @@ export default function index(props: props) {
 								try {
 									// 调用接口获取 processInstanceId 管理端，客户端通用
 									const res = await listConsultApproval({
-										consultIdList: [record?.consultOrderDeliveryId],
+										consultId: record?.consultOrderDeliveryId,
 										sourceType: 1 //1-订单客户端 2-订单管理端
 									})
 									const processInstanceId = res?.data[0]?.processInstanceId
@@ -334,6 +334,7 @@ export default function index(props: props) {
 										}
 									})
 								} catch (error) {
+									message.error(error?.response?.data?.msg)
 									console.error('获取 processInstanceId 失败:', error)
 								}
 							}}
