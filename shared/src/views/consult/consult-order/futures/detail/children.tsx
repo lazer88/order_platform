@@ -130,7 +130,7 @@ export default function index(props: Partial<PContextProps>) {
   }); //列表字段不可查看和不可编辑权限
   const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<
     number | undefined
-  >(1);
+  >(undefined);
   let showWarnList = true;
 
   useEffect(() => {
@@ -665,7 +665,7 @@ export default function index(props: Partial<PContextProps>) {
         procureForm?.current?.setValues({ ...procurementReply }); //采购信息
         productForm?.current?.setValues({ ...productionReply }); //生产信息
       }
-      if (technicalReply) {
+      if (technicalReply?.id) {
         setSatisfyReceiveCondition(
           technicalReply?.satisfyReceiveCondition === null
             ? 1
