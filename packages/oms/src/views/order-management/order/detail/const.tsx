@@ -210,11 +210,6 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 		},
 		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4
 			? [
-					// {
-					// 	title: '特殊咨询单号',
-					// 	dataIndex: 'specialInquiryNumber',
-					// 	render: (text: number) => <>{text || '-'}</>
-					// },
 					// 点击之后弹出 货期咨询 详情
 					{
 						title: '特殊咨询单号',
@@ -225,7 +220,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 									try {
 										// 调用接口获取 processInstanceId
 										const res = await listConsultApproval({
-											consultIdList: [record?.consultOrderDeliveryId],
+											consultId: record?.consultOrderDeliveryId,
 											sourceType: 2 //1-订单客户端 2-订单管理端
 										})
 										const processInstanceId = res?.data[0]?.processInstanceId
