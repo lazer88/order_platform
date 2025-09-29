@@ -89,7 +89,7 @@ export default function Index(props: IProps) {
         oldNeedTechReply?: number
     }>({
         open: false,
-        oldNeedTechReply: isReplyForm?.current?.getValueByPath('needTechReply') === 0 ? 0 : 1
+        oldNeedTechReply: 1
     })
     const watch = {
         referenceModel: (e: {
@@ -141,6 +141,9 @@ export default function Index(props: IProps) {
     useEffect(() => {
         // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
         if (technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check) {
+            technologyReply?.needTechReply === 0 && setModalChangeReplyData({
+                oldNeedTechReply: 0
+            })
             setIsShowReply(false)
         } else {
             setIsShowReply(true)
