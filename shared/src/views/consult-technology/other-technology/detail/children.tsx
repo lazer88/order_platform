@@ -264,7 +264,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
     }, [permissionKey, baseData?.technologyReply, showType])
 
     const handleSubmit = useMemoizedFn(async () => {
-        setSubmitLoading.on()
+        
         onParamsHandler?.().then(async params => {
             const { actionType } = params
             let replyRes: any = {}
@@ -379,19 +379,18 @@ export default function index(props: Partial<PContextProps> & IProps) {
             }
 
             onSetApprovalState?.({ submit: true })
+            setSubmitLoading.on()
             consultApprove(obj)
                 .then(() => {
                     message.success('审批成功')
                     setOtherDrawer && setOtherDrawer({ open: false })
                     getPageList && getPageList()
+                    setSubmitLoading.off()
                 })
                 .catch(() => {
                     onSetApprovalState?.({ submit: false })
                     setSubmitLoading.off()
-
                 })
-        }).finally(() => {
-            setSubmitLoading.off()
         })
     })
 
