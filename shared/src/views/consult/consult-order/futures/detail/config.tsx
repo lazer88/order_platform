@@ -244,13 +244,14 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 
 // 产品选型信息--描述组件配置
 const productModelColumns = (checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
-	type: string, satisfyReceiveCondition?: number) => {
+	type: string, satisfyReceiveCondition?: number, showType?: string) => {
+	let showData = showType == 'see'
 	const columns: FormDatasColumns = [
 		{
 			value: 'satisfyReceiveCondition',
 			label: '厂内是否可以接单:',
 			span: 8,
-			hidden: !checkEditPermission['technicalReply'].longTermDevCycle.check,
+			hidden: showData ? false : !checkEditPermission['technicalReply'].longTermDevCycle.check,
 			render(value, state) {
 				// if (value === null || value === undefined) return null
 				return value ? '是' : value === 0 ? '否' : null
@@ -260,7 +261,7 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 			value: 'dissatisfyConditionDescription',
 			label: '不满足条件说明:',
 			span: 8,
-			hidden: !checkEditPermission['technicalReply'].longTermDevCycle.check,
+			hidden: showData ? false : !checkEditPermission['technicalReply'].longTermDevCycle.check,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 1) return null
 				return value
@@ -271,25 +272,25 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 				value: 'productType',
 				label: '产品类型:',
 				span: 8,
-				hidden: !checkEditPermission[type].productType.check,
+				hidden: showData ? false : !checkEditPermission[type].productType.check,
 				render: (text: string | number) => (text ? dict?.consult_product_type?.[text] : '')
 			},
 			{
 				value: 'applicationModel',
 				label: '申请型号:',
-				hidden: !checkEditPermission[type].applicationModel.check,
+				hidden: showData ? false : !checkEditPermission[type].applicationModel.check,
 				span: 8
 			},
 			{
 				value: 'referenceModel',
 				label: '参考型号:',
 				span: 8,
-				hidden: !checkEditPermission[type].referenceModel.check
+				hidden: showData ? false : !checkEditPermission[type].referenceModel.check
 			},
 			{
 				value: 'referenceModelMaterialCode',
 				label: '参考型号物料编码:',
-				hidden: !checkEditPermission[type].referenceModelMaterialCode.check,
+				hidden: showData ? false : !checkEditPermission[type].referenceModelMaterialCode.check,
 				span: 8,
 				render(value: string, state: any) {
 					let arr = value?.split('/')
@@ -300,13 +301,13 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 			{
 				value: 'series',
 				label: '产品系列:',
-				hidden: !checkEditPermission[type].series.check,
+				hidden: showData ? false : !checkEditPermission[type].series.check,
 				span: 8
 			},
 			{
 				value: 'selectionReportFile',
 				label: '选型报告/参数表:',
-				hidden: !checkEditPermission[type].selectionReportFile.check,
+				hidden: showData ? false : !checkEditPermission[type].selectionReportFile.check,
 				span: 24,
 				render: (text: string) => {
 					try {
@@ -329,7 +330,7 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 			{
 				value: 'description',
 				label: '说明:',
-				hidden: !checkEditPermission[type].description.check,
+				hidden: showData ? false : !checkEditPermission[type].description.check,
 				span: 24
 			}
 		] : []),
@@ -340,14 +341,18 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 // 技术信息--描述组件配置
 const technologylColumns = (
 	checkEditPermission: Record<any, { check: boolean; edit?: boolean }>,
-	consultDetail: any
+	consultDetail: any,
+	showType?: string
 ) => {
+	let showData = showType == 'see'
+	console.log('consultDetail', consultDetail, showData);
+
 	const columns: FormDatasColumns = [
 		{
 			value: 'isCompressorNonstandard',
 			label: '压缩机是否非标:',
 			span: 8,
-			hidden: !checkEditPermission['isCompressorNonstandard'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['isCompressorNonstandard'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -357,7 +362,7 @@ const technologylColumns = (
 			value: 'compressorNonstandardDesc',
 			label: '压缩机非标描述:',
 			span: 8,
-			hidden: !checkEditPermission['compressorNonstandardDesc'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['compressorNonstandardDesc'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -367,7 +372,7 @@ const technologylColumns = (
 			value: 'isInverterNonstandard',
 			label: '变频器是否非标:',
 			span: 8,
-			hidden: !checkEditPermission['isInverterNonstandard'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['isInverterNonstandard'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -377,7 +382,7 @@ const technologylColumns = (
 			value: 'inverterNonstandardDesc',
 			label: '变频器非标描述:',
 			span: 8,
-			hidden: !checkEditPermission['inverterNonstandardDesc'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['inverterNonstandardDesc'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -387,7 +392,7 @@ const technologylColumns = (
 			value: 'isShellNonstandard',
 			label: '壳管是否非标:',
 			span: 8,
-			hidden: !checkEditPermission['isShellNonstandard'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['isShellNonstandard'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -397,7 +402,7 @@ const technologylColumns = (
 			value: 'shellNonstandardDesc',
 			label: '壳管非标描述:',
 			span: 8,
-			hidden: !checkEditPermission['shellNonstandardDesc'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['shellNonstandardDesc'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -407,7 +412,7 @@ const technologylColumns = (
 			value: 'nonstandardDescription',
 			label: '非标描述:',
 			span: 24,
-			hidden: !checkEditPermission['nonstandardDescription'].check || consultDetail?.templateType === 2,
+			hidden: showData ? false : (!checkEditPermission['nonstandardDescription'].check || consultDetail?.templateType === 2),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -417,7 +422,7 @@ const technologylColumns = (
 			value: 'longTermDevCycle',
 			label: '长线物料开发周期:',
 			span: 8,
-			hidden: !checkEditPermission['longTermDevCycle'].check,
+			hidden: showData ? false : !checkEditPermission['longTermDevCycle'].check,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -427,7 +432,7 @@ const technologylColumns = (
 			value: 'graphicAndTextDevCycle',
 			label: '图文明细开发周期:',
 			span: 8,
-			hidden: !checkEditPermission['graphicAndTextDevCycle'].check,
+			hidden: showData ? false : !checkEditPermission['graphicAndTextDevCycle'].check,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -582,8 +587,9 @@ const replyColumns = (
 		value?: number
 	}>,
 	deliveryCycleEdit: { edit: boolean; isError: boolean; value?: number },
-	consultType?: number
+	showType?: string
 ) => {
+	let showData = showType == 'see'
 	const columns: FormDatasColumns = [
 		{
 			value: 'deliveryCycle',
