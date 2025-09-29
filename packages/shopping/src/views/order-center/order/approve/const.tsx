@@ -660,14 +660,23 @@ const getApproveGoodsListColumns = (
 						render: (text: number, record: any) => (
 							<Typography.Link
 								onClick={async () => {
-									// 管理端listConsultApproval 接口获取processInstanceId，客户端随意字符串 processKeyList
-									setCheckState({
-										open: true,
-										data: {
-											id: record?.consultOrderDeliveryId,
-											processInstanceId: '123'
-										}
-									})
+									try {
+										// 调用接口获取 processInstanceId 管理端，客户端通用
+										const res = await listConsultApproval({
+											consultIdList: [record?.consultOrderDeliveryId],
+											sourceType: 1 //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data[0]?.processInstanceId
+										setCheckState({
+											open: true,
+											data: {
+												id: record?.consultOrderDeliveryId,
+												processInstanceId
+											}
+										})
+									} catch (error) {
+										console.error('获取 processInstanceId 失败:', error)
+									}
 								}}
 							>
 								{text || '-'}
