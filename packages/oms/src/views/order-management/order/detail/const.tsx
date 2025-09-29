@@ -5,6 +5,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
 import { getBtnJurisdiction } from '@/utils'
+import { listConsultApproval } from '@/api/order-management/order/approve'
 
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
@@ -207,7 +208,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 			dataIndex: 'deliveryPeriod',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4 
+		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4
 			? [
 					// {
 					// 	title: '特殊咨询单号',
@@ -220,19 +221,29 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() => {
-									setDrawerConfig({
-										open: true,
-										type: 2,
-										state: {
-											id: record.consultOrderDeliveryId,
-											processInstanceId: record?.processInstanceId,
-											showType: 'see',
-											consultType: data?.orderType == 4 ? 7 : 3
-										},
-										statusActionList:[],
-										footer: void 0
-									})
+								onClick={async () => {
+									try {
+										// 调用接口获取 processInstanceId
+										const res = await listConsultApproval({
+											consultIdList: [record?.consultOrderDeliveryId],
+											sourceType: 2 //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data[0]?.processInstanceId
+										setDrawerConfig({
+											open: true,
+											type: 2,
+											state: {
+												id: record.consultOrderDeliveryId,
+												processInstanceId,
+												showType: 'see',
+												consultType: data?.orderType == 4 ? 7 : 3
+											},
+											statusActionList: [],
+											footer: void 0
+										})
+									} catch (error) {
+										console.error('获取 processInstanceId 失败:', error)
+									}
 								}}
 							>
 								{text || '-'}

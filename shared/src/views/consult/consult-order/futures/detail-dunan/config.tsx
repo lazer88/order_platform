@@ -109,7 +109,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 		{
 			value: 'nonstandardPointExplain',
 			highlight: Boolean(diffMap?.nonstandardPointExplain),
-			label: '非标点说明:',
+			label: '技术沟通记录:',
 			span: 24
 		},
 		{
