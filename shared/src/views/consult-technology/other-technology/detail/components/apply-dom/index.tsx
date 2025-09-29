@@ -61,7 +61,7 @@ export default function Index(props: IProps) {
         oldNeedTechReply?: number
     }>({
         open: false,
-        oldNeedTechReply: isReplyForm?.current?.getValueByPath('needTechReply') === 0 ? 0 : 1
+        oldNeedTechReply: 1
     })
     const isReplywatch = {
         needTechReply: async (e: number) => {
@@ -77,6 +77,9 @@ export default function Index(props: IProps) {
         // 不需要商技部答复是否才隐藏，为空和1都要展示
         if(technologyReply?.needTechReply === 0){
             setIsShowReply(false)
+            setModalChangeReplyData({
+                oldNeedTechReply: 0
+            })
         }else{
             setIsShowReply(true)
         }
