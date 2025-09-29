@@ -665,7 +665,7 @@ export default function index(props: Partial<PContextProps>) {
         procureForm?.current?.setValues({ ...procurementReply }); //采购信息
         productForm?.current?.setValues({ ...productionReply }); //生产信息
       }
-      if (technicalReply?.id) {
+      if (technicalReply) {
         setSatisfyReceiveCondition(
           technicalReply?.satisfyReceiveCondition === null
             ? 1
@@ -764,7 +764,7 @@ export default function index(props: Partial<PContextProps>) {
           labelStyle={{ width: "140px" }}
           datas={{
             ...consultDetail?.deliveryReply,
-            satisfyReceiveCondition,
+            satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
             dissatisfyConditionDescription:
               consultDetail?.technicalReply?.dissatisfyConditionDescription,
           }}
@@ -777,7 +777,7 @@ export default function index(props: Partial<PContextProps>) {
         <FormDetail
           columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType)}
           labelStyle={{ width: '140px' }}
-          datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
+          datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
         <div style={{ marginBottom: "45px" }}></div>
         <TitleBar label="答复内容"></TitleBar>
