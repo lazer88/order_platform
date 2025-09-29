@@ -325,7 +325,7 @@ export default function index(props: props) {
 										consultId: record?.consultOrderDeliveryId,
 										sourceType: 1 //1-订单客户端 2-订单管理端
 									})
-									const processInstanceId = res?.data[0]?.processInstanceId
+									const processInstanceId = res?.data?.processInstanceId
 									setCheckState({
 										open: true,
 										data: {

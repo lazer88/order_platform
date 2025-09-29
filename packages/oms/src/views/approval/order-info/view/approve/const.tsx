@@ -718,7 +718,7 @@ const getApproveGoodsListColumns = (
 											consultId: record?.consultOrderDeliveryId,
 											sourceType: 2  //1-订单客户端 2-订单管理端
 										})
-										const processInstanceId = res?.data[0]?.processInstanceId
+										const processInstanceId = res?.data?.processInstanceId
 										setDrawerConfig({
 											open: true,
 											type: 2,
