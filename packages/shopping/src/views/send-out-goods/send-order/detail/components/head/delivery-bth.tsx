@@ -87,7 +87,10 @@ export default memo((props: Props) => {
 				detailedAddress: values.editDelivery[0].detailedAddress || values.editDelivery[0].detailAddress, //  接口返回的字段名称和提交的不一致,导致需要转换
 				areaCode: values.editDelivery[0].downtownCode || values.editDelivery[0].areaCode,
 				areaName: values.editDelivery[0].downtownName || values.editDelivery[0].areaName,
-				companyWarehouseCode: deliveryType === '1' ? values.editDelivery[0]?.warehouseCode : undefined
+				...(deliveryType === '1'
+					//  小库需要增加仓库编码
+					? { companyWarehouseCode: values.editDelivery[0]?.warehouseCode, warehouseCode: undefined }
+					: {})
 			}
 			console.log(params)
 			// return

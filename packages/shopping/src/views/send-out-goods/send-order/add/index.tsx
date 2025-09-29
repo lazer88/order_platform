@@ -446,7 +446,7 @@ const Index = () => {
 				...commonObj,
 				// 小库需要增加仓库编码
 				companyWarehouseCode:
-					baseForm.deliveryType === '1' ? baseForm.deliveryDetails[0].warehouseCode : undefined
+					baseForm.deliveryType === '1' ? baseForm.deliveryDetails[0].companyWarehouseCode : undefined
 			}
 		}
 		const params: Object = {
