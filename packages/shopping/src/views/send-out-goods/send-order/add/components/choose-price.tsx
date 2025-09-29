@@ -129,11 +129,10 @@ const ChoosePrice: FC<IProps> = ({
 					)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price
-						const priceTmp = data[commodityIdFind]?.priceTmp
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: priceTmp,
+							commodityPrice: price,
 							commodityPriceType: type,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
@@ -254,14 +253,11 @@ const ChoosePrice: FC<IProps> = ({
 				const price = priceCommodityVOList?.find(
 					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
 				)?.price
-				const priceTmp = priceCommodityVOList?.find(
-					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId)
-				)?.priceTmp
 				return {
 					...i,
 					commodityPriceType: 3,
 					specifiedPriceName: name,
-					commodityPrice: priceTmp,
+					commodityPrice: price,
 					specifiedPriceId: priceId,
 					isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 					//  切换到基准价时，需置空以下字段
@@ -300,7 +296,7 @@ const ChoosePrice: FC<IProps> = ({
 							return {
 								...i,
 								availableQty: matchRebate?.availableRebateNum,
-								commodityPrice: matchRebate?.priceTmp,
+								commodityPrice: matchRebate?.price,
 								commodityPriceType: 4,
 								priceRebateId: data[0]?.id,
 								commodityQty: matchRebate?.availableRebateNum
@@ -348,18 +344,13 @@ const ChoosePrice: FC<IProps> = ({
 							1: matchData[0]?.approvedUnitPrice,
 							2: matchData[0]?.estimatedUnitPrice
 						}
-						const priceTmpTypeObj: Record<number, string> = {
-							1: matchData[0]?.approvedUnitPriceTmp,
-							2: matchData[0]?.estimatedUnitPriceTmp
-						}
 						const price = priceTypeObj[matchData[0]?.priceApplicationNature]
-						const priceTmp = priceTmpTypeObj[matchData[0]?.priceApplicationNature]
 						return {
 							...i,
 							priceApplicationPriceListId: matchData[0]?.priceListId,
 							priceApplicationId: matchData[0]?.id,
 							// isPriceApplication: false,
-							commodityPrice: priceTmp,
+							commodityPrice: price,
 							noPriceAvailable: false,
 							availableQty: matchData[0]?.availableQuantity,
 							priceType: `${dict.finance_price_application_scene_type?.[matchData[0]?.sceneType]}申请单(${
