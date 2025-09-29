@@ -108,7 +108,7 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 					'组空项目按软件选型编号，柜机项目命名前缀“GREE-XX”与软件选型编号相同，后面为:-0EM-2025070101(当天日期及序号)，例GREE-XX-OEM-2025070101，格力-区域-OEM-日期、第几个项目'
 			},
 			props: {
-				placeholder: '多个编号用;分隔',
+				placeholder: '多个编号请点下方新增',
 				maxLength: 200
 			}
 		},
@@ -140,8 +140,8 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 				maxNum: 10,
 				multiple: true,
 				upName: '上传文件',
-				description: `文件格式为${FILE_UPLOAD_JOIN_BLOCK}`,
-				extra: renderTemplateDownload
+				description: `项目辅助资料（图纸、技术规格书等），文件格式为${FILE_UPLOAD_JOIN_BLOCK}`,
+				// extra: renderTemplateDownload
 			},
 			render: v => {
 				return v?.file ? (
