@@ -207,7 +207,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 		if (type === '1') {
 			return {
 				...currentRow,
-				commodityPrice: data?.priceTmp,
+				commodityPrice: data?.price,
 				commodityPriceType: data?.type,
 				isShowPrice: data?.price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段
@@ -227,15 +227,11 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
 			)?.price
-			const priceTmp = data?.priceCommodityVOList?.find(
-				(j: { commodityId: number; price: string; productionCodeId: number }) =>
-					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
-			)?.priceTmp
 			return {
 				...currentRow,
 				commodityPriceType: 3,
 				specifiedPriceName: data?.name,
-				commodityPrice: priceTmp,
+				commodityPrice: price,
 				specifiedPriceId: data?.priceId,
 				isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段
@@ -253,17 +249,12 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				1: data?.approvedUnitPrice,
 				2: data?.estimatedUnitPrice
 			}
-			const priceTmpTypeObj: Record<number, string> = {
-				1: data?.approvedUnitPriceTmp,
-				2: data?.estimatedUnitPriceTmp
-			}
 			const price = priceTypeObj[data?.priceApplicationNature]
-			const priceTmp = priceTmpTypeObj[data?.priceApplicationNature]
 			return {
 				...currentRow,
 				priceApplicationPriceListId: data?.priceListId,
 				priceApplicationId: data?.id,
-				commodityPrice: priceTmp,
+				commodityPrice: price,
 				availableQty: data?.availableQuantity,
 				//  若【价格申请单可用数量 < 本次申请数量】，需自动更新【本次申请数量】的值为【可用数量】的值
 				commodityQty:
@@ -287,7 +278,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			return {
 				...currentRow,
 				availableQty: data?.availableRebateNum,
-				commodityPrice: data?.priceTmp,
+				commodityPrice: data?.price,
 				priceRebateId: data?.id,
 				commodityQty: data?.availableRebateNum
 					? Number(currentRow.commodityQty) > data?.availableRebateNum
