@@ -2,7 +2,7 @@ import { useState, useEffect, ReactNode } from '@shared/deps/react'
 import { Typography, Table, Form, Tooltip, message } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
-import { editOrderGoods, getCustomizedByOrderLineId, pageList } from '@/api/order/detail'
+import { editOrderGoods, getCustomizedByOrderLineId, pageList, listConsultApproval } from '@/api/order/detail'
 import { ColumnsType } from '@shared/deps/antd'
 import { getDictDetails, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils/common'
 import CustomerAdd from '@/components/customer-add'
@@ -220,12 +220,12 @@ export default function index(props: props) {
 		...([4].includes(detail?.orderType)
 			? []
 			: [
-				{
-					title: '是否定制',
-					dataIndex: 'isCustomize',
-					render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
-				}
-			]),
+					{
+						title: '是否定制',
+						dataIndex: 'isCustomize',
+						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
+					}
+			  ]),
 		{
 			title: '下单数量',
 			align: 'right',
@@ -267,8 +267,8 @@ export default function index(props: props) {
 							{record?.noNeedToPayed && !(detail?.orderType == 4)
 								? '--'
 								: text
-									? toPrice(+text)
-									: '￥--.--'}
+								? toPrice(+text)
+								: '￥--.--'}
 						</span>
 					</div>
 				)
@@ -311,28 +311,29 @@ export default function index(props: props) {
 			align: 'right',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...((detail?.orderType == 2 && detail?.productLine == 1)  || detail?.orderType == 4
+		...((detail?.orderType == 2 && detail?.productLine == 1) || detail?.orderType == 4
 			? [
-				{
-					title: '特殊咨询单号',
-					dataIndex: 'specialInquiryNumber',
-					render: (text: number, record: any) => (
-						<Typography.Link
-							onClick={() => {
-								setCheckState({
-									open: true,
-									data: {
-										id: record?.consultOrderDeliveryId,
-										processInstanceId: record?.processInstanceId
-									}
-								})
-							}}
-						>
-							{text || '-'}
-						</Typography.Link>
-					)
-				}
-			]
+					{
+						title: '特殊咨询单号',
+						dataIndex: 'specialInquiryNumber',
+						render: (text: number, record: any) => (
+							<Typography.Link
+								onClick={async () => {
+									// 管理端listConsultApproval 接口获取processInstanceId，客户端随意字符串 processKeyList
+									setCheckState({
+										open: true,
+										data: {
+											id: record?.consultOrderDeliveryId,
+											processInstanceId: '123'
+										}
+									})
+								}}
+							>
+								{text || '-'}
+							</Typography.Link>
+						)
+					}
+			  ]
 			: []),
 		{
 			title: '备注',
