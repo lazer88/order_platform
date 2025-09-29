@@ -473,10 +473,10 @@ export default function Index(props: IProps) {
                 const needTechReply = firstNeed || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
                 // 原来的产品选型数据
                 const [consultRes, replyPricing] = await Promise.all([
-                    needTechReply && checkEditPermission?.deliveryReply?.needTechReply?.edit    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
+                    needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
                         ? consultForm?.current?.getValues()
                         : consultForm?.current?.validateFields(),
-                    needTechReply && checkEditPermission?.deliveryReply?.needTechReply?.edit    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
+                    needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
                         ? pricingingform?.getFieldsValue()
                         : pricingingform?.validateFields()
                 ]);
