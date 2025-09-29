@@ -269,7 +269,7 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 				return value
 			}
 		},
-		...(satisfyReceiveCondition || showData ? [
+		...(satisfyReceiveCondition ? [
 			{
 				value: 'productType',
 				label: '产品类型:',
