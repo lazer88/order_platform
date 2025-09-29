@@ -109,7 +109,7 @@ const Index = (props: Props) => {
 		setLoading(true)
 		getSalesCompanyWarehouseRecentConfig()
 			.then(({ data }) => {
-				props.onChange([data])
+				props.onChange([{ ...data, companyWarehouseCode: data?.warehouseCode }]) //  列表返回字段和修改回填返回名称不同，需要转换
 			})
 			.catch(() => {
 				props.onChange([])
@@ -161,7 +161,11 @@ const Index = (props: Props) => {
 	}
 
 	const onConfirm = (data: ISelfReceiveTable[]) => {
-		props.onChange(data)
+		props.onChange(
+			data?.map(i => {
+				return { ...i, companyWarehouseCode: i?.warehouseCode } //  列表返回字段和修改回填返回名称不同，需要转换
+			})
+		)
 	}
 
 	return (

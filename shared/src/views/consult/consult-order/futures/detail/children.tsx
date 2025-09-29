@@ -130,7 +130,7 @@ export default function index(props: Partial<PContextProps>) {
   }); //列表字段不可查看和不可编辑权限
   const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<
     number | undefined
-  >(1);
+  >(undefined);
   let showWarnList = true;
 
   useEffect(() => {
@@ -582,8 +582,8 @@ export default function index(props: Partial<PContextProps>) {
       setProjectDetail({ ...res2.data, engineeringDescription: res.data.engineeringDescription })
       setSpinning.off()
       // 如果是审批，需要把字段回填
+      let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
       if (state?.processInstanceId && state.showType == 'approval') {
-        let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
         let referenceModelMaterialCode = deliveryReply?.referenceModelMaterialCode?.split('/')
         let referenceModel = {
           series: deliveryReply?.series,
@@ -664,20 +664,23 @@ export default function index(props: Partial<PContextProps>) {
         technologyForm?.current?.setValues({ ...technicalReply }); //技术信息
         procureForm?.current?.setValues({ ...procurementReply }); //采购信息
         productForm?.current?.setValues({ ...productionReply }); //生产信息
-        if (technicalReply) {
-          setSatisfyReceiveCondition(
-            technicalReply?.satisfyReceiveCondition === null
-              ? 1
-              : technicalReply?.satisfyReceiveCondition
-          ); //
-        }
+      }
+      if (technicalReply) {
+        setSatisfyReceiveCondition(
+          technicalReply?.satisfyReceiveCondition === null
+            ? 1
+            : technicalReply?.satisfyReceiveCondition
+        ); //
       }
     } catch (error) {
       console.log(error);
       setSpinning.off();
     }
-
   })
+  useEffect(() => {
+    console.log(satisfyReceiveCondition);
+
+  }, [satisfyReceiveCondition])
   const watch = {
     wholeMachineProductionCycle: (e: any) => {
       let { deliveryReply, procurementReply, productionReply, technicalReply } =
@@ -749,20 +752,19 @@ export default function index(props: Partial<PContextProps>) {
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
           columns={[
-            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition),
+            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType),
             ...replyColumns(
               checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
               setDeliveryCycleEdit,
               deliveryCycleEdit,
-              consultDetail?.consultType
+              showType
             ),
           ]}
           // labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
           labelStyle={{ width: "140px" }}
           datas={{
             ...consultDetail?.deliveryReply,
-            satisfyReceiveCondition:
-              consultDetail?.technicalReply?.satisfyReceiveCondition,
+            satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
             dissatisfyConditionDescription:
               consultDetail?.technicalReply?.dissatisfyConditionDescription,
           }}
@@ -773,7 +775,7 @@ export default function index(props: Partial<PContextProps>) {
       <>
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
-          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition)}
+          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType)}
           labelStyle={{ width: '140px' }}
           datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
@@ -784,7 +786,7 @@ export default function index(props: Partial<PContextProps>) {
             checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
             setDeliveryCycleEdit,
             deliveryCycleEdit,
-            consultDetail?.consultType
+            showType
           )}
           labelStyle={{ width: "140px" }}
           datas={consultDetail?.deliveryReply}
@@ -1016,8 +1018,7 @@ export default function index(props: Partial<PContextProps>) {
             {state?.showType == "approval" &&
               Object.values(checkEditPermission.technicalReply).findIndex(
                 (v) => v.edit
-              ) > -1 &&
-              satisfyReceiveCondition ? (
+              ) > -1 && satisfyReceiveCondition ? (
               <>
                 <TitleBar label="货期信息-技术信息"></TitleBar>
                 <FormRender
@@ -1038,13 +1039,15 @@ export default function index(props: Partial<PContextProps>) {
                 {consultDetail?.[REPLY_TYPE.TECHNICALREPLY] &&
                   Boolean(
                     consultDetail?.[REPLY_TYPE.TECHNICALREPLY]?.longTermDevCycle
-                  ) && (
+                  ) && Boolean(satisfyReceiveCondition) && (
                     <>
                       <TitleBar label="货期信息-技术信息"></TitleBar>
+                      {satisfyReceiveCondition}
                       <FormDetail
                         columns={technologylColumns(
                           checkEditPermission[REPLY_TYPE.TECHNICALREPLY],
-                          consultDetail
+                          consultDetail,
+                          showType
                         )}
                         labelStyle={{ width: "140px" }}
                         datas={consultDetail?.[REPLY_TYPE.TECHNICALREPLY]}
