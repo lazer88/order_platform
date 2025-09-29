@@ -1018,7 +1018,7 @@ export default function index(props: Partial<PContextProps>) {
             {state?.showType == "approval" &&
               Object.values(checkEditPermission.technicalReply).findIndex(
                 (v) => v.edit
-              ) > -1 && satisfyReceiveCondition ? (
+              ) > -1 && Boolean(satisfyReceiveCondition) ? (
               <>
                 <TitleBar label="货期信息-技术信息"></TitleBar>
                 <FormRender
@@ -1042,7 +1042,6 @@ export default function index(props: Partial<PContextProps>) {
                   ) && Boolean(satisfyReceiveCondition) && (
                     <>
                       <TitleBar label="货期信息-技术信息"></TitleBar>
-                      {satisfyReceiveCondition}
                       <FormDetail
                         columns={technologylColumns(
                           checkEditPermission[REPLY_TYPE.TECHNICALREPLY],
