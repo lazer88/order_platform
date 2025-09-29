@@ -334,6 +334,7 @@ export default function index(props: props) {
 										}
 									})
 								} catch (error) {
+									message.error(error?.response?.data?.msg)
 									console.error('获取 processInstanceId 失败:', error)
 								}
 							}}

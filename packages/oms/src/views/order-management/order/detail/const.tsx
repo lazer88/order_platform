@@ -237,6 +237,7 @@ export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig
 											footer: void 0
 										})
 									} catch (error) {
+										message.error(error?.response?.data?.msg)
 										console.error('获取 processInstanceId 失败:', error)
 									}
 								}}
