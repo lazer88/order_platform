@@ -264,7 +264,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
     }, [permissionKey, baseData?.technologyReply, showType])
 
     const handleSubmit = useMemoizedFn(async () => {
-        setSubmitLoading.on()
+        
         onParamsHandler?.().then(async params => {
             const { actionType } = params
             let replyRes: any = {}
@@ -379,19 +379,18 @@ export default function index(props: Partial<PContextProps> & IProps) {
             }
 
             onSetApprovalState?.({ submit: true })
+            setSubmitLoading.on()
             consultApprove(obj)
                 .then(() => {
                     message.success('审批成功')
                     setOtherDrawer && setOtherDrawer({ open: false })
                     getPageList && getPageList()
+                    setSubmitLoading.off()
                 })
                 .catch(() => {
                     onSetApprovalState?.({ submit: false })
                     setSubmitLoading.off()
-
                 })
-        }).finally(() => {
-            setSubmitLoading.off()
         })
     })
 
@@ -493,21 +492,24 @@ export default function index(props: Partial<PContextProps> & IProps) {
                                         isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
                                     ></ApplyDom>
                                 }
-                                <ApplyDom
-                                    isReplyForm={isReplyForm}
-                                    showType={showType}
-                                    replyForm={replyForm}
-                                    checkEditPermission={checkEditPermission}
-                                    permissionKey={permissionKey}
-                                    technologyReply={baseData?.technologyReply}
-                                    techReplyForm={techReplyForm}
-                                    setSJBOpen={setSJBOpen}
-                                    replyType={3}
-                                    // 商技部已录入答复内容, 不可以切换选项
-                                    needTechReplyCanChange={!baseData?.technologyReplySjbVO}
-                                    // 有商技部编辑权限，或者 有是否需要商技部编辑权限的时候不可编辑
-                                    isAllDisabled={checkEditPermission?.deliveryReply?.needTechReply?.edit || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
-                                ></ApplyDom>
+                                {
+                                    showType !== 'see' || (showType === 'see' && baseData?.technologyReply?.replyContent) ? <ApplyDom
+                                        isReplyForm={isReplyForm}
+                                        showType={showType}
+                                        replyForm={replyForm}
+                                        checkEditPermission={checkEditPermission}
+                                        permissionKey={permissionKey}
+                                        technologyReply={baseData?.technologyReply}
+                                        techReplyForm={techReplyForm}
+                                        setSJBOpen={setSJBOpen}
+                                        replyType={3}
+                                        // 商技部已录入答复内容, 不可以切换选项
+                                        needTechReplyCanChange={!baseData?.technologyReplySjbVO}
+                                        // 有商技部编辑权限，或者 有是否需要商技部编辑权限的时候不可编辑
+                                        isAllDisabled={(checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
+                                    ></ApplyDom> : <></>
+                                }
+                                
                                 {/* {showType == 'approve' &&
                             <>
                                 <TitleBar label={'答复内容'}></TitleBar>
