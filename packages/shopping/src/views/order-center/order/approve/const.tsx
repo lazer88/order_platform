@@ -674,7 +674,7 @@ const getApproveGoodsListColumns = (
 												processInstanceId
 											}
 										})
-									} catch (error) {
+									} catch (error: any) {
 										message.error(error?.response?.data?.msg)
 										console.error('获取 processInstanceId 失败:', error)
 									}
