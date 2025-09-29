@@ -81,7 +81,7 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 			return
 		}
 		// 没有值是在审批的时候货期咨询没办法知道是3还是4，所以默认给3
-		const consultType = data?.consultType ?? CREATE_CONSULT_STATUS.FOB
+		const consultType = templateData.consultType ?? CREATE_CONSULT_STATUS.FOB
 
 		const whiteListName =
 			templateData.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER
