@@ -32,6 +32,7 @@ export interface Item {
 	areaName?: string
 	consigneeName?: string //收货人
 	consigneePhoneNumber?: string //收货人电话
+	warehouseCode?: string //小库仓库编码
 }
 export interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	editing: boolean
@@ -69,6 +70,8 @@ const config = {
 }
 
 const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onChangeDefault, eyeShow }: TGetConfig) => {
+	console.log(type);
+
 	return [
 		{
 			title: '序号',
@@ -131,12 +134,21 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 		...(type == 1 ? [
 			{
 				title: '仓库编码',
-				dataIndex: 'warehouseCode',
+				dataIndex: 'companyWarehouseCode',
 				width: '160px',
 				render: (text: string) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
 			},
+			{
+				title: '详细地址',
+				dataIndex: 'detailAddress',
+				editable: true,
+				render: (text: string, record: Item, index: number) => (
+					<>{`${record.provinceName}${record.cityName}${record.downtownName || record?.areaName}${record?.townName
+						}${eyeShow ? '****' : record?.detailAddress || record?.detailedAddress}`}</>
+				)
+			}
 		] : []),
-		...(type != 3
+		...(type == 2
 			? [
 				{
 					title: '身份证号码',
@@ -156,29 +168,29 @@ const getColumns = ({ type, isEditing, editingKey, onSave, onCancel, onEdit, onC
 							}${eyeShow ? '****' : record?.detailAddress || record?.detailedAddress}`}</>
 					)
 				}
-			]
-			: [
-				{
-					title: '身份证号码',
-					dataIndex: 'idCardNumber',
-					editable: true,
-					width: '200px',
-					render: (text: string) => <span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
-				},
-				{
-					title: '车牌号',
-					dataIndex: 'licensePlateNumber',
-					editable: true,
-					width: '200px',
-					render: (text: string) => (
-						<span>
-							{text
-								? (eyeShow ? (text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))) : text)
-								: ''}
-						</span>
-					)
-				}
-			])
+			] : []),
+		...(type == 3 ? [
+			{
+				title: '身份证号码',
+				dataIndex: 'idCardNumber',
+				editable: true,
+				width: '200px',
+				render: (text: string) => <span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
+			},
+			{
+				title: '车牌号',
+				dataIndex: 'licensePlateNumber',
+				editable: true,
+				width: '200px',
+				render: (text: string) => (
+					<span>
+						{text
+							? (eyeShow ? (text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))) : text)
+							: ''}
+					</span>
+				)
+			}
+		] : [])
 	]
 }
 export { config, getColumns }
