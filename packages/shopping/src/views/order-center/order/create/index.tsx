@@ -391,7 +391,7 @@ export default function Index() {
 								consigneePhoneNumber: val?.delivery[0]?.mobilePhone,
 								deliveryMethod: val?.send_way,
 								deliveryType: val?.send_type,
-								companyWarehouseCode: val?.delivery[0]?.warehouseCode || val?.warehouseCode,
+								companyWarehouseCode: val?.delivery[0]?.companyWarehouseCode,
 								detailedAddress:
 									val?.delivery[0]?.detailAddress || val?.delivery[0]?.detailedAddress,
 								idCardNumber: val?.delivery[0]?.idCardNumber,
