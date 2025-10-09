@@ -1,7 +1,7 @@
 import TitleBar from "@/components/title-bar"
 import { ICommodityApi, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
 import { FormDetail } from "../form-detail"
-import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText } from "../../config"
+import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText, addConsultFormConfig, sjbApplyColumns } from "../../config"
 import { REPLY_TYPE } from "../../children"
 import FormRender, { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
@@ -12,7 +12,7 @@ import modules from '../../index.module.scss'
 import { useSetState } from "ahooks"
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 
-interface IProps extends ICommodityApi{
+interface IProps extends ICommodityApi {
     openType: "check" | "approve" | "receive"
     technologyReply?: ITechnologyReply
     checkEditPermission: Record<string, Record<string, {
@@ -29,8 +29,9 @@ interface IProps extends ICommodityApi{
     consultForm: React.RefObject<FormRenderInstance>
     isReplyForm: React.RefObject<FormRenderInstance>
     techReplyForm: React.RefObject<FormRenderInstance>
+    addConsultForm: React.RefObject<FormRenderInstance>
     // 答复类型 1是商经部 2是商技部 3是商经部最终答复销售公司
-    replyType: 1 | 2
+    replyType: 1 | 2 | 3
     isAllDisabled?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
     needTechReplyCanChange?: boolean
@@ -59,6 +60,7 @@ export default function Index(props: IProps) {
         pricingingform,
         consultForm,
         isReplyForm,
+        addConsultForm,
         replyType,
         techReplyForm,
         isAllDisabled,
@@ -67,13 +69,27 @@ export default function Index(props: IProps) {
         commodityPageForConsultOrderV2,
         commodityPageForConsultOrderV3,
     } = props
-    const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const titleNameList = {
+        1: '商经部处理',
+        2: '商技部答复',
+        3: '商经部最终答复销售公司'
+    }
+    // const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
+    const titleName = titleNameList[replyType]
     const [modalData, setModalData] = useSetState<{
         open: boolean
         oldProductType?: string
         newProductType?: string
     }>({
         open: false,
+    })
+    const [modalChangeReplyData, setModalChangeReplyData] = useSetState<{
+        open: boolean
+        newNeedTechReply?: number,
+        oldNeedTechReply?: number
+    }>({
+        open: false,
+        oldNeedTechReply: 1
     })
     const watch = {
         referenceModel: (e: {
@@ -101,7 +117,7 @@ export default function Index(props: IProps) {
         productType: (e: string) => {
             const applicationModel = consultForm?.current?.getValueByPath('applicationModel')
             if (e === '1') {
-                if (applicationModel?.value){
+                if (applicationModel?.value) {
                     setModalData({
                         open: true,
                         newProductType: e,
@@ -115,7 +131,7 @@ export default function Index(props: IProps) {
             }
             // 申请型号有值的时候，需要把型号塞进去，让申请型号的rules校验，应对标准机用了不可用的申请型号，然后修改为不是标准机后，校验成功
             if (applicationModel?.value) {
-                consultForm?.current?.setValueByPath('applicationModel', {...applicationModel, productType: e})
+                consultForm?.current?.setValueByPath('applicationModel', { ...applicationModel, productType: e })
             }
         }
     }
@@ -125,42 +141,21 @@ export default function Index(props: IProps) {
     useEffect(() => {
         // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
         if (technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check) {
+            technologyReply?.needTechReply === 0 && setModalChangeReplyData({
+                oldNeedTechReply: 0
+            })
             setIsShowReply(false)
         } else {
             setIsShowReply(true)
         }
     }, [technologyReply?.needTechReply, checkEditPermission])
-
+    
     const isReplywatch = {
         needTechReply: async (e: number) => {
-            consultForm?.current?.setErrorFields([
-                { name: 'productType', error: [] },
-                // { name: 'applicationModel', error: [] },
-                { name: 'referenceModel', error: [] },
-                { name: 'selectionReport', error: [] },
-            ])
-            if (e === 1) {
-                setIsShowReply(true)
-                setSJBOpen && setSJBOpen(true)
-            } else {
-
-                // let hasValue = false
-                // const value = await techReplyForm?.current?.getValues()
-                // for (let i in value) {
-                //     if (value?.[i]) {
-                //         hasValue = true
-                //     }
-                // }
-                // 有商技部数据不可切换
-                if (needTechReplyCanChange) {
-                    setIsShowReply(false)
-                    setSJBOpen && setSJBOpen(false)
-                } else {
-                    isReplyForm.current?.setValueByPath('needTechReply', 1)
-                    message.error('商技部已录入答复内容')
-                }
-
-            }
+            setModalChangeReplyData({
+                open: true,
+                newNeedTechReply: e
+            })
         }
     }
 
@@ -196,26 +191,31 @@ export default function Index(props: IProps) {
         )
     }, [technologyReplyPricingDTOS])
 
+    // 第三个节点且有最终答复 或 不是第三个节点
+    const isThird = (replyType === 3 && technologyReply?.replyContent) || (replyType !== 3)
 
     return <>
         {
             // 查看
             openType === 'check' ?
+                // 
                 technologyReply?.id &&
                 <>
-                    <TitleBar label={titleName} style={{ marginTop: '48px' }}></TitleBar>
-                    <FormDetail
-                        labelStyle={{
-                            fontWeight: 'bold'
-                        }}
-                        columns={productModelColumns(checkEditPermission.deliveryReply, replyType)}
-                        datas={technologyReply}></FormDetail>
-                    {
-                        // 是核价，可查看
-                        technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                            <>
-                                <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
-                                {/* <FormDetail
+                    <TitleBar label={titleName} ></TitleBar>
+                    <div className={modules.card}>
+                        {replyType !== 1 && <TitleBar label="产品选型信息"></TitleBar>}
+                        <FormDetail
+                            labelStyle={{
+                                fontWeight: 'bold'
+                            }}
+                            columns={productModelColumns(checkEditPermission.deliveryReply, replyType)}
+                            datas={technologyReply}></FormDetail>
+                        {
+                            // 是核价，可查看
+                            technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 && replyType !== 1 ?
+                                <div style={{ marginBottom: '20px'}}>
+                                    <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
+                                    {/* <FormDetail
                                     columns={pricingColumns(
                                         checkEditPermission[REPLY_TYPE.PRICINGREPLIES],
                                         // technologyReplyPricingDTOS
@@ -224,19 +224,31 @@ export default function Index(props: IProps) {
                                     valueStyle={{ width: '100%'}}
                                     datas={technologyReplyPricingDTOS}
                                 ></FormDetail> */}
-                                <Table
-                                    columns={pricingRepliesColumns}
-                                    rowKey={(record: any) => record.key}
-                                    dataSource={technologyReplyPricingDTOS?.pricingReplies}
-                                    pagination={false}
-                                ></Table>
-                                <div style={{ marginBottom: '45px' }}></div>
-                            </> : <></>
-                    }
+                                    <Table
+                                        columns={pricingRepliesColumns}
+                                        rowKey={(record: any) => record.key}
+                                        dataSource={technologyReplyPricingDTOS?.pricingReplies}
+                                        pagination={false}
+                                    ></Table>
+                                    {/* <div style={{ marginBottom: '45px' }}></div> */}
+                                </div> : <></>
+                        }
+                        {
+                            replyType === 3 && <>
+                            {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
+                            <FormDetail
+                                labelStyle={{
+                                    fontWeight: 'bold'
+                                }}
+                                columns={sjbApplyColumns(checkEditPermission.deliveryReply, replyType)}
+                                datas={technologyReply}></FormDetail>
+                            </>
+                        }
+                    </div>
                 </>
                 :
                 <>
-                    <TitleBar label={titleName} style={{ marginTop: '48px' }}></TitleBar>
+                    <TitleBar label={titleName}></TitleBar>
                     {
                         replyType === 1 && <div style={{ position: 'relative' }}>
                             <FormRender
@@ -244,58 +256,69 @@ export default function Index(props: IProps) {
                                 schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
                                 watch={isReplywatch}
                             ></FormRender>
-                            {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText}
+                            {/* {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText} */}
+                        </div>
+                    }
+                    {
+                        replyType === 1 && isShowReply && <>
+                            {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
+                            <FormRender
+                                widgets={{ remarkText }}
+                                style={{ marginTop: 20 }}
+                                ref={techReplyForm}
+                                schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
+                            ></FormRender>
+                        </>
+                    }
+                    {
+                        replyType !== 1 && <div className={modules.card} style={{ marginBottom: '44px' }}>
+                            <FormRender
+                                ref={consultForm}
+                                schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled)}
+                                widgets={{ TitleBar, ProductType }}
+                                watch={watch}
+                            ></FormRender>
+                            {/* {prictDommm} */}
+                            {
+                                // 是核价，可编辑
+                                technologyItem?.consultPricingInfo ? (
+                                    Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.edit) > -1 && !isAllDisabled ?
+                                        <div style={{ marginBottom: '20px'}}>
+                                            <TitleBar label={'核价物料信息'} style={{ marginTop: '48px' }}></TitleBar>
+                                            {prictDommm}
+                                        </div> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
+                                            <div style={{ marginBottom: '20px'}}>
+                                                <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
+                                                {/* <FormDetail
+                                                columns={pricingColumns(
+                                                    checkEditPermission[REPLY_TYPE.PRICINGREPLIES],
+                                                    // technologyReplyPricingDTOS
+                                                )}
+                                                labelStyle={{ width: '0px' }}
+                                                datas={technologyReplyPricingDTOS}
+                                            ></FormDetail> */}
+                                                <Table
+                                                    columns={pricingRepliesColumns}
+                                                    rowKey={(record: any) => record.key}
+                                                    dataSource={technologyReplyPricingDTOS?.pricingReplies}
+                                                    pagination={false}
+                                                ></Table>
+                                                {/* <div style={{ marginBottom: '45px' }}></div> */}
+                                            </div> : <></>
+                                ) : <></>
+                            }
+                            {
+                                replyType === 3 && <FormRender
+                                    ref={addConsultForm}
+                                    schema={addConsultFormConfig(checkEditPermission, 'deliveryReply', replyType, isAllDisabled)}
+                                    widgets={{ TitleBar, ProductType }}
+                                    watch={watch}
+                                ></FormRender>
+                            }
+
                         </div>
                     }
 
-                    <div className={modules.card} style={{ marginBottom: '44px' }}>
-                        <FormRender
-                            ref={consultForm}
-                            schema={consultFormConfig(checkEditPermission, 'deliveryReply', replyType, commodityPageForConsultOrderV2, commodityPageForConsultOrderV3, isAllDisabled)}
-                            widgets={{ TitleBar, ProductType }}
-                            watch={watch}
-                        ></FormRender>
-                        {/* {prictDommm} */}
-                        {
-                            // 是核价，可编辑
-                            technologyItem?.consultPricingInfo ? (
-                                Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.edit) > -1 && !isAllDisabled ?
-                                    <>
-                                        <TitleBar label={'核价物料信息'} style={{ marginTop: '48px' }}></TitleBar>
-                                        {prictDommm}
-                                    </> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                                        <>
-                                            <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
-                                            {/* <FormDetail
-                                            columns={pricingColumns(
-                                                checkEditPermission[REPLY_TYPE.PRICINGREPLIES],
-                                                // technologyReplyPricingDTOS
-                                            )}
-                                            labelStyle={{ width: '0px' }}
-                                            datas={technologyReplyPricingDTOS}
-                                        ></FormDetail> */}
-                                            <Table
-                                                columns={pricingRepliesColumns}
-                                                rowKey={(record: any) => record.key}
-                                                dataSource={technologyReplyPricingDTOS?.pricingReplies}
-                                                pagination={false}
-                                            ></Table>
-                                            <div style={{ marginBottom: '45px' }}></div>
-                                        </> : <></>
-                            ) : <></>
-                        }
-                        {
-                            replyType === 1 && isShowReply && <>
-                                <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar>
-                                <FormRender
-                                    widgets={{ remarkText }}
-                                    style={{ marginTop: 20 }}
-                                    ref={techReplyForm}
-                                    schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
-                                ></FormRender>
-                            </>
-                        }
-                    </div>
 
                 </>
         }
@@ -317,16 +340,67 @@ export default function Index(props: IProps) {
                     open: false
                 })
             }}>
-                <div style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '18px', fontWeight: 'bold'}}>标准机的申请型号必须是已上架的产品</div>
-                    <div style={{ margin: '8px 0' }}>
-                        <span style={{ color: '#666666' }}>更改产品类型后需要重新选择申请型号</span>
-                    </div>
-                    <div style={{ position: 'relative'}}>
-                        <ExclamationCircleTwoTone style={{ position: 'absolute', left: '-20px', top: '4px' }} twoToneColor="#FF5F67" />
-                        <span style={{ color: '#FF5F67' }}>你还要继续吗？</span>
-                    </div>
+            <div style={{ padding: '16px' }}>
+                <div style={{ fontSize: '18px', fontWeight: 'bold' }}>标准机的申请型号必须是已上架的产品</div>
+                <div style={{ margin: '8px 0' }}>
+                    <span style={{ color: '#666666' }}>更改产品类型后需要重新选择申请型号</span>
                 </div>
+                <div style={{ position: 'relative' }}>
+                    <ExclamationCircleTwoTone style={{ position: 'absolute', left: '-20px', top: '4px' }} twoToneColor="#FF5F67" />
+                    <span style={{ color: '#FF5F67' }}>你还要继续吗？</span>
+                </div>
+            </div>
+        </Modal>
+        <Modal
+            title='提示'
+            open={modalChangeReplyData?.open}
+            okText='继续'
+            onOk={() => {
+                // 设置值的方法，把设置完的值设为旧值，清空数据
+                const setValue = () => {
+                    isReplyForm.current?.setValueByPath('needTechReply', modalChangeReplyData?.newNeedTechReply)
+                    setModalChangeReplyData({
+                        open: false,
+                        oldNeedTechReply: modalChangeReplyData?.newNeedTechReply
+                    })
+                    consultForm?.current?.resetFields()
+                    addConsultForm?.current?.resetFields()
+                }
+                consultForm?.current?.setErrorFields([
+                    { name: 'productType', error: [] },
+                    // { name: 'applicationModel', error: [] },
+                    { name: 'referenceModel', error: [] },
+                    { name: 'selectionReport', error: [] },
+                ])
+                if (modalChangeReplyData?.newNeedTechReply === 1) {
+                    
+                    setIsShowReply(true)
+                    setSJBOpen && setSJBOpen(true)
+                    setValue()
+                } else {
+                    // 有商技部数据不可切换
+                    if (needTechReplyCanChange) {
+                        setIsShowReply(false)
+                        setSJBOpen && setSJBOpen(false)
+                        setValue()
+                    } else {
+                        isReplyForm.current?.setValueByPath('needTechReply', 1)
+                        setModalChangeReplyData({
+                            open: false,
+                        })
+                        message.error('商技部已录入答复内容')
+                    }
+                }
+            }}
+            onCancel={() => {
+                // 取消设置为旧值
+                setModalChangeReplyData({
+                    open: false,
+                })
+                isReplyForm.current?.setValueByPath('needTechReply', modalChangeReplyData?.oldNeedTechReply)
+            }}
+        >
+            <div>已填写答复信息会被清空，是否继续</div>
         </Modal>
     </>
 }

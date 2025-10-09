@@ -57,7 +57,7 @@ type TDeliveryReply = {
 	description?: string
 	financialQuotation?: number
 	id?: number
-	productType?: number
+	productType?: string
 	referenceModel?: string
 	referenceModelCommodityId?: number
 	referenceModelMaterialCode?: string
@@ -145,6 +145,6 @@ export interface IOpptyPermissionKeyRes {
 export type TModelOrlData = {
 	applicationModel: any
 	referenceModel: any
-	canSubmitApplicationModel: boolean
+	submitApplicationModelErr?: string
 	canSubmitReferenceModel: boolean
 }

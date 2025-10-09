@@ -35,6 +35,7 @@ import {
 	setDefaultDelivery,
 	setDefaultSelf
 } from '@/api/send-out-goods/send-order/add'
+import { useEye } from '../use-eye'
 
 interface Props {
 	deliveryType: TypeDeliveryType
@@ -57,6 +58,7 @@ const SelfReceiveModal = (props: Props) => {
 	const { administrativeCode } = useSelector((store: StoreState) => store.counter)
 	const [editAddress, setEditAddress] = useState<OptionType[] | undefined>([])
 	const isEditing = (record: ISelfReceiveTable) => record.id === editingKey
+    const [eyeOpen, EyeWrapper] = useEye()
 
 	const EditableCell: React.FC<EditableCellProps> = ({
 		editing,
@@ -464,7 +466,7 @@ const SelfReceiveModal = (props: Props) => {
 		// 				)
 		// 			}
 		// 	  ])
-		...columnsConfig[deliveryType]
+		...columnsConfig(deliveryType, eyeOpen),
 	]
 
 	const mergedColumns = columns.map((col: any) => {
@@ -605,6 +607,7 @@ const SelfReceiveModal = (props: Props) => {
 						+新增{['3', '6'].includes(deliveryType) ? '自提' : '收货'}人信息
 					</Button>
 				)}
+                {EyeWrapper}
 				<Form form={form}>
 					<Table
 						columns={mergedColumns}

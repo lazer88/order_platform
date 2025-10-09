@@ -1,4 +1,4 @@
-import { get, post, put, del, ADMIN_API, ORDER_CLIENT_API, CHANNEL_API, OPPTY_API, COMMODITY_API } from '@/api/request'
+import { get, post, put, del, ADMIN_API, ORDER_CLIENT_API, CHANNEL_API, OPPTY_API, COMMODITY_API, CONSULT_API } from '@/api/request'
 
 // 订单信息
 export const orderDetail = (id: number) => get(`${ORDER_CLIENT_API}/orderInfo/orderDetail/${id}`)
@@ -96,3 +96,7 @@ export const getOrderContractFileInfo = (orderId: number) => put(`${ORDER_CLIENT
 
 // 获取订单取消申请记录
 export const getOrderCancelRecord = (orderId: number) => get(`${ORDER_CLIENT_API}/orderInfoCancelApply/getOrderInfoCancelApplyRecord/${orderId}`)
+
+// 咨询单审批详情查询 订单展示咨询单弹窗 管理和客户通用
+export const listConsultApproval = (data: any) =>
+	post(`${CONSULT_API}/external/consultForOrder/listConsultApproval`, { data })

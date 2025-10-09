@@ -20,6 +20,7 @@ import OverLine from '@/components/overLine'
 import { OptionType } from '@/store/features/counter'
 import { getFourLevelAddress } from '@/api/request'
 import { EditableCellProps, Item, config, getColumns } from './config'
+import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 interface Props {
 	type: 1 | 2 | 3 // 配送类型 1：小库，2：工地，3：自提，4：外仓，5：基地，6：外仓提货
 	dict: Record<string, any>
@@ -29,12 +30,13 @@ interface Props {
 		dataPath: string
 	} & FormInstance
 	setIsTabEdit: any
+	eyeShow: boolean
 }
 const myWhole: Record<string, string> = {}
 
 const ManageReceive = (props: Props) => {
 
-	const { type, dict, defaultSelect, manageRef, addons } = props
+	const { type, dict, defaultSelect, manageRef, addons, eyeShow } = props
 
 	const { administrativeCode } = useSelector((store: StoreState) => store.counter)
 	const [tableData, setTableData] = useSetState<{ data: Item[]; loading: boolean }>({ data: [], loading: false })
@@ -229,7 +231,8 @@ const ManageReceive = (props: Props) => {
 						storeName: type == 1 ? val.name : '',
 						downtownName: type == 1 ? val?.areaName : val?.downtownName,
 						downtownCode: type == 1 ? val.areaCode : val?.downtownCode,
-						mobilePhone: type == 1 ? val.consigneePhoneNumber : val.mobilePhone
+						mobilePhone: type == 1 ? val.consigneePhoneNumber : val.mobilePhone,
+						companyWarehouseCode: val.warehouseCode
 					})),
 					loading: false
 				})
@@ -395,7 +398,7 @@ const ManageReceive = (props: Props) => {
 			})
 		}
 	}
-	const mergedColumns = getColumns({ type, isEditing, editingKey, onSave, onEdit, onChangeDefault, onCancel }).map(
+	const mergedColumns = getColumns({ type, isEditing, editingKey, onSave, onEdit, onChangeDefault, onCancel, eyeShow }).map(
 		(col: any) => {
 			col.align = 'center'
 			if (!col.editable) {
@@ -462,11 +465,14 @@ const ManageReceive = (props: Props) => {
 
 	return (
 		<div className={modules.manage}>
-			{type != 1 && (
-				<Button type="primary" style={{ marginBottom: '16px' }} onClick={addTable} disabled={editingKey > 0}>
-					+新增{type != 3 ? '收货' : '自提'}人信息
-				</Button>
-			)}
+			<Space>
+				{type != 1 && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={addTable} disabled={editingKey > 0}>
+						+新增{type != 3 ? '收货' : '自提'}人信息
+					</Button>
+				)}
+
+			</Space>
 			<Form form={form}>
 				<Table
 					columns={mergedColumns}

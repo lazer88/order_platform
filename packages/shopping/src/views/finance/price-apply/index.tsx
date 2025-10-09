@@ -127,6 +127,8 @@ export default () => {
 							warningMsg: code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
 						}
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -145,6 +147,8 @@ export default () => {
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: { title: '禁用失败', msg: msg, warningMsg: '禁用失败，请检查!' }
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -163,6 +167,8 @@ export default () => {
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: { title: '启用失败', msg: msg, warningMsg: '启用失败，请检查!' }
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -181,6 +187,8 @@ export default () => {
 						operateType: ModalTypeEnum.OPERATE_FAIL,
 						failData: { title: '作废失败', msg: msg, warningMsg: '作废失败，请检查!' }
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -213,6 +221,8 @@ export default () => {
 									: ''
 						}
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -237,6 +247,8 @@ export default () => {
 							msg: err?.msg || err.response?.data?.msg
 						}
 					})
+				} else {
+					setModalData({ loading: false })
 				}
 			})
 	})
@@ -425,7 +437,7 @@ export default () => {
 
 	const onRequest = useMemoizedFn(values => {
 		const newParams: any = values;
-		['startTime', 'endTime'].map(i => {
+		['startTime', 'endTime', 'applicationTime'].map(i => {
 			if (newParams[i]) {
 				newParams[`${i}From`] = dayjs(newParams[i][0]).format('YYYY-MM-DD') + ' 00:00:00'
 				newParams[`${i}To`] = dayjs(newParams[i][1]).format('YYYY-MM-DD') + ' 23:59:59'

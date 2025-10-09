@@ -22,6 +22,15 @@ const CommodityFailModal = (props: Props) => {
 			dataIndex: 'index',
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
+		...(failList.some((i: { adjustType: string }) => i.adjustType)
+			? [
+				{
+					title: '调整类型',
+					dataIndex: 'adjustType',
+					render: (text: string) => <>{showStringByLength(text, 12)}</>
+				}
+			]
+			: []),
 		{
 			title: '商品类目',
 			dataIndex: 'categoryPathName',
@@ -68,6 +77,15 @@ const CommodityFailModal = (props: Props) => {
 			dataIndex: 'index',
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
+		...(failList.some((i: { adjustType: string }) => i.adjustType)
+			? [
+				{
+					title: '调整类型',
+					dataIndex: 'adjustType',
+					render: (text: string) => <>{showStringByLength(text, 12)}</>
+				}
+			]
+			: []),
 		{
 			title: '客户名称',
 			dataIndex: 'channelOutletsName',

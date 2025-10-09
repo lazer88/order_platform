@@ -9,8 +9,6 @@ import {
 	Descriptions,
 	Form,
 	Modal,
-	Popconfirm,
-	Popover,
 	RadioChangeEvent,
 	Spin,
 	message
@@ -183,14 +181,14 @@ const Index = () => {
 				//  价格类型回显数据处理
 				editCommodityData = editCommodityData.map(i => {
 					let val = ''
-                    let priceRebateId = undefined
+					let priceRebateId = undefined
 					if (i?.priceApplicationPriceListId) {
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
 						if (Number(i.commodityPriceType) === 4) {
 							// 返利价
 							val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
-                            priceRebateId = i?.specifiedPriceId
+							priceRebateId = i?.specifiedPriceId
 						} else {
 							val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
 						}
@@ -341,6 +339,7 @@ const Index = () => {
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
 					commodityPriceType: i.commodityPriceType, //  价格类型
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
+					sceneType: i?.sceneType,
 					...(state?.deliveryId
 						? {
 								...(i.externalWarehouseDeliveryDetailCode
@@ -382,6 +381,7 @@ const Index = () => {
 					commodityPriceType: i.commodityPriceType,
 					purchasePrice: i.purchasePrice,
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
+					sceneType: i?.sceneType,
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -443,7 +443,10 @@ const Index = () => {
 			}
 		} else {
 			deliveryDetails = {
-				...commonObj
+				...commonObj,
+				// 小库需要增加仓库编码
+				companyWarehouseCode:
+					baseForm.deliveryType === '1' ? baseForm.deliveryDetails[0].companyWarehouseCode : undefined
 			}
 		}
 		const params: Object = {
@@ -538,7 +541,7 @@ const Index = () => {
 			}
 		}
 		const verifyCommodityRebateRes = verifyCommodityRebateType(commodityDetails)
-		if (verifyCommodityRebateRes.isRebateType) {
+		if (verifyCommodityRebateRes.isRebateType || verifyCommodityRebateRes.isMotivateType) {
 			if (verifyCommodityRebateRes.success) {
 				return setModalData({
 					title: '提交确认',

@@ -6,7 +6,7 @@ import modules from './index.module.scss'
 import useCategoryOptions, { answerColumns, consultColumns, findLastLevel, opptyColumns, productColumns, replySchema } from './config'
 import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
 // import { FormDetail } from "@/views/order-management/order/approve/const"
-import  {useSetState, SetState, useMemoizedFn } from '@shared/deps/ahooks'
+import { useSetState, SetState, useMemoizedFn } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
 import { useBoolean } from '@/hooks'
 import type { FCP as AFCP } from '@/components/approval'
@@ -27,24 +27,24 @@ import { FormDetail } from '../../product-selection/components/form-detail'
 const dict = await DictHandler(
     'oppty_project_type,oppty_project_status,oppty_participation_mode',
     {
-		structure: ObjectMapStructure
-	}
+        structure: ObjectMapStructure
+    }
 )
 
 export type TShowType = {
-	id: number
-	processInstanceId?: string
-	showType: string
-	consultType?: number
-	status?: number
-	showApproveRecord?: boolean
+    id: number
+    processInstanceId?: string
+    showType: string
+    consultType?: number
+    status?: number
+    showApproveRecord?: boolean
 }
 
 export interface MyDrawerProps extends DrawerProps {
-	type: number
-	state: TShowType //see 是查看，receive 是接单， approve 是审批
-	loading?: boolean
-	statusActionList?: string[]
+    type: number
+    state: TShowType //see 是查看，receive 是接单， approve 是审批
+    loading?: boolean
+    statusActionList?: string[]
 }
 
 interface PContextProps extends AFCP {
@@ -69,7 +69,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
     }
     const { isReplyForm, replyForm, techReplyForm } = commerceEconomics
     // 商技部
-    const commerceTechnical= {
+    const commerceTechnical = {
         commerceIsReplyForm: useRef<FormInstance>(null),
         commerceReplyForm: useRef<FormInstance>(null),
         commerceTechReplyForm: useRef<FormInstance>(null),
@@ -104,9 +104,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
                             // 新加字段
                             const newWord = ['businessInstruction', 'needTechReply', 'businessFile', 'technologyReplySjbVO']
                             let endData = data
-                            for(let i of newWord){
+                            for (let i of newWord) {
                                 // 可视里面没有，则塞进不可编辑和不可视里
-                                if(!endData?.visibleFieldTags?.includes(i)){
+                                if (!endData?.visibleFieldTags?.includes(i)) {
                                     endData?.uneditableFieldTags?.push(i)
                                     endData?.invisibleFieldTags?.push(i)
                                 }
@@ -120,12 +120,12 @@ export default function index(props: Partial<PContextProps> & IProps) {
         }
     }, [state?.processInstanceId])
 
-    
+
 
     const onGetDetail = async (id: number) => {
         try {
             let res: any = showType === 'approve' ? await viewTechnologicalConsult(id) : await checkTechnologicalConsult(id)
-            
+
             setBaseData({
                 ...res.data,
                 ...res.data.consultTechnology,
@@ -139,7 +139,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
                     uneditableFieldTags: []
                 }
                 res?.data?.technologyReply && Object.entries(res?.data?.technologyReply).forEach(item => {
-                    if(item[1] === void 0 || item[1] === null){
+                    if (item[1] === void 0 || item[1] === null) {
                         checkPermissionKey.invisibleFieldTags.push(item[0])
                     }
                 })
@@ -163,15 +163,15 @@ export default function index(props: Partial<PContextProps> & IProps) {
                 })),
             })
             // 商经部说明
-            if(res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1){
+            if (res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1) {
                 isReplyForm?.current?.setValueByPath('needTechReply', res?.data?.technologyReply?.needTechReply)
                 // 设置商技部信息模块是否显示
                 setSJBOpen(res?.data?.technologyReply?.needTechReply === 1 ? true : false)
             }
-            if(res?.data?.technologyReply?.needTechReply === 1){
+            if (res?.data?.technologyReply?.needTechReply === 1) {
                 techReplyForm.current?.setValues({
                     businessInstruction: res?.data?.technologyReply?.businessInstruction,
-                    businessFile:  res?.data?.technologyReply?.businessFile && JSON.parse(res?.data?.technologyReply?.businessFile).map((u: any) => ({
+                    businessFile: res?.data?.technologyReply?.businessFile && JSON.parse(res?.data?.technologyReply?.businessFile).map((u: any) => ({
                         name: u.fileName,
                         src: u.fileUrl
                     }))
@@ -242,7 +242,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
                     }
                 })
             })
-            
+
             // permissionKey?.invisibleFieldTags?.forEach((i: string) => {
             //     Object.values(data).map(v => {
             //         if (v[i]) {
@@ -264,7 +264,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
     }, [permissionKey, baseData?.technologyReply, showType])
 
     const handleSubmit = useMemoizedFn(async () => {
-        setSubmitLoading.on()
+        
         onParamsHandler?.().then(async params => {
             const { actionType } = params
             let replyRes: any = {}
@@ -276,28 +276,28 @@ export default function index(props: Partial<PContextProps> & IProps) {
              */
             const actionNameIsSave = (isReply: number) => {
                 const actionName = params?.actionName; // 提取重复使用的变量
-                
+
                 // 需要技术部答复但未选择正确动作
                 if (isReply === 1 && actionName !== "转给技术部答复") {
                     message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复');
                     return false;
                 }
-                
+
                 // 无需技术部答复但选择了技术部动作
                 if (isReply === 0 && actionName === "转给技术部答复") {
                     message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
                     return false;
                 }
-                
+
                 return true;
             }
             const isReply = await isReplyForm?.current?.validateFields()
             // 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
             isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit ? true : actionNameIsSave(isReply?.needTechReply)
-            if(!isSave){
+            if (!isSave) {
                 return false
             }
-            
+
             // 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
             const needTechReply = (isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
@@ -310,9 +310,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
                 // technologyReplyDTO,
                 // technologyReplySjbDTO
             }
-            
+
             // 1 通过 2驳回 不传回复内容 转给技术部答复要传
-            if (actionType == 1 || params?.actionName === "转给技术部答复") { 
+            if (actionType == 1 || params?.actionName === "转给技术部答复") {
                 replyRes = needTechReply ? await replyForm?.current?.getValues() : await replyForm?.current?.validateFields() // 回复内容
                 // 商技部数据
                 // 有编辑权限才直接校验
@@ -320,8 +320,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
                 const SJBConsultRes = !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check ? await commerceReplyForm?.current?.getValues() : await commerceReplyForm?.current?.validateFields()
 
                 // 商经部添加字段数据
-                const businessValue = needTechReply 
-                    ? await techReplyForm?.current?.validateFields() 
+                const businessValue = needTechReply
+                    ? await techReplyForm?.current?.validateFields()
                     : undefined;
 
                 const technologyReplyDTO = {
@@ -331,7 +331,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
                             fileUrl: v.src
                         }))
                     ) : undefined,
-                    replyContent: replyRes?.replyContent, 
+                    replyContent: replyRes?.replyContent,
                     // 商经部内容
                     needTechReply: isReply?.needTechReply,
                     businessInstruction: businessValue?.businessInstruction,
@@ -349,49 +349,48 @@ export default function index(props: Partial<PContextProps> & IProps) {
                             fileUrl: v.src
                         }))
                     ) : undefined,
-                    replyContent: SJBConsultRes?.replyContent, 
+                    replyContent: SJBConsultRes?.replyContent,
                 }
                 // 商技部有编辑权限的时候，商经部数据不传
                 obj.technologyReplyDTO = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : technologyReplyDTO
                 obj.technologyReplySjbDTO = technologyReplySjbDTO
             }
 
-            
-            
+
+
 
             // 没有编辑权限不传参
-            for(let i in checkEditPermission.deliveryReply){
-                if(checkEditPermission.deliveryReply[i].edit === false){
-                    if(obj.technologyReplyDTO){
+            for (let i in checkEditPermission.deliveryReply) {
+                if (checkEditPermission.deliveryReply[i].edit === false) {
+                    if (obj.technologyReplyDTO) {
                         obj.technologyReplyDTO[i] = undefined
                     }
                 }
             }
 
             // 商技部没有编辑权限，商技部数据不传
-            for(let i in checkEditPermission.technologyReplySjbVO){
-                if(checkEditPermission.technologyReplySjbVO[i].edit === false){
+            for (let i in checkEditPermission.technologyReplySjbVO) {
+                if (checkEditPermission.technologyReplySjbVO[i].edit === false) {
                     // if(obj.technologyReplySjbDTO){
-                        obj.technologyReplySjbDTO = undefined
+                    obj.technologyReplySjbDTO = undefined
                     // }
                 }
-                
+
             }
 
             onSetApprovalState?.({ submit: true })
+            setSubmitLoading.on()
             consultApprove(obj)
                 .then(() => {
                     message.success('审批成功')
                     setOtherDrawer && setOtherDrawer({ open: false })
                     getPageList && getPageList()
+                    setSubmitLoading.off()
                 })
                 .catch(() => {
                     onSetApprovalState?.({ submit: false })
                     setSubmitLoading.off()
-
                 })
-        }).finally(() => {
-            setSubmitLoading.off()
         })
     })
 
@@ -420,7 +419,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
                 })
             }
         }
-    }, [onUpdateConfig, setOtherDrawer])
+    }, [onUpdateConfig, setOtherDrawer, submitLoading])
 
     return (
         <>
@@ -457,37 +456,61 @@ export default function index(props: Partial<PContextProps> & IProps) {
                                 <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={consultColumns()} datas={baseData?.technologyItem} />
                             </>
                         }
-                        {/* 商经部答复内容 */}
-                        <ApplyDom
-                            isReplyForm={isReplyForm}
-                            showType={showType}
-                            replyForm={replyForm}
-                            checkEditPermission={checkEditPermission}
-                            permissionKey={permissionKey}
-                            technologyReply={baseData?.technologyReply}
-                            techReplyForm={techReplyForm}
-                            setSJBOpen={setSJBOpen}
-                            replyType={1}
-                            // 商技部已录入答复内容, 不可以切换选项
-                            needTechReplyCanChange={!baseData?.technologyReplySjbVO}
-                            // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
-                            isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}  
-                        ></ApplyDom>
-                        {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
-                        {
-                            SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
-                                isReplyForm={commerceIsReplyForm}
-                                showType={showType}
-                                replyForm={commerceReplyForm}
-                                permissionKey={permissionKey}
-                                checkEditPermission={checkEditPermission}
-                                technologyReply={baseData?.technologyReplySjbVO}
-                                techReplyForm={commerceTechReplyForm}
-                                replyType={2}
-                                isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}    
-                            ></ApplyDom>
-                        }
-                        {/* {showType == 'approve' &&
+                    </div>
+                    {/* 有答复信息的时候可以显示，审批的时候要显示 */}
+                    {
+                        (baseData?.technologyReply || showType === 'approve') && <>
+                            <TitleBar label={'答复信息'}></TitleBar>
+                            <div className={modules['card']}>
+                                {/* 商经部答复内容 */}
+                                <ApplyDom
+                                    isReplyForm={isReplyForm}
+                                    showType={showType}
+                                    replyForm={replyForm}
+                                    checkEditPermission={checkEditPermission}
+                                    permissionKey={permissionKey}
+                                    technologyReply={baseData?.technologyReply}
+                                    techReplyForm={techReplyForm}
+                                    setSJBOpen={setSJBOpen}
+                                    replyType={1}
+                                    // 商技部已录入答复内容, 不可以切换选项
+                                    needTechReplyCanChange={!baseData?.technologyReplySjbVO}
+                                    // 需要商技部答复，且有商技部编辑权限的时候不能编辑（）
+                                    isAllDisabled={baseData?.technologyReply?.needTechReply === 1 && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
+                                ></ApplyDom>
+                                {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
+                                {
+                                    SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
+                                        isReplyForm={commerceIsReplyForm}
+                                        showType={showType}
+                                        replyForm={commerceReplyForm}
+                                        permissionKey={permissionKey}
+                                        checkEditPermission={checkEditPermission}
+                                        technologyReply={baseData?.technologyReplySjbVO}
+                                        techReplyForm={commerceTechReplyForm}
+                                        replyType={2}
+                                        isAllDisabled={!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
+                                    ></ApplyDom>
+                                }
+                                {
+                                    showType !== 'see' || (showType === 'see' && baseData?.technologyReply?.replyContent) ? <ApplyDom
+                                        isReplyForm={isReplyForm}
+                                        showType={showType}
+                                        replyForm={replyForm}
+                                        checkEditPermission={checkEditPermission}
+                                        permissionKey={permissionKey}
+                                        technologyReply={baseData?.technologyReply}
+                                        techReplyForm={techReplyForm}
+                                        setSJBOpen={setSJBOpen}
+                                        replyType={3}
+                                        // 商技部已录入答复内容, 不可以切换选项
+                                        needTechReplyCanChange={!baseData?.technologyReplySjbVO}
+                                        // 有商技部编辑权限，或者 有是否需要商技部编辑权限的时候不可编辑
+                                        isAllDisabled={(checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
+                                    ></ApplyDom> : <></>
+                                }
+                                
+                                {/* {showType == 'approve' &&
                             <>
                                 <TitleBar label={'答复内容'}></TitleBar>
                                 <FormRender
@@ -502,9 +525,11 @@ export default function index(props: Partial<PContextProps> & IProps) {
                                 <FormDetail columns={answerColumns(permissionKey)} datas={baseData.technologyReply} />
                             </>
                         } */}
-                        {/* <TitleBar label={'答复进度'}></TitleBar>
+                                {/* <TitleBar label={'答复进度'}></TitleBar>
 							<AnswerTable processKey={consultData?.processKey} businessId={consultData?.id}></AnswerTable> */}
-                    </div>
+                            </div>
+                        </>
+                    }
                 </div>
             </div>
         </>

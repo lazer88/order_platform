@@ -2,7 +2,7 @@ import { WidgetProps } from '@/components/form-render'
 import { Button, ConfigProvider, Table, Typography } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { ISelfReceiveTable, TypeDeliveryType } from './interface'
-import { columns, BthName, columnsConfig } from './config'
+import { BthName, columnsConfig } from './config'
 import SelfReceiveModal from './modal/self-receive-modal'
 import WareHouseModal from './modal/warehouse-modal'
 import {
@@ -12,6 +12,7 @@ import {
 	getSelfList
 } from '@/api/send-out-goods/send-order/add'
 import { useLocation } from 'react-router-dom'
+import { useEye } from './use-eye'
 
 interface Props extends Omit<WidgetProps, 'value'> {
 	deliveryType: TypeDeliveryType
@@ -26,7 +27,7 @@ const Index = (props: Props) => {
 	const [loading, setLoading] = useState(false)
 	const { state } = useLocation()
 	const isInitialized = useRef(state?.deliveryId ? false : true)
-
+    const [eyeOpen, EyeWrapper] = useEye()
 	const emptyButton = () => {
 		return <Typography.Link onClick={() => openModal(deliveryType)}>+ {BthName[deliveryType]}</Typography.Link>
 	}
@@ -108,7 +109,7 @@ const Index = (props: Props) => {
 		setLoading(true)
 		getSalesCompanyWarehouseRecentConfig()
 			.then(({ data }) => {
-				props.onChange([data])
+				props.onChange([{ ...data, companyWarehouseCode: data?.warehouseCode }]) //  列表返回字段和修改回填返回名称不同，需要转换
 			})
 			.catch(() => {
 				props.onChange([])
@@ -160,7 +161,11 @@ const Index = (props: Props) => {
 	}
 
 	const onConfirm = (data: ISelfReceiveTable[]) => {
-		props.onChange(data)
+		props.onChange(
+			data?.map(i => {
+				return { ...i, companyWarehouseCode: i?.warehouseCode } //  列表返回字段和修改回填返回名称不同，需要转换
+			})
+		)
 	}
 
 	return (
@@ -168,9 +173,10 @@ const Index = (props: Props) => {
 			<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => openModal(deliveryType)}>
 				{BthName[deliveryType]}
 			</Button>
+			{EyeWrapper}
 			<ConfigProvider renderEmpty={emptyButton}>
 				<Table
-					columns={columnsConfig[deliveryType]}
+					columns={columnsConfig(deliveryType, eyeOpen)}
 					dataSource={props.value}
 					rowKey="id"
 					pagination={false}

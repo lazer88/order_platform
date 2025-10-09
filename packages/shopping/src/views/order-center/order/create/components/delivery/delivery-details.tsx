@@ -25,6 +25,8 @@ import {
 } from '@/api/send-out-goods/send-order/add'
 import modules from './manage-receive.module.scss'
 import { useLocation } from 'react-router-dom'
+import { useBoolean } from '@/hooks'
+import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 
 type Props = {
 	title?: string
@@ -36,6 +38,7 @@ type Props = {
 }
 
 interface Item {
+	detailedAddress: string | undefined
 	areaName: any
 	id: number
 	key: string
@@ -57,8 +60,9 @@ interface Item {
 // deliveryInfo 配送类型 1小库 2工地 3自提 4外仓 5基地 6外仓提货
 const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 
-	const { dict, dependValues, addons, value } = props??{}
-	const { setValueByPath, dataPath } = addons??{}
+	const { dict, dependValues, addons, value } = props ?? {}
+	const { setValueByPath, dataPath } = addons ?? {}
+	const [eyeShow, setEyeShow] = useState(false)
 	const { state }: any = useLocation()
 	const deliveryInfo: 1 | 2 | 3 = dependValues?.[0]
 
@@ -144,6 +148,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 	})
 	//  获取默认小库收件人
 	const getSales = useMemoizedFn((info?: any) => {
+		console.log(info);
+
 		setTableData({ loading: true })
 		getSalesCompanyWarehouseRecentConfig()
 			.then(({ code, data }: any) => {
@@ -154,7 +160,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 						downtownCode: data.areaCode,
 						storeName: data.name,
 						name: data.consigneeName,
-						mobilePhone: data?.consigneePhoneNumber
+						mobilePhone: data?.consigneePhoneNumber,
+						companyWarehouseCode: data?.warehouseCode
 					}
 				]
 				setTableData({ 1: { deliveryData: info || defaultData }, loading: false })
@@ -175,14 +182,19 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 				title: '收货人电话',
 				dataIndex: 'consigneePhoneNumber',
 				editable: true,
-				render: (text: string) => <span>{text?.slice(0, 3) + '****' + text?.slice(7)}</span>
+				render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
+			},
+			{
+				title: '仓库编码',
+				dataIndex: 'companyWarehouseCode',
+				render: (text: string) => text ? text : '--'
 			},
 			{
 				title: '详细地址',
 				dataIndex: 'detailAddress',
 				editable: true,
 				render: (text: string, record: Item, index: number) => (
-					<>{`${record.provinceName}${record.cityName}${record.areaName}${record?.townName}****`}</>
+					<>{`${record.provinceName}${record.cityName}${record.areaName}${record?.townName}${eyeShow ? '****' : record?.detailAddress || record?.detailedAddress}`}</>
 				)
 			}
 		],
@@ -196,21 +208,21 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 				title: '手机号码',
 				dataIndex: 'mobilePhone',
 				editable: true,
-				render: (text: string) => <span>{text?.slice(0, 3) + '****' + text?.slice(7)}</span>
+				render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
 			},
 			{
 				title: '身份证号码',
 				dataIndex: 'idCardNumber',
 				editable: true,
 				width: '200px',
-				render: (text: string) => <span>{text ? text?.slice(0, 6) + '****' + text?.slice(15) : '--'}</span>
+				render: (text: string) => <span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
 			},
 			{
 				title: '详细地址',
 				dataIndex: 'detailAddress',
 				editable: true,
 				render: (text: string, record: Item, index: number) => (
-					<>{`${record?.provinceName}${record?.cityName}${record?.downtownName}${record?.townName}****`}</>
+					<>{`${record?.provinceName}${record?.cityName}${record?.downtownName}${record?.townName}${eyeShow ? '****' : record?.detailAddress}`}</>
 				)
 			}
 		],
@@ -224,13 +236,13 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 				title: '手机号码',
 				dataIndex: 'mobilePhone',
 				editable: true,
-				render: (text: string) => <span>{text?.slice(0, 3) + '****' + text?.slice(7)}</span>
+				render: (text: string) => <span>{eyeShow ? (text?.slice(0, 3) + '****' + text?.slice(7)) : text}</span>
 			},
 			{
 				title: '身份证号码',
 				dataIndex: 'idCardNumber',
 				editable: true,
-				render: (text: string) => <span>{text ? text?.slice(0, 6) + '****' + text?.slice(15) : ''}</span>
+				render: (text: string) => <span>{text ? (eyeShow ? (text?.slice(0, 6) + '****' + text?.slice(15)) : text) : '--'}</span>
 			},
 			{
 				title: '车牌号',
@@ -242,7 +254,7 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 						style={{ background: '#edecf6', padding: '3px', color: '#503FA6', border: '1px solid #503FA6' }}
 					>
 						{text
-							? text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))
+							? (eyeShow ? (text?.slice(0, 2) + '****' + (text?.length === 8 ? text?.slice(6) : text?.slice(5))) : text)
 							: ''}
 					</span>
 				)
@@ -285,6 +297,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 		// } else {
 		// 	setTableData({ receiveData: data })
 		// }
+		console.log(data);
+
 		setValueByPath(dataPath, data)
 
 		// props.addons.setValues({ deliveryDetails: data })
@@ -293,9 +307,12 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 	return (
 		<>
 			<div style={{ width: '100%' }}>
-				<Button type="primary" style={{ margin: '16px 0' }} onClick={() => setOpenModal(true)}>
-					{BthName[deliveryInfo!]}
-				</Button>
+				<Space>
+					<Button type="primary" style={{ margin: '16px 0' }} onClick={() => setOpenModal(true)}>
+						{BthName[deliveryInfo!]}
+					</Button>
+					<div onClick={() => setEyeShow(!eyeShow)}>{eyeShow ? <EyeOutlined style={{ fontSize: '20px' }} /> : <EyeInvisibleOutlined style={{ fontSize: '20px' }} />}</div>
+				</Space>
 				<ConfigProvider renderEmpty={emptyButton}>
 					<Table
 						columns={columns[deliveryInfo!]}
@@ -309,7 +326,10 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 			<Modal
 				open={openModal}
 				width={1200}
-				title={BthName[deliveryInfo!]}
+				title={<Space>
+					<div>{BthName[deliveryInfo!]}</div>
+					<div onClick={() => setEyeShow(!eyeShow)}>{eyeShow ? <EyeOutlined style={{ fontSize: '20px' }} /> : <EyeInvisibleOutlined style={{ fontSize: '20px' }} />}</div>
+				</Space>}
 				okButtonProps={{ disabled: isTabEdit }}
 				onCancel={() => setOpenModal(false)}
 				onOk={() => confirmModal()}
@@ -318,6 +338,7 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 				<ManageReceive
 					type={deliveryInfo!}
 					dict={dict}
+					eyeShow={eyeShow}
 					defaultSelect={tableData?.[deliveryInfo!]?.deliveryData[0]?.id || 0}
 					manageRef={manageRef}
 					setIsTabEdit={setIsTabEdit}

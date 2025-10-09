@@ -367,9 +367,9 @@ export default function index({ addons, value }: WidgetProps) {
 						console.log(rule, value, form?.getFieldValue('type'))
 						let type = form?.getFieldValue('type')
 						if (
-							(['1', '2'].includes(type) && /^\d/.test(value)) ||
-							(['4', '5'].includes(type) && /^[A-Za-z]/.test(value)) ||
-							(type == '3' && value)
+							((['1', '2'].includes(type) && /^\d/.test(value)) ||
+								(['4', '5'].includes(type) && /^[A-Za-z]/.test(value)) ||
+								(type == '3' && value)) && /^[a-zA-Z0-9]+$/.test(value)
 						) {
 							return true
 						} else {

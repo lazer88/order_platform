@@ -726,6 +726,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					commodityInfo={commodityInfo}
 					getGoods={getGoods}
 					dataSource={value}
+					warehouseCode={baseForm.current?.getValueByPath('warehouseCode')}
 				></WareHouseGoods>
 			)}
 			<ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />

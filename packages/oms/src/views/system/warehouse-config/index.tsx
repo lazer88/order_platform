@@ -15,7 +15,13 @@ import { warehouseConfigPage, warehouseConfigUpdate } from "@/api/system/warehou
 import modules from './index.module.scss'
 import DetailStore from "./detail-store"
 import ConfirmModal, { ConfirmProps } from "@/components/confirm-modal"
-
+import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
+const dict = await DictHandler(
+    `order_company_warehouse_info,`,
+    {
+        structure: ObjectMapStructure
+    }
+)
 interface Params {
     nameAllLike?: string
     page: number,
@@ -44,7 +50,7 @@ export type TDrawer = {
 }
 export default function Index() {
     const { Text, Link } = Typography
-	const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
+    const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
 
     const [state, setState, resetState] = useResetState<Params>({
         nameAllLike: '',
@@ -75,22 +81,22 @@ export default function Index() {
         })
     }
     const getCatchModal = (err: { response: { data: { popupType: number, msg: string } } }) => {
-		if (err?.response?.data?.popupType === 2) {
-			setModalData({
-				title: '操作失败',
-				visible: true,
-				description: '配置操作失败',
-				width: 360,
-				content: <div style={{ marginBottom: '8px' }}>{err?.response?.data?.msg}</div>,
-				warningMsg: '不能操作配置，请检查！',
-				footer: [
-					<Button type="primary" onClick={() => setModalData({ visible: false })}>
-						确定
-					</Button>
-				]
-			})
-		}
-	}
+        if (err?.response?.data?.popupType === 2) {
+            setModalData({
+                title: '操作失败',
+                visible: true,
+                description: '配置操作失败',
+                width: 360,
+                content: <div style={{ marginBottom: '8px' }}>{err?.response?.data?.msg}</div>,
+                warningMsg: '不能操作配置，请检查！',
+                footer: [
+                    <Button type="primary" onClick={() => setModalData({ visible: false })}>
+                        确定
+                    </Button>
+                ]
+            })
+        }
+    }
     const columns: ColumnsType<Items> = [
         {
             title: '序号',
@@ -138,6 +144,12 @@ export default function Index() {
             dataIndex: 'name',
             width: 150,
             render: (text: string, record: Items) => <OverLine overLine={1}>{text}</OverLine>
+        },
+        {
+            title: '仓库编码',
+            dataIndex: 'warehouseCode',
+            width: 150,
+            render: (text: string, record: Items) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
         },
         {
             title: '省',
@@ -267,7 +279,7 @@ export default function Index() {
             />
             <DetailStore detailOpen={detailOpen} setDetailOpen={setDetailOpen}></DetailStore>
             <CreateWarehouse drawerObj={drawerObj} getPage={getPage} setDrawerObj={setDrawerObj}></CreateWarehouse>
-			<ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
+            <ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
         </div>
     )
 }

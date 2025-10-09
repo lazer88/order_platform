@@ -24,6 +24,8 @@ interface ISelfReceiveTable {
     warehouseName?: string,
     consigneeName?: string,
     consigneePhoneNumber?: string,
+    detailedAddress?: string
+    warehouseCode?: string
 }
 
 
