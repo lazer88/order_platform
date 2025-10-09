@@ -548,8 +548,7 @@ export const calculateAmount = (
 				priceApplicationPriceListId: i?.priceApplicationPriceListId,
 				productionCodeId: i?.productionCodeId,
 				priceRelationId: i?.priceRelationId,
-				commodityPriceType: i?.commodityPriceType,
-				supplier: i?.supplier
+				commodityPriceType: i?.commodityPriceType
 			}
 		})
 		calculateTheTotalAmountPayable({
@@ -557,7 +556,8 @@ export const calculateAmount = (
 			deliveryInfoType: baseForm.current?.getValues().deliveryType === '4' ? 2 : 1,
 			isEdit: deliveryId ? true : false,
 			orderDeliveryInfoDetailDTOList: dataArr,
-			channelOutletsId
+			channelOutletsId,
+			supplier: formData[0]?.supplier
 		}).then((res: any) => {
 			getTotalMount(
 				res.data.tooltip === '暂无' ? '暂无' : res.data.totalAmountPayable,
