@@ -527,7 +527,7 @@ export const calculateAmount = (
 				orderInfoId: i?.orderInfoId,
 				orderInfoLineCode: i?.code,
 				// actualPaymentPrice: i?.actualPaymentPrice,
-				commodityPrice: i?.commodityPrice,
+				...(i?.isShowPrice === false ? { commodityPrice: i?.commodityPrice } : {}),
 				commodityQty: i?.commodityQty,
 				nodeCode: i.nodeCode,
 				nodeId: i.nodeId,
