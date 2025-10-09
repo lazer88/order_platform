@@ -1,4 +1,5 @@
 import {
+	calculateTheTotalAmountPayable,
 	getInEffectStandardPriceList,
 	getOrderCommodityStock,
 	getOrderDeliveryTypeConfig
@@ -16,6 +17,7 @@ import {
 	POSTAGE_GRADE,
 	POSTAGE_RESULT
 } from './config'
+import Decimal from 'decimal.js'
 
 //  商品明细列表唯一值判断逻辑
 /*
@@ -466,7 +468,7 @@ export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[
 		if (firstCommodityType !== i.commodityPriceType) {
 			hasDifferentCommodityType = true
 		}
-        
+
 		if ((isRebateType || isMotivateType) && hasDifferentCommodityType) {
 			success = false
 			message = '同个发货单不能同时使用返利价和其他价格'
@@ -484,6 +486,85 @@ export const verifyCommodityRebateType = (commodityDetails: ICommodityTableItem[
 		success,
 		message,
 		isRebateType,
-        isMotivateType
+		isMotivateType
+	}
+}
+
+//  计算总额和支付节点提示
+export const calculateAmount = (
+	formData: any,
+	baseForm: RefObject<FormInstance>,
+	getTotalMount: (
+		payableAmount: number | string,
+		nums: number,
+		rows: number,
+		isLastPayNode: boolean | string
+	) => void,
+	deliveryId: number,
+	channelOutletsId: number
+) => {
+	if (formData?.length) {
+		let mount = 0
+		formData?.forEach((item: any) => {
+			if (item && item.commodityQty) {
+				mount = new Decimal(Number(item.commodityQty)).add(new Decimal(mount)).toNumber()
+			}
+		})
+		if (
+			formData.some(
+				(i: { commodityQty: string; notShippedQtySum: number }) =>
+					Number(i?.commodityQty) > i?.notShippedQtySum ||
+					Number(i?.commodityQty) <= 0 ||
+					/[^0-9]/.test(i?.commodityQty)
+			)
+		) {
+			//  规则校验不通过不调接口计算金额，但计算项数和件数
+			getTotalMount(0, mount, formData?.length || 0, '')
+			return
+		}
+		const dataArr = formData?.map((i: ICommodityTableItem) => {
+			return {
+				orderInfoId: i?.orderInfoId,
+				orderInfoLineCode: i?.code,
+				// actualPaymentPrice: i?.actualPaymentPrice,
+				commodityPrice: i?.commodityPrice,
+				commodityQty: i?.commodityQty,
+				nodeCode: i.nodeCode,
+				nodeId: i.nodeId,
+				//  外仓提货才需要传
+				...(baseForm.current?.getValues().deliveryType === '6'
+					? {
+							externalWarehouseDeliveryId:
+								deliveryId && i?.externalWarehouseDeliveryId
+									? i?.externalWarehouseDeliveryId
+									: i?.orderDeliveryInfoId, //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryId取externalWarehouseDeliveryId表示是外仓提货商品
+							externalWarehouseDeliveryDetailCode:
+								deliveryId && i?.externalWarehouseDeliveryDetailCode
+									? i?.externalWarehouseDeliveryDetailCode
+									: i?.deliveryInfoDetailCode //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryDetailCode取externalWarehouseDeliveryDetailCode代表是外仓提货商品
+					  }
+					: {}),
+				...(deliveryId && i?.deliveryInfoDetailCode ? { code: i.deliveryInfoDetailCode } : {}), //  编辑时才要传发货单明细行号
+				priceApplicationPriceListId: i?.priceApplicationPriceListId,
+				productionCodeId: i?.productionCodeId,
+				priceRelationId: i?.priceRelationId,
+				commodityPriceType: i?.commodityPriceType,
+				supplier: i?.supplier
+			}
+		})
+		calculateTheTotalAmountPayable({
+			deliveryType: baseForm.current?.getValues().deliveryType,
+			deliveryInfoType: baseForm.current?.getValues().deliveryType === '4' ? 2 : 1,
+			isEdit: deliveryId ? true : false,
+			orderDeliveryInfoDetailDTOList: dataArr,
+			channelOutletsId
+		}).then((res: any) => {
+			getTotalMount(
+				res.data.tooltip === '暂无' ? '暂无' : res.data.totalAmountPayable,
+				mount,
+				formData?.length || 0,
+				res.data.isLastPayNode
+			)
+		})
 	}
 }
