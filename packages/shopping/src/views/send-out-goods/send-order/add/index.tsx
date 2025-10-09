@@ -821,7 +821,7 @@ const Index = () => {
 	// 获取金额，数量，支付节点提示
 	const getPayableAmount = useMemoizedFn(() => {
 		const commodityData = form.getFieldValue('commodityDetails')
-		calculateAmount(commodityData, formRef, getTotalMount, state?.deliveryId)
+		calculateAmount(commodityData, formRef, getTotalMount, state?.deliveryId, commodityInfo?.channelOutletsId)
 	})
 
 	return (

@@ -500,7 +500,8 @@ export const calculateAmount = (
 		rows: number,
 		isLastPayNode: boolean | string
 	) => void,
-	deliveryId: number
+	deliveryId: number,
+	channelOutletsId: number
 ) => {
 	if (formData?.length) {
 		let mount = 0
@@ -544,16 +545,19 @@ export const calculateAmount = (
 					  }
 					: {}),
 				...(deliveryId && i?.deliveryInfoDetailCode ? { code: i.deliveryInfoDetailCode } : {}), //  编辑时才要传发货单明细行号
-				...(i?.priceApplicationPriceListId
-					? { priceApplicationPriceListId: i.priceApplicationPriceListId }
-					: {})
+				priceApplicationPriceListId: i?.priceApplicationPriceListId,
+				productionCodeId: i?.productionCodeId,
+				priceRelationId: i?.priceRelationId,
+				commodityPriceType: i?.commodityPriceType,
+				supplier: i?.supplier
 			}
 		})
 		calculateTheTotalAmountPayable({
 			deliveryType: baseForm.current?.getValues().deliveryType,
 			deliveryInfoType: baseForm.current?.getValues().deliveryType === '4' ? 2 : 1,
 			isEdit: deliveryId ? true : false,
-			orderDeliveryInfoDetailDTOList: dataArr
+			orderDeliveryInfoDetailDTOList: dataArr,
+			channelOutletsId
 		}).then((res: any) => {
 			getTotalMount(
 				res.data.tooltip === '暂无' ? '暂无' : res.data.totalAmountPayable,
