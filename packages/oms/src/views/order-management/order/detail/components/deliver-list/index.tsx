@@ -148,6 +148,11 @@ export default function index(props: props) {
 				<>{record.actualDeliveryTime ? dayjs(record.actualDeliveryTime).format('YYYY-MM-DD') : '-'}</>
 			)
 		},
+        {
+			title: '已取消数量',
+			dataIndex: 'canceledQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
 		{
 			title: '已发数量',
 			dataIndex: 'shippedQtySum',
