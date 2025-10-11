@@ -1,15 +1,17 @@
-import React, { useEffect, useRef } from '@shared/deps/react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useLocation } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Table, message } from '@shared/deps/antd'
 import { ReactBus, getBtnJurisdiction } from '@/utils'
 import { getTableInfo, setRePush } from '@/api/interface-compensation/oms-push-records'
-import { columns, manualPushBtnKey, oms_push_records_eventData, schema, setHistoryState } from './config'
+import { columns, manualPushBtnKey, oms_push_records_eventData, orderDeliveryStatusDict, schema, setHistoryState } from './config'
 import { Columns, Location, State } from './interface'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import AuthWrapper from '@/components/auth-wrapper'
 import Drawer from '@/components/drawer'
 import modules from './style.module.scss'
+import ResultModal, { IProps } from '@/components/result-modal'
+
 
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)
@@ -25,6 +27,25 @@ const Index: React.FC = () => {
 			open: false,
 			log: ''
 		}
+	})
+
+	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
+		visible: false,
+		single: true,
+		tableColumns: [
+			{
+				title: '发货单号',
+				dataIndex: 'orderDeliveryInfoCode',
+				render: (v: any) => v ?? '--'
+			},
+			{
+				title: '发货状态',
+				dataIndex: 'deliveryStatus',
+				render: (v: any) => orderDeliveryStatusDict?.[v] ?? '--'
+			}
+		],
+		warnMsg: '以下发货单的状态已变更，不可进行重推',
+		title: '提交失败'
 	})
 
 	const watch = {
@@ -74,7 +95,7 @@ const Index: React.FC = () => {
 			params.retryTimeTo = new Date(`${timeTo} 23:59:59`)
 		}
 		setState({ loading: true, pagination })
-		getTableInfo({...params,  eventTypes: oms_push_records_eventData})
+		getTableInfo({ ...params, eventTypes: oms_push_records_eventData })
 			.then(({ data: { records, total } }) => {
 				setState({ data: records, total })
 			})
@@ -142,11 +163,20 @@ const Index: React.FC = () => {
 		if (state.selectedRowKeys.length) {
 			setState({ loading: true })
 			setRePush(state.selectedRowKeys)
-				.then(() => {
-					const state = { selectedRowKeys: [], eventStatus: 0 }
-					setState(state)
-					setHistoryState(state)
-					message.success('推送成功')
+				.then(res => {
+					const data = res.data
+					if (data?.isRetrySuccess === false) {
+                        setResultData({
+                            ...resultData,
+                            visible: true,
+                            failList: data?.orderPushFailDataVOList ?? [],
+                        })
+					} else {
+						const state = { selectedRowKeys: [], eventStatus: 0 }
+						setState(state)
+						setHistoryState(state)
+						message.success('推送成功')
+					}
 				})
 				.finally(() => {
 					getDataSource(HistoryState?.params ?? state.pagination)
@@ -203,6 +233,12 @@ const Index: React.FC = () => {
 			>
 				{state.seeError.log}
 			</Drawer>
+			<ResultModal
+				{...resultData}
+				onOk={() => {
+					setResultData({ ...resultData, visible: false })
+				}}
+			/>
 		</div>
 	)
 }

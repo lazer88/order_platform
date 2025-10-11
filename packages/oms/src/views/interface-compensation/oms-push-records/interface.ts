@@ -34,4 +34,13 @@ interface Columns {
 	pushResult: number
 }
 
-export type { Location, DP, State, Columns }
+interface IPushResponse {
+	isRetrySuccess: boolean
+	orderPushFailDataVOList: IOrderPushFailDataVOListItem[]
+}
+interface IOrderPushFailDataVOListItem {
+	deliveryStatus: number
+	orderDeliveryInfoCode: string
+}
+
+export type { Location, DP, State, Columns, IPushResponse, IOrderPushFailDataVOListItem }
