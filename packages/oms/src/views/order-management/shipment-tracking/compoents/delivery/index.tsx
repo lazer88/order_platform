@@ -420,8 +420,11 @@ const columns: ColumnsType<Columns> = [
 		title: '配送信息',
 		dataIndex: 'consigneeInfo',
 		render: (val, record) => {
-			return ['3', '6'].includes(val?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
-				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+			return ['3', '6'].includes(val?.deliveryType)
+				? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${
+						val.consigneePhoneNumber
+				  }，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
 		}
 	},
 	{
@@ -556,6 +559,13 @@ const columns: ColumnsType<Columns> = [
 	{
 		title: '发货通知单号',
 		dataIndex: 'notificationNum'
+	},
+    {
+		title: '已取消数量',
+		width: 120,
+		align: 'right',
+		dataIndex: 'canceledQty',
+		render: (text: string) => <div style={{ textAlign: 'end' }}>{text ?? 0}</div>
 	},
 	{
 		align: 'right',
