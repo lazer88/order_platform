@@ -340,6 +340,12 @@ export const tabColumns = (
 		// 		<div>{text ? (dict.order_warehouse_info ? dict.order_warehouse_info[text] : '/') : '/'}</div>
 		// 	)
 		// },
+        {
+			title: '已取消数量',
+			width: 120,
+			align: 'right',
+			dataIndex: 'canceledQty'
+		},
 		{
 			title: '已排数量',
 			width: 120,
