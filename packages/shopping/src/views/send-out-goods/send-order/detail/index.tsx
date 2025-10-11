@@ -1,5 +1,18 @@
 import React, { useEffect, useState, useCallback, useRef } from '@shared/deps/react'
-import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Descriptions, Space } from '@shared/deps/antd'
+import {
+	Button,
+	Tabs,
+	Row,
+	Col,
+	Spin,
+	Modal,
+	Table,
+	message,
+	Tag,
+	Popover,
+	Descriptions,
+	Space
+} from '@shared/deps/antd'
 import Head from './components/head'
 import OrderInfo from './components/order-info'
 import PayOrder from './components/pay-order'
@@ -15,6 +28,9 @@ import { cx } from '@shared/deps'
 import { CloseOutlined } from '@ant-design/icons'
 import ScrollBar from '@/components/scroll-bar'
 import RejectReason from './components/reject-reason'
+import CancelRecord from './components/cancel-record'
+import AuthWrapper from '@/components/auth-wrapper'
+import NoPer from '@/components/no-permission'
 
 const { TabPane } = Tabs
 interface ItabList {
@@ -142,6 +158,15 @@ export default function index() {
 				label: '交易记录',
 				key: '4',
 				dom: <PayOrder detail={detail} myRef={payOrderRef}></PayOrder>
+			},
+			{
+				label: '取消记录',
+				key: '8',
+				dom: (
+					<AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+						<CancelRecord id={detail?.id}></CancelRecord>
+					</AuthWrapper>
+				)
 			}
 		])
 	}, [detail, trendData])
