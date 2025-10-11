@@ -679,7 +679,7 @@ const addConsultFormConfig = (
 			// },
 			replyContent: {
 				type: 'string',
-				title: '商经部答复内容',
+				title: replyType === 2 ? '说明' : '商经部答复内容',
 				format: 'textarea',
 				rules: checkEditPermission[type]?.replyContent.edit ? [{ required: true, message: '请输入' }] : [],
 				disabled: !checkEditPermission[type]?.replyContent.edit || isAllDisabled,
@@ -953,5 +953,63 @@ const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	},
 ]
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns }
+// 答复方式
+const replyMethodSchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean,
+	replyType?: 1 | 2 | 3,
+) => {
+	const schema: Schema = {
+		type: 'object',
+		labelCol: 9,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			method: {
+				type: 'array',
+                widget: 'checkboxes',
+				hidden: replyType !== 3,
+                // rules: [
+                //     { required: true, message: '请选择' }
+                // ],
+                props: {
+                    options: [{
+						label: '无需非标选型',
+						value: 2
+					}]
+                },
+				span: 24,
+			},
+			replyMethod: {
+				type: 'number',
+				title: '申请类型',
+				widget: 'radio',
+				hidden: replyType !== 2,
+				props: {
+					options: [
+						{
+							label: '答复',
+							value: 1
+						},
+						{
+							label: '无需非标选型',
+							value: 2
+						},
+						{
+							label: '无选型方案',
+							value: 3
+						},
+					]
+				},
+				labelWidth: 156,
+				span: 24,
+			}
+		}
+	}
+	return schema
+}
+
+export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns, replyMethodSchema }
 export type { ListProps }

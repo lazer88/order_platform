@@ -51,19 +51,21 @@ export default function Index(props: IProps) {
         isReplyForm: useRef<FormInstance>(null),
         consultForm: useRef<FormInstance>(null),
         techReplyForm: useRef<FormInstance>(null),
-        addConsultForm: useRef<FormInstance>(null)
+        addConsultForm: useRef<FormInstance>(null),
+        replyMethod: useRef<FormInstance>(null)     // 答复方式
     }
     const [pricingingform] = Form.useForm()
-    const { isReplyForm, consultForm, techReplyForm, addConsultForm } = commerceEconomics
+    const { isReplyForm, consultForm, techReplyForm, addConsultForm, replyMethod } = commerceEconomics
     // 商技部
     const commerceTechnical = {
         commerceIsReplyForm: useRef<FormInstance>(null),
         commerceConsultForm: useRef<FormInstance>(null),
         commerceReplyForm: useRef<FormInstance>(null),
         commerceAddConsultForm: useRef<FormInstance>(null),
+        commerceReplyMethod: useRef<FormInstance>(null)     // 答复方式
     }
     const [pricingingSJBform] = Form.useForm()
-    const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm, commerceAddConsultForm } = commerceTechnical
+    const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm, commerceAddConsultForm, commerceReplyMethod } = commerceTechnical
     const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
     const [projectDetail, setProjectDetail] = useState<IProjectDetail>()
     const [seriesName, setSeriesName] = useState('')
@@ -99,6 +101,8 @@ export default function Index(props: IProps) {
     })
 
     const [SJBOpen, setSJBOpen] = useState(true)
+
+    const [replyMethodOpen, setReplyMethodOpen] = useState(true)
 
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
@@ -751,6 +755,11 @@ export default function Index(props: IProps) {
                                     // 型号接口
                                     commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
                                     commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                    // 答复方式
+                                    replyMethod={commerceReplyMethod}
+                                    // 答复方式控制显示
+                                    replyMethodOpen={replyMethodOpen}
+                                    setReplyMethodOpen={setReplyMethodOpen}
                                 ></ApplyDom>
                             }
                             {/* 商经部最终答复销售公司 */}
@@ -768,6 +777,7 @@ export default function Index(props: IProps) {
                                     addConsultForm={addConsultForm}
                                     isReplyForm={isReplyForm}
                                     techReplyForm={techReplyForm}
+                                    SJBOpen={SJBOpen}
                                     setSJBOpen={setSJBOpen}
                                     replyType={3}
                                     // 商技部已录入答复内容, 不可以切换选项
@@ -777,6 +787,11 @@ export default function Index(props: IProps) {
                                     // 型号接口
                                     commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
                                     commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                    // 答复方式
+                                    replyMethod={replyMethod}
+                                    // 答复方式控制显示
+                                    replyMethodOpen={replyMethodOpen}
+                                    setReplyMethodOpen={setReplyMethodOpen}
                                 ></ApplyDom> : <></>
                             }
 
