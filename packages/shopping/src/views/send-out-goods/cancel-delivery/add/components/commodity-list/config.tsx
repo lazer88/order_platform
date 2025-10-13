@@ -16,7 +16,7 @@ enum ORDER_DELIVERY_STATUS_TYPE {
 	SECONDARY = 'secondary'
 }
 
-const ORDER_DELIVERY_DETAIL_STATUS_MAP: [ORDER_DELIVERY_STATUS_TYPE, number[]][] = [
+export const ORDER_DELIVERY_DETAIL_STATUS_MAP: [ORDER_DELIVERY_STATUS_TYPE, number[]][] = [
 	[ORDER_DELIVERY_STATUS_TYPE.WARNING, [73, 81, 82, 83, 133]],
 	[ORDER_DELIVERY_STATUS_TYPE.DANGER, []],
 	[ORDER_DELIVERY_STATUS_TYPE.SUCCESS, [134, 137]],
@@ -91,13 +91,14 @@ export const getCommodityColumns = (remove: (record: IOrderdeliveryPlanItem) => 
 		},
 		{
 			title: '销售单号',
-			dataIndex: 'erpOrderCodeSubmit',
+			dataIndex: 'erpOrderCode',
 			width: 180
 		},
 		{
 			title: '已下达数量',
 			dataIndex: 'releaseQty',
-			width: 150
+			width: 150,
+            render: value => value ?? 0
 		},
 		{
 			title: '已排车数量',

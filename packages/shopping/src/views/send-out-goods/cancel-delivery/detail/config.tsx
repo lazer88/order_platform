@@ -2,8 +2,11 @@ import { ColumnsType } from 'antd/es/table'
 import { ICommodityDetail } from './interface'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import Template from '@/components/template'
+import { Typography } from 'antd'
+import { ORDER_DELIVERY_DETAIL_STATUS_MAP } from '../add/components/commodity-list/config'
 
-const dict = await DictHandler('order_warehouse_info', {
+const dict = await DictHandler('order_warehouse_info,order_delivery_plan_item_status', {
 	structure: ObjectMapStructure
 })
 
@@ -36,8 +39,18 @@ export const getDetailColumns = () => {
 		},
 		{
 			title: '明细行状态',
-			dataIndex: 'deliveryPlanItemStatusName',
-			width: 150
+			dataIndex: 'deliveryPlanItemStatus',
+			width: 150,
+            render: (value, record) => {
+                const [type] = ORDER_DELIVERY_DETAIL_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
+				return (
+					<Template open={!!dict.order_delivery_plan_item_status?.[value]} fillers={'--'}>
+						<Typography.Link type={type} strong>
+							{dict.order_delivery_plan_item_status?.[value]}
+						</Typography.Link>
+					</Template>
+				)
+            }
 		},
 		{
 			title: '发货基地',
