@@ -166,6 +166,7 @@ export type TFinancePriceOpen = {
 	applicantId: number
 	receiverCompanyId: number
 	productLine?: number
+	showNoData?: boolean
 	index?: number | { index: number }[]
 	commodityId?: number
 	isBatchAssociate?: boolean
