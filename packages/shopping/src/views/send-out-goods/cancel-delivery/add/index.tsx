@@ -48,9 +48,15 @@ const Index: FC = () => {
 		}
 		getDeliveryCancelApplyInfo(state?.id).then(res => {
 			if (res.code == '00000') {
+				const list = res.data.orderdeliveryPlanItemDTOList?.map(i => {
+					return {
+						...i,
+						applyCancelQty: Number(i.deliveryType) === 4 ? i.canCanceledQty : undefined
+					}
+				})
 				formRef.current?.setValues({
 					createdByName: res.data.createdByName,
-					orderdeliveryPlanItemDTOList: res.data.orderdeliveryPlanItemDTOList
+					orderdeliveryPlanItemDTOList: list
 				})
 			}
 		})

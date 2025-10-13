@@ -7,6 +7,13 @@ const dict = await DictHandler('order_warehouse_info', {
 	structure: ObjectMapStructure
 })
 
+export const headerSchema = [
+	{
+		title: '创建人',
+		dataIndex: 'createdByName'
+	}
+]
+
 export const getDetailColumns = () => {
 	const columns: ColumnsType<ICommodityDetail> = [
 		{

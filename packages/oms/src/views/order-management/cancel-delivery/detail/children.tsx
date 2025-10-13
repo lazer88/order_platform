@@ -1,8 +1,8 @@
 import TableConfig from '@/components/table-config'
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, message, Timeline } from 'antd'
+import { Button, Descriptions, Divider, message, Space, Timeline, Typography } from 'antd'
 import { FC, useContext, useEffect, useMemo, useState } from 'react'
-import { getDetailColumns, getFailReasonColumns } from './config'
+import { getDetailColumns, getFailReasonColumns, headerSchema } from './config'
 import { PContextProps } from '../../delivery/approve/interface'
 import { useLocation } from 'react-router-dom'
 import { AContext } from '@/components/approval'
@@ -16,7 +16,9 @@ import Template from '@/components/template'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useSetState } from 'ahooks'
-import dayjs from 'dayjs'
+
+import CancelTimeline from './components/timeline'
+import style from './index.module.scss'
 
 const Index: FC<Partial<PContextProps>> = props => {
 	const { onUpdateConfig } = props
@@ -144,42 +146,56 @@ const Index: FC<Partial<PContextProps>> = props => {
 					onUpdateConfig?.(params)
 					// 发货单过来的
 					if (deliveryId) {
-						getDeliveryCancelApplyDetailByDeliveryId(deliveryId).then(res => {
-							setData(res.data)
-						})
+						getDeliveryCancelApplyDetailByDeliveryId(deliveryId)
+							.then(res => {
+								setData(res.data)
+							})
+							.finally(() => {
+								toggle?.()
+							})
 					} else {
-						getDeliveryCancelApplyDetail(cancelDeliveryId).then(res => {
-							setData(res.data)
-						})
+						getDeliveryCancelApplyDetail(cancelDeliveryId)
+							.then(res => {
+								setData(res.data)
+							})
+							.finally(() => {
+								toggle?.()
+							})
 					}
 				})
-				.finally(() => {
+				.catch(() => {
 					toggle?.()
 				})
 		}
 	}, [])
 
-	const timeLine = useMemo(() => {
-		return (
-			data?.orderDeliveryInfoCancelProgressDTOList?.map(item => ({
-				children: item.content,
-				label: dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')
-			})) || []
-		)
-	}, [data?.orderDeliveryInfoCancelProgressDTOList])
-
 	return (
 		<div>
-			<TitleBar label="基本信息" />
+			<Typography.Text strong>申请单号：{data?.applyCode ?? '--'}</Typography.Text>
+			<div className={style.header_info}>
+				{headerSchema.map((item, index) => {
+					const { title, dataIndex } = item
+					return (
+						<Space className={style.header_info_item} direction="vertical" key={index}>
+							<Typography.Text type="secondary">{title}</Typography.Text>
+							<Typography.Text className={style.header_info_item_value}>
+								{data?.[dataIndex as keyof IOrderDeliveryCancelApplyDetail] ?? '--'}
+							</Typography.Text>
+						</Space>
+					)
+				})}
+			</div>
+			<Divider />
+			{/* <TitleBar label="基本信息" />
 			<div style={{ marginLeft: '48px', marginBottom: '16px' }}>
 				<Descriptions column={2}>
 					<Descriptions.Item label="创建人" span={2}>
 						{data?.createdByName}
 					</Descriptions.Item>
-					{/* <Descriptions.Item label="原因说明">项目变更，这部分商品不要了，需要取消</Descriptions.Item>
-					<Descriptions.Item label="附件">取消说明函.pdf</Descriptions.Item> */}
+					<Descriptions.Item label="原因说明">项目变更，这部分商品不要了，需要取消</Descriptions.Item>
+					<Descriptions.Item label="附件">取消说明函.pdf</Descriptions.Item>
 				</Descriptions>
-			</div>
+			</div> */}
 			<TitleBar label="商品明细" />
 			<TableConfig
 				columns={getDetailColumns()}
@@ -188,13 +204,9 @@ const Index: FC<Partial<PContextProps>> = props => {
 				dataSource={data?.orderDeliveryInfoCancelApplyDetailDTOList || []}
 				tableId="commodityDetail"
 			/>
-			<Template open={timeLine.length > 0}>
-				<div style={{ width: 400 }}>
-					<TitleBar label="取消进度" />
-					<div>
-						<Timeline mode="left" items={timeLine} />
-					</div>
-				</div>
+			<Template open={!!data?.orderDeliveryInfoCancelProgressDTOList?.length}>
+				<TitleBar label="取消进度" />
+				<CancelTimeline progressList={data?.orderDeliveryInfoCancelProgressDTOList} />
 			</Template>
 			{/* 取消失败状态下展现 */}
 			<Template open={!!data?.orderDeliveryInfoCancelFailRecordDTOList?.length}>
