@@ -99,7 +99,10 @@ export const getCoefficientColumns = (
 			title: '价格系数',
 			dataIndex: 'coefficient',
 			width: 100,
-			render: (value: string) => <>{Number(value).toFixed(2)}</>
+			render: (value: string) => {
+				const num = Number(value)
+				return isNaN(num) ? '--' : num.toFixed(2)
+			}
 		}
 	]
 	return columns
