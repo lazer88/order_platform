@@ -438,7 +438,6 @@ export const tabColumns = (
 			title: '取消状态',
 			dataIndex: 'cancelStatus',
 			render: (value, record) => {
-                console.log('dict?.order_delivery_cancel_apply_status', dict)
                 return value ? (
 					<div
 						style={{
