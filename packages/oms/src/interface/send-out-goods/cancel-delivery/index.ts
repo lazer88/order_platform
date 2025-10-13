@@ -180,4 +180,5 @@ export interface IOrderDeliveryCancelApplyDetail {
 	orderDeliveryInfoCancelProgressDTOList: IOrderDeliveryInfoCancelProgressDTOList[];
 	orderFileDTOList: IOrderFileDTOList[];
 	reason: string;
+    applyCode?: string
 }

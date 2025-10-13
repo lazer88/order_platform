@@ -4,7 +4,7 @@ import { FC, useState } from 'react'
 import { getCommodityColumns } from './config'
 import { IOrderdeliveryPlanItem } from '@/interface/send-out-goods/cancel-delivery'
 import Template from '@/components/template'
-import { Button } from 'antd'
+import { Button, message } from 'antd'
 import { useMemoizedFn } from 'ahooks'
 
 const CommodityList: FC<WidgetProps> = (props: WidgetProps) => {
@@ -12,11 +12,19 @@ const CommodityList: FC<WidgetProps> = (props: WidgetProps) => {
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 
 	const handleRemove = useMemoizedFn((record: IOrderdeliveryPlanItem) => {
+		if (value?.length === 1) {
+			message.error('至少保留一条明细行')
+			return
+		}
 		onChange(value.filter((item: IOrderdeliveryPlanItem) => item.id !== record.id))
 		setSelectedRowKeys(selectedRowKeys.filter(key => key !== record.id))
 	})
 
 	const handleBatchRemove = useMemoizedFn(() => {
+		if (selectedRowKeys.length === value?.length) {
+			message.error('至少保留一条明细行')
+			return
+		}
 		onChange(value.filter((item: IOrderdeliveryPlanItem) => !selectedRowKeys.includes(item.id)))
 		setSelectedRowKeys([])
 	})

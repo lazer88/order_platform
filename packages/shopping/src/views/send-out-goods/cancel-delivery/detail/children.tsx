@@ -1,8 +1,8 @@
 import TableConfig from '@/components/table-config'
 import TitleBar from '@/components/title-bar'
-import { Button, Descriptions, message, Timeline } from 'antd'
+import { Button, Descriptions, Divider, message, Space, Timeline, Typography } from 'antd'
 import { FC, useContext, useEffect, useMemo, useState } from 'react'
-import { getDetailColumns, getFailReasonColumns } from './config'
+import { getDetailColumns, getFailReasonColumns, headerSchema } from './config'
 import { PContextProps } from './interface'
 import { useLocation } from 'react-router-dom'
 import { AContext } from '@/components/approval'
@@ -18,6 +18,8 @@ import Template from '@/components/template'
 import ResultModal, { IProps } from '@/components/result-modal'
 import FileShow from '@/components/file-show'
 import dayjs from 'dayjs'
+import CancelTimeline from './components/timeline'
+import style from './index.module.scss'
 
 const Index: FC<Partial<PContextProps>> = props => {
 	const { onUpdateConfig } = props
@@ -93,8 +95,8 @@ const Index: FC<Partial<PContextProps>> = props => {
 					message.success('审批成功')
 					onCancel?.()
 				})
-				.catch((e) => {
-                    const data = e?.response?.data ?? e?.data
+				.catch(e => {
+					const data = e?.response?.data ?? e?.data
 					if (data?.popupType === 2) {
 						setModalData({
 							title: '操作失败',
@@ -141,14 +143,17 @@ const Index: FC<Partial<PContextProps>> = props => {
 					if (deliveryId) {
 						getDeliveryCancelApplyDetailByDeliveryId(deliveryId).then(res => {
 							setData(res.data)
+						}).finally(() => {
+							toggle?.()
 						})
 					} else {
 						getDeliveryCancelApplyDetail(deliveryCancelId).then(res => {
 							setData(res.data)
+						}).finally(() => {
+							toggle?.()
 						})
 					}
-				})
-				.finally(() => {
+				}).catch(() => {
 					toggle?.()
 				})
 		}
@@ -165,12 +170,27 @@ const Index: FC<Partial<PContextProps>> = props => {
 
 	return (
 		<div>
+            <Typography.Text strong>申请单号：{data?.applyCode ?? '--'}</Typography.Text>
+			<div className={style.header_info}>
+				{headerSchema.map((item, index) => {
+					const { title, dataIndex} = item
+					return (
+						<Space className={style.header_info_item} direction="vertical" key={index}>
+							<Typography.Text type="secondary">{title}</Typography.Text>
+							<Typography.Text className={style.header_info_item_value}>
+								{data?.[dataIndex as keyof IOrderDeliveryCancelApplyDetail] ?? '--'}
+							</Typography.Text>
+						</Space>
+					)
+				})}
+			</div>
+            <Divider />
 			<TitleBar label="基本信息" />
 			<div style={{ marginLeft: '48px', marginBottom: '16px' }}>
-				<Descriptions column={2}>
-					<Descriptions.Item label="创建人" span={2}>
+				<Descriptions column={1} style={{ width: '600px' }}>
+					{/* <Descriptions.Item label="创建人" span={2}>
 						{data?.createdByName}
-					</Descriptions.Item>
+					</Descriptions.Item> */}
 					<Descriptions.Item label="原因说明">{data?.reason}</Descriptions.Item>
 					<Descriptions.Item label="附件">
 						<FileShow
@@ -193,11 +213,9 @@ const Index: FC<Partial<PContextProps>> = props => {
 				dataSource={data?.orderDeliveryInfoCancelApplyDetailDTOList || []}
 				tableId="commodityDetail"
 			/>
-			<Template open={timeLine.length > 0}>
-				<div style={{ width: 400 }}>
-					<TitleBar label="取消进度" />
-					<Timeline items={timeLine} />
-				</div>
+			<Template open={!!data?.orderDeliveryInfoCancelProgressDTOList?.length}>
+				<TitleBar label="取消进度" />
+				<CancelTimeline progressList={data?.orderDeliveryInfoCancelProgressDTOList || []} />
 			</Template>
 
 			<Template open={!!data?.orderDeliveryInfoCancelFailRecordDTOList?.length}>

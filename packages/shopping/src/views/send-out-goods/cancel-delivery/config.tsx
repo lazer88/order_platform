@@ -66,7 +66,7 @@ export const getSearchSchema = () => {
 	return schema
 }
 
-const cancelApplyStatusColor: Record<number, string> = {
+export const cancelApplyStatusColor: Record<number, string> = {
 	123: '#F3B617', //待审批
 	22: '#503FA6', //审批中
 	23: '#F03C3C', // 已驳回
@@ -75,7 +75,7 @@ const cancelApplyStatusColor: Record<number, string> = {
 	204: '#F03C3C' // 取消失败
 }
 
-const refundStatusColor: Record<number, string> = {
+export const refundStatusColor: Record<number, string> = {
 	209: '#503FA6', //发起退款
 	210: '#503FA6', // 退款处理中
 	152: '#F03C3C', // 退款失败
