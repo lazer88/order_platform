@@ -7,8 +7,13 @@ import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { CN_BOOLEAN } from '@/const'
 import { estimated_prict_update_eventList } from '../estimated-price-update-push/config'
+import { ObjectMapStructure } from '@/utils/dict.handler'
 
 const order_interface_event_type = await getDictInfo('order_interface_event_type')
+
+const dictInfo = await getDictInfo('order_delivery_status', false, ObjectMapStructure)
+
+export const orderDeliveryStatusDict = dictInfo?.order_delivery_status
 
 const dict: DP = {
 	order_interface_event_type,
