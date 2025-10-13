@@ -1,0 +1,69 @@
+.all {
+    display: flex;
+    flex-wrap: wrap;
+
+    .order {
+        width: 360px;
+        // height: 200px;
+        opacity: 1;
+        font-size: 14px;
+        background: #ffffff;
+        padding-bottom: 8px;
+        border: 1px solid #e9e8ed;
+        margin-right: 20px;
+        border-radius: 3px;
+
+        .top {
+            height: 72px;
+            opacity: 1;
+            font-weight: 600;
+            padding: 16px 0 0 16px;
+            position: relative;
+            // background: linear-gradient(180deg, #f3eee1, rgba(240, 178, 23, 0) 100%);
+
+            .title {
+                color: #8d8d8d;
+            }
+
+            .num {
+                font-size: 20px;
+                color: #f1761c;
+            }
+
+            .type {
+                position: absolute;
+                top: 44px;
+                right: 0;
+                font-size: 12px;
+                padding: 2px 15px 2px 17px;
+                // background-color: #f1761c;
+                color: #fff;
+                border-radius: 15px 0 0 15px;
+            }
+        }
+
+        .body {
+            margin-top: 8px;
+
+            .item {
+                display: flex;
+                font-size: 14px;
+                line-height: 20px;
+                margin-bottom: 8px;
+
+                .la {
+                    width: 100px;
+                    display: block;
+                    text-align: right;
+                    color: #9d9d9d;
+                    margin-right: 4px;
+                }
+
+                .va {
+                    color: #333333;
+                }
+            }
+        }
+
+    }
+}
