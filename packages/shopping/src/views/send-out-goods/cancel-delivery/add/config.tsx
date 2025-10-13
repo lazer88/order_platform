@@ -15,7 +15,7 @@ export const getSchema = () => {
 					label: '基本信息'
 				}
 			},
-			creator: {
+			createdByName: {
 				readOnly: true,
 				type: 'string',
 				title: '创建人',
@@ -27,6 +27,8 @@ export const getSchema = () => {
 				required: true,
 				placeholder: '请输入',
 				max: 500,
+                span: 24,
+                fieldCol: 12,
 				rules: [
 					{
 						message: '请输入原因说明'
@@ -40,6 +42,8 @@ export const getSchema = () => {
 				required: true,
 				widget: 'inlineUpload',
 				extra: '可上传相关纸质申请或者其他文件，文件格式为.pdf .doc .docx .jpg .jpeg .png',
+                span: 24,
+                fieldCol: 12,
 				props: {
 					accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png',
 					singleMaxSize: 50,
@@ -54,7 +58,7 @@ export const getSchema = () => {
 					label: '商品明细'
 				}
 			},
-			commodityList: {
+			orderdeliveryPlanItemDTOList: {
 				widget: 'commodityList',
 				span: 24,
 				type: 'array'

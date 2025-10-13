@@ -81,6 +81,11 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		审批进度: {
 			key: 'progress',
 			link: ''
+		},
+		取消审批单: {
+			// TODO: 权限
+			key: 'look',
+			link: '/order-management/cancel-delivery/detail'
 		}
 	}
 	const [processValue, setProcessValue] = useSetState({
@@ -118,14 +123,25 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 									{
 										<a
 											onClick={() => {
-												i === '审批进度'
-													? setProcessValue({
+												switch (i) {
+													case '审批进度':
+														setProcessValue({
 															open: true,
 															status: record?.deliveryStatus === 123 ? 0 : 1,
 															processInstanceId: record?.processInstanceId
 															// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
-													  })
-													: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+														})
+														break
+													case '取消审批单':
+														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+															state: {
+																deliveryId: record.id,
+																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+															}
+														})
+														break
+													default:
+														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
 															state: {
 																id: record.id,
 																// id: 422,
@@ -140,7 +156,31 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																	  }
 																	: {})
 															}
-													  })
+														})
+												}
+												// i === '审批进度'
+												// 	? setProcessValue({
+												// 			open: true,
+												// 			status: record?.deliveryStatus === 123 ? 0 : 1,
+												// 			processInstanceId: record?.processInstanceId
+												// 			// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
+												// 	  })
+												// 	: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+												// 			state: {
+												// 				id: record.id,
+												// 				// id: 422,
+												// 				processInstanceId:
+												// 					record?.todoTasks?.[0]?.processInstanceId,
+												// 				path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
+												// 				...(i === '审批'
+												// 					? {
+												// 							businessKey: record.id,
+												// 							processKey:
+												// 								'order_delivery_info_commercial_receive'
+												// 					  }
+												// 					: {})
+												// 			}
+												// 	  })
 											}}
 										>
 											{i}

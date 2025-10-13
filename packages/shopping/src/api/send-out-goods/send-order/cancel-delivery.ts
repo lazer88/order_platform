@@ -1,5 +1,11 @@
 import { get, ORDER_CLIENT_API, post } from '@/api/request'
-import { IDeliveryCancelApplyInfo } from '@/interface/send-out-goods/cancel-delivery'
+import { IListResponseData } from '@/interface/api'
+import {
+	IDeliveryCancelApplyInfo,
+	IDeliveryCancelApplyListItem,
+	IDeliveryCancelApplyResult,
+    IOrderDeliveryCancelApplyDetail
+} from '@/interface/send-out-goods/cancel-delivery'
 
 // 获取发货单取消记录
 export const getDeliveryCancelRecord = (orderDeliveryInfoId: number) =>
@@ -17,6 +23,33 @@ export const getDeliveryCancelApplyRecord = (orderDeliveryInfoId: number) =>
 
 // 提交发货单取消
 export const submitDeliveryCancelApply = (data: any) =>
-	post(`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/submitDeliveryInfoCancelApply`, {
+	post<IDeliveryCancelApplyResult>(`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/submitDeliveryInfoCancelApply`, {
 		data
 	})
+
+// 获取发货单取消记录列表
+export const getDeliveryCancelList = (data: any) =>
+	post<IListResponseData<IDeliveryCancelApplyListItem[]>>(
+		`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/pageList`,
+		{
+			data
+		}
+	)
+
+// 获取发货单取消记录详情
+export const getDeliveryCancelApplyDetail = (orderDeliveryInfoCancelId: number) =>
+	get<IOrderDeliveryCancelApplyDetail>(
+		`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/getOrderDeliveryInfoCancelDetail/${orderDeliveryInfoCancelId}`
+	)
+
+    // 发货单审批办结
+export const applyCancelDeliveryCompleteTask = (data: any) =>
+	post(`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/orderDeliveryInfoCancelApplyCompleteTask`, {
+		data
+	})
+
+// 获取发货单id获取取消审批单详情
+export const getDeliveryCancelApplyDetailByDeliveryId = (orderDeliveryInfoId: number) =>
+	get<IOrderDeliveryCancelApplyDetail>(
+		`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/getCancelDetailByOrderDeliveryInfoId/${orderDeliveryInfoId}`
+	)

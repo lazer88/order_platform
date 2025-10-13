@@ -192,11 +192,13 @@ export const tabColumns = (
 	{
 		seeDetail,
 		cancelSend,
+        cancelApprove,
 		goPay,
 		openApprovalProgress
 	}: {
 		seeDetail: (e: orderColumns) => void
 		cancelSend: (e: orderColumns) => void
+		cancelApprove: (e: orderColumns) => void
 		goPay: (key: string, deliveryId: number) => void
 		openApprovalProgress: (processInstanceId: string) => void
 	},
@@ -299,6 +301,19 @@ export const tabColumns = (
 						}}
 					>
 						取消发货单
+					</Typography.Link>
+				)
+			},
+            取消审批单: {
+                // TODO: 权限
+				permiss: 'cancel',
+				content: (
+					<Typography.Link
+						onClick={() => {
+							cancelApprove(record)
+						}}
+					>
+						取消审批单
 					</Typography.Link>
 				)
 			},

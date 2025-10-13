@@ -1,20 +1,9 @@
-import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import FormRender from '@/components/form-render'
-import type { FormInstance, Schema } from '@shared/deps/form-render'
+import { useEffect, useRef } from '@shared/deps/react'
+import { useNavigate } from 'react-router-dom'
 import {
 	Button,
-	ButtonProps,
-	Modal,
-	PaginationProps,
-	Radio,
-	RadioChangeEvent,
-	RadioProps,
-	Space,
-	Table,
 	message
 } from '@shared/deps/antd'
-import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -31,14 +20,11 @@ import {
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
-import store from '@/store'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
-import { getFailType } from '@/views/order-center/order/detail/const'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { set } from 'lodash'
 // const { APP_ENV } = store.getState().counter
 type SearchProps = {
 	current?: number
@@ -108,7 +94,7 @@ export default function index() {
 		// console.log(e)
 		navigate('/send-out-goods/send-order/detail', { state: { id: e.id } })
 	}
-	
+
 	//  取消发货单
 	const cancelSend = (record: orderColumns) => {
 		checkDeliveryNode(record?.id).then(({ data }) => {
@@ -140,9 +126,14 @@ export default function index() {
 					]
 				})
 			}
-			if (data === true) navigate('/send-out-goods/cancel-delivery/add')
+			if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: record?.id } })
 		})
 	}
+
+	// 取消审批单
+	const cancelApprove = useMemoizedFn((record: orderColumns) => {
+		navigate('/send-out-goods/cancel-delivery/detail', { state: { deliveryId: record?.id } })
+	})
 
 	//  整单取消
 	const cancelWhole = useMemoizedFn((id: number) => {
@@ -251,7 +242,7 @@ export default function index() {
 						</Button>
 					</Template>
 				}
-				columns={tabColumns({ seeDetail, cancelSend, goPay, openApprovalProgress }, dict)}
+				columns={tabColumns({ seeDetail, cancelSend, cancelApprove, goPay, openApprovalProgress }, dict)}
 				scroll={{ x: 1830, y: 500 }}
 				onRequest={onRequest}
 				rowKey={'id'}

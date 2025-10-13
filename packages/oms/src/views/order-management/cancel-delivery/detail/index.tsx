@@ -8,11 +8,10 @@ const PContext = createContext<Partial<PContextProps>>({})
 
 const Index: FC = () => {
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
+
 	return (
 		<Approval {...config}>
-			<PContext.Provider value={{ ...config, onUpdateConfig: setConfig }}>
-				<Children />
-			</PContext.Provider>
+			<Children onUpdateConfig={setConfig} />
 		</Approval>
 	)
 }

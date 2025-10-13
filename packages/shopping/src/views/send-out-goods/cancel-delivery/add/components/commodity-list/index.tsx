@@ -2,32 +2,35 @@ import { WidgetProps } from '@/components/form-render'
 import TableConfig from '@/components/table-config'
 import { FC, useState } from 'react'
 import { getCommodityColumns } from './config'
+import { IOrderdeliveryPlanItem } from '@/interface/send-out-goods/cancel-delivery'
+import Template from '@/components/template'
+import { Button } from 'antd'
+import { useMemoizedFn } from 'ahooks'
 
 const CommodityList: FC<WidgetProps> = (props: WidgetProps) => {
-	const { value } = props
+	const { value, onChange } = props
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+
+	const handleRemove = useMemoizedFn((record: IOrderdeliveryPlanItem) => {
+		onChange(value.filter((item: IOrderdeliveryPlanItem) => item.id !== record.id))
+		setSelectedRowKeys(selectedRowKeys.filter(key => key !== record.id))
+	})
+
+	const handleBatchRemove = useMemoizedFn(() => {
+		onChange(value.filter((item: IOrderdeliveryPlanItem) => !selectedRowKeys.includes(item.id)))
+		setSelectedRowKeys([])
+	})
+
 	return (
 		<div style={{ maxWidth: '100%', overflow: 'hidden' }}>
+			<Template open={selectedRowKeys.length > 0}>
+				<Button onClick={() => handleBatchRemove()} type="primary">
+					移除
+				</Button>
+			</Template>
 			<TableConfig
-				dataSource={[
-					{
-						a: 'TradeCode21',
-						b: 'TradeCode21',
-						c: '待提货',
-						d: 'N50-珠海基地',
-						e: 'CE611SKMQKM-G',
-						f: '编码',
-						g: '100',
-						h: '单号',
-						l: '100',
-						i: '0',
-						j: '0',
-						k: '10',
-						m: '90',
-						n: '100'
-					}
-				]}
-				columns={getCommodityColumns()}
+				dataSource={value}
+				columns={getCommodityColumns(handleRemove)}
 				scroll={{ x: 1500 }}
 				rowSelection={{
 					type: 'checkbox',
