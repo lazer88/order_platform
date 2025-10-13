@@ -148,7 +148,13 @@ export const getCommodityColumns = (remove: (record: IOrderdeliveryPlanItem) => 
 						]}
 						initialValue={value}
 					>
-						<InputNumber precision={0} min={1} placeholder="请输入"></InputNumber>
+						{/* 外仓单默认回填数据，并且不能进行修改 */}
+						<InputNumber
+							disabled={Number(record.deliveryType) === 4}
+							precision={0}
+							min={1}
+							placeholder="请输入"
+						></InputNumber>
 					</Form.Item>
 				)
 			}

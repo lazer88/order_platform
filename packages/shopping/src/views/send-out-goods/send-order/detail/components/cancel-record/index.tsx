@@ -64,20 +64,17 @@ export default function CancelRecord(props: Props) {
 			} else {
 				setIsCancelDirectly.off()
 			}
-			setList(
-				res.data?.orderInfoCancelApplyRecordDTOList?.map((item: TpaymentType) => {
-					return {
-						...item,
-						createdTime: item?.createdTime ? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-						completeTime: item?.completeTime
-							? dayjs(item?.completeTime).format('YYYY-MM-DD HH:mm:ss')
-							: '--',
-						cancelStatusVal: res.data.isCancelDirectly
-							? dict?.order_info_cancel_status?.[item.cancelStatus]
-							: dict?.order_cancel_apply_status?.[item.cancelStatus]
-					}
-				})
-			)
+			const list = res.data?.orderDeliveryInfoCancelApplyRecorDTOList?.map((item: TpaymentType) => {
+				return {
+					...item,
+					createdTime: item?.createdTime ? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+					completeTime: item?.completeTime ? dayjs(item?.completeTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+					cancelStatusVal: res.data.isCancelDirectly
+						? dict?.order_info_cancel_status?.[item.cancelStatus]
+						: dict?.order_cancel_apply_status?.[item.cancelStatus]
+				}
+			})
+			setList(list)
 		}
 	}
 	// useImperativeHandle(props.myRef, () => ({

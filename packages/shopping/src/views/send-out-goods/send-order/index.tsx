@@ -1,9 +1,6 @@
 import { useEffect, useRef } from '@shared/deps/react'
 import { useNavigate } from 'react-router-dom'
-import {
-	Button,
-	message
-} from '@shared/deps/antd'
+import { Button, message } from '@shared/deps/antd'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -48,7 +45,7 @@ type LocationState = {
 	loading: boolean
 }
 const dict = await getDictDetails(
-	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status',
+	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_apply_status,order_delivery_cancel_refund_status',
 	false,
 	ObjectMapStructure
 )
@@ -132,7 +129,9 @@ export default function index() {
 
 	// 取消审批单
 	const cancelApprove = useMemoizedFn((record: orderColumns) => {
-		navigate('/send-out-goods/cancel-delivery/detail', { state: { deliveryId: record?.id } })
+		navigate('/send-out-goods/send-order/cancel-approve', {
+			state: { deliveryId: record?.id, processInstanceId: record?.cancelProcessInstanceId }
+		})
 	})
 
 	//  整单取消

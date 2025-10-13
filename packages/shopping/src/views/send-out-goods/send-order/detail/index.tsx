@@ -163,7 +163,7 @@ export default function index() {
 				label: '取消记录',
 				key: '8',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`/send-out-goods/send-order/cancel-record`} fillers={<NoPer />}>
 						<CancelRecord id={detail?.id}></CancelRecord>
 					</AuthWrapper>
 				)
