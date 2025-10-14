@@ -255,7 +255,7 @@ export default function Index(props: IProps) {
                     const taskName = res?.taskName
                     // getOrderApproveDetail(state?.id)
                     const checkMethod = async (id: number | string) => {
-                        const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : props.source == 'price'? await getReferDetailTech(id): await checkTechnologicalConsult(id)
+                        const endData = openType === 'approve' ? await viewTechnologicalConsult(id) : props.source == 'price' ? await getReferDetailTech(id) : await checkTechnologicalConsult(id)
                         return endData
                     }
                     checkMethod(state?.id).then(async ({ data }) => {
@@ -473,10 +473,10 @@ export default function Index(props: IProps) {
                 const needTechReply = firstNeed || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
                 // 原来的产品选型数据
                 const [consultRes, replyPricing] = await Promise.all([
-                    needTechReply || checkEditPermission?.deliveryReply?.needTechReply?.edit    // 商经部第一个节点现在不用校验了 250918
+                    needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
                         ? consultForm?.current?.getValues()
                         : consultForm?.current?.validateFields(),
-                    needTechReply || checkEditPermission?.deliveryReply?.needTechReply?.edit    // 商经部第一个节点现在不用校验了 250918
+                    needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
                         ? pricingingform?.getFieldsValue()
                         : pricingingform?.validateFields()
                 ]);
@@ -511,8 +511,8 @@ export default function Index(props: IProps) {
                 //     setErrorText('')
                 // }
                 // let file = consultRes?.selectionReport ?? []
-                // 商经部答复销售公司添加字段
-                const addUnValida = checkEditPermission?.deliveryReply?.needTechReply?.edit || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+                // 商经部答复销售公司添加字段 商经部答复选否，商技部可编辑的时候都要编辑
+                const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
                 const addConsultValue = !addUnValida && await addConsultForm?.current?.validateFields()
                 if (!addUnValida) {
@@ -754,28 +754,32 @@ export default function Index(props: IProps) {
                                 ></ApplyDom>
                             }
                             {/* 商经部最终答复销售公司 */}
-                            <ApplyDom
-                                openType={openType}
-                                technologyReply={technologyReply}
-                                checkEditPermission={checkEditPermission}
-                                technologyItem={technologyItem}
-                                technologyReplyPricingDTOS={technologyReplyPricingDTOS}
-                                seriesTree={seriesTree}
-                                pricingingform={pricingingform}
-                                consultForm={consultForm}
-                                addConsultForm={addConsultForm}
-                                isReplyForm={isReplyForm}
-                                techReplyForm={techReplyForm}
-                                setSJBOpen={setSJBOpen}
-                                replyType={3}
-                                // 商技部已录入答复内容, 不可以切换选项
-                                needTechReplyCanChange={!technologyReplySjbVO}
-                                // 有商技部编辑权限，或者 有是否需要商技部编辑权限的时候不可编辑
-                                isAllDisabled={checkEditPermission?.deliveryReply?.needTechReply?.edit || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
-                                // 型号接口
-                                commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
-                                commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
-                            ></ApplyDom>
+                            {/* 不为查看的时候要存在 为查看的时候没有信息不存在 */}
+                            {
+                                openType !== 'check' || (openType === 'check' && technologyReply?.productType) ? <ApplyDom
+                                    openType={openType}
+                                    technologyReply={technologyReply}
+                                    checkEditPermission={checkEditPermission}
+                                    technologyItem={technologyItem}
+                                    technologyReplyPricingDTOS={technologyReplyPricingDTOS}
+                                    seriesTree={seriesTree}
+                                    pricingingform={pricingingform}
+                                    consultForm={consultForm}
+                                    addConsultForm={addConsultForm}
+                                    isReplyForm={isReplyForm}
+                                    techReplyForm={techReplyForm}
+                                    setSJBOpen={setSJBOpen}
+                                    replyType={3}
+                                    // 商技部已录入答复内容, 不可以切换选项
+                                    needTechReplyCanChange={!technologyReplySjbVO}
+                                    // 有是否需要商技部编辑权限的时候，且选是的时候不可编辑 或者 有商技部编辑权限
+                                    isAllDisabled={(checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit}
+                                    // 型号接口
+                                    commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
+                                    commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                ></ApplyDom> : <></>
+                            }
+
                             <ConfirmModal {...modalData} type="table"></ConfirmModal>
                             {/* <ApplyDom 
                         openType={openType} 

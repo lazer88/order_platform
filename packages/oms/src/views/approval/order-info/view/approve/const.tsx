@@ -1,5 +1,5 @@
 import { ReactNode } from '@shared/deps/react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, Tooltip } from '@shared/deps/antd'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, Tooltip, message } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'
@@ -14,7 +14,8 @@ import {
 } from '@/utils'
 import { customizeDownloadByFileIds, downloadOrderLinkOpptyFile } from '@/api/order-management/order/order-detail'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-
+import { getBtnJurisdiction } from '@/utils'
+import { listConsultApproval } from '@/api/order-management/order/approve'
 
 type File = {
 	classification: number
@@ -577,7 +578,7 @@ const getApproveGoodsListColumns = (
 			render: (text: number, record: any) => <>{text ? text : 0}</>
 		},
 		//价格 价格类型
-		...(visibleFieldTags.includes('commodityPrice') && isSecondOrder || !isSecondOrder
+		...((visibleFieldTags.includes('commodityPrice') && isSecondOrder) || !isSecondOrder
 			? [
 					{
 						title: '价格(元)',
@@ -628,42 +629,38 @@ const getApproveGoodsListColumns = (
 					}
 			  ]
 			: []),
-			{
-				width: 220,
-				title: '价格类型',
-				align: 'right',
-				dataIndex: 'commodityPriceType',
-				render: (text: string, record: any) => {
-					const {
-						priceApplicationSceneType,
-						priceApplicationCode,
-						commodityPriceType,
-						commodityPriceName
-					} = record ?? {}
-					const config: Record<string, boolean> = {
-						1: !!priceApplicationSceneType,
-						2: +commodityPriceType === 1,
-						3: [3,4].includes(commodityPriceType)
-					}
-					const values: Record<string, ReactNode> = {
-						1: `${
-							dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
-						}申请单(${priceApplicationCode})`,
-						2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-						3: (
-							<span>
-								{dict?.commodity_price_type[commodityPriceType + '']}(
-								{showStringByLength(commodityPriceName, 6)})
-							</span>
-						)
-					}
-					return (
-						Object.keys(config)
-							.map(item => config[item] && values[item])
-							.find(e => e) ?? '--'
+		{
+			width: 220,
+			title: '价格类型',
+			align: 'right',
+			dataIndex: 'commodityPriceType',
+			render: (text: string, record: any) => {
+				const { priceApplicationSceneType, priceApplicationCode, commodityPriceType, commodityPriceName } =
+					record ?? {}
+				const config: Record<string, boolean> = {
+					1: !!priceApplicationSceneType,
+					2: +commodityPriceType === 1,
+					3: [3, 4].includes(commodityPriceType)
+				}
+				const values: Record<string, ReactNode> = {
+					1: `${
+						dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
+					}申请单(${priceApplicationCode})`,
+					2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
+					3: (
+						<span>
+							{dict?.commodity_price_type[commodityPriceType + '']}(
+							{showStringByLength(commodityPriceName, 6)})
+						</span>
 					)
 				}
-			},
+				return (
+					Object.keys(config)
+						.map(item => config[item] && values[item])
+						.find(e => e) ?? '--'
+				)
+			}
+		},
 		...(data?.linkNodeInfo?.isDeliveryOnOrder
 			? [
 					{
@@ -714,17 +711,31 @@ const getApproveGoodsListColumns = (
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() =>
-									setDrawerConfig({
-										open: true,
-										type: 1,
-										state: {
-											id: record.consultOrderDeliveryId,
-											showType: 'see'
-										},
-										footer: void 0
-									})
-								}
+								onClick={async () => {
+									try {
+										// 调用接口获取 processInstanceId
+										const res = await listConsultApproval({
+											consultId: record?.consultOrderDeliveryId,
+											sourceType: 2  //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data?.processInstanceId
+										setDrawerConfig({
+											open: true,
+											type: 2,
+											state: {
+												id: record.consultOrderDeliveryId,
+												processInstanceId,
+												showType: 'see',
+												consultType: data?.orderType == 4 ? 7 : 3
+											},
+											statusActionList: [],
+											footer: void 0
+										})
+									} catch (error: any) {
+										message.error(error?.response?.data?.msg)
+										console.error('获取 processInstanceId 失败:', error)
+									}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>

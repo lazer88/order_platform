@@ -78,14 +78,19 @@ export default memo((props: Props) => {
 				message.error('身份证号码为空，请先补充后再选择')
 				return
 			}
+			const deliveryType = detail?.consigneeInfoDTO?.deliveryType
 			const params = {
 				...values.editDelivery[0],
 				orderDeliveryInfoId: detail.id,
 				id: detail?.consigneeInfoDTO?.id,
-				deliveryType: detail?.consigneeInfoDTO?.deliveryType,
+				deliveryType,
 				detailedAddress: values.editDelivery[0].detailedAddress || values.editDelivery[0].detailAddress, //  接口返回的字段名称和提交的不一致,导致需要转换
 				areaCode: values.editDelivery[0].downtownCode || values.editDelivery[0].areaCode,
-				areaName: values.editDelivery[0].downtownName || values.editDelivery[0].areaName
+				areaName: values.editDelivery[0].downtownName || values.editDelivery[0].areaName,
+				...(deliveryType === '1'
+					//  小库需要增加仓库编码
+					? { companyWarehouseCode: values.editDelivery[0]?.warehouseCode, warehouseCode: undefined }
+					: {})
 			}
 			console.log(params)
 			// return

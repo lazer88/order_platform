@@ -7,6 +7,7 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { getCommodityCategoryTree } from '@/api/consult/technical'
 import { useEffect, useState } from '@shared/deps/react'
 import { fileAccept, fileAcceptWord, FormDatasColumns, getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
+import { Radio } from '@shared/deps/antd'
 // import { showStringByLength } from '@/utils/common'
 // import { FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
 
@@ -284,14 +285,32 @@ export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 
 			render: (value: string) => value ? getShowByValue(value) : '--'
 		},
 		{
+			value: 'needTechReply',
+			label: '是否需商技部回复:',
+			hidden: permissionKey.invisibleFieldTags.includes('needTechReply') || replyType !== 1,
+			span: 24,
+			render: (text: number) => {
+				return (
+					<Radio.Group
+						disabled
+						value={text}
+						options={[
+							{ label: '是', value: 1 },
+							{ label: '否', value: 0 }
+						]}
+					/>
+				);
+			}
+		},
+		{
 			value: 'businessInstruction',
-			label: '商经部说明：',
+			label: '转给技术部内容：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('businessInstruction') || replyType !== 1
 		},
 		{
 			value: 'businessFile',
-			label: '附件：',
+			label: '转给技术部附件：',
 			span: 24,
 			hidden: permissionKey.invisibleFieldTags.includes('businessFile') || replyType !== 1,
 			render: (value: string) => value ? getShowByValue(value) : '--'

@@ -1,5 +1,5 @@
 import { ReactNode } from '@shared/deps/react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin } from '@shared/deps/antd'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, message } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { DownloadOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'
@@ -12,7 +12,9 @@ import {
 	showStringByLength,
 	showStringAndTitleByLength
 } from '@/utils/common'
-import { downloadOrderLinkOpptyFile } from '@/api/order/detail'
+import { downloadOrderLinkOpptyFile, listConsultApproval } from '@/api/order/detail'
+import { getBtnJurisdiction } from '@/utils/common'
+
 
 type File = {
 	classification: number
@@ -584,12 +586,8 @@ const getApproveGoodsListColumns = (
 			align: 'right',
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => {
-				const {
-					priceApplicationSceneType,
-					priceApplicationCode,
-					commodityPriceType,
-					commodityPriceName
-				} = record ?? {}
+				const { priceApplicationSceneType, priceApplicationCode, commodityPriceType, commodityPriceName } =
+					record ?? {}
 				const config: Record<string, boolean> = {
 					1: !!priceApplicationSceneType,
 					2: +commodityPriceType === 1,
@@ -600,7 +598,7 @@ const getApproveGoodsListColumns = (
 						dict?.finance_price_application_scene_type[priceApplicationSceneType + '']
 					}申请单(${priceApplicationCode})`,
 					2: `${dict?.commodity_price_type[commodityPriceType + '']}`,
-					3:(
+					3: (
 						<span>
 							{dict?.commodity_price_type[commodityPriceType + '']}(
 							{showStringByLength(commodityPriceName, 6)})
@@ -661,12 +659,26 @@ const getApproveGoodsListColumns = (
 						dataIndex: 'specialInquiryNumber',
 						render: (text: number, record: any) => (
 							<Typography.Link
-								onClick={() =>
-									setCheckState({
-										open: true,
-										data: { id: record?.consultOrderDeliveryId }
-									})
-								}
+								onClick={async () => {
+									try {
+										// 调用接口获取 processInstanceId 管理端，客户端通用
+										const res = await listConsultApproval({
+											consultId: record?.consultOrderDeliveryId,
+											sourceType: 1 //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data?.processInstanceId
+										setCheckState({
+											open: true,
+											data: {
+												id: record?.consultOrderDeliveryId,
+												processInstanceId
+											}
+										})
+									} catch (error: any) {
+										message.error(error?.response?.data?.msg)
+										console.error('获取 processInstanceId 失败:', error)
+									}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>

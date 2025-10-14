@@ -29,6 +29,9 @@ import {
 	supplementStatusColor
 } from '../components/const'
 import RejectReason from '../components/reject-reason'
+import CancelRecord from '../components/cancel-record'
+import NoPer from '@/components/no-permission'
+import AuthWrapper from '@/components/auth-wrapper'
 
 const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_method,order_type,order_product_line,commodity_price_type,finance_invoice_type,
@@ -84,7 +87,6 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
 	const { state }: { state: any } = useLocation()
-	console.log(state);
 
 	const [detail, setDetail] = useSetState<any>({})
 	const [details, setDetails] = useSetState<any>({})
@@ -197,18 +199,21 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											>
 												<div className={modules['head-value']}>
 													<Space>
-														<span className={modules.title}>{`${returnOrderList?.type === 2 ? '补' : '退'
-															}差金额`}</span>
+														<span className={modules.title}>{`${
+															returnOrderList?.type === 2 ? '补' : '退'
+														}差金额`}</span>
 														<span
 															className={modules.status}
 															style={{
 																background:
-																	supplementStatusColor?.[returnOrderList?.status ?? 0]
+																	supplementStatusColor?.[
+																		returnOrderList?.status ?? 0
+																	]
 															}}
 														>
 															{
 																dict.order_refund_supplement_status?.[
-																returnOrderList?.status ?? 0
+																	returnOrderList?.status ?? 0
 																]
 															}
 														</span>
@@ -220,7 +225,11 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																fontSize: '20px',
 																fontWeight: '600'
 															}}
-														>{`￥${returnOrderList?.amount === '' ? '--.--' : returnOrderList?.amount} `}</span>
+														>{`￥${
+															returnOrderList?.amount === ''
+																? '--.--'
+																: returnOrderList?.amount
+														} `}</span>
 														<span
 															style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}
 														>
@@ -267,8 +276,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											<div
 												className={modules.top}
 												style={{
-													background: `linear-gradient(180deg, ${styleObj?.[val.type]?.background ?? ''
-														}, rgba(243,36,23,0.00) 100%)`
+													background: `linear-gradient(180deg, ${
+														styleObj?.[val.type]?.background ?? ''
+													}, rgba(243,36,23,0.00) 100%)`
 												}}
 											>
 												<div className={modules.title}>
@@ -332,6 +342,15 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			) : (
 				<NoPermission></NoPermission>
 			)
+		},
+		{
+			label: '取消记录',
+			key: '8',
+			dom: (
+				<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`} fillers={<NoPer />}>
+					<CancelRecord id={detail?.id}></CancelRecord>
+				</AuthWrapper>
+			)
 		}
 	]
 
@@ -340,21 +359,35 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		let _res: any = await getPaymentRecord(params.orderId ?? 0)
 		setDetails(res.data)
 		if (res.code === '00000') {
-			const { code, deliveryStatus, isNotNeedToPay, deliveryInfoType, totalAmount, actualPaymentAmount, customerName, consigneeInfoDTO } = res.data ?? {}
-			const { deliveryMethod, consigneeName, consigneePhoneNumber, detailedAddress, licensePlateNumber, pickupTime, plannedDeliveryTime } = consigneeInfoDTO ?? {}
+			const {
+				code,
+				deliveryStatus,
+				isNotNeedToPay,
+				deliveryInfoType,
+				totalAmount,
+				actualPaymentAmount,
+				customerName,
+				consigneeInfoDTO
+			} = res.data ?? {}
+			const {
+				deliveryMethod,
+				consigneeName,
+				consigneePhoneNumber,
+				detailedAddress,
+				licensePlateNumber,
+				pickupTime,
+				plannedDeliveryTime
+			} = consigneeInfoDTO ?? {}
 			setDetail({
 				code: code ?? '',
 				deliveryStatus: deliveryStatus ?? '',
-				totalAmount: isNotNeedToPay === true && deliveryInfoType === 2
-					? '--'
-					: totalAmount,
+				totalAmount: isNotNeedToPay === true && deliveryInfoType === 2 ? '--' : totalAmount,
 				// totalAmount: res?.data?.hasPriceVisible ? totalAmount === null && deliveryInfoType === 2 ? '--' : totalAmount : totalAmount,
 				actualPaymentAmount: actualPaymentAmount ?? '',
 				customerName: customerName ?? '',
 				deliveryMethod: dict?.order_delivery_method?.[deliveryMethod ?? ''] ?? '',
 				// deliveryMethod: '自提',
-				consignee: `${consigneeName ?? ''}  ${consigneePhoneNumber ?? ''
-					}`,
+				consignee: `${consigneeName ?? ''}  ${consigneePhoneNumber ?? ''}`,
 				detailedAddress: detailedAddress ?? '',
 				// consigneeInfoDTO: `${consigneeName ?? ''} ${idCardNumber ?? ''} ${consigneePhoneNumber ?? ''}`,
 				licensePlateNumber: licensePlateNumber ?? '',

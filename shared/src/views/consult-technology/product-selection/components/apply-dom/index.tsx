@@ -83,6 +83,14 @@ export default function Index(props: IProps) {
     }>({
         open: false,
     })
+    const [modalChangeReplyData, setModalChangeReplyData] = useSetState<{
+        open: boolean
+        newNeedTechReply?: number,
+        oldNeedTechReply?: number
+    }>({
+        open: false,
+        oldNeedTechReply: 1
+    })
     const watch = {
         referenceModel: (e: {
             value: number
@@ -133,42 +141,21 @@ export default function Index(props: IProps) {
     useEffect(() => {
         // 不需要商技部答复是否才隐藏 或 是否需要商技部答复不需要显示，为空和1都要展示
         if (technologyReply?.needTechReply === 0 || !checkEditPermission?.deliveryReply?.needTechReply.check) {
+            technologyReply?.needTechReply === 0 && setModalChangeReplyData({
+                oldNeedTechReply: 0
+            })
             setIsShowReply(false)
         } else {
             setIsShowReply(true)
         }
     }, [technologyReply?.needTechReply, checkEditPermission])
-
+    
     const isReplywatch = {
         needTechReply: async (e: number) => {
-            consultForm?.current?.setErrorFields([
-                { name: 'productType', error: [] },
-                // { name: 'applicationModel', error: [] },
-                { name: 'referenceModel', error: [] },
-                { name: 'selectionReport', error: [] },
-            ])
-            if (e === 1) {
-                setIsShowReply(true)
-                setSJBOpen && setSJBOpen(true)
-            } else {
-
-                // let hasValue = false
-                // const value = await techReplyForm?.current?.getValues()
-                // for (let i in value) {
-                //     if (value?.[i]) {
-                //         hasValue = true
-                //     }
-                // }
-                // 有商技部数据不可切换
-                if (needTechReplyCanChange) {
-                    setIsShowReply(false)
-                    setSJBOpen && setSJBOpen(false)
-                } else {
-                    isReplyForm.current?.setValueByPath('needTechReply', 1)
-                    message.error('商技部已录入答复内容')
-                }
-
-            }
+            setModalChangeReplyData({
+                open: true,
+                newNeedTechReply: e
+            })
         }
     }
 
@@ -226,7 +213,7 @@ export default function Index(props: IProps) {
                         {
                             // 是核价，可查看
                             technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 && replyType !== 1 ?
-                                <>
+                                <div style={{ marginBottom: '20px'}}>
                                     <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
                                     {/* <FormDetail
                                     columns={pricingColumns(
@@ -244,11 +231,11 @@ export default function Index(props: IProps) {
                                         pagination={false}
                                     ></Table>
                                     {/* <div style={{ marginBottom: '45px' }}></div> */}
-                                </> : <></>
+                                </div> : <></>
                         }
                         {
                             replyType === 3 && <>
-                            <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar>
+                            {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
                             <FormDetail
                                 labelStyle={{
                                     fontWeight: 'bold'
@@ -269,7 +256,7 @@ export default function Index(props: IProps) {
                                 schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
                                 watch={isReplywatch}
                             ></FormRender>
-                            {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText}
+                            {/* {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText} */}
                         </div>
                     }
                     {
@@ -296,11 +283,11 @@ export default function Index(props: IProps) {
                                 // 是核价，可编辑
                                 technologyItem?.consultPricingInfo ? (
                                     Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.edit) > -1 && !isAllDisabled ?
-                                        <>
+                                        <div style={{ marginBottom: '20px'}}>
                                             <TitleBar label={'核价物料信息'} style={{ marginTop: '48px' }}></TitleBar>
                                             {prictDommm}
-                                        </> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
-                                            <>
+                                        </div> : Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 ?
+                                            <div style={{ marginBottom: '20px'}}>
                                                 <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
                                                 {/* <FormDetail
                                                 columns={pricingColumns(
@@ -317,7 +304,7 @@ export default function Index(props: IProps) {
                                                     pagination={false}
                                                 ></Table>
                                                 {/* <div style={{ marginBottom: '45px' }}></div> */}
-                                            </> : <></>
+                                            </div> : <></>
                                 ) : <></>
                             }
                             {
@@ -363,6 +350,57 @@ export default function Index(props: IProps) {
                     <span style={{ color: '#FF5F67' }}>你还要继续吗？</span>
                 </div>
             </div>
+        </Modal>
+        <Modal
+            title='提示'
+            open={modalChangeReplyData?.open}
+            okText='继续'
+            onOk={() => {
+                // 设置值的方法，把设置完的值设为旧值，清空数据
+                const setValue = () => {
+                    isReplyForm.current?.setValueByPath('needTechReply', modalChangeReplyData?.newNeedTechReply)
+                    setModalChangeReplyData({
+                        open: false,
+                        oldNeedTechReply: modalChangeReplyData?.newNeedTechReply
+                    })
+                    consultForm?.current?.resetFields()
+                    addConsultForm?.current?.resetFields()
+                }
+                consultForm?.current?.setErrorFields([
+                    { name: 'productType', error: [] },
+                    // { name: 'applicationModel', error: [] },
+                    { name: 'referenceModel', error: [] },
+                    { name: 'selectionReport', error: [] },
+                ])
+                if (modalChangeReplyData?.newNeedTechReply === 1) {
+                    
+                    setIsShowReply(true)
+                    setSJBOpen && setSJBOpen(true)
+                    setValue()
+                } else {
+                    // 有商技部数据不可切换
+                    if (needTechReplyCanChange) {
+                        setIsShowReply(false)
+                        setSJBOpen && setSJBOpen(false)
+                        setValue()
+                    } else {
+                        isReplyForm.current?.setValueByPath('needTechReply', 1)
+                        setModalChangeReplyData({
+                            open: false,
+                        })
+                        message.error('商技部已录入答复内容')
+                    }
+                }
+            }}
+            onCancel={() => {
+                // 取消设置为旧值
+                setModalChangeReplyData({
+                    open: false,
+                })
+                isReplyForm.current?.setValueByPath('needTechReply', modalChangeReplyData?.oldNeedTechReply)
+            }}
+        >
+            <div>已填写答复信息会被清空，是否继续</div>
         </Modal>
     </>
 }

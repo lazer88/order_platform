@@ -137,7 +137,7 @@ export default function index(props: Iprops) {
 			correspondingBusinessDept: values?.correspondingBusinessDept,
 			productChooseTypeItemDTOList: values?.consultInfo?.map((i: any) => {
 				return {
-					technologyItemId: i?.technologyItemId,
+					technologyItemId: i?.technologyItemId && !props?.isReConsult ? i?.technologyItemId : undefined,
 					categoryId: i?.category?.value,
 					commodityId: i?.model?.label ? i?.model?.value : undefined,
 					model: i?.model?.label ? i?.model?.label : i?.model?.value,
