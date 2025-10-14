@@ -234,7 +234,6 @@ const AdjustPrice = (props: Props) => {
 				data.detailVOList.forEach((j: any) => {
 					commodityListID.push(j?.id || 0)
 					const { afterModifyCommodityInfo, deletedCommodityInfo, addCommodityInfo, afterEndTime } = j
-					console.log("** ~~ j:", j)
 					const info = {
 						infoId: j?.id || null,
 						type: j?.type || null,
@@ -278,7 +277,7 @@ const AdjustPrice = (props: Props) => {
 							const config = i.priceConfigList.map(j => {
 								return {
 									...j,
-									key: `${j?.commodityId}+${j?.productionCodeId}`
+									key: `${j?.commodityId ?? ''}+${j?.productionCodeId ?? ''}`
 								}
 							})
 							return { ...i, priceConfigList: config }
