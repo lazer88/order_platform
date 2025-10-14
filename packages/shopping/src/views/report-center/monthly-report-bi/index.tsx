@@ -6,7 +6,7 @@ const Index: React.FC = () => {
 	const container = useRef<HTMLIFrameElement>(null)
 	const init = useMemoizedFn(() => {
 		getTicket().then(({ data }) => {
-			container.current!.src = `https://datav.gree.com/bi/crm_admin/MonthPlanReportManage?applicationid=1000000524020698&showNav=0&ticket=${data}`
+			container.current!.src = `https://datav.gree.com/bi/crm_client/OpptyMonthPlanReportCus?applicationid=1000001686127493&showNav=0&ticket=${data}`
 		})
 	})
 	useEffect(init, [])
