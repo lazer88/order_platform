@@ -80,7 +80,7 @@ export enum REPLY_TYPE {
 }
 export default function index(props: Partial<PContextProps>) {
   const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
-  const { showType } = state ?? {}
+  const { showType, apiFn } = state ?? {}
   const [loading, setLoading] = useBoolean(false)
   const replyForm = useRef<FormInstance>(null)
   const consultForm = useRef<FormInstance>(null)
@@ -569,7 +569,8 @@ export default function index(props: Partial<PContextProps>) {
       if (showType == 'see') {
         res = source == 'price' ? await getReferDetailFuture({ consultId: state?.id }) : await viewConsultDetail({ consultId: state?.id })
       } else {
-        res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
+        let fn = apiFn ? apiFn : getConsultDetailById
+        res = await fn({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
       }
       // res.data.templateType=1
       setConsultDetail({
