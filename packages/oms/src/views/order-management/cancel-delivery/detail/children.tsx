@@ -19,6 +19,7 @@ import { useSetState } from 'ahooks'
 
 import CancelTimeline from './components/timeline'
 import style from './index.module.scss'
+import FileShow from '@/components/file-show'
 
 const Index: FC<Partial<PContextProps>> = props => {
 	const { onUpdateConfig } = props
@@ -186,16 +187,26 @@ const Index: FC<Partial<PContextProps>> = props => {
 				})}
 			</div>
 			<Divider />
-			{/* <TitleBar label="基本信息" />
+			<TitleBar label="基本信息" />
 			<div style={{ marginLeft: '48px', marginBottom: '16px' }}>
-				<Descriptions column={2}>
-					<Descriptions.Item label="创建人" span={2}>
+				<Descriptions column={1} style={{ width: '600px' }}>
+					{/* <Descriptions.Item label="创建人" span={2}>
 						{data?.createdByName}
+					</Descriptions.Item> */}
+					<Descriptions.Item label="原因说明">{data?.reason}</Descriptions.Item>
+					<Descriptions.Item label="附件">
+						<FileShow
+							file={data?.orderFileDTOList?.map(v => ({
+								...v,
+								fileName: v.name,
+								src: v.ossUrl,
+								id: v.id,
+								size: v.size
+							}))}
+						></FileShow>
 					</Descriptions.Item>
-					<Descriptions.Item label="原因说明">项目变更，这部分商品不要了，需要取消</Descriptions.Item>
-					<Descriptions.Item label="附件">取消说明函.pdf</Descriptions.Item>
 				</Descriptions>
-			</div> */}
+			</div>
 			<TitleBar label="商品明细" />
 			<TableConfig
 				columns={getDetailColumns()}
