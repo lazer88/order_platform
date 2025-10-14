@@ -1,8 +1,9 @@
-import { getCategoryTree } from '@/api/commodity'
+// import { getCategoryTree } from '@/api/commodity'
+import { getCommodityCategoryTreeV3 } from '@/api/consult/order'
 import { useEffect, useState } from '@shared/deps/react'
 
 // 获取产品系列类目
-const useCategoryOptions = (api = getCategoryTree) => {
+const useCategoryOptions = (api = getCommodityCategoryTreeV3) => {
 	const [cateOptions, setCateOptions] = useState<null | any[]>(null)
 
 	const getCateData = async () => {
