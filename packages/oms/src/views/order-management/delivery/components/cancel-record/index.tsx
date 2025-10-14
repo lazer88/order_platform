@@ -31,7 +31,6 @@ export default function CancelRecord(props: Props) {
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
-
 	useEffect(() => {
 		getPaylist()
 	}, [])
@@ -88,7 +87,7 @@ export default function CancelRecord(props: Props) {
 
     const handleToCancelDetail = useMemoizedFn((id?: number) => {
 		if (id && !isCancelDirectly) {
-			navigate(`/order-management/cancel-delivery/detail`, {
+			navigate(`/admin/order-management/cancel-delivery/detail`, {
 				state: {
 					id
 				}
