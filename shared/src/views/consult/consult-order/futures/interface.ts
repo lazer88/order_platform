@@ -1,3 +1,4 @@
+import { IResponseData } from '@/interface/api'
 import { DrawerProps } from 'antd'
 import { Location } from 'react-router-dom'
 interface Locations extends Location {
@@ -71,5 +72,6 @@ export type TShowType = {
 	showType: string
 	consultType?: number
 	status?: number
+	apiFn?: (data: any) => Promise<IResponseData<any>>
 	showApproveRecord?: boolean
 }

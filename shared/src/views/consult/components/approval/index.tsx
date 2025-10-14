@@ -100,7 +100,7 @@ const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 				getUserTaskState({ processInstanceId })
 					.then(({ data }) => {
 						const [info] = data ?? []
-						console.log('我服了', info, state)
+						console.log('我服了', data, state)
 						if (info) {
 							setState(info)
 						} else {

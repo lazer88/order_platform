@@ -47,7 +47,9 @@ export const CONSULT_ORDER_PERMISSION = (CONSULT_PERMISSION_PREFIX: string) => {
 		// 修改后提交
 		APPLY_CODE: `${CONSULT_PERMISSION_PREFIX}/apply-code`,
 		// 审批
-		APPROVAL: `${CONSULT_PERMISSION_PREFIX}/approval`
+		APPROVAL: `${CONSULT_PERMISSION_PREFIX}/approval`,
+		// 审批单
+		APPROVAL_LIST: `${CONSULT_PERMISSION_PREFIX}/approval-list`,
 	}
 }
 type inferReturn<Fn> = Fn extends (...args: any[]) => infer V ? V : never
@@ -138,7 +140,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true
 			}
 		},
-        projectNameLike: {
+		projectNameLike: {
 			type: 'string',
 			title: '项目名称',
 			placeholder: '请输入项目名称',
@@ -146,20 +148,20 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 		},
 		...(listType === CONSULT_LIST_TYPE.CONSULT_ORDER
 			? {
-					consultType: {
-						type: 'string',
-						title: '咨询类型',
-						placeholder: '请选择咨询类型',
-						widget: 'select',
-						props: {
-							allowClear: true,
-							options: dict?.map?.consult_order_delivery_type?.filter(
-								(i: { label: string; value: string }) =>
-									Number(i.value) !== CREATE_CONSULT_STATUS.SECOND_ORDER
-							)
-						}
+				consultType: {
+					type: 'string',
+					title: '咨询类型',
+					placeholder: '请选择咨询类型',
+					widget: 'select',
+					props: {
+						allowClear: true,
+						options: dict?.map?.consult_order_delivery_type?.filter(
+							(i: { label: string; value: string }) =>
+								Number(i.value) !== CREATE_CONSULT_STATUS.SECOND_ORDER
+						)
 					}
-			  }
+				}
+			}
 			: {}),
 
 		createdTime: {
@@ -202,17 +204,17 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 		},
 		...(listType === CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER
 			? {
-					selectionNumLike: {
-						type: 'string',
-						title: '选型单号',
-						placeholder: '请输入选型单号',
-						widget: 'input',
-						max: 32,
-						props: {
-							allowClear: true
-						}
+				selectionNumLike: {
+					type: 'string',
+					title: '选型单号',
+					placeholder: '请输入选型单号',
+					widget: 'input',
+					max: 32,
+					props: {
+						allowClear: true
 					}
-			  }
+				}
+			}
 			: {}),
 		status: {
 			type: 'string',
@@ -224,7 +226,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				options: dict?.map?.consult_order_delivery_status
 			}
 		},
-		
+
 
 		// searchBtn: {
 		//     cellSpan: listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? '1' : '2',
@@ -358,230 +360,230 @@ export const commonConsultFormConfig: (
 	{ dict, waterMachineData, nonStandardPointMap, onChangeEnv, onChangeEnvUsage, idx = 0 },
 	checkProps
 ) => {
-	const { nonStandOptions, envOptions, envUsageOptions, envCorrosiveOptions } = checkProps ?? {}
-	return [
-		{
-			key: 'nonstandardPointItemId',
-			label: '非标点',
-			widget: 'select',
-			span: 8,
-			required: true,
-			rules: [
-				({ getFieldValue }) => {
-					const category = getFieldValue([DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category'])
-					const categoryId = category?.value
-					const nonOpts = nonStandardPointMap?.[categoryId] ?? []
-					return {
-						validator(rule, value, callback) {
-							if (!value?.length) {
-								return Promise.reject('请选择非标点')
-							}
-							if (value?.length === 1) {
-								const deliveryPeriod = nonOpts?.find(i => i.value === value[0])?.deliveryPeriod
-								if (deliveryPeriod !== undefined) {
-									return Promise.reject(`当前系列的非标点的供货周期为${deliveryPeriod}天`)
-								}
-							}
-							return Promise.resolve()
-						}
-					}
-				}
-			],
-			shouldUpdate: {
-				key: 'category',
-				updateOptions: true
-			},
-			props: {
-				options: (v: any) => {
-					return v ? nonStandardPointMap?.[v.value] ?? [] : []
-				},
-				placeholder: '请选择',
-				mode: 'multiple',
-				maxTagCount: 'responsive'
-			},
-			render: v => {
-				const map = optionsToMap(nonStandOptions)
-				return v?.nonstandardPointItemId?.map((i: string) => map[i])?.join(',')
-			}
-		},
-		{
-			key: 'marketConditions',
-			label: '咨询机型市场情况',
-			widget: 'select',
-			span: 8,
-			required: true,
-			rules: [{ required: true, message: '请选择咨询机型市场情况' }],
-			props: {
-				options: dict?.map?.consult_market_conditions,
-				placeholder: '请选择'
-			},
-			render: v => {
-				return v ? dict?.consult_market_conditions[v?.marketConditions] : '--'
-			}
-		},
-		{
-			key: 'qty',
-			label: '数量',
-			span: 8,
-			widget: 'number',
-			required: true,
-			rules: [{ required: true, message: '请输入数量' }],
-			props: {
-				max: 1000,
-				min: 1,
-				placeholder: '请输入数量',
-				precision: 0,
-				style: {
-					width: '100%'
-				}
-			}
-		},
-		{
-			key: 'usageEnv',
-			label: '水机使用环境',
-			span: 8,
-			required: true,
-			widget: 'select',
-			rules: [
-				{
-					required: true,
-					message: '请选择水机使用环境'
-				}
-			],
-			props: {
-				options: waterMachineData?.envInfoOptions,
-				placeholder: '请选择水机使用环境',
-				onChange: onChangeEnv
-			},
-			render: v => {
-				const map = optionsToMap(envOptions)
-				return v ? map[v?.usageEnv] : '--'
-			}
-		},
-		{
-			key: 'usageScenarios',
-			label: '水机使用场合',
-			span: 8,
-			required: true,
-			rules: [
-				{
-					required: true,
-					message: '请选择水机使用场合'
-				}
-			],
-			widget: 'select',
-			shouldUpdate: {
-				key: 'usageEnv',
-				updateOptions: true
-			},
-			props: {
-				options: (v?: string) => (v ? waterMachineData?.envUsageOptionsMap?.[v] ?? [] : []),
-				placeholder: '请选择水机使用场合',
-				onChange: onChangeEnvUsage
-			},
-			render: v => {
-				const map = optionsToMap(envUsageOptions)
-				return v ? map[v?.usageScenarios] : '--'
-			}
-		},
-		{
-			key: 'corrosiveSubstances',
-			label: '可能存在的腐蚀物质',
-			widget: 'select',
-			span: 8,
-			required: true,
-			rules: [
-				{
-					required: true,
-					message: '请选择可能存在的腐蚀物质'
-				}
-			],
-			shouldUpdate: {
-				key: 'usageScenarios',
-				updateOptions: true
-			},
-			props: {
-				options: (v?: string) => (v ? waterMachineData?.envCorrosiveOptionsMap?.[v] ?? [] : []),
-				placeholder: '请选择可能存在的腐蚀物质'
-			},
-			render: v => {
-				const map = optionsToMap(envCorrosiveOptions)
-				return v ? map[v?.corrosiveSubstances] : '--'
-			}
-		},
-		{
-			key: 'nonstandardPointExplain',
-			label: '非标点说明',
-			required: v => {
-				return v?.includes(-1)
-			},
-			rules: [
-				({ getFieldValue }) => {
-					const v = getFieldValue([DELIVERY_CREATE_FORM_LIST_NAME, idx, 'nonstandardPointItemId'])
-					return {
-						validator: (rule, value, cb) => {
-							const needRequire = v?.includes(-1)
-							if (!value && needRequire) {
-								return Promise.reject('请输入非标点说明')
-							}
-							return Promise.resolve()
-						}
-					}
-				}
-			],
-			widget: 'textarea',
-			spread: true,
-			shouldUpdate: {
+		const { nonStandOptions, envOptions, envUsageOptions, envCorrosiveOptions } = checkProps ?? {}
+		return [
+			{
 				key: 'nonstandardPointItemId',
-				updateOptions: true
-			},
-
-			props: {
-				placeholder: '请输入非标点说明',
-				maxLength: 500,
-				showCount: true,
-				rows: 3
-			},
-			span: 24,
-			labelStyle: {
-				flex: '0 0 11%'
-			}
-		},
-		{
-			key: 'file',
-			label: '附件',
-			span: 8,
-			widget: 'file',
-			props: {
-				accept: FILE_UPLOAD_JOIN_DOT,
-				singleMaxSize: 50,
-				singleDocumentMaxSize: 50,
-				maxNum: 10,
-				multiple: true,
-				upName: '上传附件',
-				description:
-					`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
-			},
-			render: v => {
-				return v?.file ? (
-					<FileShow
-						onClick={v => {
-							downloadFileFromUrl(v?.src, v?.name || '')
-						}}
-						file={v.file.map((i: any, idx: number) => {
-							return {
-								id: idx + 1,
-								...i
+				label: '非标点',
+				widget: 'select',
+				span: 8,
+				required: true,
+				rules: [
+					({ getFieldValue }) => {
+						const category = getFieldValue([DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category'])
+						const categoryId = category?.value
+						const nonOpts = nonStandardPointMap?.[categoryId] ?? []
+						return {
+							validator(rule, value, callback) {
+								if (!value?.length) {
+									return Promise.reject('请选择非标点')
+								}
+								if (value?.length === 1) {
+									const deliveryPeriod = nonOpts?.find(i => i.value === value[0])?.deliveryPeriod
+									if (deliveryPeriod !== undefined) {
+										return Promise.reject(`当前系列的非标点的供货周期为${deliveryPeriod}天`)
+									}
+								}
+								return Promise.resolve()
 							}
-						})}
-					/>
-				) : (
-					'--'
-				)
+						}
+					}
+				],
+				shouldUpdate: {
+					key: 'category',
+					updateOptions: true
+				},
+				props: {
+					options: (v: any) => {
+						return v ? nonStandardPointMap?.[v.value] ?? [] : []
+					},
+					placeholder: '请选择',
+					mode: 'multiple',
+					maxTagCount: 'responsive'
+				},
+				render: v => {
+					const map = optionsToMap(nonStandOptions)
+					return v?.nonstandardPointItemId?.map((i: string) => map[i])?.join(',')
+				}
+			},
+			{
+				key: 'marketConditions',
+				label: '咨询机型市场情况',
+				widget: 'select',
+				span: 8,
+				required: true,
+				rules: [{ required: true, message: '请选择咨询机型市场情况' }],
+				props: {
+					options: dict?.map?.consult_market_conditions,
+					placeholder: '请选择'
+				},
+				render: v => {
+					return v ? dict?.consult_market_conditions[v?.marketConditions] : '--'
+				}
+			},
+			{
+				key: 'qty',
+				label: '数量',
+				span: 8,
+				widget: 'number',
+				required: true,
+				rules: [{ required: true, message: '请输入数量' }],
+				props: {
+					max: 1000,
+					min: 1,
+					placeholder: '请输入数量',
+					precision: 0,
+					style: {
+						width: '100%'
+					}
+				}
+			},
+			{
+				key: 'usageEnv',
+				label: '水机使用环境',
+				span: 8,
+				required: true,
+				widget: 'select',
+				rules: [
+					{
+						required: true,
+						message: '请选择水机使用环境'
+					}
+				],
+				props: {
+					options: waterMachineData?.envInfoOptions,
+					placeholder: '请选择水机使用环境',
+					onChange: onChangeEnv
+				},
+				render: v => {
+					const map = optionsToMap(envOptions)
+					return v ? map[v?.usageEnv] : '--'
+				}
+			},
+			{
+				key: 'usageScenarios',
+				label: '水机使用场合',
+				span: 8,
+				required: true,
+				rules: [
+					{
+						required: true,
+						message: '请选择水机使用场合'
+					}
+				],
+				widget: 'select',
+				shouldUpdate: {
+					key: 'usageEnv',
+					updateOptions: true
+				},
+				props: {
+					options: (v?: string) => (v ? waterMachineData?.envUsageOptionsMap?.[v] ?? [] : []),
+					placeholder: '请选择水机使用场合',
+					onChange: onChangeEnvUsage
+				},
+				render: v => {
+					const map = optionsToMap(envUsageOptions)
+					return v ? map[v?.usageScenarios] : '--'
+				}
+			},
+			{
+				key: 'corrosiveSubstances',
+				label: '可能存在的腐蚀物质',
+				widget: 'select',
+				span: 8,
+				required: true,
+				rules: [
+					{
+						required: true,
+						message: '请选择可能存在的腐蚀物质'
+					}
+				],
+				shouldUpdate: {
+					key: 'usageScenarios',
+					updateOptions: true
+				},
+				props: {
+					options: (v?: string) => (v ? waterMachineData?.envCorrosiveOptionsMap?.[v] ?? [] : []),
+					placeholder: '请选择可能存在的腐蚀物质'
+				},
+				render: v => {
+					const map = optionsToMap(envCorrosiveOptions)
+					return v ? map[v?.corrosiveSubstances] : '--'
+				}
+			},
+			{
+				key: 'nonstandardPointExplain',
+				label: '非标点说明',
+				required: v => {
+					return v?.includes(-1)
+				},
+				rules: [
+					({ getFieldValue }) => {
+						const v = getFieldValue([DELIVERY_CREATE_FORM_LIST_NAME, idx, 'nonstandardPointItemId'])
+						return {
+							validator: (rule, value, cb) => {
+								const needRequire = v?.includes(-1)
+								if (!value && needRequire) {
+									return Promise.reject('请输入非标点说明')
+								}
+								return Promise.resolve()
+							}
+						}
+					}
+				],
+				widget: 'textarea',
+				spread: true,
+				shouldUpdate: {
+					key: 'nonstandardPointItemId',
+					updateOptions: true
+				},
+
+				props: {
+					placeholder: '请输入非标点说明',
+					maxLength: 500,
+					showCount: true,
+					rows: 3
+				},
+				span: 24,
+				labelStyle: {
+					flex: '0 0 11%'
+				}
+			},
+			{
+				key: 'file',
+				label: '附件',
+				span: 8,
+				widget: 'file',
+				props: {
+					accept: FILE_UPLOAD_JOIN_DOT,
+					singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
+					maxNum: 10,
+					multiple: true,
+					upName: '上传附件',
+					description:
+						`其他相关资料可在此上传，文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
+				},
+				render: v => {
+					return v?.file ? (
+						<FileShow
+							onClick={v => {
+								downloadFileFromUrl(v?.src, v?.name || '')
+							}}
+							file={v.file.map((i: any, idx: number) => {
+								return {
+									id: idx + 1,
+									...i
+								}
+							})}
+						/>
+					) : (
+						'--'
+					)
+				}
 			}
-		}
-	]
-}
+		]
+	}
 
 /** 大机组模板 */
 export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfigItem & IListConfigListItem)[] = (
@@ -813,7 +815,7 @@ export const machineConsultFormConfig: (dict?: any, idx?: number) => (IFormConfi
 export const productInfoFormConfig: (props?: {
 	onChangeCategory: any
 	cateOptions: any
-    isReConsult?: boolean
+	isReConsult?: boolean
 }) => (IFormConfigItem & IListConfigListItem)[] = props => [
 	{
 		key: 'category',
@@ -1173,16 +1175,16 @@ export const orderFobTableColumns: (
 		},
 		...(listType === CONSULT_LIST_TYPE.CONSULT_SECOND_ORDER
 			? [
-					{
-						title: '选型单号',
-						width: 150,
-						dataIndex: 'selectionNum',
-						render: (v: any) => {
-							const text = v ?? '--'
-							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
-						}
+				{
+					title: '选型单号',
+					width: 150,
+					dataIndex: 'selectionNum',
+					render: (v: any) => {
+						const text = v ?? '--'
+						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
 					}
-			  ]
+				}
+			]
 			: []),
 		{
 			title: '咨询单号',
@@ -1318,8 +1320,8 @@ export const CONSULT_STATUS_COLOR: Record<string, string> = {
 	已驳回: '#F03C3C',
 	待提交: '#503FA6',
 	答复中: '#503FA6',
-    待确认: '#f3b715',
-    待修改: '#F03C3C',
+	待确认: '#f3b715',
+	待修改: '#F03C3C',
 }
 
 // 咨询单项目状态颜色

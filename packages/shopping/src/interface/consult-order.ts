@@ -3,6 +3,7 @@ import {
 	CONSULT_SOURCE_TYPE
 } from '@/views/consult/consult-order/delivery/order-delivery/config'
 import { DrawerProps } from 'antd'
+import { IResponseData } from './api'
 
 export interface IConsultFobDeliveryItem {
 	categoryId: number
@@ -43,9 +44,9 @@ export interface IConsultFobListItem {
 	status: number
 	statusActionList: string[]
 	todoTasks: ITodoTasks[]
-    processInstanceId?: string
-    innerProcessInstanceId?: string
-    processInstanceIdList?: string[]
+	processInstanceId?: string
+	innerProcessInstanceId?: string
+	processInstanceIdList?: string[]
 }
 
 interface ITodoTasks {
@@ -70,8 +71,8 @@ export interface IEditConsultOrderDeliveryDetail {
 	sourceId?: number
 	sourceType?: CONSULT_SOURCE_TYPE
 	deliveryReplyVO?: IOrderDeliveryReplyVO
-    status: number
-    relationId?: number
+	status: number
+	relationId?: number
 }
 
 export interface IOrderDeliveryReplyVO {
@@ -112,13 +113,13 @@ export interface IConsultDeliveryVOListItem {
 	usageScenarios: number
 	deliveryItemId?: number
 	templateType?: CONSULT_ORDER_TEMPLATE_TYPE
-    selectionChecklist: string
-    selectionNum: string
-    selectionReportFile: string
-    urgentLevel?: number
-    isRepeatConsult: number
-    series: string
-    code?: string
+	selectionChecklist: string
+	selectionNum: string
+	selectionReportFile: string
+	urgentLevel?: number
+	isRepeatConsult: number
+	series: string
+	code?: string
 }
 // 咨询答复vo，包含产品选型、交货周期和待报价
 interface IDeliveryReply {
@@ -215,8 +216,8 @@ export interface IConsultOrderDeliveryDetail {
 	usageEnv: number
 	usageScenarios: number
 	status: number
-    replyDeviceDetailsVO: IReplyDeviceDetailsVO
-    applicationPersonPhone?: string
+	replyDeviceDetailsVO: IReplyDeviceDetailsVO
+	applicationPersonPhone?: string
 }
 
 // 腐蚀物质信息
@@ -270,8 +271,8 @@ export interface IReplyDeviceDetailsSecondOrderListItem {
 	greeCommodityModel: string
 	productType: number
 	quantity: number
-    selectionNum: number
-    commodityAttribute: number
+	selectionNum: number
+	commodityAttribute: number
 }
 
 export interface IReplyPageListItem {
@@ -291,49 +292,49 @@ export interface IReplyPageListItem {
 	referenceModelMaterialCode: string
 	selectionReportFile: string
 	series: string
-    commodityAttribute: number
+	commodityAttribute: number
 }
 
 export interface IConsultSubmitOrderListItem {
 	replyOrderVO?: IReplyPageListItem
 	replyDeviceDetailsOrderList?: IReplyDeviceDetailsSecondOrderListItem[]
-    code: string
-    consultOrderDeliveryId: number
-    opptyProjectId: number
-    selectionChecklist?: string
-    consultType: number
-    selectionNum?: number
-    remark?: string // 无法引用商品
+	code: string
+	consultOrderDeliveryId: number
+	opptyProjectId: number
+	selectionChecklist?: string
+	consultType: number
+	selectionNum?: number
+	remark?: string // 无法引用商品
 }
 
 /** 二类订单答复内容设备明细表 */
 export interface IDeviceDetailVOListItem {
-  assemblyFeeTotalInclTax: number
-  consultOrderDeliveryId: number
-  consultOrderDeliveryReplyId: number
-  deliveryTime: number
-  deviceDetailId: number
-  deviceNum: string
-  factoryForm: string
-  factoryPrice: number
-  productType: number
-  quantity: number
-  ratedAirflow: number
-  series: string
-  subtotalInclTax: number
-  totalUnitPriceInclTax: number
-  unitModel: string
-  unitPriceInclTax: number
+	assemblyFeeTotalInclTax: number
+	consultOrderDeliveryId: number
+	consultOrderDeliveryReplyId: number
+	deliveryTime: number
+	deviceDetailId: number
+	deviceNum: string
+	factoryForm: string
+	factoryPrice: number
+	productType: number
+	quantity: number
+	ratedAirflow: number
+	series: string
+	subtotalInclTax: number
+	totalUnitPriceInclTax: number
+	unitModel: string
+	unitPriceInclTax: number
 }
 
 /** 二类咨询订单答复内容 */
 export interface IReplyDeviceDetailsVO {
-  additionalNotes: string
-  deviceDetailVOList: IDeviceDetailVOListItem[]
-  quoteIncludesTax: number
-  replyId: number
-  requestExpirationDate: string
-  requestValidityPeriod: number
+	additionalNotes: string
+	deviceDetailVOList: IDeviceDetailVOListItem[]
+	quoteIncludesTax: number
+	replyId: number
+	requestExpirationDate: string
+	requestValidityPeriod: number
 }
 
 export interface MyDrawerProps extends DrawerProps {
@@ -349,4 +350,5 @@ export type TShowType = {
 	consultType?: number
 	status?: number
 	showApproveRecord?: boolean
+	apiFn?: (data: any) => Promise<IResponseData<any>>
 }
