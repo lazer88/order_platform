@@ -85,7 +85,7 @@ export default (props: Partial<PContextProps>) => {
 	})
 	const [detailState, setDetailState] = useSetState<any>({})
 	// 项目信息
-	const [projectDetailState, setProjectDetailState] = useState({})
+	const [projectDetailState, setProjectDetailState] = useState<Record<string, string>>({})
 	// 合同信息
 	const [contractDetailState, setContractDetailState] = useState({})
 	// 合同履约条款
@@ -284,8 +284,9 @@ export default (props: Partial<PContextProps>) => {
 			setRecordData(data)
 		})
 		// 审批相关权限及数据
-		onAsyncInit?.()
-		toggle?.()
+		onAsyncInit?.().finally(() =>{
+			toggle?.()
+		})
 	})
 
 	const getErr = useMemoizedFn(async (err: any, params?: any) => {
@@ -339,6 +340,17 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 				}
+				if (type === 3) {
+					setModalData({
+						visible: true,
+						operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+						failData: {
+							title: '操作',
+							type: '提交审批',
+							msg: err.data?.msg || err.response?.data?.msg || err?.msg || '',
+						}
+					})
+				}
 			} else {
 				setModalData({
 					visible: true,
@@ -383,6 +395,7 @@ export default (props: Partial<PContextProps>) => {
 			editableFieldTags?.includes('validityDuration') ? businessData.validityDuration = valInput.validityDuration : null;
 			[2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1 ? businessData.contractOption = valInput.contractOption : null
 			editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval : null;
+			[2, 5].includes(detailState?.sceneType) ? (businessData.industryCategory = projectDetailState?.industryCategoryName || '') : null;
 			businessData.priceLists = rowSelect?.map(i => {
 				let priceList: Record<string, string | number> = {};
 				checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -404,7 +417,10 @@ export default (props: Partial<PContextProps>) => {
 			const params = {
 				...value,
 				businessDataJson: JSON.stringify(businessData),
-				variablesMap: detailState?.nature === 1 ? { isAdjustPrice: isAdjustPrice } : null
+				variablesMap: {
+					...(detailState?.nature === 1 && editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
+					...([2, 5].includes(detailState?.sceneType) ? { industryCategory: projectDetailState?.industryCategoryName || '' } : {}),
+				},
 			}
 
 			if (value.actionType === 1) {
@@ -442,8 +458,6 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 					.catch((err) => {
-						console.log(222222, err);
-
 						message.error('请填写价格清单')
 						setSubmitLoading(false)
 					})
