@@ -70,7 +70,7 @@ export default function CancelRecord(props: Props) {
 				setIsCancelDirectly.off()
 			}
 			setList(
-				res.data?.orderDeliveryInfoCancelApplyRecorDTOList?.map((item: TpaymentType) => {
+				res.data?.orderDeliveryInfoCancelApplyRecordDTOList?.map((item: TpaymentType) => {
 					return {
 						...item,
 						createdTime: item?.createdTime ? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--',
