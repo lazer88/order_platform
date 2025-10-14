@@ -346,9 +346,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		{
 			label: '取消记录',
 			key: '8',
-			dom: (
+			children: (
 				<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`} fillers={<NoPer />}>
-					<CancelRecord id={detail?.id}></CancelRecord>
+					<CancelRecord id={details?.id}></CancelRecord>
 				</AuthWrapper>
 			)
 		}
