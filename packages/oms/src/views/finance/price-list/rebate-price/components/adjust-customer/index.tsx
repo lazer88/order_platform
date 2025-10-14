@@ -316,7 +316,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 			}
 		>
 			<Form form={form}>
-				<div className={styles.adjust_info}>
+				<div className={styles.adjust_info_customer}>
 					<Row>
 						<Col span={24} className={styles.col}>
 							<span className={styles.label}>价格表名称:</span>
