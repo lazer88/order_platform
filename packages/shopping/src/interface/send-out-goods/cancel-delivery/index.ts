@@ -73,6 +73,7 @@ export interface IDeliveryCancelApplyInfo {
 	orderFileDTO: IOrderFileDTO
 	orderdeliveryPlanItemDTOList: IOrderdeliveryPlanItem[]
 	reason: string
+    deliveryInfoType: number
 }
 
 export interface IDeliveryCancelApplyResultItem {

@@ -16,7 +16,6 @@ const Index: FC = () => {
 	const formRef = useRef<FormInstance>(null)
 	const navigate = useNavigate()
 	const { state }: { state?: { id: number } } = useLocation()
-
 	const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
 		visible: false,
@@ -48,10 +47,13 @@ const Index: FC = () => {
 		}
 		getDeliveryCancelApplyInfo(state?.id).then(res => {
 			if (res.code == '00000') {
+                const deliveryInfoType = res.data.deliveryInfoType
 				const list = res.data.orderdeliveryPlanItemDTOList?.map(i => {
 					return {
 						...i,
-						applyCancelQty: Number(i.deliveryType) === 4 ? i.canCanceledQty : undefined
+                        // 外仓单需要默认回填，且不能修改
+						applyCancelQty: deliveryInfoType === 2 ? i.canCanceledQty : undefined,
+                        deliveryInfoType
 					}
 				})
 				formRef.current?.setValues({
