@@ -128,7 +128,7 @@ const Index: React.FC<Props> = props => {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,
-						path: '/finance/price-list',
+						path: '/finance/price-list'
 					}
 				})
 				break
