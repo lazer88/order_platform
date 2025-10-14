@@ -93,7 +93,7 @@ export interface IDeliveryCancelApplyListItem {
 	cancelStatusName: string;
 	createdBy: number;
 	createdByName: string;
-	createdTime: string;
+	createdTime: number;
 	customerName: string;
 	finishTime: string;
 	id: number;
