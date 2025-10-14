@@ -7,6 +7,8 @@ import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getDeliveryCancelRecord } from '@/api/order-mangement/delivery/cancel-delivery'
+import { useMemoizedFn } from 'ahooks'
+import { useNavigate } from 'react-router-dom'
 
 type Props = {
 	id: number
@@ -20,6 +22,7 @@ type TpaymentType = {
 	createdTime: string
 	refundAmount: number
 	cancelStatusVal: string
+    applyId?: number
 }
 const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, ObjectMapStructure)
 
@@ -27,6 +30,8 @@ export default function CancelRecord(props: Props) {
 	const [list, setList] = useState<TpaymentType[]>([])
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
+    const navigate = useNavigate()
+
 	useEffect(() => {
 		getPaylist()
 	}, [])
@@ -80,6 +85,16 @@ export default function CancelRecord(props: Props) {
 			)
 		}
 	}
+
+    const handleToCancelDetail = useMemoizedFn((id?: number) => {
+		if (id && !isCancelDirectly) {
+			navigate(`/order-management/cancel-delivery/detail`, {
+				state: {
+					id
+				}
+			})
+		}
+	})
 	// useImperativeHandle(props.myRef, () => ({
 	// 	getPaylist
 	// }))
@@ -97,7 +112,11 @@ export default function CancelRecord(props: Props) {
 				{list?.length ? (
 					list?.map(val => {
 						return (
-							<div className={modules.order}>
+							<div
+								className={modules.order}
+								style={{ cursor: val.applyId && !isCancelDirectly ? 'pointer' : 'default' }}
+								onClick={() => handleToCancelDetail(val.applyId)}
+							>
 								<div
 									className={modules.top}
 									style={{
