@@ -8,9 +8,12 @@ import dayjs from 'dayjs'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import Template from '@/components/template'
 
-const dict = await DictHandler('order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status', {
-	structure: ObjectMapStructure
-})
+const dict = await DictHandler(
+	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
+	{
+		structure: ObjectMapStructure
+	}
+)
 
 export const cancelApplyStatusColor: Record<number, string> = {
 	123: '#F3B617', //待审批
@@ -173,6 +176,7 @@ export const getTableColumns = (
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
+			sorter: (a, b) => a.createdTime! - b.createdTime!,
 			render: (value: string) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-')
 		}
 	]
