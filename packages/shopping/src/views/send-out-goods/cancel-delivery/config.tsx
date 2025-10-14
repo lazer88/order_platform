@@ -175,6 +175,7 @@ export const getTableColumns = (
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
+            sorter: (a, b) => a.createdTime! - b.createdTime!,
 			render: (value: string) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-')
 		}
 	]
