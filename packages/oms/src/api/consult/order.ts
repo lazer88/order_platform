@@ -117,3 +117,7 @@ export const getReferDetailTech = (id: string | number) => get(`${CONSULT_API}/m
 
 // 价格咨询查看引用技术咨询单
 export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/detailForPriceConsult`, { data })
+
+// 获取所有类目树
+export const getCommodityCategoryTreeV3 = () =>
+	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
