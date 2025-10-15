@@ -8,7 +8,7 @@ export const uncodedMaterialColumn = [
     {
         title: '物料名称',
         width: 180,
-        // required: true,
+        required: true,
         line: 2,
         dataIndex: 'materialName',
         maxLength: 100
@@ -30,13 +30,13 @@ export const uncodedMaterialColumn = [
         maxLength: 100
     }, {
         title: '单位',
-        // required: true,
+        required: true,
         maxLength: 20,
         line: 1,
         dataIndex: 'unit'
     }, {
         title: '数量',
-        // required: true,
+        required: true,
         widget: 'inputNumber',
         dataIndex: 'qty',
         max: 99999,
@@ -280,7 +280,9 @@ export const uncodedMaterialColumn = [
             ...uncodedMaterialColumn.map(
                 item =>
                     ({
-                        ...item,
+                        line: item.line,
+                        dataIndex: item.dataIndex,
+                        maxLength:item.maxLength,
                         title: (
                             <>
                                 {type === 'edit' && editableFieldTags?.includes(item.dataIndex) && <span style={{ color: '#FF5F67' }}> * </span>}
