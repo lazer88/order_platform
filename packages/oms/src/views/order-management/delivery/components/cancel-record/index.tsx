@@ -23,6 +23,7 @@ type TpaymentType = {
 	refundAmount: number
 	cancelStatusVal: string
     applyId?: number
+    processInstanceId?: string
 }
 const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, ObjectMapStructure)
 
@@ -85,11 +86,12 @@ export default function CancelRecord(props: Props) {
 		}
 	}
 
-    const handleToCancelDetail = useMemoizedFn((id?: number) => {
-		if (id && !isCancelDirectly) {
+    const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
+		if (item?.applyId && !isCancelDirectly) {
 			navigate(`/admin/order-management/cancel-delivery/detail`, {
 				state: {
-					id
+					id: item.applyId,
+                    processInstanceId: item.processInstanceId
 				}
 			})
 		}
@@ -114,7 +116,7 @@ export default function CancelRecord(props: Props) {
 							<div
 								className={modules.order}
 								style={{ cursor: val.applyId && !isCancelDirectly ? 'pointer' : 'default' }}
-								onClick={() => handleToCancelDetail(val.applyId)}
+								onClick={() => handleToCancelDetail(val)}
 							>
 								<div
 									className={modules.top}
