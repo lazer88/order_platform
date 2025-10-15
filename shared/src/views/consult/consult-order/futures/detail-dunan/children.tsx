@@ -246,7 +246,7 @@ export default function children(props: Partial<PContextProps>) {
     });
     // data.replyDeviceDetailsVO.replyDeviceDetailsVO = { check: true, edit: true }
     // 如果是查看，所有的可编辑变成不可编辑
-    if (showType == "see" || showType == "receive") {
+    if (showType == "see" || showType == "receive" || !state?.processInstanceId) {
       Object.values(data).map((v) => {
         Object.values(v)?.map((val) => {
           val.edit = false;
@@ -295,6 +295,7 @@ export default function children(props: Partial<PContextProps>) {
           engineeringDescription: res.data.engineeringDescription,
         });
         setSpinning.off();
+
         // 如果是审批或者调整价格，需要把字段回填
         if (showType == "adjust" || showType == "approval") {
           let formData: Record<string, TProductColumns> = {};
@@ -316,6 +317,8 @@ export default function children(props: Partial<PContextProps>) {
       }
     }
   );
+  console.log(checkEditPermission);
+
   const onSubmit = useMemoizedFn(async () => {
     console.log(consultDetail);
     onParamsHandler?.().then(async (params) => {
