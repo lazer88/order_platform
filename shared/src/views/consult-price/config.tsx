@@ -3,13 +3,12 @@ import OverLine from "../../components/overLine"
 import { Form, Input, InputNumber, Space, Typography } from "antd"
 import dayjs from "dayjs"
 import Decimal from "decimal.js"
-import { debounce } from "lodash"
 
 export const uncodedMaterialColumn = [
     {
         title: '物料名称',
         width: 180,
-        required: true,
+        // required: true,
         line: 2,
         dataIndex: 'materialName',
         maxLength: 100
@@ -31,13 +30,13 @@ export const uncodedMaterialColumn = [
         maxLength: 100
     }, {
         title: '单位',
-        required: true,
+        // required: true,
         maxLength: 20,
         line: 1,
         dataIndex: 'unit'
     }, {
         title: '数量',
-        required: true,
+        // required: true,
         widget: 'inputNumber',
         dataIndex: 'qty',
         max: 99999,
@@ -227,7 +226,6 @@ export const uncodedMaterialColumn = [
                                         {item.title}
                                     </>
                                 ),
-                                required: true,
                                 width: 190,
                                 render: (_: number, record: any) => {
                                     const allowEdit = type === 'edit' && editableFieldTags?.includes(item.dataIndex)
@@ -289,7 +287,7 @@ export const uncodedMaterialColumn = [
                                 {item.title}
                             </>
                         ),
-                        required: item.required && !!editingKey,
+                        // required: item.required && !!editingKey,
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
