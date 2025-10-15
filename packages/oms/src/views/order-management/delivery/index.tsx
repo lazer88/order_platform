@@ -25,7 +25,7 @@ interface DataType {
     cancelProcessInstanceId?: string
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
 	false,
 	ObjectMapStructure
 )
