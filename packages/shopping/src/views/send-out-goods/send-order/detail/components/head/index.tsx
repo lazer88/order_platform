@@ -217,7 +217,7 @@ export default function index({
 					]
 				})
 			}
-			if (data === true) navigate('/send-out-goods/cancel-delivery/add')
+			if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
 		})
 	}
 
