@@ -10,7 +10,6 @@ const dict = await DictHandler('order_warehouse_info,order_delivery_plan_item_st
 	structure: ObjectMapStructure
 })
 
-
 export const headerSchema = [
 	{
 		title: '创建人',
@@ -41,8 +40,8 @@ export const getDetailColumns = () => {
 			title: '明细行状态',
 			dataIndex: 'deliveryPlanItemStatus',
 			width: 150,
-            render: (value, record) => {
-                const [type] = ORDER_DELIVERY_DETAIL_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
+			render: (value, record) => {
+				const [type] = ORDER_DELIVERY_DETAIL_STATUS_MAP.find(([_, list]) => list.includes(value)) || []
 				return (
 					<Template open={!!dict.order_delivery_plan_item_status?.[value]} fillers={'--'}>
 						<Typography.Link type={type} strong>
@@ -50,7 +49,7 @@ export const getDetailColumns = () => {
 						</Typography.Link>
 					</Template>
 				)
-            }
+			}
 		},
 		{
 			title: '发货基地',
@@ -78,13 +77,14 @@ export const getDetailColumns = () => {
 		{
 			title: '销售单号',
 			dataIndex: 'erpOrderCode',
-			width: 180
+			width: 180,
+			render: value => value ?? '--'
 		},
 		{
 			title: '已下达数量',
 			dataIndex: 'releaseQty',
 			width: 150,
-            render: value => value ?? 0
+			render: value => value ?? 0
 		},
 		{
 			title: '已排车数量',
