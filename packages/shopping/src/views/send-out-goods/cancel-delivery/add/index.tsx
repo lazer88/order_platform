@@ -11,6 +11,7 @@ import { getDeliveryCancelApplyInfo, submitDeliveryCancelApply } from '@/api/sen
 import { pick } from 'lodash'
 import ResultModal, { IProps } from '@/components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
+import reactBus from '@/utils/react-bus'
 
 const Index: FC = () => {
 	const formRef = useRef<FormInstance>(null)
@@ -47,13 +48,13 @@ const Index: FC = () => {
 		}
 		getDeliveryCancelApplyInfo(state?.id).then(res => {
 			if (res.code == '00000') {
-                const deliveryInfoType = res.data.deliveryInfoType
+				const deliveryInfoType = res.data.deliveryInfoType
 				const list = res.data.orderdeliveryPlanItemDTOList?.map(i => {
 					return {
 						...i,
-                        // 外仓单需要默认回填，且不能修改
+						// 外仓单需要默认回填，且不能修改
 						applyCancelQty: deliveryInfoType === 2 ? i.canCanceledQty : undefined,
-                        deliveryInfoType
+						deliveryInfoType
 					}
 				})
 				formRef.current?.setValues({
@@ -150,7 +151,13 @@ const Index: FC = () => {
 			</ScrollBar>
 			<div className={style['submit-bottom']}>
 				<Space>
-					<Button type="primary" ghost>
+					<Button
+						type="primary"
+						ghost
+						onClick={() => {
+							reactBus.$emit('closeCurrentPage')
+						}}
+					>
 						取消
 					</Button>
 					<Button type="primary" onClick={onSubmit}>
