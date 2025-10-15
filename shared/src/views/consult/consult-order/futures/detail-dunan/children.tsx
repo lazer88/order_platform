@@ -83,7 +83,7 @@ export default function children(props: Partial<PContextProps>) {
     formRef,
     showTablePrice,
   } = props;
-  const { showType, consultType } = state ?? {};
+  const { showType, apiFn } = state ?? {};
   console.log(props, state);
 
   const [loading, setLoading] = useBoolean(false);
@@ -100,7 +100,10 @@ export default function children(props: Partial<PContextProps>) {
     onCancel,
     onSetApprovalState,
     taskKey,
+    options
   } = useContext(AContext);
+  // console.log(useContext(AContext));
+
   const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}); // 咨询信息详细
   const [projectDetail, setProjectDetail] = useState({}); //项目信息
   const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
@@ -153,7 +156,7 @@ export default function children(props: Partial<PContextProps>) {
   useEffect(() => {
     // onUpdateConfig存在就是审批
     if (onUpdateConfig && setDrawerConfig) {
-      if (showType == "see") {
+      if (showType == "see" || !options?.length) {
         onUpdateConfig({
           footer:
             state?.status === 124 ? (
@@ -243,7 +246,7 @@ export default function children(props: Partial<PContextProps>) {
     });
     // data.replyDeviceDetailsVO.replyDeviceDetailsVO = { check: true, edit: true }
     // 如果是查看，所有的可编辑变成不可编辑
-    if (showType == "see" || showType == "receive") {
+    if (showType == "see" || showType == "receive" || !state?.processInstanceId) {
       Object.values(data).map((v) => {
         Object.values(v)?.map((val) => {
           val.edit = false;
@@ -265,7 +268,8 @@ export default function children(props: Partial<PContextProps>) {
           if (showType == "see") {
             res = await viewConsultDetail({ consultId: state?.id });
           } else {
-            res = await getConsultDetailById({
+            let fn = apiFn ? apiFn : getConsultDetailById
+            res = await fn({
               consultId: state?.id,
               processInstanceId: processParams?.processInstanceId,
               taskKey: processParams?.taskKey,
@@ -291,6 +295,7 @@ export default function children(props: Partial<PContextProps>) {
           engineeringDescription: res.data.engineeringDescription,
         });
         setSpinning.off();
+
         // 如果是审批或者调整价格，需要把字段回填
         if (showType == "adjust" || showType == "approval") {
           let formData: Record<string, TProductColumns> = {};
@@ -312,6 +317,8 @@ export default function children(props: Partial<PContextProps>) {
       }
     }
   );
+  console.log(checkEditPermission);
+
   const onSubmit = useMemoizedFn(async () => {
     console.log(consultDetail);
     onParamsHandler?.().then(async (params) => {
@@ -615,8 +622,8 @@ export default function children(props: Partial<PContextProps>) {
             <i>
               {consultDetail?.applicationTime
                 ? dayjs(consultDetail?.applicationTime).format(
-                    "YYYY-MM-DD HH:mm:ss"
-                  )
+                  "YYYY-MM-DD HH:mm:ss"
+                )
                 : ""}
             </i>
           </div>
@@ -712,10 +719,10 @@ export default function children(props: Partial<PContextProps>) {
             {/* 机组信息 */}
             <div>
               {state?.showType == "approval" &&
-              (checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty
-                .edit ||
-                checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
-                  .unitSpecificationQuantity.edit) ? (
+                (checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty
+                  .edit ||
+                  checkEditPermission[REPLY_TYPE.DELIVERYREPLY]
+                    .unitSpecificationQuantity.edit) ? (
                 <>
                   <FormRender
                     ref={machineForm}
@@ -747,10 +754,10 @@ export default function children(props: Partial<PContextProps>) {
             {/* 评分信息 */}
             <div>
               {state?.showType == "approval" &&
-              (checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating
-                .edit ||
-                checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints
-                  .edit) ? (
+                (checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating
+                  .edit ||
+                  checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints
+                    .edit) ? (
                 <>
                   <FormRender
                     ref={scoreForm}
@@ -797,14 +804,14 @@ export default function children(props: Partial<PContextProps>) {
                     ?.importDeviceDetailButton.edit &&
                     showType == "approval") ||
                     showType == "adjust") && (
-                    <Button
-                      type="primary"
-                      style={{ marginBottom: "20px" }}
-                      onClick={() => setShowUpload.on()}
-                    >
-                      导入设备明细
-                    </Button>
-                  )}
+                      <Button
+                        type="primary"
+                        style={{ marginBottom: "20px" }}
+                        onClick={() => setShowUpload.on()}
+                      >
+                        导入设备明细
+                      </Button>
+                    )}
                   <Form form={form} component={false}>
                     <Table
                       style={{ marginBottom: "20px" }}
@@ -831,10 +838,10 @@ export default function children(props: Partial<PContextProps>) {
               </div>
 
               {state?.showType == "approval" &&
-              (checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-                .requestValidityPeriod.edit ||
-                checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-                  .quoteIncludesTax.edit) ? (
+                (checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+                  .requestValidityPeriod.edit ||
+                  checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+                    .quoteIncludesTax.edit) ? (
                 <>
                   <FormRender
                     ref={ortherForm}

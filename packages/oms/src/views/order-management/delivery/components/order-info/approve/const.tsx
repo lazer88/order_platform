@@ -321,7 +321,14 @@ export const tabColumns = (
 		// 		<div>{text ? (dict.order_warehouse_info ? dict.order_warehouse_info[text] : '/') : '/'}</div>
 		// 	)
 		// },
+        {
+			title: <div style={{ textAlign: 'end' }}>已取消数量</div>,
+			width: 120,
+			dataIndex: 'canceledQty',
+			render: (text: string, record: productColumns) => <div style={{ textAlign: 'end' }}>{text ?? 0}</div>
+		},
 		{
+            
 			title: <div style={{ textAlign: 'end' }}>已排数量</div>,
 			width: 120,
 			dataIndex: 'allocatedQty',

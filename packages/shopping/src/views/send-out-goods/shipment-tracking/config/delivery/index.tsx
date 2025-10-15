@@ -503,6 +503,13 @@ const columns: ColumnsType<Partial<Columns>> = [
 			return value || '--'
 		}
 	},
+    {
+		title: '已取消数量',
+		width: 120,
+		align: 'right',
+		dataIndex: 'canceledQty',
+		render: (text: string) => <div style={{ textAlign: 'end' }}>{text ?? 0}</div>
+	},
 	{
 		align: 'right',
 		title: '已申请但未发数量',
