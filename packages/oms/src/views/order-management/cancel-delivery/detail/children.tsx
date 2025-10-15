@@ -234,6 +234,16 @@ const Index: FC<Partial<PContextProps>> = props => {
 
 			<ResultModal
 				{...resultData}
+				footer={[
+					<Button
+						type="primary"
+						onClick={() => {
+							setResultData({ ...resultData, visible: false })
+						}}
+					>
+						确定
+					</Button>
+				]}
 				onOk={() => {
 					setResultData({ ...resultData, visible: false })
 				}}
