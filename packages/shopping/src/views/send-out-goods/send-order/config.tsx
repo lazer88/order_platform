@@ -43,7 +43,7 @@ export type orderColumns = {
 }
 
 const dict = await getDictDetails(
-	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_apply_status,order_delivery_cancel_refund_status',
+	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_status',
 	false,
 	ObjectMapStructure
 )
@@ -448,7 +448,7 @@ export const tabColumns = (
 						}}
 					>
 						<span style={{ color: cancelApplyStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_apply_status?.[value]}
+							{dict?.order_delivery_cancel_status?.[value]}
 						</span>
 					</div>
 				) : (
