@@ -4,13 +4,14 @@ import { columnsMerge, STATUS } from './config'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileDeleteById, getFileExportList, getFileOssUrls } from '@/api/file-assistant'
 import { Columns, State } from './interface'
-import { pagination } from '@/const'
-import style from './style.module.scss'
-import Template from '@/components/template'
 import { getFileDownloadByUrls } from './util'
+import { pagination } from '@/const'
+import Template from '@/components/template'
 import List from './list'
+import style from './style.module.scss'
 
 const Index: React.FC = () => {
+	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
 
 	const onDelete = useMemoizedFn(async (id: number) => {
@@ -27,7 +28,7 @@ const Index: React.FC = () => {
 				.then(({ data = '[]' }) => {
 					getFileDownloadByUrls(JSON.parse(data), name)
 						.then(() => {
-							message.success('下载结束，请在浏览器下载列表中查看')
+							messageApi.success('下载结束，请在浏览器下载列表中查看')
 						})
 						.finally(() => setFalse())
 				})
@@ -92,6 +93,7 @@ const Index: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
+			{messageContext}
 			<Table
 				rowKey={'id'}
 				className={style.table}

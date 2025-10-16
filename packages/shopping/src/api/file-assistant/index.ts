@@ -1,5 +1,5 @@
 import { get, post, del, put, TOOL_API } from '@/api/request'
-import { CancelToken } from 'axios'
+import { AxiosRequestConfig } from 'axios'
 
 const getFileExportList = <T = any>(data: object) => post<T>(`${TOOL_API}/toolExportFile/pageList`, { data })
 
@@ -12,11 +12,8 @@ export const initiateMultipartUpload = (data: object) =>
 	post(`${TOOL_API}/file/initiateMultipartUpload`, { data, timeout: 1000 * 60 * 5 })
 
 // 分片上传 multipartUpload
-export const multipartUpload = (
-	data: object,
-	cancelToken?: CancelToken,
-	onUploadProgress?: (progressEvent: any) => void
-) => post(`${TOOL_API}/file/multipartUpload`, { data, timeout: 1000 * 60 * 30, cancelToken, onUploadProgress })
+export const multipartUpload = (data: object, config: AxiosRequestConfig = {}) =>
+	post(`${TOOL_API}/file/multipartUpload`, { ...config, data, timeout: 1000 * 60 * 30 })
 
 // 我的导出列表数据
 export const myExportList = (data: object) => post(`${TOOL_API}/toolExportFile/pageList`, { data })

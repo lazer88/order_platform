@@ -2,7 +2,6 @@ import { Columns, RecordType } from './interface'
 import { initiateMultipartUpload } from '@/api/file-assistant'
 import { CHUNK_SIZE, STATUS } from './config'
 import _ from '@shared/deps/lodash'
-import { axios } from '@shared/deps/axios'
 
 // 创建分片
 const getChunks = (file: File) => {
