@@ -674,7 +674,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				setDrawerConfig={setDrawerConfig}
 				state={{ ...drawerConfig?.state }}
 				getPageList={() => tableRef.current?.tableInit()}
-				showTablePrice={true}
+				showTablePrice={false}
 			></Approval>
 		</>
 	)
