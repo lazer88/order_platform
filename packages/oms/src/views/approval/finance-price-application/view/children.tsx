@@ -284,7 +284,7 @@ export default (props: Partial<PContextProps>) => {
 			setRecordData(data)
 		})
 		// 审批相关权限及数据
-		onAsyncInit?.().finally(() =>{
+		onAsyncInit?.().finally(() => {
 			toggle?.()
 		})
 	})
@@ -345,8 +345,7 @@ export default (props: Partial<PContextProps>) => {
 						visible: true,
 						operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 						failData: {
-							title: '操作',
-							type: '提交审批',
+							title: '提交审批',
 							msg: err.data?.msg || err.response?.data?.msg || err?.msg || '',
 						}
 					})
@@ -462,7 +461,13 @@ export default (props: Partial<PContextProps>) => {
 						setSubmitLoading(false)
 					})
 			} else {
-				onSubmitFn(params)
+				approvalsCheck({
+					id: Number(HisPriceId),
+					nature: detailState?.nature,
+					sceneType: detailState?.sceneType,
+					priceList: checkList
+				}).then(() => onSubmitFn(params)
+				).catch((err) => getErr(err, params))
 			}
 		}).catch((err) => {
 			err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
