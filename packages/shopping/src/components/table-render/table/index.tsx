@@ -22,6 +22,7 @@ import Template from '@/components/template'
 import TableConfig from '@/components/table-config'
 import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
+import { getTicket } from '@/api/common/compoents/report'
 
 const getChildrenByClassName = (element?: HTMLElement, className: string = ''): HTMLElement | null => {
 	const children = element?.children ?? []
