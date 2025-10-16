@@ -7,10 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      idb-keyval:
-        specifier: ^6.2.2
-        version: 6.2.2
     devDependencies:
       '@amap/amap-jsapi-loader':
         specifier: 1.0.1
@@ -240,6 +236,9 @@ importers:
       docx-preview:
         specifier: ^0.3.4
         version: 0.3.5
+      idb-keyval:
+        specifier: ^6.2.2
+        version: 6.2.2
       immutability-helper:
         specifier: ^3.1.1
         version: 3.1.1
@@ -400,6 +399,9 @@ importers:
       html2canvas:
         specifier: ^1.4.1
         version: 1.4.1
+      idb-keyval:
+        specifier: ^6.2.2
+        version: 6.2.2
       immutability-helper:
         specifier: ^3.1.1
         version: 3.1.1
