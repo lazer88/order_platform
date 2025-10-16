@@ -47,7 +47,7 @@ const ChooseCommodity = (props: Props) => {
 	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([])
 	const [selectedData, setSelectedData] = useState<CommodityItem[]>([])
 	const { user } = store.getState().counter
-	const [pagination, setPagination] = useState(defaultPage)
+	const [tableState, setTableState] = useState<state>(defaultPage)
 	const formRef = useRef<any>(null)
 	const productRef = useRef<FormInstance>(null)
 	const [tableData, setTableData] = useSetState<{ data: CommodityItem[]; loading: boolean; total: number }>({
@@ -67,13 +67,14 @@ const ChooseCommodity = (props: Props) => {
 		Table.EXPAND_COLUMN,
 		{
 			title: '序号',
+			width: 60,
 			render: (text: string, record: CommodityItem, index: number) => <>{index + 1}</>
 		},
 		{ title: '类目', dataIndex: 'category' },
-		{ title: '品牌', dataIndex: 'brand' },
+		{ title: '品牌', dataIndex: 'brand', width: 60 },
 		{ title: '型号', dataIndex: 'model' },
 		{ title: '商品编码', dataIndex: 'code' },
-		{ title: '单位', dataIndex: 'unit' }
+		{ title: '单位', dataIndex: 'unit', width: 60 }
 	]
 
 	useEffect(() => {
@@ -86,7 +87,7 @@ const ChooseCommodity = (props: Props) => {
 				productRef.current?.setValues({ productLineValue: selectedProductLine })
 				getCateData(selectedProductLine)
 				const formData = formRef.current?.current?.getValues()
-				getListData({ ...formData, ...pagination })
+				getListData({ ...formData, size: tableState?.size, page: tableState?.page })
 			}
 		}
 	}, [visible])
@@ -199,7 +200,7 @@ const ChooseCommodity = (props: Props) => {
 			})
 			getCateData(options[0].value)
 			const formData = formRef.current?.current?.getValues()
-			getListData({ ...formData, ...pagination })
+			getListData({ ...formData, size: tableState?.size, page: tableState?.page })
 		}
 		productRef.current?.setSchemaByPath('productLineValue', {
 			props: {
@@ -393,7 +394,7 @@ const ChooseCommodity = (props: Props) => {
 		setSelectedRowKey([])
 		setSelectedData([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		getListData(defaultPage)
 	})
 
@@ -401,14 +402,13 @@ const ChooseCommodity = (props: Props) => {
 	const submit = useMemoizedFn((e: state) => {
 		setSelectedRowKey([])
 		setSelectedData([])
-		setPagination(defaultPage)
+		setTableState({ ...e, ...defaultPage })
 		getListData({ ...e, ...defaultPage })
 	})
 
 	const pageChangeHandler = useMemoizedFn((page: number, size: number) => {
-		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
-		getListData({ ...formData, size, page })
+		setTableState({ ...tableState, size, page })
+		getListData({ ...tableState, size, page })
 	})
 
 	const watch = {
@@ -417,7 +417,7 @@ const ChooseCommodity = (props: Props) => {
 				setSelectedData([])
 				setSelectedRowKey([])
 				const formData = formRef.current?.current?.getValues()
-				getListData({ ...formData, ...pagination }, value)
+				getListData({ ...formData, size: tableState?.size, page: tableState?.page }, value)
 				getCateData(value)
 			}
 		}
@@ -539,8 +539,8 @@ const ChooseCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: pagination.size,
-						current: pagination.page,
+						pageSize: tableState.size,
+						current: tableState.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],
