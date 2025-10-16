@@ -475,7 +475,18 @@ export default (props: Partial<PContextProps>) => {
 							setStatusData({ submitLoading: false })
 						})
 				} else {
-					onSubmitFn(params)
+					approvalsCheck({
+						id: Number(HisPriceId),
+						nature: queryData?.data?.nature,
+						sceneType: queryData?.data?.sceneType,
+						priceList: checkList
+					})
+						.then(res => {
+							onSubmitFn(params)
+						})
+						.catch(err => {
+							getErr(err, params)
+						})
 				}
 			})
 			.catch(err => {

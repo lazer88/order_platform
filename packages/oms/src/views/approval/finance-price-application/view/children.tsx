@@ -284,7 +284,7 @@ export default (props: Partial<PContextProps>) => {
 			setRecordData(data)
 		})
 		// 审批相关权限及数据
-		onAsyncInit?.().finally(() =>{
+		onAsyncInit?.().finally(() => {
 			toggle?.()
 		})
 	})
@@ -461,7 +461,13 @@ export default (props: Partial<PContextProps>) => {
 						setSubmitLoading(false)
 					})
 			} else {
-				onSubmitFn(params)
+				approvalsCheck({
+					id: Number(HisPriceId),
+					nature: detailState?.nature,
+					sceneType: detailState?.sceneType,
+					priceList: checkList
+				}).then(() => onSubmitFn(params)
+				).catch((err) => getErr(err, params))
 			}
 		}).catch((err) => {
 			err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
