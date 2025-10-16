@@ -58,7 +58,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 	const onSubmit = async () => {
 		onParamsHandler?.().then(async params => {
 			const obj = {
-				cancelApplyId: cancelDeliveryId,
+				cancelApplyId: cancelDeliveryId ?? data?.applyCancelId, // 从发货单进入没有cancelDeliveryId
 				taskHandleInfo: {
 					...params,
 					businessDataJson: null
