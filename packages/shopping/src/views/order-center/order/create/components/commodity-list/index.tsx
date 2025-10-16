@@ -58,6 +58,7 @@ const Index: React.FC<Props> = props => {
 		index: undefined,
 		applicantType: state?.placeOrderType || 1,
 		applicantId: user.outletsId!,
+		showNoData: false,
 		receiverCompanyId: state?.supplier || detail?.supplier,
 		commodityId: undefined,
 		productionCodeId: undefined,
@@ -213,7 +214,7 @@ const Index: React.FC<Props> = props => {
 			message.error('请先选择设备运达地点')
 			return
 		}
-		let commodityKeyList = getFinancePriceKeyOrParams(2)
+		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
 		console.log('commodityKeyList', commodityKeyList);
 
 		setFinancePriceOpen({
@@ -222,6 +223,7 @@ const Index: React.FC<Props> = props => {
 			productLine,
 			index: commodityKeyList.map(v => (typeof v == 'object' ? v : void 0)),
 			projectId: opptyInfo?.projectId,
+			showNoData: selectedRowKeys?.length != commodityKeyList.length && !state?.opptyInfo,
 			commodityId: void 0,
 			productionCodeId: void 0,
 			isBatchAssociate: true,
@@ -298,8 +300,10 @@ const Index: React.FC<Props> = props => {
 			return
 		}
 		let goodsList = addons?.getValueByPath('goodsList')
-		let commodityKeyList = getFinancePriceKeyOrParams(2)
+		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
 		let list: TProduct[] = deepCopy(goodsList)
+		console.log('commodityKeyList', commodityKeyList);
+		if (!commodityKeyList?.length) return
 		let { data: basePriceArr }: { data: TBasePriceArr[] } = await getInEffectStandardPriceList({
 			// directOrder: true,
 			orderType: state?.orderType,
@@ -309,9 +313,9 @@ const Index: React.FC<Props> = props => {
 		})
 		list = list.map((item, index) => {
 			let key = basePriceArr.findIndex(v =>
-				item.productionCodeId
+				(item.productionCodeId
 					? v.commodityId === item.commodityId && v.productionCodeId === item.productionCodeId
-					: v.commodityId === item.commodityId
+					: v.commodityId === item.commodityId) && !item.isCustomize
 			)
 
 			if (key > -1) {
@@ -387,7 +391,7 @@ const Index: React.FC<Props> = props => {
 			message.error('请先选择设备运达地点')
 			return
 		}
-		let commodityKeyList = getFinancePriceKeyOrParams(2)
+		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
 
 		setAppointPriceOpen({
 			open: true,

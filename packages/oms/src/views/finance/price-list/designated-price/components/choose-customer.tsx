@@ -35,7 +35,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 	const { type, open, id, selectedIds, onClose, onConfirm } = props
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const [tableData, setTableData] = useSetState({ data: [], loading: false, total: 0 })
-	const [pagination, setPagination] = useState(defaultPage)
+	const [tableState, setTableState] = useState<IHeaderState>(defaultPage)
 	const formRef = useRef<any>(null)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedData, setSelectedData] = useState<ITableItem[]>([])
@@ -121,9 +121,8 @@ const ChooseCustomer: React.FC<Props> = props => {
 
 	//  分页
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
-		getData({ ...formData, size, page })
+		setTableState({ ...tableState, size, page })
+		getData({ ...tableState, size, page })
 	})
 
 	//  重置列表表单
@@ -131,7 +130,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 		setSelectedRowKey([])
 		setSelectedData([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		getData(defaultPage)
 	})
 
@@ -139,7 +138,7 @@ const ChooseCustomer: React.FC<Props> = props => {
 	const submit = useMemoizedFn((e: IHeaderState) => {
 		setSelectedRowKey([])
 		setSelectedData([])
-		setPagination(defaultPage)
+		setTableState({ ...e, ...defaultPage })
 		getData({ ...e, ...defaultPage })
 	})
 
@@ -264,8 +263,8 @@ const ChooseCustomer: React.FC<Props> = props => {
 					disabled: tableData.loading,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: pagination.size,
-					current: pagination.page,
+					pageSize: tableState.size,
+					current: tableState.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],

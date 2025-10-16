@@ -4,6 +4,7 @@ import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import type { ButtonProps } from '@shared/deps/antd'
 import modules from './confirm-modal.module.scss'
 import AsyncButton from '@shared/src/components/async-button'
+import { Space } from 'antd/lib'
 
 interface iButtonType extends ButtonProps {
 	showLoading?: boolean
@@ -74,7 +75,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 		footer && React.isValidElement(footer[0]) ? (
 			footer
 		) : (
-			<>
+			<Space size={16}>
 				{footer &&
 					(footer as iButtonType[]).map((o, index) => {
 						return (
@@ -90,7 +91,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 							</AsyncButton>
 						)
 					})}
-			</>
+			</Space>
 		)
 
 	return (

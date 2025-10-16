@@ -1,0 +1,38 @@
+.header {
+	padding-left: 16px;
+	&_info {
+		display: flex;
+		&_item {
+			min-width: 120px;
+			max-width: 300px;
+			padding: 0 16px;
+			position: relative;
+			&::before {
+				content: '';
+				width: 1px;
+				height: calc(100% - 32px);
+				background-color: $color-border;
+				position: absolute;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+			}
+			&:first-child {
+				padding-left: 0;
+			}
+			&:last-child {
+				padding-right: 0;
+				&::before {
+					display: none;
+				}
+			}
+			&_value {
+				display: block;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				word-break: keep-all;
+			}
+		}
+	}
+}

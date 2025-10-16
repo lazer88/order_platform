@@ -6,6 +6,7 @@ import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
 import { downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
+import { TShowType } from '../interface'
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {
 	const columns: ColumnsType<THistoryColumns> = [
 		{
@@ -382,7 +383,6 @@ const getFormItem = (index: number, keyName: string, min: number, max: number, i
 // 盾安产品列表
 const productColumns = (
 	checkEditPermission: Record<any, { check: boolean; edit?: boolean }>,
-	dict: any,
 	delItem?: (index: number) => void,
 	showType?: string,
 	showTablePrice?: boolean,
