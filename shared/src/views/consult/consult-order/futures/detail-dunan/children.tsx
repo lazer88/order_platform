@@ -817,7 +817,6 @@ export default function children(props: Partial<PContextProps>) {
                       style={{ marginBottom: "20px" }}
                       columns={productColumns(
                         checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
-                        dict,
                         delItem,
                         showType,
                         showTablePrice,
