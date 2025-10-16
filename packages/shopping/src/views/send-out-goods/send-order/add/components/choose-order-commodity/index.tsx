@@ -18,6 +18,18 @@ import { checkBasicPrice, getStock } from '../../until'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import ScrollBar from '@/components/scroll-bar'
 import TableConfig from '@/components/table-config'
+
+type ITableState = {
+	customer?: number
+	productLine?: number
+	orderCodeAllLike?: string
+	orderType?: number
+	commodityModelAllLike?: string
+	commodityCodeAllLike?: string
+	batchAllLike?: string
+	page: number
+	size: number
+}
 interface IProps {
 	open: boolean
 	onClose: () => void
@@ -53,22 +65,24 @@ const Index: React.FC<IProps> = ({
 	const formRef = useRef<FormInstance>(null)
 	const [form] = Form.useForm()
 	const { deliveryId } = HistoryState ?? {}
-	const [tableState, setTableState] = useSetState({ page: 1, size: 10, total: 0, loading: false })
+	const [tableState, setTableState] = useState<ITableState>({ page: 1, size: 10 })
 	const [customerSource, setCustomerSource] = useState<number>(0) //  客户来源 1：渠道，2：客户
 	const [loading, setLoading] = useState(false)
+	const [tableLoading, setTableLoading] = useState(false)
+	const [total, setTotal] = useState(0)
 	const closeModal = useMemoizedFn(() => {
 		formRef.current?.resetFields()
 		setSelectedRowKeys([])
 		selectedDataRef.current = new Map()
-		setTableState({ page: 1, size: 10, total: 0, loading: false })
+		setTableState({ page: 1, size: 10 })
 		form.setFieldsValue({ tableData: [] })
 		onClose()
 	})
 	const navigate = useNavigate()
 	const selectedDataRef = useRef<Map<string, ICommodityTableItem>>(new Map()) //  已勾选得数据存储，实现跨页缓存
 	const [modal, ModalDOM] = useConfirmModal()
-
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+
 	const schema = useMemo(() => {
 		return getSchema()
 	}, [])
@@ -91,60 +105,68 @@ const Index: React.FC<IProps> = ({
 
 	//  获取客户数据
 	const getCustomerList = useMemoizedFn(() => {
-		getChannelOutletsList({ orderStatusList: [127, 128, 80, 81, 83, 129] }).then((res: any) => {
-			if (res.code == '00000') {
-				const customerData = res.data.map((i: any) => {
-					const productLineList = i.productLineList.map((j: number) => {
+		setLoading(true)
+		getChannelOutletsList({ orderStatusList: [127, 128, 80, 81, 83, 129] })
+			.then((res: any) => {
+				if (res.code == '00000') {
+					const customerData = res.data.map((i: any) => {
+						const productLineList = i.productLineList.map((j: number) => {
+							return {
+								value: j,
+								label: dict.map.commodity_product_line_value?.find(
+									(k: { label: string; value: string | number }) => k.value == j
+								)?.label
+							}
+						})
+						const idVal = i.channelOutletsId || i.customerArchivesId
 						return {
-							value: j,
-							label: dict.map.commodity_product_line_value?.find(
-								(k: { label: string; value: string | number }) => k.value == j
-							)?.label
+							value: idVal,
+							label: i.customerName,
+							productLineList
 						}
 					})
-					const idVal = i.channelOutletsId || i.customerArchivesId
-					return {
-						value: idVal,
-						label: i.customerName,
-						productLineList
+					formRef.current?.setSchemaByPath('customer', {
+						disabled: customerData.length === 1,
+						props: {
+							options: customerData
+						}
+					})
+					setCustomerSource(res.data[0]?.customerSource)
+					const { customerSource, productLine, channelOutletsId, customerArchivesId } = commodityInfo
+					if (customerSource) {
+						//  编辑或已选择商品后，再次打开弹窗
+						const customer = customerSource === 1 ? channelOutletsId : customerArchivesId
+						const productLineOptions = customerData?.find(
+							(i: { value: number }) => i.value === customer
+						).productLineList
+						setProductOptions(productLineOptions)
+						formRef.current?.setValues({
+							productLine: productLine,
+							customer: customerSource === 1 ? channelOutletsId : customerArchivesId,
+							...(orderType ? { orderType: orderType.toString() } : {}) //  回填订单类型
+						})
+						formRef.current?.setSchemaByPath('orderType', {
+							disabled: orderType ? true : false //  存在已选商品禁选订单类型
+						})
+						const formData = formRef.current?.getValues()
+						setTableState({ ...tableState, ...formData })
+						getDataList({ ...tableState, ...formData })
+					} else if (customerData.length == 1) {
+						//  只有一个客户时，自动设置产品线
+						const productLineOptions = customerData[0].productLineList
+						setProductOptions(productLineOptions)
+						const customer = customerData[0].value
+						const productLine = productLineOptions[0].value
+						formRef.current?.setValues({ productLine, customer })
+						const formData = formRef.current?.getValues()
+						setTableState({ ...tableState, ...formData })
+						getDataList({ ...tableState, ...formData })
 					}
-				})
-				formRef.current?.setSchemaByPath('customer', {
-					disabled: customerData.length === 1,
-					props: {
-						options: customerData
-					}
-				})
-				setCustomerSource(res.data[0]?.customerSource)
-				const { customerSource, productLine, channelOutletsId, customerArchivesId } = commodityInfo
-				if (customerSource) {
-					//  编辑或已选择商品后，再次打开弹窗
-					const customer = customerSource === 1 ? channelOutletsId : customerArchivesId
-					const productLineOptions = customerData?.find(
-						(i: { value: number }) => i.value === customer
-					).productLineList
-					setProductOptions(productLineOptions)
-					formRef.current?.setValues({
-						productLine: productLine,
-						customer: customerSource === 1 ? channelOutletsId : customerArchivesId,
-						...(orderType ? { orderType: orderType.toString() } : {}) //  回填订单类型
-					})
-					formRef.current?.setSchemaByPath('orderType', {
-						disabled: orderType ? true : false //  存在已选商品禁选订单类型
-					})
-					getDataList()
-				} else if (customerData.length == 1) {
-					//  只有一个客户时，自动设置产品线
-					const productLineOptions = customerData[0].productLineList
-					setProductOptions(productLineOptions)
-					formRef.current?.setValues({
-						productLine: productLineOptions[0].value,
-						customer: customerData[0].value
-					})
-					getDataList()
 				}
-			}
-		})
+			})
+			.finally(() => {
+				setLoading(false)
+			})
 	})
 
 	//  设置产品线options
@@ -166,7 +188,8 @@ const Index: React.FC<IProps> = ({
 				formRef.current?.setValues({ productLine: productLineOptions[0].value })
 				setSelectedRowKeys([])
 				selectedDataRef.current = new Map()
-				getDataList()
+				const formData = formRef.current?.getValues()
+				getDataList({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 			} else {
 				formRef.current?.setValues({ productLine: '' })
 			}
@@ -174,37 +197,40 @@ const Index: React.FC<IProps> = ({
 		productLine: (e: number) => {
 			setSelectedRowKeys([])
 			selectedDataRef.current = new Map()
-			getDataList()
+			const formData = formRef.current?.getValues()
+			getDataList({ ...tableState, ...formData })
 		},
 		orderType: (e: number) => {
 			const { customer, productLine } = formRef.current?.getValues()
 			if (customer && productLine) {
 				setSelectedRowKeys([])
 				selectedDataRef.current = new Map()
-				getDataList()
+				const formData = formRef.current?.getValues()
+				getDataList({ ...tableState, ...formData })
 			}
 		}
 	}
 
-	const getDataList = useMemoizedFn((page?: { page: number; size: number }) => {
-		const pageData = page ? page : { page: tableState.page, size: tableState.size }
-		const formData = formRef.current?.getValues()
+	const getDataList = useMemoizedFn((obj: ITableState) => {
 		const params = {
 			customerSource: customerSource,
-			...(customerSource === 1
-				? { channelOutletsId: formData.customer }
-				: { customerArchivesId: formData.customer }),
-			productLine: formData.productLine,
-			deliveryType: deliveryType,
-            deliveryInfoType,
-			externalWarehouseCode: externalWarehouseCode,
-			...pageData,
-			...formData,
+			...(customerSource === 1 ? { channelOutletsId: obj.customer } : { customerArchivesId: obj.customer }),
+			productLine: obj?.productLine,
+			orderCodeAllLike: obj?.orderCodeAllLike,
+			orderType: obj?.orderType,
+			commodityModelAllLike: obj?.commodityModelAllLike,
+			commodityCodeAllLike: obj?.commodityCodeAllLike,
+			batchAllLike: obj?.batchAllLike,
+			size: obj?.size,
+			page: obj?.page,
+			deliveryType,
+			deliveryInfoType,
+			externalWarehouseCode,
 			...(deliveryId ? { deliveryInfoId: deliveryId } : {})
 		}
-		delete params.customer
+		// delete params.customer
 		const getDataMethod = deliveryId ? ordinaryDeliveryModifyChooseOrder : ordinaryDeliveryChooseOrder
-		setTableState({ loading: true })
+		setTableLoading(true)
 		getDataMethod(params)
 			.then(({ data }) => {
 				const { records, total } = data
@@ -215,10 +241,10 @@ const Index: React.FC<IProps> = ({
 				form.setFieldsValue({
 					tableData
 				})
-				setTableState({ total })
+				setTotal(total)
 			})
 			.finally(() => {
-				setTableState({ loading: false })
+				setTableLoading(false)
 			})
 	})
 
@@ -230,13 +256,15 @@ const Index: React.FC<IProps> = ({
 				commodityCodeAllLike: undefined,
 				batchAllLike: undefined
 			})
-			getDataList({ size: 10, page: 1 })
-			setTableState({ size: 10, page: 1 })
+			const formData = formRef.current?.getValues()
+			console.log(formData)
+			setTableState({ ...formData, size: 10, page: 1 })
+			getDataList({ ...formData, size: 10, page: 1 })
 		}
 		const onSearch = () => {
 			formRef.current?.validateFields().then(res => {
-				getDataList({ size: 10, page: 1 })
-				setTableState({ size: 10, page: 1 })
+				setTableState({ ...res, size: 10, page: 1 })
+				getDataList({ ...res, size: 10, page: 1 })
 			})
 		}
 		return (
@@ -328,8 +356,8 @@ const Index: React.FC<IProps> = ({
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		setTableState({ page, size })
-		getDataList({ page, size })
+		setTableState({ ...tableState, page, size })
+		getDataList({ ...tableState, page, size })
 	})
 
 	const rowSelection = useMemo(
@@ -433,12 +461,12 @@ const Index: React.FC<IProps> = ({
 											showSizeChanger: true,
 											pageSize: tableState.size,
 											current: tableState.page,
-											total: tableState.total,
+											total: total,
 											pageSizeOptions: [10, 20, 30, 50],
 											showTotal: total => `共${total}条`,
 											onChange: onPaginationChange
 										}}
-										loading={tableState.loading}
+										loading={tableLoading}
 										rowKey={record => record.code}
 										rowSelection={{
 											type: 'checkbox',

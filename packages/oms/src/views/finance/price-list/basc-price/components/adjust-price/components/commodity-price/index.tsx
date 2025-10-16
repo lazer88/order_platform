@@ -229,7 +229,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 	})
 
 	return (
-		<>
+		<div style={{ marginBottom: '16px' }}>
 			<TitleBar label="商品价格" />
 			<div
 				style={{
@@ -311,8 +311,8 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				businessClassification={businessClassification}
 				productLineDisabled={true}
 				type={PRICE_TYPE_ENUM.BASIC}
-				/>					
-			
+			/>
+
 			<PriceListImport
 				{...importModal}
 				onClose={() => setImportModal({ open: false })}
@@ -320,7 +320,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				priceId={id}
 				importData={importData}
 			/>
-		</>
+		</div>
 	)
 }
 
