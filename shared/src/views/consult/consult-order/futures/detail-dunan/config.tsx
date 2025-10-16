@@ -608,18 +608,17 @@ const productColumns = (
 								: text
 						}
 					}
-					: {},
-				checkEditPermission?.factoryPrice?.check &&
-					!isAdjust &&
-					!detail?.invisibleFieldTags?.includes('factoryPrice')
-					? {
-						title: '出厂价（元/台）',
-						width: 140,
-						dataIndex: 'factoryPrice',
-						render: (value: number | string) => value ?? '/'
-					}
 					: {}
 			]
+			: []),
+		...(detail?.replyDeviceDetailsVO?.deviceDetailVOList?.findIndex((v: { factoryPrice: any }) => v.factoryPrice) > -1 ||
+			(checkEditPermission?.factoryPrice?.check && !isAdjust && !detail?.invisibleFieldTags?.includes('factoryPrice'))
+			? [{
+				title: '出厂价（元/台）',
+				width: 140,
+				dataIndex: 'factoryPrice',
+				render: (value: number | string) => value ?? '/'
+			}]
 			: [])
 	]
 	return columns
