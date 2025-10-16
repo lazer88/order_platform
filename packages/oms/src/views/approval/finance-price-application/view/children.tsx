@@ -449,6 +449,7 @@ export default (props: Partial<PContextProps>) => {
 								id: Number(HisPriceId),
 								nature: detailState?.nature,
 								sceneType: detailState?.sceneType,
+								actionType: value.actionType,
 								priceList: checkList
 							}).then(() => onSubmitFn(params)
 							).catch((err) => getErr(err, params))
@@ -463,9 +464,7 @@ export default (props: Partial<PContextProps>) => {
 			} else {
 				approvalsCheck({
 					id: Number(HisPriceId),
-					nature: detailState?.nature,
-					sceneType: detailState?.sceneType,
-					priceList: checkList
+					actionType: value.actionType
 				}).then(() => onSubmitFn(params)
 				).catch((err) => getErr(err, params))
 			}
