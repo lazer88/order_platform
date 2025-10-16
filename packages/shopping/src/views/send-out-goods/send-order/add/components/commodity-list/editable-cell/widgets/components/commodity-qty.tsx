@@ -10,8 +10,15 @@ interface IProps {
 
 const CommodityQty: FC<IProps> = (props: IProps) => {
 	const { index, record, commodityInfo, getPayableAmount } = props
-	const { commodityQty, notShippedQtySum, priceApplicationPriceListId, availableQty, commodityPriceType, specifiedPriceId } =
-		record ?? {}
+	const {
+		commodityQty,
+		notShippedQtySum,
+		priceApplicationPriceListId,
+		availableQty,
+		commodityPriceType,
+		specifiedPriceId,
+		commodityCode
+	} = record ?? {}
 	const { isOperate } = commodityInfo
 	return (
 		<Form.Item
@@ -40,14 +47,21 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 									priceApplicationPriceListId?: number
 									commodityPriceType?: number
 									specifiedPriceId?: number
+									commodityCode?: string
 								}) => {
-									if (priceApplicationPriceListId === i?.priceApplicationPriceListId) {
+									if (
+										priceApplicationPriceListId === i?.priceApplicationPriceListId &&
+										commodityCode === i?.commodityCode
+									) {
 										totalCommodityQty += Number(i.availableQty) ? Number(i.commodityQty) : 0 //  将关联了价格申请单的申请数量加起来，注意是同一个价格申请清单priceApplicationPriceListId
 									}
+									console.log('i', i)
 									if (
 										availableQty &&
 										commodityPriceType === 4 &&
-										i.commodityPriceType === commodityPriceType && specifiedPriceId === i.specifiedPriceId
+										i.commodityPriceType === commodityPriceType &&
+										specifiedPriceId === i.specifiedPriceId &&
+										commodityCode === i?.commodityCode // 且需要为同个商品
 									) {
 										totalCommodityRebateQty += Number(i.commodityQty) //  将关联了价格申请单的返利数量加起来，注意是同一个价格申请清单priceApplicationPriceListId
 									}
