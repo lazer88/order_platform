@@ -253,6 +253,8 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 			span: 8,
 			hidden: showData ? false : !checkEditPermission['technicalReply'].longTermDevCycle.check,
 			render(value, state) {
+				console.log(state);
+
 				// if (value === null || value === undefined) return null
 				return value ? '是' : value === 0 ? '否' : null
 			}
@@ -267,7 +269,7 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 				return value
 			}
 		},
-		...(satisfyReceiveCondition || showData ? [
+		...(satisfyReceiveCondition ? [
 			{
 				value: 'productType',
 				label: '产品类型:',

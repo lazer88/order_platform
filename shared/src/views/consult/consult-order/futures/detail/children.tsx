@@ -80,7 +80,7 @@ export enum REPLY_TYPE {
 }
 export default function index(props: Partial<PContextProps>) {
   const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
-  const { showType } = state ?? {}
+  const { showType, apiFn } = state ?? {}
   const [loading, setLoading] = useBoolean(false)
   const replyForm = useRef<FormInstance>(null)
   const consultForm = useRef<FormInstance>(null)
@@ -569,7 +569,8 @@ export default function index(props: Partial<PContextProps>) {
       if (showType == 'see') {
         res = source == 'price' ? await getReferDetailFuture({ consultId: state?.id }) : await viewConsultDetail({ consultId: state?.id })
       } else {
-        res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
+        let fn = apiFn ? apiFn : getConsultDetailById
+        res = await fn({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
       }
       // res.data.templateType=1
       setConsultDetail({
@@ -665,7 +666,7 @@ export default function index(props: Partial<PContextProps>) {
         procureForm?.current?.setValues({ ...procurementReply }); //采购信息
         productForm?.current?.setValues({ ...productionReply }); //生产信息
       }
-      if (technicalReply?.id) {
+      if (technicalReply) {
         setSatisfyReceiveCondition(
           technicalReply?.satisfyReceiveCondition === null
             ? 1
@@ -764,7 +765,7 @@ export default function index(props: Partial<PContextProps>) {
           labelStyle={{ width: "140px" }}
           datas={{
             ...consultDetail?.deliveryReply,
-            satisfyReceiveCondition,
+            satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
             dissatisfyConditionDescription:
               consultDetail?.technicalReply?.dissatisfyConditionDescription,
           }}
@@ -777,7 +778,7 @@ export default function index(props: Partial<PContextProps>) {
         <FormDetail
           columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType)}
           labelStyle={{ width: '140px' }}
-          datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
+          datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
         <div style={{ marginBottom: "45px" }}></div>
         <TitleBar label="答复内容"></TitleBar>
@@ -1018,7 +1019,7 @@ export default function index(props: Partial<PContextProps>) {
             {state?.showType == "approval" &&
               Object.values(checkEditPermission.technicalReply).findIndex(
                 (v) => v.edit
-              ) > -1 && satisfyReceiveCondition ? (
+              ) > -1 && Boolean(satisfyReceiveCondition) ? (
               <>
                 <TitleBar label="货期信息-技术信息"></TitleBar>
                 <FormRender
@@ -1042,7 +1043,6 @@ export default function index(props: Partial<PContextProps>) {
                   ) && Boolean(satisfyReceiveCondition) && (
                     <>
                       <TitleBar label="货期信息-技术信息"></TitleBar>
-                      {satisfyReceiveCondition}
                       <FormDetail
                         columns={technologylColumns(
                           checkEditPermission[REPLY_TYPE.TECHNICALREPLY],
