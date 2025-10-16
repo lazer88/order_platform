@@ -37,6 +37,7 @@ const CommodityList: FC<WidgetProps> = (props: WidgetProps) => {
 				</Button>
 			</Template>
 			<TableConfig
+                rowKey={(record: IOrderdeliveryPlanItem) => record.id}
 				dataSource={value}
 				columns={getCommodityColumns(handleRemove)}
 				scroll={{ x: 1500 }}

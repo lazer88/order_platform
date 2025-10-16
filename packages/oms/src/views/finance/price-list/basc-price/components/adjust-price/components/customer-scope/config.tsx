@@ -7,10 +7,12 @@ export const getCustomerColumns = (openSetPriceDrawer: (record: ICustomerData) =
 	const columns = [
 		{
 			title: '序号',
-			render: (value: string, record: ICustomerData, index: number) => <>{index + 1}</>
+			render: (value: string, record: ICustomerData, index: number) => <>{index + 1}</>,
+			width: 60
 		},
 		{
 			title: '操作',
+			width: 100,
 			render: (value: string, record: ICustomerData, index: number) => {
 				return record?.priceConfigList?.length > 0 ? (
 					<Typography.Link onClick={() => openSetPriceDrawer(record)}>设置价格</Typography.Link>
@@ -22,6 +24,7 @@ export const getCustomerColumns = (openSetPriceDrawer: (record: ICustomerData) =
 		{
 			title: '客户名称',
 			dataIndex: 'channelOutletsName',
+			width: 230,
 			render: (value: string, record: ICustomerData, index: number) => (
 				<Form.Item
 					name="name"
