@@ -73,6 +73,7 @@ export interface IDeliveryCancelApplyInfo {
 	orderFileDTO: IOrderFileDTO
 	orderdeliveryPlanItemDTOList: IOrderdeliveryPlanItem[]
 	reason: string
+    deliveryInfoType: number
 }
 
 export interface IDeliveryCancelApplyResultItem {
@@ -92,7 +93,7 @@ export interface IDeliveryCancelApplyListItem {
 	cancelStatusName: string;
 	createdBy: number;
 	createdByName: string;
-	createdTime: string;
+	createdTime: number;
 	customerName: string;
 	finishTime: string;
 	id: number;

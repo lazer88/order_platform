@@ -155,6 +155,7 @@ export default (props: props) => {
 		Table.EXPAND_COLUMN,
 		{
 			title: '序号',
+			width: 60,
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
 		{
@@ -164,11 +165,12 @@ export default (props: props) => {
 
 		{
 			title: '品牌',
-			dataIndex: 'brand'
+			dataIndex: 'brand',
+			width: 60,
 		},
 		{ title: '商品型号', dataIndex: 'model' },
 		{ title: '商品编码', dataIndex: 'code' },
-		{ title: '单位', dataIndex: 'unit' }
+		{ title: '单位', dataIndex: 'unit' , width: 60,}
 	]
 
 	const closeModal = () => {

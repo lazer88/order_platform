@@ -11,7 +11,7 @@ const CommodityList: FC<WidgetProps> = (props: WidgetProps) => {
 	const { value, onChange } = props
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 
-	const handleRemove = useMemoizedFn((record: IOrderdeliveryPlanItem) => {
+	const handleRemove = useMemoizedFn((record: IOrderdeliveryPlanItem & { deliveryInfoType?: number }) => {
 		if (value?.length === 1) {
 			message.error('至少保留一条明细行')
 			return

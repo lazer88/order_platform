@@ -46,7 +46,8 @@ const RelateCommodity = (props: Props) => {
 	const { visible, onClose, onConfirm, id, selectedIds } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
-	const [pagination, setPagination] = useState(defaultPage)
+	// const [pagination, setPagination] = useState(defaultPage)
+	const [tableState, setTableState] = useState<state>(defaultPage)
 	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: CommodityItem[]; loading: boolean; total: number }>({
 		data: [],
@@ -158,20 +159,19 @@ const RelateCommodity = (props: Props) => {
 	const reset = useMemoizedFn(() => {
 		setSelectedRowKey([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		getListData(defaultPage)
 	})
 
 	const submit = useMemoizedFn((e: state) => {
 		setSelectedRowKey([])
-		setPagination(defaultPage)
+		setTableState({ ...e, ...defaultPage })
 		getListData({ ...e, ...defaultPage })
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
-		getListData({ ...formData, size, page })
+		setTableState({ ...tableState, size, page })
+		getListData({ ...tableState, size, page })
 	})
 
 	return (
@@ -191,8 +191,8 @@ const RelateCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: pagination.size,
-						current: pagination.page,
+						pageSize: tableState.size,
+						current: tableState.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],

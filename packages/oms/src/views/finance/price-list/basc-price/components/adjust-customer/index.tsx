@@ -484,7 +484,8 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 									columns={getAdjustCustomerColumns(_removerData, openSetPriceDrawer)}
 									pagination={false}
 									rowKey="channelOutletsId"
-									scroll={{ x: 1100 }}
+									scroll={{ x: 1100, y: 400 }}
+									virtual={value?.length > 100 ? true : false}
 									loading={loading}
 									rowSelection={{
 										selectedRowKeys: selectedRowKey,
@@ -493,7 +494,8 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 										},
 										getCheckboxProps: (record: IAdjustCustomerData) => ({
 											disabled: record.type === 7
-										})
+										}),
+										columnWidth: 60
 									}}
 								></Table>
 								<Form.ErrorList errors={[<span style={{ color: 'red' }}>{errors}</span>]} />

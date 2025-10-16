@@ -23,8 +23,10 @@ export const ORDER_DELIVERY_DETAIL_STATUS_MAP: [ORDER_DELIVERY_STATUS_TYPE, numb
 	[ORDER_DELIVERY_STATUS_TYPE.SECONDARY, []]
 ]
 
-export const getCommodityColumns = (remove: (record: IOrderdeliveryPlanItem) => void) => {
-	const columns: ColumnsType<IOrderdeliveryPlanItem> = [
+export const getCommodityColumns = (
+	remove: (record: IOrderdeliveryPlanItem & { deliveryInfoType?: number }) => void
+) => {
+	const columns: ColumnsType<IOrderdeliveryPlanItem & { deliveryInfoType?: number }> = [
 		{
 			title: '序号',
 			width: 80,
@@ -98,7 +100,7 @@ export const getCommodityColumns = (remove: (record: IOrderdeliveryPlanItem) => 
 			title: '已下达数量',
 			dataIndex: 'releaseQty',
 			width: 150,
-            render: value => value ?? 0
+			render: value => value ?? 0
 		},
 		{
 			title: '已排车数量',
@@ -151,7 +153,7 @@ export const getCommodityColumns = (remove: (record: IOrderdeliveryPlanItem) => 
 					>
 						{/* 外仓单默认回填数据，并且不能进行修改 */}
 						<InputNumber
-							disabled={Number(record.deliveryType) === 4}
+							disabled={Number(record.deliveryInfoType) === 2}
 							precision={0}
 							min={1}
 							placeholder="请输入"

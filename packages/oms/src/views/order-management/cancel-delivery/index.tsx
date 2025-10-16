@@ -28,6 +28,12 @@ const Index: FC = () => {
 		})
 	})
 
+	const seeDetail = useMemoizedFn(record => {
+		navigate('/admin/order-management/cancel-delivery/detail', {
+			state: { id: record.id, processInstanceId: record.processInstanceId }
+		})
+	})
+
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
 		return {
 			审批: {
@@ -54,9 +60,7 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/admin/order-management/cancel-delivery/detail', {
-								state: { id: record.id, processInstanceId: record.processInstanceId }
-							})
+							seeDetail(record)
 						}}
 					>
 						查看
@@ -66,11 +70,15 @@ const Index: FC = () => {
 		}
 	})
 
+    const seeDeliveryDetail = useMemoizedFn((record: IDeliveryCancelApplyListItem) => {
+		navigate('/admin/order-management/delivery/look', { state: { id: record.orderDeliveryInfoId } })
+	})
+
 	return (
 		<TableRender
 			ref={tableForm}
 			query={{ properties: getSearchSchema() }}
-			columns={getTableColumns(getOperate)}
+			columns={getTableColumns(getOperate, seeDeliveryDetail, seeDetail)}
 			scroll={{ x: 1830, y: 500 }}
 			onRequest={onRequest}
 			rowKey={'id'}

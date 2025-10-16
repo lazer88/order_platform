@@ -1,16 +1,19 @@
 import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { ITableData } from './interface'
-import { Space, Typography } from 'antd'
+import { Popover, Space, Typography } from 'antd'
 import { DictHandler, getBtnJurisdiction } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import Template from '@/components/template'
 
-const dict = await DictHandler('order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status', {
-	structure: ObjectMapStructure
-})
+const dict = await DictHandler(
+	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
+	{
+		structure: ObjectMapStructure
+	}
+)
 
 export const cancelApplyStatusColor: Record<number, string> = {
 	123: '#F3B617', //待审批
@@ -81,7 +84,9 @@ export const getSearchSchema = () => {
 }
 
 export const getTableColumns = (
-	getOperate: (record: IDeliveryCancelApplyListItem) => Record<string, { permiss: string; content: JSX.Element }>
+	getOperate: (record: IDeliveryCancelApplyListItem) => Record<string, { permiss: string; content: JSX.Element }>,
+    seeDeliveryDetail: (record: IDeliveryCancelApplyListItem) => void,
+	seeDetail: (record: IDeliveryCancelApplyListItem) => void
 ) => {
 	const columns: ColumnsType<IDeliveryCancelApplyListItem> = [
 		{
@@ -109,11 +114,21 @@ export const getTableColumns = (
 		},
 		{
 			title: '申请单号',
-			dataIndex: 'applyCode'
+			dataIndex: 'applyCode',
+			render: (text: string, record) => (
+				<Popover content={text} placement="topLeft">
+					<Typography.Link onClick={() => seeDetail(record)}>{text ? text : '--'}</Typography.Link>
+				</Popover>
+			)
 		},
 		{
 			title: '发货单号',
-			dataIndex: 'orderDeliveryInfoCode'
+			dataIndex: 'orderDeliveryInfoCode',
+			render: (text: string, record) => (
+				<Popover content={text} placement="topLeft">
+					<Typography.Link onClick={() => seeDeliveryDetail(record)}>{text ? text : '--'}</Typography.Link>
+				</Popover>
+			)
 		},
 		{
 			title: '申请单状态',
@@ -173,6 +188,7 @@ export const getTableColumns = (
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
+			sorter: (a, b) => a.createdTime! - b.createdTime!,
 			render: (value: string) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-')
 		}
 	]

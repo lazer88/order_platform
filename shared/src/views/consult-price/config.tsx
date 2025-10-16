@@ -3,7 +3,6 @@ import OverLine from "../../components/overLine"
 import { Form, Input, InputNumber, Space, Typography } from "antd"
 import dayjs from "dayjs"
 import Decimal from "decimal.js"
-import { debounce } from "lodash"
 
 export const uncodedMaterialColumn = [
     {
@@ -227,7 +226,6 @@ export const uncodedMaterialColumn = [
                                         {item.title}
                                     </>
                                 ),
-                                required: true,
                                 width: 190,
                                 render: (_: number, record: any) => {
                                     const allowEdit = type === 'edit' && editableFieldTags?.includes(item.dataIndex)
@@ -282,14 +280,16 @@ export const uncodedMaterialColumn = [
             ...uncodedMaterialColumn.map(
                 item =>
                     ({
-                        ...item,
+                        line: item.line,
+                        dataIndex: item.dataIndex,
+                        maxLength:item.maxLength,
                         title: (
                             <>
                                 {type === 'edit' && editableFieldTags?.includes(item.dataIndex) && <span style={{ color: '#FF5F67' }}> * </span>}
                                 {item.title}
                             </>
                         ),
-                        required: item.required && !!editingKey,
+                        // required: item.required && !!editingKey,
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey

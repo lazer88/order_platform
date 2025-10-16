@@ -90,12 +90,14 @@ export const getDetailColumns = () => {
 		{
 			title: '销售单号',
 			dataIndex: 'erpOrderCode',
-			width: 180
+			width: 180,
+            render: value => value ?? '--'
 		},
 		{
 			title: '已下达数量',
 			dataIndex: 'releaseQty',
-			width: 150
+			width: 150,
+            render: value => value ?? 0
 		},
 		{
 			title: '已排车数量',
