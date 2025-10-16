@@ -218,7 +218,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, dict }: Ip
 												style={{ marginBottom: '20px' }}
 												columns={productColumns(
 													checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
-													dict,
 													undefined,
 													'see'
 												)}
