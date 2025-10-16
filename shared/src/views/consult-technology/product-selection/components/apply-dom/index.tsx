@@ -287,28 +287,32 @@ export default function Index(props: IProps) {
                 :
                 <>
                     {
-                        replyType === 1 && <div style={{ position: 'relative' }}>
-                            <FormRender
-                                ref={isReplyForm}
-                                schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
-                                watch={isReplywatch}
-                            ></FormRender>
-                            {/* {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText} */}
+                        replyType === 1 && <div style={{ marginBottom: '24px'}}>
+                            {
+                                replyType === 1 && <div style={{ position: 'relative' }}>
+                                    <FormRender
+                                        ref={isReplyForm}
+                                        schema={isReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
+                                        watch={isReplywatch}
+                                    ></FormRender>
+                                    {/* {checkEditPermission?.deliveryReply?.needTechReply.check && remarkReplyText} */}
+                                </div>
+                            }
+                            {
+                                replyType === 1 && isShowReply && <>
+                                    {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
+                                    <FormRender
+                                        widgets={{ remarkText }}
+                                        style={{ marginTop: 20 }}
+                                        ref={techReplyForm}
+                                        schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
+                                    ></FormRender>
+                                </>
+                            }
                         </div>
                     }
                     {
-                        replyType === 1 && isShowReply && <>
-                            {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
-                            <FormRender
-                                widgets={{ remarkText }}
-                                style={{ marginTop: 20 }}
-                                ref={techReplyForm}
-                                schema={techReplySchema(checkEditPermission, 'deliveryReply', isAllDisabled)}
-                            ></FormRender>
-                        </>
-                    }
-                    {
-                        replyType !== 1 && <div className={modules.card} style={{ marginBottom: '44px' }}>
+                        replyType !== 1 && <div className={modules.card} style={{ marginBottom: replyType === 3 ? '16px' : '44px' }}>
 
                             {
                                 replyMethodOpen && <>

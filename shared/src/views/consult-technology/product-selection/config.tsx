@@ -257,7 +257,7 @@ const getShowByValue = (value: string) => {
 					<span key={index}>
 						{
 							item.fileName ?
-								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '28px' }} key={index}>
+								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '18px' }} key={index}>
 									<span
 										style={{ marginLeft: '6px', color: '#333', cursor: 'pointer' }}
 										onClick={() => arr && downloadFileFromUrl(item?.fileUrl, item?.fileName || '')}
@@ -443,6 +443,7 @@ const isReplySchema = (
 		fieldCol: 24,
 		column: 3,
 		displayType: 'row',
+		labelWidth: 140,
 		properties: {
 			needTechReply: {
 				title: '是否需商技部回复',
@@ -466,8 +467,12 @@ const isReplySchema = (
 
 export const remarkReplyText = <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息</div>
 
+// export const remarkText = () => {
+//     return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+// }
+
 export const remarkText = () => {
-    return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+    return <div style={{ position: 'absolute', top: '-7px', left: '140px', fontSize: '12px', color: '#9d9d9d' }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
 }
 
 const techReplySchema = (
@@ -496,10 +501,10 @@ const techReplySchema = (
 					maxLength: 500
 				}
 			},
-			remarkText: {
-				type: 'html',
-				widget: 'remarkText',
-			},
+			// remarkText: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 			businessFile: {
 				type: 'array',
 				title: '转给技术部附件',
@@ -516,6 +521,10 @@ const techReplySchema = (
 					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 				}
 			},
+			// remarkText1: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 		}
 	}
 	return schema
@@ -543,7 +552,7 @@ const consultFormConfig = (
 				widget: 'TitleBar',
 				props: {
 					label: '产品选型信息',
-					// style: { marginLeft: '40px' }
+					style: { marginBottom: '0px' }
 				},
 				span: 24
 			},
