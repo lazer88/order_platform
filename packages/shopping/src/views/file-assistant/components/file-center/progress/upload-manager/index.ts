@@ -147,7 +147,7 @@ class FileUploadManager {
 				} else {
 					while (index < chunks.length && runnings.size < MAX_CONCURRENT_CHUNKS_SIZE) {
 						const chunk = chunks[index]
-						const onProgress = (event: ProgressEvent) => {
+						const onUploadProgress = (event: ProgressEvent) => {
 							chunk.loaded = event.loaded
 							const total = chunks.reduce((total, chunk) => total + chunk.loaded, 0)
 							const progress = Math.min(_.round((total / size) * 100, 2), 100)
@@ -164,7 +164,7 @@ class FileUploadManager {
 						formData.append('file', chunk.blob)
 						formData.append('partNumber', index.toString())
 						formData.append('totalCount', chunks.length.toString())
-						const promise = multipartUpload(formData, source.token, onProgress)
+						const promise = multipartUpload(formData, { cancelToken: source.token, onUploadProgress })
 							.then(() => {
 								chunk.done = true
 								this.setRecordById(id, { chunks })

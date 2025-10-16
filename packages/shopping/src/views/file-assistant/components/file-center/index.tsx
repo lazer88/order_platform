@@ -40,7 +40,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		return [{ id: 0, name: '文件库' }, ...(state.folders ?? [])]
 	}, [state.folders])
 
-	const onBatchDelete = useMemoizedFn((fileIdList: React.Key[] = []) => {
+	const onBatchDelete = useMemoizedFn((ossUrlList: React.Key[] = []) => {
 		modalApi.confirm({
 			title: '删除文件',
 			content: (
@@ -51,13 +51,22 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			),
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
+					const fileIdList = ossUrlList.map(url => {
+						const { id } = state.records?.find(item => item.ossUrl === url)!
+						return id
+					})
 					const params = { fileIdList }
 					delFileOrFolder(params)
 						.then(() => {
 							setState({ pagination, loading: true })
 							onQueryFiles(pagination).then(({ records, total }) => {
-								message.success('删除成功')
-								setState({ records, total, selectedRowKeys: [], selectedRows: [], loading: false })
+								const selectedRowKeys = state.selectedRowKeys?.filter(key => !ossUrlList.includes(key))
+								const selectedRows = state.selectedRows?.filter(row => {
+									const { ossUrl = '' } = row
+									return !ossUrlList.includes(ossUrl)
+								})
+								messageApi.success('删除成功')
+								setState({ records, total, selectedRowKeys, selectedRows, loading: false })
 							})
 							resolve()
 						})
@@ -67,7 +76,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		})
 	})
 
-	const onBatchDropDown = useMemoizedFn((ids: React.Key[] = []) => {
+	const onBatchDropDown = useMemoizedFn((ossUrlList: React.Key[] = []) => {
 		modalApi.confirm({
 			title: '移动文件',
 			content: (
@@ -85,11 +94,14 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
 					form.validateFields().then(({ folderId }) => {
-						const params = ids.map(id => ({ folderId, id }))
+						const params = ossUrlList.map(url => {
+							const { id } = state.records?.find(item => item.ossUrl === url)!
+							return { id, folderId }
+						})
 						batchUpdateFile(params)
 							.then(() => {
 								form.resetFields()
-								message.success('移动成功')
+								messageApi.success('移动成功')
 								setState({ loading: true })
 								onQueryFiles(pagination).then(({ records, total }) => {
 									setState({ records, total, selectedRowKeys: [], selectedRows: [], loading: false })
@@ -189,7 +201,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 						createFolder(formData)
 							.then(() => {
 								form.resetFields()
-								message.success('创建成功')
+								messageApi.success('创建成功')
 								onFolderChange()
 								resolve()
 							})
@@ -202,11 +214,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const actions = useCallback(
 		(record: Partial<Columns>) => {
-			const { id = 0 } = record
+			const { ossUrl = '' } = record
 			return (
 				<Space>
-					<Typography.Link onClick={() => onBatchDropDown([id])}>移动</Typography.Link>
-					<Typography.Text type="danger" style={{ cursor: 'pointer' }} onClick={() => onBatchDelete([id])}>
+					<Typography.Link onClick={() => onBatchDropDown([ossUrl])}>移动</Typography.Link>
+					<Typography.Text
+						type="danger"
+						style={{ cursor: 'pointer' }}
+						onClick={() => onBatchDelete([ossUrl])}
+					>
 						删除
 					</Typography.Text>
 				</Space>
@@ -276,7 +292,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const onRowClick = useMemoizedFn((record: Partial<Columns>) => {
 		const { accept = '', maxSize = 0, multiple } = props
-		const { name, size = 0, ossUrl = 0 } = record
+		const { name, size = 0, ossUrl = '' } = record
 		const fileTypeList = accept.replaceAll('.', '').toLocaleUpperCase().split(',')
 		if (size > maxSize * 1024 * 1024) {
 			return

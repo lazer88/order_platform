@@ -11,6 +11,7 @@ import FileView from './file-view'
 import FileCenter, { RefAttributes } from '@/views/file-assistant/components/file-center'
 import style from './style.module.scss'
 import cx from 'classnames'
+import _ from 'lodash'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { hashId } = theme.useToken()
@@ -67,7 +68,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 		assistantRef.current?.getSelectedRows?.().then(result => {
 			if (props.multiple) {
 				if (Array.isArray(props.value) && Array.isArray(result)) {
-					props.onChange?.([...props.value, ...result])
+					const value = _.uniqBy([...props.value, ...result], 'ossUrl')
+					props.onChange?.(value)
 				} else {
 					props.onChange?.(result)
 				}

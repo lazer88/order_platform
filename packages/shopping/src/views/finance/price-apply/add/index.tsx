@@ -578,11 +578,14 @@ export default () => {
 			},
 			file: {
 				title: '附件',
-				widget: 'fileSelect',
+				widget: 'inlineUpload',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+					singleMaxSize: 10,
+					singleDocumentMaxSize: 10,
+					maxNum: 10,
 					multiple: true,
-					assistant: true
+					upName: '上传附件'
 				}
 			},
 			title_thr: {
