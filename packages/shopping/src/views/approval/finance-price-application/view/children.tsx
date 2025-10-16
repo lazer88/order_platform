@@ -458,6 +458,7 @@ export default (props: Partial<PContextProps>) => {
 									id: Number(HisPriceId),
 									nature: queryData?.data?.nature,
 									sceneType: queryData?.data?.sceneType,
+									actionType: value.actionType,
 									priceList: checkList
 								})
 									.then(res => {
@@ -477,9 +478,7 @@ export default (props: Partial<PContextProps>) => {
 				} else {
 					approvalsCheck({
 						id: Number(HisPriceId),
-						nature: queryData?.data?.nature,
-						sceneType: queryData?.data?.sceneType,
-						priceList: checkList
+						actionType: value.actionType,
 					})
 						.then(res => {
 							onSubmitFn(params)
