@@ -1,10 +1,10 @@
-import React, { ChangeEvent, RefObject } from '@shared/deps/react'
+import React, { RefObject } from '@shared/deps/react'
 import { FormInstance, Schema } from '@/components/form-render'
 // import { characterLevel, passwordExp, passwordStrengthValidator } from '@/views/login/config'
 import { getCateNum } from '@/api/shopping-cart'
 import store from '@/store'
 import { setShoppingCartNum } from '@/store/features/counter'
-import { characterLevel, passwordExp, newPasswordExp,  passwordStrengthValidator } from '@shared/src/views/login/config'
+import { characterLevel, passwordExp, newPasswordExp, passwordStrengthValidator } from '@shared/src/views/login/config'
 
 const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => Schema = (ref, username) => {
 	return {
@@ -40,16 +40,17 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 						validator: (_, value) => {
 							let isError = true
 							const setState = (obj: any) => {
-								ref.current?.setValueByPath('passwordStrength', obj.passwordStrength === '' ? 0 : obj.passwordStrength)
-								obj.passwordStrength === '' ? isError = false : isError = true
+								ref.current?.setValueByPath(
+									'passwordStrength',
+									obj.passwordStrength === '' ? 0 : obj.passwordStrength
+								)
+								obj.passwordStrength === '' ? (isError = false) : (isError = true)
 							}
 
 							const passwordConfirm = ref.current?.getValueByPath('newPasswordConfirm')
 							if (value?.length >= 8 && passwordConfirm) {
 								if (value === passwordConfirm) {
-									ref.current?.setErrorFields([
-										{ name: 'newPasswordConfirm', errors: [] }
-									])
+									ref.current?.setErrorFields([{ name: 'newPasswordConfirm', errors: [] }])
 								} else {
 									ref.current?.setErrorFields([
 										{
@@ -65,7 +66,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 								setState({ passwordStrength: 0 })
 							}
 							return isError
-						},
+						}
 						// message: '当前密码强度较弱，请输入数字、大小写字母或半角字符，两种类型或以上组合的8～16位新密码'
 					}
 				],
@@ -103,7 +104,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 								return true
 							}
 							// return !(value?.length >= 8 && newPassword !== value)
-						},
+						}
 						// message: '两次密码输入不一致，请重新输入'
 					}
 				],
@@ -136,4 +137,4 @@ const updateHeaderCartNum = () => {
 		store.dispatch(setShoppingCartNum(res.data.total))
 	})
 }
-export { updatePasswordSchema,passwordInspect,updateHeaderCartNum }
+export { updatePasswordSchema, passwordInspect, updateHeaderCartNum }
