@@ -337,7 +337,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				)}
 				<div className="operate-content">
-					<Template open={!props.hideFileCenter}>
+					{/* <Template open={!props.hideFileCenter}>
 						<Link to="/file-assistant" target="file-assistant">
 							<Button
 								type="link"
@@ -347,7 +347,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 								文件助手
 							</Button>
 						</Link>
-					</Template>
+					</Template> */}
 					<Template open={!props.hidePurchase}>
 						<Link to="/purchase-list" target="purchase-list">
 							<Button type="link" size="small" icon={<PurchaseOutlined />}>
