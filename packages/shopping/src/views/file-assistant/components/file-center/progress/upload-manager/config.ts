@@ -1,0 +1,26 @@
+enum STATUS {
+	WAIT = 1,
+	UPLOAD = 2,
+	PAUSE = 3,
+	FAIL = 4,
+	DONE = 5
+}
+
+// 并发限制
+const MAX_CONCURRENT_FILE_SIZE = 3 // 多个文件上传并发数
+const MAX_CONCURRENT_CHUNKS_SIZE = 3 // 单个文件分片上传并发数
+// 可以被缓存的文件大小
+const MAX_FILE_CACHES_SIZE = 1024 * 1024 * 50 // 10MB
+// 可以被缓存的文件数量
+const MAX_FILE_CACHES_COUNT = 10
+// 切片大小
+const CHUNK_SIZE = 1024 * 1024 * 10 // 5MB
+
+export {
+	STATUS,
+	MAX_CONCURRENT_FILE_SIZE,
+	MAX_CONCURRENT_CHUNKS_SIZE,
+	MAX_FILE_CACHES_SIZE,
+	MAX_FILE_CACHES_COUNT,
+	CHUNK_SIZE
+}

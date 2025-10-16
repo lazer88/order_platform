@@ -73,5 +73,8 @@
         "x-data-spreadsheet": "1.1.9",
         "xlsx": "0.18.5",
         "xss": "1.0.15"
+    },
+    "dependencies": {
+        "idb-keyval": "^6.2.2"
     }
 }

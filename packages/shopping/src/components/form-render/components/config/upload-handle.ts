@@ -89,8 +89,8 @@ export default ({
 			}
 			props.setLoading(true)
 			if (uploadStatus) {
-				upload(formData)
-					.then(({ data }: { data: { oldFileName: string; fileSize: number; url: string }[] }) => {
+				upload<{ oldFileName: string; fileSize: number; url: string }[]>(formData)
+					.then(({ data }) => {
 						message.success(`文件：${data.map(e => e.oldFileName).join('、')}上传成功`)
 						const values = []
 						if (props.value) {
