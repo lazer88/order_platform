@@ -9,7 +9,7 @@ import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-
 import Template from '@/components/template'
 
 const dict = await DictHandler(
-	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
+	'order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
 	{
 		structure: ObjectMapStructure
 	}
