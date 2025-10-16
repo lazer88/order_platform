@@ -73,7 +73,7 @@ export interface IDeliveryCancelApplyInfo {
 	orderFileDTO: IOrderFileDTO
 	orderdeliveryPlanItemDTOList: IOrderdeliveryPlanItem[]
 	reason: string
-    deliveryInfoType: number
+	deliveryInfoType: number
 }
 
 export interface IDeliveryCancelApplyResultItem {
@@ -88,98 +88,99 @@ export interface IDeliveryCancelApplyResult {
 }
 
 export interface IDeliveryCancelApplyListItem {
-	applyCode: string;
-	cancelStatus: number;
-	cancelStatusName: string;
-	createdBy: number;
-	createdByName: string;
-	createdTime: number;
-	customerName: string;
-	finishTime: string;
-	id: number;
-	isAssignee: boolean;
-	orderDeliveryInfoCode: string;
-	orderDeliveryInfoId: number;
-	processInstanceId: string;
-	reason: string;
-	refundAmount: number;
-	refundStatus: number;
-	refundStatusName: string;
-	remark: string;
-	statusActionList: any[];
-	taskName: string;
-	totalCancelQty: number;
-	updatedBy: number;
-	updatedTime: string;
+	applyCode: string
+	cancelStatus: number
+	cancelStatusName: string
+	createdBy: number
+	createdByName: string
+	createdTime: number
+	customerName: string
+	finishTime: string
+	id: number
+	isAssignee: boolean
+	orderDeliveryInfoCode: string
+	orderDeliveryInfoId: number
+	processInstanceId: string
+	reason: string
+	refundAmount: number
+	refundStatus: number
+	refundStatusName: string
+	remark: string
+	statusActionList: any[]
+	taskName: string
+	totalCancelQty: number
+	updatedBy: number
+	updatedTime: string
 }
 
 export interface IOrderDeliveryInfoCancelApplyDetailDTOList {
-	allocatedQty: number;
-	applyCancelQty: number;
-	canCanceledQty: number;
-	canceledQty: number;
-	commodityCode: string;
-	commodityModel: string;
-	commodityQty: number;
-	deliveryInfoCode: string;
-	deliveryPlanItemCode: string;
-	deliveryPlanItemStatus: number;
-	deliveryPlanItemStatusName: string;
-	erpOrderCode: string;
-	omsOrderItemCode: string;
-	releaseQty: number;
-	shippedQty: number;
-	warehouseCode: string;
+	allocatedQty: number
+	applyCancelQty: number
+	canCanceledQty: number
+	canceledQty: number
+	commodityCode: string
+	commodityModel: string
+	commodityQty: number
+	deliveryInfoCode: string
+	deliveryPlanItemCode: string
+	deliveryPlanItemStatus: number
+	deliveryPlanItemStatusName: string
+	erpOrderCode: string
+	omsOrderItemCode: string
+	releaseQty: number
+	shippedQty: number
+	warehouseCode: string
 }
 
 export interface IOrderDeliveryInfoCancelFailRecordDTOList {
-	cancelApplyId: number;
-	commodityModel: string;
-	createdBy: number;
-	createdTime: string;
-	deliveryPlanItemCode: string;
-	id: number;
-	orderDeliveryPlanItemId: number;
-	reason: string;
-	remark: string;
-	updatedBy: number;
-	updatedTime: string;
+	cancelApplyId: number
+	commodityModel: string
+	createdBy: number
+	createdTime: string
+	deliveryPlanItemCode: string
+	id: number
+	orderDeliveryPlanItemId: number
+	reason: string
+	remark: string
+	updatedBy: number
+	updatedTime: string
 }
 
 export interface IOrderDeliveryInfoCancelProgressDTOList {
-	cancelApplyId: number;
-	content: string;
-	createdBy: number;
-	createdTime: string;
-	id: number;
-	remark: string;
-	updatedBy: number;
-	updatedTime: string;
+	cancelApplyId: number
+	content: string
+	createdBy: number
+	createdTime: string
+	id: number
+	remark: string
+	updatedBy: number
+	updatedTime: string
 }
 
 export interface IOrderFileDTOList {
-	classification: number;
-	createdBy: number;
-	createdTime: string;
-	id: number;
-	isDeleted: number;
-	name: string;
-	ossUrl: string;
-	remark: string;
-	size: number;
-	source: number;
-	sourceId: number;
-	updatedBy: number;
-	updatedTime: string;
+	classification: number
+	createdBy: number
+	createdTime: string
+	id: number
+	isDeleted: number
+	name: string
+	ossUrl: string
+	remark: string
+	size: number
+	source: number
+	sourceId: number
+	updatedBy: number
+	updatedTime: string
 }
 
 export interface IOrderDeliveryCancelApplyDetail {
-	createdBy: number;
-	createdByName: string;
-	orderDeliveryInfoCancelApplyDetailDTOList: IOrderDeliveryInfoCancelApplyDetailDTOList[];
-	orderDeliveryInfoCancelFailRecordDTOList: IOrderDeliveryInfoCancelFailRecordDTOList[];
-	orderDeliveryInfoCancelProgressDTOList: IOrderDeliveryInfoCancelProgressDTOList[];
-	orderFileDTOList: IOrderFileDTOList[];
-	reason: string;
-    applyCode?: string
+	createdBy: number
+	createdByName: string
+	orderDeliveryInfoCancelApplyDetailDTOList: IOrderDeliveryInfoCancelApplyDetailDTOList[]
+	orderDeliveryInfoCancelFailRecordDTOList: IOrderDeliveryInfoCancelFailRecordDTOList[]
+	orderDeliveryInfoCancelProgressDTOList: IOrderDeliveryInfoCancelProgressDTOList[]
+	orderFileDTOList: IOrderFileDTOList[]
+	reason: string
+	applyCode?: string
+	applyCancelId?: string
 }
