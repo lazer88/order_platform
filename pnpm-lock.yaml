@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      idb-keyval:
+        specifier: ^6.2.2
+        version: 6.2.2
     devDependencies:
       '@amap/amap-jsapi-loader':
         specifier: 1.0.1
