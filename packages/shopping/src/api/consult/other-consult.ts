@@ -2,7 +2,9 @@ import { get, post, del, put, COMMODITY_API,OPPTY_API, CONSULT_API } from '@/api
 
 
 // 获取格力已启用状态商品范围的类目树
-export const getCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeByGreeEnableCommodity`)
+// export const getCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeByGreeEnableCommodity`)
+export const getCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
+
 
 // 根据条件查询【商机-我负责的-我协同的-我创建的列表】范围内的分页数据
 export const pageByUserId = (data: object) => post(`${OPPTY_API}/pc/opptyProjectInfo/pageByUserId`, { data })
