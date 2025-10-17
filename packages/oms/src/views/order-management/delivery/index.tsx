@@ -25,7 +25,7 @@ interface DataType {
     cancelProcessInstanceId?: string
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status',
 	false,
 	ObjectMapStructure
 )
@@ -342,7 +342,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						}}
 					>
 						<span style={{ color: cancelApplyStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_apply_status?.[value]}
+							{dict?.order_delivery_cancel_status?.[value]}
 						</span>
 					</div>
 				) : (

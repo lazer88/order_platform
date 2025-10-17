@@ -9,7 +9,7 @@ import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-
 import Template from '@/components/template'
 
 const dict = await DictHandler(
-	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
+	'order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
 	{
 		structure: ObjectMapStructure
 	}
@@ -21,7 +21,9 @@ export const cancelApplyStatusColor: Record<number, string> = {
 	23: '#F03C3C', // 已驳回
 	163: '#503FA6', //取消处理中
 	84: '#45AF2E', // 已取消
-	204: '#F03C3C' // 取消失败
+	204: '#F03C3C', // 取消失败
+    211: '#F3B617', // 部分取消
+    73: '#45AF2E', // 已取消
 }
 
 export const refundStatusColor: Record<number, string> = {

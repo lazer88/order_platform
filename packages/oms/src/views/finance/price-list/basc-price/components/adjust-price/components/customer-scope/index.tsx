@@ -125,12 +125,15 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 							dataSource={value}
 							style={{ marginBottom: '16px' }}
 							rowKey={'id'}
+							scroll={{ y: 400 }}
+							virtual={value?.length > 100 ? true : false}
 							rowSelection={{
 								type: 'checkbox',
 								selectedRowKeys: selectedRowKey,
 								onChange: (selectedRowKeys: React.Key[], selectedRows: ICustomerData[]) => {
 									setSelectedRowKey(selectedRowKeys)
-								}
+								},
+								columnWidth: 60
 							}}
 							pagination={false}
 						></Table>
