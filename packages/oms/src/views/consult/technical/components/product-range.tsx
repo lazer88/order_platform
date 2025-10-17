@@ -1,4 +1,5 @@
-import { getCategoryTree } from "@/api/commodity"
+// import { getCategoryTree } from "@/api/commodity"
+import { getCommodityCategoryTreeV3 } from "@/api/consult/technical"
 import { Cascader, Form, Tooltip } from "@shared/deps/antd"
 import { useEffect, useState } from "react"
 
@@ -57,7 +58,7 @@ const productRange = (props: {
     }
 
     const getCateData = async () => {
-        const res = await getCategoryTree()
+        const res = await getCommodityCategoryTreeV3()
         let tempData = res.data
         const convertData = (data: Array<any>) => {
             data.forEach(item => {
