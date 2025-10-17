@@ -5,7 +5,7 @@ import { Modal, Spin } from 'antd'
 import { FORMAT, FORMAT_BASE, format } from './config'
 import { xlsx2Html } from 'xlsx-preview'
 import { getType } from 'mime-lite'
-import { renderAsync } from 'docx-preview'
+import { renderAsync } from '@shared/deps/docx-preview'
 import ScrollBar from '@/components/scroll-bar'
 
 interface FCP {
