@@ -370,6 +370,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             placeholder: '请选择核价申请',
             widget: 'select',
             props: {
+                allowClear: true,
                 options: dict['consult_price_apply_pricing_status']
             }
         },

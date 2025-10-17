@@ -300,7 +300,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     id: state.businessKey,
                     processInstanceId: state.processInstanceId,
                     taskKey,
-                    priceWbmItemId: dataq?.priceWbmItemId
+                    priceWbmItemId: dataq?.id
                 } : {
                     actTaskHandleDTO: {
                         ...value,
