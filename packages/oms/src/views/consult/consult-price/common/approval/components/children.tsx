@@ -400,27 +400,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			materialDetailList: items
 		})
 	}
-	useEffect(() => {
-		const params = taskKey
-			? {
-					okButtonProps: {
-						onClick: onSubmit
-					},
-					cancelButtonProps: {
-						value: undefined
-					}
-			  }
-			: {
-					okButtonProps: {
-						onClick: onSubmit,
-						show: false
-					},
-					cancelButtonProps: {
-						value: '关闭'
-					}
-			  }
-		onUpdateConfig?.(params)
-	}, [taskKey, todoTask])
 
 	useEffect(() => {
 		
