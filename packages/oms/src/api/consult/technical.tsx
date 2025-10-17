@@ -52,3 +52,6 @@ export const getTechnologyExport = (data: object) =>
 		responseType: 'arraybuffer'
 	})
 
+// 获取所有类目树
+export const getCommodityCategoryTreeV3 = () =>
+	get(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
