@@ -1,0 +1,175 @@
+import FormRender, { FormInstance } from "@/components/form-render"
+import { useEffect, useRef, useState } from "@shared/deps/react"
+import { Button, Space, Typography } from "@shared/deps/antd"
+import ReactBus from '@/utils/react-bus'
+import { optionView, schema } from '@shared/src/views/consult-hvac/config'
+import { deliveryProjectChooseColumn, deliveryProjectSearchSchema } from "../../consult-order/delivery/create/config"
+import { getUserProjectPageList } from "@/api/consult/order-fob"
+import { useSelector } from "react-redux"
+import { StoreState } from "@/store";
+import ChooseModal from "@/components/choose-modal"
+import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
+import { useBoolean } from "@/hooks"
+import { useMemoizedFn } from "@shared/deps/ahooks"
+import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import { useNavigate } from "react-router-dom"
+import { getHvacDetail, saveHvac, submitHvac } from "@/api/consult/hvac"
+import dayjs from "dayjs"
+import { message } from "antd/lib"
+const dict = await getDictDetails(
+    `oppty_project_type,oppty_project_status,oppty_participation_mode,consult_product_type`,
+    false,
+    ObjectMapStructure
+)
+export default ({ id }: { id: number }) => {
+    const { user } = useSelector((store: StoreState) => store.counter)
+    const formRef = useRef<FormInstance>(null)
+    const navigate = useNavigate()
+    const [open, modal] = useBoolean(false)
+    const [submitLoading, setSubmitLoading] = useState(false)
+    const handleSelectModalGoods = useMemoizedFn(values => {
+        getOpptyProjectInfoDetail({ id: values?.id }).then(({ data }) => {
+            formRef.current?.setValues({ ...data, opptyProjectId: values?.id })
+        })
+    })
+    useEffect(() => {
+        console.log(user)
+        if (id) {
+            getHvacDetail(id).then(res => {
+                const data = res.data
+                getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
+                    formRef.current?.setValues({
+                        ...data,
+                        ...projectData,
+                        cardConsultInfoDTOList: {
+                            ...data.consultHvacDesignItemVOList[0],
+                            projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
+                        },
+                        applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                        projectCode: projectData.projectCode
+                    })
+                })
+            })
+        } else {
+            modal.on()
+            formRef.current?.setValues({
+                applicationPerson: user?.nickname,
+                // applicationPersonPhone: user?.mobile,
+            })
+        }
+    }, [])
+    const projectChoose = (props: any) => {
+        const { value, onChange } = props;
+        return (
+            <Space>
+                <div>{value}</div>
+                <Typography.Link onClick={() => modal.on()}>请选择项目</Typography.Link>
+            </Space>)
+    }
+    const watch = {
+        '#': (fromData: any) => {
+            console.log(fromData)
+        }
+    }
+    const onStash = () => {
+        const values = formRef.current?.getValues()
+        const formatData = {
+            "cardConsultInfoDTOList": [
+                {
+                    "designType": values.cardConsultInfoDTOList?.designType,
+                    // "id": 0,
+                    "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
+                    "projectCategory": values.cardConsultInfoDTOList.projectCategory,
+                    "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                }
+            ],
+            "correspondingBusinessDept": values.correspondingBusinessDept,
+            "engineeringDescription": values.engineeringDescription,
+            "id": id || undefined,
+            "opptyProjectId": values.opptyProjectId,
+            // "status": 0
+        }
+        saveHvac(formatData).then(res => {
+            if (res.data) {
+                message.success('保存草稿成功！')
+                ReactBus.$emit('closeCurrentPage')
+            }
+        })
+    }
+    const onSubmit = () => {
+        formRef.current?.validateFields().then(values => {
+            console.log(JSON.stringify(values.cardConsultInfoDTOList.projectAttachment))
+            const formatData = {
+                "cardConsultInfoDTOList": [
+                    {
+                        "designType": values.cardConsultInfoDTOList.designType,
+                        // "id": 0,
+                        "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
+                        "projectCategory": values.cardConsultInfoDTOList.projectCategory,
+                        "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                    }
+                ],
+                "correspondingBusinessDept": values.correspondingBusinessDept,
+                "engineeringDescription": values.engineeringDescription,
+                "id": id || undefined,
+                "opptyProjectId": values.opptyProjectId,
+                // "status": 0
+            }
+            submitHvac(formatData).then(res => {
+                if (res.data) {
+                    message.success('提交成功！')
+                    ReactBus.$emit('closeCurrentPage')
+                }
+            })
+        })
+    }
+    return (
+        <>
+            <FormRender
+                ref={formRef}
+                watch={watch}
+                removeHiddenData={false}
+                schema={schema}
+                widgets={{ projectChoose, optionView }}
+            />
+            <div >
+                <Space size={16} direction="horizontal" align="center">
+                    <Button key="back" onClick={() => navigate('/consult/consult-hvac')}>
+                        取消
+                    </Button>
+                    {/* 有单号的时候不能存草稿 */}
+                    {/* {!copyDisabled && ( */}
+                    <Button onClick={onStash}>
+                        存草稿
+                    </Button>
+                    {/* )} */}
+                    <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
+                        提交
+                    </Button>
+                </Space>
+            </div>
+            <ChooseModal
+                searchObj={{
+                    // 自己负责的项目数据，且项目状态 !=【草稿|审批中|已驳回|已关闭|已丢标】
+                    listTypeList: [1, 2],
+                    excludeProjectStatusList: [92, 131, 22, 23, 1],
+                    userId: user?.id
+                }}
+                keyName="id"
+                visible={open}
+                onClose={() => modal.off()}
+                onSubmit={handleSelectModalGoods}
+                title="选择项目"
+                type="radio"
+                showReset
+                schemaList={deliveryProjectSearchSchema}
+                columns={deliveryProjectChooseColumn(dict)}
+                getList={getUserProjectPageList}
+                cancelButtonProps={{
+                    type: 'primary',
+                    ghost: true
+                }}
+            />
+        </>
+    )
+}

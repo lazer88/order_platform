@@ -49,3 +49,14 @@ declare module '@orez/ofd.js' {
 	}
 	export = ofd
 }
+
+declare module 'xlsx-preview' {
+	interface XlsxOptions {
+		output?: 'string' | 'arrayBuffer'
+		separateSheets: boolean
+		minimumRows: number
+		minimumCols: number
+	}
+	const content: { xlsx2Html: (data: ArrayBuffer, options?: Partial<XlsxOptions>) => Promise<string> }
+	export = content
+}

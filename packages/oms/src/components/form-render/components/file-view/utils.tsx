@@ -1,5 +1,5 @@
 import { message } from '@shared/deps/antd'
-import { renderAsync } from 'docx-preview'
+import { renderAsync } from '@shared/deps/docx-preview'
 import React, { createRef } from '@shared/deps/react'
 import Spreadsheet from 'x-data-spreadsheet'
 import 'x-data-spreadsheet/dist/locale/zh-cn'

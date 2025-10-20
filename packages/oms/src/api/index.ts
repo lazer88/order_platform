@@ -103,9 +103,9 @@ const onTokenRenew = async (config: AxiosRequestConfig) => {
 			// 清除已经失效的access_token
 			let time = new Date().getTime()
 			try {
-				time = await getCurrentTime() || new Date().getTime()
+				time = (await getCurrentTime()) || new Date().getTime()
 			} catch (err) {
-				console.log(err);
+				console.log(err)
 			}
 			const tokenParams = {
 				data: {
@@ -201,7 +201,7 @@ service.interceptors.response.use(
 		if ([0, 404].includes(status)) {
 			setError(ers[status])
 		} else {
-			let res: { code?: string; msg?: string; error?: string; popupType?: number } = {}
+			let res: Partial<{ code: string; msg: string; error: string; message: string; popupType: number }> = {}
 			try {
 				if (responseType === 'blob') {
 					res = JSON.parse(await response.text())
@@ -211,7 +211,7 @@ service.interceptors.response.use(
 			} catch (e) {
 				res = { msg: '接口返回数据格式错误！' }
 			}
-			const { code, msg, error, popupType } = res
+			const { code, msg, error, message, popupType } = res
 			const fun: Record<string, () => void> = {
 				A0230: () => {
 					return onTokenRenew(config)
@@ -228,7 +228,11 @@ service.interceptors.response.use(
 			if (errorHandler) {
 				return errorHandler()
 			} else if (popupType !== 2 && code !== 'B0323') {
-				setError(msg ?? error ?? '')
+				if (Array.isArray(message)) {
+					setError(message.join(','))
+				} else {
+					setError(msg ?? error ?? '')
+				}
 			}
 		}
 		// 超时重试2次后还不行再返回错误数据

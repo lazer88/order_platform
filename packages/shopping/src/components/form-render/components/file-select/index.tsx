@@ -7,7 +7,7 @@ import { CloseCircleFilled, CloudUploadOutlined, DownOutlined, QuestionCircleOut
 import { getFileSelect } from './util'
 import { MAX_COUNT, MAX_SIZE } from './config'
 import Template from '@/components/template'
-import FileView from './file-view'
+import FileView from '@/components/file-view'
 import FileCenter, { RefAttributes } from '@/views/file-assistant/components/file-center'
 import style from './style.module.scss'
 import cx from 'classnames'
