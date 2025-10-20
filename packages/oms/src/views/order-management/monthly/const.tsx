@@ -40,6 +40,7 @@ export interface AdjustDataType {
 }
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
+						 // 待审核
 		52: '#503FA6', //审核中
 		70: '#45AF2E', //生效中
 		23: '#F03C3C', //已驳回
@@ -99,14 +100,13 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_submit_type
 				}
 			},
-			channelOutletsIdList: {
-				type: 'array',
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
 			},
 			createdByNameAllLike: {
@@ -141,16 +141,15 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_delivery_status
 				}
 			},
-			channelOutletsIdList: {
-				type: 'array',
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
-			}
+			},
 		},
 		inputList3: {
 			codeAllLike: {
@@ -191,13 +190,13 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_adjust_type
 				}
 			},
-			channelOutletsIdList: {
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
 			},
 			createdByNameAllLike: {
