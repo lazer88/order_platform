@@ -4,7 +4,9 @@ import FormRender, { FormInstance } from "@/components/form-render"
 import { optionView, schema } from '@shared/src/views/consult-hvac/config'
 import { useEffect, useRef } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
+import useConfirmModal from '@/hooks/use-comfirm-modal'
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import { Form, Input } from "@shared/deps/antd"
 
 type Props = {
     id: number
@@ -14,7 +16,8 @@ type Props = {
     onReceive: Function
 }
 export default ({ id, open, onClose, onReject,onReceive}: Props) => {
-        const formRef = useRef<FormInstance>(null)
+    const formRef = useRef<FormInstance>(null)
+    const [modal, ModalDOM] = useConfirmModal()
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
@@ -35,6 +38,29 @@ export default ({ id, open, onClose, onReject,onReceive}: Props) => {
         })
         })
     }, [id])
+    	
+    const handleReject = (id: number) => {
+        modal.open({
+                title: '驳回给用户',
+                onCancel: () => modal.close(),
+                description: '',
+                type: 'form',
+                formConfig: {
+                    content: <>
+                        <Form.Item
+                            label="驳回意见"
+                            required
+                            name={'content'}
+                        >
+                            <Input.TextArea placeholder="请输入驳回意见(300字符内)" maxLength={300}/>
+                        </Form.Item>
+                    </>
+                },
+                onConfirm: (e: any) => onReject({ consultId: id, ...e }),
+                footer: undefined
+            }
+            )
+    }
     return (
         <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()} footer={
             [{
@@ -44,7 +70,8 @@ export default ({ id, open, onClose, onReject,onReceive}: Props) => {
             },{
                 label: '驳回',
                 type: 'default',
-                onClick: () => onReject(id),
+                danger: true,
+                onClick: () => handleReject(id),
             },{
                 label: '接单',
                 onClick: () => onReceive([id]),
@@ -55,6 +82,7 @@ export default ({ id, open, onClose, onReject,onReceive}: Props) => {
                 readOnly
                 widgets={{optionView}}
             />
+            {ModalDOM}
         </DrawerView>
     )
 }

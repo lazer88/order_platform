@@ -22,7 +22,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
                 const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
                 return (
                     <AuthWrapper permissionId={`/consult/consult-hvac/${item?.permission}`}>
-                        {item.title === '删除' ?
+                        {item?.title === '删除' ?
                             <Popconfirm title="确认删除?" onConfirm={() => item?.func(record.id, record)} >
                                 <Typography.Link type='danger'>
                                     {item.title}

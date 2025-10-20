@@ -7,22 +7,30 @@ import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/c
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import { useNavigate } from "react-router-dom"
 import DetailDrawer from "./components/detail-drawer"
-// import DetailDrawer from "./components/detail-drawer"
+import ApprovalDrawer from "./components/approval-drawer"
 export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
-    const [state, setState] = useState({id: 0})
+    const [state, setState] = useState<{id: number; type: string;processInstanceId?:string}>({ id: 0, type: '',processInstanceId : ''})
     const [selectedRowKeys, setSelectedRowKeys]= useState<React.Key[]>([])
     
-    const handleReject = (id: number) => {
-        rejectHvac({actionType:2, consultId: id})
+    const handleReject = (values: any) => {
+        rejectHvac({ actionType: 2, actionName: '驳回', ...values }).then(res => {
+            if (res.data) {
+                message.success('驳回成功')
+                modal.off()
+            }
+        })
     }
     
-    const handleReceive = (list: React.Key[] | undefined) => {
-        list && receiveHvac({ hvacDesignIdList: list }).then(res => {
+    const handleReceive = (list: React.Key[] | number | undefined) => {
+        const isNumber = typeof list == 'number'
+        console.log(isNumber)
+        list && receiveHvac({ hvacDesignIdList: isNumber ? [list] : list }).then(res => {
             if (res.data) {
                 message.success('接单成功')
+                isNumber && modal.off()
             }
         })
     }
@@ -32,7 +40,7 @@ export default () => {
                 title: '查看',
                 permission: 'view',
                 func: (id: number, record: IHVACTableItem) => {
-                    setState({ id: record.id })
+                    setState({ id: record.id, type: 'view' })
                     modal.on()
                 }
             },
@@ -40,14 +48,17 @@ export default () => {
                 title: '接单',
                 permission: 'receive',
                 func: (id: number, record: IHVACTableItem) => {
-                    setState({ id: record.id })
+                    setState({ id: record.id,type: 'view' })
                     modal.on()
                 }
             },
             approve: {
                 title: '审批',
                 permission: 'approve',
-                func: (id: number, record: IHVACTableItem) => {}
+                func: (id: number, record: IHVACTableItem) => {
+                    setState({ id: record.id, type: 'approval',processInstanceId: record.processInstanceId })
+                    modal.on()
+                }
             },
             
     };
@@ -107,7 +118,8 @@ export default () => {
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
-            {open && <DetailDrawer open={open} id={state.id} onClose={() => modal.off()} onReject={handleReject} onReceive={handleReceive}/>}
+            {open && state.type == 'view' && <DetailDrawer open={open} id={state.id} onClose={() => modal.off()} onReject={handleReject} onReceive={handleReceive} />}
+            {open && state.type=='approval'&& <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => modal.off()} onSubmit={handleReceive}/>}
         </>
     )
 }
