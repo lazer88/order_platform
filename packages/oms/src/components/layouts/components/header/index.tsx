@@ -1,55 +1,53 @@
-import React, { useEffect, useState } from '@shared/deps/react'
-import { Link, useNavigate } from 'react-router-dom'
+import React, { useEffect, useMemo, useState } from '@shared/deps/react'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState } from '@shared/deps/ahooks'
-import { Dropdown, DropdownProps, Modal } from '@shared/deps/antd'
+import { Dropdown, DropdownProps, Modal, Space } from '@shared/deps/antd'
 import { UserOutlined, DownOutlined, ExclamationCircleFilled } from '@ant-design/icons'
 import { StoreState } from '@/store'
 import { closeLogin, getPasswordExpiry, getSystemToken } from '@/api/login'
 import { setLayoutsLoading } from '@/store/features/counter'
 import { crossSystem } from '@/utils'
-import style from '@/components/layouts/style.module.scss'
-import TimeoutLogout from './timeout-logout'
+import { APP_CHANNEL, APP_TAG_CONFIG } from './config'
+import TimeoutLogout from './components/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'
+import FileAssistant from './components/file-assistant'
+import style from '@/components/layouts/style.module.scss'
 
 type FCP = {
 	setRoutes: Function
 }
 
-const { VITE_APP_ENV } = import.meta.env
-
-export const myChannel = new BroadcastChannel('oms_channel')
-
 const Index: React.FC<Partial<FCP>> = props => {
-	const navigate = useNavigate()
-	const [modalApi, context] = Modal.useModal()
+	const [modalApi, modalContext] = Modal.useModal()
 	const { user, routes, token } = useSelector((store: StoreState) => store.counter)
 	const [submenu] = useLocalStorageState<{ path: string; state: object }[]>('oms-sub-menu', { defaultValue: [] })
 	const [dropShow, setDropShow] = useState(false)
 	const [systemList, setSystemList] = useState<DropdownProps['menu']>({ items: [] })
-	const tagColor: { [key: string]: { color: string; text: string } } = {
-		dev: {
-			color: '#6d55ff',
-			text: '开发'
-		},
-		qa: {
-			color: '#2fae97',
-			text: '测试'
-		},
-		uat: {
-			color: '#e67a16',
-			text: '预生产'
-		}
-	}
 
 	const dispatch = useDispatch()
+
+	const appTag = useMemo(() => {
+		const { VITE_APP_ENV } = import.meta.env
+		if (APP_TAG_CONFIG[VITE_APP_ENV]) {
+			const { color, text } = APP_TAG_CONFIG[VITE_APP_ENV]
+			return (
+				<div>
+					<div className="textag" style={{ backgroundColor: color }}>
+						{text}
+					</div>
+				</div>
+			)
+		}
+		return null
+	}, [])
 
 	const clearUserInfo = () => {
 		return new Promise<void>((resolve, reject) => {
 			dispatch(setLayoutsLoading(true))
 			closeLogin()
 				.then(() => {
-					myChannel.postMessage('退出登录')
+					APP_CHANNEL.postMessage('退出登录')
 					Object.keys(localStorage).map(key => {
 						if (/oms/.test(key) && key !== 'oms-device-key') {
 							localStorage.removeItem(key)
@@ -79,12 +77,12 @@ const Index: React.FC<Partial<FCP>> = props => {
 		modalApi.confirm({
 			title: '提示',
 			icon: <ExclamationCircleFilled />,
-            content: '请确定退出当前系统？',
-            styles: {
-                content: {
-                    padding: '20px 24px'
-                }
-            },
+			content: '请确定退出当前系统？',
+			styles: {
+				content: {
+					padding: '20px 24px'
+				}
+			},
 			cancelText: '取消',
 			okText: '确定',
 			onOk: clearUserInfo
@@ -163,30 +161,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 					: [])
 			]
 		}
-		// if(user?.tenantIds?.includes('2')){
-		// 	list.items?.push(
-		// 		{
-		// 			label: (
-		// 				<span onClick={() => openSystem('crm')}>
-		// 					客户资源管理系统
-		// 				</span>
-		// 			),
-		// 			key: 1
-		// 		},
-		// 	)
-		// }
-		// if(user?.tenantIds?.includes('4')){
-		// 	list.items?.push(
-		// 		{
-		// 			label: (
-		// 				<span onClick={() => openSystem('orderMall')}>
-		// 					智能供销云平台-客户端
-		// 				</span>
-		// 			),
-		// 			key: 2
-		// 		},
-		// 	)
-		// }
 		setSystemList(list)
 	}
 
@@ -217,8 +191,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 							></path>
 						</svg>
 						{/* <span className="name" style={{ marginLeft: 12, fontSize: 18, marginRight: 4 }}>
-								订单管理系统
-							</span> */}
+                                订单管理系统
+                            </span> */}
 						<span className="name" style={{ marginLeft: 12, fontSize: 18 }}>
 							智能供销云平台
 						</span>
@@ -243,29 +217,23 @@ const Index: React.FC<Partial<FCP>> = props => {
 						</svg>
 					</span>
 				</Dropdown>
-
-				{tagColor?.[VITE_APP_ENV || ''] ? (
-					<div>
-						<div className="textag" style={{ backgroundColor: tagColor?.[VITE_APP_ENV || '']?.color }}>
-							{tagColor?.[VITE_APP_ENV || '']?.text}
-						</div>
-					</div>
-				) : (
-					<></>
-				)}
+				{appTag}
 			</div>
 
 			<div className="header-right">
-				{context}
-				<Dropdown menu={menu} placement="bottom" arrow overlayStyle={{ minWidth: 70 }}>
-					<div style={{ lineHeight: '18px', fontSize: 14, color: 'white', cursor: 'pointer' }}>
-						<UserOutlined size={16} />
-						<span style={{ marginLeft: 8 }}>{user?.nickname || user?.name}</span>
-						<DownOutlined />
-					</div>
-				</Dropdown>
+				{modalContext}
+				<Space>
+					<FileAssistant />
+					<Dropdown menu={menu} placement="bottom" arrow overlayStyle={{ minWidth: 70 }}>
+						<div style={{ lineHeight: '18px', fontSize: 14, color: 'white', cursor: 'pointer' }}>
+							<UserOutlined size={16} />
+							<span style={{ marginLeft: 8 }}>{user?.nickname || user?.name}</span>
+							<DownOutlined />
+						</div>
+					</Dropdown>
+				</Space>
 			</div>
-			<PasswordDue getPasswordExpiry={getPasswordExpiry} loginType='oms'></PasswordDue>
+			<PasswordDue getPasswordExpiry={getPasswordExpiry} loginType="oms"></PasswordDue>
 		</section>
 	)
 }

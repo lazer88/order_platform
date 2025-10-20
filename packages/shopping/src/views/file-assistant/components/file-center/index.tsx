@@ -15,7 +15,7 @@ import { EllipsisOutlined, FolderOpenTwoTone, LeftOutlined, PlusOutlined, Upload
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { Columns, FCP, FileProps, RefAttributes, State } from './interface'
 import Template from '@/components/template'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Title from '@/components/title-bar'
 import { batchUpdateFile, createFolder, delFileOrFolder, getFileCenterList, myFolderList } from '@/api/file-assistant'
 import FolderOverlay from './folder-overlay'
@@ -28,6 +28,8 @@ import { TableRowSelection } from 'antd/es/table/interface'
 import theme from '@/assets/style/theme'
 import FileUploadManager from './progress/upload-manager'
 import { getFileExtension } from '@/components/form-render/components/file-select/util'
+import FilePreview from '@/components/file-preview'
+import { format, MAX_PREVIEW_SIZE } from '@/components/file-preview/config'
 
 const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref) => {
 	const scrollRef = useRef<HTMLDivElement>(null)
@@ -214,10 +216,20 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const actions = useCallback(
 		(record: Partial<Columns>) => {
-			const { ossUrl = '' } = record
+			const { name, ossUrl = '', size = 0 } = record
+			const [open, { setTrue, setFalse }] = useBoolean(false)
+			const preview = useMemo(() => {
+				const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
+				const list = Object.entries(format)
+				return size <= MAX_PREVIEW_SIZE && list.some(([key, value]) => value.includes(fileExtension))
+			}, [size, ossUrl])
 			return (
 				<Space>
 					<Typography.Link onClick={() => onBatchDropDown([ossUrl])}>移动</Typography.Link>
+					<Template open={preview}>
+						<Typography.Link onClick={setTrue}>查看</Typography.Link>
+						<FilePreview open={open} name={name} src={ossUrl} onCancel={setFalse} />
+					</Template>
 					<Typography.Text
 						type="danger"
 						style={{ cursor: 'pointer' }}
@@ -237,7 +249,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		const { accept, multiple, maxSize = 1024 * 100 } = props
 		const fileTypeList = accept?.replaceAll('.', '').toLocaleUpperCase().split(',')
 		return {
-			type: multiple === void 0 ? 'radio' : 'checkbox',
+			type: multiple === void 0 && ref !== null ? 'radio' : 'checkbox',
 			selectedRowKeys: state.selectedRowKeys,
 			getCheckboxProps(record) {
 				const { name = '', size = 0 } = record
@@ -379,10 +391,12 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				<Template
 					open={state.id === 0}
 					fillers={
-						<Space className={style.folder_back} onClick={onBack}>
-							<LeftOutlined />
-							{state.name}
-						</Space>
+						<Typography.Text type="secondary" onClick={onBack}>
+							<Space className={style.folder_back}>
+								<LeftOutlined />
+								返回上一级
+							</Space>
+						</Typography.Text>
 					}
 				>
 					<Title label={'我的文件夹'} />
