@@ -1,1 +1,2 @@
-export * from 'mime-lite'
+export { getType, getExtension } from 'mime-lite'
+// export * from 'mime-lite'

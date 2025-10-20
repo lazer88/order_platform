@@ -1,1 +1,1 @@
-export * from 'xlsx-preview'
+export { xlsx2Html } from 'xlsx-preview'
