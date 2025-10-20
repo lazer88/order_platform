@@ -8,10 +8,12 @@ import { getColumns, getProperties, priceApplyReportsTabs } from './config'
 import { getParamsTime, } from '@/views/finance/price-apply/config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
-import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, fullOrderTrackingReportPageList, listByProcessKey, managerPriceDetailReportExport, priceDetailReportPageListForManager } from '@/api/report-center/price-apply-reports'
+import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, managerPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
 import { isNumber } from '@shared/deps/lodash'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
 import Style from '@shared/src/views/price-apply/style.module.scss'
+import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
+import { pageListForCommonMachineReport, pageListForWaterMachineReport } from '@/api/report-center/consult'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -20,6 +22,7 @@ export default function index() {
     const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 
     const timeObject = ['applicationTime', 'startTime']
+    const [cateOptions] = useCategoryOptions()
 
     const getParamsTimeObject = useMemoizedFn((key, values) => {
         const val = deepCopy(values)
@@ -40,8 +43,8 @@ export default function index() {
     })
 
     const priceReport: Record<string, (data: object) => Promise<IResponseData<any>>> = {
-        'common-machine': priceDetailReportPageListForManager,
-        'water-machine': fullOrderTrackingReportPageList,
+        'common-machine': pageListForCommonMachineReport,
+        'water-machine': pageListForWaterMachineReport,
         'futures-consult': approvalMonitoringReportPageList,
     }
 
@@ -109,7 +112,7 @@ export default function index() {
     const actionsOperate = (key: string) => {
         return (
             <Space size={16}>
-                {getBtnJurisdiction(`/report-center/price-apply-reports/${key}/export`) ? (
+                {getBtnJurisdiction(`/report-center/consult-reports/${key}/export`) ? (
                     <Button
                         type="primary"
                         loading={exportLoading[key] ?? false}
@@ -135,7 +138,7 @@ export default function index() {
                     ...item,
                     ref: tableRef,
                     query: {
-                        properties: getProperties(item.key),
+                        properties: getProperties(item.key, cateOptions),
                         widgets: { UsedQty }
                     },
                     virtual: false,
@@ -149,18 +152,8 @@ export default function index() {
 
     useEffect(() => {
         const list = getColumns('futures-consult')
-        listByProcessKey('finance_price_application_commercial_submit').then((res) => {
-            const TableColumns = res.data?.map((i: { progressName: string, id: number }) => {
-                return {
-                    dataIndex: 'price_approval_' + i.id,
-                    title: i.progressName + '时长(天)',
-                    width: (i.progressName?.length * 15) + 92,
-                    align: 'right',
-                    render: (text: number) => isNumber(text) ? text : '--'
-                }
-            })
-            setColumns(list.concat(TableColumns))
-        })
+        setColumns(list)
+
     }, [])
     return <div className={Style['price-apply-reports']}>
         <TableRender tabs={tabs} />

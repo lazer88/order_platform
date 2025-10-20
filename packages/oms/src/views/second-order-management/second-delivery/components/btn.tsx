@@ -1,7 +1,7 @@
 // import InlineUpload from "@/components/form-render/components/inline-upload-second";
 
-import { useLocalStorageState, useSetState } from '@shared/deps/ahooks';
-import { Button, Form, message, Modal, Steps } from '@shared/deps/antd'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks';
+import { Button, Dropdown, Form, MenuProps, message, Modal, Steps } from '@shared/deps/antd'
 import { useEffect, useMemo, useState } from '@shared/deps/react';
 import modules from './index.module.scss'
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal";
@@ -28,6 +28,11 @@ type BtnState = {
     addLoading: boolean,          // 确认添加loading
     failKey: string | null,       // 下载失败文件的key
     successKey: string | null     // 成功的key
+    importType: number
+    templateObj?: {
+        name: string
+        url: string
+    }
 }
 
 export default ({
@@ -61,7 +66,10 @@ export default ({
         uploadInfoLoading: false,   // 下载错误信息loading
         addLoading: false,          // 确认添加loading
         failKey: null,                // 下载失败文件的key
-        successKey: null              // 成功的key
+        successKey: null,              // 成功的key
+        importType: 0,
+        // 导入模板
+        templateObj: void 0
     })
     const FormInlineUploadAdapter = (props: any) => {
         const form = Form.useFormInstance()
@@ -116,7 +124,7 @@ export default ({
                                 type="link"
                                 onClick={async () => {
                                     setBtnState({ templateLoading: true })
-                                    await downloadFileFromUrl(`https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-09-09/ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls`, 'ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls')
+                                    await downloadFileFromUrl(btnState.templateObj?.url!, btnState.templateObj?.name)
                                     setBtnState({ templateLoading: false })
                                     message.success('下载成功')
                                 }}>
@@ -145,6 +153,7 @@ export default ({
                             // console.log(params);
                             if (params?.selfPickupFile) {
                                 formData.append('file', params.selfPickupFile?.[0]?.target?.files?.[0])
+                                //TODO 根据导入选择的发货数据类型，调用不同接口
                                 orderDeliveryInfoId && importShippedInfo(orderDeliveryInfoId, formData)
                                     .then(({ data }: {
                                         data: {
@@ -369,7 +378,48 @@ export default ({
         form.resetFields()
         setDefault()
     }
-
+    // 导入开单结果数据
+    const importOpenResult = useMemoizedFn(() => {
+        setBtnState({
+            modalOpen: true,
+            importType: 1,
+            current: 0,
+            templateObj: {
+                name: '入开单结果数据模板.xls',
+                url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-09-09/ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls'
+            }
+        })
+    })
+    // 导入发运信息
+    const importSendData = useMemoizedFn(() => {
+        setBtnState({
+            modalOpen: true,
+            current: 0,
+            importType: 2,
+            templateObj: {
+                name: 'ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls',
+                url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-09-09/ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls'
+            }
+        })
+    })
+    const items: MenuProps['items'] = [
+        {
+            key: '1',
+            label: (
+                <span onClick={importOpenResult}>
+                    导入开单结果数据
+                </span>
+            ),
+        },
+        {
+            key: '2',
+            label: (
+                <span onClick={importSendData}>
+                    导入发运信息
+                </span>
+            ),
+        }
+    ]
     // 操作按钮
     const templeBtn = useMemo(() => {
         return (
@@ -387,13 +437,13 @@ export default ({
                 }
                 {
                     getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/lead`) &&
-                    <Button
-                        type="primary"
-                        onClick={() => {
-                            setBtnState({ modalOpen: true, current: 0 })
-                        }}>
-                        导入发货数据
-                    </Button>
+                    <Dropdown menu={{ items }} placement="bottomLeft">
+                        <Button
+                            type="primary">
+                            导入发货数据
+                        </Button>
+                    </Dropdown>
+
                 }
             </>
         )
@@ -408,7 +458,7 @@ export default ({
             {templeBtn}
             <Modal
                 onCancel={() => closeModal()}
-                title='导入发货数据'
+                title={btnState.importType == 1 ? '导入开单结果数据' : '导入发运信息'}
                 open={btnState.modalOpen}
                 footer={steps[btnState.current].footer}
             >

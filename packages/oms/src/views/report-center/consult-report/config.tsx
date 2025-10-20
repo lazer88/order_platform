@@ -2,15 +2,14 @@ import { Schema, } from "@/components/form-render"
 import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from "./interface"
 import dayjs from '@shared/deps/dayjs'
-import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { showStringByLength } from "@/utils"
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
-const dict = await getDictInfo(
-    `oppty_participation_mode,oppty_project_type`,
-    false,
-    ObjectMapStructure
+const dict = await DictHandler(
+    `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency`,
+    { structure: ObjectMapStructure }
 )
 const pagination = { page: 1, size: 10 }
 
@@ -22,69 +21,67 @@ const priceApplyReportsTabs: Record<string, string>[] = [
 
 const lodashToFixed = (val: string | number) => _.round(Number(val), 2).toFixed(2)
 
-const getProperties: (tabs: string) => Schema = tabs => {
+const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOptions) => {
     const inputList: Schema = {
-        sceneTypeList: {
+        codeAllLike: {
             type: 'string',
-            title: '场景类型',
-            widget: 'select',
-            placeholder: '请选择场景类型',
+            title: '咨询单号',
+            widget: 'input',
+            max: 255,
+            placeholder: '请输入',
             props: {
-                mode: 'multiple',
-                maxTagCount: 'responsive',
-                optionFilterProp: 'label',
                 allowClear: true,
-                options: dict.map.finance_price_application_scene_type ?? []
             }
         },
-        area: {
+        executiveSubject: {
             type: 'string',
-            title: '地区',
-            max: 100,
+            title: '执行单位',
             widget: 'input',
-            placeholder: '请输入地区',
+            max: 255,
+            placeholder: '请选择',
             props: {
                 allowClear: true
             }
         },
-        priceCodeAllLike: {
+        opptyProjectCodeLike: {
             type: 'string',
-            title: '价格编号',
-            max: 100,
+            title: '项目编号',
+            max: 255,
             widget: 'input',
             placeholder: '请输入价格编号',
             props: {
                 allowClear: true
             }
         },
-        modelAllLike: {
+        projectNameLike: {
             type: 'string',
-            title: '商品型号',
-            max: 100,
-            hidden: tabs !== 'common-machine',
+            title: '项目名称',
+            max: 255,
+            // hidden: tabs !== 'common-machine',
             widget: 'input',
-            placeholder: '请输入商品型号',
+            placeholder: '请输入项目名称',
             props: {
                 allowClear: true,
             }
 
         },
-        projectCodeAllLike: {
-            type: 'string',
-            title: '项目编号',
-            max: 100,
-            hidden: tabs !== 'water-machine',
-            widget: 'input',
-            placeholder: '请输入项目编号',
+        statusList: {
+            type: 'array',
+            title: '单据状态',
+            // hidden: tabs !== 'water-machine',
+            widget: 'select',
+            placeholder: '请选择',
             props: {
+                mode: 'multiple',
+                options: [],
                 allowClear: true
             }
         },
-        specialApproval: {
-            type: 'string',
-            title: '是否特批',
+        areaLocation: {
+            type: 'array',
+            title: '咨询区域',
             widget: 'select',
-            placeholder: '请选择是否特批',
+            placeholder: '请选择',
             props: {
                 allowClear: true,
                 options: [
@@ -93,35 +90,50 @@ const getProperties: (tabs: string) => Schema = tabs => {
                 ]
             }
         },
-        statusList: {
-            title: '状态',
-            widget: 'select',
+        categoryIds: {
+            title: '产品系列',
+            widget: 'cascader',
             type: 'array',
-            placeholder: '请选择状态',
-            colon: false,
+            placeholder: '请选择',
             props: {
-                mode: 'multiple',
+                multiple: true,
+                options: cateOptions ?? [],
+                fieldNames: {
+                    label: 'name',
+                    value: 'key',
+                    children: 'children'
+                },
+                style: { width: '100%' },
+                showCheckedStrategy: 'SHOW_CHILD',
                 maxTagCount: 'responsive',
-                optionFilterProp: 'label',
-                allowClear: true,
-                options: dict.map.finance_price_application_status ?? []
+                displayRender: (label: string[]) => label.join('/')
             }
         },
-        applicationTime: {
-            title: '申请日期',
-            type: 'array',
-            widget: 'dateRange'
-        },
-        startTime: {
-            title: '批复日期',
-            type: 'array',
-            widget: 'dateRange'
-        },
-        unusedQty: {
-            title: '未用数量',
+        applicationModel: {
             type: 'string',
-            hidden: true, // 0820 暂时屏蔽
-            widget: 'UsedQty',
+            title: '产品型号',
+            placeholder: '请输入型号',
+            // rules: CN_BOOLEAN,
+            props: {
+                allowClear: true,
+                maxLength: 255
+            }
+        },
+        consultTime: {
+            title: '咨询时间',
+            type: 'array',
+            placeholder: '请选择',
+            widget: 'dateRange'
+        },
+        productType: {
+            title: '产品类型',
+            type: 'array',
+            widget: 'select',
+            placeholder: '请输入产品类型',
+            hidden: tabs !== 'futures-consult',
+            props: {
+                options: []
+            }
         }
     }
     return inputList
@@ -140,7 +152,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询单号',
                 width: 110,
-                dataIndex: 'consultCode',
+                dataIndex: 'code',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -152,13 +164,14 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询时间',
                 width: 190,
-                dataIndex: 'consultTime',
+                dataIndex: 'applicationTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
             {
                 title: '单据状态',
                 width: 220,
                 dataIndex: 'status',
+                render: (text: number) => text ? dict?.consult_order_delivery_status?.[text] : '--'
             },
             {
                 title: '项目名称',
@@ -185,13 +198,13 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 dataIndex: 'projectType',
                 render: (text: string) => {
-                    return text ? dict.oppty_project_type[text] : '--'
+                    return text ? dict?.oppty_project_type?.[text] : '--'
                 }
             },
             {
                 title: '咨询系列',
                 width: 120,
-                dataIndex: 'approvedAmount',
+                dataIndex: 'categoryBig',
             },
             {
                 title: '咨询机型',
@@ -202,19 +215,19 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询数量',
                 width: 120,
-                dataIndex: 'consultNumber',
+                dataIndex: 'qty',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '非标点',
                 width: 100,
-                dataIndex: 'nonstandardPoint',
+                dataIndex: 'nonstandardPointItemName',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '非标点说明',
                 width: 120,
-                dataIndex: 'nonstandardPointDesc',
+                dataIndex: 'nonstandardPointExplain',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -226,13 +239,13 @@ const getColumns = (tabs: string) => {
             {
                 title: '机组使用情况',
                 width: 120,
-                dataIndex: 'machineState',
+                dataIndex: 'usageEnvName',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '机组使用场合',
                 width: 120,
-                dataIndex: 'machineScene',
+                dataIndex: 'usageScenariosName',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -263,7 +276,7 @@ const getColumns = (tabs: string) => {
                 title: '申请型号',
                 width: 100,
                 dataIndex: 'applicationModel',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
             },
             {
                 title: '参考型号',
@@ -280,7 +293,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '说明',
                 width: 150,
-                dataIndex: 'describe',
+                dataIndex: 'description',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -316,7 +329,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '联系人',
                 width: 120,
-                dataIndex: 'contact',
+                dataIndex: 'applicationPerson',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -328,7 +341,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '接单时间',
                 width: 120,
-                dataIndex: 'acceptTime',
+                dataIndex: 'takeOrderTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
         ],
@@ -343,7 +356,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询单号',
                 width: 110,
-                dataIndex: 'consultCode',
+                dataIndex: 'code',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -355,13 +368,14 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询时间',
                 width: 190,
-                dataIndex: 'consultTime',
+                dataIndex: 'applicationTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
             {
                 title: '单据状态',
                 width: 220,
                 dataIndex: 'status',
+                render: (text: number) => text ? dict?.consult_order_delivery_status?.[text] : '--'
             },
             {
                 title: '项目名称',
@@ -388,13 +402,13 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 dataIndex: 'projectType',
                 render: (text: string) => {
-                    return text ? dict.oppty_project_type[text] : '--'
+                    return text ? dict?.oppty_project_type?.[text] : '--'
                 }
             },
             {
                 title: '咨询系列',
                 width: 120,
-                dataIndex: 'approvedAmount',
+                dataIndex: 'categoryBig',
             },
             {
                 title: '咨询机型',
@@ -411,55 +425,55 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询数量',
                 width: 100,
-                dataIndex: 'consultNumber',
+                dataIndex: 'qty',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '定频或者变频',
                 width: 120,
-                dataIndex: 'frequencyType',
-                render: (text: string) => text ? text : '--'
+                dataIndex: 'fixedOrVariableFrequency',
+                render: (text: string) => text ? dict?.consult_fixed_or_variable_frequency?.[text] : '--'
             },
             {
                 title: '制冷工况',
                 width: 100,
-                dataIndex: 'refrigeration',
+                dataIndex: 'refrigerationConditions',
                 render: (text: string) => (text) ? text : '--'
             },
             {
                 title: '制热工况',
                 width: 120,
-                dataIndex: 'heating',
+                dataIndex: 'heatingConditions',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '环境工况',
                 width: 120,
-                dataIndex: 'environmentCondition',
+                dataIndex: 'envConditions',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '环境温度',
                 width: 140,
-                dataIndex: 'environmentTemperature',
+                dataIndex: 'ambientTemperature',
                 render: (text: number) => text ? text : '--'
             },
             {
                 title: '是否有强满足项',
                 width: 140,
-                dataIndex: 'satisfy',
-                render: (text: string) => text ? text : '--'
+                dataIndex: 'isMandatoryFulfillmentItem',
+                render: (text: string) => Number(text) === 0 ? '否' : Number(text) === 1 ? '是' : '--'
             },
             {
                 title: '非标点',
                 width: 140,
-                dataIndex: 'nonstandardPoint',
+                dataIndex: 'nonstandardPointItemName',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '非标点说明',
                 width: 120,
-                dataIndex: 'nonstandardPointDesc',
+                dataIndex: 'nonstandardPointExplain',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -484,7 +498,7 @@ const getColumns = (tabs: string) => {
                 title: '申请型号',
                 width: 100,
                 dataIndex: 'applicationModel',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
             },
             {
                 title: '参考型号',
@@ -589,7 +603,7 @@ const getColumns = (tabs: string) => {
             },
             {
                 title: '联系人',
-                dataIndex: 'contact',
+                dataIndex: 'applicationPerson',
                 width: 180,
                 render: (text: string) => text ? text : '--'
             },
@@ -696,7 +710,7 @@ const getColumns = (tabs: string) => {
             },
             {
                 title: '联系人',
-                dataIndex: 'contact',
+                dataIndex: 'applicationPerson',
                 width: 180,
                 render: (text: string) => text ? text : '--'
             },
