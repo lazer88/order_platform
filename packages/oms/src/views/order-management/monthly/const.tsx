@@ -40,7 +40,7 @@ export interface AdjustDataType {
 }
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
-						 // 待审核
+		78: '#503FA6', // 待审核
 		52: '#503FA6', //审核中
 		70: '#45AF2E', //生效中
 		23: '#F03C3C', //已驳回
@@ -59,7 +59,7 @@ export const getAdjustStatusColor = (status: number) => {
 	return obj[status]
 }
 
-export const formInputList = (dict: Record<string, any>, customOptions: any[], activePane: string) => {
+export const formInputList = (dict: Record<string, any>, activePane: string) => {
 	const conf: { [key: string]: object } = {
 		inputList1: {
 			codeAllLike: {
@@ -223,8 +223,8 @@ export const getColumns = (
 		goAction,
 		goApprove
 	}: {
-		goAction: (id: number) => void
-		goApprove: (e: DataType) => void
+		goAction: (id: number, activePane: string) => void
+		goApprove: (e: DataType, activePane: string) => void
 	},
 	dict: Record<string, any>,
 	activePane: string
@@ -243,10 +243,10 @@ export const getColumns = (
 				render: (text: string, record: DataType) => (
 					<Space size="middle">
 						<AuthWrapper permissionId="/order-management/monthly/plan/detail">
-							<a onClick={() => goAction(record.id)}>查看</a>
+							<a onClick={() => goAction(record.id, activePane)}>查看</a>
 						</AuthWrapper>
 						{/* <AuthWrapper permissionId="/order-management/monthly/plan/approve"> */}
-						{record.processInstanceId ? <a onClick={() => goApprove(record)}>审批</a> : <></>}
+						{record.processInstanceId ? <a onClick={() => goApprove(record, activePane)}>审批</a> : <></>}
 						{/* </AuthWrapper> */}
 					</Space>
 				)
@@ -401,10 +401,10 @@ export const getColumns = (
 				render: (text: string, record: DataType) => (
 					<Space size="middle">
 						<AuthWrapper permissionId="/order-management/monthly/adjust/detail">
-							<a onClick={() => goAction(record.id)}>查看</a>
+							<a onClick={() => goAction(record.id, activePane)}>查看</a>
 						</AuthWrapper>
 						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
-							{record.processInstanceId ? <a onClick={() => goApprove(record)}>审批</a> : <></>}
+							{record.processInstanceId ? <a onClick={() => goApprove(record, activePane)}>审批</a> : <></>}
 						</AuthWrapper>
 					</Space>
 				)
