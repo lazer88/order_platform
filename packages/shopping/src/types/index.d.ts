@@ -1,3 +1,5 @@
+import '@shared/src/interface/global'
+
 // js三方库类型声明
 declare module 'react-custom-scrollbars' {
 	const content: any
