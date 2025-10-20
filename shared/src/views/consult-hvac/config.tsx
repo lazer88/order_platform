@@ -1,0 +1,419 @@
+import { ColumnsType, Popconfirm, Space, Typography } from "@shared/deps/antd"
+import { IHVACTableItem } from "./interface"
+import AuthWrapper from "@/components/auth-wrapper"
+import dayjs from "@shared/deps/dayjs"
+import { DictHandler } from '@/utils'
+import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
+const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category', {valueToNumber: true})
+
+export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => [{
+    title: '序号',
+    width: 80,
+    dataIndex: 'id',
+    fixed: true,
+    render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
+}, {
+    title: '操作',
+    width: 200,
+    fixed: true,
+    render: (_, record) => (
+        <Space>
+            {record.statusActionList?.map(o => {
+                const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
+                return (
+                    <AuthWrapper permissionId={`/consult/consult-hvac/${item?.permission}`}>
+                        {item.title === '删除' ?
+                            <Popconfirm title="确认删除?" onConfirm={() => item?.func(record.id, record)} >
+                                <Typography.Link type='danger'>
+                                    {item.title}
+                                </Typography.Link>
+                            </Popconfirm>
+                            :
+                            <Typography.Link
+                                onClick={() => item?.func(record.id, record)}
+                            >
+                                {item?.title}
+                            </Typography.Link>}
+                    </AuthWrapper>
+                )
+            })}
+        </Space>
+    )
+}, {
+    title: '咨询单号',
+    dataIndex: 'code'
+}, {
+    title: '状态',
+    dataIndex: 'status',
+    render: (val) => {
+        return dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label
+    }
+}, {
+    title: '项目编号',
+    dataIndex: 'projectCode'
+}, {
+    title: '项目名称',
+    dataIndex: 'projectName'
+}, {
+    title: '工程项目进展',
+    dataIndex: 'projectProgress',
+    render: (value: number) => {
+        return <span>{value ? processList.find(i=> i.value == value)?.label: '/'}</span>
+    }
+}, {
+    title: '总部参与方式',
+    dataIndex: 'participationMode',
+    render: value => (value ? PARTICIPATIONMODEMAP[value].label : '')
+}, {
+    title: '项目类别',
+    dataIndex: '',
+    render: (val, record) => {
+        const type = record.itemPageVOList?.[0].projectCategory
+        return dict.consult_hvac_design_project_category?.find((o: any) => o.value == type)?.label
+    }
+}, {
+    title: '方案类型',
+    dataIndex: '',
+    render: (val, record) => {
+        const type = record.itemPageVOList?.[0].designType
+        return dict.consult_hvac_design_type?.find((o: any) => o.value == type)?.label
+    }
+}, {
+    title: '创建人',
+    dataIndex: 'createdByName'
+}, {
+    title: '所属公司',
+    dataIndex: 'rootOrgName'
+}, {
+    title: '创建时间',
+    dataIndex: 'createdTime',
+    render: (value) => {
+        return value ? dayjs(value).format('YYYY-MM-DD hh:mm:ss') : '-'
+    }
+}
+]
+
+export const formInputList = () => ({
+    codeAllLike: {
+        type: 'string',
+        title: '咨询单号',
+        placeholder: '请输入咨询单号',
+        widget: 'input',
+        props: {
+			maxLength: 15
+		}
+    },
+    projectCodeLike: {
+        type: 'string',
+        title: '项目编号',
+        placeholder: '请输入项目编号',
+        widget: 'input',
+        props: {
+			maxLength: 12
+		}
+    },
+    projectCategory: {
+        title: '项目类别',
+        placeholder: '请选择',
+        widget: 'select',
+        props: {
+            options: dict.consult_hvac_design_project_category
+        }
+    },
+    projectNameLike: {
+        type: 'string',
+        title: '项目名称',
+        placeholder: '请输入项目名称',
+        widget: 'input',
+        props: {
+			maxLength: 255
+		}
+    },
+    designType: {
+        title: '方案类型',
+        placeholder: '请选择',
+        widget: 'select',
+        props: {
+            options: dict.consult_hvac_design_type
+        }
+    },
+    status: {
+        title: '单据状态',
+        placeholder: '请选择',
+        widget: 'select',
+        props: {
+            options: dict.consult_hvac_design_status
+        }
+    },
+    createdTime: {
+        type: 'array',
+        title: '创建时间',
+        widget: 'dateRangePlus',
+        props: {
+            allowClear: true,
+            cycle: 6,
+            cycleUnit: 'month'
+        }
+    }
+})
+export const optionView = (props: any) => {
+    const { value, options } = props
+    return <>{value? options?.find((o: any) => o.value == value)?.label: '-'}</>
+}
+export const fileView = () => {
+
+}
+export const schema = ({
+    type: 'object',
+    column: 4,
+    labelWidth: 140,
+    displayType: 'row',
+    properties: {
+        opptyProjectId: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '申请信息'
+            }
+        },
+        code: {
+            title: '咨询单号',
+            type: 'string',
+            widget: 'html',
+        },
+        applicationPerson: {
+            title: '申请人',
+            type: 'string',
+            widget: 'html',
+        },
+        applicationPersonPhone: {
+            title: '申请人电话',
+            type: 'string',
+            widget: 'html',
+        },
+        applicationTime: {
+            title: '申请时间',
+            type: 'string',
+            default: dayjs().format('YYYY-MM-DD hh:mm:ss'),
+            widget: 'html',
+        },
+        titleBar2: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '项目信息'
+            }
+        },
+        projectCode: {
+            type: 'string',
+            title: '项目编号',
+            widget: 'projectChoose',
+            span: 12
+        },
+
+        // correspondingBusinessDept: {
+        //     type: 'string',
+        //     title: '咨询单号1',
+        //     hidden: true
+        // },
+        name: {
+            title: '项目名称',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        participationMode: {
+            title: '总部参与方式',
+            type: 'string',
+            widget: 'optionView',
+            props: {
+                options: Object.values(PARTICIPATIONMODEMAP)
+            },
+            span: 12
+        },
+        projectType: {
+            title: '项目类型',
+            type: 'number',
+            widget: 'optionView',
+            readOnlyWidget: 'optionView',
+            props: {
+                options: dict.oppty_project_type
+            },
+            span: 12
+        },
+        contractUnit: {
+            title: '合同单位',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        executiveSubject: {
+            title: '执行单位',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        executiveSubjectContactName: {
+            title: '执行单位联系人',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        executiveSubjectContactNo: {
+            title: '联系人手机号',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        industryCategoryName: {
+            title: '行业大类',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        industrySegmentationName: {
+            title: '行业细分',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        projectUseName: {
+            title: '项目用途',
+            type: 'string',
+            widget: 'html',
+            span: 12
+        },
+        projectProgress: {
+            title: '工程项目进展',
+            type: 'string',
+            widget: 'optionView',
+            props: {
+                options: processList
+            },
+            span: 12
+        },
+        engineeringDescription: {
+            title: '工程详细说明',
+            type: 'string',
+            widget: 'textArea',
+            required: true,
+            span: 12
+        },
+        correspondingBusinessDept: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '咨询信息'
+            }
+        },
+        cardConsultInfoDTOList: {
+            type: 'object',
+            properties: {
+                designType: {
+                    title: '方案类型',
+                    placeholder: '请选择',
+                    widget: 'select',
+                    readOnlyWidget: 'optionView',
+                    required: true,
+                    span: 12,
+                    props: {
+                        options: dict.consult_hvac_design_type
+                    }
+                },
+                projectCategory: {
+                    title: '项目类别',
+                    placeholder: '请选择',
+                    required: true,
+                    readOnlyWidget: 'optionView',
+                    span: 12,
+                    widget: 'select',
+                    props: {
+                        options: dict.consult_hvac_design_project_category
+                    }
+
+                },
+                projectAttachment: {
+                    title: '项目资料附件',
+                    widget: 'uploadFile',
+                    // width: 250,
+                    readOnlyWidget: 'fileView',
+                    rules: [
+                        {
+                            required: true,
+                            message: '请上传文件'
+                        }
+                    ],
+                    span: 24,
+                    props: {
+                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        singleMaxSize: 10,
+                        maxNum: 10,
+                        multiple: true,
+                        upName: '上传文件'
+                    }
+                },
+                projectOverviewRequirement: {
+                    title: '项目概况与设计要求',
+                    widget: 'textArea',
+                    readOnlyWidget: 'html'
+                },
+                title:{
+                    type: 'string',
+                    widget: 'titleBar',
+                    readOnlyWidget: 'titleBar',
+                    span: 24,
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyContent}}`,
+                    props: {
+                        label: '答复内容'
+                    }
+                },
+                replyContent: {
+                    type: 'string',
+                    title: '答复内容',
+                    span: 12,
+                    widget: 'textArea',
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyContent}}`,
+                    readOnlyWidget: 'html'
+                },
+                replyAttachment: {
+                    type: 'string',
+                    title: '附件',
+                    span: 12,
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyContent}}`,
+                    readOnlyWidget: 'fileView',
+                    widget: 'uploadFile',
+                    // width: 250,
+                    rules: [
+                        {
+                            required: true,
+                            message: '请上传文件'
+                        }
+                    ],
+                    props: {
+                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        singleMaxSize: 10,
+                        maxNum: 10,
+                        multiple: true,
+                        upName: '上传文件'
+                    }
+                },
+                title1:{
+                    type: 'string',
+                    widget: 'titleBar',
+                    readOnlyWidget: 'titleBar',
+                    span: 24,
+                    // hidden: `{{}}`,
+                    props: {
+                        label: '答复进度'
+                    }
+                },
+            }
+        }
+    }
+})

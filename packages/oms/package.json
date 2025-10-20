@@ -37,7 +37,6 @@
 		"array-move": "^4.0.0",
 		"async-validator": "^3.5.1",
 		"crypto-js": "^4.2.0",
-		"docx-preview": "^0.3.4",
 		"immutability-helper": "^3.1.1",
 		"rc-overflow": "^1.2.6",
 		"react-custom-scrollbars": "^4.2.1",

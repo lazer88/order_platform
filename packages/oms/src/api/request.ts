@@ -11,7 +11,7 @@ const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('G
 
 const post = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('POST', url, config)
 
-const put = (url: string, config?: AxiosRequestConfig) => request('PUT', url, config)
+const put = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('PUT', url, config)
 
 const del = (url: string, config?: AxiosRequestConfig) => request('DELETE', url, config)
 

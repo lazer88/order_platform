@@ -64,7 +64,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					title={`自定义配置-${props.title}`}
 					open={open}
 					wrapClassName={style.modal_wrapper}
-					destroyOnClose
+					destroyOnHidden
 					centered
 					width={1000}
 					onCancel={setFalse}

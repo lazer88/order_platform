@@ -17,6 +17,7 @@ import { isNumber } from '@shared/deps/lodash'
 import { getDeliveryPaymentAccountTypeList } from '@/api/send-out-goods/send-order/add'
 import Template from '@/components/template'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import { cancelApplyStatusColor, refundStatusColor } from '../cancel-delivery/config'
 
 export type orderColumns = {
 	hasPriceVisible?: boolean
@@ -38,10 +39,11 @@ export type orderColumns = {
 	deliveryInfoType?: number
 	isNotNeedToPay?: boolean
 	processInstanceId?: number
+    cancelProcessInstanceId?: string // 取消发货单审批流程id
 }
 
 const dict = await getDictDetails(
-	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status',
+	'order_delivery_status,order_delivery_info_type,finance_wallet_account_type,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_status',
 	false,
 	ObjectMapStructure
 )
@@ -191,12 +193,14 @@ export const schemaSearch: Record<string, Schema> = {
 export const tabColumns = (
 	{
 		seeDetail,
-		cancelOrder,
+		cancelSend,
+        cancelApprove,
 		goPay,
 		openApprovalProgress
 	}: {
 		seeDetail: (e: orderColumns) => void
-		cancelOrder: (e: orderColumns) => void
+		cancelSend: (e: orderColumns) => void
+		cancelApprove: (e: orderColumns) => void
 		goPay: (key: string, deliveryId: number) => void
 		openApprovalProgress: (processInstanceId: string) => void
 	},
@@ -295,10 +299,22 @@ export const tabColumns = (
 					<Typography.Link
 						style={{ color: 'red' }}
 						onClick={() => {
-							cancelOrder(record)
+							cancelSend(record)
 						}}
 					>
 						取消发货单
+					</Typography.Link>
+				)
+			},
+            取消审批单: {
+				permiss: 'cancel-approve',
+				content: (
+					<Typography.Link
+						onClick={() => {
+							cancelApprove(record)
+						}}
+					>
+						取消审批单
 					</Typography.Link>
 				)
 			},
@@ -417,6 +433,50 @@ export const tabColumns = (
 					</Popover>
 				)
 			}
+		},
+        {
+			title: '取消状态',
+			dataIndex: 'cancelStatus',
+			render: (value, record) => {
+                return value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: cancelApplyStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
+            }
+				
+		},
+		{
+			title: '退款状态',
+			dataIndex: 'refundStatus',
+			render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_refund_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
 		},
 		{
 			title: '发货单状态',

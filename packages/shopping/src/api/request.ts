@@ -86,8 +86,8 @@ const MERCHANT_API = `${PROJECT_A}-order/admin-api/v1/client`
 
 // <!-- 通用接口 -->
 // 上传
-const upload = (data: object, config?: AxiosRequestConfig) =>
-	post(`${TOOL_API}/file/uploadFiles`, { ...config, data, timeout: config?.timeout || 1000 * 60 * 30 })
+const upload = <T>(data: object, config?: AxiosRequestConfig) =>
+	post<T>(`${TOOL_API}/file/uploadFiles`, { ...config, data, timeout: config?.timeout || 1000 * 60 * 30 })
 
 // 地址
 const getAddress = () => get(`${TOOL_ADMIN_API}/toolAddress/get3LevelAddress`)

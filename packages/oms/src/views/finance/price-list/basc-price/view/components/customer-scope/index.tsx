@@ -69,6 +69,7 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 				columns={getColumns(setViewPrice)}
 				pagination={false}
 				rowKey={'id'}
+				scroll={{ y: 400 }}
 				loading={tableData.loading}
 			></Table>
 			<CustomerViewPrice

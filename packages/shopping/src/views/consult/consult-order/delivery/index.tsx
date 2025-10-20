@@ -41,6 +41,7 @@ import { checkOrderSubmit } from './order-delivery/util'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import OrderConsultApprovalDrawer from './order-delivery/components/approval-drawer'
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
+import { getSecondOrderApprovalDetail } from '@/api/order-management/order/approve'
 
 const dict = await getDictDetails(
 	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode`,
@@ -69,8 +70,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
 		data:
-			| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
-			| undefined
+		| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
+		| undefined
 	}>({
 		open: false,
 		data: undefined
@@ -340,9 +341,9 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		}
 	})
 
-	const handleApprove = useMemoizedFn((record: IConsultFobListItem) => {
+	const handleApprove = useMemoizedFn((record: IConsultFobListItem & { isApprovalList?: boolean }) => {
 		// 走内部审批
-		if (record.innerProcessInstanceId) {
+		if (record.innerProcessInstanceId && !record?.isApprovalList) {
 			setCheckState({
 				data: record
 			})
@@ -355,9 +356,10 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 					id: record.id,
 					processInstanceId: record?.processInstanceId,
 					showType: 'approval',
-					consultType: record?.consultType
+					consultType: record?.consultType,
+					apiFn: record?.isApprovalList ? getSecondOrderApprovalDetail : void 0
 				},
-				statusActionList: record?.statusActionList,
+				statusActionList: record?.isApprovalList ? ['查看'] : record?.statusActionList,
 				footer: void 0
 			})
 		}
@@ -469,6 +471,11 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				key: 'approval',
 				permissionId: CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.APPROVAL,
 				fn: handleApprove
+			},
+			审批单: {
+				key: 'approval-list',
+				permissionId: CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.APPROVAL_LIST,
+				fn: (e: IConsultFobListItem) => handleApprove({ ...e, isApprovalList: true })
 			}
 		}
 	}, [listType])
@@ -483,7 +490,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		const res = await checkOrderSubmit({
 			selectedRows,
 			setResultData,
-            setConfirmData
+			setConfirmData
 		})
 		if (!res) {
 			return
@@ -667,7 +674,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				setDrawerConfig={setDrawerConfig}
 				state={{ ...drawerConfig?.state }}
 				getPageList={() => tableRef.current?.tableInit()}
-				showTablePrice={true}
+				showTablePrice={Boolean(drawerConfig?.state?.processInstanceId)}
 			></Approval>
 		</>
 	)
