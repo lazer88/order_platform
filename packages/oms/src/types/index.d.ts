@@ -1,3 +1,5 @@
+import '@shared/src/interface/global'
+
 // js三方库类型声明
 declare module 'react-custom-scrollbars' {
 	const content: any
@@ -48,15 +50,4 @@ declare module '@orez/ofd.js' {
 		renderOfd: (maxWidth: number, e: any) => HTMLDivElement[]
 	}
 	export = ofd
-}
-
-declare module 'xlsx-preview' {
-	interface XlsxOptions {
-		output?: 'string' | 'arrayBuffer'
-		separateSheets: boolean
-		minimumRows: number
-		minimumCols: number
-	}
-	const content: { xlsx2Html: (data: ArrayBuffer, options?: Partial<XlsxOptions>) => Promise<string> }
-	export = content
 }
