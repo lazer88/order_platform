@@ -16,6 +16,7 @@ export interface DataType {
 	customerName?: string
 	createdByName?: string
 	createdTime?: string
+	businessUpdatedTime?: string
 	model?: string
 	effectivePlannedQty?: number
 	orderedTotalQty?: number
@@ -25,6 +26,7 @@ export interface DataType {
 }
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
+		78: '#503FA6', // 待审核
 		73: '#F03C3C', // 已取消
 		52: '#503FA6', // 审核中
 		70: '#45AF2E', //生效中
@@ -213,8 +215,6 @@ export const getColumns = (
 	dict: Record<string, any>,
 	activePane: string
 ) => {
-	const navigate = useNavigate()
-
 	const columns1: any = [
 		{
 			title: '序号',
@@ -240,8 +240,8 @@ export const getColumns = (
 							return (
 								<Typography.Link
 									key={o}
-									{...(o === '取消' ? { type: 'danger' } : {})}
-									onClick={() => action?.func(record)}
+									{...(o === '取消'  ? { type: 'danger' } : {})}
+									onClick={() => action?.func(record, activePane)}
 								>
 									{action?.title}
 								</Typography.Link>
@@ -308,6 +308,19 @@ export const getColumns = (
 			sorter: (a: any, b: any) => {
 				const aTime = +new Date(a.createdTime)
 				const bTime = +new Date(b.createdTime)
+				return aTime - bTime
+			}
+		},
+		{
+			title: '更新时间',
+			dataIndex: 'businessUpdatedTime',
+			width: 180,
+			render: (_: any, record: DataType) => (
+				<>{record.businessUpdatedTime ? dayjs(record.businessUpdatedTime).format('YYYY-MM-DD HH:mm:ss') : '-'}</>
+			),
+			sorter: (a: any, b: any) => {
+				const aTime = +new Date(a.businessUpdatedTime)
+				const bTime = +new Date(b.businessUpdatedTime)
 				return aTime - bTime
 			}
 		}
@@ -386,7 +399,7 @@ export const getColumns = (
 								<Typography.Link
 									key={o}
 									{...(o == '取消' ? { type: 'danger' } : {})}
-									onClick={() => action.func(record)}
+									onClick={() => action?.func(record, activePane)}
 								>
 									{action?.title}
 								</Typography.Link>
