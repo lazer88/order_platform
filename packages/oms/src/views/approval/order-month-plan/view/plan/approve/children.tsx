@@ -14,6 +14,7 @@ import { completeTask, getTodoTask } from '@/api/order-mangement/delivery'
 import { AContext } from '@/components/approval'
 import { PContextProps } from '../../adjust/approve/interface'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import { setUserTaskComplete } from '@/api/approval'
 
 const dict = await getDictInfo(
 	'order_month_plan_submit_type,order_month_plan_approval_status,order_type,order_product_line',
@@ -26,11 +27,10 @@ export default function index(props: Partial<PContextProps>) {
 	const navigate = useNavigate()
 	const { state } = useLocation()
 	const [headData, setHeadData] = useSetState<any>({})
-	const { taskKey, toggle, onAsyncInit } = useContext(AContext)
+	const { taskKey, toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
 	const formRef = useRef<FormInstance>(null)
 	const [submitLoading, setSubmitLoading] = useState(false)
 	const [submitBtn, setSubmitBtn] = useState(false)
-
 	const [todoTask, setTodoTask] = useState<{ [key: string]: string }>({
 		taskName: ''
 	})
@@ -67,7 +67,7 @@ export default function index(props: Partial<PContextProps>) {
 		const params = taskKey
 			? {
 					okButtonProps: {
-						value: undefined
+						onClick: onSubmit
 					},
 					cancelButtonProps: {
 						value: undefined
@@ -82,7 +82,28 @@ export default function index(props: Partial<PContextProps>) {
 					}
 			  }
 		onUpdateConfig?.(params)
-	}, [taskKey])
+	}, [taskKey, headData?.businessUpdatedTime])
+		const onSubmit =  () => {
+			onParamsHandler?.().then(async params => {
+				const obj = {
+					...params,
+					businessDataJson: JSON.stringify({
+						businessUpdatedTime: headData.businessUpdatedTime
+					})
+				}
+				onSetApprovalState?.({ submit: true })
+				setUserTaskComplete(obj)
+					.then(() => {
+						message.success('审批成功')
+						onCancel?.()
+					})
+					.catch(() => {
+						onSetApprovalState?.({ submit: false })
+					})
+			})
+		}
+
+
 	const getHeadData = (id: number) => {
 		monthPlanApprovalDetail(id)
 			.then((res: any) => {
