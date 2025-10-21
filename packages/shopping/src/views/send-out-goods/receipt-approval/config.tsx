@@ -8,14 +8,15 @@ import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 
 const dict = await getDictDetails(
-	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status',
+	'activiti_approval_status,',
 	false,
 	ObjectMapStructure
 )
+console.log(dict);
 
 export const getSearchSchema = () => {
 	const schema: SchemaBase['properties'] = {
-		orderDeliveryInfoCodeLike: {
+		orderDeliveryInfoCodeAllLike: {
 			type: 'string',
 			title: '发货单号',
 			placeholder: '请输入',
@@ -24,7 +25,7 @@ export const getSearchSchema = () => {
 				maxLength: 20
 			}
 		},
-		orderLike: {
+		orderInfoCodeAllLike: {
 			type: 'string',
 			title: '订单号',
 			placeholder: '请输入',
@@ -33,7 +34,7 @@ export const getSearchSchema = () => {
 				maxLength: 20
 			}
 		},
-		customerNameLike: {
+		customerNameAllLike: {
 			type: 'string',
 			title: '客户名称',
 			placeholder: '请输入',
@@ -42,7 +43,7 @@ export const getSearchSchema = () => {
 				maxLength: 20
 			}
 		},
-		receiptCode: {
+		codeAllLike: {
 			type: 'string',
 			title: '收货函审批单号',
 			placeholder: '请输入',
@@ -55,22 +56,11 @@ export const getSearchSchema = () => {
 	return schema
 }
 
-export const cancelApplyStatusColor: Record<number, string> = {
-	123: '#F3B617', //待审批
-	22: '#503FA6', //审批中
-	23: '#F03C3C', // 已驳回
-	163: '#503FA6', //取消处理中
-	84: '#45AF2E', // 已取消
-	204: '#F03C3C', // 取消失败
-	211: '#F3B617', // 部分取消
-	73: '#45AF2E', // 已取消
-}
-
-export const refundStatusColor: Record<number, string> = {
-	209: '#503FA6', //发起退款
-	210: '#503FA6', // 退款处理中
-	152: '#F03C3C', // 退款失败
-	27: '#45AF2E' // 已退款
+export const approvalStatusColor: Record<number, string> = {
+	0: '#F3B617', //待审批
+	1: '#503FA6', //审批中
+	2: '#45AF2E', // 已通过
+	3: '#F03C3C', //已驳回
 }
 
 export const getTableColumns = (
@@ -103,7 +93,7 @@ export const getTableColumns = (
 		},
 		{
 			title: '收货函审批单号',
-			dataIndex: 'receiptCode',
+			dataIndex: 'code',
 			render: (text: string, record) => text ? text : '--'
 		},
 		{
@@ -113,14 +103,14 @@ export const getTableColumns = (
 		},
 		{
 			title: '订单号',
-			dataIndex: 'orderCode',
+			dataIndex: 'orderInfoCode',
 			render: (text: string, record) => text ? text : '--'
 		},
 		{
 			title: '审批状态',
-			dataIndex: 'status',
+			dataIndex: 'approvalStatus',
 			render: (value, record) =>
-				value ? (
+				value || value === 0 ? (
 					<div
 						style={{
 							display: 'flex',
@@ -129,8 +119,8 @@ export const getTableColumns = (
 							justifyContent: 'center'
 						}}
 					>
-						<span style={{ color: cancelApplyStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_apply_status?.[value]}
+						<span style={{ color: approvalStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.activiti_approval_status?.[value.toString()]}
 						</span>
 						{record?.taskName ? (
 							<span style={{ color: '#666', fontSize: '12px' }}>({record?.taskName})</span>
@@ -150,7 +140,7 @@ export const getTableColumns = (
 		},
 		{
 			title: '创建人',
-			dataIndex: 'createdByName'
+			dataIndex: 'createdBy'
 		},
 		{
 			title: '创建时间',

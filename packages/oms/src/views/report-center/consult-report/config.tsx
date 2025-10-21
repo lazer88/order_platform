@@ -138,7 +138,14 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
     }
     return inputList
 }
-
+const statusColor: Record<number, string> = {
+    21: '#F3B617', //待提交
+    124: '#F3B617', //待接单
+    130: '#45AF2E', //已接单
+    165: '#503FA6', //答复中
+    23: '#F03C3C', //已驳回
+    90: '#B0AEB9' //已完结
+}
 const getColumns = (tabs: string) => {
     const columnsList: Record<string, ColumnsType<ItemType>> = {
         'common-machine': [
@@ -171,7 +178,7 @@ const getColumns = (tabs: string) => {
                 title: '单据状态',
                 width: 220,
                 dataIndex: 'status',
-                render: (text: number) => text ? dict?.consult_order_delivery_status?.[text] : '--'
+                render: (text: number) => text ? <span style={{ color: statusColor?.[text], fontWeight: 600 }}>{dict?.consult_order_delivery_status?.[text]}</span> : '--'
             },
             {
                 title: '项目名称',
@@ -258,13 +265,15 @@ const getColumns = (tabs: string) => {
                 title: '厂内是否可以接单',
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
+
             },
             {
                 title: '产品类型',
                 width: 140,
                 dataIndex: 'productType',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+
             },
             {
                 title: '产品系列',
@@ -276,7 +285,7 @@ const getColumns = (tabs: string) => {
                 title: '申请型号',
                 width: 100,
                 dataIndex: 'applicationModel',
-                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+                render: (text: string) => text ? text : '--'
             },
             {
                 title: '参考型号',
@@ -375,7 +384,7 @@ const getColumns = (tabs: string) => {
                 title: '单据状态',
                 width: 220,
                 dataIndex: 'status',
-                render: (text: number) => text ? dict?.consult_order_delivery_status?.[text] : '--'
+                render: (text: number) => text ? <span style={{ color: statusColor?.[text], fontWeight: 600 }}>{dict?.consult_order_delivery_status?.[text]}</span> : '--'
             },
             {
                 title: '项目名称',
@@ -462,12 +471,12 @@ const getColumns = (tabs: string) => {
                 title: '是否有强满足项',
                 width: 140,
                 dataIndex: 'isMandatoryFulfillmentItem',
-                render: (text: string) => Number(text) === 0 ? '否' : Number(text) === 1 ? '是' : '--'
+                render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '非标点',
                 width: 140,
-                dataIndex: 'nonstandardPointItemName',
+                dataIndex: 'nonstandardDescription',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -480,13 +489,14 @@ const getColumns = (tabs: string) => {
                 title: '厂内是否可以接单',
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
+
             },
             {
                 title: '产品类型',
                 width: 140,
                 dataIndex: 'productType',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
             },
             {
                 title: '产品系列',
@@ -498,7 +508,8 @@ const getColumns = (tabs: string) => {
                 title: '申请型号',
                 width: 100,
                 dataIndex: 'applicationModel',
-                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+                render: (text: string) => text ? text : '--'
+
             },
             {
                 title: '参考型号',
@@ -522,7 +533,7 @@ const getColumns = (tabs: string) => {
                 title: '压缩机是否非标',
                 width: 150,
                 dataIndex: 'isCompressorNonstandard',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '压缩机非标描述',
@@ -534,7 +545,8 @@ const getColumns = (tabs: string) => {
                 title: '变频器是否非标',
                 width: 150,
                 dataIndex: 'isInverterNonstandard',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
+
             },
             {
                 title: '变频器非标描述',
@@ -546,7 +558,7 @@ const getColumns = (tabs: string) => {
                 title: '壳管是否非标',
                 width: 150,
                 dataIndex: 'isShellNonstandard',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '壳管非标描述',
@@ -587,7 +599,7 @@ const getColumns = (tabs: string) => {
                 title: '压缩机是否有库存',
                 width: 150,
                 dataIndex: 'isCompressorStock',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '压缩机的生产天数(天)',
@@ -616,7 +628,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '接单时间',
                 width: 120,
-                dataIndex: 'acceptTime',
+                dataIndex: 'takeOrderTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             }
         ],
@@ -656,6 +668,7 @@ const getColumns = (tabs: string) => {
                 title: '单据状态',
                 width: 120,
                 dataIndex: 'status',
+                render: (text: number) => text ? <span style={{ color: statusColor?.[text], fontWeight: 600 }}>{dict?.consult_order_delivery_status?.[text]}</span> : '--'
             },
             {
                 title: '项目名称',
@@ -706,7 +719,7 @@ const getColumns = (tabs: string) => {
                 title: '厂内是否可以接单',
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
             },
             {
                 title: '联系人',
@@ -723,7 +736,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '接单时间',
                 width: 120,
-                dataIndex: 'acceptTime',
+                dataIndex: 'takeOrderTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
             {

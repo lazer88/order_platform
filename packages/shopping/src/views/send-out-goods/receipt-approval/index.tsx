@@ -2,11 +2,11 @@ import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getDeliveryCancelList } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import Progress from '@/views/approval/components/progress'
+import { getReceiptApprovalPage } from '@/api/send-out-goods/receipt-approval'
 
 const Index: FC = () => {
 	const tableForm = useRef<TableRefProps>(null)
@@ -17,13 +17,13 @@ const Index: FC = () => {
 	const onRequest = useMemoizedFn(async (formData: any) => {
 		const { createdTime } = formData
 		const params = {
-			...formData,
-			createdTimeStart: createdTime ? createdTime[0] : null,
-			createdTimeEnd: createdTime ? createdTime[1] : null
+			...formData
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {
-			getDeliveryCancelList(params).then(res => {
+			getReceiptApprovalPage(params).then(res => {
 				if (res.code == '00000') {
+					console.log(res);
+
 					resolve({ records: res.data?.records || [], total: res.data?.total || 0 })
 				}
 			})
