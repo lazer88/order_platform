@@ -395,19 +395,12 @@ export const schema =({
                         upName: '上传文件'
                     }
                 },
-                approvalContent: {
-                    type: 'object',
-                    span: 24,
-                    widget: 'approveItem',
-                    props: {
-                    }
-                },
                 title1:{
                     type: 'string',
                     widget: 'titleBar',
                     readOnlyWidget: 'titleBar',
                     span: 24,
-                    // hidden: `{{}}`,
+                    hidden: `{{}}`,
                     props: {
                         label: '答复进度'
                     }
@@ -610,7 +603,7 @@ export const approvalSchema = (todoTask: any)=> ({
                     span: 24,
                     widget: 'textArea',
                     required: true,
-                    readonly: false,
+                    readOnly: todoTask.uneditableFieldTags?.includes('replyContent'),
                     hidden: !todoTask.visibleFieldTags?.includes('replyContent'),
                     readOnlyWidget: 'html'
                 },
@@ -620,7 +613,7 @@ export const approvalSchema = (todoTask: any)=> ({
                     span: 24,
                     hidden: !todoTask.visibleFieldTags?.includes('replyAttachment'),
                     readOnlyWidget: 'fileView',
-                    readonly: false,
+                    readOnly: todoTask.uneditableFieldTags?.includes('replyAttachment'),
                     widget: 'uploadFile',
                     // width: 250,
                     rules: [

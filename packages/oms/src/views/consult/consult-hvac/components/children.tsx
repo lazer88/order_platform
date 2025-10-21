@@ -32,8 +32,6 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 
     const handleSubmit = async (state: any) => {
         onParamsHandler?.().then(async params => {
-            const { actionType } = params
-            console.log(params)
             const values = await formRef.current?.validateFields()
             
             completeTask({
@@ -42,7 +40,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
                 "replyDTO": {
                     "consultHvacDesignId": id,
                     "consultHvacDesignItemId": state.hvacDesignItemVO.id,
-                    // "replyAttachment": "",
+                    "replyAttachment": values.cardConsultInfoDTOList.replyAttachment? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment): undefined,
                     "replyContent": values.cardConsultInfoDTOList.replyContent,
                 }
             }).then(res => {
@@ -61,7 +59,8 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 						onClick: () => handleSubmit(state)
 					},
 					cancelButtonProps: {
-						value: undefined
+                        value: undefined,
+                        onClick: ()=> onClose()
 					}
 			  }
 			: {
@@ -70,7 +69,8 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 						show: false
 					},
 					cancelButtonProps: {
-						value: '关闭'
+                        value: '关闭',
+                        onClick: ()=> onClose()
 					}
 			  }
 		onUpdateConfig?.(params)
@@ -100,16 +100,16 @@ export default ({id, onUpdateConfig, onClose}: any) => {
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
+            const file = data.hvacDesignItemVO.projectAttachment? JSON.parse(data.hvacDesignItemVO.projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
                 // setProjectDetail({ ...data, id: values?.id })
-                console.log(data)
                 setState(data)
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.hvacDesignItemVO,
-                        projectAttachment: data.hvacDesignItemVO.projectAttachment?JSON.parse(data.hvacDesignItemVO.projectAttachment) : {}
+                        projectAttachment:file
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                 projectCode: projectData.projectCode
