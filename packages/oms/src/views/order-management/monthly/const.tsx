@@ -1,7 +1,7 @@
 import { Badge, Progress, Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { ColumnsType } from '@shared/deps/antd'
-import { showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
 import { CN_BOOLEAN } from '@/const'
@@ -38,6 +38,10 @@ export interface AdjustDataType {
 	productLine?: number
 	taskId?: number
 }
+interface ActionMap {
+	[key: string]: React.ReactNode
+}
+
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		78: '#503FA6', // 待审核
@@ -240,16 +244,21 @@ export const getColumns = (
 			{
 				title: '操作',
 				dataIndex: 'operation',
-				render: (text: string, record: DataType) => (
-					<Space size="middle">
-						<AuthWrapper permissionId="/order-management/monthly/plan/detail">
-							<a onClick={() => goAction(record.id, activePane)}>查看</a>
-						</AuthWrapper>
-						{/* <AuthWrapper permissionId="/order-management/monthly/plan/approve"> */}
-						{record.processInstanceId ? <a onClick={() => goApprove(record, activePane)}>审批</a> : <></>}
-						{/* </AuthWrapper> */}
-					</Space>
-				)
+				render: (text: string, record: DataType) => {
+					const actionsMap: ActionMap = {
+						查看: (
+							<AuthWrapper key="view" permissionId="/order-management/monthly/plan/detail">
+								<a onClick={() => goAction(record.id, activePane)}>查看</a>
+							</AuthWrapper>
+						),
+						审批: record.processInstanceId && (
+							// <AuthWrapper key="approve" permissionId="/order-management/monthly/plan/approve">
+								<a onClick={() => goApprove(record, activePane)}>审批</a>
+							// </AuthWrapper>
+						)
+					}
+					return <Space size="middle">{record?.actionList?.map(action => actionsMap[action] || null)}</Space>
+				}
 			},
 			{
 				title: '计划单号',
@@ -404,7 +413,11 @@ export const getColumns = (
 							<a onClick={() => goAction(record.id, activePane)}>查看</a>
 						</AuthWrapper>
 						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
-							{record.processInstanceId ? <a onClick={() => goApprove(record, activePane)}>审批</a> : <></>}
+							{record.processInstanceId ? (
+								<a onClick={() => goApprove(record, activePane)}>审批</a>
+							) : (
+								<></>
+							)}
 						</AuthWrapper>
 					</Space>
 				)

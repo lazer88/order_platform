@@ -59,16 +59,11 @@ export default function index() {
 
 	const cancelOk = () => {
 		setLoading.on()
-
 		monthPlanCancel({ id: monthlyId })
 			.then((res: any) => {
-				const { code, data } = res
-				if (code === '00000') {
 					getHeadData(monthlyId)
-
 					onCancelModal.off()
 					setLoading.off()
-				}
 			})
 			.finally(() => {
 				setLoading.off()
@@ -161,13 +156,19 @@ export default function index() {
 						</>
 					</div>
 					<Space size={16}>
-						{headData?.planStatus == 23 && (
-							<>
-								<Button onClick={() => navigate(`/monthly/create-plan`, { state: { id: state.id } })}>
-									编辑
-								</Button>
-								<Button onClick={() => onCancelModal.on()}>取消</Button>
-							</>
+						{headData?.actionList?.includes('修改') && (
+							<Button
+								type="primary"
+								ghost
+								onClick={() => navigate(`/monthly/create-plan`, { state: { id: state.id } })}
+							>
+								修改
+							</Button>
+						)}
+						{headData?.actionList?.includes('取消计划') && (
+							<Button danger onClick={() => onCancelModal.on()}>
+								取消计划
+							</Button>
 						)}
 					</Space>
 				</div>

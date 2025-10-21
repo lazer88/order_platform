@@ -26,7 +26,7 @@ export interface DataType {
 }
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
-		78: '#503FA6', // 待审核
+		78: '#F3B617', // 待审核
 		73: '#F03C3C', // 已取消
 		52: '#503FA6', // 审核中
 		70: '#45AF2E', //生效中
@@ -66,7 +66,7 @@ export const formInputList = (dict: Record<string, any>, activePane: string) => 
 			placeholder: '请选择计划单状态',
 			props: {
 				allowClear: true,
-				
+
 				options: dict?.order_month_plan_status
 			}
 		},
@@ -91,7 +91,7 @@ export const formInputList = (dict: Record<string, any>, activePane: string) => 
 			placeholder: '请选择提交类型',
 			props: {
 				allowClear: true,
-				
+
 				options: dict?.order_month_plan_submit_type
 			}
 		},
@@ -229,18 +229,19 @@ export const getColumns = (
 			title: '操作',
 			dataIndex: 'operation',
 			fixed: true,
+			width: 200,
 			render: (text: string, record: DataType) => (
 				<Space size="middle">
 					{record?.actionList?.map(o => {
 						const action = Object.values(actionConf).find(i => i.title == o)
 						const isViewAction = o === '查看' && getBtnJurisdiction('/monthly/plan/detail')
 						const isViewApprove = o === '审批' && getBtnJurisdiction('/monthly/plan/approve')
-						const shouldShowLink = (isViewAction || isViewApprove) || (o !== '查看' && o !== '审批')
+						const shouldShowLink = isViewAction || isViewApprove || (o !== '查看' && o !== '审批')
 						if (shouldShowLink) {
 							return (
 								<Typography.Link
 									key={o}
-									{...(o === '取消'  ? { type: 'danger' } : {})}
+									{...(o === '取消计划' ? { type: 'danger' } : {})}
 									onClick={() => action?.func(record, activePane)}
 								>
 									{action?.title}
@@ -316,7 +317,9 @@ export const getColumns = (
 			dataIndex: 'businessUpdatedTime',
 			width: 180,
 			render: (_: any, record: DataType) => (
-				<>{record.businessUpdatedTime ? dayjs(record.businessUpdatedTime).format('YYYY-MM-DD HH:mm:ss') : '-'}</>
+				<>
+					{record.businessUpdatedTime ? dayjs(record.businessUpdatedTime).format('YYYY-MM-DD HH:mm:ss') : '-'}
+				</>
 			),
 			sorter: (a: any, b: any) => {
 				const aTime = +new Date(a.businessUpdatedTime)
@@ -393,7 +396,7 @@ export const getColumns = (
 						const action = Object.values(actionConfAdjust).find(i => i.title == o)
 						const isViewAction = o === '查看' && getBtnJurisdiction('/monthly/adjust/detail')
 						const isViewApprove = o === '审批' && getBtnJurisdiction('/monthly/adjust/approve')
-						const shouldShowLink = (isViewAction || isViewApprove) || (o !== '查看' && o !== '审批')
+						const shouldShowLink = isViewAction || isViewApprove || (o !== '查看' && o !== '审批')
 						if (shouldShowLink) {
 							return (
 								<Typography.Link
@@ -476,7 +479,7 @@ export const getColumns = (
 		1: columns1,
 		2: columns2,
 		3: columns3,
-		4: columns1,
+		4: columns1
 	}
 	return obj[+activePane]
 }

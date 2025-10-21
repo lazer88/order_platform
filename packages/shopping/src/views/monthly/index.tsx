@@ -111,7 +111,7 @@ export default function Index() {
 			func: (record: DataType) => navigate(`/monthly/create-plan`, { state: { id: record.id } })
 		},
 		cancel: {
-			title: '取消',
+			title: '取消计划',
 			func: (record: DataType, activePane: string) => goCancel(record.id, activePane)
 		},
 		delete: {
@@ -302,7 +302,7 @@ export default function Index() {
 					key: 'adjust'
 				}
 			].filter(i => getBtnJurisdiction(`/monthly/${i.key}`)).map(item => {
-				const scrollConfig = item.activePane == '1' ? { x: 1700 } : {};
+				const scrollConfig = item.activePane == '1' ? { x: 1800 } : {};
 				return {
 					...item,
 					ref: tableRef,
