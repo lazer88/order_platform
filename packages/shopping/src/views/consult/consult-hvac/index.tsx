@@ -35,7 +35,6 @@ export default () => {
                 func: (id: number, record: IHVACTableItem) => {
                 setState({ id: record.id })
                     modal.on()
-                
                 }
             },
             edit: {
@@ -48,10 +47,15 @@ export default () => {
                 permission: 'delete',
                 func: (id: number, record: IHVACTableItem) => handleDel(id)
             },
-            approve: {
+            change: {
+                title: '修改后提交',
+                permission: 'edit-submit',
+                func: (id: number, record: IHVACTableItem) => navigateToEdit(record)
+            },
+            again: {
                 title: '再次咨询',
-                permission: 'approval',
-                func: (id: number, record: IHVACTableItem) => {}
+                permission: 'consult-again',
+                func: (id: number, record: IHVACTableItem) => navigateToEdit(record)
             },
             
     };

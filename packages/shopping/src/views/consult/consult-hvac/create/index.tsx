@@ -11,7 +11,7 @@ import ChooseModal from "@/components/choose-modal"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
 import { useBoolean } from "@/hooks"
 import { useMemoizedFn } from "@shared/deps/ahooks"
-import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import { getConstultUserDetail, getOpptyProjectInfoDetail } from "@/api/consult/technical"
 import { useNavigate } from "react-router-dom"
 import { getHvacDetail, saveHvac, submitHvac } from "@/api/consult/hvac"
 import dayjs from "dayjs"
@@ -21,7 +21,7 @@ const dict = await getDictDetails(
     false,
     ObjectMapStructure
 )
-export default ({ id }: { id: number }) => {
+export default ({ id, status }: { id: number; status: number }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
     const navigate = useNavigate()
@@ -52,10 +52,14 @@ export default ({ id }: { id: number }) => {
             })
         } else {
             modal.on()
-            formRef.current?.setValues({
-                applicationPerson: user?.nickname,
-                // applicationPersonPhone: user?.mobile,
-            })
+            if(!user?.mobile){
+                getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
+                    formRef.current?.setValues({
+                        applicationPerson: user?.nickname,
+                        applicationPersonPhone: data?.mobile,
+                    })
+                })
+            }
         }
     }, [])
     const projectChoose = (props: any) => {
@@ -74,20 +78,20 @@ export default ({ id }: { id: number }) => {
     const onStash = () => {
         const values = formRef.current?.getValues()
         const formatData = {
-            "cardConsultInfoDTOList": [
+            cardConsultInfoDTOList: [
                 {
-                    "designType": values.cardConsultInfoDTOList?.designType,
-                    // "id": 0,
-                    "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
-                    "projectCategory": values.cardConsultInfoDTOList.projectCategory,
-                    "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                    designType: values.cardConsultInfoDTOList?.designType,
+                    // id: 0,
+                    projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
+                    projectCategory: values.cardConsultInfoDTOList?.projectCategory,
+                    projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
                 }
             ],
-            "correspondingBusinessDept": values.correspondingBusinessDept,
-            "engineeringDescription": values.engineeringDescription,
-            "id": id || undefined,
-            "opptyProjectId": values.opptyProjectId,
-            // "status": 0
+            correspondingBusinessDept: values.correspondingBusinessDept,
+            engineeringDescription: values.engineeringDescription,
+            id: id || undefined,
+            opptyProjectId: values.opptyProjectId,
+            // status: 0
         }
         saveHvac(formatData).then(res => {
             if (res.data) {
@@ -99,20 +103,20 @@ export default ({ id }: { id: number }) => {
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
             const formatData = {
-                "cardConsultInfoDTOList": [
+                cardConsultInfoDTOList: [
                     {
-                        "designType": values.cardConsultInfoDTOList.designType,
-                        // "id": 0,
-                        "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
-                        "projectCategory": values.cardConsultInfoDTOList.projectCategory,
-                        "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                        designType: values.cardConsultInfoDTOList.designType,
+                        // id: 0,
+                        projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
+                        projectCategory: values.cardConsultInfoDTOList.projectCategory,
+                        projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
                     }
                 ],
-                "correspondingBusinessDept": values.correspondingBusinessDept,
-                "engineeringDescription": values.engineeringDescription,
-                "id": id || undefined,
-                "opptyProjectId": values.opptyProjectId,
-                // "status": 0
+                correspondingBusinessDept: values.correspondingBusinessDept,
+                engineeringDescription: values.engineeringDescription,
+                id: id || undefined,
+                opptyProjectId: values.opptyProjectId,
+                // status: 0
             }
             submitHvac(formatData).then(res => {
                 if (res.data) {
@@ -131,17 +135,19 @@ export default ({ id }: { id: number }) => {
                 schema={schema}
                 widgets={{ projectChoose, optionView }}
             />
-            <div >
+            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0, background: 'white', paddingTop: '12px'}}>
                 <Space size={16} direction="horizontal" align="center">
                     <Button key="back" onClick={() => navigate('/consult/consult-hvac')}>
                         取消
                     </Button>
                     {/* 有单号的时候不能存草稿 */}
-                    {/* {!copyDisabled && ( */}
-                    <Button onClick={onStash}>
+                    {
+                        status == 21 &&
+                        <Button onClick={onStash}>
                         存草稿
-                    </Button>
-                    {/* )} */}
+                        </Button>
+                    }
+                    
                     <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
                         提交
                     </Button>

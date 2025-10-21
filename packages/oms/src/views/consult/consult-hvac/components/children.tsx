@@ -1,4 +1,4 @@
-import { completeTask, getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
+import { completeTask, getApprovalDetail, getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
 import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
 import { approvalSchema, optionView, schema } from '@shared/src/views/consult-hvac/config'
@@ -98,7 +98,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
         }
     	
     useEffect(() => {
-        getHvacDetail(id).then(res => {
+        getApprovalDetail(id).then(res => {
             const data = res.data
             const file = data.hvacDesignItemVO.projectAttachment? JSON.parse(data.hvacDesignItemVO.projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {

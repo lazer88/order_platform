@@ -398,7 +398,7 @@ export const schema =({
                 replyRecord: {
                     span: 24,
                     type: 'array',
-                    hidden: `{{!formData.cardConsultInfoDTOList.replyRecord.length}}`,
+                    hidden: `{{!formData.cardConsultInfoDTOList?.replyRecord?.length}}`,
                     widget: 'replyRecord',
                     readOnlyWidget: 'replyRecord',
                 }
