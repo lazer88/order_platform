@@ -138,7 +138,7 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '申请发货数量',
-			dataIndex: 'noRequestedShipmentQty',
+			dataIndex: 'applyDeliveryQty',
 			render: (value: string) => <>{value == null ? '--' : value}</>
 		},
 		{
