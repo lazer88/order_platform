@@ -5,10 +5,9 @@ import dayjs from '@shared/deps/dayjs'
 import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import { showStringByLength } from "@/utils"
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
-import { getPriceStatusColor } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 const dict = await DictHandler(
-    `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency`,
+    `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency,channel_commercial_area_location`,
     { structure: ObjectMapStructure }
 )
 const pagination = { page: 1, size: 10 }
@@ -73,7 +72,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             placeholder: '请选择',
             props: {
                 mode: 'multiple',
-                options: [],
+                options: dict?.map?.consult_order_delivery_status ?? [],
                 allowClear: true
             }
         },
@@ -84,10 +83,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             placeholder: '请选择',
             props: {
                 allowClear: true,
-                options: [
-                    { label: '是', value: true },
-                    { label: '否', value: false }
-                ]
+                options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
             }
         },
         categoryIds: {
@@ -132,13 +128,13 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             placeholder: '请输入产品类型',
             hidden: tabs !== 'futures-consult',
             props: {
-                options: []
+                options: dict?.map?.consult_product_type ?? []
             }
         }
     }
     return inputList
 }
-const statusColor: Record<number, string> = {
+export const statusColor: Record<number, string> = {
     21: '#F3B617', //待提交
     124: '#F3B617', //待接单
     130: '#45AF2E', //已接单
@@ -643,13 +639,13 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询单号',
                 width: 110,
-                dataIndex: 'consultCode',
+                dataIndex: 'code',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '咨询ID',
                 width: 100,
-                dataIndex: 'consultID',
+                dataIndex: 'consultOrderDeliveryItem',
                 render: (text: string) => text ? text : '--'
             },
             {
@@ -661,7 +657,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询时间',
                 width: 190,
-                dataIndex: 'consultTime',
+                dataIndex: 'applicationTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
             {
@@ -683,7 +679,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询系列',
                 width: 120,
-                dataIndex: 'approvedAmount',
+                dataIndex: 'categoryBig',
             },
             {
                 title: '咨询机型',
@@ -694,14 +690,14 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询数量',
                 width: 120,
-                dataIndex: 'consultNumber',
+                dataIndex: 'qty',
                 render: (text: string) => text ? text : '--'
             },
             {
                 title: '产品类型',
                 width: 140,
                 dataIndex: 'productType',
-                render: (text: string) => text ? text : '--'
+                render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
             },
             {
                 title: '产品系列',
@@ -712,7 +708,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '产品型号',
                 width: 100,
-                dataIndex: 'productModel',
+                dataIndex: 'applicationModel',
                 render: (text: string) => text ? text : '--'
             },
             {

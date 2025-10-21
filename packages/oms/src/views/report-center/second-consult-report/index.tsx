@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Tabs, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { downloadFileFromStream, getDictInfo } from '@/utils'
+import { downloadFileFromStream } from '@/utils'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { CateNode, State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'
@@ -15,13 +15,8 @@ import {
 	// downloadOrderDeliveryInfoSalesReportFilesByUniqueId
 } from '@/api/report-center/monthly-report'
 import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
+import { pageListForSecondClassOrder } from '@/api/report-center/consult'
 
-const dict = await getDictInfo(
-	'order_month_plan_status,order_delivery_status,commodity_price_type,',
-	false,
-	void 0,
-	false
-)
 
 export default function Index() {
 	const tableForm = useRef<TableRefProps>(null)
@@ -33,30 +28,24 @@ export default function Index() {
 	})
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			const { categoryList, createdTime, planMonth, ...rest } = params
-			const [timeStart, timeEnd] = createdTime ?? []
-			const [monthStart, monthEnd] = planMonth ?? []
-			console.log(planMonth);
+			const { createdTime, categoryIds, ...rest } = params
+			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
 
 			const newParams = {
 				...rest,
-				categoryList: categoryList?.map((i: any) => {
+				categoryIds: categoryIds?.map((i: any) => {
 					return i[i.length - 1]
 				}),
-				...(timeStart
-					? { createdTimeFrom: new Date(dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
+				...(createdTimeStart
+					? { createdTimeFrom: new Date(dayjs(createdTimeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
 					: {}),
-				...(timeEnd ? { createdTimeTo: new Date(dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
-				...(monthStart
-					? { planMonthFrom: dayjs(monthStart).startOf('month').valueOf() }
-					: {}),
-				...(monthEnd ? { planMonthTo: dayjs(monthEnd).endOf('month').valueOf() } : {})
+				...(createdTimeEnd ? { createdTimeTo: new Date(dayjs(createdTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
+
 			}
 			setState({ loading: true })
-			pageList(newParams)
+			pageListForSecondClassOrder(newParams)
 				.then(({ data }) => {
 					setState({ total: data.total })
-
 					resolve(data)
 				})
 				.catch(reject)
@@ -71,19 +60,17 @@ export default function Index() {
 			if (state.total) {
 				setState({ loading: true })
 				const formData = tableForm.current?.getParams()
-				const { categoryList, createdTime, page, size, planMonth, ...rest } = formData
-				const [timeStart, timeEnd] = createdTime ?? []
-				const [monthStart, monthEnd] = planMonth ?? []
+				const { categoryIds, createdTime, page, size, ...rest } = formData
+				const [createdTimeStart, createdTimeEnd] = createdTime ?? []
 				const newParams = {
 					...rest,
-					...(timeStart
-						? { createdTimeFrom: new Date(dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
+					categoryIds: categoryIds?.map((i: any) => {
+						return i[i.length - 1]
+					}),
+					...(createdTimeStart
+						? { createdTimeFrom: new Date(dayjs(createdTimeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
 						: {}),
-					...(timeEnd ? { createdTimeTo: new Date(dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
-					...(monthStart
-						? { planMonthFrom: dayjs(monthStart).startOf('month').valueOf() }
-						: {}),
-					...(monthEnd ? { planMonthTo: dayjs(monthEnd).endOf('month').valueOf() } : {})
+					...(createdTimeEnd ? { createdTimeTo: new Date(dayjs(createdTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
 				}
 				monthPlanExport(newParams)
 					.then(res => {
@@ -113,7 +100,7 @@ export default function Index() {
 			<TableRender
 				tableId="secondConsult"
 				ref={tableForm}
-				query={{ properties: formInputList(dict, cateOptions) }}
+				query={{ properties: formInputList(cateOptions) }}
 				actions={[
 					{
 						src: `/report-center/second-consult-report/export`,
@@ -124,7 +111,7 @@ export default function Index() {
 					}
 				]}
 				scroll={{ x: 1600 }}
-				columns={getColumns(dict)}
+				columns={getColumns()}
 				rowKey={record => JSON.stringify(record)}
 				onRequest={onRequest}
 			/>

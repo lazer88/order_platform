@@ -1,8 +1,10 @@
 import { Button, Space } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { showStringByLength, toPrice } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
+import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import { statusColor } from '../consult-report/config'
+
 
 export interface CateNode {
 	id: number
@@ -38,16 +40,20 @@ export interface DataType {
 	plannedQty?: string
 	shippedQty?: string
 }
+const dict = await DictHandler(
+	`channel_commercial_area_location,consult_order_delivery_status,consult_product_type`,
+	{ structure: ObjectMapStructure }
+)
 
-export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
+export const formInputList = (cateOptions: any) => {
 	const inputList: Schema = {
-		consultCodeLike: {
+		codeAllLike: {
 			title: '咨询单号',
 			type: 'string',
 			max: 255,
 			placeholder: '请输入咨询单号'
 		},
-		selectNumber: {
+		selectionNumLike: {
 			title: '选型编号',
 			type: 'string',
 			max: 255,
@@ -61,7 +67,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: dict?.order_month_plan_status?.filter((item: { label: string }) => ['生效中', '已失效']?.includes(item.label)),
+				options: dict?.map?.consult_order_delivery_status ?? [],
 			}
 		},
 		productType: {
@@ -72,7 +78,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: []
+				options: dict?.map?.consult_product_type ?? []
 			}
 		},
 		categoryIds: {
@@ -104,26 +110,24 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 				maxLength: 255
 			}
 		},
-		area: {
+		areaLocation: {
 			type: 'array',
 			title: '咨询区域',
 			widget: 'select',
 			placeholder: '请选择',
 			props: {
 				allowClear: true,
-				options: [
-					{ label: '是', value: true },
-					{ label: '否', value: false }
-				]
+				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
+
 			}
 		},
-		consultTime: {
+		createdTime: {
 			title: '咨询时间',
 			type: 'array',
 			placeholder: '请选择',
 			widget: 'dateRange'
 		},
-		projectName: {
+		projectNameLike: {
 			type: 'string',
 			title: '项目名称',
 			max: 255,
@@ -134,7 +138,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 				allowClear: true,
 			}
 		},
-		projectCodeAllLike: {
+		opptyProjectCodeLike: {
 			type: 'string',
 			title: '项目编号',
 			max: 255,
@@ -144,13 +148,13 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 				allowClear: true
 			}
 		},
-		executiveSubject: {
+		executiveSubjectNameAllLike: {
 			type: 'string',
 			title: '执行单位',
-			widget: 'select',
+			widget: 'input',
+			max: 255,
 			placeholder: '请选择',
 			props: {
-				mode: 'multiple',
 				allowClear: true
 			}
 		},
@@ -158,7 +162,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: any) => {
 	return inputList
 }
 
-export const getColumns = (dict: Record<string, any>) => {
+export const getColumns = () => {
 	const column: ColumnsType<any> = [
 		{
 			title: '序号',
@@ -170,13 +174,13 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '咨询单号',
-			dataIndex: 'consultCode',
+			dataIndex: 'code',
 			render: text => text ? text : '--'
 		},
 		{
 			width: 140,
 			title: '选型编号',
-			dataIndex: 'selectCode',
+			dataIndex: 'selectionNum',
 			render: text => text ? text : '--'
 		},
 		{
@@ -188,7 +192,7 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '咨询时间',
-			dataIndex: 'consultTime',
+			dataIndex: 'applicationTime',
 			render: (value: string) => <div>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
 
 		},
@@ -196,13 +200,14 @@ export const getColumns = (dict: Record<string, any>) => {
 			width: 140,
 			title: '单据状态',
 			dataIndex: 'status',
-			render: text => text ? text : '--'
+			render: (text: number) => text ? <span style={{ color: statusColor?.[text], fontWeight: 600 }}>{dict?.consult_order_delivery_status?.[text]}</span> : '--'
 		},
 		{
 			width: 140,
 			title: '产品类型',
 			dataIndex: 'productType',
-			render: text => text ? text : '--'
+			render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+
 		},
 		{
 			width: 140,
@@ -213,18 +218,20 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '产品型号',
-			dataIndex: 'productModel',
+			dataIndex: 'applicationModel',
 			render: text => text ? text : '--'
 		},
 		{
 			width: 140,
 			title: '是否重复咨询',
-			dataIndex: 'isRepeat',
+			dataIndex: 'isRepeatConsult',
+			render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
+
 		},
 		{
 			width: 140,
 			title: '项目机组数量',
-			dataIndex: 'projectUnitQty',
+			dataIndex: 'qty',
 			align: 'right',
 			render: text => text ? text : '--'
 		},
@@ -257,7 +264,7 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '创建人',
-			dataIndex: 'create',
+			dataIndex: 'applicationPerson',
 			render: text => text ? text : '--'
 		},
 		{
@@ -269,7 +276,7 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			title: '接单时间',
 			width: 120,
-			dataIndex: 'acceptTime',
+			dataIndex: 'takeOrderTime',
 			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 		},
 		{

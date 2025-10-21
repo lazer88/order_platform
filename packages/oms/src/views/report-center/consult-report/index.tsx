@@ -13,7 +13,7 @@ import { isNumber } from '@shared/deps/lodash'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
 import Style from '@shared/src/views/price-apply/style.module.scss'
 import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
-import { pageListForCommonMachineReport, pageListForWaterMachineReport } from '@/api/report-center/consult'
+import { pageListForCommonMachineReport, pageListForWaterMachineReport, pageListMachineForApproval } from '@/api/report-center/consult'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -45,7 +45,7 @@ export default function index() {
     const priceReport: Record<string, (data: object) => Promise<IResponseData<any>>> = {
         'common-machine': pageListForCommonMachineReport,
         'water-machine': pageListForWaterMachineReport,
-        'futures-consult': approvalMonitoringReportPageList,
+        'futures-consult': pageListMachineForApproval,
     }
 
     const onRequest = useMemoizedFn((key, values) => {
