@@ -12,7 +12,7 @@ export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
-    const [state, setState] = useState<{id: number; type: string;processInstanceId?:string}>({ id: 0, type: '',processInstanceId : ''})
+    const [state, setState] = useState<{ id: number; type: string; processInstanceId?: string;  status?: number}>({ id: 0, type: '',processInstanceId : ''})
     const [selectedRowKeys, setSelectedRowKeys]= useState<React.Key[]>([])
     
     const handleReject = (values: any) => {
@@ -20,17 +20,18 @@ export default () => {
             if (res.data) {
                 message.success('驳回成功')
                 modal.off()
+                formTable.current?.tableInit()
             }
         })
     }
     
     const handleReceive = (list: React.Key[] | number | undefined) => {
         const isNumber = typeof list == 'number'
-        console.log(isNumber)
         list && receiveHvac({ hvacDesignIdList: isNumber ? [list] : list }).then(res => {
             if (res.data) {
                 message.success('接单成功')
-                isNumber && modal.off()
+                modal.off()
+                formTable.current?.tableInit()
             }
         })
     }
@@ -40,7 +41,7 @@ export default () => {
                 title: '查看',
                 permission: 'view',
                 func: (id: number, record: IHVACTableItem) => {
-                    setState({ id: record.id, type: 'view' })
+                    setState({ id: record.id, type: 'view',status: record.status })
                     modal.on()
                 }
             },
@@ -48,7 +49,7 @@ export default () => {
                 title: '接单',
                 permission: 'receive',
                 func: (id: number, record: IHVACTableItem) => {
-                    setState({ id: record.id,type: 'view' })
+                    setState({ id: record.id,type: 'view',status: record.status })
                     modal.on()
                 }
             },
@@ -118,8 +119,8 @@ export default () => {
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
-            {open && state.type == 'view' && <DetailDrawer open={open} id={state.id} onClose={() => modal.off()} onReject={handleReject} onReceive={handleReceive} />}
-            {open && state.type=='approval'&& <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => modal.off()} onSubmit={handleReceive}/>}
+            {open && state.type == 'view' && <DetailDrawer open={open} status={state.status} id={state.id} onClose={() => { modal.off() }} onReject={handleReject} onReceive={handleReceive} />}
+            {open && state.type == 'approval' && <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off(); formTable.current?.tableInit()}} onSubmit={handleReceive}/>}
         </>
     )
 }
