@@ -26,13 +26,13 @@ export interface Iprops {
 	setDrawerConfig: SetState<MyDrawerProps>
 	state: TShowType
 	getPageList?: () => void
-    showTablePrice?: boolean
-    source?: string //价格咨询查看
+	showTablePrice?: boolean
+	source?: string //价格咨询查看
 }
 const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 	structure: ObjectMapStructure
 })
-export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice,source }: Iprops) {
+export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice, source }: Iprops) {
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
@@ -205,8 +205,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 							onUpdateConfig={setConfig}
 							setDrawerConfig={setDrawerConfig}
 							getPageList={getPageList}
-                            state={state}
-                            source={source} //价格咨询查看
+							state={state}
+							source={source} //价格咨询查看
 						/>
 					)}
 				</Approval>

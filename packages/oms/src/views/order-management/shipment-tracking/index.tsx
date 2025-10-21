@@ -28,6 +28,7 @@ const Index: React.FC = () => {
 			const [timeStart, timeEnd] = plannedDeliveryTime ?? []
 			const params = {
 				...rest,
+				scenarioType: 1,
 				deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
 				deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
 				plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
@@ -49,8 +50,8 @@ const Index: React.FC = () => {
 												const fileName = filename
 													? decodeURIComponent(filename)
 													: `发货单跟踪表.${dayjs(date ?? '').format(
-															'YYYY-MM-DD HH:mm:ss'
-													  )}.xlsx`
+														'YYYY-MM-DD HH:mm:ss'
+													)}.xlsx`
 												try {
 													const blob = new Blob([data])
 													const url = window.URL.createObjectURL(blob)
@@ -120,13 +121,6 @@ const Index: React.FC = () => {
 							onClick: () => setState({ delivery: { ...state.delivery, export: true } })
 						}
 					],
-					// rowSelection: {
-					// 	type: 'checkbox',
-					// 	selectedRowKeys: state.delivery?.selectedRowKeys,
-					// 	onChange: (selectedRowKeys: React.Key[]) => {
-					// 		setState({ delivery: { ...state.delivery, selectedRowKeys } })
-					// 	}
-					// },
 					columns: delivery.columns,
 					scroll: { x: 5000, y: 0 },
 					onRequest: (info: Partial<{ plannedDeliveryTime: number[]; deliveryCreatedTime: number[] }>) => {
@@ -136,6 +130,7 @@ const Index: React.FC = () => {
 							const [timeStart, timeEnd] = plannedDeliveryTime ?? []
 							const params = {
 								...rest,
+								scenarioType: 1,
 								deliveryCreatedTimeStart: deliveryCreatedTimeStart
 									? new Date(deliveryCreatedTimeStart)
 									: void 0,
@@ -171,6 +166,7 @@ const Index: React.FC = () => {
 							const [timeStart, timeEnd] = createdTime ?? []
 							const params = {
 								...rest,
+								scenarioType: 1,
 								createdTimeFrom: timeStart ? new Date(timeStart) : void 0,
 								createdTimeTo: timeEnd ? new Date(timeEnd) : void 0
 							}
