@@ -275,7 +275,13 @@ export const getColumns = () => {
 		},
 		{
 			title: '接单时间',
-			width: 120,
+			width: 180,
+			dataIndex: 'takeOrderTime',
+			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		},
+		{
+			title: '完结时间',
+			width: 180,
 			dataIndex: 'takeOrderTime',
 			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 		},

@@ -13,7 +13,8 @@ import { isNumber } from '@shared/deps/lodash'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
 import Style from '@shared/src/views/price-apply/style.module.scss'
 import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
-import { pageListForCommonMachineReport, pageListForWaterMachineReport, pageListMachineForApproval } from '@/api/report-center/consult'
+import { consultApprovalExport, consultExportNormal, consultExportWater, pageListForCommonMachineReport, pageListForWaterMachineReport, pageListMachineForApproval } from '@/api/report-center/consult'
+import dayjs from '@shared/deps/dayjs'
 
 export default function index() {
     const tableRef = useRef<TableRefProps>(null)
@@ -87,9 +88,9 @@ export default function index() {
     })
 
     const getExport: Record<string, (data: object) => Promise<IResponseData<any>>> = {
-        'common-machine': managerPriceDetailReportExport,
-        'water-machine': fullOrderTrackingReportExport,
-        'futures-consult': exportApprovalMonitoringReport,
+        'common-machine': consultExportNormal,
+        'water-machine': consultExportWater,
+        'futures-consult': consultApprovalExport,
     }
 
     const ExportFn = (tabKey: string) => {
@@ -97,10 +98,7 @@ export default function index() {
         getExport?.[tabKey](params)
             .then((res: any) => {
                 const { data, headers } = res
-                const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
-                    'attachment; filename=',
-                    ''
-                )
+                const name = '货期咨询单报表-' + priceApplyReportsTabs?.find(v => v.key == tabKey)?.label + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
                 downloadFileFromStream(data, name)
                 setTimeout(() => {
                     setExportLoading({ [tabKey]: false })
@@ -110,9 +108,10 @@ export default function index() {
     }
 
     const actionsOperate = (key: string) => {
+
         return (
             <Space size={16}>
-                {getBtnJurisdiction(`/report-center/consult-reports/${key}/export`) ? (
+                {getBtnJurisdiction(`/report-center/consult-report/${key}/export`) ? (
                     <Button
                         type="primary"
                         loading={exportLoading[key] ?? false}
@@ -132,6 +131,8 @@ export default function index() {
 
     const tabs: Partial<TabsProps> = useMemo(() => {
         const tabItems = priceApplyReportsTabs.filter((i, index) => getBtnJurisdiction(`/report-center/consult-report/${i.key}`))
+        console.log(tabItems);
+
         return {
             items: tabItems.map(item => {
                 return {

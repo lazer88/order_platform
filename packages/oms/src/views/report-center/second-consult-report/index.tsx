@@ -15,7 +15,7 @@ import {
 	// downloadOrderDeliveryInfoSalesReportFilesByUniqueId
 } from '@/api/report-center/monthly-report'
 import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
-import { pageListForSecondClassOrder } from '@/api/report-center/consult'
+import { pageListForSecondClassOrder, secondOrderReportExport } from '@/api/report-center/consult'
 
 
 export default function Index() {
@@ -72,13 +72,10 @@ export default function Index() {
 						: {}),
 					...(createdTimeEnd ? { createdTimeTo: new Date(dayjs(createdTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
 				}
-				monthPlanExport(newParams)
+				secondOrderReportExport(newParams)
 					.then(res => {
 						const { data, headers } = res
-						const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
-							'attachment; filename=',
-							''
-						)
+						const name = '二类订单咨询单审批报表' + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
 						downloadFileFromStream(data, name)
 						setTimeout(() => {
 							setState({ loading: false })
