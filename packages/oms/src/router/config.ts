@@ -11,6 +11,12 @@ const BASIC_FUNCTIONS_ROUTES = [
 		code: 'personal',
 		type: 3,
 		newPage: true
+	},
+	{
+		menuName: '文件助手',
+		code: 'file-assistant',
+		type: 3,
+		newPage: true
 	}
 ]
 

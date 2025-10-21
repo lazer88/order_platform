@@ -18,7 +18,7 @@ import { cx } from '@shared/deps'
 import TimeoutLogout from './compoents/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'
 import Template from '@/components/template'
-import theme from '@/assets/style/theme'
+import FileAssistant from './compoents/file-assistant'
 
 interface FCP {
 	className: string
@@ -337,17 +337,9 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				)}
 				<div className="operate-content">
-					{/* <Template open={!props.hideFileCenter}>
-						<Link to="/file-assistant" target="file-assistant">
-							<Button
-								type="link"
-								size="small"
-								icon={<FolderOpenTwoTone twoToneColor={theme.token?.colorPrimary} />}
-							>
-								文件助手
-							</Button>
-						</Link>
-					</Template> */}
+					<Template open={!props.hideFileCenter}>
+						<FileAssistant />
+					</Template>
 					<Template open={!props.hidePurchase}>
 						<Link to="/purchase-list" target="purchase-list">
 							<Button type="link" size="small" icon={<PurchaseOutlined />}>

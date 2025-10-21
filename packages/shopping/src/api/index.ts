@@ -133,99 +133,108 @@ service.interceptors.response.use<{}>(
 			if (STATUS_CODE_MSG[status]) {
 				notError(STATUS_CODE_MSG[status])
 			} else {
-				let res: { code?: string; msg?: string; error?: string; popupType?: number } = {}
-				if (responseType === 'blob') {
-					res = JSON.parse(await response.text())
-				} else if (responseType === 'arraybuffer') {
-					const ent = new TextDecoder('utf-8').decode(new Uint8Array(response))
-					res = JSON.parse(ent)
-				} else {
-					res = JSON.parse(response)
-				}
-				const ERROR_CODE_HANDLER_ENUM: Record<string, () => void | Promise<unknown>> = {
-					A0230: async () => {
-						// 如果是退出登录，直接退出
-						if (url === '/gree-business-order-auth/oauth/logout') {
-							closeLogin()
-						}
-						if (!isRefreshing) {
-							isRefreshing = true
-							// 获取token
-							let token: { refresh: string; type: string } | undefined
-							try {
-								token = JSON.parse(localStorage.getItem('shopping-token') || '')
-							} catch {}
-							// const time = await getCurrentTime() || new Date().getTime()
-							if (token) {
-								let time = new Date().getTime()
+				let res: Partial<{ code: string; msg: string; error: string; message: string; popupType: number }> = {}
+				try {
+					if (responseType === 'blob') {
+						res = JSON.parse(await response.text())
+					} else if (responseType === 'arraybuffer') {
+						const ent = new TextDecoder('utf-8').decode(new Uint8Array(response))
+						res = JSON.parse(ent)
+					} else {
+						res = JSON.parse(response)
+					}
+					const ERROR_CODE_HANDLER_ENUM: Record<string, () => void | Promise<unknown>> = {
+						A0230: async () => {
+							// 如果是退出登录，直接退出
+							if (url === '/gree-business-order-auth/oauth/logout') {
+								closeLogin()
+							}
+							if (!isRefreshing) {
+								isRefreshing = true
+								// 获取token
+								let token: { refresh: string; type: string } | undefined
 								try {
-									time = (await getCurrentTime()) || new Date().getTime()
-								} catch (err) {
-									console.log(err)
+									token = JSON.parse(localStorage.getItem('shopping-token') || '')
+								} catch {}
+								// const time = await getCurrentTime() || new Date().getTime()
+								if (token) {
+									let time = new Date().getTime()
+									try {
+										time = (await getCurrentTime()) || new Date().getTime()
+									} catch (err) {
+										console.log(err)
+									}
+									const { refresh, type } = token
+									// 清除已经失效的access_token
+									const tokenParams = {
+										data: {
+											grantType: 'refresh_token',
+											requestTime: time
+										},
+										headers: headers ?? {},
+										method: 'POST',
+										url: `${OAUTH}/token?refreshToken=${refresh}`
+									}
+									tokenParams.headers.Authorization = `Basic ${Authorization[APP_ENV]}`
+									service
+										.request(tokenParams)
+										.then(({ data: { token_type, access_token, refresh_token } }) => {
+											isRefreshing = false
+											const token = {
+												type: token_type,
+												access: access_token,
+												refresh: refresh_token,
+												time: Date.now()
+											}
+											// 缓存新的token
+											store.dispatch(setToken(token))
+											localStorage.setItem('shopping-token', JSON.stringify(token))
+											// 刷新页面重新加载请求
+											// window.location.reload()
+											for (let key of requests) {
+												key(`${type.slice(0, 1).toUpperCase()}${type.slice(1)} ${access_token}`)
+											}
+											// 执行完成后，清空队列
+											requests = []
+										})
+										.catch(() => {
+											closeLogin()
+										})
 								}
-								const { refresh, type } = token
-								// 清除已经失效的access_token
-								const tokenParams = {
-									data: {
-										grantType: 'refresh_token',
-										requestTime: time
-									},
-									headers: headers ?? {},
-									method: 'POST',
-									url: `${OAUTH}/token?refreshToken=${refresh}`
-								}
-								tokenParams.headers.Authorization = `Basic ${Authorization[APP_ENV]}`
-								service
-									.request(tokenParams)
-									.then(({ data: { token_type, access_token, refresh_token } }) => {
-										isRefreshing = false
-										const token = {
-											type: token_type,
-											access: access_token,
-											refresh: refresh_token,
-											time: Date.now()
+							}
+							// 不收集token续约失败的错误
+							if (!url?.includes(`${OAUTH}/token?refreshToken=`)) {
+								const retryOriginalRequest = new Promise(resolve => {
+									requests.push((token: string) => {
+										// 因为config中的token是旧的，所以刷新token后要将新token传进来
+										if (!config.headers) {
+											config.headers = {}
 										}
-										// 缓存新的token
-										store.dispatch(setToken(token))
-										localStorage.setItem('shopping-token', JSON.stringify(token))
-										// 刷新页面重新加载请求
-										// window.location.reload()
-										for (let key of requests) {
-											key(`${type.slice(0, 1).toUpperCase()}${type.slice(1)} ${access_token}`)
-										}
-										// 执行完成后，清空队列
-										requests = []
+										config.headers.Authorization = token
+										resolve(service.request(config))
 									})
-									.catch(() => {
-										closeLogin()
-									})
+								})
+								return retryOriginalRequest
+							}
+						},
+						A0231: closeLogin,
+						B0325: closeLogin
+					}
+					const { code = '', msg = '', error = '', message, popupType } = res
+					// access_token失效续约
+					if (ERROR_CODE_HANDLER_ENUM[code]) {
+						return ERROR_CODE_HANDLER_ENUM[code]()
+					} else {
+						if (popupType !== 22 && code !== 'B0323') {
+							if (Array.isArray(message)) {
+								notError(message.join(','))
+							} else {
+								notError(msg || error)
 							}
 						}
-						// 不收集token续约失败的错误
-						if (!url?.includes(`${OAUTH}/token?refreshToken=`)) {
-							const retryOriginalRequest = new Promise(resolve => {
-								requests.push((token: string) => {
-									// 因为config中的token是旧的，所以刷新token后要将新token传进来
-									if (!config.headers) {
-										config.headers = {}
-									}
-									config.headers.Authorization = token
-									resolve(service.request(config))
-								})
-							})
-							return retryOriginalRequest
-						}
-					},
-					A0231: closeLogin,
-					B0325: closeLogin
-				}
-				// access_token失效续约
-				if (ERROR_CODE_HANDLER_ENUM[res.code ?? '']) {
-					return ERROR_CODE_HANDLER_ENUM[res.code ?? '']()
-				} else {
-					if (res.popupType !== 2) {
-						notError(res.msg || res.error || '')
 					}
+				} catch {
+					console.log(config)
 				}
 			}
 			// 超时重试2次后还不行再返回错误数据

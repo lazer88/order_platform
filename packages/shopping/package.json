@@ -32,7 +32,6 @@
 		"html2canvas": "^1.4.1",
 		"immutability-helper": "^3.1.1",
 		"jspdf": "^3.0.1",
-		"mime-lite": "^1.0.3",
 		"qs": "^6.11.1",
 		"rc-overflow": "^1.2.8",
 		"rc-resize-observer": "^1.4.1",
@@ -49,7 +48,6 @@
 		"sass": "^1.53.0",
 		"sm-crypto": "^0.3.13",
 		"x-data-spreadsheet": "^1.1.9",
-		"xlsx-preview": "^1.0.4",
 		"xss": "^1.0.14"
 	},
 	"devDependencies": {

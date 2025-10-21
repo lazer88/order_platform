@@ -1,17 +1,16 @@
-import { message, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
+import { Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
 import React, { useEffect, useMemo } from '@shared/deps/react'
 import { columnsMerge, STATUS } from './config'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileDeleteById, getFileExportList, getFileOssUrls } from '@/api/file-assistant'
 import { Columns, State } from './interface'
-import { getFileDownloadByUrls } from './util'
 import { pagination } from '@/const'
+import { eventBus } from '@/utils'
 import Template from '@/components/template'
 import List from './list'
 import style from './style.module.scss'
 
 const Index: React.FC = () => {
-	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
 
 	const onDelete = useMemoizedFn(async (id: number) => {
@@ -26,13 +25,13 @@ const Index: React.FC = () => {
 			setTrue()
 			getFileOssUrls(id)
 				.then(({ data = '[]' }) => {
-					getFileDownloadByUrls(JSON.parse(data), name)
-						.then(() => {
-							messageApi.success('下载结束，请在浏览器下载列表中查看')
-						})
-						.finally(() => setFalse())
+					const list = JSON.parse(data) as string[]
+					list.forEach((ossUrl, index) => {
+						const fileName = `${name}${index ? '_' + index : ''}`
+						eventBus.$emit('file-assistant:download', { ossUrl, fileName })
+					})
 				})
-				.catch(setFalse)
+				.finally(setFalse)
 		})
 		return (
 			<Space>
@@ -93,7 +92,6 @@ const Index: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
-			{messageContext}
 			<Table
 				rowKey={'id'}
 				className={style.table}

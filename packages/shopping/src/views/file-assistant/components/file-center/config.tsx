@@ -11,7 +11,7 @@ const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 		render: (_, record, index) => index + 1
 	},
 	{
-		width: 120,
+		width: 150,
 		title: '操作',
 		render: (_, record) => {
 			if (config.actions) {

@@ -25,7 +25,8 @@ export interface props {
 		| {
 				label: string
 				onClick: Function
-				type?: 'link' | 'text' | 'default' | 'primary' | 'dashed'
+                type?: 'link' | 'text' | 'default' | 'primary' | 'dashed'
+                danger?: boolean
 				ghost?: boolean
 				loading?: boolean
                 disabled?: boolean
@@ -106,7 +107,8 @@ const Index: React.FC<props> & { Item: React.FC<itemProps> } = ({
 							return (
 								<Button
 									type={item.type || 'primary'}
-									ghost={item.ghost}
+                                    ghost={item.ghost}
+                                    danger={item.danger}
 									onClick={() => item.onClick()}
 									key={index}
 									loading={item.loading}

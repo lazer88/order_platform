@@ -1,11 +1,12 @@
-import React, { useRef, useEffect } from 'react'
-import { useBoolean, useMemoizedFn, useSetState } from 'ahooks'
-import { getFileExtension } from '../../util'
-import { Modal, Spin } from 'antd'
+import React, { useRef, useEffect } from '@shared/deps/react'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { getFileExtension } from '@/utils'
+import { Modal, Spin } from '@shared/deps/antd'
 import { FORMAT, FORMAT_BASE, format } from './config'
-import { xlsx2Html } from 'xlsx-preview'
-import { getType } from 'mime-lite'
+import { xlsx2Html } from '@shared/deps/xlsx-preview'
+import { getType } from '@shared/deps/mime-lite'
 import { renderAsync } from '@shared/deps/docx-preview'
+import * as pptxPreview from '@shared/deps/pptx-preview'
 import ScrollBar from '@/components/scroll-bar'
 
 interface FCP {
@@ -65,9 +66,23 @@ const Index: React.FC<Partial<FCP>> = props => {
 							element.style.display = 'block'
 							element.style.width = '100%'
 							element.style.height = `${window.innerHeight - 184}px`
+						} else {
+							container.current!.style.display = 'flex'
+							container.current!.style.justifyContent = 'center'
+							container.current!.style.alignItems = 'center'
+							container.current!.style.minHeight = '100%'
+						}
+						if ([FORMAT.VIDEO, FORMAT.AUDIO].includes(format as FORMAT)) {
+							const source = document.createElement('source')
+							source.src = URL.createObjectURL(blob)
+							source.type = type
+							element.setAttribute('controls', '')
+							element.setAttribute('name', 'media')
+							element.appendChild(source)
+						} else {
+							element.src = URL.createObjectURL(blob)
 						}
 						element.style.maxWidth = '100%'
-						element.src = URL.createObjectURL(blob)
 						container.current!.appendChild(element)
 					} else if (format === FORMAT.EXCEL) {
 						xlsx2Html(xhr.response).then(html => {
@@ -80,7 +95,12 @@ const Index: React.FC<Partial<FCP>> = props => {
 							excelSheetBar.style.position = 'absolute'
 						})
 					} else if (format === FORMAT.WORD) {
-						renderAsync(xhr.response, container.current!)
+						renderAsync(xhr.response, container.current!).catch(() => {
+							container.current!.innerHTML = '文件加载失败、可尝试下载后使用其他软件打开'
+						})
+					} else if (format === FORMAT.PPT) {
+						const pptx = pptxPreview.init(container.current!, { width: 960 })
+						pptx.preview(xhr.response)
 					}
 					setState({ loading: false, data: xhr.response })
 				} else {

@@ -1,4 +1,4 @@
-import React from '@shared/deps/react'
+import React from 'react'
 import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 import { Tabs } from '@shared/deps/antd'
 import Header from '@/components/layouts/components/header'
