@@ -98,7 +98,6 @@ export default ({ id }: { id: number }) => {
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
-            console.log(JSON.stringify(values.cardConsultInfoDTOList.projectAttachment))
             const formatData = {
                 "cardConsultInfoDTOList": [
                     {

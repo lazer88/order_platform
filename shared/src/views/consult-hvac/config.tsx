@@ -395,16 +395,13 @@ export const schema =({
                         upName: '上传文件'
                     }
                 },
-                title1:{
-                    type: 'string',
-                    widget: 'titleBar',
-                    readOnlyWidget: 'titleBar',
+                replyRecord: {
                     span: 24,
-                    hidden: `{{}}`,
-                    props: {
-                        label: '答复进度'
-                    }
-                },
+                    type: 'array',
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyRecord.length}}`,
+                    widget: 'replyRecord',
+                    readOnlyWidget: 'replyRecord',
+                }
             }
         }
     }
