@@ -140,7 +140,8 @@ export const getTableColumns = (
 		},
 		{
 			title: '创建人',
-			dataIndex: 'createdByName'
+			dataIndex: 'createdByName',
+			render: (text: string, record) => text ? text : '--'
 		},
 		{
 			title: '创建时间',

@@ -5,3 +5,6 @@ export const getReceiptApprovalPage = (data: object) => post(`${ORDER_API}/clien
 
 // 收货函审批详情
 export const getReceiptApprovalDetail = (id: number) => get(`${ORDER_API}/client/orderDeliveryReceiptFileApprovalInfo/approvalDetail/${id}`)
+
+// 收货函审批提交
+export const receiptApprovalCompleteTask = (data: object) => post(`${ORDER_API}/client/orderDeliveryReceiptFileApprovalInfo/orderDeliveryReceiptFileApprovalCompleteTask`, { data })

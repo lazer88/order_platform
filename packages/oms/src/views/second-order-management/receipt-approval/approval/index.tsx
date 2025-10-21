@@ -21,7 +21,10 @@ const Index: React.FC = () => {
 	const getFormDatas = useMemoizedFn((actionType?: number) => {
 		return new Promise<any>(resolve => {
 			if (actionType === 1) {
-				form.current?.validateFields().then(resolve)
+				console.log(actionType);
+
+				// form.current?.validateFields().then(resolve)
+				resolve({})
 			} else {
 				resolve({})
 			}
@@ -32,32 +35,33 @@ const Index: React.FC = () => {
 		const { id, businessKey } = History ?? {}
 		const { taskName, onParamsHandler, onSetApprovalState } = atr.current ?? {}
 		onParamsHandler?.().then(result => {
-			getFormDatas(result.actionType).then(formData => {
-				const redevelopmentId = businessKey ?? id
-				const { ltlInfoList } = formData
-				const params = {
-					ltlInfoList: getIsLtlTask(taskName, ltlInfoList),
-					redevelopmentId,
-					taskHandleInfo: result
-				}
-				onSetApprovalState?.({ submit: true })
-				setTaskHandler<any | null>(params)
-					.then(({ data }) => {
-						const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
-						if (result) {
-							ReactBus.$emit('closeCurrentPage')
-						} else {
-							if (errorErpCodeList?.length) {
-								// setState({ open: true, errorErpCodeList })
-							} else {
-								// setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
-							}
-						}
-					})
-					.finally(() => {
-						onSetApprovalState?.({ submit: false })
-					})
-			})
+			// getFormDatas(result.actionType).then(formData => {
+			const orderDeliveryReceiptFileApprovalId = businessKey ?? id
+			// const { ltlInfoList } = formData
+			const params = {
+				// ltlInfoList: getIsLtlTask(taskName, ltlInfoList),
+				orderDeliveryReceiptFileApprovalId,
+				taskHandleInfo: result
+			}
+			onSetApprovalState?.({ submit: true })
+			setTaskHandler<any | null>(params)
+				.then(({ data }) => {
+					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
+					if (result) {
+						ReactBus.$emit('closeCurrentPage')
+					}
+					// else {
+					// 	if (errorErpCodeList?.length) {
+					// 		// setState({ open: true, errorErpCodeList })
+					// 	} else {
+					// 		// setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
+					// 	}
+					// }
+				})
+				.finally(() => {
+					onSetApprovalState?.({ submit: false })
+				})
+			// })
 		})
 	}
 
@@ -65,6 +69,8 @@ const Index: React.FC = () => {
 		const { onAsyncInit, onSetApprovalProps } = atr.current ?? {}
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
+				console.log(taskInfo);
+
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
 			} else {
 				message.error('任务信息获取失败，请重试')

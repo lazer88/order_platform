@@ -38,11 +38,11 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/send-out-goods/receipt-approval/approval', {
+							navigate('/admin/second-order-management/receipt-approval/approval', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/send-out-goods/receipt-approval',
+									path: '/admin/second-order-management/receipt-approval',
 									processKey: 'order_delivery_cancel_apply'
 								}
 							})

@@ -6,10 +6,11 @@ import { setTaskHandler } from '@/api/send-out-goods/redelivery-application'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
-import { State, TaskCompletedResult } from '../../redelivery-application/approval/interface'
+import { State } from '../../redelivery-application/approval/interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FailInfo from '../../redelivery-application/approval/fail-info'
 import { message } from 'antd'
+import { receiptApprovalCompleteTask } from '@/api/send-out-goods/receipt-approval'
 
 const getIsLtlTask = (taskName: string = '', value: any) => {
 	return taskName === '销售公司选择发运方案' ? value : void 0
@@ -24,7 +25,8 @@ const Index: React.FC = () => {
 	const getFormDatas = useMemoizedFn((actionType?: number) => {
 		return new Promise<any>(resolve => {
 			if (actionType === 1) {
-				form.current?.validateFields().then(resolve)
+				// form.current?.validateFields().then(resolve)
+				resolve({})
 			} else {
 				resolve({})
 			}
@@ -35,32 +37,33 @@ const Index: React.FC = () => {
 		const { id, businessKey } = History ?? {}
 		const { taskName, getApprovalParams, setApprovalState } = atr.current ?? {}
 		getApprovalParams?.().then(result => {
-			getFormDatas(result.actionType).then(formData => {
-				const redevelopmentId = businessKey ?? id
-				const { ltlInfoList } = formData
-				const params = {
-					ltlInfoList: getIsLtlTask(taskName, ltlInfoList),
-					redevelopmentId,
-					taskHandleInfo: result
-				}
-				setApprovalState?.({ submit: true })
-				setTaskHandler<TaskCompletedResult | null>(params)
-					.then(({ data }) => {
-						const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
-						if (result) {
-							ReactBus.$emit('closeCurrentPage')
-						} else {
-							if (errorErpCodeList?.length) {
-								setState({ open: true, errorErpCodeList })
-							} else {
-								setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
-							}
-						}
-					})
-					.finally(() => {
-						setApprovalState?.({ submit: false })
-					})
-			})
+			// getFormDatas(result.actionType).then(formData => {
+			const orderDeliveryReceiptFileApprovalId = businessKey ?? id
+			// const { ltlInfoList } = formData
+			const params = {
+				// ltlInfoList: getIsLtlTask(taskName, ltlInfoList),
+				orderDeliveryReceiptFileApprovalId,
+				taskHandleInfo: result
+			}
+			setApprovalState?.({ submit: true })
+			receiptApprovalCompleteTask(params)
+				.then(({ data }) => {
+					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
+					if (result) {
+						ReactBus.$emit('closeCurrentPage')
+					}
+					// else {
+					// if (errorErpCodeList?.length) {
+					// 	setState({ open: true, errorErpCodeList })
+					// } else {
+					// 	setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
+					// }
+					// }
+				})
+				.finally(() => {
+					setApprovalState?.({ submit: false })
+				})
+			// })
 		})
 	}
 
@@ -79,13 +82,13 @@ const Index: React.FC = () => {
 	return (
 		<Approval ref={atr}>
 			<View ref={form} onAsyncInit={init} />
-			<FailInfo
+			{/* <FailInfo
 				open={state.open}
 				noRedevelopmentQtyList={state.noRedevelopmentQtyList}
 				redevelopmentFailList={state.redevelopmentFailList}
 				onCancel={() => setState({ open: false })}
 				onOk={() => setState({ open: false })}
-			/>
+			/> */}
 		</Approval>
 	)
 }
