@@ -14,6 +14,7 @@ import dateRangePlus from './components/date-range-plus'
 import verifyCode from './components/verify-code'
 import sensitive from './components/sensitive'
 import fileView from './components/file-view'
+import fileSelect from './components/file-select'
 import dayRange from '@/views/commodity/produce/components/range'
 import modules from './index.module.scss'
 
@@ -33,6 +34,7 @@ const widgetsDefault = {
 	sensitive,
 	title: titleBar,
 	fileView,
+	fileSelect,
 	dayRange
 }
 

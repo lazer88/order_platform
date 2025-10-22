@@ -143,7 +143,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			const { actionType } = value ?? {}
 			const { materialDetailList, ...values } =
 				actionType === 1 ? await form.validateFields() : form.getFieldsValue()
-            const params = tabName == 'uncoded'?{
+                const params = tabName == 'uncoded' ? {
                 actTaskHandleDTO: {
 					...value,
 					taskKey: taskKey,
@@ -153,7 +153,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 id: state.businessKey,
                 processInstanceId: state.processInstanceId,
                 taskKey,
-                priceWbmItemId: dataq?.priceWbmItemId
+                priceWbmItemId: dataq?.id
             }: {
 				actTaskHandleDTO: {
 					...value,

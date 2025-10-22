@@ -186,7 +186,8 @@ const Index: React.FC = () => {
 			setForTheFirstTime.setFalse()
 		}
 		if (menulist && current && !menulist.find(e => e.path === pathname.replaceAll('/admin', ''))) {
-			const { label, path } = current
+			console.log(current)
+			const { label = '', path } = current
 			const obj = { label: label.replace(/.*-(.*)-(.*)/, '$1-$2'), path, state }
 			if (menulist.length === 0) {
 				setSubmenu?.([obj])

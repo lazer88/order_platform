@@ -7,7 +7,7 @@ import { PContextProps } from './interface'
 import { useLocation } from 'react-router-dom'
 import { AContext } from '@/components/approval'
 import { IOrderDeliveryCancelApplyDetail } from '@/interface/send-out-goods/cancel-delivery'
-import { useSetState } from 'ahooks'
+import { useMemoizedFn, useSetState } from 'ahooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import {
 	applyCancelDeliveryCompleteTask,
@@ -54,10 +54,10 @@ const Index: FC<Partial<PContextProps>> = props => {
 		title: '提交失败'
 	})
 
-	const onSubmit = async () => {
+	const onSubmit = useMemoizedFn(async () => {
 		getApprovalParams?.().then(async (params: any) => {
 			const obj = {
-				cancelApplyId: deliveryCancelId,
+				cancelApplyId: deliveryCancelId ?? data?.applyCancelId, // 从发货单进入没有deliveryCancelId
 				taskHandleInfo: {
 					...params,
 					businessDataJson: null
@@ -114,7 +114,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 					setApprovalState?.({ submit: false })
 				})
 		})
-	}
+	})
 
 	useEffect(() => {
 		if (deliveryCancelId || deliveryId) {

@@ -1,1 +1,1 @@
-export * from "idb-keyval";
+export * from 'idb-keyval'

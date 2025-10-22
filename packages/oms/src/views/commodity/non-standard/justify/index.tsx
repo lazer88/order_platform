@@ -41,9 +41,10 @@ export default () => {
 			})
 	}, [state?.id])
 
-	const submit = () => {
+    const submit = () => {
 		addJustify({
-			nonstandardPointId: state.id,
+            nonstandardPointId: state.id,
+            categoryIdList: detail?.categoryList.map(i=> i.pathIdList[i.pathIdList.length - 1]),
 			adjustDetailList: ref.current.list.map((o: any) => ({
 				type: o.type,
 				item: {
@@ -60,41 +61,43 @@ export default () => {
 					message.success('非标点调整成功')
 					navigate('/admin/commodity/non-standard')
 				} else {
-					setModalData({
-						title: '调整失败',
-						description: res.data.failureReason,
-						onCancel: () => confirmModal.off(),
-						warningMsg: '调整失败，请检查！',
-						content: (
-							<Table
-								columns={[
-									{
-										title: '序号',
-										dataIndex: 'id',
-										render: (_: any, record: any, index: number) => <>{index + 1}</>
-									},
-									{
-										title: '非标点',
-										dataIndex: 'nonStandardPointName'
-									},
-									{
-										title: '非标点',
-										dataIndex: 'nonStandardPointInstruction'
-									}
-								]}
-								dataSource={res.data.nonstandardPointNameList}
-							/>
-						),
-						footer: [
-							{
-								key: 'back',
-								type: 'primary',
-								onClick: () => confirmModal.off(),
-								btnText: '确定'
-							}
-						]
-					})
-					confirmModal.on()
+                    if (res.popupType == 2) {
+                        setModalData({
+                            title: '调整失败',
+                            description: res.data.failureReason,
+                            onCancel: () => confirmModal.off(),
+                            warningMsg: '调整失败，请检查！',
+                            content: (
+                                <Table
+                                    columns={[
+                                        {
+                                            title: '序号',
+                                            dataIndex: 'id',
+                                            render: (_: any, record: any, index: number) => <>{index + 1}</>
+                                        },
+                                        {
+                                            title: '非标点',
+                                            dataIndex: 'nonStandardPointName'
+                                        },
+                                        {
+                                            title: '非标点说明',
+                                            dataIndex: 'nonStandardPointInstruction'
+                                        }
+                                    ]}
+                                    dataSource={res.data.failureType == 1?res.data.nonstandardPointNameList:res.data.categoryNamePathList}
+                                />
+                            ),
+                            footer: [
+                                {
+                                    key: 'back',
+                                    type: 'primary',
+                                    onClick: () => confirmModal.off(),
+                                    btnText: '确定'
+                                }
+                            ]
+                        })
+                        confirmModal.on()
+                    }
 				}
 			})
 			.catch(err => {

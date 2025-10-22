@@ -300,7 +300,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     id: state.businessKey,
                     processInstanceId: state.processInstanceId,
                     taskKey,
-                    priceWbmItemId: dataq?.priceWbmItemId
+                    priceWbmItemId: dataq?.id
                 } : {
                     actTaskHandleDTO: {
                         ...value,
@@ -400,27 +400,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			materialDetailList: items
 		})
 	}
-	useEffect(() => {
-		const params = taskKey
-			? {
-					okButtonProps: {
-						onClick: onSubmit
-					},
-					cancelButtonProps: {
-						value: undefined
-					}
-			  }
-			: {
-					okButtonProps: {
-						onClick: onSubmit,
-						show: false
-					},
-					cancelButtonProps: {
-						value: '关闭'
-					}
-			  }
-		onUpdateConfig?.(params)
-	}, [taskKey, todoTask])
 
 	useEffect(() => {
 		
@@ -565,7 +544,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												type: !!taskKey ? 'edit' : 'view',
 												status: data?.status,
 												expandedRowKeys: tabs.expandedRowKeys,
-												setTabs: setTabs,
+                                                setTabs: setTabs,
+                                                form: form,
 												setTips: setTips,
 												tips: tips,
 												hasPricingFlag:

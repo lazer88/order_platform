@@ -1,0 +1,121 @@
+import { completeTask, getApprovalDetail, getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
+import FormRender, { FormInstance } from "@/components/form-render"
+import { approvalSchema, optionView } from '@shared/src/views/consult-hvac/config'
+import { useContext, useEffect, useRef, useState } from "@shared/deps/react"
+import dayjs from "@shared/deps/dayjs"
+import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import { queryTaskFormFieldPermission } from "@/api/finance/price-apply"
+import { useSetState } from "@shared/deps/ahooks"
+import { AContext } from "@/components/approval"
+import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
+import { message } from "@shared/deps/antd"
+export default ({id, onUpdateConfig, onClose}: any) => {
+    const formRef = useRef<FormInstance>(null)
+    const [state, setState] = useState<any>()
+    const {
+		taskId,
+		onAsyncInit,
+		onParamsHandler,
+		taskKey,
+        processInstanceId,
+	} = useContext(AContext)
+    const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
+
+    const handleSubmit = async (state: any) => {
+        onParamsHandler?.().then(async params => {
+            const values = await formRef.current?.validateFields()
+            completeTask({
+                actTaskHandleDTO: params,
+                "id":id,
+                "replyDTO": {
+                    "consultHvacDesignId": id,
+                    "consultHvacDesignItemId": state?.hvacDesignItemVO?.id,
+                    "replyAttachment": values.cardConsultInfoDTOList.replyAttachment? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment): undefined,
+                    "replyContent": values.cardConsultInfoDTOList.replyContent,
+                }
+            }).then(res => {
+                if (res.data) {
+                    message.success('提交成功')
+                    onClose()
+                }
+            })
+        })
+            
+    }        
+
+    	useEffect(() => {
+		const params = taskKey
+			? {
+					okButtonProps: {
+						onClick: () => handleSubmit(state)
+					},
+					cancelButtonProps: {
+                        value: undefined,
+                        onClick: ()=> onClose()
+					}
+			  }
+			: {
+					okButtonProps: {
+						onClick: () => handleSubmit(state),
+						show: false
+					},
+					cancelButtonProps: {
+                        value: '关闭',
+                        onClick: ()=> onClose()
+					}
+			  }
+		onUpdateConfig?.(params)
+	}, [taskKey, todoTask, state])
+
+    const init = () => { 
+			if (processInstanceId) {
+			queryTaskFormFieldPermission({
+				processInstanceId,
+				taskKey
+			})
+				.then(({ data }) => {
+					const { invisibleFieldTags, visibleFieldTags, editableFieldTags, uneditableFieldTags } = data
+					setTodoTask({
+						taskId,
+						invisibleFieldTags,
+						visibleFieldTags,
+						editableFieldTags,
+						uneditableFieldTags
+					})
+				})
+		} else {
+            onAsyncInit?.()
+		}
+        }
+    	
+    useEffect(() => {
+        getApprovalDetail(id).then(res => {
+            const data = res.data
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
+            getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
+                setState(data)
+                formRef.current?.setValues({
+                    ...data.hvacDesignVO,
+                    ...projectData,
+                    cardConsultInfoDTOList: {
+                        ...data.hvacDesignItemVO,
+                        projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
+                        replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
+                        replyContent : data.hvacDesignReplyVO?.replyContent
+                    },
+                applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                projectCode: projectData.projectCode
+            })
+        })
+        })
+        init()
+    }, [id, processInstanceId])
+    
+    return <>
+            <FormRender
+                ref={formRef}
+                schema={approvalSchema(todoTask)}
+                widgets={{optionView}}
+            />
+        </>
+}
