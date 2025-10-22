@@ -103,7 +103,7 @@ export default function index({ type }: { type?: string }) {
 			value: 'customerName',
 			title: '客户名称',
 			render: (value: string) => {
-				return <span style={{ color: '#333333' }}>{showStringByLength(value, 12)}</span>
+				return <span style={{ color: '#333333' }}>{showStringByLength(value, 8)}</span>
 			}
 		},
 		{
@@ -277,14 +277,14 @@ export default function index({ type }: { type?: string }) {
 							</div>
 						</>
 					</div>
-					{headData.adjustStatus == 52 && type != 'approve' ? (
-						<AuthWrapper permissionId="/admin/order-management/monthly/adjust/approve">
+					{headData.actionList?.includes('审批') ? (
+						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
 							<Button
 								type="primary"
 								ghost
 								onClick={() =>
 									navigate('/admin/order-management/monthly/adjust/approve', {
-										state: { id: state.businessKey, processInstanceId: headData.processInstanceId }
+										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}
 							>
@@ -295,7 +295,7 @@ export default function index({ type }: { type?: string }) {
 						''
 					)}
 				</div>
-				<Row className={modules['header-cont']}>
+				<Row className={modules['header-base']}>
 					{baseConf(headData.adjustType == 1).map(({ value, title, render }, index) => (
 						<Col
 							span={title == '客户名称' || title == '创建时间' ? 5 : 3}

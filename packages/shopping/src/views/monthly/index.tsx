@@ -1,5 +1,5 @@
-import { useEffect, useState } from '@shared/deps/react'
-import { Button, Space, Table, Tabs, Typography } from '@shared/deps/antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Space, Table, Tabs, message, Typography } from '@shared/deps/antd'
 import { DictHandler, getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -10,9 +10,10 @@ import { DataType, formInputList, getColumns } from './const'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useBoolean } from '@/hooks'
 import ChooseCommodity from '@/components/choose-commodity'
-import { adjustCancel, adjustPage, monthPlanCancel, planPage, summaryPage } from '@/api/monthly'
+import { adjustCancel, adjustPage, monthPlanCancel, monthPlanDelete, planPage, summaryPage } from '@/api/monthly'
 import CancelModal from './components/cancel-modal'
-
+import DeleteModal from './components/delete-modal'
+import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 // const dict = await getDictDetails(
 // 	'order_month_plan_adjust_type,order_month_plan_adjust_status,order_month_plan_status,commodity_product_line_value,order_month_plan_status,order_month_plan_submit_type,commodity_month_plan_model_status,commodity_month_plan_model_type,commodity_month_plan_model_approve_status,commodity_month_plan_model_status',
 // 	false,
@@ -31,8 +32,10 @@ const dict = await DictHandler(
 export default function Index() {
 	const navigate = useNavigate()
 	const { state } = useLocation()
-	const [activePane, setActivePane] = useState('4')
-	const [shouldUpdate, onShouldUpdate] = useBoolean(false)
+	const tableRef = useRef<TableRefProps>(null)
+	const [pane, setPane] = useState('')
+	// const [activePane, setActivePane] = useState('4')
+	// const [shouldUpdate, onShouldUpdate] = useBoolean(false)
 	const itemsConf: {
 		[key: string]: { label: string; key: string; per: string; perBtn: string; newPerBtn: string; api: Function }
 	} = {
@@ -61,88 +64,80 @@ export default function Index() {
 			api: adjustPage
 		}
 	}
-	const [params, setParams, resetParams] = useResetState<any>({
-		page: 1,
-		size: 10
-	})
+	// const [params, setParams, resetParams] = useResetState<any>({
+	// 	page: 1,
+	// 	size: 10
+	// })
 	const [loading, setLoading] = useState(false)
-	const [tableData, setTableData] = useState<any>({
-		data: [],
-		total: 0
-	})
+	// const [tableData, setTableData] = useState<any>({
+	// 	data: [],
+	// 	total: 0
+	// })
 	const [cancelModal, onCancelModal] = useBoolean(false)
+	const [deleteModal, onDeleteModal] = useBoolean(false)
 	const [showTable, onShowTable] = useBoolean(false)
 	const [id, setId] = useState<number | null>(null)
 
-	useEffect(() => {
-		if (state?.tab) {
-			setActivePane(state?.tab + '')
-			onShouldUpdate.on()
-		} else {
-			let activeItem =  Object.values(itemsConf)?.find(i => getBtnJurisdiction(i.per))?.key || '4'
-			setActivePane(activeItem)
-			onShouldUpdate.on()
-		}
-	}, [])
+	// useEffect(() => {
+	// 	if (state?.tab) {
+	// 		setActivePane(state?.tab + '')
+	// 		onShouldUpdate.on()
+	// 	} else {
+	// 		let activeItem = Object.values(itemsConf)?.find(i => getBtnJurisdiction(i.per))?.key || '4'
+	// 		setActivePane(activeItem)
+	// 		onShouldUpdate.on()
+	// 	}
+	// }, [])
 
-	const onChange = (key: string) => {
-		resetParams()
-		setActivePane(key)
-		onShouldUpdate.on()
-	}
-	const actionConf = {
-		view: {
-			title: '查看',
-			per:'/monthly/plan/detail',
-			func: (record: DataType) => navigate(`/monthly/plan/detail`, { state: { id: record.id } })
-		},
-		approve:{
-			title: '审批',
-			per:'/monthly/plan/approve',
-			func: (record: DataType) => navigate(`/monthly/plan/approve`, { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
-		},
-		edit: {
-			title: '修改',
-			func: (record: DataType) => navigate(`/monthly/create-plan`, { state: { id: record.id } })
-		},
-		cancel: {
-			title: '取消',
-			func: (record: DataType) => goCancel(record.id)
-		}
-	}
+	// const onChange = (key: string) => {
+	// 	resetParams()
+	// 	setActivePane(key)
+	// 	onShouldUpdate.on()
+	// }
+
+
 	const actionConfAdjust = {
 		view: {
 			title: '查看',
-			per:'/monthly/adjust/detail',
-			func: (record: DataType)  => navigate(`/monthly/adjust/detail`, { state: { id: record.id } })
+			per: '/monthly/adjust/detail',
+			func: (record: DataType) => navigate(`/monthly/adjust/detail`, { state: { id: record.id } })
 		},
-		approve:{
+		approve: {
 			title: '审批',
-			per:'/monthly/adjust/approve',
-			func: (record: DataType)  => navigate(`/monthly/adjust/approve`, { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
+			per: '/monthly/adjust/approve',
+			func: (record: DataType) => navigate(`/monthly/adjust/approve`, { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
 		},
 		edit: {
 			title: '修改',
-			func: (record: DataType)  => navigate(`/monthly/submit-adjust`, { state: { id: record.id } })
+			func: (record: DataType) => navigate(`/monthly/submit-adjust`, { state: { id: record.id } })
 		},
 		cancel: {
 			title: '取消',
-			func: (record: DataType)  => goCancelAdjust(record.id)
+			func: (record: DataType, activePane: string) => goCancelAdjust(record.id, activePane)
 		}
 	}
-	const goCreate = () => {
-		;+activePane < 3 ? onShowTable.on() : navigate(`/monthly/create-adjust`)
+	const goCreate = (activePane: string) => {
+		; +activePane < 3 ? onShowTable.on() : navigate(`/monthly/create-adjust`)
 	}
 	const goChooseCommodity = () => {
 		navigate('/send-out-goods/send-order/add')
 	}
+	const onSuccess  =()=>{
+		tableRef?.current?.tableInit?.()
+	}
 
-	const goCancel = (id: number) => {
+	const goCancel = (id: number, activePane: string) => {
 		onCancelModal.on()
+		setPane(activePane)
 		setId(id)
 	}
-	const goCancelAdjust = (id: number) => {
+	const goDelete = (id: number) => {
+		onDeleteModal.on()
+		setId(id)
+	}
+	const goCancelAdjust = (id: number, activePane: string) => {
 		onCancelModal.on()
+		setPane(activePane)
 		setId(id)
 	}
 	const goSummaryAction = (record: any) => {
@@ -151,75 +146,90 @@ export default function Index() {
 		})
 	}
 	const cancelOk = () => {
-		let cancel = activePane == '1' ? monthPlanCancel : adjustCancel
-		cancel({ id })
+		let cancelApi = pane == '1' ? monthPlanCancel : adjustCancel
+		cancelApi({ id })
 			.then((res: any) => {
-				const { code, data } = res
-				if (code === '00000') {
-					onCancelModal.off()
-					init()
-				}
+				onCancelModal.off()
+				// init()
+				tableRef?.current?.tableInit?.()
 			})
-			.finally(() => {})
+	}
+	const deleteOk = () => {
+		id && monthPlanDelete(id)
+			.then((res: any) => {
+				onDeleteModal.off()
+				tableRef?.current?.tableInit?.()
+			})
+			.finally(() => {
+				message.error('月计划状态发生变更，无法执行操作')
+			})
 	}
 
-	useEffect(() => {
-		shouldUpdate && init()
-	}, [params, activePane, shouldUpdate])
-	const init = () => {
-		setLoading(true)
-		const newParams = lodash.cloneDeep(params)
-		if (newParams?.createdTime) {
-			newParams.createdTimeFrom = dayjs(newParams.createdTime[0]).startOf('day').valueOf()
-			newParams.createdTimeTo = dayjs(newParams.createdTime[1]).endOf('day').valueOf()
-			delete newParams.createdTime
-		}
-		if (newParams?.planMonth) {
-			newParams.planMonth = dayjs(newParams.planMonth).startOf('month').valueOf()
-		}
-		if (activePane == '4') {
-			setTableData({
-				data: [],
-				total: 0
-			})
-			setLoading(false)
-			return
-		} else {
+	// useEffect(() => {
+	//     init()
+	// }, [params, activePane])
+
+	const onRequest = (activePane: string, values: any) => {
+		return new Promise<{ records: Partial<DataType>[]; total: number }>((resolve, reject) => {
+			const newParams = lodash.cloneDeep(values)
+			if (newParams?.createdTime) {
+				newParams.createdTimeFrom = dayjs(newParams.createdTime[0]).startOf('day').valueOf()
+				newParams.createdTimeTo = dayjs(newParams.createdTime[1]).endOf('day').valueOf()
+				delete newParams.createdTime
+			}
+			if (newParams?.planMonth) {
+				newParams.planMonth = dayjs(newParams.planMonth).startOf('month').valueOf()
+			}
 			itemsConf[activePane]
 				?.api?.({ ...newParams })
-				.then((res: any) => {
-					const { code, data } = res
-					const { records, total } = data
-					if (code === '00000') {
-						setTableData({
-							data: records,
-							total
-						})
-						setLoading(false)
-					}
+				.then((res: { data: { records: Partial<DataType>[]; total: number } }) => {
+					resolve(res.data)
 				})
-				.finally(() => {
-					setLoading(false)
-				})
-		}
+				.catch(reject)
+		})
 	}
 
+	// const init = () => {
+	// 	setLoading(true)
+	// 	const newParams = lodash.cloneDeep(params)
+	// 	if (newParams?.createdTime) {
+	// 		newParams.createdTimeFrom = dayjs(newParams.createdTime[0]).startOf('day').valueOf()
+	// 		newParams.createdTimeTo = dayjs(newParams.createdTime[1]).endOf('day').valueOf()
+	// 		delete newParams.createdTime
+	// 	}
+	// 	if (newParams?.planMonth) {
+	// 		newParams.planMonth = dayjs(newParams.planMonth).startOf('month').valueOf()
+	// 	}
+	// 	if (activePane == '4') {
+	// 		setTableData({
+	// 			data: [],
+	// 			total: 0
+	// 		})
+	// 		setLoading(false)
+	// 		return
+	// 	} else {
+	// 		itemsConf[activePane]
+	// 			?.api?.({ ...newParams })
+	// 			.then((res: any) => {
+	// 				const { code, data } = res
+	// 				const { records, total } = data
+	// 				if (code === '00000') {
+	// 					setTableData({
+	// 						data: records,
+	// 						total
+	// 					})
+	// 					setLoading(false)
+	// 				}
+	// 			})
+	// 			.finally(() => {
+	// 				setLoading(false)
+	// 			})
+	// 	}
+	// }
+
 	const creatClose = (update?: boolean) => {
-		update ? resetParams() : ''
+		update ? tableRef?.current?.tableInit?.() : ''
 		onShowTable.off()
-	}
-	const pageChangeHandler = (page: number, pageSize: number) => {
-		setParams((res: any) => ({
-			...res,
-			page
-		}))
-	}
-	const sizeChangeHandle = (current: number, size: number) => {
-		setParams((res: any) => ({
-			...res,
-			page: current,
-			size
-		}))
 	}
 
 	const onConfirm = (
@@ -234,10 +244,68 @@ export default function Index() {
 			}
 		})
 	}
+	const actions = (activePane: string) => [
+		{
+			type: 'primary',
+			src: itemsConf[activePane]?.newPerBtn,
+			icon: <PlusOutlined />,
+			children: "申请发货",
+			onClick: () => goChooseCommodity()
+		},
+		{
+			type: 'primary',
+			src: itemsConf[activePane]?.perBtn,
+			icon: <PlusOutlined />,
+			children: +activePane < 3 ? '申请发货' : '创建调整单',
+			onClick: () => goCreate(activePane)
+		},
+	]
+	
 
+
+	const tabs: Partial<TabsProps> = useMemo(() => {
+		return {
+			activeKey: state?.activeKey,
+			items: [
+				{
+					label: '计划清单',
+					activePane: '1',
+					key: 'plan'
+				},
+				{
+					label: '汇总清单',
+					activePane: '2',
+					key: 'summar'
+				},
+				{
+					label: '调整清单',
+					activePane: '3',
+					key: 'adjust'
+				}
+			].filter(i => getBtnJurisdiction(`/monthly/${i.key}`)).map(item => {
+				const scrollConfig = item.activePane == '1' ? { x: 1800 } : {};
+				return {
+					...item,
+					ref: tableRef,
+					query: {
+						properties: formInputList(dict, item.activePane)
+					},
+					scroll: scrollConfig,
+					actions: actions(item.activePane),
+					columns: getColumns({ onSuccess, goSummaryAction, actionConfAdjust }, dict, item.activePane),
+					onRequest: values => onRequest(item.activePane, values)
+				}
+			})
+		}
+	}, [])
 	return (
 		<>
-			<Tabs
+			<TableRender
+				type='tab'
+				tabs={tabs}
+			/>
+
+			{/* <Tabs
 				className="tabs-not-top"
 				activeKey={activePane}
 				items={Object.values(itemsConf)?.filter((o: any) => getBtnJurisdiction(o.per))}
@@ -250,16 +318,15 @@ export default function Index() {
 					setParams((res: any) => ({ ...res, ...e, page: 1, size: 10 }))
 				}}
 				reset={() => resetParams()}
-			></HeadForm>
-			<Space direction="vertical" size="middle" style={{ display: 'flex' }}>
+			></HeadForm> */}
+			{/* <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
 				{getBtnJurisdiction(itemsConf[activePane]?.perBtn) && (
 					<Button type="primary" htmlType="submit" onClick={() => goCreate()}>
 						<PlusOutlined />
 						{+activePane < 3 ? '申请发货' : '创建调整单'}
 					</Button>
 				)}
-				{/* 对比用 */}
-				{getBtnJurisdiction(itemsConf[activePane]?.newPerBtn) && +activePane < 3 &&(
+				{getBtnJurisdiction(itemsConf[activePane]?.newPerBtn) && +activePane < 3 && (
 					<Button type="primary" htmlType="submit" onClick={() => goChooseCommodity()}>
 						申请发货
 					</Button>
@@ -272,8 +339,8 @@ export default function Index() {
 					scroll={
 						activePane == '1'
 							? {
-									x: 1700
-							  }
+								x: 1700
+							}
 							: {}
 					}
 					pagination={{
@@ -288,7 +355,7 @@ export default function Index() {
 						onChange: pageChangeHandler
 					}}
 				/>
-			</Space>
+			</Space> */}
 			{showTable && (
 				<ChooseCommodity
 					title="选择商品"
@@ -304,6 +371,12 @@ export default function Index() {
 				loading={loading}
 				onCancel={() => onCancelModal.off()}
 				cancelOk={cancelOk}
+			/>
+			<DeleteModal
+				deleteModal={deleteModal}
+				loading={loading}
+				onCancel={() => onDeleteModal.off()}
+				deleteOk={deleteOk}
 			/>
 		</>
 	)

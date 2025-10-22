@@ -63,17 +63,27 @@
         }
     }
 
-    &-cont {
+    &-base {
         margin-top: 15px;
         margin-bottom: 15px;
         padding-bottom: 20px;
         border-bottom: 1px solid #e6e6e6;
+        display: flex;
+        flex-flow: nowrap;
+
         .item {
             display: flex;
             flex-direction: column;
             justify-content: center;
             position: relative;
             padding: 0 26px;
+                // :global {
+                //     .ant-form-item {
+                //         .ant-col-3 {
+                //             max-width: 10.5%;
+                //         }
+                //     }
+                // }
 
             .title {
                 font-size: 14px;
@@ -88,24 +98,82 @@
             }
         }
     }
+    .header-cont {
+        display: grid;
+        gap: 16px;
+        align-items: start;
+    }
+
+    /* 1140px及以上：一行8个 */
+    @media (min-width: 1600px) {
+        .header-cont {
+            grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 1fr 1.5fr 1.5fr;
+        }
+    }
+
+    /* 975px到1139px：一行7个，最后一个换行到新行开头 */
+    @media (min-width: 975px) and (max-width: 1599px) {
+        .header-cont {
+            grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 1fr 1.5fr;
+            
+        /* 更新时间换行并占据整行 */
+            .item:last-child {
+                grid-column: 1 / span 7;
+                grid-row: 2;
+            }
+        }
+    }
+
+    @media (max-width: 974px) {
+        .header-cont {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    }
+
+    .item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        padding: 16px 26px 0 26px;
+    }
+
+    .title {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 18px;
+    }
+
+    .cont {
+        font-size: 16px;
+        color: #333;
+        word-break: break-all;
+    }
+
+
 }
 
 .collapse {
     background: transparent;
+
     :global {
         .ant-collapse {
             background: transparent;
         }
-        .ant-table-wrapper .ant-table-container{
+
+        .ant-table-wrapper .ant-table-container {
             border: 0;
         }
-        .ant-descriptions-row > td {
+
+        .ant-descriptions-row>td {
             padding-bottom: 0;
         }
-        .ant-collapse > .ant-collapse-item {
+
+        .ant-collapse>.ant-collapse-item {
             background: transparent;
         }
-        .ant-collapse-item-active .ant-collapse-header{
+
+        .ant-collapse-item-active .ant-collapse-header {
             background-color: #F5F4FB;
         }
     }

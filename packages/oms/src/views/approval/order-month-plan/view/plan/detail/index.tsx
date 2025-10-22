@@ -80,7 +80,7 @@ export default function index() {
 					setHeadData(data)
 				}
 			})
-			.finally(() => {})
+			.finally(() => { })
 	}
 	const getCommodityData = (id: number) => {
 		setTableData({ loading: true })
@@ -131,7 +131,7 @@ export default function index() {
 		},
 		{
 			value: 'initPlannedTotalQty',
-			title: '初始计划总量'
+			title: '初始计划总量',
 		},
 		{
 			value: 'planSubmitType',
@@ -149,7 +149,7 @@ export default function index() {
 			value: 'customerName',
 			title: '客户名称',
 			render: (value: string) => {
-				return <span style={{ color: '#333333' }}>{showStringByLength(value, 12)}</span>
+				return <span style={{ color: '#333333' }}>{showStringByLength(value, 8)}</span>
 			}
 		},
 		{
@@ -162,6 +162,13 @@ export default function index() {
 		{
 			value: 'createdTime',
 			title: '创建时间',
+			render: (value: string) => {
+				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
+			}
+		},
+		{
+			value: 'businessUpdatedTime',
+			title: '更新时间',
 			render: (value: string) => {
 				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
 			}
@@ -245,14 +252,14 @@ export default function index() {
 							</div>
 						</>
 					</div>
-					{headData.planStatus == 52 ? (
-						<AuthWrapper permissionId="/admin/order-management/monthly/plan/approve">
+					{headData?.actionList?.includes('审批') ? (
+						<AuthWrapper permissionId="/order-management/monthly/plan/approve">
 							<Button
 								type="primary"
 								ghost
 								onClick={() =>
 									navigate('/admin/order-management/monthly/plan/approve', {
-										state: { id: state.id, processInstanceId: headData.processInstanceId }
+										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}
 							>
@@ -263,20 +270,23 @@ export default function index() {
 						''
 					)}
 				</div>
-				<Row className={modules['header-cont']}>
-					{baseConf.map(({ value, title, render }, index) => (
-						<Col
-							span={title == '客户名称' || title == '创建时间' ? 4 : 3}
-							key={index}
-							className={`${modules.item} ${modules.line}`}
-						>
-							<div className={modules.title}>{title}</div>
-							<div className={modules.cont}>
-								{headData && (render ? render(headData[value]) : headData[value])}
+				<div className={modules['header-cont']}>
+					{baseConf.map(({ value, title, render }, index) => {
+						const isWideItem = title === '客户名称' || title === '创建时间' || title === '更新时间';
+						return (
+							<div
+								key={index}
+								className={`${modules.item} ${modules.line} ${isWideItem ? modules.wideItem : ''
+									}`}
+							>
+								<div className={modules.title}>{title}</div>
+								<div className={modules.cont}>
+									{headData && (render ? render(headData[value]) : headData[value])}
+								</div>
 							</div>
-						</Col>
-					))}
-				</Row>
+						);
+					})}
+				</div>
 				<Tabs
 					items={[
 						{

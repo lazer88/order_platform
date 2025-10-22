@@ -64,31 +64,83 @@
         }
     }
 
-    &-cont {
-        margin-top: 15px;
-        margin-bottom: 15px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid #e6e6e6;
-        .item {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-            padding: 0 26px;
+    // &-cont {
+    //     margin-top: 15px;
+    //     margin-bottom: 15px;
+    //     padding-bottom: 20px;
+    //     border-bottom: 1px solid #e6e6e6;
+    //     .item {
+    //         display: flex;
+    //         flex-direction: column;
+    //         justify-content: center;
+    //         position: relative;
+    //         padding: 0 26px;
 
-            .title {
-                font-size: 14px;
-                color: #666;
-                margin-bottom: 18px;
-            }
+    //         .title {
+    //             font-size: 14px;
+    //             color: #666;
+    //             margin-bottom: 18px;
+    //         }
 
-            .cont {
-                font-size: 16px;
-                color: #333;
-                word-break: break-all;
+    //         .cont {
+    //             font-size: 16px;
+    //             color: #333;
+    //             word-break: break-all;
+    //         }
+    //     }
+    // }
+       .header-cont {
+        display: grid;
+        gap: 16px;
+        align-items: start;
+    }
+
+    /* 1140px及以上：一行8个 */
+    @media (min-width: 1600px) {
+        .header-cont {
+            grid-template-columns: 1fr 1.5fr 1fr 1fr 1fr 1.5fr 1.5fr;
+        }
+    }
+
+    /* 975px到1139px：一行7个，最后一个换行到新行开头 */
+    @media (min-width: 975px) and (max-width: 1599px) {
+        .header-cont {
+            grid-template-columns: 1fr 1.5fr 1fr 1fr 1fr 1.5fr;
+            
+        /* 更新时间换行并占据整行 */
+            .item:last-child {
+                grid-column: 1 / span 7;
+                grid-row: 2;
             }
         }
     }
+
+    @media (max-width: 974px) {
+        .header-cont {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    }
+
+    .item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        padding: 16px 26px 0 26px;
+    }
+
+    .title {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 18px;
+    }
+
+    .cont {
+        font-size: 16px;
+        color: #333;
+        word-break: break-all;
+    }
+
 }   
 .submit-bottom{
     position: fixed;

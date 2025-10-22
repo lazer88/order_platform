@@ -139,7 +139,7 @@ export default function index() {
 							type: 'primary',
 							onClick: () => {
 								onShowModal.off()
-								navigate('/monthly', { state: { tab: '3' } })
+								navigate('/monthly', { state: { activeKey: 'adjust' } })
 							},
 							btnText: '确定'
 						}

@@ -23,6 +23,7 @@ import { commoditySearchPageList } from '@/api/purchase-list'
 import { getMallMonthPlanPrompt } from '@/api/home'
 import dayjs from '@shared/deps/dayjs'
 
+
 type DataType = {
 	commodityId: number
 	model: string
@@ -542,6 +543,9 @@ export default function index() {
 					<span>{getAmount('amountNum')}</span> 件
 				</div>
 				<Space>
+					<Button style={{ width: '120px' }} onClick={() => navigate('/', { state: { key: '6' } })}>
+						取消
+					</Button>
 					<Button type="primary" style={{ width: '120px' }} onClick={submit}>
 						提交
 					</Button>
