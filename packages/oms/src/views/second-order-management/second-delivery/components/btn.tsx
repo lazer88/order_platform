@@ -7,7 +7,7 @@ import modules from './index.module.scss'
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal";
 import { DELIVERY_PERMISSION_URL } from "@/views/order-management/delivery/components/const";
 import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction } from "@/utils";
-import { confirmImportShippedInfo, downloadImportShippedFailList, importShippedInfo, orderDeliveryErpExport } from "@/api/order-mangement/delivery";
+import { confirmImportBillingInfo, confirmImportShippedInfo, downloadImportShippedFailList, importBillingInfo, importShippedInfo, orderDeliveryErpExport } from "@/api/order-mangement/delivery";
 import InlineUploadSecond from "./inline-upload-second";
 import { secondOrderConsultImportFailList } from "@/api/consult/order";
 
@@ -40,7 +40,7 @@ export default ({
     orderDeliveryInfoId,
     detail
 }: {
-    listType: 'secondDelivery',
+    listType?: 'secondDelivery',
     orderDeliveryInfoId?: string | number,
     detail?: any
 }) => {
@@ -154,7 +154,8 @@ export default ({
                             if (params?.selfPickupFile) {
                                 formData.append('file', params.selfPickupFile?.[0]?.target?.files?.[0])
                                 //TODO 根据导入选择的发货数据类型，调用不同接口
-                                orderDeliveryInfoId && importShippedInfo(orderDeliveryInfoId, formData)
+                                let fn = btnState.importType === 1 ? importBillingInfo : importShippedInfo
+                                orderDeliveryInfoId && fn(orderDeliveryInfoId, formData)
                                     .then(({ data }: {
                                         data: {
                                             failNum: number
@@ -230,7 +231,8 @@ export default ({
                     loading={btnState.addLoading}
                     onClick={() => {
                         setBtnState({ addLoading: true })
-                        confirmImportShippedInfo({
+                        let fn = btnState.importType === 1 ? confirmImportBillingInfo : confirmImportShippedInfo
+                        fn({
                             deliveryInfoId: orderDeliveryInfoId,
                             successKey: btnState.successKey
                         }).then(({ data }) => {
@@ -385,7 +387,7 @@ export default ({
             importType: 1,
             current: 0,
             templateObj: {
-                name: '入开单结果数据模板.xls',
+                name: '盾安发货函模板文件.xls',
                 url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-09-09/ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls'
             }
         })
@@ -397,14 +399,14 @@ export default ({
             current: 0,
             importType: 2,
             templateObj: {
-                name: 'ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls',
+                name: '盾安发货函模板文件.xls',
                 url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-09-09/ea6e5b919f0f4739a512465e632d8dcf.盾安发货函模板文件.xls'
             }
         })
     })
     const items: MenuProps['items'] = [
         {
-            key: '1',
+            key: 'import-open-file',
             label: (
                 <span onClick={importOpenResult}>
                     导入开单结果数据
@@ -412,7 +414,7 @@ export default ({
             ),
         },
         {
-            key: '2',
+            key: 'lead',
             label: (
                 <span onClick={importSendData}>
                     导入发运信息
@@ -436,8 +438,8 @@ export default ({
                     </Button>
                 }
                 {
-                    getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/lead`) &&
-                    <Dropdown menu={{ items }} placement="bottomLeft">
+                    (getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/lead`) || getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/import-open-file`)) &&
+                    <Dropdown menu={{ items: items?.filter(v => getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/${v?.key}`)) }} placement="bottomLeft">
                         <Button
                             type="primary">
                             导入发货数据

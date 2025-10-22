@@ -735,31 +735,31 @@ const getColumns = (tabs: string) => {
                 dataIndex: 'takeOrderTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
-            {
-                title: '咨询单审批时长(小时)',
-                width: 160,
-                dataIndex: 'consultApprovalTime',
-            },
-            {
-                title: '技术部审批时长(小时)',
-                width: 160,
-                dataIndex: 'technologyApprovalTime',
-            },
-            {
-                title: '商经部审批时长(小时)',
-                width: 160,
-                dataIndex: 'businessApprovalTime',
-            },
-            {
-                title: '采购项目管理员审批时长(小时)',
-                width: 160,
-                dataIndex: 'purchaseApprovalTime',
-            },
-            {
-                title: '生产计划主管审批时长(小时)',
-                width: 160,
-                dataIndex: 'productionApprovalTime',
-            },
+            // {
+            //     title: '咨询单审批时长(小时)',
+            //     width: 160,
+            //     dataIndex: 'consultApprovalTime',
+            // },
+            // {
+            //     title: '技术部审批时长(小时)',
+            //     width: 160,
+            //     dataIndex: 'technologyApprovalTime',
+            // },
+            // {
+            //     title: '商经部审批时长(小时)',
+            //     width: 160,
+            //     dataIndex: 'businessApprovalTime',
+            // },
+            // {
+            //     title: '采购项目管理员审批时长(小时)',
+            //     width: 160,
+            //     dataIndex: 'purchaseApprovalTime',
+            // },
+            // {
+            //     title: '生产计划主管审批时长(小时)',
+            //     width: 160,
+            //     dataIndex: 'productionApprovalTime',
+            // },
         ]
     }
 
