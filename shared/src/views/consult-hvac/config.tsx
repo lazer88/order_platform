@@ -4,7 +4,7 @@ import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
-const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category', {valueToNumber: true})
+export const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category,consult_action_type', {valueToNumber: true})
 
 export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => [{
     title: '序号',

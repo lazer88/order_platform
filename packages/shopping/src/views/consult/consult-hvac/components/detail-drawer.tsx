@@ -1,7 +1,7 @@
 import { getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
 import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
-import { optionView, schema } from '@shared/src/views/consult-hvac/config'
+import { dict, optionView, schema } from '@shared/src/views/consult-hvac/config'
 import { useEffect, useRef } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
@@ -22,7 +22,6 @@ export default ({ id, open, onClose }: Props) => {
             const file = JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src }))
             getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
                 getHvacReplyList({ hvacDesignId: id }).then(resp => {
-                console.log(res)
                 formRef.current?.setValues({
                     ...data,
                     ...projectData,
@@ -30,19 +29,17 @@ export default ({ id, open, onClose }: Props) => {
                         ...data.consultHvacDesignItemVOList[0],
                         projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? file: {},
                         ...data.consultHvacDesignReplyVO,
-                        replyRecord: resp.data
+                        replyRecord: resp.data.map((o: any) => ({...o,action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label}))
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                 projectCode: data.consultHvacDesignItemVOList[0].code
             })
         })
         })
-            })
-        
-
+        })
     }, [id])
     const replyRecord = (props: any) => {
-        const { value, } = props
+        const { value } = props
         return <div>
             <TitleBar label={'答复进度'}></TitleBar>
             <Table
