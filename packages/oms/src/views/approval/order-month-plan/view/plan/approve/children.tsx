@@ -63,7 +63,6 @@ export default function index(props: Partial<PContextProps>) {
 	}, [])
 
 	useEffect(() => {
-		console.log(taskKey, 'taskKey33333')
 		const params = taskKey
 			? {
 					okButtonProps: {

@@ -44,7 +44,7 @@ interface ActionMap {
 
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
-		78: '#503FA6', // 待审核
+		78: '#F3B617', // 待审核
 		52: '#503FA6', //审核中
 		70: '#45AF2E', //生效中
 		23: '#F03C3C', //已驳回
@@ -247,14 +247,14 @@ export const getColumns = (
 				render: (text: string, record: DataType) => {
 					const actionsMap: ActionMap = {
 						查看: (
-							<AuthWrapper key="view" permissionId="/order-management/monthly/plan/detail">
+							<AuthWrapper permissionId="/order-management/monthly/plan/detail">
 								<a onClick={() => goAction(record.id, activePane)}>查看</a>
 							</AuthWrapper>
 						),
 						审批: record.processInstanceId && (
-							// <AuthWrapper key="approve" permissionId="/order-management/monthly/plan/approve">
+							<AuthWrapper permissionId="/order-management/monthly/plan/approve">
 								<a onClick={() => goApprove(record, activePane)}>审批</a>
-							// </AuthWrapper>
+							</AuthWrapper>
 						)
 					}
 					return <Space size="middle">{record?.actionList?.map(action => actionsMap[action] || null)}</Space>
@@ -407,20 +407,21 @@ export const getColumns = (
 			{
 				title: '操作',
 				dataIndex: 'operation',
-				render: (text: string, record: DataType) => (
-					<Space size="middle">
-						<AuthWrapper permissionId="/order-management/monthly/adjust/detail">
-							<a onClick={() => goAction(record.id, activePane)}>查看</a>
-						</AuthWrapper>
-						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
-							{record.processInstanceId ? (
+				render: (text: string, record: DataType) => {
+					const actionsMap: ActionMap = {
+						查看: (
+							<AuthWrapper permissionId="/order-management/monthly/adjust/detail">
+								<a onClick={() => goAction(record.id, activePane)}>查看</a>
+							</AuthWrapper>
+						),
+						审批: record.processInstanceId && (
+							<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
 								<a onClick={() => goApprove(record, activePane)}>审批</a>
-							) : (
-								<></>
-							)}
-						</AuthWrapper>
-					</Space>
-				)
+							</AuthWrapper>
+						)
+					}
+					return <Space size="middle">{record?.actionList?.map(action => actionsMap[action] || null)}</Space>
+				}
 			},
 			{
 				title: '调整单号',

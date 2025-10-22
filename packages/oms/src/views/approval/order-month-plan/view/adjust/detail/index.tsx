@@ -277,14 +277,14 @@ export default function index({ type }: { type?: string }) {
 							</div>
 						</>
 					</div>
-					{headData.adjustStatus == 52 && type != 'approve' ? (
-						<AuthWrapper permissionId="/admin/order-management/monthly/adjust/approve">
+					{headData.actionList?.includes('审批') ? (
+						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
 							<Button
 								type="primary"
 								ghost
 								onClick={() =>
 									navigate('/admin/order-management/monthly/adjust/approve', {
-										state: { id: state.businessKey, processInstanceId: headData.processInstanceId }
+										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}
 							>
