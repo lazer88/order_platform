@@ -8,7 +8,7 @@ import { getColumns, getProperties, priceApplyReportsTabs } from './config'
 import { getParamsTime, } from '@/views/finance/price-apply/config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
-import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, managerPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
+import { approvalMonitoringReportPageList, exportApprovalMonitoringReport, fullOrderTrackingReportExport, listByProcessKey, managerPriceDetailReportExport } from '@/api/report-center/price-apply-reports'
 import { isNumber } from '@shared/deps/lodash'
 import UsedQty from '@shared/src/views/price-apply/used-qtys'
 import Style from '@shared/src/views/price-apply/style.module.scss'
@@ -153,7 +153,18 @@ export default function index() {
 
     useEffect(() => {
         const list = getColumns('futures-consult')
-        setColumns(list)
+        listByProcessKey('consult_order_delivery').then((res) => {
+            const TableColumns = res.data?.map((i: { progressName: string, id: number }) => {
+                return {
+                    dataIndex: 'price_approval_' + i.id,
+                    title: i.progressName + '时长(天)',
+                    width: (i.progressName?.length * 15) + 92,
+                    align: 'right',
+                    render: (text: number) => isNumber(text) ? text : '--'
+                }
+            })
+            setColumns(list.concat(TableColumns))
+        })
 
     }, [])
     return <div className={Style['price-apply-reports']}>

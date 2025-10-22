@@ -285,60 +285,60 @@ export const getColumns = () => {
 			dataIndex: 'takeOrderTime',
 			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 		},
-		{
-			title: '咨询单审批时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '末端暖通工程师接单(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '厂家技术工程师审核(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '厂家技术主管答复(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '末端暖通工程师确认(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '暖通系统应用总监确认(小时)',
-			width: 210,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '厂家商务报价人报价(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '成本管理员价格接受和审核(小时)',
-			width: 220,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
-		{
-			title: '行业总监报价及审核(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'consultApprovalTime',
-		},
+		// {
+		// 	title: '咨询单审批时长(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '末端暖通工程师接单(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '厂家技术工程师审核(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '厂家技术主管答复(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '末端暖通工程师确认(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '暖通系统应用总监确认(小时)',
+		// 	width: 210,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '厂家商务报价人报价(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '成本管理员价格接受和审核(小时)',
+		// 	width: 220,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
+		// {
+		// 	title: '行业总监报价及审核(小时)',
+		// 	width: 200,
+		// 	align: 'right',
+		// 	dataIndex: 'consultApprovalTime',
+		// },
 	]
 	return column
 }

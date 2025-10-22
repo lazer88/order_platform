@@ -34,9 +34,7 @@ const Index: FC = () => {
 					const url = window.URL.createObjectURL(blob)
 					const a = document.createElement('a')
 					a.href = url
-					a.download = headers?.filename
-						? decodeURIComponent(headers?.filename)
-						: `二类订单跟踪表.${dayjs(headers?.date ?? '').format('YYYY-MM-DD HH:mm:ss')}.xlsx`
+					a.download = `二类订单跟踪表.${dayjs(headers?.date ?? '').format('YYYY-MM-DD HH:mm:ss')}.xlsx`
 					a.click()
 					a.remove()
 				} catch (error) {

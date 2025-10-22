@@ -15,7 +15,7 @@ const Index: FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 
-	const [messageApi, contextHolder] = message.useMessage()
+	// const [messageApi, contextHolder] = message.useMessage()
 	const [targetDate, setTargetDate] = useLocalStorageState<number>('shopping-second-shipment-tracking-export')
 
 	const [countdown] = useCountDown({
@@ -49,49 +49,56 @@ const Index: FC = () => {
 					const url = window.URL.createObjectURL(blob)
 					const a = document.createElement('a')
 					a.href = url
-					a.download = headers?.filename
-						? decodeURIComponent(headers?.filename)
-						: `二类订单发货跟踪表.${dayjs(headers?.date ?? '').format('YYYY-MM-DD HH:mm:ss')}.xlsx`
+					a.download = `二类订单发货跟踪表.${dayjs(headers?.date ?? '').format('YYYY-MM-DD HH:mm:ss')}.xlsx`
 					a.click()
 					a.remove()
 				} catch (error) {
-					messageApi.error(`导出发生错误、请联系管理员`)
+					message.error(`导出发生错误、请联系管理员`)
 				}
 			})
 		})
 	})
 	const onExport = useMemoizedFn(async () => {
-		const { total = 0, getParams } = tableRef.current?.itemsRef[0].current ?? {}
-		const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
-		const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
-		const [plannedDeliveryTimeStart, plannedDeliveryTimeEnd] = plannedDeliveryTime ?? []
-		const params = {
-			...rest,
-			scenarioType: 2,
-			deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
-			deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
-			plannedDeliveryTimeStart: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
-			plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0
-		}
-		if (total > 0) {
-			setTrue()
-			getDownloadKey(params)
-				.then(() => {
-					const timer = setInterval(() => {
-						getDownloadTrackDownProgress().then(({ data }) => {
-							const { percentage = 0, uniqueIds = [] } = data
-							if (percentage == 100) {
-								clearInterval(timer)
-								setFalse()
-								setTargetDate(Date.now() + 60 * 1000)
-								getFile(uniqueIds)
-							}
-						})
-					}, 1000)
-				})
-				.catch(setFalse)
-		} else {
-			messageApi.warning('没有数据可以导出')
+
+		try {
+			const { total = 0, getParams } = tableRef.current ?? {}
+			const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
+			const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
+			const [plannedDeliveryTimeStart, plannedDeliveryTimeEnd] = plannedDeliveryTime ?? []
+			const params = {
+				...rest,
+				scenarioType: 2,
+				deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
+				deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
+				plannedDeliveryTimeStart: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
+				plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0
+			}
+			if (total > 0) {
+				setTrue()
+				getDownloadKey(params)
+					.then(() => {
+						const timer = setInterval(() => {
+							getDownloadTrackDownProgress().then(({ data }) => {
+								const { percentage = 0, uniqueIds = [] } = data
+								if (percentage == 100) {
+									clearInterval(timer)
+									setFalse()
+									setTargetDate(Date.now() + 60 * 1000)
+									getFile(uniqueIds)
+								}
+							})
+						}, 1000)
+					})
+					.catch(err => {
+						setFalse()
+						console.log(err);
+					})
+			} else {
+				message.warning('没有数据可以导出')
+			}
+		} catch (error) {
+			console.log(error);
+
 		}
 	})
 

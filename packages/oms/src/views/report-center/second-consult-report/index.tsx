@@ -16,12 +16,14 @@ import {
 } from '@/api/report-center/monthly-report'
 import useCategoryOptions from '@/views/consult/consult-order/futures/hooks'
 import { pageListForSecondClassOrder, secondOrderReportExport } from '@/api/report-center/consult'
+import { listByProcessKey } from '@/api/report-center/price-apply-reports'
+import { isNumber } from '@shared/deps/lodash'
 
 
 export default function Index() {
 	const tableForm = useRef<TableRefProps>(null)
 	const [cateOptions] = useCategoryOptions()
-
+	const [columns, setColumns] = useState<any>()
 	const [state, setState] = useSetState<Partial<State>>({
 		loading: false,
 		total: 0
@@ -45,8 +47,20 @@ export default function Index() {
 			setState({ loading: true })
 			pageListForSecondClassOrder(newParams)
 				.then(({ data }) => {
+					const getData = data?.records?.map((item: { progressInfoList?: Array<{ progressId: number; time: number }> }) => {
+						const progressIdList = item.progressInfoList?.reduce((acc, curr) => {
+							acc[`price_approval_${curr.progressId}`] = curr.time
+							return acc
+						}, {} as Record<string, number>) ?? {}
+
+						return {
+							...item,
+							...progressIdList
+						}
+					})
 					setState({ total: data.total })
-					resolve(data)
+
+					resolve({ ...data, records: getData })
 				})
 				.catch(reject)
 				.finally(() => {
@@ -91,6 +105,22 @@ export default function Index() {
 			}
 		})
 	}
+	useEffect(() => {
+		const list = getColumns()
+		listByProcessKey('consult_order_erlei_submit').then((res) => {
+			const TableColumns = res.data?.map((i: { progressName: string, id: number }) => {
+				return {
+					dataIndex: 'price_approval_' + i.id,
+					title: i.progressName + '(小时)',
+					width: (i.progressName?.length * 15) + 92,
+					align: 'right',
+					render: (text: number) => isNumber(text) ? text : '--'
+				}
+			})
+			setColumns(list.concat(TableColumns))
+		})
+
+	}, [])
 
 	return (
 		<>
@@ -108,7 +138,7 @@ export default function Index() {
 					}
 				]}
 				scroll={{ x: 1600 }}
-				columns={getColumns()}
+				columns={columns}
 				rowKey={record => JSON.stringify(record)}
 				onRequest={onRequest}
 			/>
