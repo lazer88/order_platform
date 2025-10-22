@@ -3,7 +3,7 @@ import { Schema } from '@shared/deps/form-render'
 import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { CN_RULES_BOOLEAN } from '@/const'
-import { useNavigate } from 'react-router-dom'
+import ActionList from './plan/action-list'
 
 export interface DataType {
 	id: number
@@ -21,7 +21,7 @@ export interface DataType {
 	effectivePlannedQty?: number
 	orderedTotalQty?: number
 	unorderedTotalQty?: number
-	actionList?: string[]
+	actionList: string[]
 	processInstanceId: string
 }
 export const getPlanStatusColor = (status: number) => {
@@ -204,11 +204,11 @@ export const formInputList = (dict: Record<string, any>, activePane: string) => 
 }
 export const getColumns = (
 	{
-		actionConf,
+		onSuccess,
 		goSummaryAction,
 		actionConfAdjust
 	}: {
-		actionConf: Object
+		onSuccess: () => void
 		goSummaryAction: (e: any) => void
 		actionConfAdjust: Object
 	},
@@ -230,28 +230,19 @@ export const getColumns = (
 			dataIndex: 'operation',
 			fixed: true,
 			width: 200,
-			render: (text: string, record: DataType) => (
-				<Space size="middle">
-					{record?.actionList?.map(o => {
-						const action = Object.values(actionConf).find(i => i.title == o)
-						const isViewAction = o === '查看' && getBtnJurisdiction('/monthly/plan/detail')
-						const isViewApprove = o === '审批' && getBtnJurisdiction('/monthly/plan/approve')
-						const shouldShowLink = isViewAction || isViewApprove || (o !== '查看' && o !== '审批')
-						if (shouldShowLink) {
-							return (
-								<Typography.Link
-									key={o}
-									{...(o === '取消计划' ? { type: 'danger' } : {})}
-									onClick={() => action?.func(record, activePane)}
-								>
-									{action?.title}
-								</Typography.Link>
-							)
-						}
-						return null
-					})}
-				</Space>
-			)
+			render: (text: string, record: DataType, index: number) => {
+				return (
+						<>
+							<ActionList
+								items={record.actionList}
+								type="link"
+								record={record}
+								activePane={activePane}
+								onSuccess={onSuccess}
+							/>
+						</>
+				)
+			}
 		},
 		{
 			title: '月计划单号',

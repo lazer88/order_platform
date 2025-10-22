@@ -13,6 +13,7 @@ import Record from './components/record'
 import { useBoolean } from '@/hooks'
 import CancelModal from '../../components/cancel-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
+import ActionList from '../action-list'
 
 const dict = await getDictDetails(
 	'order_month_plan_adjust_status,order_month_plan_adjust_range,order_month_plan_status,order_month_plan_submit_type,order_product_line',
@@ -20,6 +21,11 @@ const dict = await getDictDetails(
 	ObjectMapStructure
 )
 
+interface ConfItem {
+	value: string
+	title: string
+	render?: (value: string) => JSX.Element
+}
 export default function index() {
 	const { state } = useLocation()
 	const navigate: any = useNavigate()
@@ -61,16 +67,16 @@ export default function index() {
 		setLoading.on()
 		monthPlanCancel({ id: monthlyId })
 			.then((res: any) => {
-					getHeadData(monthlyId)
-					onCancelModal.off()
-					setLoading.off()
+				getHeadData(monthlyId)
+				onCancelModal.off()
+				setLoading.off()
 			})
 			.finally(() => {
 				setLoading.off()
 			})
 	}
 
-	const baseConf = [
+	const baseConf: ConfItem[] = [
 		{
 			value: 'planMonthStr',
 			title: '计划月份',
@@ -88,14 +94,13 @@ export default function index() {
 		{
 			value: 'initPlannedTotalQty',
 			title: '初始计划总量',
-			render: (value: number) => {
+			render: (value: string) => {
 				return <span>{value ?? 0}</span>
 			}
 		},
 		{
 			value: 'planSubmitType',
 			title: '提交类型',
-			type: 'orderType',
 			render: (value: string) => {
 				return (
 					<span style={{ color: '#333333' }}>
@@ -108,7 +113,7 @@ export default function index() {
 			value: 'customerName',
 			title: '客户名称',
 			render: (value: string) => {
-				return <span style={{ color: '#333333' }}>{showStringByLength(value, 12)}</span>
+				return <span style={{ color: '#333333' }}>{showStringByLength(value, 8)}</span>
 			}
 		},
 		{
@@ -121,6 +126,13 @@ export default function index() {
 		{
 			value: 'createdTime',
 			title: '创建时间',
+			render: (value: string) => {
+				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
+			}
+		},
+		{
+			value: 'businessUpdatedTime',
+			title: '更新时间',
 			render: (value: string) => {
 				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
 			}
@@ -155,24 +167,31 @@ export default function index() {
 							</div>
 						</>
 					</div>
-					<Space size={16}>
-						{headData?.actionList?.includes('修改') && (
-							<Button
-								type="primary"
-								ghost
-								onClick={() => navigate(`/monthly/create-plan`, { state: { id: state.id } })}
-							>
-								修改
-							</Button>
-						)}
-						{headData?.actionList?.includes('取消计划') && (
-							<Button danger onClick={() => onCancelModal.on()}>
-								取消计划
-							</Button>
-						)}
-					</Space>
+					<ActionList
+						items={headData?.actionList?.filter((i: string) => i != '查看')}
+						type={'button'}
+						record={headData}
+						activePane={'1'}
+						onSuccess={() => getHeadData(monthlyId)}
+					/>
 				</div>
-				<TopCount baseConf={baseConf} headData={headData} />
+				{/* <TopCount baseConf={baseConf} headData={headData} /> */}
+				<div className={modules['header-cont']}>
+					{baseConf?.map(({ value, title, render }, index) => {
+						const isWideItem = title === '客户名称' || title === '创建时间' || title === '更新时间'
+						return (
+							<div
+								key={index}
+								className={`${modules.item} ${modules.line} ${isWideItem ? modules.wideItem : ''}`}
+							>
+								<div className={modules.title}>{title}</div>
+								<div className={modules.cont}>
+									{headData && (render ? render(headData[value]) : headData[value])}
+								</div>
+							</div>
+						)
+					})}
+				</div>
 				<Tabs
 					defaultActiveKey="1"
 					items={tabList.map((item: { label: string; key: string; dom: JSX.Element }) => {

@@ -95,30 +95,7 @@ export default function Index() {
 	// 	onShouldUpdate.on()
 	// }
 
-	const actionConf = {
-		view: {
-			title: '查看',
-			per: '/monthly/plan/detail',
-			func: (record: DataType) => navigate(`/monthly/plan/detail`, { state: { id: record.id } })
-		},
-		approve: {
-			title: '审批',
-			per: '/monthly/plan/approve',
-			func: (record: DataType) => navigate(`/monthly/plan/approve`, { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
-		},
-		edit: {
-			title: '修改',
-			func: (record: DataType) => navigate(`/monthly/create-plan`, { state: { id: record.id } })
-		},
-		cancel: {
-			title: '取消计划',
-			func: (record: DataType, activePane: string) => goCancel(record.id, activePane)
-		},
-		delete: {
-			title: '删除',
-			func: (record: DataType) => goDelete(record.id)
-		}
-	}
+
 	const actionConfAdjust = {
 		view: {
 			title: '查看',
@@ -144,6 +121,9 @@ export default function Index() {
 	}
 	const goChooseCommodity = () => {
 		navigate('/send-out-goods/send-order/add')
+	}
+	const onSuccess  =()=>{
+		tableRef?.current?.tableInit?.()
 	}
 
 	const goCancel = (id: number, activePane: string) => {
@@ -280,6 +260,7 @@ export default function Index() {
 			onClick: () => goCreate(activePane)
 		},
 	]
+	
 
 
 	const tabs: Partial<TabsProps> = useMemo(() => {
@@ -311,7 +292,7 @@ export default function Index() {
 					},
 					scroll: scrollConfig,
 					actions: actions(item.activePane),
-					columns: getColumns({ actionConf, goSummaryAction, actionConfAdjust }, dict, item.activePane),
+					columns: getColumns({ onSuccess, goSummaryAction, actionConfAdjust }, dict, item.activePane),
 					onRequest: values => onRequest(item.activePane, values)
 				}
 			})
