@@ -1,0 +1,11 @@
+.displayName {
+    display: flex;
+    flex-direction: column;
+
+    >div {
+        height: 28px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #ecebf0;
+    }
+
+}
