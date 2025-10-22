@@ -40,6 +40,9 @@ export default function index() {
             delete val.rule
             delete val.num
         }
+        val.categoryIds = val.categoryIds?.map((i: any) => {
+            return i[i.length - 1]
+        })
         return val
     })
 

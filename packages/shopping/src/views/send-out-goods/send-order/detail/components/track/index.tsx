@@ -126,12 +126,14 @@ export default function index(props: props) {
 	const schema: Schema = {
 		type: 'object',
 		displayType: 'row',
+		column: 2,
 		colon: false,
 		properties: {
 			receiptConfirmationFile: {
 				title: '收货确认函',
 				type: 'array',
 				widget: 'inlineUpload',
+				hidden: detail?.deliveryStatus !== 82,
 				span: 6,
 				extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
 				props: {
@@ -144,6 +146,13 @@ export default function index(props: props) {
 					uploadBeforeMsg: '文件上传后，该发货单将变为已签收，且收货确认函不可再修改，你还要继续吗？'
 				},
 				rules: [{ required: true, message: '请上传收货确认函' }]
+			},
+			factorySendFile: {
+				title: '厂家发货函',
+				hidden: [84, 23].includes(detail?.deliveryStatus),
+				type: 'array',
+				widget: 'inlineUpload',
+				readOnly: true
 			}
 		}
 	}
@@ -168,17 +177,16 @@ export default function index(props: props) {
 	return (
 		<div className={modules.record}>
 			<div style={{ marginBottom: '16px' }}>
-				{((detail?.orderType === 4 && detail?.deliveryStatus === 82) || detail?.receiptConfirmationFile) && (
+				{((detail?.orderType === 4 && (detail?.deliveryStatus === 82 || ![84, 23].includes(detail?.deliveryStatus))) || detail?.receiptConfirmationFile) && (
 					<TitleBar label="收货信息"></TitleBar>
 				)}
-				{detail?.orderType === 4 && detail?.deliveryStatus === 82 && (
-					<>
-						<FormRender schema={schema} ref={formRef}></FormRender>{' '}
-						<Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
-							提交
-						</Button>
-					</>
-				)}
+
+
+				{detail?.orderType === 4 && <FormRender schema={schema} ref={formRef}></FormRender>}
+				{detail?.orderType === 4 && detail?.deliveryStatus === 82 && <Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
+					提交
+				</Button>}
+
 				{detail?.receiptConfirmationFile && (
 					<div style={{ marginLeft: '16px' }}>
 						{JSON.parse(detail?.receiptConfirmationFile).map((i: { fileName: string; fileUrl: string }) => {
@@ -201,9 +209,11 @@ export default function index(props: props) {
 				)}
 			</div>
 
-			<TitleBar label="物流轨迹"></TitleBar>
-			<div className={modules.open} onClick={expand ? setExpand.off : setExpand.on}>
-				{expand ? '收起' : '展开'}（{list.length}） {expand ? <UpOutlined /> : <DownOutlined />}
+			<div style={{ position: 'relative' }}>
+				<TitleBar label="物流轨迹"></TitleBar>
+				<div className={modules.open} onClick={expand ? setExpand.off : setExpand.on}>
+					{expand ? '收起' : '展开'}（{list.length}） {expand ? <UpOutlined /> : <DownOutlined />}
+				</div>
 			</div>
 			<div className={`${modules.box} ${expand ? modules.active : ''}`}>
 				{list?.map(item => (
@@ -225,8 +235,8 @@ export default function index(props: props) {
 										title={item?.nodeName?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')}
 										color="#fff"
 										styles={{
-                                body: { color: '#333' }
-                            }}
+											body: { color: '#333' }
+										}}
 									>
 										<i>{item?.nodeName?.slice(0, 6)}...</i>
 									</Tooltip>
