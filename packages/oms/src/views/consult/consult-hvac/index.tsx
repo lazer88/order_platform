@@ -31,6 +31,7 @@ export default () => {
             if (res.data) {
                 message.success('接单成功')
                 modal.off()
+                setSelectedRowKeys([])
                 formTable.current?.tableInit()
             }
         })
