@@ -412,13 +412,13 @@ const sjbApplyColumns = (checkEditPermission: Record<string, { check: boolean; e
 		{
 			value: 'replyContent',
 			label: '商经部答复内容:',
-			hidden: !checkEditPermission['replyContent'].check || replyType === 2 || replyType === 1,
+			hidden: !checkEditPermission['replyContent'].check || replyType === 1,
 			span: 24,
 		},
 		{
 			value: 'file',
 			label: '附件:',
-			hidden: !checkEditPermission['file'].check || replyType === 2 || replyType === 1,
+			hidden: !checkEditPermission['file'].check  || replyType === 1,
 			span: 24,
 			render: text =>
 				text ? (
@@ -976,13 +976,11 @@ const replyMethodSchema = (
 		column: 3,
 		displayType: 'row',
 		properties: {
-			method: {
+			technologyConsultReplyType: {
 				type: 'array',
                 widget: 'checkboxes',
-				hidden: replyType !== 3,
-                // rules: [
-                //     { required: true, message: '请选择' }
-                // ],
+				hidden: replyType !== 3 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
                 props: {
                     options: [{
 						label: '无需非标选型',
@@ -991,11 +989,12 @@ const replyMethodSchema = (
                 },
 				span: 24,
 			},
-			replyMethod: {
+			technologyConsultReplyTypeSjb: {
 				type: 'number',
-				title: '申请类型',
+				title: '答复方式',
 				widget: 'radio',
-				hidden: replyType !== 2,
+				hidden: replyType !== 2 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
 				props: {
 					options: [
 						{

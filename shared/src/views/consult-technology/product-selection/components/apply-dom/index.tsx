@@ -170,7 +170,7 @@ export default function Index(props: IProps) {
     }
 
     const replyeMethodWatch = {
-        method: (e: number[]) => {
+        technologyConsultReplyType: (e: number[]) => {
             console.log(e, '无需选型');
             if (e?.some(item => [2, 3].includes(item))) {
                 setReplyMethodOpen && setReplyMethodOpen?.(false)
@@ -178,7 +178,7 @@ export default function Index(props: IProps) {
                 setReplyMethodOpen && setReplyMethodOpen?.(true)
             }
         },
-        replyMethod: (e: number) => {
+        technologyConsultReplyTypeSjb: (e: number) => {
             if ([2, 3]?.includes(e)) {
                 setReplyMethodOpen && setReplyMethodOpen?.(false)
             } else {
@@ -241,7 +241,7 @@ export default function Index(props: IProps) {
                 <>
 
                     <div className={modules.card}>
-                        {replyType !== 1 && <TitleBar label="产品选型信息"></TitleBar>}
+                        {(replyType !== 1 && replyMethodOpen) && <TitleBar label="产品选型信息"></TitleBar>}
                         <FormDetail
                             labelStyle={{
                                 fontWeight: 'bold'
@@ -270,6 +270,17 @@ export default function Index(props: IProps) {
                                     ></Table>
                                     {/* <div style={{ marginBottom: '45px' }}></div> */}
                                 </div> : <></>
+                        }
+                        {
+                            (replyType === 2 && !replyMethodOpen) && <>
+                                {/* <TitleBar label="商经部说明" style={{ marginTop: '48px' }}></TitleBar> */}
+                                <FormDetail
+                                    labelStyle={{
+                                        fontWeight: 'bold'
+                                    }}
+                                    columns={sjbApplyColumns(checkEditPermission.deliveryReply, replyType)}
+                                    datas={technologyReply}></FormDetail>
+                            </>
                         }
                         {
                             replyType === 3 && <>

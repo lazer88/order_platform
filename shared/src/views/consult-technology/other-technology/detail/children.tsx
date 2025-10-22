@@ -276,15 +276,17 @@ export default function index(props: Partial<PContextProps> & IProps) {
              */
             const actionNameIsSave = (isReply: number) => {
                 const actionName = params?.actionName; // 提取重复使用的变量
+                // 是否为旧版本
+                const isOld = baseData?.remark?.includes('20251030')
 
                 // 需要技术部答复但未选择正确动作
-                if (isReply === 1 && actionName !== "转给技术部答复") {
+                if (isReply === 1 && actionName !== "转给技术部答复" && isOld) {
                     message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复');
                     return false;
                 }
 
                 // 无需技术部答复但选择了技术部动作
-                if (isReply === 0 && actionName === "转给技术部答复") {
+                if (isReply === 0 && actionName === "转给技术部答复" && isOld) {
                     message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
                     return false;
                 }
@@ -305,7 +307,11 @@ export default function index(props: Partial<PContextProps> & IProps) {
                 ...params,
                 id: state?.id,
                 actTaskHandleDTO: {
-                    ...params
+                    ...params,
+                    variablesMap: {
+                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        replyOption: isReply?.needTechReply === 1 ? 2 : 1
+                    }
                 },
                 // technologyReplyDTO,
                 // technologyReplySjbDTO
