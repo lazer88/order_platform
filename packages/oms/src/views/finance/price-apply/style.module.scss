@@ -73,3 +73,17 @@
 		}
 	}
 }
+
+.external-div-ref {
+	width: 100%;
+	background-color: #ffffff;
+	overflow: auto;
+	border: 1px solid #d9d9d9;
+	border-radius: 8px;
+
+	scrollbar-width: none; // Firefox
+	-ms-overflow-style: none;
+	-webkit-scrollbar: {
+		display: none // Chrome, Safari and Opera
+	}
+}

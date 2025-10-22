@@ -61,6 +61,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			type: 'array',
 			placeholder: '请选择客户范围',
 			widget: 'customerScopeList',
+			span: 12,
 			hidden: type !== PRICE_TYPE_ENUM.REDATE,
 		},
 		commodityModelAllLike: {
@@ -335,7 +336,7 @@ const getPriceListColumns = (
 						{dict.commodity_price_status[text]}
 					</span>
 					{text == 22 && record.processInstanceName ? (
-						<div style={{ fontSize: '12px', color: text ? STATUS_COLOR[text] : '#503FA6' }}>
+						<div style={{ fontSize: '12px', color: '#666666' }}>
 							({showStringByLength(record.processInstanceName, 8)})
 						</div>
 					) : null}
