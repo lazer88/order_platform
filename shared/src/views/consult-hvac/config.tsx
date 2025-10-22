@@ -55,14 +55,15 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
             130: '#503FA6', // 已接单
             // 90: '#B0AEB9' //已完结
         }
+        const todo = record.todoTaskNodeName || record?.todoTasks?.map(v => v.assigneeName).join('，')
         return (
             <div>
                 <span style={{ color: obj[val], fontWeight: 600 }}>
                     {dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label}
                 </span>
-                {(val == 165 || val == 130) && record?.todoTasks&&  (
+                {(val == 165 || val == 130) && todo &&  (
                     <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
-                        ({record?.todoTasks?.map(v => v.assigneeName).join('，')})
+                        ({todo})
                     </div>
                 )}
             </div>

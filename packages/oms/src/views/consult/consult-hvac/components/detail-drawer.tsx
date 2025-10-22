@@ -22,16 +22,16 @@ export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
-            const file = data.hvacDesignItemVO.projectAttachment? JSON.parse(data.hvacDesignItemVO.projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
-                // setProjectDetail({ ...data, id: values?.id })
-                console.log( data.hvacDesignVO)
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.hvacDesignItemVO,
-                        projectAttachment: file
+                        projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
+                        replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
+                        replyContent : data.hvacDesignReplyVO?.replyContent
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                 projectCode: projectData.projectCode

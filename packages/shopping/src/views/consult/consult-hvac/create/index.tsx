@@ -43,7 +43,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                         code: status == 90 ? undefined: data.code,
                         cardConsultInfoDTOList: {
                             ...data.consultHvacDesignItemVOList[0],
-                            projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
+                            projectAttachment: data.consultHvacDesignItemVOList[0]?.projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
                         },
                         applicationTime:status == 90 ? dayjs().format('YYYY-MM-DD HH:mm:ss'): dayjs(data.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
                         projectCode: projectData.projectCode
@@ -81,7 +81,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             cardConsultInfoDTOList: [
                 {
                     designType: values.cardConsultInfoDTOList?.designType,
-                    id: state?.consultHvacDesignItemVOList[0]?.id,
+                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
                     projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
                     projectCategory: values.cardConsultInfoDTOList?.projectCategory,
                     projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
@@ -91,7 +91,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             engineeringDescription: values.engineeringDescription,
             id: status == 90 ? undefined: id,
             opptyProjectId: values.opptyProjectId,
-            status: status
+            // status: status
         }
         saveHvac(formatData).then(res => {
             if (res.data) {
@@ -107,7 +107,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 cardConsultInfoDTOList: [
                     {
                         designType: values.cardConsultInfoDTOList.designType,
-                        id: state?.consultHvacDesignItemVOList[0]?.id,
+                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
                         projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
                         projectCategory: values.cardConsultInfoDTOList.projectCategory,
                         projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
@@ -117,7 +117,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 engineeringDescription: values.engineeringDescription,
                 id: status == 90 ? undefined :id,
                 opptyProjectId: values.opptyProjectId,
-                status: status
+                // status: status
             }
             submitHvac(formatData).then(res => {
                 if (res.data) {

@@ -100,7 +100,6 @@ export default ({id, onUpdateConfig, onClose}: any) => {
                     cardConsultInfoDTOList: {
                         ...data.hvacDesignItemVO,
                         projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
-                        ...data.hvacDesignReplyVO,
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
                         replyContent : data.hvacDesignReplyVO?.replyContent
                     },
