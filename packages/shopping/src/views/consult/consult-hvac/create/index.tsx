@@ -12,7 +12,6 @@ import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
 import { useBoolean } from "@/hooks"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import { getConstultUserDetail, getOpptyProjectInfoDetail } from "@/api/consult/technical"
-import { useNavigate } from "react-router-dom"
 import { getHvacDetail, saveHvac, submitHvac } from "@/api/consult/hvac"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
@@ -24,7 +23,7 @@ const dict = await getDictDetails(
 export default ({ id, status }: { id: number; status: number }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
-    const navigate = useNavigate()
+    const [state, setState] = useState<any>()
     const [open, modal] = useBoolean(false)
     const [submitLoading, setSubmitLoading] = useState(false)
     const handleSelectModalGoods = useMemoizedFn(values => {
@@ -36,6 +35,7 @@ export default ({ id, status }: { id: number; status: number }) => {
         if (id) {
             getHvacDetail(id).then(res => {
                 const data = res.data
+                setState(data)
                 getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
                     formRef.current?.setValues({
                         ...data,
@@ -81,7 +81,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             cardConsultInfoDTOList: [
                 {
                     designType: values.cardConsultInfoDTOList?.designType,
-                    // id: 0,
+                    id: state?.consultHvacDesignItemVOList[0]?.id,
                     projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
                     projectCategory: values.cardConsultInfoDTOList?.projectCategory,
                     projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
@@ -102,11 +102,12 @@ export default ({ id, status }: { id: number; status: number }) => {
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
+            setSubmitLoading(true)
             const formatData = {
                 cardConsultInfoDTOList: [
                     {
                         designType: values.cardConsultInfoDTOList.designType,
-                        // id: 0,
+                        id: state?.consultHvacDesignItemVOList[0]?.id,
                         projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
                         projectCategory: values.cardConsultInfoDTOList.projectCategory,
                         projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
@@ -123,6 +124,8 @@ export default ({ id, status }: { id: number; status: number }) => {
                     message.success('提交成功！')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(true)
             })
         })
     }
@@ -137,7 +140,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             />
             <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0, background: 'white', paddingTop: '12px'}}>
                 <Space size={16} direction="horizontal" align="center">
-                    <Button key="back" onClick={() => navigate('/consult/consult-hvac')}>
+                    <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
                     </Button>
                     {/* 有单号的时候不能存草稿 */}

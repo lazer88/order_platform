@@ -45,16 +45,16 @@ export default ({ id, open, onClose }: Props) => {
         const { value, } = props
         return <div>
             <TitleBar label={'答复进度'}></TitleBar>
-                        <Table
-                            rowKey={'id'}
-                            pagination={false}
-                            columns={tabColumns}
-                            dataSource={value}
-                        />
+            <Table
+                rowKey={'id'}
+                pagination={false}
+                columns={tabColumns}
+                dataSource={value}
+            />
         </div>
     }
     return (
-        <DrawerView width={1200} title={'查看'} open={open} onClose={()=>onClose()}>
+        <DrawerView width={1200} title={'查看'} open={open} footer={[{label: '确定',onClick: onClose}]} onClose={()=>onClose()}>
             <FormRender
                 ref={formRef}
                 schema={schema}

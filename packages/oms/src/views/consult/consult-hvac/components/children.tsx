@@ -1,50 +1,41 @@
 import { completeTask, getApprovalDetail, getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
-import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
-import { approvalSchema, optionView, schema } from '@shared/src/views/consult-hvac/config'
-import { forwardRef, useContext, useEffect, useImperativeHandle, useRef, useState } from "@shared/deps/react"
-import ApprovalTemplate, { FCP as TFCP } from '@/components/approval/components/template'
+import { approvalSchema, optionView } from '@shared/src/views/consult-hvac/config'
+import { useContext, useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
-import { getTaskListPage, getUserTaskState } from "@/api/approval"
-import { ApproveTaskProps, ParamsProps, TaskInfo } from "@shared/src/views/consult/components/approval/interface"
 import { queryTaskFormFieldPermission } from "@/api/finance/price-apply"
-import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
+import { useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
-import TitleBar from "@/components/title-bar"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
-import { Button, Space } from "@shared/deps/antd"
+import { message } from "@shared/deps/antd"
 export default ({id, onUpdateConfig, onClose}: any) => {
     const formRef = useRef<FormInstance>(null)
     const [state, setState] = useState<any>()
     const {
 		taskId,
-		toggle,
 		onAsyncInit,
 		onParamsHandler,
 		taskKey,
-        taskName,
         processInstanceId,
-		onSetApprovalState,
-		onCancel
 	} = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 
     const handleSubmit = async (state: any) => {
         onParamsHandler?.().then(async params => {
             const values = await formRef.current?.validateFields()
-            
             completeTask({
                 actTaskHandleDTO: params,
                 "id":id,
                 "replyDTO": {
                     "consultHvacDesignId": id,
-                    "consultHvacDesignItemId": state.hvacDesignItemVO.id,
+                    "consultHvacDesignItemId": state?.hvacDesignItemVO?.id,
                     "replyAttachment": values.cardConsultInfoDTOList.replyAttachment? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment): undefined,
                     "replyContent": values.cardConsultInfoDTOList.replyContent,
                 }
             }).then(res => {
                 if (res.data) {
+                    message.success('提交成功')
                     onClose()
                 }
             })
@@ -100,16 +91,18 @@ export default ({id, onUpdateConfig, onClose}: any) => {
     useEffect(() => {
         getApprovalDetail(id).then(res => {
             const data = res.data
-            const file = data.hvacDesignItemVO.projectAttachment? JSON.parse(data.hvacDesignItemVO.projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
-                // setProjectDetail({ ...data, id: values?.id })
                 setState(data)
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.hvacDesignItemVO,
-                        projectAttachment:file
+                        projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
+                        ...data.hvacDesignReplyVO,
+                        replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
+                        replyContent : data.hvacDesignReplyVO?.replyContent
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                 projectCode: projectData.projectCode

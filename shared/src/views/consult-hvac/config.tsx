@@ -60,7 +60,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
                 <span style={{ color: obj[val], fontWeight: 600 }}>
                     {dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label}
                 </span>
-                {(val == 165 || val == 130) && (
+                {(val == 165 || val == 130) && record?.todoTasks&&  (
                     <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
                         ({record?.todoTasks?.map(v => v.assigneeName).join('，')})
                     </div>
