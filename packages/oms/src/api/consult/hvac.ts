@@ -21,6 +21,8 @@ export const rejectHvac = (data: object) => put(`${CONSULT_API}/manager/consultH
 
 export const getHvacDetail = (id: number) => get(`${CONSULT_API}/manager/consultHvacDesign/detailViewHvacDesignConsult/${id}`)
 
+export const getApprovalDetail = (id: number) => get(`${CONSULT_API}/manager/consultHvacDesign/approvalViewHvacDesignConsult/${id}`)
+
 export const getHvacReplyList = (data: object) =>
     post(`${CONSULT_API}/client/consultHvacDesignReplyRecord/listByHvacDesignId`, { data })
 

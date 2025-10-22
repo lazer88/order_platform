@@ -11,26 +11,27 @@ import { Form, Input } from "@shared/deps/antd"
 type Props = {
     id: number
     open: boolean
+    status?: number
     onClose: Function
     onReject: Function
     onReceive: Function
 }
-export default ({ id, open, onClose, onReject,onReceive}: Props) => {
+export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
     const formRef = useRef<FormInstance>(null)
     const [modal, ModalDOM] = useConfirmModal()
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
-            const file = data.hvacDesignItemVO.projectAttachment? JSON.parse(data.hvacDesignItemVO.projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
-                // setProjectDetail({ ...data, id: values?.id })
-                console.log( data.hvacDesignVO)
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.hvacDesignItemVO,
-                        projectAttachment: file
+                        projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
+                        replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
+                        replyContent : data.hvacDesignReplyVO?.replyContent
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                 projectCode: projectData.projectCode
@@ -63,7 +64,8 @@ export default ({ id, open, onClose, onReject,onReceive}: Props) => {
     }
     return (
         <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()} footer={
-            [{
+                status == 124 ?
+                    [{
                 label: '取消',
                 type: 'default',
                 onClick: onClose,
@@ -75,7 +77,12 @@ export default ({ id, open, onClose, onReject,onReceive}: Props) => {
             },{
                 label: '接单',
                 onClick: () => onReceive([id]),
-            }]}>
+                    }] : [{
+                label: '确定',
+                type: 'default',
+                onClick: onClose,
+            }]
+            }>
             <FormRender
                 ref={formRef}
                 schema={schema}

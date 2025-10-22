@@ -199,21 +199,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											>
 												<div className={modules['head-value']}>
 													<Space>
-														<span className={modules.title}>{`${
-															returnOrderList?.type === 2 ? '补' : '退'
-														}差金额`}</span>
+														<span className={modules.title}>{`${returnOrderList?.type === 2 ? '补' : '退'
+															}差金额`}</span>
 														<span
 															className={modules.status}
 															style={{
 																background:
 																	supplementStatusColor?.[
-																		returnOrderList?.status ?? 0
+																	returnOrderList?.status ?? 0
 																	]
 															}}
 														>
 															{
 																dict.order_refund_supplement_status?.[
-																	returnOrderList?.status ?? 0
+																returnOrderList?.status ?? 0
 																]
 															}
 														</span>
@@ -225,11 +224,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																fontSize: '20px',
 																fontWeight: '600'
 															}}
-														>{`￥${
-															returnOrderList?.amount === ''
-																? '--.--'
-																: returnOrderList?.amount
-														} `}</span>
+														>{`￥${returnOrderList?.amount === ''
+															? '--.--'
+															: returnOrderList?.amount
+															} `}</span>
 														<span
 															style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}
 														>
@@ -276,9 +274,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											<div
 												className={modules.top}
 												style={{
-													background: `linear-gradient(180deg, ${
-														styleObj?.[val.type]?.background ?? ''
-													}, rgba(243,36,23,0.00) 100%)`
+													background: `linear-gradient(180deg, ${styleObj?.[val.type]?.background ?? ''
+														}, rgba(243,36,23,0.00) 100%)`
 												}}
 											>
 												<div className={modules.title}>
@@ -379,6 +376,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				plannedDeliveryTime
 			} = consigneeInfoDTO ?? {}
 			setDetail({
+				...res.data,
 				code: code ?? '',
 				deliveryStatus: deliveryStatus ?? '',
 				totalAmount: isNotNeedToPay === true && deliveryInfoType === 2 ? '--' : totalAmount,
@@ -392,18 +390,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				// consigneeInfoDTO: `${consigneeName ?? ''} ${idCardNumber ?? ''} ${consigneePhoneNumber ?? ''}`,
 				licensePlateNumber: licensePlateNumber ?? '',
 				pickupTime: pickupTime ? dayjs(pickupTime).format('YYYY-MM-DD HH:mm') : '',
-				plannedDeliveryTime: plannedDeliveryTime ? dayjs(plannedDeliveryTime).format('YYYY-MM-DD') : '',
-				hasPriceVisible: res?.data?.hasPriceVisible,
-				paymentAmountThisTime: res?.data?.paymentAmountThisTime,
-				isLastPayNode: res?.data?.isLastPayNode,
-				productLine: res?.data?.productLine,
-				createdTime: res?.data?.createdTime,
-				currentTime: res?.data?.currentTime,
-				orderDeliveryCanalLevelValue: res?.data?.orderDeliveryCanalLevelValue,
-				consigneeInfoDTO: res?.data?.consigneeInfoDTO,
-				trajectoryDTOList: res?.data?.trajectoryDTOList,
-				statusActionList: res?.data?.statusActionList,
-				deliveryInfoType: res?.data?.deliveryInfoType
+				plannedDeliveryTime: plannedDeliveryTime ? dayjs(plannedDeliveryTime).format('YYYY-MM-DD') : ''
 			})
 		}
 		setDetailSingle(

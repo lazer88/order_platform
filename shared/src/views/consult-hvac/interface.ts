@@ -40,6 +40,7 @@ export interface IHVACTableItem {
     rootOrgId: number
     rootOrgName: string
     status: number
+    todoTaskNodeName: string
     statusActionList: string[]
     taskId: string
     todoTasks: todoTask[]

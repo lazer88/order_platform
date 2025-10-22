@@ -38,7 +38,7 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 		<>
 			{/* <Form.Item noStyle name={'orderFile'}></Form.Item> */}
 			<Form.Item label="发货函" name="orderFile" rules={[{ required: false, message: '请上传发货函' }]}>
-				<Template open={permission.isEdit && false} fillers={viewContent}>
+				<Template open={permission.isEdit} fillers={viewContent}>
 					<div className={modules.form_render}>
 						<InlineUpload
 							singleMaxSize={20}

@@ -7,6 +7,7 @@ import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/c
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import { useNavigate } from "react-router-dom"
 import DetailDrawer from "./components/detail-drawer"
+import { message } from "antd/lib"
 export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
@@ -19,9 +20,11 @@ export default () => {
         navigate(`/consult/consult-hvac/edit`, { state: { id: record.id, status: record.status } })
     }
     const handleDel = (id: number) => {
-        console.log('000000')
         delHvac(id).then(res => {
-            console.log(res)
+            if (res.data) {
+                message.success('删除成功')
+                formTable.current?.tableInit()
+            }
         })
     }
     const createActionRenderer =  {
@@ -31,23 +34,27 @@ export default () => {
                 func: (id: number, record: IHVACTableItem) => {
                 setState({ id: record.id })
                     modal.on()
-                
                 }
             },
             edit: {
                 title: '编辑',
                 permission: 'edit',
                 func: (id: number, record: IHVACTableItem) => navigateToEdit(record)
-        },
+            },
             del: {
                 title: '删除',
                 permission: 'delete',
                 func: (id: number, record: IHVACTableItem) => handleDel(id)
             },
-            approve: {
+            change: {
+                title: '修改后提交',
+                permission: 'edit-submit',
+                func: (id: number, record: IHVACTableItem) => navigateToEdit(record)
+            },
+            again: {
                 title: '再次咨询',
-                permission: 'approval',
-                func: (id: number, record: IHVACTableItem) => {}
+                permission: 'consult-again',
+                func: (id: number, record: IHVACTableItem) => navigateToEdit(record)
             },
             
     };

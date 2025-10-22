@@ -11,8 +11,7 @@ import ChooseModal from "@/components/choose-modal"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
 import { useBoolean } from "@/hooks"
 import { useMemoizedFn } from "@shared/deps/ahooks"
-import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
-import { useNavigate } from "react-router-dom"
+import { getConstultUserDetail, getOpptyProjectInfoDetail } from "@/api/consult/technical"
 import { getHvacDetail, saveHvac, submitHvac } from "@/api/consult/hvac"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
@@ -21,10 +20,10 @@ const dict = await getDictDetails(
     false,
     ObjectMapStructure
 )
-export default ({ id }: { id: number }) => {
+export default ({ id, status }: { id: number; status: number }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
-    const navigate = useNavigate()
+    const [state, setState] = useState<any>()
     const [open, modal] = useBoolean(false)
     const [submitLoading, setSubmitLoading] = useState(false)
     const handleSelectModalGoods = useMemoizedFn(values => {
@@ -32,32 +31,50 @@ export default ({ id }: { id: number }) => {
             formRef.current?.setValues({ ...data, opptyProjectId: values?.id })
         })
     })
-    useEffect(() => {
-        console.log(user)
+
+    const getDetail =() => new Promise((resolve, reject) => {
         if (id) {
             getHvacDetail(id).then(res => {
                 const data = res.data
                 getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
-                    formRef.current?.setValues({
+                    resolve({
                         ...data,
                         ...projectData,
+                        code: status == 90 ? undefined: data.code,
                         cardConsultInfoDTOList: {
                             ...data.consultHvacDesignItemVOList[0],
-                            projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
+                            projectAttachment: data.consultHvacDesignItemVOList[0]?.projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
                         },
-                        applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                        applicationTime:status == 90 ? dayjs().format('YYYY-MM-DD HH:mm:ss'): dayjs(data.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
                         projectCode: projectData.projectCode
                     })
                 })
             })
         } else {
-            modal.on()
-            formRef.current?.setValues({
-                applicationPerson: user?.nickname,
-                // applicationPersonPhone: user?.mobile,
-            })
+            resolve({})
         }
+    })
+    useEffect(() => {
+        if (!id) {
+            modal.on()
+        }
+        getDetail().then((res: any) => {
+            if (![21, 23].includes(status) || !status) {
+                getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
+                    setState({
+                        ...res,
+                        applicationPerson: user?.nickname,
+                        applicationPersonPhone: data?.mobile,
+                    })
+                })
+            } else {
+                setState(res)
+            }
+        })
     }, [])
+    useEffect(() => {
+        formRef.current?.setValues(state)
+    }, [state])
     const projectChoose = (props: any) => {
         const { value, onChange } = props;
         return (
@@ -66,28 +83,24 @@ export default ({ id }: { id: number }) => {
                 <Typography.Link onClick={() => modal.on()}>请选择项目</Typography.Link>
             </Space>)
     }
-    const watch = {
-        '#': (fromData: any) => {
-            console.log(fromData)
-        }
-    }
+    
     const onStash = () => {
         const values = formRef.current?.getValues()
         const formatData = {
-            "cardConsultInfoDTOList": [
+            cardConsultInfoDTOList: [
                 {
-                    "designType": values.cardConsultInfoDTOList?.designType,
-                    // "id": 0,
-                    "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
-                    "projectCategory": values.cardConsultInfoDTOList.projectCategory,
-                    "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                    designType: values.cardConsultInfoDTOList?.designType,
+                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                    projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
+                    projectCategory: values.cardConsultInfoDTOList?.projectCategory,
+                    projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
                 }
             ],
-            "correspondingBusinessDept": values.correspondingBusinessDept,
-            "engineeringDescription": values.engineeringDescription,
-            "id": id || undefined,
-            "opptyProjectId": values.opptyProjectId,
-            // "status": 0
+            correspondingBusinessDept: values.correspondingBusinessDept,
+            engineeringDescription: values.engineeringDescription,
+            id: status == 90 ? undefined: id,
+            opptyProjectId: values.opptyProjectId,
+            // status: status
         }
         saveHvac(formatData).then(res => {
             if (res.data) {
@@ -98,28 +111,30 @@ export default ({ id }: { id: number }) => {
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
-            console.log(JSON.stringify(values.cardConsultInfoDTOList.projectAttachment))
+            setSubmitLoading(true)
             const formatData = {
-                "cardConsultInfoDTOList": [
+                cardConsultInfoDTOList: [
                     {
-                        "designType": values.cardConsultInfoDTOList.designType,
-                        // "id": 0,
-                        "projectAttachment": JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
-                        "projectCategory": values.cardConsultInfoDTOList.projectCategory,
-                        "projectOverviewRequirement": values.cardConsultInfoDTOList.projectOverviewRequirement
+                        designType: values.cardConsultInfoDTOList.designType,
+                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                        projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
+                        projectCategory: values.cardConsultInfoDTOList.projectCategory,
+                        projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
                     }
                 ],
-                "correspondingBusinessDept": values.correspondingBusinessDept,
-                "engineeringDescription": values.engineeringDescription,
-                "id": id || undefined,
-                "opptyProjectId": values.opptyProjectId,
-                // "status": 0
+                correspondingBusinessDept: values.correspondingBusinessDept,
+                engineeringDescription: values.engineeringDescription,
+                id: status == 90 ? undefined :id,
+                opptyProjectId: values.opptyProjectId,
+                // status: status
             }
             submitHvac(formatData).then(res => {
                 if (res.data) {
                     message.success('提交成功！')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(true)
             })
         })
     }
@@ -127,22 +142,23 @@ export default ({ id }: { id: number }) => {
         <>
             <FormRender
                 ref={formRef}
-                watch={watch}
                 removeHiddenData={false}
                 schema={schema}
                 widgets={{ projectChoose, optionView }}
             />
-            <div >
+            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0, background: 'white', paddingTop: '12px'}}>
                 <Space size={16} direction="horizontal" align="center">
-                    <Button key="back" onClick={() => navigate('/consult/consult-hvac')}>
+                    <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
                     </Button>
                     {/* 有单号的时候不能存草稿 */}
-                    {/* {!copyDisabled && ( */}
-                    <Button onClick={onStash}>
+                    {
+                        status !== 23 &&
+                        <Button onClick={onStash}>
                         存草稿
-                    </Button>
-                    {/* )} */}
+                        </Button>
+                    }
+                    
                     <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
                         提交
                     </Button>
