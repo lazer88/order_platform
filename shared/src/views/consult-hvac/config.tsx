@@ -45,8 +45,28 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
 }, {
     title: '状态',
     dataIndex: 'status',
-    render: (val) => {
-        return dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label
+    render: (val, record) => {
+        const obj: { [key: number]: string } = {
+            21: '#F3B617', // 待提交
+            124: '#F3B617', //待接单
+            90: '#45AF2E', // 已完结
+            23: '#F03C3C', // 已驳回
+            165: '#503FA6', // 答复中
+            130: '#503FA6', // 已接单
+            // 90: '#B0AEB9' //已完结
+        }
+        return (
+            <div>
+                <span style={{ color: obj[val], fontWeight: 600 }}>
+                    {dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label}
+                </span>
+                {(val == 165 || val == 130) && (
+                    <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
+                        ({record?.todoTasks?.map(v => v.assigneeName).join('，')})
+                    </div>
+                )}
+            </div>
+        )
     }
 }, {
     title: '项目编号',
@@ -88,7 +108,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     title: '创建时间',
     dataIndex: 'createdTime',
     render: (value) => {
-        return value ? dayjs(value).format('YYYY-MM-DD hh:mm:ss') : '-'
+        return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
     }
 }
 ]
@@ -194,7 +214,7 @@ export const schema =({
         applicationTime: {
             title: '申请时间',
             type: 'string',
-            default: dayjs().format('YYYY-MM-DD hh:mm:ss'),
+            default: dayjs().format('YYYY-MM-DD HH:mm:ss'),
             widget: 'html',
         },
         titleBar2: {
@@ -344,7 +364,7 @@ export const schema =({
                     span: 24,
                     props: {
                         accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-                        singleMaxSize: 10,
+                        singleMaxSize: 50,
                         maxNum: 10,
                         multiple: true,
                         upName: '上传文件'
@@ -353,7 +373,11 @@ export const schema =({
                 projectOverviewRequirement: {
                     title: '项目概况与设计要求',
                     widget: 'textArea',
-                    readOnlyWidget: 'html'
+                    readOnlyWidget: 'html',
+                    span: 12,
+                    props: {
+                        maxLength: 500
+                    }
                 },
                 title:{
                     type: 'string',

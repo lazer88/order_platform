@@ -33,7 +33,6 @@ export default ({ id, status }: { id: number; status: number }) => {
         })
     })
     useEffect(() => {
-        console.log(user)
         if (id) {
             getHvacDetail(id).then(res => {
                 const data = res.data
@@ -41,11 +40,12 @@ export default ({ id, status }: { id: number; status: number }) => {
                     formRef.current?.setValues({
                         ...data,
                         ...projectData,
+                        code: status == 90 ? undefined: data.code,
                         cardConsultInfoDTOList: {
                             ...data.consultHvacDesignItemVOList[0],
                             projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment) : undefined
                         },
-                        applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                        applicationTime:status == 90 ? dayjs().format('YYYY-MM-DD HH:mm:ss'): dayjs(data.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
                         projectCode: projectData.projectCode
                     })
                 })
@@ -89,9 +89,9 @@ export default ({ id, status }: { id: number; status: number }) => {
             ],
             correspondingBusinessDept: values.correspondingBusinessDept,
             engineeringDescription: values.engineeringDescription,
-            id: id || undefined,
+            id: status == 90 ? undefined: id,
             opptyProjectId: values.opptyProjectId,
-            // status: 0
+            status: status
         }
         saveHvac(formatData).then(res => {
             if (res.data) {
@@ -114,9 +114,9 @@ export default ({ id, status }: { id: number; status: number }) => {
                 ],
                 correspondingBusinessDept: values.correspondingBusinessDept,
                 engineeringDescription: values.engineeringDescription,
-                id: id || undefined,
+                id: status == 90 ? undefined :id,
                 opptyProjectId: values.opptyProjectId,
-                // status: 0
+                status: status
             }
             submitHvac(formatData).then(res => {
                 if (res.data) {
@@ -142,7 +142,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                     </Button>
                     {/* 有单号的时候不能存草稿 */}
                     {
-                        status == 21 &&
+                        status !== 23 &&
                         <Button onClick={onStash}>
                         存草稿
                         </Button>

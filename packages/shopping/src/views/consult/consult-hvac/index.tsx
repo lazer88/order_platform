@@ -21,7 +21,6 @@ export default () => {
     }
     const handleDel = (id: number) => {
         delHvac(id).then(res => {
-            console.log(res)
             if (res.data) {
                 message.success('删除成功')
                 formTable.current?.tableInit()
