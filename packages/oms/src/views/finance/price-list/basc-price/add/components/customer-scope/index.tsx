@@ -222,7 +222,7 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 				colon={false}
 			/>
 			<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-				<Space style={{ marginBottom: '16px' }}>
+				<Space size={16} style={{ marginBottom: '16px' }}>
 					<Button type="primary" onClick={() => setCustomerDrawer(true)}>
 						选择客户
 					</Button>

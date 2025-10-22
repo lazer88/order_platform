@@ -218,17 +218,19 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 
 	return (
 		<>
-			<TitleBar label="商品价格" />
+			<TitleBar style={{ marginTop: '64px' }} label="商品价格" />
 			<Alert
+				banner
 				type="error"
 				showIcon
 				icon={<img src={warningIcon} style={{ marginRight: '5px' }} height={14} width={14} />}
-				message="本次【商品价格】调整，将对【客户范围】所有客户生效"
-				style={{ marginBottom: '16px' }}
+				message={<span style={{ color: '#ff5f67'}}>本次【商品价格】调整，将对【客户范围】所有客户生效</span>}
+				style={{ marginBottom: '16px', padding: '2px 12px' }}
 			/>
 			<div style={{ marginBottom: 16 }}>
 				<span style={{ marginRight: 16 }}>
-					返利数量：<span style={{}}>{dict.commodity_price_num_config[numConfig]}</span>
+					<span style={{ color: '#9d9d9d', fontWeight: 600 }}>返利数量：</span>
+					<span >{dict.commodity_price_num_config[numConfig]}</span>
 				</span>
 			</div>
 			<div
@@ -250,6 +252,8 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 							],
 							onClick: v => handleClickDropMenu(v.key)
 						}}
+						placement="bottom" 
+						arrow={{ pointAtCenter: true }}
 					>
 						<Button type="primary">添加调整</Button>
 					</Dropdown>

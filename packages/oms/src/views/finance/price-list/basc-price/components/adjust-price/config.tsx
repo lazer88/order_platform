@@ -1,11 +1,14 @@
-import { Form, InputNumber, Popover, Select, Switch, Typography } from '@shared/deps/antd'
+import { Form, Input, InputNumber, Popover, Select, Switch, Typography } from '@shared/deps/antd'
 import { IBasicAdjustTableItem } from '../../interface'
 import { ICustomerData } from '../../add/components/customer-scope/interface'
 import PriceInput from './components/commodity-price/price-input'
 import PurchasePriceInput from './components/commodity-price/purchase-price-input'
+import PricingCode from './components/commodity-price/pricing-code'
+
 
 export const getColumns = (
 	delFn: (index: number) => void,
+	checkPricingCode: (record: IBasicAdjustTableItem, key: number, value: string) => void,
 	businessClassification: number,
 	page: { page: number; size: number }
 ) => {
@@ -117,28 +120,44 @@ export const getColumns = (
 		},
 		...(businessClassification === 2
 			? [
-					{
-						title: (
-							<>
-								<span style={{ color: '#FF5F67' }}> * </span>
-								采购单价（元）
-							</>
-						),
-						dataIndex: 'purchasePrice',
-						width: 150,
-						render: (value: string, record: IBasicAdjustTableItem, index: number) => {
-							return (
-								<PurchasePriceInput
-									index={index}
-									currentPage={currentPage}
-									initPurchasePrice={record?.initPurchasePrice}
-									size={size}
-								/>
-							)
-						}
+				{
+					title: (
+						<>
+							<span style={{ color: '#FF5F67' }}> * </span>
+							采购单价（元）
+						</>
+					),
+					dataIndex: 'purchasePrice',
+					width: 150,
+					render: (value: string, record: IBasicAdjustTableItem, index: number) => {
+						return (
+							<PurchasePriceInput
+								index={index}
+								currentPage={currentPage}
+								initPurchasePrice={record?.initPurchasePrice}
+								size={size}
+							/>
+						)
 					}
-			  ]
-			: [])
+				}
+			]
+			: []),
+		{
+			title: '定价编码',
+			width: 180,
+			dataIndex: ' pricingCode',
+			render: (text: string, record: IBasicAdjustTableItem, index: number) => {
+				return (
+					<PricingCode
+						index={index}
+						currentPage={currentPage}
+						initPricingCode={record?.pricingCode}
+						size={size}
+						checkPricingCode={checkPricingCode}
+					/>
+				)
+			}
+		},
 	]
 	return columns
 }

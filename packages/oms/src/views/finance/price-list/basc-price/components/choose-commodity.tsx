@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import React, { useState, useEffect, useRef, useContext } from '@shared/deps/react'
 import { Modal, Button, Table, Space, Popover, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -15,6 +15,8 @@ import { ColumnsType } from '@shared/deps/antd'
 import OverLine from '@/components/overLine'
 import { dict, PRICE_TYPE_ENUM } from '../../config'
 import { IBasicCommodityItem } from '../interface'
+import { MainContext } from '@/components/layouts'
+import priceModules from '../../style.module.scss'
 
 interface Props {
 	visible: boolean
@@ -49,6 +51,7 @@ const ChooseCommodity = (props: Props) => {
 		productLineDisabled,
 		type
 	} = props
+	const { scrollSize } = useContext(MainContext)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedRowKeyChild, setSelectedRowKeyChild] = useState<React.Key[]>([])
 	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([])
@@ -357,8 +360,10 @@ const ChooseCommodity = (props: Props) => {
 				alignItems: 'center'
 			}}
 		>
-			<span>已选择{selectedRowKey.length}项</span>
-			<Space>
+			<span style={{ color: '#666666' }}>
+				已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{selectedRowKey.length}</span>项
+			</span>
+			<Space size={16}>
 				<Button type="primary" ghost onClick={() => closeModal()}>
 					取消
 				</Button>
@@ -540,7 +545,9 @@ const ChooseCommodity = (props: Props) => {
 				title={<span style={{ fontWeight: 600 }}>选择商品</span>}
 				open={visible}
 				width={1200}
+				style={{ top: 20 }}
 				onCancel={() => closeModal()}
+				className={priceModules['price-list-config']}
 				footer={<Footer />}
 			>
 				<FormRender schema={schemaProduct} ref={productRef} watch={watch} colon={false} />
@@ -551,6 +558,7 @@ const ChooseCommodity = (props: Props) => {
 					submit={(e: state) => submit(e)}
 					reset={reset}
 					colon={false}
+					hasDivider={false}
 				/>
 				<Table
 					columns={columns}
@@ -561,6 +569,7 @@ const ChooseCommodity = (props: Props) => {
 						type: 'checkbox',
 						...rowSelection
 					}}
+					scroll={{ y: (scrollSize?.height ?? 0) - 450 }}
 					expandable={{
 						expandedRowRender,
 						expandedRowKeys,
