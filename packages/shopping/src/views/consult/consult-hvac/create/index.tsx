@@ -31,13 +31,13 @@ export default ({ id, status }: { id: number; status: number }) => {
             formRef.current?.setValues({ ...data, opptyProjectId: values?.id })
         })
     })
-    useEffect(() => {
+
+    const getDetail =() => new Promise((resolve, reject) => {
         if (id) {
             getHvacDetail(id).then(res => {
                 const data = res.data
-                setState(data)
                 getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
-                    formRef.current?.setValues({
+                    resolve({
                         ...data,
                         ...projectData,
                         code: status == 90 ? undefined: data.code,
@@ -51,17 +51,30 @@ export default ({ id, status }: { id: number; status: number }) => {
                 })
             })
         } else {
+            resolve({})
+        }
+    })
+    useEffect(() => {
+        if (!id) {
             modal.on()
-            if(!user?.mobile){
+        }
+        getDetail().then((res: any) => {
+            if (![21, 23].includes(status) || !status) {
                 getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
-                    formRef.current?.setValues({
+                    setState({
+                        ...res,
                         applicationPerson: user?.nickname,
                         applicationPersonPhone: data?.mobile,
                     })
                 })
+            } else {
+                setState(res)
             }
-        }
+        })
     }, [])
+    useEffect(() => {
+        formRef.current?.setValues(state)
+    }, [state])
     const projectChoose = (props: any) => {
         const { value, onChange } = props;
         return (
@@ -70,11 +83,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 <Typography.Link onClick={() => modal.on()}>请选择项目</Typography.Link>
             </Space>)
     }
-    const watch = {
-        '#': (fromData: any) => {
-            console.log(fromData)
-        }
-    }
+    
     const onStash = () => {
         const values = formRef.current?.getValues()
         const formatData = {
@@ -133,7 +142,6 @@ export default ({ id, status }: { id: number; status: number }) => {
         <>
             <FormRender
                 ref={formRef}
-                watch={watch}
                 removeHiddenData={false}
                 schema={schema}
                 widgets={{ projectChoose, optionView }}

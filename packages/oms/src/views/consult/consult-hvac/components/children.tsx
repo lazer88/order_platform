@@ -23,15 +23,17 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 
     const handleSubmit = async (state: any) => {
         onParamsHandler?.().then(async params => {
-            const values = await formRef.current?.validateFields()
+            const {actionType} = params
+            const values = actionType === 1 ? await formRef.current?.validateFields(): formRef.current?.getValues()
             completeTask({
                 actTaskHandleDTO: params,
                 "id":id,
                 "replyDTO": {
                     "consultHvacDesignId": id,
                     "consultHvacDesignItemId": state?.hvacDesignItemVO?.id,
-                    "replyAttachment": values.cardConsultInfoDTOList.replyAttachment? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment): undefined,
-                    "replyContent": values.cardConsultInfoDTOList.replyContent,
+                    ...todoTask.editableFieldTags?.includes('replyAttachment')?
+                    { "replyAttachment": values.cardConsultInfoDTOList.replyAttachment ? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment) : undefined }:{},
+                    ...todoTask.editableFieldTags?.includes('replyContent') ? { "replyContent": values.cardConsultInfoDTOList.replyContent }:{},
                 }
             }).then(res => {
                 if (res.data) {
