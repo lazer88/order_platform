@@ -117,6 +117,7 @@ export const formInputList = (cateOptions: any) => {
 			placeholder: '请选择',
 			props: {
 				allowClear: true,
+				mode: 'multiple',
 				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
 
 			}
@@ -218,7 +219,7 @@ export const getColumns = () => {
 		{
 			width: 140,
 			title: '产品型号',
-			dataIndex: 'applicationModel',
+			dataIndex: 'model',
 			render: text => text ? text : '--'
 		},
 		{

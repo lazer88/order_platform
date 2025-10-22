@@ -83,6 +83,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             placeholder: '请选择',
             props: {
                 allowClear: true,
+                mode: 'multiple',
                 options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
             }
         },
@@ -105,7 +106,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
                 displayRender: (label: string[]) => label.join('/')
             }
         },
-        applicationModel: {
+        model: {
             type: 'string',
             title: '产品型号',
             placeholder: '请输入型号',
@@ -708,7 +709,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '产品型号',
                 width: 100,
-                dataIndex: 'applicationModel',
+                dataIndex: 'model',
                 render: (text: string) => text ? text : '--'
             },
             {
