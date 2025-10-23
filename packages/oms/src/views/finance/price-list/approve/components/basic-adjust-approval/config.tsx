@@ -83,7 +83,7 @@ export const getAdjustPriceColumns = (
 		{
 			title: '定价编码',
 			width: 180,
-			dataIndex: ' pricingCode', render: (value: string) => value ? value : '--'
+			dataIndex: 'pricingCode', render: (value: string) => value ? value : '--'
 
 		}
 	]
