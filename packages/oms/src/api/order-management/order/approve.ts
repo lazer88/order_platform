@@ -44,3 +44,6 @@ export const getOrderProxyContractFileInfo = (id: number) => put(`${ORDER_API}/o
 // 咨询单审批详情查询 订单展示咨询单弹窗 管理和客户通用
 export const listConsultApproval = (data: any) =>
 	post(`${CONSULT_API}/external/consultForOrder/listConsultApproval`, { data })
+
+// 订单审批页面上传上传非标解读函
+export const uploadNonStandardUnscrambleFile = (data: object) => post(`${ORDER_API}/orderLinkOppty/uploadNonStandardUnscrambleFile`, { data })

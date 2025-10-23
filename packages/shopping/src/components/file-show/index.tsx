@@ -82,7 +82,7 @@ export default function Index(props: IShowFile) {
 								</p>
 							</Tooltip>
 
-							<DownloadOutlined twoToneColor="#5790ff" />
+							<DownloadOutlined twoToneColor="#503fa6" />
 						</div>
 					)
 				})}
@@ -114,7 +114,7 @@ export default function Index(props: IShowFile) {
 												</p>
 											</Tooltip>
 
-											<DownloadOutlined style={{ color: '#c0c0c0' }} />
+											<DownloadOutlined style={{ color: '#503fa6' }} />
 										</div>
 									)
 								})}

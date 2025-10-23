@@ -204,7 +204,7 @@ export const getTableColumns = () => {
 			dataIndex: 'orderInfoCode',
 			render: (value, record) => {
 				const { orderInfoId } = record
-				const url = '/order-management/order/detail'
+				const url = '/second-order-management/second-order/detail'
 				return (
 					<Template type="link" src={url} fillers={value}>
 						<Link
