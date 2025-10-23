@@ -113,7 +113,12 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     }
 }
 ]
-
+export const defaultTime = [
+	// new Date(dayjs().subtract(30, 'days').format('YYYY-MM-DD') + ' 00:00:00').getTime(),
+	// new Date(dayjs().endOf('day').format('YYYY-MM-DD') + ' 23:59:59').getTime()
+	`${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
+	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
+]
 export const formInputList = () => ({
     codeAllLike: {
         type: 'string',
@@ -170,12 +175,11 @@ export const formInputList = () => ({
         type: 'array',
         title: '创建时间',
         widget: 'dateRangePlus',
-        default: [
-          dayjs().subtract(29, 'day'),
-          dayjs()
-        ],
+        defaultValue: defaultTime,
         props: {
             allowClear: true,
+            cycle: 6,
+			cycleUnit: 'month'
         }
     }
 })

@@ -104,10 +104,10 @@ export default ({id, onUpdateConfig, onClose}: any) => {
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
                         replyContent : data.hvacDesignReplyVO?.replyContent
                     },
-                applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
-                projectCode: projectData.projectCode
+                    applicationTime: dayjs(data.hvacDesignVO.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
+                    projectCode: projectData.projectCode
+                })
             })
-        })
         })
         init()
     }, [id, processInstanceId])
