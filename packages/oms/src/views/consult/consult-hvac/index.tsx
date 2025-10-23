@@ -103,7 +103,7 @@ export default () => {
 		},
 		getCheckboxProps: record => {
 			return {
-				// 手工录入且审批未通过的需要禁用
+				// 无接单按钮的需要禁用
 				disabled: record.status !== 124
 			}
 		}
