@@ -704,9 +704,10 @@ export default function index() {
 						<span style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>计划发货时间：</span>
 						<span style={{ color: '#333' }}>{approvalConfig.detail?.plannedDeliveryTime}</span>
 					</Col>
-					{isSecondOrderType && showDownloadDeliveryFileButton && getBtnJurisdiction('/second-order-management/second-delivery/delivery-file-down') && (
+					{/* 发货函 */}
+					{isSecondOrderType && getBtnJurisdiction('/second-order-management/second-delivery/delivery-file-down') && (
 						<Col span={4}>
-							<DeliveryLetter orderConfig={orderConfig} />
+							<DeliveryLetter orderConfig={orderConfig} deliveryInfoId={state?.businessKey} showDownloadDeliveryFileButton={showDownloadDeliveryFileButton} />
 						</Col>
 					)}
 				</Row>

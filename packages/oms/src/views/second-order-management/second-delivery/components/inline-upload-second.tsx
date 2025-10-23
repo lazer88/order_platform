@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
-import { message, Spin, Tooltip, Tag } from '@shared/deps/antd'
+import { message, Spin, Tooltip, Tag, Modal } from '@shared/deps/antd'
 import { FormInstance, Schema, WidgetProps } from '@shared/deps/form-render'
-import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
+import { UploadOutlined, CloseOutlined, DownloadOutlined, ExclamationCircleTwoTone } from '@ant-design/icons'
 // import uploadHandleSecond from './config/upload-handle-second'
 import { downloadFileFromUrl } from '@/utils'
 import Template from '@/components/template'
@@ -28,9 +28,13 @@ interface FCP extends Omit<WidgetProps, 'value'> {
 	maxNum: number
 	multiple?: boolean
 	downloadFileFromID?: Function
+	hiddenTips?: boolean
+	uploadBeforeMsg?: string
 }
 
 const Index: React.FC<FCP> = props => {
+	console.log(props);
+
 	const {
 		value,
 		addons,
@@ -43,6 +47,8 @@ const Index: React.FC<FCP> = props => {
 		downloadFileFromID,
 		description,
 		accept,
+		hiddenTips,
+		uploadBeforeMsg,
 		...atr
 	} = props
 	const { dataPath, setValueByPath, setValues, changeFileValue } = addons ?? {}
@@ -63,7 +69,28 @@ const Index: React.FC<FCP> = props => {
 			changeFileValue
 		})
 	}
-
+	//  上传前二次确认弹窗
+	const onUploadBefore = () => {
+		Modal.confirm({
+			keyboard: false,
+			title: '上传确认',
+			okText: '继续',
+			onOk: onUpload,
+			content: (
+				<div>
+					<div>上传文件</div>
+					<div>上传后文件不可再进行修改</div>
+					<div style={{ color: '#FF5F67' }}>
+						<ExclamationCircleTwoTone
+							twoToneColor="#FF5F67"
+							style={{ marginLeft: '-21px', marginRight: '6px' }}
+						/>
+						{props?.uploadBeforeMsg}
+					</div>
+				</div>
+			)
+		})
+	}
 	const [first, ...list] = value ?? []
 
 	const fileNameHandled = (str: string) => {
@@ -88,7 +115,7 @@ const Index: React.FC<FCP> = props => {
 							open={disabled}
 							fillers={<CloseOutlined title="移除文件" onClick={() => onRemoveFile(0)} />}
 						>
-							<DownloadOutlined
+							{!disabled && <DownloadOutlined
 								onClick={() => {
 									if (!!value?.[0]) {
 										downloadFileFromID
@@ -96,7 +123,7 @@ const Index: React.FC<FCP> = props => {
 											: downloadFileFromUrl(value?.[0]?.src, value?.[0]?.name || '')
 									}
 								}}
-							/>
+							/>}
 						</Template>
 					</div>
 				</Template>
@@ -140,7 +167,7 @@ const Index: React.FC<FCP> = props => {
 				{!value && <UploadOutlined style={{ marginRight: '4px' }} />}
 				<div
 					className={cx('upload-btn', { disabled: maxNum <= (value?.length ?? 0) })}
-					onClick={onUpload}
+					onClick={uploadBeforeMsg ? onUploadBefore : onUpload}
 					style={{
 						width: !!value ? 50 : 'calc(100% - 30px)',
 						textAlign: !!value ? 'center' : 'left',
@@ -152,9 +179,11 @@ const Index: React.FC<FCP> = props => {
 							!!value ? '' :
 								<div style={{ display: 'flex', justifyContent: 'space-between' }}>
 									<div>{!!value ? '' : '上传文件'}</div>
-									<div style={{ color: '#c1c1c1' }}>
-										支持：{`${accept?.split(',').join('、')}`}
-									</div>
+									{
+										hiddenTips ? <></> : <div style={{ color: '#c1c1c1' }}>
+											支持：{`${accept?.split(',').join('、')}`}
+										</div>
+									}
 
 								</div>
 						}
