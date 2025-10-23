@@ -85,6 +85,7 @@ export interface IConsultTechnology {
 	orgId?: number | string
 	applicant: string
 	applicationPersonPhone?: string		// 申请人号码
+	remark?: string[]
 }
 
 export interface ITechnologyItem {
@@ -179,6 +180,7 @@ interface ActTaskHandleDTO {
 	remark?: string
 	taskId?: string
 	taskKey?: string
+	variablesMap?: Record<string, any>
 }
 
 interface FileItem {

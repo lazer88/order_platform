@@ -233,7 +233,7 @@ export default function Index(props: IProps) {
                                             </Col>
                                         </Row>
 
-                                        <TitleBar label={'咨询内容'}></TitleBar>
+                                        <TitleBar label={'咨询内容'} style={{ marginTop: '32px' }}></TitleBar>
                                         {
 
                                             form.getFieldValue(['consultInfo', name, 'category']) || isShow === true ?
