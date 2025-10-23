@@ -107,7 +107,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         >
             <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                         <div style={{ color: '#666666' }}>
                             <div style={{ marginBottom: '16px' }}>申请人</div>
@@ -190,7 +190,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                             )} datas={detailValue?.technologyReply}></FormDetail>
                             {
                                 detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && <div style={{ display: 'flex' }}>
-                                    <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999' }}>核价物料信息：</div>
+                                    <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999', fontWeight: 'bold' }}>核价物料信息：</div>
                                     <Table
                                         style={{ maxWidth: 'calc(100% - 140px)' }}
                                         columns={pricingRepliesColumns(dict)}

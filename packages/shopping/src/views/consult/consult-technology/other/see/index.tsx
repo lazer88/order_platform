@@ -144,7 +144,7 @@ export default function index(props: IProps) {
             <div>
                 <div className={modules['right']}>
                     <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                        <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{baseData?.code ?? '--'}</div>
+                        <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{baseData?.code ?? '--'}</div>
                         <div style={{ display: 'flex', alignItems: 'center' }}>
                             <div style={{ color: '#666666' }}>
                                 <div style={{ marginBottom: '16px' }}>申请人</div>
