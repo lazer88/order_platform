@@ -1,9 +1,20 @@
 import { ColumnsType, Popover, Typography } from "@shared/deps/antd"
 import modules from './index.module.scss'
 import dayjs from "@shared/deps/dayjs"
-import { Schema } from "@/components/form-render"
+import { FormInstance, Schema } from "@/components/form-render"
+import { RefObject } from "@shared/deps/react"
+import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
+const dict = await DictHandler(
+    `order_completion_status,`,
+    {
+        structure: ObjectMapStructure
+    }
+)
 export interface OrderDataType {
     commoditySpecifications?: string
+    productionScheduleDate?: number
+    expectedFinishTime?: number
+    completionStatus?: number
     id: number
 }
 export const maintenanceColumns = ({ handleMaintenance }: { handleMaintenance: (e: OrderDataType) => void }) => {
@@ -85,18 +96,22 @@ export const maintenanceColumns = ({ handleMaintenance }: { handleMaintenance: (
             title: '排产时间',
             dataIndex: 'productionScheduleDate',
             width: 120,
-            render: value => value ? dayjs().format('YYYY-MM-DD') : '--'
+            render: value => {
+
+                return value ? dayjs(value).format('YYYY-MM-DD') : '--'
+            }
         },
         {
             title: '预计完工时间',
             dataIndex: 'expectedFinishTime',
             width: 120,
-            render: value => value ? dayjs().format('YYYY-MM-DD') : '--'
+            render: value => value ? dayjs(value).format('YYYY-MM-DD') : '--'
         },
         {
             title: '完工状态',
-            dataIndex: 'externalResidualPressure',
-            width: 120
+            dataIndex: 'completionStatus',
+            width: 120,
+            render: value => value ? dict?.order_completion_status?.[value] : '--'
         },
         {
             title: '下单数量',
@@ -123,7 +138,7 @@ export const maintenanceColumns = ({ handleMaintenance }: { handleMaintenance: (
     ]
     return columns
 }
-export const getSchema = () => {
+export const getSchema = (formRef: RefObject<FormInstance>) => {
     const schema: Schema = {
         type: 'object',
         column: 1,
@@ -140,18 +155,27 @@ export const getSchema = () => {
                 type: 'string',
                 title: '预计完工时间',
                 widget: 'datePicker',
-                rules: [{ required: true, message: '请选择预计完工时间' }],
+                rules: [{ required: true, message: '请选择预计完工时间' },
+                {
+                    validator: (rule, value) => {
+                        let scheduleDate = formRef?.current?.getValueByPath('productionScheduleDate')
+                        console.log(dayjs(value).valueOf(), dayjs(scheduleDate).valueOf());
+                        if (scheduleDate && value && dayjs(value).valueOf() < dayjs(scheduleDate).valueOf()) {
+                            throw new Error('预计完工时间不能早于排产时间')
+                        }
+                        return true
+                    }
+                }
+                ],
             },
-            finishStatus: {
+            completionStatus: {
                 type: 'string',
                 title: '完工状态',
                 widget: 'select',
+                placeholder: '请选择',
                 props: {
                     allowClear: true,
-                    options: [
-                        { label: '未完工', value: 1 },
-                        { label: '已完工', value: 2 },
-                    ]
+                    options: dict?.map?.order_completion_status ?? []
                 }
             }
         }

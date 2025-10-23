@@ -18,12 +18,19 @@ import { getSchema, maintenanceColumns, OrderDataType } from './config'
 import FormRender, { FormInstance } from '@/components/form-render'
 
 const dict = await getDictInfo('order_status,order_type,commodity_product_line_value', false, void 0, false)
-
+interface TMaintenanceModal {
+	open: boolean
+	loading: boolean
+	id: number
+	page: number,
+	size: number,
+	total: number
+}
 export default function index() {
 	const navigate = useNavigate()
 	const tableForm = useRef<TableRefProps>(null)
 	const formRef = useRef<FormInstance>(null)
-	const [maintenanceModal, setMaintenanceModal] = useSetState({
+	const [maintenanceModal, setMaintenanceModal] = useSetState<TMaintenanceModal>({
 		open: false,
 		loading: false,
 		id: 0,
@@ -31,9 +38,9 @@ export default function index() {
 		size: 20,
 		total: 0
 	})
-	const [schedulingModal, setSchedulingModal] = useSetState<{ open: boolean, ids: number[] | React.Key[] }>({
+	const [schedulingModal, setSchedulingModal] = useSetState<{ open: boolean, ids: number[] | React.Key[], record?: OrderDataType }>({
 		open: false,
-		ids: [],
+		ids: []
 	})
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [tableData, setTableData] = useState([])
@@ -59,8 +66,16 @@ export default function index() {
 	useEffect(() => {
 		if (!schedulingModal.open) {
 			formRef.current?.resetFields()
+		} else {
+			console.log(schedulingModal);
+			let record = schedulingModal?.record
+			formRef.current?.setValues({
+				productionScheduleDate: record?.productionScheduleDate ? dayjs(record?.productionScheduleDate).format('YYYY-MM-DD') : null,
+				expectedFinishTime: record?.expectedFinishTime ? dayjs(record?.expectedFinishTime).format('YYYY-MM-DD') : null,
+				completionStatus: record?.completionStatus ? record?.completionStatus?.toString() : '1'
+			})
 		}
-	}, [schedulingModal.open])
+	}, [schedulingModal.open, formRef.current])
 	const onRequest = useMemoizedFn(values => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const newParams = lodash.cloneDeep(values)
@@ -115,10 +130,10 @@ export default function index() {
 		})
 
 	}
-	const handleMaintenance = (record: OrderDataType) => {
-		console.log(record);
-		setSchedulingModal({ open: true, ids: [record.id] })
-	}
+	const handleMaintenance = useMemoizedFn((record: OrderDataType) => {
+		console.log(record, formRef);
+		setSchedulingModal({ open: true, ids: [record.id], record: record })
+	})
 
 	const submit = async () => {
 		formRef.current?.validateFields().then(async res => {
@@ -133,6 +148,7 @@ export default function index() {
 			let result = await updateProductionInfo(params)
 			console.log(result, params);
 			message.success('排产信息更新成功')
+			setSchedulingModal({ open: false })
 			getOrderPages()
 
 		}).catch(err => {
@@ -147,6 +163,11 @@ export default function index() {
 			setSelectedRowKeys(row)
 		},
 	}
+	const mainColumns = useMemo(() => {
+		if (formRef?.current) {
+
+		}
+	}, [formRef, schedulingModal.open])
 	return (
 		<>
 			<TableRender
@@ -174,10 +195,11 @@ export default function index() {
 					}}
 					scroll={{ x: 1800 }}
 				></Table>
+				<Modal title="维护排产信息" open={schedulingModal.open} width={500} onCancel={() => setSchedulingModal({ open: false })} onOk={() => submit()} >
+					<FormRender ref={formRef} schema={getSchema(formRef)} ></FormRender>
+				</Modal>
 			</Drawer>
-			<Modal title="维护排产信息" open={schedulingModal.open} width={500} onCancel={() => setSchedulingModal({ open: false })} onOk={() => submit()} >
-				<FormRender ref={formRef} schema={getSchema()} ></FormRender>
-			</Modal>
+
 			{progressState?.open && (
 				<Progress
 					{...progressState}
