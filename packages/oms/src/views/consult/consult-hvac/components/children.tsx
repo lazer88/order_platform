@@ -21,7 +21,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 	} = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 
-    const handleSubmit = async (state: any) => {
+    const handleSubmit = (state: any, todoTask: any) => {
         onParamsHandler?.().then(async params => {
             const {actionType} = params
             const values = actionType === 1 ? await formRef.current?.validateFields(): formRef.current?.getValues()
@@ -45,11 +45,11 @@ export default ({id, onUpdateConfig, onClose}: any) => {
             
     }        
 
-    	useEffect(() => {
+    useEffect(() => {
 		const params = taskKey
 			? {
 					okButtonProps: {
-						onClick: () => handleSubmit(state)
+						onClick: () => handleSubmit(state, todoTask)
 					},
 					cancelButtonProps: {
                         value: undefined,
@@ -58,7 +58,6 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 			  }
 			: {
 					okButtonProps: {
-						onClick: () => handleSubmit(state),
 						show: false
 					},
 					cancelButtonProps: {

@@ -170,10 +170,12 @@ export const formInputList = () => ({
         type: 'array',
         title: '创建时间',
         widget: 'dateRangePlus',
+        default: [
+          dayjs().subtract(29, 'day'),
+          dayjs()
+        ],
         props: {
             allowClear: true,
-            cycle: 6,
-            cycleUnit: 'month'
         }
     }
 })

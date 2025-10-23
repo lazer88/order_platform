@@ -90,7 +90,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             cardConsultInfoDTOList: [
                 {
                     designType: values.cardConsultInfoDTOList?.designType,
-                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList?.[0]?.id,
                     projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
                     projectCategory: values.cardConsultInfoDTOList?.projectCategory,
                     projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
@@ -116,7 +116,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 cardConsultInfoDTOList: [
                     {
                         designType: values.cardConsultInfoDTOList.designType,
-                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList?.[0]?.id,
                         projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
                         projectCategory: values.cardConsultInfoDTOList.projectCategory,
                         projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
