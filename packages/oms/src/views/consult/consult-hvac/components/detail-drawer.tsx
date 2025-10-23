@@ -33,10 +33,10 @@ export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
                         replyContent : data.hvacDesignReplyVO?.replyContent
                     },
-                applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
-                projectCode: projectData.projectCode
+                    applicationTime: dayjs(data.hvacDesignVO.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                    projectCode: projectData.projectCode
+                })
             })
-        })
         })
     }, [id])
     	
@@ -63,25 +63,26 @@ export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
             )
     }
     return (
-        <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()} footer={
+        <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()}
+            footer={
                 status == 124 ?
                     [{
-                label: '取消',
-                type: 'default',
-                onClick: onClose,
-            },{
-                label: '驳回',
-                type: 'default',
-                danger: true,
-                onClick: () => handleReject(id),
-            },{
-                label: '接单',
-                onClick: () => onReceive([id]),
+                        label: '取消',
+                        type: 'default',
+                        onClick: onClose,
+                    },{
+                        label: '驳回',
+                        type: 'default',
+                        danger: true,
+                        onClick: () => handleReject(id),
+                    },{
+                        label: '接单',
+                        onClick: () => onReceive([id]),
                     }] : [{
-                label: '确定',
-                type: 'default',
-                onClick: onClose,
-            }]
+                        label: '确定',
+                        type: 'default',
+                        onClick: onClose,
+                    }]
             }>
             <FormRender
                 ref={formRef}
