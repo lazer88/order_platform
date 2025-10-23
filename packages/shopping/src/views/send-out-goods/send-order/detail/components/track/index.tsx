@@ -139,22 +139,7 @@ export default function index(props: props) {
 				<div>{detail?.rejectReason && <Tooltip title={detail?.rejectReason}><ExclamationCircleOutlined style={{ color: '#F03C3C' }} /></Tooltip>} 收货确认函</div>
 				{detail?.rejectReason && <div className={modules.againUpload} onClick={uploadAgain}>点击重新上传</div>}
 			</div>
-			{detail?.receiptConfirmationFile && JSON.parse(detail?.receiptConfirmationFile).map((i: { fileName: string; fileUrl: string }) => {
-				return (
-					<div
-						style={{ flex: 1 }}
-						key={i.fileUrl}
-						onClick={() => {
-							downloadFileFromUrl(i?.fileUrl, i.fileName || '')
-						}}
-					>
-						<Typography.Link style={{ marginRight: '10px' }}>{i.fileName}</Typography.Link>
-						<a>
-							<DownloadOutlined />
-						</a>
-					</div>
-				)
-			})}
+			{detail?.receiptConfirmationFile && <FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow>}
 		</div>
 	}
 	const schema: Schema = {

@@ -21,7 +21,7 @@ const dict = await getDictInfo('order_status,order_type,commodity_product_line_v
 interface TMaintenanceModal {
 	open: boolean
 	loading: boolean
-	id: number
+	record?: DataType
 	page: number,
 	size: number,
 	total: number
@@ -33,7 +33,7 @@ export default function index() {
 	const [maintenanceModal, setMaintenanceModal] = useSetState<TMaintenanceModal>({
 		open: false,
 		loading: false,
-		id: 0,
+		record: void 0,
 		page: 1,
 		size: 20,
 		total: 0
@@ -116,7 +116,7 @@ export default function index() {
 	}
 	const getOrderPages = async () => {
 		setMaintenanceModal({ loading: true })
-		let { data } = await getPageListProductionInfo({ ...maintenanceModal })
+		let { data } = await getPageListProductionInfo({ ...maintenanceModal, id: maintenanceModal?.record?.id })
 		console.log(data);
 		setTableData(data.records)
 		setMaintenanceModal({ total: data.total, loading: false })
@@ -126,7 +126,7 @@ export default function index() {
 		console.log('打开维护排产信息');
 		setMaintenanceModal({
 			open: true,
-			id: record.id
+			record: record
 		})
 
 	}
@@ -176,7 +176,7 @@ export default function index() {
 				columns={getColumns({ goAction, goApprove, approveProgress, permission, activePane: '4', maintenanceFn }, dict)}
 				onRequest={onRequest}
 			/>
-			<Drawer width={1200} title={'维护排产信息-订单号'} open={maintenanceModal.open} onOk={() => setMaintenanceModal({ open: false })} onClose={() => setMaintenanceModal({ open: false })}  >
+			<Drawer width={1200} title={`维护排产信息-${maintenanceModal?.record?.code}`} open={maintenanceModal.open} onOk={() => setMaintenanceModal({ open: false })} onClose={() => setMaintenanceModal({ open: false })}  >
 				{selectedRowKeys?.length > 0 && <Button style={{ marginBottom: '16px' }} type='primary' onClick={() => {
 					setSchedulingModal({ open: true, ids: selectedRowKeys })
 				}}>批量维护排产信息</Button>}
