@@ -123,6 +123,14 @@ const Index: React.FC = () => {
 						</span>
 					</div>
 					<div className={style.info_item}>
+						<label className={style.info_item_label}>发票接收人</label>
+						<span className={style.info_item_value}>
+							<Popover content={state.data?.recipient} placement="topLeft">
+								{state.data?.recipient ?? '--'}
+							</Popover>
+						</span>
+					</div>
+					<div className={style.info_item}>
 						<label className={style.info_item_label}>申请人</label>
 						<span className={style.info_item_value}>
 							<Popover content={state.data?.applicantName} placement="topLeft">
