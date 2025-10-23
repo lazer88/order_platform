@@ -1,5 +1,5 @@
 import { CheckOutlined, CloseOutlined, DownOutlined, RightOutlined, UpOutlined } from '@ant-design/icons'
-import { Descriptions, Modal, Table, Tooltip } from '@shared/deps/antd'
+import { Descriptions, Form, Modal, Table, Tooltip } from '@shared/deps/antd'
 import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import modules from './index.module.scss'
 import TitleBar from '@/components/title-bar'
@@ -9,6 +9,8 @@ import Timeline from './timeline'
 import { getSendOrderLogisticsList } from '@/api/order-mangement/delivery/index'
 import { getShowByValue } from '@shared/src/views/consult-technology/product-selection/config'
 import LogisticsModal from './modal'
+import FormRender, { Schema } from '@/components/form-render'
+import { getBtnJurisdiction } from '@/utils'
 
 type TTable = {
 	commodityModel: string
@@ -27,6 +29,7 @@ type props = {
 	listType?: 'secondDelivery'
 }
 export default function index(props: props) {
+	const formRef = useRef<any>(null)
 	const { trendData, detail } = props
 	const isSecondDelivery = useMemo(() => {
 		return props?.listType === 'secondDelivery'
@@ -54,28 +57,72 @@ export default function index(props: props) {
 		})
 		setList(data)
 	}
+	const handleDownloadFile = () => {
+
+	}
+	const schema = useMemo(
+		() => ({
+			type: 'object',
+			column: 1,
+			labelWidth: 0,
+			displayType: 'row',
+			properties: {
+				sendFile: {
+					widget: 'inlineUpload',
+					extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
+					props: {
+						maxNum: 1,
+						downLoad: true,
+						showDownload: true,
+						// isTiled:true,
+						singleMaxSize: 50,
+						multiple: false,
+						downloadFileFromID: handleDownloadFile,
+						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG',
+					}
+				}
+			}
+		}),
+		[]
+	)
 
 
 	return (
 		<div className={modules.record}>
 			{/* 满足两个条件：1.发货单状态 = 已完成 2、发货单关联的订单类型 = 二类订单 */}
-			{detail?.deliveryStatus === 17 && isSecondDelivery && (
+			{isSecondDelivery && (
 				<div>
 					<TitleBar label={<span style={{ fontWeight: 600 }}>收货信息</span>}></TitleBar>
 					<Descriptions>
-						<Descriptions.Item
+						{detail?.deliveryStatus === 17 && <Descriptions.Item
 							styles={{
-                                label: {
-                                    // color: '#9D9D9D',
-                                    justifyContent: 'right',
-                                    width: 120
-                                }
+								label: {
+									// color: '#9D9D9D',
+									justifyContent: 'right',
+									width: 120
+								}
 							}}
 							label={'收货确认函'}
 						>
 							{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
 							{detail?.receiptConfirmationFile ? getShowByValue(detail?.receiptConfirmationFile) : '--'}
-						</Descriptions.Item>
+						</Descriptions.Item>}
+						{![84, 23].includes(detail?.deliveryStatus) && getBtnJurisdiction('/second-order-management/second-delivery/factory-send-file') && <Descriptions.Item
+							styles={{
+								label: {
+									// color: '#9D9D9D',
+									justifyContent: 'right',
+									width: 120
+								}
+							}}
+							label={'厂家发货函'}
+						>
+							<FormRender
+								style={{ width: '400px' }}
+								ref={formRef}
+								schema={schema as Schema}
+							></FormRender>
+						</Descriptions.Item>}
 					</Descriptions>
 				</div>
 			)}

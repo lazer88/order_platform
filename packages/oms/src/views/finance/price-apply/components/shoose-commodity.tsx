@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
-import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
+import { Button, ColumnsType, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { createContext, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
 	lodashToFixed,
@@ -30,6 +30,10 @@ import ColumnRender from './column-render'
 import { FilterProps } from '@shared/src/views/price-apply/interface'
 import UsedQtys from '@shared/src/views/price-apply/used-qtys'
 import Style from '../style.module.scss'
+import TableScroll from './table-scroll'
+
+const TableScrollContext = createContext<Partial<any>>({})
+export { TableScrollContext }
 
 export default (props: props) => {
 	const {
@@ -47,7 +51,6 @@ export default (props: props) => {
 	} = props
 	const { state } = useLocation()
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
-
 	const { menuBtnList, menuBtnFillList } = getMenuBtnList(
 		detail?.sceneType,
 		todoTask ?? {},
@@ -148,12 +151,6 @@ export default (props: props) => {
 	}, [detail, todoTask, dict, status])
 
 	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
-	const grossMarginTitle: Record<string, { [key: string]: string }> = {
-		totalPrice: { label: '申请', value: 'to_grossMarginPrice' },
-		totalExecutorUnitPrice: { label: '执行方', value: 'to_grossMarginExecutorUnitPrice' },
-		totalAdjustPrice: { label: '调整后', value: 'to_grossMarginAdjustPrice' },
-		totalApproved: { label: '批复', value: 'to_grossMarginApproved' }
-	}
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
@@ -407,7 +404,6 @@ export default (props: props) => {
 			resetParams()
 		}
 	}, [querySelect.reset])
-
 	const getTableScroll = useMemoizedFn(() => {
 		let widths = getTabColumns({
 			state,
@@ -590,6 +586,7 @@ export default (props: props) => {
 				}}
 			>
 				<TableConfig
+					id='price_apply_tableConfig'
 					columns={columnsMerge()}
 					virtual={rowSelect.length > 20}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
@@ -622,203 +619,14 @@ export default (props: props) => {
 							cell: ColumnRender
 						}
 					}}
-					summary={(currentData, columns) => {
-						const keyList: {
-							align?: 'right' | undefined
-							val: string
-							index?: string
-							title: string
-							span: number
-						}[] = []
-						let showExecutorUnitPrice = false // 执行方单价
-						columns?.map((i: any, index: number) => {
-							const rowTwoSpan = [
-								'totalPrice',
-								'totalExecutorUnitPrice',
-								'totalAdjustPrice',
-								'totalApproved'
-							].includes(i.dataIndex)
-								? 2
-								: [
-									'applicationQuantity',
-									'executorUnitPrice',
-									'adjustPrice',
-									'approvedUnitPrice'
-								].includes(i.dataIndex)
-									? 0
-									: 1
-							keyList.push({
-								...i,
-								val: i.total ? i.dataIndex : '',
-								span: rowTwoSpan
-							})
-							if (i.dataIndex === 'executorUnitPrice') {
-								showExecutorUnitPrice = true
-							}
-						})
-						if (
-							(['approve'].includes(state?.type) &&
-								todoTask?.taskId &&
-								// 正式单-调整单价/申报类型/资源品类
-								((detail?.nature === 1 &&
-									(todoTask?.editableFieldTags?.includes('adjustPrice') ||
-										todoTask?.editableFieldTags?.includes('declarationType') ||
-										todoTask?.editableFieldTags?.includes('resourceCategory'))) ||
-									// 预估单-默认
-									detail?.nature === 2)) ||
-							['estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ||
-							(['ASapprove'].includes(state?.type) &&
-								todoTask?.editableFieldTags?.includes('estimatedUnitPrice'))
-						) {
-							// 选择框位置
-							keyList.splice(1, 0, { index: '1-1', val: '', title: '', span: 1 })
-						}
-						// 获取合计数据
-						const total: Record<string, any> = getTabSummary(
-							rowSelect,
-							querySelect,
-							detail,
-							showExecutorUnitPrice,
-							state,
-							todoTask
-						)
-						// 毛利率相关-配置权限
-						const objectTotal: Record<string, boolean | undefined> = {
-							totalPrice:
-								visibleFieldTags(todoTask, 'applicationUnitPrice') &&
-								visibleFieldTags(todoTask, 'executorUnitPrice') &&
-								visibleFieldTags(todoTask, 'contractUnitPrice'),
-							totalExecutorUnitPrice:
-								visibleFieldTags(todoTask, 'executorUnitPrice') &&
-								visibleFieldTags(todoTask, 'contractUnitPrice'),
-							totalAdjustPrice:
-								visibleFieldTags(todoTask, 'adjustPrice') &&
-								visibleFieldTags(todoTask, 'executorUnitPrice') &&
-								visibleFieldTags(todoTask, 'contractUnitPrice'),
-							totalApproved:
-								visibleFieldTags(todoTask, 'approvedUnitPrice') &&
-								visibleFieldTags(todoTask, 'executorUnitPrice') &&
-								visibleFieldTags(todoTask, 'contractUnitPrice')
-						}
-						return (
-							<Table.Summary fixed>
-								<Table.Summary.Row>
-									{keyList.map((is: { align?: 'right' | undefined; val: string }, indexs: number) => {
-										const val =
-											indexs === 0 ? (
-												<div style={{ minWidth: '28px' }}>合计</div>
-											) : !is.val ? (
-												''
-											) : isNumber(total[`to_${is.val}`]) ? (
-												total[`to_${is.val}`] > 0 ? (
-													lodashToFixed(total[`to_${is.val}`])
-												) : (
-													'--'
-												)
-											) : (
-												total[`to_${is.val}`]
-											)
-										const color = [
-											'adjustDifferenceApplicationUnitPrice',
-											'estimatedDifferenceApplicationUnitPrice',
-											'totalAdjustPriceAndPrice',
-											'totalFixedUnitPriceAndPrice'
-										].includes(is.val)
-											? val === '--'
-												? '#000000'
-												: Number(val) > 0
-													? '#45AF2E'
-													: '#F03C3C'
-											: '#000000'
-										const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
-										const marginRight = indexs == keyList.length - 1 ? 8 : 0
-										return (
-											<Table.Summary.Cell
-												key={indexs}
-												index={indexs}
-												className={
-													detail?.nature === 1 &&
-														detail?.sceneType === 2 &&
-														['approve'].includes(state?.type)
-														? 'no_summary_bottom'
-														: ''
-												}
-												colSpan={colSpan}
-											>
-												<div
-													style={
-														is.align && is.val
-															? { textAlign: is.align, color, marginRight }
-															: { color, marginRight }
-													}
-												>
-													{val}
-												</div>
-											</Table.Summary.Cell>
-										)
-									})}
-								</Table.Summary.Row>
-								{detail?.nature === 1 &&
-									detail?.sceneType === 2 &&
-									['approve'].includes(state?.type) && (
-										<Table.Summary.Row>
-											{keyList.map(
-												(
-													is: { val: string; span: number; dataIndex?: string },
-													indexs: number
-												) => {
-													const marginRight = indexs == keyList.length - 1 ? 8 : 0
-													return (
-														<Table.Summary.Cell
-															key={indexs}
-															index={indexs}
-															colSpan={is.span}
-														>
-															<div style={{ textAlign: 'end', color: '#9d9d9d' }}>
-																{[
-																	'totalPrice',
-																	'totalExecutorUnitPrice',
-																	'totalAdjustPrice',
-																	'totalApproved'
-																].includes(is.dataIndex ?? '') &&
-																	objectTotal?.[is.dataIndex ?? ''] ? (
-																	<span>
-																		<span>
-																			{
-																				grossMarginTitle[is.dataIndex ?? '']
-																					?.label
-																			}
-																			毛利率：
-																		</span>
-																		<span style={{ color: '#333333', marginRight }}>
-																			{total[
-																				grossMarginTitle[is.dataIndex ?? '']
-																					?.value
-																			] !== 'false'
-																				? `${total[
-																				grossMarginTitle[
-																					is.dataIndex ?? ''
-																				]?.value
-																				]
-																				}%`
-																				: '--'}
-																		</span>
-																	</span>
-																) : (
-																	''
-																)}
-															</div>
-														</Table.Summary.Cell>
-													)
-												}
-											)}
-										</Table.Summary.Row>
-									)}
-							</Table.Summary>
-						)
-					}}
 				/>
 			</Form>
+			<TableScrollContext.Provider value={{ rowSelect, todoTask, state, detail, querySelect }}>
+				{
+					loading ? <TableScroll /> : <></>
+				}
+				<TableScroll />
+			</TableScrollContext.Provider>
 			<OperateModal {...modalData} delSelect={delSelect} onClose={onClose} batchDel={batchDel} />
 			{/* 咨询单详情弹窗 */}
 			{drawerConfig.open &&

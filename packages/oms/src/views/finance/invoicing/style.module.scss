@@ -1,10 +1,80 @@
-.actions {
-	width: 100%;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	&:has(:global .ant-btn),
-	&:has(:global .ant-typography) {
-		margin-bottom: 16px;
-	}
+.table-with-external-summary {
+  padding: 20px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.summary-container {
+  overflow-x: auto;
+  background-color: #f0f7ff;
+  border: 1px solid #91d5ff;
+  border-bottom: none;
+  margin-bottom: 0;
+  scrollbar-width: none; /* Firefox */
+}
+
+.summary-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+.summary-row {
+  display: flex;
+  min-width: 1500px; /* 与表格总宽度保持一致 */
+}
+
+.summary-cell {
+  padding: 12px 8px;
+  border-right: 1px solid #91d5ff;
+  font-weight: 500;
+  background-color: #f0f7ff;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1890ff;
+}
+
+.summary-cell.fixed-left {
+  position: sticky;
+  left: 0;
+  background-color: #e6f7ff;
+  z-index: 2;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.summary-cell.fixed-right {
+  position: sticky;
+  right: 0;
+  background-color: #e6f7ff;
+  z-index: 2;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.ant-table-wrapper {
+  border: 1px solid #d9d9d9;
+  border-radius: 0 0 6px 6px;
+}
+
+.summary-info {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #fff;
+  border-radius: 6px;
+  border: 1px solid #e8e8e8;
+}
+
+.summary-info p {
+  margin: 4px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* 表格样式调整 */
+.ant-table-thead > tr > th {
+  background-color: #fafafa;
+  font-weight: 600;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: #f0f7ff !important;
 }
