@@ -107,6 +107,8 @@ export default function index() {
 		let res: any = await getDeliveryDetail({ orderId: state?.id || search.get('id') })
 		console.log(res)
 		if (res.code === '00000') {
+			// res.data.receiptConfirmationFile = JSON.stringify([{ fileName: '货确认函.doc', fileUrl: 'www.baidu.com' }])
+			// res.data.rejectReason = '驳回信息22222'
 			setDetail(res.data)
 		}
 		if (update) {
@@ -124,7 +126,7 @@ export default function index() {
 			{
 				label: '发货轨迹',
 				key: '1',
-				dom: <Track trendData={trendData} detail={detail} getDetail={getDetail}></Track>
+				dom: <Track trendData={trendData} detail={detail} setDetail={setDetail} getDetail={getDetail}></Track>
 			},
 			{
 				label: '商品明细',

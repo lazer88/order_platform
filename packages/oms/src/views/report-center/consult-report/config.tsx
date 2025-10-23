@@ -646,7 +646,7 @@ const getColumns = (tabs: string) => {
             {
                 title: '咨询ID',
                 width: 100,
-                dataIndex: 'consultOrderDeliveryItem',
+                dataIndex: 'itemCode',
                 render: (text: string) => text ? text : '--'
             },
             {
