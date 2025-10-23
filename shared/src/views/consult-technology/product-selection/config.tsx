@@ -257,7 +257,7 @@ const getShowByValue = (value: string) => {
 					<span key={index}>
 						{
 							item.fileName ?
-								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '28px' }} key={index}>
+								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '18px' }} key={index}>
 									<span
 										style={{ marginLeft: '6px', color: '#333', cursor: 'pointer' }}
 										onClick={() => arr && downloadFileFromUrl(item?.fileUrl, item?.fileName || '')}
@@ -412,13 +412,13 @@ const sjbApplyColumns = (checkEditPermission: Record<string, { check: boolean; e
 		{
 			value: 'replyContent',
 			label: '商经部答复内容:',
-			hidden: !checkEditPermission['replyContent'].check || replyType === 2 || replyType === 1,
+			hidden: !checkEditPermission['replyContent'].check || replyType === 1,
 			span: 24,
 		},
 		{
 			value: 'file',
 			label: '附件:',
-			hidden: !checkEditPermission['file'].check || replyType === 2 || replyType === 1,
+			hidden: !checkEditPermission['file'].check  || replyType === 1,
 			span: 24,
 			render: text =>
 				text ? (
@@ -443,6 +443,7 @@ const isReplySchema = (
 		fieldCol: 24,
 		column: 3,
 		displayType: 'row',
+		labelWidth: 140,
 		properties: {
 			needTechReply: {
 				title: '是否需商技部回复',
@@ -466,8 +467,12 @@ const isReplySchema = (
 
 export const remarkReplyText = <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息</div>
 
+// export const remarkText = () => {
+//     return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+// }
+
 export const remarkText = () => {
-    return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+    return <div style={{ position: 'absolute', top: '-7px', left: '140px', fontSize: '12px', color: '#9d9d9d' }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
 }
 
 const techReplySchema = (
@@ -496,10 +501,10 @@ const techReplySchema = (
 					maxLength: 500
 				}
 			},
-			remarkText: {
-				type: 'html',
-				widget: 'remarkText',
-			},
+			// remarkText: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 			businessFile: {
 				type: 'array',
 				title: '转给技术部附件',
@@ -516,6 +521,10 @@ const techReplySchema = (
 					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 				}
 			},
+			// remarkText1: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 		}
 	}
 	return schema
@@ -543,7 +552,7 @@ const consultFormConfig = (
 				widget: 'TitleBar',
 				props: {
 					label: '产品选型信息',
-					// style: { marginLeft: '40px' }
+					style: { marginBottom: '0px' }
 				},
 				span: 24
 			},
@@ -679,7 +688,7 @@ const addConsultFormConfig = (
 			// },
 			replyContent: {
 				type: 'string',
-				title: '商经部答复内容',
+				title: replyType === 2 ? '说明' : '商经部答复内容',
 				format: 'textarea',
 				rules: checkEditPermission[type]?.replyContent.edit ? [{ required: true, message: '请输入' }] : [],
 				disabled: !checkEditPermission[type]?.replyContent.edit || isAllDisabled,
@@ -953,5 +962,62 @@ const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 	},
 ]
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns }
+// 答复方式
+const replyMethodSchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean,
+	replyType?: 1 | 2 | 3,
+) => {
+	const schema: Schema = {
+		type: 'object',
+		labelCol: 9,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			technologyConsultReplyType: {
+				type: 'array',
+                widget: 'checkboxes',
+				hidden: replyType !== 3 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
+                props: {
+                    options: [{
+						label: '无需非标选型',
+						value: 2
+					}]
+                },
+				span: 24,
+			},
+			technologyConsultReplyTypeSjb: {
+				type: 'number',
+				title: '答复方式',
+				widget: 'radio',
+				hidden: replyType !== 2 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
+				props: {
+					options: [
+						{
+							label: '答复',
+							value: 1
+						},
+						{
+							label: '无需非标选型',
+							value: 2
+						},
+						{
+							label: '无选型方案',
+							value: 3
+						},
+					]
+				},
+				labelWidth: 156,
+				span: 24,
+			}
+		}
+	}
+	return schema
+}
+
+export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns, replyMethodSchema }
 export type { ListProps }

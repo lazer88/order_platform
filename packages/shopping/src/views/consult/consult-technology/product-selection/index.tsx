@@ -233,13 +233,14 @@ export default function Index(props: Props) {
             <ScrollBar style={{ height: 'calc(100vh - 222px)' }}>
                 <TitleBar label={'申请信息'}></TitleBar>
                 <div style={{ padding: '0 16px' }}>
-                    <Descriptions column={4} colon={false}>
+                    <Descriptions column={3} colon={false}>
                         <Descriptions.Item
                             styles={{
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label='咨询单号:'
@@ -254,7 +255,8 @@ export default function Index(props: Props) {
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label='申请人:'
@@ -266,7 +268,8 @@ export default function Index(props: Props) {
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label='申请人联系电话:'
@@ -278,7 +281,8 @@ export default function Index(props: Props) {
                                 label: {
                                     color: '#9D9D9D',
                                     justifyContent: 'right',
-                                    width: 130
+                                    width: 130,
+                                    fontWeight: 'bold'
                                 }
                             }}
                             label='申请时间:'

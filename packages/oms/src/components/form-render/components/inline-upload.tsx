@@ -365,7 +365,9 @@ const Index: React.FC<FCP> = props => {
 				</div>
 			)}
 
-			<Template open={!!description}>{description}</Template>
+			<Template open={!!description}>
+				<div className="upload-desc">{props?.description && <p>{props?.description}</p>}</div>
+			</Template>
 		</div>
 	)
 }

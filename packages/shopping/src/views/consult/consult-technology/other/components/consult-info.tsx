@@ -101,7 +101,7 @@ export default function index(props: Props) {
                                                 </Form.Item>
                                             </Col>
                                         </Row>
-                                        <TitleBar label="咨询内容" />
+                                        <TitleBar label="咨询内容" style={{ marginTop: '48px' }}/>
 
                                         <Form.Item noStyle shouldUpdate >
                                             {() => {
