@@ -1,0 +1,8 @@
+{
+	"shopping:approval/index": [
+		"http://106.55.144.157:8300/gateway/doc.html#/gree-business-order-order/%E5%8F%91%E8%B4%A7%E5%8D%95_%E5%AE%A2%E6%88%B7%E7%AB%AF/checkDeliveryNodeUsingGET"
+	],
+    "oms:approval/index": [
+        "http://106.55.144.157:8300/gateway/doc.html#/gree-business-order-admin/%E5%B2%97%E4%BD%8D%E7%AE%A1%E7%90%86/findByUserIdUsingGET"
+    ]
+}
