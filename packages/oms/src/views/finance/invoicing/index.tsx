@@ -234,7 +234,7 @@ const Index: React.FC = () => {
 		return [
 			{
 				type: 'html',
-				src: currentPath + '/export',
+				src: currentPath + '/invoice-management/export',
 				children: MANAGE_EXPORT_CONTENT
 			}
 		]
@@ -244,15 +244,15 @@ const Index: React.FC = () => {
 		return [
 			{
 				type: 'html',
-				src: currentPath + '/export',
+				src: currentPath + '/invoice-application/export',
 				children: APPLICATION_EXPORT_CONTENT
 			},
 			{
 				type: 'primary',
-				src: currentPath + '/create',
+				src: currentPath + '/invoice-application/create',
 				children: '新增',
 				onClick() {
-					navigate(pathname + '/create')
+					navigate(pathname + '/invoice-application/create')
 				}
 			}
 		]
@@ -288,25 +288,25 @@ const Index: React.FC = () => {
 	const tableActions = [
 		{
 			title: ACTION.VIEW,
-			key: currentPath + '/view',
+			key: currentPath + '/invoice-management/view',
 			onClick: (value: Partial<Columns>) => {
-				navigate(pathname + '/view', {
+				navigate(pathname + '/invoice-management/view', {
 					state: { ...value, linkStatus: 'view' }
 				})
 			}
 		},
 		{
 			title: ACTION.APPROVE,
-			key: currentPath + '/approval',
+			key: currentPath + '/invoice-management/approval',
 			onClick: (value: Partial<Columns>) => {
-				navigate(pathname + '/approval', {
+				navigate(pathname + '/invoice-management/approval', {
 					state: { ...value, linkStatus: 'approval' }
 				})
 			}
 		},
 		{
 			title: ACTION.DOWNLOAD,
-			key: currentPath + '/download',
+			key: currentPath + '/invoice-management/download',
 			onClick: (value: Partial<Columns>) => {
 				const { id } = value
 				setState({ download: { id, open: true } })
@@ -314,7 +314,7 @@ const Index: React.FC = () => {
 		},
 		{
 			title: ACTION.PROGRESS,
-			key: currentPath + '/progress',
+			key: currentPath + '/invoice-management/progress',
 			onClick: (record: Partial<Columns>) => {
 				setState({ progress: { open: true, id: record.processInstanceId } })
 			}
@@ -389,7 +389,7 @@ const Index: React.FC = () => {
 					scroll: {
 						x: 3500
 					},
-					key: '/finance/invoicing/invoice-management'
+					key: currentPath + '/invoice-management'
 				},
 				{
 					ref: applicationFormRef,
@@ -406,7 +406,7 @@ const Index: React.FC = () => {
 					scroll: {
 						x: 3500
 					},
-					key: '/finance/invoicing/invoice-application'
+					key: currentPath + '/invoice-application'
 				}
 			].filter(item => getBtnJurisdiction(item.key))
 		}
