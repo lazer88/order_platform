@@ -1,5 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
-import { Tooltip, Tabs, Button, Space } from '@shared/deps/antd'
+import { Tooltip, Tabs, Button, Space, Spin } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
@@ -30,9 +30,7 @@ export default function index() {
 	const { state } = useLocation()
 	const navigate: any = useNavigate()
 	const [headData, setHeadData] = useSetState<any>({})
-	const [cancelModal, onCancelModal] = useBoolean(false)
 	const [loading, setLoading] = useBoolean(false)
-
 	const monthlyId = state?.businessKey || state?.id
 	useEffect(() => {
 		if (state) {
@@ -53,23 +51,13 @@ export default function index() {
 	]
 
 	const getHeadData = (id: number) => {
+		setLoading.on()
 		planDetail(id)
 			.then((res: any) => {
 				const { code, data } = res
 				if (code === '00000') {
 					setHeadData(data)
 				}
-			})
-			.finally(() => {})
-	}
-
-	const cancelOk = () => {
-		setLoading.on()
-		monthPlanCancel({ id: monthlyId })
-			.then((res: any) => {
-				getHeadData(monthlyId)
-				onCancelModal.off()
-				setLoading.off()
 			})
 			.finally(() => {
 				setLoading.off()
@@ -141,74 +129,76 @@ export default function index() {
 
 	return (
 		<>
-			<div className={modules.header} style={{ width: '100%' }}>
-				<div className={modules['header-top']}>
-					<div className={modules.name}>
-						<>
-							<div className={modules.title}>
-								<Tooltip
-									overlayClassName={'oppty-title'}
-									placement={'bottom'}
-									// title={<span style={{ color: '#333' }}>订单编号</span>}
-									color={'#fff'}
-								>
-									<div className={modules.txt}>
-										{dict?.order_product_line[headData?.productLine]} - 月计划 ({headData?.code})
-									</div>
-								</Tooltip>
-							</div>
-							<div
-								className={modules.status}
-								style={{
-									backgroundColor: getPlanStatusColor(+headData?.planStatus)
-								}}
-							>
-								{dict?.order_month_plan_status[headData?.planStatus]}
-							</div>
-						</>
-					</div>
-					<ActionList
-						items={headData?.actionList?.filter((i: string) => i != '查看')}
-						type={'button'}
-						record={headData}
-						activePane={'1'}
-						onSuccess={() => getHeadData(monthlyId)}
-					/>
-				</div>
-				{/* <TopCount baseConf={baseConf} headData={headData} /> */}
-				<div className={modules['header-cont']}>
-					{baseConf?.map(({ value, title, render }, index) => {
-						const isWideItem = title === '客户名称' || title === '创建时间' || title === '更新时间'
-						return (
-							<div
-								key={index}
-								className={`${modules.item} ${modules.line} ${isWideItem ? modules.wideItem : ''}`}
-							>
-								<div className={modules.title}>{title}</div>
-								<div className={modules.cont}>
-									{headData && (render ? render(headData[value]) : headData[value])}
+			<Spin spinning={loading}>
+				<div className={modules.header} style={{ width: '100%' }}>
+					<div className={modules['header-top']}>
+						<div className={modules.name}>
+							<>
+								<div className={modules.title}>
+									<Tooltip
+										overlayClassName={'oppty-title'}
+										placement={'bottom'}
+										// title={<span style={{ color: '#333' }}>订单编号</span>}
+										color={'#fff'}
+									>
+										<div className={modules.txt}>
+											{dict?.order_product_line[headData?.productLine]} - 月计划 ({headData?.code}
+											)
+										</div>
+									</Tooltip>
 								</div>
-							</div>
-						)
-					})}
+								<div
+									className={modules.status}
+									style={{
+										backgroundColor: getPlanStatusColor(+headData?.planStatus)
+									}}
+								>
+									{dict?.order_month_plan_status[headData?.planStatus]}
+								</div>
+							</>
+						</div>
+						<ActionList
+							items={headData?.actionList?.filter((i: string) => i != '查看')}
+							type={'button'}
+							record={headData}
+							activePane={'1'}
+							cancelSuccess={() => {
+								getHeadData(monthlyId)
+							}}
+							deleteSuccess={() => {
+								navigate(`/monthly`)
+							}}
+						/>
+					</div>
+					{/* <TopCount baseConf={baseConf} headData={headData} /> */}
+					<div className={modules['header-cont']}>
+						{baseConf?.map(({ value, title, render }, index) => {
+							const isWideItem = title === '客户名称' || title === '创建时间' || title === '更新时间'
+							return (
+								<div
+									key={index}
+									className={`${modules.item} ${modules.line} ${isWideItem ? modules.wideItem : ''}`}
+								>
+									<div className={modules.title}>{title}</div>
+									<div className={modules.cont}>
+										{headData && (render ? render(headData[value]) : headData[value])}
+									</div>
+								</div>
+							)
+						})}
+					</div>
+					<Tabs
+						defaultActiveKey="1"
+						items={tabList.map((item: { label: string; key: string; dom: JSX.Element }) => {
+							return {
+								label: item.label,
+								key: item.key,
+								children: item.dom
+							}
+						})}
+					></Tabs>
 				</div>
-				<Tabs
-					defaultActiveKey="1"
-					items={tabList.map((item: { label: string; key: string; dom: JSX.Element }) => {
-						return {
-							label: item.label,
-							key: item.key,
-							children: item.dom
-						}
-					})}
-				></Tabs>
-			</div>
-			<CancelModal
-				cancelModal={cancelModal}
-				loading={loading}
-				onCancel={() => onCancelModal.off()}
-				cancelOk={cancelOk}
-			/>
+			</Spin>
 		</>
 	)
 }
