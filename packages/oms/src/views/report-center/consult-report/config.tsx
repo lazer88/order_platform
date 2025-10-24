@@ -736,11 +736,12 @@ const getColumns = (tabs: string) => {
                 dataIndex: 'takeOrderTime',
                 render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
             },
-            // {
-            //     title: '咨询单审批时长(小时)',
-            //     width: 160,
-            //     dataIndex: 'consultApprovalTime',
-            // },
+            {
+                title: '咨询单审批时长(小时)',
+                width: 160,
+                align: 'right',
+                dataIndex: 'totalTimeConsumingStr',
+            },
             // {
             //     title: '技术部审批时长(小时)',
             //     width: 160,
