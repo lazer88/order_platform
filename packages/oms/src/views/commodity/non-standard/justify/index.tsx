@@ -5,14 +5,22 @@ import { useBoolean } from '@/hooks'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { addJustify, getNonStandardDetail } from '@/api/commodity/non-standard'
+import { addJustify, getNonStandardCategoryTree, getNonStandardDetail } from '@/api/commodity/non-standard'
 import EditTable from '../components/edit-table'
 import DetailHeader from '../components/detail-header'
-import { getDictInfo } from '@/utils'
+import { getDictInfo, ReactBus } from '@/utils'
 import ChooseModal from '../components/choose-modal'
 import { NonStandardDetail, NonStandardItem, NonStandardJustifyItem } from '../types'
 import _ from '@shared/deps/lodash'
-
+import TitleBar from '@/components/title-bar'
+type CateNode = {
+    id: number
+    name:string
+    level: number
+    parentId: number
+    disable: boolean
+    children: CateNode[] | []
+}
 const dict = await getDictInfo(
 	'commodity_nonstandard_point_status,commodity_nonstandard_point_adjust_status,commodity_nonstandard_point_adjust_detail_type',
 	false,
@@ -32,19 +40,21 @@ export default () => {
 	})
 	const [confirmModalVisible, confirmModal] = useBoolean()
 	const [chooseModalVisible, chooseModal] = useBoolean()
-
-	useEffect(() => {
+    const [options, setOptions] = useState<CateNode[]>([])
+	
+    useEffect(() => {
 		state?.id &&
 			getNonStandardDetail(state.id).then(res => {
-				console.log(res.data)
+                form.setFieldValue('categoryIdList',res.data.categoryList.map((i:any) => i.pathIdList) )
 				setDetail(res.data)
-			})
+            })
+        getOptions()
 	}, [state?.id])
 
     const submit = () => {
-		addJustify({
+        addJustify({
             nonstandardPointId: state.id,
-            categoryIdList: detail?.categoryList.map(i=> i.pathIdList[i.pathIdList.length - 1]),
+            categoryIdList: form?.getFieldValue('categoryIdList')?.map((i: any)=> i[i.length - 1]),
 			adjustDetailList: ref.current.list.map((o: any) => ({
 				type: o.type,
 				item: {
@@ -59,7 +69,7 @@ export default () => {
 			.then(res => {
 				if (res.data.resultFlag) {
 					message.success('非标点调整成功')
-					navigate('/admin/commodity/non-standard')
+					ReactBus.$emit('closeCurrentPage')
 				} else {
                     if (res.popupType == 2) {
                         setModalData({
@@ -119,18 +129,53 @@ export default () => {
 				})
 				confirmModal.on()
 			})
+    }
+        const treeList = (data: any) => {
+		return data?.map((item: any) => {
+            return {
+                ...item,
+                children: item.children?.length > 0 ? treeList(item.children) : [],
+                disabled: item.disable || item.children?.every((p: CateNode) => p.disable)
+            }
+		})
 	}
 	const getChooseItem = (item: NonStandardItem) => {
-		console.log(item)
 		ref?.current?.addItem({ ...item, type: undefined })
 		chooseModal.off()
-	}
+    }
+        const getOptions = () => {
+            getNonStandardCategoryTree({ nonstandardPointId : state.id}).then(res => {
+                setOptions(treeList(res.data))
+            })
+        }
 	const add = () => {
 		ref?.current?.addItem({ type: '1', id: new Date() })
 	}
 	return (
 		<>
-			{detail && <DetailHeader detail={detail} options={dict['commodity_nonstandard_point_status']} />}
+            <Form
+                form={form}
+                initialValues={{
+                    categoryIdList: detail?.categoryList.map(i => i.pathIdList)
+                }}
+            >
+                <TitleBar label="商品选择" />
+                <Form.Item
+                    label="商品类目"
+                    name="categoryIdList"
+                    rules={[{ required: true, message: '请选择商品类目' }]}
+                >
+                    <Cascader
+                        multiple
+                        fieldNames={{ label: 'name', value: 'id', children: 'children' }}
+                        options={options}
+                        placeholder="请选择商品类目"
+                        displayRender={(label: string[]) => label.join('/')}
+                        style={{ width: 400 }}
+                        showCheckedStrategy="SHOW_CHILD"
+                    />
+                </Form.Item>
+            </Form>
 			<EditTable
 				buttonList={[
 					{
