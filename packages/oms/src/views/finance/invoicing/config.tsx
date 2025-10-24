@@ -2,14 +2,13 @@ import { SchemaBase } from '@/components/form-render'
 import { ACTION, ColumnsHandlerProps } from './interface'
 import { BaseType, Popover, Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { CN_BOOLEAN } from '@/const'
-import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 
 const keys = `finance_invoice_application_status,finance_invoice_application_invoice_status,finance_invoice_type,finance_invoice_application_invoice_kind,global_bank,finance_invoice_application_category`
-const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP, valueToNumber: true })
 
 const properties: SchemaBase = {
 	codeAllLike: {
@@ -160,22 +159,6 @@ const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.PART]: '已选择',
 	[EXPORT_TYPE.ALL]: '全部',
 	[EXPORT_TYPE.APPROVAL]: '待我审批'
-}
-
-const INVOICE_STATUS = {
-	NOT_INVOICED: {
-		name: '未开票',
-		color: themeConfigToken.colorWarning
-	}
-}
-
-const { colorPrimary, colorSuccess, colorWarning, colorError } = themeConfigToken
-const invoiceStatusColorMap: Record<string, string> = {
-	175: colorWarning,
-	176: colorPrimary,
-	177: colorError,
-	178: colorSuccess,
-	179: colorError
 }
 
 const columns: ColumnsHandlerProps = config => {

@@ -5,7 +5,7 @@ import { useBoolean } from '@shared/deps/ahooks'
 import type { RefundAdjustmentInfo } from './refund-adjustment-info/interface'
 import { Button, Popover, Table, Typography } from '@shared/deps/antd'
 import { DictHandler, toPrice } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { Schema } from '@/components/form-render'
 import themeConfigToken from '@/const/theme-config-token'
 import Template from '@/components/template'
@@ -29,7 +29,7 @@ const financeInvoiceApplicationInvoiceStatusColorMap: Record<string, string> = {
 }
 
 const keys = `commodity_price_type,finance_invoice_type,finance_invoice_application_status,finance_invoice_application_invoice_status,global_bank,order_type,order_refund_supplement_status,order_refund_supplement_sub_status,order_refund_supplement_type,order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene,finance_invoice_application_category`
-const dict = await DictHandler(keys, { structure: ObjectMapStructure })
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })
 
 const ViewBtn: React.FC<Partial<{ onClick: (e?: number) => Promise<void> | undefined }>> = props => {
 	const [loading, { toggle }] = useBoolean(false)

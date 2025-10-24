@@ -74,13 +74,18 @@ export const getAdjustPriceColumns = (
 		},
 		...(businessClassification === 2
 			? [
-					{
-						title: '采购单价(元)',
-						dataIndex: 'purchasePrice',
-						render: (value: string) => <>{Number(value)?.toFixed(2)}</>
-					}
-			  ]
-			: [])
+				{
+					title: '采购单价(元)',
+					dataIndex: 'purchasePrice',
+					render: (value: string) => <>{Number(value)?.toFixed(2)}</>
+				}
+			]
+			: []),
+		{
+			title: '定价编码',
+			dataIndex: 'pricingCode',
+			render: (text: string) => (text ? text : '--')
+		},
 	]
 	return columns
 }

@@ -12,7 +12,7 @@ import { getWalletList } from '@/api/finance/customer-wallet'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
 import type { ColumnsType } from '@shared/deps/antd'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type state = {
 	customerName?: string
@@ -31,7 +31,7 @@ interface Item {
 	updatedTime: number
 }
 
-const dict = await getDictInfo('finance_wallet_account_type,finance_wallet_terminal_type', false, ObjectMapStructure)
+const dict = await getDictInfo('finance_wallet_account_type,finance_wallet_terminal_type', false, STRUCTURE.OBJECT_MAP)
 
 const Index = () => {
 	const navigate = useNavigate()
@@ -70,8 +70,7 @@ const Index = () => {
 			placeholder: '请选择可开账户',
 			props: {
 				mode: 'multiple',
-				options: dict.map.finance_wallet_account_type,
-
+				options: dict.map.finance_wallet_account_type
 			}
 		}
 	}

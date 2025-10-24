@@ -15,7 +15,7 @@ import AuthModal, { ModalState } from '../../common-components/result-modal'
 import reactBus from '@/utils/react-bus'
 import OverLine from '@/components/overLine'
 import { categoryColumns, channelOutletsColumns, commodityColumns } from '../config'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type DrawerFormState = {
 	objectType: { type?: string; typeList?: any[]; userList?: any[] }
@@ -25,7 +25,7 @@ type DrawerFormState = {
 const dict = await getDictInfo(
 	'tool_authorization_delivery_customer_type,tool_authorization_type,tool_delivery_object_type,tool_delivery_detail_type',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 console.log(dict)

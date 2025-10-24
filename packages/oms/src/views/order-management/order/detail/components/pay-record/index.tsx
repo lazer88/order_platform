@@ -7,12 +7,12 @@ import { getPaymentRecord } from '@/api/order-management/order/order-detail'
 import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, toPrice } from '@/utils'
 import NoData from '@/components/no-data'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type props = {
 	id: number
 }
-const dict = await getDictInfo('order_trade_bill_trade_type,order_trade_bill_trade_status', false, ObjectMapStructure)
+const dict = await getDictInfo('order_trade_bill_trade_type,order_trade_bill_trade_status', false, STRUCTURE.OBJECT_MAP)
 export default function index(props: props) {
 	const { id } = props
 	const [payData, setPayData] = useState([])

@@ -15,7 +15,7 @@ import { IOrderDeliveryCancelApplyDetail } from '@/interface/send-out-goods/canc
 import Template from '@/components/template'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useSetState } from 'ahooks'
+import { useSetState, useMemoizedFn } from 'ahooks'
 
 import CancelTimeline from './components/timeline'
 import style from './index.module.scss'
@@ -55,7 +55,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 		title: '提交失败'
 	})
 
-	const onSubmit = async () => {
+	const onSubmit = useMemoizedFn(async () => {
 		onParamsHandler?.().then(async params => {
 			const obj = {
 				cancelApplyId: cancelDeliveryId ?? data?.applyCancelId, // 从发货单进入没有cancelDeliveryId
@@ -118,7 +118,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 					onSetApprovalState?.({ submit: false })
 				})
 		})
-	}
+	})
 
 	useEffect(() => {
 		console.log('deliveryId', cancelDeliveryId)

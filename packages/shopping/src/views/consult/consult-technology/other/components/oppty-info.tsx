@@ -4,7 +4,8 @@ import { FormInstance, } from '@shared/deps/form-render'
 import { useBoolean } from '@/hooks'
 import { getDictDetails } from '@/utils/common'
 import { Button, Descriptions, Form, Input, Typography } from '@shared/deps/antd'
-import { FormDatas } from '@/views/order-center/order/detail/components/common'
+// import { FormDatas } from '@/views/order-center/order/detail/components/common'
+import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { chooseOppColumns, chooseOppList, getOpptyData, getOpptyProjectData, opptyColumns } from '../const'
 import { getProjectAndOpptyPageByUserId } from '@/api/consult/other-consult'
@@ -94,7 +95,7 @@ export default function index(props: Props) {
                 </>
                 :
                 <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '40px' }}>
-                    <FormDatas columns={opptyColumns(dict, isOpp, chooseBtn)} datas={opptyData} />
+                    <FormDetail columns={opptyColumns(dict, isOpp, chooseBtn)} datas={opptyData} labelStyle={{ fontWeight: 'bold' }}/>
                     {!isOpp &&
                         <Form.List name={props.addons.dataPath}>
                             {(fields, { }) => (

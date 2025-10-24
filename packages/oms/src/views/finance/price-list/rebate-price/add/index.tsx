@@ -21,7 +21,6 @@ import {
 	getAuthorizationCategoryTree,
 	checkStandardPriceReady,
 	checkShelfReady,
-	rebatePricecreate
 } from '@/api/finance/price-list'
 import { getDictInfo, showStringByLength } from '@/utils'
 import OperateModal from '../components/operate-modal'
@@ -187,6 +186,7 @@ const Index = () => {
 					alignItems: 'center',
 					marginBottom: '16px'
 				}}
+				size={16}
 			>
 				<Button
 					type="primary"
@@ -665,7 +665,7 @@ const Index = () => {
 						if (check) {
 							checkCommodity({ list: checkCommodityList, type: 'standard' })
 						} else {
-							rebatePricecreate(param).then(res => {
+							createPrice(param).then(res => {
 								if (res.data.result) {
 									message.success('新增返利价格表成功')
 									navigate('/admin/finance/price-list', { state: { tabKey: '4' } })
@@ -868,8 +868,10 @@ const Index = () => {
 		<>
 			<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 196px)' }}>
 				<TitleBar style={{ fontWeight: 'bold' }} label="返利价格表" />
-				<FormRender ref={formHeadRef} schema={addSchema} labelWidth={100} colon={false}></FormRender>
-				<TitleBar style={{ fontWeight: 'bold' }} label="客户范围" />
+				<div className={modules['formRender']}>
+					<FormRender ref={formHeadRef} schema={addSchema} labelWidth={100} colon={false}></FormRender>
+				</div>
+				<TitleBar style={{ fontWeight: 'bold', marginTop: '46px' }} label="客户范围" />
 				<div>
 					<div className={modules['span']}>
 						<span className={modules['spot']}>适用客户</span>
@@ -902,8 +904,8 @@ const Index = () => {
 									</Button>
 								)}
 							</Space>
-							<span style={{ marginLeft: 'auto' }}>
-								已选择<span style={{ color: '#503FA6' }}>{customTableRowKey.length}</span>项
+							<span style={{ marginLeft: 'auto', color: '#666666' }}>
+								已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{customTableRowKey.length}</span>项
 							</span>
 						</div>
 						<Table
@@ -927,14 +929,16 @@ const Index = () => {
 						/>
 					</>
 				) : null}
-				<TitleBar style={{ fontWeight: 'bold' }} label="商品价格" />
-				<FormRender
-					style={{ width: '100%' }}
-					ref={formRef}
-					colon={false}
-					schema={chooseSchema}
-					widgets={{ FormFooter }}
-				/>
+				<TitleBar style={{ fontWeight: 'bold', marginTop: '46px' }} label="商品价格" />
+				<div className={modules['formRender']}>
+					<FormRender
+						style={{ width: '100%' }}
+						ref={formRef}
+						colon={false}
+						schema={chooseSchema}
+						widgets={{ FormFooter }}
+					/>
+				</div>
 				{/* <HeaderForm schema={chooseSchema} hasDivider={false} submit={(e: any) => submit(e)} reset={reset} /> */}
 				<div style={{ marginBottom: '16px' }}>
 					<Space>
@@ -970,8 +974,8 @@ const Index = () => {
 						<span>{productType ? dict.commodity_product_line_value[productType?.toString()] : ''}</span>
 					</div>
 					<div>
-						<span style={{ marginLeft: 'auto' }}>
-							已选择<span style={{ color: '#503FA6' }}>{commodityRowKey.length}</span>项
+						<span style={{ marginLeft: 'auto', color: '#666666' }}>
+							已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{commodityRowKey.length}</span>项
 						</span>
 					</div>
 				</div>
@@ -1000,7 +1004,7 @@ const Index = () => {
 				</Form>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
-				<Space>
+				<Space size={16}>
 					<Button
 						onClick={() => navigate('/admin/finance/price-list', { state: { tabKey: '4' } })}
 						type="primary"
@@ -1017,7 +1021,7 @@ const Index = () => {
 				</Space>
 			</div >
 			<Modal
-				title={'选择客户'}
+				title={<span style={{ fontWeight: 'bold' }}>选择客户</span>}
 				open={selectCustomModal.visible}
 				width={850}
 				onCancel={() => {
@@ -1026,13 +1030,13 @@ const Index = () => {
 					setselectCustomTableRows([])
 				}}
 				footer={
-					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+					<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 						<div>
-							<span style={{ marginLeft: 'auto' }}>
-								已选择<span style={{ color: '#503FA6' }}>{selectCustomTableRowKey.length}</span>项
+							<span style={{ color: '#666666' }}>
+								已选择<span style={{ color: '#503FA6', padding: '0 2px' }}>{selectCustomTableRowKey.length}</span>项
 							</span>
 						</div>
-						<Space>
+						<Space size={16}>
 							<Button
 								type="primary"
 								ghost
@@ -1070,11 +1074,11 @@ const Index = () => {
 					}}
 				>
 					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-						<Form.Item name="nameAllLike" label="客户名称">
+						<Form.Item name="nameAllLike" colon={false} label="客户名称">
 							<Input maxLength={100} placeholder="请输入客户名称"></Input>
 						</Form.Item>
 						<Form.Item>
-							<Space>
+							<Space size={16}>
 								<Button
 									type="primary"
 									onClick={() => {

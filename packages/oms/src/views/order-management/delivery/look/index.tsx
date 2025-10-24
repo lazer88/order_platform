@@ -19,7 +19,7 @@ import Track from '../components/track'
 import Progress from '../components/progress'
 import OrderInfo from '../components/order-info'
 import ScrollBar from 'react-custom-scrollbars'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import TitleBar from '@/components/title-bar'
 import ReturnOrderDetails from '../components/return-order-details'
 import {
@@ -39,7 +39,7 @@ const dict = await getDictInfo(
 	order_delivery_type,order_trade_bill_trade_status,order_trade_bill_trade_type,order_trade_bill_scene,order_refund_supplement_status,
 	order_refund_supplement_type,order_refund_supplement_sub_status,commodity_attribute`,
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 type TpaymentType = {
@@ -403,7 +403,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			label: '取消记录',
 			key: '8',
 			children: (
-				<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`} fillers={<NoPer />}>
+				<AuthWrapper
+					permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`}
+					fillers={<NoPer />}
+				>
 					<CancelRecord id={details?.id}></CancelRecord>
 				</AuthWrapper>
 			)

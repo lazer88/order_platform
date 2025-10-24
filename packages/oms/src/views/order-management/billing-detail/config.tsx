@@ -2,11 +2,11 @@ import { Schema, SchemaBase } from '@/components/form-render'
 import { Columns, ICustomerValue, Params } from './interface'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import { Popover } from '@shared/deps/antd'
 
-const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
+const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: STRUCTURE.OBJECT_MAP })
 
 const defaultValue: Partial<{ orderTime: string[]; ofbp?: string }> = {
 	orderTime: [
@@ -142,7 +142,7 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 			allowClear: true,
 			options: dict?.map?.order_warehouse_info
 		}
-	},
+	}
 })
 
 // 分页默认配置
@@ -204,11 +204,11 @@ const columns: ColumnsType<Columns> = [
 		width: 180,
 		title: '销售订单',
 		dataIndex: 'pono',
-		render: value => value ? value : '--'
+		render: value => (value ? value : '--')
 		// dataIndex: 'orno',
-        // render: (value, record) => {
-        //     return `${record?.orno}/${record?.pono}/${record?.sqnb}`
-        // }
+		// render: (value, record) => {
+		//     return `${record?.orno}/${record?.pono}/${record?.sqnb}`
+		// }
 	},
 	{
 		width: 120,
@@ -269,32 +269,32 @@ const columns: ColumnsType<Columns> = [
 		width: 120,
 		title: '凭证总数',
 		dataIndex: 'actuDeliverQuantity',
-		render: value => value ? value : '--'
+		render: value => (value ? value : '--')
 	},
 	{
 		width: 120,
 		title: '派单日期',
 		dataIndex: 'dispatchDate',
-		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 	},
 	{
 		width: 120,
 		title: '出厂日期',
 		dataIndex: 'inputTime',
-		render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 	},
 	{
 		width: 120,
 		title: '车号',
 		dataIndex: 'vehicleLicenseNo',
-		render: value => value ? value : '--'
+		render: value => (value ? value : '--')
 	},
 	{
 		width: 120,
 		title: '单位体积',
 		dataIndex: 'itemVolume',
-		render: value => value ? value : '--'
-	},
+		render: value => (value ? value : '--')
+	}
 ]
 
 export { formInputList, columns, pagination }

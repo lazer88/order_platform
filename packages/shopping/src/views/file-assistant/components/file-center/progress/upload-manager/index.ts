@@ -239,7 +239,9 @@ class FileUploadManager {
 	}
 	// 按照ID删除
 	public setDeleteById(id: string) {
+		const { cancel } = this.records.find(record => record.id === id) ?? {}
 		const records = this.records.filter(record => record.id !== id)
+		cancel?.()
 		this.queue = this.queue.filter(item => item !== id)
 		this.setRecords(records)
 		this.getProcessQueue()

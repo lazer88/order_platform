@@ -2,17 +2,13 @@ import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
-import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
+import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 
-const dict = await getDictInfo(
-	'activiti_approval_status,',
-	false,
-	ObjectMapStructure
-)
-console.log(dict);
+const dict = await getDictInfo('activiti_approval_status,', false, STRUCTURE.OBJECT_MAP)
+console.log(dict)
 
 export const getSearchSchema = () => {
 	const schema: SchemaBase['properties'] = {
@@ -60,11 +56,11 @@ export const approvalStatusColor: Record<number, string> = {
 	0: '#F3B617', //待审批
 	1: '#503FA6', //审批中
 	2: '#45AF2E', // 已通过
-	3: '#F03C3C', //已驳回
+	3: '#F03C3C' //已驳回
 }
 
 export const getTableColumns = (
-	getOperate: (record: any) => Record<string, { permiss: string; content: JSX.Element }>,
+	getOperate: (record: any) => Record<string, { permiss: string; content: JSX.Element }>
 ) => {
 	const columns: ColumnsType<IDeliveryCancelApplyListItem> = [
 		{
@@ -80,31 +76,32 @@ export const getTableColumns = (
 						if (operate)
 							return (
 								<Template
-									open={getBtnJurisdiction(`/second-order-management/receipt-approval/${operate.permiss}`)}
+									open={getBtnJurisdiction(
+										`/second-order-management/receipt-approval/${operate.permiss}`
+									)}
 									key={index}
 								>
 									{operate.content}
 								</Template>
 							)
 					})}
-
 				</Space>
 			)
 		},
 		{
 			title: '收货函审批单号',
 			dataIndex: 'code',
-			render: (text: string, record) => text ? text : '--'
+			render: (text: string, record) => (text ? text : '--')
 		},
 		{
 			title: '发货单号',
 			dataIndex: 'orderDeliveryInfoCode',
-			render: (text: string, record) => text ? text : '--'
+			render: (text: string, record) => (text ? text : '--')
 		},
 		{
 			title: '订单号',
 			dataIndex: 'orderInfoCode',
-			render: (text: string, record) => text ? text : '--'
+			render: (text: string, record) => (text ? text : '--')
 		},
 		{
 			title: '审批状态',
@@ -135,13 +132,12 @@ export const getTableColumns = (
 		{
 			title: '客户名称',
 			dataIndex: 'customerName',
-			render: (text: string, record) => text ? text : '--'
-
+			render: (text: string, record) => (text ? text : '--')
 		},
 		{
 			title: '创建人',
 			dataIndex: 'createdByName',
-			render: (text: string, record) => text ? text : '--'
+			render: (text: string, record) => (text ? text : '--')
 		},
 		{
 			title: '创建时间',

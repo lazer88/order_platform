@@ -24,7 +24,7 @@ import {
 import DetailConf from '@/views/finance/price-apply/components/detailConf'
 import ProjectInformation from '@/views/finance/price-apply/components/project-information'
 import ContractInformation from '@/views/finance/price-apply/components/contract-information'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { PContextProps } from './interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { AContext } from '@/components/approval'
@@ -41,7 +41,7 @@ oppty_project_type,contract_type,contract_terms_type,contract_price_type,contrac
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation
 `,
-	{ structure: ObjectMapStructure }
+	{ structure: STRUCTURE.OBJECT_MAP }
 )
 
 export default (props: Partial<PContextProps>) => {
@@ -68,7 +68,7 @@ export default (props: Partial<PContextProps>) => {
 		validityDuration: 0,
 		correspondingBusinessDept: 0,
 		contractOption: 0,
-		isCompanySpecialApproval: undefined,
+		isCompanySpecialApproval: undefined
 	})
 
 	const [todoTask, setTodoTask] = useSetState<todoTaskType>({
@@ -136,7 +136,7 @@ export default (props: Partial<PContextProps>) => {
 						/>
 					</div>
 				)
-			},
+			}
 			// {
 			//     key: '3',
 			//     label: '详细信息',
@@ -180,9 +180,7 @@ export default (props: Partial<PContextProps>) => {
 			list.push({
 				key: '7',
 				label: '调价记录',
-				children: (
-					<AdjustPriceRecord type={1} HisPriceId={HisPriceId} />
-				)
+				children: <AdjustPriceRecord type={1} HisPriceId={HisPriceId} />
 			})
 		}
 		if (detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('purchasePriceAdjustRecord')) {
@@ -198,91 +196,96 @@ export default (props: Partial<PContextProps>) => {
 		toggle?.()
 		// 简要信息
 		let isNoPermission = false // 数据权限
-		HisPriceId > 0 && await getApprovalSummary(Number(HisPriceId)).then(async (res) => {
-			// 详细信息			
-			await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
-				setDetailState({
-					...data,
-					...res.data,
-					productLineValues: dict.commodity_product_line_value?.[data.productLineValue] ?? ' '
-				})
-				setStatus(res.data.status)
-				setTimeout(() => {
-					setChangeRow({ detail: true })
-				}, 200)
-			})
-			if (res.data.projectId) {
-				// 项目信息
-				await getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-					associations(Number(HisPriceId)).then(res_a => {
-						setProjectDetailState({
-							...ress.data,
-							...res_a.data
+		HisPriceId > 0 &&
+			(await getApprovalSummary(Number(HisPriceId))
+				.then(async res => {
+					// 详细信息
+					await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
+						setDetailState({
+							...data,
+							...res.data,
+							productLineValues: dict.commodity_product_line_value?.[data.productLineValue] ?? ' '
 						})
+						setStatus(res.data.status)
+						setTimeout(() => {
+							setChangeRow({ detail: true })
+						}, 200)
 					})
+					if (res.data.projectId) {
+						// 项目信息
+						await getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
+							associations(Number(HisPriceId)).then(res_a => {
+								setProjectDetailState({
+									...ress.data,
+									...res_a.data
+								})
+							})
+						})
+					}
+					if (res.data.contractId) {
+						// 合同信息
+						await getContractInfo(res.data.contractId).then(ress => {
+							setContractDetailState(ress.data)
+						})
+						await getContractInfoDetails(res.data.contractId).then(ress => {
+							setContractTable(ress.data.performanceClauseList ?? [])
+						})
+					}
 				})
-			}
-			if (res.data.contractId) {
-				// 合同信息
-				await getContractInfo(res.data.contractId).then(ress => {
-					setContractDetailState(ress.data)
-				})
-				await getContractInfoDetails(res.data.contractId).then(ress => {
-					setContractTable(ress.data.performanceClauseList ?? [])
-				})
-			}
-		}).catch((err) => {
-			if (err?.response?.data?.msg === '无此数据权限') {
-				isNoPermission = true
-			}
-		})
+				.catch(err => {
+					if (err?.response?.data?.msg === '无此数据权限') {
+						isNoPermission = true
+					}
+				}))
 		if (isNoPermission) {
 			toggle?.()
 			return
 		}
 		// 价格清单
-		HisPriceId > 0 && await getApprovalPriceList(Number(HisPriceId)).then(({ data }) => {
-			const lists: any = {}
-			setRowSelect(
-				data?.map((i: any) => {
-					lists[i.id] = {
-						adjustPrice: i.adjustPrice,
-						estimatedPrice: i.estimatedUnitPrice ?? '',
-						declarationType: i.declarationType?.toString(),
-						resourceCategory: i.resourceCategory?.toString(),
-						similarCode: i.similarCode,
-						similarModel: i.similarModel,
-						purchasePrice: i.formalPurchasePrice || ''
-					}
-					return {
-						...i,
-						adjustPrice: i.adjustPrice,
-						totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-						totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
-						key: i.id,
-						orderInfoId: i.orderId ?? null,
-						orderInfoCode: i.orderCode ?? null,
-						policyPriceId: i.commodityPriceId ?? '',
-						policyPriceName: i.commodityPriceName ?? '',
-						availablePolicyNum: i.availablePolicyCount ? Number(i.availablePolicyCount) : '',
-						numConfig: i.limited ?? '',
-						estimatedPrice: i.estimatedUnitPrice,
-						declarationType: i.declarationType?.toString(),
-						resourceCategory: i.resourceCategory?.toString(),
-						fixedUnitPrice: i.fixedUnitPrice,
-						purchasePrice: i.formalPurchasePrice || ''
-					}
-				})
-			)
-			form?.setFieldsValue(lists)
-			setTimeout(() => {
-				setChangeRow({ list: true })
-			}, 200)
-		})
+		HisPriceId > 0 &&
+			(await getApprovalPriceList(Number(HisPriceId)).then(({ data }) => {
+				const lists: any = {}
+				setRowSelect(
+					data?.map((i: any) => {
+						lists[i.id] = {
+							adjustPrice: i.adjustPrice,
+							estimatedPrice: i.estimatedUnitPrice ?? '',
+							declarationType: i.declarationType?.toString(),
+							resourceCategory: i.resourceCategory?.toString(),
+							similarCode: i.similarCode,
+							similarModel: i.similarModel,
+							purchasePrice: i.formalPurchasePrice || ''
+						}
+						return {
+							...i,
+							adjustPrice: i.adjustPrice,
+							totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
+							totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+							key: i.id,
+							orderInfoId: i.orderId ?? null,
+							orderInfoCode: i.orderCode ?? null,
+							policyPriceId: i.commodityPriceId ?? '',
+							policyPriceName: i.commodityPriceName ?? '',
+							availablePolicyNum: i.availablePolicyCount ? Number(i.availablePolicyCount) : '',
+							numConfig: i.limited ?? '',
+							estimatedPrice: i.estimatedUnitPrice,
+							declarationType: i.declarationType?.toString(),
+							resourceCategory: i.resourceCategory?.toString(),
+							fixedUnitPrice: i.fixedUnitPrice,
+							purchasePrice: i.formalPurchasePrice || ''
+						}
+					})
+				)
+				form?.setFieldsValue(lists)
+				setTimeout(() => {
+					setChangeRow({ list: true })
+				}, 200)
+			}))
 		// 修改记录
-		HisPriceId > 0 && await getModificationHistory(Number(HisPriceId)).then(({ data }) => {
-			setRecordData(data)
-		})
+		HisPriceId > 0 &&
+			(await getModificationHistory(Number(HisPriceId)).then(({ data }) => {
+				setRecordData(data)
+			}))
 		// 审批相关权限及数据
 		onAsyncInit?.().finally(() => {
 			toggle?.()
@@ -297,24 +300,31 @@ export default (props: Partial<PContextProps>) => {
 				if (type === 1) {
 					setModalData({
 						visible: true,
-						operateType: failedCommodityList?.length > 0 ? ModalTypeEnum.OPERATE_FAIL : ModalTypeEnum.OPERATE_FAIL_TABLE,
+						operateType:
+							failedCommodityList?.length > 0
+								? ModalTypeEnum.OPERATE_FAIL
+								: ModalTypeEnum.OPERATE_FAIL_TABLE,
 						failData: {
 							type: '操作',
 							title: '审批价格申请',
 							msg: msg,
 							warningMsg: '',
-							table: failedCommodityList?.length > 0 ? failedCommodityList?.map((i: any, index: number) => {
-								return { ...i, id: index }
-							}) : ''
+							table:
+								failedCommodityList?.length > 0
+									? failedCommodityList?.map((i: any, index: number) => {
+											return { ...i, id: index }
+									  })
+									: ''
 						}
 					})
 					if (failedCommodityList?.length) {
-						const commodList = failedCommodityList
-							?.filter((i: { reason: string }) => i.reason === '调整单价不能小于出厂价')
-							?.map((i: { priceListId: number }) => ({
-								name: [i.priceListId, 'adjustPrice'],
-								errors: ['不能小于出厂价']
-							})) || [];
+						const commodList =
+							failedCommodityList
+								?.filter((i: { reason: string }) => i.reason === '调整单价不能小于出厂价')
+								?.map((i: { priceListId: number }) => ({
+									name: [i.priceListId, 'adjustPrice'],
+									errors: ['不能小于出厂价']
+								})) || []
 						if (commodList.length > 0) {
 							form?.setFields(commodList)
 						}
@@ -331,7 +341,7 @@ export default (props: Partial<PContextProps>) => {
 							msg: msg,
 							warningMsg: '请确认，是否继续',
 							cancelButtonProps: {
-								show: true,
+								show: true
 							},
 							okButtonProps: {
 								show: true,
@@ -346,7 +356,7 @@ export default (props: Partial<PContextProps>) => {
 						operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 						failData: {
 							title: '提交审批',
-							msg: err.data?.msg || err.response?.data?.msg || err?.msg || '',
+							msg: err.data?.msg || err.response?.data?.msg || err?.msg || ''
 						}
 					})
 				}
@@ -359,9 +369,11 @@ export default (props: Partial<PContextProps>) => {
 						type: '审批价格申请',
 						msg: err.data ? '以下商品无法提交，' : err.response?.data?.msg || err?.msg,
 						warningMsg: '',
-						table: err.data ? err.data.map((i: any, index: number) => {
-							return { ...i, id: index }
-						}) : undefined
+						table: err.data
+							? err.data.map((i: any, index: number) => {
+									return { ...i, id: index }
+							  })
+							: undefined
 					}
 				})
 			}
@@ -375,7 +387,7 @@ export default (props: Partial<PContextProps>) => {
 				onCancel?.()
 				setTimeout(() => {
 					setSubmitLoading(false)
-				}, 500);
+				}, 500)
 			})
 			.catch(err => {
 				getErr(err, params)
@@ -385,115 +397,164 @@ export default (props: Partial<PContextProps>) => {
 	const externalSubmit = useMemoizedFn(async () => {
 		setSubmitLoading(true)
 		onSetApprovalState?.({ submit: true })
-		onParamsHandler?.().then(async (value) => {
-			const checkList: Record<string, number | string>[] = []
-			const businessData: any = {}
-			const { editableFieldTags } = todoTask
-			let isAdjustPrice = 0
-			editableFieldTags?.includes('correspondingBusinessDept') ? businessData.correspondingBusinessDeptId = valInput.correspondingBusinessDept : null;
-			editableFieldTags?.includes('validityDuration') ? businessData.validityDuration = valInput.validityDuration : null;
-			[2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1 ? businessData.contractOption = valInput.contractOption : null
-			editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval : null;
-			[2, 5].includes(detailState?.sceneType) ? (businessData.industryCategory = projectDetailState?.industryCategoryName || '') : null;
-			businessData.priceLists = rowSelect?.map(i => {
-				let priceList: Record<string, string | number> = {};
-				checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
-				priceList.id = i.id;
-				(detailState?.nature === 1 && editableFieldTags?.includes('adjustPrice')) ? priceList.adjustPrice = i.adjustPrice : null;
-				(detailState?.nature === 2 && editableFieldTags?.includes('estimatedUnitPrice')) ? priceList.estimatedUnitPrice = i.estimatedPrice : null
-				editableFieldTags?.includes('declarationType') ? priceList.declarationType = i.declarationType ?? '' : null
-				editableFieldTags?.includes('resourceCategory') ? priceList.resourceCategory = i.resourceCategory ?? '' : null
-				editableFieldTags?.includes('similarModel') ? priceList.similarModel = i.similarModel ?? '' : null
-				editableFieldTags?.includes('similarCode') ? priceList.similarCode = i.similarCode ?? '' : null
-				editableFieldTags?.includes('fixedUnitPrice') ? priceList.fixedUnitPrice = i.adjustPrice ?? '' : null;
-				[5].includes(detailState?.sceneType) && editableFieldTags?.includes('purchasePrice') ? priceList.purchasePrice = i.purchasePrice ?? '' : null;
-				return priceList
-			})
-			// 是否调价
-			await getIsAdjustPrice(checkList?.map((i) => { return { id: i.id, adjustPrice: i.price } })).then(({ data }) => {
-				isAdjustPrice = data
-			})
-			const params = {
-				...value,
-				businessDataJson: JSON.stringify(businessData),
-				variablesMap: {
-					...(detailState?.nature === 1 && editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
-					...([2, 5].includes(detailState?.sceneType) ? { industryCategory: projectDetailState?.industryCategoryName || '' } : {}),
-				},
-			}
+		onParamsHandler?.()
+			.then(async value => {
+				const checkList: Record<string, number | string>[] = []
+				const businessData: any = {}
+				const { editableFieldTags } = todoTask
+				let isAdjustPrice = 0
+				editableFieldTags?.includes('correspondingBusinessDept')
+					? (businessData.correspondingBusinessDeptId = valInput.correspondingBusinessDept)
+					: null
+				editableFieldTags?.includes('validityDuration')
+					? (businessData.validityDuration = valInput.validityDuration)
+					: null
+				;[2, 5].includes(detailState?.sceneType) &&
+				todoTask?.editableFieldTags?.includes('contractOption') &&
+				detailState.contractOption !== 1
+					? (businessData.contractOption = valInput.contractOption)
+					: null
+				editableFieldTags?.includes('isCompanySpecialApproval')
+					? (businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval)
+					: null
+				;[2, 5].includes(detailState?.sceneType)
+					? (businessData.industryCategory = projectDetailState?.industryCategoryName || '')
+					: null
+				businessData.priceLists = rowSelect?.map(i => {
+					let priceList: Record<string, string | number> = {}
+					checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
+					priceList.id = i.id
+					detailState?.nature === 1 && editableFieldTags?.includes('adjustPrice')
+						? (priceList.adjustPrice = i.adjustPrice)
+						: null
+					detailState?.nature === 2 && editableFieldTags?.includes('estimatedUnitPrice')
+						? (priceList.estimatedUnitPrice = i.estimatedPrice)
+						: null
+					editableFieldTags?.includes('declarationType')
+						? (priceList.declarationType = i.declarationType ?? '')
+						: null
+					editableFieldTags?.includes('resourceCategory')
+						? (priceList.resourceCategory = i.resourceCategory ?? '')
+						: null
+					editableFieldTags?.includes('similarModel') ? (priceList.similarModel = i.similarModel ?? '') : null
+					editableFieldTags?.includes('similarCode') ? (priceList.similarCode = i.similarCode ?? '') : null
+					editableFieldTags?.includes('fixedUnitPrice')
+						? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
+						: null
+					;[5].includes(detailState?.sceneType) && editableFieldTags?.includes('purchasePrice')
+						? (priceList.purchasePrice = i.purchasePrice ?? '')
+						: null
+					return priceList
+				})
+				// 是否调价
+				await getIsAdjustPrice(
+					checkList?.map(i => {
+						return { id: i.id, adjustPrice: i.price }
+					})
+				).then(({ data }) => {
+					isAdjustPrice = data
+				})
+				const params = {
+					...value,
+					businessDataJson: JSON.stringify(businessData),
+					variablesMap: {
+						...(detailState?.nature === 1 && editableFieldTags?.includes('adjustPrice')
+							? { isAdjustPrice: isAdjustPrice }
+							: {}),
+						...([2, 5].includes(detailState?.sceneType)
+							? { industryCategory: projectDetailState?.industryCategoryName || '' }
+							: {})
+					}
+				}
 
-			if (value.actionType === 1) {
-				if (!valInput.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
-					message.error('请填写价格有效期')
-					setSubmitLoading(false)
-					return
-				}
-				if (detailState?.nature === 1 && ![2, 5].includes(detailState?.sceneType) && !valInput.correspondingBusinessDept && todoTask?.editableFieldTags?.includes('correspondingBusinessDept')) {
-					message.error('请选择业务科室')
-					setSubmitLoading(false)
-					return
-				}
-				if (detailState?.nature === 1 && !isNumber(valInput.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
-					message.error('请选择是否公司特批')
-					setSubmitLoading(false)
-					return
-				}
-				form?.validateFields()
-					.then(async (val) => {
-						if (
-							(detailState?.sceneType === 5 && detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
-							(detailState?.sceneType === 5 && detailState?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice')) ||
-							(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice'))
-						) {
-							await approvalsCheck({
-								id: Number(HisPriceId),
-								nature: detailState?.nature,
-								sceneType: detailState?.sceneType,
-								actionType: value.actionType,
-								priceList: checkList
-							}).then(() => onSubmitFn(params)
-							).catch((err) => getErr(err, params))
-						} else {
-							onSubmitFn(params)
-						}
-					})
-					.catch((err) => {
-						message.error('请填写价格清单')
+				if (value.actionType === 1) {
+					if (!valInput.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
+						message.error('请填写价格有效期')
 						setSubmitLoading(false)
+						return
+					}
+					if (
+						detailState?.nature === 1 &&
+						![2, 5].includes(detailState?.sceneType) &&
+						!valInput.correspondingBusinessDept &&
+						todoTask?.editableFieldTags?.includes('correspondingBusinessDept')
+					) {
+						message.error('请选择业务科室')
+						setSubmitLoading(false)
+						return
+					}
+					if (
+						detailState?.nature === 1 &&
+						!isNumber(valInput.isCompanySpecialApproval) &&
+						todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')
+					) {
+						message.error('请选择是否公司特批')
+						setSubmitLoading(false)
+						return
+					}
+					form?.validateFields()
+						.then(async val => {
+							if (
+								(detailState?.sceneType === 5 &&
+									detailState?.nature === 1 &&
+									todoTask?.editableFieldTags?.includes('adjustPrice')) ||
+								(detailState?.sceneType === 5 &&
+									detailState?.nature === 2 &&
+									todoTask?.editableFieldTags?.includes('estimatedUnitPrice')) ||
+								(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice'))
+							) {
+								await approvalsCheck({
+									id: Number(HisPriceId),
+									nature: detailState?.nature,
+									sceneType: detailState?.sceneType,
+									actionType: value.actionType,
+									priceList: checkList
+								})
+									.then(() => onSubmitFn(params))
+									.catch(err => getErr(err, params))
+							} else {
+								onSubmitFn(params)
+							}
+						})
+						.catch(err => {
+							message.error('请填写价格清单')
+							setSubmitLoading(false)
+						})
+				} else {
+					approvalsCheck({
+						id: Number(HisPriceId),
+						actionType: value.actionType
 					})
-			} else {
-				approvalsCheck({
-					id: Number(HisPriceId),
-					actionType: value.actionType
-				}).then(() => onSubmitFn(params)
-				).catch((err) => getErr(err, params))
-			}
-		}).catch((err) => {
-			err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
-			setSubmitLoading(false)
-		})
+						.then(() => onSubmitFn(params))
+						.catch(err => getErr(err, params))
+				}
+			})
+			.catch(err => {
+				err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
+				setSubmitLoading(false)
+			})
 	})
 
 	const setOnUpdateConfig = useMemoizedFn((loading?: boolean) => {
 		const params = taskKey
 			? {
-				okButtonProps: {
-					onClick: externalSubmit,
-					loading: loading
-				},
-				cancelButtonProps: {
-					value: undefined
-				}
-			}
+					okButtonProps: {
+						onClick: externalSubmit,
+						loading: loading
+					},
+					cancelButtonProps: {
+						value: undefined
+					}
+			  }
 			: {
-				okButtonProps: {
-					onClick: externalSubmit,
-					show: false
-				},
-				cancelButtonProps: {
-					value: '关闭'
-				}
-			}
+					okButtonProps: {
+						onClick: externalSubmit,
+						show: false
+					},
+					cancelButtonProps: {
+						value: '关闭'
+					}
+			  }
 		onUpdateConfig?.(params)
 	})
 
@@ -506,21 +567,20 @@ export default (props: Partial<PContextProps>) => {
 			queryTaskFormFieldPermission({
 				processInstanceId,
 				taskKey
-			})
-				.then(({ data }) => {
-					const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
-					setTodoTask({
-						taskId,
-						taskKey,
-						invisibleFieldTags,
-						uneditableFieldTags,
-						visibleFieldTags,
-						editableFieldTags,
-					})
-					setTimeout(() => {
-						setChangeRow({ todoTask: true })
-					}, 200)
+			}).then(({ data }) => {
+				const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
+				setTodoTask({
+					taskId,
+					taskKey,
+					invisibleFieldTags,
+					uneditableFieldTags,
+					visibleFieldTags,
+					editableFieldTags
 				})
+				setTimeout(() => {
+					setChangeRow({ todoTask: true })
+				}, 200)
+			})
 		}
 	}, [processInstanceId])
 
@@ -534,9 +594,16 @@ export default (props: Partial<PContextProps>) => {
 			setRowSelect(
 				rowSelect?.map((i: any) => {
 					const adjustPrice = todoTask?.editableFieldTags?.includes('adjustPrice')
-						? i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice
+						? i.adjustPrice
+							? i.adjustPrice
+							: i.applicationUnitPrice
 						: i.adjustPrice
-					const declarationType = detailState.sceneType === 5 && todoTask?.editableFieldTags?.includes('declarationType') && !i.declarationType ? '1' : i.declarationType
+					const declarationType =
+						detailState.sceneType === 5 &&
+						todoTask?.editableFieldTags?.includes('declarationType') &&
+						!i.declarationType
+							? '1'
+							: i.declarationType
 					lists[i.id] = {
 						...i,
 						adjustPrice,
@@ -557,10 +624,11 @@ export default (props: Partial<PContextProps>) => {
 		<div>
 			<div className={modules.operation} style={{ marginLeft: '16px' }}>
 				<span className={modules.headName}>价格单号 : {`${detailState.code ?? ''}`}</span>
-				{
-					detailState?.nature === 2 &&
-					<span style={{ marginLeft: '6px' }} className={ConstModules.estimatedTip}>预估</span>
-				}
+				{detailState?.nature === 2 && (
+					<span style={{ marginLeft: '6px' }} className={ConstModules.estimatedTip}>
+						预估
+					</span>
+				)}
 			</div>
 			<div className={modules.info}>
 				{detailsInfo.map((item, index) => {

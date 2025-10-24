@@ -17,7 +17,7 @@ import AssignModal from '../../../components/assign-modal'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 import { listHandle, ListProps } from './config'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { getConsultPermission } from '../config'
 export interface Iprops {
 	drawerConfig?: MyDrawerProps
@@ -29,9 +29,7 @@ export interface MyModuleProps extends ModuleProps {
 	orgList?: Partial<ListProps>[]
 	enterForm?: (e: any) => void
 }
-const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
-	structure: ObjectMapStructure
-})
+const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', { structure: STRUCTURE.OBJECT_MAP })
 export default function index({ drawerConfig, setDrawerConfig, state, getPageList }: Iprops) {
 	// const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 
@@ -94,8 +92,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 		console.log('state', state)
 		return [
 			getBtnJurisdiction(getConsultPermission('futures').RECEIVE) &&
-			drawerConfig?.statusActionList &&
-			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+				drawerConfig?.statusActionList &&
+				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('futures').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('futures').REJECT) && state?.status === 124
 		]
@@ -174,7 +172,12 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 	}, [drawerConfig?.open, loading])
 	return (
 		<>
-			<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
+			<Drawer
+				{...drawerConfig}
+				maskClosable={false}
+				onClose={() => setDrawerConfig({ open: false })}
+				footer={foot}
+			>
 				{drawerConfig?.open && <Children setDrawerConfig={setDrawerConfig} state={state} />}
 			</Drawer>
 			<ResultModal

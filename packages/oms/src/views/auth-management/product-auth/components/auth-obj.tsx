@@ -7,9 +7,9 @@ import { useSetState } from '@shared/deps/ahooks'
 import modules from './authobj.module.scss'
 import { getDictInfo, showStringByLength } from '@/utils'
 import themeConfigToken from '@/const/theme-config-token'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
-const dict = await getDictInfo('tool_authorization_object_type,', false, ObjectMapStructure)
+const dict = await getDictInfo('tool_authorization_object_type,', false, STRUCTURE.OBJECT_MAP)
 type ObjType = { id?: number; label?: string; objectId?: number; objectName?: string }
 export default function authProductView(props: WidgetProps) {
 	const [delIds, setDelIds] = useState<{ id?: number; label?: string; objectId?: number; objectName?: string }[]>([])

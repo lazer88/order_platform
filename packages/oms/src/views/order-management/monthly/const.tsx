@@ -1,7 +1,7 @@
 import { Badge, Progress, Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { ColumnsType } from '@shared/deps/antd'
-import { showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
 import { CN_BOOLEAN } from '@/const'
@@ -38,8 +38,13 @@ export interface AdjustDataType {
 	productLine?: number
 	taskId?: number
 }
+interface ActionMap {
+	[key: string]: React.ReactNode
+}
+
 export const getPlanStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
+		78: '#F3B617', // 待审核
 		52: '#503FA6', //审核中
 		70: '#45AF2E', //生效中
 		23: '#F03C3C', //已驳回
@@ -58,7 +63,7 @@ export const getAdjustStatusColor = (status: number) => {
 	return obj[status]
 }
 
-export const formInputList = (dict: Record<string, any>, customOptions: any[], activePane: string) => {
+export const formInputList = (dict: Record<string, any>, activePane: string) => {
 	const conf: { [key: string]: object } = {
 		inputList1: {
 			codeAllLike: {
@@ -99,14 +104,13 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_submit_type
 				}
 			},
-			channelOutletsIdList: {
-				type: 'array',
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
 			},
 			createdByNameAllLike: {
@@ -141,16 +145,15 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_delivery_status
 				}
 			},
-			channelOutletsIdList: {
-				type: 'array',
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
-			}
+			},
 		},
 		inputList3: {
 			codeAllLike: {
@@ -191,13 +194,13 @@ export const formInputList = (dict: Record<string, any>, customOptions: any[], a
 					options: dict?.order_month_plan_adjust_type
 				}
 			},
-			channelOutletsIdList: {
-				widget: 'multiSelect',
+			channelOutletsNameAllLike: {
+				type: 'string',
 				title: '客户名称',
-				placeholder: '请选择客户名称',
+				max: 100,
+				placeholder: '请输入客户名称',
 				props: {
 					allowClear: true,
-					options: customOptions
 				}
 			},
 			createdByNameAllLike: {
@@ -224,8 +227,8 @@ export const getColumns = (
 		goAction,
 		goApprove
 	}: {
-		goAction: (id: number) => void
-		goApprove: (e: DataType) => void
+		goAction: (id: number, activePane: string) => void
+		goApprove: (e: DataType, activePane: string) => void
 	},
 	dict: Record<string, any>,
 	activePane: string
@@ -241,16 +244,21 @@ export const getColumns = (
 			{
 				title: '操作',
 				dataIndex: 'operation',
-				render: (text: string, record: DataType) => (
-					<Space size="middle">
-						<AuthWrapper permissionId="/order-management/monthly/plan/detail">
-							<a onClick={() => goAction(record.id)}>查看</a>
-						</AuthWrapper>
-						{/* <AuthWrapper permissionId="/order-management/monthly/plan/approve"> */}
-						{record.processInstanceId ? <a onClick={() => goApprove(record)}>审批</a> : <></>}
-						{/* </AuthWrapper> */}
-					</Space>
-				)
+				render: (text: string, record: DataType) => {
+					const actionsMap: ActionMap = {
+						查看: (
+							<AuthWrapper permissionId="/order-management/monthly/plan/detail">
+								<a onClick={() => goAction(record.id, activePane)}>查看</a>
+							</AuthWrapper>
+						),
+						审批: record.processInstanceId && (
+							<AuthWrapper permissionId="/order-management/monthly/plan/approve">
+								<a onClick={() => goApprove(record, activePane)}>审批</a>
+							</AuthWrapper>
+						)
+					}
+					return <Space size="middle">{record?.actionList?.map(action => actionsMap[action] || null)}</Space>
+				}
 			},
 			{
 				title: '计划单号',
@@ -399,16 +407,21 @@ export const getColumns = (
 			{
 				title: '操作',
 				dataIndex: 'operation',
-				render: (text: string, record: DataType) => (
-					<Space size="middle">
-						<AuthWrapper permissionId="/order-management/monthly/adjust/detail">
-							<a onClick={() => goAction(record.id)}>查看</a>
-						</AuthWrapper>
-						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
-							{record.processInstanceId ? <a onClick={() => goApprove(record)}>审批</a> : <></>}
-						</AuthWrapper>
-					</Space>
-				)
+				render: (text: string, record: DataType) => {
+					const actionsMap: ActionMap = {
+						查看: (
+							<AuthWrapper permissionId="/order-management/monthly/adjust/detail">
+								<a onClick={() => goAction(record.id, activePane)}>查看</a>
+							</AuthWrapper>
+						),
+						审批: record.processInstanceId && (
+							<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
+								<a onClick={() => goApprove(record, activePane)}>审批</a>
+							</AuthWrapper>
+						)
+					}
+					return <Space size="middle">{record?.actionList?.map(action => actionsMap[action] || null)}</Space>
+				}
 			},
 			{
 				title: '调整单号',

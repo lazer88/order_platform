@@ -14,7 +14,7 @@ import { columns, schemaContarct, tabColumns } from './config'
 import { PlusOutlined } from '@/assets/images/icons'
 import { delDelivery, getDeliveryPage } from '@/api/auth-management'
 import { getDictInfo } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import AuthModal, { ModalState } from '../common-components/result-modal'
 
 type IPageOption = {
@@ -38,7 +38,7 @@ type IPageOption = {
 const dict = await getDictInfo(
 	'tool_delivery_object_type,tool_delivery_detail_type,tool_authorization_delivery_customer_type',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 export default function index() {

@@ -1,6 +1,19 @@
 import FormRender, { FormInstance, WidgetProps, Schema } from '@/components/form-render'
 import React, { useState, useEffect, useRef, RefObject, useMemo } from '@shared/deps/react'
-import { Button, Col, Row, Steps, Space, Radio, RadioChangeEvent, Select, Checkbox, Descriptions, Input, Typography } from '@shared/deps/antd'
+import {
+	Button,
+	Col,
+	Row,
+	Steps,
+	Space,
+	Radio,
+	RadioChangeEvent,
+	Select,
+	Checkbox,
+	Descriptions,
+	Input,
+	Typography
+} from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './create.module.scss'
 import { CloseOutlined } from '@ant-design/icons'
@@ -11,7 +24,7 @@ import warningIcon from '@/assets/images/icons/warning.png'
 import OverLine from '@/components/overLine'
 import Drawer from '@/components/drawer'
 import { getPropertyByConfigId } from '@/api/commodity-management'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { cx } from '@shared/deps'
 
 interface props {
@@ -37,7 +50,13 @@ interface optionsType {
 	value: string
 }
 
-interface CodeOptionType { id: number; displayName: string; code: string, status: number, isConfig: boolean }
+interface CodeOptionType {
+	id: number
+	displayName: string
+	code: string
+	status: number
+	isConfig: boolean
+}
 interface drawerDataType {
 	label: string
 	options: optionsType[]
@@ -45,7 +64,7 @@ interface drawerDataType {
 let dict = await getDictInfo(
 	'commodity_shelf_status,commodity_shelf_title_config,commodity_shelf_picture_source',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 const popoverList: product[] = dict.map.commodity_shelf_title_config?.map((i: any) => {
@@ -70,18 +89,25 @@ export default function Index(props: props) {
 			},
 			message: '请输入英文、数字、标点符号、特殊符号、罗马数字'
 		}
-    ]
-    const SelectBtn = useMemo(() => {
-        const activeLength = selectCheck?.filter(i => i.status !== 20)?.length || 0 // 有效生产编码长度
-        const ifAllSelect = checkboxs.length >= activeLength // 是否全选
+	]
+	const SelectBtn = useMemo(() => {
+		const activeLength = selectCheck?.filter(i => i.status !== 20)?.length || 0 // 有效生产编码长度
+		const ifAllSelect = checkboxs.length >= activeLength // 是否全选
 
-        return <Typography.Link onClick={() => {
-                const ids = selectCheck?.filter(i => i.status !== 20).map((i) => i.id)
-                setCheckboxs(ifAllSelect? []:ids)
-                formRef.current?.setValues({
-                    checkCode: ifAllSelect? [] :ids
-                })
-        }}>{activeLength >0 &&ifAllSelect ? "取消全选": '全选'}</Typography.Link>} , [checkboxs])
+		return (
+			<Typography.Link
+				onClick={() => {
+					const ids = selectCheck?.filter(i => i.status !== 20).map(i => i.id)
+					setCheckboxs(ifAllSelect ? [] : ids)
+					formRef.current?.setValues({
+						checkCode: ifAllSelect ? [] : ids
+					})
+				}}
+			>
+				{activeLength > 0 && ifAllSelect ? '取消全选' : '全选'}
+			</Typography.Link>
+		)
+	}, [checkboxs])
 	const titleBar = (props: { label: string }) => (
 		<TitleBar
 			label={
@@ -89,15 +115,12 @@ export default function Index(props: props) {
 					// className={state?.type == 2 && props.label == '生产用编码' ? modules.titleBar : ''}
 					style={{ margin: '0' }}
 				>
-					<span style={{ fontWeight: 'bold' }}>
-						{props.label}
-					</span>
-					{
-						props.label == '生产用编码' ? <span style={{ color: '#9D9D9D', fontSize: '14px', marginLeft: '8px' }}>
+					<span style={{ fontWeight: 'bold' }}>{props.label}</span>
+					{props.label == '生产用编码' ? (
+						<span style={{ color: '#9D9D9D', fontSize: '14px', marginLeft: '8px' }}>
 							请勾选上架到商城的生产用编码
-						</span> : null
-                    }
-                    
+						</span>
+					) : null}
 				</span>
 			}
 			style={{
@@ -105,8 +128,8 @@ export default function Index(props: props) {
 				...([1, 2, 6].includes(state?.type) && ['生产用编码', '商品图组'].includes(props.label)
 					? { marginTop: '64px' }
 					: {})
-            }}
-            extra={props.label =='生产用编码' ? SelectBtn: <></>}
+			}}
+			extra={props.label == '生产用编码' ? SelectBtn : <></>}
 		/>
 	)
 
@@ -118,7 +141,7 @@ export default function Index(props: props) {
 				<Checkbox.Group
 					style={{ width: '100%' }}
 					value={checkboxs}
-					onChange={(e: (string|number)[]) => {
+					onChange={(e: (string | number)[]) => {
 						setCheckboxs(e)
 						formRef.current?.setValues({
 							checkCode: e
@@ -128,22 +151,28 @@ export default function Index(props: props) {
 					<Row gutter={[24, 16]}>
 						{props?.option?.map((i, index: number) => {
 							return (
-								<Col span={12} key={index} className={cx(modules.showhover, checkboxs.includes(i.id) && state?.type === 2 ? modules.showBorder : '')}>
+								<Col
+									span={12}
+									key={index}
+									className={cx(
+										modules.showhover,
+										checkboxs.includes(i.id) && state?.type === 2 ? modules.showBorder : ''
+									)}
+								>
 									<Checkbox
 										className={'ant-input'}
 										style={{
 											height: '32px',
 											lineHeight: '32px',
 											padding: '0 0 0 10px',
-											backgroundColor: i.status == 20 && !checkboxs.includes(i.id) ? '#f5f5f5' : '#ffffff',
+											backgroundColor:
+												i.status == 20 && !checkboxs.includes(i.id) ? '#f5f5f5' : '#ffffff'
 										}}
 										disabled={i.status == 20 && !checkboxs.includes(i.id)}
 										value={i.id}
 									>
 										<div style={{ display: 'flex' }}>
-											<span style={{ width: '220px' }}>
-												{i.code ?? ''}
-											</span>
+											<span style={{ width: '220px' }}>{i.code ?? ''}</span>
 										</div>
 									</Checkbox>
 									<a
@@ -152,7 +181,8 @@ export default function Index(props: props) {
 										onClick={e => {
 											const fn = async () => {
 												if (!i.isConfig) {
-													setDrawerData && setDrawerData({ code: i.code ?? '', propertyList: null })
+													setDrawerData &&
+														setDrawerData({ code: i.code ?? '', propertyList: null })
 												} else {
 													await getPropertyByConfigId(i.id).then(({ data }) => {
 														setDrawerData && setDrawerData(data)
@@ -165,15 +195,14 @@ export default function Index(props: props) {
 									>
 										查看
 									</a>
-									{
-										state?.type === 2 && i.status == 20 && checkboxs.includes(i.id) &&
+									{state?.type === 2 && i.status == 20 && checkboxs.includes(i.id) && (
 										<div className={modules.CheckboxWarning}>
 											<div>
 												<img src={warningIcon} />
 												<span>生产编码已禁用</span>
 											</div>
 										</div>
-									}
+									)}
 								</Col>
 							)
 						})}
@@ -227,7 +256,9 @@ export default function Index(props: props) {
 											setPopoverList(list)
 											setSelectPopover(selectPopover.filter(e => e.value !== i.value))
 											formRef.current?.setValues({
-												titleConfigValue: selectPopover.filter(e => e.value !== i.value).map(o=> o.value)
+												titleConfigValue: selectPopover
+													.filter(e => e.value !== i.value)
+													.map(o => o.value)
 											})
 										}}
 									/>
@@ -257,11 +288,15 @@ export default function Index(props: props) {
 									// 已选
 									setSelectPopover(selectPopover.filter(e => e.value !== i.value))
 									formRef.current?.setValues({
-										titleConfigValue: selectPopover.filter(e => e.value !== i.value).map(o=> o.value)
+										titleConfigValue: selectPopover
+											.filter(e => e.value !== i.value)
+											.map(o => o.value)
 									})
 								} else {
 									setSelectPopover(selectPopover.concat(i))
-									formRef.current?.setValues({ titleConfigValue: selectPopover.concat(i).map(o=> o.value) })
+									formRef.current?.setValues({
+										titleConfigValue: selectPopover.concat(i).map(o => o.value)
+									})
 								}
 								// 可选
 								let list = popoverLists.map((i, indexs) =>
@@ -375,7 +410,7 @@ export default function Index(props: props) {
 					required: [1, 2, 4, 6].includes(state?.type),
 					message: '请选择商品标题'
 				}
-			],
+			]
 		},
 		isTitleConfigValue: {
 			// 已选配置
@@ -440,7 +475,7 @@ export default function Index(props: props) {
 			hidden: [0].includes(state?.type),
 			widget: 'titleBar',
 			props: {
-                label: '生产用编码'
+				label: '生产用编码'
 			}
 		},
 		checkCode: {
@@ -469,17 +504,17 @@ export default function Index(props: props) {
 			title: '图片来源',
 			rules: [1, 2, 5, 6].includes(state?.type)
 				? [
-					{
-						// 1/查看 2/编辑
-						required: true,
-						validator: () => {
-							let formData = formRef?.current?.getValues()
-							// return pictureSource === 2 && formData?.mainPicture_edit?.length > 0
-							return state?.type === 0 ? true : [1, 2].includes(formData.pictureSource) ? true : false
-						},
-						message: '请选择图片来源'
-					}
-				]
+						{
+							// 1/查看 2/编辑
+							required: true,
+							validator: () => {
+								let formData = formRef?.current?.getValues()
+								// return pictureSource === 2 && formData?.mainPicture_edit?.length > 0
+								return state?.type === 0 ? true : [1, 2].includes(formData.pictureSource) ? true : false
+							},
+							message: '请选择图片来源'
+						}
+				  ]
 				: undefined
 		},
 		title_error: {
@@ -612,7 +647,7 @@ export default function Index(props: props) {
 			let lists: product[] = editState?.titleConfigValue
 				? popoverList?.filter((e: product) => editState?.titleConfigValue.includes(e.value))
 				: []
-			editState?.titleConfigValue?.map((i: string) => { })
+			editState?.titleConfigValue?.map((i: string) => {})
 			editState.titleConfigValue = lists
 			setSelectPopover(lists ?? [])
 			formRef.current?.setValues({ ...editState })
@@ -624,12 +659,11 @@ export default function Index(props: props) {
 	}, [state, editState])
 	return (
 		<>
-			{
-				[4, 5, 6].includes(state.type) && typeof state.id !== 'number' &&
+			{[4, 5, 6].includes(state.type) && typeof state.id !== 'number' && (
 				<div style={{ textAlign: 'right' }}>
 					已选择<span style={{ color: '#503FA6' }}>{state?.id.length}</span>项
 				</div>
-			}
+			)}
 			<FormRender
 				className={modules.content}
 				style={{ width: '100%' }}

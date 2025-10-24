@@ -145,8 +145,6 @@ export const checkStandardPriceReady = (data: object) => post(`${COMMODITY_API}/
 // 上下架前置校验
 export const checkShelfReady = (data: object) => post(`${COMMODITY_API}/commodityPrice/checkShelfReady`, { data })
 
-// 新建价格单
-export const rebatePricecreate = (data: object) => post(`${COMMODITY_API}/commodityPrice/create`, { data })
 
 // 价格表调整记录-适用于返利价
 export const listForRebatePrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForRebatePrice`, { params })
@@ -162,3 +160,6 @@ export const getOrderPriceUsage = (data: object) => post(`/gree-business-order-o
 
 // 获取调整单审批页详情-适用于返利价
 export const getPriceAdjustApprovalDetailForRebatePrice = (adjustId: number) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/getPriceAdjustApprovalDetailForRebatePrice/${adjustId}`)
+
+// 定价编码校验-不指定生产用编码情况
+export const checkPricingCodeReady = (params: object) => get(`${COMMODITY_API}/commodityPrice/checkPricingCodeReady`, { params })

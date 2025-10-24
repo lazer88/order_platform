@@ -23,13 +23,13 @@ import {
 	commodityShelfPage,
 	getCommodityAttributeByCommodityId,
 	postSingleStock,
-    postMultiStock,
-    exportGroundingCommodity
+	postMultiStock,
+	exportGroundingCommodity
 } from '@/api/commodity-management'
 
 import noPicturePng from '@/assets/images/icons/noPicturePng.png'
 import OverLine from '@/components/overLine'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import InventorySetting from './components/inventory-setting'
 import DetailDrawer from './components/detail-drawer'
 import ActionModal from './components/action-modal'
@@ -87,7 +87,7 @@ interface drawerDataType {
 let dict = await getDictInfo(
 	'commodity_shelf_status,commodity_shelf_title_config,commodity_shelf_picture_source',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 export default function index() {
 	const navigate: any = useNavigate()
@@ -96,7 +96,7 @@ export default function index() {
 	const [dimensionValue, setDimensionValue] = useLocalStorageState<{ groundingId?: number; commodityId?: number }>(
 		DIMENSION_TO_GROUNDING_KEY
 	)
-    const [exportLoading, setExportLoading] = useState<boolean>(false)
+	const [exportLoading, setExportLoading] = useState<boolean>(false)
 	const [multiBtn, setMultiBtn] = useState<string[]>() //批量上架/批量下架
 	const [state, setState] = useSetState<State>({
 		id: 0,
@@ -451,57 +451,56 @@ export default function index() {
 				.catch(reject)
 		})
 	}
-    const items =  [
+	const items = [
 		{
 			label: '已选择',
 			key: 'item-1',
 			onClick: () =>
-				selectedRowKeys.length == 0 ? message.error('请选择需导出数据') : !exportLoading && onExport( 1)
+				selectedRowKeys.length == 0 ? message.error('请选择需导出数据') : !exportLoading && onExport(1)
 		}, // 菜单项务必填写 key
-        {
-            label: '全部', key: 'item-2', onClick: () => {
-                !exportLoading && onExport( 2)
-            }
-            }
-    ]
-    const { run: onExport } = useDebounceFn(
-		(type) => {
-            try {
-                setExportLoading(true )
-                const { getParams } = form.current ?? {}
-                const { categoryIdList, page, size, ...rest } = getParams?.() || {}
-                const params = {
-                    ...rest,
-                    categoryIdList: categoryIdList?.map((i: any) => {
-                        const lastItem = i[i.length - 1].split('~+')
-                        return lastItem[1]
-                    })
-			    }
+		{
+			label: '全部',
+			key: 'item-2',
+			onClick: () => {
+				!exportLoading && onExport(2)
+			}
+		}
+	]
+	const { run: onExport } = useDebounceFn(
+		type => {
+			try {
+				setExportLoading(true)
+				const { getParams } = form.current ?? {}
+				const { categoryIdList, page, size, ...rest } = getParams?.() || {}
+				const params = {
+					...rest,
+					categoryIdList: categoryIdList?.map((i: any) => {
+						const lastItem = i[i.length - 1].split('~+')
+						return lastItem[1]
+					})
+				}
 				const param = {
 					exportType: type,
 					...(type == 1
 						? {
-                            shelfIdList: selectedRowKeys
+								shelfIdList: selectedRowKeys
 						  }
-						: params
-						)
-                }
-                exportGroundingCommodity(param)
+						: params)
+				}
+				exportGroundingCommodity(param)
 					.then(res => {
 						downloadFileFromStream(
 							res.data,
-							`上下架管理-导出-${type == 1 ? '已选择' : '全部'}-${dayjs().format(
-								'YYYY-MM-DD-HHmm'
-							)}.xlsx`
+							`上下架管理-导出-${type == 1 ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 						)
 					})
 					.finally(() => {
 						setTimeout(() => {
-                            setExportLoading(false )
-                        }, 1000)
+							setExportLoading(false)
+						}, 1000)
 					})
-            } catch (err) {
-                console.log(err)
+			} catch (err) {
+				console.log(err)
 				message.error(`导出发生错误、请联系管理员`)
 			}
 		},
@@ -521,7 +520,7 @@ export default function index() {
 				src: `${location.pathname.replaceAll('/admin', '')}/create`,
 				text: '新增',
 				onClick: () => onApply()
-            },
+			},
 			...(selectedRowKeys.length > 0
 				? [
 						{
@@ -569,18 +568,18 @@ export default function index() {
 							  }))
 							: [])
 				  ]
-                : []),
-            {
-                type: 'html',
-                src: `${location.pathname.replaceAll('/admin', '')}/export`,
-                children: (
-                    <Dropdown menu={{items: items }}>
-                        <Button type="primary" loading={exportLoading}>
-                            导出
-                        </Button>
-                    </Dropdown>
-                )
-            }
+				: []),
+			{
+				type: 'html',
+				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				children: (
+					<Dropdown menu={{ items: items }}>
+						<Button type="primary" loading={exportLoading}>
+							导出
+						</Button>
+					</Dropdown>
+				)
+			}
 		]
 	}, [selectedRowKeys, multiBtn, exportLoading])
 	return (
@@ -591,8 +590,8 @@ export default function index() {
 				actions={actions}
 				columns={columnsList}
 				rowSelection={{
-                    columnWidth: 40,
-                    selectedRowKeys,
+					columnWidth: 40,
+					selectedRowKeys,
 					type: 'checkbox',
 					onChange: (selectedRowKeys: React.Key[], selectedRows: DataType[]) => {
 						onSelectChange(selectedRowKeys, selectedRows)
@@ -600,7 +599,7 @@ export default function index() {
 				}}
 				scroll={{ x: 2500 }}
 				onRequest={onRequest}
-                onQueryChange={() => {
+				onQueryChange={() => {
 					setSelectedRowKeys([])
 				}}
 			/>

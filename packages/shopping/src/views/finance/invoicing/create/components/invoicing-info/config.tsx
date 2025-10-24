@@ -137,6 +137,17 @@ const columns: ColumnsType<Columns> = [
 		dataIndex: 'saleCode'
 	},
 	{
+		title: '销售订单',
+		dataIndex: 'sorderCodeList',
+		render: (value: string[]) => {
+			return (
+				<Popover content={value?.join(',')} placement="topLeft">
+					{value?.join(',') || '--'}
+				</Popover>
+			)
+		}
+	},
+	{
 		width: 180,
 		title: '实际发货时间',
 		dataIndex: 'actualDeliveryTime',

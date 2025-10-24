@@ -1,11 +1,11 @@
 import { Descriptions, Form, Space, Table, Tooltip } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
-import { downloadFileFromUrl, getDictInfo,  showFileStringByLength, showStringByLength } from '@/utils'
+import { downloadFileFromUrl, getDictInfo, showFileStringByLength, showStringByLength } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import SensitiveData from './sensitive-data'
-import {ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons' 
+import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 
 type props = {
 	tableData: any
@@ -23,11 +23,7 @@ export interface DataType {
 	selfPickupFile: string
 	[key: string]: string | number
 }
-const dict = await getDictInfo(
-	'order_delivery_method,order_delivery_type',
-	false,
-	ObjectMapStructure
-)
+const dict = await getDictInfo('order_delivery_method,order_delivery_type', false, STRUCTURE.OBJECT_MAP)
 export default function index(props: props) {
 	const { tableData } = props
 	const column1 = (num: number) => {
@@ -40,16 +36,21 @@ export default function index(props: props) {
 			{
 				title: '手机号码',
 				dataIndex: 'consigneePhoneNumber',
-				render: (text: number, record: DataType) =>
+				render: (text: number, record: DataType) => (
 					<SensitiveData dataIndex={'consigneePhoneNumber'} record={record} />
+				)
 			},
-			...(num == 2 ? [
-				{
-					title: '身份证号码',
-					dataIndex: 'idCardNumber',
-					render: (text: number, record: DataType) => <SensitiveData dataIndex={'idCardNumber'} record={record} />
-				}
-			] : []),
+			...(num == 2
+				? [
+						{
+							title: '身份证号码',
+							dataIndex: 'idCardNumber',
+							render: (text: number, record: DataType) => (
+								<SensitiveData dataIndex={'idCardNumber'} record={record} />
+							)
+						}
+				  ]
+				: []),
 			{
 				title: '详细地址',
 				dataIndex: 'provinceName',
@@ -60,15 +61,15 @@ export default function index(props: props) {
 						{record?.areaName}
 						<Space>
 							{<SensitiveData dataIndex={'detailedAddress'} record={record} />}
-							{tableData?.isDisplayRiskIcon &&
+							{tableData?.isDisplayRiskIcon && (
 								<Tooltip placement="top" title="当前收货地址与销司小库接近，请注意识别">
 									<ExclamationCircleOutlined style={{ color: 'red' }} />
 								</Tooltip>
-							}
+							)}
 						</Space>
 					</>
 				)
-			},
+			}
 		]
 	}
 	const column2 = [
@@ -80,7 +81,9 @@ export default function index(props: props) {
 		{
 			title: '手机号码',
 			dataIndex: 'consigneePhoneNumber',
-			render: (text: number, record: DataType) => <SensitiveData dataIndex={'consigneePhoneNumber'} record={record} />
+			render: (text: number, record: DataType) => (
+				<SensitiveData dataIndex={'consigneePhoneNumber'} record={record} />
+			)
 		},
 		{
 			title: '身份证号码',
@@ -90,13 +93,15 @@ export default function index(props: props) {
 		{
 			title: '车牌号',
 			dataIndex: 'licensePlateNumber',
-			render: (text: string, record: DataType) =><SensitiveData dataIndex={'licensePlateNumber'} record={record} />
-		},
+			render: (text: string, record: DataType) => (
+				<SensitiveData dataIndex={'licensePlateNumber'} record={record} />
+			)
+		}
 	]
 	const columnsConfig: { [key: number]: ColumnsType<DataType> } = {
-		1: column1(1),  // 小库
-		2: column1(2),	 // 工地
-		3: column2,	 // 自提
+		1: column1(1), // 小库
+		2: column1(2), // 工地
+		3: column2 // 自提
 	}
 	const getShowByValue = (value: string) => {
 		let arr: any = []
@@ -117,20 +122,29 @@ export default function index(props: props) {
 			'/'
 		)
 	}
-	
+
 	return (
 		<div style={{ marginBottom: '16px' }}>
 			<TitleBar label="配送信息" />
 			<Descriptions column={4} style={{ marginLeft: 45, marginTop: 16 }}>
 				<Descriptions.Item label="配送类型">
-					<span style={{ color:' #503fa6', backgroundColor: '#f5f4fb',border: '1px solid #d9d7e4', padding: '0px 4px'}}>
+					<span
+						style={{
+							color: ' #503fa6',
+							backgroundColor: '#f5f4fb',
+							border: '1px solid #d9d7e4',
+							padding: '0px 4px'
+						}}
+					>
 						{dict.order_delivery_type[tableData?.deliveryType]}
 					</span>
-					</Descriptions.Item>
-				<Descriptions.Item label="配送方式">{dict.order_delivery_method[tableData?.deliveryMethod]}</Descriptions.Item>
-				{tableData?.deliveryType==2 &&
+				</Descriptions.Item>
+				<Descriptions.Item label="配送方式">
+					{dict.order_delivery_method[tableData?.deliveryMethod]}
+				</Descriptions.Item>
+				{tableData?.deliveryType == 2 && (
 					<Descriptions.Item label="直发函">{getShowByValue(tableData?.directFile)}</Descriptions.Item>
-				}
+				)}
 			</Descriptions>
 			{tableData && (
 				<Table
@@ -142,10 +156,14 @@ export default function index(props: props) {
 				/>
 			)}
 			<Descriptions column={4} style={{ marginLeft: 45, marginTop: 16 }}>
-				{tableData?.pickupTime && <Descriptions.Item label="自提时间">{dayjs(tableData?.pickupTime).format('YYYY-MM-DD')}</Descriptions.Item>}
-				{tableData?.deliveryMethod == 2 &&
+				{tableData?.pickupTime && (
+					<Descriptions.Item label="自提时间">
+						{dayjs(tableData?.pickupTime).format('YYYY-MM-DD')}
+					</Descriptions.Item>
+				)}
+				{tableData?.deliveryMethod == 2 && (
 					<Descriptions.Item label="自提函">{getShowByValue(tableData?.selfPickupFile)}</Descriptions.Item>
-				} 			
+				)}
 			</Descriptions>
 		</div>
 	)

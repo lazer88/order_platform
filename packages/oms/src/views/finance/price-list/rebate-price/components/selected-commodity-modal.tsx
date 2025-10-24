@@ -1,6 +1,6 @@
 import HeaderForm from '@/components/header-form'
 import { Button, Modal, Space, Table, message } from '@shared/deps/antd'
-import { useEffect, useRef, useState } from '@shared/deps/react'
+import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
@@ -14,6 +14,8 @@ import { CommodityItem, ISspecificationItem } from '../../interface'
 import { ColumnsType } from '@shared/deps/antd'
 import { showStringByLength } from '@/utils'
 import OverLine from '@/components/overLine'
+import modules from './styles.module.scss'
+import { MainContext } from '@/components/layouts'
 
 type props = {
 	setCateOptions: Function
@@ -49,6 +51,7 @@ export default (props: props) => {
 	const formRef = useRef<FormInstance>(null)
 	const { user } = store.getState().counter
 	const { state } = useLocation()
+	const { scrollSize } = useContext(MainContext)
 	const [productTypeList, setProductTypeList] = useState([])
 	const [tableData, setTableData] = useSetState<{
 		data: CommodityItem[]
@@ -220,8 +223,10 @@ export default (props: props) => {
 				alignItems: 'center'
 			}}
 		>
-			<span>已选择{selectedRowKey.length}项</span>
-			<Space>
+			<span style={{ color: '#666666' }}>
+				已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{selectedRowKey.length}</span>项
+			</span>
+			<Space size={16}>
 				<Button type="primary" ghost onClick={closeModal}>
 					取消
 				</Button>
@@ -270,6 +275,7 @@ export default (props: props) => {
 					justifyContent: 'end',
 					alignItems: 'center'
 				}}
+				size={16}
 			>
 				<Button
 					type="primary"
@@ -388,6 +394,7 @@ export default (props: props) => {
 					},
 					rowExpandable: record => record.applicationDimension === 1
 				}}
+				scroll={{ y: (scrollSize?.height ?? 0) - 448 }}
 				pagination={{
 					disabled: tableData.loading,
 					showQuickJumper: true,
@@ -606,13 +613,14 @@ export default (props: props) => {
 	return (
 		<>
 			<Modal
+				style={{ top: 20 }}
 				title={<span style={{ fontWeight: 600 }}>选择商品</span>}
 				open={commodityVisible}
 				width={1200}
 				onCancel={closeModal}
 				footer={<Footer />}
 			>
-				<div>
+				<div className={modules['selected-commodity-modal']}>
 					<FormRender
 						style={{ width: '100%' }}
 						ref={formRef}

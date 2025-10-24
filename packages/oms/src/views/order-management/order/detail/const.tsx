@@ -1,5 +1,5 @@
 import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
-import { ObjectStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { Typography, Space, Tag, Popover, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { ReactNode } from '@shared/deps/react'
@@ -10,10 +10,15 @@ import { listConsultApproval } from '@/api/order-management/order/approve'
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
 	false,
-	ObjectStructure
+	STRUCTURE.OBJECT
 )
 
-export const getGoodsListColumns = (openModal: (e: any) => void, setDrawerConfig: any, data: any, isSecondOrder: boolean) => {
+export const getGoodsListColumns = (
+	openModal: (e: any) => void,
+	setDrawerConfig: any,
+	data: any,
+	isSecondOrder: boolean
+) => {
 	const columns: ColumnsType<any> = [
 		{
 			title: '序号',

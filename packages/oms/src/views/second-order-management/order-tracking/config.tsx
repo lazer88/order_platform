@@ -2,7 +2,7 @@ import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
@@ -14,12 +14,10 @@ import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { getOrderStatusColor } from '@/views/order-management/order/const'
 
-const dict = await DictHandler(
-	'activiti_approval_status,order_status,order_completion_status',
-	{ structure: ObjectMapStructure }
-
-)
-console.log(dict);
+const dict = await DictHandler('activiti_approval_status,order_status,order_completion_status', {
+	structure: STRUCTURE.OBJECT_MAP
+})
+console.log(dict)
 
 export const getSearchSchema = () => {
 	const schema: SchemaBase['properties'] = {
@@ -168,7 +166,7 @@ export const approvalStatusColor: Record<number, string> = {
 	0: '#F3B617', //待审批
 	1: '#503FA6', //审批中
 	2: '#45AF2E', // 已通过
-	3: '#F03C3C', //已驳回
+	3: '#F03C3C' //已驳回
 }
 
 const orderInfoLineStatusColorMap: Record<string, BaseType> = {
@@ -222,7 +220,11 @@ export const getTableColumns = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
+				return (
+					<span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>
+						{dict.order_status?.[value]}
+					</span>
+				)
 			}
 		},
 		{
@@ -234,7 +236,7 @@ export const getTableColumns = () => {
 			width: 180,
 			title: '合同编号',
 			dataIndex: 'contractCode',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 160,
@@ -405,7 +407,7 @@ export const getTableColumns = () => {
 		{
 			width: 180,
 			title: '设备运达地点',
-			dataIndex: 'equipmentDeliveryAddressStr',
+			dataIndex: 'equipmentDeliveryAddressStr'
 		},
 		{
 			width: 150,
@@ -440,7 +442,7 @@ export const getTableColumns = () => {
 			render: value => {
 				return value ?? '--'
 			}
-		},
+		}
 	]
 	return columns
 }

@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, Table } from '@shared/deps/antd'
 import { ITableItem } from './interface'
 import { Dropdown, Popover, Space, Typography } from '@shared/deps/antd'
@@ -12,7 +12,7 @@ import OperateList from './rebate-price/operate-list'
 const dict = await getDictInfo(
 	'commodity_price_type,commodity_price_status,commodity_price_adjust_detail_type_drop_down_data,commodity_product_line_value,commodity_price_adjust_status,commodity_price_specified_type_config,commodity_price_customer_scope_config,commodity_price_adjust_detail_type,commodity_price_adjust_specified_point_drop_down,commodity_price_adjust_specified_price_drop_down,commodity_attribute,commodity_price_num_config',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 //  状态颜色
@@ -61,7 +61,8 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 			type: 'array',
 			placeholder: '请选择客户范围',
 			widget: 'customerScopeList',
-			hidden: type !== PRICE_TYPE_ENUM.REDATE,
+			span: 12,
+			hidden: type !== PRICE_TYPE_ENUM.REDATE
 		},
 		commodityModelAllLike: {
 			title: '商品型号',
@@ -109,7 +110,7 @@ const getSchema: (dict: Record<string, any>, type: PRICE_TYPE_ENUM) => Schema = 
 				allowClear: true,
 				maxTagCount: 1,
 				mode: 'multiple',
-				options: dict.map.commodity_price_adjust_status,
+				options: dict.map.commodity_price_adjust_status
 			}
 		}
 	}
@@ -121,7 +122,6 @@ const TYPE_CODE: Record<number, string> = {
 	3: 'designated-price',
 	4: 'rebate-price'
 }
-
 
 //  价格表列表操作组件（基准价）
 // const getBasicPriceListOperate = (
@@ -213,8 +213,9 @@ const getPriceListOperate = (
 				return (
 					<AuthWrapper
 						key={i}
-						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${OPERATE_PERMISS.find(j => j.label == i)?.value
-							}`}
+						permissionId={`/finance/price-list/${TYPE_CODE?.[type]}/${
+							OPERATE_PERMISS.find(j => j.label == i)?.value
+						}`}
 					>
 						<Typography.Link
 							style={{
@@ -238,7 +239,7 @@ const getPriceListColumns = (
 	type: number,
 	handleAdjustClickDropMenu?: (key: string, record: ITableItem) => void
 ) => {
-	console.log(type,'type')
+	console.log(type, 'type')
 	const tabColumns: ColumnsType<ITableItem> = [
 		{
 			title: '序号',
@@ -335,7 +336,7 @@ const getPriceListColumns = (
 						{dict.commodity_price_status[text]}
 					</span>
 					{text == 22 && record.processInstanceName ? (
-						<div style={{ fontSize: '12px', color: text ? STATUS_COLOR[text] : '#503FA6' }}>
+						<div style={{ fontSize: '12px', color: '#666666' }}>
 							({showStringByLength(record.processInstanceName, 8)})
 						</div>
 					) : null}
@@ -440,14 +441,14 @@ const OPERATE_PERMISS: { label: string; value: string }[] = [
 	{ label: '审批单', value: 'approve' },
 	{ label: '禁用', value: 'start' },
 	{ label: '作废', value: 'void' },
-	{ label: '删除', value: 'del' },
+	{ label: '删除', value: 'del' }
 ]
 //  价格表类型
 const PRICE_TYPE_NAME: Record<number, string> = {
 	1: '基准价格表',
 	2: '政策价格表',
 	3: '指定价格表',
-	4: '返利价格表',
+	4: '返利价格表'
 }
 
 //  保留两位小数时没有小数自动补零

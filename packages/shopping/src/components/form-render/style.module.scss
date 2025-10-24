@@ -9,7 +9,11 @@
 		.ant-form-item-control-input-content {
 			& > * {
 				flex: auto;
-				width: 100%
+				width: 100%;
+				.ant-select-selector {
+					max-height: 88px;
+					overflow-y: auto;
+				}
 			}
 		}
 		.ant-form-item {

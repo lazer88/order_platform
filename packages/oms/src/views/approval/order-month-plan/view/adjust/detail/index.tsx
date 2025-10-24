@@ -20,7 +20,7 @@ import TitleBar from '@/components/title-bar'
 import ScrollBar from 'react-custom-scrollbars'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type Data = {
 	loading: boolean
@@ -39,7 +39,7 @@ type DataType = {
 const dict = await getDictInfo(
 	'order_month_plan_adjust_status,order_month_plan_adjust_type,order_month_plan_adjust_relation_contract_info,order_product_line,order_file_classification',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 export default function index({ type }: { type?: string }) {
@@ -103,7 +103,7 @@ export default function index({ type }: { type?: string }) {
 			value: 'customerName',
 			title: '客户名称',
 			render: (value: string) => {
-				return <span style={{ color: '#333333' }}>{showStringByLength(value, 12)}</span>
+				return <span style={{ color: '#333333' }}>{showStringByLength(value, 8)}</span>
 			}
 		},
 		{
@@ -277,14 +277,14 @@ export default function index({ type }: { type?: string }) {
 							</div>
 						</>
 					</div>
-					{headData.adjustStatus == 52 && type != 'approve' ? (
-						<AuthWrapper permissionId="/admin/order-management/monthly/adjust/approve">
+					{headData.actionList?.includes('审批') ? (
+						<AuthWrapper permissionId="/order-management/monthly/adjust/approve">
 							<Button
 								type="primary"
 								ghost
 								onClick={() =>
 									navigate('/admin/order-management/monthly/adjust/approve', {
-										state: { id: state.businessKey, processInstanceId: headData.processInstanceId }
+										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}
 							>
@@ -295,7 +295,7 @@ export default function index({ type }: { type?: string }) {
 						''
 					)}
 				</div>
-				<Row className={modules['header-cont']}>
+				<Row className={modules['header-base']}>
 					{baseConf(headData.adjustType == 1).map(({ value, title, render }, index) => (
 						<Col
 							span={title == '客户名称' || title == '创建时间' ? 5 : 3}
@@ -316,14 +316,14 @@ export default function index({ type }: { type?: string }) {
 							<Descriptions>
 								{infoConf.map(i => (
 									<Descriptions.Item
-                                        key={i.label}
-                                        label={i.label}
-                                        styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
-                                        }}
+										key={i.label}
+										label={i.label}
+										styles={{
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
+										}}
 									>
 										{i.render?.(headData?.relationInfo?.[i.value]) ||
 											headData?.relationInfo?.[i.value]}
@@ -338,10 +338,10 @@ export default function index({ type }: { type?: string }) {
 											]
 										}
 										styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
 										}}
 									>
 										<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
@@ -366,14 +366,14 @@ export default function index({ type }: { type?: string }) {
 								)}
 								{headData.relationInfo?.contractInfo == 1 && (
 									<Descriptions.Item
-                                        key={'222'}
-                                        label="关联合同"
-                                        styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
-                                        }}
+										key={'222'}
+										label="关联合同"
+										styles={{
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
+										}}
 									>
 										<a>{showStringByLength(headData.relationInfo?.contractName, 16)}</a>
 									</Descriptions.Item>

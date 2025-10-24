@@ -46,11 +46,14 @@
         "form-render": "2.5.3",
         "fs": "0.0.1-security",
         "husky": "^8.0.0",
+        "idb-keyval": "^6.2.2",
         "immutability-helper": "3.1.1",
         "jsencrypt": "3.3.2",
         "less": "4.3.0",
         "less-loader": "11.1.4",
         "lodash": "4.17.21",
+        "mime-lite": "^1.0.3",
+        "pptx-preview": "^1.0.6",
         "qrcode": "1.5.4",
         "rc-overflow": "1.4.1",
         "react": "17.0.2",
@@ -72,9 +75,8 @@
         "vitest": "^3.2.4",
         "x-data-spreadsheet": "1.1.9",
         "xlsx": "0.18.5",
-        "xss": "1.0.15"
-    },
-    "dependencies": {
-        "idb-keyval": "^6.2.2"
+        "xss": "1.0.15",
+        "xlsx-preview": "^1.0.4"
     }
+
 }

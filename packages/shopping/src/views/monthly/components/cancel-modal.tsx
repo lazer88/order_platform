@@ -18,9 +18,9 @@ const Index = (props: Props) => {
 	useEffect(() => {
 		if (cancelModal) {
 			setModalData({
-				title: '提交失败',
+				title: '取消计划',
 				onCancel: onCancel,
-				description: '提交月计划',
+				description: '取消月计划',
 				warningMsg: '请确认，是否继续取消',
 				footer: [
 					{

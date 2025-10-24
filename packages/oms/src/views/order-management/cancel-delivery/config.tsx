@@ -3,17 +3,14 @@ import { ColumnsType } from 'antd/lib/table'
 import { ITableData } from './interface'
 import { Popover, Space, Typography } from 'antd'
 import { DictHandler, getBtnJurisdiction } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import Template from '@/components/template'
 
-const dict = await DictHandler(
-	'order_delivery_cancel_refund_status,order_delivery_cancel_apply_status',
-	{
-		structure: ObjectMapStructure
-	}
-)
+const dict = await DictHandler('order_delivery_cancel_refund_status,order_delivery_cancel_apply_status', {
+	structure: STRUCTURE.OBJECT_MAP
+})
 
 export const cancelApplyStatusColor: Record<number, string> = {
 	123: '#F3B617', //待审批
@@ -22,8 +19,8 @@ export const cancelApplyStatusColor: Record<number, string> = {
 	163: '#503FA6', //取消处理中
 	84: '#45AF2E', // 已取消
 	204: '#F03C3C', // 取消失败
-    211: '#F3B617', // 部分取消
-    73: '#45AF2E', // 已取消
+	211: '#F3B617', // 部分取消
+	73: '#45AF2E' // 已取消
 }
 
 export const refundStatusColor: Record<number, string> = {
@@ -87,7 +84,7 @@ export const getSearchSchema = () => {
 
 export const getTableColumns = (
 	getOperate: (record: IDeliveryCancelApplyListItem) => Record<string, { permiss: string; content: JSX.Element }>,
-    seeDeliveryDetail: (record: IDeliveryCancelApplyListItem) => void,
+	seeDeliveryDetail: (record: IDeliveryCancelApplyListItem) => void,
 	seeDetail: (record: IDeliveryCancelApplyListItem) => void
 ) => {
 	const columns: ColumnsType<IDeliveryCancelApplyListItem> = [

@@ -1,0 +1,16 @@
+.file_tag {
+	display: flex;
+	align-items: center;
+	gap: $spacing-sm;
+	padding: 0 $spacing-sm;
+	border-radius: $border-radius-sm;
+	background-color: $color-primary-bg;
+	color: $color-primary;
+	.file_name {
+		flex-grow: 1;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		word-break: keep-all;
+	}
+}

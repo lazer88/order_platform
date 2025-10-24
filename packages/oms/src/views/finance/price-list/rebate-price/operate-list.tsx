@@ -92,6 +92,8 @@ const OperateList: React.FC<Props> = ({ record, type, operateFun, handleAdjustCl
 								items: dropdownItems,
 								onClick: ({ key }) => handleAdjustClickDropMenu?.(key, record)
 							}}
+							placement="bottom"
+							arrow={{ pointAtCenter: true }}
 						>
 							<Typography.Link style={{ color: '#503FA6' }}>{item.label}</Typography.Link>
 						</Dropdown>
