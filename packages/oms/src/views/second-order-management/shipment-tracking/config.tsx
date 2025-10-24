@@ -303,7 +303,7 @@ export const getTableColumns = () => {
 			dataIndex: 'orderDeliveryInfoCode',
 			render: (value, record) => {
 				const { orderDeliveryInfoId } = record
-				const url = '/order-management/delivery/look'
+				const url = '/second-order-management/second-delivery/look'
 				return (
 					value ? <Template type="link" src={url} fillers={value} >
 						<Link to={`/admin${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
@@ -320,7 +320,7 @@ export const getTableColumns = () => {
 			dataIndex: 'orderInfoCode',
 			render: (value, record) => {
 				const { orderInfoId } = record
-				const url = '/order-management/order/detail'
+				const url = '/second-order-management/second-order/detail'
 				return (
 					<Template type="link" src={url} fillers={value}>
 						<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
