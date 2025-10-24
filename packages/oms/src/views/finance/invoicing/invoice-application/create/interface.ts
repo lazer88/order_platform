@@ -16,7 +16,7 @@ interface Hsitory {
 
 interface State {
 	submit: boolean
-	fail: Partial<{ open: boolean; msg: React.ReactNode; commodityList: Partial<FailCommodityColumns>[] }>
+	fail: Partial<Fail>
 }
 
 interface CommoditySelect {
@@ -58,4 +58,10 @@ interface SubmitResult {
 	result: boolean
 }
 
-export type { Location, State, CommoditySelect, InvoiceFilling, ContentRef, FailCommodityColumns, SubmitResult }
+interface Fail {
+	open: boolean
+	msg: React.ReactNode
+	commodityList: Partial<FailCommodityColumns>[]
+}
+
+export type { Location, State, CommoditySelect, InvoiceFilling, ContentRef, FailCommodityColumns, SubmitResult, Fail }

@@ -6,7 +6,7 @@ import { failColumns, items, request, STATUS, TITLE_NAME } from './config'
 import { eventBus } from '@/utils'
 import ScrollBar from '@/components/scroll-bar'
 import Template from '@/components/template'
-import { Location, ContentRef, State, FailCommodityColumns, SubmitResult } from './interface'
+import { Location, State, FailCommodityColumns, SubmitResult } from './interface'
 import { Columns } from './components/invoice-filling/widgets/commodity/interface'
 import { dict } from './components/invoice-filling/config'
 import _ from 'lodash'
@@ -18,7 +18,7 @@ import { channelOutletsOptions } from './components/commodity-select/config'
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Location
-	const { id, status = 1, active = 0 } = History ?? {}
+	const { id, status = STATUS.CREATE, active = 0 } = History ?? {}
 	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({})
 

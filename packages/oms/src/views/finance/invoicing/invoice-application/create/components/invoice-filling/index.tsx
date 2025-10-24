@@ -19,7 +19,7 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Location
 	const { commoditySelect = {}, invoiceFilling = {} } = History ?? {}
-	const [globalState, setGlobalState] = useSetState({ loading: true, sensitive: true })
+	const [globalState, setGlobalState] = useSetState({ loading: false, sensitive: true })
 
 	const watch: WatchProperties = useMemo(() => {
 		return {
@@ -37,29 +37,45 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	const init = useMemoizedFn(() => {
 		const { selectedRows = [] } = commoditySelect
 		const [firstCommodity = {}] = selectedRows
-		const { customerName, supplierName, channelOutletsId } = firstCommodity
-		const { formData = {} } = invoiceFilling
+		const { customerName, supplierName } = firstCommodity
+		const { channelOutletsId } = commoditySelect.formData ?? {}
+		const { invoiceId, formData = {} } = invoiceFilling
 		const { commodityList } = formData
-		getDefaultInvoiceInfoByChannelId({ channelOutletsId })
-			.then(({ data }) => {
-				const invoiceInfo = getInvoiceInfoHander(data)
-				const formData = {
-					...invoiceInfo,
-					...invoiceFilling.formData,
-					customerName,
-					supplierName: '珠海格力电器股份有限公司香洲分公司',
-					commodityList: getCommodityListMerge(selectedRows, commodityList)
-				}
-				form.current?.setValues(formData)
-				console.log({ invoiceId: invoiceInfo.id, formData })
-				eventBus.$emit('update-sub-menu', {
-					...History,
-					invoiceFilling: { invoiceId: invoiceInfo.id, formData }
+		if (invoiceId) {
+			const formData = {
+				...invoiceFilling.formData,
+				customerName,
+				supplierName: '珠海格力电器股份有限公司香洲分公司',
+				commodityList: getCommodityListMerge(selectedRows, commodityList)
+			}
+			form.current?.setValues(formData)
+			eventBus.$emit('update-sub-menu', {
+				...History,
+				invoiceFilling: { ...invoiceFilling, formData }
+			})
+		} else {
+			console.log(invoiceFilling)
+			setGlobalState({ loading: true })
+			getDefaultInvoiceInfoByChannelId({ channelOutletsId })
+				.then(({ data }) => {
+					const invoiceInfo = getInvoiceInfoHander(data)
+					const formData = {
+						...invoiceInfo,
+						...invoiceFilling.formData,
+						customerName,
+						supplierName: '珠海格力电器股份有限公司香洲分公司',
+						commodityList: getCommodityListMerge(selectedRows, commodityList)
+					}
+					form.current?.setValues(formData)
+					eventBus.$emit('update-sub-menu', {
+						...History,
+						invoiceFilling: { invoiceId: invoiceInfo.id, formData }
+					})
 				})
-			})
-			.finally(() => {
-				setGlobalState({ loading: false })
-			})
+				.finally(() => {
+					setGlobalState({ loading: false })
+				})
+		}
 
 		getInvoiceReceiveAccountListByChannelOptions(channelOutletsId).then(options => {
 			form.current?.setSchemaByPath('recipientIdList', { props: { options } })

@@ -1,0 +1,105 @@
+import React, { useEffect } from 'react'
+import Create from '../create'
+import { useBoolean, useMemoizedFn } from 'ahooks'
+import {
+	getApplicationInfoById,
+	getApplicationInvoiceInfoById,
+	getApplicationInvoiceOfCommodityInfoById
+} from '@/api/finance/invoicing'
+import { useLocation } from 'react-router-dom'
+import { eventBus } from '@/utils'
+import { Spin } from 'antd'
+import Template from '@/components/template'
+import { getInvoiceInfoHander } from '../create/components/invoice-filling/util'
+
+const Index = () => {
+	const { state: History } = useLocation()
+	const [loading, { setTrue, setFalse }] = useBoolean(false)
+	const init = useMemoizedFn(() => {
+		const { id, invoiceFilling } = History ?? {}
+		if (!invoiceFilling?.invoiceId) {
+			const list = [
+				getApplicationInfoById(id).then(({ data }) => data),
+				getApplicationInvoiceInfoById(id).then(({ data }) => data),
+				getApplicationInvoiceOfCommodityInfoById(id).then(({ data }) => data)
+			]
+			setTrue()
+			Promise.all(list)
+				.then(([applicationInfo, invoiceInfo, invoiceCommodityInfo]) => {
+					const {
+						sellerSubject,
+						sellerSubjectName,
+						purchaserOutletsId,
+						purchaserOutletsName,
+						recipientIdList
+					} = applicationInfo
+					const commodityList = invoiceCommodityInfo.map((item: any) => {
+						const {
+							applyDeliveryQty,
+							applyInvoiceQty,
+							currentInvoiceQty,
+							taxPrice,
+							priceType,
+							priceCode,
+							deliveryTime,
+							deliveryInfoDetailId,
+							actualShippedQty,
+							applyInvoiceQtyExcludingCurrent,
+							deliveryLineCode,
+							productLine
+						} = item
+						return {
+							...item,
+							id: deliveryInfoDetailId,
+							code: deliveryLineCode,
+							customerName: purchaserOutletsName,
+							channelOutletsId: purchaserOutletsId,
+							supplier: sellerSubject,
+							supplierOutletsId: sellerSubject,
+							productLine,
+							supplierName: sellerSubjectName,
+							commodityPrice: taxPrice,
+							commodityQty: applyDeliveryQty,
+							appliedInvoicesQty: applyInvoiceQtyExcludingCurrent,
+							currentInvoiceQuantity: currentInvoiceQty,
+							commodityPriceType: priceType,
+							priceApplicationCode: priceCode,
+							actualDeliveryTime: deliveryTime,
+							releaseQty: actualShippedQty
+						}
+					})
+					const commoditySelect = {
+						formData: {
+							channelOutletsId: purchaserOutletsId
+						},
+						selectedRows: commodityList
+					}
+					const invoiceInfoData = getInvoiceInfoHander(invoiceInfo)
+					const invoiceFilling = {
+						invoiceId: invoiceInfo.invoiceId,
+						formData: {
+							...invoiceInfoData,
+							customerName: purchaserOutletsName,
+							supplierName: '珠海格力电器股份有限公司香洲分公司',
+							recipientIdList,
+							commodityList
+						}
+					}
+					eventBus.$emit('update-sub-menu', { ...History, active: 1, commoditySelect, invoiceFilling })
+				})
+				.finally(setFalse)
+		}
+	})
+
+	useEffect(init, [])
+
+	return (
+		<Spin spinning={loading}>
+			<Template open={!loading}>
+				<Create />
+			</Template>
+		</Spin>
+	)
+}
+
+export default Index

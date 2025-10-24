@@ -102,7 +102,7 @@ const Index: React.FC = () => {
 					</div>
 					<Template open={HistoryState?.statusActionList?.includes(ACTION.APPROVE)}>
 						<Link
-							to="/admin/finance/invoicing/approval"
+							to="/admin/finance/invoicing/invoice-management/approval"
 							state={{ ...HistoryState, path: '/finance/invoicing' }}
 						>
 							审批单

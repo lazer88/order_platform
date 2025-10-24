@@ -77,6 +77,26 @@ const setCreateOrderInvoice = <T = any>(data: object) =>
 const setUpdateOrderInvoice = <T = any>(data: object) =>
 	put<T>(`${FINANCE_API}/financeInvoiceApplication/update`, { data })
 
+const getApplicationInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/summary/${id}`)
+
+const getApplicationInvoiceInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/information`, {
+		params: { id, isDataMask: false }
+	})
+
+const getApplicationInvoiceOfCommodityInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/items/${id}`)
+
+const getSubmitInfoById = (id: number) =>
+	get(`${FINANCE_API}/financeInvoiceApplicationManager/application/submitView/${id}`)
+
+const setSubmitInvoiceById = (id: number) =>
+	put(`${FINANCE_API}/financeInvoiceApplicationManager/application/submit/${id}`)
+
+const setDeleteInvoiceById = (id: number) =>
+	del(`${FINANCE_API}/financeInvoiceApplicationManager/application/delete/${id}`)
+
 export {
 	getTableInfo,
 	getApplicationPage,
@@ -100,5 +120,11 @@ export {
 	setCreateInvoice,
 	setUpdateInvoice,
 	setCreateOrderInvoice,
-	setUpdateOrderInvoice
+	setUpdateOrderInvoice,
+	getApplicationInfoById,
+	getApplicationInvoiceInfoById,
+	getApplicationInvoiceOfCommodityInfoById,
+	getSubmitInfoById,
+	setSubmitInvoiceById,
+	setDeleteInvoiceById
 }
