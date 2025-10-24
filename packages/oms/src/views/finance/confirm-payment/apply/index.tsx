@@ -4,7 +4,7 @@ import { FC, useRef, useState, useEffect, MouseEvent } from '@shared/deps/react'
 import { TabState, searchSchema, tabColumns } from './config'
 import FormRender, { FormInstance } from '@/components/form-render'
 import Style from './index.module.scss'
-import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
+import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import { getConfirmPaymentPage } from '@/api/finance/confirm-payment'
 import ApplyDrawer from './components/apply-drawer'
 import ConfirmPaymentApprovalDrawer from './components/approve-drawer'
@@ -14,7 +14,7 @@ import TabTable from '@/components/table-render/tab-table'
 const dict = await getDictInfo(
 	`finance_payment_recognition_application_status,finance_payment_recognition_status`,
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 const ConfirmPaymentApply: FC = () => {

@@ -20,7 +20,7 @@ import TitleBar from '@/components/title-bar'
 import ScrollBar from 'react-custom-scrollbars'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type Data = {
 	loading: boolean
@@ -39,7 +39,7 @@ type DataType = {
 const dict = await getDictInfo(
 	'order_month_plan_adjust_status,order_month_plan_adjust_type,order_month_plan_adjust_relation_contract_info,order_product_line,order_file_classification',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 export default function index({ type }: { type?: string }) {
@@ -316,14 +316,14 @@ export default function index({ type }: { type?: string }) {
 							<Descriptions>
 								{infoConf.map(i => (
 									<Descriptions.Item
-                                        key={i.label}
-                                        label={i.label}
-                                        styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
-                                        }}
+										key={i.label}
+										label={i.label}
+										styles={{
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
+										}}
 									>
 										{i.render?.(headData?.relationInfo?.[i.value]) ||
 											headData?.relationInfo?.[i.value]}
@@ -338,10 +338,10 @@ export default function index({ type }: { type?: string }) {
 											]
 										}
 										styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
 										}}
 									>
 										<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
@@ -366,14 +366,14 @@ export default function index({ type }: { type?: string }) {
 								)}
 								{headData.relationInfo?.contractInfo == 1 && (
 									<Descriptions.Item
-                                        key={'222'}
-                                        label="关联合同"
-                                        styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                fontWeight: 500
-                                            }
-                                        }}
+										key={'222'}
+										label="关联合同"
+										styles={{
+											label: {
+												color: '#9D9D9D',
+												fontWeight: 500
+											}
+										}}
 									>
 										<a>{showStringByLength(headData.relationInfo?.contractName, 16)}</a>
 									</Descriptions.Item>

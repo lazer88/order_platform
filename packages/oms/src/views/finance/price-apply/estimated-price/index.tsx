@@ -14,12 +14,12 @@ import {
 	getContractInfoDetails,
 	getDetail,
 	getProjectInfoByParam,
-	getSummary,
+	getSummary
 } from '@/api/finance/price-apply'
 import DetailConf from '../components/detailConf'
 import ProjectInformation from '../components/project-information'
 import ContractInformation from '../components/contract-information'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import OperateModal from '../components/operate-modal'
 import _ from '@shared/deps/lodash'
 import ScrollBar from 'react-custom-scrollbars'
@@ -35,7 +35,7 @@ oppty_project_type,contract_type,contract_terms_type,contract_price_type,contrac
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation
 `,
-	{ structure: ObjectMapStructure }
+	{ structure: STRUCTURE.OBJECT_MAP }
 )
 
 export default () => {
@@ -94,7 +94,7 @@ export default () => {
 						/>
 					</div>
 				)
-			},
+			}
 		]
 		const list_C = {
 			key: '5',
@@ -130,7 +130,7 @@ export default () => {
 					...data,
 					...res.data,
 					productLineValues: dict.commodity_product_line_value?.[data.productLineValue] ?? ' ',
-					createdByName: HistoryState?.type === 'estimatedPrice' ? user.nickname : data.createdByName, // 创建人
+					createdByName: HistoryState?.type === 'estimatedPrice' ? user.nickname : data.createdByName // 创建人
 				})
 				setStatus(res.data.status)
 			})
@@ -163,7 +163,7 @@ export default () => {
 					lists[`${i.id}-${i.productionCodeId || i.commodityId}`] = {
 						id: i.id,
 						adjustPrice: i.adjustPrice ?? '',
-						estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
+						estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice
 					}
 					return {
 						...i,
@@ -176,7 +176,7 @@ export default () => {
 						policyPriceName: i.commodityPriceName ?? '',
 						availablePolicyNum: i.availablePolicyCount ? Number(i.availablePolicyCount) : '',
 						numConfig: i.limited ?? '',
-						estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice,
+						estimatedPrice: i.estimatedUnitPrice ? i.estimatedUnitPrice : i.applicationUnitPrice
 					}
 				})
 			)
@@ -184,14 +184,17 @@ export default () => {
 		})
 	}, [])
 
-	useEffect(() => {
-	}, [valInput, rowSelect])
+	useEffect(() => {}, [valInput, rowSelect])
 	return (
 		<>
 			<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 196px)' }}>
 				<div className={modules.operation}>
-					<span className={modules.headName}>价格单号 : {`${status !== 23 ? 'Y' : ''}${detailState.code ?? ''}`}</span>
-					<span style={{ marginLeft: '6px' }} className={ConstModules.estimatedTip}>预估</span>
+					<span className={modules.headName}>
+						价格单号 : {`${status !== 23 ? 'Y' : ''}${detailState.code ?? ''}`}
+					</span>
+					<span style={{ marginLeft: '6px' }} className={ConstModules.estimatedTip}>
+						预估
+					</span>
 				</div>
 				{/* <div className={modules.info}>
 					{detailsInfo.map((item, index) => {
@@ -208,12 +211,7 @@ export default () => {
 						return info
 					})}
 				</div> */}
-				<DetailConf
-					setValInput={setValInput}
-					valInput={valInput}
-					detailState={detailState}
-					dict={dict}
-				/>
+				<DetailConf setValInput={setValInput} valInput={valInput} detailState={detailState} dict={dict} />
 				<div className={modules['details-content']}>
 					<Tabs defaultActiveKey="1" items={itemsTabs()}></Tabs>
 				</div>
@@ -227,7 +225,9 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space>
-					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>取消</Button>
+					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>
+						取消
+					</Button>
 					<Button
 						type="primary"
 						loading={loading}
@@ -236,60 +236,75 @@ export default () => {
 							if (!valInput.validityDuration) {
 								message.error('请填写价格有效期')
 							} else {
-								form?.validateFields().then(val => {
-									const param = {
-										id: HisPriceId,
-										priceList: rowSelect?.map((i, index) => {
-											return {
-												id: i.id,
-												estimatedUnitPrice: i.estimatedPrice
-											}
-										}),
-										validityDuration: valInput.validityDuration
-									}
-									const fnSun = () => {
-										message.success('预估价格申请单提交成功')
-										navigate('/admin/finance/price-apply')
-									}
-									const fnErr = (err: any) => {
-										if (err.response?.data?.popupType == 2 || err.popupType == 2) {
-											setModalData({
-												visible: true,
-												operateType: err.data ? ModalTypeEnum.OPERATE_FAIL : ModalTypeEnum.OPERATE_FAIL_TABLE,
-												failData: {
-													title: '操作失败',
-													type: HistoryState?.type === 'estimatedPrice' ? '授予预估价' : '编辑预估价',
-													msg: err.response?.data?.msg || err?.msg,
-													warningMsg: '',
-													table: err.data ? err.data.map((i: any, index: number) => {
-														return { ...i, id: index }
-													}) : undefined
+								form?.validateFields()
+									.then(val => {
+										const param = {
+											id: HisPriceId,
+											priceList: rowSelect?.map((i, index) => {
+												return {
+													id: i.id,
+													estimatedUnitPrice: i.estimatedPrice
 												}
-											})
+											}),
+											validityDuration: valInput.validityDuration
 										}
-									}
-									if (HistoryState?.type === 'estimatedPrice') {
-										estimateAward(param).then(res => {
-											fnSun()
-										}).catch((err) => {
-											fnErr(err)
-										}).finally(() => {
-											setLoading(false)
-										})
-									}
-									if (HistoryState?.type === 'editEstimatedPrice') {
-										editEstimateAward(param).then(res => {
-											fnSun()
-										}).catch((err) => {
-											fnErr(err)
-										}).finally(() => {
-											setLoading(false)
-										})
-									}
-								}).catch((val) => {
-									message.error('请填写价格清单')
-									setLoading(false)
-								})
+										const fnSun = () => {
+											message.success('预估价格申请单提交成功')
+											navigate('/admin/finance/price-apply')
+										}
+										const fnErr = (err: any) => {
+											if (err.response?.data?.popupType == 2 || err.popupType == 2) {
+												setModalData({
+													visible: true,
+													operateType: err.data
+														? ModalTypeEnum.OPERATE_FAIL
+														: ModalTypeEnum.OPERATE_FAIL_TABLE,
+													failData: {
+														title: '操作失败',
+														type:
+															HistoryState?.type === 'estimatedPrice'
+																? '授予预估价'
+																: '编辑预估价',
+														msg: err.response?.data?.msg || err?.msg,
+														warningMsg: '',
+														table: err.data
+															? err.data.map((i: any, index: number) => {
+																	return { ...i, id: index }
+															  })
+															: undefined
+													}
+												})
+											}
+										}
+										if (HistoryState?.type === 'estimatedPrice') {
+											estimateAward(param)
+												.then(res => {
+													fnSun()
+												})
+												.catch(err => {
+													fnErr(err)
+												})
+												.finally(() => {
+													setLoading(false)
+												})
+										}
+										if (HistoryState?.type === 'editEstimatedPrice') {
+											editEstimateAward(param)
+												.then(res => {
+													fnSun()
+												})
+												.catch(err => {
+													fnErr(err)
+												})
+												.finally(() => {
+													setLoading(false)
+												})
+										}
+									})
+									.catch(val => {
+										message.error('请填写价格清单')
+										setLoading(false)
+									})
 							}
 						}}
 					>
@@ -297,5 +312,6 @@ export default () => {
 					</Button>
 				</Space>
 			</div>
-		</>)
+		</>
+	)
 }

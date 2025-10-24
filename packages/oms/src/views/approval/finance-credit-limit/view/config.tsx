@@ -3,7 +3,7 @@ import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { fileDownload } from '@/views/finance/limit-application/see-info/config'
 import { IResponseData } from '@/interface/api'
 import { DictHandler } from '@/utils'
-import { ObjectStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 enum LIMIT_TYPE {
 	PROJECT = 'finance_credit_limit_project_submit',
@@ -11,8 +11,8 @@ enum LIMIT_TYPE {
 }
 
 const LIMIT_TYPE_TO_TABS: Record<string, string> = {
-    [LIMIT_TYPE.PROJECT]: 'project',
-    [LIMIT_TYPE.COMPANY]: 'company'
+	[LIMIT_TYPE.PROJECT]: 'project',
+	[LIMIT_TYPE.COMPANY]: 'company'
 }
 
 const LIMIT_TITLE: Record<string, string> = {
@@ -20,9 +20,8 @@ const LIMIT_TITLE: Record<string, string> = {
 	[LIMIT_TYPE.PROJECT]: '项目'
 }
 
-const dict = await DictHandler('finance_wallet_account_type,finance_credit_limit_application_type', {
-	structure: ObjectStructure
-})
+const keys = 'finance_wallet_account_type,finance_credit_limit_application_type'
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT })
 
 const schema: (config: { type: string; id: number }) => TEXT_INFO_FCP['schema'] = config => {
 	const { type, id } = config

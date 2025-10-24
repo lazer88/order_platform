@@ -16,13 +16,20 @@ interface HistoryState {
 }
 
 interface State {
-	loading: boolean
-	total: number
+	manage: Partial<{
+		loading: boolean
+		total: number
+		selectedRowKeys: React.Key[]
+	}>
+	application: Partial<{
+		loading: boolean
+		total: number
+		selectedRowKeys: React.Key[]
+	}>
 	download: Partial<{
 		id: number
 		open: boolean
 	}>
-	selectedRowKeys: React.Key[]
 	progress: Partial<{
 		open: boolean
 		id: string

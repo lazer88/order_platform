@@ -3,7 +3,7 @@ import React, { createContext } from '@shared/deps/react'
 import { RedevelopmentFailRecord, State } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { Tag } from '@shared/deps/antd'
 import style from './style.module.scss'
 
@@ -33,7 +33,7 @@ enum DELIVERY_METHOD {
 
 const keys = `order_delivery_type,order_delivery_method,order_warehouse_info,order_delivery_vehicle_specifications,order_delivery_detail_status,order_delivery_info_redevelopment_finance_status,order_delivery_info_redevelopment_status,order_delivery_redevelopment_not_satisfiable_reason,order_logistics_company,order_logistics_company_client,order_delivery_less_than_carload_type`
 
-const dict = await DictHandler(keys, { structure: ObjectMapStructure })
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })
 
 const { map } = dict
 

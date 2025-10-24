@@ -7,7 +7,7 @@ import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { deliveryInfoPage, secondCategoryPageList } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { isNumber } from '@shared/deps/lodash'
 import { DELIVERY_PERMISSION_URL, ORDER_PERMISSION_URL } from './components/const'
 import Progress from '@/views/approval/components/progress'
@@ -22,12 +22,12 @@ interface DataType {
 	hasPriceVisible: boolean
 	deliveryInfoType: number
 	isNotNeedToPay: boolean
-    cancelProcessInstanceId?: string
+	cancelProcessInstanceId?: string
 }
 let dict = await getDictInfo(
 	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 // 发货单状态颜色
@@ -110,7 +110,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				id: number
 				processInstanceId: string
 				deliveryStatus: number
-                cancelProcessInstanceId?: string
+				cancelProcessInstanceId?: string
 				todoTasks: {
 					processInstanceId: string
 				}[]
@@ -138,7 +138,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
 															state: {
 																deliveryId: record.id,
-                                                                processInstanceId: record?.cancelProcessInstanceId,
+																processInstanceId: record?.cancelProcessInstanceId,
 																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
 															}
 														})
@@ -328,11 +328,11 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			dataIndex: 'orderInfoDTOList',
 			render: value => (value?.[0]?.orderType ? dict?.order_type?.[value?.[0]?.orderType] : '--')
 		},
-        {
+		{
 			title: '取消状态',
 			dataIndex: 'cancelStatus',
 			render: (value, record) => {
-                return value ? (
+				return value ? (
 					<div
 						style={{
 							display: 'flex',
@@ -348,8 +348,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				) : (
 					'--'
 				)
-            }
-				
+			}
 		},
 		{
 			title: '退款状态',

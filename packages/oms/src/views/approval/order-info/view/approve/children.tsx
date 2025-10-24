@@ -3,15 +3,27 @@ import { Button, message, Space } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { baseColumns, getInvoiceColumns, relateColumns, payColumns, approveSchema, FormDatas, Permission } from './const'
-import { orderApproveDetail, queryTaskFormFieldPermission, uploadNonStandardUnscrambleFile } from '@/api/order-management/order/approve'
+import {
+	baseColumns,
+	getInvoiceColumns,
+	relateColumns,
+	payColumns,
+	approveSchema,
+	FormDatas,
+	Permission
+} from './const'
+import {
+	orderApproveDetail,
+	queryTaskFormFieldPermission,
+	uploadNonStandardUnscrambleFile
+} from '@/api/order-management/order/approve'
 import Head from '@/views/order-management/order/detail/components/head'
 import DeliverTable from './deliver-table'
 import GoodsList from './goods-list'
 import modules from './index.module.scss'
 import { getDictInfo, hideNumber } from '@/utils'
 import { AContext } from '@/components/approval'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { setUserTaskComplete } from '@/api/approval'
 import { PContextProps } from './interface'
 import dayjs from '@shared/deps/dayjs'
@@ -25,7 +37,7 @@ interface Item {
 	totalPrice?: number
 	deliveryPeriod?: number
 }
-const dict = await getDictInfo('finance_invoice_type,order_trade_bill_trade_status', false, ObjectMapStructure)
+const dict = await getDictInfo('finance_invoice_type,order_trade_bill_trade_status', false, STRUCTURE.OBJECT_MAP)
 
 export default function index(props: Partial<PContextProps>) {
 	const { onUpdateConfig } = props
@@ -48,7 +60,6 @@ export default function index(props: Partial<PContextProps>) {
 	const [printVisible, setPrintVisible] = useState(false)
 	const formRef = useRef<FormInstance>(null)
 
-
 	useEffect(() => {
 		const { businessKey, processInstanceId } = state ?? {}
 		console.log(state)
@@ -60,21 +71,21 @@ export default function index(props: Partial<PContextProps>) {
 					console.log(taskKey, 'taskKey')
 					const params = taskKey
 						? {
-							okButtonProps: {
-								onClick: onSubmit
-							},
-							cancelButtonProps: {
-								value: undefined
-							}
-						}
+								okButtonProps: {
+									onClick: onSubmit
+								},
+								cancelButtonProps: {
+									value: undefined
+								}
+						  }
 						: {
-							okButtonProps: {
-								show: false
-							},
-							cancelButtonProps: {
-								value: '关闭'
-							}
-						}
+								okButtonProps: {
+									show: false
+								},
+								cancelButtonProps: {
+									value: '关闭'
+								}
+						  }
 					onUpdateConfig?.(params)
 
 					getOrderApproveDetail(businessKey)
@@ -141,12 +152,17 @@ export default function index(props: Partial<PContextProps>) {
 		let canWarehouse = tableRef && tableRef?.current?.canWarehouse
 		let expectedFinishObj = await (tableRef && tableRef?.current?.getExpectedFinishTime())
 		onParamsHandler?.().then(async params => {
-			console.log(params, formRef);
+			console.log(params, formRef)
 			if (params.actionType === 1 && permission?.editableFieldTags?.includes('nonStandardUnscrambleFile')) {
 				let res = await formRef?.current?.validateFields()
-				console.log(res);
+				console.log(res)
 				if (!res) return
-				await uploadNonStandardUnscrambleFile({ id: data.orderLinkOppty?.id, nonStandardUnscrambleFile: JSON.stringify(res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))) })
+				await uploadNonStandardUnscrambleFile({
+					id: data.orderLinkOppty?.id,
+					nonStandardUnscrambleFile: JSON.stringify(
+						res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))
+					)
+				})
 			}
 			const { actionType } = params ?? {}
 			let baseList = await checkRequiredFields(actionType, canWarehouse, form1)
@@ -188,7 +204,12 @@ export default function index(props: Partial<PContextProps>) {
 		// const [loading, setLoading] = useState(false)
 		useEffect(() => {
 			if (data.orderLinkOppty?.nonStandardUnscrambleFile) {
-				formRef.current?.setValueByPath('nonStandardUnscrambleFile', JSON.parse(data.orderLinkOppty?.nonStandardUnscrambleFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl })))
+				formRef.current?.setValueByPath(
+					'nonStandardUnscrambleFile',
+					JSON.parse(data.orderLinkOppty?.nonStandardUnscrambleFile)?.map(
+						(v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl })
+					)
+				)
 			}
 		}, [data])
 
@@ -222,9 +243,9 @@ export default function index(props: Partial<PContextProps>) {
 						singleMaxSize: 50,
 						hiddenTips: true,
 						multiple: false,
-						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG',
+						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG'
 					}
-				},
+				}
 				// submitBtn: {
 				// 	type: 'html',
 				// 	fieldCol: 5,
@@ -232,7 +253,7 @@ export default function index(props: Partial<PContextProps>) {
 				// }
 			}
 		}
-		return <FormRender ref={formRef} schema={schema} ></FormRender>
+		return <FormRender ref={formRef} schema={schema}></FormRender>
 	}
 	return (
 		<div>

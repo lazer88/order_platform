@@ -1,13 +1,13 @@
 import { Schema } from '@/components/form-render'
 import { getDictInfo, showStringByLength } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import { ICustomerTable } from './interface'
 
 const dict = await getDictInfo(
 	'commodity_price_type,commodity_price_status,commodity_price_adjust_status,commodity_price_adjust_detail_type_drop_down_data,commodity_product_line_value,commodity_price_adjust_detail_type,commodity_price_num_config,commodity_price_specified_type_config,commodity_price_customer_scope_config',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 //  商品列表搜索表单
@@ -31,7 +31,7 @@ const getSchema = (cateOptions: any) => {
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
 				maxTagCount: 'responsive',
-				displayRender: (label: string[]) => label.join('/'),
+				displayRender: (label: string[]) => label.join('/')
 			}
 		},
 		model: {

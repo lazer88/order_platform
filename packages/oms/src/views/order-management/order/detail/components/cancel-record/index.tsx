@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import NoData from '@/components/no-data'
 import dayjs from '@shared/deps/dayjs'
-import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
+import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getOrderCancelRecord } from '@/api/order-management/order/order-detail'
 type Props = {
@@ -20,7 +20,7 @@ type TpaymentType = {
 	refundAmount: number
 	cancelStatusVal: string
 }
-const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, ObjectMapStructure)
+const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, STRUCTURE.OBJECT_MAP)
 
 export default function index(props: Props) {
 	const [list, setList] = useState<TpaymentType[]>([])
@@ -43,14 +43,13 @@ export default function index(props: Props) {
 	const getPaymentStatusColor: { [key: number]: string } = {
 		163: '#503FA6', // 取消处理中
 		211: '#F1761C', // 部分取消
-		73: '#F1761C', // 已取消 
+		73: '#F1761C', // 已取消
 
 		123: '#45AF2E', // 待审批
 		22: '#45AF2E', // 审批中
 		23: '#B0AEB9', // 已驳回
 		84: '#B0AEB9', //已取消
-		204: '#F03C3C', // 取消失败
-
+		204: '#F03C3C' // 取消失败
 	}
 	const getPaylist = async () => {
 		setLoading(true)
@@ -68,13 +67,13 @@ export default function index(props: Props) {
 				res.data?.orderInfoCancelApplyRecordDTOList?.map((item: TpaymentType) => {
 					return {
 						...item,
-						createdTime: item?.createdTime
-							? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss')
-							: '--',
+						createdTime: item?.createdTime ? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--',
 						completeTime: item?.completeTime
 							? dayjs(item?.completeTime).format('YYYY-MM-DD HH:mm:ss')
 							: '--',
-						cancelStatusVal: res.data.isCancelDirectly ? dict?.order_info_cancel_status?.[item.cancelStatus] : dict?.order_cancel_apply_status?.[item.cancelStatus],
+						cancelStatusVal: res.data.isCancelDirectly
+							? dict?.order_info_cancel_status?.[item.cancelStatus]
+							: dict?.order_cancel_apply_status?.[item.cancelStatus]
 					}
 				})
 			)
@@ -88,7 +87,7 @@ export default function index(props: Props) {
 		{ value: 'cancelQty', label: '取消商品数量:' },
 		{ value: 'createdTime', label: '创建时间:' },
 		{ value: 'createdName', label: '创建人:' },
-		{ value: 'completeTime', label: '完成时间:' },
+		{ value: 'completeTime', label: '完成时间:' }
 	]
 
 	return (
@@ -101,8 +100,9 @@ export default function index(props: Props) {
 								<div
 									className={modules.top}
 									style={{
-										background: `linear-gradient(180deg, ${styleObj[val.cancelStatus]?.background
-											}, rgba(243,36,23,0.00) 100%)`
+										background: `linear-gradient(180deg, ${
+											styleObj[val.cancelStatus]?.background
+										}, rgba(243,36,23,0.00) 100%)`
 									}}
 								>
 									<div className={modules.title}>退款金额</div>

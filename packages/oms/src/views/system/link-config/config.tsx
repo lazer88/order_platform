@@ -5,7 +5,7 @@ import { formatTime, getDictInfo } from '@/utils'
 import { Link } from 'react-router-dom'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Popover } from '@shared/deps/antd'
-import { ObjectStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type ColumnsProps = {
 	id: number
@@ -16,7 +16,7 @@ type ColumnsProps = {
 	updateTime: number
 }
 
-const tool_link_type = await getDictInfo('tool_link_type', false, ObjectStructure)
+const tool_link_type = await getDictInfo('tool_link_type', false, STRUCTURE.OBJECT)
 
 const schema: Schema = {
 	type: 'object',
