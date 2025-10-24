@@ -1,19 +1,41 @@
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { Form, Button, Dropdown, message, Space, Typography, Checkbox, TableRowSelection } from '@shared/deps/antd'
-import { CloudDownloadOutlined } from '@ant-design/icons'
+import {
+	Form,
+	Button,
+	Dropdown,
+	message,
+	Space,
+	Typography,
+	Checkbox,
+	TableRowSelection,
+	Modal,
+	Table,
+	Descriptions,
+	Spin
+} from '@shared/deps/antd'
+import { CloudDownloadOutlined, ExclamationCircleTwoTone } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
+import { columns, dict, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
-import { getApplicationPage, getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
+import {
+	getApplicationPage,
+	getInvoiceExport,
+	getSubmitInfoById,
+	getTableInfo,
+	setDeleteInvoiceById,
+	setSubmitInvoiceById
+} from '@/api/finance/invoicing'
 import Download from './view/download/modal'
 import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import _ from '@shared/deps/lodash'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction, toPrice } from '@/utils'
+import { failColumns } from './invoice-application/create/config'
+import { FailCommodityColumns } from './invoice-application/create/interface'
 
 const Index: React.FC = () => {
 	const manageFormRef = useRef<TableRefProps>(null)
@@ -285,7 +307,7 @@ const Index: React.FC = () => {
 	}, [state.application?.selectedRowKeys])
 
 	// 操作按钮
-	const tableActions = [
+	const manageTableActions = [
 		{
 			title: ACTION.VIEW,
 			key: currentPath + '/invoice-management/view',
@@ -317,6 +339,69 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-management/progress',
 			onClick: (record: Partial<Columns>) => {
 				setState({ progress: { open: true, id: record.processInstanceId } })
+			}
+		}
+	] as const
+
+	const applicationTableActions = [
+		{
+			title: ACTION.VIEW,
+			key: currentPath + '/invoice-application/view',
+			onClick: (record: Partial<Columns>) => {
+				navigate(pathname + '/invoice-application/view', {
+					state: { ...record, linkStatus: 'view' }
+				})
+			}
+		},
+		{
+			title: ACTION.UPDATE,
+			key: currentPath + '/invoice-application/update',
+			onClick: (record: Partial<Columns>) => {
+				navigate(pathname + '/invoice-application/update', {
+					state: { ...record, status: 2 }
+				})
+			}
+		},
+		{
+			title: ACTION.SUBMIT,
+			key: currentPath + '/invoice-application/submit',
+			onClick: (record: Partial<Columns>) => {
+				const { id = 0 } = record
+				getSubmitInfoById(id).then(({ data }) => {
+					setState({ submitConfirm: { open: true, loading: false, data } })
+				})
+			}
+		},
+		{
+			title: ACTION.APPROVE,
+			key: currentPath + '/invoice-application/approval',
+			onClick: (record: Partial<Columns>) => {
+				navigate(pathname + '/invoice-application/approval', {
+					state: { ...record, linkStatus: 'approval' }
+				})
+			}
+		},
+		{
+			title: ACTION.DOWNLOAD,
+			key: currentPath + '/invoice-application/download',
+			onClick: (record: Partial<Columns>) => {
+				const { id } = record
+				setState({ download: { id, open: true } })
+			}
+		},
+		{
+			title: ACTION.PROGRESS,
+			key: currentPath + '/invoice-application/progress',
+			onClick: (record: Partial<Columns>) => {
+				setState({ progress: { open: true, id: record.processInstanceId } })
+			}
+		},
+		{
+			title: ACTION.DELETE,
+			type: 'danger',
+			key: currentPath + '/invoice-application/delete',
+			onClick: (record: Partial<Columns>) => {
+				setState({ deleteConfirm: { open: true, id: record.id } })
 			}
 		}
 	] as const
@@ -371,6 +456,58 @@ const Index: React.FC = () => {
 		})
 	})
 
+	const onSubmitInvoiceHandler = useMemoizedFn(() => {
+		setState({ submitConfirm: { ...state.submitConfirm, submit: true } })
+		setSubmitInvoiceById(state.submitConfirm?.data?.id ?? 0)
+			.then(({ data }) => {
+				const { failCommodityList, msg, result } = data
+				if (result) {
+					message.success(`提交开票申请单成功`)
+					applicationFormRef.current?.tableInit()
+				} else {
+					const commodityList = failCommodityList?.map(
+						(item: Partial<FailCommodityColumns>, index: number) => {
+							return {
+								...item,
+								key: index
+							}
+						}
+					)
+					setState({ fail: { open: true, msg, commodityList } })
+				}
+				setState({ submitConfirm: { open: false } })
+			})
+			.catch(() => {
+				setState({ submitConfirm: { ...state.submitConfirm, submit: false } })
+			})
+	})
+
+	const onDeleteInvoiceHandler = useMemoizedFn(() => {
+		setState({ deleteConfirm: { ...state.deleteConfirm, loading: true } })
+		setDeleteInvoiceById(state.deleteConfirm?.id ?? 0)
+			.then(({ data }) => {
+				const { failCommodityList, msg, result } = data
+				if (result) {
+					message.success(`删除开票申请单成功`)
+					applicationFormRef.current?.tableInit()
+				} else {
+					const commodityList = failCommodityList?.map(
+						(item: Partial<FailCommodityColumns>, index: number) => {
+							return {
+								...item,
+								key: index
+							}
+						}
+					)
+					setState({ fail: { open: true, msg, commodityList } })
+				}
+				setState({ deleteConfirm: { open: false } })
+			})
+			.catch(() => {
+				setState({ deleteConfirm: { ...state.deleteConfirm, loading: false } })
+			})
+	})
+
 	const tabs: Partial<TabsProps> = useMemo(() => {
 		return {
 			items: [
@@ -383,7 +520,7 @@ const Index: React.FC = () => {
 					actions: manageActions,
 					dependencies: manageDependencies,
 					rowSelection: rowManageSelection,
-					columns: columns({ actions: tableActions }),
+					columns: columns({ actions: manageTableActions }),
 					onRequest: onManageRequest,
 					onQueryChange: onManageQueryChange,
 					scroll: {
@@ -400,7 +537,7 @@ const Index: React.FC = () => {
 					actions: applicationActions,
 					dependencies: applicationDependencies,
 					rowSelection: rowApplicationSelection,
-					columns: columns({ actions: tableActions }),
+					columns: columns({ actions: applicationTableActions }),
 					onRequest: onApplicationRequest,
 					onQueryChange: onApplicationQueryChange,
 					scroll: {
@@ -415,6 +552,105 @@ const Index: React.FC = () => {
 	return (
 		<>
 			<TableRender tabs={tabs} />
+			<Modal
+				title="提交确认"
+				open={state.submitConfirm?.open}
+				width={460}
+				onCancel={() => setState({ submitConfirm: { open: false } })}
+				okButtonProps={{ loading: state.submitConfirm?.loading || state.submitConfirm?.submit }}
+				onOk={onSubmitInvoiceHandler}
+			>
+				<Spin spinning={state.submitConfirm?.loading}>
+					<Space direction="vertical" size={16}>
+						<Space direction="vertical">
+							<Typography.Text strong style={{ paddingLeft: 22 }}>
+								开票申请
+							</Typography.Text>
+							<Typography.Text type="secondary" style={{ paddingLeft: 22 }}>
+								提交后不可修改
+							</Typography.Text>
+							<Space>
+								<ExclamationCircleTwoTone twoToneColor={'red'} />
+								<Typography.Text type="danger">请确认，是否继续？</Typography.Text>
+							</Space>
+						</Space>
+						<Descriptions
+							column={1}
+							labelStyle={{ width: 170, justifyContent: 'flex-end', fontWeight: 'bold', color: '#999' }}
+						>
+							<Descriptions.Item label="发票类型">
+								{dict.finance_invoice_type?.[state.submitConfirm?.data?.type ?? '']}
+							</Descriptions.Item>
+							<Descriptions.Item label="发票抬头">
+								{state.submitConfirm?.data?.invoiceTitle}
+							</Descriptions.Item>
+							<Descriptions.Item label="纳税人识别号">
+								{state.submitConfirm?.data?.taxpayerCode}
+							</Descriptions.Item>
+							<Descriptions.Item label="开户银行">
+								{dict.global_bank?.[state.submitConfirm?.data?.depositBank ?? '']}
+							</Descriptions.Item>
+							<Descriptions.Item label="所属支行">
+								{state.submitConfirm?.data?.branchBank}
+							</Descriptions.Item>
+							<Descriptions.Item label="银行账号">
+								{state.submitConfirm?.data?.bankAccount}
+							</Descriptions.Item>
+							<Descriptions.Item label="开票金额">
+								<Typography.Text type="warning" strong>
+									¥{toPrice(state.submitConfirm?.data?.amount ?? 0)}
+								</Typography.Text>
+							</Descriptions.Item>
+						</Descriptions>
+					</Space>
+				</Spin>
+			</Modal>
+			<Modal
+				title="操作失败"
+				open={state.fail?.open}
+				width={(state.fail?.commodityList?.length ?? 0) !== 0 ? 1000 : void 0}
+				onCancel={() => setState({ fail: { open: false } })}
+				onOk={() => setState({ fail: { open: false } })}
+			>
+				<Space direction="vertical" size={16} style={{ width: '100%' }}>
+					<Space direction="vertical">
+						<Typography.Text strong style={{ paddingLeft: 22 }}>
+							提交开票申请
+						</Typography.Text>
+						<Typography.Text type="secondary" style={{ paddingLeft: 22 }}>
+							{state.fail?.msg}
+						</Typography.Text>
+						<Space>
+							<ExclamationCircleTwoTone twoToneColor={'red'} />
+							<Typography.Text type="danger">操作失败、请检查！</Typography.Text>
+						</Space>
+					</Space>
+					<Template open={(state.fail?.commodityList?.length ?? 0) !== 0}>
+						<Table columns={failColumns} dataSource={state.fail?.commodityList} pagination={false} />
+					</Template>
+				</Space>
+			</Modal>
+			<Modal
+				title="删除确认"
+				open={state.deleteConfirm?.open}
+				width={360}
+				onCancel={() => setState({ deleteConfirm: { open: false } })}
+				onOk={onDeleteInvoiceHandler}
+				okButtonProps={{ ghost: true, danger: true, loading: state.deleteConfirm?.submit }}
+			>
+				<Space direction="vertical">
+					<Typography.Text strong style={{ paddingLeft: 22 }}>
+						开票申请
+					</Typography.Text>
+					<Typography.Text type="secondary" style={{ paddingLeft: 22 }}>
+						删除后，数据不可恢复，
+					</Typography.Text>
+					<Space>
+						<ExclamationCircleTwoTone twoToneColor={'red'} />
+						<Typography.Text type="danger">请确认，是否继续？</Typography.Text>
+					</Space>
+				</Space>
+			</Modal>
 			<Download
 				id={state.download?.id}
 				open={state.download?.open}

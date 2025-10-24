@@ -1,6 +1,7 @@
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import React from '@shared/deps/react'
 import { Location } from 'react-router-dom'
+import { Fail } from './invoice-application/create/interface'
 
 interface Locations extends Location {
 	state: Partial<HistoryState> | null
@@ -34,6 +35,28 @@ interface State {
 		open: boolean
 		id: string
 	}>
+	submitConfirm: Partial<{
+		open: boolean
+		loading: boolean
+		submit: boolean
+		data: Partial<{
+			id: number
+			type: number
+			invoiceTitle: string
+			taxpayerCode: string
+			depositBank: number
+			branchBank: string
+			bankAccount: string
+			amount: number
+		}>
+	}>
+	deleteConfirm: Partial<{
+		open: boolean
+		loading: boolean
+		id: number
+		submit: boolean
+	}>
+	fail: Partial<Fail>
 }
 
 interface Columns {
