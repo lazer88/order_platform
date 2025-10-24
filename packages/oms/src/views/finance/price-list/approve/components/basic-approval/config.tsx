@@ -47,7 +47,13 @@ export const getColumns = (headInfo: { businessClassification: number }) => {
 						dataIndex: 'purchasePrice'
 					}
 			  ]
-			: [])
+			: []),
+		{
+			title: '定价编码',
+			width: 180,
+			dataIndex: 'pricingCode', render: (value: string) => value ? value : '--'
+
+		}
 		// {
 		// 	title: '可用于直接下单',
 		// 	dataIndex: 'directOrder',
