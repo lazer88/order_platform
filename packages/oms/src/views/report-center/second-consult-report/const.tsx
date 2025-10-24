@@ -213,7 +213,7 @@ export const getColumns = () => {
 		{
 			width: 140,
 			title: '产品系列',
-			dataIndex: 'series',
+			dataIndex: 'categoryName',
 			render: text => text ? text : '--'
 		},
 		{
@@ -232,7 +232,7 @@ export const getColumns = () => {
 		{
 			width: 140,
 			title: '项目机组数量',
-			dataIndex: 'qty',
+			dataIndex: 'projectUnitQty',
 			align: 'right',
 			render: text => text ? text : '--'
 		},

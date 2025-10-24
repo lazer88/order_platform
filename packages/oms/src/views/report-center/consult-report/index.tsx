@@ -166,7 +166,7 @@ export default function index() {
                     render: (text: number) => isNumber(text) ? text : '--'
                 }
             })
-            setColumns(list.concat(TableColumns))
+            setColumns(list.concat(TableColumns).concat([{ dataIndex: 'totalTimeConsumingStr', title: '审批总时长', width: 150, align: 'right' }]))
         })
 
     }, [])
