@@ -71,7 +71,6 @@ export default () => {
 					message.success('非标点调整成功')
 					ReactBus.$emit('closeCurrentPage')
 				} else {
-                    if (res.popupType == 2) {
                         setModalData({
                             title: '调整失败',
                             description: res.data.failureReason,
@@ -79,7 +78,7 @@ export default () => {
                             warningMsg: '调整失败，请检查！',
                             content: (
                                 <Table
-                                    columns={[
+                                    columns={res.data.failureType == 1?[
                                         {
                                             title: '序号',
                                             dataIndex: 'id',
@@ -93,8 +92,17 @@ export default () => {
                                             title: '非标点说明',
                                             dataIndex: 'nonStandardPointInstruction'
                                         }
-                                    ]}
-                                    dataSource={res.data.failureType == 1?res.data.nonstandardPointNameList:res.data.categoryNamePathList}
+                                    ]: [
+                                        {
+                                            title: '序号',
+                                            dataIndex: 'id',
+                                            render: (_: any, record: any, index: number) => <>{index + 1}</>
+                                        },
+                                        {
+                                            title: '类目',
+                                            dataIndex: 'categoryNamePathList'
+                                        }]}
+                                    dataSource={res.data.failureType == 1?res.data.nonstandardPointNameList:res.data.categoryNamePathList.map((o: string) => ({categoryNamePathList: o}))}
                                 />
                             ),
                             footer: [
@@ -107,28 +115,9 @@ export default () => {
                             ]
                         })
                         confirmModal.on()
-                    }
 				}
 			})
-			.catch(err => {
-				console.log(err)
-				setModalData({
-					title: '调整失败',
-					description: '',
-					onCancel: () => confirmModal.off(),
-					warningMsg: '调整失败，请检查！',
-					content: err.msg,
-					footer: [
-						{
-							key: 'back',
-							type: 'primary',
-							onClick: () => confirmModal.off(),
-							btnText: '确定'
-						}
-					]
-				})
-				confirmModal.on()
-			})
+			
     }
         const treeList = (data: any) => {
 		return data?.map((item: any) => {
