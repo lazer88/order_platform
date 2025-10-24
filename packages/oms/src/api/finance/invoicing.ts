@@ -72,10 +72,10 @@ const setCreateInvoice = (data: object) => post(`${FINANCE_API}/financeInvoice/c
 const setUpdateInvoice = (data: object) => put(`${FINANCE_API}/financeInvoice/updateInvoice`, { data })
 
 const setCreateOrderInvoice = <T = any>(data: object) =>
-	post<T>(`${FINANCE_API}/financeInvoiceApplication/create`, { data })
+	post<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/create`, { data })
 
 const setUpdateOrderInvoice = <T = any>(data: object) =>
-	put<T>(`${FINANCE_API}/financeInvoiceApplication/update`, { data })
+	put<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/update`, { data })
 
 const getApplicationInfoById = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/summary/${id}`)
