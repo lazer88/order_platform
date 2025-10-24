@@ -116,10 +116,10 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 	// 校验定价编码
 	const checkPricingCode = useMemoizedFn(async (record: IBasicAdjustTableItem, key: number, value: string) => {
 		let errorMsg = ''
-		if (record.applicationDimension === 1 && record.productionCode !== value) {
+		if (record.applicationDimension === 1 && record.productionCode !== value && value) {
 			errorMsg = '与生产用编码不一致'
 		}
-		if (record.applicationDimension === 2) {
+		if (record.applicationDimension === 2 && value) {
 			await checkPricingCodeReady({ commodityId: record.commodityId, pricingCode: value }).then(res => {
 				errorMsg = res?.data?.failMsg
 			})
