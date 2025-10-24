@@ -3,7 +3,7 @@ import { Button, message, Space } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { baseColumns, getInvoiceColumns, relateColumns, payColumns, approveSchema, FormDatas } from './const'
+import { baseColumns, getInvoiceColumns, relateColumns, payColumns, approveSchema, FormDatas, Permission } from './const'
 import { orderApproveDetail, queryTaskFormFieldPermission, uploadNonStandardUnscrambleFile } from '@/api/order-management/order/approve'
 import Head from '@/views/order-management/order/detail/components/head'
 import DeliverTable from './deliver-table'
@@ -39,7 +39,7 @@ export default function index(props: Partial<PContextProps>) {
 	const [todoTask, setTodoTask] = useState<{ [key: string]: string }>({
 		taskName: ''
 	})
-	const [permission, setPermission] = useState({
+	const [permission, setPermission] = useState<Permission>({
 		editableFieldTags: [],
 		uneditableFieldTags: [],
 		visibleFieldTags: []
@@ -142,7 +142,7 @@ export default function index(props: Partial<PContextProps>) {
 		let expectedFinishObj = await (tableRef && tableRef?.current?.getExpectedFinishTime())
 		onParamsHandler?.().then(async params => {
 			console.log(params, formRef);
-			if (params.actionType === 1) {
+			if (params.actionType === 1 && permission?.editableFieldTags?.includes('nonStandardUnscrambleFile')) {
 				let res = await formRef?.current?.validateFields()
 				console.log(res);
 				if (!res) return
