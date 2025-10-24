@@ -68,17 +68,17 @@ export const formInputList = (cateOptions: any) => {
 				options: dict?.map?.consult_order_delivery_status ?? []
 			}
 		},
-		productType: {
-			title: '产品类型',
-			type: 'array',
-			widget: 'select',
-			placeholder: '请选择',
-			props: {
-				allowClear: true,
-				mode: 'multiple',
-				options: dict?.map?.consult_product_type ?? []
-			}
-		},
+		// productType: {
+		// 	title: '产品类型',
+		// 	type: 'array',
+		// 	widget: 'select',
+		// 	placeholder: '请选择',
+		// 	props: {
+		// 		allowClear: true,
+		// 		mode: 'multiple',
+		// 		options: dict?.map?.consult_product_type ?? []
+		// 	}
+		// },
 		categoryIds: {
 			title: '产品系列',
 			widget: 'cascader',
@@ -209,12 +209,13 @@ export const getColumns = () => {
 					'--'
 				)
 		},
-		{
-			width: 140,
-			title: '产品类型',
-			dataIndex: 'productType',
-			render: (text: string) => (text ? dict?.consult_product_type?.[text] : '--')
-		},
+		// {
+		// 	width: 140,
+		// 	title: '产品类型',
+		// 	dataIndex: 'productType',
+		// 	render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+
+		// },
 		{
 			width: 140,
 			title: '产品系列',
