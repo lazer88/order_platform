@@ -97,6 +97,13 @@ const setSubmitInvoiceById = (id: number) =>
 const setDeleteInvoiceById = (id: number) =>
 	del(`${FINANCE_API}/financeInvoiceApplicationManager/application/delete/${id}`)
 
+const getApplicationInvoiceExport = (data: object) =>
+	post(`${FINANCE_API}/financeInvoiceApplicationManager/application/export`, {
+		data,
+		timeout: 1000 * 60 * 30,
+		responseType: 'arraybuffer'
+	})
+
 export {
 	getTableInfo,
 	getApplicationPage,
@@ -126,5 +133,6 @@ export {
 	getApplicationInvoiceOfCommodityInfoById,
 	getSubmitInfoById,
 	setSubmitInvoiceById,
-	setDeleteInvoiceById
+	setDeleteInvoiceById,
+	getApplicationInvoiceExport
 }

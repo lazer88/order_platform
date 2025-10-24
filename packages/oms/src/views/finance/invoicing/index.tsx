@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, dict, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
 import {
+	getApplicationInvoiceExport,
 	getApplicationPage,
 	getInvoiceExport,
 	getSubmitInfoById,
@@ -128,7 +129,7 @@ const Index: React.FC = () => {
 					invoiceDateStart,
 					invoiceDateEnd
 				})
-				getInvoiceExport(params).then(res => {
+				getApplicationInvoiceExport(params).then(res => {
 					try {
 						const { data, headers } = res
 						const blob = new Blob([data])
@@ -136,7 +137,7 @@ const Index: React.FC = () => {
 						const a = document.createElement('a')
 
 						a.href = url
-						a.download = `开票管理-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+						a.download = `开票申请-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
 							'YYYY-MM-DD-HHmm'
 						)}.xlsx`
 						document.body.appendChild(a)
