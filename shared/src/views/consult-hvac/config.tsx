@@ -237,6 +237,7 @@ export const schema =({
             type: 'string',
             title: '项目编号',
             widget: 'projectChoose',
+            required: true,
             span: 12
         },
         name: {
