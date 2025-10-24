@@ -25,7 +25,7 @@ const Index: FC = () => {
 			scenarioType: 2
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {
-			getOrderTrackingTableInfo(params).then(res => {
+			getDeliveryIngo(params).then(res => {
 				if (res.code == '00000') {
 					resolve({ records: res.data?.records || [], total: res.data?.total || 0 })
 				}

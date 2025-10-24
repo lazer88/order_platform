@@ -23,7 +23,7 @@ type File = {
 	ossUrl: string
 	name: string
 }
-type Permission = {
+export type Permission = {
 	editableFieldTags: string[]
 	uneditableFieldTags: string[]
 	visibleFieldTags: string[]
