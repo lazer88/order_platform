@@ -134,19 +134,19 @@ export default ({ id, status }: { id: number; status: number }) => {
                     ReactBus.$emit('closeCurrentPage')
                 }
             }).finally(() => {
-                setSubmitLoading(true)
+                setSubmitLoading(false)
             })
         })
     }
     return (
-        <>
+        <div style={{paddingBottom: '50px'}}>
             <FormRender
                 ref={formRef}
                 removeHiddenData={false}
                 schema={schema}
                 widgets={{ projectChoose, optionView }}
             />
-            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0, background: 'white', paddingTop: '12px'}}>
+            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0,left: 0,right:0, background: 'white', paddingTop: '12px'}}>
                 <Space size={16} direction="horizontal" align="center">
                     <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
@@ -186,6 +186,6 @@ export default ({ id, status }: { id: number; status: number }) => {
                     ghost: true
                 }}
             />
-        </>
+        </div>
     )
 }
