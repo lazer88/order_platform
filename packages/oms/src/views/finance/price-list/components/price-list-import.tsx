@@ -119,8 +119,6 @@ const PriceListImport: FC<IProps> = ({
 		if (open && formRef.current && productLineValue) {
 			formRef.current?.setValues({ productLineValue })
 			setProductLineValueDisabled(true)
-		} else {
-			setButDisabled(true)
 		}
 	}, [open, formRef.current, productLineValue])
 
@@ -250,6 +248,8 @@ const PriceListImport: FC<IProps> = ({
 								'#': (val) => {
 									if (val.file && val.productLineValue) {
 										setButDisabled(false)
+									} else {
+										setButDisabled(true)
 									}
 								},
 							}}
