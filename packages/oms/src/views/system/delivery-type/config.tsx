@@ -1,7 +1,7 @@
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
 import { DictHandler } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 // import { Schema } from '@shared/deps/form-render';
@@ -56,7 +56,7 @@ type DictProps = Record<string, { label: string; value: number }[] | any>
 
 const key = 'order_delivery_method,order_delivery_type,admin_customer_type,customer_type'
 
-export const dict = await DictHandler(key, { structure: ObjectMapStructure, valueToNumber: true })
+export const dict = await DictHandler(key, { structure: STRUCTURE.OBJECT_MAP, valueToNumber: true })
 
 // 查看表单
 const detailSchema: Schema = {
@@ -71,7 +71,7 @@ const detailSchema: Schema = {
 			props: {
 				allowClear: true,
 				options: dict.map.order_delivery_type,
-				popupClassName:'popselect'
+				popupClassName: 'popselect'
 			},
 			rules: [{ required: true, message: '请选择配送类型名称' }],
 			// width: '100%'
@@ -82,21 +82,21 @@ const detailSchema: Schema = {
 			title: '配送方式',
 			placeholder: '请选择配送方式',
 			widget: 'cascader',
-			props:{
-				className:'popcascc',
+			props: {
+				className: 'popcascc',
 				options: dict.map.order_delivery_method,
 				allowClear: true,
 				// showSearch: true,
 				multiple: true,
-				
-				popupClassName:'popcasc'
+
+				popupClassName: 'popcasc'
 			},
 			// widget: 'select',
 			// props: {
 			// 	allowClear: true,
 			// 	options: dict.map.order_delivery_method,
 			// 	mode: 'multiple',
-			// 	
+			//
 			// },
 			rules: [{ required: true, message: '请选择配送方式' }],
 			fieldCol: 18
@@ -187,7 +187,7 @@ const tabColumns: (
 			let aTime = +new Date(a.createdTime)
 			let bTime = +new Date(b.createdTime)
 			return aTime - bTime
-		},
+		}
 	},
 	{
 		title: '更新人',
@@ -206,7 +206,7 @@ const tabColumns: (
 			let aTime = +new Date(a.updatedTime)
 			let bTime = +new Date(b.updatedTime)
 			return aTime - bTime
-		},
+		}
 	}
 ]
 

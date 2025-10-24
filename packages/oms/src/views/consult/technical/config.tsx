@@ -2,7 +2,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
 // import { DictHandler } from "@/utils";
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
@@ -48,17 +48,17 @@ interface State {
 
 enum EXPORT_TYPE {
 	PART = 1,
-	ALL = 2,
+	ALL = 2
 }
 
 const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.PART]: '已选择',
-	[EXPORT_TYPE.ALL]: '全部',
+	[EXPORT_TYPE.ALL]: '全部'
 }
 
 const keys = `consult_technology_type,consult_technology_status,oppty_project_status,`
 const dict = await DictHandler(keys, {
-	structure: ObjectMapStructure
+	structure: STRUCTURE.OBJECT_MAP
 })
 
 const statusColor: Record<number, string> = {
@@ -200,7 +200,7 @@ export const properties: SchemaBase['properties'] = {
 		placeholder: '请输入项目名称',
 		type: 'string',
 		max: 255
-	},
+	}
 }
 
 // 搜索表单
@@ -544,5 +544,5 @@ any) => {
 	return tabColumnss
 }
 
-export type { LocationState, Columns, State}
-export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP  }
+export type { LocationState, Columns, State }
+export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP }

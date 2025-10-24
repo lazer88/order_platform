@@ -3,11 +3,11 @@ import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import Template from '@/components/template'
 import { DictHandler } from '@/utils'
-import { ObjectStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { dict } from '../../config'
 import _ from 'lodash'
 
-const order_delivery_detail_status = await DictHandler('order_delivery_detail_status', { structure: ObjectStructure })
+const order_delivery_detail_status = await DictHandler('order_delivery_detail_status', { structure: STRUCTURE.OBJECT })
 
 const { Summary } = Table
 

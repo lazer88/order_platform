@@ -5,13 +5,13 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import modules from './head.module.scss'
 import { getDictInfo, hideNumber, showStringByLength, toPrice } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { getOrderStatusColor } from '@/views/order-management/order/const'
 
 const dict = await getDictInfo(
 	'order_status,order_type,order_product_line,order_delivery_method,order_delivery_type',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 interface props {

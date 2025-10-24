@@ -2,7 +2,7 @@ import { DictHandler } from '@/utils'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import FileShow from '@/components/file-show'
 import { ConsultData, IFormConfigItem, IListConfigListItem, TModelOrlData } from './interface'
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
@@ -11,12 +11,10 @@ import { SetState } from '@shared/deps/ahooks'
 import { Item as Columns } from './pricingReplies/interface'
 import { REG_EXP } from '@/const'
 import _ from '@shared/deps/lodash'
-const dict = await DictHandler(
-	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type',
-	{
-		structure: ObjectMapStructure
-	}
-)
+
+const keys =
+	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type'
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })
 
 // 项目信息
 const getProjectColumns = () => {
@@ -121,99 +119,99 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 	const columns: FormDatasColumns = [
 		...(isBig
 			? [
-				{
-					value: 'marketConditions',
-					label: '咨询机型的市场情况:',
-					span: span,
-					highlight: Boolean(diffMap?.marketConditions),
-					render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
-				},
-				{
-					value: 'qty',
-					label: '数量:',
-					highlight: Boolean(diffMap?.qty),
-					span: span
-				},
-				{
-					value: 'fixedOrVariableFrequency',
-					label: '定频或者变频:',
-					highlight: Boolean(diffMap?.fixedOrVariableFrequency),
-					span: span,
-					render: (text: string | number) =>
-						text ? dict?.consult_fixed_or_variable_frequency?.[text] : ''
-				},
-				{
-					value: 'refrigerationConditions',
-					highlight: Boolean(diffMap?.refrigerationConditions),
-					label: '制冷工况:',
-					span: span
-				},
-				{
-					value: 'heatingConditions',
-					highlight: Boolean(diffMap?.heatingConditions),
-					label: '制热工况:',
-					span: span
-				},
-				{
-					value: 'envConditions',
-					highlight: Boolean(diffMap?.envConditions),
-					label: '环境工况:',
-					span: span
-				},
-				{
-					value: 'ambientTemperature',
-					highlight: Boolean(diffMap?.ambientTemperature),
-					label: '环境温度:',
-					span: span
-				},
-				{
-					value: 'isMandatoryFulfillmentItem',
-					highlight: Boolean(diffMap?.isMandatoryFulfillmentItem),
-					label: '是否有强制满足项:',
-					span: span,
-					render: (text: number) => (text !== null ? (text ? '是' : '否') : null)
-				}
-			]
+					{
+						value: 'marketConditions',
+						label: '咨询机型的市场情况:',
+						span: span,
+						highlight: Boolean(diffMap?.marketConditions),
+						render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
+					},
+					{
+						value: 'qty',
+						label: '数量:',
+						highlight: Boolean(diffMap?.qty),
+						span: span
+					},
+					{
+						value: 'fixedOrVariableFrequency',
+						label: '定频或者变频:',
+						highlight: Boolean(diffMap?.fixedOrVariableFrequency),
+						span: span,
+						render: (text: string | number) =>
+							text ? dict?.consult_fixed_or_variable_frequency?.[text] : ''
+					},
+					{
+						value: 'refrigerationConditions',
+						highlight: Boolean(diffMap?.refrigerationConditions),
+						label: '制冷工况:',
+						span: span
+					},
+					{
+						value: 'heatingConditions',
+						highlight: Boolean(diffMap?.heatingConditions),
+						label: '制热工况:',
+						span: span
+					},
+					{
+						value: 'envConditions',
+						highlight: Boolean(diffMap?.envConditions),
+						label: '环境工况:',
+						span: span
+					},
+					{
+						value: 'ambientTemperature',
+						highlight: Boolean(diffMap?.ambientTemperature),
+						label: '环境温度:',
+						span: span
+					},
+					{
+						value: 'isMandatoryFulfillmentItem',
+						highlight: Boolean(diffMap?.isMandatoryFulfillmentItem),
+						label: '是否有强制满足项:',
+						span: span,
+						render: (text: number) => (text !== null ? (text ? '是' : '否') : null)
+					}
+			  ]
 			: [
-				{
-					value: 'nonstandardPointItemNameList',
-					highlight: Boolean(diffMap?.nonstandardPointItemNameList),
-					label: '非标点:',
-					span: span,
-					render: (text: any[]) => (text ? text.join(';') : '--')
-				},
-				{
-					value: 'marketConditions',
-					highlight: Boolean(diffMap?.marketConditions),
-					label: '咨询机型的市场情况:',
-					span: span,
-					render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
-				},
-				{
-					value: 'qty',
-					highlight: Boolean(diffMap?.qty),
-					label: '数量:',
-					span: span
-				},
-				{
-					value: 'usageEnvName',
-					highlight: Boolean(diffMap?.usageEnvName),
-					label: '水机使用情况:',
-					span: span
-				},
-				{
-					value: 'usageScenariosName',
-					highlight: Boolean(diffMap?.usageScenariosName),
-					label: '水机使用场合:',
-					span: span
-				},
-				{
-					value: 'corrosiveSubstancesName',
-					highlight: Boolean(diffMap?.corrosiveSubstancesName),
-					label: '可能存在的腐蚀物质:',
-					span: span
-				}
-			]),
+					{
+						value: 'nonstandardPointItemNameList',
+						highlight: Boolean(diffMap?.nonstandardPointItemNameList),
+						label: '非标点:',
+						span: span,
+						render: (text: any[]) => (text ? text.join(';') : '--')
+					},
+					{
+						value: 'marketConditions',
+						highlight: Boolean(diffMap?.marketConditions),
+						label: '咨询机型的市场情况:',
+						span: span,
+						render: (text: string | number) => (text ? dict?.consult_market_conditions?.[text] : '')
+					},
+					{
+						value: 'qty',
+						highlight: Boolean(diffMap?.qty),
+						label: '数量:',
+						span: span
+					},
+					{
+						value: 'usageEnvName',
+						highlight: Boolean(diffMap?.usageEnvName),
+						label: '水机使用情况:',
+						span: span
+					},
+					{
+						value: 'usageScenariosName',
+						highlight: Boolean(diffMap?.usageScenariosName),
+						label: '水机使用场合:',
+						span: span
+					},
+					{
+						value: 'corrosiveSubstancesName',
+						highlight: Boolean(diffMap?.corrosiveSubstancesName),
+						label: '可能存在的腐蚀物质:',
+						span: span
+					}
+			  ]),
 		{
 			value: 'nonstandardPointExplain',
 			label: '非标点说明:',
@@ -243,8 +241,12 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 }
 
 // 产品选型信息--描述组件配置
-const productModelColumns = (checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
-	type: string, satisfyReceiveCondition?: number, showType?: string) => {
+const productModelColumns = (
+	checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
+	type: string,
+	satisfyReceiveCondition?: number,
+	showType?: string
+) => {
 	let showData = showType == 'see'
 	const columns: FormDatasColumns = [
 		{
@@ -253,7 +255,7 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 			span: 8,
 			hidden: showData ? false : !checkEditPermission['technicalReply'].longTermDevCycle.check,
 			render(value, state) {
-				console.log(state);
+				console.log(state)
 
 				// if (value === null || value === undefined) return null
 				return value ? '是' : value === 0 ? '否' : null
@@ -269,74 +271,75 @@ const productModelColumns = (checkEditPermission: Record<any, Record<any, { chec
 				return value
 			}
 		},
-		...(satisfyReceiveCondition ? [
-			{
-				value: 'productType',
-				label: '产品类型:',
-				span: 8,
-				hidden: showData ? false : !checkEditPermission[type].productType.check,
-				render: (text: string | number) => (text ? dict?.consult_product_type?.[text] : '')
-			},
-			{
-				value: 'applicationModel',
-				label: '申请型号:',
-				hidden: showData ? false : !checkEditPermission[type].applicationModel.check,
-				span: 8
-			},
-			{
-				value: 'referenceModel',
-				label: '参考型号:',
-				span: 8,
-				hidden: showData ? false : !checkEditPermission[type].referenceModel.check
-			},
-			{
-				value: 'referenceModelMaterialCode',
-				label: '参考型号物料编码:',
-				hidden: showData ? false : !checkEditPermission[type].referenceModelMaterialCode.check,
-				span: 8,
-				render(value: string, state: any) {
-					let arr = value?.split('/')
-					return arr?.length > 1 ? arr?.[1] : arr?.[0]
-				}
-			},
+		...(satisfyReceiveCondition
+			? [
+					{
+						value: 'productType',
+						label: '产品类型:',
+						span: 8,
+						hidden: showData ? false : !checkEditPermission[type].productType.check,
+						render: (text: string | number) => (text ? dict?.consult_product_type?.[text] : '')
+					},
+					{
+						value: 'applicationModel',
+						label: '申请型号:',
+						hidden: showData ? false : !checkEditPermission[type].applicationModel.check,
+						span: 8
+					},
+					{
+						value: 'referenceModel',
+						label: '参考型号:',
+						span: 8,
+						hidden: showData ? false : !checkEditPermission[type].referenceModel.check
+					},
+					{
+						value: 'referenceModelMaterialCode',
+						label: '参考型号物料编码:',
+						hidden: showData ? false : !checkEditPermission[type].referenceModelMaterialCode.check,
+						span: 8,
+						render(value: string, state: any) {
+							let arr = value?.split('/')
+							return arr?.length > 1 ? arr?.[1] : arr?.[0]
+						}
+					},
 
-			{
-				value: 'series',
-				label: '产品系列:',
-				hidden: showData ? false : !checkEditPermission[type].series.check,
-				span: 8
-			},
-			{
-				value: 'selectionReportFile',
-				label: '选型报告/参数表:',
-				hidden: showData ? false : !checkEditPermission[type].selectionReportFile.check,
-				span: 24,
-				render: (text: string) => {
-					try {
-						return text ? (
-							<FileShow
-								file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
-									src: v.fileUrl,
-									name: v.fileName
-								}))}
-								showNum={3}
-							/>
-						) : (
-							''
-						)
-					} catch (error) {
-						return ''
+					{
+						value: 'series',
+						label: '产品系列:',
+						hidden: showData ? false : !checkEditPermission[type].series.check,
+						span: 8
+					},
+					{
+						value: 'selectionReportFile',
+						label: '选型报告/参数表:',
+						hidden: showData ? false : !checkEditPermission[type].selectionReportFile.check,
+						span: 24,
+						render: (text: string) => {
+							try {
+								return text ? (
+									<FileShow
+										file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
+											src: v.fileUrl,
+											name: v.fileName
+										}))}
+										showNum={3}
+									/>
+								) : (
+									''
+								)
+							} catch (error) {
+								return ''
+							}
+						}
+					},
+					{
+						value: 'description',
+						label: '说明:',
+						hidden: showData ? false : !checkEditPermission[type].description.check,
+						span: 24
 					}
-				}
-			},
-			{
-				value: 'description',
-				label: '说明:',
-				hidden: showData ? false : !checkEditPermission[type].description.check,
-				span: 24
-			}
-		] : []),
-
+			  ]
+			: [])
 	]
 	return columns
 }
@@ -347,14 +350,16 @@ const technologylColumns = (
 	showType?: string
 ) => {
 	let showData = showType == 'see'
-	console.log('consultDetail', consultDetail, showData);
+	console.log('consultDetail', consultDetail, showData)
 
 	const columns: FormDatasColumns = [
 		{
 			value: 'isCompressorNonstandard',
 			label: '压缩机是否非标:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['isCompressorNonstandard'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['isCompressorNonstandard'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -364,7 +369,9 @@ const technologylColumns = (
 			value: 'compressorNonstandardDesc',
 			label: '压缩机非标描述:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['compressorNonstandardDesc'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['compressorNonstandardDesc'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -374,7 +381,9 @@ const technologylColumns = (
 			value: 'isInverterNonstandard',
 			label: '变频器是否非标:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['isInverterNonstandard'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['isInverterNonstandard'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -384,7 +393,9 @@ const technologylColumns = (
 			value: 'inverterNonstandardDesc',
 			label: '变频器非标描述:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['inverterNonstandardDesc'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['inverterNonstandardDesc'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -394,7 +405,9 @@ const technologylColumns = (
 			value: 'isShellNonstandard',
 			label: '壳管是否非标:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['isShellNonstandard'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['isShellNonstandard'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -404,7 +417,9 @@ const technologylColumns = (
 			value: 'shellNonstandardDesc',
 			label: '壳管非标描述:',
 			span: 8,
-			hidden: showData ? false : (!checkEditPermission['shellNonstandardDesc'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['shellNonstandardDesc'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -414,7 +429,9 @@ const technologylColumns = (
 			value: 'nonstandardDescription',
 			label: '非标描述:',
 			span: 24,
-			hidden: showData ? false : (!checkEditPermission['nonstandardDescription'].check || consultDetail?.templateType === 2),
+			hidden: showData
+				? false
+				: !checkEditPermission['nonstandardDescription'].check || consultDetail?.templateType === 2,
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -723,7 +740,6 @@ const consultFormConfig = (
 	modelOrlData: TModelOrlData,
 	consultDetail?: any
 ) => {
-
 	const schema: Schema = {
 		type: 'object',
 		labelWidth: 140,
@@ -754,8 +770,9 @@ const consultFormConfig = (
 				placeholder: '请输入（500字以内）',
 				// disabled: !checkEditPermission[type].dissatisfyConditionDescription.edit,
 				disabled: !checkEditPermission['technicalReply'].longTermDevCycle.edit, // 没有satisfyReceiveCondition字段的配置，只能跟下面长线物料的可编辑字段进行绑定
-				hidden: `{{ ${!checkEditPermission['technicalReply'].longTermDevCycle
-					.check} || ${satisfyReceiveCondition == 1} }}`,
+				hidden: `{{ ${!checkEditPermission['technicalReply'].longTermDevCycle.check} || ${
+					satisfyReceiveCondition == 1
+				} }}`,
 				rules: [{ required: true, message: '请填写不满足条件说明' }],
 				format: 'textarea',
 				span: 16,
@@ -764,150 +781,151 @@ const consultFormConfig = (
 			seatDom: {
 				widget: 'seatDom',
 				span: 16,
-				hidden: satisfyReceiveCondition != 1,
+				hidden: satisfyReceiveCondition != 1
 			},
 
-			...satisfyReceiveCondition ? {
-				productType: {
-					type: 'string',
-					title: '产品类型',
-					placeholder: '请选择',
-					disabled: !checkEditPermission[type].productType.edit,
-					hidden: !checkEditPermission[type].productType.check,
-					rules: [{ required: Boolean(satisfyReceiveCondition), message: '请选择' }],
-					props: {
-						options: dict?.map?.consult_product_type
-					}
-				},
-				applicationModel: {
-					type: 'string',
-					title: '申请型号',
-					disabled: !checkEditPermission[type].applicationModel.edit,
-					hidden: !checkEditPermission[type].applicationModel.check,
-					rules: [
-						{ required: Boolean(satisfyReceiveCondition), message: '' },
-						{
-							validator: (rule, value) => {
-								if (!Boolean(satisfyReceiveCondition)) {
-									return true
-								}
-								if (value === '') {
-									throw Error('请输入申请型号')
-								} else if (!REG_EXP[7].test(value)) {
-									throw Error('格式有误，请检查！')
-								} else if (modelOrlData.submitApplicationModelErr) {
-									throw Error(modelOrlData.submitApplicationModelErr)
-								}
+			...(satisfyReceiveCondition
+				? {
+						productType: {
+							type: 'string',
+							title: '产品类型',
+							placeholder: '请选择',
+							disabled: !checkEditPermission[type].productType.edit,
+							hidden: !checkEditPermission[type].productType.check,
+							rules: [{ required: Boolean(satisfyReceiveCondition), message: '请选择' }],
+							props: {
+								options: dict?.map?.consult_product_type
+							}
+						},
+						applicationModel: {
+							type: 'string',
+							title: '申请型号',
+							disabled: !checkEditPermission[type].applicationModel.edit,
+							hidden: !checkEditPermission[type].applicationModel.check,
+							rules: [
+								{ required: Boolean(satisfyReceiveCondition), message: '' },
+								{
+									validator: (rule, value) => {
+										if (!Boolean(satisfyReceiveCondition)) {
+											return true
+										}
+										if (value === '') {
+											throw Error('请输入申请型号')
+										} else if (!REG_EXP[7].test(value)) {
+											throw Error('格式有误，请检查！')
+										} else if (modelOrlData.submitApplicationModelErr) {
+											throw Error(modelOrlData.submitApplicationModelErr)
+										}
 
-								return true
+										return true
+									}
+								}
+							],
+							placeholder: '请输入',
+							span: 16,
+							widget: 'ProductType',
+							props: {
+								setModelOrlData,
+								modelOrlData
+							}
+						},
+						referenceModel: {
+							type: 'string',
+							title: '参考型号',
+							disabled: !checkEditPermission[type].referenceModel.edit,
+							hidden: !checkEditPermission[type].referenceModel.check,
+							rules: [
+								{ required: Boolean(satisfyReceiveCondition), message: '' },
+								{
+									validator: (rule, value) => {
+										if (!Boolean(satisfyReceiveCondition)) {
+											return true
+										}
+										if (value === '') {
+											throw Error('请输入参考型号')
+										} else if (!REG_EXP[7].test(value)) {
+											throw Error('格式有误，请检查！')
+										} else if (!modelOrlData.canSubmitReferenceModel) {
+											throw Error('请选择参考型号')
+										}
+										return true
+									}
+								}
+							],
+							widget: 'ProductType',
+							span: 16,
+							props: {
+								mode: 1,
+								setModelOrlData,
+								modelOrlData
+							}
+						},
+						referenceModelMaterialCode: {
+							type: 'string',
+							title: '参考型号物料编码',
+							disabled: !checkEditPermission[type].referenceModelMaterialCode.edit,
+							hidden: !checkEditPermission[type].referenceModelMaterialCode.check,
+							readOnly: true,
+							placeholder: '请先选择参考型号'
+						},
+						series: {
+							type: 'string',
+							title: '产品系列',
+							readOnly: true,
+							disabled: !checkEditPermission[type].series.edit,
+							hidden: !checkEditPermission[type].series.check,
+							placeholder: '请先选择申请型号'
+						},
+
+						selectionReportFile: {
+							type: 'array',
+							title: '选型报告/参数表',
+							rules: [{ required: Boolean(satisfyReceiveCondition), message: '请上传' }],
+							disabled: !checkEditPermission[type].selectionReportFile.edit,
+							hidden: !checkEditPermission[type].selectionReportFile.check,
+							span: 10,
+							widget: 'inlineUpload',
+							props: {
+								maxNum: 10,
+								showDownload: true,
+								// isTiled:true,
+								singleMaxSize: 50,
+								multiple: true,
+								accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG,.RVT,.RFA'
+							}
+						},
+						description: {
+							type: 'string',
+							title: '说明',
+							format: 'textarea',
+							disabled: !checkEditPermission[type].description.edit,
+							hidden: !checkEditPermission[type].description.check,
+							placeholder: '请输入',
+							span: 24,
+							props: {
+								maxLength: 500
 							}
 						}
-					],
-					placeholder: '请输入',
-					span: 16,
-					widget: 'ProductType',
-					props: {
-						setModelOrlData,
-						modelOrlData
-					}
-				},
-				referenceModel: {
-					type: 'string',
-					title: '参考型号',
-					disabled: !checkEditPermission[type].referenceModel.edit,
-					hidden: !checkEditPermission[type].referenceModel.check,
-					rules: [
-						{ required: Boolean(satisfyReceiveCondition), message: '' },
-						{
-							validator: (rule, value) => {
-								if (!Boolean(satisfyReceiveCondition)) {
-									return true
-								}
-								if (value === '') {
-									throw Error('请输入参考型号')
-								} else if (!REG_EXP[7].test(value)) {
-									throw Error('格式有误，请检查！')
-								} else if (!modelOrlData.canSubmitReferenceModel) {
-									throw Error('请选择参考型号')
-								}
-								return true
+				  }
+				: {
+						selectionReportFile: {
+							type: 'array',
+							title: '选型报告/参数表',
+							rules: [{ required: Boolean(satisfyReceiveCondition), message: '请上传' }],
+							disabled: !checkEditPermission[type].selectionReportFile.edit,
+							hidden: !checkEditPermission[type].selectionReportFile.check,
+							span: 10,
+							widget: 'inlineUpload',
+							props: {
+								maxNum: 10,
+								showDownload: true,
+								// isTiled:true,
+								singleMaxSize: 50,
+								multiple: true,
+								accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG,.RVT,.RFA'
 							}
 						}
-					],
-					widget: 'ProductType',
-					span: 16,
-					props: {
-						mode: 1,
-						setModelOrlData,
-						modelOrlData
-					}
-				},
-				referenceModelMaterialCode: {
-					type: 'string',
-					title: '参考型号物料编码',
-					disabled: !checkEditPermission[type].referenceModelMaterialCode.edit,
-					hidden: !checkEditPermission[type].referenceModelMaterialCode.check,
-					readOnly: true,
-					placeholder: '请先选择参考型号'
-				},
-				series: {
-					type: 'string',
-					title: '产品系列',
-					readOnly: true,
-					disabled: !checkEditPermission[type].series.edit,
-					hidden: !checkEditPermission[type].series.check,
-					placeholder: '请先选择申请型号'
-				},
-
-				selectionReportFile: {
-					type: 'array',
-					title: '选型报告/参数表',
-					rules: [{ required: Boolean(satisfyReceiveCondition), message: '请上传' }],
-					disabled: !checkEditPermission[type].selectionReportFile.edit,
-					hidden: !checkEditPermission[type].selectionReportFile.check,
-					span: 10,
-					widget: 'inlineUpload',
-					props: {
-						maxNum: 10,
-						showDownload: true,
-						// isTiled:true,
-						singleMaxSize: 50,
-						multiple: true,
-						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG,.RVT,.RFA'
-					}
-				},
-				description: {
-					type: 'string',
-					title: '说明',
-					format: 'textarea',
-					disabled: !checkEditPermission[type].description.edit,
-					hidden: !checkEditPermission[type].description.check,
-					placeholder: '请输入',
-					span: 24,
-					props: {
-						maxLength: 500
-					}
-				}
-			} : {
-				selectionReportFile: {
-					type: 'array',
-					title: '选型报告/参数表',
-					rules: [{ required: Boolean(satisfyReceiveCondition), message: '请上传' }],
-					disabled: !checkEditPermission[type].selectionReportFile.edit,
-					hidden: !checkEditPermission[type].selectionReportFile.check,
-					span: 10,
-					widget: 'inlineUpload',
-					props: {
-						maxNum: 10,
-						showDownload: true,
-						// isTiled:true,
-						singleMaxSize: 50,
-						multiple: true,
-						accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG,.RVT,.RFA'
-					}
-				},
-			},
-
+				  })
 		}
 	}
 	return schema
@@ -951,14 +969,14 @@ const technologyFormConfig = (
 		column: 2,
 		displayType: 'row',
 		properties: {
-
 			isCompressorNonstandard: {
 				type: 'string',
 				title: '压缩机是否非标',
 				placeholder: '请选择',
 				disabled: !checkEditPermission[type].isCompressorNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isCompressorNonstandard.check} || ${templateType === 2
-					} || ${satisfyReceiveCondition != 1} }}`,
+				hidden: `{{${!checkEditPermission[type].isCompressorNonstandard.check} || ${templateType === 2} || ${
+					satisfyReceiveCondition != 1
+				} }}`,
 				rules: [{ required: true, message: '请选择' }],
 				widget: 'select',
 				default: 0,
@@ -983,8 +1001,9 @@ const technologyFormConfig = (
 				widget: 'select',
 				rules: [{ required: true, message: '请选择' }],
 				disabled: !checkEditPermission[type].isInverterNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isInverterNonstandard.check || templateType === 2
-					} || ${satisfyReceiveCondition != 1} }}`,
+				hidden: `{{${!checkEditPermission[type].isInverterNonstandard.check || templateType === 2} || ${
+					satisfyReceiveCondition != 1
+				} }}`,
 				placeholder: '请选择',
 				default: 0,
 				props: {
@@ -1009,8 +1028,9 @@ const technologyFormConfig = (
 				rules: [{ required: true, message: '请选择' }],
 				placeholder: '请选择',
 				disabled: !checkEditPermission[type].isShellNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isShellNonstandard.check || templateType === 2
-					} || ${satisfyReceiveCondition != 1} }}`,
+				hidden: `{{${!checkEditPermission[type].isShellNonstandard.check || templateType === 2} || ${
+					satisfyReceiveCondition != 1
+				} }}`,
 				default: 0,
 				props: {
 					options: selectOptions
@@ -1034,8 +1054,9 @@ const technologyFormConfig = (
 				format: 'textarea',
 				max: 500,
 				disabled: !checkEditPermission[type].nonstandardDescription.edit,
-				hidden: `{{${!checkEditPermission[type].nonstandardDescription.check || templateType === 2
-					} || ${satisfyReceiveCondition != 1} }}`,
+				hidden: `{{${!checkEditPermission[type].nonstandardDescription.check || templateType === 2} || ${
+					satisfyReceiveCondition != 1
+				} }}`,
 				placeholder: '请输入（500字以内）'
 			},
 			longTermDevCycle: {
@@ -1054,8 +1075,9 @@ const technologyFormConfig = (
 				min: 1,
 				max: 100,
 				disabled: !checkEditPermission[type].graphicAndTextDevCycle.edit,
-				hidden: `{{${!checkEditPermission[type].graphicAndTextDevCycle
-					.check} || ${satisfyReceiveCondition != 1} }}`,
+				hidden: `{{${!checkEditPermission[type].graphicAndTextDevCycle.check} || ${
+					satisfyReceiveCondition != 1
+				} }}`,
 				placeholder: '请输入天数',
 				rules: comRule()
 			}
@@ -1295,21 +1317,21 @@ const listHandle = (data: Partial<ListProps>[], canAssignOrgIds: string[]) => {
 
 const areAllPropertiesEmpty = (obj: any) => {
 	if (typeof obj !== 'object' || obj === null) {
-		return true;
+		return true
 	}
 
 	return Object.values(obj).every(value => {
 		if (value === null || value === undefined || value === '') {
-			return true;
+			return true
 		}
 		if (Array.isArray(value) && value.length === 0) {
-			return true;
+			return true
 		}
 		if (typeof value === 'object' && Object.keys(value).length === 0) {
-			return true;
+			return true
 		}
-		return false;
-	});
+		return false
+	})
 }
 
 export {

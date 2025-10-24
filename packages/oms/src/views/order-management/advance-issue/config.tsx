@@ -11,13 +11,17 @@ import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import dayjs from '@shared/deps/dayjs'
 import React, { useContext } from '@shared/deps/react'
-import { DictHandler, getBtnJurisdiction, getProgressKeyOfConfig } from '@/utils'
+import { getBtnJurisdiction, getProgressKeyOfConfig } from '@/utils'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 // import { STATUS_TYPE_MAP } from '../redelivery-application/config'
 // import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import themeConfigToken from '@/const/theme-config-token'
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 
-const dict = await DictHandler(`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_delivery_method,order_issue_status,order_issue_type`, { structure: 2 })
+const dict = await DictHandler(
+	`order_warehouse_info,order_delivery_plan_item_status,order_delivery_type,order_delivery_method,order_issue_status,order_issue_type`,
+	{ structure: STRUCTURE.OBJECT_MAP }
+)
 
 const orderDeliveryDetailStatusColorMapping: Record<string, string> = {
 	73: themeConfigToken.colorWarning,
@@ -202,7 +206,7 @@ const properties: SchemaBase['properties'] = {
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree ?? []
 		}
-	},
+	}
 }
 
 const pagination = { page: 1, size: 10 }
@@ -226,13 +230,18 @@ const getColumns = (navigate: NavigateFunction) => {
 			render: (value, record) => {
 				return (
 					<Template open={value} fillers={'--'}>
-						<Typography.Link copyable onClick={() => {
-							if (getBtnJurisdiction('/order-management/delivery/look')) {
-								navigate('/admin/order-management/delivery/look', {
-									state: { id: record?.orderDeliveryInfoId, path: '/order-management/delivery' }
-								})
-							}
-						}}>{value}</Typography.Link>
+						<Typography.Link
+							copyable
+							onClick={() => {
+								if (getBtnJurisdiction('/order-management/delivery/look')) {
+									navigate('/admin/order-management/delivery/look', {
+										state: { id: record?.orderDeliveryInfoId, path: '/order-management/delivery' }
+									})
+								}
+							}}
+						>
+							{value}
+						</Typography.Link>
 					</Template>
 				)
 			}
@@ -245,13 +254,18 @@ const getColumns = (navigate: NavigateFunction) => {
 			render: (value, record) => {
 				return (
 					<Template open={value} fillers={'--'}>
-						<Typography.Link copyable onClick={() => {
-							if (getBtnJurisdiction('/order-management/order/detail')) {
-								navigate('/admin/order-management/order/detail', {
-									state: { businessKey: record?.orderInfoId, status: 2 }
-								})
-							}
-						}}>{value}</Typography.Link>
+						<Typography.Link
+							copyable
+							onClick={() => {
+								if (getBtnJurisdiction('/order-management/order/detail')) {
+									navigate('/admin/order-management/order/detail', {
+										state: { businessKey: record?.orderInfoId, status: 2 }
+									})
+								}
+							}}
+						>
+							{value}
+						</Typography.Link>
 					</Template>
 				)
 			}
@@ -319,7 +333,7 @@ const getColumns = (navigate: NavigateFunction) => {
 			title: '申请下达时间',
 			dataIndex: 'issueTime',
 			sorter: true,
-			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			width: 120,
@@ -340,28 +354,33 @@ const getColumns = (navigate: NavigateFunction) => {
 		{
 			width: 120,
 			title: '型号',
-			dataIndex: 'commodityModel',
+			dataIndex: 'commodityModel'
 		},
 		{
 			title: '配送信息',
 			width: 150,
 			dataIndex: 'consigneeInfo',
 			render: (val, record) => {
-				return ['3', '6'].includes(record?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
-					: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+				return ['3', '6'].includes(record?.deliveryType)
+					? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+					: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${
+							val.consigneePhoneNumber
+					  }，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${
+							val.townName
+					  }****`
 			}
 		},
 		{
 			width: 150,
 			title: '成品码',
 			dataIndex: 'commodityCode',
-			render: value => value ? value : '--'
+			render: value => (value ? value : '--')
 		},
 		{
 			width: 150,
 			title: '批次号',
 			dataIndex: 'deliveryBatchNum',
-			render: value => value ? value : '--'
+			render: value => (value ? value : '--')
 		},
 		{
 			title: '客户名称',
@@ -389,7 +408,7 @@ const getColumns = (navigate: NavigateFunction) => {
 			dataIndex: 'createdTime',
 			width: 140,
 			sorter: true,
-			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			title: '下单数量',
@@ -410,7 +429,7 @@ const getColumns = (navigate: NavigateFunction) => {
 			title: '申请发货时间',
 			dataIndex: 'planItemCreatedTime',
 			sorter: true,
-			render: value => value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			width: 130,
@@ -424,15 +443,13 @@ const getColumns = (navigate: NavigateFunction) => {
 			title: '实际发货时间',
 			dataIndex: 'deliveryTime',
 			sorter: true,
-			render: (value: any) => (
-				<>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-			)
+			render: (value: any) => <>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
 			width: 180,
 			title: '销售单号',
 			dataIndex: 'saleCode',
-			render: (text) => (text ? text : '/')
+			render: text => (text ? text : '/')
 		},
 		{
 			width: 130,
@@ -473,7 +490,5 @@ const getColumns = (navigate: NavigateFunction) => {
 	]
 	return columns
 }
-
-
 
 export { dict, properties, pagination, getColumns }

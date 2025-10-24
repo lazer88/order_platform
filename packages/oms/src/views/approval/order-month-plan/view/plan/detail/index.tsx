@@ -9,7 +9,7 @@ import dayjs from '@shared/deps/dayjs'
 import { planDetail, planDetailAdjustRecord, viewCommodityPage } from '@/api/order-management/monthly'
 import { getAdjustStatusColor, getPlanStatusColor } from '@/views/order-management/monthly/const'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 type Data = {
 	loading: boolean
@@ -46,7 +46,7 @@ type AdjustRecordItem = {
 const dict = await getDictInfo(
 	'order_month_plan_submit_type,order_month_plan_status,order_type,order_product_line,order_month_plan_adjust_status,order_month_plan_adjust_range',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 export default function index() {
 	const { state } = useLocation()
