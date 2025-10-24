@@ -1,4 +1,8 @@
-import { getInvoiceDownload, getInvoiceFiles as getInvoiceFilesRequst } from '@/api/finance/invoicing'
+import {
+	getApplicationInvoiceDownload,
+	getInvoiceDownload,
+	getInvoiceFiles as getInvoiceFilesRequst
+} from '@/api/finance/invoicing'
 import { files, filesMap } from './config'
 import { QRCode } from '@shared/deps'
 
@@ -27,7 +31,7 @@ const getInvoiceFile = (id: number = 0, type: number = 0) => {
 				invoiceApplicationId: id,
 				urlSuffixType: type
 			}
-			getInvoiceDownload(params)
+			getApplicationInvoiceDownload(params)
 				.then(res => {
 					const { data, headers } = res
 					const urlName = headers?.['content-disposition']?.replaceAll('attachment;filename=', '')
