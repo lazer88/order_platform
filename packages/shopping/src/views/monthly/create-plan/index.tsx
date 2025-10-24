@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from '@shared/deps/react'
-import { Table, Space, Button, Form, Input, Descriptions, Popconfirm, Typography, message, Spin } from '@shared/deps/antd'
+import {
+	Table,
+	Space,
+	Button,
+	Form,
+	Input,
+	Descriptions,
+	Popconfirm,
+	Typography,
+	message,
+	Spin
+} from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { deepCopy, getDictDetails, showStringByLength } from '@/utils/common'
@@ -22,7 +33,6 @@ import ChooseModal from '@/components/choose-modal'
 import { commoditySearchPageList } from '@/api/purchase-list'
 import { getMallMonthPlanPrompt } from '@/api/home'
 import dayjs from '@shared/deps/dayjs'
-
 
 type DataType = {
 	commodityId: number
@@ -49,7 +59,6 @@ export default function index() {
 	})
 	const [loading, onLoading] = useBoolean()
 	const [tableData, setTableData] = useState<DataType[]>([])
-
 	const [id, setId] = useState<number | null>(null)
 	const [showModal, onShowModal] = useBoolean()
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -58,7 +67,6 @@ export default function index() {
 		onCancel: () => {}
 	})
 	const [prompt, setPrompt] = useState<string>()
-
 	const [chooseModalData, setChooseModalData] = useSetState<{
 		visible: boolean
 		planMonth?: string
@@ -74,6 +82,7 @@ export default function index() {
 		excludeCommodityIdList: [],
 		index: undefined
 	})
+	const [submitLoading, onSubmitLoading] = useBoolean()
 
 	useEffect(() => {
 		if (state) {
@@ -226,6 +235,7 @@ export default function index() {
 		return data
 	}
 	const submit = () => {
+		onSubmitLoading.on()
 		let obj = {
 			customerName: user?.outletsName,
 			planLineList: beautyArr()
@@ -243,7 +253,9 @@ export default function index() {
 						manageData(data)
 					}
 				})
-				.catch((err: any) => {})
+				.finally(() => {
+					onSubmitLoading.off()
+				})
 		} else {
 			monthPlanSubmit(obj)
 				.then((res: any) => {
@@ -252,7 +264,9 @@ export default function index() {
 						manageData(data)
 					}
 				})
-				.catch((err: any) => {})
+				.finally(() => {
+					onSubmitLoading.off()
+				})
 		}
 	}
 
@@ -478,110 +492,112 @@ export default function index() {
 
 	return (
 		<>
-			<div className={modules['create-plan']}>
-				<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 208px)' }}>
-					<div className={modules.orderType}>
-						<span>月计划</span>
-					</div>
-					<FormDatas columns={baseColumns} datas={baseData} />
-					{loading && <SpinLoading />}
-					{tableData?.map((item: any, index: number) => {
-						return (
-							<div className={modules.productList} key={index}>
-								<div className={modules.header}>
-									订单{index + 1}：
-									{dict?.order_product_line ? dict?.order_product_line[item?.productLine] : ''}
-								</div>
-								<div style={{ padding: '16px 16px 0' }}>
-									<Form form={form} component={false}>
-										<TitleBar label="商品明细"></TitleBar>
-										<Button
-											type="primary"
-											onClick={() => handleClickAddGoods(item, index)}
-											className={modules['add-btn']}
-										>
-											添加商品
-										</Button>
-										<Table
-											columns={getTabColumns(item.productLine)}
-											rowKey={record => record.commodityId}
-											dataSource={item.commodityList}
-											pagination={false}
-										/>
-										<div className={modules.summarize}>
-											<div className={modules.leftTex}>
-												<div className={modules.item}>
-													<span>计划月份：</span>
-													<span className={modules.val}>{item.planMonthStr}</span>
+			<Spin spinning={loading}>
+				<div className={modules['create-plan']}>
+					<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 208px)' }}>
+						<div className={modules.orderType}>
+							<span>月计划</span>
+						</div>
+						<FormDatas columns={baseColumns} datas={baseData} />
+						{/* {loading && <SpinLoading />} */}
+						{tableData?.map((item: any, index: number) => {
+							return (
+								<div className={modules.productList} key={index}>
+									<div className={modules.header}>
+										订单{index + 1}：
+										{dict?.order_product_line ? dict?.order_product_line[item?.productLine] : ''}
+									</div>
+									<div style={{ padding: '16px 16px 0' }}>
+										<Form form={form} component={false}>
+											<TitleBar label="商品明细"></TitleBar>
+											<Button
+												type="primary"
+												onClick={() => handleClickAddGoods(item, index)}
+												className={modules['add-btn']}
+											>
+												添加商品
+											</Button>
+											<Table
+												columns={getTabColumns(item.productLine)}
+												rowKey={record => record.commodityId}
+												dataSource={item.commodityList}
+												pagination={false}
+											/>
+											<div className={modules.summarize}>
+												<div className={modules.leftTex}>
+													<div className={modules.item}>
+														<span>计划月份：</span>
+														<span className={modules.val}>{item.planMonthStr}</span>
+													</div>
+													<div style={{ marginLeft: '60px' }}>
+														<span>计划版次：</span>
+														<span className={modules.val}>{item.planEditionStr}</span>
+													</div>
 												</div>
-												<div style={{ marginLeft: '60px' }}>
-													<span>计划版次：</span>
-													<span className={modules.val}>{item.planEditionStr}</span>
+
+												<div className={modules.rightData}>
+													<div>
+														已选择
+														<span>{item.commodityList?.length ?? ''}</span>项
+														<i style={{ marginRight: '8px' }}></i> 共
+														<span>{newTableData[index]?.amountNum || ''}</span>件
+													</div>
 												</div>
 											</div>
-
-											<div className={modules.rightData}>
-												<div>
-													已选择
-													<span>{item.commodityList?.length ?? ''}</span>项
-													<i style={{ marginRight: '8px' }}></i> 共
-													<span>{newTableData[index]?.amountNum || ''}</span>件
-												</div>
-											</div>
-										</div>
-									</Form>
+										</Form>
+									</div>
 								</div>
-							</div>
-						)
-					})}
-				</ScrollBar>
-			</div>
-
-			<div className={modules['submit-box']}>
-				<div className={modules['money-box']}>
-					共 <span>{getAmount('num')}</span> 项 <i style={{ marginRight: '8px' }}></i>共
-					<span>{getAmount('amountNum')}</span> 件
+							)
+						})}
+					</ScrollBar>
 				</div>
-				<Space>
-					<Button style={{ width: '120px' }} onClick={() => navigate('/', { state: { key: '6' } })}>
-						取消
-					</Button>
-					<Button type="primary" style={{ width: '120px' }} onClick={submit}>
-						提交
-					</Button>
-				</Space>
-			</div>
-			{showModal && <ComModal visible={showModal} {...modalData} />}
-			<Form form={modalForm}>
-				<ChooseModal
-					keyName="commodityId"
-					searchObj={{
-						type: -4,
-						planMonth: chooseModalData.planMonth,
-						productLineValue: chooseModalData.productLine,
-						excludeCommodityIdList: chooseModalData.excludeCommodityIdList,
-						businessld: chooseModalData.orderMonthPlanId
-					}}
-					okButtonProps={
-						prompt
-							? {
-									disabled: !!prompt
-							  }
-							: undefined
-					}
-					tableTitle={() => <div>下单月份：{dayjs(chooseModalData.planMonth).format('YYYY-MM')}</div>}
-					warnMsg={prompt}
-					visible={chooseModalData.visible}
-					onClose={handleCloseChooseModal}
-					onSubmit={handleSelectModalGoods}
-					title="选择商品"
-					type="checkbox"
-					showReset
-					schemaList={planChooseGoodsSchema}
-					columns={planChooseGoodsColumn}
-					getList={commoditySearchPageList}
-				/>
-			</Form>
+
+				<div className={modules['submit-box']}>
+					<div className={modules['money-box']}>
+						共 <span>{getAmount('num')}</span> 项 <i style={{ marginRight: '8px' }}></i>共
+						<span>{getAmount('amountNum')}</span> 件
+					</div>
+					<Space>
+						<Button style={{ width: '120px' }} onClick={() => navigate('/', { state: { key: '6' } })}>
+							取消
+						</Button>
+						<Button type="primary" style={{ width: '120px' }} loading={submitLoading} onClick={submit}>
+							提交
+						</Button>
+					</Space>
+				</div>
+				{showModal && <ComModal visible={showModal} {...modalData} />}
+				<Form form={modalForm}>
+					<ChooseModal
+						keyName="commodityId"
+						searchObj={{
+							type: -4,
+							planMonth: chooseModalData.planMonth,
+							productLineValue: chooseModalData.productLine,
+							excludeCommodityIdList: chooseModalData.excludeCommodityIdList,
+							businessld: chooseModalData.orderMonthPlanId
+						}}
+						okButtonProps={
+							prompt
+								? {
+										disabled: !!prompt
+								  }
+								: undefined
+						}
+						tableTitle={() => <div>下单月份：{dayjs(chooseModalData.planMonth).format('YYYY-MM')}</div>}
+						warnMsg={prompt}
+						visible={chooseModalData.visible}
+						onClose={handleCloseChooseModal}
+						onSubmit={handleSelectModalGoods}
+						title="选择商品"
+						type="checkbox"
+						showReset
+						schemaList={planChooseGoodsSchema}
+						columns={planChooseGoodsColumn}
+						getList={commoditySearchPageList}
+					/>
+				</Form>
+			</Spin>
 		</>
 	)
 }
