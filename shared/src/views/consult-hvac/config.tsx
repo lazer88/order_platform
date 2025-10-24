@@ -320,7 +320,8 @@ export const schema =({
             type: 'string',
             widget: 'textArea',
             required: true,
-            span: 12
+            span: 12,
+            maxLength: 1000,
         },
         correspondingBusinessDept: {
             type: 'string',
@@ -382,9 +383,7 @@ export const schema =({
                     widget: 'textArea',
                     readOnlyWidget: 'html',
                     span: 12,
-                    props: {
-                        maxLength: 500
-                    }
+                    maxLength: 500,
                 },
                 title:{
                     type: 'string',

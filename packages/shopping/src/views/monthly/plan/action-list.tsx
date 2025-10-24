@@ -85,7 +85,6 @@ const Index = (props: Props) => {
 					onSuccess()
 				})
 				.finally(() => {
-					message.error('月计划状态发生变更，无法执行操作')
 					setLoading.off()
 				})
 	}

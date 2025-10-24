@@ -125,16 +125,7 @@ export default function Index() {
 	const onSuccess  =()=>{
 		tableRef?.current?.tableInit?.()
 	}
-
-	const goCancel = (id: number, activePane: string) => {
-		onCancelModal.on()
-		setPane(activePane)
-		setId(id)
-	}
-	const goDelete = (id: number) => {
-		onDeleteModal.on()
-		setId(id)
-	}
+	
 	const goCancelAdjust = (id: number, activePane: string) => {
 		onCancelModal.on()
 		setPane(activePane)
@@ -154,16 +145,7 @@ export default function Index() {
 				tableRef?.current?.tableInit?.()
 			})
 	}
-	const deleteOk = () => {
-		id && monthPlanDelete(id)
-			.then((res: any) => {
-				onDeleteModal.off()
-				tableRef?.current?.tableInit?.()
-			})
-			.finally(() => {
-				message.error('月计划状态发生变更，无法执行操作')
-			})
-	}
+
 
 	// useEffect(() => {
 	//     init()
@@ -371,12 +353,6 @@ export default function Index() {
 				loading={loading}
 				onCancel={() => onCancelModal.off()}
 				cancelOk={cancelOk}
-			/>
-			<DeleteModal
-				deleteModal={deleteModal}
-				loading={loading}
-				onCancel={() => onDeleteModal.off()}
-				deleteOk={deleteOk}
 			/>
 		</>
 	)
