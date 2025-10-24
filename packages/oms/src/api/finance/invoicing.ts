@@ -104,6 +104,12 @@ const getApplicationInvoiceExport = (data: object) =>
 		responseType: 'arraybuffer'
 	})
 
+const getApplicationInvoiceDownload = (params: object) =>
+	get(`${FINANCE_API}/financeInvoiceApplicationManager/application/downloadFmsInvoiceFile`, {
+		params,
+		responseType: 'blob'
+	})
+
 export {
 	getTableInfo,
 	getApplicationPage,
@@ -134,5 +140,6 @@ export {
 	getSubmitInfoById,
 	setSubmitInvoiceById,
 	setDeleteInvoiceById,
-	getApplicationInvoiceExport
+	getApplicationInvoiceExport,
+	getApplicationInvoiceDownload
 }
