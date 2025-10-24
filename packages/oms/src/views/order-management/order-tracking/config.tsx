@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
+import { getOrderStatusColor } from '../order/const'
 
 const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
 
@@ -238,7 +239,7 @@ const wareHousesHandler = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span>{dict.order_status?.[value]}</span>
+				return <span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
 			}
 		},
 		{
