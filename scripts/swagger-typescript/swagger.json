@@ -1,0 +1,193 @@
+{
+	"swagger": "2.0",
+	"info": {
+		"description": "<div style='font-size:14px;color:red;'>咨询单模块接口</div>",
+		"version": "1.0.0",
+		"title": "咨询单模块管理",
+		"contact": {
+			"name": "格力电子商务"
+		},
+		"license": {
+			"name": "Open Source"
+		}
+	},
+	"host": "106.55.144.157",
+	"basePath": "/gree-crm-consult",
+	"tags": [
+		{
+			"name": "价格咨询条目信息-查询接口",
+			"description": "Consult Order Price Item Manager Controller"
+		},
+		{
+			"name": "咨询单派单规则表接口",
+			"description": "Consult Dispatch Rule Manager Controller"
+		}
+	],
+	"paths": {
+		"/consult-api/v1/manager/consultDispatchRule/detail/{id}": {
+			"get": {
+				"tags": ["咨询单派单规则表接口"],
+				"summary": "咨询单派单规则详情",
+				"operationId": "detailUsingGET",
+				"produces": ["*/*"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "id",
+						"required": true,
+						"type": "string"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"originalRef": "咨询单派单规则-显示层对象",
+							"$ref": "#/definitions/咨询单派单规则-显示层对象"
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"403": {
+						"description": "Forbidden"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				},
+				"security": [
+					{
+						"BearerToken": ["global"]
+					}
+				],
+				"deprecated": false
+			}
+		}
+	},
+	"securityDefinitions": {
+		"BearerToken": {
+			"type": "apiKey",
+			"name": "Authorization",
+			"in": "header"
+		}
+	},
+	"definitions": {
+		"Result«咨询单派单规则-显示层对象»": {
+			"type": "object",
+			"properties": {
+				"code": {
+					"type": "string"
+				},
+				"data": {
+					"originalRef": "咨询单派单规则-显示层对象",
+					"$ref": "#/definitions/咨询单派单规则-显示层对象"
+				},
+				"msg": {
+					"type": "string"
+				},
+				"popupType": {
+					"type": "integer",
+					"format": "int32"
+				},
+				"total": {
+					"type": "integer",
+					"format": "int32"
+				}
+			},
+			"title": "Result«咨询单派单规则-显示层对象»"
+		},
+		"咨询单派单规则-显示层对象": {
+			"type": "object",
+			"properties": {
+				"categoryIdList": {
+					"type": "array",
+					"description": "商品类目id列表",
+					"items": {
+						"type": "integer",
+						"format": "int64"
+					}
+				},
+				"categoryNameList": {
+					"type": "array",
+					"description": "商品类目名称列表",
+					"items": {
+						"type": "string"
+					}
+				},
+				"consultType": {
+					"type": "integer",
+					"format": "int32",
+					"description": "咨询单类型（数据字典consult_type：1-产品选型咨询，2-其他技术咨询，3-货期咨询，4-货期+价格咨询，5-价格咨询，6-暖通设计方案咨询）"
+				},
+				"createdBy": {
+					"type": "integer",
+					"format": "int64",
+					"description": "创建人"
+				},
+				"createdByName": {
+					"type": "string",
+					"description": "创建人名称"
+				},
+				"createdTime": {
+					"type": "string",
+					"format": "date-time",
+					"description": "创建时间"
+				},
+				"id": {
+					"type": "integer",
+					"format": "int64",
+					"description": "主键id"
+				},
+				"opptyChannelOutletsType": {
+					"type": "integer",
+					"format": "int32",
+					"description": "关联商机的所属渠道类型（数据字典channel_company_type）"
+				},
+				"orgIdList": {
+					"type": "array",
+					"description": "组织id列表",
+					"items": {
+						"type": "integer",
+						"format": "int64"
+					}
+				},
+				"orgNameList": {
+					"type": "array",
+					"description": "组织名称列表",
+					"items": {
+						"type": "string"
+					}
+				},
+				"pathList": {
+					"type": "array",
+					"description": "商品类目路径列表",
+					"items": {
+						"type": "string"
+					}
+				},
+				"projectParticipationMode": {
+					"type": "integer",
+					"format": "int32",
+					"description": "关联项目的总部参与方式:1-总部直签，2-总部代签，3-总部直签工程商，4-销售公司直接操作）"
+				},
+				"updatedBy": {
+					"type": "integer",
+					"format": "int64",
+					"description": "更新人"
+				},
+				"updatedByName": {
+					"type": "string",
+					"description": "更新人名称"
+				},
+				"updatedTime": {
+					"type": "string",
+					"format": "date-time",
+					"description": "更新时间"
+				}
+			},
+			"title": "咨询单派单规则-显示层对象"
+		}
+	}
+}
