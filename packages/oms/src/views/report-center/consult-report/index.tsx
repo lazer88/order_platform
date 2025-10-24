@@ -101,7 +101,10 @@ export default function index() {
         getExport?.[tabKey](params)
             .then((res: any) => {
                 const { data, headers } = res
-                const name = '货期咨询单报表-' + priceApplyReportsTabs?.find(v => v.key == tabKey)?.label + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
+                console.log(headers?.['content-disposition']);
+
+                // const name = '货期咨询单报表-' + priceApplyReportsTabs?.find(v => v.key == tabKey)?.label + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
+                const name = decodeURIComponent(headers?.['content-disposition']?.split("filename*=UTF-8''")?.[1] ?? '')
                 downloadFileFromStream(data, name)
                 setTimeout(() => {
                     setExportLoading({ [tabKey]: false })
