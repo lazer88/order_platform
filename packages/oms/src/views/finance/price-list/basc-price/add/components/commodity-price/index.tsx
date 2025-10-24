@@ -275,10 +275,10 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 		const checkPricingCode = useMemoizedFn(async (record: IBasicCommodityItem, key: number, value: string) => {
 			// console.log("** ~~ record.applicationDimension:", record.applicationDimension)
 			let errorMsg = ''
-			if (record.applicationDimension === 1 && record.productionCode !== value) {
+			if (record.applicationDimension === 1 && record.productionCode !== value && value) {
 				errorMsg = '与生产用编码不一致'
 			}
-			if (record.applicationDimension === 2) {
+			if (record.applicationDimension === 2 && value) {
 				await checkPricingCodeReady({ commodityId: record.id, pricingCode: value }).then(res => {
 					errorMsg = res?.data?.failMsg
 				})

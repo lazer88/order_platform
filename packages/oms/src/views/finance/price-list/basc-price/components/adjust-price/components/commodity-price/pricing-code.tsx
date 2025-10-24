@@ -31,7 +31,7 @@ const PriceInput: FC<IProps> = (props: IProps) => {
 							placeholder="请输入"
 							style={{ width: '160px' }}
 							onBlur={(e) => {
-								e.target.value && checkPricingCode(record, rowIndex, e.target.value)
+								checkPricingCode(record, rowIndex, e.target.value)
 							}}
 						/>
 					</Form.Item>
