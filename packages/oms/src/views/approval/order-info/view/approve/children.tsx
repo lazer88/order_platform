@@ -46,6 +46,7 @@ export default function index(props: Partial<PContextProps>) {
 	})
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
 	const [printVisible, setPrintVisible] = useState(false)
+	const formRef = useRef<FormInstance>(null)
 
 
 	useEffect(() => {
@@ -140,6 +141,13 @@ export default function index(props: Partial<PContextProps>) {
 		let canWarehouse = tableRef && tableRef?.current?.canWarehouse
 		let expectedFinishObj = await (tableRef && tableRef?.current?.getExpectedFinishTime())
 		onParamsHandler?.().then(async params => {
+			console.log(params, formRef);
+			if (params.actionType === 1) {
+				let res = await formRef?.current?.validateFields()
+				console.log(res);
+				if (!res) return
+				await uploadNonStandardUnscrambleFile({ id: data.orderLinkOppty?.id, nonStandardUnscrambleFile: JSON.stringify(res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))) })
+			}
 			const { actionType } = params ?? {}
 			let baseList = await checkRequiredFields(actionType, canWarehouse, form1)
 			let expectedFinishTime = await checkRequiredFieldsFinishTime(actionType, expectedFinishObj)
@@ -177,25 +185,25 @@ export default function index(props: Partial<PContextProps>) {
 		setPrintVisible(true)
 	}
 	const uploadDom = () => {
-		const [loading, setLoading] = useState(false)
-		const formRef = useRef<FormInstance>(null)
+		// const [loading, setLoading] = useState(false)
 		useEffect(() => {
 			if (data.orderLinkOppty?.nonStandardUnscrambleFile) {
 				formRef.current?.setValueByPath('nonStandardUnscrambleFile', JSON.parse(data.orderLinkOppty?.nonStandardUnscrambleFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl })))
 			}
 		}, [data])
-		const submit = () => {
-			formRef.current?.validateFields().then(async res => {
-				console.log(res);
-				setLoading(true)
-				let result = await uploadNonStandardUnscrambleFile({ id: data.orderLinkOppty?.id, nonStandardUnscrambleFile: JSON.stringify(res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))) })
-				setLoading(false)
-				message.success('非标解读函上传成功！')
-			})
-		}
-		const submitBtn = () => {
-			return <Button type='primary' loading={loading} onClick={submit}>提交</Button>
-		}
+
+		// const submit = () => {
+		// 	formRef.current?.validateFields().then(async res => {
+		// 		console.log(res);
+		// 		setLoading(true)
+		// 		let result = await uploadNonStandardUnscrambleFile({ id: data.orderLinkOppty?.id, nonStandardUnscrambleFile: JSON.stringify(res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))) })
+		// 		setLoading(false)
+		// 		message.success('非标解读函上传成功！')
+		// 	})
+		// }
+		// const submitBtn = () => {
+		// 	return <Button type='primary' loading={loading} onClick={submit}>提交</Button>
+		// }
 		let schema: Schema = {
 			type: 'object',
 			column: 1,
@@ -217,14 +225,14 @@ export default function index(props: Partial<PContextProps>) {
 						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG',
 					}
 				},
-				submitBtn: {
-					type: 'html',
-					fieldCol: 5,
-					widget: 'submitBtn'
-				}
+				// submitBtn: {
+				// 	type: 'html',
+				// 	fieldCol: 5,
+				// 	widget: 'submitBtn'
+				// }
 			}
 		}
-		return <FormRender ref={formRef} schema={schema} widgets={{ submitBtn }}></FormRender>
+		return <FormRender ref={formRef} schema={schema} ></FormRender>
 	}
 	return (
 		<div>
