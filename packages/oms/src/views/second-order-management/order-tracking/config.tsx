@@ -12,6 +12,7 @@ import { Columns } from './interface'
 import { Link } from 'react-router-dom'
 import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { getOrderStatusColor } from '@/views/order-management/order/const'
 
 const dict = await DictHandler(
 	'activiti_approval_status,order_status,order_completion_status',
@@ -38,7 +39,6 @@ export const getSearchSchema = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				mode: 'multiple',
 				options: dict.map.order_status
 			}
 		},
@@ -222,7 +222,7 @@ export const getTableColumns = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span>{dict.order_status?.[value]}</span>
+				return <span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
 			}
 		},
 		{
