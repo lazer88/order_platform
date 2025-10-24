@@ -232,15 +232,16 @@ export const getColumns = (
 			width: 200,
 			render: (text: string, record: DataType, index: number) => {
 				return (
-						<>
-							<ActionList
-								items={record.actionList}
-								type="link"
-								record={record}
-								activePane={activePane}
-								onSuccess={onSuccess}
-							/>
-						</>
+					<>
+						<ActionList
+							items={record.actionList}
+							type="link"
+							record={record}
+							activePane={activePane}
+							cancelSuccess={onSuccess}
+							deleteSuccess={onSuccess}
+						/>
+					</>
 				)
 			}
 		},

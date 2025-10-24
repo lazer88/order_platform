@@ -14,12 +14,13 @@ type Props = {
 	type: 'link' | 'button'
 	record: DataType
 	activePane: string
-	onSuccess: () => void
+	cancelSuccess: () => void
+	deleteSuccess: () => void
 }
 
 const Index = (props: Props) => {
 	const navigate = useNavigate()
-	const { items, record, activePane, onSuccess } = props
+	const { items, record, activePane, cancelSuccess, deleteSuccess } = props
 	const [pane, setPane] = useState('')
 	const [cancelModal, onCancelModal] = useBoolean(false)
 	const [deleteModal, onDeleteModal] = useBoolean(false)
@@ -70,10 +71,12 @@ const Index = (props: Props) => {
 		let cancelApi = pane == '1' ? monthPlanCancel : adjustCancel
 		cancelApi({ id })
 			.then((res: any) => {
-				onSuccess()
+				cancelSuccess()
+				setLoading.off()
 			})
 			.finally(() => {
 				setLoading.off()
+				onCancelModal.off()
 			})
 	}
 	const deleteOk = () => {
@@ -81,11 +84,11 @@ const Index = (props: Props) => {
 		id &&
 			monthPlanDelete(id)
 				.then((res: any) => {
-					onDeleteModal.off()
-					onSuccess()
+					deleteSuccess()
 				})
 				.finally(() => {
 					setLoading.off()
+					onDeleteModal.off()
 				})
 	}
 
@@ -122,18 +125,22 @@ const Index = (props: Props) => {
 					)
 				})}
 			</Space>
-			<CancelModal
-				cancelModal={cancelModal}
-				loading={loading}
-				onCancel={() => onCancelModal.off()}
-				cancelOk={cancelOk}
-			/>
-			<DeleteModal
-				deleteModal={deleteModal}
-				loading={loading}
-				onCancel={() => onDeleteModal.off()}
-				deleteOk={deleteOk}
-			/>
+			{cancelModal && (
+				<CancelModal
+					cancelModal={cancelModal}
+					loading={loading}
+					onCancel={() => onCancelModal.off()}
+					cancelOk={cancelOk}
+				/>
+			)}
+			{deleteModal && (
+				<DeleteModal
+					deleteModal={deleteModal}
+					loading={loading}
+					onCancel={() => onDeleteModal.off()}
+					deleteOk={deleteOk}
+				/>
+			)}
 		</>
 	)
 }
