@@ -14,7 +14,7 @@ const dict = await DictHandler('order_delivery_method,order_warehouse_info,order
 const headerSchema = [
 	{
 		title: '创建人',
-		dataIndex: 'createdBy'
+		dataIndex: 'createdByName'
 	},
 	{
 		title: '销售公司',
