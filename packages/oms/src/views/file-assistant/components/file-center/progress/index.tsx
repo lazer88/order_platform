@@ -4,21 +4,21 @@ import { CloudUploadOutlined } from '@ant-design/icons'
 import { FCP } from './interface'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { columns, STATUS } from './config'
-import { getChunks, getFileFingerprint } from './upload-manager/utils'
+import { getChunks, getFileFingerprint } from './upload-manager/util'
 import Drawer from '@/components/drawer'
 import FileUploadManager, { Columns } from './upload-manager'
 import Template from '@/components/template'
 import _ from '@shared/deps/lodash'
 
-const Index: React.FC<Partial<FCP>> = props => {
+const Index: React.FC<Partial<FCP>> = () => {
 	const managerRef = useRef(FileUploadManager.getInstance())
+	const [messageApi, messageContext] = message.useMessage()
+	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
 	const [records, setRecords] = useState<Partial<Columns>[]>([])
 
 	const actions = useMemoizedFn((record: Partial<Columns>) => {
 		const { id = '', status = STATUS.WAIT, size = 0, chunks = [] } = record
-		const [messageApi, messageContext] = message.useMessage()
-		const [modalApi, modalContext] = Modal.useModal()
 
 		const onPause = useMemoizedFn(() => {
 			managerRef.current.setPauseById(id)
@@ -74,8 +74,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 		})
 		return (
 			<Space>
-				{messageContext}
-				{modalContext}
 				<Template open={[STATUS.WAIT, STATUS.UPLOAD].includes(status)}>
 					<Typography.Link onClick={onPause}>暂停</Typography.Link>
 				</Template>
@@ -86,9 +84,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				</Template>
 				<Template open={status !== STATUS.DONE}>
 					<Popconfirm title={'请确定取消上传'} onConfirm={onDelete}>
-						<Typography.Text type="danger" style={{ cursor: 'pointer' }}>
-							取消
-						</Typography.Text>
+						<Typography.Link type="danger">取消</Typography.Link>
 					</Popconfirm>
 				</Template>
 			</Space>
@@ -100,9 +96,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [])
 
 	const init = useMemoizedFn(() => {
-		const { onUpdate } = props
-
-		const unsubscribe = managerRef.current.subscribe({ setRecords, onUpdate })
+		const unsubscribe = managerRef.current.subscribe({ setRecords: _.throttle(setRecords, 1000) })
 		return () => {
 			unsubscribe()
 		}
@@ -112,6 +106,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	return (
 		<>
+			{messageContext}
+			{modalContext}
 			<FloatButton
 				type="primary"
 				icon={<CloudUploadOutlined />}

@@ -46,6 +46,12 @@ const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 		width: 180,
 		title: '上传时间',
 		dataIndex: 'createdTime',
+		defaultSortOrder: 'descend',
+		sorter: (a, b) => {
+			const aTime = dayjs(a.createdTime).valueOf()
+			const bTime = dayjs(b.createdTime).valueOf()
+			return aTime - bTime
+		},
 		render: value => {
 			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : ''
 		}

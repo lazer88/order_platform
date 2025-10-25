@@ -1,6 +1,7 @@
 import { Columns, RecordType } from './interface'
 import { initiateMultipartUpload } from '@/api/file-assistant'
-import { CHUNK_SIZE, STATUS } from './config'
+import { CHUNK_SIZE, MAX_CONCURRENT_CHUNKS_SIZE, MIN_CONCURRENT_CHUNKS_SIZE, STATUS } from './config'
+import CryptoJS from 'crypto-js'
 import _ from '@shared/deps/lodash'
 
 // 创建分片
@@ -38,9 +39,13 @@ const getFileFingerprint = async (file: File): Promise<string> => {
 }
 
 // 全量哈希计算
-const hashBuffer = async (buffer: ArrayBuffer): Promise<string> => {
-	const hash = await crypto.subtle.digest('SHA-256', buffer)
-	return bytesToHex(new Uint8Array(hash))
+const hashBuffer = (buffer: ArrayBuffer): string => {
+	// 将 ArrayBuffer 转换为 WordArray
+	const wordArray = CryptoJS.lib.WordArray.create(buffer as any)
+	// 计算 SHA-256 哈希
+	const hash = CryptoJS.SHA256(wordArray)
+	// 转换为十六进制字符串
+	return hash.toString(CryptoJS.enc.Hex)
 }
 
 // 大文件高效采样
@@ -79,13 +84,6 @@ const concatenateBuffers = async (buffers: ArrayBuffer[]): Promise<ArrayBuffer> 
 		offset += buf.byteLength
 	}
 	return result.buffer
-}
-
-// 字节转十六进制
-const bytesToHex = (bytes: Uint8Array): string => {
-	return Array.from(bytes)
-		.map(b => b.toString(16).padStart(2, '0'))
-		.join('')
 }
 
 // 解析文件
@@ -131,4 +129,9 @@ const getFileUploadInfo = (records: RecordType[], folderId: number = 0): Promise
 	return Promise.all(list)
 }
 
-export { getChunks, getFileFingerprint, getFileListInfo, getFileUploadInfo }
+const getMaxChunkConcurrentSize = (length: number) => {
+	const max = Math.max(MAX_CONCURRENT_CHUNKS_SIZE / length, MIN_CONCURRENT_CHUNKS_SIZE)
+	return Math.min(max, MAX_CONCURRENT_CHUNKS_SIZE)
+}
+
+export { getChunks, getFileFingerprint, getFileListInfo, getFileUploadInfo, getMaxChunkConcurrentSize }

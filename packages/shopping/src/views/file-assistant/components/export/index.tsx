@@ -1,4 +1,4 @@
-import { Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
+import { message, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
 import React, { useEffect, useMemo } from '@shared/deps/react'
 import { columnsMerge, STATUS } from './config'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -11,6 +11,7 @@ import List from './list'
 import style from './style.module.scss'
 
 const Index: React.FC = () => {
+	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
 
 	const onDelete = useMemoizedFn(async (id: number) => {
@@ -26,9 +27,9 @@ const Index: React.FC = () => {
 			getFileOssUrls(id)
 				.then(({ data = '[]' }) => {
 					const list = JSON.parse(data) as string[]
-					list.forEach((ossUrl, index) => {
-						const fileName = `${name}${index ? '_' + index : ''}`
-						eventBus.$emit('file-assistant:download', { ossUrl, fileName })
+					list.forEach((url, index) => {
+						const fileName = `${name}${index ? `_${index}` : ''}`
+						eventBus.$emit('file-assistant:download', { fileName, ossUrl: url })
 					})
 				})
 				.finally(setFalse)
@@ -92,6 +93,7 @@ const Index: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
+			{messageContext}
 			<Table
 				rowKey={'id'}
 				className={style.table}
@@ -103,6 +105,7 @@ const Index: React.FC = () => {
 					pageSize: state.pagination?.size,
 					total: state.total,
 					showQuickJumper: true,
+					showSizeChanger: true,
 					showTotal: total => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}

@@ -74,4 +74,12 @@ const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 	}
 ]
 
-export { STATUS, columns }
+// 获取视窗边界（考虑16px边距）
+const bounds = {
+	minX: 16,
+	minY: 16,
+	maxX: window.innerWidth - 16,
+	maxY: window.innerHeight - 16
+}
+
+export { STATUS, columns, bounds }

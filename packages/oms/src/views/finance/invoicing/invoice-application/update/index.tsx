@@ -46,7 +46,8 @@ const Index = () => {
 							actualShippedQty,
 							applyInvoiceQtyExcludingCurrent,
 							deliveryLineCode,
-							productLine
+							productLine,
+							saleOrder
 						} = item
 						return {
 							...item,
@@ -65,7 +66,8 @@ const Index = () => {
 							commodityPriceType: priceType,
 							priceApplicationCode: priceCode,
 							actualDeliveryTime: deliveryTime,
-							releaseQty: actualShippedQty
+							releaseQty: actualShippedQty,
+							sorderCodeList: saleOrder?.split(',')
 						}
 					})
 					const commoditySelect = {

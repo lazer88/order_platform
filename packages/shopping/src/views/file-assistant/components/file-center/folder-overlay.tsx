@@ -12,8 +12,7 @@ interface FCP {
 const Index: React.FC<Partial<FCP>> = props => {
 	const [form] = Form.useForm()
 	const [modalApi, modalContext] = Modal.useModal()
-	const onUpdate = useMemoizedFn((e: React.MouseEvent<HTMLSpanElement>) => {
-		e.stopPropagation()
+	const onUpdate = useMemoizedFn(() => {
 		form.setFieldValue('name', props.name)
 		modalApi.confirm({
 			title: '编辑文件夹',
@@ -21,7 +20,15 @@ const Index: React.FC<Partial<FCP>> = props => {
 			width: 500,
 			content: (
 				<Form form={form}>
-					<Form.Item label="文件夹名称" name="name" required>
+					<Form.Item
+						label="文件夹名称"
+						name="name"
+						rules={[
+							{ required: true, message: '请输入文件夹名称' },
+							{ max: 25, message: '文件夹名称不能超过25个字符' },
+							{ pattern: /^[a-zA-Z0-9\u4e00-\u9fa5]+$/, message: '文件夹名称只能包含字母、数字和中文' }
+						]}
+					>
 						<Input placeholder="请输入文件夹名称" allowClear maxLength={128} />
 					</Form.Item>
 				</Form>
@@ -31,25 +38,26 @@ const Index: React.FC<Partial<FCP>> = props => {
 			},
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
-					form.validateFields().then(formData => {
-						const params = {
-							id: props.id,
-							name: formData.name
-						}
-						updateFolder(params)
-							.then(() => {
-								form.resetFields()
-								props.onUpdate?.()
-								resolve()
-							})
-							.catch(reject)
-					})
+					form.validateFields()
+						.then(formData => {
+							const params = {
+								id: props.id,
+								name: formData.name
+							}
+							updateFolder(params)
+								.then(() => {
+									form.resetFields()
+									props.onUpdate?.()
+									resolve()
+								})
+								.catch(reject)
+						})
+						.catch(reject)
 				})
 			}
 		})
 	})
-	const onDelete = useMemoizedFn((e: React.MouseEvent<HTMLSpanElement>) => {
-		e.stopPropagation()
+	const onDelete = useMemoizedFn(() => {
 		modalApi.confirm({
 			title: '删除文件夹',
 			width: 500,

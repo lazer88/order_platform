@@ -1,5 +1,6 @@
 import { Canceler } from 'axios'
 import { STATUS } from './config'
+import { MessageInstance } from 'antd/es/message/interface'
 
 interface RecordType {
 	id: string
@@ -24,7 +25,6 @@ interface Columns extends RecordType {
 
 interface Subscriber {
 	setRecords: (records: Partial<Columns>[]) => void
-	onUpdate: () => void
 }
 
 export type { RecordType, Columns, Subscriber }

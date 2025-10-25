@@ -82,7 +82,7 @@ const Index: React.FC = () => {
 	})
 
 	const init = useMemoizedFn(() => {
-		const unsubscribe = managerRef.current.subscribe({ setRecords })
+		const unsubscribe = managerRef.current.subscribe({ setRecords: _.throttle(setRecords, 1000) })
 		eventBus.$on('file-assistant:download', onDowload)
 		return () => {
 			unsubscribe()

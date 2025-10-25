@@ -189,7 +189,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			width: 500,
 			content: (
 				<Form form={form}>
-					<Form.Item name={'name'} label={'文件夹名称'} required>
+					<Form.Item
+						name={'name'}
+						label={'文件夹名称'}
+						rules={[
+							{ required: true, message: '请输入文件夹名称' },
+							{ max: 25, message: '文件夹名称不能超过25个字符' },
+							{ pattern: /^[a-zA-Z0-9\u4e00-\u9fa5]+$/, message: '文件夹名称只能包含字母、数字和中文' }
+						]}
+					>
 						<Input placeholder="请输入文件夹名称" maxLength={128} />
 					</Form.Item>
 				</Form>
@@ -199,16 +207,18 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			},
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
-					form.validateFields().then(formData => {
-						createFolder(formData)
-							.then(() => {
-								form.resetFields()
-								messageApi.success('创建成功')
-								onFolderChange()
-								resolve()
-							})
-							.catch(reject)
-					})
+					form.validateFields()
+						.then(formData => {
+							createFolder(formData)
+								.then(() => {
+									form.resetFields()
+									messageApi.success('创建成功')
+									onFolderChange()
+									resolve()
+								})
+								.catch(reject)
+						})
+						.catch(reject)
 				})
 			}
 		})
@@ -339,7 +349,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		input.hidden = true
 		input.onchange = e => {
 			const { files } = (e.target ?? {}) as HTMLInputElement
-			managerRef.current.addFiles(files)
+			managerRef.current.addFiles(files, state.id)
 			input.remove()
 		}
 		input.click()
@@ -423,7 +433,11 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 											</Typography.Link>
 										</Dropdown>
 									</div>
-									<Typography.Text className={style.folder_item_name} type="secondary">
+									<Typography.Text
+										className={style.folder_item_name}
+										type="secondary"
+										style={{ textAlign: 'center' }}
+									>
 										{item.name}
 									</Typography.Text>
 								</div>
@@ -445,14 +459,19 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							</Button>
 						}
 					>
-						<Space size={16}>
-							<Button type="primary" onClick={() => onBatchDropDown(state.selectedRowKeys)}>
-								批量移动
-							</Button>
-							<Button danger onClick={() => onBatchDelete(state.selectedRowKeys)}>
-								批量删除
-							</Button>
-						</Space>
+						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
+							<Space size={16}>
+								<Button type="primary" onClick={() => onBatchDropDown(state.selectedRowKeys)}>
+									批量移动
+								</Button>
+								<Button danger onClick={() => onBatchDelete(state.selectedRowKeys)}>
+									批量删除
+								</Button>
+							</Space>
+							<Typography.Text>
+								已选择 <Typography.Link>{state.selectedRowKeys?.length}</Typography.Link> 项
+							</Typography.Text>
+						</div>
 					</Template>
 					<Table
 						rowKey={'ossUrl'}
@@ -464,6 +483,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							pageSize: state.pagination?.size,
 							total: state.total,
 							showQuickJumper: true,
+							showSizeChanger: true,
 							showTotal: total => `共 ${total} 条`,
 							onChange: onPaginationChange
 						}}
@@ -475,7 +495,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					/>
 				</Space>
 			</ScrollBar>
-			<Progress id={state.id} onUpdate={() => onPaginationChange(1, pagination.size)} />
+			<Progress id={state.id} />
 			{modalContext}
 			{messageContext}
 		</Spin>
