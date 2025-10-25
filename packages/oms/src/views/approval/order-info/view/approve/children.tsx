@@ -28,6 +28,7 @@ import { setUserTaskComplete } from '@/api/approval'
 import { PContextProps } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import PrintModal from './print-modal'
+import { TaskInfo } from '@/components/approval/interface'
 
 interface Item {
 	id: number
@@ -46,7 +47,7 @@ export default function index(props: Partial<PContextProps>) {
 	const tableRef = useRef<HTMLFormElement>(null)
 	const { taskKey, toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
 	const [submitLoading, setSubmitLoading] = useState(false)
-	const [submitBtn, setSubmitBtn] = useState(false)
+	const [taskInfo, setTaskInfo] = useState<Partial<TaskInfo> | undefined>()
 	const [data, setData] = useState<any>({})
 	const [todoTask, setTodoTask] = useState<{ [key: string]: string }>({
 		taskName: ''
@@ -69,25 +70,7 @@ export default function index(props: Partial<PContextProps>) {
 				.then(taskInfo => {
 					const { taskKey } = taskInfo ?? {}
 					console.log(taskKey, 'taskKey')
-					const params = taskKey
-						? {
-								okButtonProps: {
-									onClick: onSubmit
-								},
-								cancelButtonProps: {
-									value: undefined
-								}
-						  }
-						: {
-								okButtonProps: {
-									show: false
-								},
-								cancelButtonProps: {
-									value: '关闭'
-								}
-						  }
-					onUpdateConfig?.(params)
-
+					setTaskInfo(taskInfo)
 					getOrderApproveDetail(businessKey)
 					queryTaskFormFieldPermission({
 						processInstanceId,
@@ -102,6 +85,27 @@ export default function index(props: Partial<PContextProps>) {
 				.finally()
 		}
 	}, [])
+	useEffect(() => {
+		const { taskKey } = taskInfo ?? {}
+		const params = taskKey
+			? {
+				okButtonProps: {
+					onClick: onSubmit
+				},
+				cancelButtonProps: {
+					value: undefined
+				}
+			}
+			: {
+				okButtonProps: {
+					show: false
+				},
+				cancelButtonProps: {
+					value: '关闭'
+				}
+			}
+		onUpdateConfig?.(params)
+	}, [permission, taskInfo, data])
 	const checkRequiredFields = async (actionType: number | undefined, canWarehouse: boolean, form1: any) => {
 		const convertObjectToArray = (obj: { [key: number]: { warehouseCode: string } }) => {
 			return Object.keys(obj).map(key => ({
@@ -152,7 +156,7 @@ export default function index(props: Partial<PContextProps>) {
 		let canWarehouse = tableRef && tableRef?.current?.canWarehouse
 		let expectedFinishObj = await (tableRef && tableRef?.current?.getExpectedFinishTime())
 		onParamsHandler?.().then(async params => {
-			console.log(params, formRef)
+			console.log(params, formRef, permission)
 			if (params.actionType === 1 && permission?.editableFieldTags?.includes('nonStandardUnscrambleFile')) {
 				let res = await formRef?.current?.validateFields()
 				console.log(res)
