@@ -105,6 +105,7 @@ const Index: React.FC = () => {
 					pageSize: state.pagination?.size,
 					total: state.total,
 					showQuickJumper: true,
+					showSizeChanger: true,
 					showTotal: total => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}

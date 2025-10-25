@@ -154,6 +154,17 @@ const columns: (
 			dataIndex: 'saleCode'
 		},
 		{
+			title: '销售订单',
+			dataIndex: 'saleOrder',
+			render: (value: string) => {
+				return (
+					<Popover content={value} placement="topLeft">
+						{value || '--'}
+					</Popover>
+				)
+			}
+		},
+		{
 			width: 180,
 			title: '实际发货时间',
 			dataIndex: 'deliveryTime',

@@ -7,18 +7,14 @@ import {
 	STATUS
 } from './config'
 import { Columns, RecordType, Subscriber } from './interface'
-import { getFileListInfo, getFileUploadInfo } from './utils'
+import { getFileListInfo, getFileUploadInfo, getMaxChunkConcurrentSize } from './util'
 import { createStore, del, get, set } from '@shared/deps/idb-keyval'
 import axios from 'axios'
 import store from '@/store'
 import _ from '@shared/deps/lodash'
+import { message } from 'antd'
 
 const { VITE_APP_NAME, VITE_APP_ENV } = import.meta.env
-const { user } = store.getState().counter
-const { rootOrgId = 0, id = 0 } = user
-
-const FILE_CENTER_KEY = `${VITE_APP_ENV.toLocaleUpperCase()}_${rootOrgId}_${id}`
-const FILE_CENTER_CHUNKS_KEY = `${VITE_APP_ENV.toLocaleUpperCase()}_${rootOrgId}_${id}`
 const fileStore = createStore('file-assistant', VITE_APP_NAME)
 
 // ============== 全局上传管理器 (独立于组件) ==============
@@ -28,13 +24,19 @@ class FileUploadManager {
 	private queue: string[] = []
 	private currentCount = 0
 	private subscribers: Partial<Subscriber>[] = []
+	FILE_CENTER_KEY: string = ''
+	FILE_CENTER_CHUNKS_KEY: string = ''
 
 	private constructor() {
+		const { user } = store.getState().counter
+		const { rootOrgId = 0, id = 0 } = user
+		this.FILE_CENTER_KEY = `${VITE_APP_ENV.toLocaleUpperCase()}_${rootOrgId}_${id}`
+		this.FILE_CENTER_CHUNKS_KEY = `${VITE_APP_ENV.toLocaleUpperCase()}_${rootOrgId}_${id}`
 		// 初始化时恢复本地存储的状态
-		get(FILE_CENTER_KEY, fileStore).then((data: Columns[] | null) => {
+		get(this.FILE_CENTER_KEY, fileStore).then((data: Columns[] | null) => {
 			const list = data?.map(record => {
 				const { id, chunks, ...rest } = record
-				return get<Blob[]>(`${FILE_CENTER_CHUNKS_KEY}_${id}`).then(files => {
+				return get<Blob[]>(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore).then(files => {
 					const list = chunks.map((chunk, index) => {
 						return { ...chunk, blob: files?.[index] || new Blob([]) }
 					})
@@ -47,10 +49,8 @@ class FileUploadManager {
 			})
 			Promise.all(list ?? []).then(records => {
 				this.records = records
-				this.subscribers.forEach(item => item.setRecords?.([...this.records]))
-				this.queue = records
-					.filter(record => [STATUS.WAIT, STATUS.UPLOAD].includes(record.status))
-					.map(record => record.id)
+				this.subscribers.forEach(item => item.setRecords?.(records))
+				this.queue = records.filter(record => record.status === STATUS.WAIT).map(record => record.id)
 				this.getProcessQueue()
 			})
 		})
@@ -73,32 +73,21 @@ class FileUploadManager {
 	}
 
 	// 添加新文件
-	public addFiles(files: FileList | null) {
+	public addFiles(files: FileList | null, folderId: number = 0) {
 		if (!files?.length) return
 		getFileListInfo(files).then(data => {
-			// 文件指纹匹配直接继承上传进度并继续上传
-			const recordsMerge = this.records.map(record => {
-				const item = data.find(item => item.id === record.id) ?? ({} as RecordType)
-				const { status, chunks } = record
-				if (status === STATUS.PAUSE && chunks.every(chunk => chunk.blob.size === 0) && item.chunks?.length) {
-					const list = chunks.map((chunk, index) => {
-						return { ...chunk, blob: item.chunks[index].blob }
-					})
-					return {
-						...record,
-						chunks: list,
-						status: STATUS.WAIT
-					}
-				}
-				return record
-			})
 			// 过滤已经存在的文件
-			const records = data.filter(item => !recordsMerge.some(record => record.id === item.id))
+			const list = this.records.filter(record => data.some(item => item.id === record.id))
+			const records = data.filter(item => !this.records.some(record => record.id === item.id))
 			const queue = data.map(record => record.id)
-			getFileUploadInfo(records).then(data => {
-				const records = [...recordsMerge, ...data]
+			if (list.length) {
+				const names = list.map(record => record.name).join('、')
+				message.warning(`文件 ${names} 已存在上传队列中，将自动过滤`)
+			}
+			getFileUploadInfo(records, folderId).then(data => {
+				const records = [...this.records, ...data]
 				this.queue = _.uniq(this.queue.concat(queue))
-				this.setRecords(records)
+				this.setRecords(records, true)
 				this.getProcessQueue()
 			})
 		})
@@ -113,7 +102,6 @@ class FileUploadManager {
 				this.currentCount++
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.UPLOAD })
-
 				this.getUploadFile(id).finally(() => {
 					this.currentCount--
 					this.getProcessQueue() // 继续处理队列
@@ -127,6 +115,7 @@ class FileUploadManager {
 		let index = 0
 		const runnings = new Set<Promise<void>>()
 		const source = axios.CancelToken.source()
+		const MAX_CONCURRENT_CHUNKS_SIZE = getMaxChunkConcurrentSize(this.records.length)
 		return new Promise<void>((resolve, reject) => {
 			// 这里替换为真实的上传逻辑
 			const next = () => {
@@ -141,9 +130,6 @@ class FileUploadManager {
 				// 状态不等于上传中直接跳过
 				if (status !== STATUS.UPLOAD) {
 					resolve()
-				} else if (index === chunks.length) {
-					this.setRecordById(id, { status: STATUS.DONE })
-					resolve()
 				} else {
 					while (index < chunks.length && runnings.size < MAX_CONCURRENT_CHUNKS_SIZE) {
 						const chunk = chunks[index]
@@ -151,6 +137,10 @@ class FileUploadManager {
 							chunk.loaded = event.loaded
 							const total = chunks.reduce((total, chunk) => total + chunk.loaded, 0)
 							const progress = Math.min(_.round((total / size) * 100, 2), 100)
+							if (progress === 100) {
+								this.setRecordById(id, { status: STATUS.DONE })
+								resolve()
+							}
 							this.setRecordById(id, { chunks, progress })
 						}
 						index++
@@ -173,6 +163,7 @@ class FileUploadManager {
 							})
 							.catch(err => {
 								if (!axios.isCancel(err)) {
+									console.log(err)
 									cancel?.()
 									this.setRecordById(id, { chunks, status: STATUS.FAIL })
 								}
@@ -193,11 +184,11 @@ class FileUploadManager {
 	}
 
 	// 更新记录状态
-	private setRecords(records: Columns[]) {
+	private setRecords(records: Columns[], queueUpdate: boolean = false) {
 		this.records = records
 		// 通知所有订阅者
-		this.subscribers.forEach(item => item.setRecords?.([...this.records]))
-		this.setIDBState(records)
+		this.subscribers.forEach(item => item.setRecords?.(records))
+		this.setIDBState(records, queueUpdate)
 	}
 	// 按照id更新记录
 	public setRecordById(id: string, item: Partial<Omit<Columns, 'id'>>) {
@@ -215,10 +206,8 @@ class FileUploadManager {
 			setTimeout(() => {
 				const records = this.records.filter(record => record.id !== id)
 				this.setRecords(records)
-				// 通知所有订阅者更新状态
-				this.subscribers.forEach(item => item.onUpdate?.())
 				// 删除本地存储
-				del(`${FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
+				del(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
 			}, 3000) // 3秒后删除完成项
 		}
 		this.setRecords(records)
@@ -245,10 +234,10 @@ class FileUploadManager {
 		this.queue = this.queue.filter(item => item !== id)
 		this.setRecords(records)
 		this.getProcessQueue()
-		del(`${FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
+		del(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
 	}
 	// 保存状态到本地存储、超过50MB的文件不存储文件内容
-	private setIDBState(records: Columns[]) {
+	private setIDBState(records: Columns[], queueUpdate: boolean = false) {
 		const data = records.map(record => {
 			const { size, status, chunks } = record
 			// 上传进度只缓存分片完整的
@@ -262,26 +251,28 @@ class FileUploadManager {
 				return rest
 			})
 			// 超过50MB的文件待上传&上传中状态修改为暂停
-			const notStore = [STATUS.WAIT, STATUS.UPLOAD].includes(status) && size > MAX_FILE_CACHES_SIZE
+			const NO_CATCH = [STATUS.WAIT, STATUS.UPLOAD].includes(status) && size > MAX_FILE_CACHES_SIZE
 			return {
 				..._.omitBy(record, _.isFunction),
-				status: notStore ? STATUS.PAUSE : status,
-				progress,
+				status: NO_CATCH ? STATUS.PAUSE : status === STATUS.UPLOAD ? STATUS.WAIT : status,
+				// progress,
 				chunks: list
 			}
 		})
-		// 只缓存10个文件
-		const files = records
-			.filter(record => record.size <= MAX_FILE_CACHES_SIZE)
-			.slice(0, MAX_FILE_CACHES_COUNT)
-			.map(record => {
-				const { id, chunks } = record
-				const files = chunks.map(chunk => chunk.blob)
-				const key = `${FILE_CENTER_CHUNKS_KEY}_${id}`
-				return set(key, files, fileStore)
-			})
-		set(FILE_CENTER_KEY, data, fileStore)
-		Promise.all(files)
+		if (queueUpdate) {
+			// 只缓存10个文件
+			const files = records
+				.filter(record => record.size <= MAX_FILE_CACHES_SIZE)
+				.slice(0, MAX_FILE_CACHES_COUNT)
+				.map(record => {
+					const { id, chunks } = record
+					const files = chunks.map(chunk => chunk.blob)
+					const key = `${this.FILE_CENTER_CHUNKS_KEY}_${id}`
+					return set(key, files, fileStore)
+				})
+			Promise.all(files)
+		}
+		set(this.FILE_CENTER_KEY, data, fileStore)
 	}
 }
 

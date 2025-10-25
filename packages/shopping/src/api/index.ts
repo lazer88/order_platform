@@ -120,8 +120,8 @@ service.interceptors.response.use<{}>(
 		return Promise.reject(data)
 	},
 	async (err: AxiosError<IResponseData<any>, any>) => {
-		const { code, config, request } = err
-		if (code !== 'ERR_CANCELED') {
+		const { config, request } = err
+		if (!axios.isCancel(err)) {
 			// 请求失败处理器
 			const { headers, method, url, responseType } = config
 			const { status, response } = request

@@ -155,11 +155,11 @@ const columns: (
 		},
 		{
 			title: '销售订单',
-			dataIndex: 'sorderCodeList',
-			render: (value: string[]) => {
+			dataIndex: 'saleOrder',
+			render: (value: string) => {
 				return (
-					<Popover content={value?.join(',')} placement="topLeft">
-						{value?.join(',') || '--'}
+					<Popover content={value} placement="topLeft">
+						{value || '--'}
 					</Popover>
 				)
 			}
