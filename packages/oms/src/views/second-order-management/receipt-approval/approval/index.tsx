@@ -8,6 +8,7 @@ import ReactBus from '@/utils/react-bus'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { message } from 'antd'
 import { setTaskHandler } from '@/api/order-management/redelivery-application'
+import { receiptApprovalHandler } from '@/api/order-management/receipt-approval'
 
 const getIsLtlTask = (taskName: string = '', value: any) => {
 	return taskName === '销售公司选择发运方案' ? value : void 0
@@ -17,6 +18,7 @@ const Index: React.FC = () => {
 	const atr = useRef<ACP>(null)
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
+	console.log('History', History);
 
 	const getFormDatas = useMemoizedFn((actionType?: number) => {
 		return new Promise<any>(resolve => {
@@ -44,7 +46,7 @@ const Index: React.FC = () => {
 				taskHandleInfo: result
 			}
 			onSetApprovalState?.({ submit: true })
-			setTaskHandler<any | null>(params)
+			receiptApprovalHandler(params)
 				.then(({ data }) => {
 					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
 					if (result) {
