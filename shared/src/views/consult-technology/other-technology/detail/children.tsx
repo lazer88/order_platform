@@ -327,19 +327,23 @@ export default function index(props: Partial<PContextProps> & IProps) {
 				(isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit) ||
 				checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
-			let obj: any = {
-				...params,
-				id: state?.id,
-				actTaskHandleDTO: {
-					...params,
-					variablesMap: {
-						// 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-						replyOption: isReply?.needTechReply === 1 ? 2 : 1
-					}
-				}
-				// technologyReplyDTO,
-				// technologyReplySjbDTO
-			}
+            let obj: any = {
+                ...params,
+                id: state?.id,
+                actTaskHandleDTO: {
+                    ...params,
+                    variablesMap: {
+                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        replyOption: isReply?.needTechReply === 1 ? 2 : 1,
+                        // 流程需要塞一个没有意义的值
+                        technologyConsultReplyType: 0,
+                        // 流程需要加咨询类型，2为其他技术咨询
+                        consultType: 2
+                    }
+                },
+                // technologyReplyDTO,
+                // technologyReplySjbDTO
+            }
 
 			// 1 通过 2驳回 不传回复内容 转给技术部答复要传
 			if (actionType == 1 || params?.actionName === '转给技术部答复') {
