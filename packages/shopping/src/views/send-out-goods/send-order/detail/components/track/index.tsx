@@ -162,7 +162,7 @@ export default function index(props: props) {
 					allMaxSize: 500,
 					multiple: true,
 					upName: '上传文件',
-					uploadBeforeMsg: '文件上传后，该发货单将变为已签收，且收货确认函不可再修改，你还要继续吗？'
+					uploadBeforeMsg: `文件上传后，${showConfirmationFile ? '将再次触发收货函审批流程' : '该发货单将变为已签收，且收货确认函不可再修改'}，你还要继续吗？`
 				},
 				rules: [{ required: true, message: '请上传收货确认函' }]
 			},
