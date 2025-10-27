@@ -50,7 +50,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             title: '执行单位',
             widget: 'input',
             max: 255,
-            placeholder: '请选择',
+            placeholder: '请输入',
             props: {
                 allowClear: true
             }
@@ -60,7 +60,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             title: '项目编号',
             max: 255,
             widget: 'input',
-            placeholder: '请输入价格编号',
+            placeholder: '请输入',
             props: {
                 allowClear: true
             }
@@ -71,7 +71,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             max: 255,
             // hidden: tabs !== 'common-machine',
             widget: 'input',
-            placeholder: '请输入项目名称',
+            placeholder: '请输入',
             props: {
                 allowClear: true
             }
@@ -146,7 +146,7 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
             title: '产品类型',
             type: 'array',
             widget: 'select',
-            placeholder: '请输入产品类型',
+            placeholder: '请选择产品类型',
             hidden: tabs !== 'futures-consult',
             props: {
                 options: dict?.map?.consult_product_type ?? []
@@ -290,7 +290,7 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
                 render: (text: string) =>
-                    text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
+                    text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '产品类型',
@@ -520,7 +520,7 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
                 render: (text: string) =>
-                    text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
+                    text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '产品类型',
@@ -756,7 +756,7 @@ const getColumns = (tabs: string) => {
                 width: 140,
                 dataIndex: 'satisfyReceiveCondition',
                 render: (text: string) =>
-                    text?.toString() === '0' ? '不满足' : text?.toString() === '1' ? '满足' : '--'
+                    text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
             },
             {
                 title: '联系人',
