@@ -40,6 +40,7 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 
 		let res = await downloadDeliveryLetter(deliveryInfoId)
 		console.log(res);
+		// TODO
 
 	}
 
