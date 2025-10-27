@@ -668,7 +668,7 @@ export default (props: props) => {
 		} else {
 			const params = {
 				...val,
-				...(state?.type === 'edit' ? { businessId: state.id } : {}),
+				...(state?.type === 'edit' ? { businessId: state?.id } : {}),
 				page: page,
 				size: size,
 				businessClassification: 1,
