@@ -7,7 +7,6 @@ import axios from 'axios'
 import store from '@/store'
 import _ from '@shared/deps/lodash'
 import { Modal, Space, Tag, Typography } from 'antd'
-import { HookAPI } from 'antd/es/modal/useModal'
 
 const { VITE_APP_NAME, VITE_APP_ENV } = import.meta.env
 const fileStore = createStore('file-assistant', VITE_APP_NAME)
