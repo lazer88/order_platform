@@ -503,12 +503,12 @@ const getColumns = (tabs: string) => {
                 dataIndex: 'isMandatoryFulfillmentItem',
                 render: (text: string) => (text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--')
             },
-            {
-                title: '非标点',
-                width: 140,
-                dataIndex: 'nonstandardDescription',
-                render: (text: string) => (text ? text : '--')
-            },
+            // {
+            //     title: '非标点',
+            //     width: 140,
+            //     dataIndex: 'nonstandardDescription',
+            //     render: (text: string) => (text ? text : '--')
+            // },
             {
                 title: '非标点说明',
                 width: 120,
