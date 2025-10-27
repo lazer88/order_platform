@@ -345,11 +345,11 @@ export default function Index(props: IProps) {
                             setReplyMethodOpen(false)
                         }
                         commerceAddConsultForm?.current?.setValues({
-                            file: editTechnologyReply?.file ? JSON.parse(technologyReply?.file)?.map((v: { fileUrl: string; fileName: string }) => ({
+                            file: editTechnologyReplySjbVO?.file ? JSON.parse(technologyReply?.file)?.map((v: { fileUrl: string; fileName: string }) => ({
                                 src: v.fileUrl,
                                 name: v.fileName
                             })) : undefined,
-                            replyContent: editTechnologyReply?.replyContent
+                            replyContent: editTechnologyReplySjbVO?.replyContent
                         })
                         setTechnologyReplyPricingSJBDTOS({
                             pricingReplies: data?.technologyReplyPricingSjbVOList
