@@ -60,7 +60,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				<TitleBar label={'文件信息'} />
 				<div className={style.fileData}>
 					<div><span>收货函文件：</span> <FileShow file={state?.values?.receiptFile ? JSON.parse(state?.values?.receiptFile)?.map((v: any) => ({ ...v, name: v.fileName, src: v.fileUrl })) : []}></FileShow></div>
-					<div><span>厂家发货函文件：</span> <FileShow file={state?.values?.shippingFile ? [{ ...state?.values?.shippingFile, src: state?.values?.shippingFile?.ossUrl }] : []}></FileShow></div>
+					<div><span>厂家发货函文件：</span> {state?.values?.shippingFile?.ossUrl ? <FileShow file={state?.values?.shippingFile ? [{ ...state?.values?.shippingFile, src: state?.values?.shippingFile?.ossUrl }] : []}></FileShow> : '待上传'}</div>
 				</div>
 			</ViewContext.Provider>
 		</Spin>
