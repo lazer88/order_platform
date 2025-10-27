@@ -43,6 +43,8 @@ export default function index() {
         val.categoryIds = val.categoryIds?.map((i: any) => {
             return i[i.length - 1]
         })
+        val.createdTimeStart = val?.consultTime?.[0] ? dayjs(val?.consultTime?.[0]).valueOf() : void 0
+        val.createdTimeEnd = val?.consultTime?.[1] ? dayjs(val?.consultTime?.[1]).valueOf() : void 0
         return val
     })
 
