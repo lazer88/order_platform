@@ -440,22 +440,19 @@ export default (props: Partial<PContextProps>) => {
 				}
 				form?.validateFields()
 					.then(async (val) => {
-						if (
-							(detailState?.sceneType === 5 && detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
-							(detailState?.sceneType === 5 && detailState?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice')) ||
-							(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice'))
-						) {
-							await approvalsCheck({
-								id: Number(HisPriceId),
-								nature: detailState?.nature,
-								sceneType: detailState?.sceneType,
-								actionType: value.actionType,
-								priceList: checkList
-							}).then(() => onSubmitFn(params)
-							).catch((err) => getErr(err, params))
-						} else {
-							onSubmitFn(params)
-						}
+						// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗
+						await approvalsCheck({
+							id: Number(HisPriceId),
+							nature: detailState?.nature,
+							sceneType: detailState?.sceneType,
+							actionType: value.actionType,
+							// 无权限为空
+							priceList: (
+								(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
+								(detailState?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice'))
+							) ? checkList : []
+						}).then(() => onSubmitFn(params)
+						).catch((err) => getErr(err, params))
 					})
 					.catch((err) => {
 						message.error('请填写价格清单')
