@@ -48,6 +48,7 @@ interface PAItem {
 	consultCode: string
 	commodityModelErr?: string
 	orderInfoId?: number
+	orderId?: number
 	priceType?: string,
 	similarModel: string,
 	similarCode: string,
