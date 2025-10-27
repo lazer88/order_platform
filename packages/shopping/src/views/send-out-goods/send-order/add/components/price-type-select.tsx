@@ -240,7 +240,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
-				priceRelationId: void 0,
+				priceRelationId: data?.relationId,
                 sceneType: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
