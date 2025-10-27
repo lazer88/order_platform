@@ -53,6 +53,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			),
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
+					const { records = [], pagination = { page: 1, size: 20 } } = state
 					const fileIdList = ossUrlList.map(url => {
 						const { id } = state.records?.find(item => item.ossUrl === url)!
 						return id
@@ -60,15 +61,16 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					const params = { fileIdList }
 					delFileOrFolder(params)
 						.then(() => {
-							setState({ pagination, loading: true })
-							onQueryFiles(pagination).then(({ records, total }) => {
+							const page = records.length - ossUrlList.length === 0 ? 1 : pagination?.page
+							messageApi.success('删除成功')
+							setState({ loading: true })
+							onPaginationChange(page, pagination.size).then(() => {
 								const selectedRowKeys = state.selectedRowKeys?.filter(key => !ossUrlList.includes(key))
 								const selectedRows = state.selectedRows?.filter(row => {
 									const { ossUrl = '' } = row
 									return !ossUrlList.includes(ossUrl)
 								})
-								messageApi.success('删除成功')
-								setState({ records, total, selectedRowKeys, selectedRows, loading: false })
+								setState({ selectedRowKeys, selectedRows, loading: false })
 							})
 							resolve()
 						})
@@ -96,17 +98,18 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
 					form.validateFields().then(({ folderId }) => {
+						const { records = [], pagination = { page: 1, size: 20 } } = state
 						const params = ossUrlList.map(url => {
-							const { id } = state.records?.find(item => item.ossUrl === url)!
+							const { id } = records?.find(item => item.ossUrl === url)!
 							return { id, folderId }
 						})
 						batchUpdateFile(params)
 							.then(() => {
 								form.resetFields()
+								const page = records.length - ossUrlList.length === 0 ? 1 : pagination?.page
 								messageApi.success('移动成功')
-								setState({ loading: true })
-								onQueryFiles(pagination).then(({ records, total }) => {
-									setState({ records, total, selectedRowKeys: [], selectedRows: [], loading: false })
+								onPaginationChange(page, pagination.size).then(() => {
+									setState({ selectedRowKeys: [], selectedRows: [], loading: false })
 								})
 								resolve()
 							})
@@ -150,6 +153,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		if (scrollRef.current?.contains(e.target as HTMLElement)) {
 			onContainerTransition().then(() => {
 				const { id, name } = record
+				const pagination = { page: 1, size: state.pagination?.size ?? 20 }
 				const params = {
 					folderId: id,
 					...pagination
@@ -168,6 +172,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const onBack = useMemoizedFn(() => {
 		onContainerTransition().then(() => {
+			const pagination = { page: 1, size: state.pagination?.size ?? 20 }
 			const params = {
 				folderId: 0,
 				...pagination
