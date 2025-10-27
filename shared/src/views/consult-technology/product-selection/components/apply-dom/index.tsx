@@ -250,7 +250,7 @@ export default function Index(props: IProps) {
                             datas={technologyReply}></FormDetail>
                         {
                             // 是核价，可查看
-                            technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 && replyType !== 1 ?
+                            technologyItem?.consultPricingInfo && Object.values(checkEditPermission?.technologyReplyPricingDTOS).findIndex(v => v.check) > -1 && (replyType !== 1 && replyMethodOpen) ?
                                 <div style={{ marginBottom: '20px' }}>
                                     <TitleBar label="核价物料信息" style={{ marginTop: '48px' }}></TitleBar>
                                     {/* <FormDetail
