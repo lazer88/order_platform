@@ -223,10 +223,12 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			}
 		} else if (type === '2') { // 指定价
 			//  根据商品id和生产用编码id匹配找到对应的商品价格
-			const price = data?.priceCommodityVOList?.find(
+            const matchData = data?.priceCommodityVOList?.find(
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
-			)?.price
+			)
+			const price = matchData?.price
+            const relationId = matchData?.relationId
 			return {
 				...currentRow,
 				commodityPriceType: 3,
@@ -240,7 +242,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
-				priceRelationId: data?.relationId,
+				priceRelationId: relationId,
                 sceneType: void 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
