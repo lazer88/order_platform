@@ -61,7 +61,10 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					const params = { fileIdList }
 					delFileOrFolder(params)
 						.then(() => {
-							const page = records.length - ossUrlList.length === 0 ? 1 : pagination?.page
+							const page =
+								records.length - ossUrlList.length === 0
+									? Math.max(1, pagination?.page - 1)
+									: pagination?.page
 							messageApi.success('删除成功')
 							setState({ loading: true })
 							onPaginationChange(page, pagination.size).then(() => {
@@ -106,7 +109,10 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 						batchUpdateFile(params)
 							.then(() => {
 								form.resetFields()
-								const page = records.length - ossUrlList.length === 0 ? 1 : pagination?.page
+								const page =
+									records.length - ossUrlList.length === 0
+										? Math.max(1, pagination?.page - 1)
+										: pagination?.page
 								messageApi.success('移动成功')
 								onPaginationChange(page, pagination.size).then(() => {
 									setState({ selectedRowKeys: [], selectedRows: [], loading: false })

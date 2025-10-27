@@ -1,12 +1,12 @@
 import { multipartUpload } from '@/api/file-assistant'
-import { MAX_CONCURRENT_FILE_SIZE, MAX_FILE_CACHES_COUNT, MAX_FILE_CACHES_SIZE, STATUS } from './config'
+import { MAC_COUNT_SIZE, MAX_CONCURRENT_FILE_SIZE, MAX_FILE_CACHES_COUNT, MAX_FILE_CACHES_SIZE, STATUS } from './config'
 import { Columns, Subscriber } from './interface'
 import { getFileListInfo, getFileUploadInfo, getMaxChunkConcurrentSize } from './util'
 import { createStore, del, get, set } from '@shared/deps/idb-keyval'
 import axios from 'axios'
 import store from '@/store'
 import _ from '@shared/deps/lodash'
-import { Modal, Space, Tag, Typography } from 'antd'
+import { message, Modal, Space, Tag, Typography } from 'antd'
 
 const { VITE_APP_NAME, VITE_APP_ENV } = import.meta.env
 const fileStore = createStore('file-assistant', VITE_APP_NAME)
@@ -78,50 +78,54 @@ class FileUploadManager {
 	// 添加新文件
 	public addFiles(files: FileList | null, folderId: number = 0) {
 		if (!files?.length) return
-		getFileListInfo(files).then(data => {
-			const repeats = _.filter(data, (item, index, array) => _.findIndex(array, { id: item.id }) !== index)
-			const files = _.uniqBy(data, 'id')
-			if (repeats.length) {
-				Modal?.warning({
-					title: '提示',
-					content: (
-						<Space direction="vertical" size={'small'}>
-							<Typography.Text type="danger">以下文件重复，将自动过滤</Typography.Text>
-							<Space wrap style={{ maxWidth: 800 }}>
-								{repeats.map((record, index) => (
-									<Tag key={index}>{record.name}</Tag>
-								))}
+		if (files.length + this.queue.length > MAC_COUNT_SIZE) {
+			message.warning(`上传队列数量超过最大${MAC_COUNT_SIZE}限制`)
+		} else {
+			getFileListInfo(files).then(data => {
+				const repeats = _.filter(data, (item, index, array) => _.findIndex(array, { id: item.id }) !== index)
+				const files = _.uniqBy(data, 'id')
+				if (repeats.length) {
+					Modal?.warning({
+						title: '提示',
+						content: (
+							<Space direction="vertical" size={'small'}>
+								<Typography.Text type="danger">以下文件重复，将自动过滤</Typography.Text>
+								<Space wrap style={{ maxWidth: 800 }}>
+									{repeats.map((record, index) => (
+										<Tag key={index}>{record.name}</Tag>
+									))}
+								</Space>
 							</Space>
-						</Space>
-					)
-				})
-			}
-			// 过滤已经存在的文件
-			const list = this.records.filter(record => files.some(item => item.id === record.id))
-			const records = files.filter(item => !this.records.some(record => record.id === item.id))
-			const queue = files.map(record => record.id)
-			if (list.length) {
-				Modal?.warning({
-					title: '提示',
-					content: (
-						<Space direction="vertical" size={'small'}>
-							<Typography.Text type="danger">以下文件已存在上传队列中，将自动过滤</Typography.Text>
-							<Space wrap style={{ maxWidth: 800 }}>
-								{list.map((record, index) => (
-									<Tag key={index}>{record.name}</Tag>
-								))}
+						)
+					})
+				}
+				// 过滤已经存在的文件
+				const list = this.records.filter(record => files.some(item => item.id === record.id))
+				const records = files.filter(item => !this.records.some(record => record.id === item.id))
+				const queue = files.map(record => record.id)
+				if (list.length) {
+					Modal?.warning({
+						title: '提示',
+						content: (
+							<Space direction="vertical" size={'small'}>
+								<Typography.Text type="danger">以下文件已存在上传队列中，将自动过滤</Typography.Text>
+								<Space wrap style={{ maxWidth: 800 }}>
+									{list.map((record, index) => (
+										<Tag key={index}>{record.name}</Tag>
+									))}
+								</Space>
 							</Space>
-						</Space>
-					)
+						)
+					})
+				}
+				getFileUploadInfo(records, folderId).then(data => {
+					const records = [...this.records, ...data]
+					this.queue = _.uniq(this.queue.concat(queue))
+					this.setRecords(records, true)
+					this.getProcessQueue()
 				})
-			}
-			getFileUploadInfo(records, folderId).then(data => {
-				const records = [...this.records, ...data]
-				this.queue = _.uniq(this.queue.concat(queue))
-				this.setRecords(records, true)
-				this.getProcessQueue()
 			})
-		})
+		}
 	}
 
 	// 处理上传队列
