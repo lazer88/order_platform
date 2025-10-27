@@ -7,7 +7,7 @@ import { showStringByLength } from '@/utils'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
 const dict = await DictHandler(
-    `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency,channel_commercial_area_location`,
+    `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency,channel_commercial_area_location,consult_market_conditions`,
     { structure: STRUCTURE.OBJECT_MAP }
 )
 const pagination = { page: 1, size: 10 }
@@ -262,10 +262,10 @@ const getColumns = (tabs: string) => {
                 render: (text: string) => (text ? text : '--')
             },
             {
-                title: '咨询机型市场',
+                title: '咨询机型市场情况',
                 width: 100,
                 dataIndex: 'marketConditions',
-                render: (text: string) => (text ? text : '--')
+                render: (text: string) => (text ? dict?.consult_market_conditions?.[text] : '--')
             },
             {
                 title: '机组使用情况',
@@ -456,10 +456,10 @@ const getColumns = (tabs: string) => {
                 render: (text: string) => (text ? text : '--')
             },
             {
-                title: '咨询机型市场',
+                title: '咨询机型市场情况',
                 width: 120,
                 dataIndex: 'marketConditions',
-                render: (text: string) => (text ? text : '--')
+                render: (text: string) => (text ? dict?.consult_market_conditions?.[text] : '--')
             },
             {
                 title: '咨询数量',
