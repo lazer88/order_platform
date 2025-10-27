@@ -28,17 +28,17 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn((record) => {
-		if (record?.processInstanceId) {
-			navigate('/admin/second-order-management/receipt-approval/approval', {
-				state: {
-					businessKey: record.id,
-					processInstanceId: record.processInstanceId,
-					path: '/admin/second-order-management/receipt-approval',
-					processKey: 'order_delivery_cancel_apply'
-				}
-			})
-			return
-		}
+		// if (record?.processInstanceId) {
+		// 	navigate('/admin/second-order-management/receipt-approval/approval', {
+		// 		state: {
+		// 			businessKey: record.id,
+		// 			processInstanceId: record.processInstanceId,
+		// 			path: '/admin/second-order-management/receipt-approval',
+		// 			processKey: 'order_delivery_cancel_apply'
+		// 		}
+		// 	})
+		// 	return
+		// }
 		navigate('/admin/second-order-management/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
 	})
 
