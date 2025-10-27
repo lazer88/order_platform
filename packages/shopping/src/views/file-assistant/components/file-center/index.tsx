@@ -299,10 +299,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const pagination = { page: state.pagination?.size === size ? page : 1, size }
-		setState({ pagination, loading: true })
-		onQueryFiles(pagination).then(({ records, total }) => {
-			setState({ records, total, pagination, loading: false })
+		return new Promise<Partial<Columns>[]>((resolve, reject) => {
+			const pagination = { page: state.pagination?.size === size ? page : 1, size }
+			setState({ pagination, loading: true })
+			onQueryFiles(pagination)
+				.then(({ records, total }) => {
+					setState({ records, total, pagination, loading: false })
+					resolve(records)
+				})
+				.catch(reject)
 		})
 	})
 
@@ -373,6 +378,14 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				resolve(records)
 			} else {
 				messageApi.error('请选择文件')
+			}
+		})
+	})
+
+	const onUpdate = useMemoizedFn((ossUrl: string) => {
+		onPaginationChange(1, pagination.size).then(records => {
+			if (!records?.some(item => item.ossUrl === ossUrl)) {
+				onUpdate(ossUrl)
 			}
 		})
 	})
@@ -495,7 +508,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					/>
 				</Space>
 			</ScrollBar>
-			<Progress id={state.id} />
+			<Progress id={state.id} onUpdate={onUpdate} />
 			{modalContext}
 			{messageContext}
 		</Spin>

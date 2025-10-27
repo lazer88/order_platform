@@ -10,7 +10,7 @@ import FileUploadManager, { Columns } from './upload-manager'
 import Template from '@/components/template'
 import _ from '@shared/deps/lodash'
 
-const Index: React.FC<Partial<FCP>> = () => {
+const Index: React.FC<Partial<FCP>> = props => {
 	const managerRef = useRef(FileUploadManager.getInstance())
 	const [messageApi, messageContext] = message.useMessage()
 	const [modalApi, modalContext] = Modal.useModal()
@@ -96,7 +96,11 @@ const Index: React.FC<Partial<FCP>> = () => {
 	}, [])
 
 	const init = useMemoizedFn(() => {
-		const unsubscribe = managerRef.current.subscribe({ setRecords: _.throttle(setRecords, 1000) })
+		const { onUpdate } = props
+		const unsubscribe = managerRef.current.subscribe({
+			setRecords: _.throttle(setRecords, 1000),
+			onUpdate: onUpdate ? _.throttle(onUpdate, 1000) : void 0
+		})
 		return () => {
 			unsubscribe()
 		}
