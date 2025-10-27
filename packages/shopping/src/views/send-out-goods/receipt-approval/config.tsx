@@ -75,12 +75,14 @@ export const getTableColumns = (
 			title: '操作',
 			render: (value: string, record: IDeliveryCancelApplyListItem) => (
 				<Space size={16}>
-					{record.statusActionList?.map((i: string, index) => {
+					{record.statusActionList?.map((i: any, index) => {
 						const operate = getOperate(record)?.[i]
+						console.log(operate);
+
 						if (operate)
 							return (
 								<Template
-									open={getBtnJurisdiction(`/send-out-goods/cancel-delivery/${operate.permiss}`)}
+									open={getBtnJurisdiction(`/send-out-goods/receipt-approval/${operate.permiss}`)}
 									key={index}
 								>
 									{operate.content}

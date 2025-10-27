@@ -31,13 +31,24 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn((record) => {
+		if (record.processInstanceId) {
+			navigate('/send-out-goods/receipt-approval/approval', {
+				state: {
+					businessKey: record.id,
+					processInstanceId: record.processInstanceId,
+					path: '/send-out-goods/receipt-approval',
+					processKey: 'order_delivery_cancel_apply'
+				}
+			})
+			return
+		}
 		navigate('/send-out-goods/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
 		return {
 			审批: {
-				permiss: 'approve',
+				permiss: 'approval',
 				content: (
 					<Typography.Link
 						onClick={() => {
@@ -57,7 +68,7 @@ const Index: FC = () => {
 				)
 			},
 			查看: {
-				permiss: 'detail',
+				permiss: 'look',
 				content: (
 					<Typography.Link
 						onClick={() => {

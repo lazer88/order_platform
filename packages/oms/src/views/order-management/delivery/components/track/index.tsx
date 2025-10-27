@@ -140,13 +140,15 @@ export default function index(props: props) {
 								label: {
 									// color: '#9D9D9D',
 									justifyContent: 'right',
-									width: 120
+									width: 120,
+									lineHeight: '32px'
+
 								}
 							}}
 							label={'收货确认函'}
 						>
 							{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
-							{detail?.receiptConfirmationFile ? <FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow> : '--'}
+							{detail?.receiptConfirmationFile ? <div style={{ marginTop: '6px', width: '100%' }}><FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow></div> : '--'}
 						</Descriptions.Item>}
 						{![84, 23].includes(detail?.deliveryStatus) && getBtnJurisdiction('/second-order-management/second-delivery/factory-send-file') &&
 							<Descriptions.Item
@@ -154,7 +156,8 @@ export default function index(props: props) {
 									label: {
 										// color: '#9D9D9D',
 										justifyContent: 'right',
-										width: 120
+										width: 120,
+										lineHeight: '32px'
 									}
 								}}
 								label={'厂家发货函'}

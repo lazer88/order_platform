@@ -48,9 +48,13 @@ const Index: React.FC = () => {
 			onSetApprovalState?.({ submit: true })
 			receiptApprovalHandler(params)
 				.then(({ data }) => {
-					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
-					if (result) {
+					const { isSuccess, errorMessage } = data ?? {}
+					if (isSuccess) {
+						message.success('审批成功！')
 						ReactBus.$emit('closeCurrentPage')
+					} else {
+						message.error('errorMessage')
+
 					}
 					// else {
 					// 	if (errorErpCodeList?.length) {
