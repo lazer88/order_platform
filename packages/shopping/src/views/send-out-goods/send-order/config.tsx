@@ -57,6 +57,15 @@ const deliveryRefundSupplementStatusCode: Record<string, string> = {
 	6: '#45AF2E' // 已退款
 }
 
+// 收货函状态
+export const receiptFileStatusColor: Record<number, string> = {
+	1: '#F3B617', // 待上传
+	2: '#503FA6', // 审批中
+	3: '#F03C3C', // 被驳回
+	4: '#45AF2E' // 已确认
+}
+
+
 // 搜索栏配置
 export const schemaSearch: Record<string, Schema> = {
 	deliveryStatusList: {
@@ -478,6 +487,27 @@ export const tabColumns = (
 					'--'
 				)
 		},
+        {
+            title: '收货函状态',
+			dataIndex: 'receiptFileStatus',
+			render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: receiptFileStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_receipt_file_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
+        },
 		{
 			title: '发货单状态',
 			width: 110,

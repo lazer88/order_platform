@@ -25,7 +25,7 @@ interface DataType {
 	cancelProcessInstanceId?: string
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status',
 	false,
 	STRUCTURE.OBJECT_MAP
 )
@@ -59,6 +59,14 @@ const deliveryRefundSupplementStatusCode: Record<string, string> = {
 	4: '#F03C3C', // 待退款
 	5: '#45AF2E', // 已补款
 	6: '#45AF2E' // 已退款
+}
+
+// 收货函状态
+export const receiptFileStatusColor: Record<number, string> = {
+	1: '#F3B617', // 待上传
+	2: '#503FA6', // 审批中
+	3: '#F03C3C', // 被驳回
+	4: '#45AF2E' // 已确认
 }
 
 export default function index(props: { listType?: 'secondDelivery' }) {
@@ -371,6 +379,27 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					'--'
 				)
 		},
+        {
+            title: '收货函状态',
+			dataIndex: 'receiptFileStatus',
+			render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: receiptFileStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_receipt_file_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
+        },
 		{
 			width: 120,
 			title: '发货单状态',

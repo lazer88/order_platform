@@ -2,7 +2,7 @@
 
 ### 使用方法
 
-1. 首先在 script/swagger-typescript/目录下增加配置文件 data.json
+1. 首先在 scripts/swagger-typescript/目录下增加配置文件 data.json
    具体参考 example.json 配置
    目录名称为 api 下的名称，如 src/api/clue/clue-details 中添加，则只需要填写 clue/clue-details，ts 文件会生成在对应的 interface 下同配置的目录文件中
    json 示例：
