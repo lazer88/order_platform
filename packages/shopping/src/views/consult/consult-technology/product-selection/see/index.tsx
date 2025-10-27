@@ -170,8 +170,8 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                     {/* 以下内容完结了才会展示 */}
 
                     {
-                        // 已完结才能看答复内容
-                        detailValue?.technologyReply && detailValue?.status === 90 &&
+                        // 已完结才能看答复内容 216 217也为完结状态
+                        detailValue?.technologyReply && (detailValue?.status === 90 || detailValue?.status === 216 || detailValue?.status === 217) &&
                         <div style={{ marginTop: '64px' }}>
                             <TitleBar label={'商经部最终答复销售公司'}></TitleBar>
                             <FormDetail columns={productModelColumns(
@@ -188,8 +188,9 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                     financialQuotation: { check: true, edit: true } //财务报价
                                 }, dict
                             )} datas={detailValue?.technologyReply}></FormDetail>
+                            {/* 旧数据没有technologyConsultReplyType，展示。存在technologyConsultReplyType不为2或者3，才展示 */}
                             {
-                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && <div style={{ display: 'flex' }}>
+                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && (!detailValue?.technologyReply?.technologyConsultReplyType || detailValue?.technologyReply?.technologyConsultReplyType && ![2, 3]?.includes(detailValue?.technologyReply?.technologyConsultReplyType)) &&  <div style={{ display: 'flex' }}>
                                     <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999', fontWeight: 'bold' }}>核价物料信息：</div>
                                     <Table
                                         style={{ maxWidth: 'calc(100% - 140px)' }}
