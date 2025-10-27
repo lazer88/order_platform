@@ -54,6 +54,17 @@ const schema: Schema = {
 			title: '实际发货时间',
 			widget: 'dateRange'
 		},
+		invoiceCategoryList: {
+			type: 'number',
+			title: '品类',
+			widget: 'select',
+			placeholder: '请选择品类',
+			props: {
+				showSearch: true,
+				mode: 'multiple',
+				options: dict.map.finance_invoice_application_category
+			}
+		},
 		commodityModelLike: {
 			type: 'string',
 			title: '型号',
@@ -89,7 +100,7 @@ const schema: Schema = {
 		searchBtnPage: {
 			type: 'html',
 			widget: 'searchBtnPage',
-			// span: 12,
+			span: 24,
 			fieldCol: 24
 		}
 	}
@@ -281,6 +292,17 @@ const columns: ColumnsType<Partial<Columns>> = [
 			return (
 				<Popover content={value} placement="topLeft">
 					{value || '--'}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '销售订单',
+		dataIndex: 'sorderCodeList',
+		render: (value: string[]) => {
+			return (
+				<Popover content={value?.join(',')} placement="topLeft">
+					{value?.join(',') || '--'}
 				</Popover>
 			)
 		}

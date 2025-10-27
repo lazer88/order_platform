@@ -21,17 +21,19 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 	} = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
 
-    const handleSubmit = async (state: any) => {
+    const handleSubmit = (state: any, todoTask: any) => {
         onParamsHandler?.().then(async params => {
-            const values = await formRef.current?.validateFields()
+            const {actionType} = params
+            const values = actionType === 1 ? await formRef.current?.validateFields(): formRef.current?.getValues()
             completeTask({
                 actTaskHandleDTO: params,
                 "id":id,
                 "replyDTO": {
                     "consultHvacDesignId": id,
                     "consultHvacDesignItemId": state?.hvacDesignItemVO?.id,
-                    "replyAttachment": values.cardConsultInfoDTOList.replyAttachment? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment): undefined,
-                    "replyContent": values.cardConsultInfoDTOList.replyContent,
+                    ...todoTask.editableFieldTags?.includes('replyAttachment')?
+                    { "replyAttachment": values.cardConsultInfoDTOList.replyAttachment ? JSON.stringify(values.cardConsultInfoDTOList.replyAttachment) : undefined }:{},
+                    ...todoTask.editableFieldTags?.includes('replyContent') ? { "replyContent": values.cardConsultInfoDTOList.replyContent }:{},
                 }
             }).then(res => {
                 if (res.data) {
@@ -43,11 +45,11 @@ export default ({id, onUpdateConfig, onClose}: any) => {
             
     }        
 
-    	useEffect(() => {
+    useEffect(() => {
 		const params = taskKey
 			? {
 					okButtonProps: {
-						onClick: () => handleSubmit(state)
+						onClick: () => handleSubmit(state, todoTask)
 					},
 					cancelButtonProps: {
                         value: undefined,
@@ -56,7 +58,6 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 			  }
 			: {
 					okButtonProps: {
-						onClick: () => handleSubmit(state),
 						show: false
 					},
 					cancelButtonProps: {
@@ -103,10 +104,10 @@ export default ({id, onUpdateConfig, onClose}: any) => {
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
                         replyContent : data.hvacDesignReplyVO?.replyContent
                     },
-                applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
-                projectCode: projectData.projectCode
+                    applicationTime: dayjs(data.hvacDesignVO.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
+                    projectCode: projectData.projectCode
+                })
             })
-        })
         })
         init()
     }, [id, processInstanceId])

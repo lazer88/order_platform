@@ -3,13 +3,10 @@ import { REG_EXP } from '@/const'
 
 import warningIcon from '@/assets/images/icons/warning.png'
 import { getTreesFromUsageScenario } from '@/api/system/line-config'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
-const dict = await DictHandler(
-	`order_company_warehouse_info,`,
-	{
-		structure: ObjectMapStructure
-	}
-)
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+const dict = await DictHandler(`order_company_warehouse_info,`, {
+	structure: STRUCTURE.OBJECT_MAP
+})
 export const getMessage = (val: string) => (
 	<>
 		<img style={{ width: '12px', height: '12px', marginRight: '4px', marginTop: '-2px' }} src={warningIcon} />
@@ -63,8 +60,8 @@ export const schema: Schema = {
 			],
 			max: 32,
 			props: {
-				options: dict?.map?.order_company_warehouse_info?.map(v => ({ ...v, label: v.value, })) ?? [],
-				allowClear: true,
+				options: dict?.map?.order_company_warehouse_info?.map(v => ({ ...v, label: v.value })) ?? [],
+				allowClear: true
 			}
 		},
 		address: {
@@ -107,7 +104,7 @@ export const schema: Schema = {
 					validator: (_: object, value) => !value || REG_EXP[1].test(value),
 					message: getMessage('格式不正确，请检查')
 				}
-			],
+			]
 		},
 		authCompany: {
 			type: 'array',

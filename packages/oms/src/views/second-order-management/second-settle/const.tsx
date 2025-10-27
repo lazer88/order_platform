@@ -5,7 +5,7 @@ import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import { IResponseData } from '@/interface/api'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { DictHandler } from '@/utils'
 
 export interface DataType {
@@ -87,7 +87,7 @@ const orderDeliveryLineStatusColorMapping: Record<string, string> = {
 
 const key = 'order_settlement_status,order_delivery_status,order_delivery_detail_status'
 const dict = await DictHandler(key, {
-	structure: ObjectMapStructure
+	structure: STRUCTURE.OBJECT_MAP
 })
 console.log(dict, 'dict')
 
@@ -167,7 +167,7 @@ export const formInputList = () => {
 				allowClear: true,
 				mode: 'multiple',
 				maxTagCount: 1,
-				
+
 				options: dict?.map?.order_settlement_status
 			}
 		}
@@ -235,7 +235,7 @@ export const getColumns = () => {
 		},
 		{
 			width: 180,
-			align:'right',
+			align: 'right',
 			title: '商品单价(元)',
 			dataIndex: 'commodityPrice',
 			render: value => (
@@ -254,7 +254,7 @@ export const getColumns = () => {
 		},
 		{
 			width: 180,
-			align:'right',
+			align: 'right',
 			title: '批复单价(元)',
 			dataIndex: 'approvedUnitPrice',
 			render: value => (
@@ -264,7 +264,7 @@ export const getColumns = () => {
 		{
 			width: 180,
 			title: '交货金额(元)',
-			align:'right',
+			align: 'right',
 			dataIndex: 'deliveryPrice',
 			render: value => (
 				<span style={{ fontWeight: 'bold', color: '#f38b3e' }}>{value ? `￥${toPrice(value)}` : '--'}</span>
@@ -273,7 +273,7 @@ export const getColumns = () => {
 		{
 			width: 180,
 			title: '申请发货金额(元)',
-			align:'right',
+			align: 'right',
 			dataIndex: 'appliedShippingAmount',
 			render: value => (
 				<span style={{ fontWeight: 'bold', color: '#f38b3e' }}>{value ? `￥${toPrice(value)}` : ''}</span>
@@ -372,7 +372,7 @@ export const getColumns = () => {
 		},
 		{
 			width: 180,
-			align:'right',
+			align: 'right',
 			title: '含税采购价(元)',
 			dataIndex: 'purchasePrice',
 			render: value => (

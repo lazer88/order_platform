@@ -31,13 +31,13 @@ export default ({ id, status }: { id: number; status: number }) => {
             formRef.current?.setValues({ ...data, opptyProjectId: values?.id })
         })
     })
-    useEffect(() => {
+
+    const getDetail =() => new Promise((resolve, reject) => {
         if (id) {
             getHvacDetail(id).then(res => {
                 const data = res.data
-                setState(data)
                 getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
-                    formRef.current?.setValues({
+                    resolve({
                         ...data,
                         ...projectData,
                         code: status == 90 ? undefined: data.code,
@@ -51,17 +51,30 @@ export default ({ id, status }: { id: number; status: number }) => {
                 })
             })
         } else {
+            resolve({})
+        }
+    })
+    useEffect(() => {
+        if (!id) {
             modal.on()
-            if(!user?.mobile){
+        }
+        getDetail().then((res: any) => {
+            if (![21, 23].includes(status) || !status) {
                 getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
-                    formRef.current?.setValues({
+                    setState({
+                        ...res,
                         applicationPerson: user?.nickname,
                         applicationPersonPhone: data?.mobile,
                     })
                 })
+            } else {
+                setState(res)
             }
-        }
+        })
     }, [])
+    useEffect(() => {
+        formRef.current?.setValues(state)
+    }, [state])
     const projectChoose = (props: any) => {
         const { value, onChange } = props;
         return (
@@ -70,18 +83,14 @@ export default ({ id, status }: { id: number; status: number }) => {
                 <Typography.Link onClick={() => modal.on()}>请选择项目</Typography.Link>
             </Space>)
     }
-    const watch = {
-        '#': (fromData: any) => {
-            console.log(fromData)
-        }
-    }
+    
     const onStash = () => {
         const values = formRef.current?.getValues()
         const formatData = {
             cardConsultInfoDTOList: [
                 {
                     designType: values.cardConsultInfoDTOList?.designType,
-                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                    id:  status == 90 ? undefined: state?.consultHvacDesignItemVOList?.[0]?.id,
                     projectAttachment:values.cardConsultInfoDTOList?.projectAttachment?JSON.stringify(values.cardConsultInfoDTOList.projectAttachment): '',
                     projectCategory: values.cardConsultInfoDTOList?.projectCategory,
                     projectOverviewRequirement: values.cardConsultInfoDTOList?.projectOverviewRequirement
@@ -107,7 +116,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 cardConsultInfoDTOList: [
                     {
                         designType: values.cardConsultInfoDTOList.designType,
-                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList[0]?.id,
+                        id: status == 90 ? undefined: state?.consultHvacDesignItemVOList?.[0]?.id,
                         projectAttachment: JSON.stringify(values.cardConsultInfoDTOList.projectAttachment),
                         projectCategory: values.cardConsultInfoDTOList.projectCategory,
                         projectOverviewRequirement: values.cardConsultInfoDTOList.projectOverviewRequirement
@@ -125,20 +134,19 @@ export default ({ id, status }: { id: number; status: number }) => {
                     ReactBus.$emit('closeCurrentPage')
                 }
             }).finally(() => {
-                setSubmitLoading(true)
+                setSubmitLoading(false)
             })
         })
     }
     return (
-        <>
+        <div style={{paddingBottom: '50px'}}>
             <FormRender
                 ref={formRef}
-                watch={watch}
                 removeHiddenData={false}
                 schema={schema}
                 widgets={{ projectChoose, optionView }}
             />
-            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0, background: 'white', paddingTop: '12px'}}>
+            <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0,left: 0,right:0, background: 'white', paddingTop: '12px'}}>
                 <Space size={16} direction="horizontal" align="center">
                     <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
@@ -178,6 +186,6 @@ export default ({ id, status }: { id: number; status: number }) => {
                     ghost: true
                 }}
             />
-        </>
+        </div>
     )
 }

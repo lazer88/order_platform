@@ -1,4 +1,4 @@
-import { get, post, put, ORDER_CLIENT_API, COMMODITY_API, OPPTY_API, CONTRACT_API } from '@/api/request'
+import { get, post, put, del, ORDER_CLIENT_API, COMMODITY_API, OPPTY_API, CONTRACT_API } from '@/api/request'
 
 // 计划清单列表
 export const planPage = (data: object) => post(`${ORDER_CLIENT_API}/orderMonthPlan/page`, { data })
@@ -22,6 +22,9 @@ export const monthPlanCancel = (data: object) => put(`${ORDER_CLIENT_API}/orderM
 
 // 调整单取消
 export const adjustCancel = (data: object) => put(`${ORDER_CLIENT_API}/orderMonthPlanAdjust/adjustCancel`, { data })
+
+// 月计划删除
+export const monthPlanDelete = (id: number) => del(`${ORDER_CLIENT_API}/orderMonthPlan/monthPlanDelete/${id}`)
 
 // 汇总清单列表列表
 export const summaryPage = (data: object) => post(`${ORDER_CLIENT_API}/orderMonthPlanCommodity/summaryPage`, { data })

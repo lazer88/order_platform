@@ -1,22 +1,21 @@
-import DictHandler, { ObjectMapStructure } from "@/utils/dict.handler"
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Col, Descriptions, Popover, Radio, Row, Table } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
-import { projectProgessDict } from "../config"
+import { projectProgessDict } from '../config'
 import { ReactNode } from '@shared/deps/react'
-// import { downloadFileFromUrl } from "@/utils" 
+// import { downloadFileFromUrl } from "@/utils"
 import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
-import OverLine from "@/components/overLine"
+import OverLine from '@/components/overLine'
 import { ColumnsType } from '@shared/deps/antd'
-import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from "./interface"
+import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from './interface'
 import { InfoCircleOutlined } from '@ant-design/icons'
-import { IResponseData } from "../../login/interface"
-import { checkModelForConsultOrder } from "@/api/consult/technical"
+import { IResponseData } from '../../login/interface'
+import { checkModelForConsultOrder } from '@/api/consult/technical'
 
 type ProjectInfo = {
 	label: string
 	key: string
 	render?: JSX.Element | ''
-
 }[]
 
 export type FormDatasColumns = {
@@ -31,11 +30,26 @@ export type FormDatasColumns = {
 export const dict = await DictHandler(
 	'oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_adjustment_type,consult_order_technology_assign_orgs',
 	{
-		structure: ObjectMapStructure
+		structure: STRUCTURE.OBJECT_MAP
 	}
 )
 
-const fileAcceptList = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xls', '.xlsx', '.zip', '.ahus', '.cdr', '.rvt', '.rfa', '.dwg']
+const fileAcceptList = [
+	'.pdf',
+	'.doc',
+	'.docx',
+	'.jpg',
+	'.jpeg',
+	'.png',
+	'.xls',
+	'.xlsx',
+	'.zip',
+	'.ahus',
+	'.cdr',
+	'.rvt',
+	'.rfa',
+	'.dwg'
+]
 
 export const fileAccept = fileAcceptList.join(',')
 export const fileAcceptWord = fileAcceptList.join(' ')
@@ -56,120 +70,115 @@ export const downloadFileFromUrl = async (url: string, fileName?: string) => {
 	return true
 }
 
-const projectInfo = (
-	projectValue: IProjectDetail,
-) => {
+const projectInfo = (projectValue: IProjectDetail) => {
 	const projectInfoRender: ProjectInfo = [
 		{
 			label: '项目编号',
 			key: 'projectCode',
-			render: (
-				projectValue?.projectCode ?
-					<span>{projectValue?.projectCode}
-						{/* {
+			render: projectValue?.projectCode ? (
+				<span>
+					{projectValue?.projectCode}
+					{/* {
                     openMethod && <span style={{ color: '#503FA6', marginLeft: '4px' }} onClick={() => openMethod()}>选择</span>
                 } */}
-					</span> : <span>--</span>
-				// openMethod && <div style={{ color: '#503FA6' }} onClick={() => openMethod()}>请选择项目</div>
+				</span>
+			) : (
+				<span>--</span>
 			)
+			// openMethod && <div style={{ color: '#503FA6' }} onClick={() => openMethod()}>请选择项目</div>
 		},
 		{
 			label: '项目名称',
 			key: 'name',
-			render: (
-				projectValue?.name ?
-					<span>{projectValue?.name}</span> : <span>--</span>
-			)
+			render: projectValue?.name ? <span>{projectValue?.name}</span> : <span>--</span>
 		},
 		{
 			label: '总部参与方式',
 			key: 'participationMode',
-			render: (
-				projectValue?.participationMode ?
-					<span>{dict?.oppty_participation_mode?.[projectValue?.participationMode] ?? '--'}</span> : <span>--</span>
+			render: projectValue?.participationMode ? (
+				<span>{dict?.oppty_participation_mode?.[projectValue?.participationMode] ?? '--'}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '项目类型',
 			key: 'projectType',
-			render: (
-				projectValue?.projectType ?
-					<span>{dict?.oppty_project_type?.[projectValue?.projectType] ?? '--'}</span> : <span>--</span>
+			render: projectValue?.projectType ? (
+				<span>{dict?.oppty_project_type?.[projectValue?.projectType] ?? '--'}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '合同单位',
 			key: 'contractUnit',
-			render: (
-				projectValue?.contractUnit ?
-					<span>{projectValue?.contractUnit}</span> : <span>--</span>
-			)
-
+			render: projectValue?.contractUnit ? <span>{projectValue?.contractUnit}</span> : <span>--</span>
 		},
 		{
 			label: '执行单位',
 			key: 'executiveSubject',
-			render: (
-				projectValue?.executiveSubject ?
-					<span>{projectValue?.executiveSubject}</span> : <span>--</span>
-			)
+			render: projectValue?.executiveSubject ? <span>{projectValue?.executiveSubject}</span> : <span>--</span>
 		},
 		{
 			label: '执行单位联系人',
 			key: 'executiveSubjectContactName',
-			render: (
-				projectValue?.executiveSubjectContactName ?
-					<span>{projectValue?.executiveSubjectContactName}</span> : <span>--</span>
+			render: projectValue?.executiveSubjectContactName ? (
+				<span>{projectValue?.executiveSubjectContactName}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '联系人手机号',
 			key: 'executiveSubjectContactNo',
-			render: (
-				projectValue?.executiveSubjectContactNo ?
-					<span>{projectValue?.executiveSubjectContactNo}</span> : <span>--</span>
+			render: projectValue?.executiveSubjectContactNo ? (
+				<span>{projectValue?.executiveSubjectContactNo}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '行业大类',
 			key: 'industryCategoryName',
-			render: (
-				projectValue?.industryCategoryName ?
-					<span>{projectValue?.industryCategoryName}</span> : <span>--</span>
+			render: projectValue?.industryCategoryName ? (
+				<span>{projectValue?.industryCategoryName}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '行业细分',
 			key: 'industrySegmentationName',
-			render: (
-				projectValue?.industrySegmentationName ?
-					<span>{projectValue?.industrySegmentationName}</span> : <span>--</span>
+			render: projectValue?.industrySegmentationName ? (
+				<span>{projectValue?.industrySegmentationName}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '项目用途',
 			key: 'projectUseName',
-			render: (
-				projectValue?.projectUseName ?
-					<span>{projectValue?.projectUseName}</span> : <span>--</span>
-			)
+			render: projectValue?.projectUseName ? <span>{projectValue?.projectUseName}</span> : <span>--</span>
 		},
 		{
 			label: '工程项目进展',
 			key: 'projectProgress',
-			render: (
-				projectValue?.projectProgress ?
-					<span>{projectProgessDict?.[projectValue?.projectProgress]}</span> : <span>--</span>
+			render: projectValue?.projectProgress ? (
+				<span>{projectProgessDict?.[projectValue?.projectProgress]}</span>
+			) : (
+				<span>--</span>
 			)
 		},
 		{
 			label: '工程详细说明',
 			key: 'engineeringDescription',
-			render: (
-				projectValue?.engineeringDescription ?
-					<span>{projectValue?.engineeringDescription}</span> : <span>--</span>
+			render: projectValue?.engineeringDescription ? (
+				<span>{projectValue?.engineeringDescription}</span>
+			) : (
+				<span>--</span>
 			)
-		},
+		}
 	]
 	return (
 		// <Row>
@@ -185,31 +194,31 @@ const projectInfo = (
 		// </Row>
 		<div style={{ width: '100%', padding: '0 16px' }}>
 			<Descriptions column={3}>
-				{
-					projectInfoRender.map((item, index) => {
-						return (
-							// <div>
-							// 	{item.label}
-							// </div>
-							<Descriptions.Item
-								key={index}
-								styles={{
-									label: {
-										color: '#9D9D9D',
-										justifyContent: 'right',
-										width: 120,
-										fontWeight: 'bold'
-									}
-								}}
-								label={`${item.label}`}
-							>
-								{
-									item?.key === 'engineeringDescription' ? item.render : <OverLine overLine={1}>{item.render}</OverLine>
+				{projectInfoRender.map((item, index) => {
+					return (
+						// <div>
+						// 	{item.label}
+						// </div>
+						<Descriptions.Item
+							key={index}
+							styles={{
+								label: {
+									color: '#9D9D9D',
+									justifyContent: 'right',
+									width: 120,
+									fontWeight: 'bold'
 								}
-							</Descriptions.Item>
-						)
-					})
-				}
+							}}
+							label={`${item.label}`}
+						>
+							{item?.key === 'engineeringDescription' ? (
+								item.render
+							) : (
+								<OverLine overLine={1}>{item.render}</OverLine>
+							)}
+						</Descriptions.Item>
+					)
+				})}
 			</Descriptions>
 		</div>
 	)
@@ -217,10 +226,8 @@ const projectInfo = (
 
 const formLabel = (required: boolean, value: string) => {
 	return (
-		<span >
-			{
-				required === true ? <span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span> : <></>
-			}
+		<span>
+			{required === true ? <span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span> : <></>}
 			{value}:
 		</span>
 	)
@@ -250,48 +257,58 @@ const getShowByValue = (value: string) => {
 	if (value?.length > 0) {
 		arr = JSON?.parse(value)
 	}
-	return <>
-		{
-			arr?.map((item: any, index: number) => {
+	return (
+		<>
+			{arr?.map((item: any, index: number) => {
 				return (
 					<span key={index}>
-						{
-							item.fileName ?
-								<span style={{ backgroundColor: '#edecf6', padding: '2px 6px', marginRight: '3px', lineHeight: '28px' }} key={index}>
-									<span
-										style={{ marginLeft: '6px', color: '#333', cursor: 'pointer' }}
-										onClick={() => arr && downloadFileFromUrl(item?.fileUrl, item?.fileName || '')}
-									>
-										{/* <span style={{ marginRight: '8px' }}>{item?.fileName}</span> */}
-										<span style={{ marginRight: '8px' }}>
-											{item?.fileName?.lastIndexOf('.') === -1 ? (
-												<span>{item?.fileName} </span>
-											) : (
-												<span>{item?.fileName?.slice(0, item?.fileName?.lastIndexOf('.'))}</span>
-											)}
-											{item?.fileName?.lastIndexOf('.') === -1 ? (
-												<></>
-											) : (
-												<i style={{ fontStyle: 'inherit', color: '#aaa' }}>{item?.fileName?.slice(item?.fileName?.lastIndexOf('.'))}</i>
-											)}
-										</span>
-										<DownloadOutlined />
+						{item.fileName ? (
+							<span
+								style={{
+									backgroundColor: '#edecf6',
+									padding: '2px 6px',
+									marginRight: '3px',
+									lineHeight: '18px'
+								}}
+								key={index}
+							>
+								<span
+									style={{ marginLeft: '6px', color: '#333', cursor: 'pointer' }}
+									onClick={() => arr && downloadFileFromUrl(item?.fileUrl, item?.fileName || '')}
+								>
+									{/* <span style={{ marginRight: '8px' }}>{item?.fileName}</span> */}
+									<span style={{ marginRight: '8px' }}>
+										{item?.fileName?.lastIndexOf('.') === -1 ? (
+											<span>{item?.fileName} </span>
+										) : (
+											<span>{item?.fileName?.slice(0, item?.fileName?.lastIndexOf('.'))}</span>
+										)}
+										{item?.fileName?.lastIndexOf('.') === -1 ? (
+											<></>
+										) : (
+											<i style={{ fontStyle: 'inherit', color: '#aaa' }}>
+												{item?.fileName?.slice(item?.fileName?.lastIndexOf('.'))}
+											</i>
+										)}
 									</span>
+									<DownloadOutlined />
 								</span>
-								: <span key={index}></span>
-						}
+							</span>
+						) : (
+							<span key={index}></span>
+						)}
 					</span>
 				)
-
-			})
-
-		}
-	</>
-
+			})}
+		</>
+	)
 }
 
 // 产品选型信息--描述组件配置
-const productModelColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2 | 3) => {
+const productModelColumns = (
+	checkEditPermission: Record<string, { check: boolean; edit?: boolean }>,
+	replyType: 1 | 2 | 3
+) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'productType',
@@ -330,18 +347,16 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 			hidden: !checkEditPermission['selectionReport'].check || replyType === 1,
 			span: 24,
 			render: text =>
-				text ? (
-					getShowByValue(text)
-					// <FileShow
-					// 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
-					// 		src: v.fileUrl,
-					// 		name: v.fileName
-					// 	}))}
-					// 	showNum={3}
-					// />
-				) : (
-					'--'
-				)
+				text
+					? getShowByValue(text)
+					: // <FileShow
+					  // 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
+					  // 		src: v.fileUrl,
+					  // 		name: v.fileName
+					  // 	}))}
+					  // 	showNum={3}
+					  // />
+					  '--'
 		},
 		{
 			value: 'instruction',
@@ -349,9 +364,7 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 			hidden: !checkEditPermission['instruction'].check || replyType === 1 || replyType === 3,
 			span: 24,
 			render: text => {
-				return (
-					<div style={{ overflowWrap: 'break-word' }}>{text}</div>
-				)
+				return <div style={{ overflowWrap: 'break-word' }}>{text}</div>
 			}
 		},
 		{
@@ -369,14 +382,14 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 							{ label: '否', value: 0 }
 						]}
 					/>
-				);
+				)
 			}
 		},
 		{
 			value: 'businessInstruction',
 			label: '转给技术部内容:',
 			hidden: !checkEditPermission['businessInstruction'].check || replyType === 2 || replyType === 3,
-			span: 24,
+			span: 24
 			// render: text => {
 			// 	return (
 			// 		<div style={{ overflowWrap: 'break-word' }}>{text}</div>
@@ -389,44 +402,40 @@ const productModelColumns = (checkEditPermission: Record<string, { check: boolea
 			hidden: !checkEditPermission['businessFile'].check || replyType === 2 || replyType === 3,
 			span: 24,
 			render: text =>
-				text ? (
-					getShowByValue(text)
-					// <FileShow
-					// 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
-					// 		src: v.fileUrl,
-					// 		name: v.fileName
-					// 	}))}
-					// 	showNum={3}
-					// />
-				) : (
-					'--'
-				)
+				text
+					? getShowByValue(text)
+					: // <FileShow
+					  // 	file={JSON.parse(text)?.map((v: { fileUrl: string; fileName: string }) => ({
+					  // 		src: v.fileUrl,
+					  // 		name: v.fileName
+					  // 	}))}
+					  // 	showNum={3}
+					  // />
+					  '--'
 		}
 	]
 	return columns
 }
 
 // 商经部答复--描述组件配置
-const sjbApplyColumns = (checkEditPermission: Record<string, { check: boolean; edit?: boolean }>, replyType: 1 | 2 | 3) => {
+const sjbApplyColumns = (
+	checkEditPermission: Record<string, { check: boolean; edit?: boolean }>,
+	replyType: 1 | 2 | 3
+) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'replyContent',
 			label: '商经部答复内容:',
-			hidden: !checkEditPermission['replyContent'].check || replyType === 2 || replyType === 1,
-			span: 24,
+			hidden: !checkEditPermission['replyContent'].check || replyType === 1,
+			span: 24
 		},
 		{
 			value: 'file',
 			label: '附件:',
-			hidden: !checkEditPermission['file'].check || replyType === 2 || replyType === 1,
+			hidden: !checkEditPermission['file'].check || replyType === 1,
 			span: 24,
-			render: text =>
-				text ? (
-					getShowByValue(text)
-				) : (
-					'--'
-				)
-		},
+			render: text => (text ? getShowByValue(text) : '--')
+		}
 	]
 	return columns
 }
@@ -443,6 +452,7 @@ const isReplySchema = (
 		fieldCol: 24,
 		column: 3,
 		displayType: 'row',
+		labelWidth: 140,
 		properties: {
 			needTechReply: {
 				title: '是否需商技部回复',
@@ -458,16 +468,28 @@ const isReplySchema = (
 						{ label: '否', value: 0 }
 					]
 				}
-			},
+			}
 		}
 	}
 	return schema
 }
 
-export const remarkReplyText = <div style={{ position: 'absolute', top: '8px', left: '250px' }}>需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息</div>
+export const remarkReplyText = (
+	<div style={{ position: 'absolute', top: '8px', left: '250px' }}>
+		需要商技部回复则产品选型信息和核价物料信息为非必填信息，商经部说明为必填信息
+	</div>
+)
+
+// export const remarkText = () => {
+//     return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+// }
 
 export const remarkText = () => {
-    return <div style={{ position: 'absolute', top: '-7px', left: '140px' }}>本内容销售公司无权限进行查看</div>
+	return (
+		<div style={{ position: 'absolute', top: '-7px', left: '140px', fontSize: '12px', color: '#9d9d9d' }}>
+			可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}
+		</div>
+	)
 }
 
 const techReplySchema = (
@@ -489,17 +511,19 @@ const techReplySchema = (
 				format: 'textarea',
 				// disabled: !checkEditPermission[type]?.instruction.edit,
 				disabled: !checkEditPermission[type]?.businessInstruction.edit || isAllDisabled,
-				rules: checkEditPermission[type]?.businessInstruction.edit ? [{ required: true, message: '请输入' }] : [],
+				rules: checkEditPermission[type]?.businessInstruction.edit
+					? [{ required: true, message: '请输入' }]
+					: [],
 				hidden: `{{formData.needTechReply === 0 || ${!checkEditPermission[type]?.businessInstruction.check}}}`,
 				placeholder: '请输入（500字以内）',
 				props: {
 					maxLength: 500
 				}
 			},
-			remarkText: {
-				type: 'html',
-				widget: 'remarkText',
-			},
+			// remarkText: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 			businessFile: {
 				type: 'array',
 				title: '转给技术部附件',
@@ -515,7 +539,11 @@ const techReplySchema = (
 					isTiled: true,
 					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 				}
-			},
+			}
+			// remarkText1: {
+			// 	type: 'html',
+			// 	widget: 'remarkText',
+			// },
 		}
 	}
 	return schema
@@ -528,7 +556,7 @@ const consultFormConfig = (
 	replyType: 1 | 2 | 3,
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>,
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>,
-	isAllDisabled?: boolean,
+	isAllDisabled?: boolean
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -543,7 +571,7 @@ const consultFormConfig = (
 				widget: 'TitleBar',
 				props: {
 					label: '产品选型信息',
-					// style: { marginLeft: '40px' }
+					style: { marginBottom: '0px' }
 				},
 				span: 24
 			},
@@ -563,30 +591,29 @@ const consultFormConfig = (
 				title: '申请型号',
 				disabled: !checkEditPermission[type]?.applicationModel.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.applicationModel.check,
-				rules: checkEditPermission[type]?.applicationModel.edit ? 
-						[
+				rules: checkEditPermission[type]?.applicationModel.edit
+					? [
 							{ required: true, message: '请输入' },
 							{
 								validator: (_: object, value) => {
-									if(value?.productType === '1'){
-										if(value?.showError === true){
+									if (value?.productType === '1') {
+										if (value?.showError === true) {
 											throw new Error('商品未上架，请修改产品类型为衍生机或者全新开发')
 										}
 										return !value?.showError
-									}else{
+									} else {
 										return true
 									}
-									
 								},
 								message: '商品未上架，请修改产品类型为衍生机或者全新开发'
 							}
-						] 
-						: [],
+					  ]
+					: [],
 				placeholder: '请输入',
 				widget: 'ProductType',
 				props: {
 					commodityPageForConsultOrderV2,
-					commodityPageForConsultOrderV3,
+					commodityPageForConsultOrderV3
 				}
 			},
 			referenceModel: {
@@ -599,7 +626,7 @@ const consultFormConfig = (
 				props: {
 					mode: 1,
 					commodityPageForConsultOrderV2,
-					commodityPageForConsultOrderV3,
+					commodityPageForConsultOrderV3
 				}
 			},
 			referenceModelMaterialCode: {
@@ -608,7 +635,7 @@ const consultFormConfig = (
 				disabled: !checkEditPermission[type]?.referenceModelMaterialCode.edit || isAllDisabled,
 				hidden: !checkEditPermission[type]?.referenceModelMaterialCode.check,
 				readOnly: '{{formData.referenceModel?.commodityId || !formData.referenceModel?.value}}',
-				placeholder: '请先选择参考型号',
+				placeholder: '请先选择参考型号'
 			},
 
 			series: {
@@ -658,7 +685,7 @@ const addConsultFormConfig = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
 	replyType: 1 | 2 | 3,
-	isAllDisabled?: boolean,
+	isAllDisabled?: boolean
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -679,7 +706,7 @@ const addConsultFormConfig = (
 			// },
 			replyContent: {
 				type: 'string',
-				title: '商经部答复内容',
+				title: replyType === 2 ? '说明' : '商经部答复内容',
 				format: 'textarea',
 				rules: checkEditPermission[type]?.replyContent.edit ? [{ required: true, message: '请输入' }] : [],
 				disabled: !checkEditPermission[type]?.replyContent.edit || isAllDisabled,
@@ -705,8 +732,7 @@ const addConsultFormConfig = (
 					isTiled: true
 				},
 				span: 24
-			},
-			
+			}
 		}
 	}
 	return schema
@@ -746,47 +772,49 @@ export const pricingRepliesColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 		dataIndex: 'code',
 		width: 260,
 		render: (text, record) => {
-			return <div>
-				<span>{text}</span>
-				{
-					record?.warningMsg &&  <>
-						<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} /> 
-						<span style={{ color: '#F1761C' }}>{record?.warningMsg}</span>
-					</>
-				}
-			</div>
+			return (
+				<div>
+					<span>{text}</span>
+					{record?.warningMsg && (
+						<>
+							<InfoCircleOutlined style={{ color: '#F1761C', margin: '0 8px' }} />
+							<span style={{ color: '#F1761C' }}>{record?.warningMsg}</span>
+						</>
+					)}
+				</div>
+			)
 		}
 	},
 	{
 		title: '型号/名称',
 		dataIndex: 'modelOrName',
 		width: 160,
-		render: text => text ? text : '--'
+		render: text => (text ? text : '--')
 	},
 	{
 		title: '商品编码(顶层码)',
 		dataIndex: 'commodityCode',
 		width: 160,
-		render: text => text ? text : '--'
+		render: text => (text ? text : '--')
 	},
 	{
 		title: '单位',
 		dataIndex: 'unit',
 		width: 160,
-		render: text => text ? text : '--'
+		render: text => (text ? text : '--')
 	},
 	{
 		title: '数量',
 		dataIndex: 'qty',
 		width: 150,
-		render: text => text ? text : '--'
-	},
+		render: text => (text ? text : '--')
+	}
 ]
 
 /** 核价物料 */
 const pricingFormConfig = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
-	type: string,
+	type: string
 ) => {
 	console.log('checkEditPermission', checkEditPermission, type)
 
@@ -833,15 +861,15 @@ const pricingColumns = (checkEditPermission: Record<string, { check: boolean; ed
 }
 
 const searchTreeById = (node: ISeriesTree, id?: number | string) => {
-	if (!node) return undefined; // 如果节点不存在，返回undefined
-	if (node.id === id) return node; // 如果找到匹配的id，返回该节点
+	if (!node) return undefined // 如果节点不存在，返回undefined
+	if (node.id === id) return node // 如果找到匹配的id，返回该节点
 	// 否则，递归搜索子节点
 	for (let i = 0; i < node?.children?.length; i++) {
-		const found: any = searchTreeById(node.children[i], id);
-		if (found) return found; // 如果在子节点中找到，返回该节点
+		const found: any = searchTreeById(node.children[i], id)
+		if (found) return found // 如果在子节点中找到，返回该节点
 	}
 	// 如果没有找到，返回undefined
-	return undefined;
+	return undefined
 }
 
 export interface IOpptyPermissionKeyRes {
@@ -860,9 +888,14 @@ interface ListProps {
 }
 
 // 查找路径的递归函数
-export const findPaths = (node: ListProps[], targetIds: (number | string)[], path: (number | string)[] = [], result: (number | string)[][] = []) => {
+export const findPaths = (
+	node: ListProps[],
+	targetIds: (number | string)[],
+	path: (number | string)[] = [],
+	result: (number | string)[][] = []
+) => {
 	node.map(item => {
-		path.push(item.id);
+		path.push(item.id)
 		// 有目标节点
 		if (targetIds.includes(item.id)) {
 			// 用户id数组
@@ -877,20 +910,18 @@ export const findPaths = (node: ListProps[], targetIds: (number | string)[], pat
 						setHasUser(i)
 					}
 				}
-
 			}
 			setHasUser(item)
 			// 有用户数组则需要展示，赋值路径，无则给空数组，用于后面的判断占位
 			if (userList.length > 0) {
-				result.push([...path]);
+				result.push([...path])
 			} else {
-				result.push([]);
+				result.push([])
 			}
 		} else {
-			if (item.children)
-				findPaths(item.children, targetIds, path, result);
+			if (item.children) findPaths(item.children, targetIds, path, result)
 		}
-		path.pop();
+		path.pop()
 	})
 
 	return result
@@ -908,19 +939,26 @@ export const buildResultTree = (tree: ListProps[], paths: (number | string)[][],
 			}
 		}
 	}
-	const pathSet = new Set(paths.flat());
+	const pathSet = new Set(paths.flat())
 	const build = (node: ListProps) => {
-		if (!pathSet.has(node.id)) return null;
-		const users = node?.userList?.map((e: { id: number; nickname: string }) => ({ id: e.id, name: e.nickname, disabled: false }))
+		if (!pathSet.has(node.id)) return null
+		const users = node?.userList?.map((e: { id: number; nickname: string }) => ({
+			id: e.id,
+			name: e.nickname,
+			disabled: false
+		}))
 		// 目标节点小的节点不把userList丢进children
-		const newNode: ListProps = { ...node, children: !openUser.includes(node.id) && users && users.length > 0 ? [...users] : [], disabled: true };
-		for (const child of node.children || []) {
-			const childResult = build(child);
-			if (childResult) newNode?.children && newNode?.children.push(childResult);
-
+		const newNode: ListProps = {
+			...node,
+			children: !openUser.includes(node.id) && users && users.length > 0 ? [...users] : [],
+			disabled: true
 		}
-		return newNode;
-	};
+		for (const child of node.children || []) {
+			const childResult = build(child)
+			if (childResult) newNode?.children && newNode?.children.push(childResult)
+		}
+		return newNode
+	}
 
 	let endTree: ListProps[] = []
 	tree.map(item => {
@@ -943,15 +981,90 @@ const warningColumns: ColumnsType<ITechnologyReplyPricingDTOS> = [
 		title: '生产用编码',
 		dataIndex: 'code',
 		width: 160,
-		render: text => text ? text : '--'
+		render: text => (text ? text : '--')
 	},
 	{
 		title: '型号/名称',
 		dataIndex: 'modelOrName',
 		width: 160,
-		render: text => text ? text : '--'
-	},
+		render: text => (text ? text : '--')
+	}
 ]
 
-export { projectInfo, formLabel, DescripItem, consultFormConfig, searchTreeById, productModelColumns, getShowByValue, pricingFormConfig, pricingColumns, isReplySchema, techReplySchema, warningColumns, addConsultFormConfig, sjbApplyColumns }
+// 答复方式
+const replyMethodSchema = (
+	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
+	type: string,
+	isAllDisabled?: boolean,
+	replyType?: 1 | 2 | 3
+) => {
+	const schema: Schema = {
+		type: 'object',
+		labelCol: 9,
+		fieldCol: 24,
+		column: 3,
+		displayType: 'row',
+		properties: {
+			technologyConsultReplyType: {
+				type: 'array',
+				widget: 'checkboxes',
+				hidden: replyType !== 3 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
+				props: {
+					options: [
+						{
+							label: '无需非标选型',
+							value: 2
+						}
+					]
+				},
+				span: 24
+			},
+			technologyConsultReplyTypeSjb: {
+				type: 'number',
+				title: '答复方式',
+				widget: 'radio',
+				hidden: replyType !== 2 || !checkEditPermission[type]?.technologyConsultReplyType.check,
+				disabled: !checkEditPermission[type]?.technologyConsultReplyType.edit || isAllDisabled,
+				props: {
+					options: [
+						{
+							label: '答复',
+							value: 1
+						},
+						{
+							label: '无需非标选型',
+							value: 2
+						},
+						{
+							label: '无选型方案',
+							value: 3
+						}
+					]
+				},
+				labelWidth: 156,
+				span: 24
+			}
+		}
+	}
+	return schema
+}
+
+export {
+	projectInfo,
+	formLabel,
+	DescripItem,
+	consultFormConfig,
+	searchTreeById,
+	productModelColumns,
+	getShowByValue,
+	pricingFormConfig,
+	pricingColumns,
+	isReplySchema,
+	techReplySchema,
+	warningColumns,
+	addConsultFormConfig,
+	sjbApplyColumns,
+	replyMethodSchema
+}
 export type { ListProps }

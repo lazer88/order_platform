@@ -1,8 +1,6 @@
-import { Columns } from './upload-manager'
-
 interface FCP {
 	id: number
-	onUpdate: () => void
+	onUpdate: (ossUrl: string) => void
 }
 
 export type { FCP }

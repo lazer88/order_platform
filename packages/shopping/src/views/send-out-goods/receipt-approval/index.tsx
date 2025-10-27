@@ -31,7 +31,7 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn((record) => {
-		navigate('/send-out-goods/cancel-delivery/detail', { state: { id: record.id, processInstanceId: record.processInstanceId } })
+		navigate('/send-out-goods/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {

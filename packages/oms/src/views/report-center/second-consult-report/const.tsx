@@ -2,9 +2,8 @@ import { Button, Space } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { statusColor } from '../consult-report/config'
-
 
 export interface CateNode {
 	id: number
@@ -40,10 +39,9 @@ export interface DataType {
 	plannedQty?: string
 	shippedQty?: string
 }
-const dict = await DictHandler(
-	`channel_commercial_area_location,consult_order_delivery_status,consult_product_type`,
-	{ structure: ObjectMapStructure }
-)
+const dict = await DictHandler(`channel_commercial_area_location,consult_order_delivery_status,consult_product_type`, {
+	structure: STRUCTURE.OBJECT_MAP
+})
 
 export const formInputList = (cateOptions: any) => {
 	const inputList: Schema = {
@@ -67,20 +65,20 @@ export const formInputList = (cateOptions: any) => {
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: dict?.map?.consult_order_delivery_status ?? [],
+				options: dict?.map?.consult_order_delivery_status ?? []
 			}
 		},
-		productType: {
-			title: '产品类型',
-			type: 'array',
-			widget: 'select',
-			placeholder: '请选择',
-			props: {
-				allowClear: true,
-				mode: 'multiple',
-				options: dict?.map?.consult_product_type ?? []
-			}
-		},
+		// productType: {
+		// 	title: '产品类型',
+		// 	type: 'array',
+		// 	widget: 'select',
+		// 	placeholder: '请选择',
+		// 	props: {
+		// 		allowClear: true,
+		// 		mode: 'multiple',
+		// 		options: dict?.map?.consult_product_type ?? []
+		// 	}
+		// },
 		categoryIds: {
 			title: '产品系列',
 			widget: 'cascader',
@@ -117,8 +115,11 @@ export const formInputList = (cateOptions: any) => {
 			placeholder: '请选择',
 			props: {
 				allowClear: true,
-				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
-
+				mode: 'multiple',
+				options: [
+					{ label: '总部', value: '总部' },
+					...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])
+				]
 			}
 		},
 		createdTime: {
@@ -135,7 +136,7 @@ export const formInputList = (cateOptions: any) => {
 			widget: 'input',
 			placeholder: '请输入项目名称',
 			props: {
-				allowClear: true,
+				allowClear: true
 			}
 		},
 		opptyProjectCodeLike: {
@@ -157,7 +158,7 @@ export const formInputList = (cateOptions: any) => {
 			props: {
 				allowClear: true
 			}
-		},
+		}
 	}
 	return inputList
 }
@@ -175,116 +176,121 @@ export const getColumns = () => {
 			width: 140,
 			title: '咨询单号',
 			dataIndex: 'code',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '选型编号',
 			dataIndex: 'selectionNum',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '咨询区域',
 			dataIndex: 'area',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '咨询时间',
 			dataIndex: 'applicationTime',
 			render: (value: string) => <div>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
-
 		},
 		{
 			width: 140,
 			title: '单据状态',
 			dataIndex: 'status',
-			render: (text: number) => text ? <span style={{ color: statusColor?.[text], fontWeight: 600 }}>{dict?.consult_order_delivery_status?.[text]}</span> : '--'
+			render: (text: number) =>
+				text ? (
+					<span style={{ color: statusColor?.[text], fontWeight: 600 }}>
+						{dict?.consult_order_delivery_status?.[text]}
+					</span>
+				) : (
+					'--'
+				)
 		},
-		{
-			width: 140,
-			title: '产品类型',
-			dataIndex: 'productType',
-			render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
+		// {
+		// 	width: 140,
+		// 	title: '产品类型',
+		// 	dataIndex: 'productType',
+		// 	render: (text: string) => text ? dict?.consult_product_type?.[text] : '--'
 
-		},
+		// },
 		{
 			width: 140,
 			title: '产品系列',
-			dataIndex: 'series',
-			render: text => text ? text : '--'
+			dataIndex: 'categoryName',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '产品型号',
-			dataIndex: 'applicationModel',
-			render: text => text ? text : '--'
+			dataIndex: 'model',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '是否重复咨询',
 			dataIndex: 'isRepeatConsult',
-			render: (text: string) => text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--'
-
+			render: (text: string) => (text?.toString() === '0' ? '否' : text?.toString() === '1' ? '是' : '--')
 		},
 		{
 			width: 140,
 			title: '项目机组数量',
-			dataIndex: 'qty',
+			dataIndex: 'projectUnitQty',
 			align: 'right',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '机组规格数量',
 			dataIndex: 'unitSpecificationQuantity',
 			align: 'right',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '选型评分',
 			dataIndex: 'selectionRating',
 			align: 'right',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '行业大类',
 			dataIndex: 'industryCategoryName',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '行业细分',
 			dataIndex: 'industrySegmentationName',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '创建人',
 			dataIndex: 'applicationPerson',
-			render: text => text ? text : '--'
+			render: text => (text ? text : '--')
 		},
 		{
 			title: '执行单位',
 			dataIndex: 'executiveSubject',
 			width: 180,
-			render: (text: string) => text ? text : '--'
+			render: (text: string) => (text ? text : '--')
 		},
 		{
 			title: '接单时间',
 			width: 180,
 			dataIndex: 'takeOrderTime',
-			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			title: '完结时间',
 			width: 180,
 			dataIndex: 'takeOrderTime',
-			render: (text: string) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
-		},
+			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
+		}
 		// {
 		// 	title: '咨询单审批时长(小时)',
 		// 	width: 200,

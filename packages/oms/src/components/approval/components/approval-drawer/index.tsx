@@ -83,7 +83,7 @@ const ApprovalDrawer: ForwardRefRenderFunction<Partial<ACP>, IProps> = (
 				</div>
 			</Template>
 		)
-	}, [state])
+	}, [state, okButtonProps])
 
 	return (
 		<Drawer destroyOnClose onClose={handleClose} footer={renderFooter} open={open} title={title} width={width}>

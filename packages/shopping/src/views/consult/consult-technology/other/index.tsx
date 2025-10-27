@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Button, Space, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { baseColumns, schema } from './const'
-import { FormDatas } from '@/views/order-center/order/detail/components/common'
+import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
 import TitleBar from '@/components/title-bar'
 import opptyInfo from './components/oppty-info'
 import consultInfo from './components/consult-info'
@@ -213,7 +213,7 @@ export default function index(props: Iprops) {
 	})
 	const content = () => (
 		<div style={{ marginLeft: '40px' }}>
-			<FormDatas columns={baseColumns} datas={baseData} />
+			<FormDetail columns={baseColumns} datas={baseData} labelStyle={{ fontWeight: 'bold' }}/>
 		</div>
 	)
 	const isFirstOpenDom = () => <></>
@@ -233,12 +233,12 @@ export default function index(props: Iprops) {
 			/>
 			<div className={modules['other-create-footer']}>
 				<Space size={16} direction="horizontal" align="center">
-					<Button key="back" onClick={() => navigate('/consult/consult-technology')}>
+					<Button type="primary" ghost key="back" onClick={() => navigate('/consult/consult-technology')}>
 						取消
 					</Button>
 					{/* 有单号的时候不能存草稿 */}
 					{!copyDisabled && (
-						<Button loading={stashLoading} onClick={onStash}>
+						<Button type="primary" ghost loading={stashLoading} onClick={onStash}>
 							存草稿
 						</Button>
 					)}

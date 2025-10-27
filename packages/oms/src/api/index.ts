@@ -188,66 +188,68 @@ service.interceptors.response.use(
 		return Promise.reject(data)
 	},
 	async (err: AxiosError) => {
-		const { config, request } = err
-		// 请求失败处理器
-		const { method, url, responseType } = config
-		const { status, response } = request
+		if (!axios.isCancel(err)) {
+			const { config = {}, request = {} } = err
+			// 请求失败处理器
+			const { method, url, responseType } = config
+			const { status, response } = request
 
-		// 输出错误信息
-		const ers: Record<string, string> = {
-			0: '网络异常、请检查网络连接！',
-			404: '接口不存在！'
-		}
-		if ([0, 404].includes(status)) {
-			setError(ers[status])
-		} else {
-			let res: Partial<{ code: string; msg: string; error: string; message: string; popupType: number }> = {}
-			try {
-				if (responseType === 'blob') {
-					res = JSON.parse(await response.text())
-				} else {
-					res = JSON.parse(response)
-				}
-			} catch (e) {
-				res = { msg: '接口返回数据格式错误！' }
+			// 输出错误信息
+			const ers: Record<string, string> = {
+				0: '网络异常、请检查网络连接！',
+				404: '接口不存在！'
 			}
-			const { code, msg, error, message, popupType } = res
-			const fun: Record<string, () => void> = {
-				A0230: () => {
-					return onTokenRenew(config)
-				},
-				A0231: () => {
-					onResetUserInfo()
-				},
-				B0325: () => {
-					onResetUserInfo()
-				}
-			}
-			// access_token失效续约
-			const errorHandler = fun[code ?? '']
-			if (errorHandler) {
-				return errorHandler()
-			} else if (popupType !== 2 && code !== 'B0323') {
-				if (Array.isArray(message)) {
-					setError(message.join(','))
-				} else {
-					setError(msg ?? error ?? '')
-				}
-			}
-		}
-		// 超时重试2次后还不行再返回错误数据
-		if (err.message && err.message.includes('timeout') && request && method === 'GET') {
-			// 将请求方法及url作为key，记录对应请求超时次数
-			const key = [method, url].join(':')
-			// 重试一次
-			reconnection[key] = (reconnection[key] ?? 0) + 1
-			if (reconnection[key] <= 2) {
-				// 使用上次请求的配置重新请求
-				setError(`接口请求请求超时，进行重试: ${reconnection[key]}次！`)
-				return service.request(config)
+			if ([0, 404].includes(status)) {
+				setError(ers[status])
 			} else {
-				delete reconnection[key]
-				setError(`接口3次请求超时、结束请求！`)
+				let res: Partial<{ code: string; msg: string; error: string; message: string; popupType: number }> = {}
+				try {
+					if (responseType === 'blob') {
+						res = JSON.parse(await response.text())
+					} else {
+						res = JSON.parse(response)
+					}
+				} catch (e) {
+					res = { msg: '接口返回数据格式错误！' }
+				}
+				const { code, msg, error, message, popupType } = res
+				const fun: Record<string, () => void> = {
+					A0230: () => {
+						return onTokenRenew(config)
+					},
+					A0231: () => {
+						onResetUserInfo()
+					},
+					B0325: () => {
+						onResetUserInfo()
+					}
+				}
+				// access_token失效续约
+				const errorHandler = fun[code ?? '']
+				if (errorHandler) {
+					return errorHandler()
+				} else if (popupType !== 2 && code !== 'B0323') {
+					if (Array.isArray(message)) {
+						setError(message.join(','))
+					} else {
+						setError(msg ?? error ?? '')
+					}
+				}
+			}
+			// 超时重试2次后还不行再返回错误数据
+			if (err.message && err.message.includes('timeout') && request && method === 'GET') {
+				// 将请求方法及url作为key，记录对应请求超时次数
+				const key = [method, url].join(':')
+				// 重试一次
+				reconnection[key] = (reconnection[key] ?? 0) + 1
+				if (reconnection[key] <= 2) {
+					// 使用上次请求的配置重新请求
+					setError(`接口请求请求超时，进行重试: ${reconnection[key]}次！`)
+					return service.request(config)
+				} else {
+					delete reconnection[key]
+					setError(`接口3次请求超时、结束请求！`)
+				}
 			}
 		}
 		return Promise.reject(err)

@@ -113,7 +113,12 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     }
 }
 ]
-
+export const defaultTime = [
+	// new Date(dayjs().subtract(30, 'days').format('YYYY-MM-DD') + ' 00:00:00').getTime(),
+	// new Date(dayjs().endOf('day').format('YYYY-MM-DD') + ' 23:59:59').getTime()
+	`${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
+	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
+]
 export const formInputList = () => ({
     codeAllLike: {
         type: 'string',
@@ -170,10 +175,11 @@ export const formInputList = () => ({
         type: 'array',
         title: '创建时间',
         widget: 'dateRangePlus',
+        defaultValue: defaultTime,
         props: {
             allowClear: true,
             cycle: 6,
-            cycleUnit: 'month'
+			cycleUnit: 'month'
         }
     }
 })
@@ -231,6 +237,7 @@ export const schema =({
             type: 'string',
             title: '项目编号',
             widget: 'projectChoose',
+            required: true,
             span: 12
         },
         name: {
@@ -314,7 +321,8 @@ export const schema =({
             type: 'string',
             widget: 'textArea',
             required: true,
-            span: 12
+            span: 12,
+            maxLength: 1000,
         },
         correspondingBusinessDept: {
             type: 'string',
@@ -376,9 +384,7 @@ export const schema =({
                     widget: 'textArea',
                     readOnlyWidget: 'html',
                     span: 12,
-                    props: {
-                        maxLength: 500
-                    }
+                    maxLength: 500,
                 },
                 title:{
                     type: 'string',

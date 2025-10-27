@@ -40,6 +40,11 @@ export default function index() {
             delete val.rule
             delete val.num
         }
+        val.categoryIds = val.categoryIds?.map((i: any) => {
+            return i[i.length - 1]
+        })
+        val.createdTimeStart = val?.consultTime?.[0] ? dayjs(val?.consultTime?.[0]).valueOf() : void 0
+        val.createdTimeEnd = val?.consultTime?.[1] ? dayjs(val?.consultTime?.[1]).valueOf() : void 0
         return val
     })
 
@@ -98,7 +103,10 @@ export default function index() {
         getExport?.[tabKey](params)
             .then((res: any) => {
                 const { data, headers } = res
-                const name = '货期咨询单报表-' + priceApplyReportsTabs?.find(v => v.key == tabKey)?.label + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
+                console.log(headers?.['content-disposition']);
+
+                // const name = '货期咨询单报表-' + priceApplyReportsTabs?.find(v => v.key == tabKey)?.label + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
+                const name = decodeURIComponent(headers?.['content-disposition']?.split("filename*=UTF-8''")?.[1] ?? '')
                 downloadFileFromStream(data, name)
                 setTimeout(() => {
                     setExportLoading({ [tabKey]: false })

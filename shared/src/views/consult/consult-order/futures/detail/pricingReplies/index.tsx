@@ -7,17 +7,21 @@ import { ColumnGroupType, ColumnType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { cloneDeep, debounce } from '@shared/deps/lodash'
 import { WidgetProps } from '@/components/form-render'
-import { consultOrderTemplateUrl, getBaanCommodity, getConsultOrderImportSuccessData, getMaterialFailData, uploadConsultOrderTemplateUrl } from '@/api/consult/order'
+import {
+	consultOrderTemplateUrl,
+	getBaanCommodity,
+	getConsultOrderImportSuccessData,
+	getMaterialFailData,
+	uploadConsultOrderTemplateUrl
+} from '@/api/consult/order'
 import { useBoolean } from '@/hooks'
 import { useDebounceEffect, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DictHandler } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import ImportModal from '@/components/import-modal'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import dayjs from 'dayjs'
-const dict = await DictHandler('consult_adjustment_type', {
-	structure: ObjectMapStructure
-})
+
+const dict = await DictHandler('consult_adjustment_type', { structure: STRUCTURE.OBJECT_MAP })
 
 export default function index({ addons, value }: WidgetProps) {
 	console.log(dict)
@@ -87,9 +91,13 @@ export default function index({ addons, value }: WidgetProps) {
 			})
 		}
 	}, [value])
-	useDebounceEffect(() => {
-		getBaanComDetail(codeValue)
-	}, [codeValue], { wait: 1000 })
+	useDebounceEffect(
+		() => {
+			getBaanComDetail(codeValue)
+		},
+		[codeValue],
+		{ wait: 1000 }
+	)
 	// 保存
 	const save = useMemoizedFn(async (record: Item) => {
 		if (codeStatus.getIng) {
@@ -177,7 +185,6 @@ export default function index({ addons, value }: WidgetProps) {
 		console.log('tabData', tabData)
 	})
 	const getBaanComDetail = useMemoizedFn(async (value: string) => {
-
 		if (!value) return
 		// 如果输入的有重复，提示生产用编码存在重复
 		if (tabData.findIndex(v => v.key != editingKey && v.code == value) > -1) {
@@ -186,7 +193,7 @@ export default function index({ addons, value }: WidgetProps) {
 			return
 		}
 		let type = form?.getFieldValue('type')
-		console.log('type', type, /^[A-Za-z]/.test(value), dict);
+		console.log('type', type, /^[A-Za-z]/.test(value), dict)
 
 		if (
 			(['1', '2'].includes(type) && /^\d/.test(value)) ||
@@ -194,10 +201,10 @@ export default function index({ addons, value }: WidgetProps) {
 			(type == '3' && value)
 		) {
 			let { data } = await getBaanCommodity({ skuCode: value })
-			console.log(data);
+			console.log(data)
 
 			if (data.tipMsg) {
-				console.log('设置错误');
+				console.log('设置错误')
 
 				form.setFields([{ name: 'code', errors: [data.tipMsg] }])
 				setCodeStatus({ isErr: true, msg: data.tipMsg, getIng: false })
@@ -231,38 +238,44 @@ export default function index({ addons, value }: WidgetProps) {
 	})
 	// 导入结果
 	const handleImportItems = (data: any[]) => {
-		console.log(data, tabData);
+		console.log(data, tabData)
 
 		let hasReference = data?.findIndex(v => v.type == 3) > -1
 		if (!hasReference) {
-			data.unshift(tabData?.length ? tabData.find(v => v.type == '3') : {
-				key: (tabData.length + 1).toString(),
-				code: undefined,
-				topCode: undefined,
-				model: undefined,
-				unit: undefined,
-				qty: undefined,
-				warningMsg: undefined,
-				signalCode: undefined,
-				type: '3',
-				isEdit: false
-			})
+			data.unshift(
+				tabData?.length
+					? tabData.find(v => v.type == '3')
+					: {
+							key: (tabData.length + 1).toString(),
+							code: undefined,
+							topCode: undefined,
+							model: undefined,
+							unit: undefined,
+							qty: undefined,
+							warningMsg: undefined,
+							signalCode: undefined,
+							type: '3',
+							isEdit: false
+					  }
+			)
 		}
-		let newData = data?.sort((a, b) => {
-			if (a?.type?.toString() === '3') return -1;
-			if (b?.type?.toString() === '3') return 1;
-			return 0; // 其余元素位置不变
-		})?.map((v, index) => {
-			return {
-				...v,
-				code: v?.productionCode,
-				model: [3, 4, 5].includes(Number(v?.type)) ? v?.model : v?.skuName,
-				topCode: v?.commodityCode,
-				type: v?.type?.toString(),
-				key: (index + 1).toString()
-			}
-		})
-		console.log('newData', newData);
+		let newData = data
+			?.sort((a, b) => {
+				if (a?.type?.toString() === '3') return -1
+				if (b?.type?.toString() === '3') return 1
+				return 0 // 其余元素位置不变
+			})
+			?.map((v, index) => {
+				return {
+					...v,
+					code: v?.productionCode,
+					model: [3, 4, 5].includes(Number(v?.type)) ? v?.model : v?.skuName,
+					topCode: v?.commodityCode,
+					type: v?.type?.toString(),
+					key: (index + 1).toString()
+				}
+			})
+		console.log('newData', newData)
 		if (!hasReference) {
 			form.setFieldsValue({
 				key: (tabData.length + 1).toString(),
@@ -290,8 +303,8 @@ export default function index({ addons, value }: WidgetProps) {
 		}
 	}, [editingKey])
 
-	const codeChange = useMemoizedFn((e) => {
-		console.log(e);
+	const codeChange = useMemoizedFn(e => {
+		console.log(e)
 		setCodeValue(e.target?.value)
 	})
 	const columns: myColumnsType<Item> = [
@@ -323,8 +336,12 @@ export default function index({ addons, value }: WidgetProps) {
 								</Button>
 							</Popconfirm>
 						)}
-						<Form.Item hidden name={'warningMsg'}><Input /></Form.Item>
-						<Form.Item hidden name={'signalCode'}><Input /></Form.Item>
+						<Form.Item hidden name={'warningMsg'}>
+							<Input />
+						</Form.Item>
+						<Form.Item hidden name={'signalCode'}>
+							<Input />
+						</Form.Item>
 					</Space>
 				) : (
 					<Space size={'middle'}>
@@ -369,12 +386,14 @@ export default function index({ addons, value }: WidgetProps) {
 						if (
 							((['1', '2'].includes(type) && /^\d/.test(value)) ||
 								(['4', '5'].includes(type) && /^[A-Za-z]/.test(value)) ||
-								(type == '3' && value)) && /^[a-zA-Z0-9]+$/.test(value)
+								(type == '3' && value)) &&
+							/^[a-zA-Z0-9]+$/.test(value)
 						) {
 							return true
 						} else {
 							throw new Error(
-								`请输入正确${['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
+								`请输入正确${
+									['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
 								}`
 							)
 						}
@@ -385,10 +404,17 @@ export default function index({ addons, value }: WidgetProps) {
 			width: 160,
 			editable: true,
 			render: (text, record) => {
-				return <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-					<div>{text}</div>
-					{record?.warningMsg && <div style={{ color: '#faad14' }}><ExclamationCircleOutlined style={{ marginRight: '3px' }} />{record?.warningMsg}</div>}
-				</div>
+				return (
+					<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+						<div>{text}</div>
+						{record?.warningMsg && (
+							<div style={{ color: '#faad14' }}>
+								<ExclamationCircleOutlined style={{ marginRight: '3px' }} />
+								{record?.warningMsg}
+							</div>
+						)}
+					</div>
+				)
 			}
 		},
 		{
@@ -476,7 +502,9 @@ export default function index({ addons, value }: WidgetProps) {
 					<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={editingKey !== ''}>
 						添加
 					</Button>
-					<Button type="primary" onClick={() => setShowImportModal(true)} >导入</Button>
+					<Button type="primary" onClick={() => setShowImportModal(true)}>
+						导入
+					</Button>
 				</Space>
 				<Table
 					size="small"

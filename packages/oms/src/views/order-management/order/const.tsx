@@ -22,11 +22,11 @@ export interface DataType {
 	noPriceAvailable: boolean
 	isNeedPay?: boolean
 	todoTasks?: TodoTask[]
-    showApprove?: boolean
+	showApprove?: boolean
 }
-interface TodoTask {  
-    assignee: number
-}  
+interface TodoTask {
+	assignee: number
+}
 
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -117,13 +117,15 @@ export const getColumns = (
 		goApprove,
 		approveProgress,
 		permission,
-		activePane
+		activePane,
+		maintenanceFn
 	}: {
 		goAction: (id: number) => void
 		goApprove: (e: DataType) => void
 		approveProgress: (e: DataType) => void
 		permission: string
 		activePane: string
+		maintenanceFn?: (e: DataType) => void
 	},
 	dict: Record<string, any>
 ) => {
@@ -153,13 +155,19 @@ export const getColumns = (
 								(+activePane < 4 ? (
 									record.showApprove && <a onClick={() => goApprove(record)}>审批</a>//订单 showApprove
 								) : (
-							
+
 									<a onClick={() => goApprove(record)}>审批</a>  //二类订单
 								))}
 						</>
 					) : (
 						<></>
 					)}
+					{
+						[127, 128, 129, 80, 81, 83].includes(record.orderStatus) &&
+						<AuthWrapper permissionId={`/${permission}order-management/${permission}order/maintenance`}>
+							<a onClick={() => maintenanceFn?.(record)}>维护排产信息</a>
+						</AuthWrapper>
+					}
 				</Space>
 			)
 		},
@@ -189,20 +197,20 @@ export const getColumns = (
 		...(permission?.length > 0
 			? []
 			: [
-					{
-						title: '产品线',
-						dataIndex: 'productLine',
-						render: (text: string, record: DataType) => (
-							<>{dict?.commodity_product_line_value?.find((i: any) => i.value == text)?.label} </>
-						)
-					},
-					{
-						title: '订单类型',
-						dataIndex: 'orderType',
-						render: (text: string, record: DataType) =>
-							dict.order_type?.find((i: any) => i.value == text)?.label
-					}
-			  ]),
+				{
+					title: '产品线',
+					dataIndex: 'productLine',
+					render: (text: string, record: DataType) => (
+						<>{dict?.commodity_product_line_value?.find((i: any) => i.value == text)?.label} </>
+					)
+				},
+				{
+					title: '订单类型',
+					dataIndex: 'orderType',
+					render: (text: string, record: DataType) =>
+						dict.order_type?.find((i: any) => i.value == text)?.label
+				}
+			]),
 		{
 			title: '订单状态',
 			dataIndex: 'orderStatus',

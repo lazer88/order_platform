@@ -2,7 +2,7 @@ import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
@@ -17,10 +17,9 @@ import themeConfigToken from '@/const/theme-config-token'
 
 const dict = await DictHandler(
 	'order_delivery_plan_item_status,order_status,order_delivery_type,order_warehouse_info,order_completion_status,order_delivery_status,order_delivery_method,commodity_price_type',
-	{ structure: ObjectMapStructure }
-
+	{ structure: STRUCTURE.OBJECT_MAP }
 )
-console.log(dict);
+console.log(dict)
 
 const warehouseInfo = dict.map.order_warehouse_info?.map(e => ({
 	label: `${e.value}-${e.label}`,
@@ -255,7 +254,7 @@ export const approvalStatusColor: Record<number, string> = {
 	0: '#F3B617', //待审批
 	1: '#503FA6', //审批中
 	2: '#45AF2E', // 已通过
-	3: '#F03C3C', //已驳回
+	3: '#F03C3C' //已驳回
 }
 
 const orderDeliveryStatusColorMapping: Record<string, string> = {
@@ -303,13 +302,18 @@ export const getTableColumns = () => {
 			dataIndex: 'orderDeliveryInfoCode',
 			render: (value, record) => {
 				const { orderDeliveryInfoId } = record
-				const url = '/order-management/delivery/look'
-				return (
-					value ? <Template type="link" src={url} fillers={value} >
-						<Link to={`/admin${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+				const url = '/second-order-management/second-delivery/look'
+				return value ? (
+					<Template type="link" src={url} fillers={value}>
+						<Link
+							to={`/admin${url}`}
+							state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}
+						>
 							{value}
 						</Link>
-					</Template> : '--'
+					</Template>
+				) : (
+					'--'
 				)
 			}
 		},
@@ -320,10 +324,13 @@ export const getTableColumns = () => {
 			dataIndex: 'orderInfoCode',
 			render: (value, record) => {
 				const { orderInfoId } = record
-				const url = '/order-management/order/detail'
+				const url = '/second-order-management/second-order/detail'
 				return (
 					<Template type="link" src={url} fillers={value}>
-						<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						<Link
+							to={`/admin${url}`}
+							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
+						>
 							{value}
 						</Link>
 					</Template>
@@ -421,7 +428,7 @@ export const getTableColumns = () => {
 		{
 			width: 180,
 			title: '配送信息',
-			dataIndex: 'consigneeInfo',
+			dataIndex: 'consigneeInfo'
 			// render: (val, record) => {
 			// 	return ['3', '6'].includes(val?.deliveryType)
 			// 		? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
@@ -522,8 +529,10 @@ export const getTableColumns = () => {
 				const { priceType } = record ?? {}
 				if (priceType) {
 					const type =
-						priceType?.replace(/\(.*\)/, e => `<br/><span style="font-size: 12px;color: #999;">${e}</span>`) ??
-						''
+						priceType?.replace(
+							/\(.*\)/,
+							e => `<br/><span style="font-size: 12px;color: #999;">${e}</span>`
+						) ?? ''
 					return <span dangerouslySetInnerHTML={{ __html: type }} />
 				}
 				return value != 0 ? dict?.commodity_price_type?.[value] : '--'

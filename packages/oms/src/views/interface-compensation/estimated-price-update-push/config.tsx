@@ -33,6 +33,7 @@ const schema: Schema = {
 	fieldCol: 16,
 	column: 4,
 	displayType: 'row',
+	labelWidth: 140,
 	properties: {
 		eventType: {
 			type: 'string',

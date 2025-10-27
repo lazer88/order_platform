@@ -10,4 +10,4 @@ interface FCP extends Omit<Partial<TableProps>, 'history' | 'setHistory'> {
 	tabs: Partial<TabsProps>
 }
 
-export type { History, FCP }
+export type { History, TabsProps, FCP }

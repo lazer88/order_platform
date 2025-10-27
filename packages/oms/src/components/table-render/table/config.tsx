@@ -22,7 +22,7 @@ const actionsFactory = (actions: Actions) => {
 		})
 		if (list.length !== 0) {
 			return (
-				<Space>
+				<Space size={'middle'}>
 					{list.map((item, index) => {
 						if (React.isValidElement(item)) {
 							return item

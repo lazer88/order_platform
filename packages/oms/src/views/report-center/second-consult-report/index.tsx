@@ -89,7 +89,7 @@ export default function Index() {
 				secondOrderReportExport(newParams)
 					.then(res => {
 						const { data, headers } = res
-						const name = '二类订单咨询单审批报表' + dayjs().format('YYYYMMDDHHmmss') + '.xlsx'
+						const name = decodeURIComponent(headers?.['content-disposition']?.split("filename*=UTF-8''")?.[1] ?? '')
 						downloadFileFromStream(data, name)
 						setTimeout(() => {
 							setState({ loading: false })

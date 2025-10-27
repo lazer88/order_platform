@@ -63,6 +63,12 @@ const columnsMerge: ColumnsMerge = config => [
 		width: 180,
 		title: '申请时间',
 		dataIndex: 'handleTime',
+		defaultSortOrder: 'descend',
+		sorter: (a, b) => {
+			const aTime = dayjs(a.createdTime).valueOf()
+			const bTime = dayjs(b.createdTime).valueOf()
+			return aTime - bTime
+		},
 		render: value => {
 			return dayjs(value).format('YYYY-MM-DD HH:mm:ss')
 		}

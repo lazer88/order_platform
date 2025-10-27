@@ -9,6 +9,7 @@ export type FormDatasColumns = {
 	render?: (value: any, state: { [key: string]: any }) => ReactNode
 	hidden?: boolean 
 	click?: Function
+	labelStyle?: CSSProperties
 }[]
 
 const FormDetail = ({
