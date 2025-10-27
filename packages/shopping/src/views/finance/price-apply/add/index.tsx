@@ -1791,7 +1791,7 @@ export default () => {
 						</div>
 					</div>
 				)}
-				<Tabs style={{ paddingBottom: '16px', marginTop: state.type == 'add' ? '0' : '64px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
+				<Tabs style={{ paddingBottom: '16px', marginTop: state?.type == 'add' ? '0' : '64px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
