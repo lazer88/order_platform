@@ -8,6 +8,7 @@ import BatchNumModal from './batch-num-modal'
 import Template from '@/components/template'
 import { DELIVERY_PERMISSION_URL } from '../const'
 import { message } from 'antd/lib'
+import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
 
 export default function index({
 	detail,
@@ -123,6 +124,7 @@ export default function index({
 	}, [listType])
 	const downDeliveryFile = () => {
 		console.log(detail);
+		// let res = await downloadDeliveryLetter(detail.id)
 		if (detail?.shippingFile?.ossUrl) {
 			downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
 
