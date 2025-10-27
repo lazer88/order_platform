@@ -518,7 +518,9 @@ export default function Index(props: IProps) {
                         // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
                         replyOption: isReply?.needTechReply === 1 ? 2 : 1,
                         // 需要商技部答复，传technologyConsultReplyTypeSjb，不需要商技部答复，传technologyConsultReplyType
-                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0]
+                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1
                     } },
                     id: props?.detail?.id,
                 }
@@ -590,7 +592,9 @@ export default function Index(props: IProps) {
                         // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
                         replyOption: isReply?.needTechReply === 1 ? 2 : 1,
                         // 需要商技部答复，传technologyConsultReplyTypeSjb，不需要商技部答复，传technologyConsultReplyType
-                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0]
+                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1
                     } },
                     id: props?.detail?.id,
                     // 商技部有编辑权限的时候，商经部数据不传

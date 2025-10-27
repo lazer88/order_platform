@@ -310,7 +310,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
                     ...params,
                     variablesMap: {
                         // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-                        replyOption: isReply?.needTechReply === 1 ? 2 : 1
+                        replyOption: isReply?.needTechReply === 1 ? 2 : 1,
+                        // 流程需要加咨询类型，2为其他技术咨询
+                        consultType: 2
                     }
                 },
                 // technologyReplyDTO,
