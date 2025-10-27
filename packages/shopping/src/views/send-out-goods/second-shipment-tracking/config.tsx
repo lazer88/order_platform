@@ -306,7 +306,7 @@ export const getTableColumns = () => {
 				const url = '/send-out-goods/send-order/detail'
 				return (
 					value ? <Template type="link" src={url} fillers={value} >
-						<Link to={`/admin${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						<Link to={`${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 							{value}
 						</Link>
 					</Template> : '--'
@@ -323,7 +323,7 @@ export const getTableColumns = () => {
 				const url = '/order-center/order/detail'
 				return (
 					<Template type="link" src={url} fillers={value}>
-						<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+						<Link to={`${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 							{value}
 						</Link>
 					</Template>
