@@ -5,13 +5,13 @@ import { getDictInfo } from '@/utils'
 import { useBoolean } from '@/hooks'
 import { Spin } from '@shared/deps/antd'
 import NoData from '@/components/no-data'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { FormDatas, getInvoiceColumns } from '@/views/approval/order-info/view/approve/const'
 
 type props = {
 	id: number
 }
-const dict = await getDictInfo('finance_invoice_type,', false, ObjectMapStructure)
+const dict = await getDictInfo('finance_invoice_type,', false, STRUCTURE.OBJECT_MAP)
 export default function index(props: props) {
 	const { id } = props
 	const [loading, onLoading] = useBoolean(false)

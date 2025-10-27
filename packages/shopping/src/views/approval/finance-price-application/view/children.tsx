@@ -250,11 +250,12 @@ export default (props: Partial<PContextProps>) => {
 		setQueryData(queryDataObject)
 
 		// 审批相关权限及数据
-		onAsyncInit?.()
 		if ((queryDataObject?.data?.nature === 1 && queryDataObject?.data?.status === 23) || queryDataObject?.data?.nature === 2) {
 			getTaskInfo?.()
 		}
-		toggle?.()
+		onAsyncInit?.().finally(() => {
+			toggle?.()
+		})
 	})
 
 	const getErr = useMemoizedFn((err: any, params?: object) => {
@@ -317,6 +318,20 @@ export default (props: Partial<PContextProps>) => {
 						}
 					})
 				}
+				if (type === 3) {
+					setStatusData({
+						modalData: {
+							visible: true,
+							operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+							failData: {
+								type: '操作',
+								title: '提交审批',
+								msg: err.data?.msg || err.response?.data?.msg || err?.msg || '',
+								warningMsg: '',
+							}
+						}
+					})
+				}
 			} else {
 				setStatusData({
 					modalData: {
@@ -365,6 +380,7 @@ export default (props: Partial<PContextProps>) => {
 				todoTask?.editableFieldTags?.includes('validityDuration') ? (businessData.validityDuration = statusData?.valInput?.validityDuration) : null;
 				[2, 5].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1 ? (businessData.contractOption = statusData?.valInput?.contractOption) : null;
 				todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = statusData?.valInput?.isCompanySpecialApproval : null;
+				[2, 5].includes(queryData?.data?.sceneType) ? (businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || '') : null;
 				businessData.priceLists = rowSelect?.map(i => {
 					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
 					let priceList: Record<string, string | number> = {}
@@ -400,9 +416,10 @@ export default (props: Partial<PContextProps>) => {
 				const params = {
 					...value,
 					businessDataJson: JSON.stringify(businessData),
-					variablesMap: queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')
-						? { isAdjustPrice: isAdjustPrice }
-						: null
+					variablesMap: {
+						...(queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
+						...([2, 5].includes(queryData?.data?.sceneType) ? { industryCategory: queryData?.projectDetailState?.industryCategoryName || '' } : {}),
+					},
 				}
 				if (actionType === 1) {
 					if (!statusData?.valInput?.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
@@ -441,6 +458,7 @@ export default (props: Partial<PContextProps>) => {
 									id: Number(HisPriceId),
 									nature: queryData?.data?.nature,
 									sceneType: queryData?.data?.sceneType,
+									actionType: value.actionType,
 									priceList: checkList
 								})
 									.then(res => {
@@ -458,7 +476,16 @@ export default (props: Partial<PContextProps>) => {
 							setStatusData({ submitLoading: false })
 						})
 				} else {
-					onSubmitFn(params)
+					approvalsCheck({
+						id: Number(HisPriceId),
+						actionType: value.actionType,
+					})
+						.then(res => {
+							onSubmitFn(params)
+						})
+						.catch(err => {
+							getErr(err, params)
+						})
 				}
 			})
 			.catch(err => {

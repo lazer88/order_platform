@@ -8,13 +8,13 @@ import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ObjectMapStructure, getDictInfo } from '@/utils/dict.handler'
+import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
 import { PARTICIPATIONMODEMAP } from '@/views/consult/consult-order/futures/config'
 import { FormDatasColumns } from '@/views/auth-management/common-components/form-detail'
 import modules from './style.module.scss'
 const { Text, Link } = Typography
 
-const dict = await getDictInfo('consult_type,channel_company_type', false, ObjectMapStructure)
+const dict = await getDictInfo('consult_type,channel_company_type', false, STRUCTURE.OBJECT_MAP)
 
 console.log('consult_type', dict)
 

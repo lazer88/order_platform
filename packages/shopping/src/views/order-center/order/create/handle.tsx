@@ -278,6 +278,7 @@ export const handleEditOrderData = async (resData: any, { state }: TState, dict:
 			? [
 				{
 					...consigneeInfo,
+					companyWarehouseCode: consigneeInfo?.companyWarehouseCode,
 					name: consigneeInfo?.consigneeName,
 					mobilePhone: consigneeInfo?.consigneePhoneNumber,
 					downtownName: consigneeInfo?.areaName,

@@ -7,11 +7,14 @@ const request = <T = any>(method: string, url: string, config?: AxiosRequestConf
 	service.request<any, IResponseData<T>>({ ...config, method, url, paramsSerializer })
 
 // 请求类型
-const get = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('GET', url, config, (paramsSerializer: any) => {return qs.stringify(config?.params, { indices: true })})
+const get = <T = any>(url: string, config?: AxiosRequestConfig) =>
+	request<T>('GET', url, config, (paramsSerializer: any) => {
+		return qs.stringify(config?.params, { indices: true })
+	})
 
 const post = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('POST', url, config)
 
-const put = (url: string, config?: AxiosRequestConfig) => request('PUT', url, config)
+const put = <T = any>(url: string, config?: AxiosRequestConfig) => request<T>('PUT', url, config)
 
 const del = (url: string, config?: AxiosRequestConfig) => request('DELETE', url, config)
 
@@ -76,11 +79,10 @@ const ORDER_REPORT_API = `${PROJECT_A}-order-report/order-api/v1/manager`
 
 const ORDER_REPORT_ADMIN_API = `${PROJECT_A}-order-report/admin-api/v1/manager`
 
-
 // <!-- 通用接口 -->
 // 上传
-const upload = (data: object, config?: AxiosRequestConfig) =>
-	post(`${TOOL_API}/file/uploadFiles`, { ...config, data, timeout: config?.timeout || 1000 * 60 * 30 })
+const upload = <T = any>(data: object, config?: AxiosRequestConfig) =>
+	post<T>(`${TOOL_API}/file/uploadFiles`, { ...config, data, timeout: config?.timeout || 1000 * 60 * 30 })
 // 获取四级地址
 const getFourLevelAddress = (parentCode: number | string) =>
 	get(`${TOOL_ADMIN_API}/toolAddress/getChildren?parentCode=${parentCode}`)
@@ -114,7 +116,7 @@ const downloadFile = (params: object, responseType?: ResponseType) =>
 	get(`${OPPTY_API}/todoRecord/downloadFile`, { params, timeout: 60000, responseType })
 
 // 根据文件id下载文件
-const financeFileDownLoad = (id: string, responseType?: ResponseType) =>
+const financeFileDownLoad = (id: number, responseType?: ResponseType) =>
 	get(`${FINANCE_API}/financeFile/downloadByFileId/${id}`, { timeout: 1800000, responseType })
 
 export {

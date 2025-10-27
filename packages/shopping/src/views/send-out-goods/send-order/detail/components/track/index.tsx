@@ -3,6 +3,7 @@ import {
 	CloseOutlined,
 	DownloadOutlined,
 	DownOutlined,
+	ExclamationCircleOutlined,
 	RightOutlined,
 	UpOutlined
 } from '@ant-design/icons'
@@ -22,12 +23,13 @@ import {
 	getSendOrderLogisticsList,
 	uploadDeliveryConfirmFile
 } from '@/api/send-out-goods/send-order'
-import { useSetState } from '@shared/deps/ahooks'
+import { SetState, useSetState } from '@shared/deps/ahooks'
 import NoData from '@/components/no-data'
-import { downloadFileFromUrl, showStringByLength } from '@/utils/common'
+import { deepCopy, downloadFileFromUrl, showStringByLength } from '@/utils/common'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import LogisticsModal from './modal'
+import FileShow from '@/components/file-show'
 type TTable = {
 	commodityModel: string
 	commodityQty: number
@@ -43,11 +45,12 @@ type props = {
 	trendData: any
 	detail: any
 	getDetail: () => void
+	setDetail: SetState<any>
 }
 export default function index(props: props) {
-	const { trendData, detail, getDetail } = props
+	const { trendData, detail, getDetail, setDetail } = props
 	console.log(trendData)
-
+	const [showConfirmationFile, setShowConfirmationFile] = useState(false)
 	const [expand, setExpand] = useBoolean(false)
 	const [open, setOpen] = useBoolean(false)
 	const [list, setList] = useState<TList[]>([])
@@ -82,6 +85,9 @@ export default function index(props: props) {
 		if (detail?.code) {
 			getList()
 		}
+		// if (detail?.shippingFile) {
+		// 	formRef.current?.setValueByPath('shippingFile', detail?.shippingFile ? [detail?.shippingFile] : [])
+		// }
 	}, [detail])
 	useEffect(() => {
 		if (currentItem?.waybillNum) getTableData(currentItem?.waybillNum!)
@@ -122,16 +128,31 @@ export default function index(props: props) {
 			}))
 		)
 	}
-
+	// 重新上传
+	const uploadAgain = () => {
+		setDetail({ ...deepCopy(detail), receiptConfirmationFile: null })
+		setShowConfirmationFile(true)
+	}
+	const receiptFileShow = () => {
+		return <div className={modules.receiptBox}>
+			<div className={modules.title}>
+				<div>{detail?.rejectReason && <Tooltip title={detail?.rejectReason}><ExclamationCircleOutlined style={{ color: '#F03C3C' }} /></Tooltip>} 收货确认函</div>
+				{detail?.rejectReason && <div className={modules.againUpload} onClick={uploadAgain}>点击重新上传</div>}
+			</div>
+			{detail?.receiptConfirmationFile && <div style={{ flex: 1 }}><FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow></div>}
+		</div>
+	}
 	const schema: Schema = {
 		type: 'object',
 		displayType: 'row',
+		column: 3,
 		colon: false,
 		properties: {
 			receiptConfirmationFile: {
 				title: '收货确认函',
 				type: 'array',
 				widget: 'inlineUpload',
+				hidden: detail?.deliveryStatus !== 82 && !showConfirmationFile,
 				span: 6,
 				extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
 				props: {
@@ -144,6 +165,22 @@ export default function index(props: props) {
 					uploadBeforeMsg: '文件上传后，该发货单将变为已签收，且收货确认函不可再修改，你还要继续吗？'
 				},
 				rules: [{ required: true, message: '请上传收货确认函' }]
+			},
+			receiptFileShow: {
+				type: 'html',
+				hidden: !detail?.receiptConfirmationFile,
+				// span: 8,
+				widget: 'receiptFileShow'
+			},
+			shippingFile: {
+				title: '厂家发货函',
+				type: 'html',
+				hidden: [84, 23].includes(detail?.deliveryStatus),
+				widget: 'FileShow',
+				props: {
+					file: detail?.shippingFile?.ossUrl ? [detail?.shippingFile]?.map(v => ({ ...v, src: v.ossUrl })) : []
+				}
+				// readOnly: true
 			}
 		}
 	}
@@ -168,18 +205,16 @@ export default function index(props: props) {
 	return (
 		<div className={modules.record}>
 			<div style={{ marginBottom: '16px' }}>
-				{((detail?.orderType === 4 && detail?.deliveryStatus === 82) || detail?.receiptConfirmationFile) && (
+				{((detail?.orderType === 4 && (detail?.deliveryStatus === 82 || ![84, 23].includes(detail?.deliveryStatus))) || detail?.receiptConfirmationFile) && (
 					<TitleBar label="收货信息"></TitleBar>
 				)}
-				{detail?.orderType === 4 && detail?.deliveryStatus === 82 && (
-					<>
-						<FormRender schema={schema} ref={formRef}></FormRender>{' '}
-						<Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
-							提交
-						</Button>
-					</>
-				)}
-				{detail?.receiptConfirmationFile && (
+
+
+				{detail?.orderType === 4 && <FormRender schema={schema} ref={formRef} widgets={{ receiptFileShow, FileShow }}></FormRender>}
+				{(detail?.orderType === 4 && detail?.deliveryStatus === 82) || showConfirmationFile && <Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
+					提交
+				</Button>}
+				{/* {detail?.receiptConfirmationFile && (
 					<div style={{ marginLeft: '16px' }}>
 						{JSON.parse(detail?.receiptConfirmationFile).map((i: { fileName: string; fileUrl: string }) => {
 							return (
@@ -198,12 +233,14 @@ export default function index(props: props) {
 							)
 						})}
 					</div>
-				)}
+				)} */}
 			</div>
 
-			<TitleBar label="物流轨迹"></TitleBar>
-			<div className={modules.open} onClick={expand ? setExpand.off : setExpand.on}>
-				{expand ? '收起' : '展开'}（{list.length}） {expand ? <UpOutlined /> : <DownOutlined />}
+			<div style={{ position: 'relative' }}>
+				<TitleBar label="物流轨迹"></TitleBar>
+				<div className={modules.open} onClick={expand ? setExpand.off : setExpand.on}>
+					{expand ? '收起' : '展开'}（{list.length}） {expand ? <UpOutlined /> : <DownOutlined />}
+				</div>
 			</div>
 			<div className={`${modules.box} ${expand ? modules.active : ''}`}>
 				{list?.map(item => (
@@ -225,8 +262,8 @@ export default function index(props: props) {
 										title={item?.nodeName?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')}
 										color="#fff"
 										styles={{
-                                body: { color: '#333' }
-                            }}
+											body: { color: '#333' }
+										}}
 									>
 										<i>{item?.nodeName?.slice(0, 6)}...</i>
 									</Tooltip>

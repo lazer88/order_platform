@@ -47,7 +47,13 @@ export const getColumns = (headInfo: { businessClassification: number }) => {
 						dataIndex: 'purchasePrice'
 					}
 			  ]
-			: [])
+			: []),
+		{
+			title: '定价编码',
+			width: 180,
+			dataIndex: 'pricingCode', render: (value: string) => value ? value : '--'
+
+		}
 		// {
 		// 	title: '可用于直接下单',
 		// 	dataIndex: 'directOrder',
@@ -99,7 +105,10 @@ export const getCoefficientColumns = (
 			title: '价格系数',
 			dataIndex: 'coefficient',
 			width: 100,
-			render: (value: string) => <>{Number(value).toFixed(2)}</>
+			render: (value: string) => {
+				const num = Number(value)
+				return isNaN(num) ? '--' : num.toFixed(2)
+			}
 		}
 	]
 	return columns

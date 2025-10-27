@@ -1,5 +1,5 @@
-import { Button, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
-import { useCallback, useEffect, useRef, useState } from '@shared/deps/react'
+import { Button, ColumnsType, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { createContext, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
 	lodashToFixed,
@@ -30,6 +30,10 @@ import ColumnRender from './column-render'
 import { FilterProps } from '@shared/src/views/price-apply/interface'
 import UsedQtys from '@shared/src/views/price-apply/used-qtys'
 import Style from '../style.module.scss'
+import TableScroll from './table-scroll'
+
+const TableScrollContext = createContext<Partial<any>>({})
+export { TableScrollContext }
 
 export default (props: props) => {
 	const {
@@ -47,7 +51,6 @@ export default (props: props) => {
 	} = props
 	const { state } = useLocation()
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
-
 	const { menuBtnList, menuBtnFillList } = getMenuBtnList(
 		detail?.sceneType,
 		todoTask ?? {},
@@ -77,7 +80,12 @@ export default (props: props) => {
 			table: undefined
 		}
 	})
-
+	const grossMarginTitle: Record<string, { [key: string]: string }> = {
+		totalPrice: { label: '申请', value: 'to_grossMarginPrice' },
+		totalExecutorUnitPrice: { label: '执行方', value: 'to_grossMarginExecutorUnitPrice' },
+		totalAdjustPrice: { label: '调整后', value: 'to_grossMarginAdjustPrice' },
+		totalApproved: { label: '批复', value: 'to_grossMarginApproved' }
+	}
 	const [formValuesChangeAll, setFormValuesChangeAll] = useState<Record<string, Item>>({})
 
 	const getSummaryVal = async () => {
@@ -148,12 +156,6 @@ export default (props: props) => {
 	}, [detail, todoTask, dict, status])
 
 	const [purchaseExportLoading, setPurchaseExportLoading] = useState(false)
-	const grossMarginTitle: Record<string, { [key: string]: string }> = {
-		totalPrice: { label: '申请', value: 'to_grossMarginPrice' },
-		totalExecutorUnitPrice: { label: '执行方', value: 'to_grossMarginExecutorUnitPrice' },
-		totalAdjustPrice: { label: '调整后', value: 'to_grossMarginAdjustPrice' },
-		totalApproved: { label: '批复', value: 'to_grossMarginApproved' }
-	}
 
 	const rowSelection = {
 		selectedRowKeys: selectedRowKey,
@@ -407,7 +409,6 @@ export default (props: props) => {
 			resetParams()
 		}
 	}, [querySelect.reset])
-
 	const getTableScroll = useMemoizedFn(() => {
 		let widths = getTabColumns({
 			state,
@@ -590,6 +591,7 @@ export default (props: props) => {
 				}}
 			>
 				<TableConfig
+					id='price_apply_tableConfig'
 					columns={columnsMerge()}
 					virtual={rowSelect.length > 20}
 					dataSource={querySelect.showQuery ? querySelect.rowList : rowSelect}
@@ -819,6 +821,12 @@ export default (props: props) => {
 					}}
 				/>
 			</Form>
+			{/* <TableScrollContext.Provider value={{ rowSelect, todoTask, state, detail, querySelect }}>
+				{
+					loading ? <TableScroll /> : <></>
+				}
+				<TableScroll />
+			</TableScrollContext.Provider> */}
 			<OperateModal {...modalData} delSelect={delSelect} onClose={onClose} batchDel={batchDel} />
 			{/* 咨询单详情弹窗 */}
 			{drawerConfig.open &&

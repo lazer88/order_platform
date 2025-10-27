@@ -148,6 +148,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 	})
 	//  获取默认小库收件人
 	const getSales = useMemoizedFn((info?: any) => {
+		console.log(info);
+
 		setTableData({ loading: true })
 		getSalesCompanyWarehouseRecentConfig()
 			.then(({ code, data }: any) => {
@@ -158,7 +160,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 						downtownCode: data.areaCode,
 						storeName: data.name,
 						name: data.consigneeName,
-						mobilePhone: data?.consigneePhoneNumber
+						mobilePhone: data?.consigneePhoneNumber,
+						companyWarehouseCode: data?.warehouseCode
 					}
 				]
 				setTableData({ 1: { deliveryData: info || defaultData }, loading: false })
@@ -294,6 +297,8 @@ const DeliveryDetails: React.FC<WidgetProps & Props> = props => {
 		// } else {
 		// 	setTableData({ receiveData: data })
 		// }
+		console.log(data);
+
 		setValueByPath(dataPath, data)
 
 		// props.addons.setValues({ deliveryDetails: data })

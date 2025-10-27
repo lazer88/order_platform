@@ -16,7 +16,7 @@ import {
 } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
-import { downloadFileFromUrl, ReactBus, toPrice } from '@/utils'
+import { downloadFileFromUrl, getBtnJurisdiction, ReactBus, toPrice } from '@/utils'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useLocation } from 'react-router-dom'
 import {
@@ -65,6 +65,7 @@ export default function index() {
 	const [isEdit, setIsEdit] = useState(true)
 	//  是否允许操作修改批次号
 	const [isEditBatchNum, setIsEditBatchNum] = useState(true)
+	const [showDownloadDeliveryFileButton, setShowDownloadDeliveryFileButton] = useState(false)
 	// 是否显示错误
 	const [isShowError, setIsShowError] = useState(false)
 	const [approvalConfig, setApprovalConfig] = useSetState<any>({
@@ -166,6 +167,7 @@ export default function index() {
 			if (res.data.consigneeInfoDTO.directFile) {
 				res.data.consigneeInfoDTO.directFile = JSON.parse(res.data.consigneeInfoDTO?.directFile)
 			}
+			setShowDownloadDeliveryFileButton(res.data.isShowDownloadDeliveryFileButton)
 			setApprovalConfig({
 				supplierOutletsId: res.data?.supplierOutletsId,
 				detail: {
@@ -702,9 +704,10 @@ export default function index() {
 						<span style={{ color: '#9D9D9D', width: '150px', textAlign: 'end' }}>计划发货时间：</span>
 						<span style={{ color: '#333' }}>{approvalConfig.detail?.plannedDeliveryTime}</span>
 					</Col>
-					{isSecondOrderType && (
+					{/* 发货函 */}
+					{isSecondOrderType && getBtnJurisdiction('/second-order-management/second-delivery/delivery-file-down') && (
 						<Col span={4}>
-							<DeliveryLetter orderConfig={orderConfig} />
+							<DeliveryLetter orderConfig={orderConfig} deliveryInfoId={state?.businessKey} showDownloadDeliveryFileButton={showDownloadDeliveryFileButton} />
 						</Col>
 					)}
 				</Row>

@@ -67,3 +67,11 @@ export const getDeliveryPath = (code: string) =>
 // 发货单物流当前位置
 export const getCurrentPosition = (code: string) =>
 	get(`${ORDER_CLIENT_API}/deliveryTrajectory/getPositionInformation/${code}`)
+
+// 校验发货单是否走到发货节点
+export const checkDeliveryNode = (orderDeliveryInfoId: number) =>
+	get(`${ORDER_CLIENT_API}/deliveryInfo/checkDeliveryNode/${orderDeliveryInfoId}`)
+
+// 执行整单取消
+export const executeFullOrderCancel = (orderDeliveryInfoId: number) => put(`${ORDER_CLIENT_API}/deliveryInfo/executeFullOrderCancel/${orderDeliveryInfoId}`)
+

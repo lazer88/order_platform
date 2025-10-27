@@ -11,7 +11,7 @@ import { dict, PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
 import { useLocation } from 'react-router-dom'
 import OperateModal from '@/views/finance/price-list/components/operate-modal'
 import ChooseCommodity from '../../../components/choose-commodity'
-import { getRelationList } from '@/api/finance/price-list'
+import { checkPricingCodeReady, getRelationList } from '@/api/finance/price-list'
 import React from '@shared/deps/react'
 import TitleBar from '@/components/title-bar'
 import { ICustomerData } from '../customer-scope/interface'
@@ -271,8 +271,28 @@ const CommodityPrice: React.ForwardRefExoticComponent<IProps & React.RefAttribut
 			}
 		})
 
+		// 校验定价编码
+		const checkPricingCode = useMemoizedFn(async (record: IBasicCommodityItem, key: number, value: string) => {
+			// console.log("** ~~ record.applicationDimension:", record.applicationDimension)
+			let errorMsg = ''
+			if (record.applicationDimension === 1 && record.productionCode !== value && value) {
+				errorMsg = '与生产用编码不一致'
+			}
+			if (record.applicationDimension === 2 && value) {
+				await checkPricingCodeReady({ commodityId: record.id, pricingCode: value }).then(res => {
+					errorMsg = res?.data?.failMsg
+				})
+			}
+			form.setFields([
+				{
+					name: ['commodityPrice', key, 'pricingCode'],
+					errors: errorMsg ? [errorMsg] : [],
+				},
+			]);
+		})
+
 		const columns = useMemo(() => {
-			return getCommodityPriceColumns(businessClassification, deleteCommodity, {
+			return getCommodityPriceColumns(businessClassification, deleteCommodity, checkPricingCode, {
 				page: pagination.page,
 				size: pagination.size
 			})

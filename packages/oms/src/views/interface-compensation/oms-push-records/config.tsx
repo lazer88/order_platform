@@ -7,8 +7,13 @@ import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { CN_BOOLEAN } from '@/const'
 import { estimated_prict_update_eventList } from '../estimated-price-update-push/config'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 const order_interface_event_type = await getDictInfo('order_interface_event_type')
+
+const dictInfo = await getDictInfo('order_delivery_status', false, STRUCTURE.OBJECT_MAP)
+
+export const orderDeliveryStatusDict = dictInfo?.order_delivery_status
 
 const dict: DP = {
 	order_interface_event_type,
@@ -23,7 +28,9 @@ const dict: DP = {
 	]
 }
 
-export const oms_push_records_eventData = dict?.order_interface_event_type?.filter(item => !estimated_prict_update_eventList?.includes(item.label))?.map(item => item.value)
+export const oms_push_records_eventData = dict?.order_interface_event_type
+	?.filter(item => !estimated_prict_update_eventList?.includes(item.label))
+	?.map(item => item.value)
 
 const schema: Schema = {
 	type: 'object',
@@ -40,7 +47,9 @@ const schema: Schema = {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.order_interface_event_type?.filter((item: { label: string }) => !estimated_prict_update_eventList?.includes(item?.label))
+				options: dict.order_interface_event_type?.filter(
+					(item: { label: string }) => !estimated_prict_update_eventList?.includes(item?.label)
+				)
 			}
 		},
 		codeAllLike: {

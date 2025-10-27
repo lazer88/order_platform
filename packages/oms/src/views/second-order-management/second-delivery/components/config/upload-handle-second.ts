@@ -91,11 +91,11 @@ export default ({
 			}
 			props.setLoading(true)
 			console.log(formData);
-			
-			if (uploadStatus){
+
+			if (uploadStatus) {
 				console.log(target?.files);
 				const values: any[] = []
-				for(let obj of target?.files){
+				for (let obj of target?.files) {
 					values.push({
 						name: obj.name,
 						size: obj.size,
@@ -103,13 +103,13 @@ export default ({
 					})
 				}
 				props.setValueByPath(props.dataPath || '', values)
-				props.changeFileValue(values)
+				props?.changeFileValue?.(values)
 				// props.dataPath && props.setValues({
 				// 	[props.dataPath] : values
 				// })
 			}
 			props.setLoading(false)
-			
+
 			// if (uploadStatus) {
 			// 	importShippedInfo(formData)
 			// 		.then(({ data }: { data: { oldFileName: string; fileSize: number; url: string }[] }) => {
@@ -131,7 +131,7 @@ export default ({
 			// 			props.setLoading(false)
 			// 		})
 			// }
-		}else{
+		} else {
 			props.changeFileValue(null)
 		}
 	}

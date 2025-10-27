@@ -15,8 +15,7 @@ import {
 } from '../config'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IFailModalData, ITableItem } from '../interface'
-import OperateModal from '../components/operate-modal'
-import RebateOperateModal from './components/operate-modal'
+import OperateModal from './components/table-operate-modal'
 import AdjustPrice from './components/adjust-price/adjust-price'
 import AdjustCustomer from './components/adjust-customer/index'
 import PriceListImport from '../components/price-list-import'
@@ -128,7 +127,7 @@ const Index: React.FC<Props> = props => {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,
-						path: '/finance/price-list',
+						path: '/finance/price-list'
 					}
 				})
 				break
@@ -312,25 +311,23 @@ const Index: React.FC<Props> = props => {
 				{...props}
 				value={sel}
 				onChange={(e) => {
-					addons?.setValueByPath?.(addons?.dataPath, [e, inp])
+					addons?.setValueByPath?.(addons?.dataPath, [e, undefined])
 				}}
 				options={dict.map?.commodity_price_customer_scope_config}
 				placeholder="请选择客户范围"
-				style={{ width: show_input ? 'calc(100% - 128px)' : '100%' }}
+				style={{ width: 120 }}
 			>
 			</Select>
-			{
-				show_input &&
-				<Input
-					value={inp}
-					placeholder='请输入'
-					style={{ width: 120, marginLeft: 8 }}
-					onChange={(e) => {
-						addons?.setValueByPath?.(addons?.dataPath, [sel, e.target.value])
-					}}
-				>
-				</Input>
-			}
+			<Input
+				value={inp}
+				disabled={!show_input}
+				placeholder='请输入'
+				style={{ width: 'calc(100% - 128px)', marginLeft: 8 }}
+				onChange={(e) => {
+					addons?.setValueByPath?.(addons?.dataPath, [sel, e.target.value])
+				}}
+			>
+			</Input>
 		</div>
 	}
 	const handleAdjustClickDropMenu = useMemoizedFn((key: string, record: ITableItem) => {

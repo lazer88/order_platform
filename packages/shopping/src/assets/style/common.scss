@@ -1,4 +1,4 @@
-@use "sass:list";
+@use 'sass:list';
 * {
 	margin: 0;
 	padding: 0;
@@ -67,7 +67,6 @@ body {
 		}
 	}
 
-	// table组件样式统一调整
 	.ant-table-wrapper {
 		.ant-table-container {
 			border: 1px solid #f0f0f0;
@@ -90,18 +89,18 @@ body {
 			.ant-table-summary {
 				// overflow: scroll;
 				overflow: auto;
-                .ant-table-row:not(.ant-table-row:first-child) {
-                        &:last-child {
-                            .ant-table-cell {
-                                border-bottom-width: 0;
-                            }
-                        }
-                    }
-                
-                    .ant-table-selection-column {
-                        padding-inline-start: $spacing-sm;
-                        padding-inline-end: $spacing-sm;
-                    }
+				.ant-table-row:not(.ant-table-row:first-child) {
+					&:last-child {
+						.ant-table-cell {
+							border-bottom-width: 0;
+						}
+					}
+				}
+
+				.ant-table-selection-column {
+					padding-inline-start: $spacing-sm;
+					padding-inline-end: $spacing-sm;
+				}
 				&::-webkit-scrollbar {
 					width: 8px;
 					height: 8px;
@@ -203,6 +202,11 @@ body {
 					line-height: 26px;
 				}
 			}
+			.ant-pagination-options {
+				.ant-select-single {
+					height: auto;
+				}
+			}
 
 			.ant-select-single.ant-select-show-arrow .ant-select-selection-item {
 				line-height: 26px;
@@ -289,43 +293,43 @@ body {
 	.ant-form-item-has-feedback .ant-switch {
 		margin: 0;
 	}
-        .ant-modal, .ant-modal-confirm.ant-modal {
-            .ant-modal-header {
-                padding: 16px;
-                background: #fff;
-                border-bottom: 1px solid #f0f0f0;
-                border-radius: 2px 2px 0 0;
-                font-size: 16px;
-                margin-bottom: 0;
-    
-                .ant-modal-title {
-                    margin: 0;
-                    color: #333;
-                    font-weight: 500;
-                    font-size: 16px;
-                    line-height: 22px;
-                    word-wrap: break-word;
-                }
-            }
-    
-            .ant-modal-body {
-                padding: 16px;
-            }
-    
-            .ant-modal-footer {
-                padding: 10px 16px;
-                text-align: right;
-                background: transparent;
-                border-top: 1px solid #f0f0f0;
-                border-radius: 0 0 2px 2px;
-            }
-    
-            .ant-modal-content {
-                padding: 0;
-                border-radius: 2px;
-            }
-    
-        }
+	.ant-modal,
+	.ant-modal-confirm.ant-modal {
+		.ant-modal-header {
+			padding: 16px;
+			background: #fff;
+			border-bottom: 1px solid #f0f0f0;
+			border-radius: 2px 2px 0 0;
+			font-size: 16px;
+			margin-bottom: 0;
+
+			.ant-modal-title {
+				margin: 0;
+				color: #333;
+				font-weight: 500;
+				font-size: 16px;
+				line-height: 22px;
+				word-wrap: break-word;
+			}
+		}
+
+		.ant-modal-body {
+			padding: 16px;
+		}
+
+		.ant-modal-footer {
+			padding: 10px 16px;
+			text-align: right;
+			background: transparent;
+			border-top: 1px solid #f0f0f0;
+			border-radius: 0 0 2px 2px;
+		}
+
+		.ant-modal-content {
+			padding: 0;
+			border-radius: 2px;
+		}
+	}
 	.ant-switch {
 		--antd-wave-shadow-color: #45af2e;
 
@@ -449,31 +453,31 @@ body {
 			}
 		}
 	}
-        .ant-btn {
-            border-radius: 2px;
-            .ant-btn-icon {
-                margin-right: 4px;
-            }
-        }
-        .ant-btn>.anticon+span,
-        .ant-btn>span+.anticon {
-            margin-left: 8px;
-        }
-        .ant-btn>span {
-            display: inline-block;
-        }
-        .ant-btn-variant-solid {
-            background-color: $color-primary;
-        }
-    
-        .ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):hover {
-            background-color: #7160b3;
-        }
-        .ant-btn-variant-outlined:not(:disabled):not(.ant-btn-disabled):hover,
-        .ant-btn-variant-dashed:not(:disabled):not(.ant-btn-disabled):hover {
-            color: #7160b3;
-            border-color: #7160b3;
-        }
+	.ant-btn {
+		border-radius: 2px;
+		.ant-btn-icon {
+			margin-right: 4px;
+		}
+	}
+	.ant-btn > .anticon + span,
+	.ant-btn > span + .anticon {
+		margin-left: 8px;
+	}
+	.ant-btn > span {
+		display: inline-block;
+	}
+	.ant-btn-variant-solid {
+		background-color: $color-primary;
+	}
+
+	.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):hover {
+		background-color: #7160b3;
+	}
+	.ant-btn-variant-outlined:not(:disabled):not(.ant-btn-disabled):hover,
+	.ant-btn-variant-dashed:not(:disabled):not(.ant-btn-disabled):hover {
+		color: #7160b3;
+		border-color: #7160b3;
+	}
 	.ant-modal-footer .ant-btn + .ant-btn:not(.ant-dropdown-trigger) {
 		margin-left: 16px;
 	}
@@ -530,8 +534,8 @@ body {
 	}
 }
 .ant-btn {
-    border-radius: 2px;
-    display: inline-block;
+	border-radius: 2px;
+	display: inline-block;
 }
 
 $pixel: 0, 4, 8, 16, 32, 48, 64, 80, 96, 112, 128, 144;

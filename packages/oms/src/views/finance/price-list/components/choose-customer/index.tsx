@@ -5,11 +5,13 @@ import { CounterState } from '@/store'
 import { FilterByName } from '@/utils'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
-import { FC, useEffect, useRef, useState } from '@shared/deps/react'
+import { FC, useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
 import { ICustomerTable, IHeaderState } from './interface'
 import { columns, searchSchema } from './config'
 import { CUSTOMER_ADJUST_ENUM } from '../../interface'
+import { MainContext } from '@/components/layouts'
+import priceModules from '../../style.module.scss'
 
 interface Props {
 	type: CUSTOMER_ADJUST_ENUM
@@ -25,10 +27,11 @@ const defaultPage = { size: 10, page: 1 }
 
 const ChooseCustomer: FC<Props> = props => {
 	const { type, open, id, selectedIds, onClose, onConfirm, existCustomerIds = [] } = props
+	const { scrollSize } = useContext(MainContext)
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const [tableData, setTableData] = useSetState({ data: [], loading: false, total: 0 })
 	const formRef = useRef<any>(null)
-	const [pagination, setPagination] = useState(defaultPage)
+	const [tableState, setTableState] = useState<IHeaderState>(defaultPage)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedData, setSelectedData] = useState<ICustomerTable[]>([])
 
@@ -42,8 +45,8 @@ const ChooseCustomer: FC<Props> = props => {
 		type === CUSTOMER_ADJUST_ENUM.ADD
 			? getAddData(values)
 			: type === CUSTOMER_ADJUST_ENUM.DELETE
-			? getDelData(values)
-			: getModifyData(values)
+				? getDelData(values)
+				: getModifyData(values)
 	}
 
 	//  获取修改客户范围
@@ -122,9 +125,8 @@ const ChooseCustomer: FC<Props> = props => {
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
-		getData({ ...formData, size, page })
+		setTableState({ ...tableState, size, page })
+		getData({ ...tableState, size, page })
 	})
 
 	//  重置列表表单
@@ -132,7 +134,7 @@ const ChooseCustomer: FC<Props> = props => {
 		setSelectedRowKey([])
 		setSelectedData([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		getData(defaultPage)
 	}
 
@@ -140,7 +142,7 @@ const ChooseCustomer: FC<Props> = props => {
 	const submit = (e: IHeaderState) => {
 		setSelectedRowKey([])
 		setSelectedData([])
-		setPagination(defaultPage)
+		setTableState({ ...e, ...defaultPage })
 		getData({ ...e, ...defaultPage })
 	}
 
@@ -228,8 +230,10 @@ const ChooseCustomer: FC<Props> = props => {
 				alignItems: 'center'
 			}}
 		>
-			<span>已选择{selectedRowKey.length}项</span>
-			<Space>
+			<span style={{ color: '#666666' }}>
+				已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{selectedRowKey.length}</span>项
+			</span>
+			<Space size={16}>
 				<Button type="primary" ghost onClick={() => closeDrawer()}>
 					取消
 				</Button>
@@ -241,8 +245,23 @@ const ChooseCustomer: FC<Props> = props => {
 	)
 
 	return (
-		<Modal open={open} onCancel={closeDrawer} title="选择客户" width={961} footer={<Footer />}>
-			<HeaderForm schema={searchSchema} submit={(e: IHeaderState) => submit(e)} reset={reset} ref={formRef} />
+		<Modal
+			style={{ top: 40 }}
+			open={open}
+			onCancel={closeDrawer}
+			title={<span style={{ fontWeight: 700 }}>选择客户</span>}
+			width={961}
+			className={priceModules['price-list-config']}
+			footer={<Footer />}
+		>
+			<HeaderForm
+				schema={searchSchema}
+				submit={(e: IHeaderState) => submit(e)}
+				reset={reset}
+				ref={formRef}
+				hasDivider={false}
+				colon={false}
+			/>
 			<Table
 				columns={columns}
 				dataSource={tableData.data}
@@ -252,12 +271,13 @@ const ChooseCustomer: FC<Props> = props => {
 					type: 'checkbox',
 					...rowSelection
 				}}
+				scroll={{ y: (scrollSize?.height ?? 0) - 250 }}
 				pagination={{
 					disabled: tableData.loading,
 					showQuickJumper: true,
 					showSizeChanger: true,
-					pageSize: pagination.size,
-					current: pagination.page,
+					pageSize: tableState.size,
+					current: tableState.page,
 					total: tableData.total,
 					showTotal: () => `共 ${tableData.total} 条记录`,
 					pageSizeOptions: [10, 20, 30, 50, 100],

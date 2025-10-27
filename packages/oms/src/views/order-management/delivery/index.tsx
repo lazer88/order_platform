@@ -7,11 +7,12 @@ import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { deliveryInfoPage, secondCategoryPageList } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { isNumber } from '@shared/deps/lodash'
 import { DELIVERY_PERMISSION_URL, ORDER_PERMISSION_URL } from './components/const'
 import Progress from '@/views/approval/components/progress'
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { cancelApplyStatusColor, refundStatusColor } from '../cancel-delivery/config'
 interface DataType {
 	isLastPayNode: boolean
 	orderInfoDTOList: any
@@ -21,11 +22,12 @@ interface DataType {
 	hasPriceVisible: boolean
 	deliveryInfoType: number
 	isNotNeedToPay: boolean
+	cancelProcessInstanceId?: string
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 // 发货单状态颜色
@@ -81,6 +83,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		审批进度: {
 			key: 'progress',
 			link: ''
+		},
+		取消审批单: {
+			key: 'cancel-approve',
+			link: '/order-management/delivery/cancel-approve'
 		}
 	}
 	const [processValue, setProcessValue] = useSetState({
@@ -104,6 +110,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				id: number
 				processInstanceId: string
 				deliveryStatus: number
+				cancelProcessInstanceId?: string
 				todoTasks: {
 					processInstanceId: string
 				}[]
@@ -118,14 +125,26 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 									{
 										<a
 											onClick={() => {
-												i === '审批进度'
-													? setProcessValue({
+												switch (i) {
+													case '审批进度':
+														setProcessValue({
 															open: true,
 															status: record?.deliveryStatus === 123 ? 0 : 1,
 															processInstanceId: record?.processInstanceId
 															// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
-													  })
-													: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+														})
+														break
+													case '取消审批单':
+														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+															state: {
+																deliveryId: record.id,
+																processInstanceId: record?.cancelProcessInstanceId,
+																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+															}
+														})
+														break
+													default:
+														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
 															state: {
 																id: record.id,
 																// id: 422,
@@ -140,7 +159,31 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																	  }
 																	: {})
 															}
-													  })
+														})
+												}
+												// i === '审批进度'
+												// 	? setProcessValue({
+												// 			open: true,
+												// 			status: record?.deliveryStatus === 123 ? 0 : 1,
+												// 			processInstanceId: record?.processInstanceId
+												// 			// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
+												// 	  })
+												// 	: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+												// 			state: {
+												// 				id: record.id,
+												// 				// id: 422,
+												// 				processInstanceId:
+												// 					record?.todoTasks?.[0]?.processInstanceId,
+												// 				path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
+												// 				...(i === '审批'
+												// 					? {
+												// 							businessKey: record.id,
+												// 							processKey:
+												// 								'order_delivery_info_commercial_receive'
+												// 					  }
+												// 					: {})
+												// 			}
+												// 	  })
 											}}
 										>
 											{i}
@@ -284,6 +327,49 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			width: 120,
 			dataIndex: 'orderInfoDTOList',
 			render: value => (value?.[0]?.orderType ? dict?.order_type?.[value?.[0]?.orderType] : '--')
+		},
+		{
+			title: '取消状态',
+			dataIndex: 'cancelStatus',
+			render: (value, record) => {
+				return value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: cancelApplyStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
+			}
+		},
+		{
+			title: '退款状态',
+			dataIndex: 'refundStatus',
+			render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_refund_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
 		},
 		{
 			width: 120,

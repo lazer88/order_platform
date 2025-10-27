@@ -12,6 +12,7 @@ import password from './components/password'
 import dateRangePlus from './components/date-range-plus'
 import sensitive from './components/sensitive'
 import fileView from './components/file-view'
+import fileSelect from './components/file-select'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
 
@@ -29,7 +30,8 @@ const defaultWidgets = {
 	dateRangePlus,
 	sensitive,
 	title: titleBar,
-	fileView
+	fileView,
+	fileSelect
 }
 
 const Index = React.forwardRef<FormInstance, NFRP>(({ className, widgets, ...props }, ref) => {

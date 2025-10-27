@@ -6,14 +6,14 @@ import { WidgetProps } from '@shared/deps/form-render'
 import { useSetState } from '@shared/deps/ahooks'
 import { getDictInfo } from '@/utils'
 import modules from './authobj.module.scss'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 interface Option {
 	value: string | number
 	label: string
 	children?: Option[]
 	disabled?: boolean
 }
-const dict = await getDictInfo('tool_authorization_detail_type,', false, ObjectMapStructure)
+const dict = await getDictInfo('tool_authorization_detail_type,', false, STRUCTURE.OBJECT_MAP)
 console.log(dict)
 
 export default function authProductView(props: WidgetProps) {

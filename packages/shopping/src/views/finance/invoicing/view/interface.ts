@@ -25,6 +25,7 @@ interface State {
 		invoiceNo: string
 		invoiceCode: string
 		invoiceDate: number
+		recipient: string
 	}>
 }
 

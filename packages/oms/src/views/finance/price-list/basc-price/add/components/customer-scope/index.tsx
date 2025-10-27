@@ -222,7 +222,7 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 				colon={false}
 			/>
 			<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-				<Space style={{ marginBottom: '16px' }}>
+				<Space size={16} style={{ marginBottom: '16px' }}>
 					<Button type="primary" onClick={() => setCustomerDrawer(true)}>
 						选择客户
 					</Button>
@@ -257,12 +257,15 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 								dataSource={tableData.data}
 								style={{ marginBottom: '16px' }}
 								rowKey={'id'}
+								scroll={{ y: 400 }}
+								virtual={tableData.data?.length > 100 ? true : false}
 								rowSelection={{
 									type: 'checkbox',
 									selectedRowKeys: selectedRowKey,
 									onChange: (selectedRowKeys: React.Key[], selectedRows: ICustomerData[]) => {
 										setSelectedRowKey(selectedRowKeys)
-									}
+									},
+									columnWidth: 60
 								}}
 								pagination={false}
 							></Table>

@@ -1,11 +1,11 @@
-import FormRender, { FormInstance, Schema, WidgetProps } from '@/components/form-render'
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import FormRender, { FormInstance, Schema } from '@/components/form-render'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CN_RULES_BOOLEAN } from '@/const'
-import { Button, Form, Input, Select, Space, Table, Tabs, Tooltip, Typography, message } from '@shared/deps/antd'
+import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useLocalStorageState, useMemoizedFn, useMount, useSetState, useUnmount } from '@shared/deps/ahooks'
+import { useLocalStorageState, useMemoizedFn, useSetState, } from '@shared/deps/ahooks'
 import ShooseCommodity from '../components/shoose-commodity'
 import ShooseCommodityModal from '../components/shoose-commodity-modal'
 import ScrollBar from 'react-custom-scrollbars'
@@ -25,7 +25,7 @@ import {
 	getUpdate,
 	listCommodityPriceForPriceApplication
 } from '@/api/finance/price-apply'
-import { deepCopy, getDictDetails, isImage, showStringByLength } from '@/utils/common'
+import { deepCopy, showStringByLength } from '@/utils/common'
 import OperateModal from '../components/operate-modal'
 import SelectModal from '../components/select-modal'
 import OrderCommodity from '../components/order-commodity'
@@ -36,15 +36,31 @@ import ContractInformation from '../components/contract-information'
 import ModifyRecord from '../components/modify-record'
 import { RangePickerProps } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
-import { conditionDataSourceType, conditionType, modalType, orderCommodityModalType, PAItem, querySelectType, selectModalType, statusDataType } from '../components/interface'
+import {
+	conditionDataSourceType,
+	conditionType,
+	modalType,
+	orderCommodityModalType,
+	PAItem,
+	querySelectType,
+	selectModalType,
+	statusDataType
+} from '../components/interface'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import reactBus from '@/utils/react-bus'
 import My_address from '../components/my_address'
-import { detailsInfo, dict, getTakeDeliveryAddressList, getTitleBar, MODAL_TYPES, RegExpRules, SiteInput } from './const'
-
+import {
+	detailsInfo,
+	dict,
+	getFlieData,
+	getTakeDeliveryAddressList,
+	getTitleBar,
+	RegExpRules,
+	SiteInput
+} from './const'
 
 export default () => {
-	const { state, pathname } = useLocation()
+	const { state } = useLocation()
 	const [form] = Form.useForm()
 	const formRef = useRef<FormInstance>(null)
 	const [paymentForm] = Form.useForm()
@@ -66,7 +82,8 @@ export default () => {
 		supplier: 0, // 顶级组织ID
 		productType: '', // 产品线
 		sceneType: 0, // 场景类型
-		querySelect: { // 表格查询
+		querySelect: {
+			// 表格查询
 			showQuery: false,
 			rowList: [],
 			params: {}
@@ -79,13 +96,12 @@ export default () => {
 		}
 	})
 
-
 	// 付款条件
 	const [condition, setCondition] = useSetState<conditionType>({
 		conditionDataSource: [], // data
 		termOptions: [], // 条款
 		termSelect: {}, // 已选择条款
-		setTlementOptions: [], // 结算方式
+		setTlementOptions: [] // 结算方式
 	})
 
 	// 价格清单
@@ -132,10 +148,10 @@ export default () => {
 				const requestDataObject = {
 					contractOptionList: [],
 					projectDetailState: {},
-					outletsList: {},
+					outletsList: {}
 				}
 				await getContractInfoByProjectId(val?.id).then(res => {
-					requestDataObject.contractOptionList = res?.data?.map((i: { contractName: string, id: string }) => {
+					requestDataObject.contractOptionList = res?.data?.map((i: { contractName: string; id: string }) => {
 						return { label: i.contractName, value: i.id }
 					})
 				})
@@ -154,7 +170,10 @@ export default () => {
 					})
 					requestDataObject.projectDetailState = { ...res.data, projectSetId: val.id }
 				})
-				await getSubordinateOutletsList({ outletsId: user.outletsId ?? 0, saleSystemOrgId: user.currentOrgId ?? 0 }).then(res => {
+				await getSubordinateOutletsList({
+					outletsId: user.outletsId ?? 0,
+					saleSystemOrgId: user.currentOrgId ?? 0
+				}).then(res => {
 					let list: Record<string, object> = {}
 					res.data?.map((i: { id: number }) => {
 						list[i.id] = i
@@ -163,7 +182,7 @@ export default () => {
 				})
 				setRequestData({
 					...requestData,
-					...requestDataObject,
+					...requestDataObject
 				})
 			}
 			setRowSelect([])
@@ -195,7 +214,7 @@ export default () => {
 							}
 							: {
 								...i,
-								...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0],
+								...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0]
 							}
 					list.push(record)
 					formList[i.key] = record
@@ -213,21 +232,21 @@ export default () => {
 	})
 
 	const getTitleEdit = useMemoizedFn((props: any) => {
-		return <div className={modules['info']} style={{ marginTop: '8px', marginLeft: '16px' }}>
-			{detailsInfo.map((item, index) => {
-				const val = requestData?.summary?.[item.value] ?? ''
-				return (
-					<div className={modules['layout']} key={index}>
-						<span className={modules['info-name']}>{item.name}</span>
-						<div style={{ maxWidth: '350px' }} className={modules['value']}>
-							{[1, 2].includes(item.type)
-								? showStringByLength(val, item.type == 1 ? 5 : 12)
-								: val}
+		return (
+			<div className={modules['info']} style={{ marginTop: '8px', marginLeft: '16px' }}>
+				{detailsInfo.map((item, index) => {
+					const val = requestData?.summary?.[item.value] ?? ''
+					return (
+						<div className={modules['layout']} key={index}>
+							<span className={modules['info-name']}>{item.name}</span>
+							<div style={{ maxWidth: '350px' }} className={modules['value']}>
+								{[1, 2].includes(item.type) ? showStringByLength(val, item.type == 1 ? 5 : 12) : val}
+							</div>
 						</div>
-					</div>
-				)
-			})}
-		</div>
+					)
+				})}
+			</div>
+		)
 	})
 
 	const blank = () => <></>
@@ -237,26 +256,32 @@ export default () => {
 		if (state?.type === 'edit') {
 			return <Input disabled value={label} />
 		}
-		return <div className="project_choose_input" style={{ justifyContent: 'space-between' }}>
-			<div style={{ justifyContent: 'space-between', flexGrow: 1, display: 'flex' }}>
-				{label ? (
-					<div>{showStringByLength(label, 12)}</div>
-				) : (
-					<span style={{ color: '#b9b9b9' }}>请选择项目</span>
-				)}
-				{state?.type === 'edit' ? null : (
-					<Typography.Link onClick={() => setModalStatus({
-						selectModal: {
-							...modalStatus.selectModal,
-							type: 1,
-							visible: true
-						}
-					})}>
-						选择
-					</Typography.Link>
-				)}
+		return (
+			<div className="project_choose_input" style={{ justifyContent: 'space-between' }}>
+				<div style={{ justifyContent: 'space-between', flexGrow: 1, display: 'flex' }}>
+					{label ? (
+						<div>{showStringByLength(label, 12)}</div>
+					) : (
+						<span style={{ color: '#b9b9b9' }}>请选择项目</span>
+					)}
+					{state?.type === 'edit' ? null : (
+						<Typography.Link
+							onClick={() =>
+								setModalStatus({
+									selectModal: {
+										...modalStatus.selectModal,
+										type: 1,
+										visible: true
+									}
+								})
+							}
+						>
+							选择
+						</Typography.Link>
+					)}
+				</div>
 			</div>
-		</div>
+		)
 	})
 
 	const paymentTable = useMemoizedFn(() => {
@@ -269,7 +294,12 @@ export default () => {
 					onClick={() => {
 						// 添加
 						const key: string = `${new Date().getTime()}`
-						const list: conditionDataSourceType = { id: key, termType: undefined, ratio: undefined, settlementMethod: undefined }
+						const list: conditionDataSourceType = {
+							id: key,
+							termType: undefined,
+							ratio: undefined,
+							settlementMethod: undefined
+						}
 						const concatList = condition.conditionDataSource.concat(list)
 						setCondition({ conditionDataSource: concatList })
 						setCachesData({
@@ -378,7 +408,10 @@ export default () => {
 					}
 				],
 				props: {
-					options: dict.map?.finance_price_application_scene_type?.flatMap((i: { label: string, value: string }) => i.label === '合同生成价' ? [] : [{ ...i, value: Number(i.value) }]) ?? []
+					options:
+						dict.map?.finance_price_application_scene_type?.flatMap((i: { label: string; value: string }) =>
+							i.label === '合同生成价' ? [] : [{ ...i, value: Number(i.value) }]
+						) ?? []
 					// options: [
 					// 	{ label: '备货价', value: 1 },
 					// 	{ label: '项目价', value: 2 },
@@ -442,7 +475,7 @@ export default () => {
 			},
 			contractFile: {
 				title: '上传合同',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -454,13 +487,12 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传合同'
-					// disable: true
+					assistant: true,
 				}
 			},
 			explainFile: {
 				title: '上传说明',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -472,7 +504,7 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传说明'
+					assistant: true
 				}
 			},
 			specialApproval: {
@@ -496,7 +528,7 @@ export default () => {
 			},
 			fileVO: {
 				title: '特批说明',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -508,7 +540,7 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传文件'
+					assistant: true,
 				}
 			},
 			takeDeliveryAddress: {
@@ -545,14 +577,11 @@ export default () => {
 			},
 			file: {
 				title: '附件',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					singleMaxSize: 10,
-					singleDocumentMaxSize: 10,
-					maxNum: 10,
 					multiple: true,
-					upName: '上传附件'
+					assistant: true
 				}
 			},
 			title_thr: {
@@ -633,44 +662,49 @@ export default () => {
 
 	const itemsTabs = useMemoizedFn(() => {
 		const children_ShooseCommodity = useMemo(() => {
-			return <ShooseCommodity
-				setRowSelect={setRowSelect}
-				rowSelect={rowSelect}
-				productType={statusData?.productType}
-				setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
-				dict={dict}
-				form={form}
-				status={requestData?.summary?.status}
-				querySelect={statusData?.querySelect}
-				setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
-				sceneType={statusData?.sceneType}
-				setSelectModal={(val: selectModalType) => setModalStatus({ selectModal: val })}
-				setOrderCommodityModal={(val: orderCommodityModalType) => setModalStatus({ orderCommodityModal: val })}
-				detail={requestData?.summary}
-				outletsList={requestData?.outletsList}
-				projectDetailState={requestData?.projectDetailState}
-			/>
+			return (
+				<ShooseCommodity
+					setRowSelect={setRowSelect}
+					rowSelect={rowSelect}
+					productType={statusData?.productType}
+					setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
+					dict={dict}
+					form={form}
+					status={requestData?.summary?.status}
+					querySelect={statusData?.querySelect}
+					setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+					sceneType={statusData?.sceneType}
+					setSelectModal={(val: selectModalType) => setModalStatus({ selectModal: val })}
+					setOrderCommodityModal={(val: orderCommodityModalType) =>
+						setModalStatus({ orderCommodityModal: val })
+					}
+					detail={requestData?.summary}
+					outletsList={requestData?.outletsList}
+					projectDetailState={requestData?.projectDetailState}
+				/>
+			)
 		}, [rowSelect, statusData])
 		const children_ShooseCommodityModal = useMemo(() => {
-
-			return <ShooseCommodityModal
-				setRowSelect={setRowSelect}
-				rowSelect={rowSelect}
-				productType={statusData?.productType}
-				setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
-				setProductType={(val: string) => setStatusData({ productType: val })}
-				chooseVisible={modalStatus.chooseVisible}
-				setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
-				summary={requestData?.summary}
-				supplier={statusData?.supplier}
-				form={form}
-				dict={dict}
-				sceneType={statusData?.sceneType}
-				cachesData={cachesData}
-				projectDetailState={requestData?.projectDetailState}
-				customePageSize={customePageSize}
-				setCustomePageSize={setCustomePageSize}
-			/>
+			return (
+				<ShooseCommodityModal
+					setRowSelect={setRowSelect}
+					rowSelect={rowSelect}
+					productType={statusData?.productType}
+					setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+					setProductType={(val: string) => setStatusData({ productType: val })}
+					chooseVisible={modalStatus.chooseVisible}
+					setChooseVisible={(val: boolean) => setModalStatus({ chooseVisible: val })}
+					summary={requestData?.summary}
+					supplier={statusData?.supplier}
+					form={form}
+					dict={dict}
+					sceneType={statusData?.sceneType}
+					cachesData={cachesData}
+					projectDetailState={requestData?.projectDetailState}
+					customePageSize={customePageSize}
+					setCustomePageSize={setCustomePageSize}
+				/>
+			)
 		}, [modalStatus.chooseVisible, statusData])
 
 		const list_A = {
@@ -697,7 +731,11 @@ export default () => {
 			key: '4',
 			label: '合同信息',
 			children: (
-				<ContractInformation detailState={requestData?.contractDetailState} contractTable={requestData?.contractTable} dict={dict} />
+				<ContractInformation
+					detailState={requestData?.contractDetailState}
+					contractTable={requestData?.contractTable}
+					dict={dict}
+				/>
 			)
 		}
 		const val = formRef.current?.getValues()
@@ -751,22 +789,23 @@ export default () => {
 		const aa: any = []
 		const bb: any = {}
 		const cc: Record<string, string> = {}
-		paymentTermVOList?.length && paymentTermVOList?.map((i: any, index: number) => {
-			bb[index] = {
-				...i,
-				termType: i.termType ? i.termType.toString() : undefined,
-				settlementMethod: i.settlementMethod ? i.settlementMethod.toString() : undefined
-			}
-			cc[index] = i.termType ? i.termType.toString() : '0'
-			aa.push({ ...i, id: index })
-		})
+		paymentTermVOList?.length &&
+			paymentTermVOList?.map((i: any, index: number) => {
+				bb[index] = {
+					...i,
+					termType: i.termType ? i.termType.toString() : undefined,
+					settlementMethod: i.settlementMethod ? i.settlementMethod.toString() : undefined
+				}
+				cc[index] = i.termType ? i.termType.toString() : '0'
+				aa.push({ ...i, id: index })
+			})
 		const conditionList = {
 			termOptions: dict.map.contract_terms_type?.map((i: any) => {
 				return { ...i, disabled: Object.values(cc).includes(i.value) }
 			}),
 			termSelect: cc,
 			setTlementOptions: dict.map.contract_performance_clause_settlement_method ?? [],
-			conditionDataSource: aa,
+			conditionDataSource: aa
 		}
 		setCondition(conditionList)
 	})
@@ -775,7 +814,7 @@ export default () => {
 	const getContractData = useMemoizedFn(async (contractId: number) => {
 		const requestDataObject = {
 			contractDetailState: {},
-			contractTable: {},
+			contractTable: {}
 		}
 		await getContractInfo(contractId).then(res => {
 			requestDataObject.contractDetailState = res.data
@@ -819,34 +858,32 @@ export default () => {
 		setRowSelect(lists)
 	})
 
-	const getListCommodityPriceForPriceApplication = useMemoizedFn(async (
-		receiverChannelOutletsId: number,
-		list: any,
-		regionCode: number
-	) => {
-		const setPrice: Record<string, { factoryPrice: number; purchasePrice: number }> = {}
-		await listCommodityPriceForPriceApplication({
-			channelOutletsId: receiverChannelOutletsId,
-			commodityKeyList: list?.map((i: { commodityId: number; productionCodeId: number }) => {
-				return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
-			}),
-			regionCode
-		}).then(async res => {
-			await res.data?.map((i: any) => {
-				setPrice[i.productionCodeId ? i.productionCodeId : i.commodityId] = {
-					factoryPrice: i.factoryPrice,
-					purchasePrice: i.purchasePrice
-				}
+	const getListCommodityPriceForPriceApplication = useMemoizedFn(
+		async (receiverChannelOutletsId: number, list: any, regionCode: number) => {
+			const setPrice: Record<string, { factoryPrice: number; purchasePrice: number }> = {}
+			await listCommodityPriceForPriceApplication({
+				channelOutletsId: receiverChannelOutletsId,
+				commodityKeyList: list?.map((i: { commodityId: number; productionCodeId: number }) => {
+					return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
+				}),
+				regionCode
+			}).then(async res => {
+				await res.data?.map((i: any) => {
+					setPrice[i.productionCodeId ? i.productionCodeId : i.commodityId] = {
+						factoryPrice: i.factoryPrice,
+						purchasePrice: i.purchasePrice
+					}
+				})
+				await setPriceList(list, setPrice)
 			})
-			await setPriceList(list, setPrice)
-		})
-	})
+		}
+	)
 
 	// 项目信息
 	const getProjectData = useMemoizedFn(async (projectId: number, paymentTerms_c?: conditionDataSourceType[]) => {
 		const requestDataObject = {
 			projectDetailState: {},
-			contractOptionList: [],
+			contractOptionList: []
 		}
 		const statusDataObject = {
 			chosenData: {}
@@ -858,11 +895,10 @@ export default () => {
 		await getProjectInfoByParam({ id: projectId }).then(res => {
 			projectInfoObject.projectInfo = res.data
 			requestDataObject.projectDetailState = { ...res.data, projectSetId: projectId }
-
 		})
 		// 项目合同选项
 		await getContractInfoByProjectId(projectId).then(res => {
-			requestDataObject.contractOptionList = res.data?.map((i: { contractName: string, id: number }) => {
+			requestDataObject.contractOptionList = res.data?.map((i: { contractName: string; id: number }) => {
 				return { label: i.contractName, value: i.id }
 			})
 		})
@@ -873,7 +909,9 @@ export default () => {
 					...res.data,
 					isStrategicHeadquartersCustomer: res.data.isStrategicHeadquartersCustomer ? 1 : 0
 				}
-				getPaymentTerm(!paymentTerms_c ? projectInfoObject?.associations?.paymentTermVOList ?? [] : paymentTerms_c)
+				getPaymentTerm(
+					!paymentTerms_c ? projectInfoObject?.associations?.paymentTermVOList ?? [] : paymentTerms_c
+				)
 			})
 		} else {
 			getPaymentTerm(!paymentTerms_c ? projectInfoObject?.associations?.paymentTermVOList ?? [] : paymentTerms_c)
@@ -949,7 +987,7 @@ export default () => {
 	const init = useMemoizedFn(async () => {
 		const editRequestData: any = {}
 		const editStatusData: any = {}
-		const stateCachesData = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
+		const stateCachesData = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}')
 		setCachesData(stateCachesData)
 		const {
 			contractId_c,
@@ -984,7 +1022,9 @@ export default () => {
 			await getSummary(state?.id).then(async res => {
 				editStatusData.productType = productType_c || res.data.productLineValue // 产品线
 				// 项目相关
-				const projectDatas: any = res.data.projectId ? (await getProjectData(res.data.projectId, paymentTerms_c)) : {}
+				const projectDatas: any = res.data.projectId
+					? await getProjectData(res.data.projectId, paymentTerms_c)
+					: {}
 				editRequestData.projectDetailState = projectDatas?.requestDataObject?.projectDetailState
 				editRequestData.contractOptionList = projectDatas?.requestDataObject?.contractOptionList
 				editStatusData.chosenData = {
@@ -993,7 +1033,9 @@ export default () => {
 					label: res.data?.projectName ?? '',
 					value: res.data?.projectId ?? ''
 				}
-				const contractData: Record<string, Record<string, object>> = contractId_c || res.data.contractId ? (await getContractData(contractId_c || res.data.contractId)) : {}
+				const contractData: Record<string, Record<string, object>> = contractId_c || res.data.contractId
+					? await getContractData(contractId_c || res.data.contractId)
+					: {}
 				editRequestData.contractDetailState = contractData?.requestDataObject?.contractDetailState
 				editRequestData.contractTable = contractData?.requestDataObject?.contractTable
 
@@ -1015,80 +1057,67 @@ export default () => {
 								: data.specialApproval?.toString() === 'false'
 									? 0
 									: undefined,
-						fileVO: data.fileVO ? [data.fileVO] : undefined,
-						file: data.attachmentFileVOList?.length > 0 ? data.attachmentFileVOList : undefined,
+						fileVO: getFlieData(data.fileVO, 'down'),
+						file: getFlieData(data.attachmentFileVOList, 'down'),
 						contractOption: res.data.contractOption?.toString(),
-						contractFile: res.data.contractFile
-							? [
-								{
-									id: res.data.contractFile.id,
-									name: res.data.contractFile.name,
-									src: res.data.contractFile.ossUrl ?? '',
-									type: res.data.contractFile.type
-								}
-							]
-							: null,
-						explainFile: res.data.explainFile
-							? [
-								{
-									id: res.data.explainFile.id,
-									name: res.data.explainFile.name,
-									src: res.data.explainFile.ossUrl ?? '',
-									type: res.data.explainFile.type
-								}
-							]
-							: null,
-						correspondingBusinessDeptName: projectDatas?.projectInfoObject?.projectInfo?.correspondingBusinessDeptName ?? '--',
+						contractFile: getFlieData(res.data.contractFile, 'down'),
+						explainFile: getFlieData(res.data.explainFile, 'down'),
+						correspondingBusinessDeptName:
+							projectDatas?.projectInfoObject?.projectInfo?.correspondingBusinessDeptName ?? '--',
 						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode)
 					}
 					editStatusData.sceneType = Number(data.sceneType) // 产品线
 					editRequestData.summary = summarydata
 					formRef.current?.setValues(formRefValue_c || formRefValues)
-					setCachesData({formRefValue_c: formRefValue_c || formRefValues})
+					setCachesData({ formRefValue_c: formRefValue_c || formRefValues })
 
 					if (rowSelect_c) {
 						const list = rowSelect_c?.map((i: PAItem, index: number) => {
 							return {
 								...i,
-								...formAllValue?.[index],
+								...formAllValue?.[index]
 							}
 						})
-						querySelect_c?.showQuery ? editRequestData.querySelect = querySelect_c : null
+						querySelect_c?.showQuery ? (editRequestData.querySelect = querySelect_c) : null
 						form.setFieldsValue(formAllValue)
 
 						setRowSelect(list ?? [])
 					} else {
-						await getPriceList(state?.id).then(async res_a => {
-							// 驳回 - 获取出厂价/采购价
-							if (res?.data?.status === 23 && data?.sceneType === 5) {
-								await getListCommodityPriceForPriceApplication(
-									res.data?.receiverChannelOutletsId,
-									res_a.data,
-									Number(data?.shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
-								)
-							} else {
-								setPriceList(res_a.data)
-							}
-						}).catch(() => {
-							setCachesData({ rowSelect_c: [] })
-						})
+						await getPriceList(state?.id)
+							.then(async res_a => {
+								// 驳回 - 获取出厂价/采购价
+								if (res?.data?.status === 23 && data?.sceneType === 5) {
+									await getListCommodityPriceForPriceApplication(
+										res.data?.receiverChannelOutletsId,
+										res_a.data,
+										Number(data?.shippingAddressDowntownCode?.toString()?.substring(0, 2) + '0000')
+									)
+								} else {
+									setPriceList(res_a.data)
+								}
+							})
+							.catch(() => {
+								setCachesData({ rowSelect_c: [] })
+							})
 					}
 				})
 				// 修改记录
 				await getModificationHistory(state?.id).then(({ data }) => {
 					editRequestData.recordData = data
 				})
-				await getSubordinateOutletsList({ outletsId: outletsId_c || (user.outletsId ?? 0), saleSystemOrgId: currentOrgId_c || (user.currentOrgId ?? 0) }).then(res => {
+				await getSubordinateOutletsList({
+					outletsId: outletsId_c || (user.outletsId ?? 0),
+					saleSystemOrgId: currentOrgId_c || (user.currentOrgId ?? 0)
+				}).then(res => {
 					let list: any = {}
 					res.data?.map((i: { id: number }) => {
-						return list[i.id] = i
+						return (list[i.id] = i)
 					})
 					editRequestData.outletsList = list
 				})
 				setRequestData(editRequestData)
 				setStatusData(editStatusData)
 			})
-
 		} else if ((state?.type === 'import' && stateCachesData) || ['add'].includes(state?.type)) {
 			const {
 				sceneType,
@@ -1104,7 +1133,7 @@ export default () => {
 				bidTotalPrice,
 				engineeringContractTotalCost,
 				shippingAddressDowntownCode,
-				priceList,
+				priceList
 			} = stateCachesData
 			const importData: any = {
 				outletsId_c: outletsId_c || (user.outletsId ?? 0),
@@ -1117,10 +1146,13 @@ export default () => {
 				paymentTerms_c: paymentTerms_c || (paymentTerms ?? [])
 			}
 			let projectInfo: any = {}
-			await getSubordinateOutletsList({ outletsId: importData.outletsId_c, saleSystemOrgId: importData.currentOrgId_c }).then(res => {
+			await getSubordinateOutletsList({
+				outletsId: importData.outletsId_c,
+				saleSystemOrgId: importData.currentOrgId_c
+			}).then(res => {
 				let list: any = {}
 				res.data?.map((i: { id: number }) => {
-					return list[i.id] = i
+					return (list[i.id] = i)
 				})
 				editRequestData.outletsList = list
 			})
@@ -1133,7 +1165,10 @@ export default () => {
 			if ([2, 5].includes(Number(importData.sceneType_c))) {
 				// 项目相关
 				if (importData.projectId_c) {
-					const projectDatas: Record<string, Record<string, object>> = (await getProjectData(importData.projectId_c, importData.paymentTerms_c))
+					const projectDatas: Record<string, Record<string, object>> = await getProjectData(
+						importData.projectId_c,
+						importData.paymentTerms_c
+					)
 					editRequestData.projectDetailState = projectDatas?.requestDataObject?.projectDetailState
 					editRequestData.contractOptionList = projectDatas?.requestDataObject?.contractOptionList
 					projectInfo = projectDatas?.projectInfoObject?.projectInfo
@@ -1146,7 +1181,9 @@ export default () => {
 				}
 				// 项目合同相关
 				if (importData.contractId_c) {
-					const contractData: Record<string, Record<string, object>> = (await getContractData(importData.contractId_c))
+					const contractData: Record<string, Record<string, object>> = await getContractData(
+						importData.contractId_c
+					)
 					editRequestData.contractDetailState = contractData?.requestDataObject?.contractDetailState
 					editRequestData.contractTable = contractData?.requestDataObject?.contractTable
 				}
@@ -1192,10 +1229,10 @@ export default () => {
 				const list = rowSelect_c?.map((i: PAItem, index: number) => {
 					return {
 						...i,
-						...formAllValue?.[index],
+						...formAllValue?.[index]
 					}
 				})
-				querySelect_c?.showQuery ? editRequestData.querySelect = querySelect_c : null
+				querySelect_c?.showQuery ? (editRequestData.querySelect = querySelect_c) : null
 
 				setRowSelect(list ?? [])
 			} else {
@@ -1223,7 +1260,6 @@ export default () => {
 					setRowSelect(lists ?? [])
 				}
 			}
-			console.log("** ~~ requestData01: end-end-end", editStatusData, editRequestData)
 			setRequestData(editRequestData)
 			setStatusData(editStatusData)
 		}
@@ -1251,58 +1287,26 @@ export default () => {
 									[2, 5].includes(val.sceneType) && Number(statusData?.chosenData.value) > 0
 										? statusData?.chosenData.value
 										: null, // 关联项目
-								projectName: [2, 5].includes(val.sceneType)
-									? statusData?.chosenData.label
-									: null,
+								projectName: [2, 5].includes(val.sceneType) ? statusData?.chosenData.label : null,
 								contractOption: val.contractOption, // 合同信息
 								contractId: val.contractId, // 关联合同
 								contractName:
-									requestData?.contractOptionList?.filter(
-										(i: any) => i.value == val.contractId
-									)[0]?.label ?? '',
+									requestData?.contractOptionList?.filter((i: any) => i.value == val.contractId)[0]
+										?.label ?? '',
 								correspondingBusinessDept: statusData?.chosenData.correspondingBusinessDept, // 业务科室
-								contractFile: val.contractFile
-									? {
-										// 上传合同
-										id: val.contractFile[0].id,
-										name: val.contractFile[0].name,
-										ossUrl: val.contractFile[0].src,
-										type: isImage(val.contractFile[0].name) ? '1' : '2'
-									}
-									: null,
-								explainFile: val.explainFile
-									? {
-										// 说明文件
-										id: val.explainFile[0].id,
-										name: val.explainFile[0].name,
-										ossUrl: val.explainFile[0].src,
-										type: isImage(val.explainFile[0].name) ? '1' : '2'
-									}
-									: null,
-								attachmentFileList: val.file?.map((i: any) => {
-									return {
-										// 附件文件
-										id: i.id,
-										name: i.name,
-										ossUrl: i.src,
-										type: isImage(i.name) ? '1' : '2'
-									}
-								}),
+								contractFile: getFlieData(val.contractFile, 'up'), // 上传合同
+								explainFile: getFlieData(val.explainFile, 'up'), // 说明文件
+								attachmentFileList: getFlieData(val.file, 'up'), // 附件文件
 								applicationReason: val.applicationReason,
 								projectInfo:
 									[2, 5].includes(val.sceneType) && statusData?.chosenData.value
 										? {
 											// 项目信息
-											customerName:
-												val.customerName !== '--'
-													? val.customerName
-													: null,
-											isStrategicHeadquartersCustomer:
-												val.isStrategicHeadquartersCustomer
-													? true
-													: false,
-											engineeringContractTotalCost:
-												val.engineeringContractTotalCost,
+											customerName: val.customerName !== '--' ? val.customerName : null,
+											isStrategicHeadquartersCustomer: val.isStrategicHeadquartersCustomer
+												? true
+												: false,
+											engineeringContractTotalCost: val.engineeringContractTotalCost,
 											bidTotalPrice: val.bidTotalPrice,
 											installationFee: val.installationFee,
 											paymentTermList: statusData?.chosenData.value
@@ -1314,11 +1318,11 @@ export default () => {
 									? val.takeDeliveryAddress?.[3]
 									: null
 							}
-							await form.validateFields()
+							await form
+								.validateFields()
 								.then(async vals => {
 									let okk = false
 									const formRow: Record<string, PAItem[]> = form.getFieldsValue()
-
 									const params = {
 										...param,
 										productLineValue: statusData?.productType, // 产品线
@@ -1346,8 +1350,7 @@ export default () => {
 												id: i.id ?? null,
 												productionCodeId: i.productionCodeId,
 												executorUnitPrice: requestData?.outletsList?.[
-													requestData?.projectDetailState
-														?.executiveSubjectChannelOutletsId
+													requestData?.projectDetailState?.executiveSubjectChannelOutletsId
 												]
 													? i.executorUnitPrice
 													: null,
@@ -1382,17 +1385,12 @@ export default () => {
 																	warningMsg: '',
 																	table:
 																		code === 'G2664'
-																			? data?.map(
-																				(
-																					i: any,
-																					index: number
-																				) => {
-																					return {
-																						...i,
-																						id: index
-																					}
+																			? data?.map((i: any, index: number) => {
+																				return {
+																					...i,
+																					id: index
 																				}
-																			)
+																			})
 																			: ''
 																}
 															}
@@ -1404,9 +1402,7 @@ export default () => {
 														}
 													}
 												})
-												.catch(() =>
-													orderCommodityModalClose()
-												)
+												.catch(() => orderCommodityModalClose())
 										}
 										if (state?.type === 'edit') {
 											const list = {
@@ -1414,16 +1410,7 @@ export default () => {
 												...params,
 												id: state?.id,
 												specialApproval: val.specialApproval ? true : false,
-												specialApprovalFile: val.specialApproval
-													? {
-														...val.fileVO?.[0],
-														name: val.fileVO?.[0]?.name ?? '',
-														ossUrl: val.fileVO?.[0]?.src ?? '',
-														type: isImage(val.fileVO?.[0]?.name ?? '')
-															? 1
-															: 2
-													}
-													: null
+												specialApprovalFile: getFlieData(val.specialApproval, 'up') // 特批申请附件
 											}
 											await getUpdate(list)
 												.then(res => {
@@ -1445,17 +1432,12 @@ export default () => {
 																	warningMsg: '',
 																	table:
 																		code === 'G2664'
-																			? data?.map(
-																				(
-																					i: any,
-																					index: number
-																				) => {
-																					return {
-																						...i,
-																						id: index
-																					}
+																			? data?.map((i: any, index: number) => {
+																				return {
+																					...i,
+																					id: index
 																				}
-																			)
+																			})
 																			: undefined
 																}
 															}
@@ -1467,9 +1449,7 @@ export default () => {
 														}
 													}
 												})
-												.catch(() =>
-													orderCommodityModalClose()
-												)
+												.catch(() => orderCommodityModalClose())
 										}
 									}
 								})
@@ -1494,39 +1474,43 @@ export default () => {
 	})
 
 	const getOrderCommodity = useMemo(() => {
-		return <OrderCommodity
-			dict={dict}
-			orderCommodityModal={modalStatus.orderCommodityModal}
-			setOrderCommodityModal={(val: orderCommodityModalType) => setModalStatus({
-				orderCommodityModal: {
-					...modalStatus.orderCommodityModal,
-					...val
+		return (
+			<OrderCommodity
+				dict={dict}
+				orderCommodityModal={modalStatus.orderCommodityModal}
+				setOrderCommodityModal={(val: orderCommodityModalType) =>
+					setModalStatus({
+						orderCommodityModal: {
+							...modalStatus.orderCommodityModal,
+							...val
+						}
+					})
 				}
-			})}
-			rowSelect={rowSelect}
-			productType={statusData?.productType}
-			sceneType={statusData?.sceneType}
-			setProductType={(val: string) => setStatusData({ productType: val })}
-			setRowSelect={setRowSelect}
-			setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
-			summary={requestData?.summary}
-			supplier={statusData?.supplier}
-			form={form}
-			customePageSize={customePageSize}
-			setCustomePageSize={setCustomePageSize}
-		/>
+				rowSelect={rowSelect}
+				productType={statusData?.productType}
+				sceneType={statusData?.sceneType}
+				setProductType={(val: string) => setStatusData({ productType: val })}
+				setRowSelect={setRowSelect}
+				setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
+				summary={requestData?.summary}
+				supplier={statusData?.supplier}
+				form={form}
+				customePageSize={customePageSize}
+				setCustomePageSize={setCustomePageSize}
+			/>
+		)
 	}, [statusData, requestData, modalStatus.orderCommodityModal])
 
 	const setChangeCachesData = useMemoizedFn(() => {
 		if (Object.keys(cachesData).length !== 0) {
-			const submenu = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}');
+			const submenu = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}')
 			localStorage.setItem(`price_apply_${state?.type}_cachesData`, JSON.stringify({ ...submenu, ...cachesData }))
 		}
 	})
 
 	const headTitle = useMemo(() => {
 		const { code, status } = requestData?.summary
-		return state?.type === 'edit' ?
+		return state?.type === 'edit' ? (
 			<div style={{ marginLeft: '16px' }}>
 				<span className={modules['headName']}>价格单号 : {code ?? ''}</span>
 				{status ? (
@@ -1538,9 +1522,10 @@ export default () => {
 					</span>
 				) : null}
 			</div>
-			: ""
+		) : (
+			''
+		)
 	}, [requestData])
-
 
 	useEffect(() => {
 		init()
@@ -1550,7 +1535,7 @@ export default () => {
 		setCachesData({
 			querySelect_c: statusData?.querySelect,
 			rowSelect_c: rowSelect,
-			productType_c: statusData?.productType,
+			productType_c: statusData?.productType
 		})
 	}, [statusData?.querySelect, rowSelect, statusData?.productType])
 
@@ -1581,7 +1566,7 @@ export default () => {
 							})
 						},
 						sceneType: val => {
-							form.resetFields(rowSelect?.map((i) => i.key))
+							form.resetFields(rowSelect?.map(i => i.key))
 							formRef.current?.setValueByPath(
 								'correspondingBusinessDeptName',
 								statusData?.chosenData?.correspondingBusinessDeptName && [2, 5].includes(val)
@@ -1645,15 +1630,16 @@ export default () => {
 												style={{ color: 'red' }}
 												onClick={() => {
 													// 删除
-													const list: Record<string, conditionDataSourceType> = paymentForm.getFieldsValue()
-													const tabs: conditionDataSourceType[] = deepCopy(condition.conditionDataSource.filter((i) => i.id !== record.id))
+													const list: Record<string, conditionDataSourceType> =
+														paymentForm.getFieldsValue()
+													const tabs: conditionDataSourceType[] = deepCopy(
+														condition.conditionDataSource.filter(i => i.id !== record.id)
+													)
 													const aa: Record<string, string> = deepCopy(condition.termSelect)
-													const bb = condition.termOptions.map((i) => {
+													const bb = condition.termOptions.map(i => {
 														return {
 															...i,
-															disabled: aa[record.id] == i.value
-																? false
-																: i.disabled
+															disabled: aa[record.id] == i.value ? false : i.disabled
 														}
 													})
 													delete aa[record.id]
@@ -1698,7 +1684,7 @@ export default () => {
 														const list: Record<string, string> = condition.termSelect
 														list[record.id] = e
 														setCondition({
-															termOptions: condition.termOptions.map((i) => {
+															termOptions: condition.termOptions.map(i => {
 																return {
 																	...i,
 																	disabled: Object.values(list).includes(i.value)
@@ -1805,7 +1791,7 @@ export default () => {
 						</div>
 					</div>
 				)}
-				<Tabs style={{ paddingBottom: '16px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
+				<Tabs style={{ paddingBottom: '16px', marginTop: state.type == 'add' ? '0' : '64px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>

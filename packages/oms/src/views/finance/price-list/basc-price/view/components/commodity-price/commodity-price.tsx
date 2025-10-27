@@ -101,50 +101,55 @@ const CommodityPrice = (props: Props) => {
 		},
 		...(type == 1
 			? [
-					{
-						title: '单位',
-						dataIndex: 'unit',
-						render: (value: string) => <>{value ? value : '--'}</>
-					},
-					{
-						title: '生产用编码',
-						dataIndex: 'productionCode',
-						render: (text: string) => (text === null ? '--' : text)
-					},
-					{
-						title: '商品单价（元）',
-						align: 'right',
-						dataIndex: 'price'
-					},
-					...(businessClassification === 2
-						? [
-								{
-									title: '采购单价（元）',
-									align: 'right',
-									dataIndex: 'purchasePrice'
-								}
-						  ]
-						: [])
-			  ]
-			: [
-					{
-						title: '生产用编码',
-						dataIndex: 'productionCode',
-						render: (text: string) => (text === null ? '--' : text)
-					},
-					{
-						title: '返利单价(元)',
-						dataIndex: 'rebateUnitPrice',
-						render: (text: number) => <>{text ? toPrice(text) : '--'}</>
-					},
-					{
-						title: '返利数量',
-						dataIndex: 'rebateNum',
-						render: (value: string) => {
-							return props?.numConfig === 1 ? '不限制' : value
+				{
+					title: '单位',
+					dataIndex: 'unit',
+					render: (value: string) => <>{value ? value : '--'}</>
+				},
+				{
+					title: '生产用编码',
+					dataIndex: 'productionCode',
+					render: (text: string) => (text === null ? '--' : text)
+				},
+				{
+					title: '商品单价（元）',
+					align: 'right',
+					dataIndex: 'price'
+				},
+				...(businessClassification === 2
+					? [
+						{
+							title: '采购单价（元）',
+							align: 'right',
+							dataIndex: 'purchasePrice'
 						}
+					]
+					: []),
+				{
+					title: '定价编码',
+					dataIndex: 'pricingCode',
+					render: (text: string) => (text ? text : '--')
+				},
+			]
+			: [
+				{
+					title: '生产用编码',
+					dataIndex: 'productionCode',
+					render: (text: string) => (text === null ? '--' : text)
+				},
+				{
+					title: '返利单价(元)',
+					dataIndex: 'rebateUnitPrice',
+					render: (text: number) => <>{text ? toPrice(text) : '--'}</>
+				},
+				{
+					title: '返利数量',
+					dataIndex: 'rebateNum',
+					render: (value: string) => {
+						return props?.numConfig === 1 ? '不限制' : value
 					}
-			  ])
+				}
+			])
 	]
 
 	useEffect(() => {

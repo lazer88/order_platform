@@ -7,7 +7,7 @@ import { getColumns } from '../../config'
 import RelateCommodity from '../../../relate-commodity'
 import ChooseCommodity from '../../../choose-commodity'
 import PriceListImport from '@/views/finance/price-list/components/price-list-import'
-import { getListCommodityKey } from '@/api/finance/price-list'
+import { checkPricingCodeReady, getListCommodityKey } from '@/api/finance/price-list'
 import TitleBar from '@/components/title-bar'
 import React from '@shared/deps/react'
 import { ICustomerData, ISetPriceData } from '../../../../add/components/customer-scope/interface'
@@ -113,9 +113,26 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 			}
 		}
 	})
-
+	// 校验定价编码
+	const checkPricingCode = useMemoizedFn(async (record: IBasicAdjustTableItem, key: number, value: string) => {
+		let errorMsg = ''
+		if (record.applicationDimension === 1 && record.productionCode !== value && value) {
+			errorMsg = '与生产用编码不一致'
+		}
+		if (record.applicationDimension === 2 && value) {
+			await checkPricingCodeReady({ commodityId: record.commodityId, pricingCode: value }).then(res => {
+				errorMsg = res?.data?.failMsg
+			})
+		}
+		form.setFields([
+			{
+				name: ['commodityAdjust', key, 'pricingCode'],
+				errors: errorMsg ? [errorMsg] : [],
+			},
+		]);
+	})
 	const columns = useMemo(() => {
-		return getColumns(delFn, businessClassification, page)
+		return getColumns(delFn, checkPricingCode, businessClassification, page)
 	}, [delFn, businessClassification, page])
 
 	//  选择商品
@@ -229,7 +246,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 	})
 
 	return (
-		<>
+		<div style={{ marginBottom: '16px' }}>
 			<TitleBar label="商品价格" />
 			<div
 				style={{
@@ -311,8 +328,8 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				businessClassification={businessClassification}
 				productLineDisabled={true}
 				type={PRICE_TYPE_ENUM.BASIC}
-				/>					
-			
+			/>
+
 			<PriceListImport
 				{...importModal}
 				onClose={() => setImportModal({ open: false })}
@@ -320,7 +337,7 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 				priceId={id}
 				importData={importData}
 			/>
-		</>
+		</div>
 	)
 }
 

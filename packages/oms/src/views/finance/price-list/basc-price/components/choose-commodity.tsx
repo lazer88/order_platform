@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import React, { useState, useEffect, useRef, useContext } from '@shared/deps/react'
 import { Modal, Button, Table, Space, Popover, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -15,6 +15,8 @@ import { ColumnsType } from '@shared/deps/antd'
 import OverLine from '@/components/overLine'
 import { dict, PRICE_TYPE_ENUM } from '../../config'
 import { IBasicCommodityItem } from '../interface'
+import { MainContext } from '@/components/layouts'
+import priceModules from '../../style.module.scss'
 
 interface Props {
 	visible: boolean
@@ -49,12 +51,13 @@ const ChooseCommodity = (props: Props) => {
 		productLineDisabled,
 		type
 	} = props
+	const { scrollSize } = useContext(MainContext)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const [selectedRowKeyChild, setSelectedRowKeyChild] = useState<React.Key[]>([])
 	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
 	const [selectedData, setSelectedData] = useState<IBasicCommodityItem[]>([])
-	const [pagination, setPagination] = useState<{ size: number; page: number }>(defaultPage)
+	const [tableState, setTableState] = useState<state>({ ...defaultPage })
 	const formRef = useRef<any>(null)
 	const productRef = useRef<FormInstance>(null)
 	const [tableData, setTableData] = useSetState<{ data: IBasicCommodityItem[]; loading: boolean; total: number }>({
@@ -128,7 +131,7 @@ const ChooseCommodity = (props: Props) => {
 				productRef.current?.setValues({ productLineValue: selectedProductLine })
 				getCateData(selectedProductLine)
 				const formData = formRef.current?.current?.getValues()
-				getListData({ ...formData, ...pagination }, selectedProductLine)
+				getListData({ ...formData, size: tableState?.size, page: tableState?.page }, selectedProductLine)
 			}
 		}
 	}, [visible])
@@ -242,7 +245,7 @@ const ChooseCommodity = (props: Props) => {
 			})
 			getCateData(options[0].value)
 			const formData = formRef.current?.current?.getValues()
-			getListData({ ...formData, ...pagination })
+			getListData({ ...formData, size: tableState?.size, page: tableState?.page })
 		}
 	})
 
@@ -357,8 +360,10 @@ const ChooseCommodity = (props: Props) => {
 				alignItems: 'center'
 			}}
 		>
-			<span>已选择{selectedRowKey.length}项</span>
-			<Space>
+			<span style={{ color: '#666666' }}>
+				已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{selectedRowKey.length}</span>项
+			</span>
+			<Space size={16}>
 				<Button type="primary" ghost onClick={() => closeModal()}>
 					取消
 				</Button>
@@ -420,7 +425,7 @@ const ChooseCommodity = (props: Props) => {
 		setSelectedRowKeyChild([])
 		setExpandedRowKeys([])
 		setSelectedData([])
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		setTableData({ data: [], total: 0 })
 		onClose()
 	})
@@ -430,7 +435,7 @@ const ChooseCommodity = (props: Props) => {
 		setSelectedRowKey([])
 		setSelectedRowKeyChild([])
 		formRef.current?.current?.resetFields()
-		setPagination(defaultPage)
+		setTableState(defaultPage)
 		getListData(defaultPage)
 	})
 
@@ -438,14 +443,13 @@ const ChooseCommodity = (props: Props) => {
 	const submit = useMemoizedFn((e: state) => {
 		setSelectedRowKey([])
 		setSelectedRowKeyChild([])
-		setPagination(defaultPage)
+		setTableState({ ...e, ...defaultPage })
 		getListData({ ...e, ...defaultPage })
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const formData = formRef.current?.current?.getValues()
-		setPagination({ size, page })
-		getListData({ ...formData, size, page })
+		setTableState({ ...tableState, size, page })
+		getListData({ ...tableState, size, page })
 	})
 
 	const watch = {
@@ -454,7 +458,7 @@ const ChooseCommodity = (props: Props) => {
 				setSelectedData([])
 				setSelectedRowKey([])
 				const formData = formRef.current?.current?.getValues()
-				getListData({ ...formData, ...pagination }, value)
+				getListData({ ...formData, size: tableState?.size, page: tableState?.page }, value)
 				getCateData(value)
 			}
 		}
@@ -541,7 +545,9 @@ const ChooseCommodity = (props: Props) => {
 				title={<span style={{ fontWeight: 600 }}>选择商品</span>}
 				open={visible}
 				width={1200}
+				style={{ top: 20 }}
 				onCancel={() => closeModal()}
+				className={priceModules['price-list-config']}
 				footer={<Footer />}
 			>
 				<FormRender schema={schemaProduct} ref={productRef} watch={watch} colon={false} />
@@ -552,6 +558,7 @@ const ChooseCommodity = (props: Props) => {
 					submit={(e: state) => submit(e)}
 					reset={reset}
 					colon={false}
+					hasDivider={false}
 				/>
 				<Table
 					columns={columns}
@@ -562,6 +569,7 @@ const ChooseCommodity = (props: Props) => {
 						type: 'checkbox',
 						...rowSelection
 					}}
+					scroll={{ y: (scrollSize?.height ?? 0) - 450 }}
 					expandable={{
 						expandedRowRender,
 						expandedRowKeys,
@@ -574,8 +582,8 @@ const ChooseCommodity = (props: Props) => {
 						disabled: tableData.loading,
 						showQuickJumper: true,
 						showSizeChanger: true,
-						pageSize: pagination.size,
-						current: pagination.page,
+						pageSize: tableState.size,
+						current: tableState.page,
 						total: tableData.total,
 						showTotal: () => `共 ${tableData.total} 条记录`,
 						pageSizeOptions: [10, 20, 30, 50, 100],

@@ -27,11 +27,13 @@ import EditDelivery from './edit-delivery'
 import FormRender, { FormInstance } from '@/components/form-render'
 import ComModal from '@/components/confirm-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { useSetState } from '@shared/deps/ahooks'
+import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	cancleDelivery,
+	checkDeliveryNode,
 	editDeliveryInfo,
+	executeFullOrderCancel,
 	getDeliveryDetail,
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
@@ -183,52 +185,77 @@ export default function index({
 		}
 		return arr
 	}
-	const cancleSend = () => {
-		setModalData({
-			footer: [
-				<>
-					<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-						我再想想
-					</Button>
-					<Button style={{ borderColor: 'red', color: 'red' }} loading={true}>
-						取消发货单
-					</Button>
-				</>
-			]
-		})
-		cancleDelivery(detail)
-			.then((res: any) => {
-				if (res.code == '00000') {
-					getDetail(true)
-					message.success('发货单取消成功')
-					setModalData({ visible: false, loading: false })
-				}
-			})
-			.catch(err => {
-				console.log(err)
-				setModalData({ visible: false, loading: false })
-				if (err?.response?.data?.popupType == 1) return
+
+	//  取消发货单
+	const cancelSend = () => {
+		checkDeliveryNode(detail?.id).then(({ data }) => {
+			if (data === false) {
 				setModalData({
 					visible: true,
-					title: '操作失败',
+					title: '取消确认',
 					width: 360,
 					description: (
 						<>
 							<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>{err?.response?.data?.msg}</div>
+							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>取消后，发货单将失效，不可用</div>
 						</>
 					),
-					warningMsg: '操作失败，请检查！',
+					warningMsg: '请确认，是否继续？',
 					footer: [
 						<>
-							<Button type="primary" onClick={() => setModalData({ visible: false })}>
-								确认
+							<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
+								我再想想
+							</Button>
+							<Button
+								style={{ borderColor: 'red', color: 'red' }}
+								loading={modalData?.loading}
+								onClick={() => cancelWhole(detail?.id)}
+							>
+								取消发货单
 							</Button>
 						</>
 					]
 				})
-			})
+			}
+			if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
+		})
 	}
+
+	//  整单取消
+	const cancelWhole = useMemoizedFn((id: number) => {
+		setModalData({ visible: false })
+		executeFullOrderCancel(id)
+			.then(({ data }) => {
+				if (data) {
+					getDetail(true)
+					message.success('发货单取消成功')
+				}
+			})
+			.catch(err => {
+				if (err?.response?.data?.popupType === 2) {
+					setModalData({
+						visible: true,
+						title: '操作失败',
+						width: 360,
+						description: (
+							<>
+								<div style={{ fontWeight: 'bold' }}>取消发货单</div>
+								<div style={{ fontWeight: 'normal', padding: '8px 0' }}>{err?.response?.data?.msg}</div>
+							</>
+						),
+						warningMsg: '操作失败，请检查！',
+						footer: [
+							<>
+								<Button type="primary" onClick={() => setModalData({ visible: false })}>
+									确认
+								</Button>
+							</>
+						]
+					})
+				}
+			})
+	})
+
 	const fixTime = (mytime: string | number, nowTime: number) => {
 		let nowDate = +new Date(nowTime)
 		let lastDate = +new Date(mytime)
@@ -276,7 +303,7 @@ export default function index({
 	const onDropdownClick: MenuProps['onClick'] = e => {
 		if (DELIVERY_CHANGE_OPTIONS.find(i => i.key === e.key).label === LESS_THAN_NAME) {
 			//  零担申请
-			navigate('/send-out-goods/less-than-truckload/create',{
+			navigate('/send-out-goods/less-than-truckload/create', {
 				state: {
 					warehouseCode: detail?.warehouseCodeList?.[0],
 					orderDeliveryInfoCode: detail?.code
@@ -357,35 +384,7 @@ export default function index({
 			</>
 		),
 		取消发货单: (
-			<Button
-				onClick={() => {
-					setModalData({
-						visible: true,
-						title: '取消确认',
-						width: 360,
-						description: (
-							<>
-								<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-								<div style={{ fontWeight: 'normal', padding: '8px 0' }}>
-									取消后，发货单将失效，不可用
-								</div>
-							</>
-						),
-						warningMsg: '请确认，是否继续？',
-						footer: [
-							<>
-								<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-									我再想想
-								</Button>
-								<Button style={{ borderColor: 'red', color: 'red' }} onClick={() => cancleSend()}>
-									取消发货单
-								</Button>
-							</>
-						]
-					})
-				}}
-				style={{ borderColor: 'red', color: 'red' }}
-			>
+			<Button onClick={cancelSend} style={{ borderColor: 'red', color: 'red' }}>
 				取消发货单
 			</Button>
 		)

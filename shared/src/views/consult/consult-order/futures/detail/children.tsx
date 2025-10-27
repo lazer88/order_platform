@@ -50,6 +50,7 @@ import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } f
 import pricingRepliesDom from './pricingReplies'
 import { TaskInfo } from '../../../components/approval/interface'
 import Detail from '.'
+import { checkModelForConsultOrder } from "@/api/consult/technical";
 interface Item {
   id: number;
   commodityModel?: string;
@@ -79,7 +80,7 @@ export enum REPLY_TYPE {
 }
 export default function index(props: Partial<PContextProps>) {
   const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
-  const { showType } = state ?? {}
+  const { showType, apiFn } = state ?? {}
   const [loading, setLoading] = useBoolean(false)
   const replyForm = useRef<FormInstance>(null)
   const consultForm = useRef<FormInstance>(null)
@@ -129,7 +130,7 @@ export default function index(props: Partial<PContextProps>) {
   }); //列表字段不可查看和不可编辑权限
   const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<
     number | undefined
-  >(1);
+  >(undefined);
   let showWarnList = true;
 
   useEffect(() => {
@@ -382,6 +383,16 @@ export default function index(props: Partial<PContextProps>) {
             consultOrderDeliveryId: state?.id,
             id: consultDetail?.technicalReply?.id,
           };
+          // 订单提交的时候还要校验一次标准机类型时的申请型号
+          if (obj.deliveryReply?.productType == 1) {
+            let { data } = await checkModelForConsultOrder({ model: obj.deliveryReply?.applicationModel })
+            if (!data) {
+              consultForm?.current?.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
+              setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
+              return
+            }
+          }
+
         }
         if (pricingRes) {
           let {
@@ -558,7 +569,8 @@ export default function index(props: Partial<PContextProps>) {
       if (showType == 'see') {
         res = source == 'price' ? await getReferDetailFuture({ consultId: state?.id }) : await viewConsultDetail({ consultId: state?.id })
       } else {
-        res = await getConsultDetailById({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
+        let fn = apiFn ? apiFn : getConsultDetailById
+        res = await fn({ consultId: state?.id, processInstanceId: processParams?.processInstanceId, taskKey: processParams?.taskKey })
       }
       // res.data.templateType=1
       setConsultDetail({
@@ -571,8 +583,8 @@ export default function index(props: Partial<PContextProps>) {
       setProjectDetail({ ...res2.data, engineeringDescription: res.data.engineeringDescription })
       setSpinning.off()
       // 如果是审批，需要把字段回填
+      let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
       if (state?.processInstanceId && state.showType == 'approval') {
-        let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
         let referenceModelMaterialCode = deliveryReply?.referenceModelMaterialCode?.split('/')
         let referenceModel = {
           series: deliveryReply?.series,
@@ -653,20 +665,23 @@ export default function index(props: Partial<PContextProps>) {
         technologyForm?.current?.setValues({ ...technicalReply }); //技术信息
         procureForm?.current?.setValues({ ...procurementReply }); //采购信息
         productForm?.current?.setValues({ ...productionReply }); //生产信息
-        if (technicalReply) {
-          setSatisfyReceiveCondition(
-            technicalReply?.satisfyReceiveCondition === null
-              ? 1
-              : technicalReply?.satisfyReceiveCondition
-          ); //
-        }
+      }
+      if (technicalReply) {
+        setSatisfyReceiveCondition(
+          technicalReply?.satisfyReceiveCondition === null
+            ? 1
+            : technicalReply?.satisfyReceiveCondition
+        ); //
       }
     } catch (error) {
       console.log(error);
       setSpinning.off();
     }
-
   })
+  useEffect(() => {
+    console.log(satisfyReceiveCondition);
+
+  }, [satisfyReceiveCondition])
   const watch = {
     wholeMachineProductionCycle: (e: any) => {
       let { deliveryReply, procurementReply, productionReply, technicalReply } =
@@ -738,20 +753,19 @@ export default function index(props: Partial<PContextProps>) {
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
           columns={[
-            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition),
+            ...productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType),
             ...replyColumns(
               checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
               setDeliveryCycleEdit,
               deliveryCycleEdit,
-              consultDetail?.consultType
+              showType
             ),
           ]}
           // labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
           labelStyle={{ width: "140px" }}
           datas={{
             ...consultDetail?.deliveryReply,
-            satisfyReceiveCondition:
-              consultDetail?.technicalReply?.satisfyReceiveCondition,
+            satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
             dissatisfyConditionDescription:
               consultDetail?.technicalReply?.dissatisfyConditionDescription,
           }}
@@ -762,7 +776,7 @@ export default function index(props: Partial<PContextProps>) {
       <>
         <TitleBar label="产品选型信息"></TitleBar>
         <FormDetail
-          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, consultDetail?.technicalReply?.satisfyReceiveCondition)}
+          columns={productModelColumns(checkEditPermission, REPLY_TYPE.DELIVERYREPLY, satisfyReceiveCondition, showType)}
           labelStyle={{ width: '140px' }}
           datas={{ ...consultDetail?.deliveryReply, satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition, dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription }}
         ></FormDetail>
@@ -773,7 +787,7 @@ export default function index(props: Partial<PContextProps>) {
             checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
             setDeliveryCycleEdit,
             deliveryCycleEdit,
-            consultDetail?.consultType
+            showType
           )}
           labelStyle={{ width: "140px" }}
           datas={consultDetail?.deliveryReply}
@@ -1005,8 +1019,7 @@ export default function index(props: Partial<PContextProps>) {
             {state?.showType == "approval" &&
               Object.values(checkEditPermission.technicalReply).findIndex(
                 (v) => v.edit
-              ) > -1 &&
-              satisfyReceiveCondition ? (
+              ) > -1 && Boolean(satisfyReceiveCondition) ? (
               <>
                 <TitleBar label="货期信息-技术信息"></TitleBar>
                 <FormRender
@@ -1027,13 +1040,14 @@ export default function index(props: Partial<PContextProps>) {
                 {consultDetail?.[REPLY_TYPE.TECHNICALREPLY] &&
                   Boolean(
                     consultDetail?.[REPLY_TYPE.TECHNICALREPLY]?.longTermDevCycle
-                  ) && (
+                  ) && Boolean(satisfyReceiveCondition) && (
                     <>
                       <TitleBar label="货期信息-技术信息"></TitleBar>
                       <FormDetail
                         columns={technologylColumns(
                           checkEditPermission[REPLY_TYPE.TECHNICALREPLY],
-                          consultDetail
+                          consultDetail,
+                          showType
                         )}
                         labelStyle={{ width: "140px" }}
                         datas={consultDetail?.[REPLY_TYPE.TECHNICALREPLY]}

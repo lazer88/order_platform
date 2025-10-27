@@ -6,6 +6,7 @@ import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
 import { downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
+import { TShowType } from '../interface'
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {
 	const columns: ColumnsType<THistoryColumns> = [
 		{
@@ -109,7 +110,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 		{
 			value: 'nonstandardPointExplain',
 			highlight: Boolean(diffMap?.nonstandardPointExplain),
-			label: '非标点说明:',
+			label: '技术沟通记录:',
 			span: 24
 		},
 		{
@@ -382,7 +383,6 @@ const getFormItem = (index: number, keyName: string, min: number, max: number, i
 // 盾安产品列表
 const productColumns = (
 	checkEditPermission: Record<any, { check: boolean; edit?: boolean }>,
-	dict: any,
 	delItem?: (index: number) => void,
 	showType?: string,
 	showTablePrice?: boolean,
@@ -608,18 +608,17 @@ const productColumns = (
 								: text
 						}
 					}
-					: {},
-				checkEditPermission?.factoryPrice?.check &&
-					!isAdjust &&
-					!detail?.invisibleFieldTags?.includes('factoryPrice')
-					? {
-						title: '出厂价（元/台）',
-						width: 140,
-						dataIndex: 'factoryPrice',
-						render: (value: number | string) => value ?? '/'
-					}
 					: {}
 			]
+			: []),
+		...(detail?.replyDeviceDetailsVO?.deviceDetailVOList?.findIndex((v: { factoryPrice: any }) => v.factoryPrice) > -1 ||
+			(checkEditPermission?.factoryPrice?.check && !isAdjust && !detail?.invisibleFieldTags?.includes('factoryPrice'))
+			? [{
+				title: '出厂价（元/台）',
+				width: 140,
+				dataIndex: 'factoryPrice',
+				render: (value: number | string) => value ?? '/'
+			}]
 			: [])
 	]
 	return columns

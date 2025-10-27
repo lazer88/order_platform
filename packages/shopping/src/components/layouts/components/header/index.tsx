@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
-import { DownOutlined, ExclamationCircleFilled } from '@ant-design/icons'
+import { DownOutlined, ExclamationCircleFilled, FolderOpenTwoTone } from '@ant-design/icons'
 import { PurchaseOutlined, ShoppingCartOutlined } from '@/assets/images/icons'
 import { closeLogin, getPasswordExpiry, getSystemToken, updatePassword } from '@/api/login'
 import { Link } from 'react-router-dom'
@@ -17,11 +17,14 @@ import { crossSystem } from '@/utils/common'
 import { cx } from '@shared/deps'
 import TimeoutLogout from './compoents/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'
+import Template from '@/components/template'
+import FileAssistant from './compoents/file-assistant'
 
 interface FCP {
 	className: string
 	keywords?: string
 	showSearch?: boolean
+	hideFileCenter: boolean
 	hideCart?: boolean
 	hidePurchase?: boolean // 隐藏常购清单
 	onSearch?: (e: string) => void
@@ -334,24 +337,25 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				)}
 				<div className="operate-content">
-					{!props.hidePurchase && (
+					<Template open={!props.hideFileCenter}>
+						<FileAssistant />
+					</Template>
+					<Template open={!props.hidePurchase}>
 						<Link to="/purchase-list" target="purchase-list">
-							<PurchaseOutlined />
-							<span className="name" style={{ paddingRight: 16, marginLeft: 8 }}>
+							<Button type="link" size="small" icon={<PurchaseOutlined />}>
 								常购清单
-							</span>
+							</Button>
 						</Link>
-					)}
-					{!props.hideCart && (
+					</Template>
+					<Template open={!props.hideCart}>
 						<Badge className="operate-item" count={shoppingCartNum} size="small">
 							<Link to="/shopping-cart" target="shopping-cart">
-								<ShoppingCartOutlined />
-								<span className="name" style={{ paddingRight: 16 }}>
+								<Button type="link" size="small" icon={<ShoppingCartOutlined />}>
 									购物车
-								</span>
+								</Button>
 							</Link>
 						</Badge>
-					)}
+					</Template>
 					<Dropdown menu={{ items }} placement="bottom" arrow overlayStyle={{ minWidth: 70 }}>
 						<div className="operate-item">
 							<Link to={routeStart?.path ?? ''} target="order">
@@ -381,7 +385,11 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					/>
 				</Drawer>
 			</div>
-			<PasswordDue getPasswordExpiry={getPasswordExpiry} setPasswordOpen={setPassword} loginType='shopping'></PasswordDue>
+			<PasswordDue
+				getPasswordExpiry={getPasswordExpiry}
+				setPasswordOpen={setPassword}
+				loginType="shopping"
+			></PasswordDue>
 		</header>
 	)
 }

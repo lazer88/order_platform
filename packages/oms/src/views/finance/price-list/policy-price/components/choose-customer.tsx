@@ -150,6 +150,9 @@ const ChooseCustomer: React.FC<Props> = props => {
 	}
 
 	const closeDrawer = useMemoizedFn(() => {
+		setSelectedRowKey([])
+		formRef.current?.current?.resetFields()
+		setPagination(defaultPage)
 		onClose()
 	})
 

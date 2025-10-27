@@ -6,7 +6,7 @@ import { Popover } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 import { DictHandler } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import themeConfigToken from '@/const/theme-config-token'
 import dayjs from '@shared/deps/dayjs'
@@ -14,7 +14,7 @@ import { Typography } from 'antd/lib'
 import { ChangeEvent } from 'react'
 
 const keys = `order_warehouse_info,order_delivery_status,order_delivery_plan_item_status,order_delivery_type,commodity_price_type,order_delivery_method`
-const dict = await DictHandler(keys, { structure: ObjectMapStructure })
+const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })
 
 const warehouseInfo = dict.map.order_warehouse_info?.map(e => ({
 	label: `${e.value}-${e.label}`,
@@ -420,8 +420,11 @@ const columns: ColumnsType<Columns> = [
 		title: '配送信息',
 		dataIndex: 'consigneeInfo',
 		render: (val, record) => {
-			return ['3', '6'].includes(val?.deliveryType) ? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
-				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
+			return ['3', '6'].includes(val?.deliveryType)
+				? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
+				: `【${dict?.order_delivery_method?.[val.deliveryMethod]}】${val.consigneeName}，${
+						val.consigneePhoneNumber
+				  }，${val.idCardNumber ?? '，'}${val.provinceName}${val.cityName}${val.areaName}${val.townName}****`
 		}
 	},
 	{
@@ -556,6 +559,13 @@ const columns: ColumnsType<Columns> = [
 	{
 		title: '发货通知单号',
 		dataIndex: 'notificationNum'
+	},
+	{
+		title: '已取消数量',
+		width: 120,
+		align: 'right',
+		dataIndex: 'canceledQty',
+		render: (text: string) => <div style={{ textAlign: 'end' }}>{text ?? 0}</div>
 	},
 	{
 		align: 'right',

@@ -7,7 +7,7 @@ import TitleBar from '@/components/title-bar'
 import { deliverList } from '@/api/order-management/order/order-detail'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import TableConfig from '@/components/table-config'
 
 type Data = {
@@ -53,7 +53,7 @@ export default function index(props: props) {
 		total: 0
 	})
 	const getDict = async () => {
-		const dict = await getDictInfo('order_delivery_status', false, ObjectMapStructure)
+		const dict = await getDictInfo('order_delivery_status', false, STRUCTURE.OBJECT_MAP)
 		setDict(dict)
 	}
 	useEffect(() => {
@@ -149,6 +149,11 @@ export default function index(props: props) {
 			)
 		},
 		{
+			title: '已取消数量',
+			dataIndex: 'canceledQty',
+			render: (text: number, record: any) => <>{text ? text : 0}</>
+		},
+		{
 			title: '已发数量',
 			dataIndex: 'shippedQtySum',
 			render: (text: number, record: any) => <>{text ? text : 0}</>
@@ -188,7 +193,7 @@ export default function index(props: props) {
 		<>
 			<TitleBar label="发货单" />
 			<TableConfig
-				tableId='orderDetailDeliverList'
+				tableId="orderDetailDeliverList"
 				scroll={{ x: 1500 }}
 				columns={columns}
 				rowKey={record => record.id}

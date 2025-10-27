@@ -231,7 +231,8 @@ const ManageReceive = (props: Props) => {
 						storeName: type == 1 ? val.name : '',
 						downtownName: type == 1 ? val?.areaName : val?.downtownName,
 						downtownCode: type == 1 ? val.areaCode : val?.downtownCode,
-						mobilePhone: type == 1 ? val.consigneePhoneNumber : val.mobilePhone
+						mobilePhone: type == 1 ? val.consigneePhoneNumber : val.mobilePhone,
+						companyWarehouseCode: val.warehouseCode
 					})),
 					loading: false
 				})

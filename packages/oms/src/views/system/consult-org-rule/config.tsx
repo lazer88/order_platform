@@ -7,12 +7,12 @@ import { DictHandler, getDictInfo } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { FormDatasColumns } from '@/views/auth-management/common-components/form-detail'
 import modules from './style.module.scss'
 const { Text, Link } = Typography
 
-const dict = await getDictInfo('consult_type,channel_company_type', false, ObjectMapStructure)
+const dict = await getDictInfo('consult_type,channel_company_type', false, STRUCTURE.OBJECT_MAP)
 
 const getSchema = (treeData: any) => {
 	const schema: Schema = {
@@ -68,7 +68,7 @@ const getColumns = ({
 		{
 			width: 70,
 			title: '序号',
-			align:'center',
+			align: 'center',
 			dataIndex: 'index',
 			render: (value, record, index) => {
 				return index + 1
@@ -129,7 +129,6 @@ const getColumns = ({
 			width: 160,
 			dataIndex: 'createdByName',
 			render: text => text ?? '--'
-
 		},
 		{
 			title: '创建时间',

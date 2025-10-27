@@ -1,5 +1,18 @@
 import React, { useEffect, useState, useCallback, useRef } from '@shared/deps/react'
-import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Descriptions, Space } from '@shared/deps/antd'
+import {
+	Button,
+	Tabs,
+	Row,
+	Col,
+	Spin,
+	Modal,
+	Table,
+	message,
+	Tag,
+	Popover,
+	Descriptions,
+	Space
+} from '@shared/deps/antd'
 import Head from './components/head'
 import OrderInfo from './components/order-info'
 import PayOrder from './components/pay-order'
@@ -15,6 +28,9 @@ import { cx } from '@shared/deps'
 import { CloseOutlined } from '@ant-design/icons'
 import ScrollBar from '@/components/scroll-bar'
 import RejectReason from './components/reject-reason'
+import CancelRecord from './components/cancel-record'
+import AuthWrapper from '@/components/auth-wrapper'
+import NoPer from '@/components/no-permission'
 
 const { TabPane } = Tabs
 interface ItabList {
@@ -91,6 +107,8 @@ export default function index() {
 		let res: any = await getDeliveryDetail({ orderId: state?.id || search.get('id') })
 		console.log(res)
 		if (res.code === '00000') {
+			// res.data.receiptConfirmationFile = JSON.stringify([{ fileName: '货确认函.doc', fileUrl: 'www.baidu.com' }])
+			// res.data.rejectReason = '驳回信息22222'
 			setDetail(res.data)
 		}
 		if (update) {
@@ -108,7 +126,7 @@ export default function index() {
 			{
 				label: '发货轨迹',
 				key: '1',
-				dom: <Track trendData={trendData} detail={detail} getDetail={getDetail}></Track>
+				dom: <Track trendData={trendData} detail={detail} setDetail={setDetail} getDetail={getDetail}></Track>
 			},
 			{
 				label: '商品明细',
@@ -142,6 +160,15 @@ export default function index() {
 				label: '交易记录',
 				key: '4',
 				dom: <PayOrder detail={detail} myRef={payOrderRef}></PayOrder>
+			},
+			{
+				label: '取消记录',
+				key: '8',
+				dom: (
+					<AuthWrapper permissionId={`/send-out-goods/send-order/cancel-record`} fillers={<NoPer />}>
+						<CancelRecord id={detail?.id}></CancelRecord>
+					</AuthWrapper>
+				)
 			}
 		])
 	}, [detail, trendData])

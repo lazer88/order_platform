@@ -1,11 +1,11 @@
-@use "sass:color";
+@use 'sass:color';
 
 $color-primary: #503fa6;
 $color-primary-bg: #edebf6;
 $color-primary-active: color.scale($color-primary-bg, $lightness: 5%);
 $color-primary-bg-active: color.scale($color-primary-bg, $lightness: 3%);
 $color-link: $color-primary;
-$color-link-hover: color.scale($color-primary, $lightness: 20%);
+$color-link-hover: color.scale($color-primary, $lightness: 35%);
 $color-success: #45af2e;
 $color-warning: #f5a623;
 $color-text-label: #9d9d9d;
@@ -15,6 +15,7 @@ $color-grey: #9d9d9d;
 $color-border-secondary: #f0f0f0;
 $space-size: 16px;
 $border-radius: 8px;
+$border-radius-sm: 4px;
 $scrollbar-width: 8px;
 $scrollbar-color: #c7c7c7;
 $spacing-lg: 16px;

@@ -4,15 +4,7 @@ import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema, POSTAGE_RESULT 
 import TitleBar from '@/components/title-bar'
 import DeliveryDetails from './components/delivery-info'
 import modules from './index.module.scss'
-import {
-	Button,
-	Descriptions,
-	Form,
-	Modal,
-	RadioChangeEvent,
-	Spin,
-	message
-} from '@shared/deps/antd'
+import { Button, Descriptions, Form, Modal, RadioChangeEvent, Spin, message } from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem, IFailTableItem, IMount } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
@@ -31,6 +23,7 @@ import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import SubmitFail from './components/submit-fail'
 import reactBus from '@/utils/react-bus'
 import {
+	calculateAmount,
 	filterDuplicateObjects,
 	getDeliveryType,
 	getStock,
@@ -283,6 +276,7 @@ const Index = () => {
 					supplier: editCommodityData[0].supplier,
 					orderType: editCommodityData[0].orderType
 				})
+				getPayableAmount()
 			})
 			.finally(() => {
 				setLoading(false)
@@ -339,6 +333,7 @@ const Index = () => {
 					actualPaymentPrice: i.isShowPriceTypeOptions === true ? i.commodityPrice : i.actualPaymentPrice, //  实付价格
 					commodityPriceType: i.commodityPriceType, //  价格类型
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
+					sceneType: i?.sceneType,
 					...(state?.deliveryId
 						? {
 								...(i.externalWarehouseDeliveryDetailCode
@@ -380,6 +375,7 @@ const Index = () => {
 					commodityPriceType: i.commodityPriceType,
 					purchasePrice: i.purchasePrice,
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
+					sceneType: i?.sceneType,
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -444,7 +440,7 @@ const Index = () => {
 				...commonObj,
 				// 小库需要增加仓库编码
 				companyWarehouseCode:
-					baseForm.deliveryType === '1' ? baseForm.deliveryDetails[0].warehouseCode : undefined
+					baseForm.deliveryType === '1' ? baseForm.deliveryDetails[0].companyWarehouseCode : undefined
 			}
 		}
 		const params: Object = {
@@ -822,6 +818,12 @@ const Index = () => {
 		return getAddSchema(changeRadio)
 	}, [changeRadio])
 
+	// 获取金额，数量，支付节点提示
+	const getPayableAmount = useMemoizedFn(() => {
+		const commodityData = form.getFieldValue('commodityDetails')
+		calculateAmount(commodityData, formRef, getTotalMount, state?.deliveryId, commodityInfo?.channelOutletsId)
+	})
+
 	return (
 		<Spin spinning={loading}>
 			<div className={modules.add} ref={contentRef}>
@@ -851,7 +853,7 @@ const Index = () => {
 							setCommodityInfo={setCommodityInfo}
 							getDeliveryTypeConfig={getDeliveryTypeConfig}
 							codeMap={codeMap}
-							getTotalMount={getTotalMount}
+							getPayableAmount={getPayableAmount}
 						/>
 					</Form>
 				</ScrollBar>
