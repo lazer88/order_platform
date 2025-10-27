@@ -597,7 +597,8 @@ const getColumns = (tabs: string) => {
             {
                 title: '长线物料开发周期(天)',
                 width: 150,
-                dataIndex: 'shellNonstandardDesc'
+                dataIndex: 'longTermDevCycle',
+                render: (text: string) => (text ? text : '--')
             },
             {
                 title: '图文明细开发周期(天)',
