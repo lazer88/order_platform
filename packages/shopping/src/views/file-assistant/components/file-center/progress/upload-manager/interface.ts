@@ -25,6 +25,7 @@ interface Columns extends RecordType {
 
 interface Subscriber {
 	setRecords: (records: Partial<Columns>[]) => void
+	onUpdate: (ossUrl: string) => void
 }
 
 export type { RecordType, Columns, Subscriber }

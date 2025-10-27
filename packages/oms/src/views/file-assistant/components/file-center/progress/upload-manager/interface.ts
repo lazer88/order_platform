@@ -1,6 +1,7 @@
 import { Canceler } from 'axios'
 import { STATUS } from './config'
 import { MessageInstance } from 'antd/es/message/interface'
+import { HookAPI } from 'antd/es/modal/useModal'
 
 interface RecordType {
 	id: string
@@ -24,7 +25,9 @@ interface Columns extends RecordType {
 }
 
 interface Subscriber {
+	modalApi: HookAPI
 	setRecords: (records: Partial<Columns>[]) => void
+	onUpdate: (ossUrl: string) => void
 }
 
 export type { RecordType, Columns, Subscriber }

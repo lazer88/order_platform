@@ -22,7 +22,7 @@ export const myExportList = (data: object) => post(`${TOOL_API}/toolExportFile/p
 export const myFolderList = (data: object) => post(`${TOOL_API}/toolFolder/list`, { data })
 
 // 文件夹的文件列表
-export const getFileCenterList = (data: object) => post(`${TOOL_API}/toolFile/page`, { data })
+export const getFileCenterList = (data: object) => post(`${TOOL_API}/toolFile/page`, { data, timeout: 1000 * 60 * 30 })
 
 // 新增文件夹
 export const createFolder = (data: object) => post(`${TOOL_API}/toolFolder/save`, { data })
