@@ -189,8 +189,12 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                 }, dict
                             )} datas={detailValue?.technologyReply}></FormDetail>
                             {/* 旧数据没有technologyConsultReplyType，展示。存在technologyConsultReplyType不为2或者3，才展示 */}
+                            {/* technologyConsultReplyType只能拿到商经部的，商技部的拿不到，还是得用detailValue?.pricingReplies有无判断是否显示 */}
                             {
-                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && (!detailValue?.technologyReply?.technologyConsultReplyType || detailValue?.technologyReply?.technologyConsultReplyType && ![2, 3]?.includes(detailValue?.technologyReply?.technologyConsultReplyType)) &&  <div style={{ display: 'flex' }}>
+                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && 
+                                (!detailValue?.technologyReply?.technologyConsultReplyType || detailValue?.technologyReply?.technologyConsultReplyType && ![2, 3]?.includes(detailValue?.technologyReply?.technologyConsultReplyType)) && 
+                                detailValue?.pricingReplies && 
+                                <div style={{ display: 'flex' }}>
                                     <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999', fontWeight: 'bold' }}>核价物料信息：</div>
                                     <Table
                                         style={{ maxWidth: 'calc(100% - 140px)' }}
