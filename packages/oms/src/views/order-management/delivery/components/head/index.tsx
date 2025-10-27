@@ -125,6 +125,7 @@ export default function index({
 		console.log(detail);
 		if (detail?.shippingFile?.ossUrl) {
 			downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
+
 		} else {
 			message.warning('暂无发货函文件')
 		}

@@ -139,7 +139,7 @@ export default function index(props: props) {
 				<div>{detail?.rejectReason && <Tooltip title={detail?.rejectReason}><ExclamationCircleOutlined style={{ color: '#F03C3C' }} /></Tooltip>} 收货确认函</div>
 				{detail?.rejectReason && <div className={modules.againUpload} onClick={uploadAgain}>点击重新上传</div>}
 			</div>
-			{detail?.receiptConfirmationFile && <FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow>}
+			{detail?.receiptConfirmationFile && <div style={{ flex: 1 }}><FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow></div>}
 		</div>
 	}
 	const schema: Schema = {
@@ -211,7 +211,7 @@ export default function index(props: props) {
 
 
 				{detail?.orderType === 4 && <FormRender schema={schema} ref={formRef} widgets={{ receiptFileShow, FileShow }}></FormRender>}
-				{detail?.orderType === 4 && detail?.deliveryStatus === 82 && <Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
+				{(detail?.orderType === 4 && detail?.deliveryStatus === 82) || showConfirmationFile && <Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
 					提交
 				</Button>}
 				{/* {detail?.receiptConfirmationFile && (
