@@ -53,7 +53,7 @@ const Index: React.FC = () => {
 						message.success('审批成功！')
 						ReactBus.$emit('closeCurrentPage')
 					} else {
-						message.error('errorMessage')
+						message.error(errorMessage)
 
 					}
 					// else {
