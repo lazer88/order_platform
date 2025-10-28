@@ -165,7 +165,7 @@ export default function index() {
             const TableColumns = res.data?.map((i: { progressName: string, id: number }) => {
                 return {
                     dataIndex: 'price_approval_' + i.id,
-                    title: i.progressName + '时长(天)',
+                    title: i.progressName + '时长(小时)',
                     width: (i.progressName?.length * 15) + 92,
                     align: 'right',
                     render: (text: number) => isNumber(text) ? text : '--'

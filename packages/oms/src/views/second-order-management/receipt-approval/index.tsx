@@ -29,7 +29,7 @@ const Index: FC = () => {
 
 	const seeDetail = useMemoizedFn((record) => {
 		// if (record?.processInstanceId) {
-		// 	navigate('/admin/second-order-management/receipt-approval/approval', {
+		// 	navigate('/admin/second-order-management/receipt-approval/look', {
 		// 		state: {
 		// 			businessKey: record.id,
 		// 			processInstanceId: record.processInstanceId,
@@ -39,7 +39,16 @@ const Index: FC = () => {
 		// 	})
 		// 	return
 		// }
-		navigate('/admin/second-order-management/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
+		navigate('/admin/second-order-management/receipt-approval/look', {
+			state:
+			{
+				id: record.id,
+				businessKey: record.id,
+				path: '/admin/second-order-management/receipt-approval',
+				processKey: 'order_delivery_info_receipt_file_approval',
+				processInstanceId: record.processInstanceId
+			}
+		})
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
@@ -54,7 +63,7 @@ const Index: FC = () => {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
 									path: '/admin/second-order-management/receipt-approval',
-									processKey: 'order_delivery_cancel_apply'
+									processKey: 'order_delivery_info_receipt_file_approval'
 								}
 							})
 

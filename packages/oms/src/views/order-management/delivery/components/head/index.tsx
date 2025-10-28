@@ -1,4 +1,4 @@
-import { downloadFileFromUrl, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import modules from './head.module.scss'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Button, Space, Tooltip } from '@shared/deps/antd'
@@ -9,6 +9,7 @@ import Template from '@/components/template'
 import { DELIVERY_PERMISSION_URL } from '../const'
 import { message } from 'antd/lib'
 import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
+import dayjs from '@shared/deps/dayjs'
 
 export default function index({
 	detail,
@@ -122,15 +123,24 @@ export default function index({
 	const endListType = useMemo(() => {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
-	const downDeliveryFile = () => {
+	const downDeliveryFile = async () => {
 		console.log(detail);
-		// let res = await downloadDeliveryLetter(detail.id)
-		if (detail?.shippingFile?.ossUrl) {
-			downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
+		let { data, headers } = await downloadDeliveryLetter(detail.id)
+		console.log(data, headers);
 
-		} else {
-			message.warning('暂无发货函文件')
-		}
+		downloadFileFromStream(
+			data,
+			headers?.['content-disposition']
+				? decodeURIComponent(headers['content-disposition'].split('=')[1])
+				: `发货函${dayjs().format('YYYYMMDDHHmmss')}.xls`
+		)
+
+		// if (detail?.shippingFile?.ossUrl) {
+		// 	downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
+
+		// } else {
+		// 	message.warning('暂无发货函文件')
+		// }
 
 	}
 	return (
