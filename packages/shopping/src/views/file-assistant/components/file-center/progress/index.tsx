@@ -17,6 +17,16 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const [open, { setTrue, setFalse }] = useBoolean(false)
 	const [records, setRecords] = useState<Partial<Columns>[]>([])
 
+	const title = useMemo(() => {
+		const total = records.length
+		return (
+			<Typography.Text>
+				文件上传进度
+				<Typography.Link>({total})</Typography.Link>
+			</Typography.Text>
+		)
+	}, [records.length])
+
 	const actions = useMemoizedFn((record: Partial<Columns>) => {
 		const { id = '', status = STATUS.WAIT, size = 0, chunks = [] } = record
 
@@ -99,7 +109,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 		const { onUpdate } = props
 		const unsubscribe = managerRef.current.subscribe({
 			setRecords: _.throttle(setRecords, 1000),
-			onUpdate: onUpdate ? _.throttle(onUpdate, 1000) : void 0
+			onUpdate: onUpdate ? _.debounce(onUpdate, 1000) : void 0
 		})
 		return () => {
 			unsubscribe()
@@ -118,8 +128,18 @@ const Index: React.FC<Partial<FCP>> = props => {
 				badge={{ count: records.length }}
 				onClick={setTrue}
 			/>
-			<Drawer title="文件上传进度" open={open} width={800} footer={false} onClose={setFalse}>
-				<Table rowKey={'id'} columns={columnsMerge} dataSource={records} pagination={false} />
+			<Drawer title={title} open={open} width={800} footer={false} onClose={setFalse}>
+				<Table
+					rowKey={'id'}
+					columns={columnsMerge}
+					dataSource={records}
+					pagination={{
+						defaultPageSize: 20,
+						showSizeChanger: true,
+						showQuickJumper: true,
+						showTotal: total => `共 ${total} 条记录`
+					}}
+				/>
 			</Drawer>
 		</>
 	)

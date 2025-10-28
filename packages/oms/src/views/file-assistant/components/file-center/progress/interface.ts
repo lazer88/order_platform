@@ -1,6 +1,6 @@
 interface FCP {
 	id: number
-	onUpdate: (ossUrl: string) => void
+	onUpdate: () => void
 }
 
 export type { FCP }

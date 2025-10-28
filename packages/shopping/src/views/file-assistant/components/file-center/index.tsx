@@ -393,12 +393,9 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		})
 	})
 
-	const onUpdate = useMemoizedFn((ossUrl: string) => {
-		onPaginationChange(1, pagination.size).then(records => {
-			if (!records?.some(item => item.ossUrl === ossUrl)) {
-				onUpdate(ossUrl)
-			}
-		})
+	const onUpdate = useMemoizedFn(() => {
+		const { size = pagination.size } = state.pagination ?? {}
+		onPaginationChange(1, size)
 	})
 
 	const init = useMemoizedFn(() => {
