@@ -160,13 +160,15 @@ export default function index(props: Partial<PContextProps>) {
 			if (params.actionType === 1 && permission?.editableFieldTags?.includes('nonStandardUnscrambleFile')) {
 				let res = await formRef?.current?.validateFields()
 				console.log(res)
-				if (!res) return
-				await uploadNonStandardUnscrambleFile({
-					id: data.orderLinkOppty?.id,
-					nonStandardUnscrambleFile: JSON.stringify(
-						res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))
-					)
-				})
+				if (res?.nonStandardUnscrambleFile) {
+					await uploadNonStandardUnscrambleFile({
+						id: data.orderLinkOppty?.id,
+						nonStandardUnscrambleFile: JSON.stringify(
+							res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))
+						)
+					})
+				}
+
 			}
 			const { actionType } = params ?? {}
 			let baseList = await checkRequiredFields(actionType, canWarehouse, form1)
@@ -238,7 +240,7 @@ export default function index(props: Partial<PContextProps>) {
 				nonStandardUnscrambleFile: {
 					widget: 'inlineUpload',
 					extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
-					rules: [{ required: true, message: '请上传非标解读函' }],
+					rules: [{ required: false, message: '请上传非标解读函' }],
 					props: {
 						maxNum: 1,
 						downLoad: true,
