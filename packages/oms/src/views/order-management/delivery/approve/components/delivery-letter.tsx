@@ -4,8 +4,9 @@ import { FC, useMemo } from '@shared/deps/react'
 import modules from '@/components/form-render/index.module.scss'
 import { OrderConfigType } from '../interface'
 import Template from '@/components/template'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
 import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
+import dayjs from '@shared/deps/dayjs'
 
 interface IProps {
 	orderConfig: OrderConfigType
@@ -38,10 +39,16 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 	// }, [permission, orderFile])
 	const downloadFileFromID = async () => {
 
-		let res = await downloadDeliveryLetter(deliveryInfoId)
-		console.log(res);
+		let { data, headers } = await downloadDeliveryLetter(deliveryInfoId)
 		// TODO
+		console.log(data, headers);
 
+		downloadFileFromStream(
+			data,
+			headers?.['content-disposition']
+				? decodeURIComponent(headers['content-disposition'].split('=')[1])
+				: `发货函${dayjs().format('YYYYMMDDHHmmss')}.xls`
+		)
 	}
 
 	return (
