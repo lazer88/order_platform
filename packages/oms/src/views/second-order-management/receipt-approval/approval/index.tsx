@@ -20,18 +20,18 @@ const Index: React.FC = () => {
 	const { state: History } = useLocation() as Locations
 	console.log('History', History);
 
-	const getFormDatas = useMemoizedFn((actionType?: number) => {
-		return new Promise<any>(resolve => {
-			if (actionType === 1) {
-				console.log(actionType);
+	// const getFormDatas = useMemoizedFn((actionType?: number) => {
+	// 	return new Promise<any>(resolve => {
+	// 		if (actionType === 1) {
+	// 			console.log(actionType);
 
-				// form.current?.validateFields().then(resolve)
-				resolve({})
-			} else {
-				resolve({})
-			}
-		})
-	})
+	// 			// form.current?.validateFields().then(resolve)
+	// 			resolve({})
+	// 		} else {
+	// 			resolve({})
+	// 		}
+	// 	})
+	// })
 
 	const onSubmit = () => {
 		const { id, businessKey } = History ?? {}
@@ -87,7 +87,7 @@ const Index: React.FC = () => {
 
 	return (
 		<Approval ref={atr}>
-			<View ref={form} onAsyncInit={init} />
+			<View onAsyncInit={init} />
 			{/* <FailInfo
 				open={state.open}
 				noRedevelopmentQtyList={state.noRedevelopmentQtyList}
