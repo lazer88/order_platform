@@ -717,6 +717,12 @@ const getColumns = (tabs: string) => {
                 dataIndex: 'projectCode'
             },
             {
+                title: '说明',
+                width: 120,
+                dataIndex: 'description',
+                render: (text: string) => (text ? text : '--')
+            },
+            {
                 title: '咨询系列',
                 width: 120,
                 dataIndex: 'categoryBig'
