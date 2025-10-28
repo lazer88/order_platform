@@ -7,6 +7,7 @@ import axios from 'axios'
 import store from '@/store'
 import _ from '@shared/deps/lodash'
 import { message, Modal, Space, Tag, Typography } from 'antd'
+import { chunk } from 'lodash'
 
 const { VITE_APP_NAME, VITE_APP_ENV } = import.meta.env
 const fileStore = createStore('file-assistant', VITE_APP_NAME)
@@ -28,19 +29,26 @@ class FileUploadManager {
 		this.FILE_CENTER_CHUNKS_KEY = `${VITE_APP_ENV.toLocaleUpperCase()}_${rootOrgId}_${id}`
 		// 初始化时恢复本地存储的状态
 		get(this.FILE_CENTER_KEY, fileStore).then((data: Columns[] | null) => {
-			const list = data?.map(record => {
-				const { id, chunks, ...rest } = record
-				return get<Blob[]>(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore).then(files => {
-					const list = chunks.map((chunk, index) => {
-						return { ...chunk, blob: files?.[index] || new Blob([]) }
-					})
-					return {
-						id,
-						chunks: list,
-						...rest
+			const list = data
+				?.map(record => {
+					const { id, chunks, status, ...rest } = record
+					if (status === STATUS.DONE) {
+						del(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
+					} else {
+						return get<Blob[]>(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore).then(files => {
+							const list = chunks.map((chunk, index) => {
+								return { ...chunk, blob: files?.[index] || new Blob([]) }
+							})
+							return {
+								id,
+								status: files ? status : STATUS.PAUSE,
+								chunks: list,
+								...rest
+							}
+						})
 					}
 				})
-			})
+				.filter(Boolean) as Promise<Columns>[]
 			Promise.all(list ?? []).then(records => {
 				this.records = records
 				this.subscribers.forEach(item => item.setRecords?.(records))
@@ -55,15 +63,6 @@ class FileUploadManager {
 			FileUploadManager.instance = new FileUploadManager()
 		}
 		return FileUploadManager.instance
-	}
-
-	public getUpdate(id: string, ossUrl: string, resolve: () => void) {
-		const { progress } = this.records.find(record => record.id === id) ?? {}
-		if (progress === 100) {
-			this.setRecordById(id, { status: STATUS.DONE })
-			this.subscribers.forEach(item => item.onUpdate?.(ossUrl))
-			resolve()
-		}
 	}
 
 	// 订阅状态变化
@@ -132,8 +131,8 @@ class FileUploadManager {
 	private getProcessQueue() {
 		while (this.currentCount < MAX_CONCURRENT_FILE_SIZE && this.queue.length > 0) {
 			const id = this.queue.shift()!
-			const { status } = this.records.find(record => record.id === id)!
-			if (status === STATUS.WAIT) {
+			const { status, chunks } = this.records.find(record => record.id === id)!
+			if (status === STATUS.WAIT && chunks.every(chunk => chunk.blob.size > 0)) {
 				this.currentCount++
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.UPLOAD })
@@ -177,6 +176,12 @@ class FileUploadManager {
 						index++
 						// 跳过已完成的分片
 						if (chunk.done) {
+							// 所有分片都已完成更新状态为完成
+							if (chunks.every(item => item.done)) {
+								this.setRecordById(id, { status: STATUS.DONE })
+								this.subscribers.forEach(item => item.onUpdate?.())
+								resolve()
+							}
 							continue
 						}
 						const formData = new FormData()
@@ -185,26 +190,44 @@ class FileUploadManager {
 						formData.append('file', chunk.blob)
 						formData.append('partNumber', index.toString())
 						formData.append('totalCount', chunks.length.toString())
+
 						const promise = multipartUpload(formData, { cancelToken: source.token, onUploadProgress })
-							.then(({ data }) => {
-								const { ossUrl } = data
+							.then(() => {
+								const { progress } = this.records.find(record => record.id === id) ?? {}
+								if (progress === 100) {
+									this.setRecordById(id, { status: STATUS.DONE })
+									this.subscribers.forEach(item => item.onUpdate?.())
+									resolve()
+								} else {
+									next()
+								}
 								chunk.done = true
-								this.getUpdate(id, ossUrl, resolve)
-								this.setRecordById(id, { chunks })
 								runnings.delete(promise)
-								next()
 							})
 							.catch(err => {
-								if (!axios.isCancel(err)) {
-									cancel?.()
-									this.setRecordById(id, { chunks, status: STATUS.FAIL })
+								if (err?.response?.data?.code === 'G1431') {
+									chunk.loaded = chunk.blob.size
+									const total = chunks.reduce((total, chunk) => total + chunk.loaded, 0)
+									const progress = Math.min(_.round((total / size) * 100, 2), 100)
+									if (progress === 100) {
+										this.setRecordById(id, { status: STATUS.DONE })
+										this.subscribers.forEach(item => item.onUpdate?.())
+										resolve()
+									} else {
+										next()
+									}
+									chunk.done = true
+									runnings.delete(promise)
+								} else {
+									if (!axios.isCancel(err)) {
+										cancel?.()
+										this.setRecordById(id, { chunks, status: STATUS.FAIL })
+									}
+									chunk.loaded = 0
+									reject()
 								}
-								chunk.loaded = 0
-								reject()
 							})
-							.finally(() => {
-								this.setRecordById(id, { chunks })
-							})
+							.finally(() => this.setRecordById(id, { chunks }))
 						this.setRecordById(id, { chunks })
 						runnings.add(promise)
 					}

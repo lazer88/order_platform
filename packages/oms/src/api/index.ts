@@ -212,7 +212,7 @@ service.interceptors.response.use(
 				} catch (e) {
 					res = { msg: '接口返回数据格式错误！' }
 				}
-				const { code, msg, error, message, popupType } = res
+				const { code = '', msg, error, message, popupType } = res
 				const fun: Record<string, () => void> = {
 					A0230: () => {
 						return onTokenRenew(config)
@@ -228,7 +228,7 @@ service.interceptors.response.use(
 				const errorHandler = fun[code ?? '']
 				if (errorHandler) {
 					return errorHandler()
-				} else if (popupType !== 2 && code !== 'B0323') {
+				} else if (popupType !== 2 && !['B0323', 'G1431'].includes(code)) {
 					if (Array.isArray(message)) {
 						setError(message.join(','))
 					} else {

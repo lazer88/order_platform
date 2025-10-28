@@ -27,7 +27,7 @@ interface Columns extends RecordType {
 interface Subscriber {
 	modalApi: HookAPI
 	setRecords: (records: Partial<Columns>[]) => void
-	onUpdate: (ossUrl: string) => void
+	onUpdate: () => void
 }
 
 export type { RecordType, Columns, Subscriber }

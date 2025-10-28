@@ -224,13 +224,11 @@ service.interceptors.response.use<{}>(
 					// access_token失效续约
 					if (ERROR_CODE_HANDLER_ENUM[code]) {
 						return ERROR_CODE_HANDLER_ENUM[code]()
-					} else {
-						if (popupType !== 22 && code !== 'B0323') {
-							if (Array.isArray(message)) {
-								notError(message.join(','))
-							} else {
-								notError(msg || error)
-							}
+					} else if (popupType !== 2 && !['B0323', 'G1431'].includes(code)) {
+						if (Array.isArray(message)) {
+							notError(message.join(','))
+						} else {
+							notError(msg || error)
 						}
 					}
 				} catch {
