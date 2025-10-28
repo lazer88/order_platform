@@ -7,7 +7,6 @@ import axios from 'axios'
 import store from '@/store'
 import _ from '@shared/deps/lodash'
 import { message, Modal, Space, Tag, Typography } from 'antd'
-import { chunk } from 'lodash'
 
 const { VITE_APP_NAME, VITE_APP_ENV } = import.meta.env
 const fileStore = createStore('file-assistant', VITE_APP_NAME)
@@ -32,7 +31,7 @@ class FileUploadManager {
 			const list = data
 				?.map(record => {
 					const { id, chunks, status, ...rest } = record
-					if (status === STATUS.DONE) {
+					if (status === STATUS.DONE || chunks.every(chunk => chunk.done)) {
 						del(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore)
 					} else {
 						return get<Blob[]>(`${this.FILE_CENTER_CHUNKS_KEY}_${id}`, fileStore).then(files => {
@@ -149,7 +148,8 @@ class FileUploadManager {
 		let index = 0
 		const runnings = new Set<Promise<void>>()
 		const source = axios.CancelToken.source()
-		const MAX_CONCURRENT_CHUNKS_SIZE = getMaxChunkConcurrentSize(this.records.length)
+		const pendingUploadSize = this.records.filter(item => [STATUS.WAIT, STATUS.UPLOAD].includes(item.status)).length
+		const MAX_CONCURRENT_CHUNKS_SIZE = getMaxChunkConcurrentSize(pendingUploadSize)
 		return new Promise<void>((resolve, reject) => {
 			// 这里替换为真实的上传逻辑
 			const next = () => {
@@ -165,6 +165,7 @@ class FileUploadManager {
 				if (status !== STATUS.UPLOAD) {
 					resolve()
 				} else {
+					console.log(MAX_CONCURRENT_CHUNKS_SIZE)
 					while (index < chunks.length && runnings.size < MAX_CONCURRENT_CHUNKS_SIZE) {
 						const chunk = chunks[index]
 						const onUploadProgress = (event: ProgressEvent) => {
@@ -176,14 +177,22 @@ class FileUploadManager {
 						index++
 						// 跳过已完成的分片
 						if (chunk.done) {
-							// 所有分片都已完成更新状态为完成
-							if (chunks.every(item => item.done)) {
+							continue
+						}
+
+						// 请求结束后根据上传进度判断是否完成
+						const setDoneByProgress = (progress: number = 0) => {
+							if (progress === 100) {
 								this.setRecordById(id, { status: STATUS.DONE })
 								this.subscribers.forEach(item => item.onUpdate?.())
 								resolve()
+							} else {
+								next()
 							}
-							continue
+							chunk.done = true
+							runnings.delete(promise)
 						}
+
 						const formData = new FormData()
 						formData.append('ossKey', ossKey)
 						formData.append('uploadId', uploadId)
@@ -194,30 +203,14 @@ class FileUploadManager {
 						const promise = multipartUpload(formData, { cancelToken: source.token, onUploadProgress })
 							.then(() => {
 								const { progress } = this.records.find(record => record.id === id) ?? {}
-								if (progress === 100) {
-									this.setRecordById(id, { status: STATUS.DONE })
-									this.subscribers.forEach(item => item.onUpdate?.())
-									resolve()
-								} else {
-									next()
-								}
-								chunk.done = true
-								runnings.delete(promise)
+								setDoneByProgress(progress)
 							})
 							.catch(err => {
 								if (err?.response?.data?.code === 'G1431') {
 									chunk.loaded = chunk.blob.size
 									const total = chunks.reduce((total, chunk) => total + chunk.loaded, 0)
 									const progress = Math.min(_.round((total / size) * 100, 2), 100)
-									if (progress === 100) {
-										this.setRecordById(id, { status: STATUS.DONE })
-										this.subscribers.forEach(item => item.onUpdate?.())
-										resolve()
-									} else {
-										next()
-									}
-									chunk.done = true
-									runnings.delete(promise)
+									setDoneByProgress(progress)
 								} else {
 									if (!axios.isCancel(err)) {
 										cancel?.()

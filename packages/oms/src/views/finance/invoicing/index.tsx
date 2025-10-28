@@ -478,8 +478,16 @@ const Index: React.FC = () => {
 				}
 				setState({ submitConfirm: { open: false } })
 			})
-			.catch(() => {
-				setState({ submitConfirm: { ...state.submitConfirm, submit: false } })
+			.catch(err => {
+				const { msg, popupType } = err
+				if (popupType === 2) {
+					setState({
+						submitConfirm: { ...state.submitConfirm, open: false, submit: false },
+						fail: { open: true, msg }
+					})
+				} else {
+					setState({ submitConfirm: { ...state.submitConfirm, submit: false } })
+				}
 			})
 	})
 

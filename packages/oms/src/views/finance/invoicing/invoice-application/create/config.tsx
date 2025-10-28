@@ -26,7 +26,7 @@ enum STATUS {
 
 const TITLE_NAME: Record<string, string> = {
 	[STATUS.CREATE]: '新增',
-	[STATUS.UPDATE]: '保存'
+	[STATUS.UPDATE]: '编辑'
 }
 
 const request: Record<string, <T = any>(data: object) => Promise<IResponseData<T>>> = {
