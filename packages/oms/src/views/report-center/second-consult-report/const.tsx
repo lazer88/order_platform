@@ -54,19 +54,19 @@ export const formInputList = (cateOptions: any) => {
 			title: '咨询单号',
 			type: 'string',
 			max: 255,
-			placeholder: '请输入咨询单号'
+			placeholder: '请输入'
 		},
 		selectionNumLike: {
 			title: '选型编号',
 			type: 'string',
 			max: 255,
-			placeholder: '请输入选型编号'
+			placeholder: '请输入'
 		},
 		statusList: {
 			title: '单据状态',
 			type: 'array',
 			widget: 'select',
-			placeholder: '请选择单据状态',
+			placeholder: '请选择',
 			props: {
 				allowClear: true,
 				mode: 'multiple',
@@ -154,7 +154,7 @@ export const formInputList = (cateOptions: any) => {
 			title: '项目编号',
 			max: 255,
 			widget: 'input',
-			placeholder: '请输入价格编号',
+			placeholder: '请输入',
 			props: {
 				allowClear: true
 			}
@@ -164,7 +164,7 @@ export const formInputList = (cateOptions: any) => {
 			title: '执行单位',
 			widget: 'input',
 			max: 255,
-			placeholder: '请选择',
+			placeholder: '请输入',
 			props: {
 				allowClear: true
 			}
