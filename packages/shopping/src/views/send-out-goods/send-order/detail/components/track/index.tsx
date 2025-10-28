@@ -196,6 +196,7 @@ export default function index(props: props) {
 			}
 			uploadDeliveryConfirmFile(params).then(({ data }) => {
 				if (data) {
+					setShowConfirmationFile(false)
 					message.success('操作成功')
 					getDetail()
 				}

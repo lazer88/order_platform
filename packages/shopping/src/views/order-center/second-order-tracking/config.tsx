@@ -39,7 +39,6 @@ export const getSearchSchema = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				mode: 'multiple',
 				options: dict.map.order_status
 			}
 		},
