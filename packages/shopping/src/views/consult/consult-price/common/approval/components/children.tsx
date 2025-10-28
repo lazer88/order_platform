@@ -125,6 +125,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
     
     const onSubmit = (dataq: any) => {
         const fn = (data: any) => {
+            console.log(data)
+            return
             setApprovalState?.({ submit: true })
             typeApis.approvePriceConsult(data).then(res => {
 				if (res.data.result) {
@@ -143,7 +145,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			const { actionType } = value ?? {}
 			const { materialDetailList, ...values } =
 				actionType === 1 ? await form.validateFields() : form.getFieldsValue()
-                const params = tabName == 'uncoded' ? {
+            const params = tabName == 'uncoded'?{
                 actTaskHandleDTO: {
 					...value,
 					taskKey: taskKey,
@@ -153,7 +155,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                 id: state.businessKey,
                 processInstanceId: state.processInstanceId,
                 taskKey,
-                priceWbmItemId: dataq?.id
+                priceWbmItemId: dataq?.commodityList[0].id
             }: {
 				actTaskHandleDTO: {
 					...value,
@@ -232,6 +234,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
             setEditingKey(null)
         })
     }
+    console.log(data)
     useEffect(() => {
 		const params = taskKey
 			? {
