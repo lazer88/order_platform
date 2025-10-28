@@ -122,9 +122,9 @@ export default function index({
 	const endListType = useMemo(() => {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
-	const downDeliveryFile = () => {
+	const downDeliveryFile = async () => {
 		console.log(detail);
-		// let res = await downloadDeliveryLetter(detail.id)
+		let res = await downloadDeliveryLetter(detail.id)
 		if (detail?.shippingFile?.ossUrl) {
 			downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
 
