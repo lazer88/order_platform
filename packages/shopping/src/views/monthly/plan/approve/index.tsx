@@ -4,11 +4,11 @@ import Approval from '@/components/approval'
 import Children from './children'
 import { PContextProps } from '@/views/order-center/order/approve/interface'
 
-const Index: React.FC = () => {
+const Index: React.FC<any> = (props) => {
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	return (
 		<Approval {...config}>
-			<Children onUpdateConfig={setConfig} />
+            <Children {...props} onUpdateConfig={setConfig} />
 		</Approval>
 	)
 }
