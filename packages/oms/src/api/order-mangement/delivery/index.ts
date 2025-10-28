@@ -124,7 +124,7 @@ export const confirmImportBillingInfo = (data: any) =>
 	post(`${ORDER_API}/deliveryInfoDetail/confirmImportBillingInfo/${data?.deliveryInfoId}?successKey=${data?.successKey}`)
 
 // 下载发货函
-export const downloadDeliveryLetter = (id: number) => post(`${ORDER_API}/approval/downloadDeliveryLetter/${id}`)
+export const downloadDeliveryLetter = (id: number) => post(`${ORDER_API}/approval/downloadDeliveryLetter/${id}`, { responseType: 'blob' })
 
 // 上传厂家发货函
 export const uploadManufacturerDeliveryLetter = (id: number | string, data: object) => post(`${ORDER_API}/deliveryInfoDetail/uploadManufacturerDeliveryLetter/${id}`, { data, timeout: 1000 * 60 * 30 })
