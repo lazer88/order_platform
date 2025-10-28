@@ -42,7 +42,12 @@ export interface DataType {
 const dict = await DictHandler(`channel_commercial_area_location,consult_order_delivery_status,consult_product_type`, {
 	structure: STRUCTURE.OBJECT_MAP
 })
-
+const defaultValue: Partial<{ orderTime: string[]; ofbp?: string }> = {
+	orderTime: [
+		`${dayjs().subtract(6, 'month').format('YYYY-MM-DD')} 00:00:00`,
+		`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
+	]
+}
 export const formInputList = (cateOptions: any) => {
 	const inputList: Schema = {
 		codeAllLike: {
@@ -126,7 +131,12 @@ export const formInputList = (cateOptions: any) => {
 			title: '咨询时间',
 			type: 'array',
 			placeholder: '请选择',
-			widget: 'dateRange'
+			widget: 'dateRangePlus',
+			defaultValue: defaultValue?.orderTime,
+			props: {
+				cycle: 12,
+				cycleUnit: 'month'
+			}
 		},
 		projectNameLike: {
 			type: 'string',
@@ -288,15 +298,16 @@ export const getColumns = () => {
 		{
 			title: '完结时间',
 			width: 180,
-			dataIndex: 'takeOrderTime',
+			dataIndex: 'finishTime',
 			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
-		}
-		// {
-		// 	title: '咨询单审批时长(小时)',
-		// 	width: 200,
-		// 	align: 'right',
-		// 	dataIndex: 'consultApprovalTime',
-		// },
+		},
+		{
+			title: '咨询单审批时长(小时)',
+			width: 200,
+			align: 'right',
+			dataIndex: 'totalTimeConsuming',
+			render: (text: string) => (text ? text : '--')
+		},
 		// {
 		// 	title: '末端暖通工程师接单(小时)',
 		// 	width: 200,
