@@ -189,6 +189,12 @@ const Index: React.FC = () => {
 									setState({ fail: { open: true, msg, commodityList: failCommodityListCopy } })
 								}
 							})
+							.catch(err => {
+								const { msg, popupType } = err
+								if (popupType === 2) {
+									setState({ fail: { open: true, msg } })
+								}
+							})
 							.finally(() => {
 								setState({ submit: false })
 							})
