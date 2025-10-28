@@ -19,7 +19,7 @@ export default ({ id, open, onClose }: Props) => {
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
-            const file = JSON.parse(data.consultHvacDesignItemVOList[0].projectAttachment).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src }))
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({...i, fileName: i.name, fileUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
                 getHvacReplyList({ hvacDesignId: id }).then(resp => {
                 formRef.current?.setValues({
@@ -27,8 +27,9 @@ export default ({ id, open, onClose }: Props) => {
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.consultHvacDesignItemVOList[0],
-                        projectAttachment: data.consultHvacDesignItemVOList[0].projectAttachment ? file: {},
+                        projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0].projectAttachment),
                         ...data.consultHvacDesignReplyVO,
+                        replyAttachment: fileTransfer(data.consultHvacDesignReplyVO.replyAttachment),
                         replyRecord: resp.data.map((o: any) => ({...o,action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label}))
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
