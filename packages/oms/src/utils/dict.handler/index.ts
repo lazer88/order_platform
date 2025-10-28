@@ -2,11 +2,12 @@ import { getDict } from '@/api/request'
 import { DictConfigProps, DictItemProps, DictProps, InterStructure } from './interface'
 import lodash from '@shared/deps/lodash'
 
+enum STRUCTURE {
+	OBJECT = 1,
+	OBJECT_MAP = 2
+}
+
 const dict: DictProps = {}
-
-const ObjectStructure = 1
-
-const ObjectMapStructure = 2
 
 const dictHandler = (
 	data?: DictProps,
@@ -17,7 +18,7 @@ const dictHandler = (
 	const { valueToNumber = false, structure = 0, defaults = false } = config ?? {}
 	if (info && config) {
 		// 根据配置处理数据
-		if (structure === ObjectMapStructure) {
+		if (structure === STRUCTURE.OBJECT_MAP) {
 			info.map = dictHandler(lodash.cloneDeep(info), { valueToNumber, defaults }, n + 1)
 		}
 
@@ -32,7 +33,7 @@ const dictHandler = (
 					})
 				}
 
-				if ([ObjectStructure, ObjectMapStructure].includes(structure)) {
+				if ([STRUCTURE.OBJECT, STRUCTURE.OBJECT_MAP].includes(structure)) {
 					// 重新设置 info[key]，根据需要进行处理
 					info[key] = _item?.reduce<Record<string, string | number | null>>((obj, _item) => {
 						const { value, label } = _item
@@ -90,13 +91,13 @@ const DictHandler = async <K extends string, C extends DictConfigProps<C>>(code?
 const getDictInfo = async <T = any>(
 	code: string,
 	defaults?: boolean,
-	structure?: typeof ObjectStructure | typeof ObjectMapStructure,
+	structure?: STRUCTURE,
 	valueToNumber?: boolean
 ) => {
 	return await (DictHandler(code, { defaults, structure, valueToNumber }) as unknown as Promise<T>)
 }
 
-export { ObjectStructure, ObjectMapStructure, getDictInfo }
+export { STRUCTURE, getDictInfo }
 
 export type { DictConfigProps, DictItemProps }
 

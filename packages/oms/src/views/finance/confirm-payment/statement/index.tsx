@@ -6,13 +6,13 @@ import { PlusOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import AuthWrapper from '@/components/auth-wrapper'
 import { getDictInfo } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import NumberRange from '@/components/form-render/components/number-range'
 import { getConfirmPaymentStatementPage, updateConfirmPaymentStatement } from '@/api/finance/confirm-payment'
 import { TableRefProps } from '@/components/table-render'
 import TabTable from '@/components/table-render/tab-table'
 
-const dict = await getDictInfo(`finance_receipt_transaction_flow_status`, false, ObjectMapStructure)
+const dict = await getDictInfo(`finance_receipt_transaction_flow_status`, false, STRUCTURE.OBJECT_MAP)
 
 const ConfirmPaymentStatement: FC = () => {
 	const tableForm = useRef<TableRefProps>(null)

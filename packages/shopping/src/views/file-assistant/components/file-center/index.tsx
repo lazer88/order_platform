@@ -15,7 +15,7 @@ import { EllipsisOutlined, FolderOpenTwoTone, LeftOutlined, PlusOutlined, Upload
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { Columns, FCP, FileProps, RefAttributes, State } from './interface'
 import Template from '@/components/template'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Title from '@/components/title-bar'
 import { batchUpdateFile, createFolder, delFileOrFolder, getFileCenterList, myFolderList } from '@/api/file-assistant'
 import FolderOverlay from './folder-overlay'
@@ -28,6 +28,8 @@ import { TableRowSelection } from 'antd/es/table/interface'
 import theme from '@/assets/style/theme'
 import FileUploadManager from './progress/upload-manager'
 import { getFileExtension } from '@/components/form-render/components/file-select/util'
+import FilePreview from '@/components/file-preview'
+import { format, MAX_PREVIEW_SIZE } from '@/components/file-preview/config'
 
 const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref) => {
 	const scrollRef = useRef<HTMLDivElement>(null)
@@ -51,6 +53,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			),
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
+					const { records = [], pagination = { page: 1, size: 20 } } = state
 					const fileIdList = ossUrlList.map(url => {
 						const { id } = state.records?.find(item => item.ossUrl === url)!
 						return id
@@ -58,15 +61,19 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					const params = { fileIdList }
 					delFileOrFolder(params)
 						.then(() => {
-							setState({ pagination, loading: true })
-							onQueryFiles(pagination).then(({ records, total }) => {
+							const page =
+								records.length - ossUrlList.length === 0
+									? Math.max(1, pagination?.page - 1)
+									: pagination?.page
+							messageApi.success('删除成功')
+							setState({ loading: true })
+							onPaginationChange(page, pagination.size).then(() => {
 								const selectedRowKeys = state.selectedRowKeys?.filter(key => !ossUrlList.includes(key))
 								const selectedRows = state.selectedRows?.filter(row => {
 									const { ossUrl = '' } = row
 									return !ossUrlList.includes(ossUrl)
 								})
-								messageApi.success('删除成功')
-								setState({ records, total, selectedRowKeys, selectedRows, loading: false })
+								setState({ selectedRowKeys, selectedRows, loading: false })
 							})
 							resolve()
 						})
@@ -94,17 +101,21 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
 					form.validateFields().then(({ folderId }) => {
+						const { records = [], pagination = { page: 1, size: 20 } } = state
 						const params = ossUrlList.map(url => {
-							const { id } = state.records?.find(item => item.ossUrl === url)!
+							const { id } = records?.find(item => item.ossUrl === url)!
 							return { id, folderId }
 						})
 						batchUpdateFile(params)
 							.then(() => {
 								form.resetFields()
+								const page =
+									records.length - ossUrlList.length === 0
+										? Math.max(1, pagination?.page - 1)
+										: pagination?.page
 								messageApi.success('移动成功')
-								setState({ loading: true })
-								onQueryFiles(pagination).then(({ records, total }) => {
-									setState({ records, total, selectedRowKeys: [], selectedRows: [], loading: false })
+								onPaginationChange(page, pagination.size).then(() => {
+									setState({ selectedRowKeys: [], selectedRows: [], loading: false })
 								})
 								resolve()
 							})
@@ -148,6 +159,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		if (scrollRef.current?.contains(e.target as HTMLElement)) {
 			onContainerTransition().then(() => {
 				const { id, name } = record
+				const pagination = { page: 1, size: state.pagination?.size ?? 20 }
 				const params = {
 					folderId: id,
 					...pagination
@@ -166,6 +178,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const onBack = useMemoizedFn(() => {
 		onContainerTransition().then(() => {
+			const pagination = { page: 1, size: state.pagination?.size ?? 20 }
 			const params = {
 				folderId: 0,
 				...pagination
@@ -187,7 +200,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			width: 500,
 			content: (
 				<Form form={form}>
-					<Form.Item name={'name'} label={'文件夹名称'} required>
+					<Form.Item
+						name={'name'}
+						label={'文件夹名称'}
+						rules={[
+							{ required: true, message: '请输入文件夹名称' },
+							{ max: 25, message: '文件夹名称不能超过25个字符' },
+							{ pattern: /^[a-zA-Z0-9\u4e00-\u9fa5]+$/, message: '文件夹名称只能包含字母、数字和中文' }
+						]}
+					>
 						<Input placeholder="请输入文件夹名称" maxLength={128} />
 					</Form.Item>
 				</Form>
@@ -197,16 +218,18 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			},
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
-					form.validateFields().then(formData => {
-						createFolder(formData)
-							.then(() => {
-								form.resetFields()
-								messageApi.success('创建成功')
-								onFolderChange()
-								resolve()
-							})
-							.catch(reject)
-					})
+					form.validateFields()
+						.then(formData => {
+							createFolder(formData)
+								.then(() => {
+									form.resetFields()
+									messageApi.success('创建成功')
+									onFolderChange()
+									resolve()
+								})
+								.catch(reject)
+						})
+						.catch(reject)
 				})
 			}
 		})
@@ -214,10 +237,20 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const actions = useCallback(
 		(record: Partial<Columns>) => {
-			const { ossUrl = '' } = record
+			const { name, ossUrl = '', size = 0 } = record
+			const [open, { setTrue, setFalse }] = useBoolean(false)
+			const preview = useMemo(() => {
+				const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
+				const list = Object.entries(format)
+				return size <= MAX_PREVIEW_SIZE && list.some(([key, value]) => value.includes(fileExtension))
+			}, [size, ossUrl])
 			return (
 				<Space>
 					<Typography.Link onClick={() => onBatchDropDown([ossUrl])}>移动</Typography.Link>
+					<Template open={preview}>
+						<Typography.Link onClick={setTrue}>查看</Typography.Link>
+						<FilePreview open={open} name={name} src={ossUrl} onCancel={setFalse} />
+					</Template>
 					<Typography.Text
 						type="danger"
 						style={{ cursor: 'pointer' }}
@@ -237,7 +270,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		const { accept, multiple, maxSize = 1024 * 100 } = props
 		const fileTypeList = accept?.replaceAll('.', '').toLocaleUpperCase().split(',')
 		return {
-			type: multiple === void 0 ? 'radio' : 'checkbox',
+			type: multiple === void 0 && ref !== null ? 'radio' : 'checkbox',
 			selectedRowKeys: state.selectedRowKeys,
 			getCheckboxProps(record) {
 				const { name = '', size = 0 } = record
@@ -277,10 +310,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const pagination = { page: state.pagination?.size === size ? page : 1, size }
-		setState({ pagination, loading: true })
-		onQueryFiles(pagination).then(({ records, total }) => {
-			setState({ records, total, pagination, loading: false })
+		return new Promise<Partial<Columns>[]>((resolve, reject) => {
+			const pagination = { page: state.pagination?.size === size ? page : 1, size }
+			setState({ pagination, loading: true })
+			onQueryFiles(pagination)
+				.then(({ records, total }) => {
+					setState({ records, total, pagination, loading: false })
+					resolve(records)
+				})
+				.catch(reject)
 		})
 	})
 
@@ -327,7 +365,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		input.hidden = true
 		input.onchange = e => {
 			const { files } = (e.target ?? {}) as HTMLInputElement
-			managerRef.current.addFiles(files)
+			managerRef.current.addFiles(files, state.id)
 			input.remove()
 		}
 		input.click()
@@ -355,6 +393,11 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		})
 	})
 
+	const onUpdate = useMemoizedFn(() => {
+		const { size = pagination.size } = state.pagination ?? {}
+		onPaginationChange(1, size)
+	})
+
 	const init = useMemoizedFn(() => {
 		Promise.all([onQueryFolders(), onQueryFiles(pagination)])
 			.then(([folders, { records, total }]) => {
@@ -379,10 +422,12 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				<Template
 					open={state.id === 0}
 					fillers={
-						<Space className={style.folder_back} onClick={onBack}>
-							<LeftOutlined />
-							{state.name}
-						</Space>
+						<Typography.Text type="secondary" onClick={onBack}>
+							<Space className={style.folder_back}>
+								<LeftOutlined />
+								返回上一级
+							</Space>
+						</Typography.Text>
 					}
 				>
 					<Title label={'我的文件夹'} />
@@ -409,7 +454,11 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 											</Typography.Link>
 										</Dropdown>
 									</div>
-									<Typography.Text className={style.folder_item_name} type="secondary">
+									<Typography.Text
+										className={style.folder_item_name}
+										type="secondary"
+										style={{ textAlign: 'center' }}
+									>
 										{item.name}
 									</Typography.Text>
 								</div>
@@ -431,14 +480,19 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							</Button>
 						}
 					>
-						<Space size={16}>
-							<Button type="primary" onClick={() => onBatchDropDown(state.selectedRowKeys)}>
-								批量移动
-							</Button>
-							<Button danger onClick={() => onBatchDelete(state.selectedRowKeys)}>
-								批量删除
-							</Button>
-						</Space>
+						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
+							<Space size={16}>
+								<Button type="primary" onClick={() => onBatchDropDown(state.selectedRowKeys)}>
+									批量移动
+								</Button>
+								<Button danger onClick={() => onBatchDelete(state.selectedRowKeys)}>
+									批量删除
+								</Button>
+							</Space>
+							<Typography.Text>
+								已选择 <Typography.Link>{state.selectedRowKeys?.length}</Typography.Link> 项
+							</Typography.Text>
+						</div>
 					</Template>
 					<Table
 						rowKey={'ossUrl'}
@@ -450,6 +504,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							pageSize: state.pagination?.size,
 							total: state.total,
 							showQuickJumper: true,
+							showSizeChanger: true,
 							showTotal: total => `共 ${total} 条`,
 							onChange: onPaginationChange
 						}}
@@ -461,7 +516,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					/>
 				</Space>
 			</ScrollBar>
-			<Progress id={state.id} onUpdate={() => onPaginationChange(1, pagination.size)} />
+			<Progress id={state.id} onUpdate={onUpdate} />
 			{modalContext}
 			{messageContext}
 		</Spin>

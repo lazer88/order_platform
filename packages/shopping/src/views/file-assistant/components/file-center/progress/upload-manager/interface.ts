@@ -1,5 +1,6 @@
 import { Canceler } from 'axios'
 import { STATUS } from './config'
+import { MessageInstance } from 'antd/es/message/interface'
 
 interface RecordType {
 	id: string

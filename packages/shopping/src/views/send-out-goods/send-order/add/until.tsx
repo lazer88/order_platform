@@ -549,6 +549,8 @@ export const calculateAmount = (
 				priceApplicationPriceListId: i?.priceApplicationPriceListId,
 				productionCodeId: i?.productionCodeId,
 				priceRelationId: i?.priceRelationId,
+				specifiedPriceId: i?.specifiedPriceId,
+				commodityId: i?.commodityId,
 				commodityPriceType: i?.commodityPriceType
 			}
 		})

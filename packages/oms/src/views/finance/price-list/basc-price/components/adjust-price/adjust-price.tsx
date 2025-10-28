@@ -132,8 +132,8 @@ const AdjustPrice = (props: Props) => {
 										model: i.model,
 										code: i.code,
 										price: Number(i.price).toFixed(2),
-										purchasePrice:
-											businessClassification === 2 ? Number(i.purchasePrice).toFixed(2) : void 0
+										purchasePrice:businessClassification === 2 ? Number(i.purchasePrice).toFixed(2) : void 0,
+										pricingCode: i.pricingCode,
 									}
 							  })
 					}
@@ -291,7 +291,7 @@ const AdjustPrice = (props: Props) => {
 				onClose={() => closeDrawer()}
 				width={1000}
 				footer={
-					<Space style={{ display: 'flex', justifyContent: 'end' }}>
+					<Space size={16} style={{ display: 'flex', justifyContent: 'end' }}>
 						<Button type="primary" ghost onClick={() => closeDrawer()}>
 							取消
 						</Button>

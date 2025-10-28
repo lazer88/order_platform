@@ -1,14 +1,19 @@
 import { CheckOutlined, CloseOutlined, DownOutlined, RightOutlined, UpOutlined } from '@ant-design/icons'
-import { Descriptions, Modal, Table, Tooltip } from '@shared/deps/antd'
+import { Descriptions, Form, Modal, Table, Tooltip } from '@shared/deps/antd'
 import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import modules from './index.module.scss'
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import Timeline from './timeline'
-import { getSendOrderLogisticsList } from '@/api/order-mangement/delivery/index'
+import { getSendOrderLogisticsList, uploadManufacturerDeliveryLetter } from '@/api/order-mangement/delivery/index'
 import { getShowByValue } from '@shared/src/views/consult-technology/product-selection/config'
 import LogisticsModal from './modal'
+import FormRender, { FormInstance, Schema } from '@/components/form-render'
+import { getBtnJurisdiction } from '@/utils'
+import { Button, message } from 'antd/lib'
+import InlineUploadSecond from '@/views/second-order-management/second-delivery/components/inline-upload-second'
+import FileShow from '@/components/file-show'
 
 type TTable = {
 	commodityModel: string
@@ -25,20 +30,26 @@ type props = {
 	trendData: any
 	detail: any
 	listType?: 'secondDelivery'
+	getDetail: (params: {
+		orderId?: number | undefined;
+	}) => void
 }
 export default function index(props: props) {
-	const { trendData, detail } = props
+	const formRef = useRef<FormInstance>(null)
+	const { trendData, detail, getDetail } = props
 	const isSecondDelivery = useMemo(() => {
 		return props?.listType === 'secondDelivery'
 	}, [props?.listType])
 	const [expand, setExpand] = useBoolean(false)
 	const [open, setOpen] = useBoolean(false)
 	const [list, setList] = useState<TList[]>([])
-	const [logisticsArr, setLogisticsArr] = useState([])
+	const [loading, setLoading] = useState(false)
 	const [currentItem, setCurrentItem] = useState<TList>()
 
 
 	useEffect(() => {
+		console.log(detail);
+
 		if (detail?.code) {
 			getList()
 		}
@@ -54,28 +65,110 @@ export default function index(props: props) {
 		})
 		setList(data)
 	}
+	const schema = useMemo(
+		() => ({
+			type: 'object',
+			column: 1,
+			labelWidth: 0,
+			displayType: 'row',
+			properties: {
+				sendFile: {
+					widget: 'InlineUploadSecond',
+					extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
+					rules: [{ required: true, message: '请上传厂家发货函' }],
+					hidden: detail?.shippingFile?.ossUrl,
+					props: {
+						maxNum: 1,
+						downLoad: true,
+						showDownload: true,
+						disabled: loading,
+						// isTiled:true,
+						singleMaxSize: 50,
+						hiddenTips: true,
+						multiple: false,
+						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG',
+						// uploadBeforeMsg: '文件上传后，该发货单将变为已签收，且收货确认函不可再修改，你还要继续吗？'
+					}
+				},
+				shippingFileShow: {
+					widget: 'FileShow',
+					type: 'html',
+					hidden: !detail?.shippingFile?.ossUrl,
+					props: {
+						file: detail?.shippingFile ? [{ ...detail?.shippingFile, src: detail?.shippingFile?.ossUrl }] : []
+					}
+				},
+				submitBtn: {
+					type: 'html',
+					fieldCol: 5,
+					hidden: detail?.shippingFile?.ossUrl,
+					widget: 'submitBtn'
+				}
+			}
+		}),
+		[loading, detail]
+	)
+	const submit = () => {
+		formRef.current?.validateFields().then(async res => {
+			setLoading(true)
+			console.log(res, detail);
+			const formData = new FormData()
+			formData.append('file', res.sendFile?.[0]?.target?.files?.[0])
+			let result = await uploadManufacturerDeliveryLetter(detail.id, formData)
+			// if(result.data)
+			console.log(result);
+			message.success('厂家发货函上传成功')
+			getDetail({ orderId: detail.id })
+			setLoading(false)
 
+
+		})
+	}
+	const submitBtn = () => {
+		return <Button type='primary' loading={loading} onClick={submit}>提交</Button>
+	}
 
 	return (
 		<div className={modules.record}>
 			{/* 满足两个条件：1.发货单状态 = 已完成 2、发货单关联的订单类型 = 二类订单 */}
-			{detail?.deliveryStatus === 17 && isSecondDelivery && (
+			{isSecondDelivery && (
 				<div>
 					<TitleBar label={<span style={{ fontWeight: 600 }}>收货信息</span>}></TitleBar>
 					<Descriptions>
-						<Descriptions.Item
+						{detail?.deliveryStatus === 17 && <Descriptions.Item
 							styles={{
-                                label: {
-                                    // color: '#9D9D9D',
-                                    justifyContent: 'right',
-                                    width: 120
-                                }
+								label: {
+									// color: '#9D9D9D',
+									justifyContent: 'right',
+									width: 120,
+									lineHeight: '32px'
+
+								}
 							}}
 							label={'收货确认函'}
 						>
 							{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
-							{detail?.receiptConfirmationFile ? getShowByValue(detail?.receiptConfirmationFile) : '--'}
-						</Descriptions.Item>
+							{detail?.receiptConfirmationFile ? <div style={{ marginTop: '6px', width: '100%' }}><FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow></div> : '--'}
+						</Descriptions.Item>}
+						{![84, 23].includes(detail?.deliveryStatus) && getBtnJurisdiction('/second-order-management/second-delivery/factory-send-file') &&
+							<Descriptions.Item
+								styles={{
+									label: {
+										// color: '#9D9D9D',
+										justifyContent: 'right',
+										width: 120,
+										lineHeight: '32px'
+									}
+								}}
+								label={'厂家发货函'}
+							>
+								<FormRender
+									style={{ width: '400px' }}
+									ref={formRef}
+									widgets={{ submitBtn, InlineUploadSecond, FileShow }}
+									schema={schema as Schema}
+								></FormRender>
+							</Descriptions.Item>}
 					</Descriptions>
 				</div>
 			)}

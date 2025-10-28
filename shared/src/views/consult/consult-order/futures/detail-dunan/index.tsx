@@ -15,7 +15,7 @@ import { MyDrawerProps, TShowType } from '../interface'
 import { DictHandler, getBtnJurisdiction } from '@/utils'
 import { getConsultPermission } from '../config'
 import Children from './children'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 import { listHandle, ListProps } from '../detail/config'
@@ -29,9 +29,7 @@ export interface Iprops {
 	showTablePrice?: boolean
 	getPageList?: () => void
 }
-const dict = await DictHandler('consult_order_erlei_order_assign_orgs', {
-	structure: ObjectMapStructure
-})
+const dict = await DictHandler('consult_order_erlei_order_assign_orgs', { structure: STRUCTURE.OBJECT_MAP })
 export default function index({ drawerConfig, setDrawerConfig, state, showTablePrice = true, getPageList }: Iprops) {
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 	const { user } = store.getState()?.counter
@@ -92,8 +90,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 	const [receiveBtn, assginBtn, rejectBtn] = useMemo(() => {
 		return [
 			getBtnJurisdiction(getConsultPermission('erlei').RECEIVE) &&
-			drawerConfig?.statusActionList &&
-			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+				drawerConfig?.statusActionList &&
+				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('erlei').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('erlei').REJECT) && state?.status === 124
 		]
@@ -201,7 +199,12 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 
 	return (
 		<div>
-			<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig({ open: false })} footer={foot}>
+			<Drawer
+				{...drawerConfig}
+				maskClosable={false}
+				onClose={() => setDrawerConfig({ open: false })}
+				footer={foot}
+			>
 				{drawerConfig?.open && (
 					<Children
 						formRef={ref}

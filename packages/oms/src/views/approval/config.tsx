@@ -5,7 +5,7 @@ import { DictHandler } from '@/utils'
 import { ColumnsType } from '@shared/deps/antd'
 import { ACP, Columns } from './interface'
 import { Popover } from '@shared/deps/antd'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import Actions from './components/actions'
 import Status from './components/status'
@@ -21,9 +21,7 @@ enum TABS_CODE {
 
 const AContext = createContext<Partial<ACP>>({})
 
-const dict = await DictHandler('activiti_approval_status', {
-	structure: ObjectMapStructure
-})
+const dict = await DictHandler('activiti_approval_status', { structure: STRUCTURE.OBJECT_MAP })
 
 const STATUS_FONT_COLOR: Record<string, string> = {
 	0: '#5790FF',

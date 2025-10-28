@@ -2,7 +2,7 @@ import TitleBar from "@/components/title-bar"
 // import { FormDetail } from "@/views/auth-management/common-components/form-detail"
 import FormRender, { FormInstance } from "@/components/form-render"
 import { answerColumns, consultColumns, replySchema } from "../../config"
-import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText, techReplySchema } from "@shared/src/views/consult-technology/product-selection/config"
+import { IOpptyPermissionKeyRes, isReplySchema, remarkReplyText, remarkText,  techReplySchema } from "@shared/src/views/consult-technology/product-selection/config"
 import { useEffect, useMemo, useState } from "@shared/deps/react"
 import { message, Modal } from "@shared/deps/antd"
 import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
@@ -105,7 +105,7 @@ export default function Index(props: IProps) {
                     </div>
                 }
                 {
-                    replyType === 1 && isShowReply && <div className={modules['card']}>
+                    replyType === 1 && isShowReply && <div className={modules['card']} style={{ paddingBottom: '0px'}}>
                         <FormRender
                             widgets={{ remarkText }}
                             ref={techReplyForm}
@@ -114,7 +114,7 @@ export default function Index(props: IProps) {
                     </div>
                 }
                 {
-                    replyType !== 1 && <div className={modules['card']}>
+                    replyType !== 1 && <div className={modules['card']} style={{ paddingBottom: '0px', marginBottom: replyType === 3 ? '0px' : '64px'}}>
                         <FormRender
                             ref={replyForm}
                             schema={replySchema(permissionKey, replyType, isAllDisabled, )}

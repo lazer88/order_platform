@@ -1,4 +1,4 @@
-import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import modules from './head.module.scss'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Button, Space, Tooltip } from '@shared/deps/antd'
@@ -7,6 +7,9 @@ import Btn from '@/views/second-order-management/second-delivery/components/btn'
 import BatchNumModal from './batch-num-modal'
 import Template from '@/components/template'
 import { DELIVERY_PERMISSION_URL } from '../const'
+import { message } from 'antd/lib'
+import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
+import dayjs from '@shared/deps/dayjs'
 
 export default function index({
 	detail,
@@ -84,8 +87,7 @@ export default function index({
 
 		let seconds = parseInt((yu3 / 1000).toString())
 		setLastTime(
-			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '小时' : ''}${
-				minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
+			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '小时' : ''}${minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
 			}${seconds >= 0 ? (seconds > 9 ? seconds : '0' + seconds) : ''}秒 `
 		)
 	}
@@ -96,7 +98,7 @@ export default function index({
 		}
 		return (
 			<>
-				{listType === 'secondDelivery' && (detail.deliveryStatus === 80 || detail.deliveryStatus === 81) ? (
+				{listType === 'secondDelivery' && (detail.deliveryStatus === 80 || detail.deliveryStatus === 81) ? ( // TODO
 					<Btn listType={listType} orderDeliveryInfoId={orderDeliveryInfoId} detail={detail}></Btn>
 				) : (
 					<></>
@@ -121,7 +123,26 @@ export default function index({
 	const endListType = useMemo(() => {
 		return listType === 'secondDelivery' ? listType : 'normalDelivery'
 	}, [listType])
+	const downDeliveryFile = async () => {
+		console.log(detail);
+		let { data, headers } = await downloadDeliveryLetter(detail.id)
+		console.log(data, headers);
 
+		downloadFileFromStream(
+			data,
+			headers?.['content-disposition']
+				? decodeURIComponent(headers['content-disposition'].split('=')[1])
+				: `发货函${dayjs().format('YYYYMMDDHHmmss')}.xls`
+		)
+
+		// if (detail?.shippingFile?.ossUrl) {
+		// 	downloadFileFromUrl(detail?.shippingFile?.ossUrl, detail?.shippingFile?.name)
+
+		// } else {
+		// 	message.warning('暂无发货函文件')
+		// }
+
+	}
 	return (
 		<>
 			<div style={{ padding: '0 16px', borderBottom: '1px solid #f0f0f0' }}>
@@ -131,11 +152,10 @@ export default function index({
 							<div>
 								<span className={modules.name}>
 									{detail.code
-										? `发货单号: ${detail.code ?? ''} ${
-												detail.productLine
-													? '(' + dict.order_product_line[detail.productLine] + ')'
-													: ''
-										  }`
+										? `发货单号: ${detail.code ?? ''} ${detail.productLine
+											? '(' + dict.order_product_line[detail.productLine] + ')'
+											: ''
+										}`
 										: ''}
 								</span>
 							</div>
@@ -215,6 +235,8 @@ export default function index({
 							{/* 当发货单关联的订单类型为：ODM订单时，根据以下的发货单状态，待发货|部分发货 展现对应的按钮 */}
 							<Space>
 								{secondDeliveryBtn}
+								{detail?.isShowDownloadDeliveryFileButton && getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/delivery-file-down`) && <Button type="primary" onClick={downDeliveryFile}>下载发货函文件</Button>}
+
 								<Template
 									open={
 										endListType !== 'secondDelivery' &&
@@ -227,6 +249,7 @@ export default function index({
 										修改批次
 									</Button>
 								</Template>
+
 							</Space>
 						</div>
 						<div className={modules.info}>
@@ -238,8 +261,8 @@ export default function index({
 											{item.name.includes('金额') ? (
 												<>
 													{detail.hasPriceVisible &&
-													detail[item.value] &&
-													detail[item.value] !== '--' ? (
+														detail[item.value] &&
+														detail[item.value] !== '--' ? (
 														<span
 															className={modules.span}
 															style={

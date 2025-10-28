@@ -1,8 +1,8 @@
-import { ObjectStructure, ObjectMapStructure } from '.'
+import { STRUCTURE } from '.'
 
 type DictConfigProps<C extends DictConfigProps<C>> = {
-	defaults?: C['structure'] extends typeof ObjectStructure ? undefined : boolean
-	structure?: typeof ObjectStructure | typeof ObjectMapStructure
+	defaults?: C['structure'] extends STRUCTURE.OBJECT ? undefined : boolean
+	structure?: STRUCTURE
 	valueToNumber?: boolean
 }
 
@@ -30,7 +30,7 @@ type RestObjectDictProps<S extends string, C extends DictConfigProps<C>> = S ext
 	  }
 	: Record<string, ValueToNumber<C>>
 
-type ObjectDictProps<S extends string, C extends DictConfigProps<C>> = C['structure'] extends typeof ObjectMapStructure
+type ObjectDictProps<S extends string, C extends DictConfigProps<C>> = C['structure'] extends STRUCTURE.OBJECT_MAP
 	? RestObjectDictProps<S, C>
 	: S extends `${infer Key},${infer Rest}`
 	? {
@@ -62,16 +62,16 @@ type StringMapKeys<
 	S extends string,
 	C extends DictConfigProps<C>,
 	ITEM = DictItemProps<C>[]
-> = C['structure'] extends typeof ObjectMapStructure
+> = C['structure'] extends STRUCTURE.OBJECT_MAP
 	? RestStringMapKeys<S, C, ITEM>
 	: S extends `${infer Key},${infer Rest}`
 	? { [K in Key]: DefaultItemStructure<C> | undefined } & RestStringMapKeys<Rest, C, ITEM>
 	: DefaultItemStructure<C> | undefined
 
-type InterStructure<K extends string, C extends DictConfigProps<C>> = C['structure'] extends typeof ObjectStructure
+type InterStructure<K extends string, C extends DictConfigProps<C>> = C['structure'] extends STRUCTURE.OBJECT
 	? ObjectDictProps<K, C>
-	: C['structure'] extends typeof ObjectMapStructure
+	: C['structure'] extends STRUCTURE.OBJECT_MAP
 	? ObjectMapDictProps<K, C, StringMapKeys<K, C>>
 	: StringMapKeys<K, C>
 
-export type { ObjectStructure, ObjectMapStructure, DictConfigProps, DictItemProps, DictProps, InterStructure }
+export type { DictConfigProps, DictItemProps, DictProps, InterStructure }

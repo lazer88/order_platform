@@ -55,6 +55,7 @@ const Index: React.FC = () => {
 		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
 		const params = {
 			...rest,
+			scenarioType: 1,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -109,6 +110,7 @@ const Index: React.FC = () => {
 			const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
 			const params = {
 				...rest,
+				scenarioType: 1,
 				beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 				lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 				beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,

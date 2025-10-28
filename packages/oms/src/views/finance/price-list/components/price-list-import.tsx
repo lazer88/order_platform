@@ -119,8 +119,6 @@ const PriceListImport: FC<IProps> = ({
 		if (open && formRef.current && productLineValue) {
 			formRef.current?.setValues({ productLineValue })
 			setProductLineValueDisabled(true)
-		} else {
-			setButDisabled(true)
 		}
 	}, [open, formRef.current, productLineValue])
 
@@ -250,12 +248,14 @@ const PriceListImport: FC<IProps> = ({
 								'#': (val) => {
 									if (val.file && val.productLineValue) {
 										setButDisabled(false)
+									} else {
+										setButDisabled(true)
 									}
 								},
 							}}
 							ref={formRef}
 						/>
-						<div style={{ marginTop: 16, marginLeft: 16, color: '#7a7a7c' }}>
+						<div style={{ marginTop: 16, marginLeft: 16, color: '#9d9d9d' }}>
 							<text>说明：</text>
 							<br />
 							<text>1.请按照模板上传对应文件</text>
@@ -265,7 +265,7 @@ const PriceListImport: FC<IProps> = ({
 					</div>
 				),
 				footer: (
-					<Space>
+					<Space size={16}>
 						<Button type="primary" ghost onClick={closeModal}>
 							取消
 						</Button>
@@ -323,7 +323,7 @@ const PriceListImport: FC<IProps> = ({
 		<Modal
 			open={open}
 			onCancel={closeModal}
-			title={`导入${PRICE_TYPE_NAME[priceType]}`}
+			title={<span style={{ fontWeight: 700 }}>导入{PRICE_TYPE_NAME[priceType]}</span>}
 			footer={steps[importInfo.current].footer}
 			width={564}
 			maskClosable={false}

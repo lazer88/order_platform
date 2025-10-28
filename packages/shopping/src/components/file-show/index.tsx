@@ -21,6 +21,8 @@ interface IShowFile {
 	extra?: string | JSX.Element // 额外显示数据
 }
 export default function Index(props: IShowFile) {
+	console.log(props);
+
 	const { file, width, downLoadType, showNum, onClick } = props
 	// 正常文件下载
 	const goDownFile = (file: IFile) => {
@@ -80,7 +82,7 @@ export default function Index(props: IShowFile) {
 								</p>
 							</Tooltip>
 
-							<DownloadOutlined twoToneColor="#5790ff" />
+							<DownloadOutlined twoToneColor="#503fa6" />
 						</div>
 					)
 				})}
@@ -112,7 +114,7 @@ export default function Index(props: IShowFile) {
 												</p>
 											</Tooltip>
 
-											<DownloadOutlined style={{ color: '#c0c0c0' }} />
+											<DownloadOutlined style={{ color: '#503fa6' }} />
 										</div>
 									)
 								})}
@@ -125,7 +127,7 @@ export default function Index(props: IShowFile) {
 					<></>
 				)}
 			</div>
-            {props.extra}
+			{props.extra}
 		</>
 	) : (
 		<div>无</div>

@@ -544,7 +544,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												type: !!taskKey ? 'edit' : 'view',
 												status: data?.status,
 												expandedRowKeys: tabs.expandedRowKeys,
-												setTabs: setTabs,
+                                                setTabs: setTabs,
+                                                form: form,
 												setTips: setTips,
 												tips: tips,
 												hasPricingFlag:

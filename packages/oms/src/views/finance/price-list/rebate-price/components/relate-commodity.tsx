@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import React, { useState, useEffect, useRef, useContext } from '@shared/deps/react'
 import { Modal, Button, Table, Space } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { FormInstance, Schema } from '@/components/form-render'
@@ -9,6 +9,8 @@ import { getRelationList } from '@/api/finance/price-list'
 import store from '@/store'
 import { IBasicCommodityItem } from '../interface'
 import { RowSelectionType } from 'antd/es/table/interface'
+import { MainContext } from '@/components/layouts'
+import priceModules from '../../style.module.scss'
 
 interface Props {
 	visible: boolean
@@ -47,6 +49,7 @@ const defaultPage = { size: 10, page: 1 }
 
 const RelateCommodity = (props: Props) => {
 	const { visible, onClose, onConfirm, id, selectedIds } = props
+	const { scrollSize } = useContext(MainContext)
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
 	const [pagination, setPagination] = useState(defaultPage)
@@ -64,6 +67,7 @@ const RelateCommodity = (props: Props) => {
 	const columns = [
 		{
 			title: '序号',
+			width: 60,
 			render: (text: string, record: CommodityItem, index: number) => <>{index + 1}</>
 		},
 		{ title: '类目', dataIndex: 'category' },
@@ -75,7 +79,7 @@ const RelateCommodity = (props: Props) => {
 			dataIndex: 'productionCode',
 			render: (text: string) => (text === null ? '--' : text)
 		},
-		{ title: '单位', dataIndex: 'unit' }
+		{ title: '单位', width: 80, dataIndex: 'unit' }
 	]
 
 	useEffect(() => {
@@ -142,11 +146,14 @@ const RelateCommodity = (props: Props) => {
 		<div
 			style={{
 				display: 'flex',
-				justifyContent: 'end',
+				justifyContent: 'space-between',
 				alignItems: 'center'
 			}}
 		>
-			<Space>
+			<span style={{ color: '#666666' }}>
+				已选择<span style={{ color: '#503FA6', padding: '0px 2px' }}>{selectedRowKey.length}</span>项
+			</span>
+			<Space size={16}>
 				<Button type="primary" ghost onClick={() => onClose()}>
 					取消
 				</Button>
@@ -181,14 +188,30 @@ const RelateCommodity = (props: Props) => {
 
 	return (
 		<>
-			<Modal title="选择商品" open={visible} width={1200} onCancel={() => onClose()} footer={<Footer />}>
-				<HeaderForm schema={schema} submit={(e: state) => submit(e)} reset={reset} ref={formRef} />
+			<Modal
+				style={{ top: 40 }}
+				title={<span style={{ fontWeight: 700 }}>选择商品</span>}
+				open={visible}
+				width={1200}
+				onCancel={() => onClose()}
+				className={priceModules['price-list-config']}
+				footer={<Footer />}
+			>
+				<HeaderForm
+					schema={schema}
+					submit={(e: state) => submit(e)}
+					reset={reset}
+					ref={formRef}
+					hasDivider={false}
+					colon={false}
+				/>
 				<Table
 					columns={columns}
 					dataSource={tableData.data}
 					loading={tableData.loading}
 					rowKey={record => record.custId}
 					rowSelection={rowSelection as any}
+					scroll={{ y: (scrollSize?.height ?? 0) - 250 }}
 					pagination={{
 						disabled: tableData.loading,
 						showQuickJumper: true,

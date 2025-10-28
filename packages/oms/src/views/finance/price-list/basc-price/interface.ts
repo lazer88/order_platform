@@ -2,7 +2,7 @@ import { CommodityItem } from "../interface"
 
 //  基准价商品明细
 export interface IBasicCommodityItem {
-    applicationDimension: number
+    applicationDimension: number // 应用维度
     id: number
     brand: string
     category: string
@@ -22,6 +22,8 @@ export interface IBasicCommodityItem {
     sign?: number  //  正负标识
     standardPrice?: number
     purchasePrice?: string  //  二类基准价格表的采购单价
+    pricingCode?: string // 定制编码
+
 }
 
 //  商品规格集合	
@@ -62,7 +64,9 @@ export interface IBasicAdjustTableItem {
     /** 价格系数 */
     coefficient?: number,
     category: string,
-    categoryId: number
+    categoryId: number,
+    applicationDimension?: number,
+    pricingCode?:number
 }
 
 // 商品调整类型

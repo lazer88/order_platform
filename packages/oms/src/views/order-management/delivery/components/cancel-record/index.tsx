@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './index.module.scss'
 import NoData from '@/components/no-data'
 import dayjs from '@shared/deps/dayjs'
-import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
+import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getDeliveryCancelRecord } from '@/api/order-mangement/delivery/cancel-delivery'
 import { useMemoizedFn } from 'ahooks'
@@ -22,16 +22,16 @@ type TpaymentType = {
 	createdTime: string
 	refundAmount: number
 	cancelStatusVal: string
-    applyId?: number
-    processInstanceId?: string
+	applyId?: number
+	processInstanceId?: string
 }
-const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, ObjectMapStructure)
+const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, STRUCTURE.OBJECT_MAP)
 
 export default function CancelRecord(props: Props) {
 	const [list, setList] = useState<TpaymentType[]>([])
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
-    const navigate = useNavigate()
+	const navigate = useNavigate()
 	useEffect(() => {
 		getPaylist()
 	}, [])
@@ -86,12 +86,12 @@ export default function CancelRecord(props: Props) {
 		}
 	}
 
-    const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
+	const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
 		if (item?.applyId && !isCancelDirectly) {
 			navigate(`/admin/order-management/cancel-delivery/detail`, {
 				state: {
 					id: item.applyId,
-                    processInstanceId: item.processInstanceId
+					processInstanceId: item.processInstanceId
 				}
 			})
 		}

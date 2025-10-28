@@ -1,0 +1,136 @@
+import React, { useRef, useEffect } from 'react'
+import { useMemoizedFn, useSetState } from 'ahooks'
+import { getFileExtension } from '@/utils'
+import { Modal, Spin } from 'antd'
+import { FORMAT, FORMAT_BASE, format } from './config'
+import { xlsx2Html } from '@shared/deps/xlsx-preview'
+import { getType } from '@shared/deps/mime-lite'
+import { renderAsync } from '@shared/deps/docx-preview'
+import * as pptxPreview from '@shared/deps/pptx-preview'
+import ScrollBar from '@/components/scroll-bar'
+
+interface FCP {
+	open: boolean
+	name: string
+	src: string
+	onCancel: () => void
+}
+
+interface State {
+	loading: boolean
+	data: Blob
+}
+
+const xhr = new XMLHttpRequest()
+
+const Index: React.FC<Partial<FCP>> = props => {
+	const container = useRef<HTMLDivElement>(null)
+	const [state, setState] = useSetState<Partial<State>>({ loading: true })
+
+	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
+		const { name = '', src = '' } = props
+		const fileExtension = getFileExtension(src).toLocaleLowerCase()
+		const type = getType(fileExtension)
+		const blob = new Blob([state.data!], { type })
+		const link = document.createElement('a')
+		link.href = URL.createObjectURL(blob)
+		link.download = name
+		link.click()
+		URL.revokeObjectURL(link.href)
+		e.stopPropagation()
+	})
+
+	const onCancel = useMemoizedFn(() => {
+		if (state.loading) {
+			xhr.abort()
+		}
+		props.onCancel?.()
+	})
+
+	const init = useMemoizedFn(() => {
+		const { src = '' } = props
+		if (src && props.open && !state.data) {
+			const fileExtension = getFileExtension(src).toLocaleLowerCase()
+			const list = Object.entries(format)
+			xhr.open('GET', src, true)
+			xhr.responseType = 'blob'
+			xhr.onload = () => {
+				if (xhr.status === 200) {
+					const [format] = list.find(([key, value]) => value.includes(fileExtension))!
+					if (FORMAT_BASE.includes(format as (typeof FORMAT_BASE)[number])) {
+						const element = document.createElement(format as (typeof FORMAT_BASE)[number])
+						const type = getType(fileExtension)
+						const blob = new Blob([xhr.response], { type })
+						// 文档预览使用iframe需要调整默认样式
+						if (format === FORMAT.DOC) {
+							element.style.display = 'block'
+							element.style.width = '100%'
+							element.style.height = `${window.innerHeight - 184}px`
+						} else {
+							container.current!.style.display = 'flex'
+							container.current!.style.justifyContent = 'center'
+							container.current!.style.alignItems = 'center'
+							container.current!.style.minHeight = '100%'
+						}
+						if ([FORMAT.VIDEO, FORMAT.AUDIO].includes(format as FORMAT)) {
+							const source = document.createElement('source')
+							source.src = URL.createObjectURL(blob)
+							source.type = type
+							element.setAttribute('controls', '')
+							element.setAttribute('name', 'media')
+							element.appendChild(source)
+						} else {
+							element.src = URL.createObjectURL(blob)
+						}
+						element.style.maxWidth = '100%'
+						container.current!.appendChild(element)
+					} else if (format === FORMAT.EXCEL) {
+						xlsx2Html(xhr.response).then(html => {
+							container.current!.innerHTML = html
+							container.current!.style.height = `${window.innerHeight - 184}px`
+							const excelSheets = container.current?.firstChild as HTMLDivElement
+							const excelSheetBar = Array.from(excelSheets.children).find(item =>
+								item.className.includes('sheet-toggle-bar')
+							) as HTMLDivElement
+							excelSheetBar.style.position = 'absolute'
+						})
+					} else if (format === FORMAT.WORD) {
+						renderAsync(xhr.response, container.current!).catch(() => {
+							container.current!.innerHTML = '文件加载失败、可尝试下载后使用其他软件打开'
+						})
+					} else if (format === FORMAT.PPT) {
+						const pptx = pptxPreview.init(container.current!, { width: 960 })
+						pptx.preview(xhr.response)
+					}
+					setState({ loading: false, data: xhr.response })
+				} else {
+					setState({ loading: false })
+				}
+			}
+			xhr.send()
+		}
+	})
+
+	useEffect(init, [props.open])
+
+	return (
+		<Modal
+			title="预览"
+			open={props.open}
+			width={1000}
+			centered
+			okText={'下载'}
+			okButtonProps={{ loading: state.loading }}
+			onCancel={onCancel}
+			onOk={onDownload}
+		>
+			<Spin spinning={state.loading}>
+				<ScrollBar style={{ height: window.innerHeight - 184 }}>
+					<div ref={container} />
+				</ScrollBar>
+			</Spin>
+		</Modal>
+	)
+}
+
+export default React.memo(Index)

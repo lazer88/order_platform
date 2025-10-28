@@ -8,9 +8,9 @@ import ScrollBar from 'react-custom-scrollbars'
 import { getDictInfo } from '@/utils'
 import { createWallet } from '@/api/finance/customer-wallet'
 import modules from './index.module.scss'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
-const dict = await getDictInfo('finance_wallet_account_type,finance_wallet_business_type', false, ObjectMapStructure)
+const dict = await getDictInfo('finance_wallet_account_type,finance_wallet_business_type', false, STRUCTURE.OBJECT_MAP)
 
 const Index = () => {
 	const [current, setCurrent] = useState<number>(0) //当前进度
@@ -94,7 +94,13 @@ const Index = () => {
 		{
 			title: '配置可开账户',
 			content: (
-				<ConfigAccount prev={prev} formRef={formRef2} chooseData={wholeData.current.customerData} dict={dict} loading={loading} />
+				<ConfigAccount
+					prev={prev}
+					formRef={formRef2}
+					chooseData={wholeData.current.customerData}
+					dict={dict}
+					loading={loading}
+				/>
 			)
 		},
 		{

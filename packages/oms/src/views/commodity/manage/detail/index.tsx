@@ -20,9 +20,9 @@ import NoPer from '@/components/no-permission'
 import './index.scss'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import noPicturePng from '@/assets/images/icons/noPicturePng.png'
-import { ObjectStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
-const options = await getDictInfo('commodity_status', false, ObjectStructure)
+const options = await getDictInfo('commodity_status', false, STRUCTURE.OBJECT)
 type Info = {
 	attribute: number
 	category: number
@@ -108,11 +108,11 @@ const Detail = () => {
 					<Descriptions.Item
 						key={`${itemIndex}-${index}`}
 						styles={{
-                            label: {
-                                color: '#9D9D9D',
-                                justifyContent: 'right',
-                                width: 170
-                            }
+							label: {
+								color: '#9D9D9D',
+								justifyContent: 'right',
+								width: 170
+							}
 						}}
 						label={o.label}
 					>
@@ -124,13 +124,13 @@ const Detail = () => {
 				{data[conf.mapKey]?.map((item: { columnValue: string; columnComment: string; columnUnit: string }) => (
 					<Descriptions.Item
 						key={`${index}-${item.columnComment}`}
-                        styles={{
-                            label: {
-                                color: '#9D9D9D',
-                                justifyContent: 'right',
-                                width: 170
-                            }
-                        }}
+						styles={{
+							label: {
+								color: '#9D9D9D',
+								justifyContent: 'right',
+								width: 170
+							}
+						}}
 						label={item.columnComment}
 					>
 						{item.columnValue ? item.columnValue + `${item.columnUnit ? `(${item.columnUnit})` : ``}` : '/'}
@@ -147,13 +147,13 @@ const Detail = () => {
 				{conf.list?.map((o: any, itemIndex: number) => (
 					<Descriptions.Item
 						key={`${index}-${itemIndex}`}
-                        styles={{
-                            label: {
-                                color: '#9D9D9D',
-                                justifyContent: 'right',
-                                width: 170
-                            }
-                        }}
+						styles={{
+							label: {
+								color: '#9D9D9D',
+								justifyContent: 'right',
+								width: 170
+							}
+						}}
 						label={o.label}
 					>
 						{o.render ? o.render(detailState[conf.key]) : detailState[conf.key]?.[o.key] || '/'}
@@ -196,13 +196,13 @@ const Detail = () => {
 						return (
 							<Descriptions.Item
 								key={`${index}-${item.columnComment}`}
-                                styles={{
-                                    label: {
-                                        color: '#9D9D9D',
-                                        justifyContent: 'right',
-                                        width: 170
-                                    }
-                                }}
+								styles={{
+									label: {
+										color: '#9D9D9D',
+										justifyContent: 'right',
+										width: 170
+									}
+								}}
 								label={item.columnComment}
 							>
 								{content}
@@ -220,13 +220,13 @@ const Detail = () => {
 			{conf.list?.map((o: any, itemIndex: number) => (
 				<Descriptions.Item
 					key={index + itemIndex}
-                    styles={{
-                        label: {
-                            color: '#9D9D9D',
-                            justifyContent: 'right',
-                            width: 170
-                        }
-                    }}
+					styles={{
+						label: {
+							color: '#9D9D9D',
+							justifyContent: 'right',
+							width: 170
+						}
+					}}
 					label={o.label}
 				>
 					{o.type == 'img' ? (

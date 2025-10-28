@@ -8,9 +8,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
 import { monthPlanApprovalDetail } from '@/api/monthly'
 import TitleBar from '@/components/title-bar'
-import { AContext } from '@/components/approval'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { PContextProps } from '@/views/order-center/order/approve/interface'
+import { setUserTaskComplete } from '@/api/approval'
+import { AContext } from '@/components/approval'
 
 const dict = await getDictDetails(
 	'order_month_plan_submit_type,order_month_plan_approval_status,order_type,order_product_line',
@@ -23,7 +24,8 @@ export default function index(props: Partial<PContextProps>) {
 	const navigate = useNavigate()
 	const { state } = useLocation()
 	const [headData, setHeadData] = useSetState<any>({})
-	const { taskKey, toggle, onAsyncInit } = useContext(AContext)
+	const { taskKey, toggle, onAsyncInit, onCancel, getApprovalParams, setApprovalState } = useContext(AContext)
+
 
 	useEffect(() => {
 		if (state.businessKey) {
@@ -41,7 +43,7 @@ export default function index(props: Partial<PContextProps>) {
 		const params = taskKey
 			? {
 					okButtonProps: {
-						value: undefined
+						onClick: onSubmit
 					},
 					cancelButtonProps: {
 						value: undefined
@@ -56,7 +58,28 @@ export default function index(props: Partial<PContextProps>) {
 					}
 			  }
 		onUpdateConfig?.(params)
-	}, [taskKey])
+	}, [taskKey,headData?.businessUpdatedTime])
+
+	const onSubmit = () => {
+		getApprovalParams?.().then(async (params: any) => {
+			const obj = {
+				...params,
+				businessDataJson: JSON.stringify({
+					businessUpdatedTime: headData.businessUpdatedTime
+				})
+			}
+			setApprovalState?.({ submit: true })
+			setUserTaskComplete(obj)
+				.then(() => {
+					message.success('审批成功')
+					onCancel?.()
+				})
+				.catch(() => {
+					setApprovalState?.({ submit: false })
+				})
+		})
+	}
+
 	const getHeadData = (id: number) => {
 		monthPlanApprovalDetail(id)
 			.then((res: any) => {
@@ -80,7 +103,7 @@ export default function index(props: Partial<PContextProps>) {
 			value: 'customerName',
 			title: '客户名称',
 			render: (value: string) => {
-				return <span style={{ color: '#333333' }}>{showStringByLength(value, 12)}</span>
+				return <span style={{ color: '#333333' }}>{showStringByLength(value, 8)}</span>
 			}
 		},
 		{
@@ -112,6 +135,13 @@ export default function index(props: Partial<PContextProps>) {
 		{
 			value: 'createdTime',
 			title: '创建时间',
+			render: (value: string) => {
+				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
+			}
+		},
+		{
+			value: 'businessUpdatedTime',
+			title: '更新时间',
 			render: (value: string) => {
 				return <span>{value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'}</span>
 			}
@@ -161,20 +191,22 @@ export default function index(props: Partial<PContextProps>) {
 						</>
 					</div>
 				</div>
-				<Row className={modules['header-cont']}>
-					{baseConf.map(({ value, title, render }, index) => (
-						<Col
-							span={title == '客户名称' || title == '创建时间' ? 5 : 3}
-							key={index}
-							className={`${modules.item} ${modules.line}`}
-						>
-							<div className={modules.title}>{title}</div>
-							<div className={modules.cont}>
-								{headData && (render ? render(headData[value]) : headData[value])}
+				<div className={modules['header-cont']}>
+					{baseConf.map(({ value, title, render }, index) => {
+						const isWideItem = title === '客户名称' || title === '创建时间' || title === '更新时间'
+						return (
+							<div
+								key={index}
+								className={`${modules.item} ${modules.line} ${isWideItem ? modules.wideItem : ''}`}
+							>
+								<div className={modules.title}>{title}</div>
+								<div className={modules.cont}>
+									{headData && (render ? render(headData[value]) : headData[value])}
+								</div>
 							</div>
-						</Col>
-					))}
-				</Row>
+						)
+					})}
+				</div>
 				<div style={{ marginBottom: 16 }}>
 					<TitleBar label="商品明细" />
 					<Table
@@ -185,7 +217,6 @@ export default function index(props: Partial<PContextProps>) {
 					/>
 				</div>
 			</div>
-		
 		</>
 	)
 }

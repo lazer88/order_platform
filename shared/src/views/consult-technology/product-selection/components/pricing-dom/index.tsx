@@ -411,10 +411,11 @@ export default ({ form, type, fieldName, dict, onSetImport }: IProps) => {
                     justifyContent: "center",
                     border: "0.5px dashed #d9d7e4",
                     color: "#ecebf0",
+                    borderRadius: '0 0 8px 8px'
                   }}
                 >
                   <Button
-                    type="dashed"
+                    type="link"
                     icon={<PlusCircleOutlined />}
                     // block
                     onClick={() =>

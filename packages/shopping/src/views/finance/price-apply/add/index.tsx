@@ -1,11 +1,11 @@
-import FormRender, { FormInstance, Schema, WidgetProps } from '@/components/form-render'
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import FormRender, { FormInstance, Schema } from '@/components/form-render'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CN_RULES_BOOLEAN } from '@/const'
-import { Button, Form, Input, Select, Space, Table, Tabs, Tooltip, Typography, message } from '@shared/deps/antd'
+import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useLocalStorageState, useMemoizedFn, useMount, useSetState, useUnmount } from '@shared/deps/ahooks'
+import { useLocalStorageState, useMemoizedFn, useSetState, } from '@shared/deps/ahooks'
 import ShooseCommodity from '../components/shoose-commodity'
 import ShooseCommodityModal from '../components/shoose-commodity-modal'
 import ScrollBar from 'react-custom-scrollbars'
@@ -25,7 +25,7 @@ import {
 	getUpdate,
 	listCommodityPriceForPriceApplication
 } from '@/api/finance/price-apply'
-import { deepCopy, getDictDetails, isImage, showStringByLength } from '@/utils/common'
+import { deepCopy, showStringByLength } from '@/utils/common'
 import OperateModal from '../components/operate-modal'
 import SelectModal from '../components/select-modal'
 import OrderCommodity from '../components/order-commodity'
@@ -52,15 +52,15 @@ import My_address from '../components/my_address'
 import {
 	detailsInfo,
 	dict,
+	getFlieData,
 	getTakeDeliveryAddressList,
 	getTitleBar,
-	MODAL_TYPES,
 	RegExpRules,
 	SiteInput
 } from './const'
 
 export default () => {
-	const { state, pathname } = useLocation()
+	const { state } = useLocation()
 	const [form] = Form.useForm()
 	const formRef = useRef<FormInstance>(null)
 	const [paymentForm] = Form.useForm()
@@ -206,16 +206,16 @@ export default () => {
 					let record =
 						val.type === 2
 							? {
-									...i,
-									...val,
-									applicationUnitPrice: val.policyPrice
-										? lodashToFixed(Number(val.policyPrice))
-										: i.applicationUnitPrice
-							  }
+								...i,
+								...val,
+								applicationUnitPrice: val.policyPrice
+									? lodashToFixed(Number(val.policyPrice))
+									: i.applicationUnitPrice
+							}
 							: {
-									...i,
-									...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0]
-							  }
+								...i,
+								...policyList[i.productionCodeId ? i.productionCodeId : i.commodityId ?? 0]
+							}
 					list.push(record)
 					formList[i.key] = record
 				} else {
@@ -475,7 +475,7 @@ export default () => {
 			},
 			contractFile: {
 				title: '上传合同',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -487,13 +487,12 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传合同'
-					// disable: true
+					assistant: true,
 				}
 			},
 			explainFile: {
 				title: '上传说明',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -505,7 +504,7 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传说明'
+					assistant: true
 				}
 			},
 			specialApproval: {
@@ -529,7 +528,7 @@ export default () => {
 			},
 			fileVO: {
 				title: '特批说明',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				rules: [
 					{
 						required: true,
@@ -541,7 +540,7 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					singleMaxSize: 10,
 					maxNum: 1,
-					upName: '上传文件'
+					assistant: true,
 				}
 			},
 			takeDeliveryAddress: {
@@ -578,14 +577,11 @@ export default () => {
 			},
 			file: {
 				title: '附件',
-				widget: 'inlineUpload',
+				widget: 'fileSelect',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					singleMaxSize: 10,
-					singleDocumentMaxSize: 10,
-					maxNum: 10,
 					multiple: true,
-					upName: '上传附件'
+					assistant: true
 				}
 			},
 			title_thr: {
@@ -1059,31 +1055,13 @@ export default () => {
 							data.specialApproval?.toString() === 'true'
 								? 1
 								: data.specialApproval?.toString() === 'false'
-								? 0
-								: undefined,
-						fileVO: data.fileVO ? [data.fileVO] : undefined,
-						file: data.attachmentFileVOList?.length > 0 ? data.attachmentFileVOList : undefined,
+									? 0
+									: undefined,
+						fileVO: getFlieData(data.fileVO, 'down'),
+						file: getFlieData(data.attachmentFileVOList, 'down'),
 						contractOption: res.data.contractOption?.toString(),
-						contractFile: res.data.contractFile
-							? [
-									{
-										id: res.data.contractFile.id,
-										name: res.data.contractFile.name,
-										src: res.data.contractFile.ossUrl ?? '',
-										type: res.data.contractFile.type
-									}
-							  ]
-							: null,
-						explainFile: res.data.explainFile
-							? [
-									{
-										id: res.data.explainFile.id,
-										name: res.data.explainFile.name,
-										src: res.data.explainFile.ossUrl ?? '',
-										type: res.data.explainFile.type
-									}
-							  ]
-							: null,
+						contractFile: getFlieData(res.data.contractFile, 'down'),
+						explainFile: getFlieData(res.data.explainFile, 'down'),
 						correspondingBusinessDeptName:
 							projectDatas?.projectInfoObject?.projectInfo?.correspondingBusinessDeptName ?? '--',
 						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode)
@@ -1282,7 +1260,6 @@ export default () => {
 					setRowSelect(lists ?? [])
 				}
 			}
-			console.log('** ~~ requestData01: end-end-end', editStatusData, editRequestData)
 			setRequestData(editRequestData)
 			setStatusData(editStatusData)
 		}
@@ -1317,49 +1294,25 @@ export default () => {
 									requestData?.contractOptionList?.filter((i: any) => i.value == val.contractId)[0]
 										?.label ?? '',
 								correspondingBusinessDept: statusData?.chosenData.correspondingBusinessDept, // 业务科室
-								contractFile: val.contractFile
-									? {
-											// 上传合同
-											id: val.contractFile[0].id,
-											name: val.contractFile[0].name,
-											ossUrl: val.contractFile[0].src,
-											type: isImage(val.contractFile[0].name) ? '1' : '2'
-									  }
-									: null,
-								explainFile: val.explainFile
-									? {
-											// 说明文件
-											id: val.explainFile[0].id,
-											name: val.explainFile[0].name,
-											ossUrl: val.explainFile[0].src,
-											type: isImage(val.explainFile[0].name) ? '1' : '2'
-									  }
-									: null,
-								attachmentFileList: val.file?.map((i: any) => {
-									return {
-										// 附件文件
-										id: i.id,
-										name: i.name,
-										ossUrl: i.src,
-										type: isImage(i.name) ? '1' : '2'
-									}
-								}),
+								contractFile: getFlieData(val.contractFile, 'up'), // 上传合同
+								explainFile: getFlieData(val.explainFile, 'up'), // 说明文件
+								attachmentFileList: getFlieData(val.file, 'up'), // 附件文件
 								applicationReason: val.applicationReason,
 								projectInfo:
 									[2, 5].includes(val.sceneType) && statusData?.chosenData.value
 										? {
-												// 项目信息
-												customerName: val.customerName !== '--' ? val.customerName : null,
-												isStrategicHeadquartersCustomer: val.isStrategicHeadquartersCustomer
-													? true
-													: false,
-												engineeringContractTotalCost: val.engineeringContractTotalCost,
-												bidTotalPrice: val.bidTotalPrice,
-												installationFee: val.installationFee,
-												paymentTermList: statusData?.chosenData.value
-													? Object.values(val_paymentForm)
-													: null
-										  }
+											// 项目信息
+											customerName: val.customerName !== '--' ? val.customerName : null,
+											isStrategicHeadquartersCustomer: val.isStrategicHeadquartersCustomer
+												? true
+												: false,
+											engineeringContractTotalCost: val.engineeringContractTotalCost,
+											bidTotalPrice: val.bidTotalPrice,
+											installationFee: val.installationFee,
+											paymentTermList: statusData?.chosenData.value
+												? Object.values(val_paymentForm)
+												: null
+										}
 										: null, // 付款条件
 								shippingAddressDowntownCode: val.takeDeliveryAddress?.[3]
 									? val.takeDeliveryAddress?.[3]
@@ -1370,15 +1323,14 @@ export default () => {
 								.then(async vals => {
 									let okk = false
 									const formRow: Record<string, PAItem[]> = form.getFieldsValue()
-
 									const params = {
 										...param,
 										productLineValue: statusData?.productType, // 产品线
 										priceList: rowSelect?.map((e: any, index) => {
 											const i = { ...e, ...formRow[e.key ?? ''] }
 											i.pricesname &&
-											i.applicationQuantity &&
-											Number(i.pricesk) < Number(i.applicationQuantity)
+												i.applicationQuantity &&
+												Number(i.pricesk) < Number(i.applicationQuantity)
 												? (okk = true)
 												: null
 											return {
@@ -1434,11 +1386,11 @@ export default () => {
 																	table:
 																		code === 'G2664'
 																			? data?.map((i: any, index: number) => {
-																					return {
-																						...i,
-																						id: index
-																					}
-																			  })
+																				return {
+																					...i,
+																					id: index
+																				}
+																			})
 																			: ''
 																}
 															}
@@ -1458,14 +1410,7 @@ export default () => {
 												...params,
 												id: state?.id,
 												specialApproval: val.specialApproval ? true : false,
-												specialApprovalFile: val.specialApproval
-													? {
-															...val.fileVO?.[0],
-															name: val.fileVO?.[0]?.name ?? '',
-															ossUrl: val.fileVO?.[0]?.src ?? '',
-															type: isImage(val.fileVO?.[0]?.name ?? '') ? 1 : 2
-													  }
-													: null
+												specialApprovalFile: getFlieData(val.specialApproval, 'up') // 特批申请附件
 											}
 											await getUpdate(list)
 												.then(res => {
@@ -1488,11 +1433,11 @@ export default () => {
 																	table:
 																		code === 'G2664'
 																			? data?.map((i: any, index: number) => {
-																					return {
-																						...i,
-																						id: index
-																					}
-																			  })
+																				return {
+																					...i,
+																					id: index
+																				}
+																			})
 																			: undefined
 																}
 															}
@@ -1846,7 +1791,7 @@ export default () => {
 						</div>
 					</div>
 				)}
-				<Tabs style={{ paddingBottom: '16px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
+				<Tabs style={{ paddingBottom: '16px', marginTop: state?.type == 'add' ? '0' : '64px' }} defaultActiveKey="1" items={itemsTabs()}></Tabs>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>

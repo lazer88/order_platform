@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
@@ -17,12 +17,12 @@ import { isNumber } from '@shared/deps/lodash'
 const dictKey = `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,finance_price_application_extension_application_status,
 	finance_price_application_advance_delivery_application_status,finance_price_application_status,finance_price_application_extension_classification,finance_price_application_extension_application_extension_mode`
 
-const dict = await getDictInfo(dictKey, false, ObjectMapStructure)
+const dict = await getDictInfo(dictKey, false, STRUCTURE.OBJECT_MAP)
 
 const applyTabs = [
-	{ key: 'prices', label: '价格申请', },
+	{ key: 'prices', label: '价格申请' },
 	{ key: 'extension', label: '申请延期' },
-	{ key: 'advanceshipment', label: '申请提前发货', }
+	{ key: 'advanceshipment', label: '申请提前发货' }
 ]
 
 const bntList = [
@@ -38,7 +38,7 @@ const bntList = [
 	'编辑预估价',
 	'禁用',
 	'启用',
-	'作废',
+	'作废'
 ]
 
 const operatePermiss: Record<string, string> = {
@@ -62,7 +62,7 @@ const operatePermiss: Record<string, string> = {
 const tableScrollX: Record<string, number> = {
 	'1': 2400,
 	'2': 2350,
-	'3': 1900,
+	'3': 1900
 }
 
 export const getPriceStatusColor = (status: number) => {
@@ -75,7 +75,7 @@ export const getPriceStatusColor = (status: number) => {
 		39: '#B0AEB9', // 已作废
 		68: '#B0AEB9', // 已禁用
 		70: '#45AF2E', // 生效中
-		73: '#B0AEB9', // 已取消
+		73: '#B0AEB9' // 已取消
 	}
 	return obj[status]
 }
@@ -234,15 +234,15 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'string',
 				widget: 'input',
 				max: 100,
-				placeholder: '请输入项目编号',
+				placeholder: '请输入项目编号'
 			},
 			projectNameAllLike: {
 				title: '项目名称',
 				type: 'string',
 				widget: 'input',
 				max: 100,
-				placeholder: '请输入项目名称',
-			},
+				placeholder: '请输入项目名称'
+			}
 		},
 		extension: {
 			statusList: {
@@ -316,7 +316,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				title: '延期前有效期',
 				type: 'array',
 				widget: 'dateRange'
-			},
+			}
 		},
 		advanceshipment: {
 			statusList: {
@@ -343,7 +343,9 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict?.map?.finance_price_application_status?.filter((i: { label: string }) => ['生效中', '已失效', '已禁用', '已作废'].includes(i.label))
+					options: dict?.map?.finance_price_application_status?.filter((i: { label: string }) =>
+						['生效中', '已失效', '已禁用', '已作废'].includes(i.label)
+					)
 				}
 			},
 			estimateDeliveryTime: {
@@ -392,7 +394,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'string',
 				widget: 'input',
 				placeholder: '请输入价格申请方'
-			},
+			}
 		}
 	}
 	return inputList[tabs]
@@ -468,15 +470,16 @@ const columns = (config: ColumnsConfig) => {
 				width: 150,
 				dataIndex: 'isExtendable',
 				render: (text: number | undefined, record) => {
-					return <div>
-						<div>{isNumber(text) ? text ? '是' : '否' : '--'}</div>
-						{
-							record?.extensionDescription &&
-							<div style={{ fontSize: '12px', color: '#666666' }}>
-								<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
-							</div>
-						}
-					</div>
+					return (
+						<div>
+							<div>{isNumber(text) ? (text ? '是' : '否') : '--'}</div>
+							{record?.extensionDescription && (
+								<div style={{ fontSize: '12px', color: '#666666' }}>
+									<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
+								</div>
+							)}
+						</div>
+					)
 				}
 			},
 			{
@@ -485,46 +488,46 @@ const columns = (config: ColumnsConfig) => {
 				width: 150,
 				render: (text: number, record) => (
 					<div>
-						{
-							record.extensionApplicationStatus ?
-								<div>
-									<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-										{dict?.finance_price_application_extension_application_status[text]}
-									</div>
-									<div style={{ color: '#666666', fontSize: '12px' }}>
-										{`(已申请: ${record.extendTimes ?? 0}次)`}
-									</div>
-								</div> :
-								'--'
-						}
+						{record.extensionApplicationStatus ? (
+							<div>
+								<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+									{dict?.finance_price_application_extension_application_status[text]}
+								</div>
+								<div style={{ color: '#666666', fontSize: '12px' }}>
+									{`(已申请: ${record.extendTimes ?? 0}次)`}
+								</div>
+							</div>
+						) : (
+							'--'
+						)}
 					</div>
 				)
 			},
 			{
-				title: <>
-					<span>
-						是否完结
-					</span>
-					<span style={{ marginLeft: '5px' }}>
-						<Tooltip
-							color="#fff"
-							styles={{
-								body: {
-									color: '#333'
-								},
-								root: {
-									maxWidth: '450px'
-								}
-							}}
-							trigger='hover'
-							arrow={{ pointAtCenter: false }}
-							placement="top"
-							title="完结：价格申请单所有商品可用数量=0"
-						>
-							<QuestionCircleOutlined />
-						</Tooltip>
-					</span>
-				</>,
+				title: (
+					<>
+						<span>是否完结</span>
+						<span style={{ marginLeft: '5px' }}>
+							<Tooltip
+								color="#fff"
+								styles={{
+									body: {
+										color: '#333'
+									},
+									root: {
+										maxWidth: '450px'
+									}
+								}}
+								trigger="hover"
+								arrow={{ pointAtCenter: false }}
+								placement="top"
+								title="完结：价格申请单所有商品可用数量=0"
+							>
+								<QuestionCircleOutlined />
+							</Tooltip>
+						</span>
+					</>
+				),
 				width: 120,
 				dataIndex: 'isFinished',
 				render: (text: string) => (text ? '是' : '否')
@@ -533,9 +536,14 @@ const columns = (config: ColumnsConfig) => {
 				title: '提前发货申请',
 				dataIndex: 'advanceDeliveryApplicationStatus',
 				width: 130,
-				render: (text: number) => text ?
-					<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>{dict?.finance_price_application_advance_delivery_application_status?.[text] ?? ''}</span>
-					: '--'
+				render: (text: number) =>
+					text ? (
+						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+							{dict?.finance_price_application_advance_delivery_application_status?.[text] ?? ''}
+						</span>
+					) : (
+						'--'
+					)
 			},
 			{
 				title: '特批',
@@ -610,7 +618,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '所属人',
 				width: 120,
 				dataIndex: 'ownerName',
-				render: (text: string,) => showStringByLength(text, 5)
+				render: (text: string) => showStringByLength(text, 5)
 			},
 			{
 				title: '所属组织',
@@ -656,19 +664,26 @@ const columns = (config: ColumnsConfig) => {
 				title: '延期方式',
 				width: 120,
 				dataIndex: 'extensionMode',
-				render: (text: string) => text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS : EX_MODE.DAYS
+				render: (text: string) =>
+					text
+						? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS
+						: EX_MODE.DAYS
 			},
 			{
 				title: '延期信息',
 				width: 150,
 				dataIndex: 'extensionMode',
 				render: (text: string, record: any) => {
-					const extensionModeval = text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS : EX_MODE.DAYS
+					const extensionModeval = text
+						? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS
+						: EX_MODE.DAYS
 					if (extensionModeval === EX_MODE.DAYS) {
 						return `延期${record.extensionDays ?? 60}天`
 					}
 					if (extensionModeval === EX_MODE.DATE) {
-						const extensionDate = record.extensionDate ? dayjs(record.extensionDate).format('YYYY-MM-DD') : ''
+						const extensionDate = record.extensionDate
+							? dayjs(record.extensionDate).format('YYYY-MM-DD')
+							: ''
 						return `延期至${extensionDate}`
 					}
 					return text ?? ''
@@ -690,34 +705,37 @@ const columns = (config: ColumnsConfig) => {
 					} else if (record?.supplementaryContractOption == 3) {
 						return <div style={{ color: '#9D9D9D', fontWeight: 'bold' }}>{'已有合同'}</div>
 					} else {
-						if (record?.supplementaryContractOption == 1) { // 关联合同
-							return <div style={{ display: 'flex' }}>
-								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>关联合同:</span>
-								<Typography.Link
-									onClick={async () => {
-										const systemToken = await getSystemToken(2)
-										crossSystem(
-											'crm',
-											systemToken.data,
-											{
+						if (record?.supplementaryContractOption == 1) {
+							// 关联合同
+							return (
+								<div style={{ display: 'flex' }}>
+									<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
+										关联合同:
+									</span>
+									<Typography.Link
+										onClick={async () => {
+											const systemToken = await getSystemToken(2)
+											crossSystem('crm', systemToken.data, {
 												path: '/contract/contract-manage/contract-detail',
 												options: {
 													state: { id: record.contractId ?? 0 }
 												}
-											}
-										)
-									}}
-								>{showStringByLength(record.contractName, 12)}</Typography.Link>
-							</div>
+											})
+										}}
+									>
+										{showStringByLength(record.contractName, 12)}
+									</Typography.Link>
+								</div>
+							)
 						} else {
-							return <div style={{ display: 'flex' }}>
-								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>合同文件: </span>
-								<ShowLineUpload
-									value={record.contractFileVO}
-									width={200}
-									len={8}
-								></ShowLineUpload>
-							</div>
+							return (
+								<div style={{ display: 'flex' }}>
+									<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
+										合同文件:{' '}
+									</span>
+									<ShowLineUpload value={record.contractFileVO} width={200} len={8}></ShowLineUpload>
+								</div>
+							)
 						}
 					}
 				}
@@ -752,9 +770,7 @@ const columns = (config: ColumnsConfig) => {
 								预估
 							</span>
 						)}
-						<span style={{ marginLeft: record.nature === 2 ? '40px' : '0px' }}>
-							{text}
-						</span>
+						<span style={{ marginLeft: record.nature === 2 ? '40px' : '0px' }}>{text}</span>
 					</div>
 				)
 			},
@@ -768,9 +784,9 @@ const columns = (config: ColumnsConfig) => {
 				title: '批复日期',
 				dataIndex: 'approvedDate',
 				width: 190,
-				render: (_: any, record: any) => <>
-					{record.approvedDate ? dayjs(record.approvedDate).format('YYYY-MM-DD HH:mm:ss') : '--'}
-				</>,
+				render: (_: any, record: any) => (
+					<>{record.approvedDate ? dayjs(record.approvedDate).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+				),
 				sorter: (a: any, b: any) => {
 					const aTime = +new Date(a.approvedDate)
 					const bTime = +new Date(b.approvedDate)
@@ -797,7 +813,7 @@ const columns = (config: ColumnsConfig) => {
 			{
 				title: '已延期次数',
 				width: 110,
-				dataIndex: 'extendTimes',
+				dataIndex: 'extendTimes'
 			},
 			{
 				title: '场景类型',
@@ -809,12 +825,12 @@ const columns = (config: ColumnsConfig) => {
 				title: '价格申请方',
 				width: 220,
 				dataIndex: 'priceApplicationApplicantName',
-				render: (text: string,) => showStringByLength(text, 12)
+				render: (text: string) => showStringByLength(text, 12)
 			},
 			{
 				title: '项目编号',
 				width: 130,
-				dataIndex: 'projectCode',
+				dataIndex: 'projectCode'
 			},
 			{
 				title: '项目名称',
@@ -825,14 +841,14 @@ const columns = (config: ColumnsConfig) => {
 			{
 				title: '战略项目编号',
 				width: 130,
-				dataIndex: 'strategicProjectCode',
+				dataIndex: 'strategicProjectCode'
 			},
 			{
 				title: '战略项目名称',
 				width: 180,
 				dataIndex: 'strategicProjectName',
 				render: (text: string) => showStringByLength(text, 12)
-			},
+			}
 		],
 		advanceshipment: [
 			{
@@ -848,7 +864,6 @@ const columns = (config: ColumnsConfig) => {
 				width: 325,
 				render: (text: Array<string>, record) => {
 					return <Operate tabKey={tabs} {...record} />
-
 				}
 			},
 			{
@@ -963,7 +978,7 @@ const columns = (config: ColumnsConfig) => {
 const pricePage: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 	prices: getPage,
 	extension: getExtensionPage,
-	advanceshipment: getAdvancePage,
+	advanceshipment: getAdvancePage
 }
 
 const timeObject = [
@@ -983,5 +998,84 @@ const getParamsTime: (val: string, type?: boolean) => string | null = (val, type
 	const time = dayjs(val).format('YYYY-MM-DD') + ` ${type ? '23:59:59' : '00:00:00'}`
 	return time
 }
-
-export { applyTabs, properties, columns, pricePage, getParamsTime, bntList, operatePermiss, tableScrollX, timeObject }
+const COL_SUMMRY: Record<string, string> = {
+	操作: 'status',
+	关联订单: 'orderInfoCode',
+	关联报价单: 'quotationCode',
+	商品型号: 'commodityModel',
+	商品编码: 'commodityCode',
+	生产用编码: 'productionCode',
+	单位: 'unit',
+	是否标品: 'attribute',
+	是否定制: 'isCustomizable',
+	使用政策: 'policyPriceName',
+	'政策单价(元)': 'policyPrice',
+	'申请单价(元)': 'applicationUnitPrice',
+	申请数量: 'applicationQuantity',
+	'申请总额(元)': 'totalPrice',
+	批复数量: 'approvedQuantity',
+	'批复单价(元)': 'approvedUnitPrice',
+	'批复总额(元)': 'totalApproved',
+	'浮动点位(基于基准价)': 'price',
+	已用数量: 'usedQty',
+	可用数量: 'usedQtys',
+	'批复提货方单价(元)': 'approvedConsignorUnitPrice',
+	'批复提货方总额(元)': 'totalApprovedConsignorUnitPrice',
+	'提货方单价(元)': 'consignorUnitPrice',
+	'提货方总额(元)': 'totalConsignorUnitPrice',
+	'执行方单价(元)': 'executorUnitPrice',
+	'执行方总额(元)': 'totalExecutorUnitPrice',
+	'调整单价(元)': 'adjustPrice',
+	'调整总额(元)': 'totalAdjustPrice',
+	'调整点位(基于基准价)': 'adjustPoint',
+	'预估单价(元)': 'estimatedPrice',
+	'预估总额(元)': 'totalEstimatedPrice',
+	'预估点位(基于基准价)': 'adjustEstimatedPrice',
+	'预估提货方单价(元)': 'estimatedConsignorUnitPrice',
+	'预估提货方总额(元)': 'totalEstimatedConsignorUnitPrice',
+	'合同单价(元)': 'contractUnitPrice',
+	'合同总额(元)': 'totalContractPrice',
+	相近机型型号: 'similarModel',
+	相近机型编码: 'similarCode',
+	申报类型: 'declarationType',
+	资源品类: 'resourceCategory',
+	询价单号: 'consultCode',
+	'浮动点位(基于采购价)': 'purchasePrice',
+	'浮动点位(基于出厂价)': 'factoryPrice',
+	'预估点位(基于采购价)': 'adjustEstimatedPurchasePrice',
+	'预估点位(基于出厂价)': 'adjustEstimatedFactoryPrice',
+	'调整点位(基于采购价)': 'adjustPointPurchasePrice',
+	'调整点位(基于出厂价)': 'adjustPointFactoryPrice',
+	'调整差价(元)(相比申请单价)': 'adjustDifferenceApplicationUnitPrice',
+	'调整点位(基于申请单价)': 'adjustApplicationUnitPrice',
+	'预估差额(元)(相比申请单价)': 'estimatedDifferenceApplicationUnitPrice',
+	'预估点位(基于申请单价)': 'estimatedApplicationUnitPrice',
+	'调整差额(元)(相比申请总额)': 'totalAdjustPriceAndPrice',
+	'定价单价(元)': 'fixedUnitPrice',
+	'定价差价(元)(相比申请单价)': 'adjustDifferenceApplicationUnitPrice',
+	'定价总额(元)': 'totalFixedUnitPrice',
+	'定价差额(元)(相比申请总额)': 'totalFixedUnitPriceAndPrice',
+	'定价点位(基于申请单价)': 'fixedApplicationUnitPrice',
+	'定价点位(基于基准价)': 'fixedPoint',
+	'定价点位(基于采购价)': 'fixedPointPurchasePrice',
+	'定价点位(基于出厂价)': 'fixedPointFactoryPrice',
+	'采购价(元)': 'purchasePrice',
+	'采购差价(元)(相比初始采购价)': 'purchaseDifferenceApplicationStartPurchasePrice',
+	'采购差额(元)(相比初始采购总额)': 'purchaseDifferenceApplicationStartPurchasePriceTotal',
+	'采购点位(基于初始采购价)': 'purchaseApplicationStartPurchasePrice',
+	评审单号: 'reviewNum',
+	机组型号: 'unitModel',
+	设备编号: 'deviceNum'
+}
+export {
+	applyTabs,
+	properties,
+	columns,
+	pricePage,
+	getParamsTime,
+	bntList,
+	operatePermiss,
+	tableScrollX,
+	timeObject,
+	COL_SUMMRY
+}

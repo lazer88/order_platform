@@ -9,11 +9,11 @@ import { UpOutlined } from '@ant-design/icons'
 import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, showStringAndTitleByLength } from '@/utils'
 import { useBoolean } from '@/hooks'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
 import TableConfig from '@/components/table-config'
 
-const dict = await getDictInfo('order_delivery_method,order_delivery_type', false, ObjectMapStructure)
+const dict = await getDictInfo('order_delivery_method,order_delivery_type', false, STRUCTURE.OBJECT_MAP)
 
 type Data = {
 	loading: boolean
@@ -148,9 +148,15 @@ export default function index(props: props) {
 		{
 			title: '规格',
 			dataIndex: 'commoditySpecifications',
-			render: (text: string, record:any) => <>
-				{text ? <span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span> : '--'}
-			</>
+			render: (text: string, record: any) => (
+				<>
+					{text ? (
+						<span>{showStringAndTitleByLength(record?.displayName, 12, beautySpecification(text))}</span>
+					) : (
+						'--'
+					)}
+				</>
+			)
 		},
 		{
 			title: '生产用编码',
@@ -272,7 +278,7 @@ export default function index(props: props) {
 	return (
 		<>
 			<TableConfig
-				tableId='orderDetailDeliverDetail'
+				tableId="orderDetailDeliverDetail"
 				columns={showColumn ? tableColumns : tableColumns.filter((i: any) => i.dataIndex != 'operation')}
 				rowKey={record => record.id}
 				dataSource={tableData.data}

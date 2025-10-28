@@ -5,7 +5,7 @@ import { Radio } from '@shared/deps/antd'
 import { CN_BOOLEAN } from '@/const'
 import { RefObject, createContext } from '@shared/deps/react'
 import { CLCP, DictProps } from './interface'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 interface CompanyProps {
 	id: number
@@ -15,7 +15,7 @@ interface CompanyProps {
 
 const key = `tool_link_type,order_type,commodity_product_line_value,admin_customer_type,customer_scale,finance_order_payment_method,order_delivery_method,tool_link_business_form,order_delivery_info_type`
 
-const dict = await DictHandler(key, { valueToNumber: true, structure: ObjectMapStructure })
+const dict = await DictHandler(key, { valueToNumber: true, structure: STRUCTURE.OBJECT_MAP })
 
 const { map } = dict ?? {}
 
