@@ -125,8 +125,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
     
     const onSubmit = (dataq: any) => {
         const fn = (data: any) => {
-            console.log(data)
-            return
             setApprovalState?.({ submit: true })
             typeApis.approvePriceConsult(data).then(res => {
 				if (res.data.result) {
@@ -234,7 +232,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
             setEditingKey(null)
         })
     }
-    console.log(data)
     useEffect(() => {
 		const params = taskKey
 			? {
