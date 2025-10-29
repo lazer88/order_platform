@@ -66,15 +66,21 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onFileCenterSelect = useMemoizedFn(() => {
 		assistantRef.current?.getSelectedRows?.().then(result => {
-			if (props.multiple) {
-				if (Array.isArray(props.value) && Array.isArray(result)) {
-					const value = _.uniqBy([...props.value, ...result], 'ossUrl')
-					props.onChange?.(value)
+			const { value, multiple = false, maxCount = MAX_COUNT, onChange } = props
+			if (multiple) {
+				const valueCount = Array.isArray(value) ? value.length : 0
+				const resultCount = result.length
+				if (valueCount + resultCount > maxCount) {
+					return messageApi.error(`最多上传${maxCount}个文件`)
+				}
+				if (Array.isArray(value) && Array.isArray(result)) {
+					const files = _.uniqBy([...value, ...result], 'ossUrl')
+					onChange?.(files)
 				} else {
-					props.onChange?.(result)
+					onChange?.(result)
 				}
 			} else {
-				props.onChange?.(result[0])
+				onChange?.(result[0])
 			}
 			setState({ open: false })
 		})
@@ -82,9 +88,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onUpload = useMemoizedFn((e: React.MouseEvent) => {
 		if (wrapperRef.current?.contains(e.target as Node)) {
-			const { value = [], assistant, accept, multiple, maxCount, maxSize } = props
+			const { value, assistant, accept, multiple, maxCount, maxSize } = props
 			if (assistant) {
-				const rows = (Array.isArray(value) ? value : [value]).filter(item => item.ossUrl)
+				const rows = (value ? (Array.isArray(value) ? value : [value]) : []).filter(item => item.ossUrl)
 				assistantRef.current?.setSelectedRows?.(rows)
 				setState({ open: true })
 			} else {
@@ -157,14 +163,21 @@ const Index: React.FC<Partial<FCP>> = props => {
 			</Popover>
 			{props.addonAfter}
 			{messageContext}
-			<Modal open={state.open} width={1200} onCancel={() => setState({ open: false })} onOk={onFileCenterSelect}>
+			<Modal
+				open={state.open}
+				title="文件库"
+				width={1200}
+				centered
+				onCancel={() => setState({ open: false })}
+				onOk={onFileCenterSelect}
+			>
 				<FileCenter
 					ref={assistantRef}
 					value={props.value}
 					accept={props.accept}
 					multiple={props.multiple}
-					maxSize={props.maxSize}
-					maxCount={props.maxCount}
+					maxSize={props.maxSize || MAX_SIZE}
+					style={{ height: 'calc(100vh - 184px)' }}
 				/>
 			</Modal>
 		</div>
