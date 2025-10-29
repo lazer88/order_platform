@@ -199,6 +199,7 @@ interface IPriceListData {
 		price: string
 		productionCodeId: number
 		priceTmp: number
+        relationId?: number
 	}[]
 }
 

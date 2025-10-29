@@ -250,9 +250,10 @@ const ChoosePrice: FC<IProps> = ({
 			if (selectedRowKeys.includes(i?.[key] as React.Key)) {
 				const { name, priceCommodityVOList, priceId } = data[0] ?? {}
 				//  根据商品id和生产用编码id匹配找到对应的商品价格
-				const price = priceCommodityVOList?.find(
+				const matchCommodity = priceCommodityVOList?.find(
 					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
-				)?.price
+				)
+                const price = matchCommodity?.price
 				return {
 					...i,
 					commodityPriceType: 3,
@@ -265,7 +266,7 @@ const ChoosePrice: FC<IProps> = ({
 					priceApplicationId: void 0,
 					isEstimatedPrice: void 0,
 					noPriceAvailable: void 0,
-					priceRelationId: void 0,
+					priceRelationId: matchCommodity?.relationId,
 					priceRebateId: void 0,
                     sceneType: void 0,
 					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`
