@@ -116,7 +116,26 @@ export default () => {
                         })
                         confirmModal.on()
 				}
-			})
+            }).catch((err) => {
+                if (err.response?.data?.popupType == 2 || err.popupType == 2) {
+                    setModalData({
+                            title: '调整失败',
+                            description: err.response?.data?.msg || err?.msg,
+                            onCancel: () => confirmModal.off(),
+                            warningMsg: '调整失败，请检查！',
+                            
+                            footer: [
+                                {
+                                    key: 'back',
+                                    type: 'primary',
+                                    onClick: () => confirmModal.off(),
+                                    btnText: '确定'
+                                }
+                            ]
+                        })
+                        confirmModal.on()
+                }
+            })
 			
     }
         const treeList = (data: any) => {
