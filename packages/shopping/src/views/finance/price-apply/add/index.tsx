@@ -52,7 +52,7 @@ import My_address from '../components/my_address'
 import {
 	detailsInfo,
 	dict,
-	getFlieData,
+	getFileData,
 	getTakeDeliveryAddressList,
 	getTitleBar,
 	RegExpRules,
@@ -1057,11 +1057,11 @@ export default () => {
 								: data.specialApproval?.toString() === 'false'
 									? 0
 									: undefined,
-						fileVO: getFlieData(data.fileVO, 'down'),
-						file: getFlieData(data.attachmentFileVOList, 'down'),
+						fileVO: getFileData(data.fileVO, 'down'),
+						file: getFileData(data.attachmentFileVOList, 'down'),
 						contractOption: res.data.contractOption?.toString(),
-						contractFile: getFlieData(res.data.contractFile, 'down'),
-						explainFile: getFlieData(res.data.explainFile, 'down'),
+						contractFile: getFileData(res.data.contractFile, 'down'),
+						explainFile: getFileData(res.data.explainFile, 'down'),
 						correspondingBusinessDeptName:
 							projectDatas?.projectInfoObject?.projectInfo?.correspondingBusinessDeptName ?? '--',
 						takeDeliveryAddress: getTakeDeliveryAddressList(data?.shippingAddressDowntownCode)
@@ -1294,9 +1294,9 @@ export default () => {
 									requestData?.contractOptionList?.filter((i: any) => i.value == val.contractId)[0]
 										?.label ?? '',
 								correspondingBusinessDept: statusData?.chosenData.correspondingBusinessDept, // 业务科室
-								contractFile: getFlieData(val.contractFile, 'up'), // 上传合同
-								explainFile: getFlieData(val.explainFile, 'up'), // 说明文件
-								attachmentFileList: getFlieData(val.file, 'up'), // 附件文件
+								contractFile: getFileData(val.contractFile, 'up'), // 上传合同
+								explainFile: getFileData(val.explainFile, 'up'), // 说明文件
+								attachmentFileList: getFileData(val.file, 'up'), // 附件文件
 								applicationReason: val.applicationReason,
 								projectInfo:
 									[2, 5].includes(val.sceneType) && statusData?.chosenData.value
@@ -1410,7 +1410,7 @@ export default () => {
 												...params,
 												id: state?.id,
 												specialApproval: val.specialApproval ? true : false,
-												specialApprovalFile: getFlieData(val.specialApproval, 'up') // 特批申请附件
+												specialApprovalFile: val.specialApproval && val.fileVO ? getFileData(val.fileVO, 'up') : null // 特批申请附件
 											}
 											await getUpdate(list)
 												.then(res => {

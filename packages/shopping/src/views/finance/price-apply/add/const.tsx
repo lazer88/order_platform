@@ -91,9 +91,9 @@ interface FileType {
     type: number,
 }
 
-const getFlieData = (file: FileType | FileType[], type: 'up' | 'down') => {
+const getFileData = (file: FileType | FileType[], type: 'up' | 'down') => {
     if (!file) {
-        return undefined
+        return type === 'up' ? null: undefined
     }
     const fileData = (fileObj: FileType) => {
         return {
@@ -129,5 +129,5 @@ export {
     getTakeDeliveryAddressList,
     getTitleBar,
     SiteInput,
-    getFlieData
+    getFileData
 }
