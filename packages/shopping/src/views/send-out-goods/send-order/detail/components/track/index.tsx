@@ -162,6 +162,7 @@ export default function index(props: props) {
 					allMaxSize: 500,
 					multiple: true,
 					upName: '上传文件',
+					uploadBeforeMsgTitle: '确认是否上传发货函',
 					uploadBeforeMsg: `文件上传后，${showConfirmationFile ? '将再次触发收货函审批流程' : '该发货单将变为已签收，且需要总部审批收货函'}，你还要继续吗？`,
 
 				},

@@ -39,6 +39,7 @@ type UploadProps = {
 	downLoad?: boolean
 	style?: CSSProperties
 	uploadBeforeMsg?: string
+	uploadBeforeMsgTitle?: string
 	// 是否平铺
 	isTiled?: boolean
 	extra?: string | JSX.Element // 额外显示数据
@@ -70,8 +71,8 @@ export default ({
 			loading,
 			dataPath: props.addons?.dataPath,
 			setLoading,
-			setValueByPath: props.addons?.setValueByPath || (() => {}),
-			setValues: props.addons?.setValues || (() => {})
+			setValueByPath: props.addons?.setValueByPath || (() => { }),
+			setValues: props.addons?.setValues || (() => { })
 		})
 	}
 
@@ -89,12 +90,11 @@ export default ({
 			const match = `.${fileList?.[2]}`
 			let endStr = str
 			fileName?.length > 10
-				? (endStr = `${
-						fileName.substring(0, 3) +
-						'...' +
-						fileName.substring(fileName.length - 3, fileName.length) +
-						match
-				  }`)
+				? (endStr = `${fileName.substring(0, 3) +
+					'...' +
+					fileName.substring(fileName.length - 3, fileName.length) +
+					match
+					}`)
 				: str
 			return endStr
 		} else {
@@ -117,8 +117,8 @@ export default ({
 			onOk: onUpload,
 			content: (
 				<div>
-					<div>上传文件</div>
-					<div>上传后文件不可再进行修改</div>
+					{/* <div>上传文件</div> */}
+					<div>{props?.uploadBeforeMsgTitle ?? '上传后文件不可再进行修改'}</div>
 					<div style={{ color: '#FF5F67' }}>
 						<ExclamationCircleTwoTone
 							twoToneColor="#FF5F67"
@@ -153,9 +153,9 @@ export default ({
 										props.downloadFileFromID
 											? props.downloadFileFromID(props.value?.[index]?.id)
 											: downloadFileFromUrl(
-													props.value?.[index]?.src,
-													props.value?.[index]?.name || ''
-											  )
+												props.value?.[index]?.src,
+												props.value?.[index]?.name || ''
+											)
 									}
 								}
 								return (
@@ -185,7 +185,7 @@ export default ({
 													{item?.customName
 														? item?.customName?.slice(0, item?.customName?.lastIndexOf('.'))
 														: // : newFileNameHandled(item?.name)}
-														  item?.name?.slice(0, item?.name?.lastIndexOf('.'))}
+														item?.name?.slice(0, item?.name?.lastIndexOf('.'))}
 												</div>
 												<span style={{ overflow: 'visible' }}>
 													{item?.customName ? (
@@ -243,15 +243,15 @@ export default ({
 												props.maxNum <= (props.value?.length || 0)
 													? '#9d9d9d'
 													: getErrorInfo && getErrorInfo?.length > 0
-													? '#ff4d4f'
-													: '#503fa6'
+														? '#ff4d4f'
+														: '#503fa6'
 										}}
 									>
 										{props?.value && props?.value?.length > 0
 											? '上传'
 											: props.upName
-											? props.upName
-											: `上传${props.schema?.title}`}
+												? props.upName
+												: `上传${props.schema?.title}`}
 									</span>
 								</Spin>
 							</div>
@@ -266,8 +266,8 @@ export default ({
 							style={{ marginRight: !!props.value && !props.multiple ? 10 : 0, flex: 1, width: 0 }}
 						>
 							<Tooltip title={props.value?.[0]?.name} color="white" styles={{
-                                body: { color: '#333' }
-                            }}>
+								body: { color: '#333' }
+							}}>
 								<span style={{ flex: 1 }}>
 									{props.value?.[0]?.customName
 										? props.value?.[0]?.customName
@@ -283,9 +283,9 @@ export default ({
 											props.downloadFileFromID
 												? props.downloadFileFromID(props.value?.[0]?.id)
 												: downloadFileFromUrl(
-														props.value?.[0]?.src,
-														props.value?.[0]?.name || ''
-												  )
+													props.value?.[0]?.src,
+													props.value?.[0]?.name || ''
+												)
 										}
 									}}
 								>
@@ -305,7 +305,7 @@ export default ({
 												<Tooltip
 													title={e.name}
 													color="white"
-													styles={{body: { color: '#333' } }}
+													styles={{ body: { color: '#333' } }}
 													style={{ flex: 1 }}
 												>
 													<span style={{ flex: 1 }}>

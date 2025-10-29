@@ -86,8 +86,7 @@ export default function index(props: props) {
 						singleMaxSize: 50,
 						hiddenTips: true,
 						multiple: false,
-						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG',
-						// uploadBeforeMsg: '文件上传后，该发货单将变为已签收，且收货确认函不可再修改，你还要继续吗？'
+						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG'
 					}
 				},
 				shippingFileShow: {
