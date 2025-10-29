@@ -340,7 +340,7 @@ export default function Index(props: IProps) {
                         setTechnologyReplySjbVO(setReplyDataCheck(technologyReplySjbVO))
                         commerceConsultForm?.current?.setValues(setReplyDataEdit(editTechnologyReplySjbVO, data?.technologyItem?.categoryName))
                         // 答复类型
-                        commerceReplyMethod?.current?.setValueByPath('technologyConsultReplyTypeSjb', editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1)
+                        commerceReplyMethod?.current?.setValueByPath('technologyConsultReplyTypeSjb', editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1)                        
                         if(editTechnologyReplySjbVO?.technologyConsultReplyType && [2, 3].includes(editTechnologyReplySjbVO?.technologyConsultReplyType) ){
                             setReplyMethodOpen(false)
                         }
@@ -378,10 +378,10 @@ export default function Index(props: IProps) {
                         setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName : searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name)
                         // 答复类型
                         replyMethod?.current?.setValueByPath('technologyConsultReplyType', editTechnologyReply?.technologyConsultReplyType ? [editTechnologyReply?.technologyConsultReplyType] : undefined)
-                        if(editTechnologyReply?.technologyConsultReplyType && [2, 3].includes(editTechnologyReply?.technologyConsultReplyType) ){
+                        // 是否需商技部回复 选否的时候，才用商经部的无选型方案，否则以前面的商技部的setReplyMethodOpen为主  251029
+                        if(editTechnologyReply?.technologyConsultReplyType && [2, 3].includes(editTechnologyReply?.technologyConsultReplyType) && editTechnologyReply?.needTechReply !== 1){
                             setReplyMethodOpen(false)
-                        }
-
+                        }                        
                     })
                     if (state?.processInstanceId) {
                         queryTaskFormFieldPermission({
