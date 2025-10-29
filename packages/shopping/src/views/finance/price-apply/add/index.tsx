@@ -1410,7 +1410,7 @@ export default () => {
 												...params,
 												id: state?.id,
 												specialApproval: val.specialApproval ? true : false,
-												specialApprovalFile: getFlieData(val.specialApproval, 'up') // 特批申请附件
+												specialApprovalFile: val.specialApproval ? getFlieData(val.fileVO, 'up') : null // 特批申请附件
 											}
 											await getUpdate(list)
 												.then(res => {

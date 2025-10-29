@@ -93,7 +93,7 @@ interface FileType {
 
 const getFlieData = (file: FileType | FileType[], type: 'up' | 'down') => {
     if (!file) {
-        return undefined
+        return type === 'up' ? null: undefined
     }
     const fileData = (fileObj: FileType) => {
         return {
