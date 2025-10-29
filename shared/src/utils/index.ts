@@ -1,70 +1,40 @@
-import _ from 'lodash'
-import { getBtnJurisdiction, downloadFileFromStream, formatTime, toPrice } from './common'
-import CryptoJS from 'crypto-js'
-
-const ADD_INDEX = <T extends object>(list?: readonly Partial<T>[]) => {
-    return list?.map((item, index) => _.assign(item, { index }))
+const getHasBtnByKey = (key: string) => {
+	return key in {}
 }
 
-const navigate = (to: To, options: NavigateOptions) => {
-    const p = btoa(
-        encodeURIComponent(
-            JSON.stringify({
-                to,
-                options
-            })
-        )
-    )
-    window.open(`url-handler?p=${p}`)
+const getFileExtension = (filename: string) => {
+	if (typeof filename !== 'string' || !filename.trim()) return ''
+
+	// 兼容不同系统路径分隔符（\ 或 /）
+	const baseName = filename.split(/[\\/]/).pop() ?? ''
+
+	// 去除可能的查询参数或锚点（例如 URL 场景）
+	const cleanName = baseName.split(/[?#]/)[0]
+
+	// 兼容中文全角句号（。）
+	const lastDotIndex = Math.max(cleanName.lastIndexOf('.'), cleanName.lastIndexOf('。'))
+
+	// 没有句号，说明没有后缀
+	if (lastDotIndex === -1) return ''
+
+	// 如果以点开头且只有一个点，如 `.env` 或 `.gitignore`
+	if (lastDotIndex === 0 && cleanName.indexOf('.', 1) === -1 && cleanName.indexOf('。', 1) === -1) {
+		return ''
+	}
+
+	// 获取扩展名部分
+	const ext = cleanName.slice(lastDotIndex + 1).trim()
+
+	// 处理末尾带点或没有扩展内容的情况，如 "file." 或 "file。"
+	return ext === '' ? '' : ext
 }
 
-const ObjectStructure = 1
-
-const ObjectMapStructure = 2
-
-const getDictInfo = async <T = any>(
-    code: string,
-    defaults?: boolean,
-    structure?: typeof ObjectStructure | typeof ObjectMapStructure,
-    valueToNumber?: boolean
-) => {
-    return await (DictHandler(code, { defaults, structure, valueToNumber }) as unknown as Promise<T>)
+const formatFileSize = (bytes: number, decimals = 2) => {
+	if (bytes === 0) return '0 Bytes'
+	const k = 1024
+	const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+	const i = Math.floor(Math.log(bytes) / Math.log(k))
+	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`
 }
 
-type FilterCallback = (value: any, key?: string | number) => boolean
-const deepOmitBy = <T extends object | null | undefined>(input: T, predicate: FilterCallback = _.isUndefined): T => {
-    if (_.isArray(input)) {
-        // Handle arrays: filter recursively and remove elements matching the predicate
-        return input.filter(item => !predicate(item)).map(item => deepOmitBy(item, predicate)) as unknown as T
-    } else if (_.isPlainObject(input)) {
-        // Handle objects: recursively filter properties
-        return _.omitBy(
-            _.mapValues(input, item => deepOmitBy(item, predicate)),
-            predicate
-        ) as T
-    }
-    // Return other types directly
-    return input
-}
-
-const getTextHash = (text: string) => {
-    // 使用 SHA-256 算法计算哈希值
-    const hash = CryptoJS.SHA256(text)
-    // 将哈希值转换为十六进制字符串表示
-    return hash.toString(CryptoJS.enc.Hex)
-}
-
-export {
-    getBtnJurisdiction,
-    formatTime,
-    toPrice,
-    downloadFileFromStream,
-    loginClose,
-    DictHandler,
-    ADD_INDEX,
-    navigate,
-    getDictInfo,
-    deepOmitBy,
-    getTextHash,
-    eventBus
-}
+export { getHasBtnByKey, getFileExtension, formatFileSize }

@@ -40,7 +40,7 @@ export const getSearchSchema = () => {
 			placeholder: '请输入',
 			widget: 'input',
 			props: {
-				maxLength: 20
+				maxLength: 255
 			}
 		},
 		codeAllLike: {
