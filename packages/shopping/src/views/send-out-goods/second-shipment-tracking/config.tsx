@@ -421,7 +421,7 @@ export const getTableColumns = () => {
 		{
 			width: 180,
 			title: '配送信息',
-			dataIndex: 'consigneeInfo',
+			dataIndex: 'consigneeInfoStr',
 			// render: (val, record) => {
 			// 	return ['3', '6'].includes(val?.deliveryType)
 			// 		? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`
@@ -442,12 +442,14 @@ export const getTableColumns = () => {
 		{
 			title: '排产-批次号',
 			width: 120,
-			dataIndex: 'batchNum'
+			dataIndex: 'batchNum',
+			render: value => value ? value : '--'
 		},
 		{
 			title: '发货-批次号',
 			width: 120,
-			dataIndex: 'deliveryBatchNum'
+			dataIndex: 'deliveryBatchNum',
+			render: value => value ? value : '--'
 		},
 		{
 			width: 120,
@@ -462,10 +464,8 @@ export const getTableColumns = () => {
 		{
 			width: 120,
 			title: '发货仓库',
-			dataIndex: 'warehouseCode',
-			render: value => {
-				return warehouseMap?.[value]
-			}
+			dataIndex: 'warehouse',
+			render: value => value ? value : '--'
 		},
 		{
 			title: '下单时间',
