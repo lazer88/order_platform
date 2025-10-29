@@ -418,7 +418,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	return (
 		<Spin spinning={state.loading}>
-			<ScrollBar ref={scrollRef}>
+			<ScrollBar ref={scrollRef} style={props.style}>
 				<Template
 					open={state.id === 0}
 					fillers={
@@ -471,7 +471,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					</div>
 				</Template>
 				<Title label={'我的文件'} />
-				<Space direction="vertical" size={16}>
+				<Space direction="vertical" size={16} style={{ maxWidth: '100%' }}>
 					<Template
 						open={!!state.selectedRowKeys?.length}
 						fillers={

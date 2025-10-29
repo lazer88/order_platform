@@ -194,6 +194,9 @@ body {
 				min-width: 28px;
 				height: 26px;
 				line-height: 26px;
+				.ant-select-selection-wrap {
+					height: 100%;
+				}
 			}
 			.ant-pagination-item,
 			.ant-pagination-prev .ant-pagination-item-link,

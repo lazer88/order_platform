@@ -4,6 +4,7 @@ import { Columns as FileProps } from '@/components/form-render/components/file-s
 
 interface FCP extends Omit<UploadProps, 'fileCenter'> {
 	value: Partial<FileProps> | Partial<FileProps>[]
+	style: React.CSSProperties
 }
 
 interface State {
@@ -34,7 +35,6 @@ interface UploadProps {
 	accept: string
 	maxSize: number // 单位为MB
 	multiple: boolean
-	maxCount: number
 }
 
 interface ColumnsMergeConfig<RecordType> {
