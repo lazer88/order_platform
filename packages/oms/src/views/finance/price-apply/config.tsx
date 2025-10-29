@@ -700,43 +700,43 @@ const columns = (config: ColumnsConfig) => {
 				width: 300,
 				dataIndex: 'consultInfo',
 				render: (text: string, record: any) => {
-					if ([1, 3].includes(record?.sceneType ?? 0)) {
+					if (![2, 5].includes(record?.sceneType ?? 0)) {
 						return '--'
+					} else if (record?.supplementaryContractOption == 1 && record.contractName) {
+						// 关联合同
+						return (
+							<div style={{ display: 'flex' }}>
+								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
+									关联合同:
+								</span>
+								<Typography.Link
+									onClick={async () => {
+										const systemToken = await getSystemToken(2)
+										crossSystem('crm', systemToken.data, {
+											path: '/contract/contract-manage/contract-detail',
+											options: {
+												state: { id: record.contractId ?? 0 }
+											}
+										})
+									}}
+								>
+									{showStringByLength(record.contractName, 12)}
+								</Typography.Link>
+							</div>
+						)
+					} else if (record?.supplementaryContractOption == 2 && record.contractFileVO) {
+						return (
+							<div style={{ display: 'flex' }}>
+								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
+									合同文件:{' '}
+								</span>
+								<ShowLineUpload value={record.contractFileVO} width={200} len={8}></ShowLineUpload>
+							</div>
+						)
 					} else if (record?.supplementaryContractOption == 3) {
 						return <div style={{ color: '#9D9D9D', fontWeight: 'bold' }}>{'已有合同'}</div>
 					} else {
-						if (record?.supplementaryContractOption == 1) {
-							// 关联合同
-							return (
-								<div style={{ display: 'flex' }}>
-									<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
-										关联合同:
-									</span>
-									<Typography.Link
-										onClick={async () => {
-											const systemToken = await getSystemToken(2)
-											crossSystem('crm', systemToken.data, {
-												path: '/contract/contract-manage/contract-detail',
-												options: {
-													state: { id: record.contractId ?? 0 }
-												}
-											})
-										}}
-									>
-										{showStringByLength(record.contractName, 12)}
-									</Typography.Link>
-								</div>
-							)
-						} else {
-							return (
-								<div style={{ display: 'flex' }}>
-									<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
-										合同文件:{' '}
-									</span>
-									<ShowLineUpload value={record.contractFileVO} width={200} len={8}></ShowLineUpload>
-								</div>
-							)
-						}
+						return '--'
 					}
 				}
 			},
