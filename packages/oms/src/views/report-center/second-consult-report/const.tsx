@@ -138,27 +138,27 @@ export const formInputList = (cateOptions: any) => {
 				cycleUnit: 'month'
 			}
 		},
-		projectNameLike: {
-			type: 'string',
-			title: '项目名称',
-			max: 255,
-			// hidden: tabs !== 'common-machine',
-			widget: 'input',
-			placeholder: '请输入项目名称',
-			props: {
-				allowClear: true
-			}
-		},
-		opptyProjectCodeLike: {
-			type: 'string',
-			title: '项目编号',
-			max: 255,
-			widget: 'input',
-			placeholder: '请输入',
-			props: {
-				allowClear: true
-			}
-		},
+		// projectNameLike: {
+		// 	type: 'string',
+		// 	title: '项目名称',
+		// 	max: 255,
+		// 	// hidden: tabs !== 'common-machine',
+		// 	widget: 'input',
+		// 	placeholder: '请输入项目名称',
+		// 	props: {
+		// 		allowClear: true
+		// 	}
+		// },
+		// opptyProjectCodeLike: {
+		// 	type: 'string',
+		// 	title: '项目编号',
+		// 	max: 255,
+		// 	widget: 'input',
+		// 	placeholder: '请输入',
+		// 	props: {
+		// 		allowClear: true
+		// 	}
+		// },
 		executiveSubjectNameAllLike: {
 			type: 'string',
 			title: '执行单位',
