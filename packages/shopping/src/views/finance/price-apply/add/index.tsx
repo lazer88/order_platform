@@ -582,7 +582,7 @@ export default () => {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					multiple: true,
 					assistant: true,
-					maxSize: 15,
+					maxSize: 10,
 					maxCount: 10,
 				}
 			},
