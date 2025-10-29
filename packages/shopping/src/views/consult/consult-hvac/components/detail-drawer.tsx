@@ -27,9 +27,9 @@ export default ({ id, open, onClose }: Props) => {
                     ...projectData,
                     cardConsultInfoDTOList: {
                         ...data.consultHvacDesignItemVOList[0],
-                        projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0].projectAttachment),
+                        projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0]?.projectAttachment),
                         ...data.consultHvacDesignReplyVO,
-                        replyAttachment: fileTransfer(data.consultHvacDesignReplyVO.replyAttachment),
+                        replyAttachment: fileTransfer(data.consultHvacDesignReplyVO?.replyAttachment),
                         replyRecord: resp.data.map((o: any) => ({...o,action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label}))
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
