@@ -214,7 +214,7 @@ const Index: React.FC<Props> = props => {
 			message.error('请先选择设备运达地点')
 			return
 		}
-		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
+		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize || state?.orderType == ORDER_TYPE.SECOND_ORDER)
 		console.log('commodityKeyList', commodityKeyList);
 
 		setFinancePriceOpen({
