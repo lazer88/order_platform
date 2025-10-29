@@ -85,7 +85,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 		return (
 			<Space>
 				<Template open={[STATUS.WAIT, STATUS.UPLOAD].includes(status)}>
-					<Typography.Link onClick={onPause}>暂停</Typography.Link>
+					<Typography.Link type="warning" onClick={onPause}>
+						暂停
+					</Typography.Link>
 				</Template>
 				<Template open={[STATUS.PAUSE, STATUS.FAIL].includes(status)}>
 					<Typography.Link onClick={onContinue}>
