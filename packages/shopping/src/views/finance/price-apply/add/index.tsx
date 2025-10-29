@@ -485,7 +485,7 @@ export default () => {
 				hidden: '{{!([2, 5].includes(formData.sceneType) && formData.contractOption == 2)}}',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					singleMaxSize: 10,
+					maxSize: 10,
 					maxNum: 1,
 					assistant: true,
 				}
@@ -502,7 +502,7 @@ export default () => {
 				hidden: '{{!([2, 5].includes(formData.sceneType) && formData.contractOption == 3)}}',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					singleMaxSize: 10,
+					maxSize: 10,
 					maxNum: 1,
 					assistant: true
 				}
@@ -538,7 +538,7 @@ export default () => {
 				hidden: '{{formData.specialApproval !== 1}}',
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
-					singleMaxSize: 10,
+					maxSize: 10,
 					maxNum: 1,
 					assistant: true,
 				}
@@ -581,7 +581,9 @@ export default () => {
 				props: {
 					accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
 					multiple: true,
-					assistant: true
+					assistant: true,
+					maxSize: 15,
+					maxCount: 10,
 				}
 			},
 			title_thr: {
