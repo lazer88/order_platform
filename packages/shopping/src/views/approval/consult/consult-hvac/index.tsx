@@ -1,6 +1,6 @@
 import { useSetState } from "@shared/deps/ahooks"
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
-import Children from "@/views/consult/consult-hvac/components/children"
+import Children from "./children"
 import Approval from "@/components/approval"
 
 export default (props: any)  => {
