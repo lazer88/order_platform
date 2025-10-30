@@ -1,6 +1,6 @@
-.index{
-    :global{
-        .inline-upload {
+.index {
+	:global {
+		.inline-upload {
 			width: 100%;
 
 			.upload-body {
@@ -30,6 +30,7 @@
 
 				.file-tag {
 					flex: auto;
+					max-width: 100%;
 					display: flex;
 					justify-content: space-between;
 					align-items: center;
@@ -39,7 +40,8 @@
 					border-radius: 3px;
 					line-height: 20px;
 					color: #333;
-                    height: 20px;
+					height: 20px;
+
 					.anticon-close {
 						margin-left: 16px;
 						font-size: 14px;
@@ -76,5 +78,5 @@
 			}
 		}
 
-    }
+	}
 }

@@ -29,8 +29,13 @@ const Index: FC = () => {
 		return date > 0 ? `(${date})` : ''
 	}, [countdown])
 	const onRequest = useMemoizedFn(async (formData: any) => {
+		let { deliveryCreatedTime, plannedDeliveryTime } = formData ?? {}
 		const params = {
 			...formData,
+			deliveryCreatedTimeStart: deliveryCreatedTime?.[0],
+			deliveryCreatedTimeEnd: deliveryCreatedTime?.[1],
+			plannedDeliveryTimeStart: plannedDeliveryTime?.[0],
+			plannedDeliveryTimeEnd: plannedDeliveryTime?.[1],
 			scenarioType: 2
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {
