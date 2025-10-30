@@ -185,6 +185,8 @@ export default function index({ addons, value }: WidgetProps) {
 		console.log('tabData', tabData)
 	})
 	const getBaanComDetail = useMemoizedFn(async (value: string) => {
+		console.log(value);
+
 		if (!value) return
 		// 如果输入的有重复，提示生产用编码存在重复
 		if (tabData.findIndex(v => v.key != editingKey && v.code == value) > -1) {
@@ -246,17 +248,17 @@ export default function index({ addons, value }: WidgetProps) {
 				tabData?.length
 					? tabData.find(v => v.type == '3')
 					: {
-							key: (tabData.length + 1).toString(),
-							code: undefined,
-							topCode: undefined,
-							model: undefined,
-							unit: undefined,
-							qty: undefined,
-							warningMsg: undefined,
-							signalCode: undefined,
-							type: '3',
-							isEdit: false
-					  }
+						key: (tabData.length + 1).toString(),
+						code: undefined,
+						topCode: undefined,
+						model: undefined,
+						unit: undefined,
+						qty: undefined,
+						warningMsg: undefined,
+						signalCode: undefined,
+						type: '3',
+						isEdit: false
+					}
 			)
 		}
 		let newData = data
@@ -293,6 +295,7 @@ export default function index({ addons, value }: WidgetProps) {
 		// return
 		// let newData = data
 		setEditingKey(!hasReference ? '1' : '')
+		setCodeValue('')
 		setShowImportModal(false)
 		setTabData(newData)
 		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: !hasReference ? '1' : '' })
@@ -392,8 +395,7 @@ export default function index({ addons, value }: WidgetProps) {
 							return true
 						} else {
 							throw new Error(
-								`请输入正确${
-									['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
+								`请输入正确${['1', '2'].includes(type) ? '物料' : ['4', '5'].includes(type) ? '设备' : '参考机型'
 								}`
 							)
 						}
