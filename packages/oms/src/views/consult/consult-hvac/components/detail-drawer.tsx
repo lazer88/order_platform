@@ -2,23 +2,32 @@ import { getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
 import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
 import { optionView, schema } from '@shared/src/views/consult-hvac/config'
-import { useEffect, useRef } from "@shared/deps/react"
+import { useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
-import { Form, Input } from "@shared/deps/antd"
+import { Form, Input, Table } from "@shared/deps/antd"
+import { getTaskListPage } from "@/api/approval"
+import Template from "@/components/template"
+import { columns } from "@/components/approval/config"
+import TitleBar from "@/components/title-bar"
 
 type Props = {
     id: number
     open: boolean
     status?: number
+    processInstanceId?: string
     onClose: Function
     onReject: Function
     onReceive: Function
 }
-export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
+export default ({ id,status, open, onClose, onReject,onReceive, processInstanceId}: Props) => {
     const formRef = useRef<FormInstance>(null)
     const [modal, ModalDOM] = useConfirmModal()
+    const [state, setState] = useState<{list: []}>({
+		list: [],
+	})
+
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
@@ -38,8 +47,17 @@ export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
                 })
             })
         })
+        getTaskInfo()
     }, [id])
-    	
+    	const getTaskInfo = () => {
+                    if (processInstanceId) {
+                        getTaskListPage({ processInstanceId: processInstanceId })
+                            .then(({ data }) => {
+                                const list = data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
+                                setState({ list })
+                            })
+                    } 
+            }
     const handleReject = (id: number) => {
         modal.open({
                 title: '驳回给用户',
@@ -90,6 +108,10 @@ export default ({ id,status, open, onClose, onReject,onReceive}: Props) => {
                 readOnly
                 widgets={{optionView}}
             />
+            <Template open={!(!processInstanceId )}>
+				<TitleBar label="审批记录" style={{ marginTop: '40px' }} />
+				<Table rowKey="id" columns={columns} dataSource={state.list} pagination={false} />
+			</Template>
             {ModalDOM}
         </DrawerView>
     )

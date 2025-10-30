@@ -46,8 +46,15 @@ const Index: FC = () => {
 		})
 	})
 	const onRequest = useMemoizedFn(async (formData: any) => {
+		let { createTime, plannedDeliveryTime, ...rest } = formData ?? {}
+		console.log('formData', formData);
+
 		const params = {
-			...formData,
+			...rest,
+			beginCreatedTime: createTime ? new Date(createTime?.[0]) : void 0,
+			lastCreatedTime: createTime ? new Date(createTime?.[1]) : void 0,
+			beginPlannedDeliveryTime: plannedDeliveryTime ? new Date(plannedDeliveryTime?.[0]) : void 0,
+			lastPlannedDeliveryTime: plannedDeliveryTime ? new Date(plannedDeliveryTime?.[1]) : void 0,
 			scenarioType: 2
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {

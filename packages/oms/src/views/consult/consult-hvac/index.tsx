@@ -42,7 +42,7 @@ export default () => {
                 title: '查看',
                 permission: 'view',
                 func: (id: number, record: IHVACTableItem) => {
-                    setState({ id: record.id, type: 'view',status: record.status })
+                    setState({ id: record.id, type: 'view',status: record.status,processInstanceId: record.processInstanceId })
                     modal.on()
                 }
             },
@@ -120,7 +120,7 @@ export default () => {
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
-            {open && state.type == 'view' && <DetailDrawer open={open} status={state.status} id={state.id} onClose={() => { modal.off() }} onReject={handleReject} onReceive={handleReceive} />}
+            {open && state.type == 'view' && <DetailDrawer open={open} status={state.status} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off() }} onReject={handleReject} onReceive={handleReceive} />}
             {open && state.type == 'approval' && <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off(); formTable.current?.tableInit()}} onSubmit={handleReceive}/>}
         </>
     )
