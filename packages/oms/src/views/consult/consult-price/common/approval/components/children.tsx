@@ -384,11 +384,14 @@ export default ({ onUpdateConfig, tabType }: any) => {
 	}
 	const onSetImport = (list: IMaterialItem[]) => {
 		const items: Partial<IMaterialItem>[] = list?.map(i => {
-			return {
+			const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': [4,5].includes(i.type) ? i.model|| '--': '--'
+            return {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,
-				modelOrName: i.skuName,
+                modelOrName: modelOrName,
+                signalCode: i.signalCode,
+                warningMsg: i.warningMsg,
 				unit: i.unit,
 				qty: i.qty
 			}
