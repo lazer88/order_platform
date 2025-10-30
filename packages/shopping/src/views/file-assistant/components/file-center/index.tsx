@@ -42,6 +42,11 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		return [{ id: 0, name: '文件库' }, ...(state.folders ?? [])]
 	}, [state.folders])
 
+	const CURRENT_SELECTED_KEYS = useMemo(() => {
+		const { id = 0, selectedRowKeys } = state
+		return selectedRowKeys?.[id]
+	}, [state.id, state.selectedRowKeys])
+
 	const onBatchDelete = useMemoizedFn((ossUrlList: React.Key[] = []) => {
 		modalApi.confirm({
 			title: '删除文件',
@@ -53,9 +58,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			),
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
-					const { records = [], pagination = { page: 1, size: 20 } } = state
+					const {
+						id = 0,
+						records = [],
+						pagination = { page: 1, size: 20 },
+						selectedRowKeys,
+						selectedRows
+					} = state
 					const fileIdList = ossUrlList.map(url => {
-						const { id } = state.records?.find(item => item.ossUrl === url)!
+						const { id } = records?.find(item => item.ossUrl === url)!
 						return id
 					})
 					const params = { fileIdList }
@@ -68,12 +79,16 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							messageApi.success('删除成功')
 							setState({ loading: true })
 							onPaginationChange(page, pagination.size).then(() => {
-								const selectedRowKeys = state.selectedRowKeys?.filter(key => !ossUrlList.includes(key))
-								const selectedRows = state.selectedRows?.filter(row => {
+								const keys = selectedRowKeys?.[id]?.filter(key => !ossUrlList.includes(key))
+								const rows = selectedRows?.[id]?.filter(row => {
 									const { ossUrl = '' } = row
 									return !ossUrlList.includes(ossUrl)
 								})
-								setState({ selectedRowKeys, selectedRows, loading: false })
+								setState({
+									selectedRowKeys: { ...selectedRowKeys, [id]: keys },
+									selectedRows: { ...selectedRows, [id]: rows },
+									loading: false
+								})
 							})
 							resolve()
 						})
@@ -267,11 +282,12 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 	const columnsMerge = useMemo(() => columns({ actions }), [])
 
 	const rowSelection: TableRowSelection<Partial<Columns>> = useMemo(() => {
+		const { id = 0, selectedRowKeys, selectedRows } = state
 		const { accept, multiple, maxSize = 1024 * 100 } = props
 		const fileTypeList = accept?.replaceAll('.', '').toLocaleUpperCase().split(',')
 		return {
 			type: multiple === void 0 && ref !== null ? 'radio' : 'checkbox',
-			selectedRowKeys: state.selectedRowKeys,
+			selectedRowKeys: selectedRowKeys?.[id],
 			getCheckboxProps(record) {
 				const { name = '', size = 0 } = record
 				const fileType = getFileExtension(name)
@@ -282,11 +298,14 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					disabled: size > maxSize * 1024 * 1024 || typeError
 				}
 			},
-			onChange: (selectedRowKeys, selectedRows) => {
-				setState({ selectedRowKeys, selectedRows })
+			onChange: (keys, rows) => {
+				setState({
+					selectedRowKeys: { ...selectedRowKeys, [id]: keys },
+					selectedRows: { ...selectedRows, [id]: rows }
+				})
 			}
 		}
-	}, [state.selectedRowKeys])
+	}, [state.id, state.selectedRowKeys])
 
 	const onQueryFolders = useMemoizedFn(() => {
 		return new Promise<State['folders']>((resolve, reject) => {
@@ -328,36 +347,6 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		})
 	})
 
-	const onRowClick = useMemoizedFn((record: Partial<Columns>) => {
-		const { accept = '', maxSize = 0, multiple } = props
-		const { name, size = 0, ossUrl = '' } = record
-		const fileTypeList = accept.replaceAll('.', '').toLocaleUpperCase().split(',')
-		if (size > maxSize * 1024 * 1024) {
-			return
-		}
-		if (fileTypeList.length && !fileTypeList?.some(type => type === name?.split('.').pop()?.toLocaleUpperCase())) {
-			return
-		}
-
-		if (multiple) {
-			if (state.selectedRowKeys?.includes(ossUrl)) {
-				const selectedRowKeys = state.selectedRowKeys.filter(item => item !== ossUrl)
-				const selectedRows = state.selectedRows?.filter(item => item.ossUrl !== ossUrl)
-				setState({ selectedRowKeys, selectedRows })
-			} else {
-				const selectedRowKeys = [...(state.selectedRowKeys ?? []), ossUrl]
-				const selectedRows = [...(state.selectedRows ?? []), record]
-				setState({ selectedRowKeys, selectedRows })
-			}
-		} else {
-			if (state.selectedRowKeys?.includes(ossUrl)) {
-				setState({ selectedRowKeys: [], selectedRows: [] })
-			} else {
-				setState({ selectedRowKeys: [ossUrl], selectedRows: [record] })
-			}
-		}
-	})
-
 	const onUpload = useMemoizedFn(() => {
 		const input = document.createElement('input')
 		input.type = 'file'
@@ -373,19 +362,22 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 	})
 
 	const setSelectedRows = useMemoizedFn((rows: Partial<FileProps>[]) => {
-		const selectedRowKeys = rows.map(item => item.ossUrl ?? '')
-		setState({ selectedRowKeys, selectedRows: rows })
+		const { id = 0, selectedRowKeys, selectedRows } = state
+		const keys = rows.map(item => item.ossUrl ?? '')
+		setState({ selectedRowKeys: { ...selectedRowKeys, [id]: keys }, selectedRows: { ...selectedRows, [id]: rows } })
 	})
 
 	const getSelectedRows = useMemoizedFn(() => {
 		return new Promise<Partial<FileProps>[]>(resolve => {
-			const { selectedRows = [] } = state
-			const records = selectedRows?.map(item => {
-				const { name = '', size, ossUrl } = item
-				const fileType = getFileExtension(name)
-				return { fileName: name, fileType, size, ossUrl }
+			const { selectedRows = {} } = state
+			const records = Object.values(selectedRows)?.flatMap((item = []) => {
+				return item.map(record => {
+					const { name = '', size, ossUrl } = record
+					const fileType = getFileExtension(name)
+					return { fileName: name, fileType, size, ossUrl }
+				})
 			})
-			if (records.length) {
+			if (records?.length) {
 				resolve(records)
 			} else {
 				messageApi.error('请选择文件')
@@ -402,10 +394,18 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		Promise.all([onQueryFolders(), onQueryFiles(pagination)])
 			.then(([folders, { records, total }]) => {
 				const { value } = props
-				const keys = (value ? (Array.isArray(value) ? value : [value]) : []).map(item => item.ossUrl)
-				const selectedRows = records?.filter(item => keys.includes(item.ossUrl))
-				const selectedRowKeys = selectedRows?.map(item => item.ossUrl ?? '')
-				setState({ folders, records, total, loading: false, selectedRows, selectedRowKeys })
+				const { id = 0, selectedRowKeys, selectedRows } = state
+				const urls = (value ? (Array.isArray(value) ? value : [value]) : []).map(item => item.ossUrl)
+				const rows = records?.filter(item => urls.includes(item.ossUrl))
+				const keys = selectedRows?.[id]?.map(item => item.ossUrl ?? '')
+				setState({
+					folders,
+					records,
+					total,
+					loading: false,
+					selectedRows: { ...selectedRows, [id]: rows },
+					selectedRowKeys: { ...selectedRowKeys, [id]: keys }
+				})
 			})
 			.catch(() => {
 				setState({ loading: false })
@@ -473,7 +473,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				<Title label={'我的文件'} />
 				<Space direction="vertical" size={16} style={{ maxWidth: '100%' }}>
 					<Template
-						open={!!state.selectedRowKeys?.length}
+						open={!!CURRENT_SELECTED_KEYS?.length}
 						fillers={
 							<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
 								上传文件
@@ -482,15 +482,15 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 					>
 						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
 							<Space size={16}>
-								<Button type="primary" onClick={() => onBatchDropDown(state.selectedRowKeys)}>
+								<Button type="primary" onClick={() => onBatchDropDown(CURRENT_SELECTED_KEYS)}>
 									批量移动
 								</Button>
-								<Button danger onClick={() => onBatchDelete(state.selectedRowKeys)}>
+								<Button danger onClick={() => onBatchDelete(CURRENT_SELECTED_KEYS)}>
 									批量删除
 								</Button>
 							</Space>
 							<Typography.Text>
-								已选择 <Typography.Link>{state.selectedRowKeys?.length}</Typography.Link> 项
+								已选择 <Typography.Link>{CURRENT_SELECTED_KEYS?.length}</Typography.Link> 项
 							</Typography.Text>
 						</div>
 					</Template>
@@ -507,11 +507,6 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							showSizeChanger: true,
 							showTotal: total => `共 ${total} 条`,
 							onChange: onPaginationChange
-						}}
-						onRow={record => {
-							return {
-								onClick: () => onRowClick(record)
-							}
 						}}
 					/>
 				</Space>
