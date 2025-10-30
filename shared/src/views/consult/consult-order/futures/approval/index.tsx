@@ -18,7 +18,7 @@ import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 import AssignModal from '../../../components/assign-modal'
 import { listHandle, ListProps } from '../detail/config'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import { MyModuleProps } from '../detail'
 
 export interface Iprops {
@@ -26,17 +26,17 @@ export interface Iprops {
 	setDrawerConfig: SetState<MyDrawerProps>
 	state: TShowType
 	getPageList?: () => void
-    showTablePrice?: boolean
-    source?: string //价格咨询查看
+	showTablePrice?: boolean
+	source?: string //价格咨询查看
 }
 const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
-	structure: ObjectMapStructure
+	structure: STRUCTURE.OBJECT_MAP
 })
-export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice,source }: Iprops) {
+export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice, source }: Iprops) {
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
-	console.log('user', user);
+	console.log('user', user)
 
 	const [loading, setLoading] = useBoolean(false)
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
@@ -54,8 +54,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').RECEIVE
 			) &&
-			drawerConfig?.statusActionList &&
-			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+				drawerConfig?.statusActionList &&
+				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').ASSGIN
 			) && state?.status === 124,
@@ -205,8 +205,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 							onUpdateConfig={setConfig}
 							setDrawerConfig={setDrawerConfig}
 							getPageList={getPageList}
-                            state={state}
-                            source={source} //价格咨询查看
+							state={state}
+							source={source} //价格咨询查看
 						/>
 					)}
 				</Approval>

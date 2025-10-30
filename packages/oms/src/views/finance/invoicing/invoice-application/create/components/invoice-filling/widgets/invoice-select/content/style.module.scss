@@ -1,0 +1,49 @@
+.scroll {
+	.scroll_inner {
+		max-height: 360px;
+	}
+}
+.invoice_select_item {
+	position: relative;
+	&:hover {
+		.content_info {
+			background-color: #f5f4fb;
+		}
+		.update_btn {
+			background-color: #f5f4fb;
+			opacity: 1;
+		}
+	}
+	.content_info {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: $spacing-lg;
+		padding: $spacing-lg;
+		border-radius: 8px;
+		transition: background-color 300ms;
+		cursor: pointer;
+		&_type {
+			border: 1px solid $color-primary;
+			padding: 0 8px;
+			background-color: #edebf6;
+			line-height: 18px;
+			color: $color-primary;
+		}
+		:global {
+			.ant-typography {
+				font-size: 12px;
+			}
+		}
+	}
+	.update_btn {
+		position: absolute;
+		right: $spacing-lg;
+		top: $spacing-lg;
+		opacity: 0;
+		transition: opacity 300ms;
+		&:hover {
+			background-color: #f5f4fb !important;
+		}
+	}
+}

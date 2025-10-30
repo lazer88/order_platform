@@ -322,7 +322,7 @@ const AdjustPrice = (props: Props) => {
 				onClose={() => closeDrawer()}
 				width={1000}
 				footer={
-					<Space style={{ display: 'flex', justifyContent: 'end' }}>
+					<Space size={16} style={{ display: 'flex', justifyContent: 'end' }}>
 						<Button type="primary" ghost onClick={() => closeDrawer()}>
 							取消
 						</Button>
@@ -418,10 +418,11 @@ const AdjustPrice = (props: Props) => {
 							</Col>
 						</Row>
 					</div>
-					<TitleBar label="客户范围" />
+					<TitleBar style={{marginTop: '64px'}} label="客户范围" />
 					<div style={{ marginBottom: 16 }}>
 						<span style={{ marginRight: 16 }}>
-							适用客户：<span style={{}}>{dict.commodity_price_customer_scope_config[redateInfo?.customerScopeConfig]}</span>
+							<span style={{ color: '#9d9d9d', fontWeight: 600}}>适用客户：</span>
+							<span>{dict.commodity_price_customer_scope_config[redateInfo?.customerScopeConfig]}</span>
 						</span>
 					</div>
 					{
@@ -430,7 +431,7 @@ const AdjustPrice = (props: Props) => {
 							columns={[{ title: '序号', width: '60px', dataIndex: 'index', render: (text, record, index) => index + 1 }, { title: '客户名称', dataIndex: 'channelOutletsName' }]}
 							dataSource={customerdataSource}
 							style={{ marginBottom: '16px' }}
-							pagination={{
+							pagination={pagination.total > 10 ? {
 								showQuickJumper: true,
 								showSizeChanger: true,
 								pageSize: pagination.size,
@@ -441,7 +442,7 @@ const AdjustPrice = (props: Props) => {
 								onChange: (page, size) => {
 									getCustomerDetails(page, size)
 								}
-							}}
+							} : false}
 						></Table>
 					}
 					<CommodityPrice

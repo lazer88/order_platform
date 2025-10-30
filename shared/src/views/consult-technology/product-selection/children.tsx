@@ -51,19 +51,21 @@ export default function Index(props: IProps) {
         isReplyForm: useRef<FormInstance>(null),
         consultForm: useRef<FormInstance>(null),
         techReplyForm: useRef<FormInstance>(null),
-        addConsultForm: useRef<FormInstance>(null)
+        addConsultForm: useRef<FormInstance>(null),
+        replyMethod: useRef<FormInstance>(null)     // 答复方式
     }
     const [pricingingform] = Form.useForm()
-    const { isReplyForm, consultForm, techReplyForm, addConsultForm } = commerceEconomics
+    const { isReplyForm, consultForm, techReplyForm, addConsultForm, replyMethod } = commerceEconomics
     // 商技部
     const commerceTechnical = {
         commerceIsReplyForm: useRef<FormInstance>(null),
         commerceConsultForm: useRef<FormInstance>(null),
         commerceReplyForm: useRef<FormInstance>(null),
         commerceAddConsultForm: useRef<FormInstance>(null),
+        commerceReplyMethod: useRef<FormInstance>(null)     // 答复方式
     }
     const [pricingingSJBform] = Form.useForm()
-    const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm, commerceAddConsultForm } = commerceTechnical
+    const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm, commerceAddConsultForm, commerceReplyMethod } = commerceTechnical
     const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
     const [projectDetail, setProjectDetail] = useState<IProjectDetail>()
     const [seriesName, setSeriesName] = useState('')
@@ -100,6 +102,8 @@ export default function Index(props: IProps) {
 
     const [SJBOpen, setSJBOpen] = useState(true)
 
+    const [replyMethodOpen, setReplyMethodOpen] = useState(true)
+
     // 检测是否有权限查看
     const checkEditPermission = useMemo(() => {
         const data: Record<string, Record<string, { check: boolean; edit?: boolean; name?: string }>> = {
@@ -121,6 +125,8 @@ export default function Index(props: IProps) {
                 // 商经部最终答复销售公司添加字段
                 replyContent: { check: true, edit: true },   // 商经部答复内容
                 file: { check: true, edit: true },   // 附件
+                // 答复方式
+                technologyConsultReplyType: { check: true, edit: true }
             },
             technologyReplyPricingDTOS: {
                 technologyReplyPricingDTOS: { check: true, edit: true }, //核价物料信息
@@ -139,6 +145,9 @@ export default function Index(props: IProps) {
                     // 值为空不显示
                     if ((item[1] === void 0 || item[1] === null) && v[item[0]]) {
                         v[item[0]].check = false
+                    }
+                    if(item[0] === 'technologyConsultReplyType' && v?.[item?.[0]]){
+                        v[item[0]].edit = false
                     }
                 })
             })
@@ -282,7 +291,7 @@ export default function Index(props: IProps) {
                         // 商经部信息
                         let technologyReply = data?.technologyReply
                         let editTechnologyReply = technologyReply
-                        console.log(setReplyDataCheck(technologyReply), '544545');
+                        // console.log(setReplyDataCheck(technologyReply), '544545');
 
                         setTechnologyReply(setReplyDataCheck(technologyReply))
                         // 商经部技术人员核对，取商技部信息
@@ -301,6 +310,7 @@ export default function Index(props: IProps) {
                             })
                         }
                         consultForm?.current?.setValues(setReplyDataEdit(editTechnologyReply, data?.technologyItem?.categoryName))
+                        
                         // 商经部最终答复销售公司添加字段
                         addConsultForm?.current?.setValues({
                             file: editTechnologyReply?.file ? JSON.parse(technologyReply?.file)?.map((v: { fileUrl: string; fileName: string }) => ({
@@ -329,6 +339,18 @@ export default function Index(props: IProps) {
                         let editTechnologyReplySjbVO = cloneDeep(technologyReplySjbVO)
                         setTechnologyReplySjbVO(setReplyDataCheck(technologyReplySjbVO))
                         commerceConsultForm?.current?.setValues(setReplyDataEdit(editTechnologyReplySjbVO, data?.technologyItem?.categoryName))
+                        // 答复类型
+                        commerceReplyMethod?.current?.setValueByPath('technologyConsultReplyTypeSjb', editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1)                        
+                        if(editTechnologyReplySjbVO?.technologyConsultReplyType && [2, 3].includes(editTechnologyReplySjbVO?.technologyConsultReplyType) ){
+                            setReplyMethodOpen(false)
+                        }
+                        commerceAddConsultForm?.current?.setValues({
+                            file: editTechnologyReplySjbVO?.file ? JSON.parse(technologyReply?.file)?.map((v: { fileUrl: string; fileName: string }) => ({
+                                src: v.fileUrl,
+                                name: v.fileName
+                            })) : undefined,
+                            replyContent: editTechnologyReplySjbVO?.replyContent
+                        })
                         setTechnologyReplyPricingSJBDTOS({
                             pricingReplies: data?.technologyReplyPricingSjbVOList
                         })
@@ -354,7 +376,12 @@ export default function Index(props: IProps) {
                             })
                         }
                         setSeriesName(data?.technologyItem?.categoryName ? data?.technologyItem?.categoryName : searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name)
-
+                        // 答复类型
+                        replyMethod?.current?.setValueByPath('technologyConsultReplyType', editTechnologyReply?.technologyConsultReplyType ? [editTechnologyReply?.technologyConsultReplyType] : undefined)
+                        // 是否需商技部回复 选否的时候，才用商经部的无选型方案，否则以前面的商技部的setReplyMethodOpen为主  251029
+                        if(editTechnologyReply?.technologyConsultReplyType && [2, 3].includes(editTechnologyReply?.technologyConsultReplyType) && editTechnologyReply?.needTechReply !== 1){
+                            setReplyMethodOpen(false)
+                        }                        
                     })
                     if (state?.processInstanceId) {
                         queryTaskFormFieldPermission({
@@ -362,7 +389,7 @@ export default function Index(props: IProps) {
                             taskKey: res?.taskKey
                         }).then(({ data }) => {
                             // 新加字段
-                            const newWord = ['businessInstruction', 'needTechReply', 'businessFile', 'technologyReplySjbVO']
+                            const newWord = ['businessInstruction', 'needTechReply', 'businessFile', 'technologyReplySjbVO', 'technologyConsultReplyType']
                             let endData = data
                             for (let i of newWord) {
                                 // 可视里面没有，则塞进不可编辑和不可视里
@@ -383,7 +410,7 @@ export default function Index(props: IProps) {
 
     // 答复内容数据处理
     const setReplyData = (consultRes: any) => {
-        // console.log(consultRes, 'consultRes')
+        console.log(consultRes, 'consultRes')
         if (!consultRes) {
             return undefined
         }
@@ -412,7 +439,17 @@ export default function Index(props: IProps) {
                 }))
             ) : undefined,
             series: consultRes?.series,
+            technologyConsultReplyType: consultRes?.technologyConsultReplyType,
+            file: consultRes?.file?.length > 0 ? JSON.stringify(
+                consultRes?.file?.map((v: { name: string; src: string }) => ({
+                    fileName: v.name,
+                    fileUrl: v.src
+                }))
+            ) : undefined,
+            replyContent: consultRes?.replyContent
         }
+        console.log(endParams);
+        
         return endParams
     }
 
@@ -439,15 +476,17 @@ export default function Index(props: IProps) {
              */
             const actionNameIsSave = (isReply: number) => {
                 const actionName = params?.actionName; // 提取重复使用的变量
-
-                // 需要技术部答复但未选择正确动作
-                if (isReply === 1 && actionName !== "转给技术部答复") {
+                // 是否为旧版本
+                const isOld = consultTechnology?.remark?.includes('20251030')
+                
+                // // 需要技术部答复但未选择正确动作
+                if (isReply === 1 && actionName !== "转给技术部答复" && isOld) {
                     message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复');
                     return false;
                 }
 
                 // 无需技术部答复但选择了技术部动作
-                if (isReply === 0 && actionName === "转给技术部答复") {
+                if (isReply === 0 && actionName === "转给技术部答复" && isOld) {
                     message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
                     return false;
                 }
@@ -460,10 +499,29 @@ export default function Index(props: IProps) {
             if (!isSave) {
                 return false
             }
+
+            let isRemark = false
+            let isRemarkSjb = false
+            const technologyConsultReplyTypeSjb =  commerceReplyMethod?.current?.getValueByPath?.('technologyConsultReplyTypeSjb')
+            if([2, 3]?.includes(technologyConsultReplyTypeSjb)){
+                isRemarkSjb = true
+            }
+            const technologyConsultReplyType =  replyMethod?.current?.getValueByPath?.('technologyConsultReplyType')
+            if(technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))){
+                isRemark = true
+            }
+
             // 驳回不校验表单数据，也不传表单数据
             if (params?.actionType === 2 && params?.actionName !== "转给技术部答复") {
                 endParams = {
-                    actTaskHandleDTO: { ...params },
+                    actTaskHandleDTO: { ...params, variablesMap: {
+                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        replyOption: isReply?.needTechReply === 1 ? 2 : 1,
+                        // 需要商技部答复，传technologyConsultReplyTypeSjb，不需要商技部答复，传technologyConsultReplyType
+                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1
+                    } },
                     id: props?.detail?.id,
                 }
             } else {
@@ -524,12 +582,26 @@ export default function Index(props: IProps) {
                     ) : undefined
                 }
 
+                
+                
+                const remarkValue = isRemark ? await addConsultForm?.current?.validateFields() : undefined
+                const remarkSjbValue = isRemarkSjb ? await commerceAddConsultForm?.current?.validateFields() : undefined
+                
                 endParams = {
-                    actTaskHandleDTO: { ...params },
+                    actTaskHandleDTO: { ...params, variablesMap: {
+                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        replyOption: isReply?.needTechReply === 1 ? 2 : 1,
+                        // 需要商技部答复，传technologyConsultReplyTypeSjb，不需要商技部答复，传technologyConsultReplyType
+                        technologyConsultReplyType: isReply?.needTechReply === 1 ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1
+                    } },
                     id: props?.detail?.id,
                     // 商技部有编辑权限的时候，商经部数据不传
                     technologyReplyDTO: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : {
-                        ...setReplyData(consultRes),
+                        ...setReplyData({...consultRes, 
+                            // 答复方式要提交的字段
+                        ...remarkValue}),
                         // 商经部内容
                         needTechReply: isReply?.needTechReply,
                         businessInstruction: businessValue?.businessInstruction,
@@ -539,17 +611,30 @@ export default function Index(props: IProps) {
                                 fileUrl: v.src
                             }))
                         ),
+                        // 答复方式
+                        technologyConsultReplyType: technologyConsultReplyType?.[0],
                         // 商经部最终答复销售公司添加字段
                         ...addConsultValue
                     },
                     // 商技部有编辑权限的时候，商经部数据不传
                     technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : replyPricing?.materialDetailList,
                     // technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
-                    technologyReplySjbDTO: setReplyData(SJBConsultRes) ? {
-                        ...setReplyData(SJBConsultRes),
+                    technologyReplySjbDTO: setReplyData({...SJBConsultRes,
+                        // 答复方式
+                        technologyConsultReplyType: technologyConsultReplyTypeSjb,
+                        // 答复方式要提交的字段
+                        ...remarkSjbValue
+                    }) ? {
+                        ...setReplyData({...SJBConsultRes,
+                        // 答复方式
+                        technologyConsultReplyType: technologyConsultReplyTypeSjb,
+                        // 答复方式要提交的字段
+                        ...remarkSjbValue
+                    }),
                     } : undefined,
                     technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
                 }
+
                 // 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空
                 if (endParams?.technologyReplyPricingDTOS?.length === 1 && !endParams?.technologyReplyPricingDTOS?.[0]?.code && !endParams?.technologyReplyPricingDTOS?.[0]?.qty) {
                     endParams.technologyReplyPricingDTOS = []
@@ -660,7 +745,7 @@ export default function Index(props: IProps) {
     return (
         <div className={modules['right']}>
             <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{consultTechnology?.code}</div>
+                <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{consultTechnology?.code}</div>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                     <div style={{ color: '#666666' }}>
                         <div style={{ marginBottom: '16px' }}>申请人</div>
@@ -734,7 +819,7 @@ export default function Index(props: IProps) {
                             ></ApplyDom>
                             {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                             {
-                                SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
+                                (openType !== 'check' || (openType === 'check' && (technologyReplySjbVO?.productType || technologyReplySjbVO?.replyContent)))  && SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && <ApplyDom
                                     openType={openType}
                                     technologyReply={technologyReplySjbVO}
                                     checkEditPermission={checkEditPermission}
@@ -751,12 +836,17 @@ export default function Index(props: IProps) {
                                     // 型号接口
                                     commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
                                     commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                    // 答复方式
+                                    replyMethod={commerceReplyMethod}
+                                    // 答复方式控制显示
+                                    replyMethodOpen={replyMethodOpen}
+                                    setReplyMethodOpen={setReplyMethodOpen}
                                 ></ApplyDom>
                             }
                             {/* 商经部最终答复销售公司 */}
                             {/* 不为查看的时候要存在 为查看的时候没有信息不存在 */}
                             {
-                                openType !== 'check' || (openType === 'check' && technologyReply?.productType) ? <ApplyDom
+                                openType !== 'check' || (openType === 'check' && (technologyReply?.productType || technologyReply?.replyContent)) ? <ApplyDom
                                     openType={openType}
                                     technologyReply={technologyReply}
                                     checkEditPermission={checkEditPermission}
@@ -768,6 +858,7 @@ export default function Index(props: IProps) {
                                     addConsultForm={addConsultForm}
                                     isReplyForm={isReplyForm}
                                     techReplyForm={techReplyForm}
+                                    SJBOpen={SJBOpen}
                                     setSJBOpen={setSJBOpen}
                                     replyType={3}
                                     // 商技部已录入答复内容, 不可以切换选项
@@ -777,6 +868,11 @@ export default function Index(props: IProps) {
                                     // 型号接口
                                     commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
                                     commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                    // 答复方式
+                                    replyMethod={replyMethod}
+                                    // 答复方式控制显示
+                                    replyMethodOpen={replyMethodOpen}
+                                    setReplyMethodOpen={setReplyMethodOpen}
                                 ></ApplyDom> : <></>
                             }
 

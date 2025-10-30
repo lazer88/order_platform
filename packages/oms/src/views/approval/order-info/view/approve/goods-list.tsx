@@ -6,7 +6,7 @@ import dayjs from '@shared/deps/dayjs'
 import CustomerAdd from '@/components/customer-add'
 import { useBoolean } from '@/hooks'
 import { downloadFileFromStream, getDictInfo } from '@/utils'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import {
 	erpSingleStock,
 	listWarehouseWaitProcessQuantity,
@@ -18,15 +18,14 @@ import { useLocation } from 'react-router-dom'
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 // import Detail from '@/views/consult/consult-order/futures/detail'
-import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'//二类
-import Detail from '@shared/src/views/consult/consult-order/futures/detail' //普通 
+import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan' //二类
+import Detail from '@shared/src/views/consult/consult-order/futures/detail' //普通
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
-
 
 const dict = await getDictInfo(
 	`commodity_attribute,commodity_price_type,finance_price_application_scene_type,order_warehouse_info,order_file_classification`,
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 console.log(dict, 'dict')
 type props = {
@@ -373,7 +372,7 @@ const Index = forwardRef((props: props, ref) => {
 			</Modal>
 			<Modal title="指定发货基地" open={warehouseOpen} onOk={handleOk} onCancel={handleCancel} forceRender>
 				<Form form={form2}>
-					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]} >
+					<Form.Item label="指定发货基地" name="warehouseCode" rules={[{ required: true }]}>
 						<Select style={{ width: '188px' }} allowClear options={warehouseOptions} />
 					</Form.Item>
 				</Form>

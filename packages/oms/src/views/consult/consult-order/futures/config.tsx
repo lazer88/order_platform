@@ -9,7 +9,7 @@ import _ from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 
@@ -17,7 +17,7 @@ const dict = await DictHandler(
 	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
 	commodity_manual_entry_category_type,channel_commercial_area_location`,
 	{
-		structure: ObjectMapStructure
+		structure: STRUCTURE.OBJECT_MAP
 	}
 )
 export const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
@@ -168,9 +168,12 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			hidden: isErlei,
 			placeholder: '请选择',
 			props: {
-				options: [{ label: '总部', value: '总部' }, ...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])]
+				options: [
+					{ label: '总部', value: '总部' },
+					...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])
+				]
 			}
-		},
+		}
 	}
 	return properties
 }
@@ -278,12 +281,16 @@ const getPageColumns = ({
 				)
 			}
 		},
-		...(!isErlei ? [{
-			title: '区域',
-			width: 110,
-			dataIndex: 'areaLocation',
-			render: (v: string) => v ? v : '--'
-		}] : []),
+		...(!isErlei
+			? [
+					{
+						title: '区域',
+						width: 110,
+						dataIndex: 'areaLocation',
+						render: (v: string) => (v ? v : '--')
+					}
+			  ]
+			: []),
 		{
 			title: '项目编号',
 			width: 160,
@@ -325,16 +332,16 @@ const getPageColumns = ({
 		},
 		...(isErlei
 			? [
-				{
-					title: '选型单号',
-					width: 150,
-					dataIndex: 'selectionNum',
-					render: (v: any) => {
-						const text = v ?? '--'
-						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+					{
+						title: '选型单号',
+						width: 150,
+						dataIndex: 'selectionNum',
+						render: (v: any) => {
+							const text = v ?? '--'
+							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+						}
 					}
-				}
-			]
+			  ]
 			: []),
 		{
 			title: '咨询类型',

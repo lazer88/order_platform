@@ -19,7 +19,7 @@ import Track from '../components/track'
 import Progress from '../components/progress'
 import OrderInfo from '../components/order-info'
 import ScrollBar from 'react-custom-scrollbars'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import TitleBar from '@/components/title-bar'
 import ReturnOrderDetails from '../components/return-order-details'
 import {
@@ -39,7 +39,7 @@ const dict = await getDictInfo(
 	order_delivery_type,order_trade_bill_trade_status,order_trade_bill_trade_type,order_trade_bill_scene,order_refund_supplement_status,
 	order_refund_supplement_type,order_refund_supplement_sub_status,commodity_attribute`,
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 type TpaymentType = {
@@ -129,11 +129,70 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 
 	const [returnOrderList, setReturnOrderList] = useState<ReturnOrderType>()
 
+	const getDetail = async (params: { orderId?: number }) => {
+		let res: any = await getOrderMianDetail(params)
+		let _res: any = await getPaymentRecord(params.orderId ?? 0)
+		setDetails(res.data)
+		if (res.code === '00000') {
+			const {
+				code,
+				deliveryStatus,
+				isNotNeedToPay,
+				deliveryInfoType,
+				totalAmount,
+				actualPaymentAmount,
+				customerName,
+				consigneeInfoDTO
+			} = res.data ?? {}
+			const {
+				deliveryMethod,
+				consigneeName,
+				consigneePhoneNumber,
+				detailedAddress,
+				licensePlateNumber,
+				pickupTime,
+				plannedDeliveryTime
+			} = consigneeInfoDTO ?? {}
+			setDetail({
+				...res.data,
+				code: code ?? '',
+				deliveryStatus: deliveryStatus ?? '',
+				totalAmount: isNotNeedToPay === true && deliveryInfoType === 2 ? '--' : totalAmount,
+				// totalAmount: res?.data?.hasPriceVisible ? totalAmount === null && deliveryInfoType === 2 ? '--' : totalAmount : totalAmount,
+				actualPaymentAmount: actualPaymentAmount ?? '',
+				customerName: customerName ?? '',
+				deliveryMethod: dict?.order_delivery_method?.[deliveryMethod ?? ''] ?? '',
+				// deliveryMethod: '自提',
+				consignee: `${consigneeName ?? ''}  ${consigneePhoneNumber ?? ''}`,
+				detailedAddress: detailedAddress ?? '',
+				// consigneeInfoDTO: `${consigneeName ?? ''} ${idCardNumber ?? ''} ${consigneePhoneNumber ?? ''}`,
+				licensePlateNumber: licensePlateNumber ?? '',
+				pickupTime: pickupTime ? dayjs(pickupTime).format('YYYY-MM-DD HH:mm') : '',
+				plannedDeliveryTime: plannedDeliveryTime ? dayjs(plannedDeliveryTime).format('YYYY-MM-DD') : ''
+			})
+		}
+		setDetailSingle(
+			_res.data?.map((item: TpaymentType) => ({
+				...item,
+				tradeCreatedTime: item?.tradeCreatedTime
+					? dayjs(item?.tradeCreatedTime).format('YYYY-MM-DD HH:mm:ss')
+					: '--',
+				tradeClosedTime: item?.tradeClosedTime
+					? dayjs(item?.tradeClosedTime).format('YYYY-MM-DD HH:mm:ss')
+					: '--',
+				tradeStatus: dict?.order_trade_bill_trade_status[item?.tradeStatus],
+				tradeType: dict?.order_trade_bill_trade_type[item?.tradeType],
+				type: item?.tradeType,
+				status: item?.tradeStatus
+			}))
+		)
+	}
+
 	const itemsTabs = [
 		{
 			key: '1',
 			label: '发货轨迹',
-			children: <Track trendData={trendData} detail={details} listType={props?.listType}></Track>
+			children: <Track trendData={trendData} getDetail={getDetail} detail={details} listType={props?.listType}></Track>
 		},
 		{
 			key: '2',
@@ -199,21 +258,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											>
 												<div className={modules['head-value']}>
 													<Space>
-														<span className={modules.title}>{`${
-															returnOrderList?.type === 2 ? '补' : '退'
-														}差金额`}</span>
+														<span className={modules.title}>{`${returnOrderList?.type === 2 ? '补' : '退'
+															}差金额`}</span>
 														<span
 															className={modules.status}
 															style={{
 																background:
 																	supplementStatusColor?.[
-																		returnOrderList?.status ?? 0
+																	returnOrderList?.status ?? 0
 																	]
 															}}
 														>
 															{
 																dict.order_refund_supplement_status?.[
-																	returnOrderList?.status ?? 0
+																returnOrderList?.status ?? 0
 																]
 															}
 														</span>
@@ -225,11 +283,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																fontSize: '20px',
 																fontWeight: '600'
 															}}
-														>{`￥${
-															returnOrderList?.amount === ''
-																? '--.--'
-																: returnOrderList?.amount
-														} `}</span>
+														>{`￥${returnOrderList?.amount === ''
+															? '--.--'
+															: returnOrderList?.amount
+															} `}</span>
 														<span
 															style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}
 														>
@@ -276,9 +333,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											<div
 												className={modules.top}
 												style={{
-													background: `linear-gradient(180deg, ${
-														styleObj?.[val.type]?.background ?? ''
-													}, rgba(243,36,23,0.00) 100%)`
+													background: `linear-gradient(180deg, ${styleObj?.[val.type]?.background ?? ''
+														}, rgba(243,36,23,0.00) 100%)`
 												}}
 											>
 												<div className={modules.title}>
@@ -347,81 +403,15 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			label: '取消记录',
 			key: '8',
 			children: (
-				<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`} fillers={<NoPer />}>
+				<AuthWrapper
+					permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`}
+					fillers={<NoPer />}
+				>
 					<CancelRecord id={details?.id}></CancelRecord>
 				</AuthWrapper>
 			)
 		}
 	]
-
-	const getDetail = async (params: { orderId?: number }) => {
-		let res: any = await getOrderMianDetail(params)
-		let _res: any = await getPaymentRecord(params.orderId ?? 0)
-		setDetails(res.data)
-		if (res.code === '00000') {
-			const {
-				code,
-				deliveryStatus,
-				isNotNeedToPay,
-				deliveryInfoType,
-				totalAmount,
-				actualPaymentAmount,
-				customerName,
-				consigneeInfoDTO
-			} = res.data ?? {}
-			const {
-				deliveryMethod,
-				consigneeName,
-				consigneePhoneNumber,
-				detailedAddress,
-				licensePlateNumber,
-				pickupTime,
-				plannedDeliveryTime
-			} = consigneeInfoDTO ?? {}
-			setDetail({
-				code: code ?? '',
-				deliveryStatus: deliveryStatus ?? '',
-				totalAmount: isNotNeedToPay === true && deliveryInfoType === 2 ? '--' : totalAmount,
-				// totalAmount: res?.data?.hasPriceVisible ? totalAmount === null && deliveryInfoType === 2 ? '--' : totalAmount : totalAmount,
-				actualPaymentAmount: actualPaymentAmount ?? '',
-				customerName: customerName ?? '',
-				deliveryMethod: dict?.order_delivery_method?.[deliveryMethod ?? ''] ?? '',
-				// deliveryMethod: '自提',
-				consignee: `${consigneeName ?? ''}  ${consigneePhoneNumber ?? ''}`,
-				detailedAddress: detailedAddress ?? '',
-				// consigneeInfoDTO: `${consigneeName ?? ''} ${idCardNumber ?? ''} ${consigneePhoneNumber ?? ''}`,
-				licensePlateNumber: licensePlateNumber ?? '',
-				pickupTime: pickupTime ? dayjs(pickupTime).format('YYYY-MM-DD HH:mm') : '',
-				plannedDeliveryTime: plannedDeliveryTime ? dayjs(plannedDeliveryTime).format('YYYY-MM-DD') : '',
-				hasPriceVisible: res?.data?.hasPriceVisible,
-				paymentAmountThisTime: res?.data?.paymentAmountThisTime,
-				isLastPayNode: res?.data?.isLastPayNode,
-				productLine: res?.data?.productLine,
-				createdTime: res?.data?.createdTime,
-				currentTime: res?.data?.currentTime,
-				orderDeliveryCanalLevelValue: res?.data?.orderDeliveryCanalLevelValue,
-				consigneeInfoDTO: res?.data?.consigneeInfoDTO,
-				trajectoryDTOList: res?.data?.trajectoryDTOList,
-				statusActionList: res?.data?.statusActionList,
-				deliveryInfoType: res?.data?.deliveryInfoType
-			})
-		}
-		setDetailSingle(
-			_res.data?.map((item: TpaymentType) => ({
-				...item,
-				tradeCreatedTime: item?.tradeCreatedTime
-					? dayjs(item?.tradeCreatedTime).format('YYYY-MM-DD HH:mm:ss')
-					: '--',
-				tradeClosedTime: item?.tradeClosedTime
-					? dayjs(item?.tradeClosedTime).format('YYYY-MM-DD HH:mm:ss')
-					: '--',
-				tradeStatus: dict?.order_trade_bill_trade_status[item?.tradeStatus],
-				tradeType: dict?.order_trade_bill_trade_type[item?.tradeType],
-				type: item?.tradeType,
-				status: item?.tradeStatus
-			}))
-		)
-	}
 
 	const [timeEnd, setTimeEnd] = useState(false)
 	const getTrendData = async (id: number) => {

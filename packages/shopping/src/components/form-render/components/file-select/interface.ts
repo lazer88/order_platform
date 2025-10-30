@@ -1,4 +1,5 @@
 import { WidgetProps } from '@shared/deps/form-render'
+import { Columns } from '@/components/file-view/interface'
 
 interface FCP extends Omit<WidgetProps, 'value'> {
 	value: Partial<Columns> | Partial<Columns>[]
@@ -13,14 +14,6 @@ interface FCP extends Omit<WidgetProps, 'value'> {
 
 interface State {
 	open: boolean
-}
-
-interface Columns {
-	id: number
-	fileName: string
-	fileType: string
-	ossUrl: string
-	size: number
 }
 
 type Result = Partial<{ fileName: string; fileSize: number; url: string; oldFileName: string; uploadTime: string }>[]

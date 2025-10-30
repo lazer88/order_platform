@@ -1,0 +1,9 @@
+.commodity_wapper {
+	display: flex;
+	flex-direction: column;
+	gap: $spacing-lg;
+	width: 100%;
+	.batch_delete {
+		width: fit-content;
+	}
+}

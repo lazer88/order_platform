@@ -1,0 +1,17 @@
+.title {
+	display: flex;
+	gap: $spacing-sm;
+	position: relative;
+	padding-left: 12px;
+	&::before {
+		content: '';
+		width: 4px;
+		height: 12px;
+		border-radius: 3px;
+		background-color: $color-primary;
+		position: absolute;
+		left: 0;
+		top: 50%;
+		transform: translateY(-50%);
+	}
+}

@@ -191,7 +191,7 @@ const getTableConfigColumns = (
 			if (title === '序号') {
 				return {
 					title,
-					width: 54,
+					width: 60,
 					fixed: 'left',
 					align: 'center',
 					className: style.serial_code,

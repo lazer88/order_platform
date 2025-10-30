@@ -77,6 +77,7 @@ const Index = () => {
 				commodityId: item.id,
 				price: Number(item.price).toFixed(2),
 				productionCodeId: item.productionCodeId,
+				pricingCode: item.pricingCode,
 				...(businessClassification === 2 ? { purchasePrice: Number(item.purchasePrice).toFixed(2) } : {}),
 				...(state?.id ? { id: item.relationId || null } : {})
 			}
@@ -263,7 +264,7 @@ const Index = () => {
 				</Form>
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
-				<Space>
+				<Space size={16}>
 					<Button onClick={close} type="primary" ghost>
 						取消
 					</Button>

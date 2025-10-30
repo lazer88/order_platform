@@ -4,14 +4,18 @@ import { FC, useMemo } from '@shared/deps/react'
 import modules from '@/components/form-render/index.module.scss'
 import { OrderConfigType } from '../interface'
 import Template from '@/components/template'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
+import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
+import dayjs from '@shared/deps/dayjs'
 
 interface IProps {
 	orderConfig: OrderConfigType
+	showDownloadDeliveryFileButton: boolean
+	deliveryInfoId: number
 }
 
 const DeliveryLetter: FC<IProps> = (props: IProps) => {
-	const { orderConfig } = props
+	const { orderConfig, showDownloadDeliveryFileButton, deliveryInfoId } = props
 
 	const permission = useMemo(() => {
 		const { editableFieldTags, visibleFieldTags } = orderConfig
@@ -24,21 +28,43 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 	const form = Form.useFormInstance()
 	const orderFile = Form.useWatch('orderFile', form)
 
-	const viewContent = useMemo(() => {
-		const { src, name } = orderFile?.[0] ?? {}
-		return (
-			// <Template open={permission.isVisible && !!src}>
-			<Template open={!!src} fillers={<>待上传</>}>
-				<Typography.Link onClick={() => downloadFileFromUrl(src, name)}>{name}</Typography.Link>
-			</Template>
+	// const viewContent = useMemo(() => {
+	// 	const { src, name } = orderFile?.[0] ?? {}
+	// 	return (
+	// 		// <Template open={permission.isVisible && !!src}>
+	// 		<Template open={!!src} fillers={<>待上传</>}>
+	// 			<Typography.Link onClick={() => downloadFileFromUrl(src, name)}>{name}</Typography.Link>
+	// 		</Template>
+	// 	)
+	// }, [permission, orderFile])
+	const downloadFileFromID = async () => {
+
+		let { data, headers } = await downloadDeliveryLetter(deliveryInfoId)
+		// TODO
+		console.log(data, headers);
+
+		downloadFileFromStream(
+			data,
+			headers?.['content-disposition']
+				? decodeURIComponent(headers['content-disposition'].split('=')[1])
+				: `发货函${dayjs().format('YYYYMMDDHHmmss')}.xls`
 		)
-	}, [permission, orderFile])
+	}
 
 	return (
 		<>
 			{/* <Form.Item noStyle name={'orderFile'}></Form.Item> */}
-			<Form.Item label="发货函" name="orderFile" rules={[{ required: false, message: '请上传发货函' }]}>
-				<Template open={permission.isEdit && false} fillers={viewContent}>
+			<Form.Item label={<span style={{ color: '#9D9D9D' }}>发货函</span>} name="orderFile" >
+				{
+					permission.isVisible && <Template open={showDownloadDeliveryFileButton} fillers={<>未开单，待开单后下载</>}>
+						<Typography.Link onClick={() => downloadFileFromID()}>点击下载</Typography.Link>
+					</Template>
+				}
+			</Form.Item>
+
+
+			{/* <Form.Item label="发货函" name="orderFile" rules={[{ required: false, message: '请上传发货函' }]}>
+				<Template open={permission.isEdit} fillers={viewContent}>
 					<div className={modules.form_render}>
 						<InlineUpload
 							singleMaxSize={20}
@@ -54,7 +80,7 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 						/>
 					</div>
 				</Template>
-			</Form.Item>
+			</Form.Item> */}
 		</>
 	)
 }

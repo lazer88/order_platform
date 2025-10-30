@@ -1,5 +1,5 @@
 import TitleBar from "@/components/title-bar"
-import { getDictDetails } from "@/utils/common"
+import { getDictDetails, isImage } from "@/utils/common"
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { Tooltip } from '@shared/deps/antd'
 import { WidgetProps } from '@shared/deps/form-render'
@@ -21,7 +21,7 @@ const MODAL_TYPES = {
     SELECT: 'selectModal',
     OPERATE: 'operateModal',
     ORDER_COMMODITY: 'orderCommodityModal'
-  };
+};
 
 const detailsInfo = [
     { name: '创建人', value: 'createdByName', type: 1 },
@@ -83,7 +83,43 @@ const SiteInput = ({ readOnly, value, ...rest }: WidgetProps) => {
     )
 }
 
+interface FileType {
+    id?: number,
+    name: string,
+    fileName: string,
+    ossUrl: string,
+    type: number,
+}
 
+const getFileData = (file: FileType | FileType[], type: 'up' | 'down') => {
+    if (!file) {
+        return type === 'up' ? null: undefined
+    }
+    const fileData = (fileObj: FileType) => {
+        return {
+            id: fileObj.id,
+            ossUrl: fileObj.ossUrl,
+            ...(type === 'up' && {
+                name: fileObj.fileName,
+                type: isImage(fileObj?.fileName) ? 1 : 2
+            }),
+            ...(type === 'down' && {
+                fileName: fileObj.name,
+                type: fileObj.type
+            })
+        }
+    }
+    if (file instanceof Array) {
+        return file?.map((i) => {
+            const obj = fileData(i)
+            return obj
+        })
+    } else {
+        const obj = fileData(file)
+        return obj
+    }
+
+}
 
 export {
     dict,
@@ -93,4 +129,5 @@ export {
     getTakeDeliveryAddressList,
     getTitleBar,
     SiteInput,
+    getFileData
 }

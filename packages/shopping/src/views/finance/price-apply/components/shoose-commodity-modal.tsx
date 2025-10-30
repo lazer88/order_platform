@@ -668,7 +668,7 @@ export default (props: props) => {
 		} else {
 			const params = {
 				...val,
-				...(state?.type === 'edit' ? { businessId: state.id } : {}),
+				...(state?.type === 'edit' ? { businessId: state?.id } : {}),
 				page: page,
 				size: size,
 				businessClassification: 1,
@@ -710,7 +710,8 @@ export default (props: props) => {
 			})
 			const idList = new Set<number>([])
 			rowSelect?.map(i => {
-				if (!i.orderInfoId) {
+				// 去除订单商品
+				if (!i.orderInfoId && !i.orderId) {
 					idList.add(Number(i.productionCodeId ?? 0))
 					idList.add(i.commodityId)
 				}

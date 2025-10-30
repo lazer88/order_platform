@@ -4,6 +4,7 @@ import { Columns as FileProps } from '@/components/form-render/components/file-s
 
 interface FCP extends Omit<UploadProps, 'fileCenter'> {
 	value: Partial<FileProps> | Partial<FileProps>[]
+	style: React.CSSProperties
 }
 
 interface State {
@@ -14,8 +15,8 @@ interface State {
 	records: Partial<Columns>[]
 	total: number
 	pagination: { page: number; size: number }
-	selectedRowKeys: React.Key[]
-	selectedRows: Partial<Columns>[]
+	selectedRowKeys: Record<number, React.Key[] | undefined>
+	selectedRows: Record<number, Partial<Columns>[] | undefined>
 	files: File[]
 }
 
@@ -34,7 +35,6 @@ interface UploadProps {
 	accept: string
 	maxSize: number // 单位为MB
 	multiple: boolean
-	maxCount: number
 }
 
 interface ColumnsMergeConfig<RecordType> {

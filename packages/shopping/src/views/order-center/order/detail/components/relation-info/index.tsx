@@ -8,6 +8,7 @@ import NoData from '@/components/no-data'
 import { useBoolean } from '@/hooks'
 import { Spin, Tooltip, Typography } from '@shared/deps/antd'
 import PrintModal from '../print-modal'
+import FileShow from '@/components/file-show'
 
 type props = {
 	id: number
@@ -116,7 +117,14 @@ export default function index(props: props) {
 					span: 12,
 					render: (value: string) => getShowByValue(value, 'drawing_file')
 				},
-
+				{
+					value: 'nonStandardUnscrambleFile',
+					label: '非标解读函：',
+					span: 8,
+					render: (value: any) => {
+						return value ? <FileShow showNum={1} file={JSON.parse(value)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow> : '待上传'
+					}
+				},
 				{
 					value: 'isFactoryTestReport',
 					label: '出厂检测报告：',
@@ -148,8 +156,8 @@ export default function index(props: props) {
 		// 				title={'点击查看可预览和保存成pdf文件'}
 		// 				color="#fff"
 		// 				styles={{
-                            //     body: { color: '#333' }
-                            // }}
+		//     body: { color: '#333' }
+		// }}
 		// 			>
 		// 				<Typography.Link
 		// 					onClick={() => {
@@ -167,23 +175,23 @@ export default function index(props: props) {
 		// 	: [])
 		...(detail?.orderType == 4
 			? [
-					{
-						value: 'equipmentDeliveryAddress',
-						label: '设备运达地点：',
-						span: 12,
-						render: (value: any) => {
-							return (
-								<>
-									{value?.provinceName}
-									{value?.cityName}
-									{value?.areaName}
-									{value?.townName}
-									{value?.detailedAddress}
-								</>
-							)
-						}
+				{
+					value: 'equipmentDeliveryAddress',
+					label: '设备运达地点：',
+					span: 12,
+					render: (value: any) => {
+						return (
+							<>
+								{value?.provinceName}
+								{value?.cityName}
+								{value?.areaName}
+								{value?.townName}
+								{value?.detailedAddress}
+							</>
+						)
 					}
-			  ]
+				}
+			]
 			: [])
 
 	]

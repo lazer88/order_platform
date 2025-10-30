@@ -23,7 +23,7 @@ import {
 import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { getTextHash } from '@/utils'
+import { deepOmit, deepOmitBy, getTextHash } from '@/utils'
 import { MainContext } from '../layouts'
 import type { AnyObject } from '@shared/deps/antd'
 import { findOne, save } from '@/api/common/compoents/table-config'
@@ -159,7 +159,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 			tableConfigCode,
 			tableConfigPath: pathname,
 			tableConfigPathName,
-			tableConfigColumns,
+			tableConfigColumns: deepOmit(tableConfigColumns, 'required'),
 			tableConfigScrollX: tableConfigScrollX ?? null
 		}
 		setState({ submit: true })

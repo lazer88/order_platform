@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import ConsultOrderPriceChannelSubmit from '../consult-order-price-channel-submit'
 import ConsultTechnology from '../consult-technology'
 import CunsultOrderPriceSubmit from '@/views/consult/consult-price/common/approval'
-
+import ConsultHvac from '../consult-hvac'
 interface myColumns extends Columns {
 	ref?: any
 }
@@ -16,6 +16,7 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...props} tabType={'uncoded'} />,
 		consult_order_price_wbm_channel_submit: <CunsultOrderPriceSubmit {...props} tabType={'uncoded'}  />,
         // consult_technology: <ConsultTechnology></ConsultTechnology>
+        consult_hvac_design: <ConsultHvac {...props} id={ props.businessKey} />
 	}
 	return <>{viewObj[props?.processKey!]}</>
 })

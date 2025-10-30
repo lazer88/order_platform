@@ -4,8 +4,8 @@ import { getDictInfo, showFileStringByLength } from '@/utils'
 import Approval from '@/components/approval'
 import Children from './children'
 import { PContextProps } from './interface'
-import { ObjectMapStructure } from '@/utils/dict.handler'
-import  modules from './approve.module.scss';
+import { STRUCTURE } from '@/utils/dict.handler'
+import modules from './approve.module.scss'
 
 interface DataType {
 	id: number
@@ -18,7 +18,7 @@ interface DataType {
 const dict = await getDictInfo(
 	'order_delivery_status,order_type,order_product_line,order_delivery_method,order_delivery_type,finance_invoice_type,order_trade_bill_trade_status',
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 const PContext = createContext<Partial<PContextProps>>({})

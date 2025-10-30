@@ -65,18 +65,18 @@ export const baseColumns: FormDatasColumns = [
 	{
 		value: 'code',
 		label: '咨询单号：',
-		span: 6,
+		span: 8,
 		render: (text: string) => <>{text ? text : '/'}</>
 	},
 	{
 		value: 'applicationPerson',
 		label: '申请人：',
-		span: 6,
+		span: 8,
 	},
 	{
 		value: 'applicationPersonPhone',
 		label: '申请人联系电话：',
-		span: 6,
+		span: 8,
 	},
 	{
 		value: 'applicationTime',

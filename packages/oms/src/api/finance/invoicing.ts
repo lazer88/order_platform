@@ -1,6 +1,10 @@
-import { FINANCE_API, ORDER_API, get, post, put, del } from '../request'
+import { CancelToken } from 'axios'
+import { FINANCE_API, ORDER_API, get, post, put, del, ADMIN_API } from '../request'
 
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeInvoiceApplicationManager/page`, { data })
+
+const getApplicationPage = (data: object) =>
+	post(`${FINANCE_API}/financeInvoiceApplicationManager/application/page`, { data })
 
 const getInvoiceInfo = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/information`, { params })
@@ -41,8 +45,74 @@ const getInvoiceExport = (data: object) =>
 		responseType: 'arraybuffer'
 	})
 
+// 根据用户获取渠道监管列表
+const getChannelListByUser = <T = any>() => get<T>(`${ADMIN_API}/channelSupervise/getListForCurrentUser`)
+
+// 获取用于开票的商品列表
+const getCommodityListForInvoice = <T = any>(data: object) =>
+	post<T>(`${ORDER_API}/deliveryInfoDetail/getDeliveryInfoAndDeliveryDetailPageForInvoice`, { data })
+
+// 根据渠道id查询对应渠道网点下【岗位=发票接收岗】账户列表
+const getInvoiceReceiveAccountListByChannelId = <T = any>(params: object) =>
+	get<T>(`${ADMIN_API}/users/getUserListByChannelId`, { params })
+
+// 根据渠道id查询对应渠道网点下默认发票信息
+const getDefaultInvoiceInfoByChannelId = <T = any>(params: object) =>
+	get<T>(`${FINANCE_API}/financeInvoice/getDefaultInvoiceForApplication`, { params })
+
+// 根据渠道id查询对应渠道网点下发票信息列表
+const getInvoiceInfoListByChannelId = <T = any>(params: object) =>
+	get<T>(`${FINANCE_API}/financeInvoice/listInvoiceForApplication`, { params })
+
+const getInvoiceInfoById = <T = any>(invoiceId: number) =>
+	get<T>(`${FINANCE_API}/financeInvoice/getInvoiceDetail`, { params: { invoiceId } })
+
+const setCreateInvoice = (data: object) => post(`${FINANCE_API}/financeInvoice/createInvoice`, { data })
+
+const setUpdateInvoice = (data: object) => put(`${FINANCE_API}/financeInvoice/updateInvoice`, { data })
+
+const setCreateOrderInvoice = <T = any>(data: object) =>
+	post<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/create`, { data })
+
+const setUpdateOrderInvoice = <T = any>(data: object) =>
+	put<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/update`, { data })
+
+const getApplicationInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/summary/${id}`)
+
+const getApplicationInvoiceInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/information`, {
+		params: { id, isDataMask: false }
+	})
+
+const getApplicationInvoiceOfCommodityInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/items/${id}`)
+
+const getSubmitInfoById = (id: number) =>
+	get(`${FINANCE_API}/financeInvoiceApplicationManager/application/submitView/${id}`)
+
+const setSubmitInvoiceById = (id: number) =>
+	put(`${FINANCE_API}/financeInvoiceApplicationManager/application/submit/${id}`)
+
+const setDeleteInvoiceById = (id: number) =>
+	del(`${FINANCE_API}/financeInvoiceApplicationManager/application/delete/${id}`)
+
+const getApplicationInvoiceExport = (data: object) =>
+	post(`${FINANCE_API}/financeInvoiceApplicationManager/application/export`, {
+		data,
+		timeout: 1000 * 60 * 30,
+		responseType: 'arraybuffer'
+	})
+
+const getApplicationInvoiceDownload = (params: object) =>
+	get(`${FINANCE_API}/financeInvoiceApplicationManager/application/downloadFmsInvoiceFile`, {
+		params,
+		responseType: 'blob'
+	})
+
 export {
 	getTableInfo,
+	getApplicationPage,
 	getInvoiceInfo,
 	getInvoiceOfCommodityInfo,
 	getInvoiceOfCustomerInfo,
@@ -53,5 +123,23 @@ export {
 	getInvoiceDownload,
 	getRefundAdjustmentByDeliveryId,
 	getTransactionBillByDeliveryId,
-	getInvoiceExport
+	getInvoiceExport,
+	getChannelListByUser,
+	getCommodityListForInvoice,
+	getInvoiceReceiveAccountListByChannelId,
+	getDefaultInvoiceInfoByChannelId,
+	getInvoiceInfoListByChannelId,
+	getInvoiceInfoById,
+	setCreateInvoice,
+	setUpdateInvoice,
+	setCreateOrderInvoice,
+	setUpdateOrderInvoice,
+	getApplicationInfoById,
+	getApplicationInvoiceInfoById,
+	getApplicationInvoiceOfCommodityInfoById,
+	getSubmitInfoById,
+	setSubmitInvoiceById,
+	setDeleteInvoiceById,
+	getApplicationInvoiceExport,
+	getApplicationInvoiceDownload
 }

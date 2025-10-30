@@ -1,13 +1,32 @@
 .adjust_info {
 	margin-left: 48px;
+
 	.col {
 		margin-bottom: 16px;
 	}
+
 	.label {
 		width: 100px;
 		text-align: right;
 		color: #9d9d9d;
 		display: inline-block;
 		margin-right: 8px;
+	}
+}
+
+.selected-commodity-modal {
+	:global {
+
+		.ant-form-item .ant-form-item-label>label::after {
+			margin-inline-end: 2px;
+		}
+	}
+}
+
+.table-operate-modal {
+	:global {
+		.ant-modal-footer {
+			font-size: 16px;
+		}
 	}
 }

@@ -82,7 +82,7 @@ export const importShippedInfo = (id: number | string, data: object, config?: Ax
 	post(`${ORDER_API}/deliveryInfoDetail/importShippedInfo/${id}`, { ...config, data, timeout: config?.timeout || 1000 * 60 * 30 })
 
 // 导出错误数据：/downloadImportShippedFailList
-export const downloadImportShippedFailList = (params: object) => 
+export const downloadImportShippedFailList = (params: object) =>
 	get(`${ORDER_API}/deliveryInfoDetail/downloadImportShippedFailList`, {
 		params,
 		responseType: 'blob'
@@ -115,3 +115,16 @@ export const omsSingleStock = (data: object) => post(`${STOCK_API}/stock/oms/sin
 
 // 查询ERP单机库存指标
 export const erpSingleStock = (data: object) => post(`${STOCK_API}/stock/erp/singleStock`, { data })
+
+// 导入开单结果数据（二类订单）
+export const importBillingInfo = (id: number | string, data: object,) => post(`${ORDER_API}/deliveryInfoDetail/importBillingInfo/${id}`, { data, timeout: 1000 * 60 * 30 })
+
+// 确认导入开单结果数据
+export const confirmImportBillingInfo = (data: any) =>
+	post(`${ORDER_API}/deliveryInfoDetail/confirmImportBillingInfo/${data?.deliveryInfoId}?successKey=${data?.successKey}`)
+
+// 下载发货函
+export const downloadDeliveryLetter = (id: number) => post(`${ORDER_API}/approval/downloadDeliveryLetter/${id}`, { responseType: 'blob' })
+
+// 上传厂家发货函
+export const uploadManufacturerDeliveryLetter = (id: number | string, data: object) => post(`${ORDER_API}/deliveryInfoDetail/uploadManufacturerDeliveryLetter/${id}`, { data, timeout: 1000 * 60 * 30 })

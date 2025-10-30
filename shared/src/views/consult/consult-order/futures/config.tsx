@@ -5,14 +5,14 @@ import { DictHandler } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 
 const dict = await DictHandler(
 	'consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,commodity_manual_entry_category_type',
 	{
-		structure: ObjectMapStructure
+		structure: STRUCTURE.OBJECT_MAP
 	}
 )
 export const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
@@ -104,10 +104,9 @@ export const getConsultPermission = (prefix: string) => {
 		// 指派他人接单
 		ASSGIN: `${prefix_path}/assgin`,
 		// 驳回
-		REJECT: `${prefix_path}/reject`,
+		REJECT: `${prefix_path}/reject`
 	}
 	return CONSULT_ORDER_PERMISSION
 }
-
 
 export { pagination }

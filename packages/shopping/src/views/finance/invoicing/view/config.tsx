@@ -123,6 +123,17 @@ const columns: ColumnsType<Columns> = [
 		dataIndex: 'saleCode'
 	},
 	{
+		title: '销售订单',
+		dataIndex: 'saleOrder',
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value || '--'}
+				</Popover>
+			)
+		}
+	},
+	{
 		width: 180,
 		title: '实际发货时间',
 		dataIndex: 'deliveryTime',
@@ -329,7 +340,7 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 						}
 					],
 					scroll: {
-						x: 4800
+						x: 5000
 					}
 				}
 			},

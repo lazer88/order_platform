@@ -8,10 +8,14 @@
     padding: 16px;
     border: 1px solid #d9d7e4;
     border-radius: 8px;
+    box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.15);
     // height: 100vh;
     :global{
         .inline-upload{
             display: block !important;
+        }
+        .ant-input-outlined[disabled] {
+            color: #333333 !important;
         }
     }
 }

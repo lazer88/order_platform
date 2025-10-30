@@ -1,0 +1,67 @@
+<%
+const { utils, route, config, modelTypes } = it;
+const { _, pascalCase, require } = utils;
+const apiClassName = pascalCase(route.moduleName);
+const routes = route.routes;
+const dataContracts = _.map(modelTypes, "name");
+
+const importMethod = () => {
+    const map = {}
+    return routes.map((route) => {
+        if(map[route.request.method]){
+            return undefined
+        }else{
+            map[route.request.method] = 1
+        }
+        return `${route.request.method}`
+    }).filter(i => i).join(", ")
+}
+
+const importPrefixPath = () => {
+    const map = {}
+    const apiMapping = config.apiMapping
+    const scope = config.scope
+    const pathList = Object.keys(apiMapping)
+    return routes.map((route) => {
+        const path = config.originalSchema.basePath + route.request.path
+        const prefix = pathList.find((item) => path.includes(item))
+        
+        if(!prefix){
+            return undefined
+        }
+        if(map[apiMapping[prefix]]){
+            return undefined
+        } else {
+            map[apiMapping[prefix]] = 1
+        }
+        const mappingData = apiMapping[prefix]
+        if(typeof mappingData === 'string'){
+            return mappingData
+        } else {
+            if (mappingData[scope]) {
+                return mappingData[scope]
+            }
+        }
+    }).filter(i => i).join(", ")
+}
+
+const hasPage = routes.some((route) => route.responseBodySchema.rawTypeData.isPage)
+%>
+
+<% if(hasPage) { %>
+import { IListResponseData } from "@/interface/api"
+<% } %>
+
+<% if (dataContracts.length) { %>
+import { <%~ dataContracts.join(", ") %> } from "./<%~ config.fileNames.dataContracts %>"
+<% } %>
+
+<% if (routes.length) { %>
+import { <%~ importMethod() %>, <%~ importPrefixPath() %> } from "@/api/request"
+<% } %>
+
+<% for (const route of routes) { %>
+    <%~ includeFile('./procedure-call.ejs', { ...it, route }) %>
+<% } %>
+
+

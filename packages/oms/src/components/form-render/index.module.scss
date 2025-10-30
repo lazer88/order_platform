@@ -10,6 +10,17 @@
 		.ant-form-item-control-input-content {
 			& > * {
 				flex: auto;
+				&.ant-select:not(.ant-pagination-options-size-changer) {
+					.ant-select-selector {
+						max-height: 88px;
+						overflow-y: auto;
+					}
+				}
+				.ant-pagination-options {
+					.ant-select-in-form-item {
+						width: auto;
+					}
+				}
 			}
 		}
 
@@ -327,9 +338,9 @@
 			}
 		}
 
-		.title-bar {
-			margin-top: 48px;
-		}
+		// .title-bar {
+		// 	margin-top: 48px;
+		// }
 		.ant-col-24:first-child:not(.ant-col-24.ant-form-item-control) {
 			.title-bar {
 				margin-top: 0;

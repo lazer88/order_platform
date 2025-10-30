@@ -22,7 +22,7 @@ import {
 import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import ProjectInformation from '../components/project-information'
 import ContractInformation from '../components/contract-information'
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import { STRUCTURE } from '@/utils/dict.handler'
 import ConstModules from '../components/const.module.scss'
 import { Item } from '../components/interface'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
@@ -36,7 +36,7 @@ finance_price_application_contract_option,contract_performance_clause_settlement
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation,
 `,
 	false,
-	ObjectMapStructure
+	STRUCTURE.OBJECT_MAP
 )
 
 export default () => {
@@ -92,12 +92,12 @@ export default () => {
 				{
 					title: '商品型号',
 					dataIndex: 'commodityModel',
-					render: (text: string, record: Item) => text ? text : '--'
+					render: (text: string, record: Item) => (text ? text : '--')
 				},
 				{
 					title: '商品编码',
 					dataIndex: 'commodityCode',
-					render: (text: string, record: Item) => text ? text : '--'
+					render: (text: string, record: Item) => (text ? text : '--')
 				},
 				{
 					title: '规格',
@@ -144,7 +144,7 @@ export default () => {
 					title: '生产用编码',
 					width: '170px',
 					dataIndex: 'productionCode',
-					render: (text: string, record: Item) => text ? text : '--'
+					render: (text: string, record: Item) => (text ? text : '--')
 				},
 				{
 					title: '使用订单号',
@@ -261,7 +261,10 @@ export default () => {
 						dataSource={usageQuerySelect.showQuery ? usageQuerySelect.rowList : tabDatas}
 						rowKey="id"
 						pagination={false}
-						scroll={{ x: 1250, y: window.innerHeight - Number(['approve'].includes(state?.type) ? 262 : 197) }}
+						scroll={{
+							x: 1250,
+							y: window.innerHeight - Number(['approve'].includes(state?.type) ? 262 : 197)
+						}}
 					></Table>
 				</div>
 			)
@@ -316,8 +319,8 @@ export default () => {
 		const fn = Object.values(keys).map((i: boolean, index) => {
 			if (i) {
 				const { id, type, to, title } = values[index]
-				const btn = getBtnJurisdiction(`/finance/price-apply/prices/${to}`)
-					? <a
+				const btn = getBtnJurisdiction(`/finance/price-apply/prices/${to}`) ? (
+					<a
 						key={index}
 						style={{ color: '#503FA6' }}
 						onClick={() => {
@@ -325,14 +328,16 @@ export default () => {
 								state: {
 									id,
 									type,
-									processInstanceId: summary.processInstanceId,
+									processInstanceId: summary.processInstanceId
 								}
 							})
 						}}
 					>
 						{title}
 					</a>
-					: <></>
+				) : (
+					<></>
+				)
 				return btn
 			} else {
 				return <></>
@@ -414,7 +419,7 @@ export default () => {
 			setRecordData(data)
 		})
 	}, [])
-	useEffect(() => { }, [status])
+	useEffect(() => {}, [status])
 	return (
 		<>
 			<div className={modules.operation} style={{ marginLeft: '16px' }}>
@@ -464,7 +469,15 @@ export default () => {
 							</div>
 						</div>
 					)
-					return item.type === 4 ? ([70, 33, 68, 39].includes(status) && summary.nature === 1) ? info : <></> : info
+					return item.type === 4 ? (
+						[70, 33, 68, 39].includes(status) && summary.nature === 1 ? (
+							info
+						) : (
+							<></>
+						)
+					) : (
+						info
+					)
 				})}
 			</div>
 			<div className={modules['details-content']}>

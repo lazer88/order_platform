@@ -1,6 +1,6 @@
 import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import type { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Popover, Typography } from '@shared/deps/antd'
@@ -10,8 +10,9 @@ import { Link } from 'react-router-dom'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
+import { getOrderStatusColor } from '../order/const'
 
-const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: ObjectMapStructure })
+const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: STRUCTURE.OBJECT_MAP })
 
 const properties: Record<string, SchemaBase> = {
 	batchLike: {
@@ -238,7 +239,7 @@ const wareHousesHandler = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span>{dict.order_status?.[value]}</span>
+				return <span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
 			}
 		},
 		{

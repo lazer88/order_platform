@@ -1340,7 +1340,7 @@ const getCol = (props: any) => {
 			dataIndex: 'status',
 			render: (text: string, record: PAItem) => {
 				return (
-					<span style={{ color: record.status === 95 ? '#45af2e' : '#bfbfbf' }}>
+					<span style={{ color: record.status === 95 ? '#45af2e' : '#bfbfbf', fontWeight: 'bold'}}>
 						{record.status === 95 ? '已启用' : '已禁用'}
 					</span>
 				)

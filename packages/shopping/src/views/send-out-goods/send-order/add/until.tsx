@@ -144,11 +144,10 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 					if (commodityIdFind > -1) {
 						//  创建时默认选择基准价
 						const price = data[commodityIdFind]?.price
-						const priceTmp = data[commodityIdFind]?.priceTmp
 						const type = data[commodityIdFind]?.type
 						return {
 							...i,
-							commodityPrice: priceTmp,
+							commodityPrice: price,
 							commodityPriceType: type,
 							commodityQty: i.commodityQty,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
@@ -549,6 +548,8 @@ export const calculateAmount = (
 				priceApplicationPriceListId: i?.priceApplicationPriceListId,
 				productionCodeId: i?.productionCodeId,
 				priceRelationId: i?.priceRelationId,
+				specifiedPriceId: i?.specifiedPriceId,
+				commodityId: i?.commodityId,
 				commodityPriceType: i?.commodityPriceType
 			}
 		})

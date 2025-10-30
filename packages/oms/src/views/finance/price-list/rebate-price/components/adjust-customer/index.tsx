@@ -235,7 +235,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 						channelOutletsId,
 						key_id,
 					} = i
-					const relationIds = Number(type) === 7 ? priceConfigList?.[key_id]?.relationId || relationId  : null
+					const relationIds = Number(type) === 7 ? priceConfigList?.[key_id]?.relationId || relationId : null
 					return {
 						type: type,
 						id: key_id,
@@ -295,7 +295,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 			onClose={() => closeDrawer()}
 			width={1000}
 			footer={
-				<Space style={{ display: 'flex', justifyContent: 'end' }}>
+				<Space size={16} style={{ display: 'flex', justifyContent: 'end' }}>
 					<Button type="primary" ghost onClick={() => closeDrawer()}>
 						取消
 					</Button>
@@ -340,19 +340,20 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 						</Col>
 					</Row>
 				</div>
-				<TitleBar label="客户范围" />
+				<TitleBar style={{ marginTop: '64px' }} label="客户范围" />
 				{rebateInfo.customerScopeConfig === 2 && (
 					<Alert
+						banner
 						type="error"
 						showIcon
 						icon={<img src={warningIcon} style={{ marginRight: '5px' }} height={14} width={14} />}
-						message="【新增客户】将生效该价格表设置的【商品价格】"
-						style={{ marginBottom: '16px' }}
+						message={<span style={{ color: '#ff5f67' }}>【新增客户】将生效该价格表设置的【商品价格】</span>}
+						style={{ marginBottom: '16px', padding: '2px 12px' }}
 					/>
 				)}
 				<div style={{ marginBottom: 16 }}>
 					<span style={{ marginRight: 16 }}>
-						适用客户：{dict.commodity_price_customer_scope_config[rebateInfo.customerScopeConfig]}
+						<span style={{ color: '#9d9d9d', fontWeight: 600 }}>适用客户：</span>{dict.commodity_price_customer_scope_config[rebateInfo.customerScopeConfig]}
 					</span>
 					{rebateInfo.customerScopeConfig === 1 && (
 						<>
@@ -373,6 +374,8 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 										],
 										onClick: v => handleDropdown(v.key as CUSTOMER_ADJUST_ENUM)
 									}}
+									placement="bottom" 
+									arrow={{ pointAtCenter: true }}
 								>
 									<Button type="primary">
 										<PlusOutlined />
@@ -430,10 +433,11 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 						</Form.List>
 					</>)}
 			</Form>
-			<TitleBar style={{ marginTop: 16 }} label="商品价格" />
+			<TitleBar style={{ marginTop: 64 }} label="商品价格" />
 			<div style={{ margin: '16px 0px ' }}>
 				<span style={{ marginRight: 16 }}>
-					返利数量：<span style={{}}>{dict.commodity_price_num_config[rebateInfo.numConfig]}</span>
+					<span style={{ color: '#9d9d9d', fontWeight: 600 }}>返利数量：</span>
+					<span>{dict.commodity_price_num_config[rebateInfo.numConfig]}</span>
 				</span>
 			</div>
 			<Table
@@ -441,7 +445,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 				dataSource={tableData.data}
 				loading={tableData.loading}
 				rowKey="relationId"
-				pagination={{
+				pagination={tableData.total > 10 ? {
 					showQuickJumper: true,
 					showSizeChanger: true,
 					pageSize: tableData.size,
@@ -452,7 +456,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 					onChange: (page, size) => {
 						getListData({ page, size })
 					}
-				}}
+				} : false}
 
 			></Table>
 			<ChooseCustomer

@@ -70,6 +70,7 @@ export type TechnologyReply = {
 	technologyRequirement?: string
 	replyContent?: string
 	file?: string
+	technologyConsultReplyType?: number
 }
 
 export interface ReplyList {
