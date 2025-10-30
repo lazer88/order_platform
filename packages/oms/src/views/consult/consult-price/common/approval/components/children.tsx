@@ -382,7 +382,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			modal.close()
 		})
 	}
-	const onSetImport = (list: IMaterialItem[]) => {
+    const onSetImport = (list: IMaterialItem[]) => {
+        form.setFieldsValue({
+			materialDetailList: []
+        })
 		const items: Partial<IMaterialItem>[] = list?.map(i => {
 			const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': i.model || '--'
             return {
@@ -398,10 +401,10 @@ export default ({ onUpdateConfig, tabType }: any) => {
 		})
 		if (items.findIndex(i => i.type == 3) == -1) {
 			items.unshift({ type: 3 })
-		}
+        }
 		form.setFieldsValue({
 			materialDetailList: items
-		})
+        })
 	}
 
 	useEffect(() => {

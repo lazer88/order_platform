@@ -234,7 +234,7 @@ export default ({ form, channelId, type, record, fieldName, onSetImport }: IProp
 							<Form.Item shouldUpdate>
 								{({ getFieldValue }) => {
 									const list = getFieldValue(TYPE)
-									return list[index].commodityCode || '--'
+									return list[index]?.commodityCode || '--'
 								}}
 							</Form.Item>
 						)
