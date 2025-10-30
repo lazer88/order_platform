@@ -9,6 +9,7 @@ import { useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
 import { message } from "@shared/deps/antd"
+import ReactBus from '@/utils/react-bus'
 export default ({id, onUpdateConfig, onClose}: any) => {
     const formRef = useRef<FormInstance>(null)
     const [state, setState] = useState<any>()
@@ -38,7 +39,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
             }).then(res => {
                 if (res.data) {
                     message.success('提交成功')
-                    onClose()
+                    ReactBus.$emit('closeCurrentPage')
                 }
             })
         })
@@ -53,7 +54,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 					},
 					cancelButtonProps: {
                         value: undefined,
-                        onClick: ()=> onClose()
+                        onClick: ()=> ReactBus.$emit('closeCurrentPage')
 					}
 			  }
 			: {
@@ -62,7 +63,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
 					},
 					cancelButtonProps: {
                         value: '关闭',
-                        onClick: ()=> onClose()
+                        onClick: ()=> ReactBus.$emit('closeCurrentPage')
 					}
 			  }
 		onUpdateConfig?.(params)
