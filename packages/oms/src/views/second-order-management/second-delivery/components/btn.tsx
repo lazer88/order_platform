@@ -225,7 +225,7 @@ export default ({
                     返回
                 </Button>,
                 <Button
-                    disabled={!btnState?.successKey || btnState?.errorNum > 0}
+                    disabled={!btnState?.successKey}
                     key={2}
                     type="primary"
                     loading={btnState.addLoading}
