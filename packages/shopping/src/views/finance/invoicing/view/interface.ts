@@ -52,6 +52,7 @@ interface Columns {
 	deliveryInfoDetailId: number
 	actualShippedQty: number
 	applyInvoiceQtyExcludingCurrent: number
+	saleOrder: string
 }
 
 export type { Locations, State, Columns }

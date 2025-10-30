@@ -84,6 +84,7 @@ export default function index(props: props) {
 						disabled: loading,
 						// isTiled:true,
 						singleMaxSize: 50,
+						allMaxSize: 50,
 						hiddenTips: true,
 						multiple: false,
 						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG'

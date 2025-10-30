@@ -428,7 +428,7 @@ export const getTableColumns = () => {
 		{
 			width: 180,
 			title: '配送信息',
-			dataIndex: 'consigneeInfo'
+			dataIndex: 'consigneeInfoStr'
 			// render: (val, record) => {
 			// 	return ['3', '6'].includes(val?.deliveryType)
 			// 		? `${val.consigneeName}，${val.consigneePhoneNumber}，${val.idCardNumber}，${val.licensePlateNumber}`

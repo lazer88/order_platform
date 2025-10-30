@@ -15,8 +15,8 @@ interface State {
 	records: Partial<Columns>[]
 	total: number
 	pagination: { page: number; size: number }
-	selectedRowKeys: React.Key[]
-	selectedRows: Partial<Columns>[]
+	selectedRowKeys: Record<number, React.Key[] | undefined>
+	selectedRows: Record<number, Partial<Columns>[] | undefined>
 	files: File[]
 }
 
