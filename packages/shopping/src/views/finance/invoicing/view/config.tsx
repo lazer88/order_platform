@@ -124,11 +124,11 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		title: '销售订单',
-		dataIndex: 'sorderCodeList',
-		render: (value: string[]) => {
+		dataIndex: 'saleOrder',
+		render: value => {
 			return (
-				<Popover content={value?.join(',')} placement="topLeft">
-					{value?.join(',') || '--'}
+				<Popover content={value} placement="topLeft">
+					{value || '--'}
 				</Popover>
 			)
 		}
