@@ -103,7 +103,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			title: '移动文件',
 			content: (
 				<Form form={form}>
-					<Form.Item name="folderId" label="选择文件夹" required>
+					<Form.Item name="folderId" label="选择文件夹" rules={[{ required: true, message: '请选择文件夹' }]}>
 						<Select
 							placeholder="请选择文件夹"
 							options={options}
@@ -115,27 +115,29 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 			),
 			onOk: () => {
 				return new Promise<void>((resolve, reject) => {
-					form.validateFields().then(({ folderId }) => {
-						const { records = [], pagination = { page: 1, size: 20 } } = state
-						const params = ossUrlList.map(url => {
-							const { id } = records?.find(item => item.ossUrl === url)!
-							return { id, folderId }
-						})
-						batchUpdateFile(params)
-							.then(() => {
-								form.resetFields()
-								const page =
-									records.length - ossUrlList.length === 0
-										? Math.max(1, pagination?.page - 1)
-										: pagination?.page
-								messageApi.success('移动成功')
-								onPaginationChange(page, pagination.size).then(() => {
-									setState({ selectedRowKeys: [], selectedRows: [], loading: false })
-								})
-								resolve()
+					form.validateFields()
+						.then(({ folderId }) => {
+							const { records = [], pagination = { page: 1, size: 20 } } = state
+							const params = ossUrlList.map(url => {
+								const { id } = records?.find(item => item.ossUrl === url)!
+								return { id, folderId }
 							})
-							.catch(reject)
-					})
+							batchUpdateFile(params)
+								.then(() => {
+									form.resetFields()
+									const page =
+										records.length - ossUrlList.length === 0
+											? Math.max(1, pagination?.page - 1)
+											: pagination?.page
+									messageApi.success('移动成功')
+									onPaginationChange(page, pagination.size).then(() => {
+										setState({ selectedRowKeys: [], selectedRows: [], loading: false })
+									})
+									resolve()
+								})
+								.catch(reject)
+						})
+						.catch(reject)
 				})
 			}
 		})
