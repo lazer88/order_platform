@@ -18,7 +18,7 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 		consult_order_price_wbm_submit: <CunsultOrderPriceSubmit {...HistoryState as any} tabType={'uncoded'} ></CunsultOrderPriceSubmit>,
         consult_order_price_wbm_channel_submit: <CunsultOrderPriceSubmit {...HistoryState} tabType={'uncoded'}  />,
         // consult_technology: <ConsultTechnology></ConsultTechnology>
-        consult_hvac_design: <ConsultHvac {...props} id={ props.businessKey} />
+        consult_hvac_design: <ConsultHvac {...HistoryState} id={ HistoryState?.businessKey} />
 	}
 	return <>{viewObj[HistoryState?.processKey!]}</>
 })
