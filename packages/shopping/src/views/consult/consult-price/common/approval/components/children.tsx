@@ -192,6 +192,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
         }
     }
     const onSetImport = (list: IMaterialItem[]) => {
+        form.setFieldsValue({
+			materialDetailList: []
+        })
         const items: Partial<IMaterialItem>[] = list?.map(i => {
             const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': i.model|| '--'
 			return {
