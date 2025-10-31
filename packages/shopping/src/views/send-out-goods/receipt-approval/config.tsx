@@ -117,7 +117,7 @@ export const getTableColumns = (
 						style={{
 							display: 'flex',
 							flexDirection: 'column',
-							alignItems: 'center',
+							alignItems: 'left',
 							justifyContent: 'center'
 						}}
 					>
