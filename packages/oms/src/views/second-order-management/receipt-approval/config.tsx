@@ -65,10 +65,12 @@ export const getTableColumns = (
 	const columns: ColumnsType<IDeliveryCancelApplyListItem> = [
 		{
 			title: '序号',
+			fixed: 'left',
 			render: (value: string, record: IDeliveryCancelApplyListItem, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
+			fixed: 'left',
 			render: (value: string, record: IDeliveryCancelApplyListItem) => (
 				<Space size={16}>
 					{record.statusActionList?.map((i: string, index) => {
@@ -112,7 +114,7 @@ export const getTableColumns = (
 						style={{
 							display: 'flex',
 							flexDirection: 'column',
-							alignItems: 'center',
+							alignItems: 'left',
 							justifyContent: 'center'
 						}}
 					>
