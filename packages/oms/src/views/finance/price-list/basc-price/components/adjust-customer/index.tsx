@@ -485,7 +485,7 @@ const AdjustCustomer: FC<IProps> = (props: IProps) => {
 									pagination={false}
 									rowKey="channelOutletsId"
 									scroll={{ x: 1100, y: 400 }}
-									virtual={value?.length > 100 ? true : false}
+									virtual={value?.length > 250 ? true : false}
 									loading={loading}
 									rowSelection={{
 										selectedRowKeys: selectedRowKey,
