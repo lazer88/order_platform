@@ -28,7 +28,6 @@ const apiDataV2: Record<string, { label: string; value: number }[] | null> = {} 
 const apiDataV3: Record<string, { label: string; value: number }[] | null> = {} //参考型号
 
 const Index = (props: Props) => {
-	console.log(props);
 
 	const { path, mode, disabled, hidden, setModelOrlData, modelOrlData, addons } = props
 	const form = Form.useFormInstance()
@@ -39,7 +38,6 @@ const Index = (props: Props) => {
 	const [notFoundContent, setNotFoundContent] = useState<ReactNode | null>(null)
 	const textRef = useRef('')
 	useEffect(() => {
-		console.log('modelOrlData', modelOrlData)
 		if (modelOrlData.referenceModel) {
 			apiDataV3[modelOrlData.referenceModel.label] = [modelOrlData.referenceModel]
 		}
@@ -48,7 +46,6 @@ const Index = (props: Props) => {
 		}
 	}, [modelOrlData])
 	const handleSearch = (newValue: string) => {
-		console.log('newValue', newValue, REG_EXP[7])
 
 		textRef.current = newValue
 		props.onChange && props.onChange(newValue)
@@ -69,7 +66,6 @@ const Index = (props: Props) => {
 		}
 
 		if (!REG_EXP[7].test(newValue)) {
-			console.log('不行')
 			setData([])
 			setNotFoundContent(null)
 			return
@@ -98,7 +94,6 @@ const Index = (props: Props) => {
 			let key = keyArr.findIndex(item => item == value)
 			if (key > -1) {
 				// 从缓存里面获取
-				console.log('apiData[keyArr[key]]', apiData[keyArr[key]]);
 				callback(apiData[keyArr[key]])
 				if (apiData[keyArr[key]]?.length === 1) {
 					// 如果是标准机，申请型号需要去校验是否已上架
@@ -125,7 +120,6 @@ const Index = (props: Props) => {
 							label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
 								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
 						}))
-						console.log('对象属性名：：：', value)
 
 						if (mode == 1) {
 							apiDataV3[value] = datas
@@ -134,7 +128,6 @@ const Index = (props: Props) => {
 						}
 						callback(datas)
 					} else {
-						console.log('value:::', value)
 
 						if (mode == 1) {
 							apiDataV3[value] = null
@@ -160,7 +153,6 @@ const Index = (props: Props) => {
 	}
 
 	const handleChange = (e: string, option: any) => {
-		console.log(e, option)
 		if (mode == 1) {
 			setModelOrlData({ referenceModel: option, canSubmitReferenceModel: true })
 			apiDataV3[e] = [{ ...option }]
@@ -169,7 +161,6 @@ const Index = (props: Props) => {
 			apiDataV2[e] = [{ ...option }]
 			// 如果是标准机，申请型号需要去校验是否已上架
 			let productType = addons.getValueByPath('productType')
-			console.log('productType', productType);
 
 			productType == 1 && checkModelStatus(option)
 		}
@@ -192,10 +183,8 @@ const Index = (props: Props) => {
 			setModelOrlData({ applicationModel: null, submitApplicationModelErr: void 0 })
 		}
 		// 如果不是选择选项进行提交的，需要提示先选择型号
-		console.log(textRef.current);
 		// 如果是标准机，申请型号需要去校验是否已上架
 		let productType = addons.getValueByPath('productType')
-		console.log('productType', productType);
 		productType == 1 && checkModelStatus({ commodityModel: textRef.current })
 		setTimeout(() => {
 			props.onChange && props.onChange(textRef.current)
