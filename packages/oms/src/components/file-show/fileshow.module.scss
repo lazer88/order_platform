@@ -12,7 +12,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		background-color: #eef4ff;
+		background-color: #edecf6;
 		height: 22px;
 		line-height: 22px;
 		border-radius: 2px;
@@ -44,7 +44,7 @@
 			}
 		}
 
-		> span {
+		>span {
 			flex-shrink: 0;
 			margin-left: 10px;
 			color: $color-primary;
@@ -61,12 +61,12 @@
 		color: $color-primary;
 		border-radius: 2px;
 		cursor: pointer;
-		background-color: #eef4ff;
+		background-color: #edecf6;
 	}
 }
 
 .uploadNumCont {
-	> div {
+	>div {
 		max-width: 330px;
 		height: 22px;
 		line-height: 22px;
@@ -76,7 +76,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		background-color: #eef4ff;
+		background-color: #edecf6;
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
@@ -105,7 +105,7 @@
 			}
 		}
 
-		> span {
+		>span {
 			margin-left: 10px;
 			font-size: 16px;
 		}
