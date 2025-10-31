@@ -22,9 +22,9 @@ export default function index(props: MyModuleProps) {
 				rules: [{ required: true, message: '请选择接单人员' }],
 				props: {
 					allowClear: true,
-					showSearch:true,
+					showSearch: true,
 					// treeCheckable: true,
-					treeNodeFilterProp:'label',
+					treeNodeFilterProp: 'label',
 					fieldNames: {
 						label: 'label',
 						value: 'id'
@@ -34,17 +34,16 @@ export default function index(props: MyModuleProps) {
 			}
 		}
 	}
-	useEffect(()=>{
-		if(!props.open){
+	useEffect(() => {
+		if (!props.open) {
 			machineForm.current?.resetFields()
 		}
-	},[props.open])
+	}, [props.open])
 	return (
 		<Modal
 			{...props}
 			onOk={() => {
 				machineForm.current?.validateFields().then(res => {
-					console.log('res', res)
 					props?.enterForm?.(res)
 				})
 			}}

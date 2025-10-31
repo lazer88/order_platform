@@ -5,11 +5,11 @@ const getTreesFromUsageScenario = (params: object) =>
 	get(`${CHANNEL_API_V2}/channelOutletsQuery/getTreesFromUsageScenario`, { params })
 
 // 查询发货跟踪表
-const getDeliveryIngo = (data: object) =>
+const getDeliveryInfo = (data: object) =>
 	post(`${ORDER_REPORT_API}/orderDeliveryInfoTrack/pageOrderDeliveryInfoTrack`, { data })
 
 // 导出发货跟踪表
-const getDeliveryIngoExport = (data: object) =>
+const getDeliveryInfoExport = (data: object) =>
 	post(`${ORDER_API}/orderDeliveryInfoTrack/downloadOrderDeliveryInfoTrackForms`, {
 		data,
 		timeout: 1000 * 60 * 30,
@@ -33,8 +33,8 @@ const downloadDeliveryTrackFilesByUniqueId = (ids: string) =>
 	})
 export {
 	getTreesFromUsageScenario,
-	getDeliveryIngo,
-	getDeliveryIngoExport,
+	getDeliveryInfo,
+	getDeliveryInfoExport,
 	getCarArrangementInfo,
 	getDownloadTrackDownProgress,
 	getDownloadKey,

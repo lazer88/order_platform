@@ -52,7 +52,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 				res = await receiveConsultOrder({ deliveryIdList: [state.id] })
 			}
 			setLoading.off()
-			console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
 				setResultModalConfig({
 					title: '接单失败',
@@ -90,14 +89,13 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 	const [receiveBtn, assginBtn, rejectBtn] = useMemo(() => {
 		return [
 			getBtnJurisdiction(getConsultPermission('erlei').RECEIVE) &&
-				drawerConfig?.statusActionList &&
-				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+			drawerConfig?.statusActionList &&
+			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('erlei').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('erlei').REJECT) && state?.status === 124
 		]
 	}, [])
 	const assginOrgUser = () => {
-		console.log('弹窗指派接单人')
 		listOrgUserTree({
 			orgQueryType: 1,
 			userQueryType: 1,
@@ -110,8 +108,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 			// })
 			let keys = Object.keys(dict?.consult_order_erlei_order_assign_orgs ?? [])
 
-			// const list = listHandle(data)
-			console.log('人员团', list)
 			setAssignModal({ open: true, orgList: listHandle(data, keys)?.[0]?.children ?? [] })
 		})
 	}
@@ -157,9 +153,7 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 						<Button
 							type="primary"
 							onClick={async () => {
-								console.log('提交调整的价格数据', ref)
 								let res = await ref?.current?.getProductFormData()
-								console.log('res', res)
 								await secondOrderConsultAdjustPriceSubmit({
 									deliveryConsultId: state?.id,
 									replyId: ref?.current?.replyId,
@@ -183,7 +177,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 	}, [drawerConfig?.open, loading])
 	const rejectFn = useMemoizedFn(() => {
 		form.validateFields().then(async data => {
-			console.log('获取驳回信息', data)
 			let res: any = await rejectConsult({
 				actionName: '驳回',
 				actionType: 2,
@@ -217,7 +210,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, showTableP
 			<AssignModal
 				{...assignModal}
 				enterForm={res => {
-					console.log('获得指派人ID', res)
 					setAssignModal({ open: false })
 					receiveOrder(res?.assign)
 				}}
