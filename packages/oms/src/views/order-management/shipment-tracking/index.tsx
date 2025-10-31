@@ -4,7 +4,7 @@ import TableRender, { TableRefProps, TabsProps } from '@/components/table-render
 import {
 	downloadDeliveryTrackFilesByUniqueId,
 	getCarArrangementInfo,
-	getDeliveryIngo,
+	getDeliveryInfo,
 	getDownloadKey,
 	getDownloadTrackDownProgress
 } from '@/api/order-management/shipment-tracking'
@@ -20,7 +20,7 @@ const Index: React.FC = () => {
 	const [form] = Form.useForm()
 	const [state, setState] = useSetState<Partial<State>>({})
 
-	const getDeliveryInfo = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
+	const getDeliveryInfoExport = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			const { getParams } = tabsRef.current?.itemsRef[0]?.current ?? {}
 			const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() || {}
@@ -81,8 +81,8 @@ const Index: React.FC = () => {
 		})
 	})
 
-	const deliveryCountDown = useCountDown({ key: 'deliveryCountDown', onRequest: getDeliveryInfo })
-	const deliveryAllCountDown = useCountDown({ key: 'deliveryAllCountDown', onRequest: getDeliveryInfo })
+	const deliveryCountDown = useCountDown({ key: 'deliveryCountDown', onRequest: getDeliveryInfoExport })
+	const deliveryAllCountDown = useCountDown({ key: 'deliveryAllCountDown', onRequest: getDeliveryInfoExport })
 
 	const onCancel = useMemoizedFn(() => {
 		form.resetFields()
@@ -141,7 +141,7 @@ const Index: React.FC = () => {
 								plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
 							}
 							setState({ delivery: { ...state.delivery, loading: true } })
-							getDeliveryIngo(params)
+							getDeliveryInfo(params)
 								.then(({ data }) => {
 									setState({ delivery: { ...state.delivery, total: data?.total, loading: false } })
 									resolve(data)

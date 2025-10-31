@@ -42,16 +42,12 @@ const dict = await getDictInfo('finance_invoice_type,order_trade_bill_trade_stat
 
 export default function index(props: Partial<PContextProps>) {
 	const { onUpdateConfig } = props
-	const navigate = useNavigate()
 	const { pathname, state } = useLocation()
 	const tableRef = useRef<HTMLFormElement>(null)
-	const { taskKey, toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
-	const [submitLoading, setSubmitLoading] = useState(false)
+	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
 	const [taskInfo, setTaskInfo] = useState<Partial<TaskInfo> | undefined>()
 	const [data, setData] = useState<any>({})
-	const [todoTask, setTodoTask] = useState<{ [key: string]: string }>({
-		taskName: ''
-	})
+
 	const [permission, setPermission] = useState<Permission>({
 		editableFieldTags: [],
 		uneditableFieldTags: [],
@@ -63,13 +59,11 @@ export default function index(props: Partial<PContextProps>) {
 
 	useEffect(() => {
 		const { businessKey, processInstanceId } = state ?? {}
-		console.log(state)
 		if (businessKey) {
 			toggle?.()
 			onAsyncInit?.()
 				.then(taskInfo => {
 					const { taskKey } = taskInfo ?? {}
-					console.log(taskKey, 'taskKey')
 					setTaskInfo(taskInfo)
 					getOrderApproveDetail(businessKey)
 					queryTaskFormFieldPermission({
@@ -156,10 +150,8 @@ export default function index(props: Partial<PContextProps>) {
 		let canWarehouse = tableRef && tableRef?.current?.canWarehouse
 		let expectedFinishObj = await (tableRef && tableRef?.current?.getExpectedFinishTime())
 		onParamsHandler?.().then(async params => {
-			console.log(params, formRef, permission)
 			if (params.actionType === 1 && permission?.editableFieldTags?.includes('nonStandardUnscrambleFile')) {
 				let res = await formRef?.current?.validateFields()
-				console.log(res)
 				if (res?.nonStandardUnscrambleFile) {
 					await uploadNonStandardUnscrambleFile({
 						id: data.orderLinkOppty?.id,
@@ -219,18 +211,6 @@ export default function index(props: Partial<PContextProps>) {
 			}
 		}, [data])
 
-		// const submit = () => {
-		// 	formRef.current?.validateFields().then(async res => {
-		// 		console.log(res);
-		// 		setLoading(true)
-		// 		let result = await uploadNonStandardUnscrambleFile({ id: data.orderLinkOppty?.id, nonStandardUnscrambleFile: JSON.stringify(res?.nonStandardUnscrambleFile?.map((v: any) => ({ fileName: v.name, fileUrl: v.src }))) })
-		// 		setLoading(false)
-		// 		message.success('非标解读函上传成功！')
-		// 	})
-		// }
-		// const submitBtn = () => {
-		// 	return <Button type='primary' loading={loading} onClick={submit}>提交</Button>
-		// }
 		let schema: Schema = {
 			type: 'object',
 			column: 1,
@@ -252,11 +232,6 @@ export default function index(props: Partial<PContextProps>) {
 						accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG'
 					}
 				}
-				// submitBtn: {
-				// 	type: 'html',
-				// 	fieldCol: 5,
-				// 	widget: 'submitBtn'
-				// }
 			}
 		}
 		return <FormRender ref={formRef} schema={schema}></FormRender>

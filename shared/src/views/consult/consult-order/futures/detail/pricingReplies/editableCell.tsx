@@ -20,7 +20,6 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	children: React.ReactNode
 }
 const TxtShow = ({ value }: any) => {
-	console.log('value', value)
 
 	return <span>{value ?? '--'}</span>
 }

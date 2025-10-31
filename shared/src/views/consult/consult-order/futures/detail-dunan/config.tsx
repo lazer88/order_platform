@@ -193,8 +193,6 @@ const machineFormConfig = (
 	checkEditPermission: Record<any, { check: boolean; edit?: boolean }>,
 	machineForm: React.RefObject<FormInstance>
 ) => {
-	console.log('checkEditPermission', machineForm)
-
 	const schema: Schema = {
 		type: 'object',
 		labelCol: 8,
@@ -210,9 +208,7 @@ const machineFormConfig = (
 				hidden: !checkEditPermission.projectUnitQty.check,
 				rules: [...comRule(), {
 					validator: (_: any, value: any) => {
-						console.log(machineForm?.current?.getValues());
 						let machineFormData = machineForm?.current?.getValues()
-						// console.log(value, machineFormData);
 						if (machineFormData?.unitSpecificationQuantity && value < machineFormData?.unitSpecificationQuantity) {
 							return false
 						}
@@ -388,7 +384,6 @@ const productColumns = (
 	showTablePrice?: boolean,
 	detail?: any,
 ) => {
-	console.log('detaildetaildetaildetaildetail', detail)
 	let isAdjust = showType == 'adjust'
 	const columns: ColumnsType<TProductColumns> = [
 		{

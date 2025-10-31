@@ -113,7 +113,6 @@ const UploadModal: React.FC<IProps> = props => {
 
 	const next = async () => {
 		// setStates({ key: 1 })
-		console.log('states', states, uploadForm)
 		if (!states.file || states.file?.length == 0) {
 			message.error('请上传文件')
 		}
@@ -132,7 +131,6 @@ const UploadModal: React.FC<IProps> = props => {
 			res = await secondOrderConsultImportDeviceList(formData)
 			setStates({ loading: false })
 		}
-		console.log(res)
 		message.success('上传成功')
 		setFile({ ...res.data, isAdjust: showType == 'adjust' })
 		setStates({ key: 1, data: {} })
@@ -210,7 +208,6 @@ const UploadModal: React.FC<IProps> = props => {
 					disabled={downFileState.disabled}
 					onClick={async () => {
 						let res: any = await secondOrderConsultImportTemplateDownload()
-						console.log(res)
 						downloadFileFromUrl(res.data, '厂家-格力-报价确认单-模板.xlsx')
 					}}
 				>
@@ -278,7 +275,6 @@ const UploadModal: React.FC<IProps> = props => {
 								style={{ marginLeft: '10px', color: '#5443a7', cursor: 'pointer' }}
 								onClick={async () => {
 									let res: any = await secondOrderConsultImportFailList({ failKey: file.failKey })
-									console.log(res)
 									downloadFileFromStream(res?.data, '错误说明.xlsx')
 								}}
 							>
