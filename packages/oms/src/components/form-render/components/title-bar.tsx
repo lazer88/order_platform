@@ -11,7 +11,7 @@ const Index: React.FC<WidgetProps> = props => {
 		}
 	}, [])
 	return (
-		<div id={nodeId} className="title-bar" style={{ ...style }}>
+		<div id={nodeId} className="title-bar" style={style}>
 			<div className="title-bar-name">
 				<span>{label ?? name}</span>
 			</div>

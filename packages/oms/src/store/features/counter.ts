@@ -50,6 +50,7 @@ export type User = {
 export type CounterState = {
 	LAYOUTS_LOADING: boolean
 	APP_ENV: string
+	hashId: string
 	menus: Menus[]
 	routes: {
 		type: number
@@ -72,6 +73,7 @@ export type CounterState = {
 const initialState: CounterState = {
 	LAYOUTS_LOADING: false,
 	APP_ENV: import.meta.env.VITE_APP_ENV,
+	hashId: '',
 	menus: [],
 	routes: [],
 	btnGatherer: {},
@@ -94,6 +96,9 @@ export const counterSlice = createSlice({
 	initialState,
 	// 定义 reducers 并生成关联的操作
 	reducers: {
+		setHashId: (state, { payload }) => {
+			state.hashId = payload
+		},
 		setLayoutsLoading: (actions, { payload }) => {
 			actions.LAYOUTS_LOADING = payload
 		},
@@ -132,6 +137,7 @@ export const counterSlice = createSlice({
 
 // 导出加减的方法
 export const {
+	setHashId,
 	setLayoutsLoading,
 	setMenus,
 	setRoutes,

@@ -1,8 +1,8 @@
 import React, { useEffect, lazy, useRef } from '@shared/deps/react'
 import { BrowserRouter, useRoutes } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
-import { Modal, Spin } from '@shared/deps/antd'
-import { setToken, setUser, setAddress, User, setLayoutsLoading } from '@/store/features/counter'
+import { Modal, Spin, theme } from '@shared/deps/antd'
+import { setHashId, setToken, setUser, setAddress, User, setLayoutsLoading } from '@/store/features/counter'
 import { useFavicon, useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import { closeLogin } from '@/api/login'
@@ -26,6 +26,7 @@ const Index: React.FC = () => {
 	useFavicon(favicon)
 	const dispatch = useDispatch()
 	const timeRef = useRef<HTMLSpanElement>(null)
+	const { hashId } = theme.useToken()
 	const [state, setState] = useSetState<Partial<State>>({ loading: false, open: false, routes: [] })
 	const [user] = useLocalStorageState<User>('oms-user')
 	const [token, setTokenState] = useLocalStorageState('oms-token')
@@ -94,6 +95,7 @@ const Index: React.FC = () => {
 	// 登录状态处理
 	const isLoginHandle = () => {
 		const { isNewUser, orgName, name, loginDate } = user ?? {}
+		dispatch(setHashId(hashId))
 		dispatch(setToken(token))
 		dispatch(setUser(user))
 		if (!isNewUser) {
@@ -194,7 +196,7 @@ const Index: React.FC = () => {
 		} else {
 			const { pathname } = location
 			if (pathname !== '/admin/login') {
-				currentObj ? location.href = `/admin/login` : location.href = `/admin/login${location.search}`
+				currentObj ? (location.href = `/admin/login`) : (location.href = `/admin/login${location.search}`)
 			}
 			dispatch(setLayoutsLoading(false))
 		}

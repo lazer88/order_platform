@@ -9,6 +9,7 @@ import { columnsMerge, STATUS } from '../config'
 import style from './style.module.scss'
 import { Columns } from '../interface'
 import Template from '@/components/template'
+import { ExportIcon } from './config'
 
 const Index: React.FC = () => {
 	const [messageApi, messageContext] = message.useMessage()
@@ -73,14 +74,13 @@ const Index: React.FC = () => {
 	useEffect(init, [])
 
 	return (
-		<div className={style.export_list}>
+		<>
 			{messageContext}
-			<FloatButton
-				type="primary"
-				badge={{ count: state.total }}
-				icon={<CloudDownloadOutlined />}
-				onClick={() => setState({ open: true })}
-			/>
+			<Badge className={style.download_badge} count={state.total}>
+				<button className={style.download} onClick={() => setState({ open: true })}>
+					<ExportIcon />
+				</button>
+			</Badge>
 			<Modal
 				title={
 					<Typography.Text>
@@ -109,7 +109,7 @@ const Index: React.FC = () => {
 					scroll={{ y: window.innerHeight }}
 				/>
 			</Modal>
-		</div>
+		</>
 	)
 }
 
