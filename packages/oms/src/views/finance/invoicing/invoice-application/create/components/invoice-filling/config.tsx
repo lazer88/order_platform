@@ -1,10 +1,12 @@
 import { Schema } from '@/components/form-render'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
-import store from '@/store'
+import { getState } from '@/store'
 import _ from '@shared/deps/lodash'
 
 const keys = `finance_invoice_type,global_bank,finance_invoice_application_category,finance_price_application_scene_type,commodity_price_type`
 const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP, valueToNumber: true })
+
+const { administrativeCode } = getState().counter
 
 const schema: Schema = {
 	type: 'object',
@@ -23,11 +25,13 @@ const schema: Schema = {
 		},
 		customerName: {
 			type: 'string',
-			title: '购买方'
+			title: '购买方',
+			className: 'read-only'
 		},
 		supplierName: {
 			type: 'string',
-			title: '销售方主体'
+			title: '销售方主体',
+			className: 'read-only'
 		},
 		recipientIdList: {
 			type: 'array',
@@ -35,6 +39,7 @@ const schema: Schema = {
 			placeholder: '请选择发票接收人',
 			widget: 'select',
 			readOnly: false,
+			colon: false,
 			rules: [{ required: true, message: '请选择发票接收人' }],
 			props: {
 				mode: 'multiple',
@@ -49,17 +54,20 @@ const schema: Schema = {
 		applicantName: {
 			type: 'string',
 			title: '申请人',
-			hidden: '{{ formData.applicantName === void 0 }}'
+			hidden: '{{ formData.applicantName === void 0 }}',
+			className: 'read-only'
 		},
 		applicantOwnerOrgPath: {
 			type: 'string',
 			title: '申请人组织',
-			hidden: '{{ formData.applicantOwnerOrgPath === void 0 }}'
+			hidden: '{{ formData.applicantOwnerOrgPath === void 0 }}',
+			className: 'read-only'
 		},
 		applicationTime: {
 			type: 'string',
 			title: '申请时间',
-			hidden: '{{ !formData.applicationTime }}'
+			hidden: '{{ !formData.applicationTime }}',
+			className: 'read-only'
 		},
 		t2: {
 			type: 'html',
@@ -67,7 +75,10 @@ const schema: Schema = {
 			span: 24,
 			readOnly: false,
 			props: {
-				label: '开票商品'
+				label: '开票商品',
+				style: {
+					marginTop: 64
+				}
 			}
 		},
 		commodityList: {
@@ -83,7 +94,10 @@ const schema: Schema = {
 			span: 24,
 			readOnly: false,
 			props: {
-				label: '开票信息'
+				label: '开票信息',
+				style: {
+					marginTop: 64
+				}
 			}
 		},
 		type: {
@@ -92,17 +106,20 @@ const schema: Schema = {
 			widget: 'select',
 			hidden: '{{ !formData.type }}',
 			enum: Object.keys(dict.finance_invoice_type ?? {}).map(Number),
-			enumNames: Object.values(dict.finance_invoice_type ?? {}).map(item => item ?? '')
+			enumNames: Object.values(dict.finance_invoice_type ?? {}).map(item => item ?? ''),
+			className: 'read-only'
 		},
 		invoiceTitle: {
 			type: 'string',
 			title: '发票抬头',
-			hidden: '{{ !formData.invoiceTitle }}'
+			hidden: '{{ !formData.invoiceTitle }}',
+			className: 'read-only'
 		},
 		taxpayerCode: {
 			type: 'string',
 			title: '纳税人识别号',
-			hidden: '{{ !formData.taxpayerCode }}'
+			hidden: '{{ !formData.taxpayerCode }}',
+			className: 'read-only'
 		},
 		depositBank: {
 			type: 'string',
@@ -110,12 +127,14 @@ const schema: Schema = {
 			widget: 'select',
 			enum: Object.keys(dict.global_bank ?? {}).map(Number),
 			enumNames: Object.values(dict.global_bank ?? {}).map(item => item ?? ''),
-			hidden: '{{ !formData.depositBank }}'
+			hidden: '{{ !formData.depositBank }}',
+			className: 'read-only'
 		},
 		branchBank: {
 			type: 'string',
 			title: '所属支行',
-			hidden: '{{ !formData.branchBank }}'
+			hidden: '{{ !formData.branchBank }}',
+			className: 'read-only'
 		},
 		bankAccount: {
 			type: 'string',
@@ -126,7 +145,8 @@ const schema: Schema = {
 				filterSensitive: (value: string) => {
 					return value?.replace(/^(.{4}).+(.{4})$/, (_, prefix, suffix) => `${prefix}****${suffix}`)
 				}
-			}
+			},
+			className: 'read-only'
 		},
 		registrationAddress: {
 			type: 'object',
@@ -137,16 +157,17 @@ const schema: Schema = {
 				render: (value: Partial<{ code: number[]; details: string }>) => {
 					const { code = [], details } = value
 					const [provinceCode, cityCode, districtCode] = code
-					const { whole = {} } = store.getState().counter.administrativeCode ?? {}
+					const { whole = {} } = administrativeCode ?? {}
 					return `${whole[provinceCode]}${whole[cityCode]}${whole[districtCode]}${details}`
 				},
 				filterSensitive: (value: Partial<{ code: number[]; details: string }>) => {
 					const { code = [], details } = value
 					const [provinceCode, cityCode, districtCode] = code
-					const { whole = {} } = store.getState().counter.administrativeCode ?? {}
+					const { whole = {} } = administrativeCode ?? {}
 					return `${whole[provinceCode]}${whole[cityCode]}${whole[districtCode]}****`
 				}
-			}
+			},
+			className: 'read-only'
 		},
 		registrationPhone: {
 			type: 'string',
@@ -157,12 +178,14 @@ const schema: Schema = {
 				filterSensitive: (value: string) => {
 					return value?.replace(/^(.{3}).+(.{4})$/, (_, prefix, suffix) => `${prefix}****${suffix}`)
 				}
-			}
+			},
+			className: 'read-only'
 		},
 		ticketCollector: {
 			type: 'string',
 			title: '收票人',
-			hidden: '{{ ![1, 2].includes(formData.type) }}'
+			hidden: '{{ ![1, 2].includes(formData.type) }}',
+			className: 'read-only'
 		},
 		contactPhone: {
 			type: 'string',
@@ -173,7 +196,8 @@ const schema: Schema = {
 				filterSensitive: (value: string) => {
 					return value?.replace(/^(.{3}).+(.{4})$/, (_, prefix, suffix) => `${prefix}****${suffix}`)
 				}
-			}
+			},
+			className: 'read-only'
 		},
 		ticketCollectionAddress: {
 			type: 'object',
@@ -184,16 +208,17 @@ const schema: Schema = {
 				render: (value: Partial<{ code: number[]; details: string }>) => {
 					const { code = [], details } = value
 					const [provinceCode, cityCode, districtCode] = code
-					const { whole = {} } = store.getState().counter.administrativeCode ?? {}
+					const { whole = {} } = administrativeCode ?? {}
 					return `${whole[provinceCode]}${whole[cityCode]}${whole[districtCode]}${details}`
 				},
 				filterSensitive: (value: Partial<{ code: number[]; details: string }>) => {
 					const { code = [], details } = value
 					const [provinceCode, cityCode, districtCode] = code
-					const { whole = {} } = store.getState().counter.administrativeCode ?? {}
+					const { whole = {} } = administrativeCode ?? {}
 					return `${whole[provinceCode]}${whole[cityCode]}${whole[districtCode]}****`
 				}
-			}
+			},
+			className: 'read-only'
 		},
 		qmpty: {
 			type: 'html',

@@ -218,7 +218,7 @@ const Index: React.FC = () => {
 				current={History?.active}
 				items={items}
 				size={'small'}
-				style={{ maxWidth: 800, margin: '0 auto' }}
+				style={{ maxWidth: 800, margin: '0 auto 32px' }}
 			/>
 			<ScrollBar>{content}</ScrollBar>
 			<Divider size="middle" />

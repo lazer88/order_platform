@@ -378,17 +378,20 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 			invoiceCode: {
 				title: '发票代码',
 				type: 'string',
-				hidden: fail
+				hidden: fail,
+				className: 'read-only'
 			},
 			invoiceNo: {
 				title: '发票号码',
 				type: 'string',
-				hidden: fail
+				hidden: fail,
+				className: 'read-only'
 			},
 			invoiceDate: {
 				title: '开票日期',
 				type: 'string',
-				hidden: fail
+				hidden: fail,
+				className: 'read-only'
 			},
 			title_b: {
 				type: 'html',
@@ -517,7 +520,10 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				readOnly: false,
 				props: {
 					label: '开票信息',
-					suffix
+					suffix,
+					style: {
+						marginTop: 64
+					}
 				}
 			},
 			type: {
@@ -525,26 +531,31 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				title: '发票类型',
 				widget: 'select',
 				enum: Object.keys(dict.finance_invoice_type ?? {}).map(Number),
-				enumNames: Object.values(dict.finance_invoice_type ?? {}).map(item => item ?? '')
+				enumNames: Object.values(dict.finance_invoice_type ?? {}).map(item => item ?? ''),
+				className: 'read-only'
 			},
 			invoiceTitle: {
 				type: 'string',
-				title: '发票抬头'
+				title: '发票抬头',
+				className: 'read-only'
 			},
 			taxpayerCode: {
 				type: 'string',
-				title: '纳税人识别号'
+				title: '纳税人识别号',
+				className: 'read-only'
 			},
 			depositBank: {
 				type: 'string',
 				title: '开户银行',
 				widget: 'select',
 				enum: Object.keys(dict.global_bank ?? {}).map(Number),
-				enumNames: Object.values(dict.global_bank ?? {}).map(item => item ?? '')
+				enumNames: Object.values(dict.global_bank ?? {}).map(item => item ?? ''),
+				className: 'read-only'
 			},
 			branchBank: {
 				type: 'string',
-				title: '所属支行'
+				title: '所属支行',
+				className: 'read-only'
 			},
 			bankAccount: {
 				type: 'string',
@@ -553,7 +564,8 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				props: {
 					open: sensitive,
 					status: 'bankCard'
-				}
+				},
+				className: 'read-only'
 			},
 			registrationAddress: {
 				type: 'object',
@@ -564,7 +576,8 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 					customHandler: (value?: Partial<{ details: string }>, open?: boolean) => {
 						return open ? '****' : value?.details ?? ''
 					}
-				}
+				},
+				className: 'read-only'
 			},
 			registrationPhone: {
 				type: 'string',
@@ -573,12 +586,14 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				props: {
 					open: sensitive,
 					status: 'phoneCode'
-				}
+				},
+				className: 'read-only'
 			},
 			ticketCollector: {
 				type: 'string',
 				title: '收票人',
-				hidden: '{{ ![1, 2].includes(formData.type) }}'
+				hidden: '{{ ![1, 2].includes(formData.type) }}',
+				className: 'read-only'
 			},
 			contactPhone: {
 				type: 'string',
@@ -588,7 +603,8 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				props: {
 					open: sensitive,
 					status: 'phoneCode'
-				}
+				},
+				className: 'read-only'
 			},
 			ticketCollectionAddress: {
 				type: 'object',
@@ -598,7 +614,8 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				props: {
 					open: sensitive,
 					status: 'address'
-				}
+				},
+				className: 'read-only'
 			}
 		}
 	}

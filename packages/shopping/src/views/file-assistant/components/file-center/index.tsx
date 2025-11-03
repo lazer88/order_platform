@@ -11,7 +11,7 @@ import {
 	Table,
 	Typography
 } from '@shared/deps/antd'
-import { EllipsisOutlined, FolderOpenTwoTone, LeftOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, LeftOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { Columns, FCP, FileProps, RefAttributes, State } from './interface'
 import Template from '@/components/template'
@@ -19,7 +19,7 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Title from '@/components/title-bar'
 import { batchUpdateFile, createFolder, delFileOrFolder, getFileCenterList, myFolderList } from '@/api/file-assistant'
 import FolderOverlay from './folder-overlay'
-import { columns } from './config'
+import { FolderOpenTwoTone, columns } from './config'
 import { pagination } from '@/const'
 import style from './style.module.scss'
 import ScrollBar from '@/components/scroll-bar'
@@ -438,10 +438,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							return (
 								<div className={style.folder_item} key={index}>
 									<div className={style.folder_item_icon} onClick={e => onFolderLink(e, item)}>
-										<FolderOpenTwoTone
-											twoToneColor={theme.token?.colorPrimary}
-											style={{ fontSize: 20 }}
-										/>
+										<FolderOpenTwoTone style={{ fontSize: 20 }} />
 										<Dropdown
 											popupRender={() => (
 												<FolderOverlay
