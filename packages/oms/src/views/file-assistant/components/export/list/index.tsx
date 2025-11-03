@@ -1,6 +1,5 @@
 import { Badge, FloatButton, message, Modal, Popconfirm, Table, Typography } from '@shared/deps/antd'
 import React, { useEffect, useMemo } from '@shared/deps/react'
-import { CloudDownloadOutlined } from '@ant-design/icons'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { State } from './interface'
 import { pagination } from '@/const'
@@ -9,7 +8,7 @@ import { columnsMerge, STATUS } from '../config'
 import style from './style.module.scss'
 import { Columns } from '../interface'
 import Template from '@/components/template'
-import { ExportIcon } from './config'
+import { CloudDownloadOutlined } from './config'
 
 const Index: React.FC = () => {
 	const [messageApi, messageContext] = message.useMessage()
@@ -76,10 +75,8 @@ const Index: React.FC = () => {
 	return (
 		<>
 			{messageContext}
-			<Badge className={style.download_badge} count={state.total}>
-				<button className={style.download} onClick={() => setState({ open: true })}>
-					<ExportIcon />
-				</button>
+			<Badge className={style.download} count={state.total} onClick={() => setState({ open: true })}>
+				<CloudDownloadOutlined />
 			</Badge>
 			<Modal
 				title={

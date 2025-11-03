@@ -8,7 +8,7 @@ import { DictHandler } from '@/utils'
 
 // 菜单数据处理
 const menuHandle = (list?: Partial<OriginalMenus>[]) => {
-	const allRoutes: Partial<RoutesProps>[] = []
+	const allRoutes: Partial<RoutesProps>[] = [{ path: '/file-assistant', label: '文件助手', type: 1 }]
 	const btnGatherer: Record<string, Partial<{ name: string; type: number }>> = {}
 	const recursion: (list?: Partial<OriginalMenus>[], parentPath?: string, parentName?: string) => StandardMenus = (
 		list,

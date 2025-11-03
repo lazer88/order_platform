@@ -282,8 +282,8 @@ const Index: React.FC = () => {
 				onOk={onSubmitInvoiceHandler}
 			>
 				<Spin spinning={state.submitConfirm?.loading}>
-					<Space direction="vertical" size={16}>
-						<Space direction="vertical">
+					<Space direction="vertical" style={{ rowGap: 24 }}>
+						<Space direction="vertical" style={{ rowGap: 8 }}>
 							<Typography.Text strong style={{ paddingLeft: 22 }}>
 								开票申请
 							</Typography.Text>
@@ -359,7 +359,7 @@ const Index: React.FC = () => {
 				onOk={onDeleteInvoiceHandler}
 				okButtonProps={{ ghost: true, danger: true, loading: state.deleteConfirm?.submit }}
 			>
-				<Space direction="vertical">
+				<Space direction="vertical" style={{ rowGap: 8 }}>
 					<Typography.Text strong style={{ paddingLeft: 22 }}>
 						开票申请
 					</Typography.Text>

@@ -124,10 +124,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 		<>
 			{messageContext}
 			{modalContext}
-			<Badge className={style.download_badge} count={records.length}>
-				<button className={style.download} onClick={setTrue}>
-					<CloudUploadOutlined />
-				</button>
+			<Badge className={style.progress} count={records.length} onClick={setTrue}>
+				<CloudUploadOutlined />
 			</Badge>
 			<Drawer title={title} open={open} width={800} footer={false} onClose={setFalse}>
 				<Table
