@@ -230,7 +230,7 @@ const Index: React.FC<IProps> = (props: IProps) => {
 									pagination={false}
 									rowKey={'id'}
 									scroll={{ y: 400 }}
-									virtual
+									virtual={adjustDetail.adjustPriceList?.length > 300 ? true : false}
 									expandable={{
 										expandedRowKeys: expandedRows,
 										rowExpandable: record => (record.children?.length ?? 0) > 0,

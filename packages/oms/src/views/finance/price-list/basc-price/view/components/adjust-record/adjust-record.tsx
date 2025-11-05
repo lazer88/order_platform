@@ -360,7 +360,7 @@ const adjustRecord = (props: Props) => {
 											rowKey={'id'}
 											dataSource={i.adjustPriceList}
 											scroll={{ y: 400 }}
-											virtual={i.adjustPriceList?.length > 100 ? true : false}
+											virtual={i.adjustPriceList?.length > 250 ? true : false}
 											pagination={false}
 											expandable={{
 												expandedRowKeys: expandedRows,

@@ -131,7 +131,7 @@ const Index: React.FC<IProps> = ({
 							options: customerData
 						}
 					})
-					setCustomerSource(res.data[0]?.customerSource)
+					setCustomerSource(res.data?.[0]?.customerSource)
 					const { customerSource, productLine, channelOutletsId, customerArchivesId } = commodityInfo
 					if (customerSource) {
 						//  编辑或已选择商品后，再次打开弹窗
@@ -257,7 +257,6 @@ const Index: React.FC<IProps> = ({
 				batchAllLike: undefined
 			})
 			const formData = formRef.current?.getValues()
-			console.log(formData)
 			setTableState({ ...formData, size: 10, page: 1 })
 			getDataList({ ...formData, size: 10, page: 1 })
 		}
@@ -356,8 +355,9 @@ const Index: React.FC<IProps> = ({
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		setTableState({ ...tableState, page, size })
-		getDataList({ ...tableState, page, size })
+		const newTableState = { ...tableState, page, size } 
+		setTableState(newTableState)
+		getDataList(newTableState)
 	})
 
 	const rowSelection = useMemo(
