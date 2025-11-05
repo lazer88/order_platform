@@ -11,9 +11,9 @@ import { MainContext } from '../..'
 import { FlipMove } from '@shared/deps'
 import ReactBus from '@/utils/react-bus'
 import update from 'immutability-helper'
-import lodash from '@shared/deps/lodash'
 import style from './style.module.scss'
 import Draggable from './draggable'
+import _ from '@shared/deps/lodash'
 
 const Index: React.FC = () => {
 	const navigate = useNavigate()
@@ -148,7 +148,7 @@ const Index: React.FC = () => {
 	}
 
 	useEffect(() => {
-		let menulist = lodash.cloneDeep(submenu)
+		let menulist = _.cloneDeep(submenu)
 		const current = routes?.find(e => e.path === pathname)
 		// 首次加载过滤路由不存在的菜单（权限可能发生变化）
 		if (forTheFirstTime) {

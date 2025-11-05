@@ -1,7 +1,7 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils'
-import { Descriptions, Input, Radio, Select, TreeSelect } from '@shared/deps/antd'
+import { Descriptions, Input, message, Radio, Select, TreeSelect } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
@@ -11,6 +11,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { detailConfigType, todoTaskType } from './interface'
 import type { CheckboxOptionType } from '@shared/deps/antd'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 interface props {
     detailState: { [key: string]: any }
@@ -28,6 +29,19 @@ interface Option {
 export default (props: props) => {
     const { detailState, dict, todoTask, valInput, setValInput } = props
     const { state } = useLocation()
+    const [fileDownStatus, setFileDownStatus] = useState(true)
+    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+        if (fileDownStatus) {
+            setFileDownStatus(false)
+            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
+                setFileDownStatus(true)
+            })
+        } else {
+            message.warning('文件下载中，请稍后')
+        }
+
+
+    })
     const [changeInput, setChangeInput] = useSetState<{ [key: string]: { val: string | undefined | number, status: '' | 'error' } }>({
         validityDuration: {
             val: undefined,
@@ -73,9 +87,10 @@ export default (props: props) => {
                     }
                 ] : []}
                 downloadFileFromID={(id: number) => {
-                    financeFileDownLoad(id).then(({ data }) => {
-                        downloadFileFromStream(data, val?.name ?? '')
-                    })
+                    downloadLargeFilefn(val)
+                    // financeFileDownLoad(id).then(({ data }) => {
+                    //     downloadFileFromStream(data, val?.name ?? '')
+                    // })
                 }}
                 disabled={true} />
         </div>
@@ -280,9 +295,11 @@ export default (props: props) => {
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, record.fileVO?.name ?? '')
-                                    })
+                                    downloadLargeFilefn(record.fileVO)
+
+                                    // financeFileDownLoad(id).then(({ data }) => {
+                                    //     downloadFileFromStream(data, record.fileVO?.name ?? '')
+                                    // })
                                 }}
                                 disabled={true} />
                         </div>
@@ -422,9 +439,12 @@ export default (props: props) => {
                                 isTiled
                                 value={fileList}
                                 downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, fileNameList[id])
-                                    })
+                                    // financeFileDownLoad(id).then(({ data }) => {
+                                    //     downloadFileFromStream(data, fileNameList[id])
+                                    // })
+                                    const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
+                                    downloadLargeFilefn(file)
+
                                 }}
                                 disabled={true}
                             />
@@ -482,9 +502,11 @@ export default (props: props) => {
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, record.fileVO?.name ?? '')
-                                    })
+                                    // financeFileDownLoad(id).then(({ data }) => {
+                                    //     downloadFileFromStream(data, record.fileVO?.name ?? '')
+                                    // })
+                                    downloadLargeFilefn(record.fileVO)
+
                                 }}
                                 disabled={true} />
                         </div>
@@ -559,9 +581,11 @@ export default (props: props) => {
                                 allMaxSize={100}
                                 value={fileList}
                                 downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, fileNameList[id])
-                                    })
+                                    // financeFileDownLoad(id).then(({ data }) => {
+                                    //     downloadFileFromStream(data, fileNameList[id])
+                                    // })
+                                    const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
+                                    downloadLargeFilefn(file)
                                 }}
                                 disabled={true}
                             />

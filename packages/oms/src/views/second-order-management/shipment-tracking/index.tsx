@@ -9,7 +9,7 @@ import useCountDown from '@/hooks/use-count-down'
 
 import { downloadOrderInfoTrackFilesByUniqueId, getDownloadOrderInfoTrackFormsKey, getOrderTrackingTableInfo, getTrackDownProgressByKey } from '@/api/order-management/order-tracking'
 import dayjs from '@shared/deps/dayjs'
-import { downloadDeliveryTrackFilesByUniqueId, getDeliveryIngo, getDownloadKey, getDownloadTrackDownProgress } from '@/api/order-management/shipment-tracking'
+import { downloadDeliveryTrackFilesByUniqueId, getDeliveryInfo, getDownloadKey, getDownloadTrackDownProgress } from '@/api/order-management/shipment-tracking'
 import { State } from './interface'
 
 const Index: FC = () => {
@@ -17,7 +17,6 @@ const Index: FC = () => {
 	const [state, setState] = useSetState<Partial<State>>({})
 	const [form] = Form.useForm()
 
-	const [messageApi, contextHolder] = message.useMessage()
 
 	const onRequest = useMemoizedFn(async (formData: any) => {
 		let { deliveryCreatedTime, plannedDeliveryTime } = formData ?? {}
@@ -30,14 +29,14 @@ const Index: FC = () => {
 			scenarioType: 2
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {
-			getDeliveryIngo(params).then(res => {
+			getDeliveryInfo(params).then(res => {
 				if (res.code == '00000') {
 					resolve({ records: res.data?.records || [], total: res.data?.total || 0 })
 				}
 			})
 		})
 	})
-	const getDeliveryInfo = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
+	const exportDeliveryInfo = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			const { getParams } = tableRef?.current ?? {}
 			const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() || {}
@@ -97,8 +96,8 @@ const Index: FC = () => {
 				.catch(reject)
 		})
 	})
-	const deliveryCountDown = useCountDown({ key: 'deliveryCountDown', onRequest: getDeliveryInfo })
-	const deliveryAllCountDown = useCountDown({ key: 'deliveryAllCountDown', onRequest: getDeliveryInfo })
+	const deliveryCountDown = useCountDown({ key: 'deliveryCountDown', onRequest: exportDeliveryInfo })
+	const deliveryAllCountDown = useCountDown({ key: 'deliveryAllCountDown', onRequest: exportDeliveryInfo })
 
 	const actions = useMemo(() => {
 		console.log(deliveryCountDown, deliveryAllCountDown);

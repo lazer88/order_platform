@@ -87,134 +87,143 @@ const Index: React.FC = () => {
 	}
 
 	const onSubmit = useMemoizedFn(() => {
-		form.current?.validateFields().then(formData => {
-			// TODO: 提交
-			const { commoditySelect = {}, invoiceFilling = {} } = History ?? {}
-			const { invoiceId } = invoiceFilling
-			const {
-				customerName,
-				supplierName,
-				recipientIdList,
-				commodityList: commodityListCopy = [],
-				...invoiceInfo
-			} = formData
-			// 检查品类是否一致
-			const invoiceCategorys: number[] = commodityListCopy.map(({ invoiceCategory = 0 }) => invoiceCategory)
-			if (Array.from(new Set(invoiceCategorys)).length === 1) {
-				if (invoiceInfo.type) {
-					const commodityList = commodityListCopy.map((item: Partial<Columns>) => {
-						const {
-							batchNum,
-							commodityCode,
-							commodityModel,
-							currentInvoiceQuantity,
-							orderDeliveryInfoCode,
+		form.current
+			?.validateFields()
+			.then(formData => {
+				// TODO: 提交
+				const { commoditySelect = {}, invoiceFilling = {} } = History ?? {}
+				const { invoiceId } = invoiceFilling
+				const {
+					customerName,
+					supplierName,
+					recipientIdList,
+					commodityList: commodityListCopy = [],
+					...invoiceInfo
+				} = formData
+				// 检查品类是否一致
+				const invoiceCategorys: number[] = commodityListCopy.map(({ invoiceCategory = 0 }) => invoiceCategory)
+				if (Array.from(new Set(invoiceCategorys)).length === 1) {
+					if (invoiceInfo.type) {
+						const commodityList = commodityListCopy.map((item: Partial<Columns>) => {
+							const {
+								batchNum,
+								commodityCode,
+								commodityModel,
+								currentInvoiceQuantity,
+								orderDeliveryInfoCode,
+								id,
+								productionCode
+							} = item
+							return {
+								batchNum,
+								commodityCode,
+								commodityModel,
+								currentInvoiceQuantity,
+								deliveryInfoCode: orderDeliveryInfoCode,
+								deliveryInfoDetailId: id,
+								productionCode
+							}
+						})
+						const { channelOutletsId } = commodityListCopy[0]
+						const channelOutletsName = channelOutletsOptions.find(
+							({ id = 0 }) => id === channelOutletsId
+						)?.name
+						const params = {
 							id,
-							productionCode
-						} = item
-						return {
-							batchNum,
-							commodityCode,
-							commodityModel,
-							currentInvoiceQuantity,
-							deliveryInfoCode: orderDeliveryInfoCode,
-							deliveryInfoDetailId: id,
-							productionCode
+							channelOutletsId,
+							channelOutletsName,
+							recipientIdList,
+							commodityList,
+							invoiceInfo: {
+								...fromDataHandler(invoiceInfo),
+								invoiceId
+							}
 						}
-					})
-					const { channelOutletsId } = commodityListCopy[0]
-					const channelOutletsName = channelOutletsOptions.find(({ id = 0 }) => id === channelOutletsId)?.name
-					const params = {
-						id,
-						channelOutletsId,
-						channelOutletsName,
-						recipientIdList,
-						commodityList,
-						invoiceInfo: {
-							...fromDataHandler(invoiceInfo),
-							invoiceId
-						}
-					}
-					checkLegitimacy(commodityListCopy, invoiceInfo).then(() => {
-						setState({ submit: true })
-						request[status]<Partial<SubmitResult> | null>?.(params)
-							.then(({ data }) => {
-								const { failCommodityList, msg, result } = data ?? {}
-								if (result) {
-									message.success(`${TITLE_NAME[status]}开票申请单成功`)
-									onCancel()
-								} else {
-									const failCommodityListCopy = failCommodityList?.map(
-										(item: Partial<FailCommodityColumns>, index: number) => {
-											return {
-												...item,
-												key: index
+						checkLegitimacy(commodityListCopy, invoiceInfo).then(() => {
+							setState({ submit: true })
+							request[status]<Partial<SubmitResult> | null>?.(params)
+								.then(({ data }) => {
+									const { failCommodityList, msg, result } = data ?? {}
+									if (result) {
+										message.success(`${TITLE_NAME[status]}开票申请单成功`)
+										onCancel()
+									} else {
+										const failCommodityListCopy = failCommodityList?.map(
+											(item: Partial<FailCommodityColumns>, index: number) => {
+												return {
+													...item,
+													key: index
+												}
 											}
-										}
-									)
-									const exceedingTheRequestedInvoiceQuantity = failCommodityListCopy?.filter(
-										item => item.failReason === '超过可申请开票数量'
-									)
-									// 超过申请开票数量、回写
-									if (exceedingTheRequestedInvoiceQuantity?.length) {
-										const selectedRowsCopy = commoditySelect.selectedRows?.map(item => {
-											const _item = exceedingTheRequestedInvoiceQuantity?.find(
-												_item => item.id === _item.deliveryInfoDetailId
-											)
-											if (_item) {
-												item.appliedInvoicesQty = _item.appliedInvoicesQty
-											}
-											return item
-										})
-										form.current?.setValueByPath(
-											'commodityList',
-											selectedRowsCopy?.map(item => {
-												const { currentInvoiceQuantity } =
-													commodityList?.find(
-														(_item: Partial<{ deliveryInfoDetailId: number }>) =>
-															item.id === _item.deliveryInfoDetailId
-													) ?? {}
-												item.currentInvoiceQuantity = currentInvoiceQuantity
+										)
+										const exceedingTheRequestedInvoiceQuantity = failCommodityListCopy?.filter(
+											item => item.failReason === '超过可申请开票数量'
+										)
+										// 超过申请开票数量、回写
+										if (exceedingTheRequestedInvoiceQuantity?.length) {
+											const selectedRowsCopy = commoditySelect.selectedRows?.map(item => {
+												const _item = exceedingTheRequestedInvoiceQuantity?.find(
+													_item => item.id === _item.deliveryInfoDetailId
+												)
+												if (_item) {
+													item.appliedInvoicesQty = _item.appliedInvoicesQty
+												}
 												return item
 											})
-										)
-										eventBus.$emit('update-sub-menu', {
-											...History,
-											commoditySelect: {
-												...commoditySelect,
-												selectedRows: selectedRowsCopy
-											}
-										})
+											form.current?.setValueByPath(
+												'commodityList',
+												selectedRowsCopy?.map(item => {
+													const { currentInvoiceQuantity } =
+														commodityList?.find(
+															(_item: Partial<{ deliveryInfoDetailId: number }>) =>
+																item.id === _item.deliveryInfoDetailId
+														) ?? {}
+													item.currentInvoiceQuantity = currentInvoiceQuantity
+													return item
+												})
+											)
+											eventBus.$emit('update-sub-menu', {
+												...History,
+												commoditySelect: {
+													...commoditySelect,
+													selectedRows: selectedRowsCopy
+												}
+											})
+										}
+										setState({ fail: { open: true, msg, commodityList: failCommodityListCopy } })
 									}
-									setState({ fail: { open: true, msg, commodityList: failCommodityListCopy } })
-								}
-							})
-							.catch(err => {
-								const { msg, popupType } = err
-								if (popupType === 2) {
-									setState({ fail: { open: true, msg } })
-								}
-							})
-							.finally(() => {
-								setState({ submit: false })
-							})
-					})
+								})
+								.catch(err => {
+									const { msg, popupType } = err
+									if (popupType === 2) {
+										setState({ fail: { open: true, msg } })
+									}
+								})
+								.finally(() => {
+									setState({ submit: false })
+								})
+						})
+					} else {
+						message.error('开票信息不能为空')
+					}
 				} else {
-					message.error('开票信息不能为空')
+					Modal.confirm({
+						type: 'error',
+						title: `${TITLE_NAME[status]}开票申请`,
+						content: (
+							<Typography.Text>
+								不同品类商品需分开申请开票，
+								<Typography.Text type="danger">操作失败，请检查！</Typography.Text>
+							</Typography.Text>
+						)
+					})
 				}
-			} else {
-				Modal.confirm({
-					type: 'error',
-					title: `${TITLE_NAME[status]}开票申请`,
-					content: (
-						<Typography.Text>
-							不同品类商品需分开申请开票，
-							<Typography.Text type="danger">操作失败，请检查！</Typography.Text>
-						</Typography.Text>
-					)
-				})
-			}
-		})
+			})
+			.catch(err => {
+				const id = err?.errorFields?.[0]?.name?.join('_')
+				const element = document.getElementById(id)
+				element?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+			})
 	})
 
 	return (
@@ -224,7 +233,7 @@ const Index: React.FC = () => {
 				current={History?.active}
 				items={items}
 				size={'small'}
-				style={{ maxWidth: 800, margin: '0 auto' }}
+				style={{ maxWidth: 800, margin: '0 auto 32px' }}
 			/>
 			<ScrollBar>{content}</ScrollBar>
 			<Divider size="middle" />
@@ -236,7 +245,7 @@ const Index: React.FC = () => {
 					</Button>
 				</Template>
 				<Template open={active < items.length - 2}>
-					<Button type="primary" onClick={next}>
+					<Button type="primary" disabled={!History?.commoditySelect?.selectedRows?.length} onClick={next}>
 						下一步
 					</Button>
 				</Template>

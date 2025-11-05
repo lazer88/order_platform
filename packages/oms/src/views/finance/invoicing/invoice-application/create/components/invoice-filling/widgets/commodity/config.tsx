@@ -315,6 +315,7 @@ const columnsMerge: ColumnsMerge = config => [
 	},
 	{
 		align: 'right',
+		width: 120,
 		title: '税率（%）',
 		render: () => {
 			return '13.00'

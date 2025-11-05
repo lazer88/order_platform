@@ -88,12 +88,18 @@ interface FileType {
     name: string,
     fileName: string,
     ossUrl: string,
-    type: number,
+    type: 1 | 2 // 1图片 2其他,
 }
 
+/**
+ * 格式化文件对象用于上传/下载接口
+ * @param file 单个文件或文件数组
+ * @param type up: 格式化为上传所需结构；down: 格式化为下载回显结构
+ * @returns 格式化后的文件对象或数组
+ */
 const getFileData = (file: FileType | FileType[], type: 'up' | 'down') => {
     if (!file) {
-        return type === 'up' ? null: undefined
+        return type === 'up' ? null : undefined
     }
     const fileData = (fileObj: FileType) => {
         return {
@@ -110,15 +116,9 @@ const getFileData = (file: FileType | FileType[], type: 'up' | 'down') => {
         }
     }
     if (file instanceof Array) {
-        return file?.map((i) => {
-            const obj = fileData(i)
-            return obj
-        })
-    } else {
-        const obj = fileData(file)
-        return obj
+        return file.map(fileData)
     }
-
+    return fileData(file)
 }
 
 export {

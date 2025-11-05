@@ -11,7 +11,7 @@ import {
 	Table,
 	Typography
 } from '@shared/deps/antd'
-import { EllipsisOutlined, FolderOpenTwoTone, LeftOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, LeftOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { Columns, FCP, FileProps, RefAttributes, State } from './interface'
 import Template from '@/components/template'
@@ -19,7 +19,7 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Title from '@/components/title-bar'
 import { batchUpdateFile, createFolder, delFileOrFolder, getFileCenterList, myFolderList } from '@/api/file-assistant'
 import FolderOverlay from './folder-overlay'
-import { columns } from './config'
+import { FolderOpenTwoTone, MAX_SIZE, columns } from './config'
 import { pagination } from '@/const'
 import style from './style.module.scss'
 import ScrollBar from '@/components/scroll-bar'
@@ -285,7 +285,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const rowSelection: TableRowSelection<Partial<Columns>> = useMemo(() => {
 		const { id = 0, selectedRowKeys, selectedRows } = state
-		const { accept, multiple, maxSize = 1024 * 100 } = props
+		const { accept, multiple, maxSize = MAX_SIZE } = props
 		const fileTypeList = accept?.replaceAll('.', '').toLocaleUpperCase().split(',')
 		return {
 			type: multiple === void 0 && ref !== null ? 'radio' : 'checkbox',
@@ -438,10 +438,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 							return (
 								<div className={style.folder_item} key={index}>
 									<div className={style.folder_item_icon} onClick={e => onFolderLink(e, item)}>
-										<FolderOpenTwoTone
-											twoToneColor={theme.token?.colorPrimary}
-											style={{ fontSize: 20 }}
-										/>
+										<FolderOpenTwoTone style={{ fontSize: 20 }} />
 										<Dropdown
 											popupRender={() => (
 												<FolderOverlay
@@ -474,28 +471,33 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				</Template>
 				<Title label={'我的文件'} />
 				<Space direction="vertical" size={16} style={{ maxWidth: '100%' }}>
-					<Template
-						open={!!CURRENT_SELECTED_KEYS?.length}
-						fillers={
-							<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
-								上传文件
-							</Button>
-						}
-					>
-						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
-							<Space size={16}>
-								<Button type="primary" onClick={() => onBatchDropDown(CURRENT_SELECTED_KEYS)}>
-									批量移动
-								</Button>
-								<Button danger onClick={() => onBatchDelete(CURRENT_SELECTED_KEYS)}>
-									批量删除
-								</Button>
-							</Space>
-							<Typography.Text>
-								已选择 <Typography.Link>{CURRENT_SELECTED_KEYS?.length}</Typography.Link> 项
-							</Typography.Text>
+					<div style={{ display: 'flex', gap: 16 }}>
+						<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
+							上传文件
+						</Button>
+						<div
+							style={{
+								flexGrow: 1,
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'center'
+							}}
+						>
+							<Template open={!!CURRENT_SELECTED_KEYS?.length}>
+								<Space size={16}>
+									<Button type="primary" onClick={() => onBatchDropDown(CURRENT_SELECTED_KEYS)}>
+										批量移动
+									</Button>
+									<Button danger onClick={() => onBatchDelete(CURRENT_SELECTED_KEYS)}>
+										批量删除
+									</Button>
+								</Space>
+								<Typography.Text>
+									已选择 <Typography.Link>{CURRENT_SELECTED_KEYS?.length}</Typography.Link> 项
+								</Typography.Text>
+							</Template>
 						</div>
-					</Template>
+					</div>
 					<Table
 						rowKey={'ossUrl'}
 						rowSelection={rowSelection}
@@ -519,6 +521,8 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		</Spin>
 	)
 })
+
+export { MAX_SIZE }
 
 export type { RefAttributes }
 

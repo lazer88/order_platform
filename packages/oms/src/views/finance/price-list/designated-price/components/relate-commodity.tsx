@@ -46,7 +46,6 @@ const RelateCommodity = (props: Props) => {
 	const { visible, onClose, onConfirm, id, selectedIds } = props
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 	const { user } = store.getState().counter
-	// const [pagination, setPagination] = useState(defaultPage)
 	const [tableState, setTableState] = useState<state>(defaultPage)
 	const formRef = useRef<any>(null)
 	const [tableData, setTableData] = useSetState<{ data: CommodityItem[]; loading: boolean; total: number }>({

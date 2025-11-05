@@ -42,7 +42,10 @@ const schema: Schema = {
 			span: 24,
 			hidden: '{{ !formData.channelOutletsId }}',
 			props: {
-				name: '选择商品'
+				name: '选择商品',
+				style: {
+					marginTop: 64
+				}
 			}
 		},
 		orderCodeLike: {

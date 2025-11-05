@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import { STRUCTURE } from '@/utils/dict.handler'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, message } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
 import { getAdvancePage, getExtensionPage, getPage } from '@/api/finance/price-apply'
@@ -400,6 +400,9 @@ const properties: (tabs: string) => Schema = tabs => {
 	return inputList[tabs]
 }
 
+const renderDateTime = (time?: number) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '--'
+
+
 const columns = (config: ColumnsConfig) => {
 	const { tabs, Operate } = config
 	const columnsList: Record<string, ColumnsType<Columns>> = {
@@ -580,7 +583,7 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'applicationTime',
 				width: 180,
 				render: (_: any, record) => (
-					<>{record.applicationTime ? dayjs(record.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+					<>{renderDateTime(record.applicationTime)}</>
 				),
 				sorter: (a: any, b: any) => {
 					const aTime = +new Date(a.applicationTime)
@@ -700,6 +703,7 @@ const columns = (config: ColumnsConfig) => {
 				width: 300,
 				dataIndex: 'consultInfo',
 				render: (text: string, record: any) => {
+					//  项目价 & 二类商品 => --
 					if (![2, 5].includes(record?.sceneType ?? 0)) {
 						return '--'
 					} else if (record?.supplementaryContractOption == 1 && record.contractName) {
@@ -711,14 +715,17 @@ const columns = (config: ColumnsConfig) => {
 								</span>
 								<Typography.Link
 									onClick={async () => {
-										const systemToken = await getSystemToken(2)
-										crossSystem('crm', systemToken.data, {
-											path: '/contract/contract-manage/contract-detail',
-											options: {
-												state: { id: record.contractId ?? 0 }
-											}
-										})
-									}}
+										try {
+											const systemToken = await getSystemToken(2);
+											crossSystem('crm', systemToken.data, {
+												path: '/contract/contract-manage/contract-detail',
+												options: { state: { id: record.contractId ?? 0 } }
+											})
+										} catch (error) {
+											message.error('跳转失败，请稍后重试');
+										}
+									}
+									}
 								>
 									{showStringByLength(record.contractName, 12)}
 								</Typography.Link>
@@ -751,7 +758,7 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'applicationTime',
 				width: 180,
 				render: (_: any, record) => (
-					<>{record.applicationTime ? dayjs(record.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+					<>{renderDateTime(record.applicationTime)}</>
 				),
 				sorter: (a: any, b: any) => {
 					const aTime = +new Date(a.applicationTime)
@@ -929,7 +936,7 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'applicationTime',
 				width: 180,
 				render: (_: any, record) => (
-					<>{record.applicationTime ? dayjs(record.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+					<>{renderDateTime(record.applicationTime)}</>
 				),
 				sorter: (a: any, b: any) => {
 					const aTime = +new Date(a.applicationTime)
@@ -982,10 +989,8 @@ const pricePage: Record<string, (data: object) => Promise<IResponseData<any>>> =
 }
 
 const timeObject = [
-	'applicationTime',
 	'startTime',
 	'endTime',
-	'applicationTime',
 	'endTimeBeforeExtension',
 	'estimateDeliveryTime',
 	'applicationTime'

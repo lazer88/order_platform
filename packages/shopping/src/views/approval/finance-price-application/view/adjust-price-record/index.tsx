@@ -8,8 +8,8 @@ import modules from '../index.module.scss'
 import { listAdjustPriceInfos } from "@/api/finance/price-apply"
 
 
-export default function Index(props: { type: number, HisPriceId: number }) {
-    const { type: adjustType, HisPriceId } = props
+export default function Index(props: { type: number, hisPriceId: number }) {
+    const { type: adjustType, hisPriceId } = props
     const [tableData, setTableData] = useSetState<tableDataType>({
         data: [],
         loading: false,
@@ -57,7 +57,7 @@ export default function Index(props: { type: number, HisPriceId: number }) {
         setTableData({
             loading: true,
         })
-        listAdjustPriceInfos({ adjustType: adjustType, priceApplicationId: Number(HisPriceId ?? 0) }).then(({ data }) => {
+        listAdjustPriceInfos({ adjustType: adjustType, priceApplicationId: Number(hisPriceId ?? 0) }).then(({ data }) => {
             setTableData({
                 data: data,
                 loading: false,
@@ -70,7 +70,7 @@ export default function Index(props: { type: number, HisPriceId: number }) {
         })
     }
 
-    useEffect(getInfo, [HisPriceId])
+    useEffect(getInfo, [hisPriceId])
 
     return <div>
         <Table

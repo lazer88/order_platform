@@ -45,6 +45,9 @@ const theme: ThemeConfig = {
 			contentBg: '#fff' // 内容背景色
 
 			// 页脚样式
+		},
+		Descriptions: {
+			itemPaddingBottom: 8
 		}
 	}
 }

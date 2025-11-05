@@ -1,7 +1,7 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
-import { Descriptions, Input, Radio, Select, TreeSelect } from '@shared/deps/antd'
+import { Descriptions, Input, message, Radio, Select, TreeSelect } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
@@ -12,6 +12,7 @@ import { todoTaskType } from '@/views/approval/finance-price-application/view/in
 import { CheckboxOptionType } from '@shared/deps/antd'
 import { visibleFieldTags } from './const'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 interface props {
     detailState: { [key: string]: any }
@@ -25,8 +26,30 @@ interface Option {
     id: number
     children?: Option[]
 }
+
+interface ChunkDownloadProgress {
+    totalChunks: number;
+    downloadedChunks: number;
+    overallProgress: number;
+    status: 'idle' | 'downloading' | 'combining' | 'completed' | 'error';
+}
+
 export default (props: props) => {
+
     const { detailState, dict, todoTask, valInput, setValInput } = props
+    const [fileDownStatus, setFileDownStatus] = useState(true)
+    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+        if (fileDownStatus) {
+            setFileDownStatus(false)
+            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+            .finally(() => {
+					setFileDownStatus(true)
+				})
+        } else {
+            message.warning('文件下载中，请稍后')
+        }
+    })
+
     const [changeInput, setChangeInput] = useSetState<{ [key: string]: { val: string | undefined | number, status: '' | 'error' } }>({
         validityDuration: {
             val: undefined,
@@ -72,9 +95,10 @@ export default (props: props) => {
                     }
                 ] : []}
                 downloadFileFromID={(id: number) => {
-                    financeFileDownLoad(id).then(({ data }) => {
-                        downloadFileFromStream(data, val?.name ?? '')
-                    })
+                    // financeFileDownLoad(id).then(({ data }) => {
+                    //     downloadFileFromStream(data, val?.name ?? '')
+                    // })
+                    downloadLargeFilefn(val)
                 }}
                 disable={true} />
         </div>
@@ -276,9 +300,10 @@ export default (props: props) => {
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, record.fileVO?.name ?? '')
-                                    })
+                                    // financeFileDownLoad(id).then(({ data }) => {
+                                    //     downloadFileFromStream(data, record.fileVO?.name ?? '')
+                                    // })
+                                    downloadLargeFilefn(record.fileVO)
                                 }}
                                 disable={true} />
                         </div>
@@ -406,6 +431,17 @@ export default (props: props) => {
                             })
                             fileNameList[i?.id] = i.name
                         })
+                        //  return <div style={{ maxWidth: '100%' }}>
+                        //     <FileView value={
+                        //         record.attachmentFileVOList?.map((i: { name: string, ossUrl: string, id: number }) => {
+                        //             return {
+                        //                 fileName: i?.name ?? '',
+                        //                 ossUrl: i.ossUrl,
+                        //                 id: i?.id,
+                        //             }
+                        //         })
+                        //     } />
+                        // </div>
                         return <div className='fileVO' style={{ width: '100%' }}>
                             <InlineUpload
                                 accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
@@ -416,10 +452,9 @@ export default (props: props) => {
                                 allMaxSize={100}
                                 value={fileList}
                                 isTiled
-                                downloadFileFromID={(id: number) => {
-                                    financeFileDownLoad(id).then(({ data }) => {
-                                        downloadFileFromStream(data, fileNameList[id])
-                                    })
+                                downloadFileFromID={async (id: number) => {
+                                    const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
+                                    downloadLargeFilefn(file)
                                 }}
                                 disable={true}
                             />
@@ -436,6 +471,7 @@ export default (props: props) => {
     })
 
     const info = useMemoizedFn(() => {
+        setFileDownStatus(true)
         if (todoTask && detailState) {
             const { validityDuration, correspondingBusinessDeptId, contractOption, sceneType, correspondingBusinessDeptName, isCompanySpecialApproval } = detailState
             setChangeInput({

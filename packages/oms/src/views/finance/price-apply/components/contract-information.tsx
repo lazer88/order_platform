@@ -1,6 +1,6 @@
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils'
-import { Descriptions, Table } from '@shared/deps/antd'
+import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/components/inline-upload'
@@ -9,6 +9,7 @@ import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
 import { getFileCustomName, ShowLineUpload } from './const'
 import { useMemoizedFn } from '@shared/deps/ahooks'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 interface props {
 	detail?: any
@@ -30,7 +31,17 @@ interface infoType {
 export default ({ detailState, contractTable, dict, detail }: props) => {
 	const { state } = useLocation()
 	const [contractInfoTable, setContractInfoTable] = useState<infoType[]>([])
-
+	const [fileDownStatus, setFileDownStatus] = useState(true)
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+		if (fileDownStatus) {
+			setFileDownStatus(false)
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
+				setFileDownStatus(true)
+			})
+		} else {
+			message.warning('文件下载中，请稍后')
+		}
+	})
 	const detailConf = [
 		{
 			title: '合同情况',
@@ -170,9 +181,10 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 					}
 				]}
 				downloadFileFromID={(id: number) => {
-					financeFileDownLoad(id).then(({ data }) => {
-						downloadFileFromStream(data, val?.name ?? '')
-					})
+					// financeFileDownLoad(id).then(({ data }) => {
+					// 	downloadFileFromStream(data, val?.name ?? '')
+					// })
+					downloadLargeFilefn(val)
 				}}
 				disabled={true}
 			/>
@@ -196,14 +208,14 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 					<TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
 					<Descriptions column={3} colon>
 						<Descriptions.Item
-                            styles={{
-                                label: {
-                                    color: '#9D9D9D',
-                                    justifyContent: 'right',
-                                    width: 160,
-                                    fontWeight: 'bold'
-                                }
-                            }}
+							styles={{
+								label: {
+									color: '#9D9D9D',
+									justifyContent: 'right',
+									width: 160,
+									fontWeight: 'bold'
+								}
+							}}
 							label={'合同文件'}
 							span={3}
 						>
@@ -238,14 +250,14 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 											return !e.hidden ? (
 												<Descriptions.Item
 													key={eIndex}
-                                                    styles={{
-                                                        label: {
-                                                            color: '#9D9D9D',
-                                                            justifyContent: 'right',
-                                                            width: 160,
-                                                            fontWeight: 'bold'
-                                                        }
-                                                    }}
+													styles={{
+														label: {
+															color: '#9D9D9D',
+															justifyContent: 'right',
+															width: 160,
+															fontWeight: 'bold'
+														}
+													}}
 													span={e.span ? e.span : 1}
 													label={e.label}
 												>

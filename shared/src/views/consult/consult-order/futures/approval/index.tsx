@@ -36,7 +36,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
-	console.log('user', user)
 
 	const [loading, setLoading] = useBoolean(false)
 	const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
@@ -46,16 +45,14 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 		orgList: [],
 		open: false
 	})
-	console.log('state.consultType', state)
 	// 查看的情况下有两种按钮情况 接单、关闭 （审批在审批组件）
 	const [receiveBtn, assginBtn, rejectBtn] = useMemo(() => {
-		console.log('state', state)
 		return [
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').RECEIVE
 			) &&
-				drawerConfig?.statusActionList &&
-				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+			drawerConfig?.statusActionList &&
+			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').ASSGIN
 			) && state?.status === 124,
@@ -74,7 +71,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 				res = await receiveConsultOrder({ deliveryIdList: [state.id] })
 			}
 			setLoading.off()
-			console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
 				setResultModalConfig({
 					title: '接单失败',
@@ -103,14 +99,12 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 				setDrawerConfig({ open: false })
 			}
 		} catch (error) {
-			console.log(error)
 
 			setLoading.off()
 		}
 	})
 	const rejectFn = useMemoizedFn(() => {
 		form.validateFields().then(async data => {
-			console.log('获取驳回信息', data)
 			let res: any = await rejectConsult({
 				actionName: '驳回',
 				actionType: 2,
@@ -131,15 +125,12 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 		}).then(({ data }) => {
 			const list: ListProps[] = []
 			let keys = Object.keys(dict?.consult_order_delivery_and_price_assign_orgs ?? [])
-			console.log(listHandle(data, keys))
 
 			// const list = listHandle(data)
-			console.log('人员团', listHandle(data, keys))
 			setAssignModal({ open: true, orgList: listHandle(data, keys)?.[0]?.children ?? [] })
 		})
 	}
 	const foot = useMemo(() => {
-		console.log('receiveBtn || assginBtn || rejectBtn', receiveBtn || assginBtn || rejectBtn)
 
 		return (
 			<div className="footer-center" style={{ padding: '4px' }}>
@@ -246,7 +237,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 			<AssignModal
 				{...assignModal}
 				enterForm={res => {
-					console.log('获得指派人ID', res)
 					setAssignModal({ open: false })
 					receiveOrder(res?.assign)
 				}}

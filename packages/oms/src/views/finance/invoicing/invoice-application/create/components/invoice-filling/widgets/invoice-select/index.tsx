@@ -39,7 +39,7 @@ const Index: React.FC<WidgetProps> = props => {
 	})
 
 	return (
-		<Space>
+		<Space style={props.style}>
 			<Title message="开票信息" />
 			<Typography.Text
 				type="secondary"

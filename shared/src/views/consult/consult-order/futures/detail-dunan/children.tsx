@@ -65,7 +65,6 @@ const dict = await getDictInfo(
 export default function children(props: Partial<PContextProps>) {
 	const { onUpdateConfig, setDrawerConfig, state, getPageList, formRef, showTablePrice } = props
 	const { showType, apiFn } = state ?? {}
-	console.log(props, state)
 
 	const [loading, setLoading] = useBoolean(false)
 	const [form] = Form.useForm()
@@ -76,7 +75,6 @@ export default function children(props: Partial<PContextProps>) {
 	const [showUpload, setShowUpload] = useBoolean(false)
 	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey, options } =
 		useContext(AContext)
-	// console.log(useContext(AContext));
 
 	const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}) // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
@@ -99,17 +97,13 @@ export default function children(props: Partial<PContextProps>) {
 		width: 1400
 	})
 	useEffect(() => {
-		console.log(888888888888888888, props, state)
 		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
 			setSpinning.off()
-			console.log(onAsyncInit)
-			console.log('resresresresresresres', taskKey)
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
 					getConsultDetail(res)
-					console.log('resresresresresresres', res)
 					if (state?.showType != 'see') {
 						queryTaskFormFieldPermission({
 							processInstanceId: state?.processInstanceId,
@@ -276,12 +270,9 @@ export default function children(props: Partial<PContextProps>) {
 			setSpinning.off()
 		}
 	})
-	console.log(checkEditPermission)
 
 	const onSubmit = useMemoizedFn(async () => {
-		console.log(consultDetail)
 		onParamsHandler?.().then(async params => {
-			console.log(params)
 			let obj: any = {
 				...params,
 				id: state?.id,
@@ -297,7 +288,6 @@ export default function children(props: Partial<PContextProps>) {
 				let scoreData = await scoreForm?.current?.validateFields() // 评分内容
 				let ortherData = await ortherForm?.current?.validateFields() // 其他信息
 				let productData = await form?.validateFields() // 设备信息
-				console.log(machineData, scoreData, ortherData, productData)
 				if (
 					checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit &&
 					showType == 'approval' &&
@@ -359,9 +349,6 @@ export default function children(props: Partial<PContextProps>) {
 			if (JSON.stringify(obj.deliveryReply) == '{}') {
 				obj.deliveryReply = null
 			}
-			console.log(obj)
-
-			// return
 			setLoading.on()
 			consultApprove(obj)
 				.then(() => {
@@ -388,14 +375,12 @@ export default function children(props: Partial<PContextProps>) {
 	}
 	//审批确认导入数据
 	const enterImportData = useMemoizedFn(async (fileData: any) => {
-		console.log('设置表格表单值', fileData)
 		let res: any = await secondOrderConsultImportSure({
 			consultId: state?.id,
 			processInstanceId: state?.processInstanceId,
 			successKey: fileData?.successDataKey,
 			taskKey: taskKey
 		})
-		console.log(res)
 		setConsultDetail({
 			replyDeviceDetailsVO: {
 				...consultDetail?.replyDeviceDetailsVO,
@@ -409,7 +394,6 @@ export default function children(props: Partial<PContextProps>) {
 		res?.data?.map((v: TProductColumns, index: number) => {
 			formData[index] = v
 		})
-		console.log('formData', formData)
 		form?.setFieldsValue(formData)
 	})
 	// 调整价格确认导入数据
@@ -417,7 +401,6 @@ export default function children(props: Partial<PContextProps>) {
 		let { data }: any = await secondOrderConsultAdjustPriceImportSure({
 			successKey: fileData.successDataKey
 		})
-		console.log(data)
 		let list = consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
 		let formData: Record<string, TProductColumns> = {}
 		data = data?.map((v: { productType: string }) => ({
@@ -433,7 +416,6 @@ export default function children(props: Partial<PContextProps>) {
 			formData[index] = v
 			return v
 		})
-		console.log(list, formData)
 
 		setConsultDetail({
 			replyDeviceDetailsVO: {
@@ -466,7 +448,6 @@ export default function children(props: Partial<PContextProps>) {
 	}
 	// 扣分变化后要修改扣分点和说明的展示
 	const deductionPointsChange = useMemoizedFn((value: any) => {
-		console.log(value, checkEditPermission)
 		scoreForm?.current?.setSchemaByPath('otherDescription', {
 			hidden: !value?.includes('6') || !checkEditPermission[REPLY_TYPE.DELIVERYREPLY]?.otherDescription?.check
 		})
@@ -482,7 +463,6 @@ export default function children(props: Partial<PContextProps>) {
 	})
 	// 查看历史咨询单
 	const checkHistory = useMemoizedFn((record: THistoryColumns) => {
-		console.log(record)
 		setHistoryDrawerConfig({
 			open: true,
 			type: 2,
@@ -498,10 +478,8 @@ export default function children(props: Partial<PContextProps>) {
 	})
 	// 删除设备
 	const delItem = useMemoizedFn(async (index: number) => {
-		console.log(index)
 		let list = deepCopy(consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList)
 		list = list.filter((v: TProductColumns, key: number) => index !== key)
-		console.log('list', list)
 		let formData: Record<string, TProductColumns> = {}
 		list?.map((v: TProductColumns, index: number) => {
 			formData[index] = v
@@ -529,9 +507,6 @@ export default function children(props: Partial<PContextProps>) {
 			}
 		}
 	}
-	// useEffect(() => {
-	// 	console.log('machineFormData', machineFormData)
-	// }, [machineFormData])
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
 			<div className={modules.boaseData}>
@@ -649,8 +624,8 @@ export default function children(props: Partial<PContextProps>) {
 						{/* 机组信息 */}
 						<div>
 							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
-								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
+								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
 								<>
 									<FormRender
 										ref={machineForm}
@@ -682,8 +657,8 @@ export default function children(props: Partial<PContextProps>) {
 						{/* 评分信息 */}
 						<div>
 							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
-								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit) ? (
+								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit) ? (
 								<>
 									<FormRender
 										ref={scoreForm}
@@ -730,14 +705,14 @@ export default function children(props: Partial<PContextProps>) {
 										.edit &&
 										showType == 'approval') ||
 										showType == 'adjust') && (
-										<Button
-											type="primary"
-											style={{ marginBottom: '20px' }}
-											onClick={() => setShowUpload.on()}
-										>
-											导入设备明细
-										</Button>
-									)}
+											<Button
+												type="primary"
+												style={{ marginBottom: '20px' }}
+												onClick={() => setShowUpload.on()}
+											>
+												导入设备明细
+											</Button>
+										)}
 									<Form form={form} component={false}>
 										<Table
 											style={{ marginBottom: '20px' }}
@@ -758,8 +733,8 @@ export default function children(props: Partial<PContextProps>) {
 							</div>
 
 							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
-								checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
+								(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
+									checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
 								<>
 									<FormRender
 										ref={ortherForm}
@@ -812,9 +787,7 @@ export default function children(props: Partial<PContextProps>) {
 				}}
 				onSuccess={async (res: any) => {
 					setShowUpload.off()
-					console.log(res)
 					let formData = await form?.getFieldsValue()
-					console.log('formData', formData)
 					if (res.isAdjust) {
 						adjustEnterImportData(res)
 						setShowUpload.off()

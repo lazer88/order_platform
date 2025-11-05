@@ -11,7 +11,6 @@ import List from './list'
 import style from './style.module.scss'
 
 const Index: React.FC = () => {
-	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
 
 	const onDelete = useMemoizedFn(async (id: number) => {
@@ -93,7 +92,6 @@ const Index: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
-			{messageContext}
 			<Table
 				rowKey={'id'}
 				className={style.table}

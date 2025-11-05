@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { FloatButton, message, Modal, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
-import { CloudUploadOutlined } from '@ant-design/icons'
+import { Badge, message, Modal, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
 import { FCP } from './interface'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
-import { columns, STATUS } from './config'
+import { CloudUploadOutlined, columns, STATUS } from './config'
 import { getChunks, getFileFingerprint } from './upload-manager/util'
 import Drawer from '@/components/drawer'
 import FileUploadManager, { Columns } from './upload-manager'
 import Template from '@/components/template'
+import style from './style.module.scss'
 import _ from '@shared/deps/lodash'
 
 const Index: React.FC<Partial<FCP>> = props => {
@@ -124,12 +124,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 		<>
 			{messageContext}
 			{modalContext}
-			<FloatButton
-				type="primary"
-				icon={<CloudUploadOutlined />}
-				badge={{ count: records.length }}
-				onClick={setTrue}
-			/>
+			<Badge className={style.progress} count={records.length} onClick={setTrue}>
+				<CloudUploadOutlined />
+			</Badge>
 			<Drawer title={title} open={open} width={800} footer={false} onClose={setFalse}>
 				<Table
 					rowKey={'id'}
