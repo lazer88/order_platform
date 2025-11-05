@@ -1,4 +1,4 @@
-import { DictHandler } from '@/utils'
+import { DictHandler, toPrice } from '@/utils'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'
@@ -86,6 +86,14 @@ const getProjectColumns = () => {
 			value: 'engineeringDescription',
 			label: '工程详细说明:',
 			span: 24
+		},
+		{
+			value: 'estimatedAmount',
+			label: '预计金额(万):',
+			span: 24,
+			render: (value: number) => {
+				return value ? toPrice(value / 10000) : undefined
+			}
 		}
 	]
 	return columns

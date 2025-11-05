@@ -160,8 +160,8 @@ export const getOpptyProjectData = async (opptyProjectId: number, setOpptyData: 
 	})
 }
 export const getOpptyData = async (opptyId: number, setOpptyData: any) => {
-	getOpptyInfoById( opptyId ).then((res) => {
-		setOpptyData({ ...res.data, oppCode: res?.data?.code})
+	getOpptyInfoById(opptyId).then((res) => {
+		setOpptyData({ ...res.data, oppCode: res?.data?.code })
 	})
 }
 
