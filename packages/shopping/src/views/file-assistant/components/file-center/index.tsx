@@ -471,28 +471,33 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				</Template>
 				<Title label={'我的文件'} />
 				<Space direction="vertical" size={16} style={{ maxWidth: '100%' }}>
-					<Template
-						open={!!CURRENT_SELECTED_KEYS?.length}
-						fillers={
-							<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
-								上传文件
-							</Button>
-						}
-					>
-						<div style={{ display: 'flex', justifyContent: 'space-between', alignContent: 'center' }}>
-							<Space size={16}>
-								<Button type="primary" onClick={() => onBatchDropDown(CURRENT_SELECTED_KEYS)}>
-									批量移动
-								</Button>
-								<Button danger onClick={() => onBatchDelete(CURRENT_SELECTED_KEYS)}>
-									批量删除
-								</Button>
-							</Space>
-							<Typography.Text>
-								已选择 <Typography.Link>{CURRENT_SELECTED_KEYS?.length}</Typography.Link> 项
-							</Typography.Text>
+					<div style={{ display: 'flex', gap: 16 }}>
+						<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
+							上传文件
+						</Button>
+						<div
+							style={{
+								flexGrow: 1,
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'center'
+							}}
+						>
+							<Template open={!!CURRENT_SELECTED_KEYS?.length}>
+								<Space size={16}>
+									<Button type="primary" onClick={() => onBatchDropDown(CURRENT_SELECTED_KEYS)}>
+										批量移动
+									</Button>
+									<Button danger onClick={() => onBatchDelete(CURRENT_SELECTED_KEYS)}>
+										批量删除
+									</Button>
+								</Space>
+								<Typography.Text>
+									已选择 <Typography.Link>{CURRENT_SELECTED_KEYS?.length}</Typography.Link> 项
+								</Typography.Text>
+							</Template>
 						</div>
-					</Template>
+					</div>
 					<Table
 						rowKey={'ossUrl'}
 						rowSelection={rowSelection}
