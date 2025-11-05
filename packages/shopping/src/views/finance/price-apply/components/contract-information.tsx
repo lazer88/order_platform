@@ -37,13 +37,9 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         if (fileDownStatus) {
             setFileDownStatus(false)
             downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-            .then((res) => {
-                setFileDownStatus(true)
-                message.success(res)
-            }).catch((err) => {
-                setFileDownStatus(true)
-                message.error(err)
-            })
+                .finally(() => {
+                    setFileDownStatus(true)
+                })
         } else {
             message.warning('文件下载中，请稍后')
         }
