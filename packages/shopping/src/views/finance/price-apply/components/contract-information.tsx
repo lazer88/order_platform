@@ -39,10 +39,10 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
             downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
             .then((res) => {
                 setFileDownStatus(true)
-                message.success('文件下载成功')
+                message.success(res)
             }).catch((err) => {
                 setFileDownStatus(true)
-                message.error('文件下载失败')
+                message.error(err)
             })
         } else {
             message.warning('文件下载中，请稍后')
