@@ -2,6 +2,7 @@ import { Item, todoTaskType } from '../../../../packages/oms/src/views/finance/p
 import dayjs from "dayjs"
 import { FilterProps } from './interface'
 import { isNumber } from '@shared/deps/lodash'
+import { message } from 'antd'
 
 // 导出价格清单列表
 export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {
@@ -146,14 +147,11 @@ export const downloadLargeFile = (props: { fileUrl: string; fileName: string, ch
 			// 1. 获取文件总大小
 			const headResponse = await fetch(fileUrl, { method: 'HEAD' });
 			const contentLength = headResponse.headers.get('Content-Length')
-			if (!contentLength) {
-				reject('文件下载失败: 无法获取文件大小')
-				throw new Error('无法获取文件大小：缺少 Content-Length 头部');
-			}
+
 			const totalSize = parseInt(contentLength || '0', 10);
-			if (isNaN(totalSize) || totalSize <= 0) {
+			if (!contentLength || isNaN(totalSize) || totalSize <= 0) {
+				message.error('文件下载失败: 无法获取文件大小')
 				reject('文件下载失败: 无法获取文件大小')
-				throw new Error(`无效的文件大小: ${contentLength}`);
 			}
 
 			const totalChunks = Math.ceil(totalSize / fileChunkSize);
@@ -169,8 +167,8 @@ export const downloadLargeFile = (props: { fileUrl: string; fileName: string, ch
 				});
 
 				if (!response.ok) {
+					message.error('文件下载失败')
 					reject('文件下载失败')
-					throw new Error(`下载分片 ${chunkIndex} 失败`)
 				};
 
 				const chunkBlob = await response.blob();
@@ -181,7 +179,6 @@ export const downloadLargeFile = (props: { fileUrl: string; fileName: string, ch
 			}
 
 			// 4. 所有分片下载完成，开始合并
-			console.log(" ~~ status: combining")
 			const fullBlob = new Blob(chunks);
 			const downloadUrl = window.URL.createObjectURL(fullBlob);
 
@@ -193,9 +190,11 @@ export const downloadLargeFile = (props: { fileUrl: string; fileName: string, ch
 			link.click();
 			document.body.removeChild(link);
 			window.URL.revokeObjectURL(downloadUrl);
-			setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 3000); // 释放URL对象
+			message.success('文件下载完成')
 			resolve('文件下载完成')
+			setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 3000); // 释放URL对象
 		} catch (error) {
+			message.error('文件下载失败')
 			reject('文件下载失败')
 		}
 	})

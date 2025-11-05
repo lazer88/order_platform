@@ -51,22 +51,18 @@ const drawerFormRender = (props: props) => {
 		loading: false,
 		state: {}
 	})
-    const [fileDownStatus, setFileDownStatus] = useState(true)
-    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
-        if (fileDownStatus) {
-            setFileDownStatus(false)
-            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-            .then((res) => {
-                setFileDownStatus(true)
-                message.success(res)
-            }).catch((err) => {
-                setFileDownStatus(true)
-                message.error(err)
-            })
-        } else {
-            message.warning('文件下载中，请稍后')
-        }
-    })
+	const [fileDownStatus, setFileDownStatus] = useState(true)
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+		if (fileDownStatus) {
+			setFileDownStatus(false)
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+				.finally(() => {
+					setFileDownStatus(true)
+				})
+		} else {
+			message.warning('文件下载中，请稍后')
+		}
+	})
 	const disabledDate: RangePickerProps['disabledDate'] = current => {
 		if (dayjs().valueOf() > extensionState?.endTimeBeforeExtension) {
 			return current && current < dayjs().endOf('day')
@@ -373,14 +369,14 @@ const drawerFormRender = (props: props) => {
 												value={
 													id
 														? [
-																{
-																	name: name ?? '',
-																	customName: getFileCustomName(name ?? ''),
-																	size: 0,
-																	id: id,
-																	src: ''
-																}
-														  ]
+															{
+																name: name ?? '',
+																customName: getFileCustomName(name ?? ''),
+																size: 0,
+																id: id,
+																src: ''
+															}
+														]
 														: undefined
 												}
 												downloadFileFromID={(id: number) => {
@@ -427,8 +423,8 @@ const drawerFormRender = (props: props) => {
 				hidden: todoTask?.editableFieldTags?.includes('extensionClassification')
 					? true
 					: todoTask?.visibleFieldTags?.includes('extensionClassification')
-					? false
-					: true,
+						? false
+						: true,
 				widget: 'SiteInput',
 				readOnlyWidget: 'SiteInput',
 				props: {
@@ -436,8 +432,8 @@ const drawerFormRender = (props: props) => {
 						<>
 							{extensionState?.extensionClassification
 								? dict?.finance_price_application_extension_classification?.[
-										extensionState?.extensionClassification
-								  ]
+								extensionState?.extensionClassification
+								]
 								: '--'}
 						</>
 					)
@@ -472,8 +468,8 @@ const drawerFormRender = (props: props) => {
 				hidden: todoTask?.editableFieldTags?.includes('extensionRemark')
 					? true
 					: todoTask?.visibleFieldTags?.includes('extensionRemark')
-					? false
-					: true,
+						? false
+						: true,
 				cellSpan: 2,
 				widget: 'SiteInput',
 				readOnlyWidget: 'SiteInput',
@@ -610,8 +606,8 @@ const drawerFormRender = (props: props) => {
 				lookExtensionDays: isNumber(extensionState?.extensionDays) ? extensionState?.extensionDays : undefined,
 				lookExtensionMode: isNumber(extensionState?.extensionMode)
 					? dict?.finance_price_application_extension_application_extension_mode?.[
-							extensionState?.extensionMode
-					  ]
+					extensionState?.extensionMode
+					]
 					: undefined
 			})
 			if (drawerState?.processInstanceId) {
