@@ -63,9 +63,9 @@ export const formInputList = (dict: Record<string, any>, listType?: number) => {
 			placeholder: '请选择订单状态',
 			props: {
 				allowClear: true,
-				// 过滤掉 部分付款121 已付款122 已接单130
+				// 过滤掉 部分付款121 已付款122 已接单130 草稿 92
 				options: dict.order_status?.filter(
-					(i: { value: string }) => i.value != '121' && i.value != '122' && i.value != '130'
+					(i: { value: string }) => i.value != '121' && i.value != '122' && i.value != '130' && i.value !== '92'
 				)
 			}
 		},
