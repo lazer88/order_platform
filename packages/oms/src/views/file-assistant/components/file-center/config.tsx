@@ -4,6 +4,9 @@ import { formatFileSize } from './util'
 import dayjs from 'dayjs'
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
 
+// 文件上传配置
+const MAX_SIZE = 1024 * 10 // 10MB
+
 const FolderOpenTwoTone = (props: Partial<CustomIconComponentProps>) => {
 	const component = () => (
 		<svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -83,4 +86,4 @@ const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 	}
 ]
 
-export { FolderOpenTwoTone, columns }
+export { MAX_SIZE, FolderOpenTwoTone, columns }

@@ -19,7 +19,7 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import Title from '@/components/title-bar'
 import { batchUpdateFile, createFolder, delFileOrFolder, getFileCenterList, myFolderList } from '@/api/file-assistant'
 import FolderOverlay from './folder-overlay'
-import { FolderOpenTwoTone, columns } from './config'
+import { FolderOpenTwoTone, MAX_SIZE, columns } from './config'
 import { pagination } from '@/const'
 import style from './style.module.scss'
 import ScrollBar from '@/components/scroll-bar'
@@ -285,7 +285,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const rowSelection: TableRowSelection<Partial<Columns>> = useMemo(() => {
 		const { id = 0, selectedRowKeys, selectedRows } = state
-		const { accept, multiple, maxSize = 1024 * 100 } = props
+		const { accept, multiple, maxSize = MAX_SIZE } = props
 		const fileTypeList = accept?.replaceAll('.', '').toLocaleUpperCase().split(',')
 		return {
 			type: multiple === void 0 && ref !== null ? 'radio' : 'checkbox',
@@ -516,6 +516,8 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 		</Spin>
 	)
 })
+
+export { MAX_SIZE }
 
 export type { RefAttributes }
 

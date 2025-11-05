@@ -120,9 +120,12 @@ const CommodityPrice: FC<IProps> = (props: IProps) => {
 			errorMsg = '与生产用编码不一致'
 		}
 		if (record.applicationDimension === 2 && value) {
-			await checkPricingCodeReady({ commodityId: record.commodityId, pricingCode: value }).then(res => {
-				errorMsg = res?.data?.failMsg
-			})
+			try {
+				const res = await checkPricingCodeReady({ commodityId: record.commodityId, pricingCode: value });
+				errorMsg = res?.data?.failMsg || '';
+			} catch (err) {
+				console.error('checkPricingCodeReady error:', err);
+			}
 		}
 		form.setFields([
 			{
