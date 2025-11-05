@@ -92,13 +92,19 @@ const Index: React.FC = () => {
 					return false
 				}
 				const formData = form.current?.getParams()
-				const { createTime, ...values } = formData ?? {}
+				const { applyTime, updateTime, createTime, ...values } = formData ?? {}
 				const [timeStart, timeEnd] = createTime ?? []
+				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
+				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
 				const params =  {
-						...values,
-						createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-						createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-						categoryIdList: values?.categoryIdList?.flat()
+					...values,
+					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
+					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+					updateTimeStart: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
+					updateTimeEnd: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
+					applyTimeStart: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
+					applyTimeEnd: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
+					categoryIdList: values?.categoryIdList?.flat()
 				}
 				const param = {
 						exportType,
@@ -235,14 +241,20 @@ const Index: React.FC = () => {
 	const onReset = () => {
 		form?.current?.tableInit()
 	}
-	const onRequest = (values: Partial<{ createTime: string[]; categoryIdList: any }>) => {
+	const onRequest = (values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
-			const { createTime, ...rest } = values
+			const { applyTime, updateTime, createTime, ...rest } = values
 			const [timeStart, timeEnd] = createTime ?? []
+			const [updateTimeStart, updateTimeEnd] = updateTime ?? []
+			const [applyTimeStart, applyTimeEnd] = applyTime ?? []
 			const params = {
 				...rest,
 				createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
 				createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+				updateTimeStart: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
+				updateTimeEnd: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
+				applyTimeStart: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
+				applyTimeEnd: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
 				categoryIdList: rest?.categoryIdList?.flat()
 			}
 			setState({ loading: true })
@@ -365,7 +377,7 @@ const Index: React.FC = () => {
 				ref={form}
 				query={{ properties, widgets: { productRange } }}
 				columns={tabColumns({ handleMap })}
-				scroll={{ x: 2950 }}
+				scroll={{ x: 3350 }}
 				onRequest={onRequest}
 				// rowSelection={rowSelection}
 				// actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}

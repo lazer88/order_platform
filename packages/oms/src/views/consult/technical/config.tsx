@@ -1,6 +1,7 @@
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
+import { toPrice } from '@/utils'
 // import { DictHandler } from "@/utils";
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
@@ -56,7 +57,7 @@ const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.ALL]: '全部'
 }
 
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode`
 const dict = await DictHandler(keys, {
 	structure: STRUCTURE.OBJECT_MAP
 })
@@ -200,7 +201,37 @@ export const properties: SchemaBase['properties'] = {
 		placeholder: '请输入项目名称',
 		type: 'string',
 		max: 255
-	}
+	},
+	applyTime: {
+		type: 'array',
+		title: '申请时间',
+		widget: 'dateRangePlus',
+		props: {
+			cycle: 6,
+			cycleUnit: 'month'
+		}
+	},
+	updateTime: {
+		type: 'array',
+		title: '更新时间',
+		widget: 'dateRangePlus',
+		props: {
+			cycle: 6,
+			cycleUnit: 'month'
+		}
+	},
+	participationMode: {
+		type: 'array',
+		title: '总部参与方式',
+		widget: 'select',
+		placeholder: '请选择总部参与方式',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			options: dict?.map?.oppty_participation_mode
+		}
+	},
+	
 }
 
 // 搜索表单
@@ -501,6 +532,21 @@ any) => {
 			)
 		},
 		{
+			title: '预计金额（万）',
+			width: 140,
+			dataIndex: 'estimatedAmount',
+			ellipsis: {
+				showTitle: false
+			},
+			render: (val: number) => {
+				return (
+					<Popover content={toPrice(val / 10000, 4)} placement="topLeft">
+						{toPrice(val / 10000, 4)}
+					</Popover>
+				)
+			}
+		},
+		{
 			title: '工程项目进展',
 			dataIndex: 'projectProgress',
 			width: 200,
@@ -539,7 +585,23 @@ any) => {
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '/'
 			}
-		}
+		},
+		{
+			title: '申请时间',
+			dataIndex: 'applyTime',
+			width: 180,
+			render: text => {
+				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '/'
+			}
+		},
+		{
+			title: '更新时间',
+			dataIndex: 'updatedTime',
+			width: 180,
+			render: text => {
+				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '/'
+			}
+		},
 	]
 	return tabColumnss
 }
