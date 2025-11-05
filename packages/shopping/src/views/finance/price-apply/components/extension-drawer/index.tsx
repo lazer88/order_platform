@@ -25,6 +25,7 @@ import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } 
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import _ from '@shared/deps/lodash'
 import { EX_MODE } from '../../config'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 interface DataType {
 	key: string
@@ -81,6 +82,18 @@ const applyDrawer = (props: {
 	const [form] = Form.useForm()
 	const { user } = useSelector((store: StoreState) => store.counter)
 
+	const [fileDownStatus, setFileDownStatus] = useState(true)
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+		if (fileDownStatus) {
+			setFileDownStatus(false)
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+				.finally(() => {
+					setFileDownStatus(true)
+				})
+		} else {
+			message.warning('文件下载中，请稍后')
+		}
+	})
 	const [config, setConfig] = useSetState<any>({
 		contractOptionType: 0,
 		canApplyExtension: false,
@@ -371,9 +384,10 @@ const applyDrawer = (props: {
 												: []
 										}
 										downloadFileFromID={(id: number) => {
-											financeFileDownLoad(id).then(({ data }) => {
-												downloadFileFromStream(data, name ?? '')
-											})
+											downloadLargeFilefn(record.contractFileVO)
+											// financeFileDownLoad(id).then(({ data }) => {
+											// 	downloadFileFromStream(data, name ?? '')
+											// })
 										}}
 										disable={true}
 									/>
