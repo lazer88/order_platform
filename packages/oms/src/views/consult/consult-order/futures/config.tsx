@@ -3,7 +3,7 @@ import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { Columns } from './interface'
-import { DictHandler } from '@/utils'
+import { DictHandler, toPrice } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import _ from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
@@ -173,7 +173,36 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 					...(dict?.map?.channel_commercial_area_location?.map(v => ({ ...v, value: v.label })) ?? [])
 				]
 			}
-		}
+		},
+		applicationTime: {
+			title: '申请时间',
+			type: 'array',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true,
+				cycle: 6,
+				cycleUnit: 'month'
+			}
+		},
+		updateTime: {
+			title: '更新时间',
+			type: 'array',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true,
+				cycle: 6,
+				cycleUnit: 'month'
+			}
+		},
+		participationMode: {
+			title: '总部参与方式',
+			type: 'string',
+			widget: 'select',
+			placeholder: '请选择',
+			props: {
+				options: Object.values(PARTICIPATIONMODEMAP)
+			},
+		},
 	}
 	return properties
 }
@@ -283,13 +312,13 @@ const getPageColumns = ({
 		},
 		...(!isErlei
 			? [
-					{
-						title: '区域',
-						width: 110,
-						dataIndex: 'areaLocation',
-						render: (v: string) => (v ? v : '--')
-					}
-			  ]
+				{
+					title: '区域',
+					width: 110,
+					dataIndex: 'areaLocation',
+					render: (v: string) => (v ? v : '--')
+				}
+			]
 			: []),
 		{
 			title: '项目编号',
@@ -332,16 +361,16 @@ const getPageColumns = ({
 		},
 		...(isErlei
 			? [
-					{
-						title: '选型单号',
-						width: 150,
-						dataIndex: 'selectionNum',
-						render: (v: any) => {
-							const text = v ?? '--'
-							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
-						}
+				{
+					title: '选型单号',
+					width: 150,
+					dataIndex: 'selectionNum',
+					render: (v: any) => {
+						const text = v ?? '--'
+						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
 					}
-			  ]
+				}
+			]
 			: []),
 		{
 			title: '咨询类型',
@@ -392,6 +421,14 @@ const getPageColumns = ({
 			)
 		},
 		{
+			title: '预计金额(万元)',
+			width: 130,
+			dataIndex: 'estimatedAmount',
+			render: (value: number) => {
+				return value ? toPrice(value / 10000) : undefined
+			}
+		},
+		{
 			title: '工程项目进展',
 			width: 150,
 			dataIndex: 'projectProgress',
@@ -426,6 +463,24 @@ const getPageColumns = ({
 			dataIndex: 'createdTime',
 			width: 180,
 			sorter: (a, b) => a.createdTime! - b.createdTime!,
+			render: text => {
+				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
+		},
+		{
+			title: '申请时间',
+			dataIndex: 'applicationTime',
+			width: 180,
+			sorter: (a, b) => a.applicationTime! - b.applicationTime!,
+			render: text => {
+				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
+		},
+		{
+			title: '更新时间',
+			dataIndex: 'updateTime',
+			width: 180,
+			sorter: (a, b) => a.updateTime! - b.updateTime!,
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 			}

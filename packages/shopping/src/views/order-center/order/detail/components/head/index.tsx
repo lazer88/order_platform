@@ -44,7 +44,8 @@ export const statusColor = (status: number | string) => {
 		127: '#503fa6', //待提货
 		128: '#f3b617', //部分提货
 		129: '#f1761c', //已提货
-		130: '#f1761c' //已接单
+		130: '#f1761c', //已接单
+		92: '#bcbcbc' //草稿
 	}
 	return obj[status]
 }
