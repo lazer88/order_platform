@@ -22,6 +22,7 @@ const PriceInput: FC<IProps> = (props: IProps) => {
 		>
 			{({ getFieldValue }) => {
 				const record = getFieldValue('commodityAdjust')?.[rowIndex]
+				if (!record || typeof record.type === 'undefined') return '--';
 				return [10, 11].includes(record.type) ? (
 					<Form.Item
 						name={[rowIndex, 'pricingCode']}
@@ -31,7 +32,11 @@ const PriceInput: FC<IProps> = (props: IProps) => {
 							placeholder="请输入"
 							style={{ width: '160px' }}
 							onBlur={(e) => {
-								checkPricingCode(record, rowIndex, e.target.value)
+								const trimmed = e.target.value.trim();
+								if (trimmed) {
+									checkPricingCode(record, rowIndex, trimmed);
+								}
+
 							}}
 						/>
 					</Form.Item>

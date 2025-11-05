@@ -37,7 +37,7 @@ import { isNumber } from '@shared/deps/lodash'
 
 export default (props: Partial<PContextProps>) => {
 	const { state: HistoryState } = useLocation()
-	const HisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
+	const hisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
 	const {
 		taskId,
 		taskKey,
@@ -141,14 +141,14 @@ export default (props: Partial<PContextProps>) => {
 			list.push({
 				key: '7',
 				label: '调价记录',
-				children: <AdjustPriceRecord type={1} HisPriceId={HisPriceId} />
+				children: <AdjustPriceRecord type={1} hisPriceId={hisPriceId} />
 			})
 		}
 		if (queryData?.data?.nature === 1 && todoTask?.visibleFieldTags?.includes('purchasePriceAdjustRecord')) {
 			list.push({
 				key: '8',
 				label: '采购价调整记录',
-				children: <AdjustPriceRecord type={2} HisPriceId={HisPriceId} />
+				children: <AdjustPriceRecord type={2} hisPriceId={hisPriceId} />
 			})
 		}
 		return list
@@ -163,11 +163,11 @@ export default (props: Partial<PContextProps>) => {
 			contractDetailState: {},
 			todoTask: {}
 		}
-		HisPriceId > 0 &&
-			(await getApprovalSummary(Number(HisPriceId))
+		hisPriceId > 0 &&
+			(await getApprovalSummary(Number(hisPriceId))
 				.then(async res => {
 					// 详细信息
-					await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
+					await getApprovalDetail(Number(hisPriceId)).then(({ data }) => {
 						queryDataObject.data = {
 							...data,
 							...res.data,
@@ -177,7 +177,7 @@ export default (props: Partial<PContextProps>) => {
 					if (res.data.projectId) {
 						// 项目信息
 						await getProjectInfoByParam({ id: res.data.projectId }).then(res_a => {
-							associations(Number(HisPriceId)).then(res_b => {
+							associations(Number(hisPriceId)).then(res_b => {
 								queryDataObject.projectDetailState = {
 									...res_a.data,
 									...res_b.data
@@ -205,8 +205,8 @@ export default (props: Partial<PContextProps>) => {
 			return
 		}
 		// 价格清单
-		HisPriceId > 0 &&
-			(await getApprovalPriceList(Number(HisPriceId)).then(({ data }) => {
+		hisPriceId > 0 &&
+			(await getApprovalPriceList(Number(hisPriceId)).then(({ data }) => {
 				const lists: any = {}
 				const list: any = []
 				data?.map((i: any) => {
@@ -242,8 +242,8 @@ export default (props: Partial<PContextProps>) => {
 				setRowSelect(list)
 			}))
 		// 修改记录
-		HisPriceId > 0 &&
-			(await getModificationHistory(Number(HisPriceId)).then(({ data }) => {
+		hisPriceId > 0 &&
+			(await getModificationHistory(Number(hisPriceId)).then(({ data }) => {
 				queryDataObject.recordData = data
 			}))
 
@@ -445,12 +445,12 @@ export default (props: Partial<PContextProps>) => {
 					await form
 						?.validateFields()
 						.then(val => {
-							// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗
+							// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗-通过
 							approvalsCheck({
-								id: Number(HisPriceId),
-								nature: queryData?.data?.nature,
-								sceneType: queryData?.data?.sceneType,
-								actionType: value.actionType,
+								id: Number(hisPriceId || 0),
+								nature: queryData?.data?.nature || 0,
+								sceneType: queryData?.data?.sceneType || 0,
+								actionType: value?.actionType || 0,
 								// 无权限为空
 								priceList: (
 									(queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
@@ -469,9 +469,10 @@ export default (props: Partial<PContextProps>) => {
 							setStatusData({ submitLoading: false })
 						})
 				} else {
+					// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗-驳回
 					approvalsCheck({
-						id: Number(HisPriceId),
-						actionType: value.actionType,
+						id: Number(hisPriceId || 0),
+						actionType: value?.actionType || 0,
 					})
 						.then(res => {
 							onSubmitFn(params)

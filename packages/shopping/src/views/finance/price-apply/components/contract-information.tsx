@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar"
 import { downloadFileFromStream, showStringByLength } from "@/utils/common"
-import { Descriptions, Table } from '@shared/deps/antd'
+import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from "@/components/form-render/components/inline-upload"
@@ -10,6 +10,7 @@ import modules from "./const.module.scss"
 import { getFileCustomName } from "./const"
 import { useLocation } from "react-router-dom"
 import { useMemoizedFn } from '@shared/deps/ahooks'
+import { downloadLargeFile } from "@shared/src/views/price-apply/config"
 
 interface props {
     detail?: any
@@ -31,7 +32,23 @@ interface infoType {
 export default ({ detailState, contractTable, dict, detail }: props) => {
     const { state } = useLocation()
     const [contractInfoTable, setContractInfoTable] = useState<infoType[]>([])
-
+    const [fileDownStatus, setFileDownStatus] = useState(true)
+    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+        if (fileDownStatus) {
+            setFileDownStatus(false)
+            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).then((res) => {
+                setFileDownStatus(true)
+            }).then((res) => {
+                setFileDownStatus(true)
+                message.success('文件下载成功')
+            }).catch((err) => {
+                setFileDownStatus(true)
+                message.error('文件下载失败')
+            })
+        } else {
+            message.warning('文件下载中，请稍后')
+        }
+    })
     const detailConf = [
         {
             title: '合同情况',
@@ -165,9 +182,11 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                 src: ''
             }]}
             downloadFileFromID={(id: number) => {
-                financeFileDownLoad(id).then(({ data }) => {
-                    downloadFileFromStream(data, val?.name ?? '')
-                })
+                // financeFileDownLoad(id).then(({ data }) => {
+                //     downloadFileFromStream(data, val?.name ?? '')
+                // })
+                downloadLargeFilefn(val)
+
             }}
             disable={true} />
     })
@@ -211,7 +230,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                 {
                     detailConf.map((i, index: number) => {
                         const detailTitle = <div key={index}>
-                            <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>}/>
+                            <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
                             <Descriptions column={3} colon>
                                 {i.list.map((e: { key: string, label: string, span?: number, render?: (detailState: any) => JSX.Element | string, hidden?: boolean }, eIndex: number) => {
                                     return !e.hidden ? <Descriptions.Item
