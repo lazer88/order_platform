@@ -127,6 +127,3 @@ export const getRebatePricesList = (data: object) => post(`${COMMODITY_API}/comm
 
 // 分页查询有效返利价列表-订单发货单专用
 export const getRebatePricesPage = (data: object) => post(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })
-
-// 订单删除
-export const orderDelete = (id: number) => del(`${ORDER_CLIENT_API}/orderInfo/orderDelete/${id}`)

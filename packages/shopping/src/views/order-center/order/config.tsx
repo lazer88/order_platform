@@ -2,7 +2,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render/interface'
 import OverLine from '@/components/overLine'
 import themeConfigToken from '@/const/theme-config-token'
-import { Button, Dropdown, Popconfirm, Space, Typography } from '@shared/deps/antd'
+import { Button, Dropdown, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { ChangeEvent, useState } from '@shared/deps/react'
@@ -11,7 +11,6 @@ import { toPrice } from '@/utils/common'
 import { getOrderPaymentAccountTypeList } from '@/api/order'
 
 export type orderColumns = {
-	processInstanceId?: string
 	statusActionList: string[]
 	noPriceAvailable: boolean
 	id: number
@@ -187,27 +186,13 @@ export const tabColumns = (
 									</Dropdown>
 								)
 								: typeConf[v]?.permission && (
-									typeConf[v]?.showPopconfirm ? <Popconfirm
-										title="你确定要删除该订单吗？"
-										onConfirm={() => typeConf[v]?.func(record)}
-										okText="确定"
-										cancelText="取消"
+									<Typography.Link
+										onClick={e => typeConf[v]?.func(record)}
+										style={{ color: typeConf[v]?.color }}
+										key={index}
 									>
-										<Typography.Link
-											// onClick={e => typeConf[v]?.func(record)}
-											style={{ color: typeConf[v]?.color }}
-											key={index}
-										>
-											{v}
-										</Typography.Link>
-									</Popconfirm> :
-										<Typography.Link
-											onClick={e => typeConf[v]?.func(record)}
-											style={{ color: typeConf[v]?.color }}
-											key={index}
-										>
-											{v}
-										</Typography.Link>
+										{v}
+									</Typography.Link>
 								)
 						})}
 					</Space>

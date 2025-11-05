@@ -27,7 +27,7 @@ import { log } from 'console'
 import { checkCancelDirectly, getOrderList } from '@/api/order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail'
+import { orderCancel, orderPaymentCreate } from '@/api/order/detail'
 import themeConfigToken from '@/const/theme-config-token'
 import store from '@/store'
 import { getFailType } from './detail/const'
@@ -51,7 +51,6 @@ type LocationState = {
 		createdName?: string
 		createdTime?: string[]
 	}
-	tabKey?: string
 	pageSize: number
 	current: number
 	total: number
@@ -120,7 +119,6 @@ export default function index() {
 			createdName: '',
 			createdTime: undefined
 		},
-		tabKey: '',
 		current: 1,
 		pageSize: 10,
 		total: 0,
@@ -204,8 +202,6 @@ export default function index() {
 	}, [dict, formRef.current])
 
 	const getList = async () => {
-		console.log(pageOption);
-
 		ReactBus.$emit('update-sub-menu', pageOption)
 		setPageOption({ loading: true })
 
@@ -390,27 +386,18 @@ export default function index() {
 				})
 			})
 	}
-	const editOrder = (e: orderColumns) => {
+	const editOrder = (e: any) => {
 		console.log('去修改订单', e)
-		navigate('/order-center/order/edit', { state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id } })
+		navigate('/order-center/order/edit', { state: { isEdit: true, orderType: e.orderType, id: e.id } })
 	}
 
-	const approvalModal = (e: orderColumns) => {
+	const approvalModal = (e: any) => {
 		console.log('审批进度', e)
 		setProgressState({
 			open: true,
-			processInstanceId: e.processInstanceId!,
+			processInstanceId: e.processInstanceId,
 			status: 0
 		})
-	}
-	const delOrder = async (e: orderColumns) => {
-		console.log(e);
-		let { data } = await orderDelete(e.id)
-		if (data) {
-			message.success('删除成功！')
-			getList()
-		}
-
 	}
 	const typeConf = {
 		查看: {
@@ -437,12 +424,6 @@ export default function index() {
 		审批进度: {
 			func: approvalModal,
 			permission: getBtnJurisdiction('/order-center/order/approve-progress')
-		},
-		删除: {
-			func: delOrder,
-			permission: getBtnJurisdiction('/order-center/order/delete'),
-			showPopconfirm: true,
-			color: '#ff4d4f'
 		}
 	}
 
@@ -465,7 +446,6 @@ export default function index() {
 							...pageOption.search,
 							orderType: e
 						},
-						tabKey: e,
 						current: 1
 					})
 				}}

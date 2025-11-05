@@ -571,8 +571,7 @@ export const failureModal = ({
 	dict,
 	childRefs,
 	closePage,
-	submit,
-	isSave
+	submit
 }: {
 	errInfo: any
 	arr: TSubmitData
@@ -585,8 +584,7 @@ export const failureModal = ({
 		}[]
 	>
 	closePage: () => void
-	submit: (isIgnore?: boolean, isSave?: boolean) => void,
-	isSave?: boolean
+	submit: (isIgnore?: boolean) => void
 }) => {
 	// childRefs.current[0]?.current?.setErrorFields([
 	// 	{ name: `commodityList.${0}.commodityModel`, errors: ['懂的都懂'] }
@@ -622,8 +620,8 @@ export const failureModal = ({
 				// })
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : state?.isEdit ? '修改' : '提交'}订单`,
-				txt: `以下产品线不支持${isSave ? '暂存' : '提交'}`,
+				title: state?.isEdit ? '修改订单' : '提交订单',
+				txt: '以下产品线不支持提交',
 				warn: '操作失败，请检查!',
 				list: errInfo.failureProductLineList.map((v: string | number) => ({
 					name: dict?.order_product_line[v]
@@ -644,7 +642,7 @@ export const failureModal = ({
 				setModal_obj({ open: false })
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : state?.isEdit ? '修改' : '提交'}订单`,
+				title: state?.isEdit ? '修改订单' : '提交订单',
 				txt: '以下订单没有价格',
 				warn: '操作失败，请检查！',
 				list: [
@@ -683,7 +681,7 @@ export const failureModal = ({
 				})
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : '提交'}订单`,
+				title: '提交订单',
 				txt: '部分商品价格已更新',
 				warn: '提交失败，请进行更新！',
 			}
@@ -701,7 +699,7 @@ export const failureModal = ({
 				closePage()
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : '提交'}订单`,
+				title: '提交订单',
 				txt: '可下单数量不满足要求',
 				warn: '请重新下单！'
 			}
@@ -742,9 +740,9 @@ export const failureModal = ({
 				})
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : '提交'}订单`,
-				txt: `以下商品无法${isSave ? '暂存' : '提交'}`,
-				warn: `${isSave ? '暂存' : '提交'}失败，请检查！`,
+				title: '提交订单',
+				txt: '以下商品无法提交',
+				warn: '提交失败，请检查！',
 				list: errInfo.failureCommodityList,
 				columns: failureColumns(dict)
 			}
@@ -778,9 +776,9 @@ export const failureModal = ({
 				})
 			},
 			contTxt: {
-				title: `${isSave ? '暂存' : '提交'}订单`,
-				txt: `以下商品不支持${isSave ? '暂存' : '提交'}`,
-				warn: `以下商品调整中，${isSave ? '暂存' : '提交'}失败，请检查！`,
+				title: '提交订单',
+				txt: '以下商品不支持提交',
+				warn: '以下商品调整中，提交失败，请检查！',
 				list: errInfo.failureMonthPlanCommodityAdjustList,
 				columns: failureColumns(dict)
 			}
@@ -824,7 +822,7 @@ export const failureModal = ({
 				})
 			},
 			contTxt: {
-				title: state?.isEdit ? '修改订单' : `${isSave ? '暂存' : '提交'}订单`,
+				title: state?.isEdit ? '修改订单' : '提交订单',
 				txt: '部分商品可下单数量已更新，无法满足本次选择数量',
 				warn: '操作失败，请检查!'
 				// list: errInfo.failureProductLineList.map((v: string | number) => ({
@@ -840,12 +838,12 @@ export const failureModal = ({
 			open: true,
 			loading: false,
 			width: 720,
-			title: `${isSave ? '暂存' : '提交'}确认`,
+			title: '提交确认',
 			closeButtonProps: { show: true, value: '取消' },
-			okButtonProps: { show: true, value: `继续${isSave ? '暂存' : '提交'}` },
+			okButtonProps: { show: true, value: '继续提交' },
 			onOk: () => submit(true),
 			contTxt: {
-				title: `${isSave ? '暂存' : '提交'}订单`,
+				title: '提交订单',
 				txt: '以下商品价格申请单地址已加收偏远地区运费，是否仍要使用该价格下单，一旦下单不可更改',
 				warn: '请确认，是否继续？',
 				list: errInfo.promptCommodityList,

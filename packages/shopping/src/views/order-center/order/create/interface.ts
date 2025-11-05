@@ -93,7 +93,6 @@ export type TOrderState = {
 	channelOutletsId: any
 	opptyInfo: any
 	isEdit?: boolean
-	isDraft?: boolean
 	id?: number
 	key: string
 	orderType: number

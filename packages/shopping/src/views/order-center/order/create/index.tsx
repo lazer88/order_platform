@@ -263,7 +263,7 @@ export default function Index() {
 		isMontyly ? navigate('/monthly') : navigate('/order-center/order')
 	}
 	//订单提交
-	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
+	const submit = async (isIgnore?: boolean) => {
 		let arr: TSubmitData = []
 		childRefs?.current?.map(async v => {
 			console.log(v?.current?.getValues());
@@ -305,7 +305,6 @@ export default function Index() {
 				pickupMerchantType: pickupData?.shopping?.pickupMerchantType,
 				pickupMerchantName: shoopingType == 1 ? saleOutletsOptions?.find(v => v.value == pickupData?.shopping?.pickupMerchantChannelOutletsId)?.label : pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
-				orderSubmitScene: isSave ? 2 : 1,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
@@ -473,16 +472,16 @@ export default function Index() {
 					open: true,
 					width: 360,
 					closeButtonProps: { show: false },
-					okButtonProps: { value: `继续${isSave ? '暂存' : '提交'}` },
+					okButtonProps: { value: '继续提交' },
 					onOk: () => {
-						submit(true, isSave)
+						submit(true)
 					},
 					onCancel: () => {
 						setModal_obj({ open: false })
 						setPageHandle({ btnLoading: false })
 					},
 					contTxt: {
-						title: `${isSave ? '暂存' : '提交'}订单`,
+						title: '提交订单',
 						txt: `返利价只能使用返利账户进行支付`,
 						warn: '请确认，是否继续？'
 					}
@@ -491,7 +490,7 @@ export default function Index() {
 			}
 			// return console.log('params', params, arr)
 			if (state.isEdit) {
-				editSubmit(params, arr, isSave)
+				editSubmit(params, arr)
 				return
 			}
 			try {
@@ -500,7 +499,7 @@ export default function Index() {
 
 				let res: any = await orderSubmit(params)
 				if (res.data.success) {
-					message.success(`订单${isSave ? '暂存' : '创建'}成功！`)
+					message.success('订单创建成功！')
 					closePage()
 					let url = isMontyly ? '/monthly/create-order-submit' : '/order-center/order/submit'
 					navigate(url, {
@@ -512,7 +511,7 @@ export default function Index() {
 						}
 					})
 				} else {
-					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit, isSave })
+					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit })
 				}
 				setPageHandle({ btnLoading: false })
 
@@ -527,7 +526,7 @@ export default function Index() {
 							setModal_obj({ open: false })
 						},
 						contTxt: {
-							title: `${isSave ? '暂存' : '提交'}订单`,
+							title: '提交订单',
 							txt: `${msg}${msg.includes('账户') ? '，请联系财务人员开通相关账户' : ''}`,
 							warn: '操作失败，请检查！'
 						}
@@ -541,7 +540,7 @@ export default function Index() {
 		}
 	}
 	// 订单修改
-	const editSubmit = useMemoizedFn(async (pa: any, arr: TSubmitData, isSave?: boolean) => {
+	const editSubmit = useMemoizedFn(async (pa: any, arr: TSubmitData) => {
 		let { fulfillmentOrderList, isIgnorePrompt } = pa
 		let orderObj: any = fulfillmentOrderList[0]
 		let params = {
@@ -585,12 +584,6 @@ export default function Index() {
 			consigneeInfo: orderObj?.consigneeInfo,
 			// invoiceInfo: orderObj?.invoiceInfo,
 			opptyInfo: orderObj?.opptyInfo,
-			orderInfoCode: detail?.code,
-			orderUpdateScene: isSave ? 3 : state?.isDraft ? 2 : 1,
-			orderType: state?.orderType,
-			productLine: detail?.productLine,
-			customerArchivesId: detail?.customerArchivesId,
-			placeOrderType: detail?.customerSource,
 			equipmentDeliveryAddress: orderObj?.equipmentDeliveryAddress,
 			pickupMerchantChannelOutletsId: pa.pickupMerchantChannelOutletsId,
 			pickupMerchantName: pa.pickupMerchantName,
@@ -610,7 +603,7 @@ export default function Index() {
 					closePage()
 					// setLoading(false)
 				} else {
-					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit, isSave })
+					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit })
 				}
 			}
 		} catch (error: any) {
