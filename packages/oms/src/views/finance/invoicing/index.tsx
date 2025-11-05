@@ -566,12 +566,15 @@ const Index: React.FC = () => {
 				open={state.submitConfirm?.open}
 				width={460}
 				onCancel={() => setState({ submitConfirm: { open: false } })}
-				okButtonProps={{ loading: state.submitConfirm?.loading || state.submitConfirm?.submit }}
+				okButtonProps={{
+					loading: state.submitConfirm?.loading || state.submitConfirm?.submit,
+					style: { marginLeft: 16 }
+				}}
 				onOk={onSubmitInvoiceHandler}
 			>
 				<Spin spinning={state.submitConfirm?.loading}>
-					<Space direction="vertical" size={16}>
-						<Space direction="vertical">
+					<Space direction="vertical" size={24}>
+						<Space direction="vertical" size={8}>
 							<Typography.Text strong style={{ paddingLeft: 22 }}>
 								开票申请
 							</Typography.Text>
@@ -644,10 +647,15 @@ const Index: React.FC = () => {
 				open={state.deleteConfirm?.open}
 				width={360}
 				onCancel={() => setState({ deleteConfirm: { open: false } })}
+				okButtonProps={{
+					ghost: true,
+					danger: true,
+					loading: state.deleteConfirm?.submit,
+					style: { marginLeft: 16 }
+				}}
 				onOk={onDeleteInvoiceHandler}
-				okButtonProps={{ ghost: true, danger: true, loading: state.deleteConfirm?.submit }}
 			>
-				<Space direction="vertical">
+				<Space direction="vertical" size={8}>
 					<Typography.Text strong style={{ paddingLeft: 22 }}>
 						开票申请
 					</Typography.Text>

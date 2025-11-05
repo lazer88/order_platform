@@ -192,12 +192,16 @@ export default ({ onUpdateConfig, tabType }: any) => {
         }
     }
     const onSetImport = (list: IMaterialItem[]) => {
-		const items:Partial <IMaterialItem>[] = list?.map(i => {
+        form.setFieldsValue({
+			materialDetailList: []
+        })
+        const items: Partial<IMaterialItem>[] = list?.map(i => {
+            const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': i.model|| '--'
 			return {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,
-                modelOrName: i.model || i.skuName,
+                modelOrName: modelOrName,
                 signalCode: i.signalCode,
                 warningMsg: i.warningMsg,
 				unit: i.unit,

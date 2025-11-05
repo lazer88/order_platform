@@ -1,7 +1,8 @@
 import React from 'react'
-import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
-import { Tabs } from '@shared/deps/antd'
-import Header from '@/components/layouts/components/header'
+import { useLocation } from 'react-router-dom'
+import { useMemoizedFn } from 'ahooks'
+import { Tabs } from 'antd'
+import { eventBus } from '@/utils'
 import Export from './components/export'
 import FileCenter from './components/file-center'
 import style from './style.module.scss'
@@ -12,22 +13,12 @@ const items = [
 ]
 
 const Index: React.FC = () => {
-	const [current, setCurrent] = useLocalStorageState('shopping-file-assistant-activeKey', {
-		defaultValue: items[0].key
-	})
+	const { state: History } = useLocation()
 	const onActive = useMemoizedFn((key: string) => {
-		setCurrent(key)
+		eventBus.$emit('update-sub-menu', { tabActiveKey: key })
 	})
-	return (
-		<div className={style.wrapper}>
-			<div className={style.header}>
-				<Header className={style.header_container} />
-			</div>
-			<div className={style.content}>
-				<Tabs activeKey={current} className={style.tabs} items={items} onChange={onActive} />
-			</div>
-		</div>
-	)
+
+	return <Tabs activeKey={History?.tabActiveKey} className={style.tabs} items={items} onChange={onActive} />
 }
 
 export default React.memo(Index)

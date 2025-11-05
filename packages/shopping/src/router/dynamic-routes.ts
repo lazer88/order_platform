@@ -56,7 +56,7 @@ const menuHandle = (list?: Partial<OriginalMenus>[]) => {
 	}
 	const menu = recursion(list)
 
-	return { allRoutes, menu, btnGatherer }
+	return { allRoutes: [...allRoutes, { path: '/file-assistant', label: '文件助手', type: 1 }], menu, btnGatherer }
 }
 
 // 审批中心增加动态路由

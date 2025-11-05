@@ -382,23 +382,29 @@ export default ({ onUpdateConfig, tabType }: any) => {
 			modal.close()
 		})
 	}
-	const onSetImport = (list: IMaterialItem[]) => {
+    const onSetImport = (list: IMaterialItem[]) => {
+        form.setFieldsValue({
+			materialDetailList: []
+        })
 		const items: Partial<IMaterialItem>[] = list?.map(i => {
-			return {
+			const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': i.model || '--'
+            return {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,
-				modelOrName: i.skuName,
+                modelOrName: modelOrName,
+                signalCode: i.signalCode,
+                warningMsg: i.warningMsg,
 				unit: i.unit,
 				qty: i.qty
 			}
 		})
 		if (items.findIndex(i => i.type == 3) == -1) {
 			items.unshift({ type: 3 })
-		}
+        }
 		form.setFieldsValue({
 			materialDetailList: items
-		})
+        })
 	}
 
 	useEffect(() => {

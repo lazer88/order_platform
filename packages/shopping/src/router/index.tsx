@@ -11,13 +11,13 @@ import { RouterContextProps, State, RoutesProps } from './interface'
 import Errors from '@/views/error'
 import Layouts from '@/components/layouts'
 import DynamicRoutes from '@/router/dynamic-routes'
-import lodash from '@shared/deps/lodash'
 import '@/assets/style/common.scss'
 import drawWatermark from '@/utils/watermark'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import LinkPrecise from './link-precise'
 import { closeLogin } from '@/api/login'
 import { decryptData, secretKey } from '@/views/login/components/cross-system/config'
+import _ from '@shared/deps/lodash'
 
 const RouterContext = createContext<Partial<RouterContextProps> | null>(null)
 
@@ -49,7 +49,7 @@ const Index: React.FC = () => {
 
 		const list = basicsRoutes.concat(getModules(menus)).concat(state.routes)
 
-		setState({ routes: lodash.uniqBy(list, 'path') })
+		setState({ routes: _.uniqBy(list, 'path') })
 	}
 
 	const RouterContextValue = { loading: state.loading, routes: state.routes, setRoutes }

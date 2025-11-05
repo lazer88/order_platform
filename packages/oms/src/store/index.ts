@@ -11,6 +11,8 @@ const store = configureStore({
 	}
 })
 
+export const { dispatch, getState } = store
+
 export type { CounterState }
 
 export default store

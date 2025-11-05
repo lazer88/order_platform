@@ -26,3 +26,6 @@ export const getHvacReplyList = (data: object) =>
     post(`${CONSULT_API}/client/consultHvacDesignReplyRecord/listByHvacDesignId`, { data })
 
 export const delHvac = (id: number) => put(`${CONSULT_API}/client/consultHvacDesign/deleteById/${id}`)
+
+export const completeTask = (data: object) => post(`${CONSULT_API}/client/consultHvacDesign/hvacDesignApprovalCompleteTask`, { data })
+export const getApprovalDetail = (id: number) => get(`${CONSULT_API}/client/consultHvacDesign/approvalViewHvacDesignConsult/${id}`)
