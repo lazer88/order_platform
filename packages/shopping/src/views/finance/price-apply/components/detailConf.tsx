@@ -12,7 +12,7 @@ import { todoTaskType } from '@/views/approval/finance-price-application/view/in
 import { CheckboxOptionType } from '@shared/deps/antd'
 import { visibleFieldTags } from './const'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
-import { downloadLargeFile } from '../config'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 interface props {
     detailState: { [key: string]: any }
@@ -53,8 +53,6 @@ export default (props: props) => {
         } else {
             message.warning('文件下载中，请稍后')
         }
-
-
     })
 
     const [changeInput, setChangeInput] = useSetState<{ [key: string]: { val: string | undefined | number, status: '' | 'error' } }>({
