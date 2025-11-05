@@ -36,9 +36,8 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
         if (fileDownStatus) {
             setFileDownStatus(false)
-            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).then((res) => {
-                setFileDownStatus(true)
-            }).then((res) => {
+            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+            .then((res) => {
                 setFileDownStatus(true)
                 message.success('文件下载成功')
             }).catch((err) => {

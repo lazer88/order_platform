@@ -37,8 +37,6 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 			setFileDownStatus(false)
 			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).then((res) => {
 				setFileDownStatus(true)
-			}).then((res) => {
-				setFileDownStatus(true)
 				message.success('文件下载成功')
 			}).catch((err) => {
 				setFileDownStatus(true)
