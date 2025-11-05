@@ -1,4 +1,4 @@
-import { Form, Input, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
+import { Form, Input, message, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
@@ -11,6 +11,9 @@ import { financeFileDownLoad } from '@/api/finance/price-apply'
 import { getSystemToken } from '@/api/login'
 import { DownloadOutlined } from '@ant-design/icons'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { useState } from 'react'
+import { useMemoizedFn } from 'ahooks'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -43,14 +46,29 @@ export const getFileCustomName = (val?: string) => {
 	return val ? customName : ''
 }
 
-export const ShowLineUpload = (props: { value: { id: number, name: string }, width?: number, len?: number }) => {
+export const ShowLineUpload = (props: { value: { id: number, name: string, ossUrl: string }, width?: number, len?: number }) => {
 	const width = props.width ?? 220
 	const len = props.len ?? 12
-	const { id, name } = props.value ?? {}
+	const { id, name, ossUrl } = props.value ?? {}
 	const key: number = name?.lastIndexOf('.')
 	const fileName = key > 0 ? name?.slice(0, name?.lastIndexOf('.')) : name
 	const fileType = key > 0 ? name?.slice(name?.lastIndexOf('.')) : ''
-
+	const [fileDownStatus, setFileDownStatus] = useState(true)
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+		if (fileDownStatus) {
+			setFileDownStatus(false)
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+				.then((res) => {
+					setFileDownStatus(true)
+					message.success(res)
+				}).catch((err) => {
+					setFileDownStatus(true)
+					message.error(err)
+				})
+		} else {
+			message.warning('文件下载中，请稍后')
+		}
+	})
 	return id ? <div
 		style={{
 			width: width,
@@ -73,9 +91,13 @@ export const ShowLineUpload = (props: { value: { id: number, name: string }, wid
 		<div style={{ width: '15px', marginLeft: '5px' }}>
 			<DownloadOutlined
 				onClick={() => {
-					financeFileDownLoad(id).then(({ data }) => {
-						downloadFileFromStream(data, name ?? '')
-					})
+					if (ossUrl) {
+						downloadLargeFilefn(props.value)
+					} else {
+						financeFileDownLoad(id).then(({ data }) => {
+							downloadFileFromStream(data, name ?? '')
+						})
+					}
 				}}
 				title='文件下载'
 			/>
