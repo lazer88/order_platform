@@ -194,7 +194,7 @@ const adjustRecord = (props: Props) => {
 									scroll={{ y: 400 }}
 									rowKey={'id'}
 									virtual={
-										i.detailVOList.filter((i: any) => i.type != 3)?.length > 100 ? true : false
+										i.detailVOList.filter((i: any) => i.type != 3)?.length > 250 ? true : false
 									}
 								></Table>
 							)}
