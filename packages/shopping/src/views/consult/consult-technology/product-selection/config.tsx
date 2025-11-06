@@ -4,7 +4,7 @@ import { ColumnsType } from '@shared/deps/antd';
 import { projectProgessDict } from "../config";
 import { ReactNode } from '@shared/deps/react';
 import FileShow from "@/components/file-show";
-import { downloadFileFromUrl } from "@/utils/common";
+import { downloadFileFromUrl, toPrice } from "@/utils/common";
 import {ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons' 
 import OverLine from "@/components/overLine";
 
@@ -138,6 +138,15 @@ const projectInfo = (
                 <span>{projectProgessDict?.[projectValue?.projectProgress]}</span> : <span>--</span>
             )
         },
+        {
+            label: '预计金额（万）',
+            key: 'estimatedAmount',
+            render: (
+                projectValue?.estimatedAmount?
+                <span>{toPrice(projectValue?.estimatedAmount / 10000)}</span> : <span>--</span>
+            )
+        },
+        
     ]
     return (
         <Descriptions column={3} colon={false}>

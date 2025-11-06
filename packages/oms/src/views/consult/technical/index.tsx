@@ -100,10 +100,10 @@ const Index: React.FC = () => {
 					...values,
 					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
 					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-					updateTimeStart: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
-					updateTimeEnd: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
-					applyTimeStart: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
-					applyTimeEnd: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
+					updatedTimeFrom: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
+					updatedTimeTo: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
+					applicationTimeFrom: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
+					applicationTimeTo: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
 					categoryIdList: values?.categoryIdList?.flat()
 				}
 				const param = {
@@ -251,10 +251,10 @@ const Index: React.FC = () => {
 				...rest,
 				createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
 				createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-				updateTimeStart: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
-				updateTimeEnd: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
-				applyTimeStart: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
-				applyTimeEnd: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
+				updatedTimeFrom: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
+				updatedTimeTo: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
+				applicationTimeFrom: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
+				applicationTimeTo: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
 				categoryIdList: rest?.categoryIdList?.flat()
 			}
 			setState({ loading: true })

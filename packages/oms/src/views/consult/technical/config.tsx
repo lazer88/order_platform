@@ -220,7 +220,7 @@ export const properties: SchemaBase['properties'] = {
 			cycleUnit: 'month'
 		}
 	},
-	participationMode: {
+	participationModelList: {
 		type: 'array',
 		title: '总部参与方式',
 		widget: 'select',
@@ -540,8 +540,8 @@ any) => {
 			},
 			render: (val: number) => {
 				return (
-					<Popover content={toPrice(val / 10000, 4)} placement="topLeft">
-						{toPrice(val / 10000, 4)}
+					<Popover content={toPrice(val / 10000, 2)} placement="topLeft">
+						{toPrice(val / 10000, 2)}
 					</Popover>
 				)
 			}
@@ -588,7 +588,7 @@ any) => {
 		},
 		{
 			title: '申请时间',
-			dataIndex: 'applyTime',
+			dataIndex: 'applicationTime',
 			width: 180,
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '/'

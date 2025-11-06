@@ -275,6 +275,14 @@ export const opptyColumns = (dict: Record<string, any>, isOpp: boolean, chooseBt
 				return <span>{value ? PROJECT_PROCESS_STATUS_MAP[value] : '/'}</span>
 			}
 		},
+		{
+			value: 'estimatedAmount',
+			label: '预计金额（万）：',
+			span: 8,
+			render: (value: number) => {
+				return <span>{value ? toPrice(value / 10000) : ''}</span>
+			}
+		},
 		...(chooseBtn ? [] : [{
 			value: 'engineeringDescription',
 			label: '工程详细说明：',
