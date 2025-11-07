@@ -184,7 +184,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 				cycleUnit: 'month'
 			}
 		},
-		updateTime: {
+		updatedTime: {
 			title: '更新时间',
 			type: 'array',
 			widget: 'dateRangePlus',
@@ -194,13 +194,14 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 				cycleUnit: 'month'
 			}
 		},
-		participationMode: {
+		participationModelList: {
 			title: '总部参与方式',
 			type: 'string',
 			widget: 'select',
 			placeholder: '请选择',
 			props: {
-				options: Object.values(PARTICIPATIONMODEMAP)
+				options: Object.values(PARTICIPATIONMODEMAP),
+				mode: 'multiple',
 			},
 		},
 	}
