@@ -506,7 +506,7 @@ export default function Index(props: IProps) {
             if([2, 3]?.includes(technologyConsultReplyTypeSjb)){
                 isRemarkSjb = true
             }
-            const technologyConsultReplyType =  replyMethod?.current?.getValueByPath?.('technologyConsultReplyType')
+            const technologyConsultReplyType =  replyMethod?.current?.getValueByPath?.('technologyConsultReplyType') || []
             if(technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))){
                 isRemark = true
             }
