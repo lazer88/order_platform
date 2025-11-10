@@ -479,9 +479,9 @@ const getPageColumns = ({
 		},
 		{
 			title: '更新时间',
-			dataIndex: 'updateTime',
+			dataIndex: 'updatedTime',
 			width: 180,
-			sorter: (a, b) => a.updateTime! - b.updateTime!,
+			sorter: (a, b) => a.updatedTime! - b.updatedTime!,
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 			}

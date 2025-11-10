@@ -25,7 +25,7 @@ interface Pagination {
 
 interface Columns {
 	applicationTime: any
-	updateTime: any
+	updatedTime: any
 	deliveryItemPageResultDTOS: any
 	processInstanceId: any
 	replyPageListVO: any
