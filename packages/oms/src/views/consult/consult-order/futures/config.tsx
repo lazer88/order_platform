@@ -485,7 +485,21 @@ const getPageColumns = ({
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 			}
-		}
+		},
+		// ...(isErlei
+		// 	? [
+		// 		{
+		// 			title: '厂家技术工程师审核审批人',
+		// 			width: 150,
+		// 			dataIndex: 'technologyAssignee'
+		// 		},
+		// 		{
+		// 			title: '末端暖通工程师确认审批人',
+		// 			width: 150,
+		// 			dataIndex: 'endAssignee'
+		// 		},
+		// 	]
+		// 	: []),
 	]
 	return columns
 }
