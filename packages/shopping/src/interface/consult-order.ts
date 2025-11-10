@@ -47,6 +47,7 @@ export interface IConsultFobListItem {
 	processInstanceId?: string
 	innerProcessInstanceId?: string
 	processInstanceIdList?: string[]
+    estimatedAmount?: number
 }
 
 interface ITodoTasks {
