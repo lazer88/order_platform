@@ -1,5 +1,5 @@
 import { Schema } from "@/components/form-render";
-import { DictHandler, getBtnJurisdiction, showStringByLength } from "@/utils/common";
+import { DictHandler, getBtnJurisdiction, showStringByLength, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Popconfirm, Popover, Typography, message } from '@shared/deps/antd';
 import { ColumnsType } from '@shared/deps/antd';
@@ -643,7 +643,29 @@ const tabColumns = ({
                 return text ? text : '/'
             }
         },
-
+        {
+            title: '商机名称',
+            dataIndex: 'opptyName',
+            width: 200,
+            render: (text) => {
+                return text ? text : '/'
+            }
+        },
+        {
+            title: '预计金额（万）',
+            width: 140,
+            dataIndex: 'estimatedAmount',
+            ellipsis: {
+                showTitle: false
+            },
+            render: (val: number) => {
+                return (
+                    <Popover content={toPrice(val / 10000)} placement="topLeft">
+                        {toPrice(val / 10000)}
+                    </Popover>
+                )
+            }
+        },
         {
             title: '项目状态',
             dataIndex: 'projectStatus',

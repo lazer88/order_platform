@@ -506,9 +506,10 @@ export default function Index() {
 					navigate(url, {
 						state: {
 							result: res.data,
-							orderType: state?.orderType,
 							customerName: params.customerName,
-							createdName: user.nickname
+							createdName: user.nickname,
+							isSave,
+							...state,
 						}
 					})
 				} else {
@@ -624,7 +625,7 @@ export default function Index() {
 					setModal_obj({ open: false })
 				},
 				contTxt: {
-					title: '修改订单',
+					title: `${isSave ? '暂存' : '修改'}订单`,
 					txt: error?.response?.data?.msg,
 					warn: '操作失败，请检查！'
 				}

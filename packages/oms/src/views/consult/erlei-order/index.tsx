@@ -124,6 +124,10 @@ const Index: React.FC = () => {
 					consultType: 7,
 					createdTimeStart: values?.createdTime?.[0],
 					createdTimeEnd: values?.createdTime?.[1],
+					applicationTimeFrom: values?.applicationTime?.[0],
+					applicationTimeTo: values?.applicationTime?.[1],
+					updatedTimeFrom: values?.updatedTime?.[0],
+					updatedTimeTo: values?.updatedTime?.[1],
 					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
 				})
 			}
@@ -175,7 +179,7 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
-	const onRequest = (values: Partial<{ createdTime?: number[], categoryIds?: number[][] }>) => {
+	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			console.log(values);
 
@@ -189,6 +193,10 @@ const Index: React.FC = () => {
 				...rest,
 				categoryIds: list,
 				consultType: '7',
+				applicationTimeFrom: values?.applicationTime?.[0],
+				applicationTimeTo: values?.applicationTime?.[1],
+				updatedTimeFrom: values?.updatedTime?.[0],
+				updatedTimeTo: values?.updatedTime?.[1],
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
 			}
