@@ -1,6 +1,6 @@
 import React, { useEffect } from '@shared/deps/react'
 import Create from '../create'
-import { getInvoiceInfo, getInvoiceOfCommodityInfo, getInvoiceOfCustomerInfo } from '@/api/finance/invoicing'
+import { getInvoiceInfo, getInvoiceOfCustomerInfo, getInvoiceUpdateOfCommodityInfo } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { Columns, Locations } from '../view/interface'
 import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
@@ -20,7 +20,7 @@ const Index: React.FC = () => {
 		const list = [
 			getInvoiceOfCustomerInfo(HistoryState?.id ?? 0),
 			getInvoiceInfo<Partial<InvoiceColumns>>({ id: HistoryState?.id, isDataMask: false }),
-			getInvoiceOfCommodityInfo<Partial<Columns>[]>(HistoryState?.id ?? 0)
+			getInvoiceUpdateOfCommodityInfo<Partial<Columns>[]>(HistoryState?.id ?? 0)
 		]
 		setState({ loading: true })
 		Promise.all(list)
