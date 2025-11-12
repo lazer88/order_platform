@@ -439,7 +439,7 @@ const sjbApplyColumns = (
 	const columns: FormDatasColumns = [
 		{
 			value: 'replyContent',
-			label: '商经部答复内容:',
+			label: replyType === 2 ? '说明：' : '商经部答复内容：',
 			hidden: !checkEditPermission['replyContent'].check || replyType === 1,
 			span: 24
 		},
