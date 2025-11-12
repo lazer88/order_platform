@@ -106,7 +106,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 
 	useEffect(() => {
 		init()
-	}, [formKey])
+	}, [formKey, props?.variablesMap])		// 251112 增加流程变量更改也要重新渲染
 
 	return <FormRender ref={ref} schema={schema({ needToAppointNextNodeAssignee })} />
 })
@@ -114,9 +114,10 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 export type { FCP, ForwardedRef }
 
 export default memo(Index, (prevProps, nextProps) => {
-	const { formKey: prevFormKey, needToAppointNextNodeAssignee: prevNeedToAppointNextNodeAssignee } = prevProps
-	const { formKey, needToAppointNextNodeAssignee } = nextProps
-	if (prevFormKey !== formKey || prevNeedToAppointNextNodeAssignee !== needToAppointNextNodeAssignee) {
+	const { formKey: prevFormKey, needToAppointNextNodeAssignee: prevNeedToAppointNextNodeAssignee, variablesMap: preVariablesMap } = prevProps
+	const { formKey, needToAppointNextNodeAssignee, variablesMap } = nextProps
+	// 251112 增加流程变量更改也要重新渲染
+	if (prevFormKey !== formKey || prevNeedToAppointNextNodeAssignee !== needToAppointNextNodeAssignee || preVariablesMap !== variablesMap) {
 		return false
 	}
 	return true
