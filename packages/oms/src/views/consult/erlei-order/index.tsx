@@ -109,7 +109,7 @@ const Index: React.FC = () => {
 		}
 		const list = getPageColumns({ handleMap, user, isErlei: true })
 		listByProcessKey('consult_order_erlei_submit').then((res) => {
-			const TableColumns = res.data?.filter((v: { id: number }) => [82, 85].includes(v.id))?.map((i: { progressName: string, id: number }) => {
+			const TableColumns = res.data?.filter((v: { progressName: string }) => ['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName))?.map((i: { progressName: string, id: number }) => {
 				return {
 					dataIndex: 'erlei_approval_' + i.id,
 					title: i.progressName + '审批人',
