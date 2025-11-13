@@ -4,7 +4,7 @@ import { useBoolean, useMemoizedFn } from 'ahooks'
 import {
 	getApplicationInfoById,
 	getApplicationInvoiceInfoById,
-	getApplicationInvoiceOfCommodityInfoById
+	getApplicationInvoiceUpdateOfCommodityInfoById
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { eventBus } from '@/utils'
@@ -21,7 +21,7 @@ const Index = () => {
 			const list = [
 				getApplicationInfoById(id).then(({ data }) => data),
 				getApplicationInvoiceInfoById(id).then(({ data }) => data),
-				getApplicationInvoiceOfCommodityInfoById(id).then(({ data }) => data)
+				getApplicationInvoiceUpdateOfCommodityInfoById(id).then(({ data }) => data)
 			]
 			setTrue()
 			Promise.all(list)

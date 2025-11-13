@@ -1,7 +1,6 @@
 import { SetState } from '@shared/deps/ahooks'
 import { Location } from 'react-router-dom'
-import { ErpDTO } from './view/interface'
-import { ACTION_TYPE } from './actions'
+import { ACTION } from './actions'
 interface Locations extends Location {
 	state: Partial<HistoryState> | null
 }
@@ -39,7 +38,7 @@ interface Pagination {
 interface Columns {
 	id: number
 	status: number
-	statusActionList?: ACTION_TYPE[]
+	statusActionList?: ACTION[]
 	orderDeliveryInfoCodeAndIdMap?: Record<string, string>
 	orderDeliveryPlanItemCodes: string[]
 	processInstanceId: string

@@ -308,7 +308,7 @@ export default function index() {
 						alt=""
 					/>
 					<div style={{ fontSize: '16px', color: '#333', fontWeight: 'bold' }}>
-						{getOrderType(state?.orderType)}提交成功
+						{getOrderType(state?.orderType)}{state?.isSave ? '暂存' : '提交'}成功
 					</div>
 					<Table
 						columns={orderColumns}

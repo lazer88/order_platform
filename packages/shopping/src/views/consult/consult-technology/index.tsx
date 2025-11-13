@@ -218,7 +218,7 @@ const Index: React.FC = () => {
 				ref={form}
 				query={{ properties, widgets: { productRange } }}
 				columns={tabColumns({ setProjectOpen, setOtherDrawer, onReset, setApprovalView })}
-				scroll={{ x: 2900 }}
+				scroll={{ x: 3200 }}
 				onRequest={onRequest}
 				actions={actions}
 			/>
