@@ -198,7 +198,9 @@ const Index: React.FC = () => {
 	}, [selectedRows])
 	const actions = useMemo(() => {
 		console.log('selectedRows', selectedRows);
-
+		let key = selectedRows?.findIndex(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批'))
+		let showBatchApprovalLength = selectedRows?.filter(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批'))?.length
+		let showBatchApproval = key > -1 && showBatchApprovalLength === selectedRows?.length
 		return [
 			{
 				type: 'html',
@@ -220,6 +222,12 @@ const Index: React.FC = () => {
 									导出
 								</Button>
 							</Dropdown>
+						}
+						{
+							showBatchApproval && <AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>批量同意</AsyncButton>
+						}
+						{
+							showBatchApproval && <AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>批量驳回</AsyncButton>
 						}
 					</Space>
 				)

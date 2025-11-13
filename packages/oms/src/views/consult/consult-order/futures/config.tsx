@@ -380,6 +380,24 @@ const getPageColumns = ({
 			render: text => (text ? dict?.consult_order_delivery_type?.[text] : '/')
 		},
 		{
+			title: '申请型号',
+			width: 150,
+			dataIndex: 'applicationModel',
+			render: text => text ? text : '--'
+		},
+		{
+			title: '交货周期',
+			width: 150,
+			dataIndex: 'deliveryCycle',
+			render: text => text ? text : '--'
+		},
+		{
+			title: '长线物料开发周期',
+			width: 150,
+			dataIndex: 'longTermDevCycle',
+			render: text => text ? text : '--'
+		},
+		{
 			title: '产品系列',
 			width: 150,
 			dataIndex: 'deliveryItemPageResultDTOS',

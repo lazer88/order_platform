@@ -236,6 +236,7 @@ const Index: React.FC = () => {
 		})
 	}
 	const actions = useMemo(() => {
+
 		return [
 			{
 				type: 'html',
