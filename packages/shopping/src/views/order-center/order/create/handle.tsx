@@ -155,7 +155,7 @@ export const getNodesList = async (commodityIds: number[], orginData: productCol
 // const { administrativeCode } = useSelector((store: StoreState) => store.counter)
 
 // 订单修改 处理表单数据
-export const handleEditOrderData = async (resData: any, { state }: TState, dict: any, administrativeCode: {
+export const handleEditOrderData = async (resData: any, state: TOrderState, dict: any, administrativeCode: {
 	whole: Record<string | number, string>;
 	options: Partial<OptionType>[];
 } | undefined) => {
@@ -853,7 +853,7 @@ export const failureModal = ({
 			title: `${isSave ? '暂存' : '提交'}确认`,
 			closeButtonProps: { show: true, value: '取消' },
 			okButtonProps: { show: true, value: `继续${isSave ? '暂存' : '提交'}` },
-			onOk: () => submit(true),
+			onOk: () => submit(true, isSave),
 			contTxt: {
 				title: `${isSave ? '暂存' : '提交'}订单`,
 				txt: '以下商品价格申请单地址已加收偏远地区运费，是否仍要使用该价格下单，一旦下单不可更改',
