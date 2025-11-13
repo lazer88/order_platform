@@ -39,7 +39,7 @@ export type orderColumns = {
 	deliveryInfoType?: number
 	isNotNeedToPay?: boolean
 	processInstanceId?: number
-    cancelProcessInstanceId?: string // 取消发货单审批流程id
+	cancelProcessInstanceId?: string // 取消发货单审批流程id
 }
 
 const dict = await getDictDetails(
@@ -65,7 +65,6 @@ export const receiptFileStatusColor: Record<number, string> = {
 	4: '#45AF2E' // 已确认
 }
 
-
 // 搜索栏配置
 export const schemaSearch: Record<string, Schema> = {
 	deliveryStatusList: {
@@ -75,7 +74,7 @@ export const schemaSearch: Record<string, Schema> = {
 		widget: 'multiSelect',
 		props: {
 			allowClear: true,
-			
+
 			options: []
 		}
 	},
@@ -203,7 +202,7 @@ export const tabColumns = (
 	{
 		seeDetail,
 		cancelSend,
-        cancelApprove,
+		cancelApprove,
 		goPay,
 		openApprovalProgress
 	}: {
@@ -315,7 +314,7 @@ export const tabColumns = (
 					</Typography.Link>
 				)
 			},
-            取消审批单: {
+			取消审批单: {
 				permiss: 'cancel-approve',
 				content: (
 					<Typography.Link
@@ -408,14 +407,18 @@ export const tabColumns = (
 			dataIndex: 'orderInfoDTOList',
 			ellipsis: { showTitle: true },
 			render: (value: { id: number; code: string }[]) => {
-				const content =
-					value?.map((col, index) => {
-						return (
-							<Typography.Link key={index} onClick={() => goOrderDetail(col)}>
-								{col.code}
-							</Typography.Link>
-						)
-					}) ?? '--'
+				const content = (
+					<Space size={0} split={'，'}>
+						{value?.map((col, index) => {
+							return (
+								<Typography.Link key={index} onClick={() => goOrderDetail(col)}>
+									{col.code}
+								</Typography.Link>
+							)
+						}) ?? '--'}
+					</Space>
+				)
+
 				return (
 					<Popover color="#fff" content={<Space direction="vertical">{content}</Space>} placement="topLeft">
 						{content}
@@ -443,11 +446,11 @@ export const tabColumns = (
 				)
 			}
 		},
-        {
+		{
 			title: '取消状态',
 			dataIndex: 'cancelStatus',
 			render: (value, record) => {
-                return value ? (
+				return value ? (
 					<div
 						style={{
 							display: 'flex',
@@ -463,8 +466,7 @@ export const tabColumns = (
 				) : (
 					'--'
 				)
-            }
-				
+			}
 		},
 		{
 			title: '退款状态',
@@ -487,8 +489,8 @@ export const tabColumns = (
 					'--'
 				)
 		},
-        {
-            title: '收货函状态',
+		{
+			title: '收货函状态',
 			dataIndex: 'receiptFileStatus',
 			render: (value, record) =>
 				value ? (
@@ -507,7 +509,7 @@ export const tabColumns = (
 				) : (
 					'--'
 				)
-        },
+		},
 		{
 			title: '发货单状态',
 			width: 110,

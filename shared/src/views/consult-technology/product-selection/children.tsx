@@ -66,7 +66,7 @@ export default function Index(props: IProps) {
     }
     const [pricingingSJBform] = Form.useForm()
     const { commerceIsReplyForm, commerceConsultForm, commerceReplyForm, commerceAddConsultForm, commerceReplyMethod } = commerceTechnical
-    const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState } = useContext(AContext)
+    const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, onVariablesMapChange } = useContext(AContext)
     const [projectDetail, setProjectDetail] = useState<IProjectDetail>()
     const [seriesName, setSeriesName] = useState('')
     // const { state } = useLocation()
@@ -340,7 +340,11 @@ export default function Index(props: IProps) {
                         setTechnologyReplySjbVO(setReplyDataCheck(technologyReplySjbVO))
                         commerceConsultForm?.current?.setValues(setReplyDataEdit(editTechnologyReplySjbVO, data?.technologyItem?.categoryName))
                         // 答复类型
-                        commerceReplyMethod?.current?.setValueByPath('technologyConsultReplyTypeSjb', editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1)                        
+                        commerceReplyMethod?.current?.setValueByPath('technologyConsultReplyTypeSjb', editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1)
+                        // 更新条件变量到审批模板中
+                        onVariablesMapChange && onVariablesMapChange?.({
+                            technologyConsultReplyType: editTechnologyReplySjbVO?.technologyConsultReplyType ? editTechnologyReplySjbVO?.technologyConsultReplyType : 1
+                        })                        
                         if(editTechnologyReplySjbVO?.technologyConsultReplyType && [2, 3].includes(editTechnologyReplySjbVO?.technologyConsultReplyType) ){
                             setReplyMethodOpen(false)
                         }
@@ -506,7 +510,7 @@ export default function Index(props: IProps) {
             if([2, 3]?.includes(technologyConsultReplyTypeSjb)){
                 isRemarkSjb = true
             }
-            const technologyConsultReplyType =  replyMethod?.current?.getValueByPath?.('technologyConsultReplyType')
+            const technologyConsultReplyType =  replyMethod?.current?.getValueByPath?.('technologyConsultReplyType') || []
             if(technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))){
                 isRemark = true
             }
@@ -816,6 +820,7 @@ export default function Index(props: IProps) {
                                 // 型号接口
                                 commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
                                 commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
+                                onVariablesMapChange={onVariablesMapChange}
                             ></ApplyDom>
                             {/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
                             {
@@ -841,6 +846,7 @@ export default function Index(props: IProps) {
                                     // 答复方式控制显示
                                     replyMethodOpen={replyMethodOpen}
                                     setReplyMethodOpen={setReplyMethodOpen}
+                                    onVariablesMapChange={onVariablesMapChange}
                                 ></ApplyDom>
                             }
                             {/* 商经部最终答复销售公司 */}

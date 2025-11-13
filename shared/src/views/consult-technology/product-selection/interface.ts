@@ -70,6 +70,7 @@ export interface IProjectDetail {
 	projectProgress: number
 	executiveSubjectSource: number
 	executiveSubjectChannelOutletsId: number
+	estimatedAmount?: number
 }
 
 export interface IConsultTechnology {

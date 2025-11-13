@@ -11,11 +11,13 @@ import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from './inte
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IResponseData } from '../../login/interface'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
+import { toPrice } from '@/utils'
 
 type ProjectInfo = {
 	label: string
 	key: string
 	render?: JSX.Element | ''
+	colon?: number
 }[]
 
 export type FormDatasColumns = {
@@ -171,8 +173,19 @@ const projectInfo = (projectValue: IProjectDetail) => {
 			)
 		},
 		{
+			label: '预计金额（万）',
+			key: 'estimatedAmount',
+			colon: 3,
+			render: projectValue?.estimatedAmount ? (
+				<span>{projectValue?.estimatedAmount  ? toPrice(projectValue?.estimatedAmount  / 10000) : ''}</span>
+			) : (
+				<span>--</span>
+			)
+		},
+		{
 			label: '工程详细说明',
 			key: 'engineeringDescription',
+			colon: 3,
 			render: projectValue?.engineeringDescription ? (
 				<span>{projectValue?.engineeringDescription}</span>
 			) : (
@@ -209,6 +222,7 @@ const projectInfo = (projectValue: IProjectDetail) => {
 									fontWeight: 'bold'
 								}
 							}}
+							span={item?.colon}
 							label={`${item.label}`}
 						>
 							{item?.key === 'engineeringDescription' ? (
@@ -425,7 +439,7 @@ const sjbApplyColumns = (
 	const columns: FormDatasColumns = [
 		{
 			value: 'replyContent',
-			label: '商经部答复内容:',
+			label: replyType === 2 ? '说明：' : '商经部答复内容：',
 			hidden: !checkEditPermission['replyContent'].check || replyType === 1,
 			span: 24
 		},

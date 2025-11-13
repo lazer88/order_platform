@@ -52,7 +52,7 @@ const properties: Record<string, SchemaBase> = {
 		widget: 'select',
 		props: {
 			allowClear: true,
-			options: dict.map.order_status
+			options: dict.map.order_status?.filter(item => item.value !== '92')
 		}
 	},
 	commodityModelLike: {
@@ -239,7 +239,11 @@ const wareHousesHandler = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
+				return (
+					<span style={{ color: getOrderStatusColor(+value), fontWeight: 'bold' }}>
+						{dict.order_status?.[value]}
+					</span>
+				)
 			}
 		},
 		{

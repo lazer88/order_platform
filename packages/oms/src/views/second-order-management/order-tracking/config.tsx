@@ -37,7 +37,7 @@ export const getSearchSchema = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.map.order_status
+				options: dict.map.order_status?.filter(item => item.value !== '92')
 			}
 		},
 		commodityModelLike: {

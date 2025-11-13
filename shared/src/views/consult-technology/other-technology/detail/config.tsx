@@ -174,6 +174,14 @@ export const opptyColumns = (dict: Record<string, any>, isOpp: boolean,) => {
 			render: val => (val ? processList.find(i => i.value == val)?.label : '/')
 		},
 		{
+			value: 'estimatedAmount',
+			label: '预计金额（万）：',
+			span: 8,
+			render: (value: number) => {
+				return <span>{value ? toPrice(value / 10000) : '/'}</span>
+			}
+		},
+		{
 			value: 'engineeringDescription',
 			label: '工程详细说明：',
 			span: 24,

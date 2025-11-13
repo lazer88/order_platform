@@ -33,6 +33,9 @@ const getInvoiceInfo = <T = any>(params: object) =>
 const getInvoiceOfCommodityInfo = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/items/${id}`)
 
+const getInvoiceUpdateOfCommodityInfo = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/update/items/${id}`)
+
 const getSubmitInvoiceInfo = (id: number) => get(`${FINANCE_API}/financeInvoiceApplication/submitView/${id}`)
 
 const onSubmitInvoice = (id: number) => put(`${FINANCE_API}/financeInvoiceApplication/submit/${id}`)
@@ -85,6 +88,7 @@ export {
 	getInvoiceOfCustomerInfo,
 	getInvoiceInfo,
 	getInvoiceOfCommodityInfo,
+	getInvoiceUpdateOfCommodityInfo,
 	onSubmitInvoice,
 	getSubmitInvoiceInfo,
 	setDeleteInvoice,

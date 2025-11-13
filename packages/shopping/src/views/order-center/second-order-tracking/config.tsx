@@ -14,12 +14,10 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { rootOrgTree } from '@/const/async-resources'
 import { statusColor } from '../order/detail/components/head'
 
-const dict = await DictHandler(
-	'activiti_approval_status,order_status,order_completion_status',
-	{ structure: ObjectMapStructure }
-
-)
-console.log(dict);
+const dict = await DictHandler('activiti_approval_status,order_status,order_completion_status', {
+	structure: ObjectMapStructure
+})
+console.log(dict)
 
 export const getSearchSchema = () => {
 	const schema: SchemaBase['properties'] = {
@@ -39,7 +37,7 @@ export const getSearchSchema = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.map.order_status
+				options: dict.map.order_status?.filter(item => item.value !== '92')
 			}
 		},
 		commodityModelLike: {
@@ -158,7 +156,7 @@ export const approvalStatusColor: Record<number, string> = {
 	0: '#F3B617', //待审批
 	1: '#503FA6', //审批中
 	2: '#45AF2E', // 已通过
-	3: '#F03C3C', //已驳回
+	3: '#F03C3C' //已驳回
 }
 
 const orderInfoLineStatusColorMap: Record<string, BaseType> = {
@@ -209,7 +207,9 @@ export const getTableColumns = () => {
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
-				return <span style={{ color: statusColor(value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
+				return (
+					<span style={{ color: statusColor(value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
+				)
 			}
 		},
 		{
@@ -386,7 +386,7 @@ export const getTableColumns = () => {
 		{
 			width: 180,
 			title: '设备运达地点',
-			dataIndex: 'equipmentDeliveryAddressStr',
+			dataIndex: 'equipmentDeliveryAddressStr'
 		},
 		{
 			width: 150,
@@ -409,7 +409,7 @@ export const getTableColumns = () => {
 			render: value => {
 				return value ?? '--'
 			}
-		},
+		}
 	]
 	return columns
 }

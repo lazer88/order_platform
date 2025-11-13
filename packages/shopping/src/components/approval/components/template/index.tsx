@@ -98,7 +98,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 
 	useEffect(() => {
 		init()
-	}, [formKey])
+	}, [formKey , props?.variablesMap])			// 251112 增加流程变量更改也要重新渲染
 
 	return <FormRender ref={ref} schema={schema} />
 })
