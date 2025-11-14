@@ -160,7 +160,7 @@ export default function Index() {
 	const getEditDetial = useMemoizedFn(async () => {
 		setPageHandle({ pageLoading: true })
 		let { data }: any = await getEditOrderDetail(state?.id!)
-		let handFixData = await handleEditOrderData(data, { state }, dict, administrativeCode)
+		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
 
 		console.log('handFixData', handFixData);
 		setDetail(data)
@@ -508,7 +508,7 @@ export default function Index() {
 							result: res.data,
 							customerName: params.customerName,
 							createdName: user.nickname,
-							isSave,
+							isSave: isSave,
 							...state,
 						}
 					})

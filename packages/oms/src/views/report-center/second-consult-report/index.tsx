@@ -47,14 +47,18 @@ export default function Index() {
 			setState({ loading: true })
 			pageListForSecondClassOrder(newParams)
 				.then(({ data }) => {
-					const getData = data?.records?.map((item: { progressInfoList?: Array<{ progressId: number; time: number }> }) => {
+					const getData = data?.records?.map((item: { progressInfoList?: Array<{ progressId: number; time: number }>; progressAssigneeList?: Array<{ progressId: number; assigneeName: string }> }) => {
 						const progressIdList = item.progressInfoList?.reduce((acc, curr) => {
 							acc[`price_approval_${curr.progressId}`] = curr.time
 							return acc
 						}, {} as Record<string, number>) ?? {}
-
+						const progressIdList2 = item.progressAssigneeList?.reduce((acc, curr) => {
+							acc[`erlei_approval_${curr.progressId}`] = curr.assigneeName
+							return acc
+						}, {} as Record<string, string>) ?? {}
 						return {
 							...item,
+							...progressIdList2,
 							...progressIdList
 						}
 					})
@@ -107,6 +111,7 @@ export default function Index() {
 	}
 	useEffect(() => {
 		const list = getColumns()
+		let key = list?.findIndex(v => v.title === '执行单位')
 		listByProcessKey('consult_order_erlei_submit').then((res) => {
 			const TableColumns = res.data?.map((i: { progressName: string, id: number }) => {
 				return {
@@ -117,7 +122,16 @@ export default function Index() {
 					render: (text: number) => isNumber(text) ? text : '--'
 				}
 			})
-			setColumns(list.concat(TableColumns))
+			const ApplrovalTableColumns = res.data?.filter((v: { progressName: string }) => ['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName))?.map((i: { progressName: string, id: number }) => {
+				return {
+					dataIndex: 'erlei_approval_' + i.id,
+					title: i.progressName + '审批人',
+					width: (i.progressName?.length * 15) + 92,
+					render: (text: number) => text ? text : '--'
+				}
+			})
+			let newList = [...list.slice(0, key), ...ApplrovalTableColumns, ...list.slice(key)]
+			setColumns(newList.concat(TableColumns))
 		})
 
 	}, [])

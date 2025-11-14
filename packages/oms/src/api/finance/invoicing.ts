@@ -88,6 +88,9 @@ const getApplicationInvoiceInfoById = <T = any>(id: number) =>
 const getApplicationInvoiceOfCommodityInfoById = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/items/${id}`)
 
+const getApplicationInvoiceUpdateOfCommodityInfoById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/update/items/${id}`)
+
 const getSubmitInfoById = (id: number) =>
 	get(`${FINANCE_API}/financeInvoiceApplicationManager/application/submitView/${id}`)
 
@@ -137,6 +140,7 @@ export {
 	getApplicationInfoById,
 	getApplicationInvoiceInfoById,
 	getApplicationInvoiceOfCommodityInfoById,
+	getApplicationInvoiceUpdateOfCommodityInfoById,
 	getSubmitInfoById,
 	setSubmitInvoiceById,
 	setDeleteInvoiceById,
