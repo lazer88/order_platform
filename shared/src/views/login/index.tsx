@@ -180,7 +180,10 @@ export default (props: IProps) => {
             const params = new FormData()
             params.append('phoneNumber', phoneCode)
             params.append('smsCodeType', type)
-            params.append('sliderCaptchaId', sliderCaptchaId)
+            // 双因子验证不传sliderCaptchaId
+			if(sendType !== 'double'){
+				params.append('sliderCaptchaId', sliderCaptchaId)
+			}
             setState({ verifyLoading: true })
             sendSmsCode(params)
                 .then(() => {
@@ -455,7 +458,7 @@ export default (props: IProps) => {
 				password: setEncrypt(nameParams?.password),
 				uuid: state.uuid,
 				...value,
-				grantType: 'captcha',
+				grantType: 'password',
 				mobile: smsValue.phone
 			}
 			getLoginSuccess(params, smsForm)
@@ -679,7 +682,7 @@ export default (props: IProps) => {
                 deviceKeyLogin={deviceKeyLogin}
                 state={state}
                 countType={countType}
-                phoneMethod={phoneMethod}
+                getPhoneCodeVerify={getPhoneCodeVerify}
             />
             <FailModal setBindValue={setBindValue} bindValue={bindValue} setSmsValue={setSmsValue}/>
             <ExpiryModal setUpdateModal={setUpdateModal} updateModal={updateModal} resetPasswordInfo={resetPasswordInfo}></ExpiryModal>
