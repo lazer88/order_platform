@@ -1,0 +1,14 @@
+enum STATUS {
+	WAIT = 1,
+	DOWNLOAD = 2,
+	PAUSE = 3,
+	FAIL = 4,
+	DONE = 5
+}
+
+const MAX_CONCURRENT_SIZE = 5 // 最大同时下载数量
+const MAX_CONCURRENT_SIZE_PER_TASK = 3 // 每个任务最大同时下载数量
+const MAX_CACHE_SIZE = 1024 * 1024 * 30 // 最大缓存大小
+const CHUNK_SIZE = 1024 * 1024 * 5 // 最大下载文件大小
+
+export { STATUS, MAX_CONCURRENT_SIZE, MAX_CONCURRENT_SIZE_PER_TASK, MAX_CACHE_SIZE, CHUNK_SIZE }

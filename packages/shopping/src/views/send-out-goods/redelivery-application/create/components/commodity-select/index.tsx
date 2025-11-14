@@ -81,16 +81,22 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}
 
 	const init = () => {
+		let timer: NodeJS.Timeout
 		const { action = COMPONENT_ACTION.CREATE, commoditySelectOpen } = History ?? {}
 		if (action === COMPONENT_ACTION.CREATE && !commoditySelectOpen) {
 			setState({ open: true })
-			ReactBus.$emit('update-sub-menu', { ...History, commoditySelectOpen: true })
+			timer = setTimeout(() => {
+				ReactBus.$emit('update-sub-menu', { ...History, commoditySelectOpen: true })
+			}, 300)
 		}
 		ReactBus.$on('setRedeliveryApplicationQtyError', (list: Partial<{ code: string }>[]) => {
 			if (props.value?.some(item => list.some(cur => cur.code === item.code))) {
 				setState({ open: true })
 			}
 		})
+		return () => {
+			clearTimeout(timer)
+		}
 	}
 
 	useEffect(init, [])
@@ -139,4 +145,4 @@ const Index: React.FC<Partial<FCP>> = props => {
 	)
 }
 
-export default Index
+export default React.memo(Index)

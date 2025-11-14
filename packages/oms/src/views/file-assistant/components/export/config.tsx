@@ -1,5 +1,5 @@
 import { ColumnsMerge } from './interface'
-import { formatFileSize } from '../file-center/util'
+import { formatFileSize } from '../upload/util'
 import { Typography, BaseType, Popover } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 
