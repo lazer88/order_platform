@@ -1,0 +1,261 @@
+import { multipartUpload } from '@/api/file-assistant'
+import { MAX_CONCURRENT_FILE_SIZE, STATUS } from './config'
+import { Subscriber } from './interface'
+import { getFileMap, getMaxChunkConcurrentSize } from './util'
+import axios, { CancelToken } from '@shared/deps/axios'
+import { OssChunkUpload } from '../../interface'
+import { ACTION, FileStateManager, FileStorageManager } from '@/views/file-assistant'
+import _ from '@shared/deps/lodash'
+
+// ============== 全局上传管理器 (独立于组件) ==============
+class FileUploadManager {
+	private static instance: FileUploadManager
+	private records: Partial<OssChunkUpload>[] = []
+	private queue: string[] = []
+	private currentCount = 0
+	private subscribers: Partial<Subscriber>[] = []
+	private storage: FileStorageManager
+	private store: FileStateManager
+
+	private constructor() {
+		this.storage = new FileStorageManager(ACTION.UPLOAD)
+		this.store = new FileStateManager(ACTION.UPLOAD)
+		// 初始化时恢复本地存储的状态
+		this.store.getAll().then(data => {
+			const { WAIT, UPLOAD, PAUSE } = STATUS
+			const records = data.map(async record => {
+				const { id, status, progress } = record
+				const handle = await this.storage.get(id)
+				const fileMap = await getFileMap(handle)
+				const cache = fileMap.size > 0
+				return {
+					...record,
+					status: [WAIT, UPLOAD].includes(status) && !cache ? PAUSE : status,
+					progress: cache ? progress : 0,
+					fileMap
+				}
+			})
+			Promise.all(records).then(records => {
+				this.records = records
+				this.queue = this.records
+					.filter(({ status = WAIT }) => [WAIT, UPLOAD].includes(status))
+					.map(({ id = '' }) => id)
+				this.subscribers.forEach(item => item.onChange?.(this.records))
+				this.setRecords(this.records)
+				this.getProcessQueue()
+			})
+		})
+	}
+
+	public static getInstance(): FileUploadManager {
+		if (!FileUploadManager.instance) {
+			FileUploadManager.instance = new FileUploadManager()
+		}
+		return FileUploadManager.instance
+	}
+
+	// 订阅状态变化
+	public subscribe(item: Partial<Subscriber>) {
+		this.subscribers.push(item)
+		item.onChange?.(this.records) // 立即发送当前状态
+		return () => {
+			this.subscribers = this.subscribers.filter(sub => sub !== item)
+		}
+	}
+
+	// 添加新文件
+	public create(data: Partial<OssChunkUpload>[]) {
+		if (!data?.length) return
+		// 将文件信息存储到本地
+		const list = data.map(async ({ id = '', fileMap }) => this.storage.set(id, fileMap))
+		Promise.all(list).then(() => {
+			const records = [...this.records, ...data]
+			const queue = data.map(({ id = '' }) => id)
+			this.queue = _.uniq(this.queue.concat(queue))
+			this.store.table(records)
+			this.setRecords(records)
+			this.getProcessQueue()
+		})
+	}
+
+	// 处理上传队列
+	private getProcessQueue() {
+		while (this.currentCount < MAX_CONCURRENT_FILE_SIZE && this.queue.length > 0) {
+			const id = this.queue.shift()!
+			const { status = STATUS.WAIT, progress = 0 } = this.records.find(record => record.id === id)!
+			if ([STATUS.WAIT, STATUS.UPLOAD].includes(status) && progress < 100) {
+				this.currentCount++
+				// 更新状态为上传中
+				this.setRecordById(id, { status: STATUS.UPLOAD })
+				this.getFileChunkUploadById(id).finally(() => {
+					this.currentCount--
+					this.getProcessQueue() // 继续处理队列
+				})
+			}
+		}
+	}
+
+	// 实际文件上传逻辑
+	private async getFileChunkUploadById(id: string) {
+		let index = 0
+		const { status, chunks } = this.records.find(record => record.id === id)!
+		const runnings = new Set<Promise<void>>()
+		const source = axios.CancelToken.source()
+		const { WAIT, UPLOAD } = STATUS
+		const pendingUploadSize = this.records.filter(({ status = WAIT }) => [WAIT, UPLOAD].includes(status)).length
+		const MAX_CONCURRENT_CHUNKS_SIZE = getMaxChunkConcurrentSize(pendingUploadSize)
+		return new Promise<void>((resolve, reject) => {
+			// 这里替换为真实的上传逻辑
+			const loop = () => {
+				// 状态不等于上传中直接跳过
+				if (status !== UPLOAD) {
+					resolve()
+				} else if (chunks?.size) {
+					while (index < chunks.size && runnings.size < MAX_CONCURRENT_CHUNKS_SIZE) {
+						index++
+						// 跳过已完成的分片
+						if (chunks.get(index)?.done) {
+							continue
+						}
+
+						const promise = this.getChunkUploadHandleById(id, index - 1, source.token)
+							.then(index => (index < chunks.size ? loop() : void 0))
+							.catch(reject)
+							.finally(() => runnings.delete(promise))
+
+						this.setRecordById(id, { chunks })
+						runnings.add(promise)
+					}
+				}
+			}
+			this.setRecordById(id, { cancel: source.cancel })
+			loop()
+		})
+	}
+
+	// 根据id和分片索引获取分片上传处理函数
+	private getChunkUploadHandleById(id: string, index: number, cancelToken: CancelToken) {
+		return new Promise<number>((resolve, reject) => {
+			const {
+				ossKey = '',
+				uploadId = '',
+				size = 0,
+				chunks = new Map<number, { loaded: number; done: boolean }>(),
+				fileMap = new Map<number, Blob>(),
+				cancel
+			} = this.records.find(record => record.id === id)!
+			const chunk = chunks.get(index)!
+			const file = fileMap?.get(index)!
+			const formData = new FormData()
+
+			const onUploadProgress = (event: ProgressEvent) => {
+				chunk.loaded = event.loaded
+				const total = Array.from(chunks).reduce((total, [, chunk]) => total + chunk.loaded, 0)
+				const progress = Math.min(_.round((total / size) * 100, 2), 100)
+				this.setRecordById(id, { chunks, progress })
+			}
+
+			const onUploadSuccessHandle = async () => {
+				const handle = await this.storage.create(id)
+				if (handle) {
+					handle.removeEntry(index.toString())
+				}
+				chunk.done = true
+				this.setRecordById(id, { chunks })
+				resolve(index)
+			}
+
+			formData.append('ossKey', ossKey)
+			formData.append('uploadId', uploadId)
+			formData.append('file', file)
+			formData.append('partNumber', (index + 1).toString())
+			formData.append('totalCount', chunks.size.toString())
+
+			multipartUpload(formData, { cancelToken, onUploadProgress })
+				.then(onUploadSuccessHandle)
+				.catch(err => {
+					if (err?.response?.data?.code === 'G1431') {
+						chunk.loaded = file.size
+						onUploadSuccessHandle()
+					} else {
+						if (!axios.isCancel(err)) {
+							cancel?.()
+							this.setRecordById(id, { chunks, status: STATUS.FAIL })
+						}
+						chunk.loaded = 0
+						reject()
+					}
+				})
+		})
+	}
+
+	// 更新记录状态
+	private setRecords(records: Partial<OssChunkUpload>[]) {
+		this.records = records
+		// 通知所有订阅者
+		this.subscribers.forEach(item => item.onChange?.(this.records))
+		this.subscribers.forEach(item => item.onQueueChange?.(this.records.map(({ id = '' }) => id)))
+		this.setUploadCountChange(this.records.length)
+	}
+
+	// 更新下载任务数量
+	private setUploadCountChange(count: number) {
+		this.subscribers.forEach(item => item.onUploadCountChange?.(count))
+	}
+
+	// 按照id更新记录
+	public setRecordById(id: string, data: Partial<OssChunkUpload>) {
+		// 清理已完成记录
+		if (data.chunks?.size && Array.from(data.chunks)?.every(([, { done }]) => done)) {
+			data.status = STATUS.DONE
+			this.subscribers.forEach(item => item.onComplete?.())
+			setTimeout(() => this.setDeleteById(id), 3000) // 3秒后删除完成项
+		}
+		this.records = this.records.map(record => (record.id === id ? { ...record, ...data } : record))
+		this.setStoreById(id)
+		this.setRecords(this.records)
+	}
+	// 按照ID暂停上传
+	public setPauseById(id: string) {
+		this.queue = this.queue.filter(item => item !== id)
+		this.records.find(record => record.id === id)?.cancel?.()
+		this.setRecordById(id, { status: STATUS.PAUSE })
+		this.getProcessQueue()
+	}
+	// 按照ID继续上传
+	public setContinueById(id: string) {
+		this.queue = [id, ...this.queue]
+		this.setRecordById(id, { status: STATUS.WAIT })
+		this.getProcessQueue()
+	}
+	// 按照ID删除
+	public setDeleteById(id: string) {
+		this.records = this.records.filter(record => record.id !== id)
+		this.queue = this.queue.filter(item => item !== id)
+		this.records.find(record => record.id === id)?.cancel?.()
+		this.store.remove(id)
+		this.storage.remove(id)
+		this.setRecords(this.records)
+		this.getProcessQueue()
+	}
+	// 保存状态到本地存储
+	private setStoreById(id: string) {
+		const { size = 0, chunks = [], fileMap, cancel, ...rest } = this.records.find(record => record.id === id)!
+		// 上传进度只缓存分片完整的
+		const total = Array.from(chunks).reduce((total, [, chunk]) => {
+			const { done, loaded } = chunk
+			return total + (done ? loaded : 0)
+		}, 0)
+		const progress = Math.min(_.round((total / size) * 100, 2), 100)
+		this.store.set(id, {
+			...rest,
+			size,
+			progress,
+			chunks
+		})
+	}
+}
+
+export { STATUS }
+
+export default FileUploadManager

@@ -1,14 +1,7 @@
+import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
 interface FCP {
-	value: Partial<Columns> | Partial<Columns>[]
+	value: Partial<OssFileColumn> | Partial<OssFileColumn>[]
 	onClose: (key: React.Key) => void
 }
 
-interface Columns {
-	id: number
-	fileName: string
-	fileType: string
-	ossUrl: string
-	size: number
-}
-
-export type { FCP, Columns }
+export type { FCP }
