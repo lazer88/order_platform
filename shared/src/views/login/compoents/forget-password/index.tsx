@@ -10,13 +10,13 @@ interface props{
     forgotPasswordForm: FormInstance<any>
     setState: SetState<CodeObject>
     state: CodeObject
-    getPhoneCodeVerify: (form: FormInstance, type: string, sendType: ISendType) => void
+    phoneMethod: (form: FormInstance, type: string, sendType: ISendType) => void
     countdown: number | undefined
     retrievePassword: (data: object) => Promise<IResponseData<any>>
 }
 
 export default (props: props) => {
-    const { forgotPasswordForm, setState, state, getPhoneCodeVerify, countdown, retrievePassword } = props
+    const { forgotPasswordForm, setState, state, phoneMethod, countdown, retrievePassword } = props
     // 修改密码
 	const getForgotPassword = () => {
 		forgotPasswordForm
@@ -162,7 +162,7 @@ export default (props: props) => {
                     style={{
                         minWidth: state.verifyLoading || countdown ? 136 : 102
                     }}
-                    onClick={() => getPhoneCodeVerify(forgotPasswordForm, '2', 'forget')}
+                    onClick={() => phoneMethod(forgotPasswordForm, '2', 'forget')}
                 >
                     {countdown ? `${countdown}秒后重新获取` : '获取验证码'}
                 </Button>

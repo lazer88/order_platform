@@ -67,7 +67,7 @@ export default (props: props) => {
                     }
                 />
             </Form.Item>
-            <div className="verify-item">
+            {/* <div className="verify-item">
                 <Form.Item
                     name="code"
                     hasFeedback
@@ -104,7 +104,7 @@ export default (props: props) => {
                 <Spin spinning={state.verifyLoading} indicator={<LoadingOutlined />} style={{ height: 32 }}>
                     <img src={state.imageVerify} alt="验证码" onClick={getImageVerify} />
                 </Spin>
-            </div>
+            </div> */}
             <p style={{ textAlign: 'right' }}>
                 <Button
                     type="link"

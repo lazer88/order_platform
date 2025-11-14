@@ -82,6 +82,7 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 							}
 
 							const passwordConfirm = ref.current?.getValueByPath('newPasswordConfirm')
+							const oldPassword = ref.current?.getValueByPath('oldPassword')
 							if (value?.length >= 8 && passwordConfirm) {
 								if (value === passwordConfirm) {
 									ref.current?.setErrorFields([
@@ -95,6 +96,9 @@ const updatePasswordSchema: (ref: RefObject<FormInstance>, username: string) => 
 										}
 									])
 								}
+							}
+							if(value && value === oldPassword){
+								throw new Error('新密码不能与原密码相同')
 							}
 							if (value) {
 								passwordStrengthValidator(value, setState)

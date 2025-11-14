@@ -1,0 +1,78 @@
+import { getSilderSwitch } from "@/api/login"
+import React, { useImperativeHandle } from "react"
+
+export interface ISliderCaptcha {
+    silderInit: () => any
+}
+
+interface TableProps {
+    onRequest: (value: string) => void
+}
+
+const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((props, ref) => {
+
+    const { onRequest } = props
+
+    const openCaptch = () => {
+        // 初始化滑块
+        const captchaConfig = {
+            // 请求验证码接口
+            requestCaptchaDataUrl: `https://dun.gree.com/slider/gen?type=SLIDER`,
+            // 验证验证码接口
+            validCaptchaUrl: `https://dun.gree.com/slider/check`,
+            // 绑定的div
+            bindEl: "#greeCaptcha",
+            // 图片域名前缀
+            imageUrlPrefix: 'https://malloss.gree.com',
+            // 验证成功回调函数
+            validSuccess: (res: any, c: any, t: { destroyWindow: () => void }) => {
+                console.log("验证码验证成功回调...", res);
+                console.log(res?.data);
+                // getSilder(res?.data)
+                // setTimeout(() => {
+                //     getSilder(res?.data)
+                // }, 2000);
+                onRequest && onRequest(res?.data)
+                // 销毁验证码
+                t.destroyWindow();
+            },
+            // 关闭弹窗的拦截
+            btnCloseFun: (el: any, t: { destroyWindow: () => void }) => {
+                t.destroyWindow();
+            },
+        };
+        // 弹出滑块窗
+        (window as any)
+            .initTAC(
+                "https://malloss.gree.com/gree-mall-v3/captcha/tac",
+                captchaConfig,
+                {}
+            )
+            .then((tac: { init: () => void }) => {
+                tac.init();
+            });
+    }
+
+    useImperativeHandle(ref, () => ({
+        silderInit: async () => {
+            // 开关
+            let captchSwitch: any = true
+            // try{
+            //     captchSwitch = await getSilderSwitch()
+            // }catch(e){
+            //     console.log(e);
+            // }
+            // console.log(captchSwitch, 'captchSwitch');
+            
+            if(captchSwitch){
+                openCaptch()
+            }else{
+                onRequest && onRequest('0')
+            }
+        }
+    }))
+
+    return <div id="greeCaptcha"></div>
+})
+
+export default Index
