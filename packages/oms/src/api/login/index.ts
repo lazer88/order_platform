@@ -32,3 +32,6 @@ export const twoFactorBindPhoneNumber = (data: object) => put(`${ADMIN_API}/user
 
 // 获取密码有效期
 export const getPasswordExpiry = () => post(`${ADMIN_API}/sysPasswordExpiry/getPasswordExpiry`)
+
+// 获取行为验证码开关
+export const getSilderSwitch = () => get(`${ADMIN_API}/sliderCaptcha/sliderCaptchaEnable`)
