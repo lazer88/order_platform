@@ -27,11 +27,11 @@ interface Props {
             | 'doubleCodeVerifyDisabled'
         }
     >
-    getPhoneCodeVerify: (form: FormInstance, type: string, sendType: ISendType) => void
+    phoneMethod: (form: FormInstance, type: string, sendType: ISendType) => void
 }
 
 export default (props: Props) => {
-    const { smsValue, setSmsValue, smsForm, deviceKeyLogin, state, countType, getPhoneCodeVerify } = props
+    const { smsValue, setSmsValue, smsForm, deviceKeyLogin, state, countType, phoneMethod } = props
     return (
         <Modal
             width={450}
@@ -73,7 +73,7 @@ export default (props: Props) => {
                         disabled={state.doubleCodeVerifyDisabled}
                         style={{ minWidth: state.verifyLoading || countType.double.count ? 160 : 122 }}
                         onClick={() => {
-                            getPhoneCodeVerify(smsForm, '5', 'double')
+                            phoneMethod(smsForm, '5', 'double')
                         }}
                     >
                         {countType.double.count ? `${countType.double.count}秒后` : ''}

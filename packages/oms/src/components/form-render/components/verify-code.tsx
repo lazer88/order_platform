@@ -1,8 +1,9 @@
-import React, { useEffect, ChangeEvent } from '@shared/deps/react'
+import React, { useEffect, ChangeEvent, useRef } from '@shared/deps/react'
 import { useBoolean, useLocalStorageState } from '@shared/deps/ahooks'
 import { FormInstance } from '@/components/form-render'
 import { sendSmsCode, sendSmsCodeForCheck } from '@/api/basics/user'
 import { Input, Button, message } from '@shared/deps/antd'
+import SliderCaptcha, { ISliderCaptcha } from '@shared/src/views/login/compoents/slider-captcha'
 
 interface IProps {
 	value?: string
@@ -20,8 +21,10 @@ const Index: React.FC<IProps> = props => {
 		return e
 	}
 
+	const form = useRef<ISliderCaptcha>(null)
+
 	// 获取验证码
-	const getVerifyCode = () => {
+	const getVerifyCode = (sliderCaptchaId: string) => {
 		const mobile = props.addons.getValueByPath(props.phoneCodeKey)
 		const mobileError = props.addons.getFieldError(props.phoneCodeKey)
 		if (mobile) {
@@ -30,6 +33,7 @@ const Index: React.FC<IProps> = props => {
 				const params = new FormData()
 				params.append('phoneNumber', mobile)
 				params.append('smsCodeType', props.codeType.toString())
+				params.append('sliderCaptchaId', sliderCaptchaId)
 				setTrue()
 				request(params)
 					.then(() => {
@@ -65,6 +69,7 @@ const Index: React.FC<IProps> = props => {
 
 	return (
 		<div style={{ display: 'flex', width: '100%' }}>
+			<SliderCaptcha onRequest={(e) => getVerifyCode(e || '0')} ref={form}/>
 			<Input
 				value={props.value}
 				placeholder="请输入验证码"
@@ -73,7 +78,7 @@ const Index: React.FC<IProps> = props => {
 				onInput={onInput}
 				onChange={props.onChange}
 			/>
-			<Button disabled={!!countdown} loading={loading} style={{ marginLeft: 16 }} onClick={getVerifyCode}>
+			<Button disabled={!!countdown} loading={loading} style={{ marginLeft: 16 }} onClick={() => form?.current?.silderInit()}>
 				{countdown ? `${countdown}秒后` : ''}获取验证码
 			</Button>
 		</div>
