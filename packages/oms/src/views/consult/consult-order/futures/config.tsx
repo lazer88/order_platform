@@ -521,5 +521,155 @@ const getPageColumns = ({
 	]
 	return columns
 }
+const getApprovalColumns = () => {
+	const properties: Schema = {
+		type: 'object',
+		column: 3,
+		labelWidth: 80,
+		displayType: 'row',
+		properties: {
+			codeAllLike: {
+				type: 'string',
+				title: '咨询单号',
+				placeholder: '请输入单号',
+				props: {
+					allowClear: true,
+					maxLength: 15
+					// onInput: (e: ChangeEvent<HTMLInputElement>) => {
+					// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
+					// 	return e
+					// }
+				}
+			},
+			opptyProjectCodeLike: {
+				type: 'string',
+				title: '项目编号',
+				placeholder: '请输入项目编号',
+				props: {
+					allowClear: true,
+					maxLength: 12
+				}
+			},
+			search: {
+				type: 'html',
+				widget: 'searchBtnPage'
+			}
+		}
 
-export { pagination, getPageColumns, getProperties }
+	}
+	return properties
+}
+const rejectSchema = (rejectOptions: any) => {
+	const properties: Schema = {
+		type: 'object',
+		column: 3,
+		labelWidth: 80,
+		displayType: 'row',
+		properties: {
+			reject: {
+				type: 'string',
+				title: '驳回选项',
+				placeholder: '请选择',
+				widget: 'select',
+				rules: [
+					{ required: true, message: '请选择驳回选项' }
+				],
+				props: {
+					allowClear: true,
+					options: rejectOptions ?? []
+				}
+			},
+			opptyProjectCodeLike: {
+				type: 'string',
+				title: '项目编号',
+				placeholder: '请输入项目编号',
+				props: {
+					allowClear: true,
+					maxLength: 12
+				}
+			},
+			search: {
+				type: 'html',
+				widget: 'searchBtnPage'
+			}
+		}
+
+	}
+	return properties
+}
+const batchColumns: ColumnsType<Columns> = [
+	{
+		title: '咨询单号',
+		width: 160,
+		dataIndex: 'code',
+		ellipsis: { showTitle: true },
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '区域',
+		width: 110,
+		dataIndex: 'areaLocation',
+		render: (v: string) => (v ? v : '--')
+	},
+	{
+		title: '申请型号',
+		width: 150,
+		dataIndex: 'applicationModel',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '交货周期',
+		width: 150,
+		dataIndex: 'deliveryCycle',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '长线物料开发周期',
+		width: 150,
+		dataIndex: 'longTermDevCycle',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '项目编号',
+		width: 160,
+		dataIndex: 'projectCode',
+		ellipsis: true,
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '项目名称',
+		width: 130,
+		dataIndex: 'projectName',
+		ellipsis: true,
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '项目状态',
+		width: 130,
+		dataIndex: 'projectStatus',
+		render: text => (
+			<span style={{ color: text ? projectStatusColor[text] : '#666', fontWeight: 600 }}>
+				{text ? dict?.oppty_project_status?.[text] : ''}
+			</span>
+		)
+	}
+]
+export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema }

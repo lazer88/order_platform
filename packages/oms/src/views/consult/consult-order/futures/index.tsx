@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Checkbox, Divider, Dropdown, MenuProps, Space, Table, message } from '@shared/deps/antd'
-import { getPageColumns, getProperties, pagination } from './config'
+import { Button, Checkbox, Divider, Dropdown, MenuProps, Modal, PaginationProps, Space, Table, message } from '@shared/deps/antd'
+import { batchColumns, getApprovalColumns, getPageColumns, getProperties, pagination } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -33,6 +33,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
 import dayjs from '@shared/deps/dayjs'
+import { getTemplateInfo, getUserTaskState } from '@/api/approval'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -47,14 +48,39 @@ export type TShowType = {
 	status?: number
 	showApproveRecord?: boolean
 }
-
+type TBatchModal = {
+	open: boolean
+	title: string
+	type: number
+	pageOption: {
+		page: number
+		size: number
+		consultCode?: string
+		opptyProjectCode?: string
+	}
+}
+const BATCH_TYPE = {
+	REJECT: 1,
+	AGREE: 2
+}
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const form = useRef<TableRefProps>(null)
+	const formRef = useRef<FormInstance>(null)
 
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
-	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
+	const [batchModal, setBatchModal] = useSetState<TBatchModal>({
+		open: false,
+		title: '',
+		type: BATCH_TYPE.REJECT,
+		pageOption: {
+			page: 1,
+			size: 10,
+			consultCode: '',
+			opptyProjectCode: ''
+		}
+	})
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// 审批 和查看的弹窗配置
@@ -115,6 +141,51 @@ const Index: React.FC = () => {
 		selectedRowKeys,
 		onChange: onSelectChange
 	}
+	const searchBtnPage = () => {
+		return (
+			<div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+				<Button type="primary" ghost onClick={onReset}>
+					重置
+				</Button>
+				<Button
+					type="primary"
+					htmlType="submit"
+					style={{ marginLeft: 16 }}
+					onClick={onSearch}
+				>
+					查询
+				</Button>
+			</div>
+		)
+	}
+	const onReset = () => {
+		formRef.current?.resetFields()
+		setBatchModal({
+			pageOption: {
+				...batchModal.pageOption,
+				consultCode: '',
+				opptyProjectCode: ''
+			}
+		})
+	}
+	const onSearch = async () => {
+		let res = await formRef.current?.validateFields()
+		console.log(res);
+		setBatchModal({
+			pageOption: {
+				...batchModal.pageOption,
+				consultCode: res.codeAllLike,
+				opptyProjectCode: res.opptyProjectCodeLike,
+			}
+		})
+	}
+
+	// 批量审批表格数据
+	const batchModalTable = useMemo(() => {
+		let { consultCode, opptyProjectCode } = batchModal.pageOption
+		return selectedRows.filter(item => (!consultCode || item.code.includes(consultCode)) && (!opptyProjectCode || item.projectCode.includes(opptyProjectCode)))
+	}, [batchModal.pageOption.consultCode, batchModal.pageOption.opptyProjectCode, selectedRows])
+
 	const handleMap = useMemo(() => {
 		return {
 			查看: {
@@ -197,9 +268,10 @@ const Index: React.FC = () => {
 		return [...new Set(typeArr)]?.length === 1
 	}, [selectedRows])
 	const actions = useMemo(() => {
-		console.log('selectedRows', selectedRows);
-		let key = selectedRows?.findIndex(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批'))
-		let showBatchApprovalLength = selectedRows?.filter(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批'))?.length
+		console.log('selectedRows', selectedRows?.filter(v => v.isOrderManagementBossApproval))
+
+		let key = selectedRows?.findIndex(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批') && v?.isOrderManagementBossApproval)
+		let showBatchApprovalLength = selectedRows?.filter(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批') && v?.isOrderManagementBossApproval)?.length
 		let showBatchApproval = key > -1 && showBatchApprovalLength === selectedRows?.length
 		return [
 			{
@@ -223,17 +295,39 @@ const Index: React.FC = () => {
 								</Button>
 							</Dropdown>
 						}
-						{
-							showBatchApproval && <AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>批量同意</AsyncButton>
-						}
-						{
-							showBatchApproval && <AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>批量驳回</AsyncButton>
-						}
+
+						<Button type='primary' disabled={!showBatchApproval}
+							onClick={() => {
+								if (selectedRows?.length > 50) {
+									message.error('批量审批最大数量为50条，请减少审批数量')
+									return
+								}
+								setBatchModal({ open: true, title: '批量同意', type: BATCH_TYPE.AGREE })
+							}}>批量同意</Button>
+						<Button type='primary' disabled={!showBatchApproval}
+							onClick={() => {
+								if (selectedRows?.length > 50) {
+									message.error('批量审批最大数量为50条，请减少审批数量')
+									return
+								}
+								setBatchModal({ open: true, title: '批量驳回', type: BATCH_TYPE.REJECT })
+								getRejectOptions()
+							}}>批量驳回</Button>
+
 					</Space>
 				)
 			}
 		]
 	}, [selectedRows, exportLoading])
+
+	// 获取驳回选项
+	const getRejectOptions = async () => {
+		let { processInstanceId } = selectedRows?.[0] ?? ''
+		let { data } = await getUserTaskState({ processInstanceId })
+		let { data: options } = await getTemplateInfo(data?.[0]?.formKey)
+		console.log(options);
+		// options?.filter(val=>)
+	}
 
 	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
@@ -443,7 +537,19 @@ const Index: React.FC = () => {
 			list: list
 		})
 	})
+	// 批量审批同意驳回
+	const batchApproval = async () => {
+		console.log(selectedRows);
 
+	}
+	// 分页变化监听
+	const onPaginationChange: PaginationProps['onChange'] = async (page, size) => {
+		setBatchModal({
+			pageOption: {
+				page, size
+			}
+		})
+	}
 	return (
 		<>
 			<TableRender
@@ -502,6 +608,26 @@ const Index: React.FC = () => {
 			>
 				{modal_obj.children}
 			</ResultModal>
+			<Modal title={batchModal.title} width={1000} open={batchModal.open} onOk={batchApproval} onCancel={() => {
+				setBatchModal({ open: false })
+				onReset()
+			}}>
+				<FormRender schema={getApprovalColumns()} ref={formRef} widgets={{ searchBtnPage }}></FormRender>
+				<Table columns={batchColumns} dataSource={batchModalTable}
+					pagination={{
+						showQuickJumper: true,
+						showSizeChanger: true,
+						pageSize: batchModal.pageOption.size,
+						current: batchModal.pageOption.page,
+						total: batchModalTable.length,
+						showTotal: () => `共 ${batchModalTable.length} 条记录`,
+						pageSizeOptions: [10, 20, 30, 50, 100],
+						onChange: onPaginationChange
+					}}
+
+				></Table>
+
+			</Modal>
 		</>
 	)
 }

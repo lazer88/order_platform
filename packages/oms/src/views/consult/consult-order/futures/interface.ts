@@ -24,6 +24,7 @@ interface Pagination {
 }
 
 interface Columns {
+	isOrderManagementBossApproval: boolean | undefined
 	applicationTime: any
 	updatedTime: any
 	deliveryItemPageResultDTOS: any
