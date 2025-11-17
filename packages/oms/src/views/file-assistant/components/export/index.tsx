@@ -1,16 +1,18 @@
 import { message, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
-import React, { useEffect, useMemo } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { columnsMerge, STATUS } from './config'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileDeleteById, getFileExportList, getFileOssUrls } from '@/api/file-assistant'
 import { Columns, State } from './interface'
 import { pagination } from '@/const'
-import { eventBus } from '@/utils'
 import Template from '@/components/template'
 import List from './list'
+import FileDownloadManager from '../download/download-manager'
 import style from './style.module.scss'
 
 const Index: React.FC = () => {
+	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
+	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
 
 	const onDelete = useMemoizedFn(async (id: number) => {
@@ -26,10 +28,12 @@ const Index: React.FC = () => {
 			getFileOssUrls(id)
 				.then(({ data = '[]' }) => {
 					const list = JSON.parse(data) as string[]
-					list.forEach((url, index) => {
-						const fileName = `${name}${index ? `_${index}` : ''}`
-						eventBus.$emit('file-assistant:download', { fileName, ossUrl: url })
-					})
+					const files = list.map((ossUrl, index) => ({
+						fileName: `${name}${index ? `_${index}` : ''}`,
+						ossUrl
+					}))
+					fileDownloadManagerRef.current.create(files)
+					messageApi.success({ content: '文件已加入下载队列，请稍后' })
 				})
 				.finally(setFalse)
 		})
@@ -92,6 +96,7 @@ const Index: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
+			{messageContext}
 			<Table
 				rowKey={'id'}
 				className={style.table}

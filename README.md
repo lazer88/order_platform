@@ -1,4 +1,5 @@
 # GREE-ORDER-MONOREPO
+
 采用 Monorepo 架构统一管理两个核心应用：
 ·OMS (Order Management System) - 订单管理后台系统
 ·Shopping - 前端商城应用
@@ -8,6 +9,7 @@
 react@17.0.2 + redux@4.2 + axios + antd@4.21.3 + es6 + typescript + sass + vite
 
 # 环境要求
+
 Node.js: 18.x 或更高
 PNPM: 7.x 或更高
 Git: 2.30.x 或更高
@@ -17,50 +19,54 @@ Git: 2.30.x 或更高
 TSLint
 
 # 安装
+
 pnpm install
-pnpm --filter gree-oms add antd @antv/x6  # 安装项目特定依赖
+pnpm --filter oms add antd @antv/x6 # 安装项目特定依赖
 
 # 环境启动变量、示例
 
 pnpm run dev:oms  
-pnpm run qa:shopping 
-pnpm run uat:oms  
+pnpm run qa:shopping
+pnpm run uat:oms
 
 # 运行测试
+
 pnpm test
 pnpm --filter oms test # 测试 OMS 项目
 pnpm --filter shopping test # 测试 Shopping 项目
 
 # 打包构建
-pnpm --filter gree-oms run build:dev
-pnpm --filter gree-shopping run build:dev 
-pnpm build:dev   # 构建所有项目开发环境
+
+pnpm --filter oms run build:dev
+pnpm --filter shopping run build:dev
+pnpm build:dev # 构建所有项目开发环境
 
 # 目录结构(仅列出重要目录)
+
 gree-order-monorepo/
-├── packages/               # 子项目目录
-│   ├── oms/                # 订单管理系统 (端口:3000)
-│   │   ├── src/            # 源代码
-│   │   ├── .env.*          # 环境变量文件
-│   │   ├── vite.config.ts  # Vite 配置
-│   │   ├── tsconfig.json   # TS 配置
-│   │   └── package.json    # 项目配置
-│   │
-│   └── shopping/           # 商城应用 (端口:3001)
-│       ├── src/            # 源代码
-│       ├── .env.*          # 环境变量文件
-│       ├── vite.config.ts  # Vite 配置
-│       ├── tsconfig.json   # TS 配置
-│       └── package.json    # 项目配置
+├── packages/ # 子项目目录
+│ ├── oms/ # 订单管理系统 (端口:3000)
+│ │ ├── src/ # 源代码
+│ │ ├── .env._ # 环境变量文件
+│ │ ├── vite.config.ts # Vite 配置
+│ │ ├── tsconfig.json # TS 配置
+│ │ └── package.json # 项目配置
+│ │
+│ └── shopping/ # 商城应用 (端口:3001)
+│ ├── src/ # 源代码
+│ ├── .env._ # 环境变量文件
+│ ├── vite.config.ts # Vite 配置
+│ ├── tsconfig.json # TS 配置
+│ └── package.json # 项目配置
 │
-├── .husky/                 # Git 钩子配置
-├── .gitignore              # Git 忽略规则
-├── .npmrc                  # PNPM 配置
-├── Jenkinsfile             # CI/CD 流水线配置
-├── package.json            # 根项目配置
-├── pnpm-workspace.yaml     # Monorepo 工作区配置
-├── tsconfig.base.json      # TS 基础配置
-└── README.md               # 项目文档
+├── .husky/ # Git 钩子配置
+├── .gitignore # Git 忽略规则
+├── .npmrc # PNPM 配置
+├── Jenkinsfile # CI/CD 流水线配置
+├── package.json # 根项目配置
+├── pnpm-workspace.yaml # Monorepo 工作区配置
+├── tsconfig.base.json # TS 基础配置
+└── README.md # 项目文档
 
 # 代码提交规范
 

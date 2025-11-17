@@ -6,12 +6,13 @@ type IUpdateModal = {
     open: boolean;
     username?: string;
     id?: number | string;
+    mobile?: string
 }
 
 interface Props {
     setUpdateModal: SetState<IUpdateModal>
     updateModal: IUpdateModal
-    resetPasswordInfo: (user: any, isNewUser: boolean) => void
+    resetPasswordInfo: (user: any, isNewUser: boolean, mobile?: string) => void
 }
 
 export default (props: Props) => {
@@ -27,7 +28,7 @@ export default (props: Props) => {
             footer={[
                 <Button key="submit" type="primary" onClick={() => {
                     setUpdateModal({ open: false })
-                    resetPasswordInfo({ name: updateModal?.username, id: updateModal?.id }, false)
+                    resetPasswordInfo({ name: updateModal?.username, id: updateModal?.id }, false, updateModal?.mobile ? updateModal?.mobile : undefined)
                 }}>
                     修改密码
                 </Button>

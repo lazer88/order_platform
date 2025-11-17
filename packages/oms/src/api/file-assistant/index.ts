@@ -8,8 +8,8 @@ const getFileDeleteById = (id: number) => get(`${TOOL_API}/toolExportFile/delete
 const getFileOssUrls = (id: number) => get(`${TOOL_API}/toolExportFile/getFileUrlJson`, { params: { id } })
 
 // 发起分片上传 initiateMultipartUpload
-export const initiateMultipartUpload = (data: object) =>
-	post(`${TOOL_API}/file/initiateMultipartUpload`, { data, timeout: 1000 * 60 * 5 })
+export const initiateMultipartUpload = <T = any>(data: object) =>
+	post<T>(`${TOOL_API}/file/initiateMultipartUpload`, { data, timeout: 1000 * 60 * 5 })
 
 // 分片上传 multipartUpload
 export const multipartUpload = (data: object, config: AxiosRequestConfig = {}) =>

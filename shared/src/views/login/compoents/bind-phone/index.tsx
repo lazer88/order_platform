@@ -15,7 +15,7 @@ interface props {
     bindPhoneForm: FormInstance<any>
     state: CodeObject
     countdown: number | undefined
-    getPhoneCodeVerify: (form: FormInstance, type: string, sendType: ISendType) => void
+    phoneMethod: (form: FormInstance, type: string, sendType: ISendType) => void
     bindPhoneMethod: () => void
     setBindValue: SetState<{
         open: boolean;
@@ -24,7 +24,7 @@ interface props {
 }
 
 export default (props: props) => {
-    const { bindPhoneForm, state, countdown, getPhoneCodeVerify, bindPhoneMethod, setBindValue, username } = props
+    const { bindPhoneForm, state, countdown, phoneMethod, bindPhoneMethod, setBindValue, username } = props
     useEffect(() => {
         bindPhoneForm.setFieldValue('username', username)
     }, [username])
@@ -93,7 +93,7 @@ export default (props: props) => {
                     loading={state.verifyLoading}
                     disabled={state.bindCodeVerifyDisabled}
                     style={{ minWidth: state.verifyLoading || countdown ? 180 : 122 }}
-                    onClick={() => getPhoneCodeVerify(bindPhoneForm, '3', 'bind')}
+                    onClick={() => phoneMethod(bindPhoneForm, '3', 'bind')}
                 >
                     {countdown ? `${countdown}秒后` : ''}
                     获取验证码

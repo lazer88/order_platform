@@ -22,8 +22,9 @@ export default defineConfig({
 	resolve: {
 		// 配置路径别名
 		alias: {
-            '@': join(__dirname, './src'),
-            '@shared': join(__dirname, '../../shared'),
+			'@': join(__dirname, './src'),
+			'@oms': join(__dirname, './src'),
+			'@shared': join(__dirname, '../../shared')
 		}
 	},
 	css: {
@@ -36,8 +37,8 @@ export default defineConfig({
 				},
 				javascriptEnabled: true
 			},
-            scss: {
-				additionalData: `@use "@/assets/style/var.scss" as *;`,
+			scss: {
+				additionalData: `@use "@/assets/style/var.scss" as *;`
 				// javascriptEnabled: true
 			}
 		}
@@ -56,8 +57,8 @@ export default defineConfig({
 		}
 	},
 	build: {
-        outDir: join(__dirname, 'dist'),
-        emptyOutDir: true,
+		outDir: join(__dirname, 'dist'),
+		emptyOutDir: true,
 		minify: 'terser',
 		terserOptions: {
 			compress: {
@@ -80,11 +81,11 @@ export default defineConfig({
 	},
 	test: {
 		globals: true,
-		environment: "jsdom",
-		setupFiles: "./RTLInVitest.setup.ts",
-		includeSource: ['src/**/*.{js,ts,tsx}'],
+		environment: 'jsdom',
+		setupFiles: './RTLInVitest.setup.ts',
+		includeSource: ['src/**/*.{js,ts,tsx}']
 	},
 	define: {
-		'import.meta.vitest': 'undefined',
-	},
+		'import.meta.vitest': 'undefined'
+	}
 })

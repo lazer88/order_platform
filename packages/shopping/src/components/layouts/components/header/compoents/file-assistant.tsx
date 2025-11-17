@@ -1,26 +1,11 @@
 import React, { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge, Button, message, notification, Progress, Space, Typography } from 'antd'
+import { Badge, Button } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { eventBus, getTextHash } from '@/utils'
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
-import FileUploadManager, { Columns } from '@/views/file-assistant/components/file-center/progress/upload-manager'
+import FileUploadManager from '@oms/views/file-assistant/components/upload/progress/upload-manager'
+import FileDownloadManager from '@oms/views/file-assistant/components/download/download-manager'
 import _ from 'lodash'
-
-interface DownloadOption {
-	fileName: string
-	ossUrl: string
-}
-
-const blobToUrl = (blob: Blob, fileName: string) => {
-	const url = window.URL.createObjectURL(blob)
-	const a = document.createElement('a')
-	a.href = url
-	a.download = fileName
-	document.body.appendChild(a)
-	a.click()
-	document.body.removeChild(a)
-}
 
 const FolderOpenTwoTone = (props: Partial<CustomIconComponentProps>) => {
 	const component = () => (
@@ -36,69 +21,18 @@ const FolderOpenTwoTone = (props: Partial<CustomIconComponentProps>) => {
 }
 
 const Index: React.FC = () => {
-	const managerRef = useRef(FileUploadManager.getInstance())
-	const [noticeApi, noticeContext] = notification.useNotification()
-	const [messageApi, messageContext] = message.useMessage()
+	const fileUploadManagerRef = useRef(FileUploadManager.getInstance())
+	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
 	const [count, setCount] = useSetState<{ upload: number; download: number }>({ upload: 0, download: 0 })
 
-	// 文件上传更新
-	const setRecords = useMemoizedFn((records: Partial<Columns>[]) => {
-		setCount({ upload: records.length })
-	})
-
-	// 根据url下载文件
-	const getFileDowloadByUrl = useMemoizedFn((url: string, name: string) => {
-		const xhr = new XMLHttpRequest()
-		const key = getTextHash(url)
-		xhr.open('GET', url, true)
-		xhr.responseType = 'blob'
-		xhr.onload = () => {
-			noticeApi.destroy()
-			if (xhr.status === 200) {
-				blobToUrl(xhr.response, name)
-				messageApi.success(`${name}下载完成、请在浏览器下载列表中查看`)
-			}
-			setCount(prev => ({ download: prev.download - 1 }))
-		}
-		xhr.onprogress = e => {
-			const { lengthComputable, loaded, total } = e
-			if (lengthComputable) {
-				const percent = _.round((loaded / total) * 100, 2)
-				noticeApi.open({
-					message: '下载进度',
-					description: (
-						<Space direction="vertical">
-							<Typography.Text type="secondary">{name}</Typography.Text>
-							<Progress percent={percent} />
-						</Space>
-					),
-					duration: 0,
-					key
-				})
-			}
-		}
-		xhr.send()
-	})
-
-	// 文件下载
-	const onDowload = useMemoizedFn(async (option: DownloadOption | (() => Promise<void>)) => {
-		if (typeof option === 'function') {
-			option().then(() => setCount(prev => ({ download: prev.download - 1 })))
-		} else {
-			const { fileName = '', ossUrl } = option
-			if (ossUrl) {
-				getFileDowloadByUrl(ossUrl, fileName)
-			}
-		}
-		setCount(prev => ({ download: prev.download + 1 }))
-	})
-
 	const init = useMemoizedFn(() => {
-		const unsubscribe = managerRef.current.subscribe({ setRecords: _.throttle(setRecords, 1000) })
-		eventBus.$on('file-assistant:download', onDowload)
+		const onUploadCountChange = _.throttle((count: number) => setCount({ upload: count }), 1000)
+		const onDownloadCountChange = _.throttle((count: number) => setCount({ download: count }), 1000)
+		const fileUploadManagerUnsubscribe = fileUploadManagerRef.current.subscribe({ onUploadCountChange })
+		const fileDownloadManagerUnsubscribe = fileDownloadManagerRef.current.subscribe({ onDownloadCountChange })
 		return () => {
-			unsubscribe()
-			eventBus.$off('file-assistant:download')
+			fileUploadManagerUnsubscribe()
+			fileDownloadManagerUnsubscribe()
 		}
 	})
 
@@ -106,8 +40,6 @@ const Index: React.FC = () => {
 
 	return (
 		<Badge count={Object.values(count).reduce((a, b) => a + b, 0)} size={'small'}>
-			{noticeContext}
-			{messageContext}
 			<Link to={'/file-assistant'} target="/file-assistant">
 				<Button
 					type="link"
