@@ -17,10 +17,11 @@ interface props{
     setIsNotAllowPass: React.Dispatch<React.SetStateAction<boolean>>
     updateType: 'first' | 'change'
     updatePassword: (data: object) => Promise<IResponseData<any>>
+    userNameChangeMobil?: boolean
 }
 
 export default (props: props) => {
-    const { forgotPasswordForm, setState, state, nameAndPasswordForm, setIsFirstLogin, userState, closeLoginState, setIsNotAllowPass, updateType, updatePassword } = props
+    const { forgotPasswordForm, setState, state, nameAndPasswordForm, setIsFirstLogin, userState, closeLoginState, setIsNotAllowPass, updateType, updatePassword, userNameChangeMobil } = props
     
     // 首次登录修改密码 || 密码强度弱要修改密码
 	const firstPasswordFinish = () => {
@@ -74,7 +75,7 @@ export default (props: props) => {
             </div>
             <div style={{ color: '#ff4d4f' }}>修改密码后即可登录系统进行使用</div>
             <Form.Item
-                name="username"
+                name={userNameChangeMobil ? 'mobile' : 'username'}
                 hasFeedback
                 rules={[
                     {
@@ -136,6 +137,7 @@ export default (props: props) => {
                             validator: async (_, value) => {
                                 const passwordConfirm =
                                     forgotPasswordForm.getFieldValue('newPasswordConfirm')
+                                const oldPassword = forgotPasswordForm.getFieldValue('password')
                                 if (value) {
                                     if (value?.length >= 8 && passwordConfirm) {
                                         if (value === passwordConfirm) {
@@ -150,6 +152,9 @@ export default (props: props) => {
                                                 }
                                             ])
                                         }
+                                    }
+                                    if(value && value === oldPassword){
+                                        throw new Error('新密码不能与原密码相同')
                                     }
                                     passwordStrengthValidator(value, setState)
                                 } else {
