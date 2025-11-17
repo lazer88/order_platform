@@ -17,8 +17,8 @@ class FileDownloadManager {
 	private static instance: FileDownloadManager
 	private records: Partial<Columns>[] = []
 	private queue: string[] = []
+	private runnings: Set<string> = new Set()
 	private subscribers: Partial<Subscriber>[] = []
-	private CURRENT_CONCURRENT_SIZE = 0
 	private store = new FileStateManager(ACTION.DOWNLOAD)
 	private storage = new FileStorageManager(ACTION.DOWNLOAD)
 	private channel: BroadcastChannel
@@ -101,7 +101,7 @@ class FileDownloadManager {
 	private cancel() {
 		this.queue = []
 		this.records.filter(record => record.status === STATUS.DOWNLOAD).forEach(record => record.cancel?.())
-		this.CURRENT_CONCURRENT_SIZE = 0
+		this.runnings.clear()
 	}
 
 	// 订阅状态变化
@@ -116,8 +116,8 @@ class FileDownloadManager {
 	// 添加下载任务
 	public create(files: Partial<FileOssProps>[]) {
 		const { WAIT, DOWNLOAD } = STATUS
-		// 如果当前任务队列为空且有正在上传的任务，则判断为其他页签的上传任务，直接取消
-		if (this.queue.length === 0 && this.records.some(record => record.status === DOWNLOAD)) {
+		// 运行中任务为零且存在下载任务时表示任务不在当前页面运行、通知订阅者取消，在当前页面继续运行
+		if (this.runnings.size === 0 && this.records.some(record => record.status === DOWNLOAD)) {
 			this.queue = this.records
 				.filter(({ status = WAIT }) => [WAIT, DOWNLOAD].includes(status))
 				.map(({ id = '' }) => id)
@@ -159,15 +159,15 @@ class FileDownloadManager {
 
 	// 处理下载任务
 	private getProcessQueue() {
-		while (this.CURRENT_CONCURRENT_SIZE < MAX_CONCURRENT_SIZE && this.queue.length > 0) {
+		while (this.runnings.size < MAX_CONCURRENT_SIZE && this.queue.length > 0) {
 			const id = this.queue.shift()!
 			const { status = STATUS.WAIT, progress = 0 } = this.records.find(record => record.id === id)!
 			if ([STATUS.WAIT, STATUS.DOWNLOAD].includes(status) && progress < 100) {
-				this.CURRENT_CONCURRENT_SIZE++
+				this.runnings.add(id)
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.DOWNLOAD })
 				this.getFileChunkDownloadById(id).finally(() => {
-					this.CURRENT_CONCURRENT_SIZE--
+					this.runnings.delete(id)
 					this.getProcessQueue() // 继续处理队列
 				})
 			}
@@ -180,7 +180,8 @@ class FileDownloadManager {
 		const { status, chunks = new Map<number, Chunk>() } = record
 		const runnings = new Set<Promise<void>>()
 		const source = axios.CancelToken.source()
-		const pendingUploadSize = this.queue.length + this.CURRENT_CONCURRENT_SIZE
+		const { WAIT, DOWNLOAD } = STATUS
+		const pendingUploadSize = this.records.filter(({ status = WAIT }) => [WAIT, DOWNLOAD].includes(status)).length
 		const MAX_CONCURRENT_CHUNKS_SIZE = getMaxChunkConcurrentSize(pendingUploadSize)
 		return new Promise<void>((resolve, reject) => {
 			const loop = async () => {
@@ -276,7 +277,7 @@ class FileDownloadManager {
 
 	// 根据id暂停下载任务
 	public getPauseById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.setRecordById(id, { status: STATUS.PAUSE })
 		} else {
@@ -286,7 +287,7 @@ class FileDownloadManager {
 
 	// 根据id恢复下载任务
 	public getResumeById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.queue.push(id)
 			this.setRecordById(id, { status: STATUS.WAIT })
 			this.getProcessQueue()
@@ -297,7 +298,7 @@ class FileDownloadManager {
 
 	// 根据id移除记录
 	public getRemoveById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.records = this.records.filter(record => record.id !== id)
 			this.setRecords(this.records)
@@ -306,16 +307,6 @@ class FileDownloadManager {
 		} else {
 			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
 		}
-	}
-
-	// 按ID获取是否存在
-	private getHasById(id: string) {
-		// 不存在取消回调则表示是其他页签创建的任务队列
-		return this.records.some(record => {
-			if (record.id === id) {
-				return this.queue.includes(id) || record.cancel
-			}
-		})
 	}
 
 	// 保存文件

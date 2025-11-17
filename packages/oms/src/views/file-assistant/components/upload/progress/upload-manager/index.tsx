@@ -15,7 +15,7 @@ class FileUploadManager {
 	private static instance: FileUploadManager
 	private records: Partial<OssChunkUpload>[] = []
 	private queue: string[] = []
-	private CURRENT_CONCURRENT_SIZE = 0
+	private runnings: Set<string> = new Set()
 	private subscribers: Partial<Subscriber>[] = []
 	private storage = new FileStorageManager(ACTION.UPLOAD)
 	private store = new FileStateManager(ACTION.UPLOAD)
@@ -91,7 +91,7 @@ class FileUploadManager {
 	private cancel() {
 		this.queue = []
 		this.records.filter(record => record.status === STATUS.UPLOAD).forEach(record => record.cancel?.())
-		this.CURRENT_CONCURRENT_SIZE = 0
+		this.runnings.clear()
 	}
 
 	// 订阅状态变化
@@ -106,8 +106,8 @@ class FileUploadManager {
 	// 添加新文件
 	public create(data: Partial<OssChunkUpload>[]) {
 		const { WAIT, UPLOAD } = STATUS
-		// 如果当前任务队列为空且有正在上传的任务，则判断为其他页签的上传任务，直接取消
-		if (this.queue.length === 0 && this.records.some(record => record.status === UPLOAD)) {
+		// 运行中任务为零且存在存在上传任务时表示任务不在当前页面运行、通知订阅者取消，在当前页面继续运行
+		if (this.runnings.size === 0 && this.records.some(record => record.status === UPLOAD)) {
 			this.queue = this.records
 				.filter(({ status = WAIT }) => [WAIT, UPLOAD].includes(status))
 				.map(({ id = '' }) => id)
@@ -127,15 +127,15 @@ class FileUploadManager {
 
 	// 处理上传队列
 	private getProcessQueue() {
-		while (this.CURRENT_CONCURRENT_SIZE < MAX_CONCURRENT_FILE_SIZE && this.queue.length > 0) {
+		while (this.runnings.size < MAX_CONCURRENT_FILE_SIZE && this.queue.length > 0) {
 			const id = this.queue.shift()!
 			const { status = STATUS.WAIT, progress = 0 } = this.records.find(record => record.id === id)!
 			if ([STATUS.WAIT, STATUS.UPLOAD].includes(status) && progress < 100) {
-				this.CURRENT_CONCURRENT_SIZE++
+				this.runnings.add(id)
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.UPLOAD })
 				this.getFileChunkUploadById(id).finally(() => {
-					this.CURRENT_CONCURRENT_SIZE--
+					this.runnings.delete(id)
 					this.getProcessQueue() // 继续处理队列
 				})
 			}
@@ -273,7 +273,7 @@ class FileUploadManager {
 	}
 	// 按照ID暂停上传
 	public setPauseById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.queue = this.queue.filter(item => item !== id)
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.setRecordById(id, { status: STATUS.PAUSE })
@@ -284,7 +284,7 @@ class FileUploadManager {
 	}
 	// 按照ID继续上传
 	public setContinueById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.queue = [id, ...this.queue]
 			this.setRecordById(id, { status: STATUS.WAIT })
 			this.getProcessQueue()
@@ -294,7 +294,7 @@ class FileUploadManager {
 	}
 	// 按照ID删除
 	public setRemoveById(id: string) {
-		if (this.getHasById(id)) {
+		if (this.runnings.has(id)) {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.records = this.records.filter(record => record.id !== id)
 			this.queue = this.queue.filter(item => item !== id)
@@ -306,15 +306,7 @@ class FileUploadManager {
 			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
 		}
 	}
-	// 按ID获取是否存在
-	private getHasById(id: string) {
-		// 不存在取消回调则表示是其他页签创建的任务队列
-		return this.records.some(record => {
-			if (record.id === id) {
-				return this.queue.includes(id) || record.cancel
-			}
-		})
-	}
+
 	// 保存状态到本地存储
 	private setStoreById(id: string) {
 		const { size = 0, chunks = [], fileMap, cancel, ...rest } = this.records.find(record => record.id === id)!
