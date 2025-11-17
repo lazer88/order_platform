@@ -12,6 +12,7 @@ import dayjs from '@shared/deps/dayjs'
 import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
+import { ITempColumns } from '.'
 
 const dict = await DictHandler(
 	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
@@ -559,7 +560,7 @@ const getApprovalColumns = () => {
 	}
 	return properties
 }
-const rejectSchema = (rejectOptions: any) => {
+const rejectSchema = (rejectOptions: ITempColumns[]) => {
 	const properties: Schema = {
 		type: 'object',
 		column: 3,
@@ -579,18 +580,17 @@ const rejectSchema = (rejectOptions: any) => {
 					options: rejectOptions ?? []
 				}
 			},
-			opptyProjectCodeLike: {
+			content: {
 				type: 'string',
-				title: '项目编号',
-				placeholder: '请输入项目编号',
+				title: '驳回原因',
+				placeholder: '请输入驳回原因',
+				widget: 'textArea',
+				span: 24,
 				props: {
 					allowClear: true,
-					maxLength: 12
+					showCount: true,
+					maxLength: 500
 				}
-			},
-			search: {
-				type: 'html',
-				widget: 'searchBtnPage'
 			}
 		}
 

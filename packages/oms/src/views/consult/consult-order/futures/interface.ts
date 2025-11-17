@@ -48,6 +48,7 @@ interface Columns {
 		assignee: number | undefined
 		assigneeName: string
 		processInstanceId: string
+		taskId: string
 	}[]
 	statusActionList?: string[]
 }

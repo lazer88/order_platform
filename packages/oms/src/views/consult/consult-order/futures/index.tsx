@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Button, Checkbox, Divider, Dropdown, MenuProps, Modal, PaginationProps, Space, Table, message } from '@shared/deps/antd'
-import { batchColumns, getApprovalColumns, getPageColumns, getProperties, pagination } from './config'
+import { batchColumns, getApprovalColumns, getPageColumns, getProperties, pagination, rejectSchema } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -10,6 +10,7 @@ import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
 import { getCategoryTree } from '@/api/commodity'
 import {
+	batchCompleteTaskForDelivery,
 	exportConsultFile,
 	getConsultOrderDeliveryPage,
 	receiveConsultOrder,
@@ -59,21 +60,34 @@ type TBatchModal = {
 		opptyProjectCode?: string
 	}
 }
+export interface ITempColumns {
+	id?: React.Key
+	value?: React.Key
+	label?: string
+	name?: string
+	taskKey?: string
+	type: number
+	isUploadFile?: boolean
+	approvalCommentIsRequired?: boolean
+	defaultApprovalComments?: string
+	uploadFileIsRequired?: boolean
+}
 const BATCH_TYPE = {
-	REJECT: 1,
-	AGREE: 2
+	AGREE: 1,
+	REJECT: 2
 }
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const form = useRef<TableRefProps>(null)
+	const searchFormRef = useRef<FormInstance>(null)
 	const formRef = useRef<FormInstance>(null)
 
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [batchModal, setBatchModal] = useSetState<TBatchModal>({
 		open: false,
 		title: '',
-		type: BATCH_TYPE.REJECT,
+		type: BATCH_TYPE.AGREE,
 		pageOption: {
 			page: 1,
 			size: 10,
@@ -81,6 +95,7 @@ const Index: React.FC = () => {
 			opptyProjectCode: ''
 		}
 	})
+	const [rejectOptions, setRejectOptions] = useState<ITempColumns[]>([])
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// 审批 和查看的弹窗配置
@@ -159,7 +174,7 @@ const Index: React.FC = () => {
 		)
 	}
 	const onReset = () => {
-		formRef.current?.resetFields()
+		searchFormRef.current?.resetFields()
 		setBatchModal({
 			pageOption: {
 				...batchModal.pageOption,
@@ -169,7 +184,7 @@ const Index: React.FC = () => {
 		})
 	}
 	const onSearch = async () => {
-		let res = await formRef.current?.validateFields()
+		let res = await searchFormRef.current?.validateFields()
 		console.log(res);
 		setBatchModal({
 			pageOption: {
@@ -302,9 +317,11 @@ const Index: React.FC = () => {
 									message.error('批量审批最大数量为50条，请减少审批数量')
 									return
 								}
+								getRejectOptions()
 								setBatchModal({ open: true, title: '批量同意', type: BATCH_TYPE.AGREE })
 							}}>批量同意</Button>
-						<Button type='primary' disabled={!showBatchApproval}
+						<Button type='primary'
+							disabled={!showBatchApproval}
 							onClick={() => {
 								if (selectedRows?.length > 50) {
 									message.error('批量审批最大数量为50条，请减少审批数量')
@@ -319,14 +336,22 @@ const Index: React.FC = () => {
 			}
 		]
 	}, [selectedRows, exportLoading])
-
+	useEffect(() => {
+		if (!batchModal.open) {
+			onReset()
+			formRef.current?.resetFields()
+		}
+	}, [batchModal.open])
 	// 获取驳回选项
 	const getRejectOptions = async () => {
 		let { processInstanceId } = selectedRows?.[0] ?? ''
 		let { data } = await getUserTaskState({ processInstanceId })
-		let { data: options } = await getTemplateInfo(data?.[0]?.formKey)
+		if (!data?.length) return
+		let { data: arr } = await getTemplateInfo<ITempColumns[] | null>(data?.[0]?.formKey)
+		console.log(arr);
+		let options = arr?.filter(val => val.type === 2)?.map(val => ({ ...val, value: val.id, label: val.name, taskKey: data?.[0]?.taskKey }))
 		console.log(options);
-		// options?.filter(val=>)
+		options && setRejectOptions(options)
 	}
 
 	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
@@ -537,10 +562,38 @@ const Index: React.FC = () => {
 			list: list
 		})
 	})
+
 	// 批量审批同意驳回
 	const batchApproval = async () => {
-		console.log(selectedRows);
+		let data = await formRef?.current?.validateFields()
+		console.log(selectedRows, data, rejectOptions);
+		let actionObj = rejectOptions?.find(v => v.id === data?.reject)
+		let params = {
+			operation: batchModal.type,
+			consultApprovalList: selectedRows?.map(v => {
+				return {
+					actionName: actionObj?.name,
+					actionType: actionObj?.type ?? 1,
+					content: data?.content,
+					id: v.id,
+					processInstanceId: v.processInstanceId,
+					taskId: v.todoTasks?.[0]?.taskId,
+					taskKey: actionObj?.taskKey || rejectOptions?.[0]?.taskKey
+				}
+			})
+		}
+		console.log(params);
+		try {
+			let res = await batchCompleteTaskForDelivery(params)
+			console.log(res);
+			message.success('批量审批成功！')
+			setBatchModal({ open: false })
+			form.current?.tableInit()
 
+		} catch (error) {
+			setBatchModal({ open: false })
+			form.current?.tableInit()
+		}
 	}
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (page, size) => {
@@ -610,10 +663,10 @@ const Index: React.FC = () => {
 			</ResultModal>
 			<Modal title={batchModal.title} width={1000} open={batchModal.open} onOk={batchApproval} onCancel={() => {
 				setBatchModal({ open: false })
-				onReset()
 			}}>
-				<FormRender schema={getApprovalColumns()} ref={formRef} widgets={{ searchBtnPage }}></FormRender>
+				<FormRender schema={getApprovalColumns()} ref={searchFormRef} widgets={{ searchBtnPage }}></FormRender>
 				<Table columns={batchColumns} dataSource={batchModalTable}
+					scroll={{ y: 440 }}
 					pagination={{
 						showQuickJumper: true,
 						showSizeChanger: true,
@@ -624,9 +677,8 @@ const Index: React.FC = () => {
 						pageSizeOptions: [10, 20, 30, 50, 100],
 						onChange: onPaginationChange
 					}}
-
 				></Table>
-
+				{batchModal.type == BATCH_TYPE.REJECT && <FormRender style={{ marginTop: '24px' }} schema={rejectSchema(rejectOptions)} ref={formRef} ></FormRender>}
 			</Modal>
 		</>
 	)
