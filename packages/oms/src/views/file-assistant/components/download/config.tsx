@@ -22,14 +22,14 @@ const STATUS_TAG: Record<STATUS, string> = {
 
 enum ACTION {
 	PAUSE = '暂停',
-	RESUME = '继续下载',
+	RESUMED = '继续下载',
 	CANCEL = '取消'
 }
 
 const ACTION_KEY = {
-	[ACTION.PAUSE]: 'getPauseDownloadById',
-	[ACTION.RESUME]: 'getResumeDownloadById',
-	[ACTION.CANCEL]: 'getRemoveRecordById'
+	[ACTION.PAUSE]: 'getPauseById',
+	[ACTION.RESUMED]: 'getResumeById',
+	[ACTION.CANCEL]: 'getRemoveById'
 } as const
 
 const columnsMerge: ColumnsMerge = options => [

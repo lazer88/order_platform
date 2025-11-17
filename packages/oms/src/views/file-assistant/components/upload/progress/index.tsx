@@ -72,8 +72,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 				})
 			}
 		})
-		const onDelete = useMemoizedFn(() => {
-			managerRef.current.setDeleteById(id)
+		const onRemove = useMemoizedFn(() => {
+			managerRef.current.setRemoveById(id)
 		})
 		return (
 			<Space>
@@ -88,7 +88,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					</Typography.Link>
 				</Template>
 				<Template open={status !== STATUS.DONE}>
-					<Popconfirm title={'请确定取消上传'} onConfirm={onDelete}>
+					<Popconfirm title={'请确定取消上传'} onConfirm={onRemove}>
 						<Typography.Link type="danger">取消</Typography.Link>
 					</Popconfirm>
 				</Template>
