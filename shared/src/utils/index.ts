@@ -37,4 +37,40 @@ const formatFileSize = (bytes: number, decimals = 2) => {
 	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`
 }
 
+export const downLoadFileFromID = async (
+    params: any,
+    fileName: string,
+    getUrlFn: Function,
+    isImage?: boolean,
+    downProgress?: (e: any) => void
+) => {
+    console.log(params, fileName,getUrlFn)
+    try {
+        let res: any = await getUrlFn(params, 'blob', downProgress)
+
+        if (isImage) {
+            return { src: window.URL.createObjectURL(res.data), id: res.headers?.fileid }
+        }
+        
+        downLoadFn(fileName, res, isImage)
+    } catch (error) {
+        if (isImage) {
+            return new Promise((res, rej) => {
+                res({ id: null, src: null })
+            })
+        }
+    }
+}
+
+export const downLoadFn = (fileName: string, res: any, isImage?: boolean) => {
+    if (fileName) {
+        const blob = new Blob([res.data])
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(blob)
+        link.download = fileName
+        link.click()
+        link.remove()
+    }
+}
+
 export { getHasBtnByKey, getFileExtension, formatFileSize }

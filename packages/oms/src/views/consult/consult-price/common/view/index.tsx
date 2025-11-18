@@ -9,9 +9,10 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
+import { querySchema, StatusColorConfig } from './config'
 import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import OperationFactory from '../../operationFactory'
+import { ConsultInfo, viewConsultColumn } from '@shared/src/views/consult-price/config'
 
 interface state {
 	code?: string
@@ -242,7 +243,7 @@ export default () => {
 										setTabs: setTabs
 									})}
 									dataSource={commodityList}
-									scroll={{ x: tabName == 'uncoded' ? 3800 : 1200 }}
+									scroll={{ x: tabName == 'uncoded' ? 3800 : 1500 }}
 									rowKey="id"
 									pagination={false}
 									expandable={{
@@ -264,7 +265,7 @@ export default () => {
 								}
 						  ]
 						: []),
-					...(tabName == 'uncoded'
+					...(tabName !== 'coded'
 						? [
 								{
 									label: `咨询信息`,
@@ -281,7 +282,7 @@ export default () => {
 												}}
 											>
 												{!!data &&
-													ConsultInfo.map((i, index) => {
+													ConsultInfo(tabName).map((i, index) => {
 														const obj: any = (data as { [key: string]: any })?.[i.key]
 														return (
 															<Descriptions.Item key={i.key + index} label={i.label}>

@@ -70,6 +70,12 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 title: '项目编号',
                 type: 'html',
             },
+            inquiryDescription: {
+                title: '询价说明',
+                type: 'html',
+                hidden: tabName != 'device',
+                span: 24
+            },
             opptyProjectAddress: {
                 title: '项目地址',
                 type: 'html',
@@ -135,6 +141,16 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
             opptyProjectCode: {
                 title: '项目编号',
                 type: 'html',
+            },
+            inquiryDescription: {
+                title: '询价说明',
+                type: 'string',
+                widget: 'textArea',
+                hidden: tabName != 'device',
+                props: {
+                    maxLength: 800
+                },
+                span: 24
             },
             opptyProjectAddress: {
                 title: '项目地址',
@@ -220,8 +236,8 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 schema={{
                     type: 'object',
                     displayType: 'row',
-                    labelCol: 10,
-                    fieldCol: 12,
+                    labelWidth: 200,
+                    fieldCol: 10,
                     column: 3,
                     colon: true,
                     properties: schema

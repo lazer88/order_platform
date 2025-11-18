@@ -3,7 +3,6 @@ import { Descriptions, Form, Input, Space, Table, Tabs, Typography, message } fr
 import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AContext } from '@/components/approval'
-import { approveConsultColumn } from '../config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictInfo, showStringByLength } from '@/utils'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -19,7 +18,7 @@ import OperationFactory, { UncodedApi } from '../../../operationFactory'
 import AnswerSelect from './answer-select'
 import useConfirmModal from '@/hooks/use-comfirm-modal'
 import ConsultInfo from './consult-info'
-import { uncodedMaterialColumn, approveUncodedConsultColumn } from '@shared/src/views/consult-price/config'
+import { uncodedMaterialColumn, approveUncodedConsultColumn, approveConsultColumn } from '@shared/src/views/consult-price/config'
 import { FormInstance } from '@/components/form-render'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -524,10 +523,11 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					<Descriptions
 						column={3}
 						colon
-						labelStyle={{ width: '42.5%', textAlign: 'right', display: 'block', color: '#9D9D9D' }}
+						labelStyle={{ width: '150px', textAlign: 'right', display: 'block', color: '#9D9D9D' }}
 					>
 						<Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
-						<Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
+                            <Descriptions.Item label="项目编号" span={2}>{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
+                            {tabName == 'device' && <Descriptions.Item span={3} label="询价说明">{data?.inquiryDescription || '--'}</Descriptions.Item>}
 					</Descriptions>
 				)}
 			</div>
@@ -561,7 +561,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 														: data?.commodityList[0].hasPricingFlag,
 												applyPrice: handleApplyPrice,
 												showReferModal,
-												tabName
+                                                tabName,
+                                                isOms: true
 											})}
 											dataSource={data?.commodityList}
 											scroll={{ x: 2800 }}
