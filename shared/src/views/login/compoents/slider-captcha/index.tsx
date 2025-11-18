@@ -70,7 +70,7 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
             }
             // console.log(captchSwitch, 'captchSwitch');
             
-            if(captchSwitch){
+            if(captchSwitch === true){
                 openCaptch()
             }else{
                 onRequest && onRequest('0')
