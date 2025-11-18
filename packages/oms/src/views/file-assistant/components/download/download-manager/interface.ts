@@ -1,5 +1,5 @@
 import { Canceler } from '@shared/deps/axios'
-import { STATUS } from './config'
+import { CHANNEL, STATUS } from './config'
 
 interface Columns {
 	id: string
@@ -26,9 +26,16 @@ interface FileOssProps {
 	size: number
 }
 
+interface ChannelEvent {
+	id: string
+	type: CHANNEL
+	senderId: string
+	data: any
+}
+
 interface Subscriber {
 	onChange: (records: Partial<Columns>[]) => void
 	onDownloadCountChange: (count: number) => void
 }
 
-export type { Columns, Chunk, FileOssProps, Subscriber }
+export type { Columns, Chunk, FileOssProps, ChannelEvent, Subscriber }
