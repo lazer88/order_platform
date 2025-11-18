@@ -1,7 +1,7 @@
 import HeaderForm from '@/components/header-form'
 import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from './config'
+import { querySchema, StatusColorConfig } from './config'
 import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { TableColumnsType } from '@shared/deps/antd'
@@ -12,6 +12,7 @@ import dayjs from '@shared/deps/dayjs'
 import modules from '@/views/monthly/plan/detail/index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
+import { ConsultInfo, viewConsultColumn } from '@shared/src/views/consult-price/config'
 
 interface state {
 	code?: string
@@ -195,7 +196,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 							)}
 					</div>
 				)}
-				<div>
+				<div  className={modules.header} >
 					{!!data && (
 						<Row className={modules['header-cont']}>
 							{conf.map((i, index) => (
@@ -248,7 +249,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 										setTabs: setTabs
 									})}
 									dataSource={commodityList}
-									scroll={{ x: tabName=='uncoded'? 3800: 1200 }}
+									scroll={{ x: tabName=='uncoded'? 3800: 1500 }}
 									pagination={false}
 									rowKey="id"
 									expandable={{
@@ -270,14 +271,14 @@ export default ({ tabName }: { tabName: TabType }) => {
 								}
 						  ]
                         : []),
-                    ...tabName=='uncoded'?[{
+                    ...tabName !== 'coded'?[{
                         label: `咨询信息`,
 						key: '3',
                         children: <>
                                     <Descriptions labelStyle={{width: 130, textAlign: 'right', display: 'block', color: '#9D9D9D', fontWeight: 500}}>
                                         {!!data &&
-                                            ConsultInfo.map((i, index) => {
-                                                const obj:any = (data as { [key: string]: any })?.[i.key]
+                                            ConsultInfo(tabName).map((i, index) => {
+                                                const obj:any = (data as { [key: string]: any })?.[i.key] || null
                                                 return (
                                                     <Descriptions.Item key={i.key+index} label={i.label}>
                                                         {i.render ? i.render(obj, data, dict) :obj || '--'}

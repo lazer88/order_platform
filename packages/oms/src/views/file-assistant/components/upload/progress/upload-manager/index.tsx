@@ -1,11 +1,12 @@
 import axios, { CancelToken } from '@shared/deps/axios'
 import { multipartUpload } from '@/api/file-assistant'
-import { CHANNEL, MAX_CONCURRENT_FILE_SIZE, STATUS } from './config'
-import { Subscriber } from './interface'
-import { getFileMap, getMaxChunkConcurrentSize } from './util'
+import { CHANNEL, MAX_CONCURRENT_FILE_SIZE, SHARED_WORKER_ACTION, STATUS } from './config'
+import { SharedWorkerEvent, Subscriber } from './interface'
+import { getFileMap, getMaxChunkConcurrentSize, getTransfer } from './util'
 import { OssChunkUpload } from '../../interface'
 import { ACTION, FileStateManager, FileStorageManager } from '@/views/file-assistant'
 import { getState } from '@/store'
+import SharedWorker from '../../../../shared-worker?sharedworker'
 import CryptoJS from 'crypto-js'
 import pkg from '@/../package.json'
 import _ from '@shared/deps/lodash'
@@ -16,11 +17,14 @@ class FileUploadManager {
 	private records: Partial<OssChunkUpload>[] = []
 	private queue: string[] = []
 	private runnings: Set<string> = new Set()
+	private globalQueueCount = 0
 	private subscribers: Partial<Subscriber>[] = []
 	private storage = new FileStorageManager(ACTION.UPLOAD)
 	private store = new FileStateManager(ACTION.UPLOAD)
 	private channel: BroadcastChannel
 	private senderId = CryptoJS.lib.WordArray.random(16).toString()
+	private processedIds: Set<string> = new Set()
+	private worker = new SharedWorker()
 
 	private constructor() {
 		const { APP_ENV } = getState().counter
@@ -64,34 +68,60 @@ class FileUploadManager {
 	}
 
 	private init() {
-		const handlers: Record<CHANNEL, (data: any) => void> = {
-			[CHANNEL.CANCEL]: () => this.cancel(),
+		const CHANNEL_HANDLERS: Record<CHANNEL, (data: any) => void> = {
+			[CHANNEL.INIT]: () => this.cancel(),
 			[CHANNEL.PAUSE]: data => this.setPauseById(data),
-			[CHANNEL.CONTINUE]: data => this.setContinueById(data),
+			[CHANNEL.RESUME]: data => this.setResumeById(data),
 			[CHANNEL.REMOVE]: data => this.setRemoveById(data),
-			[CHANNEL.UPDATE]: data => {
+			[CHANNEL.COMPLETE]: () => this.subscribers.forEach(item => item.onComplete?.()),
+			[CHANNEL.QUEUE]: data => (this.globalQueueCount = data)
+		}
+		const SHARED_WORKER_HANDLERS: Record<SHARED_WORKER_ACTION, (data: any) => void> = {
+			[SHARED_WORKER_ACTION.CREATE]: data => this.create(data),
+			[SHARED_WORKER_ACTION.UPDATE]: data => {
 				this.records = data
 				this.subscribers.forEach(item => {
 					item.onChange?.(data)
 					item.onQueueChange?.(data.map(({ id = '' }) => id))
 					item.onUploadCountChange?.(data.length)
 				})
-			},
-			[CHANNEL.COMPLETE]: () => this.subscribers.forEach(item => item.onComplete?.())
-		}
-		this.channel.postMessage({ type: CHANNEL.CANCEL, senderId: this.senderId })
-		this.channel.onmessage = (event: MessageEvent<{ type: CHANNEL; senderId: string; data: any }>) => {
-			const { type, senderId, data } = event.data
-			if (senderId !== this.senderId) {
-				handlers[type]?.(data)
 			}
 		}
+		this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.INIT, senderId: this.senderId })
+		this.channel.onmessage = (event: MessageEvent<{ id: string; type: CHANNEL; senderId: string; data: any }>) => {
+			const { id, type, senderId, data } = event.data
+			// 过滤掉重复或自己的消息
+			if (this.processedIds.has(id) || senderId !== this.senderId) return
+			this.processedIds.add(id)
+			CHANNEL_HANDLERS[type]?.(data)
+		}
+		this.worker.port.onmessage = (event: MessageEvent<SharedWorkerEvent>) => {
+			const { id, type, senderId, data } = event.data
+			// 过滤掉重复或自己的消息
+			if (this.processedIds.has(id) || senderId !== this.senderId) return
+			this.processedIds.add(id)
+
+			const records = data.map(item => {
+				const { fileMap: _fileMap = new Map<number, ArrayBuffer>() } = item
+				const fileMap = new Map<number, Blob>()
+				for (const [key, value] of _fileMap) {
+					fileMap.set(key, new Blob([value]))
+				}
+				return { ...item, fileMap }
+			})
+			SHARED_WORKER_HANDLERS[type]?.(records)
+		}
+		this.worker.port.start()
 	}
 
 	private cancel() {
 		this.queue = []
 		this.records.filter(record => record.status === STATUS.UPLOAD).forEach(record => record.cancel?.())
 		this.runnings.clear()
+	}
+
+	private getMsgId() {
+		return CryptoJS.lib.WordArray.random(16).toString()
 	}
 
 	// 订阅状态变化
@@ -105,24 +135,26 @@ class FileUploadManager {
 
 	// 添加新文件
 	public create(data: Partial<OssChunkUpload>[]) {
-		const { WAIT, UPLOAD } = STATUS
 		// 运行中任务为零且存在存在上传任务时表示任务不在当前页面运行、通知订阅者取消，在当前页面继续运行
-		if (this.runnings.size === 0 && this.records.some(record => record.status === UPLOAD)) {
-			this.queue = this.records
-				.filter(({ status = WAIT }) => [WAIT, UPLOAD].includes(status))
-				.map(({ id = '' }) => id)
-			this.channel.postMessage({ type: CHANNEL.CANCEL, senderId: this.senderId })
+		if (this.runnings.size || this.globalQueueCount === 0) {
+			// 将文件信息存储到本地
+			const list = data.map(({ id = '', fileMap }) => this.storage.set(id, fileMap))
+			Promise.all(list).then(() => {
+				const records = [...this.records, ...data]
+				const queue = data.map(({ id = '' }) => id)
+				this.queue = _.uniq(this.queue.concat(queue))
+				this.store.table(data)
+				this.setRecords(records)
+				this.getProcessQueue()
+			})
+		} else {
+			getTransfer(data).then(({ data, transfer }) => {
+				this.worker.port.postMessage(
+					{ id: this.getMsgId(), type: SHARED_WORKER_ACTION.CREATE, senderId: this.senderId, data },
+					transfer
+				)
+			})
 		}
-		// 将文件信息存储到本地
-		const list = data.map(async ({ id = '', fileMap }) => this.storage.set(id, fileMap))
-		Promise.all(list).then(() => {
-			const records = [...this.records, ...data]
-			const queue = data.map(({ id = '' }) => id)
-			this.queue = _.uniq(this.queue.concat(queue))
-			this.store.table(records)
-			this.setRecords(records)
-			this.getProcessQueue()
-		})
 	}
 
 	// 处理上传队列
@@ -132,10 +164,24 @@ class FileUploadManager {
 			const { status = STATUS.WAIT, progress = 0 } = this.records.find(record => record.id === id)!
 			if ([STATUS.WAIT, STATUS.UPLOAD].includes(status) && progress < 100) {
 				this.runnings.add(id)
+				this.globalQueueCount = this.runnings.size
+				this.channel.postMessage({
+					id: this.getMsgId(),
+					type: CHANNEL.QUEUE,
+					senderId: this.senderId,
+					data: this.globalQueueCount
+				})
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.UPLOAD })
 				this.getFileChunkUploadById(id).finally(() => {
 					this.runnings.delete(id)
+					this.globalQueueCount = this.runnings.size
+					this.channel.postMessage({
+						id: this.getMsgId(),
+						type: CHANNEL.QUEUE,
+						senderId: this.senderId,
+						data: this.globalQueueCount
+					})
 					this.getProcessQueue() // 继续处理队列
 				})
 			}
@@ -195,12 +241,14 @@ class FileUploadManager {
 			const file = fileMap?.get(index)!
 			const formData = new FormData()
 
-			const onUploadProgress = (event: ProgressEvent) => {
+			const onProgress = (event: ProgressEvent) => {
 				chunk.loaded = event.loaded
 				const total = Array.from(chunks).reduce((total, [, chunk]) => total + chunk.loaded, 0)
 				const progress = Math.min(_.round((total / size) * 100, 2), 100)
 				this.setRecordById(id, { chunks, progress })
 			}
+
+			const onUploadProgress = _.throttle(onProgress, 1000)
 
 			const onUploadSuccessHandle = async () => {
 				const handle = await this.storage.create(id)
@@ -255,15 +303,22 @@ class FileUploadManager {
 			const { cancel, ...rest } = record
 			return rest
 		})
-		this.channel.postMessage({ type: CHANNEL.UPDATE, senderId: this.senderId, data })
+		getTransfer(data).then(({ data, transfer }) => {
+			this.worker.port.postMessage(
+				{ id: this.getMsgId(), type: SHARED_WORKER_ACTION.UPDATE, senderId: this.senderId, data },
+				transfer
+			)
+		})
 	}
 
 	// 按照id更新记录
 	public setRecordById(id: string, data: Partial<OssChunkUpload>) {
+		const { status } = this.records.find(record => record.id === id)!
+		const { chunks } = data
 		// 清理已完成记录
-		if (data.chunks?.size && Array.from(data.chunks)?.every(([, { done }]) => done)) {
+		if (status !== STATUS.DONE && chunks?.size && Array.from(chunks)?.every(([, { done }]) => done)) {
 			data.status = STATUS.DONE
-			this.channel.postMessage({ type: CHANNEL.COMPLETE, senderId: this.senderId })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.COMPLETE, senderId: this.senderId })
 			this.subscribers.forEach(item => item.onComplete?.())
 			setTimeout(() => this.setRemoveById(id), 3000) // 3秒后删除完成项
 		}
@@ -279,31 +334,29 @@ class FileUploadManager {
 			this.setRecordById(id, { status: STATUS.PAUSE })
 			this.getProcessQueue()
 		} else {
-			this.channel.postMessage({ type: CHANNEL.PAUSE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.PAUSE, senderId: this.senderId, data: id })
 		}
 	}
 	// 按照ID继续上传
-	public setContinueById(id: string) {
-		if (this.runnings.has(id)) {
-			this.queue = [id, ...this.queue]
+	public setResumeById(id: string) {
+		if (this.runnings.size || this.globalQueueCount === 0) {
+			this.queue.push(id)
 			this.setRecordById(id, { status: STATUS.WAIT })
 			this.getProcessQueue()
 		} else {
-			this.channel.postMessage({ type: CHANNEL.CONTINUE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.RESUME, senderId: this.senderId, data: id })
 		}
 	}
 	// 按照ID删除
 	public setRemoveById(id: string) {
-		if (this.runnings.has(id)) {
+		if (this.runnings.size || this.globalQueueCount === 0) {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.records = this.records.filter(record => record.id !== id)
-			this.queue = this.queue.filter(item => item !== id)
 			this.store.remove(id)
 			this.storage.remove(id)
 			this.setRecords(this.records)
-			this.getProcessQueue()
 		} else {
-			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
 		}
 	}
 

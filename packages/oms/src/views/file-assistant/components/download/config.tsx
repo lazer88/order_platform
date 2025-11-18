@@ -22,13 +22,13 @@ const STATUS_TAG: Record<STATUS, string> = {
 
 enum ACTION {
 	PAUSE = '暂停',
-	RESUMED = '继续下载',
+	RESUME = '继续下载',
 	CANCEL = '取消'
 }
 
 const ACTION_KEY = {
 	[ACTION.PAUSE]: 'getPauseById',
-	[ACTION.RESUMED]: 'getResumeById',
+	[ACTION.RESUME]: 'getResumeById',
 	[ACTION.CANCEL]: 'getRemoveById'
 } as const
 

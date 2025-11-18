@@ -38,3 +38,8 @@ interface FileSystemDirectoryHandle {
 	getFile: () => Promise<Promise<{ text: () => Promise<string> }>>
 	entries: () => FileSystemDirectoryHandleAsyncIterator<[string, FileSystemHandle]>
 }
+
+interface SharedWorkerGlobalScope {
+	onconnect: (event: MessageEvent) => void
+}
+declare var onconnect: SharedWorkerGlobalScope['onconnect']

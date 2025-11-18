@@ -5,11 +5,9 @@ import { Button, message, TableRowSelection } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
 import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
-import { useNavigate } from "react-router-dom"
 import DetailDrawer from "./components/detail-drawer"
 import ApprovalDrawer from "./components/approval-drawer"
 export default () => {
-    const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
     const [state, setState] = useState<{ id: number; type: string; processInstanceId?: string;  status?: number}>({ id: 0, type: '',processInstanceId : ''})
@@ -65,18 +63,17 @@ export default () => {
             
     };
 
-    const actions = [
+    const actions = selectedRowKeys?.length > 0 ?[
         {
             type: 'html',
             src: `${location.pathname.replaceAll('/admin', '')}/receive`,
             children: (
-                selectedRowKeys?.length > 0 &&
                 <Button type="primary" onClick={() => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')}>
                     接单
                 </Button>
             )
         }
-    ]
+    ]: []
 
     const onRequest = (values: Partial<IHVACParam>) => {
         return new Promise<{ records: Partial<IHVACTableItem>[]; total: number }>((resolve, reject) => {

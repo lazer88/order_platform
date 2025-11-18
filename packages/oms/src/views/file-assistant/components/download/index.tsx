@@ -1,5 +1,5 @@
 import { useMemoizedFn } from 'ahooks'
-import { Button, Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
+import { Popconfirm, Space, Table, Typography } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { ACTION, ACTION_KEY, columnsMerge } from './config'
 import { STATUS } from './download-manager/config'
@@ -28,7 +28,7 @@ const Index: React.FC = () => {
 					</Typography.Link>
 				</Template>
 				<Template open={status === STATUS.PAUSE}>
-					<Typography.Link onClick={() => onAction(ACTION.RESUMED, id)}>{ACTION.RESUMED}</Typography.Link>
+					<Typography.Link onClick={() => onAction(ACTION.RESUME, id)}>{ACTION.RESUME}</Typography.Link>
 				</Template>
 				<Popconfirm title="取消将丢失下载进度、请确认取消" onConfirm={() => onAction(ACTION.CANCEL, id)}>
 					<Typography.Link type="danger">{ACTION.CANCEL}</Typography.Link>
@@ -58,39 +58,6 @@ const Index: React.FC = () => {
 			columns={columns}
 			dataSource={records}
 			scroll={{ y: window.innerHeight }}
-			title={() => {
-				return (
-					<Button
-						onClick={() => {
-							if (
-								records.some(
-									item =>
-										item.url ===
-										'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-11-17/520c0c17e50d402baf4ed3fa06c75e58.Hopper-5.15.3-demo.dmg'
-								)
-							) {
-								fileDownloadManagerRef.current.create([
-									{
-										fileName: 'Hopper-5.8.8-demo.dmg',
-										ossUrl: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-11-17/8c22897261cc453c891dc7b2445a22b5.Hopper-5.8.8-demo.dmg',
-										size: 34133253
-									}
-								])
-							} else {
-								fileDownloadManagerRef.current.create([
-									{
-										fileName: 'Hopper-5.15.3-demo.dmg',
-										ossUrl: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-11-17/520c0c17e50d402baf4ed3fa06c75e58.Hopper-5.15.3-demo.dmg',
-										size: 33592850
-									}
-								])
-							}
-						}}
-					>
-						test
-					</Button>
-				)
-			}}
 		/>
 	)
 }

@@ -51,7 +51,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 		const onContinue = useMemoizedFn(() => {
 			if (fileMap?.size) {
-				managerRef.current.setContinueById(id)
+				managerRef.current.setResumeById(id)
 			} else {
 				const fileExtension = getFileExtension(name).toLocaleLowerCase()
 				modalApi.confirm({
@@ -63,7 +63,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 							const fileMap = getFileMap(file)
 							if (fileId === id) {
 								managerRef.current.setRecordById(id, { fileMap })
-								managerRef.current.setContinueById(id)
+								managerRef.current.setResumeById(id)
 							} else {
 								messageApi.error('文件指纹不一致、请重新选择')
 							}

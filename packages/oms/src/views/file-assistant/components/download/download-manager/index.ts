@@ -1,6 +1,6 @@
 import axios, { CancelToken } from '@shared/deps/axios'
 import { message } from '@shared/deps/antd'
-import { Chunk, Columns, FileOssProps, Subscriber } from './interface'
+import { ChannelEvent, Chunk, Columns, FileOssProps, Subscriber } from './interface'
 import { getStore } from './util'
 import { CHANNEL, MAX_CONCURRENT_SIZE, STATUS } from './config'
 import { getMaxChunkConcurrentSize } from '../../upload/progress/upload-manager/util'
@@ -18,11 +18,13 @@ class FileDownloadManager {
 	private records: Partial<Columns>[] = []
 	private queue: string[] = []
 	private runnings: Set<string> = new Set()
+	private globalQueueCount = 0
 	private subscribers: Partial<Subscriber>[] = []
 	private store = new FileStateManager(ACTION.DOWNLOAD)
 	private storage = new FileStorageManager(ACTION.DOWNLOAD)
 	private channel: BroadcastChannel
 	private senderId = CryptoJS.lib.WordArray.random(16).toString()
+	private processedIds: Set<string> = new Set()
 
 	private constructor() {
 		const { APP_ENV } = getState().counter
@@ -76,10 +78,12 @@ class FileDownloadManager {
 	}
 
 	private init() {
-		const handlers: Record<CHANNEL, (data: any) => void> = {
+		// 避免订阅方大于1时循环调用
+		const CHANNEL_HANDLERS: Record<CHANNEL, (data: any) => void> = {
 			[CHANNEL.CANCEL]: () => this.cancel(),
+			[CHANNEL.CREATE]: data => this.create(data),
 			[CHANNEL.PAUSE]: data => this.getPauseById(data),
-			[CHANNEL.RESUMED]: data => this.getResumeById(data),
+			[CHANNEL.RESUME]: data => this.getResumeById(data),
 			[CHANNEL.REMOVE]: data => this.getRemoveById(data),
 			[CHANNEL.UPDATE]: data => {
 				this.records = data
@@ -87,14 +91,15 @@ class FileDownloadManager {
 					item.onChange?.(data)
 					item.onDownloadCountChange?.(data.length)
 				})
-			}
+			},
+			[CHANNEL.QUEUE]: data => (this.globalQueueCount = data)
 		}
-		this.channel.postMessage({ type: CHANNEL.CANCEL, senderId: this.senderId })
-		this.channel.onmessage = (event: MessageEvent<{ type: CHANNEL; senderId: string; data: any }>) => {
-			const { type, senderId, data } = event.data
-			if (senderId !== this.senderId) {
-				handlers[type]?.(data)
-			}
+		this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.CANCEL, senderId: this.senderId })
+		this.channel.onmessage = (event: MessageEvent<ChannelEvent>) => {
+			const { id, type, senderId, data } = event.data
+			if (this.processedIds.has(id) || senderId === this.senderId) return
+			this.processedIds.add(id)
+			CHANNEL_HANDLERS[type]?.(data)
 		}
 	}
 
@@ -102,6 +107,10 @@ class FileDownloadManager {
 		this.queue = []
 		this.records.filter(record => record.status === STATUS.DOWNLOAD).forEach(record => record.cancel?.())
 		this.runnings.clear()
+	}
+
+	private getMsgId() {
+		return CryptoJS.lib.WordArray.random(16).toString()
 	}
 
 	// 订阅状态变化
@@ -115,29 +124,30 @@ class FileDownloadManager {
 
 	// 添加下载任务
 	public create(files: Partial<FileOssProps>[]) {
-		const { WAIT, DOWNLOAD } = STATUS
-		// 运行中任务为零且存在下载任务时表示任务不在当前页面运行、通知订阅者取消，在当前页面继续运行
-		if (this.runnings.size === 0 && this.records.some(record => record.status === DOWNLOAD)) {
-			this.queue = this.records
-				.filter(({ status = WAIT }) => [WAIT, DOWNLOAD].includes(status))
-				.map(({ id = '' }) => id)
-			this.channel.postMessage({ type: CHANNEL.CANCEL, senderId: this.senderId })
+		if (this.runnings.size || this.globalQueueCount === 0) {
+			getStore(files).then(data => {
+				const ids = this.records.map(({ id = '' }) => id)
+				const records = _.unionBy(data, 'id').filter(({ id = '' }) => !ids.includes(id))
+				const repeat = data.length - records.length
+				if (repeat) {
+					message.warning(`已忽略 ${repeat} 个存在的下载任务`)
+				}
+				if (records.length) {
+					this.records = [...this.records, ...records]
+					this.queue = _.uniq(this.queue.concat(data.map(({ id = '' }) => id)))
+					this.store.table(records)
+					this.setRecords(this.records)
+					this.getProcessQueue()
+				}
+			})
+		} else {
+			this.channel.postMessage({
+				id: this.getMsgId(),
+				type: CHANNEL.CREATE,
+				senderId: this.senderId,
+				data: files
+			})
 		}
-		getStore(files).then(data => {
-			const ids = this.records.map(({ id = '' }) => id)
-			const records = _.unionBy(data, 'id').filter(({ id = '' }) => !ids.includes(id))
-			const repeat = data.length - records.length
-			if (repeat) {
-				message.warning(`已忽略 ${repeat} 个存在的下载任务`)
-			}
-			if (records.length) {
-				this.records = [...this.records, ...records]
-				this.queue = _.uniq(this.queue.concat(data.map(({ id = '' }) => id)))
-				this.store.table(this.records)
-				this.setRecords(this.records)
-				this.getProcessQueue()
-			}
-		})
 	}
 
 	// 更新下载任务
@@ -151,10 +161,10 @@ class FileDownloadManager {
 	// 同步给其他页签、过滤无法克隆的数据
 	private synchronize(records: Partial<Columns>[]) {
 		const data = records.map(record => {
-			const { cancel, ...rest } = record
+			const { cancel, buffers, ...rest } = record
 			return rest
 		})
-		this.channel.postMessage({ type: CHANNEL.UPDATE, senderId: this.senderId, data })
+		this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.UPDATE, senderId: this.senderId, data })
 	}
 
 	// 处理下载任务
@@ -164,10 +174,24 @@ class FileDownloadManager {
 			const { status = STATUS.WAIT, progress = 0 } = this.records.find(record => record.id === id)!
 			if ([STATUS.WAIT, STATUS.DOWNLOAD].includes(status) && progress < 100) {
 				this.runnings.add(id)
+				this.globalQueueCount = this.runnings.size
+				this.channel.postMessage({
+					id: this.getMsgId(),
+					type: CHANNEL.QUEUE,
+					senderId: this.senderId,
+					data: this.globalQueueCount
+				})
 				// 更新状态为上传中
 				this.setRecordById(id, { status: STATUS.DOWNLOAD })
 				this.getFileChunkDownloadById(id).finally(() => {
 					this.runnings.delete(id)
+					this.globalQueueCount = this.runnings.size
+					this.channel.postMessage({
+						id: this.getMsgId(),
+						type: CHANNEL.QUEUE,
+						senderId: this.senderId,
+						data: this.globalQueueCount
+					})
 					this.getProcessQueue() // 继续处理队列
 				})
 			}
@@ -215,12 +239,14 @@ class FileDownloadManager {
 		const chunk = chunks?.get(index)!
 		const [start, end] = chunk.position
 		return new Promise<number>((resolve, reject) => {
-			const onDownloadProgress = (event: ProgressEvent) => {
+			const onProgress = (event: ProgressEvent) => {
 				chunk.loaded = event.loaded
 				const total = Array.from(chunks).reduce((total, [, { loaded }]) => total + loaded, 0)
 				const progress = Math.min(_.round((total / size) * 100, 2), 100)
 				this.setRecordById(id, { chunks, progress })
 			}
+
+			const onDownloadProgress = _.throttle(onProgress, 1000)
 
 			const getChunkSaveHandle = async (data: ArrayBuffer) => {
 				const handle = await this.storage.create(id)
@@ -259,8 +285,10 @@ class FileDownloadManager {
 
 	// 根据id更新记录
 	public setRecordById(id: string, data: Partial<Columns>) {
+		const { status } = this.records.find(record => record.id === id)!
+		const { chunks } = data
 		// 清理已完成记录
-		if (data.chunks?.size && Array.from(data.chunks)?.every(([, { done }]) => done)) {
+		if (status !== STATUS.DONE && chunks?.size && Array.from(chunks)?.every(([, { done }]) => done)) {
 			data.status = STATUS.DONE
 			this.getFileSaveById(id)
 			setTimeout(() => this.getRemoveById(id), 3000) // 3秒后删除完成项
@@ -270,6 +298,7 @@ class FileDownloadManager {
 		this.setRecords(this.records)
 	}
 
+	// 根据id存储
 	private setStoreById(id: string) {
 		const { buffers, cancel, ...rest } = this.records.find(record => record.id === id)!
 		this.store.set(id, rest)
@@ -281,31 +310,31 @@ class FileDownloadManager {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.setRecordById(id, { status: STATUS.PAUSE })
 		} else {
-			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.PAUSE, senderId: this.senderId, data: id })
 		}
 	}
 
 	// 根据id恢复下载任务
 	public getResumeById(id: string) {
-		if (this.runnings.has(id)) {
+		if (this.runnings.size || this.globalQueueCount === 0) {
 			this.queue.push(id)
 			this.setRecordById(id, { status: STATUS.WAIT })
 			this.getProcessQueue()
 		} else {
-			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.RESUME, senderId: this.senderId, data: id })
 		}
 	}
 
 	// 根据id移除记录
 	public getRemoveById(id: string) {
-		if (this.runnings.has(id)) {
+		if (this.runnings.size || this.globalQueueCount === 0) {
 			this.records.find(record => record.id === id)?.cancel?.()
 			this.records = this.records.filter(record => record.id !== id)
 			this.setRecords(this.records)
 			this.store.remove(id)
 			this.storage.remove(id)
 		} else {
-			this.channel.postMessage({ type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
+			this.channel.postMessage({ id: this.getMsgId(), type: CHANNEL.REMOVE, senderId: this.senderId, data: id })
 		}
 	}
 
