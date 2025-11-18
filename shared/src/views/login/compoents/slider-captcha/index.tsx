@@ -1,4 +1,5 @@
 import { getSilderSwitch } from "@/api/login"
+import { message } from "antd"
 import React, { useImperativeHandle } from "react"
 
 export interface ISliderCaptcha {
@@ -42,26 +43,31 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
             },
         };
         // 弹出滑块窗
-        (window as any)
-            .initTAC(
-                "https://malloss.gree.com/gree-mall-v3/captcha/tac",
-                captchaConfig,
-                {}
-            )
-            .then((tac: { init: () => void }) => {
-                tac.init();
-            });
+        try {
+            (window as any)
+                .initTAC(
+                    "https://malloss.gree.com/gree-mall-v3/captcha/tac",
+                    captchaConfig,
+                    {}
+                )
+                .then((tac: { init: () => void }) => {
+                    tac.init();
+                });
+        } catch (e) {
+            console.log(e);
+            message.error('行为验证码模块调用失败')
+        }
     }
 
     useImperativeHandle(ref, () => ({
         silderInit: async () => {
             // 开关
             let captchSwitch: any = true
-            // try{
-            //     captchSwitch = await getSilderSwitch()
-            // }catch(e){
-            //     console.log(e);
-            // }
+            try{
+                captchSwitch = await getSilderSwitch()
+            }catch(e){
+                console.log(e);
+            }
             // console.log(captchSwitch, 'captchSwitch');
             
             if(captchSwitch){
