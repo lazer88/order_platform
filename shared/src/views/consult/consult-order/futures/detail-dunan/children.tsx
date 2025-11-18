@@ -725,6 +725,24 @@ export default function children(props: Partial<PContextProps>) {
 											)}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
 											dataSource={consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList ?? []}
+											summary={pageData => {
+												console.log(pageData);
+												let totalQuantity = 0
+												totalQuantity = pageData?.reduce((total, b) => total + Number(b.quantity), 0)
+												// TODO  根据当前权限判断获取后面的table项
+												return (
+													<>
+														<Table.Summary.Row>
+															<Table.Summary.Cell index={0} colSpan={8}>总计</Table.Summary.Cell>
+															<Table.Summary.Cell index={1}>
+																{totalQuantity}
+															</Table.Summary.Cell>
+
+														</Table.Summary.Row>
+
+													</>
+												);
+											}}
 											pagination={false}
 											scroll={{ x: 1500 }}
 										></Table>

@@ -61,6 +61,10 @@ export const processList: { label: string; value: number }[] = [
 	{ label: '取消', value: 18 }
 ]
 console.log(dict)
+const defaultValue: string[] = [
+	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
+	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
+]
 const getProperties = (treeData: any, isErlei?: boolean) => {
 	const properties: SchemaBase['properties'] = {
 		codeAllLike: {
@@ -100,10 +104,11 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			type: 'array',
 			title: '创建时间',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
-				cycleUnit: 'month'
+				cycleUnit: 'year'
 			}
 		},
 		categoryIds: {
@@ -179,20 +184,22 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '申请时间',
 			type: 'array',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		updatedTime: {
 			title: '更新时间',
 			type: 'array',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		participationModelList: {
