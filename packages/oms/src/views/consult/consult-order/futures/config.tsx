@@ -15,7 +15,7 @@ import { User } from '@/store/features/counter'
 import { ITempColumns } from '.'
 
 const dict = await DictHandler(
-	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
+	`consult_order_delivery_type,consult_order_erlei_status,consult_order_delivery_status,oppty_project_status,consult_product_type,
 	commodity_manual_entry_category_type,channel_commercial_area_location`,
 	{
 		structure: STRUCTURE.OBJECT_MAP
@@ -147,7 +147,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict?.map?.consult_order_delivery_status
+				options: isErlei ? dict?.map?.consult_order_erlei_status : dict?.map?.consult_order_delivery_status
 			}
 		},
 		projectNameLike: {

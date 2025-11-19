@@ -308,6 +308,18 @@ const scoreFormConfig = (
 				hidden:
 					!checkEditPermission.otherDescription.check ||
 					!consultDetail?.deliveryReply?.deductionPoints?.includes('6')
+			},
+			replyOptions: {
+				type: 'string',
+				title: '答复选项',
+				widget: 'select',
+				required: true,
+				placeholder: '请选择',
+				disabled: !checkEditPermission?.replyOptions?.edit,
+				hidden: !checkEditPermission?.replyOptions?.check,
+				props: {
+					options: []
+				}
 			}
 		}
 	}
@@ -428,7 +440,22 @@ const productColumns = (
 						<Form.Item noStyle name={[index, 'factoryForm']} initialValue={record.factoryForm}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'factoryPrice']} initialValue={record.factoryPrice}>
+						<Form.Item noStyle name={[index, 'unitPriceInclTax']} initialValue={record.unitPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'unitElectricalPriceInclTax']} initialValue={record.unitElectricalPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'unitSparePartsPriceInclTax']} initialValue={record.unitSparePartsPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'totalUnitPriceInclTax']} initialValue={record.totalUnitPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'subtotalInclTax']} initialValue={record.subtotalInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'assemblyFeeTotalInclTax']} initialValue={record.assemblyFeeTotalInclTax}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 					</div>

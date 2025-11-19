@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
+import React, { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
 import type { FCP as AFCP } from '@/components/approval'
 import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
@@ -96,6 +96,7 @@ export default function children(props: Partial<PContextProps>) {
 		loading: false,
 		width: 1400
 	})
+	let pageData = Form.useWatch([], form);
 	useEffect(() => {
 		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
@@ -507,6 +508,60 @@ export default function children(props: Partial<PContextProps>) {
 			}
 		}
 	}
+	const columns = useMemo(() => {
+		return productColumns(
+			checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
+			delItem,
+			showType,
+			showTablePrice,
+			consultDetail
+		)
+	}, [consultDetail, showTablePrice, showType, checkEditPermission])
+	const summary = useCallback(() => {
+
+		if (!pageData || JSON.stringify(pageData) == '{}') return <></>
+		let data: any = Object.values(pageData)
+		console.log(pageData, data, checkEditPermission);
+		const { replyDeviceDetailsVO } = checkEditPermission
+		let quantityKey = 0
+		let totalUnitPriceInclTaxKey = 0
+		let assemblyFeeTotalInclTaxKey = 0
+		columns?.map((v, index) => {
+			if (v.title === '数量') {
+				quantityKey = index
+			}
+			if (v.title === '机组汇总单价（含税）元/台') {
+				totalUnitPriceInclTaxKey = index
+			}
+			if (v.title === '拼装费总价（含税）元') {
+				assemblyFeeTotalInclTaxKey = index
+			}
+		})
+		let totalQuantity = 0
+		let totalTotalUnitPriceInclTax = 0
+		let totalAssemblyFeeTotalInclTax = 0
+		data?.map((val: any) => {
+			totalQuantity += Number(val.quantity)
+			totalTotalUnitPriceInclTax += Number(val.totalUnitPriceInclTax)
+			totalAssemblyFeeTotalInclTax += Number(val.assemblyFeeTotalInclTax)
+		})
+		return (
+			<Table.Summary.Row>
+				<Table.Summary.Cell index={0} colSpan={quantityKey}>总计</Table.Summary.Cell>
+				<Table.Summary.Cell index={1} colSpan={totalUnitPriceInclTaxKey ? (totalUnitPriceInclTaxKey - quantityKey) : assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - (totalUnitPriceInclTaxKey || quantityKey)) : undefined}>
+					{totalQuantity}
+				</Table.Summary.Cell>
+				{(!consultDetail?.invisibleFieldTags?.includes('totalUnitPriceInclTax') && replyDeviceDetailsVO?.totalUnitPriceInclTax?.check) &&
+					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey) : undefined}>
+						{totalTotalUnitPriceInclTax}
+					</Table.Summary.Cell>}
+				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
+					<Table.Summary.Cell index={1}>
+						{totalAssemblyFeeTotalInclTax}
+					</Table.Summary.Cell>}
+			</Table.Summary.Row>
+		);
+	}, [pageData])
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
 			<div className={modules.boaseData}>
@@ -713,36 +768,13 @@ export default function children(props: Partial<PContextProps>) {
 												导入设备明细
 											</Button>
 										)}
-									<Form form={form} component={false}>
+									<Form form={form} component={false} >
 										<Table
 											style={{ marginBottom: '20px' }}
-											columns={productColumns(
-												checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
-												delItem,
-												showType,
-												showTablePrice,
-												consultDetail
-											)}
+											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
 											dataSource={consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList ?? []}
-											summary={pageData => {
-												console.log(pageData);
-												let totalQuantity = 0
-												totalQuantity = pageData?.reduce((total, b) => total + Number(b.quantity), 0)
-												// TODO  根据当前权限判断获取后面的table项
-												return (
-													<>
-														<Table.Summary.Row>
-															<Table.Summary.Cell index={0} colSpan={8}>总计</Table.Summary.Cell>
-															<Table.Summary.Cell index={1}>
-																{totalQuantity}
-															</Table.Summary.Cell>
-
-														</Table.Summary.Row>
-
-													</>
-												);
-											}}
+											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}
 										></Table>
