@@ -119,6 +119,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			props: {
 				multiple: true,
 				options: treeData,
+				showSearch: true,
 				fieldNames: {
 					label: 'name',
 					value: 'key',

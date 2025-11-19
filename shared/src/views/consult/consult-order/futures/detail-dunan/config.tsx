@@ -268,11 +268,12 @@ const scoreFormConfig = (
 	dict?: any,
 	consultDetail?: ConsultData
 ) => {
+
 	const schema: Schema = {
 		type: 'object',
 		labelCol: 8,
 		fieldCol: 17,
-		column: 2,
+		column: 3,
 		displayType: 'row',
 		properties: {
 			selectionRating: {
@@ -309,16 +310,21 @@ const scoreFormConfig = (
 					!checkEditPermission.otherDescription.check ||
 					!consultDetail?.deliveryReply?.deductionPoints?.includes('6')
 			},
-			replyOptions: {
-				type: 'string',
+			secondClassReplyOption: {
+				type: 'number',
 				title: '答复选项',
 				widget: 'select',
 				required: true,
 				placeholder: '请选择',
-				disabled: !checkEditPermission?.replyOptions?.edit,
-				hidden: !checkEditPermission?.replyOptions?.check,
+				disabled: !checkEditPermission?.secondClassReplyOption?.edit,
+				hidden: !checkEditPermission?.secondClassReplyOption?.check,
 				props: {
-					options: []
+					options: dict?.map?.consult_second_class_reply_option ?? []
+					// options: [
+					// 	{ value: 1, label: '有非标' },
+					// 	{ value: 2, label: '无非标' },
+					// 	{ value: 3, label: '不涉及价格' },
+					// ]
 				}
 			}
 		}
@@ -349,6 +355,13 @@ const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: 
 			label: '扣分点-其他说明:',
 			hidden: !checkEditPermission['deductionPoints'].check,
 			span: 8
+		},
+		{
+			value: 'secondClassReplyOption',
+			label: '答复选项:',
+			hidden: !checkEditPermission['secondClassReplyOption'].check,
+			span: 8,
+			render: value => value ? dict?.consult_order_delivery_deduction_points[value] : null
 		}
 	]
 	return columns
