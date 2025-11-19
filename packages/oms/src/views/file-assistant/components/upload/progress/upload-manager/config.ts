@@ -17,11 +17,14 @@ const CHUNK_SIZE = 1024 * 1024 * 10 // 5MB
 
 enum CHANNEL {
 	INIT = 0,
-	PAUSE = 1,
-	RESUME = 2,
-	REMOVE = 3,
-	COMPLETE = 4,
-	QUEUE = 5
+	CERATE = 1,
+	PAUSE = 2,
+	RESUME = 3,
+	REMOVE = 4,
+	COMPLETE = 5,
+	QUEUE = 6,
+	CHANGE = 7,
+	UPDATE = 8
 }
 
 enum SHARED_WORKER_ACTION {
