@@ -88,6 +88,7 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 		<Spin spinning={globalState.loading}>
 			<FormRender
 				ref={form}
+				colon={false}
 				schema={schema}
 				watch={watch}
 				widgets={widgets}

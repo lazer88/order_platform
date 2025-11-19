@@ -33,6 +33,7 @@ import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { getConsultPermission } from '@shared/src/views/consult/consult-order/futures/config'
 import dayjs from 'dayjs'
+import { listByProcessKey } from '@/api/report-center/price-apply-reports'
 export interface MyDrawerProps extends DrawerProps {
 	type: number
 	state: TShowType //showType =see 是查看，receive是接单， approval 是审批
@@ -91,6 +92,7 @@ const Index: React.FC = () => {
 			label: <div onClick={e => exportFile()}>全部</div>
 		}
 	]
+	const [columns, setColumns] = useState<any>()
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -105,6 +107,18 @@ const Index: React.FC = () => {
 			})
 			ReactBus.$emit('setLocationsState', { ...HistoryState, sysCRM: false })
 		}
+		const list = getPageColumns({ handleMap, user, isErlei: true })
+		listByProcessKey('consult_order_erlei_submit').then((res) => {
+			const TableColumns = res.data?.filter((v: { progressName: string }) => ['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName))?.map((i: { progressName: string, id: number }) => {
+				return {
+					dataIndex: 'erlei_approval_' + i.id,
+					title: i.progressName + '审批人',
+					width: (i.progressName?.length * 15) + 92,
+					render: (text: number) => text ? text : '--'
+				}
+			})
+			setColumns(list.concat(TableColumns))
+		})
 	}, [])
 	/** 文件导出 */
 	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
@@ -124,6 +138,10 @@ const Index: React.FC = () => {
 					consultType: 7,
 					createdTimeStart: values?.createdTime?.[0],
 					createdTimeEnd: values?.createdTime?.[1],
+					applicationTimeFrom: values?.applicationTime?.[0],
+					applicationTimeTo: values?.applicationTime?.[1],
+					updatedTimeFrom: values?.updatedTime?.[0],
+					updatedTimeTo: values?.updatedTime?.[1],
 					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
 				})
 			}
@@ -175,7 +193,7 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
-	const onRequest = (values: Partial<{ createdTime?: number[], categoryIds?: number[][] }>) => {
+	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			console.log(values);
 
@@ -189,12 +207,30 @@ const Index: React.FC = () => {
 				...rest,
 				categoryIds: list,
 				consultType: '7',
+				applicationTimeFrom: values?.applicationTime?.[0],
+				applicationTimeTo: values?.applicationTime?.[1],
+				updatedTimeFrom: values?.updatedTime?.[0],
+				updatedTimeTo: values?.updatedTime?.[1],
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
 			}
 			secondOrderPageList(params)
 				.then(({ data }) => {
-					resolve(data)
+					const getData = data?.records?.map((item: { progressAssigneeList?: Array<{ progressId: number; assigneeName: string }> }) => {
+						const progressIdList = item.progressAssigneeList?.reduce((acc, curr) => {
+							acc[`erlei_approval_${curr.progressId}`] = curr.assigneeName
+							return acc
+						}, {} as Record<string, string>) ?? {}
+
+						return {
+							...item,
+							...progressIdList
+						}
+					})
+					resolve({
+						...data,
+						records: getData
+					})
 				})
 				.catch(reject)
 		})
@@ -421,7 +457,7 @@ const Index: React.FC = () => {
 					setSelectedRowKeys([])
 					setSelectedRows([])
 				}}
-				columns={getPageColumns({ handleMap, user, isErlei: true })}
+				columns={columns}
 				scroll={{ x: 1920 }}
 				onRequest={onRequest} />
 			{/* 盾安咨询单的查看详情和接单 */}

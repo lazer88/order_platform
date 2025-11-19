@@ -48,6 +48,9 @@ const getPaymentProofInfo = (id: number | string = 0) =>
 const setUploadInvoice = (data: object) =>
 	post(`${ORDER_API}/orderDeliveryInfoRedevelopmentPayment/uploadInvoice`, { data })
 
+const getRedeliveryApplicationReject = (data: object) =>
+	post(`${ORDER_API}/orderDeliveryInfoRedevelopment/redevelopmentReject`, { data })
+
 export {
 	getApplicationPage,
 	getApplicationInfo,
@@ -61,5 +64,6 @@ export {
 	getVehicleAllocationPlan,
 	getNewDeliveryInfo,
 	getPaymentProofInfo,
-	setUploadInvoice
+	setUploadInvoice,
+	getRedeliveryApplicationReject
 }

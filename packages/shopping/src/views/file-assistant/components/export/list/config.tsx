@@ -1,29 +1,29 @@
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
 
-const ExportIcon = (props: Partial<CustomIconComponentProps>) => {
+const CloudDownloadOutlined = (props: Partial<CustomIconComponentProps>) => {
 	const Svg = () => (
 		<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
 			<path
 				fillRule="evenodd"
 				clipRule="evenodd"
 				d="M8 7C7.44772 7 7 7.44772 7 8V28C7 28.5523 7.44772 29 8 29H28C28.5523 29 29 28.5523 29 28V18H31V28C31 29.6569 29.6569 31 28 31H8C6.34314 31 5 29.6569 5 28V8C5 6.34314 6.34315 5 8 5H18V7H8Z"
-				fill="#5790FF"
+				fill="#503fa6"
 			/>
 			<path
 				fillRule="evenodd"
 				clipRule="evenodd"
 				d="M30.3189 6.38535C30.4132 5.72538 29.8475 5.15969 29.1876 5.25397L22.5879 6.19678C21.7721 6.31332 21.4395 7.31115 22.0222 7.89384L23.4364 9.30805L12.8298 19.9147C12.4393 20.3052 12.4393 20.9383 12.8298 21.3289L14.244 22.7431C14.6346 23.1336 15.2677 23.1336 15.6582 22.7431L26.2648 12.1365L27.6791 13.5507C28.2618 14.1334 29.2596 13.8008 29.3761 12.985L30.3189 6.38535Z"
-				fill="#E0EAFF"
+				fill="#e9e6f2"
 			/>
 			<path
 				fillRule="evenodd"
 				clipRule="evenodd"
 				d="M29.0462 4.26403C30.3661 4.07546 31.4975 5.20684 31.3089 6.52677L30.3661 13.1264C30.1331 14.758 28.1374 15.4232 26.972 14.2578L26.2649 13.5507L16.3654 23.4502C15.5844 24.2312 14.318 24.2312 13.537 23.4502L12.1228 22.036C11.3417 21.2549 11.3417 19.9886 12.1228 19.2075L22.0223 9.30806L21.3152 8.60095C20.1498 7.43557 20.815 5.43991 22.4465 5.20684L29.0462 4.26403ZM28.3862 12.8436L29.329 6.24392L22.7294 7.18673L24.8507 9.30805L13.537 20.6218L14.9512 22.036L26.2649 10.7223L28.3862 12.8436Z"
-				fill="#5790FF"
+				fill="#503fa6"
 			/>
 		</svg>
 	)
 	return <Icon component={Svg} {...props} />
 }
 
-export { ExportIcon }
+export { CloudDownloadOutlined }

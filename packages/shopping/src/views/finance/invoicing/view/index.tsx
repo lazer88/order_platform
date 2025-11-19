@@ -83,7 +83,9 @@ const Index: React.FC<FCP> = props => {
 			<header className={style.header}>
 				<div className={style.title}>
 					<div className={style.title_text}>
-						<Typography.Text strong>申请单号: {state.data?.code}</Typography.Text>
+						<Typography.Text strong style={{ fontSize: 16 }}>
+							申请单号: {state.data?.code}
+						</Typography.Text>
 						<Template open={!!state.data?.applicationStatus}>
 							<Tag color={financeInvoiceApplicationStatusColorMap[state.data?.applicationStatus ?? '']}>
 								{dict.finance_invoice_application_status?.[state.data?.applicationStatus ?? '']}

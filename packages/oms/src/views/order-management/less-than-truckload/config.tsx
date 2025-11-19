@@ -1,6 +1,6 @@
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
-import { ColumnsType, BaseType } from '@shared/deps/antd'
+import { CN_BOOLEAN, CN_DEFAULT } from '@/const'
+import { ColumnsType, BaseType, Modal, Form, Input } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
 import { Link, useNavigate } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { dict, map, ORDER_WAREHOUSE_INFO } from './view/config'
 import { useSetState } from '@shared/deps/ahooks'
 import { ACTION_STATUS } from './view/config'
 import { TableContext } from '@/components/table-render'
-import { setApplicationCancel } from '@/api/order-management/less-than-truckload'
+import { setApplicationCancel, setLtlReject } from '@/api/order-management/less-than-truckload'
 import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import dayjs from '@shared/deps/dayjs'
@@ -183,6 +183,8 @@ const Operate: React.FC<Columns> = props => {
 	const { tableInit } = useContext(TableContext)
 	const [state, setState] = useSetState({ progressOpen: false, loading: false })
 	const { VIEW, APPROVAL, UPLOAD_INVOICE_FILE, REPLY_LOGISTICS_INFO } = ACTION_STATUS
+	const [modalApi, modalContext] = Modal.useModal()
+	const [form] = Form.useForm()
 	const toClosePath = '/send-out-goods/redelivery-application'
 	const config: Partial<{
 		title: string
@@ -203,6 +205,52 @@ const Operate: React.FC<Columns> = props => {
 			code: 'approval',
 			onClick: (key = '') => {
 				navigate(key, { state: { id, action: APPROVAL, processInstanceId, path: toClosePath } })
+			}
+		},
+		{
+			title: '驳回',
+			code: 'reject',
+			type: 'danger',
+			onClick: (key = '') => {
+				modalApi.confirm({
+					title: '驳回给用户',
+					content: (
+						<Form form={form}>
+							<Form.Item
+								label="驳回意见"
+								name="rejectReason"
+								rules={[{ required: true, message: '请输入审批意见' }, ...CN_DEFAULT]}
+							>
+								<Input.TextArea rows={4} placeholder="请输入审批意见" />
+							</Form.Item>
+						</Form>
+					),
+					onOk: () => {
+						return new Promise<void>((resolve, reject) => {
+							form.validateFields()
+								.then(({ rejectReason }) => {
+									const params = {
+										processInstanceId,
+										redevelopmentId: id,
+										rejectReason
+									}
+									setLtlReject(params)
+										.then(data => {
+											if (data) {
+												message.success('驳回成功')
+												tableInit?.()
+												resolve()
+											} else {
+												message.error('驳回失败')
+												reject()
+											}
+										})
+										.catch(reject)
+								})
+								.catch(reject)
+						})
+					}
+				})
 			}
 		},
 		{
@@ -261,24 +309,13 @@ const Operate: React.FC<Columns> = props => {
 		<div style={{ display: 'flex', gap: 8 }}>
 			{statusActionList?.map((name, index) => {
 				const { pathname } = location
-				const { code, onClick } = config.find(e => e.title === name) ?? {}
+				const { code, type, onClick } = config.find(e => e.title === name) ?? {}
 				const key = code ? pathname.replaceAll('/admin', '') + `/${code}` : ''
 				return (
 					<Template type="link" src={key} key={index}>
-						<Template
-							open={code === 'delete'}
-							fillers={
-								<Typography.Link onClick={() => onClick?.(pathname + `/${code}`)}>
-									{name}
-								</Typography.Link>
-							}
-						>
-							<Popconfirm title="请确认删除、此操作不可逆" onConfirm={() => onClick?.()}>
-								<Typography.Text type="danger" disabled={state.loading} style={{ cursor: 'pointer' }}>
-									{name}
-								</Typography.Text>
-							</Popconfirm>
-						</Template>
+						<Typography.Link type={type} onClick={() => onClick?.(pathname + `/${code}`)}>
+							{name}
+						</Typography.Link>
 					</Template>
 				)
 			})}
@@ -288,6 +325,7 @@ const Operate: React.FC<Columns> = props => {
 				processInstanceId={processInstanceId}
 				onClose={() => setState({ progressOpen: false })}
 			/>
+			{modalContext}
 		</div>
 	)
 }
@@ -304,6 +342,7 @@ const columns: ColumnsType<Columns> = [
 	},
 	{
 		fixed: 'left',
+		width: 180,
 		title: '操作',
 		dataIndex: '',
 		render: (_, record) => <Operate {...record} />

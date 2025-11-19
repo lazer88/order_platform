@@ -513,7 +513,7 @@ const getColumns = (tabs: string) => {
                 title: '非标点说明',
                 width: 120,
                 dataIndex: 'nonstandardPointExplain',
-                render: (text: string) => (text ? text : '--')
+                render: (text: string) => (text ? showStringByLength(text, 50) : '--')
             },
             {
                 title: '厂内是否可以接单',

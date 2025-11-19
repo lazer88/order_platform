@@ -297,11 +297,6 @@ export default function index(props: Partial<PContextProps>) {
     }
     return data;
   }, [permissionKey, taskKey]);
-  console.log(
-    "checkEditPermission",
-    checkEditPermission,
-    Object.values(checkEditPermission.procurementReply).findIndex((v) => v.edit)
-  );
 
   const onSubmit = useMemoizedFn(async () => {
     onParamsHandler?.().then(async (params) => {
@@ -312,8 +307,6 @@ export default function index(props: Partial<PContextProps>) {
           ...params,
         },
       };
-
-      console.log("params", params);
       // return
       if (params.actionType == 1) {
         if (deliveryCycleEdit.edit) {
@@ -326,13 +319,6 @@ export default function index(props: Partial<PContextProps>) {
         let pricingRes = await pricingForm?.current?.validateFields(); // 核价物料信息
         let procureRes = await procureForm?.current?.validateFields(); //采购信息
         let productRes = await productForm?.current?.validateFields(); // 生产信息
-        console.log(
-          "consultRes",
-          consultRes,
-          modelOrlData,
-          technologyRes,
-          pricingRes
-        );
 
         if (consultRes) {
           let file = consultRes?.selectionReportFile ?? [];
@@ -400,7 +386,6 @@ export default function index(props: Partial<PContextProps>) {
             editingKey,
           }: { pricingReplies: TPricingReplies[]; editingKey: string } =
             pricingRes?.pricingReplies ?? {};
-          console.log(editingKey, pricingReplies, pricingRes);
 
           let config: Record<string, boolean> = {
             1:
@@ -444,7 +429,6 @@ export default function index(props: Partial<PContextProps>) {
               id: v?.id,
               consultOrderDeliveryId: state?.id,
             }));
-            console.log(obj.pricingReplies);
 
             if (
               obj.pricingReplies.findIndex(
@@ -527,21 +511,8 @@ export default function index(props: Partial<PContextProps>) {
           };
         }
       }
-      // if (params.actionType == 2) {
-      // 	let consultRes = await consultForm?.current?.validateFields() // 技术信息
-      // 	if (consultRes?.satisfyReceiveCondition === 0 && consultRes) {
-      // 		obj.technicalReply = {
-      // 			...consultRes,
-      // 			consultOrderDeliveryId: state?.id,
-      // 			id: consultDetail?.technicalReply?.id
-      // 		}
-      // 	}
-      // 	console.log(consultRes);
-
-      // }
 
       onSetApprovalState?.({ submit: true });
-      // return console.log('obj', obj)
 
       setLoading.on();
       consultApprove(obj)
@@ -674,14 +645,9 @@ export default function index(props: Partial<PContextProps>) {
         ); //
       }
     } catch (error) {
-      console.log(error);
       setSpinning.off();
     }
   })
-  useEffect(() => {
-    console.log(satisfyReceiveCondition);
-
-  }, [satisfyReceiveCondition])
   const watch = {
     wholeMachineProductionCycle: (e: any) => {
       let { deliveryReply, procurementReply, productionReply, technicalReply } =
@@ -699,7 +665,6 @@ export default function index(props: Partial<PContextProps>) {
       });
     },
     referenceModel: (e: any) => {
-      console.log("referenceModel参考信号", e, modelOrlData, consultDetail);
       if (!modelOrlData.referenceModel?.label && e) {
         let seriesSpl = consultDetail?.categoryName?.split("/");
         consultForm?.current?.setValues({
@@ -712,7 +677,6 @@ export default function index(props: Partial<PContextProps>) {
       }
     },
     satisfyReceiveCondition: (e?: number) => {
-      console.log(e);
       setSatisfyReceiveCondition(e)
     },
     productType: (e?: string) => {
@@ -1194,8 +1158,6 @@ export default function index(props: Partial<PContextProps>) {
         }}
         onCancel={() => {
           if (resultModalConfig.title == '提示') {
-            console.log(lastProductTypeVal);
-
             consultForm.current?.setValueByPath('productType', lastProductTypeVal)
             setResultModalConfig({ open: false });
             return

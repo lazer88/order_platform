@@ -391,6 +391,10 @@ export default function index(props: Props) {
                                 const warehouseList = customerOptions?.find((i) => formRef.current?.getValues().customerName == i.value)?.externalWarehouseList?.filter(i => i.value === formRef.current?.getValues().warehouseName) || []
                                 setPageOption({ loading: true })
                                 getSelectedExternalWarehouseCommodityList(params).then(async ({ data }) => {
+                                    if(!(Array.isArray(data) && data.length > 0)) {
+                                        setPageOption({ loading: false })
+                                        return message.error('发货单商品的数量已变更，请重新选择')
+                                    }
                                     let commodityData = await getStock(data)
                                     commodityData = await checkBasicPrice(commodityData)
                                     const duplicateList = filterDuplicateObjects(commodityData, 'commodityId')

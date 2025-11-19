@@ -41,6 +41,7 @@ interface IProps extends ICommodityApi {
     // 答复方式控制显示
     replyMethodOpen?: boolean
     setReplyMethodOpen?: React.Dispatch<React.SetStateAction<boolean>>
+    onVariablesMapChange?: ((values: Record<string, any> | undefined) => void) | undefined
 }
 
 export type IMaterialItem = {
@@ -77,7 +78,8 @@ export default function Index(props: IProps) {
         commodityPageForConsultOrderV3,
         replyMethod,
         replyMethodOpen,
-        setReplyMethodOpen
+        setReplyMethodOpen,
+        onVariablesMapChange
     } = props
     const titleNameList = {
         1: '商经部处理',
@@ -171,12 +173,15 @@ export default function Index(props: IProps) {
 
     const replyeMethodWatch = {
         technologyConsultReplyType: (e: number[]) => {
-            console.log(e, '无需选型');
             if (e?.some(item => [2, 3].includes(item))) {
                 setReplyMethodOpen && setReplyMethodOpen?.(false)
             } else {
                 setReplyMethodOpen && setReplyMethodOpen?.(true)
             }
+            // 更新条件变量到审批模板中
+            onVariablesMapChange && onVariablesMapChange?.({
+                technologyConsultReplyType: e?.[0]
+            })
         },
         technologyConsultReplyTypeSjb: (e: number) => {
             if ([2, 3]?.includes(e)) {
@@ -184,6 +189,10 @@ export default function Index(props: IProps) {
             } else {
                 setReplyMethodOpen && setReplyMethodOpen?.(true)
             }
+            // 更新条件变量到审批模板中
+            onVariablesMapChange && onVariablesMapChange?.({
+                technologyConsultReplyType: e
+            })
         }
     }
 

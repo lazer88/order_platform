@@ -11,7 +11,7 @@ import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoent
 import { Columns } from './interface'
 import { Link } from 'react-router-dom'
 import { BaseType } from '@shared/deps/antd'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { getOrderStatusColor } from '@/views/order-management/order/const'
 
 const dict = await DictHandler('activiti_approval_status,order_status,order_completion_status', {
@@ -37,7 +37,7 @@ export const getSearchSchema = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.map.order_status
+				options: dict.map.order_status?.filter(item => item.value !== '92')
 			}
 		},
 		commodityModelLike: {
@@ -426,8 +426,8 @@ export const getTableColumns = () => {
 			title: (
 				<div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
 					未发订单总量
-					<Popover content="当前商品（型号+成品码）在订单系统各订单的总未发商品数量" placement="topRight">
-						<ExclamationCircleOutlined />
+					<Popover content="当前商品（型号+成品码）在订单系统各订单的总未发商品数量" placement="bottom">
+						<InfoCircleOutlined />
 					</Popover>
 				</div>
 			),

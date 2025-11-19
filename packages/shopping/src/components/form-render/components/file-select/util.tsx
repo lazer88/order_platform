@@ -1,8 +1,9 @@
 import { upload } from '@/api/request'
 import { FCP, Columns, Result } from './interface'
 import { Space, Tag, Typography } from 'antd'
-import { MAX_COUNT, MAX_SIZE } from './config'
+import { MAX_COUNT } from './config'
 import _ from 'lodash'
+import { MAX_SIZE } from '@/views/file-assistant/components/file-center'
 
 const magicNumbers: Record<string, string | string[]> = {
 	// Documents

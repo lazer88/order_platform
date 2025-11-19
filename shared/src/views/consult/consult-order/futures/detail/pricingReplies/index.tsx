@@ -24,7 +24,6 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 const dict = await DictHandler('consult_adjustment_type', { structure: STRUCTURE.OBJECT_MAP })
 
 export default function index({ addons, value }: WidgetProps) {
-	console.log(dict)
 	const [showImportModal, setShowImportModal] = useState<boolean>(false)
 	const [form] = Form.useForm()
 	const [tabData, setTabData] = useState<Item[]>([
@@ -51,7 +50,6 @@ export default function index({ addons, value }: WidgetProps) {
 		msg: ''
 	})
 	useEffect(() => {
-		console.log('value', value)
 
 		if (value?.editingKey !== '修改') {
 			// form.setFieldsValue({ ...record })
@@ -109,7 +107,6 @@ export default function index({ addons, value }: WidgetProps) {
 			return
 		}
 		const row = (await form.validateFields()) as Item
-		console.log(row)
 
 		const newData: Item[] = cloneDeep(tabData)
 
@@ -133,7 +130,6 @@ export default function index({ addons, value }: WidgetProps) {
 	})
 	// 修改
 	const edit = useMemoizedFn((record: Item) => {
-		console.log(record)
 
 		form.setFieldsValue({ ...record })
 		setEditingKey(record.key)
@@ -182,10 +178,8 @@ export default function index({ addons, value }: WidgetProps) {
 		})
 		setEditingKey((tabData.length + 1).toString())
 		addons.setValueByPath(addons.dataPath, { pricingReplies: newData, editingKey: (tabData.length + 1).toString() })
-		console.log('tabData', tabData)
 	})
 	const getBaanComDetail = useMemoizedFn(async (value: string) => {
-		console.log(value);
 
 		if (!value) return
 		// 如果输入的有重复，提示生产用编码存在重复
@@ -195,7 +189,6 @@ export default function index({ addons, value }: WidgetProps) {
 			return
 		}
 		let type = form?.getFieldValue('type')
-		console.log('type', type, /^[A-Za-z]/.test(value), dict)
 
 		if (
 			(['1', '2'].includes(type) && /^\d/.test(value)) ||
@@ -203,10 +196,8 @@ export default function index({ addons, value }: WidgetProps) {
 			(type == '3' && value)
 		) {
 			let { data } = await getBaanCommodity({ skuCode: value })
-			console.log(data)
 
 			if (data.tipMsg) {
-				console.log('设置错误')
 
 				form.setFields([{ name: 'code', errors: [data.tipMsg] }])
 				setCodeStatus({ isErr: true, msg: data.tipMsg, getIng: false })
@@ -240,7 +231,6 @@ export default function index({ addons, value }: WidgetProps) {
 	})
 	// 导入结果
 	const handleImportItems = (data: any[]) => {
-		console.log(data, tabData)
 
 		let hasReference = data?.findIndex(v => v.type == 3) > -1
 		if (!hasReference) {
@@ -277,7 +267,6 @@ export default function index({ addons, value }: WidgetProps) {
 					key: (index + 1).toString()
 				}
 			})
-		console.log('newData', newData)
 		if (!hasReference) {
 			form.setFieldsValue({
 				key: (tabData.length + 1).toString(),
@@ -307,7 +296,6 @@ export default function index({ addons, value }: WidgetProps) {
 	}, [editingKey])
 
 	const codeChange = useMemoizedFn(e => {
-		console.log(e)
 		setCodeValue(e.target?.value)
 	})
 	const columns: myColumnsType<Item> = [
@@ -384,7 +372,6 @@ export default function index({ addons, value }: WidgetProps) {
 			rules: [
 				{
 					validator: async (rule, value, callback) => {
-						console.log(rule, value, form?.getFieldValue('type'))
 						let type = form?.getFieldValue('type')
 						if (
 							((['1', '2'].includes(type) && /^\d/.test(value)) ||
@@ -494,7 +481,6 @@ export default function index({ addons, value }: WidgetProps) {
 				form={form}
 				component={false}
 				onValuesChange={(changedValues, allValues) => {
-					console.log(changedValues, allValues)
 					if (changedValues.code) {
 						setCodeStatus({ getIng: true })
 					}

@@ -68,7 +68,19 @@ body {
 		&.read-only {
 			margin-bottom: 6px;
 			.ant-form-item-label > label {
+				font-weight: bold;
 				color: $color-grey;
+				&::after {
+					content: ':';
+				}
+			}
+		}
+		&:not(.read-only) {
+			.ant-form-item-label > label {
+				padding-right: 4px;
+				&::after {
+					display: none;
+				}
 			}
 		}
 	}

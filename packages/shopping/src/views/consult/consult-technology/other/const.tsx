@@ -160,8 +160,8 @@ export const getOpptyProjectData = async (opptyProjectId: number, setOpptyData: 
 	})
 }
 export const getOpptyData = async (opptyId: number, setOpptyData: any) => {
-	getOpptyInfoById( opptyId ).then((res) => {
-		setOpptyData({ ...res.data, oppCode: res?.data?.code})
+	getOpptyInfoById(opptyId).then((res) => {
+		setOpptyData({ ...res.data, oppCode: res?.data?.code })
 	})
 }
 
@@ -273,6 +273,14 @@ export const opptyColumns = (dict: Record<string, any>, isOpp: boolean, chooseBt
 			span: 8,
 			render: (value: number) => {
 				return <span>{value ? PROJECT_PROCESS_STATUS_MAP[value] : '/'}</span>
+			}
+		},
+		{
+			value: 'estimatedAmount',
+			label: '预计金额（万）：',
+			span: 8,
+			render: (value: number) => {
+				return <span>{value ? toPrice(value / 10000) : ''}</span>
 			}
 		},
 		...(chooseBtn ? [] : [{

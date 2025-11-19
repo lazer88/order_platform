@@ -258,7 +258,7 @@ const CustomerScope: FC<IProps> = (props: IProps) => {
 								style={{ marginBottom: '16px' }}
 								rowKey={'id'}
 								scroll={{ y: 400 }}
-								virtual={tableData.data?.length > 100 ? true : false}
+								virtual={tableData.data?.length > 250 ? true : false}
 								rowSelection={{
 									type: 'checkbox',
 									selectedRowKeys: selectedRowKey,

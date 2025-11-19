@@ -5,10 +5,10 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { formatFileSize } from '@/views/file-assistant/components/file-center/util'
 import { CloseCircleFilled, CloudUploadOutlined, DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { getFileSelect } from './util'
-import { MAX_COUNT, MAX_SIZE } from './config'
+import { MAX_COUNT } from './config'
+import FileCenter, { RefAttributes, MAX_SIZE } from '@/views/file-assistant/components/file-center'
 import Template from '@/components/template'
 import FileView from '@/components/file-view'
-import FileCenter, { RefAttributes } from '@/views/file-assistant/components/file-center'
 import style from './style.module.scss'
 import cx from 'classnames'
 import _ from 'lodash'
@@ -39,11 +39,13 @@ const Index: React.FC<Partial<FCP>> = props => {
 	}, [props.value])
 
 	const content = useMemo(() => {
-		const { accept = '无限制', maxCount = MAX_COUNT, maxSize = MAX_SIZE, multiple } = props
+		const { accept, maxCount = MAX_COUNT, maxSize = MAX_SIZE, multiple } = props
 		const maxFileSize = maxSize * 1024 * 1024
 		return (
 			<Space direction="vertical" style={{ rowGap: 8 }}>
-				<Typography.Text type="secondary">支持扩展名{accept}</Typography.Text>
+				<Template open={!!accept}>
+					<Typography.Text type="secondary">支持扩展名{accept}</Typography.Text>
+				</Template>
 				<Typography.Text type="secondary">单个文件大小不超过{formatFileSize(maxFileSize)}</Typography.Text>
 				<Template open={multiple}>
 					<Typography.Text type="secondary">最多上传{maxCount}个文件</Typography.Text>
@@ -88,7 +90,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onUpload = useMemoizedFn((e: React.MouseEvent) => {
 		if (wrapperRef.current?.contains(e.target as Node)) {
-			const { value, assistant, accept, multiple, maxCount, maxSize } = props
+			const { value, assistant, accept, multiple, maxCount = MAX_COUNT, maxSize = MAX_SIZE } = props
 			if (assistant) {
 				const rows = (value ? (Array.isArray(value) ? value : [value]) : []).filter(item => item.ossUrl)
 				assistantRef.current?.setSelectedRows?.(rows)

@@ -1,8 +1,35 @@
 import { Columns, ColumnsMergeProps } from './interface'
 import { Popover } from 'antd'
 import { formatFileSize } from './util'
-
 import dayjs from 'dayjs'
+import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
+
+const MAX_SIZE = 1024 * 10 // 10MB
+
+const FolderOpenTwoTone = (props: Partial<CustomIconComponentProps>) => {
+	const component = () => (
+		<svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<path
+				d="M7.88867 10C7.88867 9.44772 8.33639 9 8.88867 9H15.3274C15.7862 9 16.1862 9.3123 16.2975 9.75746L17.8304 15.8891H7.88867V10Z"
+				fill="#e9e6f2"
+				stroke="#503fa6"
+				strokeWidth="2"
+			/>
+			<rect
+				x="7.88867"
+				y="13.4443"
+				width="20.2228"
+				height="13.5559"
+				rx="2"
+				fill="#e9e6f2"
+				stroke="#503fa6"
+				strokeWidth="2"
+			/>
+		</svg>
+	)
+	return <Icon component={component} {...props} />
+}
+
 const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 	{
 		width: 70,
@@ -58,4 +85,4 @@ const columns: ColumnsMergeProps<Partial<Columns>> = config => [
 	}
 ]
 
-export { columns }
+export { MAX_SIZE, FolderOpenTwoTone, columns }

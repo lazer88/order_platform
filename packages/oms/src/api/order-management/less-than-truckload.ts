@@ -16,4 +16,7 @@ const setTaskHandler = <T = any>(data: object) =>
 const setReplyLogisticsInfo = (data: object) =>
 	post(`${ORDER_API}/orderDeliveryInfoRedevelopmentLtl/supplyLogisticsNumber`, { data })
 
-export { getApplicationPage, setApplicationCancel, getLtlInfo, setTaskHandler, setReplyLogisticsInfo }
+const setLtlReject = (data: object) =>
+	post(`${ORDER_API}/orderDeliveryInfoRedevelopmentLtl/ltlRedevelopmentReject`, { data })
+
+export { getApplicationPage, setApplicationCancel, getLtlInfo, setTaskHandler, setReplyLogisticsInfo, setLtlReject }
