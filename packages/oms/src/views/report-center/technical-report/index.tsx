@@ -31,7 +31,6 @@ export default function Index() {
                     ? { applicationTimeFrom: new Date(dayjs(applicationTimeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
                     : {}),
                 ...(applicationTimeEnd ? { applicationTimeTo: new Date(dayjs(applicationTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
-                statusList: [90]
 
             }
             setState({ loading: true })
