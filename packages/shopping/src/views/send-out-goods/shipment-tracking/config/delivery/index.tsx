@@ -7,6 +7,7 @@ import { Columns } from './interface'
 import Template from '@/components/template'
 import { Link } from 'react-router-dom'
 import { Typography } from '@shared/deps/antd'
+import { ChangeEvent } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 
 const properties: Record<string, SchemaBase> = {
@@ -54,6 +55,19 @@ const properties: Record<string, SchemaBase> = {
 			allowClear: true,
 			maxLength: 21,
 			onInput: (e: React.ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
+		}
+	},
+	omsOrderItemCodeLike: {
+		type: 'string',
+		title: 'OMS订单行号',
+		placeholder: '请输入OMS订单行号',
+		props: {
+			allowClear: true,
+			maxLength: 21,
+			onInput: (e: ChangeEvent<HTMLInputElement>) => {
 				e.target.value = e.target.value.replace(/[^\d]/g, '')
 				return e
 			}
@@ -216,6 +230,16 @@ const properties: Record<string, SchemaBase> = {
 			allowClear: true,
 			maxLength: 20
 		}
+	},
+	approvalTime: {
+		type: 'array',
+		title: '审批通过时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 6,
+			cycleUnit: 'month'
+		}
 	}
 }
 
@@ -336,6 +360,14 @@ const columns: ColumnsType<Partial<Columns>> = [
 		dataIndex: 'code'
 	},
 	{
+		width: 180,
+		title: 'OMS订单行号',
+		dataIndex: 'omsOrderItemCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
 		width: 120,
 		title: '发货计划明细行状态',
 		dataIndex: 'deliveryPlanItemStatus',
@@ -423,6 +455,22 @@ const columns: ColumnsType<Partial<Columns>> = [
 			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 		}
 	},
+	{
+		title: '审批通过时间',
+		dataIndex: 'approvalTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '计划发货时间',
+		dataIndex: 'plannedDeliveryTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
 	// {
 	// 	title: '已申请发货数量',
 	// 	dataIndex: 'requestedShipmentQty',
@@ -503,7 +551,7 @@ const columns: ColumnsType<Partial<Columns>> = [
 			return value || '--'
 		}
 	},
-    {
+	{
 		title: '已取消数量',
 		width: 120,
 		align: 'right',
