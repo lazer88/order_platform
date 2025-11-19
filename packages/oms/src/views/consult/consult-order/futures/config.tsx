@@ -12,9 +12,10 @@ import dayjs from '@shared/deps/dayjs'
 import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
+import { ITempColumns } from '.'
 
 const dict = await DictHandler(
-	`consult_order_delivery_type,consult_order_delivery_status,oppty_project_status,consult_product_type,
+	`consult_order_delivery_type,consult_order_erlei_status,consult_order_delivery_status,oppty_project_status,consult_product_type,
 	commodity_manual_entry_category_type,channel_commercial_area_location`,
 	{
 		structure: STRUCTURE.OBJECT_MAP
@@ -60,6 +61,10 @@ export const processList: { label: string; value: number }[] = [
 	{ label: '取消', value: 18 }
 ]
 console.log(dict)
+const defaultValue: string[] = [
+	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
+	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
+]
 const getProperties = (treeData: any, isErlei?: boolean) => {
 	const properties: SchemaBase['properties'] = {
 		codeAllLike: {
@@ -99,10 +104,11 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			type: 'array',
 			title: '创建时间',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
-				cycleUnit: 'month'
+				cycleUnit: 'year'
 			}
 		},
 		categoryIds: {
@@ -113,6 +119,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			props: {
 				multiple: true,
 				options: treeData,
+				showSearch: true,
 				fieldNames: {
 					label: 'name',
 					value: 'key',
@@ -141,7 +148,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict?.map?.consult_order_delivery_status
+				options: isErlei ? dict?.map?.consult_order_erlei_status : dict?.map?.consult_order_delivery_status
 			}
 		},
 		projectNameLike: {
@@ -178,20 +185,22 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '申请时间',
 			type: 'array',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		updatedTime: {
 			title: '更新时间',
 			type: 'array',
 			widget: 'dateRangePlus',
+			defaultValue: defaultValue,
 			props: {
 				allowClear: true,
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		participationModelList: {
@@ -380,6 +389,24 @@ const getPageColumns = ({
 			render: text => (text ? dict?.consult_order_delivery_type?.[text] : '/')
 		},
 		{
+			title: '申请型号',
+			width: 150,
+			dataIndex: 'applicationModel',
+			render: text => text ? text : '--'
+		},
+		{
+			title: '交货周期',
+			width: 150,
+			dataIndex: 'deliveryCycle',
+			render: text => text ? text : '--'
+		},
+		{
+			title: '长线物料开发周期',
+			width: 150,
+			dataIndex: 'longTermDevCycle',
+			render: text => text ? text : '--'
+		},
+		{
 			title: '产品系列',
 			width: 150,
 			dataIndex: 'deliveryItemPageResultDTOS',
@@ -503,5 +530,154 @@ const getPageColumns = ({
 	]
 	return columns
 }
+const getApprovalColumns = () => {
+	const properties: Schema = {
+		type: 'object',
+		column: 3,
+		labelWidth: 80,
+		displayType: 'row',
+		properties: {
+			codeAllLike: {
+				type: 'string',
+				title: '咨询单号',
+				placeholder: '请输入单号',
+				props: {
+					allowClear: true,
+					maxLength: 15
+					// onInput: (e: ChangeEvent<HTMLInputElement>) => {
+					// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
+					// 	return e
+					// }
+				}
+			},
+			opptyProjectCodeLike: {
+				type: 'string',
+				title: '项目编号',
+				placeholder: '请输入项目编号',
+				props: {
+					allowClear: true,
+					maxLength: 12
+				}
+			},
+			search: {
+				type: 'html',
+				widget: 'searchBtnPage'
+			}
+		}
 
-export { pagination, getPageColumns, getProperties }
+	}
+	return properties
+}
+const rejectSchema = (rejectOptions: ITempColumns[]) => {
+	const properties: Schema = {
+		type: 'object',
+		column: 3,
+		labelWidth: 80,
+		displayType: 'row',
+		properties: {
+			reject: {
+				type: 'string',
+				title: '驳回选项',
+				placeholder: '请选择',
+				widget: 'select',
+				rules: [
+					{ required: true, message: '请选择驳回选项' }
+				],
+				props: {
+					allowClear: true,
+					options: rejectOptions ?? []
+				}
+			},
+			content: {
+				type: 'string',
+				title: '驳回原因',
+				placeholder: '请输入驳回原因',
+				widget: 'textArea',
+				span: 24,
+				props: {
+					allowClear: true,
+					showCount: true,
+					maxLength: 500
+				}
+			}
+		}
+
+	}
+	return properties
+}
+const batchColumns: ColumnsType<Columns> = [
+	{
+		title: '咨询单号',
+		width: 160,
+		dataIndex: 'code',
+		ellipsis: { showTitle: true },
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '区域',
+		width: 110,
+		dataIndex: 'areaLocation',
+		render: (v: string) => (v ? v : '--')
+	},
+	{
+		title: '申请型号',
+		width: 150,
+		dataIndex: 'applicationModel',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '交货周期',
+		width: 150,
+		dataIndex: 'deliveryCycle',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '长线物料开发周期',
+		width: 150,
+		dataIndex: 'longTermDevCycle',
+		render: text => text ? text : '--'
+	},
+	{
+		title: '项目编号',
+		width: 160,
+		dataIndex: 'projectCode',
+		ellipsis: true,
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '项目名称',
+		width: 130,
+		dataIndex: 'projectName',
+		ellipsis: true,
+		render: value => {
+			return (
+				<Popover content={value} placement="topLeft">
+					{value}
+				</Popover>
+			)
+		}
+	},
+	{
+		title: '项目状态',
+		width: 130,
+		dataIndex: 'projectStatus',
+		render: text => (
+			<span style={{ color: text ? projectStatusColor[text] : '#666', fontWeight: 600 }}>
+				{text ? dict?.oppty_project_status?.[text] : ''}
+			</span>
+		)
+	}
+]
+export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema }
