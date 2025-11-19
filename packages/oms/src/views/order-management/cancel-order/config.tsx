@@ -187,6 +187,11 @@ const getColumns = ({
 			width: 150
 		},
 		{
+			title: '客户名称',
+			dataIndex: 'customerName',
+			width: 150
+		},
+		{
 			title: '创建人',
 			dataIndex: 'createdByName',
 			width: 150
