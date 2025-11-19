@@ -6,6 +6,7 @@ import { CloudUploadOutlined, columns, STATUS } from './config'
 import { getFileExtension } from '@/utils'
 import { getFileFingerprint, getFileMap } from '../util'
 import { OssChunkUpload } from '../interface'
+import { ACTION, FileStorageManager } from '@/views/file-assistant'
 import Drawer from '@/components/drawer'
 import FileUploadManager from './upload-manager'
 import Template from '@/components/template'
@@ -27,6 +28,7 @@ const getFileSelect = async (accept: string) => {
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const managerRef = useRef(FileUploadManager.getInstance())
+	const storage = new FileStorageManager(ACTION.UPLOAD)
 	const [messageApi, messageContext] = message.useMessage()
 	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
@@ -49,8 +51,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 			managerRef.current.setPauseById(id)
 		})
 
-		const onContinue = useMemoizedFn(() => {
-			if (fileMap?.size) {
+		const onContinue = useMemoizedFn(async () => {
+			const handle = await storage.get(id)
+			if (handle) {
 				managerRef.current.setResumeById(id)
 			} else {
 				const fileExtension = getFileExtension(name).toLocaleLowerCase()

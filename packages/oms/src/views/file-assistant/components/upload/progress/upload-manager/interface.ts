@@ -2,7 +2,6 @@ import { SHARED_WORKER_ACTION } from './config'
 import { OssChunkUpload } from '../../interface'
 
 interface SharedWorkerEvent {
-	id: string
 	type: SHARED_WORKER_ACTION
 	senderId: string
 	data: Partial<Columns>[]
