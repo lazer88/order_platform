@@ -26,7 +26,7 @@ const getNextNodeAssigneeListHide = (
 	variablesMap: Record<string, any> = {}
 ) => {
 	return !Object.values(conditionExpressionMap).some(item => {
-		const condition = item.replace(/\${|}/g, '')
+		const condition = item.replace(/\${|}/g, '').replace(/contains/g, 'includes')
 		return evaluateCondition(condition, variablesMap)
 	})
 }
