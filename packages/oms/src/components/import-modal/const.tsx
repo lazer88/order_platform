@@ -1,5 +1,5 @@
 import { downloadFileFromStream } from "@/utils"
-import { Button, Typography } from '@shared/deps/antd'
+import { Button, Table, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { IResponseData } from '@/interface/api'
 import {File} from './interface'
@@ -49,4 +49,21 @@ export const TxtContent = (downloadFailedFile: (params: object) => Promise<IResp
 			)}
 		</>
 	)
+}
+
+export const DbCheckContent = (list: any, columns: any) => {
+    return <Table
+        dataSource={list}
+        columns={columns}
+        rowKey={record => JSON.stringify(record)}
+        scroll={{ y: 400 }}
+        style={{ margin: 0 }}
+        pagination={{
+            showQuickJumper: true,
+            showSizeChanger: true,
+            total: list.length,
+            showTotal: () => `共 ${list.length} 条记录`,
+            pageSizeOptions: [10, 20, 30, 50, 100, 500]
+        }}
+    />
 }
