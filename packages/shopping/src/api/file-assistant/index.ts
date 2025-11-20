@@ -1,4 +1,4 @@
-import { get, post, del, put, TOOL_API } from '@/api/request'
+import { get, post, del, put, TOOL_API, ORDER_CLIENT_API } from '@/api/request'
 import { AxiosRequestConfig } from 'axios'
 
 const getFileExportList = <T = any>(data: object) => post<T>(`${TOOL_API}/toolExportFile/pageList`, { data })
@@ -45,5 +45,9 @@ export const checkCurrentUserAndGetUrl = (id: string) =>
 
 // 根据文件id查询文件状态
 export const checkFileStatusById = (id: number) => get(`${TOOL_API}/toolExportFile/detail/${id}`)
+
+// 将oss文件同步到文件中心
+export const syncOssFileToCenter = (data: object) =>
+	post(`${ORDER_CLIENT_API}/orderFile/downloadByOssUrlList`, { data })
 
 export { getFileExportList, getFileDeleteById, getFileOssUrls }
