@@ -238,18 +238,16 @@ export default (props: IProps) => {
     const phoneMethod = (form: FormInstance, type: string, sendType: ISendType) => {
 		const phoneCode = form.getFieldValue('mobile')
 		if (phoneCode && regexp.phoneCode.test(phoneCode)) {
-			setState({ verifyLoading: true })
 			setSilderType('phone')
 			setSilderTypeParams({
 				phone: {
 					params: {},
 					method: (e?: string) => getPhoneCodeVerify(form, type, sendType, e || '0'),
+					setLoadingTrue: () => setState({ verifyLoading: true }),
+					setLoadingFalse: () => setState({ verifyLoading: false })
 				}
 			})
 			openSilder()
-			setTimeout(() => {
-				setState({ verifyLoading: false })
-			}, 1000);
 		} else {
 			form.setFields([{ name: 'mobile', errors: ['请输入11位手机号'] }])
 		}
@@ -275,7 +273,7 @@ export default (props: IProps) => {
 
     const [silderType, setSilderType] = useState<string>('phone')
 
-	const [silderTypeParams, setSilderTypeParams] = useSetState<Record<string, { params?: any; method: (e?: string) => void}>>({
+	const [silderTypeParams, setSilderTypeParams] = useSetState<Record<string, { params?: any; method: (e?: string) => void; setLoadingTrue?: () => void; setLoadingFalse?: () => void; }>>({
 		'password': {
 			params: {},
 			method: (e?: string) => {},
@@ -439,6 +437,8 @@ export default (props: IProps) => {
 					password: {
 						params,
 						method: (e?: string) => getLoginSuccess({...params, sliderCaptchaId: e}, nameAndPasswordForm),
+						setLoadingTrue: () => setState({ loginBtnLoading: true }),
+						setLoadingFalse: () => setState({ loginBtnLoading: false })
 					}
 				})
 				openSilder()
@@ -621,7 +621,11 @@ export default (props: IProps) => {
     const form = useRef<ISliderCaptcha>(null)
 
     return <Spin spinning={loading} style={{ background: 'white' }} size="large" tip="正在加载中、请稍候...">
-        <SliderCaptcha onRequest={(e) => silderTypeParams?.[silderType]?.method(e)} ref={form}/>
+        <SliderCaptcha 
+            onRequest={(e) => silderTypeParams?.[silderType]?.method(e)} 
+            setLoadingTrue={silderTypeParams?.[silderType]?.setLoadingTrue} 
+            setLoadingFalse={silderTypeParams?.[silderType]?.setLoadingFalse}  
+            ref={form}/>
         <div className={modules.login}>
             {children}
             <div className="login-content">
