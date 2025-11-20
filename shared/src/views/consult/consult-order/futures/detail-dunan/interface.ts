@@ -76,6 +76,7 @@ type TDeliveryReply = {
 	requestValidityPeriod?: number
 	selectionRating?: number
 	selectionReportFile?: string
+	secondClassReplyOption?: string
 	series?: string
 	unitSpecificationQuantity?: number
 }

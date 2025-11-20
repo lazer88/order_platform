@@ -333,6 +333,8 @@ const scoreFormConfig = (
 }
 // 评分信息--描述组件配置
 const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, dict: any) => {
+	console.log(checkEditPermission, dict);
+
 	const columns: FormDatasColumns = [
 		{
 			value: 'selectionRating',
@@ -361,7 +363,7 @@ const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: 
 			label: '答复选项:',
 			hidden: !checkEditPermission['secondClassReplyOption'].check,
 			span: 8,
-			render: value => value ? dict?.consult_order_delivery_deduction_points[value] : null
+			render: value => value ? dict?.consult_second_class_reply_option[value] : null
 		}
 	]
 	return columns
