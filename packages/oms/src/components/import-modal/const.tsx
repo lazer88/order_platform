@@ -52,7 +52,9 @@ export const TxtContent = (downloadFailedFile: (params: object) => Promise<IResp
 }
 
 export const DbCheckContent = (list: any, columns: any) => {
-    return <Table
+    return <>
+        <div>可导入记录信息复核：</div>
+        <Table
         dataSource={list}
         columns={columns}
         rowKey={record => JSON.stringify(record)}
@@ -66,4 +68,5 @@ export const DbCheckContent = (list: any, columns: any) => {
             pageSizeOptions: [10, 20, 30, 50, 100, 500]
         }}
     />
+        </>
 }

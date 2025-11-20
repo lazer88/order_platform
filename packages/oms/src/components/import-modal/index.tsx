@@ -150,7 +150,7 @@ const UploadModal: React.FC<IProps> = props => {
 			.then((res: any) => {
 				setFile(res.data)
                 setCurrent(1)
-                props.dbCheckConfig?.url?.({ successDataKey: res.data?.successDataKey }).then(res => {
+                res.data?.successDataKey && props.dbCheckConfig?.url?.({ successDataKey: res.data?.successDataKey }).then(res => {
                     setDbCheckData(res.data)
                 })
 			})
@@ -256,7 +256,7 @@ const templateDom = (template: TemplateInfo) => {
 		{
 			title: stepsTitle[1],
             content: <>{TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName)}
-                {props.dbCheckConfig?.columns && DbCheckContent(dbCheckData,props.dbCheckConfig.columns)}
+                {props.dbCheckConfig?.columns && dbCheckData.length>0 && DbCheckContent(dbCheckData,props.dbCheckConfig.columns)}
             </>,
 			footer: [
 				<Button
