@@ -80,7 +80,7 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
         }
     }))
 
-    return <div id="greeCaptcha"></div>
+    return <div id="greeCaptcha" style={{ position: 'absolute' }}></div>
 })
 
 export default Index

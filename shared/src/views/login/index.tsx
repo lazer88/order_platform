@@ -236,14 +236,23 @@ export default (props: IProps) => {
 	}
 
     const phoneMethod = (form: FormInstance, type: string, sendType: ISendType) => {
-		setSilderType('phone')
-		setSilderTypeParams({
-			phone: {
-				params: {},
-				method: (e?: string) => getPhoneCodeVerify(form, type, sendType, e || '0'),
-			}
-		})
-		openSilder()
+		const phoneCode = form.getFieldValue('mobile')
+		if (phoneCode && regexp.phoneCode.test(phoneCode)) {
+			setState({ verifyLoading: true })
+			setSilderType('phone')
+			setSilderTypeParams({
+				phone: {
+					params: {},
+					method: (e?: string) => getPhoneCodeVerify(form, type, sendType, e || '0'),
+				}
+			})
+			openSilder()
+			setTimeout(() => {
+				setState({ verifyLoading: false })
+			}, 1000);
+		} else {
+			form.setFields([{ name: 'mobile', errors: ['请输入11位手机号'] }])
+		}
 	}
 
     const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string; mobile?: string}>({
