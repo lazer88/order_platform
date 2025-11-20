@@ -42,3 +42,20 @@ export const applyApprovalPricing = (data: object) =>
 
 
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/manager/consult-price-wl/consultOrderPriceExport`, { data, responseType: 'blob' })
+
+// 导入审批上传文件
+export const uploadFile = (data: object) => post(`${CONSULT_API}/manager/consult-price-wl/approval-import/uploadFile`, { data })
+
+export const stopUpload = (data: object) => post(`${CONSULT_API}/manager/consult-price-wl/approval-import/stop`, { data })
+
+export const getSusseccData = (data: object) => post(`${CONSULT_API}/manager/consult-price-wl/approval-import/handleSuccessData`, { data })
+
+export const getImportTemplate = () => get(`${CONSULT_API}/manager/consult-price-wl/approval-import/getTemplateUrl`)
+
+export const getFinalResult = (params: object) => get(`${CONSULT_API}/manager/consult-price-wl/approval-import/getImportApprovalResult`, { params })
+
+export const getFailRecord = (params: object) => get(`${CONSULT_API}/manager/consult-price-wl/approval-import/downloadFailList`, { params, responseType: 'blob' })
+
+export const getImportSummary = (params: object) => get(`${CONSULT_API}/manager/consult-price-wl/approval-import/getImportApprovalProgress`, { params })
+
+export const getImportDbCheck = (params: object) => get(`${CONSULT_API}/manager/consult-price-wl/approval-import/getSuccessDataList`, { params })

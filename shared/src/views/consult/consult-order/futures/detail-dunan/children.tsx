@@ -37,7 +37,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import UploadModal from '../../../components/device-import'
 import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
 import HistoryDetail from './history-detail'
-import { deepCopy, toPrice } from '@/utils'
+import { deepCopy } from '@/utils'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
 
@@ -564,11 +564,11 @@ export default function children(props: Partial<PContextProps>) {
 				</Table.Summary.Cell>
 				{(!consultDetail?.invisibleFieldTags?.includes('totalUnitPriceInclTax') && replyDeviceDetailsVO?.totalUnitPriceInclTax?.check) &&
 					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey) : undefined}>
-						{toPrice(totalTotalUnitPriceInclTax, 2)}
+						{Math.round(totalTotalUnitPriceInclTax * 100) / 100}
 					</Table.Summary.Cell>}
 				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
 					<Table.Summary.Cell index={1}>
-						{toPrice(totalAssemblyFeeTotalInclTax, 2)}
+						{Math.round(totalAssemblyFeeTotalInclTax * 100) / 100}
 					</Table.Summary.Cell>}
 			</Table.Summary.Row>
 		);

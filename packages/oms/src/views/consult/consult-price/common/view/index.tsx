@@ -9,10 +9,9 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
-import { querySchema, StatusColorConfig } from './config'
 import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import OperationFactory from '../../operationFactory'
-import { ConsultInfo, viewConsultColumn } from '@shared/src/views/consult-price/config'
+import { ConsultInfo, querySchema, StatusColorConfig, viewConsultColumn } from '@shared/src/views/consult-price/config'
 
 interface state {
 	code?: string
@@ -102,7 +101,7 @@ export default () => {
 			res = await typeApis.getCommodityListByConsultCode({ code: data.code, status: state.status })
 		} else {
 			res = await typeApis.getCommodityListByInquiryId({ id: state.id, status: state.status })
-		}
+        }
 		setCommodityList(res.data)
 		return Promise.resolve(res.data)
 	}

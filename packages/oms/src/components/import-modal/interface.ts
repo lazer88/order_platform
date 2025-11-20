@@ -12,10 +12,14 @@ export interface File {
 
 export interface IProps {
     visible: boolean
+    width?: number
     hasTip?: boolean
     title: string
     textData?: TextData
     template: TemplateInfo
+    getImportProgress?: (data: object) => Promise<IResponseData<any>> //获取导入进度
+    stopImport?: (data: any) => void//终止导入
+    getFinalResult?: (data: object) => Promise<IResponseData<any>>
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
     downloadFailedFile: (data: object) => Promise<IResponseData<any>>
@@ -25,6 +29,10 @@ export interface IProps {
     // 兼容咨询单物料导入添加字段
     maxSize?: number                 // 单个文件不能超过xx条记录
     downloadFailedFileName?: string    // 下载失败文件重命名
+    dbCheckConfig?: { // 数据复核配置，在步骤2显示
+        columns: ColumnsType<any>
+        url: (data: object) => Promise<IResponseData<any>>
+    }
 }
 
 export interface TextData {

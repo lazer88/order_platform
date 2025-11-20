@@ -18,6 +18,8 @@ export interface IProps {
     maxSize?: number
     textData?: TextData
     template: TemplateInfo
+    getImportProgress?: (data: object) => Promise<IResponseData<any>> //获取导入进度
+    stopImport?: (data: any) => void//终止导入
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
     downloadFailedFile: (data: object) => Promise<IResponseData<any>>
