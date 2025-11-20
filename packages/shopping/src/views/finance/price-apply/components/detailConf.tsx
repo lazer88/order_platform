@@ -42,9 +42,9 @@ export default (props: props) => {
         if (fileDownStatus) {
             setFileDownStatus(false)
             downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-            .finally(() => {
-					setFileDownStatus(true)
-				})
+                .finally(() => {
+                    setFileDownStatus(true)
+                })
         } else {
             message.warning('文件下载中，请稍后')
         }
@@ -453,8 +453,11 @@ export default (props: props) => {
                                 value={fileList}
                                 isTiled
                                 downloadFileFromID={async (id: number) => {
-                                    const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
-                                    downloadLargeFilefn(file)
+                                    financeFileDownLoad(id).then(({ data }) => {
+                                        downloadFileFromStream(data, fileNameList[id])
+                                    })
+                                    // const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
+                                    // downloadLargeFilefn(file)
                                 }}
                                 disable={true}
                             />

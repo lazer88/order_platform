@@ -31,6 +31,8 @@ import { FilterProps } from '@shared/src/views/price-apply/interface'
 import UsedQtys from '@shared/src/views/price-apply/used-qtys'
 import Style from '../style.module.scss'
 import TableScroll from './table-scroll'
+import { importType } from './upload-approval/upload-modal/interface'
+import UploadModal from './upload-approval/upload-modal'
 
 const TableScrollContext = createContext<Partial<any>>({})
 export { TableScrollContext }
@@ -88,6 +90,10 @@ export default (props: props) => {
 	}
 	const [formValuesChangeAll, setFormValuesChangeAll] = useState<Record<string, Item>>({})
 
+	const [uploadModalState, setUploadModalState] = useSetState<{ visible: boolean, type: importType }>({
+		visible: false,
+		type: '', // 导入类型
+	})
 	const getSummaryVal = async () => {
 		const list = rowSelect?.map((i) => {
 			if (formValuesChangeAll[i.key]) {
@@ -559,17 +565,20 @@ export default (props: props) => {
 							>导出采购价</Button>
 							: null
 						}
-						<UploadApproval
-							importConfig={{
-								type: 'approval',
-								show: ['approve'].includes(state?.type) && detail?.sceneType === 5 && todoTask?.editableFieldTags?.includes('purchasePrice'),
-								btnName: '导入采购价',
-								modalTitle: '导入采购价',
-								fileTitle: '采购价数据',
-								priceId: HistoryId,
-								change: uploadApprovalChange
-							}}
-						></UploadApproval>
+						{
+							['approve'].includes(state?.type) && detail?.sceneType === 5 && !todoTask?.editableFieldTags?.includes('purchasePrice') &&
+							<Button
+								type="primary"
+								onClick={() => {
+									setUploadModalState({
+										visible: true,
+										type: 'approval',
+									})
+								}}
+							>
+								导入采购价
+							</Button>
+						}
 					</Space>
 					<div style={{ marginLeft: 'auto', color: '#666666' }}>
 						{selectedRowKey.length > 0 && (
@@ -843,6 +852,18 @@ export default (props: props) => {
 					setResultData({ ...resultData, visible: false })
 				}}
 			/>
+			<UploadModal
+				visible={uploadModalState.visible}
+				type={uploadModalState.type}
+				importConfig={{
+					priceId: HistoryId,
+					change: uploadApprovalChange
+				}}
+				onClose={() => {
+					setUploadModalState({ visible: false })
+				}}
+			/>
+
 		</>
 	)
 }

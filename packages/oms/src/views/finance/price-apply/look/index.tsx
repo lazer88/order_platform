@@ -26,6 +26,7 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import ConstModules from '../components/const.module.scss'
 import { Item } from '../components/interface'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
+import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
 
 const dict = await getDictInfo(
 	`
@@ -34,6 +35,7 @@ finance_price_application_modification_type,commodity_product_line_value,order_t
 oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation,
+oppty_participation_mode,
 `,
 	false,
 	STRUCTURE.OBJECT_MAP
@@ -286,6 +288,11 @@ export default () => {
 				/>
 			)
 		}
+		const list_E = {
+			key: '7',
+			label: '调价记录',
+			children: <AdjustPriceRecord type={1} HisPriceId={state?.id} />
+		}
 		if (summary.nature === 2) {
 			list.splice(1, 1)
 		}
@@ -297,6 +304,9 @@ export default () => {
 		}
 		if (summary.contractId || summary.contractOption) {
 			list.push(list_D)
+		}
+		if (getBtnJurisdiction(`/finance/price-apply/prices/look`) && getBtnJurisdiction(`/finance/price-apply/prices/adjust-price-records`) ) {
+			list.push(list_E)
 		}
 		return list
 	})
@@ -419,7 +429,7 @@ export default () => {
 			setRecordData(data)
 		})
 	}, [])
-	useEffect(() => {}, [status])
+	useEffect(() => { }, [status])
 	return (
 		<>
 			<div className={modules.operation} style={{ marginLeft: '16px' }}>
