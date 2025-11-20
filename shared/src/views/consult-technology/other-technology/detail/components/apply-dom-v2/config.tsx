@@ -3,6 +3,7 @@ import { fileAccept, fileAcceptWord, getShowByValue } from "../../../../product-
 import { IReplyType } from "../../../../product-selection/interface";
 import { FormDatasColumns } from "../../../../product-selection/components/form-detail";
 import { Schema } from '@/components/form-render'
+import { Checkbox } from "@shared/deps/antd";
 
 // 商经部处理信息--描述组件配置
 const applyDomV2Columns = (
@@ -15,18 +16,30 @@ const applyDomV2Columns = (
 			label: '答复选项:',
 			hidden: !checkEditPermission['needTechReply'].check || replyType !== 1,
 			span: 24,
-			// render: text => {
-			// 	return (
-			// 		<Radio.Group
-			// 			disabled
-			// 			value={text}
-			// 			options={[
-			// 				{ label: '是', value: 1 },
-			// 				{ label: '否', value: 0 }
-			// 			]}
-			// 		/>
-			// 	)
-			// }
+			render: text => {
+                const value = text === 3 ? [1, 2] : [text]
+				return (
+                    <Checkbox.Group 
+                        disabled
+                        value={value}
+                        options={[{
+							label: '转商技部答复',
+							value: 1
+						},
+                        {
+							label: '转商经部其他科室答复',
+							value: 2
+						},]}></Checkbox.Group>
+					// <Radio.Group
+					// 	disabled
+					// 	value={text}
+					// 	options={[
+					// 		{ label: '是', value: 1 },
+					// 		{ label: '否', value: 0 }
+					// 	]}
+					// />
+				)
+			}
 		},
 		{
 			value: 'businessInstruction',
