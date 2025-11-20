@@ -140,6 +140,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 								notExistList,
 								issuedInAdvanceNotShipList,
 								errorErpCodeList,
+								sameConsigneePlanItemCodeList,
 								failMsg
 							} = data ?? {}
 							if (failMsg?.length) {
@@ -170,6 +171,9 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 										commodityStatusError: errorRedevelopmentStatusList || errorStatusList
 									}
 								})
+							} else if (sameConsigneePlanItemCodeList?.length) {
+								const sameWaybillInfoList = sameConsigneePlanItemCodeList.map(code => ({ code }))
+								setState({ fail: { open: true, sameWaybillInfoList } })
 							} else {
 								message.success('提交改发申请单成功')
 								ReactBus.$emit('closeCurrentPage')
@@ -244,6 +248,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				commodityQtyError={state.fail?.commodityQtyError}
 				notExistList={state.fail?.notExistList}
 				errorErpCodeList={state.fail?.errorErpCodeList}
+				sameWaybillInfoList={state.fail?.sameWaybillInfoList}
 				message={state.fail?.message}
 				onCancel={() => setState({ fail: { open: false } })}
 				onOk={() => setState({ fail: { open: false } })}

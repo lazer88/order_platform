@@ -64,13 +64,15 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
             // 开关
             let captchSwitch: any = true
             try{
-                captchSwitch = await getSilderSwitch()
+                await getSilderSwitch()?.then(({ data }) => {
+                    captchSwitch = data
+                })
             }catch(e){
                 console.log(e);
             }
             // console.log(captchSwitch, 'captchSwitch');
             
-            if(captchSwitch){
+            if(captchSwitch === true){
                 openCaptch()
             }else{
                 onRequest && onRequest('0')

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
+import React, { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
 import type { FCP as AFCP } from '@/components/approval'
 import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
@@ -57,7 +57,7 @@ export enum REPLY_TYPE {
 	REPLYDEVICEDETAILSVO = 'replyDeviceDetailsVO'
 }
 const dict = await getDictInfo(
-	'consult_reply_device_details_product_type,consult_order_delivery_urgent_level,consult_order_delivery_type,consult_order_delivery_deduction_points',
+	'consult_reply_device_details_product_type,consult_order_delivery_urgent_level,consult_order_delivery_type,consult_order_delivery_deduction_points,consult_second_class_reply_option',
 	false,
 	STRUCTURE.OBJECT_MAP
 )
@@ -75,7 +75,7 @@ export default function children(props: Partial<PContextProps>) {
 	const [showUpload, setShowUpload] = useBoolean(false)
 	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey, options } =
 		useContext(AContext)
-
+	const [secondClassReplyOption, setSecondClassReplyOption] = useState<number>()
 	const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}) // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
 	const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
@@ -96,6 +96,8 @@ export default function children(props: Partial<PContextProps>) {
 		loading: false,
 		width: 1400
 	})
+	let pageData = Form.useWatch([], form);
+
 	useEffect(() => {
 		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
@@ -169,7 +171,8 @@ export default function children(props: Partial<PContextProps>) {
 				unitSpecificationQuantity: { check: true, edit: true }, //机组规格数量
 				selectionRating: { check: true, edit: true }, //选型评分
 				deductionPoints: { check: true, edit: true }, //扣分点
-				otherDescription: { check: true, edit: true } //扣分点说明
+				otherDescription: { check: true, edit: true }, //扣分点说明
+				secondClassReplyOption: { check: true, edit: true }
 			},
 			replyDeviceDetailsVO: {
 				importDeviceDetailButton: { check: true, edit: true }, // 导入按钮权限
@@ -180,7 +183,6 @@ export default function children(props: Partial<PContextProps>) {
 				subtotalInclTax: { check: true, edit: true }, //小计价格
 				assemblyFeeTotalInclTax: { check: true, edit: true }, //拼装费总价格
 				factoryPrice: { check: true, edit: true }, //出厂价
-
 				requestValidityPeriod: { check: true, edit: true }, // 询价单的有效期（月）
 				quoteIncludesTax: { check: true, edit: true }, //本报价单含税
 				additionalNotes: { check: true, edit: true } //补充说明
@@ -306,6 +308,7 @@ export default function children(props: Partial<PContextProps>) {
 				if (scoreData) {
 					obj.deliveryReply = {
 						...obj.deliveryReply,
+						secondClassReplyOption: scoreData?.secondClassReplyOption,
 						selectionRating: scoreData?.selectionRating,
 						deductionPoints: scoreData?.deductionPoints?.join(','),
 						otherDescription: scoreData?.otherDescription
@@ -444,6 +447,11 @@ export default function children(props: Partial<PContextProps>) {
 		},
 		deductionPoints: (value: any) => {
 			deductionPointsChange(value)
+		},
+		secondClassReplyOption: (value: number) => {
+			console.log(value);
+
+			setSecondClassReplyOption(value)
 		}
 	}
 	// 扣分变化后要修改扣分点和说明的展示
@@ -507,6 +515,60 @@ export default function children(props: Partial<PContextProps>) {
 			}
 		}
 	}
+	const columns = useMemo(() => {
+		return productColumns(
+			checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
+			delItem,
+			showType,
+			showTablePrice,
+			consultDetail
+		)
+	}, [consultDetail, showTablePrice, showType, checkEditPermission])
+	const summary = useCallback(() => {
+
+		if (!pageData || JSON.stringify(pageData) == '{}') return <></>
+		let data: any = Object.values(pageData)
+		console.log(pageData, data, checkEditPermission);
+		const { replyDeviceDetailsVO } = checkEditPermission
+		let quantityKey = 0
+		let totalUnitPriceInclTaxKey = 0
+		let assemblyFeeTotalInclTaxKey = 0
+		columns?.map((v, index) => {
+			if (v.title === '数量') {
+				quantityKey = index
+			}
+			if (v.title === '机组汇总单价（含税）元/台') {
+				totalUnitPriceInclTaxKey = index
+			}
+			if (v.title === '拼装费总价（含税）元') {
+				assemblyFeeTotalInclTaxKey = index
+			}
+		})
+		let totalQuantity = 0
+		let totalTotalUnitPriceInclTax = 0
+		let totalAssemblyFeeTotalInclTax = 0
+		data?.map((val: any) => {
+			totalQuantity += Number(val.quantity)
+			totalTotalUnitPriceInclTax += Number(val.totalUnitPriceInclTax)
+			totalAssemblyFeeTotalInclTax += Number(val.assemblyFeeTotalInclTax)
+		})
+		return (
+			<Table.Summary.Row>
+				<Table.Summary.Cell index={0} colSpan={quantityKey}>总计</Table.Summary.Cell>
+				<Table.Summary.Cell index={1} colSpan={totalUnitPriceInclTaxKey ? (totalUnitPriceInclTaxKey - quantityKey) : assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - (totalUnitPriceInclTaxKey || quantityKey)) : undefined}>
+					{totalQuantity}
+				</Table.Summary.Cell>
+				{(!consultDetail?.invisibleFieldTags?.includes('totalUnitPriceInclTax') && replyDeviceDetailsVO?.totalUnitPriceInclTax?.check) &&
+					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey) : undefined}>
+						{totalTotalUnitPriceInclTax}
+					</Table.Summary.Cell>}
+				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
+					<Table.Summary.Cell index={1}>
+						{totalAssemblyFeeTotalInclTax}
+					</Table.Summary.Cell>}
+			</Table.Summary.Row>
+		);
+	}, [pageData])
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
 			<div className={modules.boaseData}>
@@ -658,7 +720,8 @@ export default function children(props: Partial<PContextProps>) {
 						<div>
 							{state?.showType == 'approval' &&
 								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
-									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit) ? (
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].secondClassReplyOption.edit) ? (
 								<>
 									<FormRender
 										ref={scoreForm}
@@ -698,13 +761,11 @@ export default function children(props: Partial<PContextProps>) {
 										textAlign: 'right'
 									}}
 								>
-									二类产品列表:
+									二类产品列表:{checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit}
 								</div>
 								<div style={{ flex: 1, width: 0 }}>
-									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton
-										.edit &&
-										showType == 'approval') ||
-										showType == 'adjust') && (
+									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit &&
+										secondClassReplyOption === 1 && showType == 'approval') || showType == 'adjust') && (
 											<Button
 												type="primary"
 												style={{ marginBottom: '20px' }}
@@ -713,18 +774,13 @@ export default function children(props: Partial<PContextProps>) {
 												导入设备明细
 											</Button>
 										)}
-									<Form form={form} component={false}>
+									<Form form={form} component={false} >
 										<Table
 											style={{ marginBottom: '20px' }}
-											columns={productColumns(
-												checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
-												delItem,
-												showType,
-												showTablePrice,
-												consultDetail
-											)}
+											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
-											dataSource={consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList ?? []}
+											dataSource={(secondClassReplyOption === 1 && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
+											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}
 										></Table>

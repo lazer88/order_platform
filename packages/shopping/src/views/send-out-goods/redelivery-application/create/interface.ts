@@ -1,7 +1,7 @@
 import { Location } from 'react-router-dom'
 import { Values } from './components/order-redelivery-apply-list/interface'
 import { DELIVERY_TYPE } from './components/receive-info-select/modal/config'
-import { ErrorErpCode, FailCommodityQty, FailCommodityStatus } from './components/fail/interface'
+import { FailCommodityQty, FailCommodityColumns } from './components/fail/interface'
 import { COMPONENT_ACTION } from './config'
 
 interface Locations extends Location {
@@ -26,10 +26,11 @@ interface State {
 	submit: boolean
 	fail: Partial<{
 		open: boolean
-		commodityStatusError: Partial<FailCommodityStatus>[]
+		commodityStatusError: Partial<FailCommodityColumns>[]
 		commodityQtyError: Partial<FailCommodityQty>[]
-		notExistList: Partial<FailCommodityStatus>[]
-		errorErpCodeList: Partial<ErrorErpCode>[]
+		notExistList: Partial<FailCommodityColumns>[]
+		errorErpCodeList: Partial<FailCommodityColumns>[]
+		sameWaybillInfoList: Partial<FailCommodityColumns>[]
 		message: string
 	}>
 }
