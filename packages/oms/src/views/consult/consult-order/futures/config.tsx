@@ -585,7 +585,7 @@ const rejectSchema = (rejectOptions: ITempColumns[]) => {
 				],
 				props: {
 					allowClear: true,
-					options: rejectOptions ?? []
+					options: rejectOptions ? rejectOptions?.filter(val => val.type === 2) : []
 				}
 			},
 			content: {

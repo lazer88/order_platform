@@ -37,7 +37,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import UploadModal from '../../../components/device-import'
 import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
 import HistoryDetail from './history-detail'
-import { deepCopy } from '@/utils'
+import { deepCopy, toPrice } from '@/utils'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
 
@@ -265,6 +265,9 @@ export default function children(props: Partial<PContextProps>) {
 				machineForm?.current?.setValues({ ...deliveryReply })
 				scoreForm?.current?.setValues({ ...deliveryReply })
 				ortherForm?.current?.setValues({ ...res.data?.replyDeviceDetailsVO })
+				if (deliveryReply?.secondClassReplyOption) {
+					setSecondClassReplyOption(deliveryReply?.secondClassReplyOption)
+				}
 			}
 		} catch (error) {
 			console.log(error)
@@ -560,11 +563,11 @@ export default function children(props: Partial<PContextProps>) {
 				</Table.Summary.Cell>
 				{(!consultDetail?.invisibleFieldTags?.includes('totalUnitPriceInclTax') && replyDeviceDetailsVO?.totalUnitPriceInclTax?.check) &&
 					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey) : undefined}>
-						{totalTotalUnitPriceInclTax}
+						{toPrice(totalTotalUnitPriceInclTax, 2)}
 					</Table.Summary.Cell>}
 				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
 					<Table.Summary.Cell index={1}>
-						{totalAssemblyFeeTotalInclTax}
+						{toPrice(totalAssemblyFeeTotalInclTax, 2)}
 					</Table.Summary.Cell>}
 			</Table.Summary.Row>
 		);
