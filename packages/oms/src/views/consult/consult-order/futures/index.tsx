@@ -349,7 +349,7 @@ const Index: React.FC = () => {
 		if (!data?.length) return
 		let { data: arr } = await getTemplateInfo<ITempColumns[] | null>(data?.[0]?.formKey)
 		console.log(arr);
-		let options = arr?.filter(val => val.type === 2)?.map(val => ({ ...val, value: val.id, label: val.name, taskKey: data?.[0]?.taskKey }))
+		let options = arr?.map(val => ({ ...val, value: val.id, label: val.name, taskKey: data?.[0]?.taskKey }))
 		console.log(options);
 		options && setRejectOptions(options)
 	}
@@ -574,7 +574,7 @@ const Index: React.FC = () => {
 			operation: batchModal.type,
 			consultApprovalList: selectedRows?.map(v => {
 				return {
-					actionName: actionObj?.name,
+					actionName: actionObj?.name ?? rejectOptions?.find(v => v.type === 1)?.name,
 					actionType: actionObj?.type ?? 1,
 					content: data?.content,
 					id: v.id,
@@ -584,7 +584,8 @@ const Index: React.FC = () => {
 				}
 			})
 		}
-		console.log(params);
+		// console.log(params);
+		// return
 		try {
 			let res = await batchCompleteTaskForDelivery(params)
 			console.log(res);
