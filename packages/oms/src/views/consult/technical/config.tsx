@@ -131,7 +131,7 @@ export const CONSULT_TECHNICAL_PERMISSION = {
 export const defaultTime = [
 	// new Date(dayjs().subtract(30, 'days').format('YYYY-MM-DD') + ' 00:00:00').getTime(),
 	// new Date(dayjs().endOf('day').format('YYYY-MM-DD') + ' 23:59:59').getTime()
-	`${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
+	`${dayjs().subtract(1, 'year').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
 
@@ -165,8 +165,8 @@ export const properties: SchemaBase['properties'] = {
 		widget: 'dateRangePlus',
 		defaultValue: defaultTime,
 		props: {
-			cycle: 6,
-			cycleUnit: 'month'
+			cycle: 3,
+			cycleUnit: 'year'
 		}
 	},
 	categoryIdList: {
