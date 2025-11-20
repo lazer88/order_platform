@@ -75,7 +75,7 @@ export default function children(props: Partial<PContextProps>) {
 	const [showUpload, setShowUpload] = useBoolean(false)
 	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey, options } =
 		useContext(AContext)
-	const [secondClassReplyOption, setSecondClassReplyOption] = useState<number>()
+	const [secondClassReplyOption, setSecondClassReplyOption] = useState<string>()
 	const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}) // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
 	const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
@@ -238,6 +238,7 @@ export default function children(props: Partial<PContextProps>) {
 			}
 			let { deliveryReply, replyDeviceDetailsVO } = res.data
 			if (deliveryReply) {
+				deliveryReply.secondClassReplyOption = deliveryReply?.secondClassReplyOption?.toString()
 				deliveryReply.deductionPoints = deliveryReply?.deductionPoints?.split(',')
 			}
 			setConsultDetail({
@@ -253,7 +254,9 @@ export default function children(props: Partial<PContextProps>) {
 				engineeringDescription: res.data.engineeringDescription
 			})
 			setSpinning.off()
-
+			if (deliveryReply?.secondClassReplyOption) {
+				setSecondClassReplyOption(deliveryReply?.secondClassReplyOption.toString())
+			}
 			// 如果是审批或者调整价格，需要把字段回填
 			if (showType == 'adjust' || showType == 'approval') {
 				let formData: Record<string, TProductColumns> = {}
@@ -265,9 +268,7 @@ export default function children(props: Partial<PContextProps>) {
 				machineForm?.current?.setValues({ ...deliveryReply })
 				scoreForm?.current?.setValues({ ...deliveryReply })
 				ortherForm?.current?.setValues({ ...res.data?.replyDeviceDetailsVO })
-				if (deliveryReply?.secondClassReplyOption) {
-					setSecondClassReplyOption(deliveryReply?.secondClassReplyOption)
-				}
+
 			}
 		} catch (error) {
 			console.log(error)
@@ -451,7 +452,7 @@ export default function children(props: Partial<PContextProps>) {
 		deductionPoints: (value: any) => {
 			deductionPointsChange(value)
 		},
-		secondClassReplyOption: (value: number) => {
+		secondClassReplyOption: (value: string) => {
 			console.log(value);
 
 			setSecondClassReplyOption(value)
@@ -768,7 +769,7 @@ export default function children(props: Partial<PContextProps>) {
 								</div>
 								<div style={{ flex: 1, width: 0 }}>
 									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit &&
-										secondClassReplyOption === 1 && showType == 'approval') || showType == 'adjust') && (
+										secondClassReplyOption === '1' && showType == 'approval') || showType == 'adjust') && (
 											<Button
 												type="primary"
 												style={{ marginBottom: '20px' }}
@@ -782,7 +783,7 @@ export default function children(props: Partial<PContextProps>) {
 											style={{ marginBottom: '20px' }}
 											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
-											dataSource={(secondClassReplyOption === 1 && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
+											dataSource={(secondClassReplyOption === '1' && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
 											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}
