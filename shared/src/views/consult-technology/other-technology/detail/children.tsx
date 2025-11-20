@@ -260,11 +260,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 			// 项目 商机数据
 			if (res?.data?.consultTechnology.opptyProjectId) {
 				let res2: any = await getProjectInfoByParam({ id: res?.data?.consultTechnology.opptyProjectId })
-				{/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 */}
-				const openV2 = res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)
-				console.log(openV2,'v2');
-				console.log(res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode) && !res?.data?.consultTechnology?.remark?.includes('20251130'));
-				console.log(res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode) && res?.data?.consultTechnology?.remark?.includes('20251130'));
+				{/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签*/}
+				const openV2 = res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode) && !res?.data?.consultTechnology?.remark?.includes('20251130')
                 setIsShowApplyV2(openV2)
 				if(openV2){
 					setSJBOpen(false)
