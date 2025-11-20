@@ -46,7 +46,7 @@ const dict = await DictHandler(`consult_technology_type,channel_commercial_area_
 })
 const defaultValue: Partial<{ orderTime: string[]; ofbp?: string }> = {
     orderTime: [
-        `${dayjs().subtract(6, 'month').format('YYYY-MM-DD')} 00:00:00`,
+        `${dayjs().subtract(1, 'year').format('YYYY-MM-DD')} 00:00:00`,
         `${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
     ]
 }
@@ -126,8 +126,8 @@ export const formInputList = (cateOptions: any) => {
             widget: 'dateRangePlus',
             defaultValue: defaultValue?.orderTime,
             props: {
-                cycle: 12,
-                cycleUnit: 'month'
+                cycle: 3,
+                cycleUnit: 'year'
             }
         },
         projectCodeLike: {

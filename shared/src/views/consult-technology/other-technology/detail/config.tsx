@@ -8,6 +8,7 @@ import { getCommodityCategoryTree } from '@/api/consult/technical'
 import { useEffect, useState } from '@shared/deps/react'
 import { fileAccept, fileAcceptWord, FormDatasColumns, getShowByValue, IOpptyPermissionKeyRes } from '../../product-selection/config'
 import { Radio } from '@shared/deps/antd'
+import { IReplyType } from '../../product-selection/interface'
 // import { showStringByLength } from '@/utils/common'
 // import { FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
 
@@ -240,7 +241,7 @@ export const consultColumns = () => {
 		}
 	]
 }
-export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2 | 3, isAllDisabled?: boolean) => {
+export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: IReplyType, isAllDisabled?: boolean) => {
 	return {
 		type: 'object',
 		column: 1,
@@ -277,7 +278,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 
 	}
 }
 
-export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: 1 | 2 | 3) => {
+export const answerColumns = (permissionKey: IOpptyPermissionKeyRes, replyType: IReplyType) => {
 	return [
 		{
 			value: 'replyContent',
