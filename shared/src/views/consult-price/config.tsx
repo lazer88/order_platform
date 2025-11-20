@@ -548,7 +548,7 @@ export const uncodedMaterialColumn = [
         {
             title: '选型报告',
             width:200,
-            dataIndex: 'selectionReportFile',
+            dataIndex: 'selectionReportFileName',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
 					<FileShow
@@ -847,7 +847,7 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         {
             title: '选型报告',
             width: 233,
-            dataIndex: 'selectionReportFile',
+            dataIndex: 'selectionReportFileName',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
                     <FileShow
