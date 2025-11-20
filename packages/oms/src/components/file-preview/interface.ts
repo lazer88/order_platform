@@ -8,6 +8,7 @@ interface FCP {
 
 interface State {
 	loading: boolean
+	download: boolean
 	data: Blob
 }
 
