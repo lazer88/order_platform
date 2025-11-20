@@ -5,7 +5,7 @@ import { useBoolean } from '@/hooks'
 import UploadModal from './upload-modal'
 import { importConfigType } from './upload-modal/interface'
 
-const Index: React.FC<{ importConfig: importConfigType }> = props => {
+const Index: React.FC<{ importConfig: any }> = props => {
 	const { importConfig } = props
 	const { show, btnName, danger = false } = importConfig
 	const [showModal, onShowModal] = useBoolean(false)
@@ -18,6 +18,7 @@ const Index: React.FC<{ importConfig: importConfigType }> = props => {
 			) : <></>}
 			{showModal && (
 				<UploadModal
+					type='prices'
 					visible={showModal}
 					stepsTitle={['上传文件', '导入文件', '执行导入']}
 					hasTip={true}
