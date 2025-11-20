@@ -57,4 +57,4 @@ export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyBatch`, { data })
 
 
-export const downLoadSelectReport = (id: number) => get(`${CONSULT_API}/client/consultOrderPriceItem/downloadByFileId/${id}`, { responseType: 'blob' })
+export const downLoadSelectReport = (id: number) => get(`${CONSULT_API}/client/consultOrderPriceItem/downloadByFileId/${id}`)

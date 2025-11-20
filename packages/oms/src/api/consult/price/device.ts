@@ -43,5 +43,6 @@ export const applyApprovalPricing = (data: object) =>
 
 // 价格咨询（设备or加减物料）单导出
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/consultOrderPriceEqExport`, { data, responseType: 'blob' })
+
 // 下载选型报告
-export const downLoadSelectReport = (id: number) => get(`${CONSULT_API}/manager/consult-order-price-item/downloadByFileId/${id}`, { responseType: 'blob' })
+export const downLoadSelectReport = (id: number) => get(`${CONSULT_API}/manager/consult-order-price-item/downloadByFileId/${id}`)

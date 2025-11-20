@@ -36,7 +36,30 @@ const formatFileSize = (bytes: number, decimals = 2) => {
 	const i = Math.floor(Math.log(bytes) / Math.log(k))
 	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`
 }
+export const downloadFileFromUrl = async (url: string, fileName?: string) => {
+    // axios.get(fileUrl, { responseType: 'blob' }).then(res => {
+    //     const blob = new Blob([res.data])
+    //     let a = document.createElement('a')
+    //     a.href = URL.createObjectURL(blob)
+    //     a.download = fileName
+    //     a.click()
+    // })
+    console.log(url, fileName)
 
+    const a = document.createElement('a')
+    if (fileName) {
+        const response = await fetch(url) // 内容转变成blob地址
+        const blob = await response.blob() // 创建隐藏的可下载链接
+        const objectUrl = window.URL.createObjectURL(blob)
+        a.href = objectUrl
+        a.download = fileName
+    } else {
+        a.href = url
+    }
+    a.click()
+    a.remove()
+    return true
+}
 export const downLoadFileFromID = async (
     params: any,
     fileName: string,
@@ -47,7 +70,7 @@ export const downLoadFileFromID = async (
     console.log(params, fileName,getUrlFn)
     try {
         let res: any = await getUrlFn(params, 'blob', downProgress)
-
+        console.log(res)
         if (isImage) {
             return { src: window.URL.createObjectURL(res.data), id: res.headers?.fileid }
         }
