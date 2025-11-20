@@ -1,24 +1,26 @@
 import { ModalProps } from '@shared/deps/antd'
 
 interface Fail extends ModalProps {
-	commodityStatusError: Partial<FailCommodityStatus>[]
-	commodityQtyError: Partial<FailCommodityQty>[]
-	notExistList: Partial<FailCommodityStatus>[]
-	errorErpCodeList: Partial<ErrorErpCode>[]
+	commodityStatusError: Partial<FailCommodityColumns>[]
+	commodityQtyError: Partial<FailCommodityColumns>[]
+	notExistList: Partial<FailCommodityColumns>[]
+	errorErpCodeList: Partial<FailCommodityColumns>[]
+	sameWaybillInfoList: Partial<FailCommodityColumns>[]
 	message: string
 }
 
 interface SubmitResult {
-	errorRedevelopmentStatusList: Partial<FailCommodityStatus>[]
-	errorApplySumList: Partial<FailCommodityQty>[]
-	errorStatusList: Partial<FailCommodityStatus>[]
-	errorErpCodeList: Partial<ErrorErpCode>[]
-	notExistList: Partial<FailCommodityQty>[]
-	issuedInAdvanceNotShipList: Partial<FailCommodityStatus>[]
+	errorRedevelopmentStatusList: Partial<FailCommodityColumns>[]
+	errorApplySumList: Partial<FailCommodityColumns>[]
+	errorStatusList: Partial<FailCommodityColumns>[]
+	errorErpCodeList: Partial<FailCommodityColumns>[]
+	notExistList: Partial<FailCommodityColumns>[]
+	issuedInAdvanceNotShipList: Partial<FailCommodityColumns>[]
+	sameConsigneePlanItemCodeList: string[]
 	failMsg: string
 }
 
-interface FailCommodityStatus {
+interface FailCommodityColumns {
 	code: string
 	applyCode: string
 	redevelopmentStatus: number
@@ -30,8 +32,4 @@ interface FailCommodityQty {
 	canApplyQty: number
 }
 
-interface ErrorErpCode {
-	code: string
-}
-
-export type { Fail, SubmitResult, FailCommodityStatus, FailCommodityQty, ErrorErpCode }
+export type { Fail, SubmitResult, FailCommodityColumns, FailCommodityQty }
