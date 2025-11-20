@@ -8,7 +8,7 @@ import SearchCode from "@/views/consult/consult-price/common/approval/components
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import FileShow from "@/components/file-show"
 import { downLoadfile } from "@/api/consult/price/uncoded"
-import { downLoadFileFromID } from '../../utils/index'
+import { downLoadFileFromID, downloadFileFromUrl } from '../../utils/index'
 import { ColumnsType } from "antd/es/table"
 import { downLoadSelectReport } from "@/api/consult/price/device"
 
@@ -547,11 +547,12 @@ export const uncodedMaterialColumn = [
         },
         {
             title: '选型报告',
-            dataIndex: 'selectionReportFileName',
+            width:200,
+            dataIndex: 'selectionReportFile',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
 					<FileShow
-                        onClick={(e) => handleDownloadFile(data.id, _, downLoadSelectReport )}
+                        onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport )}
                         showNum={1}
                         file={[{name: _, id: data.id }]}
                         width={'200px'}
@@ -768,6 +769,11 @@ export const uncodedMaterialColumn = [
 const handleDownloadFile = ((fileId: number, name: any, fn: Function) => {
     downLoadFileFromID(fileId, name, fn)
 })
+const handleDownloadFileFromUrl = ((fileId: number, name: any, fn: Function) => {
+    fn(fileId).then((res: any) => {
+        downloadFileFromUrl(res.data)
+    })
+})
 export const ConsultInfo =(type: string) => [
 	{
 		label: '关联项目',
@@ -841,11 +847,11 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         {
             title: '选型报告',
             width: 233,
-            dataIndex: 'selectionReportFileName',
+            dataIndex: 'selectionReportFile',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
                     <FileShow
-                        onClick={(e) => handleDownloadFile(data.id, _, downLoadSelectReport)}
+                        onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport)}
                         showNum={1}
                         file={[{ name: _, id: data.id }]}
                         width={'200px'}

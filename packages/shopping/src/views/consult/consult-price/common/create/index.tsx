@@ -237,12 +237,11 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         // })
         form.setFieldsValue({
             inquiryCommodityDTOList: commodityList.map((i: any) => {
-                const file = i.selectionReportFile? JSON.parse(i.selectionReportFile)[0]: null
                 return {
 				...i,
                 key: i.id,
                 opptyProjectId: res.data.opptyProjectId,
-                selectionReportFile: file? { fileName: file.fileName, ossUrl: file.fileUrl } : null
+                selectionReportFile: i.selectionReportFileName ? { fileName: i.selectionReportFileName, id: i.id } : null
             }}),
 		
 		})
