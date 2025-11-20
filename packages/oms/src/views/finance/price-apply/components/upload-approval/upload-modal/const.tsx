@@ -1,6 +1,22 @@
 import { Button, Typography } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
-import { downloadFailRecord, downloadFailRecordForBatchDisable, downloadFailRecordForBatchEnable, downloadFailRecordForBatchExtensionSetting, downloadSecondClassCommodityPurchasePriceImportFailRecord, getImportTemplateForBatchDisable, getImportTemplateForBatchEnable, getImportTemplateForBatchExtensionSetting, getPriceTemplate, getSecondClassCommodityPurchasePriceImportTemplate, getTemplate, priceDownloadFailRecord } from '@/api/finance/price-apply'
+import {
+	downloadFailRecord,
+	downloadFailRecordForBatchDisable,
+	downloadFailRecordForBatchEnable,
+	downloadFailRecordForBatchExtensionSetting,
+	downloadFailRecordForBatchOperation,
+	downloadSecondClassCommodityPurchasePriceImportFailRecord,
+	getImportTemplateForBatchDisable,
+	getImportTemplateForBatchEnable,
+	getImportTemplateForBatchExtensionSetting,
+	getImportTemplateForBatchOperationDisable,
+	getImportTemplateForBatchOperationEnable,
+	getPriceTemplate,
+	getSecondClassCommodityPurchasePriceImportTemplate,
+	getTemplate,
+	priceDownloadFailRecord
+} from '@/api/finance/price-apply'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
@@ -16,6 +32,8 @@ const pricePage: Record<string, () => Promise<IResponseData<any>>> = {
 	disableOrder: getImportTemplateForBatchDisable,
 	enableOrder: getImportTemplateForBatchEnable,
 	extensionSetting: getImportTemplateForBatchExtensionSetting,
+	disableCommodity: getImportTemplateForBatchOperationDisable,
+	enableCommodity: getImportTemplateForBatchOperationEnable,
 }
 
 const downloadFileName: Record<string, string> = {
@@ -24,8 +42,37 @@ const downloadFileName: Record<string, string> = {
 	approval: '【二类商品】价格申请单-采购价',
 	disableOrder: '价格申请单-批量禁用整单',
 	enableOrder: '价格申请单-批量启用整单',
-	extensionSetting: '价格申请单-批量延期设置'
+	extensionSetting: '价格申请单-批量延期设置',
+	disableCommodity: '价格申请单-批量禁用价格清单商品',
+	enableCommodity: '价格申请单-批量启用价格清单商品'
 }
+
+export const modalTitle: Record<string, string> = {
+	prices: '导入审批-价格申请',
+	extension: '导入审批-延期申请',
+	approval: '导入采购价',
+	disableOrder: '批量导入-禁用整单',
+	enableOrder: '批量导入-启用整单',
+	extensionSetting: '批量导入-延期设置',
+	disableCommodity: '批量导入-禁用价格清单商品',
+	enableCommodity: '批量导入-启用价格清单商品'
+}
+
+export const fileTitle: Record<string, string> = {
+	prices: '审批信息',
+	extension: '审批信息',
+	approval: '采购价数据',
+	disableOrder: '价格申请单',
+	enableOrder: '价格申请单',
+	extensionSetting: '价格申请单',
+	disableCommodity: '商品数据',
+	enableCommodity: '商品数据'
+}
+export const operateType: Record<string, string> = {
+	enableCommodity: '1',
+	disableCommodity: '2'
+}
+
 
 export const templateDom = (type?: string) => {
 	return (
@@ -53,11 +100,14 @@ const failRecordPromise: Record<string, (data: object) => Promise<IResponseData<
 	disableOrder: downloadFailRecordForBatchDisable,
 	enableOrder: downloadFailRecordForBatchEnable,
 	extensionSetting: downloadFailRecordForBatchExtensionSetting,
+	enableCommodity: downloadFailRecordForBatchOperation,
+	disableCommodity: downloadFailRecordForBatchOperation,
 }
 
 export const getFailRecord = (file: File, activePane?: string) => {
 	const params = activePane === 'prices' ? { id: file.id } : { failKey: file.failKey }
-	failRecordPromise[activePane ?? '']?.(params).then((res) => {
+	const operateTypeVal = operateType?.[activePane ?? ''] ? { operateType: operateType?.[activePane ?? ''] } : {}
+	failRecordPromise[activePane ?? '']?.({ ...params, ...operateTypeVal }).then((res) => {
 		const { data, headers } = res
 		const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll('attachment; filename=', '')
 		downloadFileFromStream(data, name)
@@ -114,38 +164,42 @@ const beautyStatus = (status: number) => {
 	return obj[status]
 }
 
-const columnsList = [
-	{
-		title: '序号',
-		dataIndex: 'key',
-		width: 60,
-		render: (value: any, record: ResultList, index: number) => <>{index + 1}</>
-	},
-	{
-		title: '价格单号',
-		dataIndex: 'code'
-	},
-	{
-		title: '价格编号',
-		dataIndex: 'priceCode'
-	},
-	{
-		title: '导入情况',
-		dataIndex: 'importStatus',
-		render: (value: number) => (
-			<Typography.Link type={beautyStatus(value)?.type as BaseType}>{beautyStatus(value)?.txt}</Typography.Link>
-		)
-	},
-	{
-		title: '失败原因',
-		dataIndex: 'failReason',
-		render: (value: string) => <>{value ? value : '--'}</>
-	}
-]
-
 export const columns: (key?: string) => ColumnsType<ResultList> = (key) => {
-	if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')) {
-		return columnsList?.filter((i) => ['key', 'priceCode', 'failReason'].includes(i.dataIndex))
-	}
-	return columnsList
+	return [
+		{
+			title: '序号',
+			dataIndex: 'key',
+			width: 60,
+			render: (value: any, record: ResultList, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '价格单号',
+			dataIndex: 'code',
+			hidden: !['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')
+		},
+		{
+			title: '价格编号',
+			dataIndex: 'priceCode',
+			hidden: !['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? '')
+		},
+		{
+			title: '商品编码',
+			dataIndex: 'commodityCode',
+			hidden: !['disableCommodity', 'enableCommodity'].includes(key ?? '')
+		},
+		{
+			title: '导入情况',
+			dataIndex: 'importStatus',
+			hidden: ['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? ''),
+			render: (value: number) => (
+				<Typography.Link type={beautyStatus(value)?.type as BaseType}>{beautyStatus(value)?.txt}</Typography.Link>
+			),
+		},
+		{
+			title: '失败原因',
+			dataIndex: 'failReason',
+			hidden: !['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? ''),
+			render: (value: string) => <>{value ? value : '--'}</>
+		}
+	]
 }

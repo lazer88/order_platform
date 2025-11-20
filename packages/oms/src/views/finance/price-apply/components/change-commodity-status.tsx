@@ -1,4 +1,4 @@
-import { batchDisable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable } from "@/api/finance/price-apply"
+import { batchDisable, batchEnable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForEnable } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -7,16 +7,15 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface props {
 	onClose: Function
-	disableState: {
-		visible: boolean
-	}
+	visible: boolean
+	type: 'disable' | 'enable'
 }
 
 interface ItemColumn {
 	orderInfoCode: string
 }
 export default (props: props) => {
-	const { onClose, disableState } = props
+	const { onClose, visible, type } = props
 	const formRef = useRef<FormInstance>(null)
 	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
 
@@ -182,22 +181,38 @@ export default (props: props) => {
 					disabled={selectedRowKey.length === 0}
 					onClick={() => {
 						setTableData({ footerLoading: true })
-						batchDisable(selectedRows).then(({ data }) => {
-							const { successNum = 0, failNum = 0, failCommodityList } = data
-							onClose()
-							setResultData({
-								...resultData,
-								visible: true,
-								successCount: Number(successNum),
-								failureCount: Number(failNum),
-								failList: failCommodityList
+						if (type === 'disable') {
+							batchDisable(selectedRows).then(({ data }) => {
+								const { successNum = 0, failNum = 0, failCommodityList } = data
+								onClose()
+								setResultData({
+									...resultData,
+									visible: true,
+									successCount: Number(successNum),
+									failureCount: Number(failNum),
+									failList: failCommodityList
+								})
+							}).finally(() => {
+								setTableData({ footerLoading: false })
 							})
-						}).finally(() => {
-							setTableData({ footerLoading: false })
-						})
+						} else {
+							batchEnable(selectedRows).then(({ data }) => {
+								const { successNum = 0, failNum = 0, failCommodityList } = data
+								onClose()
+								setResultData({
+									...resultData,
+									visible: true,
+									successCount: Number(successNum),
+									failureCount: Number(failNum),
+									failList: failCommodityList
+								})
+							}).finally(() => {
+								setTableData({ footerLoading: false })
+							})
+						}
 					}}
 				>
-					批量禁用
+					{type === 'disable' ? '批量禁用' : '批量启用'}
 				</Button>
 			</Space>
 		</div>
@@ -209,26 +224,43 @@ export default (props: props) => {
 			...data,
 			categoryIdList: data.categoryIdList?.map((i: number[]) => i?.[i.length - 1] ?? null),
 		}
-		priceListForDisable(getParam)
-			.then(res => {
-				setTableData({
-					data: res.data.records,
-					page: res.data.current,
-					size: res.data.size,
-					total: res.data.total,
-					param: data
+		if (type === 'disable') {
+			priceListForDisable(getParam)
+				.then(res => {
+					setTableData({
+						data: res.data.records,
+						page: res.data.current,
+						size: res.data.size,
+						total: res.data.total,
+						param: data
+					})
 				})
-			})
-			.finally(() => {
-				setTableData({ loading: false })
-			})
+				.finally(() => {
+					setTableData({ loading: false })
+				})
+		} else {
+			priceListForEnable(getParam)
+				.then(res => {
+					setTableData({
+						data: res.data.records,
+						page: res.data.current,
+						size: res.data.size,
+						total: res.data.total,
+						param: data
+					})
+				})
+				.finally(() => {
+					setTableData({ loading: false })
+				})
+		}
+
 	})
 
 	const init = useMemoizedFn(async () => {
 		formRef.current?.resetFields()
 		setSelectedRowKey([])
 		setTableData({ data: [], loading: false, footerLoading: false })
-		if (disableState.visible) {
+		if (visible) {
 			// 获取商品类目
 			getPageList({ page: 1, size: tableData.size })
 			await getCategoryTreeWithinUserProductLinePermissions().then(({ data }) => {
@@ -239,14 +271,14 @@ export default (props: props) => {
 
 	useEffect(() => {
 		init()
-	}, [disableState.visible])
+	}, [visible])
 
 	return (
 		<>
-			{disableState.visible &&
+			{visible &&
 				<Modal
-					title={'批量禁用-价格清单商品'}
-					open={disableState.visible}
+					title={type === 'disable' ? '批量禁用-价格清单商品' : '批量启用-价格清单商品'}
+					open={visible}
 					width={1100}
 					onCancel={() => onClose()}
 					footer={<Footer />}
