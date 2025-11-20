@@ -594,6 +594,9 @@ const rejectSchema = (rejectOptions: ITempColumns[]) => {
 				placeholder: '请输入驳回原因',
 				widget: 'textArea',
 				span: 24,
+				rules: [
+					{ required: true, message: '请输入驳回原因' }
+				],
 				props: {
 					allowClear: true,
 					showCount: true,
