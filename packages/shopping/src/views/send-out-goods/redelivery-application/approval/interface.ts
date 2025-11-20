@@ -1,17 +1,17 @@
-import { ErrorErpCode } from '../create/components/fail/interface'
+import { FailCommodityColumns } from '@/views/finance/invoicing/create/interface'
 
 interface State {
 	open: boolean
 	noRedevelopmentQtyList: Partial<NoRedevelopmentQty>[]
 	redevelopmentFailList: Partial<RedevelopmentFail>[]
-	errorErpCodeList: Partial<ErrorErpCode>[]
+	errorErpCodeList: Partial<FailCommodityColumns>[]
 }
 
 interface TaskCompletedResult {
 	result: boolean
 	noRedevelopmentQtyList: Partial<NoRedevelopmentQty>[]
 	redevelopmentFailList: Partial<RedevelopmentFail>[]
-	errorErpCodeList: Partial<ErrorErpCode>[]
+	errorErpCodeList: Partial<FailCommodityColumns>[]
 }
 
 interface NoRedevelopmentQty {
