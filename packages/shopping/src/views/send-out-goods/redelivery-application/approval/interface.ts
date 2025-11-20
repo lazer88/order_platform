@@ -1,4 +1,4 @@
-import { FailCommodityColumns } from '@/views/finance/invoicing/create/interface'
+import { FailCommodityColumns } from '../create/components/fail/interface'
 
 interface State {
 	open: boolean

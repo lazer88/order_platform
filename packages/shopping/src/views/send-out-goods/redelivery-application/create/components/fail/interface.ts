@@ -24,6 +24,7 @@ interface FailCommodityColumns {
 	code: string
 	applyCode: string
 	redevelopmentStatus: number
+	deliveryPlanItemCode: string
 }
 
 interface FailCommodityQty {
