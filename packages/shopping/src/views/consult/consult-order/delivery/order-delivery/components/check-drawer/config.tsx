@@ -131,7 +131,7 @@ const secondAnswerConfigList = (props: { dict?: any }): IListConfigListItem[] =>
 
 	return [
 		{
-			label: '盾安产品列表',
+			label: '二类订单商品列表',
 			key: 'deviceDetailVOList',
 			labelCol: 3,
 			wrapperCol: 21,
