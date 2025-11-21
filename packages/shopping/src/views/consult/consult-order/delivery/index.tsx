@@ -378,8 +378,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				fn: (record: IConsultFobListItem) => {
 					setCheckState({
 						open: true,
-						data: record,
-                        subType: CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE
+						data: record
 					})
 				}
 			},
