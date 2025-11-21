@@ -147,7 +147,7 @@ export default function index() {
 	}
 	return (
 		<>
-			<Row gutter={16}>
+			<Row>
 				<Col span={24}>
 					<Head
 						headData={headData}

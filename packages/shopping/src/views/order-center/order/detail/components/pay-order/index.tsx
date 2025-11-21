@@ -66,6 +66,8 @@ export default function index(props: Props) {
 			setList(
 				res.data?.map((item: TpaymentType) => ({
 					...item,
+					// scene: 2,
+					// businessCode: '6666',
 					tradeCreatedTime: item?.tradeCreatedTime
 						? dayjs(item?.tradeCreatedTime).format('YYYY-MM-DD HH:mm:ss')
 						: '--',
@@ -100,12 +102,13 @@ export default function index(props: Props) {
 					list?.map(val => {
 						return (
 							<div className={modules.order}>
-								{val.scene == '1' && <div >
+								{val.scene == '2' && <div className={modules.cancelCode}>
 									取消申请单（{val?.businessCode}）
 								</div>}
 								<div
 									className={modules.top}
 									style={{
+										paddingTop: val.scene == '2' ? '36px' : '16px',
 										background: `linear-gradient(180deg, ${styleObj[val.type]?.background
 											}, rgba(243,36,23,0.00) 100%)`
 									}}

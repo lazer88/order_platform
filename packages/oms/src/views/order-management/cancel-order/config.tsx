@@ -5,7 +5,7 @@ import { Space, Typography } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
-const dict = await DictHandler('order_type,order_cancel_apply_status', {
+const dict = await DictHandler('order_type,order_cancel_apply_status,order_info_cancel_finance_status', {
 	structure: STRUCTURE.OBJECT_MAP
 })
 const CANCEL_ORDER_PERMISSION = {
@@ -180,6 +180,15 @@ const getColumns = ({
 				) : (
 					'--'
 				)
+		},
+		{
+			title: '财务状态',
+			dataIndex: 'refundStatus',
+			align: 'center',
+			width: 120,
+			render: (value, record) => {
+				return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value]}</span> : '--'
+			}
 		},
 		{
 			title: '客户名称',
