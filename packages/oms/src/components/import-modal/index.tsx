@@ -28,7 +28,8 @@ const UploadModal: React.FC<IProps> = props => {
     const [fileSave, setFileSave] = useState<any>()
     
     const [dbCheckData, setDbCheckData] = useState<any>([])
-	const [isImporting, setIsImporting] = useState(false) // 是否正在导入
+    const [isImporting, setIsImporting] = useState(false) // 是否正在导入
+    const [isStopping, setIsStopping] = useState(false) // 是否正在终止
 	const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null) // 轮询定时器
 	const [progress, setProgress] = useState(0) // 导入进度百分比
 
@@ -51,7 +52,7 @@ const UploadModal: React.FC<IProps> = props => {
 		const interval = setInterval(async () => {
 			try {
 				// 调用进度查询接口
-                const response = await props.getImportProgress?.({ successDataKey: file?.successDataKey  })
+                const response = await props.progressConfig?.getImportProgress?.({ successDataKey: file?.successDataKey  })
 				const progressData = response?.data || {}
 				
 				// 更新进度状态
@@ -68,9 +69,13 @@ const UploadModal: React.FC<IProps> = props => {
 					clearInterval(interval)
 					setPollingInterval(null)
                     setIsImporting(false)
-                    props?.getFinalResult?.({ successDataKey: file?.successDataKey }).then(res => {
-					    setFailTableData(res.data || [])
-                    })  
+                    setIsStopping(false)
+                    try {
+                        const finalResult:any = await props?.getFinalResult?.({ successDataKey: file?.successDataKey })
+                        setFailTableData(finalResult?.data || [])
+                    } catch (error) {
+						console.error('获取最终结果失败:', error)
+					}
 					setCurrent(2) // 跳转到结果页面
                     message.success('导入完成')
                     
@@ -88,22 +93,24 @@ const UploadModal: React.FC<IProps> = props => {
 	const stopImport = async () => {
 		if (!file.successDataKey) return
 		
-		try {
+        try {
+            setIsStopping(true)
 			setLoading.on()
-			await props.stopImport?.({successDataKey: file.successDataKey})
+			await props.progressConfig?.stopImport?.({successDataKey: file.successDataKey})
 			
-			// 清理轮询
-			if (pollingInterval) {
-				clearInterval(pollingInterval)
-				setPollingInterval(null)
-			}
+			// // 清理轮询
+			// if (pollingInterval) {
+			// 	clearInterval(pollingInterval)
+			// 	setPollingInterval(null)
+			// }
 			
-			setIsImporting(false)
-			setCurrent(0) // 返回第一步
+			// setIsImporting(false)
+			// setCurrent(0) // 返回第一步
 			message.info('导入已终止')
 		} catch (error) {
 			console.error('终止导入失败:', error)
-			message.error('终止导入失败')
+            message.error('终止导入失败')
+            setIsStopping(false)
 		} finally {
 			setLoading.off()
 		}
@@ -115,7 +122,8 @@ const UploadModal: React.FC<IProps> = props => {
 			clearInterval(pollingInterval)
 			setPollingInterval(null)
 		}
-		setIsImporting(false)
+        setIsImporting(false)
+        setIsStopping(false)
 		setProgress(0)
 		setImportNum({
 			importingNum: 0,
@@ -196,32 +204,37 @@ const templateDom = (template: TemplateInfo) => {
 
     const handleClose = () => {
         if (isImporting && current == 2) {
-            props?.stopImport?.({successDataKey: file.successDataKey})
+            Modal.warning({
+                title: '终止导入',
+                content: '确定终止导入审批吗',
+                onOk: () => stopImport()
+            });
+        } else {
+            resetImportState()
+            setCurrent(0)
+            onClose()
         }
-        resetImportState()
-        setCurrent(0)
-		onClose()
 	}
 	const steps = [
 		{
 			title: stepsTitle[0],
 			content: (
 				<div>
-					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
+					<div style={{ display: 'flex', justifyContent: 'center', width: '80%' }}>
 						<Space>
 							<>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-							</>
+                            </>
+                            <div style={{ display: 'flex' }}>
 							<Uploads
 								uploadRef={uploadRef}
                                 {...props.uploadConfig}
                                 filelist={fileSave}
 								getFile={(type: boolean) => setHasFile(type)}
 								setFile={setFileSuccess}
-							/>
-						</Space>
-						<div
+                            />
+                            <div
 							style={{
                                 display: 'flex',
 								alignItems: 'center',
@@ -233,7 +246,9 @@ const templateDom = (template: TemplateInfo) => {
 							}}
 						>
 							{templateDom(props.template)}
-						</div>
+                                </div>
+                        </div>
+						</Space>
 					</div>
 					{hasTip && (
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
@@ -278,19 +293,15 @@ const templateDom = (template: TemplateInfo) => {
 			title: stepsTitle[2],
 			content: (
                 <>{
-                    isImporting ? (
+                    props.progressConfig ? (
                     <div>
                         <div style={{ marginBottom: 16 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                                <span>导入进度:</span>
-                                <span>{progress}%</span>
-                            </div>
-                            <Progress percent={progress} status="active" />
-                        </div>
-                        <div style={{ fontSize: 14, color: '#666' }}>
-                            <div>成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text></div>
-                            <div>失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text></div>
-                            <div>正在导入: <Typography.Text type="warning">{importNum.importingNum}</Typography.Text></div>
+                            <Space style={{ fontSize: 14, color: '#666' }}>
+                                <div>导入中: <Typography.Text type="warning">{importNum.importingNum}</Typography.Text>条</div>
+                                <div>成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text>条</div>
+                                <div>失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text>条</div>
+                            </Space>
+                            <Progress percent={progress} status="active" format={() => `${importNum.successNum+importNum.failNum}/${importNum.successNum+importNum.failNum+importNum.importingNum}`}/>
                         </div>
                     </div>
                 ) :  
@@ -338,9 +349,9 @@ const templateDom = (template: TemplateInfo) => {
 				// 导入中显示终止按钮
 				<Button 
 					key="stop" 
-					type="primary" 
-					danger 
-					loading={loading}
+                    danger 
+                    type='default'
+					loading={isStopping}
 					onClick={stopImport}
 				>
 					终止导入

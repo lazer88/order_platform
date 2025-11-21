@@ -58,7 +58,7 @@ export const DbCheckContent = (list: any, columns: any) => {
         dataSource={list}
         columns={columns}
         rowKey={record => JSON.stringify(record)}
-        scroll={{ y: 400 }}
+        scroll={{ y: 300 }}
         style={{ margin: 0 }}
         pagination={{
             showQuickJumper: true,

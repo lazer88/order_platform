@@ -30,6 +30,7 @@ interface IState {
 export default () => {
     const navigate: any = useNavigate()
     const tabsRef = useRef<TableRefProps>(null)
+    const tableRef = useRef<TableRefProps>(null)
 	const [state, setState] = useState<
 		Partial<{
 			open: boolean
@@ -195,6 +196,7 @@ export default () => {
                         properties:chooseSchema(item.key)
                     },
                     scroll: { x: 2500 },
+                    ref: tableRef,
                     actions: actions(item.key as TabType),
                     columns: columnsList(createActionRenderer(item.key as TabType), navigateToView, item.key),
                     onRequest: values => onRequest(item.key, values),
@@ -234,15 +236,14 @@ export default () => {
                     visible={importState.open}
                     template={{
                         api: OperationFactory.getApis(importState.type)?.getImportTemplate,
-                        name: `月计划机型-商品导入模版`
+                        name: `价格咨询单-${getExportName(importState.type)}审批-导入模板-${dayjs().format('YYYY-MM-DD')}`
                     }}
                     handleFile={OperationFactory.getApis(importState.type)?.getSusseccData}
-                    downloadFailedFile={OperationFactory.getApis(importState.type)
-                        .getFailRecord}
-                    stopImport={OperationFactory.getApis(importState.type)
-                        .stopUpload}
-                    getImportProgress={OperationFactory.getApis(importState.type)
-                        .getImportSummary}
+                    downloadFailedFile={OperationFactory.getApis(importState.type).getFailRecord}
+                    progressConfig={{
+                        stopImport: OperationFactory.getApis(importState.type).stopUpload,
+                        getImportProgress: OperationFactory.getApis(importState.type).getImportSummary
+                    }}
                     getFinalResult={OperationFactory.getApis(importState.type)
                         .getFinalResult}
                     uploadConfig={{
@@ -257,9 +258,9 @@ export default () => {
                         { title: '询价单号', dataIndex: 'inquiryCode' },
                         { title: '审批动作', dataIndex: 'actionName'},
                         { title: '审批意见', dataIndex: 'approvalContent' },
-                        { title: '财务部答复单价(元)', dataIndex: 'financeDeptRepliedPrice' },
-                        { title: '业务部门财务答复单价(元)', dataIndex: 'businessDeptFinanceRepliedPrice' },
-                        { title: '业务部门业务答复单价(元)', dataIndex: 'businessDeptBusinessRepliedPrice' },
+                        { title: '财务部答复单价(元)', dataIndex: 'financeDeptRepliedPriceStr' },
+                        { title: '业务部门财务答复单价(元)', dataIndex: 'businessDeptFinanceRepliedPriceStr' },
+                        { title: '业务部门业务答复单价(元)', dataIndex: 'businessDeptBusinessRepliedPriceStr' },
                         ...importState.type !== 'uncoded' ? [
                             { title: '价格类型', dataIndex: 'priceType' },
                             { title: '核价日期', dataIndex: 'pricingFinishedDate', render: (_: number) => _ ? dayjs(_)?.format('YYYY-MM-DD') : '--' }
@@ -273,7 +274,10 @@ export default () => {
                         { title: '导入情况', dataIndex: 'importStatus', render: (_: number) => _ == 1 ? '导入中': _==2? '导入成功':'导入失败'},
                         { title: '失败原因', dataIndex: 'failReason' }
                     ]}
-                onClose={() => setImportState({ open: false, type: 'device' })}
+                onClose={() => {
+                    setImportState({ open: false, type: 'device' });
+                    tableRef?.current?.tableInit?.()
+                }}
             />}
 		</>
 	)
