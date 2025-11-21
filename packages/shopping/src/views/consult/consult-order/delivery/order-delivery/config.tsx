@@ -64,7 +64,11 @@ export const CONSULT_ORDER_PERMISSION = (CONSULT_PERMISSION_PREFIX: string) => {
 		// 审批
 		APPROVAL: `${CONSULT_PERMISSION_PREFIX}/approval`,
 		// 审批单
-		APPROVAL_LIST: `${CONSULT_PERMISSION_PREFIX}/approval-list`
+		APPROVAL_LIST: `${CONSULT_PERMISSION_PREFIX}/approval-list`,
+        // 标记为已完结不涉及下单
+        MARK_FINISHED: `${CONSULT_PERMISSION_PREFIX}/mark-finished`,
+        // 导入价格
+        IMPORT_PRICE: `${CONSULT_PERMISSION_PREFIX}/import-price`
 	}
 }
 type inferReturn<Fn> = Fn extends (...args: any[]) => infer V ? V : never
@@ -78,6 +82,11 @@ export enum CREATE_CONSULT_STATUS {
 	FOB_PRICE = 4,
 	/** 二类订单 */
 	SECOND_ORDER = 7
+}
+
+export enum CREATE_CONSULT_SUB_TYPE {
+    /** 导入价格 */
+    IMPORT_PRICE = 'second-import-price'
 }
 
 export const CONSULT_PROCESS_KEY = {
@@ -238,7 +247,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict?.map?.consult_order_delivery_status
+				options: listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? dict?.map?.consult_order_delivery_status : dict?.map?.consult_order_erlei_status
 			}
 		}
 
