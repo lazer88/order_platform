@@ -1,18 +1,25 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn, useSetState } from 'ahooks'
 import { ITableData } from './interface'
-import { getDeliveryCancelList } from '@/api/send-out-goods/send-order/cancel-delivery'
+import { getDeliveryCancelList, payDeliveryCancelApply } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
+import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 
 const Index: FC = () => {
 	const tableForm = useRef<TableRefProps>(null)
 
 	const navigate: any = useNavigate()
-
+	const [modal_obj, setModal_obj] = useSetState<ModalState>({
+		title: '',
+		open: false,
+		loading: false,
+		contTxt: undefined,
+		children: <></>
+	})
 	const onRequest = useMemoizedFn(async (formData: any) => {
 		const { createdTime } = formData
 		const params = {
@@ -29,8 +36,10 @@ const Index: FC = () => {
 		})
 	})
 
-	const seeDetail = useMemoizedFn((record) => {
-		navigate('/send-out-goods/cancel-delivery/detail', { state: { id: record.id, processInstanceId: record.processInstanceId } })
+	const seeDetail = useMemoizedFn(record => {
+		navigate('/send-out-goods/cancel-delivery/detail', {
+			state: { id: record.id, processInstanceId: record.processInstanceId }
+		})
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
@@ -65,6 +74,45 @@ const Index: FC = () => {
 						查看
 					</Typography.Link>
 				)
+			},
+			支付: {
+				permiss: 'pay',
+				content: (
+					<Typography.Link
+						onClick={() => {
+							payDeliveryCancelApply(record.id)
+								.then(res => {
+									if (res.code == '00000' && res.data.createResult) {
+										window.open(
+											res.data?.preTradeUrl?.cashierUrlOfPC +
+												'&ticket=' +
+												res.data?.preTradeUrl?.ticket
+										)
+									}
+								})
+								.catch(err => {
+									console.log(err)
+									if (err?.response?.data?.popupType == 1) return
+									setModal_obj({
+										open: true,
+										title: '操作失败',
+										closeButtonProps: { show: false },
+										okButtonProps: { value: '查看取消申请单' },
+										contTxt: {
+											title: '跳转收银台',
+											txt: err?.response?.data?.msg,
+											warn: '操作失败，请检查！'
+										},
+										onOk: () => {
+											seeDetail(record)
+										}
+									})
+								})
+						}}
+					>
+						支付
+					</Typography.Link>
+				)
 			}
 		}
 	})
@@ -74,14 +122,24 @@ const Index: FC = () => {
 	})
 
 	return (
-		<TableRender
-			ref={tableForm}
-			query={{ properties: getSearchSchema() }}
-			columns={getTableColumns(getOperate, seeDeliveryDetail, seeDetail)}
-			scroll={{ x: 1830, y: 500 }}
-			onRequest={onRequest}
-			rowKey={'id'}
-		/>
+		<>
+			<TableRender
+				ref={tableForm}
+				query={{ properties: getSearchSchema() }}
+				columns={getTableColumns(getOperate, seeDeliveryDetail, seeDetail)}
+				scroll={{ x: 1830, y: 500 }}
+				onRequest={onRequest}
+				rowKey={'id'}
+			/>
+			<MyModal
+				onCancel={() => {
+					setModal_obj({ open: false })
+				}}
+				closable
+				width={360}
+				{...modal_obj}
+			></MyModal>
+		</>
 	)
 }
 

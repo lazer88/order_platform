@@ -53,3 +53,6 @@ export const getDeliveryCancelApplyDetailByDeliveryId = (orderDeliveryInfoId: nu
 	get<IOrderDeliveryCancelApplyDetail>(
 		`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/getCancelDetailByOrderDeliveryInfoId/${orderDeliveryInfoId}`
 	)
+
+export const payDeliveryCancelApply = (id: any) =>
+	get(`${ORDER_CLIENT_API}/orderDeliveryInfoCancelApply/pay${id}`)
