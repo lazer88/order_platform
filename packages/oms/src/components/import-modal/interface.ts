@@ -17,8 +17,6 @@ export interface IProps {
     title: string
     textData?: TextData
     template: TemplateInfo
-    getImportProgress?: (data: object) => Promise<IResponseData<any>> //获取导入进度
-    stopImport?: (data: any) => void//终止导入
     getFinalResult?: (data: object) => Promise<IResponseData<any>>
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
@@ -32,6 +30,10 @@ export interface IProps {
     dbCheckConfig?: { // 数据复核配置，在步骤2显示
         columns: ColumnsType<any>
         url: (data: object) => Promise<IResponseData<any>>
+    }
+    progressConfig?: { // 展示导入进度，支持终止
+        getImportProgress?: (data: object) => Promise<IResponseData<any>> //获取导入进度
+        stopImport?: (data: any) => void//终止导入
     }
 }
 

@@ -150,6 +150,7 @@ export default ({ dict, tabName, readonly = false, data, oppoInput, refForm }: {
                 props: {
                     maxLength: 800
                 },
+                disabled: data.status == 23,
                 span: 24
             },
             opptyProjectAddress: {
