@@ -53,6 +53,7 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 		values.deviceDetailDTOList?.forEach((i: any) => {
 			i.consultOrderDeliveryId = consultId
 			i.consultOrderDeliveryReplyId = replyId
+			i.productType = i.productType === '非标' ? 2 : i.productType === '标准' ? 1 : undefined
 		})
 		values = {
 			...values,

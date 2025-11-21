@@ -193,8 +193,8 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			title: '创建时间',
 			widget: 'dateRangePlus',
 			props: {
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		categoryIds: {
