@@ -66,8 +66,7 @@ const Index = (props: IProps) => {
 					const datas = records.map((item: any) => ({
 						...item,
 						value: item.commodityId + '/' + item.category + '/' + item.productionCodeId,
-						// 251121修改，技术咨询申请型号筛选不用系列名显示
-						label: `${mode == 1 && item.series ? item.series + '/' : ''}${item.commodityModel}${
+						label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${
 							mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
 						} ${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
 					}))
