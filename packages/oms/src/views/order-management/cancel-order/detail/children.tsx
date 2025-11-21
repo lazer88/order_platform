@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
-import { message, Space, Table } from '@shared/deps/antd'
+import { message, Space, Table, Timeline } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -104,6 +104,7 @@ export default function index(props: Partial<PContextProps>) {
                 const { code, data } = res
                 if (code === '00000') {
                     // data?.orderType == 4 && setIsSecondOrder(true)
+                    data.orderInfoCancelProgressDTOList = data?.orderInfoCancelProgressDTOList?.map((v: { content: any }) => ({ ...v, children: v.content }))
                     setData(data)
                 }
             })
@@ -118,6 +119,10 @@ export default function index(props: Partial<PContextProps>) {
             <div style={{ marginTop: 16 }}>
                 <TitleBar label="商品信息" />
                 <TableConfig columns={productColumns()} dataSource={data.orderInfoCancelApplyDetailDTOList} pagination={false} scroll={{ x: 1830 }}></TableConfig>
+            </div>
+            <div style={{ marginTop: 16 }}>
+                <TitleBar label="取消进度" />
+                <Timeline items={data.orderInfoCancelProgressDTOList}></Timeline>
             </div>
         </div>
     )
