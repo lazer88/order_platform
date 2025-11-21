@@ -3,7 +3,7 @@ import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } fro
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
-import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form } from '@shared/deps/antd'
+import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form, Typography } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	cancelEstimate,
@@ -30,6 +30,7 @@ import { Columns } from './interface'
 import { importConfigType, importType } from './components/upload-approval/upload-modal/interface'
 import Style from './style.module.scss'
 import UploadModal from './components/upload-approval/upload-modal'
+import Template from '@/components/template'
 
 export default () => {
 	const navigate = useNavigate()
@@ -699,7 +700,7 @@ export default () => {
 							],
 							onClick: v => {
 								if (v.key === '1') {
-									setChangeCommodityStatusState({ visible: true, type: 'disable'})
+									setChangeCommodityStatusState({ visible: true, type: 'disable' })
 								} else {
 									setUploadModalState({
 										visible: true,
@@ -744,9 +745,14 @@ export default () => {
 
 	const dependenciesOperate: React.FC<string> = key => {
 		return (
-			<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
-				<Checkbox>仅看待我审批</Checkbox>
-			</Form.Item>
+			<Space size={16}>
+				<Template open={!!selectedRowKey?.[key]?.length}>
+					已选择 <Typography.Link>{selectedRowKey?.[key]?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看待我审批</Checkbox>
+				</Form.Item>
+			</Space>
 		)
 	}
 
