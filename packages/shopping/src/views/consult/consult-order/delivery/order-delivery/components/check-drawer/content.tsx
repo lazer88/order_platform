@@ -1,9 +1,10 @@
-import { FC, useEffect, useMemo, useState } from '@shared/deps/react'
+import { FC, forwardRef, ForwardRefRenderFunction, useEffect, useMemo, useState } from '@shared/deps/react'
 import {
 	CONSULT_ORDER_TEMPLATE_TYPE,
 	CONSULT_SOURCE_TYPE,
 	CONSULT_TYPE_PROCESS_KEY,
 	CREATE_CONSULT_STATUS,
+	CREATE_CONSULT_SUB_TYPE,
 	answerContentConfigList,
 	checkConfigList,
 	commonConsultContentConfigList,
@@ -18,7 +19,7 @@ import Style from './index.module.scss'
 import { Spin, Table } from '@shared/deps/antd'
 
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord } from '@/api/consult/order-fob'
+import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord, getConsultOrderManageDeliveryByCode } from '@/api/consult/order-fob'
 import { IConsultFobListItem, IConsultOrderDeliveryDetail } from '@/interface/consult-order'
 import dayjs from '@shared/deps/dayjs'
 import { getProjectInfoByParam } from '@/api/finance/price-apply'
@@ -31,6 +32,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
 import Template from '@/components/template'
+import ImportPrice from '../import-price'
 
 interface IProps {
 	data?: Pick<
@@ -38,6 +40,7 @@ interface IProps {
 		'id' | 'consultType' | 'processInstanceId' | 'innerProcessInstanceId' | 'processInstanceIdList'
 	>
 	isApprove?: boolean
+	subType?: CREATE_CONSULT_SUB_TYPE
 }
 
 const dict = await getDictDetails(
@@ -46,7 +49,7 @@ const dict = await getDictDetails(
 	ObjectMapStructure
 )
 
-const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
+const CheckDrawerContent: ForwardRefRenderFunction<any, IProps> = ({ data, isApprove = false, subType }, ref) => {
 	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
 	const [projectDetail, setProjectDetail] = useState<any>()
 	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
@@ -147,7 +150,8 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 	// 获取咨询单详情
 	const getConsultOrderDetail = useMemoizedFn(async (data: Pick<IConsultFobListItem, 'id' | 'consultType'>) => {
 		setLoading(true)
-		const res = await getConsultOrderDeliveryByCode({
+        const api = subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE ? getConsultOrderManageDeliveryByCode : getConsultOrderDeliveryByCode
+		const res = await api({
 			consultId: data.id,
 			consultType: data.consultType
 		})
@@ -375,6 +379,18 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 						{approveRecord}
 					</Template>
 				</div>
+				<Template open={subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE}>
+					<div className="mt-64">
+						<TitleBar label={'答复内容'} />
+						<div className={Style['consult-wrapper']}>
+							<ImportPrice
+                                ref={ref}
+								consultId={templateData?.id}
+								replyId={templateData?.replyDeviceDetailsVO?.replyId}
+							/>
+						</div>
+					</div>
+				</Template>
 				<Template open={!isSecond}>
 					<div className="mt-64">
 						<TitleBar label="答复信息" />
@@ -398,4 +414,4 @@ const CheckDrawerContent: FC<IProps> = ({ data, isApprove = false }) => {
 	)
 }
 
-export default CheckDrawerContent
+export default forwardRef(CheckDrawerContent)
