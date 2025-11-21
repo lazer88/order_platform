@@ -28,7 +28,7 @@ export default function index(props: props) {
 					setPayData(data)
 				}
 			})
-			.finally(() => {})
+			.finally(() => { })
 	}
 	const getTypeColor = (type: number) => {
 		const obj: { [key: number]: { color: string; background: string } } = {
@@ -90,12 +90,14 @@ export default function index(props: props) {
 					{payData.map((item: any, index: number) => {
 						return (
 							<div className={modules.order} key={index}>
+								{item.scene == 1 && <div >
+									取消申请单（{item?.businessCode}）
+								</div>}
 								<div
 									className={modules.top}
 									style={{
-										background: `linear-gradient(180deg, ${
-											getTypeColor(+item.tradeType)?.background
-										}, rgba(243,36,23,0.00) 100%)`
+										background: `linear-gradient(180deg, ${getTypeColor(+item.tradeType)?.background
+											}, rgba(243,36,23,0.00) 100%)`
 									}}
 								>
 									<div className={modules.title}>交易金额</div>
