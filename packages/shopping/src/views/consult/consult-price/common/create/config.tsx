@@ -166,7 +166,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 									rules={[
 										{
 											validator: async (_: any, value: any) => {
-												if (["离心机", "螺杆机"].includes(list[index].categoryPathName.substring(0, 3)) && !value?.ossUrl) {
+												if (["离心机", "螺杆机"].includes(list[index].categoryPathName.substring(0, 3)) && !value?.fileName) {
 													throw new Error('请上传选型报告')
 												}
 												return true
