@@ -46,7 +46,7 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 	const [uploadVisible, setUploadVisible] = useState(false)
 
 	const list = useMemo(() => detail?.replyDeviceDetailsVO?.deviceDetailVOList ?? [], [detail])
-    console.log('flag', flag)
+
 	const validateFields = useMemoizedFn(async () => {
 		let values = await form.validateFields()
 		let otherValues = await ortherForm.current?.validateFields()
