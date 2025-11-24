@@ -151,10 +151,11 @@ export const getCommodityColumns = (
 						]}
 						initialValue={value}
 					>
-						{/* 外仓单默认回填数据，并且不能进行修改 */}
+						{/* 默认回填数据，并且不能进行修改 */}
 						<InputNumber
-							disabled={Number(record.deliveryInfoType) === 2}
-							precision={0}
+							// disabled={Number(record.deliveryInfoType) === 2}
+							disabled={true}
+                            precision={0}
 							min={1}
 							placeholder="请输入"
 						></InputNumber>

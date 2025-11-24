@@ -52,8 +52,8 @@ const Index: FC = () => {
 				const list = res.data.orderdeliveryPlanItemDTOList?.map(i => {
 					return {
 						...i,
-						// 外仓单需要默认回填，且不能修改
-						applyCancelQty: deliveryInfoType === 2 ? i.canCanceledQty : undefined,
+						// 外仓单需要默认回填，且不能修改 -> 所有单默认回填，且不能修改
+						applyCancelQty: i.canCanceledQty,
 						deliveryInfoType
 					}
 				})

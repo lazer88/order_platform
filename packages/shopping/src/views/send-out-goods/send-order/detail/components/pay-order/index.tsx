@@ -1,5 +1,5 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
-import { Button, Space, Spin, Dropdown } from '@shared/deps/antd'
+import { Button, Space, Spin, Dropdown, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import { FormDatas, FormDatasColumns } from '@/views/order-center/order/detail/components/common'
@@ -32,6 +32,7 @@ type TpaymentType = {
 	type: number
 	status: number
 	scene: number
+	businessCode?: string
 }
 
 export type ReturnOrderType = {
@@ -48,6 +49,14 @@ export type ReturnOrderType = {
 	subStatus: string
 	frozenOrThawedDifferenceType: number | null
 }
+
+enum SCENE_TYPE {
+	CONSUME = 1,
+	REFUND = 2,
+	CANCEL = 3
+}
+
+const hasBusinessTitleList = [SCENE_TYPE.REFUND, SCENE_TYPE.CANCEL]
 
 export default function index({ detail, myRef }: { detail: any; myRef: any }) {
 	const [list, setList] = useState<TpaymentType[]>([])
@@ -191,7 +200,8 @@ export default function index({ detail, myRef }: { detail: any; myRef: any }) {
 											</Space>
 											<div>
 												<span style={{ color: '#F1761C', fontSize: '20px' }}>
-													￥{returnOrderInfo?.amount === '' ? '--.--' : returnOrderInfo?.amount}
+													￥
+													{returnOrderInfo?.amount === '' ? '--.--' : returnOrderInfo?.amount}
 												</span>
 												<span>元</span>
 											</div>
@@ -262,12 +272,21 @@ export default function index({ detail, myRef }: { detail: any; myRef: any }) {
 							</div>
 						</>
 					)}
-					<TitleBar label="交易记录" />
+					<TitleBar label="交易账单" />
 					{list.length > 0 && (
 						<div className={modules.all}>
 							{list?.map(val => {
 								return (
 									<div className={modules.order}>
+										<Template open={hasBusinessTitleList.includes(val.scene)}>
+											<Typography.Text
+												ellipsis={{ tooltip: val.businessCode }}
+												className={modules.business}
+											>
+												{dict?.order_trade_bill_scene[val.scene]}单
+												<Template open={!!val.businessCode}>({val.businessCode})</Template>
+											</Typography.Text>
+										</Template>
 										<div
 											className={modules.top}
 											style={{
@@ -278,7 +297,7 @@ export default function index({ detail, myRef }: { detail: any; myRef: any }) {
 										>
 											<div className={modules.title}>
 												交易金额
-												{val.scene === 2 && (
+												{/* {val.scene === 2 && (
 													<span
 														style={{
 															background: 'rgb(237, 235, 246)',
@@ -293,10 +312,10 @@ export default function index({ detail, myRef }: { detail: any; myRef: any }) {
 													>
 														退补
 													</span>
-												)}
+												)} */}
 											</div>
 											<div className={modules.num}>
-												￥ {val.tradeAmount === '' ? '--.--' : (val.tradeAmount ?? '--.--')}
+												￥ {val.tradeAmount === '' ? '--.--' : val.tradeAmount ?? '--.--'}
 												<span style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}>
 													元
 												</span>

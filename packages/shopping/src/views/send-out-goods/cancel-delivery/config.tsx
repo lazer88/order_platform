@@ -9,7 +9,7 @@ import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 
 const dict = await getDictDetails(
-	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status',
+	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_finance_status',
 	false,
 	ObjectMapStructure
 )
@@ -82,6 +82,13 @@ export const refundStatusColor: Record<number, string> = {
 	210: '#503FA6', // 退款处理中
 	152: '#F03C3C', // 退款失败
 	27: '#45AF2E' // 已退款
+}
+
+export const financeStatusColor: Record<number, string> = {
+    205: '#503FA6', // 待财务处理
+    206: '#503FA6', // 财务处理中
+    153: '#F03C3C', // 财务处理失败
+    28: '#45AF2E' // 已财务处理
 }
 
 export const getTableColumns = (
@@ -178,6 +185,27 @@ export const getTableColumns = (
 					'--'
 				)
 		},
+        {
+            title: '财务状态',
+            dataIndex: 'financeStatus',
+            render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: financeStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_finance_status?.[value]}
+						</span>
+					</div>
+				) : (
+					'--'
+				)
+        },
 		{
 			title: '客户名称',
 			dataIndex: 'customerName'
