@@ -95,7 +95,7 @@ export default function index(props: props) {
 						return (
 							<div className={modules.order} key={index}>
 								{
-									item.scene == 2 && <div className={modules.cancelCode}>
+									item.scene == 2 && item?.businessCode && <div className={modules.cancelCode}>
 										取消申请单（{item?.businessCode}）
 									</div>
 								}
