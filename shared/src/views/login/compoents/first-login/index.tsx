@@ -27,7 +27,7 @@ export default (props: props) => {
 	const firstPasswordFinish = () => {
 		forgotPasswordForm
 			.validateFields()
-			.then(({ username, password, newPassword, newPasswordConfirm, ...value }) => {
+			.then(({ username, password, newPassword, newPasswordConfirm, mobile,...value }) => {
 				const { passwordStrength } = state
 				// const password = setEncrypt(newPassword)
 				const params = {
@@ -37,7 +37,8 @@ export default (props: props) => {
 					newPasswordConfirm: setEncrypt(newPasswordConfirm),
 					passwordStrength,
 					updatePasswordType: updateType === 'first' ? 2 : 1,
-					username
+					username,
+                    mobile
 				}
 				setState({ loginBtnLoading: true })
 				updatePassword(params)
@@ -75,7 +76,7 @@ export default (props: props) => {
             </div>
             <div style={{ color: '#ff4d4f' }}>修改密码后即可登录系统进行使用</div>
             <Form.Item
-                name={userNameChangeMobil ? 'mobile' : 'username'}
+                name={userNameChangeMobil ? 'showMobile' : 'username'}
                 hasFeedback
                 rules={[
                     {
@@ -102,6 +103,9 @@ export default (props: props) => {
                     maxLength={16}
                     prefix={<UserOutlined />}
                 />
+            </Form.Item>
+            <Form.Item name="mobile" hidden>
+                <Input />
             </Form.Item>
             <Form.Item
                 name="password"
