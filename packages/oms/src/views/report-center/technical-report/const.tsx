@@ -155,6 +155,19 @@ export const formInputList = (cateOptions: any) => {
     return inputList
 }
 
+const truncateString = (str: string, maxLength = 50) => {
+    if(!str){
+        return '--'
+    }
+    // 检查字符串长度
+    if (str?.length <= maxLength) {
+        return str;
+    }
+    
+    // 截取指定长度并添加省略号
+    return str?.substring(0, maxLength) + '...';
+}
+
 export const getColumns = () => {
     const column: ColumnsType<any> = [
         {
@@ -272,13 +285,21 @@ export const getColumns = () => {
 			width: 140,
 			title: '咨询内容',
 			dataIndex: 'consultContent',
-			render: text => (text ? text : '--')
+			render: text => {
+                return <Popover content={text ? <div style={{ maxWidth: '400px' }}>{text}</div> : undefined} >
+                    {truncateString(text)}
+                </Popover>
+            }
 		},
         {
 			width: 140,
 			title: '商经部最终答复内容',
 			dataIndex: 'finalReplyContent',
-			render: text => (text ? text : '--')
+			render: text => {
+                return <Popover content={text ? <div style={{ maxWidth: '400px' }}>{text}</div> : undefined} >
+                    {truncateString(text)}
+                </Popover>
+            }
 		},
         {
             width: 140,
