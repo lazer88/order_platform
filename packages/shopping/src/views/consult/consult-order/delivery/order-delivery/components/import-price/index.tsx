@@ -46,7 +46,7 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 	const [uploadVisible, setUploadVisible] = useState(false)
 
 	const list = useMemo(() => detail?.replyDeviceDetailsVO?.deviceDetailVOList ?? [], [detail])
-
+    console.log('flag', flag)
 	const validateFields = useMemoizedFn(async () => {
 		let values = await form.validateFields()
 		let otherValues = await ortherForm.current?.validateFields()
@@ -118,27 +118,27 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 	const summary = useMemoizedFn(data => {
 		if (!form) return <></>
 		let quantityKey = 0
-		let totalUnitPriceInclTaxKey = 0
+		let totalSubtotalInclTaxKey = 0
 		let assemblyFeeTotalInclTaxKey = 0
 		tableColumns?.map((v, index) => {
 			if (v.title === '数量') {
 				quantityKey = index
 			}
-			if (v.title === '机组汇总单价（含税）元/台') {
-				totalUnitPriceInclTaxKey = index
+			if (v.title === '小计（含税）元') {
+				totalSubtotalInclTaxKey = index
 			}
 			if (v.title === '拼装费总价（含税）元') {
 				assemblyFeeTotalInclTaxKey = index
 			}
 		})
 		let totalQuantity = 0
-		let totalTotalUnitPriceInclTax = 0
 		let totalAssemblyFeeTotalInclTax = 0
+        let totalSubtotalInclTax = 0
 		data?.map((val: any) => {
 			totalQuantity += Number(val.quantity)
-			totalTotalUnitPriceInclTax += Number(val.totalUnitPriceInclTax)
 			totalAssemblyFeeTotalInclTax += Number(val.assemblyFeeTotalInclTax)
-		})
+            totalSubtotalInclTax += Number(val.subtotalInclTax)
+        })
 		return (
 			<Table.Summary.Row>
 				<Table.Summary.Cell index={0} colSpan={quantityKey}>
@@ -147,10 +147,10 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 				<Table.Summary.Cell
 					index={1}
 					colSpan={
-						totalUnitPriceInclTaxKey
-							? totalUnitPriceInclTaxKey - quantityKey
+						totalSubtotalInclTaxKey
+							? totalSubtotalInclTaxKey - quantityKey
 							: assemblyFeeTotalInclTaxKey
-							? assemblyFeeTotalInclTaxKey - (totalUnitPriceInclTaxKey || quantityKey)
+							? assemblyFeeTotalInclTaxKey - (totalSubtotalInclTaxKey || quantityKey)
 							: undefined
 					}
 				>
@@ -159,10 +159,10 @@ const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (pr
 				<Table.Summary.Cell
 					index={1}
 					colSpan={
-						assemblyFeeTotalInclTaxKey ? assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey : undefined
+						assemblyFeeTotalInclTaxKey ? assemblyFeeTotalInclTaxKey - totalSubtotalInclTaxKey : undefined
 					}
 				>
-					{Math.round(totalTotalUnitPriceInclTax * 100) / 100}
+					{Math.round(totalSubtotalInclTax * 100) / 100}
 				</Table.Summary.Cell>
 				<Table.Summary.Cell index={1}>
 					{Math.round(totalAssemblyFeeTotalInclTax * 100) / 100}
