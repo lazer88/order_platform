@@ -40,7 +40,7 @@ const Index: React.FC = () => {
 
 	return (
 		<Badge count={Object.values(count).reduce((a, b) => a + b, 0)} size={'small'}>
-			<Link to={'/file-assistant'} target="/file-assistant">
+			<Link to={'/file-assistant'} target="order">
 				<Button
 					type="link"
 					size="small"

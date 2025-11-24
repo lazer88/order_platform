@@ -4,7 +4,7 @@
 	height: 100%;
 	.fold {
 		flex-shrink: 0;
-		overflow: hidden;
+		overflow-x: clip;
 		.form {
 			&_actions {
 				width: 100%;
@@ -59,7 +59,7 @@
 					.ant-col-#{$i * 6} {
 						.ant-form-item {
 							.ant-form-item-label {
-								flex: auto;
+								// flex: auto;
 								max-width: max-content;
 								min-width: calc((100% - ($spacing-lg * ($i - 1))) * 0.2916666667 / $i);
 							}

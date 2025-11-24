@@ -12,7 +12,7 @@ const MAX_CACHE_SIZE = 1024 * 1024 * 30 // 最大缓存大小
 const CHUNK_SIZE = 1024 * 1024 * 5 // 最大下载文件大小
 
 enum CHANNEL {
-	CANCEL = 0,
+	INIT = 0,
 	CREATE = 1,
 	PAUSE = 2,
 	RESUME = 3,

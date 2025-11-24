@@ -378,7 +378,7 @@ export default function index() {
 		onParamsHandler?.().then(async params => {
 			businessDataJson.eventName = params?.actionName
 			businessDataJson.approvalComments = params?.content
-			businessDataJson.id = state?.id
+			businessDataJson.id = state?.businessKey
 			if (params?.actionType !== 2 && orderConfig.editableFieldTags?.includes('orderFileApprovalVO')) {
 				//  审批动作=通过时且发货涵可编辑时，需要校验发货函是否已上传
 				await form.validateFields(['orderFile'])

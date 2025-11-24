@@ -2,8 +2,9 @@ import { useRef, useState, useImperativeHandle, useEffect } from '@shared/deps/r
 import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
-import { batchDisableOrder, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchExtensionSetting, priceImportApproval } from '@/api/finance/price-apply'
+import { batchDisableOrder, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchExtensionSetting, importFileForBatchOperation, priceImportApproval } from '@/api/finance/price-apply'
 import { IResponseData } from '@/interface/api'
+import { operateType } from './const'
 type props = {
     uploadRef?: any
     accept?: string
@@ -81,6 +82,8 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
         disableOrder: batchDisableOrder,
         enableOrder: importFileForBatchEnable,
         extensionSetting: importFileForBatchExtensionSetting,
+        enableCommodity: importFileForBatchOperation,
+        disableCommodity: importFileForBatchOperation,
     }
 
     const uploadFile = (val: string, id?: string) => {
@@ -94,6 +97,10 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
                 formData.append(postName, files[0])
                 if (val === 'approval' && id) {
                     formData.append('priceApplicationId', id)
+                }
+                if (val === 'disableCommodity' || val === 'enableCommodity') {
+                    formData.append('operateType', operateType?.[val ?? ''])
+
                 }
                 if (formData) {
                     uploadFilePromise[val ?? '']?.(formData)

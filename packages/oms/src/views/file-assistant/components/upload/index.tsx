@@ -353,54 +353,53 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 
 	const onUpload = useMemoizedFn(() => {
 		const { id = 0, queue = [] } = state
-		getFileUploadInfo()
-			.then(records => {
-				const repeat = getFileRepeat(records, queue)
-				if (repeat.length) {
-					modalApi.info({
-						title: '提示',
-						content: (
-							<Space direction="vertical" style={{ width: '100%' }}>
-								<Typography.Text>以下文件内容重复或已存在于上传队列中、将自动剔除</Typography.Text>
-								<Space direction="vertical" size={8} style={{ width: '100%' }}>
-									{repeat.map((name, index) => {
-										return (
-											<Tag
-												key={index}
-												style={{
-													maxWidth: '100%',
-													marginRight: 'auto',
-													overflow: 'hidden',
-													textOverflow: 'ellipsis',
-													whiteSpace: 'nowrap'
-												}}
-											>
-												{name}
-											</Tag>
-										)
-									})}
-								</Space>
+		getFileUploadInfo().then(records => {
+			const repeat = getFileRepeat(records, queue)
+			if (repeat.length) {
+				modalApi.info({
+					title: '提示',
+					content: (
+						<Space direction="vertical" style={{ width: '100%' }}>
+							<Typography.Text>以下文件内容重复或已存在于上传队列中、将自动剔除</Typography.Text>
+							<Space direction="vertical" size={8} style={{ width: '100%' }}>
+								{repeat.map((name, index) => {
+									return (
+										<Tag
+											key={index}
+											style={{
+												maxWidth: '100%',
+												marginRight: 'auto',
+												overflow: 'hidden',
+												textOverflow: 'ellipsis',
+												whiteSpace: 'nowrap'
+											}}
+										>
+											{name}
+										</Tag>
+									)
+								})}
 							</Space>
-						)
-					})
-				}
-				const data = _.unionWith(_.unionBy(records, 'id'), ({ id = '' }) => queue.includes(id))
-				if (data.length + queue.length > MAC_COUNT_SIZE) {
-					messageApi.error(`上传队列数量超过最大${MAC_COUNT_SIZE}限制`)
-				} else {
-					const records = data.map(async item => {
-						const { name = '' } = item
-						const { ossKey, uploadId } = await getOssUploadInfo(id, name)
-						return { ...item, ossKey, uploadId }
-					})
-					Promise.all(records).then(data => {
+						</Space>
+					)
+				})
+			}
+			const data = _.unionWith(_.unionBy(records, 'id'), ({ id = '' }) => queue.includes(id))
+			if (data.length + queue.length > MAC_COUNT_SIZE) {
+				messageApi.error(`上传队列数量超过最大${MAC_COUNT_SIZE}限制`)
+			} else {
+				const records = data.map(async item => {
+					const { name = '' } = item
+					const { ossKey, uploadId } = await getOssUploadInfo(id, name)
+					return { ...item, ossKey, uploadId }
+				})
+				setState({ submit: true })
+				Promise.all(records)
+					.then(data => {
 						fileUploadManagerRef.current.create(data)
 					})
-				}
-			})
-			.catch(error => {
-				console.error(error)
-			})
+					.finally(() => setState({ submit: false }))
+			}
+		})
 	})
 
 	const setSelectedRows = useMemoizedFn((rows: Partial<OssFileColumn>[]) => {
@@ -517,7 +516,7 @@ const Index = React.forwardRef<Partial<RefAttributes>, Partial<FCP>>((props, ref
 				<Title label={'我的文件'} />
 				<Space direction="vertical" size={16} style={{ maxWidth: '100%' }}>
 					<div style={{ display: 'flex', gap: 16 }}>
-						<Button type="primary" icon={<UploadOutlined />} onClick={onUpload}>
+						<Button type="primary" loading={state.submit} icon={<UploadOutlined />} onClick={onUpload}>
 							上传文件
 						</Button>
 						<div

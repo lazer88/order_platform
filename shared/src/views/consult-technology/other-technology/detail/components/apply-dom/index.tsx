@@ -8,6 +8,7 @@ import { message, Modal } from "@shared/deps/antd"
 import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
 import modules from '../../index.module.scss'
 import { useSetState } from "@shared/deps/ahooks"
+import { IReplyType } from "@shared/src/views/consult-technology/product-selection/interface"
 
 interface IProps {
     showType?: string //showType =see 是查看，receive是接单， approval 是审批
@@ -20,7 +21,7 @@ interface IProps {
         replyContent?: string
     }
     // 答复类型 1是商经部 2是商技部
-    replyType: 1 | 2 | 3
+    replyType: IReplyType
     isAllDisabled?: boolean
     isReplyForm: React.RefObject<FormInstance>
     techReplyForm: React.RefObject<FormInstance>
@@ -50,7 +51,8 @@ export default function Index(props: IProps) {
     const titleNameList = {
         1: '商经部处理',
         2: '商技部答复',
-        3: '商经部最终答复销售公司'
+        3: '商经部最终答复销售公司',
+        4: '商经部其他科室答复'
     }
     // const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const titleName = titleNameList[replyType]

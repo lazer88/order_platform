@@ -7,7 +7,7 @@ import { ObjectMapStructure } from "@/utils/dict.handler"
 import dayjs from '@shared/deps/dayjs'
 
 const dict = await DictHandler(
-    'order_type,order_cancel_apply_status',
+    'order_type,order_cancel_apply_status,order_info_cancel_finance_status',
     {
         structure: ObjectMapStructure
     }
@@ -42,7 +42,7 @@ const schema: Schema = {
             placeholder: '请选择',
             props: {
                 allowClear: true,
-                
+
                 mode: 'multiple',
                 options: dict?.map?.order_cancel_apply_status
             }
@@ -159,6 +159,15 @@ const getColumns = ({
                     <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_cancel_apply_status?.[value]}</span>
                     {record?.taskName ? <span style={{ color: '#666', fontSize: '12px' }}>({record?.taskName})</span> : ''}
                 </div> : '--'
+        },
+        {
+            title: '财务状态',
+            dataIndex: 'refundStatus',
+            align: 'center',
+            width: 120,
+            render: (value, record) => {
+                return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value]}</span> : '--'
+            }
         },
         {
             title: '客户名称',

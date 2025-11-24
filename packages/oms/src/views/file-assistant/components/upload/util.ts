@@ -11,6 +11,7 @@ const formatFileSize = (bytes: number = 0, decimals = 2) => {
 	const i = Math.floor(Math.log(bytes) / Math.log(k))
 	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`
 }
+
 // 全量哈希计算
 const hashBuffer = (buffer: ArrayBuffer): string => {
 	// 将 ArrayBuffer 转换为 WordArray

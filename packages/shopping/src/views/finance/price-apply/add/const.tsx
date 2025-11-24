@@ -11,7 +11,7 @@ oppty_project_type,oppty_project_status,finance_price_application_contract_optio
 contract_terms_type,contract_price_type,contract_payment_collection_condition,order_type,order_status,
 finance_price_application_commodity_source,contract_performance_clause_settlement_method,contract_terms_type,
 commodity_application_dimension,finance_price_application_declaration_type,finance_price_application_resource_category,
-finance_price_application_import_scene_type
+finance_price_application_import_scene_type,oppty_participation_mode
 `,
     false,
     ObjectMapStructure
@@ -38,7 +38,7 @@ const RegExpRules = (label: string) => {
                     return true
                 } else if (!/^(([1-9][0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/g.test(value)) {
                     throw new Error('请输入两位小数')
-                } else if (value > 99999999.99) {
+                } else if (value > 999999999999.99) {
                     throw new Error('超过最大值')
                 } else if (value <= 0) {
                     throw new Error('需大于0')

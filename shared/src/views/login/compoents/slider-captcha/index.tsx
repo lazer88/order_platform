@@ -8,13 +8,16 @@ export interface ISliderCaptcha {
 
 interface TableProps {
     onRequest: (value: string) => void
+    setLoadingTrue?: () => void; 
+    setLoadingFalse?: () => void;
 }
 
 const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((props, ref) => {
 
-    const { onRequest } = props
+    const { onRequest, setLoadingTrue, setLoadingFalse  } = props
 
     const openCaptch = () => {
+        
         // 初始化滑块
         const captchaConfig = {
             // 请求验证码接口
@@ -51,34 +54,44 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
                     {}
                 )
                 .then((tac: { init: () => void }) => {
+                    const element = document.getElementById('greeCaptcha');
+                    if (element) {
+                        element.style.display = 'block';
+                    }
                     tac.init();
+                    setLoadingFalse && setLoadingFalse()
                 });
         } catch (e) {
             console.log(e);
             message.error('行为验证码模块调用失败')
+            setLoadingFalse && setLoadingFalse()
         }
     }
 
     useImperativeHandle(ref, () => ({
         silderInit: async () => {
+            setLoadingTrue && setLoadingTrue()
             // 开关
             let captchSwitch: any = true
             try{
-                captchSwitch = await getSilderSwitch()
+                await getSilderSwitch()?.then(({ data }) => {
+                    captchSwitch = data
+                })
             }catch(e){
                 console.log(e);
+                setLoadingFalse && setLoadingFalse()
             }
-            // console.log(captchSwitch, 'captchSwitch');
-            
-            if(captchSwitch){
+            if(captchSwitch === true){
                 openCaptch()
             }else{
+                setLoadingFalse && setLoadingFalse()
                 onRequest && onRequest('0')
             }
+            
         }
     }))
 
-    return <div id="greeCaptcha"></div>
+    return <div id="greeCaptcha" style={{ display: 'none' }}></div>
 })
 
 export default Index

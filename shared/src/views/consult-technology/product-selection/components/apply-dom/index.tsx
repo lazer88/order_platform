@@ -1,5 +1,5 @@
 import TitleBar from "@/components/title-bar"
-import { ICommodityApi, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
+import { ICommodityApi, IReplyType, ISeriesTree, ITechnologyItem, ITechnologyReply, ITechnologyReplyPricingDTOS } from "../../interface"
 import { FormDetail } from "../form-detail"
 import { consultFormConfig, dict, isReplySchema, pricingColumns, productModelColumns, techReplySchema, searchTreeById, pricingRepliesColumns, remarkText, remarkReplyText, addConsultFormConfig, sjbApplyColumns, replyMethodSchema } from "../../config"
 import { REPLY_TYPE } from "../../children"
@@ -31,7 +31,8 @@ interface IProps extends ICommodityApi {
     techReplyForm: React.RefObject<FormRenderInstance>
     addConsultForm: React.RefObject<FormRenderInstance>
     // 答复类型 1是商经部 2是商技部 3是商经部最终答复销售公司
-    replyType: 1 | 2 | 3
+    // replyType: 1 | 2 | 3
+    replyType: IReplyType
     isAllDisabled?: boolean
     SJBOpen?: boolean
     setSJBOpen?: React.Dispatch<React.SetStateAction<boolean>>
@@ -84,7 +85,8 @@ export default function Index(props: IProps) {
     const titleNameList = {
         1: '商经部处理',
         2: '商技部答复',
-        3: '商经部最终答复销售公司'
+        3: '商经部最终答复销售公司',
+        4: '商经部其他科室答复'
     }
     // const titleName = replyType === 1 ? '商经部答复' : '商技部答复'
     const titleName = titleNameList[replyType]
@@ -197,6 +199,8 @@ export default function Index(props: IProps) {
     }
 
     const prictDommm = useMemo(() => {
+        console.log(technologyReplyPricingDTOS,'technologyReplyPricingDTOStechnologyReplyPricingDTOS');
+        
         return (
             <Form form={pricingingform}>
                 <ExpandableTable
@@ -255,7 +259,7 @@ export default function Index(props: IProps) {
                             labelStyle={{
                                 fontWeight: 'bold'
                             }}
-                            columns={productModelColumns(checkEditPermission.deliveryReply, replyType)}
+                            columns={productModelColumns(checkEditPermission.deliveryReply, replyType, replyMethodOpen)}
                             datas={technologyReply}></FormDetail>
                         {
                             // 是核价，可查看

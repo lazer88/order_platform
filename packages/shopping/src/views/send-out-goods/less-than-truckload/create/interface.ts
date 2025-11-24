@@ -1,7 +1,7 @@
 import React from '@shared/deps/react'
 import { Location } from 'react-router-dom'
 import { Columns } from '@/views/send-out-goods/redelivery-application/create/components/commodity-select/modal/interface'
-import { FailCommodityQty, FailCommodityStatus } from '../../redelivery-application/create/components/fail/interface'
+import { FailCommodityQty, FailCommodityColumns } from '../../redelivery-application/create/components/fail/interface'
 import { COMPONENT_ACTION } from '../../redelivery-application/create/config'
 
 interface Locations extends Location {
@@ -29,9 +29,10 @@ interface State {
 	}>
 	fail: Partial<{
 		open: boolean
-		commodityStatusError: Partial<FailCommodityStatus>[]
+		commodityStatusError: Partial<FailCommodityColumns>[]
 		commodityQtyError: Partial<FailCommodityQty>[]
-		notExistList: Partial<FailCommodityStatus>[]
+		notExistList: Partial<FailCommodityColumns>[]
+		sameWaybillInfoList: Partial<FailCommodityColumns>[]
 		message: string
 		callback: () => void
 	}>
