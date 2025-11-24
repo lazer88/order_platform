@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
-import { message, Space, Table } from '@shared/deps/antd'
+import { message, Space, Table, Timeline } from '@shared/deps/antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -17,7 +17,7 @@ import { FormDatas } from '../../order/approve/const'
 import { baseColumns, productColumns } from './config'
 import { getOrderInfoCancelApplyDetail, orderCancelCompleteTask } from '@/api/cancel-order'
 import TableConfig from '@/components/table-config'
-import Timeline from './timeline'
+// import Timeline from './timeline'
 import NoData from '@/components/no-data'
 
 interface Item {
@@ -107,7 +107,7 @@ export default function index(props: Partial<PContextProps>) {
                 if (code === '00000') {
 
                     // data?.orderType == 4 && setIsSecondOrder(true)
-                    // data.orderInfoCancelProgressDTOList = []
+                    data.orderInfoCancelProgressDTOList = data.orderInfoCancelProgressDTOList?.map((v: { content: any }) => ({ ...v, children: v.content }))
                     setData(data)
                 }
             })
@@ -126,7 +126,7 @@ export default function index(props: Partial<PContextProps>) {
 
             <div style={{ marginTop: 16 }}>
                 <TitleBar label="取消进度" />
-                {data?.orderInfoCancelProgressDTOList?.length ? <Timeline trendData={data?.orderInfoCancelProgressDTOList} hiddenDesc></Timeline> : <NoData style={{ height: "150px" }}></NoData>}
+                {data?.orderInfoCancelProgressDTOList?.length ? <Timeline style={{ marginLeft: '20px' }} items={data?.orderInfoCancelProgressDTOList} ></Timeline> : <NoData style={{ height: "150px" }}></NoData>}
             </div>
         </div>
     )

@@ -14,6 +14,7 @@ import { baseColumns, productColumns } from './config'
 import { getCancelOrderInfo, orderCancelCompleteTask } from '@/api/order-management/cancel-order'
 import { FormDatas } from '@/views/approval/order-info/view/approve/const'
 import TableConfig from '@/components/table-config'
+import NoData from '@/components/no-data'
 
 interface Item {
     id: number
@@ -122,7 +123,7 @@ export default function index(props: Partial<PContextProps>) {
             </div>
             <div style={{ marginTop: 16 }}>
                 <TitleBar label="取消进度" />
-                <Timeline items={data.orderInfoCancelProgressDTOList}></Timeline>
+                {data.orderInfoCancelProgressDTOList?.length ? <Timeline mode="left" style={{ marginLeft: '20px' }} items={data.orderInfoCancelProgressDTOList}></Timeline> : <NoData style={{ height: "150px" }}></NoData>}
             </div>
         </div>
     )
