@@ -311,7 +311,7 @@ const Index: React.FC = () => {
 							</Dropdown>
 						}
 
-						<Button type='primary' disabled={!showBatchApproval}
+						{showBatchApproval && <Button type='primary'
 							onClick={() => {
 								if (selectedRows?.length > 50) {
 									message.error('批量审批最大数量为50条，请减少审批数量')
@@ -319,9 +319,8 @@ const Index: React.FC = () => {
 								}
 								getRejectOptions()
 								setBatchModal({ open: true, title: '批量同意', type: BATCH_TYPE.AGREE })
-							}}>批量同意</Button>
-						<Button type='primary'
-							disabled={!showBatchApproval}
+							}}>批量同意</Button>}
+						{showBatchApproval && <Button type='primary'
 							onClick={() => {
 								if (selectedRows?.length > 50) {
 									message.error('批量审批最大数量为50条，请减少审批数量')
@@ -329,8 +328,7 @@ const Index: React.FC = () => {
 								}
 								setBatchModal({ open: true, title: '批量驳回', type: BATCH_TYPE.REJECT })
 								getRejectOptions()
-							}}>批量驳回</Button>
-
+							}}>批量驳回</Button>}
 					</Space>
 				)
 			}
