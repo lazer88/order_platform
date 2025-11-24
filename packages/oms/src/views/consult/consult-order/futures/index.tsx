@@ -665,6 +665,7 @@ const Index: React.FC = () => {
 			<Modal title={batchModal.title} width={1000} open={batchModal.open} onOk={batchApproval} onCancel={() => {
 				setBatchModal({ open: false })
 			}}>
+				<div style={{ lineHeight: '32px', marginBottom: '10px', paddingLeft: '20px' }}>已选择咨询单数量 <span style={{ color: '#f6a944' }}>{selectedRowKeys?.length}</span> 条</div>
 				<FormRender schema={getApprovalColumns()} ref={searchFormRef} widgets={{ searchBtnPage }}></FormRender>
 				<Table columns={batchColumns} dataSource={batchModalTable}
 					scroll={{ y: 440 }}
