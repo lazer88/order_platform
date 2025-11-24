@@ -331,7 +331,7 @@ export default function index() {
 		getApprovalParams?.().then(params => {
 			businessDataJson.eventName = params?.actionName
 			businessDataJson.approvalComments = params?.content
-			businessDataJson.id = state?.id
+			businessDataJson.id = state?.businessKey
 			// 驳回的时候不用校验是否有发货基地
 			// 发货基地
 			for (let i in approvalConfig.deliveryInfoDetailDTOList) {

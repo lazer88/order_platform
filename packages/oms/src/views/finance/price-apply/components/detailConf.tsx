@@ -439,11 +439,11 @@ export default (props: props) => {
                                 isTiled
                                 value={fileList}
                                 downloadFileFromID={(id: number) => {
-                                    // financeFileDownLoad(id).then(({ data }) => {
-                                    //     downloadFileFromStream(data, fileNameList[id])
-                                    // })
-                                    const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
-                                    downloadLargeFilefn(file)
+                                    financeFileDownLoad(id).then(({ data }) => {
+                                        downloadFileFromStream(data, fileNameList[id])
+                                    })
+                                    // const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
+                                    // downloadLargeFilefn(file)
 
                                 }}
                                 disabled={true}

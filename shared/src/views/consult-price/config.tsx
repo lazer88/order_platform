@@ -8,7 +8,7 @@ import SearchCode from "@/views/consult/consult-price/common/approval/components
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import FileShow from "@/components/file-show"
 import { downLoadfile } from "@/api/consult/price/uncoded"
-import { downLoadFileFromID } from '../../utils/index'
+import { downLoadFileFromID, downloadFileFromUrl } from '../../utils/index'
 import { ColumnsType } from "antd/es/table"
 import { downLoadSelectReport } from "@/api/consult/price/device"
 
@@ -547,11 +547,12 @@ export const uncodedMaterialColumn = [
         },
         {
             title: '选型报告',
+            width:200,
             dataIndex: 'selectionReportFileName',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
 					<FileShow
-                        onClick={(e) => handleDownloadFile(data.id, _, downLoadSelectReport )}
+                        onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport )}
                         showNum={1}
                         file={[{name: _, id: data.id }]}
                         width={'200px'}
@@ -768,6 +769,11 @@ export const uncodedMaterialColumn = [
 const handleDownloadFile = ((fileId: number, name: any, fn: Function) => {
     downLoadFileFromID(fileId, name, fn)
 })
+const handleDownloadFileFromUrl = ((fileId: number, name: any, fn: Function) => {
+    fn(fileId).then((res: any) => {
+        downloadFileFromUrl(res.data)
+    })
+})
 export const ConsultInfo =(type: string) => [
 	{
 		label: '关联项目',
@@ -832,6 +838,60 @@ export const ConsultInfo =(type: string) => [
 	}]
 ]
 
+export const StatusColorConfig: { [key: number]: string } = {
+    21: '#F3B617', // 待提交
+    90: '#45AF2E', // 已完结
+    23: '#F03C3C', // 已驳回
+    165: '#503FA6', // 答复中
+    130: '#503FA6' // 已接单
+}
+
+
+export const querySchema: {[key: string]: object} = {
+    'device': {
+        model: {
+            type: 'string',
+            title: '商品型号',
+            max: 100,
+            placeholder: '请输入商品型号'
+        },
+        commodityCode: {
+            type: 'string',
+            title: '商品编码',
+            max: 100,
+            placeholder: '请输入商品编码'
+        }
+    },
+    'coded': {
+        model: {
+            type: 'string',
+            title: '商品型号',
+            max: 100,
+            placeholder: '请输入商品型号'
+        },
+        commodityCode: {
+            type: 'string',
+            title: '商品编码',
+            max: 100,
+            placeholder: '请输入商品编码'
+        },
+        commodityProductionCode: {
+            type: 'string',
+            title: '生产用编码',
+            max: 100,
+            placeholder: '请输入生产用编码'
+        }
+    },
+    'uncoded': {
+        materialName: {
+            type: 'string',
+            title: '物料名称',
+            max: 100,
+            placeholder: '请输入物料名称'
+        },
+    }
+}
+
 const columnConfig: { [key: string]: ColumnsType<any> } = {
     'device': [{
         title: '引用咨询单',
@@ -845,7 +905,7 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
                     <FileShow
-                        onClick={(e) => handleDownloadFile(data.id, _, downLoadSelectReport)}
+                        onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport)}
                         showNum={1}
                         file={[{ name: _, id: data.id }]}
                         width={'200px'}

@@ -69,7 +69,7 @@ const Index: React.FC<IProps> = props => {
 
 	return (
 		<div style={{ display: 'flex', width: '100%' }}>
-			<SliderCaptcha onRequest={(e) => getVerifyCode(e || '0')} ref={form}/>
+			<SliderCaptcha onRequest={(e) => getVerifyCode(e || '0')} setLoadingTrue={setTrue} setLoadingFalse={setFalse} ref={form}/>
 			<Input
 				value={props.value}
 				placeholder="请输入验证码"

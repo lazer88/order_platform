@@ -1,6 +1,6 @@
 import { ColumnsType } from '@shared/deps/antd'
 import { dict } from '../../config'
-import { ErrorErpCode } from './interface'
+import { FailCommodityColumns } from './interface'
 
 const commodityQtyErrorColumns: ColumnsType<{}> = [
 	{
@@ -64,7 +64,7 @@ const notExistColumns: ColumnsType<{}> = [
 	}
 ]
 
-const errorErpCodeColumns: ColumnsType<Partial<ErrorErpCode>> = [
+const errorErpCodeColumns: ColumnsType<Partial<FailCommodityColumns>> = [
 	{
 		width: 70,
 		align: 'center',
@@ -83,4 +83,23 @@ const errorErpCodeColumns: ColumnsType<Partial<ErrorErpCode>> = [
 	}
 ]
 
-export { commodityQtyErrorColumns, commodityStatusErrorColumns, notExistColumns, errorErpCodeColumns }
+const sameWaybillInfoColumns: ColumnsType<{}> = [
+	{
+		width: 70,
+		align: 'center',
+		title: '序号',
+		render: (text, record, index) => index + 1
+	},
+	{
+		title: '发货计划明细行号',
+		dataIndex: 'code'
+	}
+]
+
+export {
+	commodityQtyErrorColumns,
+	commodityStatusErrorColumns,
+	notExistColumns,
+	errorErpCodeColumns,
+	sameWaybillInfoColumns
+}

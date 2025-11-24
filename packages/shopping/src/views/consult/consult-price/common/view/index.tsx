@@ -1,7 +1,6 @@
 import HeaderForm from '@/components/header-form'
 import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { querySchema, StatusColorConfig } from './config'
 import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { TableColumnsType } from '@shared/deps/antd'
@@ -12,7 +11,7 @@ import dayjs from '@shared/deps/dayjs'
 import modules from '@/views/monthly/plan/detail/index.module.scss'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import OperationFactory, { TabType } from '../../operationFactory'
-import { ConsultInfo, viewConsultColumn } from '@shared/src/views/consult-price/config'
+import { ConsultInfo, viewConsultColumn, querySchema, StatusColorConfig } from '@shared/src/views/consult-price/config'
 
 interface state {
 	code?: string

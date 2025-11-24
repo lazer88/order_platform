@@ -268,11 +268,12 @@ const scoreFormConfig = (
 	dict?: any,
 	consultDetail?: ConsultData
 ) => {
+
 	const schema: Schema = {
 		type: 'object',
 		labelCol: 8,
 		fieldCol: 17,
-		column: 2,
+		column: 3,
 		displayType: 'row',
 		properties: {
 			selectionRating: {
@@ -308,6 +309,23 @@ const scoreFormConfig = (
 				hidden:
 					!checkEditPermission.otherDescription.check ||
 					!consultDetail?.deliveryReply?.deductionPoints?.includes('6')
+			},
+			secondClassReplyOption: {
+				type: 'number',
+				title: '答复选项',
+				widget: 'select',
+				required: true,
+				placeholder: '请选择',
+				disabled: !checkEditPermission?.secondClassReplyOption?.edit,
+				hidden: !checkEditPermission?.secondClassReplyOption?.check,
+				props: {
+					options: dict?.map?.consult_second_class_reply_option ?? []
+					// options: [
+					// 	{ value: 1, label: '有非标' },
+					// 	{ value: 2, label: '无非标' },
+					// 	{ value: 3, label: '不涉及价格' },
+					// ]
+				}
 			}
 		}
 	}
@@ -315,6 +333,8 @@ const scoreFormConfig = (
 }
 // 评分信息--描述组件配置
 const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, dict: any) => {
+	console.log(checkEditPermission, dict);
+
 	const columns: FormDatasColumns = [
 		{
 			value: 'selectionRating',
@@ -337,6 +357,13 @@ const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: 
 			label: '扣分点-其他说明:',
 			hidden: !checkEditPermission['deductionPoints'].check,
 			span: 8
+		},
+		{
+			value: 'secondClassReplyOption',
+			label: '答复选项:',
+			hidden: !checkEditPermission['secondClassReplyOption'].check,
+			span: 8,
+			render: value => value ? dict?.consult_second_class_reply_option[value] : null
 		}
 	]
 	return columns
@@ -428,7 +455,22 @@ const productColumns = (
 						<Form.Item noStyle name={[index, 'factoryForm']} initialValue={record.factoryForm}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'factoryPrice']} initialValue={record.factoryPrice}>
+						<Form.Item noStyle name={[index, 'unitPriceInclTax']} initialValue={record.unitPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'unitElectricalPriceInclTax']} initialValue={record.unitElectricalPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'unitSparePartsPriceInclTax']} initialValue={record.unitSparePartsPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'totalUnitPriceInclTax']} initialValue={record.totalUnitPriceInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'subtotalInclTax']} initialValue={record.subtotalInclTax}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={[index, 'assemblyFeeTotalInclTax']} initialValue={record.assemblyFeeTotalInclTax}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 					</div>
@@ -526,9 +568,9 @@ const productColumns = (
 		},
 		...(showTablePrice && detail?.invisibleFieldTags
 			? [
-				checkEditPermission?.unitPriceInclTax?.check &&
+				...(checkEditPermission?.unitPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitPriceInclTax')
-					? {
+					? [{
 						title: '机组价格（含税）元/台',
 						width: 140,
 						dataIndex: 'unitPriceInclTax',
@@ -537,11 +579,11 @@ const productColumns = (
 								? getFormItem(index, 'unitPriceInclTax', 0, 10000000, text)
 								: text
 						}
-					}
-					: {},
-				checkEditPermission?.unitElectricalPriceInclTax?.check &&
+					}]
+					: []),
+				...(checkEditPermission?.unitElectricalPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitElectricalPriceInclTax')
-					? {
+					? [{
 						title: '电气价格（含税）元/台',
 						width: 140,
 						dataIndex: 'unitElectricalPriceInclTax',
@@ -550,11 +592,11 @@ const productColumns = (
 								? getFormItem(index, 'unitElectricalPriceInclTax', 0, 10000000, text)
 								: text
 						}
-					}
-					: {},
-				checkEditPermission?.unitSparePartsPriceInclTax?.check &&
+					}]
+					: []),
+				...(checkEditPermission?.unitSparePartsPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitSparePartsPriceInclTax')
-					? {
+					? [{
 						title: '散件拼装费（含税）',
 						width: 140,
 						dataIndex: 'unitSparePartsPriceInclTax',
@@ -563,11 +605,11 @@ const productColumns = (
 								? getFormItem(index, 'unitSparePartsPriceInclTax', 0, 10000000, text)
 								: text
 						}
-					}
-					: {},
-				checkEditPermission?.totalUnitPriceInclTax?.check &&
+					}]
+					: []),
+				...(checkEditPermission?.totalUnitPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('totalUnitPriceInclTax')
-					? {
+					? [{
 						title: '机组汇总单价（含税）元/台',
 						width: 140,
 						dataIndex: 'totalUnitPriceInclTax',
@@ -576,11 +618,11 @@ const productColumns = (
 								? getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text)
 								: text
 						}
-					}
-					: {},
-				checkEditPermission?.subtotalInclTax?.check &&
+					}]
+					: []),
+				...(checkEditPermission?.subtotalInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('subtotalInclTax')
-					? {
+					? [{
 						title: '小计（含税）元',
 						width: 140,
 						dataIndex: 'subtotalInclTax',
@@ -589,11 +631,11 @@ const productColumns = (
 								? getFormItem(index, 'subtotalInclTax', 0, 1000000000, text)
 								: text
 						}
-					}
-					: {},
-				checkEditPermission?.assemblyFeeTotalInclTax?.check &&
+					}]
+					: []),
+				...(checkEditPermission?.assemblyFeeTotalInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax')
-					? {
+					? [{
 						title: '拼装费总价（含税）元',
 						width: 140,
 						dataIndex: 'assemblyFeeTotalInclTax',
@@ -602,8 +644,8 @@ const productColumns = (
 								? getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text)
 								: text
 						}
-					}
-					: {}
+					}]
+					: [])
 			]
 			: []),
 		...(detail?.replyDeviceDetailsVO?.deviceDetailVOList?.findIndex((v: { factoryPrice: any }) => v.factoryPrice) > -1 ||

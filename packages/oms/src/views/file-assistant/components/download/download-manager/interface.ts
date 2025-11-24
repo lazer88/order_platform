@@ -27,7 +27,6 @@ interface FileOssProps {
 }
 
 interface ChannelEvent {
-	id: string
 	type: CHANNEL
 	senderId: string
 	data: any

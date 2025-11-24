@@ -282,6 +282,16 @@ const properties: SchemaBase = {
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree
 		}
+	},
+	approvalTime: {
+		type: 'array',
+		title: '审批通过时间',
+		widget: 'dateRangePlus',
+		props: {
+			allowClear: true,
+			cycle: 6,
+			cycleUnit: 'month'
+		}
 	}
 }
 
@@ -478,6 +488,22 @@ const columns: ColumnsType<Columns> = [
 	{
 		title: '申请发货时间',
 		dataIndex: 'planItemCreatedTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '审批通过时间',
+		dataIndex: 'approvalTime',
+		width: 180,
+		render: text => {
+			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '计划发货时间',
+		dataIndex: 'plannedDeliveryTime',
 		width: 180,
 		render: text => {
 			return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'

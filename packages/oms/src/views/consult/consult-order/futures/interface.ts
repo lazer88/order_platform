@@ -24,6 +24,7 @@ interface Pagination {
 }
 
 interface Columns {
+	isOrderManagementBossApproval: boolean | undefined
 	applicationTime: any
 	updatedTime: any
 	deliveryItemPageResultDTOS: any
@@ -47,6 +48,7 @@ interface Columns {
 		assignee: number | undefined
 		assigneeName: string
 		processInstanceId: string
+		taskId: string
 	}[]
 	statusActionList?: string[]
 }

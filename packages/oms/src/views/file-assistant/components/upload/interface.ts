@@ -27,6 +27,7 @@ interface State {
 	selectedRowKeys: Record<number, React.Key[] | undefined>
 	selectedRows: Record<number, Partial<Columns>[] | undefined>
 	queue: string[]
+	submit: boolean
 }
 
 interface Columns {
