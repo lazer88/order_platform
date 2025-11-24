@@ -1,4 +1,4 @@
-import { FC, useMemo, useRef } from '@shared/deps/react'
+import { ElementRef, FC, useMemo, useRef } from '@shared/deps/react'
 import Drawer from '@/components/drawer'
 import { Button } from '@shared/deps/antd'
 import { IConsultFobListItem } from '@/interface/consult-order'
@@ -6,6 +6,7 @@ import CheckDrawerContent from './content'
 import ScrollBar from '@/components/scroll-bar'
 import { CREATE_CONSULT_SUB_TYPE } from '../../config'
 import { useMemoizedFn } from 'ahooks'
+import importPrice from '../import-price'
 
 interface IProps {
 	open?: boolean
@@ -17,7 +18,7 @@ interface IProps {
 }
 
 const CheckDrawer: FC<IProps> = ({ onClose, open, data, showFooterClose, subType, onImportOk }) => {
-    const importRef = useRef<any>()
+    const importRef = useRef<ElementRef<typeof importPrice>>(null)
     
     const onOk = useMemoizedFn(async () => {
         const values = await importRef.current?.validateFields()
