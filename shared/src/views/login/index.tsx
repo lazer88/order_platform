@@ -261,7 +261,7 @@ export default (props: IProps) => {
         setUserNameChangeMobil(false)
         forgotPasswordForm.resetFields()
         if(mobile){
-            forgotPasswordForm.setFieldsValue({ mobile: mobile })
+            forgotPasswordForm.setFieldsValue({ mobile: mobile, showMobile: mobile?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') })
             setUserNameChangeMobil(true)
         }else{
             forgotPasswordForm.setFieldsValue({ username: user?.name })

@@ -340,28 +340,28 @@ export const getColumns = () => {
 			render: (text: string) => (text ? text : '--')
 		},
         {
-			title: '商技部技术人员核对时长(小时)',
+			title: '商经部技术人员核对时长(小时)',
 			width: 200,
 			align: 'right',
 			dataIndex: 'price_approval_94',
 			render: (text: string) => (text === void 0 ? '--' : text)
 		},
         {
-			title: '商技部技术人员核对驳回次数',
+			title: '商经部技术人员核对驳回次数',
 			width: 200,
 			align: 'right',
 			dataIndex: 'reject_num_94',
 			render: (text: string) => (text ? text : '--')
 		},
         {
-			title: '商技部技术主管核对时长(小时)',
+			title: '商经部技术主管核对时长(小时)',
 			width: 200,
 			align: 'right',
 			dataIndex: 'price_approval_93',
 			render: (text: string) => (text === void 0 ? '--' : text)
 		},
         {
-			title: '商技部技术主管核对驳回次数',
+			title: '商经部技术主管核对驳回次数',
 			width: 200,
 			align: 'right',
 			dataIndex: 'reject_num_93',
