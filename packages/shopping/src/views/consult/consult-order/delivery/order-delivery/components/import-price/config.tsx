@@ -4,7 +4,14 @@ import { Schema } from 'form-render'
 
 export const tableListKey = 'deviceDetailDTOList'
 
-const getFormItem = (index: number, keyName: string, min: number, max: number, initialValue?: string | number, setFlag?: (flag: number) => void) => {
+const getFormItem = (
+	index: number,
+	keyName: string,
+	min: number,
+	max: number,
+	initialValue?: string | number,
+	setFlag?: (flag: number | ((flag: number) => number)) => void
+) => {
 	return (
 		<Form.Item
 			name={[index, keyName]}
@@ -35,7 +42,7 @@ const getFormItem = (index: number, keyName: string, min: number, max: number, i
 			]}
 			initialValue={initialValue as any}
 		>
-			<InputNumber onBlur={() => setFlag?.(1)} min={min} max={max} />
+			<InputNumber onBlur={() => setFlag?.(flag => flag + 1)} min={min} max={max} />
 		</Form.Item>
 	)
 }
@@ -44,7 +51,7 @@ const getFormItem = (index: number, keyName: string, min: number, max: number, i
 export const productColumns = (
 	delItem?: (index: number) => void,
 	showTablePrice?: boolean,
-	setFlag?: (flag: number) => void
+	setFlag?: (flag: number | ((flag: number) => number)) => void
 ): ColumnsType<TProductColumns> => {
 	const cols: ColumnsType<TProductColumns> = [
 		{
@@ -193,35 +200,35 @@ export const productColumns = (
 						width: 140,
 						dataIndex: 'unitElectricalPriceInclTax',
 						render: (text: any, _record: any, index: number) =>
-							getFormItem(index, 'unitElectricalPriceInclTax', 0, 10000000, text, setFlag)
+							getFormItem(index, 'unitElectricalPriceInclTax', 0, 10000000, text)
 					},
 					{
 						title: '散件拼装费（含税）',
 						width: 140,
 						dataIndex: 'unitSparePartsPriceInclTax',
 						render: (text: any, _record: any, index: number) =>
-							getFormItem(index, 'unitSparePartsPriceInclTax', 0, 10000000, text, setFlag)
+							getFormItem(index, 'unitSparePartsPriceInclTax', 0, 10000000, text)
 					},
 					{
 						title: '机组汇总单价（含税）元/台',
 						width: 140,
 						dataIndex: 'totalUnitPriceInclTax',
 						render: (text: any, _record: any, index: number) =>
-							getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text, setFlag)
+							getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text)
 					},
 					{
 						title: '小计（含税）元',
 						width: 140,
 						dataIndex: 'subtotalInclTax',
 						render: (text: any, _record: any, index: number) =>
-							getFormItem(index, 'subtotalInclTax', 0, 1000000000, text)
+							getFormItem(index, 'subtotalInclTax', 0, 1000000000, text, setFlag)
 					},
 					{
 						title: '拼装费总价（含税）元',
 						width: 140,
 						dataIndex: 'assemblyFeeTotalInclTax',
 						render: (text: any, _record: any, index: number) =>
-							getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text)
+							getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text, setFlag)
 					}
 			  ]
 			: []),
