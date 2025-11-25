@@ -317,6 +317,12 @@ export default function children(props: Partial<PContextProps>) {
 						deductionPoints: scoreData?.deductionPoints?.join(','),
 						otherDescription: scoreData?.otherDescription
 					}
+					obj.actTaskHandleDTO = {
+						...obj.actTaskHandleDTO,
+						variablesMap: {
+							secondClassReplyOption: scoreData?.secondClassReplyOption,
+						}
+					}
 				}
 				if (ortherData?.requestValidityPeriod || ortherData?.quoteIncludesTax) {
 					obj.deliveryReply = {
