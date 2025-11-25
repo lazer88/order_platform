@@ -631,20 +631,20 @@ const batchColumns: ColumnsType<Columns> = [
 	{
 		title: '申请型号',
 		width: 150,
-		dataIndex: 'applicationModel',
-		render: text => text ? text : '--'
+		dataIndex: 'replyPageListVO',
+		render: val => val?.applicationModel ? val?.applicationModel : '--'
 	},
 	{
 		title: '交货周期',
 		width: 150,
-		dataIndex: 'deliveryCycle',
-		render: text => text ? text : '--'
+		dataIndex: 'replyPageListVO',
+		render: val => val?.deliveryCycle ? val?.deliveryCycle : '--'
 	},
 	{
 		title: '长线物料开发周期',
 		width: 150,
-		dataIndex: 'longTermDevCycle',
-		render: text => text ? text : '--'
+		dataIndex: 'replyTechnicalVO',
+		render: val => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
 	},
 	{
 		title: '项目编号',
