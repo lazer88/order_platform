@@ -24,11 +24,11 @@ const ViewContext = createContext<Partial<State>>({})
 const headerSchema = [
 	{
 		title: '创建人',
-		dataIndex: 'createdByName'
+		dataIndex: 'createdName'
 	},
 	{
 		title: '销售公司',
-		dataIndex: 'saleCompanyName'
+		dataIndex: 'rootOrgName'
 	}
 ]
 

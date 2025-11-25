@@ -4,7 +4,7 @@ import { ChangeEvent } from 'react'
 import { characterLevel, CodeObject, customRegExp, passwordExp, newPasswordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { SetState } from 'ahooks/lib/useSetState'
 import { User, ILoginIcon, IResponseData } from "../../interface"
-import { UserOutlined, LockOutlined } from '../../icons'
+import { UserOutlined, LockOutlined, PhoneOutlined } from '../../icons'
 
 interface props{
     forgotPasswordForm: FormInstance<any>
@@ -101,7 +101,7 @@ export default (props: props) => {
                     disabled
                     allowClear
                     maxLength={16}
-                    prefix={<UserOutlined />}
+                    prefix={userNameChangeMobil ? <PhoneOutlined /> :<UserOutlined />}
                 />
             </Form.Item>
             <Form.Item name="mobile" hidden>
