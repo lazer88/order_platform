@@ -343,6 +343,12 @@ export const getColumns = () => {
             render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
         },
         {
+            title: '完结时间',
+            width: 180,
+            dataIndex: 'finishTime',
+            render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
+        },
+        {
 			title: '咨询单审批时长(小时)',
 			width: 200,
 			align: 'right',
