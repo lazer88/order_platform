@@ -4,7 +4,7 @@ import { ChangeEvent } from 'react'
 import { characterLevel, CodeObject, customRegExp, passwordExp, newPasswordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { SetState } from 'ahooks/lib/useSetState'
 import { User, ILoginIcon, IResponseData } from "../../interface"
-import { UserOutlined, LockOutlined } from '../../icons'
+import { UserOutlined, LockOutlined, PhoneOutlined } from '../../icons'
 
 interface props{
     forgotPasswordForm: FormInstance<any>
@@ -17,16 +17,17 @@ interface props{
     setIsNotAllowPass: React.Dispatch<React.SetStateAction<boolean>>
     updateType: 'first' | 'change'
     updatePassword: (data: object) => Promise<IResponseData<any>>
+    userNameChangeMobil?: boolean
 }
 
 export default (props: props) => {
-    const { forgotPasswordForm, setState, state, nameAndPasswordForm, setIsFirstLogin, userState, closeLoginState, setIsNotAllowPass, updateType, updatePassword } = props
+    const { forgotPasswordForm, setState, state, nameAndPasswordForm, setIsFirstLogin, userState, closeLoginState, setIsNotAllowPass, updateType, updatePassword, userNameChangeMobil } = props
     
     // 首次登录修改密码 || 密码强度弱要修改密码
 	const firstPasswordFinish = () => {
 		forgotPasswordForm
 			.validateFields()
-			.then(({ username, password, newPassword, newPasswordConfirm, ...value }) => {
+			.then(({ username, password, newPassword, newPasswordConfirm, mobile,...value }) => {
 				const { passwordStrength } = state
 				// const password = setEncrypt(newPassword)
 				const params = {
@@ -36,7 +37,8 @@ export default (props: props) => {
 					newPasswordConfirm: setEncrypt(newPasswordConfirm),
 					passwordStrength,
 					updatePasswordType: updateType === 'first' ? 2 : 1,
-					username
+					username,
+                    mobile
 				}
 				setState({ loginBtnLoading: true })
 				updatePassword(params)
@@ -74,7 +76,7 @@ export default (props: props) => {
             </div>
             <div style={{ color: '#ff4d4f' }}>修改密码后即可登录系统进行使用</div>
             <Form.Item
-                name="username"
+                name={userNameChangeMobil ? 'showMobile' : 'username'}
                 hasFeedback
                 rules={[
                     {
@@ -99,8 +101,11 @@ export default (props: props) => {
                     disabled
                     allowClear
                     maxLength={16}
-                    prefix={<UserOutlined />}
+                    prefix={userNameChangeMobil ? <PhoneOutlined /> :<UserOutlined />}
                 />
+            </Form.Item>
+            <Form.Item name="mobile" hidden>
+                <Input />
             </Form.Item>
             <Form.Item
                 name="password"
@@ -136,6 +141,7 @@ export default (props: props) => {
                             validator: async (_, value) => {
                                 const passwordConfirm =
                                     forgotPasswordForm.getFieldValue('newPasswordConfirm')
+                                const oldPassword = forgotPasswordForm.getFieldValue('password')
                                 if (value) {
                                     if (value?.length >= 8 && passwordConfirm) {
                                         if (value === passwordConfirm) {
@@ -150,6 +156,9 @@ export default (props: props) => {
                                                 }
                                             ])
                                         }
+                                    }
+                                    if(value && value === oldPassword){
+                                        throw new Error('新密码不能与原密码相同')
                                     }
                                     passwordStrengthValidator(value, setState)
                                 } else {

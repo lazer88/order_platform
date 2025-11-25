@@ -3,7 +3,7 @@ import modules from './index.module.scss'
 import { CodeObject, IProps, ISendType } from './interface'
 import { useSetState } from 'ahooks'
 import BindPhone from './compoents/bind-phone'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import FirstLogin from './compoents/first-login'
 import ForgetPassword from './compoents/forget-password'
 import PasswordLogin from './compoents/password-login'
@@ -15,6 +15,7 @@ import FailModal from './compoents/fail-modal'
 import ExpiryModal from './compoents/expiry-modal'
 import { useLocation, useNavigate } from 'react-router-dom'
 import lodash from 'lodash'
+import SliderCaptcha, { ISliderCaptcha } from './compoents/slider-captcha'
 
 export default (props: IProps) => {
     const {
@@ -87,6 +88,8 @@ export default (props: IProps) => {
 
     const [smsForm] = Form.useForm()
     const [bindPhoneForm] = Form.useForm()
+
+    const [userNameChangeMobil, setUserNameChangeMobil] = useState<boolean>(false)
 
     // 短信验证码弹窗
 	const [smsValue, setSmsValue] = useSetState({
@@ -171,12 +174,16 @@ export default (props: IProps) => {
     }
 
     // 获取短信验证码
-    const getPhoneCodeVerify = (form: FormInstance, type: string, sendType: ISendType) => {
+    const getPhoneCodeVerify = (form: FormInstance, type: string, sendType: ISendType, sliderCaptchaId: string) => {
         const phoneCode = form.getFieldValue('mobile')
         if (phoneCode && regexp.phoneCode.test(phoneCode)) {
             const params = new FormData()
             params.append('phoneNumber', phoneCode)
             params.append('smsCodeType', type)
+            // 双因子验证不传sliderCaptchaId
+			if(sendType !== 'double'){
+				params.append('sliderCaptchaId', sliderCaptchaId)
+			}
             setState({ verifyLoading: true })
             sendSmsCode(params)
                 .then(() => {
@@ -228,16 +235,54 @@ export default (props: IProps) => {
 		setIsModalOpen(false)
 	}
 
-    const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string}>({
+    const phoneMethod = (form: FormInstance, type: string, sendType: ISendType) => {
+		const phoneCode = form.getFieldValue('mobile')
+		if (phoneCode && regexp.phoneCode.test(phoneCode)) {
+			setSilderType('phone')
+			setSilderTypeParams({
+				phone: {
+					params: {},
+					method: (e?: string) => getPhoneCodeVerify(form, type, sendType, e || '0'),
+					setLoadingTrue: () => setState({ verifyLoading: true }),
+					setLoadingFalse: () => setState({ verifyLoading: false })
+				}
+			})
+			openSilder()
+		} else {
+			form.setFields([{ name: 'mobile', errors: ['请输入11位手机号'] }])
+		}
+	}
+
+    const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string; mobile?: string}>({
 		open: false
 	})
 
-    const resetPasswordInfo = (user: any, isNewUser: boolean) => {
+    const resetPasswordInfo = (user: any, isNewUser: boolean, mobile?: string) => {
+        setUserNameChangeMobil(false)
         forgotPasswordForm.resetFields()
-        forgotPasswordForm.setFieldsValue({ username: user?.name })
+        if(mobile){
+            forgotPasswordForm.setFieldsValue({ mobile: mobile, showMobile: mobile?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') })
+            setUserNameChangeMobil(true)
+        }else{
+            forgotPasswordForm.setFieldsValue({ username: user?.name })
+            setUserNameChangeMobil(false)
+        }
         isNewUser ? setIsFirstLogin(true) : setIsNotAllowPass(true)
         setUserValue(user, isNewUser)
     }
+
+    const [silderType, setSilderType] = useState<string>('phone')
+
+	const [silderTypeParams, setSilderTypeParams] = useSetState<Record<string, { params?: any; method: (e?: string) => void; setLoadingTrue?: () => void; setLoadingFalse?: () => void; }>>({
+		'password': {
+			params: {},
+			method: (e?: string) => {},
+		},
+		'phone': {
+			params: {},
+			method: (e?: string) => getPhoneCodeVerify(phoneCodeVerifyForm, '1', 'login', e || '0')
+		}
+	})
 
     const loginError = () => {
         nameAndPasswordForm.setFields([{ name: 'code', value: undefined, errors: ['请输入验证码'] }])
@@ -285,7 +330,7 @@ export default (props: IProps) => {
 
     // 登录处理
 	const getLoginSuccess = async (
-		params: { password: string; sourceType?: number; deviceKey?: string; requestTime: string; username?: string },
+		params: { password: string; sourceType?: number; deviceKey?: string; requestTime: string; username?: string; mobile?: string },
 		form: FormInstance
 	) => {
 		const resetLogin = () => {
@@ -359,7 +404,7 @@ export default (props: IProps) => {
                         // code=G3613 则弱密码，需要更改密码
                         resetPasswordInfo({ name: params.username, id: err.response?.data?.msg }, false)
                     } else if (err.response?.data?.code === "G3617"){
-						setUpdateModal({ open: true, id: err.response?.data?.msg, username: params.username })
+						setUpdateModal({ open: true, id: err.response?.data?.msg, username: params.username, mobile: params?.mobile })
 					} else {
                             if(form === smsForm){
                                 setSmsValue({
@@ -377,13 +422,27 @@ export default (props: IProps) => {
 		
 	}
 
+    const openSilder = () => {
+		form?.current?.silderInit()
+	}
+
     // 账号密码登录
     const getNameAndPasswordLogin = () => {
         nameAndPasswordForm
             .validateFields()
             .then(({ password, ...value }) => {
-                const params = { ...value, password: setEncrypt(password), uuid: state.uuid, grantType: 'captcha' }
-                getLoginSuccess(params, nameAndPasswordForm)
+                const params = { ...value, password: setEncrypt(password), uuid: state.uuid, grantType: 'password' }
+                setSilderType('password')
+				setSilderTypeParams({
+					password: {
+						params,
+						method: (e?: string) => getLoginSuccess({...params, sliderCaptchaId: e}, nameAndPasswordForm),
+						setLoadingTrue: () => setState({ loginBtnLoading: true }),
+						setLoadingFalse: () => setState({ loginBtnLoading: false })
+					}
+				})
+				openSilder()
+                // getLoginSuccess(params, nameAndPasswordForm)
             })
             .catch(() => { })
     }
@@ -408,7 +467,7 @@ export default (props: IProps) => {
 				password: setEncrypt(nameParams?.password),
 				uuid: state.uuid,
 				...value,
-				grantType: 'captcha',
+				grantType: 'password',
 				mobile: smsValue.phone
 			}
 			getLoginSuccess(params, smsForm)
@@ -446,7 +505,7 @@ export default (props: IProps) => {
                     isModalOpen={isModalOpen}
                     showModal={showModal}
                     countdown={countType.login.count}
-                    getPhoneCodeVerify={getPhoneCodeVerify}
+                    phoneMethod={phoneMethod}
                     isPhoneLogin={isPhoneLogin}
                     getPhoneCodeLogin={getPhoneCodeLogin}
                     setisPhoneLogin={setisPhoneLogin}
@@ -559,7 +618,14 @@ export default (props: IProps) => {
 		}
 	}, [userState])
 
+    const form = useRef<ISliderCaptcha>(null)
+
     return <Spin spinning={loading} style={{ background: 'white' }} size="large" tip="正在加载中、请稍候...">
+        <SliderCaptcha 
+            onRequest={(e) => silderTypeParams?.[silderType]?.method(e)} 
+            setLoadingTrue={silderTypeParams?.[silderType]?.setLoadingTrue} 
+            setLoadingFalse={silderTypeParams?.[silderType]?.setLoadingFalse}  
+            ref={form}/>
         <div className={modules.login}>
             {children}
             <div className="login-content">
@@ -586,7 +652,7 @@ export default (props: IProps) => {
                             bindPhoneForm={bindPhoneForm}
                             state={state}
                             countdown={countType.bind.count}
-                            getPhoneCodeVerify={getPhoneCodeVerify}
+                            phoneMethod={phoneMethod}
                             bindPhoneMethod={bindPhoneMethod}
                             setBindValue={setBindValue}
                         ></BindPhone>
@@ -603,6 +669,7 @@ export default (props: IProps) => {
                             setIsNotAllowPass={setIsNotAllowPass}
                             updateType={isNotAllowPass ? 'change' : 'first'}
                             updatePassword={updatePassword}
+                            userNameChangeMobil={userNameChangeMobil}
                         />
                     )}
                     {!bindValue?.showBindForm && !(isFirstLogin || isNotAllowPass) && state.forgotPassword && (
@@ -610,7 +677,7 @@ export default (props: IProps) => {
                             forgotPasswordForm={forgotPasswordForm}
                             setState={setState}
                             state={state}
-                            getPhoneCodeVerify={getPhoneCodeVerify}
+                            phoneMethod={phoneMethod}
                             countdown={countType.forget.count}
                             retrievePassword={retrievePassword}
                         />
