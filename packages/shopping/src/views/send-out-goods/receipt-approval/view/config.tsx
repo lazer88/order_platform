@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { ACTION_STATUS, failRecordColumns, headerSchema, ViewContext } from '../../redelivery-application/view/config'
+import { ACTION_STATUS, failRecordColumns, ViewContext } from '../../redelivery-application/view/config'
 import React from '@shared/deps/react'
 import { DictHandler } from '@/utils'
 
@@ -8,6 +8,17 @@ interface SchemaHandlerProps {
 	taskName: string
 	suffix: React.FC<Record<string, any>>
 }
+
+const headerSchema = [
+	{
+		title: '创建人',
+		dataIndex: 'createdByName'
+	},
+	{
+		title: '销售公司',
+		dataIndex: 'saleCompanyName'
+	}
+]
 
 type SFC = (config: Partial<SchemaHandlerProps>) => Schema
 
