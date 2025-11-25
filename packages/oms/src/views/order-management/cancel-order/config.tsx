@@ -181,15 +181,15 @@ const getColumns = ({
 					'--'
 				)
 		},
-		// {
-		// 	title: '财务状态',
-		// 	dataIndex: 'refundStatus',
-		// 	align: 'center',
-		// 	width: 120,
-		// 	render: (value, record) => {
-		// 		return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value]}</span> : '--'
-		// 	}
-		// },
+		{
+			title: '财务状态',
+			dataIndex: 'refundStatus',
+			align: 'center',
+			width: 120,
+			render: (value, record) => {
+				return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value]}</span> : '--'
+			}
+		},
 		{
 			title: '客户名称',
 			dataIndex: 'customerName',
