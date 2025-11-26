@@ -244,7 +244,8 @@ export default function Index(props: IProps) {
         const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
         const endNeedTechReply = needTechReply === 3 ? [1, 2] : [needTechReply]
         handleReply?.current?.setValues({
-            needTechReply: needTechReply === 3 ? [1, 2] : [needTechReply],
+            // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
+            needTechReply: needTechReply ? (needTechReply === 3 ? [1, 2] : [needTechReply]) : undefined,
             businessInstruction: businessInstruction,
             businessFile: changeFileValue(businessFile),
             businessInternalInstruction: businessInternalInstruction,
