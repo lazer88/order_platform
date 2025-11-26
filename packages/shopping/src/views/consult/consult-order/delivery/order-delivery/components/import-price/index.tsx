@@ -33,11 +33,11 @@ export interface IImportPriceProps {
  * - 成功后更新表格并同步 Form 值
  */
 
-interface IRef {
+export interface IImportPriceRef {
 	validateFields: () => Promise<any>
 }
 
-const ImportPrice: React.ForwardRefRenderFunction<IRef, IImportPriceProps> = (props, ref) => {
+const ImportPrice: React.ForwardRefRenderFunction<IImportPriceRef, IImportPriceProps> = (props, ref) => {
 	const { showTablePrice = true, detail, onChange, consultId, replyId } = props
 
 	const [form] = Form.useForm()
