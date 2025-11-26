@@ -394,24 +394,24 @@ const getPageColumns = ({
 			dataIndex: 'consultType',
 			render: text => (text ? dict?.consult_order_delivery_type?.[text] : '/')
 		},
-		{
+		...(!isErlei ? [{
 			title: '申请型号',
 			width: 150,
 			dataIndex: 'replyPageListVO',
-			render: val => val?.applicationModel ? val?.applicationModel : '--'
+			render: (val: { applicationModel: any }) => val?.applicationModel ? val?.applicationModel : '--'
 		},
 		{
 			title: '交货周期',
 			width: 150,
 			dataIndex: 'replyPageListVO',
-			render: val => val?.deliveryCycle ? val?.deliveryCycle : '--'
+			render: (val: { deliveryCycle: any }) => val?.deliveryCycle ? val?.deliveryCycle : '--'
 		},
 		{
 			title: '长线物料开发周期',
 			width: 150,
 			dataIndex: 'replyTechnicalVO',
-			render: val => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
-		},
+			render: (val: { longTermDevCycle: any }) => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
+		},] : []),
 		{
 			title: '产品系列',
 			width: 150,
