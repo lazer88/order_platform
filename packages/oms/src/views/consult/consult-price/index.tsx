@@ -262,8 +262,8 @@ export default () => {
                         { title: '业务部门财务答复单价(元)', dataIndex: 'businessDeptFinanceRepliedPriceStr' },
                         { title: '业务部门业务答复单价(元)', dataIndex: 'businessDeptBusinessRepliedPriceStr' },
                         ...importState.type !== 'uncoded' ? [
-                            { title: '价格类型', dataIndex: 'priceType' },
-                            { title: '核价日期', dataIndex: 'pricingFinishedDate', render: (_: number) => _ ? dayjs(_)?.format('YYYY-MM-DD') : '--' }
+                            { title: '价格类型', dataIndex: 'priceTypeStr' },
+                            { title: '核价日期', dataIndex: 'pricingFinishedDateStr', render: (_: number) => _ ? dayjs(_)?.format('YYYY-MM-DD') : '--' }
                         ] : []
                     ],
                     url: OperationFactory.getApis(importState.type).getImportDbCheck
