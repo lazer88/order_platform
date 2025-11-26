@@ -32,7 +32,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
 import Template from '@/components/template'
-import ImportPrice from '../import-price'
+import ImportPrice, { IImportPriceRef } from '../import-price'
 
 interface IProps {
 	data?: Pick<
@@ -49,7 +49,7 @@ const dict = await getDictDetails(
 	ObjectMapStructure
 )
 
-const CheckDrawerContent: ForwardRefRenderFunction<any, IProps> = ({ data, isApprove = false, subType }, ref) => {
+const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = ({ data, isApprove = false, subType }, ref) => {
 	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
 	const [projectDetail, setProjectDetail] = useState<any>()
 	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
