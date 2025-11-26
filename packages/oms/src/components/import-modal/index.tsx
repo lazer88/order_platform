@@ -279,7 +279,8 @@ const templateDom = (template: TemplateInfo) => {
 					ghost
 					type="primary"
 					onClick={() => {
-                        setCurrent(0)
+                        setCurrent(0);
+                        setDbCheckData([])
 					}}
 				>
 					上一步
