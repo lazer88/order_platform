@@ -54,16 +54,19 @@ const Index: React.FC = () => {
 
 	const onExport = useMemoizedFn(async () => {
 		const { total = 0, getParams } = tableRef.current?.itemsRef[0].current ?? {}
-		const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() ?? {}
+		const { deliveryCreatedTime, plannedDeliveryTime, approvalTime, page, size, ...rest } = getParams?.() ?? {}
 		const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
 		const [plannedDeliveryTimeStart, plannedDeliveryTimeEnd] = plannedDeliveryTime ?? []
+		const [approvalTimeStart, approvalTimeEnd] = approvalTime ?? []
 		const params = {
 			...rest,
 			scenarioType: 1,
 			deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
 			deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
 			plannedDeliveryTimeStart: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
-			plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0
+			plannedDeliveryTimeEnd: plannedDeliveryTimeEnd ? new Date(plannedDeliveryTimeEnd) : void 0,
+			approvalTimeStart: approvalTimeStart ? new Date(approvalTimeStart) : void 0,
+			approvalTimeEnd: approvalTimeEnd ? new Date(approvalTimeEnd) : void 0
 		}
 		if (total > 0) {
 			setTrue()
@@ -101,18 +104,23 @@ const Index: React.FC = () => {
 	}, [loading, COUNTDOWN])
 
 	const onDeliveryRequest = useMemoizedFn(
-		(formData: Partial<{ deliveryCreatedTime: string[]; plannedDeliveryTime: string[] }>) => {
+		(
+			formData: Partial<{ deliveryCreatedTime: string[]; plannedDeliveryTime: string[]; approvalTime: string[] }>
+		) => {
 			return new Promise<TableRest<Partial<DeliveryColumns>>>((resolve, reject) => {
-				const { deliveryCreatedTime, plannedDeliveryTime, ...rest } = formData ?? {}
+				const { deliveryCreatedTime, plannedDeliveryTime, approvalTime, ...rest } = formData ?? {}
 				const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
 				const [timeStart, timeEnd] = plannedDeliveryTime ?? []
+				const [approvalTimeStart, approvalTimeEnd] = approvalTime ?? []
 				const params = {
 					...rest,
 					scenarioType: 1,
 					deliveryCreatedTimeStart: deliveryCreatedTimeStart ? new Date(deliveryCreatedTimeStart) : void 0,
 					deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
 					plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
-					plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+					plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0,
+					approvalTimeStart: approvalTimeStart ? new Date(approvalTimeStart) : void 0,
+					approvalTimeEnd: approvalTimeEnd ? new Date(approvalTimeEnd) : void 0
 				}
 				setTrue()
 				getDeliveryIngo(params)
@@ -157,7 +165,7 @@ const Index: React.FC = () => {
 				actions: deliveryActions,
 				onRequest: onDeliveryRequest,
 				scroll: {
-					x: 5000
+					x: 5600
 				}
 			},
 			{

@@ -12,6 +12,12 @@ export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 		{
 			list: [
 				{
+					label: '总部参与方式',
+					key: 'participationMode',
+					span: 3,
+					render: (val: any) => val.projectType ? dict.oppty_participation_mode?.[val.participationMode] : ''
+				},
+				{
 					label: '客户名称',
 					key: 'customerName',
 					render: (val: any) => showStringByLength(val.customerName ?? '', 12)
@@ -42,15 +48,15 @@ export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 					render: (val: any) => showStringByLength(val.name ?? '', 12)
 				},
 				{
-                    label: '战略项目编号',
-                    key: 'contractLinkProjectCode',
-                },
-                {
-                    label: '战略执行有效期',
-                    key: 'contractValidEnd',
-                    span: 2,
-                    render: (val: { [key: string]: string }) => <>{val.contractValidEnd ? dayjs(val.contractValidEnd).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-                },
+					label: '战略项目编号',
+					key: 'contractLinkProjectCode',
+				},
+				{
+					label: '战略执行有效期',
+					key: 'contractValidEnd',
+					span: 2,
+					render: (val: { [key: string]: string }) => <>{val.contractValidEnd ? dayjs(val.contractValidEnd).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+				},
 				{
 					label: '合同单位',
 					key: 'contractUnit',
@@ -178,12 +184,12 @@ export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 										<Descriptions.Item
 											key={eIndex}
 											styles={{
-                                                label: {
-                                                    color: '#9D9D9D',
-                                                    justifyContent: 'right',
-                                                    width: 160,
-                                                    fontWeight: 'bold'
-                                                }
+												label: {
+													color: '#9D9D9D',
+													justifyContent: 'right',
+													width: 160,
+													fontWeight: 'bold'
+												}
 											}}
 											span={e.span ? e.span : 1}
 											label={e.label}

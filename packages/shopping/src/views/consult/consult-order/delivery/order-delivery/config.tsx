@@ -64,7 +64,11 @@ export const CONSULT_ORDER_PERMISSION = (CONSULT_PERMISSION_PREFIX: string) => {
 		// 审批
 		APPROVAL: `${CONSULT_PERMISSION_PREFIX}/approval`,
 		// 审批单
-		APPROVAL_LIST: `${CONSULT_PERMISSION_PREFIX}/approval-list`
+		APPROVAL_LIST: `${CONSULT_PERMISSION_PREFIX}/approval-list`,
+        // 标记为已完结不涉及下单
+        MARK_FINISHED: `${CONSULT_PERMISSION_PREFIX}/mark-finished`,
+        // 导入价格
+        IMPORT_PRICE: `${CONSULT_PERMISSION_PREFIX}/import-price`
 	}
 }
 type inferReturn<Fn> = Fn extends (...args: any[]) => infer V ? V : never
@@ -78,6 +82,11 @@ export enum CREATE_CONSULT_STATUS {
 	FOB_PRICE = 4,
 	/** 二类订单 */
 	SECOND_ORDER = 7
+}
+
+export enum CREATE_CONSULT_SUB_TYPE {
+    /** 导入价格 */
+    IMPORT_PRICE = 'second-import-price'
 }
 
 export const CONSULT_PROCESS_KEY = {
@@ -184,8 +193,8 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			title: '创建时间',
 			widget: 'dateRangePlus',
 			props: {
-				cycle: 6,
-				cycleUnit: 'month'
+				cycle: 3,
+				cycleUnit: 'year'
 			}
 		},
 		categoryIds: {
@@ -238,7 +247,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict?.map?.consult_order_delivery_status
+				options: listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? dict?.map?.consult_order_delivery_status : dict?.map?.consult_order_erlei_status
 			}
 		}
 
@@ -1154,7 +1163,7 @@ export const orderFobTableColumns: (
 			dataIndex: 'status',
 			render: (value, record, index) => {
 				if (value) {
-					const text = dict?.consult_order_delivery_status?.[value]
+					const text = listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? dict?.consult_order_delivery_status?.[value] : dict?.consult_order_erlei_status?.[value]
 					const todoTasks = record?.todoTasks
 					const taskName = todoTasks?.[0]?.taskName
 					if (text) {
@@ -1350,7 +1359,8 @@ export const CONSULT_STATUS_COLOR: Record<string, string> = {
 	待提交: '#503FA6',
 	答复中: '#503FA6',
 	待确认: '#f3b715',
-	待修改: '#F03C3C'
+	待修改: '#F03C3C',
+    已完结不涉及价格: '#B0AEB9'
 }
 
 // 咨询单项目状态颜色

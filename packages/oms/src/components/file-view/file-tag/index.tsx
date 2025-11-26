@@ -1,51 +1,38 @@
 import React, { useRef } from '@shared/deps/react'
-import { Columns } from '../interface'
+import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
 import { CloseOutlined, EyeOutlined } from '@ant-design/icons'
 import { Modal, Typography } from '@shared/deps/antd'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { getFileExtension } from '@/utils'
-import { getType } from '@shared/deps/mime-lite'
-import { format, MAX_PREVIEW_SIZE } from '@/components/file-preview/config'
-import { formatFileSize } from '@/views/file-assistant/components/file-center/util'
+import { format, MAX_PREVIEW_SIZE } from '@oms/components/file-preview/config'
+import { formatFileSize } from '@oms/views/file-assistant/components/upload/util'
+import { FileDownloadManager } from '@/views/file-assistant'
+import { syncOssFileToCenter } from '@/api/file-assistant'
 import Template from '@/components/template'
-import FilePreview from '@/components/file-preview'
+import FilePreview from '@oms/components/file-preview'
 import style from './style.module.scss'
 import cx from 'classnames'
 
-interface FCP extends Columns {
+interface FCP extends OssFileColumn {
 	className: string
 	onClose: (id: React.Key) => void
 }
 
-let xhr: XMLHttpRequest | null = null
-
 const Index: React.FC<Partial<FCP>> = props => {
-	const previewRef = useRef<HTMLElement>(null)
+	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
 	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
-	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
+
+	const onDownload = useMemoizedFn(() => {
 		return new Promise<void>((resolve, reject) => {
-			const { fileName = '', ossUrl = '' } = props
+			const { fileName = '', ossUrl = '', size } = props
 			if (ossUrl) {
-				xhr = new XMLHttpRequest()
-				xhr.open('GET', ossUrl, true)
-				xhr.responseType = 'blob'
-				xhr.onload = () => {
-					if (xhr?.status === 200) {
-						const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
-						const type = getType(fileExtension)
-						const blob = new Blob([xhr.response], { type })
-						const link = document.createElement('a')
-						link.href = URL.createObjectURL(blob)
-						link.download = fileName
-						link.click()
-						URL.revokeObjectURL(link.href)
+				syncOssFileToCenter([ossUrl])
+					.then(() => {
+						fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
 						resolve()
-					} else {
-						reject()
-					}
-				}
-				xhr.send()
+					})
+					.catch(reject)
 			} else {
 				reject()
 			}
@@ -64,7 +51,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 					title: '提示',
 					content: '暂不支持该文件格式预览，可下载后进行查看',
 					okText: '下载',
-					onCancel: () => xhr?.abort(),
 					onOk: onDownload
 				})
 			}
@@ -79,7 +65,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 					</Typography.Text>
 				),
 				okText: '下载',
-				onCancel: () => xhr?.abort(),
 				onOk: onDownload
 			})
 		}
@@ -108,7 +93,13 @@ const Index: React.FC<Partial<FCP>> = props => {
 					<CloseOutlined />
 				</Typography.Text>
 			</Template>
-			<FilePreview open={open} name={props.fileName} src={props.ossUrl} onCancel={setFalse} />
+			<FilePreview
+				open={open}
+				fileName={props.fileName}
+				ossUrl={props.ossUrl}
+				size={props.size}
+				onCancel={setFalse}
+			/>
 		</div>
 	)
 }

@@ -197,20 +197,22 @@ const Index: React.FC = () => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			console.log(values);
 
-			const { createdTime, categoryIds, ...rest } = values
+			const { createdTime, applicationTime, updatedTime, categoryIds, ...rest } = values
 			let list: number[] = []
 			categoryIds?.map(v => {
 				list.push(v[v?.length - 1])
 			})
 			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
+			const [applicationTimeFrom, applicationTimeTo] = applicationTime ?? []
+			const [updatedTimeFrom, updatedTimeTo] = updatedTime ?? []
 			const params = {
 				...rest,
 				categoryIds: list,
 				consultType: '7',
-				applicationTimeFrom: values?.applicationTime?.[0],
-				applicationTimeTo: values?.applicationTime?.[1],
-				updatedTimeFrom: values?.updatedTime?.[0],
-				updatedTimeTo: values?.updatedTime?.[1],
+				applicationTimeFrom: applicationTimeFrom ? dayjs(applicationTimeFrom) : '',
+				applicationTimeTo: applicationTimeTo ? dayjs(applicationTimeTo) : '',
+				updatedTimeFrom: updatedTimeFrom ? dayjs(updatedTimeFrom) : '',
+				updatedTimeTo: updatedTimeTo ? dayjs(updatedTimeTo) : '',
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
 			}
@@ -236,6 +238,7 @@ const Index: React.FC = () => {
 		})
 	}
 	const actions = useMemo(() => {
+
 		return [
 			{
 				type: 'html',

@@ -108,6 +108,7 @@ export interface PriceConsultDetailHeader {
     code: string
     createdBy: number
     createdTime: number
+    inquiryDescription?: string
     hasApprovalButton: boolean
     id: number
     opptyProjectId: number

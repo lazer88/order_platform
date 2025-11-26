@@ -178,6 +178,7 @@ const Index: React.FC = () => {
 				>
 					{/* <Popover content={popValue} title="" > */}
 					<Cascader
+						showSearch
 						placeholder={placeholder}
 						displayRender={(label, selectedOptions) => {
 							let resultList: string[] = []

@@ -1,4 +1,4 @@
-import { Button, Divider, Dropdown, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
+import { Button, Divider, Dropdown, Modal, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
@@ -7,6 +7,7 @@ import {
 	CONSULT_LIST_TYPE_MAP,
 	CONSULT_ORDER_PERMISSION,
 	CREATE_CONSULT_STATUS,
+	CREATE_CONSULT_SUB_TYPE,
 	orderFobSearchSchema,
 	orderFobTableColumns
 } from './order-delivery/config'
@@ -16,7 +17,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import ReactBus from '@/utils/react-bus'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import CheckDrawer from './order-delivery/components/check-drawer'
-import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { DownOutlined, ExclamationCircleFilled, QuestionCircleOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import { useBoolean } from '@/hooks'
 import { TableRowSelection } from '@shared/deps/antd'
@@ -26,7 +27,9 @@ import {
 	consultApplyFinishProductCodeExport,
 	delConsultOrderDelivery,
 	getConsultOrderFobList,
-	orderSettleDeliveryConsult
+	markSecondFinished,
+	orderSettleDeliveryConsult,
+	submitConsultOrderClientImportDevice
 } from '@/api/consult/order-fob'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
@@ -44,7 +47,7 @@ import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { getSecondOrderApprovalDetail } from '@/api/order-management/order/approve'
 
 const dict = await getDictDetails(
-	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode`,
+	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode,consult_order_erlei_status`,
 	false,
 	ObjectMapStructure
 )
@@ -54,7 +57,7 @@ interface IOrderProps {
 }
 
 const initCreateTime = [
-	dayjs().subtract(30, 'days').startOf('day').format('YYYY-MM-DD HH:mm:ss'),
+	dayjs().subtract(1, 'year').startOf('day').format('YYYY-MM-DD HH:mm:ss'),
 	dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss')
 ]
 
@@ -70,8 +73,9 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
 		data:
-		| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
-		| undefined
+			| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
+			| undefined
+		subType?: CREATE_CONSULT_SUB_TYPE
 	}>({
 		open: false,
 		data: undefined
@@ -348,7 +352,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				data: record
 			})
 			setApprovalOpen(true)
-		} else { // 走总部审批
+		} else {
+			// 走总部审批
 			setDrawerConfig({
 				open: true,
 				type: 2,
@@ -476,9 +481,48 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				key: 'approval-list',
 				permissionId: CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.APPROVAL_LIST,
 				fn: (e: IConsultFobListItem) => handleApprove({ ...e, isApprovalList: true })
+			},
+			标记为已完结不涉及下单: {
+				key: 'mark-finished',
+				permissionId: CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.MARK_FINISHED,
+				fn: (record: IConsultFobListItem) => {
+					Modal.confirm({
+						title: '请确认操作',
+						icon: <ExclamationCircleFilled />,
+						content: (
+							<>
+								<div style={{ color: '#FF5F67' }}>
+									咨询单状态将更改为 已完结不涉及下单，设置后该咨询单无法进行价格申请和下单，
+								</div>
+								<div style={{ color: '#333' }}>你还要继续吗？</div>
+							</>
+						),
+						onOk: () => handleMarkFinished(record),
+						okText: '继续'
+					})
+				}
+			},
+			导入价格: {
+				key: 'import-price',
+				permissionId: CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.IMPORT_PRICE,
+				fn: (record: IConsultFobListItem) => {
+					setCheckState({
+						open: true,
+						data: record,
+						subType: CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE
+					})
+				}
 			}
 		}
 	}, [listType])
+
+	const handleMarkFinished = useMemoizedFn(async (record: IConsultFobListItem) => {
+		await markSecondFinished({
+			consultIdList: [record.id]
+		})
+		message.success('操作成功')
+		tableRef.current?.tableInit()
+	})
 
 	// 下订单提交
 	const handleOrderSubmit = useMemoizedFn(async (selectedRows: IConsultFobListItem[]) => {
@@ -611,6 +655,17 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		})
 	})
 
+	const handleImportOk = useMemoizedFn(async (values: any) => {
+		console.log('values', values)
+		await submitConsultOrderClientImportDevice(values)
+		message.success('导入成功')
+		setCheckState({
+			open: false,
+			data: undefined
+		})
+		tableRef.current?.tableInit()
+	})
+
 	return (
 		<>
 			<TableRender
@@ -651,6 +706,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 						data: undefined
 					})
 				}
+				onImportOk={handleImportOk}
+				subType={checkState.subType}
 				data={checkState.data}
 				open={checkState.open}
 			/>

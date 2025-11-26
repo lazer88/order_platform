@@ -160,7 +160,8 @@ export default ({
 										showExpandColumn: false,
 										expandedRowRender,
 										rowExpandable: record => !!record.isCustomize
-									}}
+                                    }}
+                                    scroll={{x: 1200}}
 								/>
 							</div>
 							{/* <Form.Item shouldUpdate>

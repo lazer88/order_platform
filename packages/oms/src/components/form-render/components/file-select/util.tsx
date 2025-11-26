@@ -1,9 +1,8 @@
 import { upload } from '@/api/request'
-import { FCP, Columns, Result } from './interface'
+import { FCP, OssFileColumn, Result } from './interface'
 import { Space, Tag, Typography } from 'antd'
-import { MAX_COUNT } from './config'
+import { MAX_SIZE, MAX_COUNT } from './config'
 import _ from 'lodash'
-import { MAX_SIZE } from '@/views/file-assistant/components/file-center'
 
 const magicNumbers: Record<string, string | string[]> = {
 	// Documents
@@ -120,7 +119,7 @@ const getFileChecker = async (files: FileList | null, config: Partial<FCP>) => {
 }
 
 const getFileSelect = (config: Partial<FCP>) => {
-	return new Promise<Partial<Columns>[]>((resolve, reject) => {
+	return new Promise<Partial<OssFileColumn>[]>((resolve, reject) => {
 		const input = document.createElement('input')
 		const { accept = '', multiple = false, count = 0, maxCount = MAX_COUNT } = config
 		input.type = 'file'

@@ -1,4 +1,4 @@
-import { get, post, del, put, TOOL_API } from '@/api/request'
+import { get, post, del, put, TOOL_API, ORDER_CLIENT_API } from '@/api/request'
 import { AxiosRequestConfig } from 'axios'
 
 const getFileExportList = <T = any>(data: object) => post<T>(`${TOOL_API}/toolExportFile/pageList`, { data })
@@ -8,8 +8,8 @@ const getFileDeleteById = (id: number) => get(`${TOOL_API}/toolExportFile/delete
 const getFileOssUrls = (id: number) => get(`${TOOL_API}/toolExportFile/getFileUrlJson`, { params: { id } })
 
 // 发起分片上传 initiateMultipartUpload
-export const initiateMultipartUpload = (data: object) =>
-	post(`${TOOL_API}/file/initiateMultipartUpload`, { data, timeout: 1000 * 60 * 5 })
+export const initiateMultipartUpload = <T = any>(data: object) =>
+	post<T>(`${TOOL_API}/file/initiateMultipartUpload`, { data, timeout: 1000 * 60 * 5 })
 
 // 分片上传 multipartUpload
 export const multipartUpload = (data: object, config: AxiosRequestConfig = {}) =>
@@ -45,5 +45,9 @@ export const checkCurrentUserAndGetUrl = (id: string) =>
 
 // 根据文件id查询文件状态
 export const checkFileStatusById = (id: number) => get(`${TOOL_API}/toolExportFile/detail/${id}`)
+
+// 将oss文件同步到文件中心
+export const syncOssFileToCenter = (data: object) =>
+	post(`${ORDER_CLIENT_API}/orderFile/downloadByOssUrlList`, { data })
 
 export { getFileExportList, getFileDeleteById, getFileOssUrls }

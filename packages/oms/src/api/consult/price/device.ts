@@ -43,3 +43,23 @@ export const applyApprovalPricing = (data: object) =>
 
 // 价格咨询（设备or加减物料）单导出
 export const exportPriceConsult = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/consultOrderPriceEqExport`, { data, responseType: 'blob' })
+
+// 下载选型报告
+export const downLoadSelectReport = (id: number) => get(`${CONSULT_API}/manager/consult-order-price-item/downloadByFileId/${id}`)
+
+// 导入审批上传文件
+export const uploadFile = (data: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/uploadFile`, { data })
+
+export const stopUpload = (params: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/stop`, { params })
+
+export const getSusseccData = (params: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/handleSuccessData`, { params })
+
+export const getImportTemplate = () => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/getTemplateUrl`)
+
+export const getFinalResult = (params: object) => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/getFinalResult`, {params})
+
+export const getFailRecord = (params: object) => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/downloadFailRecord`, { params, responseType: 'blob' })
+
+export const getImportSummary = (params: object) => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/getProgressSummary`, { params })
+
+export const getImportDbCheck = (params: object) => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/getSuccessData`, { params })
