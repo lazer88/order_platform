@@ -1163,7 +1163,7 @@ export const orderFobTableColumns: (
 			dataIndex: 'status',
 			render: (value, record, index) => {
 				if (value) {
-					const text = dict?.consult_order_delivery_status?.[value]
+					const text = listType === CONSULT_LIST_TYPE.CONSULT_ORDER ? dict?.consult_order_delivery_status?.[value] : dict?.consult_order_erlei_status?.[value]
 					const todoTasks = record?.todoTasks
 					const taskName = todoTasks?.[0]?.taskName
 					if (text) {
@@ -1359,7 +1359,8 @@ export const CONSULT_STATUS_COLOR: Record<string, string> = {
 	待提交: '#503FA6',
 	答复中: '#503FA6',
 	待确认: '#f3b715',
-	待修改: '#F03C3C'
+	待修改: '#F03C3C',
+    已完结不涉及价格: '#B0AEB9'
 }
 
 // 咨询单项目状态颜色
