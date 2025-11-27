@@ -689,4 +689,4 @@ const batchColumns: ColumnsType<Columns> = [
 		)
 	}
 ]
-export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema }
+export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema, statusColor }
