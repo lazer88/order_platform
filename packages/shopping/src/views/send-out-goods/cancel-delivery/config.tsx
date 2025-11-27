@@ -85,10 +85,14 @@ export const refundStatusColor: Record<number, string> = {
 }
 
 export const financeStatusColor: Record<number, string> = {
-    205: '#503FA6', // 待财务处理
-    206: '#503FA6', // 财务处理中
-    153: '#F03C3C', // 财务处理失败
-    28: '#45AF2E' // 已财务处理
+    162: '#503FA6', // 待解冻
+    161: '#503FA6', // 待冻结
+    150: '#503FA6', // 待退款
+    138: '#503FA6', // 待处理
+    218: '#F03C3C', // 待补款
+    219: '#45AF2E', // 无需退款
+    151: '#45AF2E', // 退款成功
+    220: '#45AF2E' // 补款成功
 }
 
 export const getTableColumns = (
