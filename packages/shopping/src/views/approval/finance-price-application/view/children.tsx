@@ -380,7 +380,12 @@ export default (props: Partial<PContextProps>) => {
 				todoTask?.editableFieldTags?.includes('validityDuration') ? (businessData.validityDuration = statusData?.valInput?.validityDuration) : null;
 				[2, 5].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1 ? (businessData.contractOption = statusData?.valInput?.contractOption) : null;
 				todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = statusData?.valInput?.isCompanySpecialApproval : null;
-				[2, 5].includes(queryData?.data?.sceneType) ? (businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || '') : null;
+				if ([2, 5].includes(queryData?.data?.sceneType)) {
+					businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || ''
+					businessData.industrySegmentation = queryData?.data?.industrySegmentation || ''
+					businessData.projectType = queryData?.data?.projectType || ''
+					businessData.strategicParticipationMode = queryData?.data?.strategicParticipationMode || ''
+				}
 				businessData.priceLists = rowSelect?.map(i => {
 					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
 					let priceList: Record<string, string | number> = {}
@@ -418,7 +423,15 @@ export default (props: Partial<PContextProps>) => {
 					businessDataJson: JSON.stringify(businessData),
 					variablesMap: {
 						...(queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
-						...([2, 5].includes(queryData?.data?.sceneType) ? { industryCategory: queryData?.projectDetailState?.industryCategoryName || '' } : {}),
+						...([2, 5].includes(queryData?.data?.sceneType) ?
+							{
+								industryCategory: queryData?.projectDetailState?.industryCategoryName || '',
+								industrySegmentation: queryData?.data?.industrySegmentation || '',
+								projectType: queryData?.data?.projectType || '',
+								strategicParticipationMode: queryData?.data?.strategicParticipationMode || '',
+							} :
+							{}
+						),
 					},
 				}
 				if (actionType === 1) {
