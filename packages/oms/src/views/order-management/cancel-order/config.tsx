@@ -169,7 +169,7 @@ const getColumns = ({
 						}}
 					>
 						<span style={{ color: statusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_cancel_apply_status?.[value]}
+							{dict?.order_cancel_apply_status?.[value] ?? '--'}
 						</span>
 						{record?.taskName ? (
 							<span style={{ color: '#666', fontSize: '12px' }}>({record?.taskName})</span>
@@ -187,7 +187,7 @@ const getColumns = ({
 			align: 'center',
 			width: 120,
 			render: (value, record) => {
-				return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value]}</span> : '--'
+				return value ? <span style={{ color: statusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_finance_status?.[value] ?? '--'}</span> : '--'
 			}
 		},
 		{
