@@ -3,9 +3,9 @@ import { Schema } from '@shared/deps/form-render'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
-import { statusColor } from '../consult-report/config'
 import { projectProgessDict } from '@shared/src/views/consult-technology/config'
 import { toPrice } from '@/utils'
+import { statusColor } from '@/views/consult/consult-order/futures/config'
 
 export interface CateNode {
     id: number
@@ -156,24 +156,24 @@ export const formInputList = (cateOptions: any) => {
 }
 
 const truncateString = (str: string, maxLength = 50) => {
-    if(!str){
+    if (!str) {
         return '--'
     }
     // 检查字符串长度
     if (str?.length <= maxLength) {
         return str;
     }
-    
+
     // 截取指定长度并添加省略号
     return str?.substring(0, maxLength) + '...';
 }
 
-const progressInfoListValue = (str: string, progressInfoList: {progressName?: string; rejectNum?: number; time?: number}[]) => {
+const progressInfoListValue = (str: string, progressInfoList: { progressName?: string; rejectNum?: number; time?: number }[]) => {
     const isValidValue = (value?: string | number) => {
         return value !== undefined && value !== null;
     }
     const value = progressInfoList?.filter(item => item.progressName === str)
-    const {progressName, rejectNum, time} = value?.[0] || {}
+    const { progressName, rejectNum, time } = value?.[0] || {}
     return {
         progressName: isValidValue(progressName) ? progressName : undefined,
         rejectNum: isValidValue(rejectNum) ? rejectNum : undefined,
@@ -197,13 +197,13 @@ export const getColumns = () => {
             render: text => (text ? text : '--')
         },
         {
-			title: '咨询类型',
-			dataIndex: 'consultType',
-			width: 120,
-			render: text => {
-				return dict?.consult_technology_type?.[text]
-			}
-		},
+            title: '咨询类型',
+            dataIndex: 'consultType',
+            width: 120,
+            render: text => {
+                return dict?.consult_technology_type?.[text]
+            }
+        },
         {
             width: 140,
             title: '咨询时间',
@@ -236,31 +236,31 @@ export const getColumns = () => {
             render: text => (text ? text : '--')
         },
         {
-			title: '项目编号',
-			dataIndex: 'projectCode',
-			width: 200,
-			ellipsis: true,
-			render: value => {
-				return (
-					<Popover content={value} placement="topLeft">
-						{value ? value : '/'}
-					</Popover>
-				)
-			}
-		},
-		{
-			title: '项目名称',
-			dataIndex: 'projectName',
-			width: 200,
-			ellipsis: true,
-			render: value => {
-				return (
-					<Popover content={value} placement="topLeft">
-						{value ? value : '/'}
-					</Popover>
-				)
-			}
-		},
+            title: '项目编号',
+            dataIndex: 'projectCode',
+            width: 200,
+            ellipsis: true,
+            render: value => {
+                return (
+                    <Popover content={value} placement="topLeft">
+                        {value ? value : '/'}
+                    </Popover>
+                )
+            }
+        },
+        {
+            title: '项目名称',
+            dataIndex: 'projectName',
+            width: 200,
+            ellipsis: true,
+            render: value => {
+                return (
+                    <Popover content={value} placement="topLeft">
+                        {value ? value : '/'}
+                    </Popover>
+                )
+            }
+        },
         {
             title: '工程项目进展',
             dataIndex: 'projectProgressName',
@@ -268,52 +268,52 @@ export const getColumns = () => {
             render: text => (text ? text : '--')
         },
         {
-			title: '项目金额（万）',
-			width: 140,
-			dataIndex: 'estimatedAmount',
-			ellipsis: {
-				showTitle: false
-			},
-			render: (val: number) => {
-				return (
-					<Popover content={toPrice(val / 10000, 2)} placement="topLeft">
-						{toPrice(val / 10000, 2)}
-					</Popover>
-				)
-			}
-		},
+            title: '项目金额（万）',
+            width: 140,
+            dataIndex: 'estimatedAmount',
+            ellipsis: {
+                showTitle: false
+            },
+            render: (val: number) => {
+                return (
+                    <Popover content={toPrice(val / 10000, 2)} placement="topLeft">
+                        {toPrice(val / 10000, 2)}
+                    </Popover>
+                )
+            }
+        },
         {
-			width: 140,
-			title: '行业大类',
-			dataIndex: 'industryCategoryName',
-			render: text => (text ? text : '--')
-		},
-		{
-			width: 140,
-			title: '行业细分',
-			dataIndex: 'industrySegmentationName',
-			render: text => (text ? text : '--')
-		},
+            width: 140,
+            title: '行业大类',
+            dataIndex: 'industryCategoryName',
+            render: text => (text ? text : '--')
+        },
         {
-			width: 140,
-			title: '咨询内容',
-			dataIndex: 'consultContent',
-			render: text => {
+            width: 140,
+            title: '行业细分',
+            dataIndex: 'industrySegmentationName',
+            render: text => (text ? text : '--')
+        },
+        {
+            width: 140,
+            title: '咨询内容',
+            dataIndex: 'consultContent',
+            render: text => {
                 return <Popover content={text ? <div style={{ maxWidth: '400px' }}>{text}</div> : undefined} >
                     {truncateString(text)}
                 </Popover>
             }
-		},
+        },
         {
-			width: 140,
-			title: '商经部最终答复内容',
-			dataIndex: 'finalReplyContent',
-			render: text => {
+            width: 140,
+            title: '商经部最终答复内容',
+            dataIndex: 'finalReplyContent',
+            render: text => {
                 return <Popover content={text ? <div style={{ maxWidth: '400px' }}>{text}</div> : undefined} >
                     {truncateString(text)}
                 </Popover>
             }
-		},
+        },
         {
             width: 140,
             title: '创建人',
@@ -332,7 +332,7 @@ export const getColumns = () => {
             width: 180,
             render: (_: string, render) => {
                 const value = progressInfoListValue('销司领导审批', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (time === void 0 ? '--' : time)
             }
         },
@@ -349,100 +349,100 @@ export const getColumns = () => {
             render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
         },
         {
-			title: '咨询单审批时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'totalTimeConsuming',
-			render: (text: string) => (text ? text : '--')
-		},
+            title: '咨询单审批时长(小时)',
+            width: 200,
+            align: 'right',
+            dataIndex: 'totalTimeConsuming',
+            render: (text: string) => (text ? text : '--')
+        },
         {
-			title: '商经部答复时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'price_approval_91',
-			render: (_: string, render) => {
+            title: '商经部答复时长(小时)',
+            width: 200,
+            align: 'right',
+            dataIndex: 'price_approval_91',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术人员答复', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (time === void 0 ? '--' : time)
             }
-		},
+        },
         {
-			title: '商经部答复驳回次数',
-			width: 200,
-			align: 'right',
-			dataIndex: 'reject_num_91',
-			render: (_: string, render) => {
+            title: '商经部答复驳回次数',
+            width: 200,
+            align: 'right',
+            dataIndex: 'reject_num_91',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术人员答复', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (rejectNum === void 0 ? '--' : rejectNum)
             }
-		},
+        },
         {
-			title: '商技部技术人员答复时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'price_approval_92',
-			render: (_: string, render) => {
+            title: '商技部技术人员答复时长(小时)',
+            width: 200,
+            align: 'right',
+            dataIndex: 'price_approval_92',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商技部技术人员答复', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (time === void 0 ? '--' : time)
             }
-		},
+        },
         {
-			title: '商技部技术人员答复驳回次数',
-			width: 200,
-			align: 'right',
-			dataIndex: 'reject_num_92',
-			render: (_: string, render) => {
+            title: '商技部技术人员答复驳回次数',
+            width: 200,
+            align: 'right',
+            dataIndex: 'reject_num_92',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商技部技术人员答复', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (rejectNum === void 0 ? '--' : rejectNum)
             }
-		},
+        },
         {
-			title: '商经部技术人员核对时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'price_approval_94',
-			render: (_: string, render) => {
+            title: '商经部技术人员核对时长(小时)',
+            width: 200,
+            align: 'right',
+            dataIndex: 'price_approval_94',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术人员核对', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (time === void 0 ? '--' : time)
             }
-		},
+        },
         {
-			title: '商经部技术人员核对驳回次数',
-			width: 200,
-			align: 'right',
-			dataIndex: 'reject_num_94',
-			render: (_: string, render) => {
+            title: '商经部技术人员核对驳回次数',
+            width: 200,
+            align: 'right',
+            dataIndex: 'reject_num_94',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术人员核对', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (rejectNum === void 0 ? '--' : rejectNum)
             }
-		},
+        },
         {
-			title: '商经部技术主管审批时长(小时)',
-			width: 200,
-			align: 'right',
-			dataIndex: 'price_approval_95',
-			render: (_: string, render) => {
+            title: '商经部技术主管审批时长(小时)',
+            width: 200,
+            align: 'right',
+            dataIndex: 'price_approval_95',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术主管审批', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (time === void 0 ? '--' : time)
             }
-		},
+        },
         {
-			title: '商经部技术主管审批驳回次数',
-			width: 200,
-			align: 'right',
-			dataIndex: 'reject_num_95',
-			render: (_: string, render) => {
+            title: '商经部技术主管审批驳回次数',
+            width: 200,
+            align: 'right',
+            dataIndex: 'reject_num_95',
+            render: (_: string, render) => {
                 const value = progressInfoListValue('商经部技术主管审批', render?.progressInfoList || [])
-                const {progressName, rejectNum, time} = value || {}
+                const { progressName, rejectNum, time } = value || {}
                 return (rejectNum === void 0 ? '--' : rejectNum)
             }
-		},
+        },
     ]
     return column
 }
