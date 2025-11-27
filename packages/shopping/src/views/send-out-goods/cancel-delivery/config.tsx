@@ -168,27 +168,27 @@ export const getTableColumns = (
 					'--'
 				)
 		},
-		{
-			title: '退款状态',
-			dataIndex: 'refundStatus',
-			render: (value, record) =>
-				value ? (
-					<div
-						style={{
-							display: 'flex',
-							flexDirection: 'column',
-							alignItems: 'center',
-							justifyContent: 'center'
-						}}
-					>
-						<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_refund_status?.[value]}
-						</span>
-					</div>
-				) : (
-					'--'
-				)
-		},
+		// {
+		// 	title: '退款状态',
+		// 	dataIndex: 'refundStatus',
+		// 	render: (value, record) =>
+		// 		value ? (
+		// 			<div
+		// 				style={{
+		// 					display: 'flex',
+		// 					flexDirection: 'column',
+		// 					alignItems: 'center',
+		// 					justifyContent: 'center'
+		// 				}}
+		// 			>
+		// 				<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+		// 					{dict?.order_delivery_cancel_refund_status?.[value]}
+		// 				</span>
+		// 			</div>
+		// 		) : (
+		// 			'--'
+		// 		)
+		// },
         {
             title: '财务状态',
             dataIndex: 'financeStatus',
