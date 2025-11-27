@@ -232,12 +232,12 @@ export const productColumns = (
 					}
 			  ]
 			: []),
-		{
-			title: '出厂价（元/台）',
-			width: 140,
-			dataIndex: 'factoryPrice',
-			render: (value: any) => value ?? '/'
-		}
+		// {
+		// 	title: '出厂价（元/台）',
+		// 	width: 140,
+		// 	dataIndex: 'factoryPrice',
+		// 	render: (value: any) => value ?? '/'
+		// }
 	]
 	return cols
 }
