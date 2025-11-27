@@ -98,7 +98,7 @@ const applyDomV2Schema = (
 		fieldCol: 24,
 		column: 3,
 		displayType: 'row',
-		labelWidth: 160,
+		labelWidth: 170,
 		properties: {
 			needTechReply: {
                 title: '答复选项',
