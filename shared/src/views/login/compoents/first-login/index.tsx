@@ -4,7 +4,7 @@ import { ChangeEvent } from 'react'
 import { characterLevel, CodeObject, customRegExp, passwordExp, newPasswordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { SetState } from 'ahooks/lib/useSetState'
 import { User, ILoginIcon, IResponseData } from "../../interface"
-import { UserOutlined, LockOutlined } from '../../icons'
+import { UserOutlined, LockOutlined, PhoneOutlined } from '../../icons'
 
 interface props{
     forgotPasswordForm: FormInstance<any>
@@ -27,7 +27,7 @@ export default (props: props) => {
 	const firstPasswordFinish = () => {
 		forgotPasswordForm
 			.validateFields()
-			.then(({ username, password, newPassword, newPasswordConfirm, ...value }) => {
+			.then(({ username, password, newPassword, newPasswordConfirm, mobile,...value }) => {
 				const { passwordStrength } = state
 				// const password = setEncrypt(newPassword)
 				const params = {
@@ -37,7 +37,8 @@ export default (props: props) => {
 					newPasswordConfirm: setEncrypt(newPasswordConfirm),
 					passwordStrength,
 					updatePasswordType: updateType === 'first' ? 2 : 1,
-					username
+					username,
+                    mobile
 				}
 				setState({ loginBtnLoading: true })
 				updatePassword(params)
@@ -75,7 +76,7 @@ export default (props: props) => {
             </div>
             <div style={{ color: '#ff4d4f' }}>修改密码后即可登录系统进行使用</div>
             <Form.Item
-                name={userNameChangeMobil ? 'mobile' : 'username'}
+                name={userNameChangeMobil ? 'showMobile' : 'username'}
                 hasFeedback
                 rules={[
                     {
@@ -100,8 +101,11 @@ export default (props: props) => {
                     disabled
                     allowClear
                     maxLength={16}
-                    prefix={<UserOutlined />}
+                    prefix={userNameChangeMobil ? <PhoneOutlined /> :<UserOutlined />}
                 />
+            </Form.Item>
+            <Form.Item name="mobile" hidden>
+                <Input />
             </Form.Item>
             <Form.Item
                 name="password"

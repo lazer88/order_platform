@@ -221,11 +221,17 @@ const pagination = { page: 1, size: 10 }
 
 const statusColor: Record<number, string> = {
 	21: '#F3B617', //待提交
+	31: '#F3B617', //待确认
 	124: '#F3B617', //待接单
 	130: '#45AF2E', //已接单
+	192: '#B0AEB9', //待修改
 	165: '#503FA6', //答复中
 	23: '#F03C3C', //已驳回
-	90: '#B0AEB9' //已完结
+	90: '#B0AEB9', //已完结
+	221: '#B0AEB9', //已完结不涉及价格
+	215: '#B0AEB9', //已完结不可接单
+	222: '#B0AEB9', //已完结不涉及下单
+	223: '#B0AEB9', //待销售公司导入价格
 }
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
@@ -284,7 +290,7 @@ const getPageColumns = ({
 		},
 		{
 			title: '状态',
-			width: 110,
+			width: 130,
 			dataIndex: 'status',
 			ellipsis: { showTitle: true },
 			render: (value, record) => {
@@ -298,7 +304,7 @@ const getPageColumns = ({
 						}}
 					>
 						<div style={{ color: statusColor[value], fontWeight: 600 }}>
-							{value ? dict?.consult_order_delivery_status?.[value] : ''}
+							{value ? (isErlei ? dict?.consult_order_erlei_status?.[value] : dict?.consult_order_delivery_status?.[value]) : ''}
 						</div>
 						{/* 答复中 */}
 						{record?.todoTasks?.[0]?.assigneeName ? (
@@ -388,24 +394,24 @@ const getPageColumns = ({
 			dataIndex: 'consultType',
 			render: text => (text ? dict?.consult_order_delivery_type?.[text] : '/')
 		},
-		{
+		...(!isErlei ? [{
 			title: '申请型号',
 			width: 150,
-			dataIndex: 'applicationModel',
-			render: text => text ? text : '--'
+			dataIndex: 'replyPageListVO',
+			render: (val: { applicationModel: any }) => val?.applicationModel ? val?.applicationModel : '--'
 		},
 		{
 			title: '交货周期',
 			width: 150,
-			dataIndex: 'deliveryCycle',
-			render: text => text ? text : '--'
+			dataIndex: 'replyPageListVO',
+			render: (val: { deliveryCycle: any }) => val?.deliveryCycle ? val?.deliveryCycle : '--'
 		},
 		{
 			title: '长线物料开发周期',
 			width: 150,
-			dataIndex: 'longTermDevCycle',
-			render: text => text ? text : '--'
-		},
+			dataIndex: 'replyTechnicalVO',
+			render: (val: { longTermDevCycle: any }) => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
+		},] : []),
 		{
 			title: '产品系列',
 			width: 150,
@@ -631,20 +637,20 @@ const batchColumns: ColumnsType<Columns> = [
 	{
 		title: '申请型号',
 		width: 150,
-		dataIndex: 'applicationModel',
-		render: text => text ? text : '--'
+		dataIndex: 'replyPageListVO',
+		render: val => val?.applicationModel ? val?.applicationModel : '--'
 	},
 	{
 		title: '交货周期',
 		width: 150,
-		dataIndex: 'deliveryCycle',
-		render: text => text ? text : '--'
+		dataIndex: 'replyPageListVO',
+		render: val => val?.deliveryCycle ? val?.deliveryCycle : '--'
 	},
 	{
 		title: '长线物料开发周期',
 		width: 150,
-		dataIndex: 'longTermDevCycle',
-		render: text => text ? text : '--'
+		dataIndex: 'replyTechnicalVO',
+		render: val => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
 	},
 	{
 		title: '项目编号',

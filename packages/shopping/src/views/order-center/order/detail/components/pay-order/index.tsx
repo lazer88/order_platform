@@ -102,7 +102,7 @@ export default function index(props: Props) {
 					list?.map(val => {
 						return (
 							<div className={modules.order}>
-								{val.scene == '2' && <div className={modules.cancelCode}>
+								{val.scene == '2' && val?.businessCode && <div className={modules.cancelCode}>
 									取消申请单（{val?.businessCode}）
 								</div>}
 								<div

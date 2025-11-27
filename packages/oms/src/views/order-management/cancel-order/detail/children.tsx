@@ -14,6 +14,7 @@ import { baseColumns, productColumns } from './config'
 import { getCancelOrderInfo, orderCancelCompleteTask } from '@/api/order-management/cancel-order'
 import { FormDatas } from '@/views/approval/order-info/view/approve/const'
 import TableConfig from '@/components/table-config'
+import NoData from '@/components/no-data'
 
 interface Item {
     id: number
@@ -104,7 +105,7 @@ export default function index(props: Partial<PContextProps>) {
                 const { code, data } = res
                 if (code === '00000') {
                     // data?.orderType == 4 && setIsSecondOrder(true)
-                    data.orderInfoCancelProgressDTOList = data?.orderInfoCancelProgressDTOList?.map((v: { content: any }) => ({ ...v, children: v.content }))
+                    // data.orderInfoCancelProgressDTOList = data?.orderInfoCancelProgressDTOList?.map((v: { content: any }) => ({ ...v, children: v.content }))
                     setData(data)
                 }
             })
@@ -120,10 +121,10 @@ export default function index(props: Partial<PContextProps>) {
                 <TitleBar label="商品信息" />
                 <TableConfig columns={productColumns()} dataSource={data.orderInfoCancelApplyDetailDTOList} pagination={false} scroll={{ x: 1830 }}></TableConfig>
             </div>
-            <div style={{ marginTop: 16 }}>
+            {/* <div style={{ marginTop: 16 }}>
                 <TitleBar label="取消进度" />
-                <Timeline items={data.orderInfoCancelProgressDTOList}></Timeline>
-            </div>
+                {data.orderInfoCancelProgressDTOList?.length ? <Timeline mode="left" style={{ marginLeft: '20px' }} items={data.orderInfoCancelProgressDTOList}></Timeline> : <NoData style={{ height: "150px" }}></NoData>}
+            </div> */}
         </div>
     )
 }

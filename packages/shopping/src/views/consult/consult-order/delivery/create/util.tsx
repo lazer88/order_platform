@@ -223,6 +223,7 @@ export const handleReceiveDeliveryConsultData = async (
 			sourceId // 用于是否禁用新增，复制，类目选择
 		}
 		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
+            params.urgentLevel = params.urgentLevel || undefined // 紧急程度为0的时候不显示
 			params.isRepeatConsult = !!item.isRepeatConsult
 			if (item.isRepeatConsult && params.itemHistoryConsultList) {
 				params.itemHistoryConsultList = params.itemHistoryConsultList.map((v: any) => {
