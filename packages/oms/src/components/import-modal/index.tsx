@@ -9,6 +9,7 @@ import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {DbCheckContent, TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
+import useConfirmModal from '@/hooks/use-comfirm-modal'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {
@@ -26,7 +27,7 @@ const UploadModal: React.FC<IProps> = props => {
 	const [loading, setLoading] = useBoolean(false)
     const [hasFile, setHasFile] = useState(false)
     const [fileSave, setFileSave] = useState<any>()
-    
+    const [modal, ModalDOM] = useConfirmModal()
     const [dbCheckData, setDbCheckData] = useState<any>([])
     const [isImporting, setIsImporting] = useState(false) // 是否正在导入
     const [isStopping, setIsStopping] = useState(false) // 是否正在终止
@@ -212,11 +213,14 @@ const templateDom = (template: TemplateInfo) => {
 
     const handleClose = () => {
         if (isImporting && current == 2) {
-            Modal.warning({
-                title: '终止导入',
-                content: '确定终止导入审批吗',
-                onOk: () => stopImport()
-            });
+            modal.open({
+                title: '终止确认',
+                description: '终止导入审批信息',
+                content: <div>终止后，导入的单据将不再执行导入，</div>,
+                warningMsg: '请确认，是否继续？',
+                onConfirm: () => stopImport(),
+                onCancel: () => modal.close(),
+            })
         } else {
             resetImportState()
             setCurrent(0)
@@ -361,7 +365,14 @@ const templateDom = (template: TemplateInfo) => {
                     danger 
                     type='default'
 					loading={isStopping}
-					onClick={stopImport}
+					onClick={()=> modal.open({
+                        title: '终止确认',
+                        description: '终止导入审批信息',
+                        content: <div>终止后，导入的单据将不再执行导入，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        onConfirm: () => stopImport(),
+                        onCancel: () => modal.close(),
+                    })}
 				>
 					终止导入
 				</Button>
@@ -393,7 +404,8 @@ const templateDom = (template: TemplateInfo) => {
 						{steps[current].content}
 					</Col>
 				</Row>
-			</Modal>
+            </Modal>
+            {ModalDOM}
 		</>
 	)
 }
