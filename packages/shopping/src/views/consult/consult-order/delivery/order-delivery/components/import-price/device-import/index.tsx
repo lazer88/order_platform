@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Modal, Steps, Button, Row, Col, message, Popover, Typography } from '@shared/deps/antd'
 import module from './upload-modal.module.scss'
-import  { FormInstance } from '@/components/form-render'
+import { FormInstance } from '@/components/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
 // import {
 // 	financeQuotationPriceListImport,
@@ -43,7 +43,7 @@ interface IProps {
 	onClose: Function
 	onSuccess: Function
 	getWrongData?: Function
-    consultId?: number
+	consultId?: number
 	replyId?: number
 }
 
@@ -76,7 +76,7 @@ const UploadModal: React.FC<IProps> = props => {
 	const uploadForm = useRef<FormInstance>(null)
 	const inputRef: any = useRef()
 	const { title, visible, onClose, onSuccess } = props
-	const { accept, maxFileSize, filelist} = props.uploadConfig ?? {}
+	const { accept, maxFileSize, filelist } = props.uploadConfig ?? {}
 
 	const [states, setStates] = useSetState<states>({
 		key: 0,
@@ -121,13 +121,16 @@ const UploadModal: React.FC<IProps> = props => {
 		formData.append('file', states.file[0]) // 文件
 		formData.append('consultId', props.consultId?.toString() || '')
 		formData.append('replyId', props.replyId?.toString() || '')
-        setStates({ loading: true })
-
-		res = await secondOrderConsultClientImportDeviceList(formData)
-		setStates({ loading: false })
-		message.success('上传成功')
-		setFile({ ...res.data })
-		setStates({ key: 1, data: {} })
+		setStates({ loading: true })
+		try {
+			res = await secondOrderConsultClientImportDeviceList(formData)
+			setStates({ loading: false })
+			message.success('上传成功')
+			setFile({ ...res.data })
+			setStates({ key: 1, data: {} })
+		} catch (e) {
+			setStates({ loading: false })
+		}
 	}
 
 	const onChange = (e: any) => {
