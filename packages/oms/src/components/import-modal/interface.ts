@@ -24,6 +24,7 @@ export interface IProps {
     uploadConfig: UploadConfig
     onClose: Function
     columns?: ColumnsType<FailList>
+    resultOrder?: object // 导入结果列表排序
     // 兼容咨询单物料导入添加字段
     maxSize?: number                 // 单个文件不能超过xx条记录
     downloadFailedFileName?: string    // 下载失败文件重命名

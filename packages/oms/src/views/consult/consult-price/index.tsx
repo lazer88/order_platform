@@ -274,6 +274,11 @@ export default () => {
                         { title: '导入情况', dataIndex: 'importStatus', render: (_: number) => _ == 1 ? '导入中': _==2? '导入成功':'导入失败'},
                         { title: '失败原因', dataIndex: 'failReason' }
                     ]}
+                resultOrder={{
+                    3: 1, //'导入失败'
+                    1: 2, //'导入中'
+                    2: 3 //'导入成功'
+                }}
                 onClose={() => {
                     setImportState({ open: false, type: 'device' });
                     tableRef?.current?.tableInit?.()

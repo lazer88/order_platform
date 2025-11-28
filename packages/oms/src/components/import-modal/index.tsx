@@ -167,6 +167,14 @@ const UploadModal: React.FC<IProps> = props => {
             })
         setFileSave(getFileList())
     }
+    const sortedData = (data: any) => {
+        const statusOrder: any = props.resultOrder
+
+        return data.length > 0? [...data].sort((a, b) => {
+            // 按状态优先级排序
+            return statusOrder[a.importStatus] - statusOrder[b.importStatus];
+        }): [];
+    }
     const handleDownload = (api: Function) => {
         api().then(({data}:{data: string}) => {
             downloadFileFromUrl(data, `${props.template.name}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
@@ -321,7 +329,7 @@ const templateDom = (template: TemplateInfo) => {
                     
 					{failTableData?.length > 0 && (
 						<Table
-							dataSource={failTableData}
+							dataSource={props.resultOrder? sortedData(failTableData): failTableData}
 							columns={columns}
 							rowKey={record => JSON.stringify(record)}
 							scroll={{ y: 400 }}
