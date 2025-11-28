@@ -407,7 +407,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`}
 					fillers={<NoPer />}
 				>
-					<CancelRecord id={details?.id}></CancelRecord>
+					<CancelRecord id={state?.id}></CancelRecord>
 				</AuthWrapper>
 			)
 		}
