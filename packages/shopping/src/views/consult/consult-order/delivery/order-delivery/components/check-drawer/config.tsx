@@ -115,7 +115,7 @@ export const orderDeliveryCheckSecondContent = (props: {
 						configList={secondAnswerConfigList({
 							dict
 						})}
-						ellipsisExclude={['deviceDetailVOList']}
+						ellipsisExclude={['deviceDetailVOList', 'additionalNotes']}
 					/>
 				</div>
 			</Template>
