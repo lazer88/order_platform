@@ -799,7 +799,8 @@ export default function children(props: Partial<PContextProps>) {
 											style={{ marginBottom: '20px' }}
 											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
-											dataSource={(secondClassReplyOption === '1' && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
+                                             // secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
+											dataSource={((secondClassReplyOption === '1' || secondClassReplyOption === '2') && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
 											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}
