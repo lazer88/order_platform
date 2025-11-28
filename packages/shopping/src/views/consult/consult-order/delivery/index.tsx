@@ -133,7 +133,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		if (HistoryState?.sysCRM) {
 			setCheckState({
 				open: true,
-				data: { id: HistoryState?.id ?? 0, consultType: 7 }
+				data: { id: HistoryState?.id ?? 0, consultType: 7 },
+                subType: undefined
 			})
 			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
 		}
@@ -349,7 +350,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		// 走内部审批
 		if (record.innerProcessInstanceId && !record?.isApprovalList) {
 			setCheckState({
-				data: record
+				data: record,
+                subType: undefined
 			})
 			setApprovalOpen(true)
 		} else {
@@ -378,7 +380,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				fn: (record: IConsultFobListItem) => {
 					setCheckState({
 						open: true,
-						data: record
+						data: record,
+                        subType: undefined
 					})
 				}
 			},
@@ -661,7 +664,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		message.success('导入成功')
 		setCheckState({
 			open: false,
-			data: undefined
+			data: undefined,
+            subType: undefined
 		})
 		tableRef.current?.tableInit()
 	})
@@ -703,7 +707,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				onClose={() =>
 					setCheckState({
 						open: false,
-						data: undefined
+						data: undefined,
+                        subType: undefined
 					})
 				}
 				onImportOk={handleImportOk}
@@ -716,7 +721,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			<OrderConsultApprovalDrawer
 				onClose={() => {
 					setCheckState({
-						data: undefined
+						data: undefined,
+                        subType: undefined
 					})
 					setApprovalOpen(false)
 				}}
