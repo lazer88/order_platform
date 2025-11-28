@@ -19,7 +19,11 @@ import Style from './index.module.scss'
 import { Spin, Table } from '@shared/deps/antd'
 
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord, getConsultOrderManageDeliveryByCode } from '@/api/consult/order-fob'
+import {
+	getConsultOrderDeliveryByCode,
+	getConsultOrderDeliveryReplyRecord,
+	getConsultOrderManageDeliveryByCode
+} from '@/api/consult/order-fob'
 import { IConsultFobListItem, IConsultOrderDeliveryDetail } from '@/interface/consult-order'
 import dayjs from '@shared/deps/dayjs'
 import { getProjectInfoByParam } from '@/api/finance/price-apply'
@@ -49,7 +53,10 @@ const dict = await getDictDetails(
 	ObjectMapStructure
 )
 
-const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = ({ data, isApprove = false, subType }, ref) => {
+const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
+	{ data, isApprove = false, subType },
+	ref
+) => {
 	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
 	const [projectDetail, setProjectDetail] = useState<any>()
 	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
@@ -150,7 +157,10 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = ({
 	// 获取咨询单详情
 	const getConsultOrderDetail = useMemoizedFn(async (data: Pick<IConsultFobListItem, 'id' | 'consultType'>) => {
 		setLoading(true)
-        const api = subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE ? getConsultOrderManageDeliveryByCode : getConsultOrderDeliveryByCode
+		const api =
+			subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE
+				? getConsultOrderManageDeliveryByCode
+				: getConsultOrderDeliveryByCode
 		const res = await api({
 			consultId: data.id,
 			consultType: data.consultType
@@ -374,23 +384,22 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = ({
 						<Description title="产品信息" configList={productInfoConfigList} data={consultTemplate} />
 					</div>
 					{content}
+					<Template open={subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE}>
+						<div className="mb-64">
+							<TitleBar label={'答复内容'} />
+							<ImportPrice
+								ref={ref}
+								consultId={templateData?.id}
+								replyId={templateData?.replyDeviceDetailsVO?.replyId}
+							/>
+						</div>
+					</Template>
 					<Template open={isSecond}>
 						{answerProgress}
 						{approveRecord}
 					</Template>
 				</div>
-				<Template open={subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE}>
-					<div className="mt-64">
-						<TitleBar label={'答复内容'} />
-						<div className={Style['consult-wrapper']}>
-							<ImportPrice
-                                ref={ref}
-								consultId={templateData?.id}
-								replyId={templateData?.replyDeviceDetailsVO?.replyId}
-							/>
-						</div>
-					</div>
-				</Template>
+
 				<Template open={!isSecond}>
 					<div className="mt-64">
 						<TitleBar label="答复信息" />
