@@ -164,42 +164,46 @@ const beautyStatus = (status: number) => {
 	return obj[status]
 }
 
+
+const columnsList = [
+	{
+		title: '序号',
+		dataIndex: 'key',
+		width: 60,
+		render: (value: any, record: ResultList, index: number) => <>{index + 1}</>
+	},
+	{
+		title: '价格单号',
+		dataIndex: 'code'
+	},
+	{
+		title: '价格编号',
+		dataIndex: 'priceCode'
+	},
+	{
+		title: '商品编码',
+		dataIndex: 'commodityCode',
+	},
+	{
+		title: '导入情况',
+		dataIndex: 'importStatus',
+		render: (value: number) => (
+			<Typography.Link type={beautyStatus(value)?.type as BaseType}>{beautyStatus(value)?.txt}</Typography.Link>
+		)
+	},
+	{
+		title: '失败原因',
+		dataIndex: 'failReason',
+		render: (value: string) => <>{value ? value : '--'}</>
+	}
+]
+
 export const columns: (key?: string) => ColumnsType<ResultList> = (key) => {
-	return [
-		{
-			title: '序号',
-			dataIndex: 'key',
-			width: 60,
-			render: (value: any, record: ResultList, index: number) => <>{index + 1}</>
-		},
-		{
-			title: '价格单号',
-			dataIndex: 'code',
-			hidden: !['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')
-		},
-		{
-			title: '价格编号',
-			dataIndex: 'priceCode',
-			hidden: !['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? '')
-		},
-		{
-			title: '商品编码',
-			dataIndex: 'commodityCode',
-			hidden: !['disableCommodity', 'enableCommodity'].includes(key ?? '')
-		},
-		{
-			title: '导入情况',
-			dataIndex: 'importStatus',
-			hidden: ['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? ''),
-			render: (value: number) => (
-				<Typography.Link type={beautyStatus(value)?.type as BaseType}>{beautyStatus(value)?.txt}</Typography.Link>
-			),
-		},
-		{
-			title: '失败原因',
-			dataIndex: 'failReason',
-			hidden: !['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(key ?? ''),
-			render: (value: string) => <>{value ? value : '--'}</>
-		}
-	]
+	if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')) {
+		return columnsList?.filter((i) => ['key', 'priceCode', 'failReason'].includes(i.dataIndex))
+	} else if (['disableCommodity', 'enableCommodity'].includes(key ?? '')) {
+		return columnsList?.filter((i) => ['key', 'priceCode', 'commodityCode', 'failReason'].includes(i.dataIndex))
+	} else {
+		return columnsList?.filter((i) => !['commodityCode'].includes(i.dataIndex))
+	}
 }
