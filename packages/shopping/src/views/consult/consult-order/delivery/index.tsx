@@ -133,7 +133,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		if (HistoryState?.sysCRM) {
 			setCheckState({
 				open: true,
-				data: { id: HistoryState?.id ?? 0, consultType: 7 }
+				data: { id: HistoryState?.id ?? 0, consultType: 7 },
+				subType: undefined
 			})
 			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
 		}
@@ -322,8 +323,6 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 
 	// 每秒检查是否有需要定时器的数据
 	const _checkStarTimer = useMemoizedFn(() => {
-		console.log('applyCode', applyCode)
-		console.log('table.data', table.data)
 		clearTimeout(timerRef.current)
 		let restIdTime: Record<string, number> = {}
 		table.data.forEach(i => {
@@ -349,7 +348,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		// 走内部审批
 		if (record.innerProcessInstanceId && !record?.isApprovalList) {
 			setCheckState({
-				data: record
+				data: record,
+				subType: undefined
 			})
 			setApprovalOpen(true)
 		} else {
@@ -378,7 +378,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				fn: (record: IConsultFobListItem) => {
 					setCheckState({
 						open: true,
-						data: record
+						data: record,
+						subType: undefined
 					})
 				}
 			},
@@ -656,14 +657,31 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	})
 
 	const handleImportOk = useMemoizedFn(async (values: any) => {
-		console.log('values', values)
-		await submitConsultOrderClientImportDevice(values)
-		message.success('导入成功')
-		setCheckState({
-			open: false,
-			data: undefined
-		})
-		tableRef.current?.tableInit()
+		try {
+			await submitConsultOrderClientImportDevice(values)
+			message.success('导入成功')
+			setCheckState({
+				open: false,
+				data: undefined,
+				subType: undefined
+			})
+			tableRef.current?.tableInit()
+		} catch (err: any) {
+			if (err.response?.data?.msg && err.response?.data?.popupType === 2) {
+				setConfirmData({
+					title: '操作失败',
+					visible: true,
+					description: '提交失败',
+					content: `${err.response.data.msg}`,
+					warningMsg: '无法操作，请进行检查!',
+					footer: [
+						<Button type="primary" onClick={() => handleCloseConfirm()}>
+							确定
+						</Button>
+					]
+				})
+			}
+		}
 	})
 
 	return (
@@ -703,7 +721,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 				onClose={() =>
 					setCheckState({
 						open: false,
-						data: undefined
+						data: undefined,
+						subType: undefined
 					})
 				}
 				onImportOk={handleImportOk}
@@ -716,7 +735,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			<OrderConsultApprovalDrawer
 				onClose={() => {
 					setCheckState({
-						data: undefined
+						data: undefined,
+						subType: undefined
 					})
 					setApprovalOpen(false)
 				}}
