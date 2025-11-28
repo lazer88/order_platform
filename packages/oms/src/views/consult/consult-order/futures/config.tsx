@@ -185,7 +185,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '申请时间',
 			type: 'array',
 			widget: 'dateRangePlus',
-			defaultValue: defaultValue,
+			// defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
@@ -196,7 +196,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '更新时间',
 			type: 'array',
 			widget: 'dateRangePlus',
-			defaultValue: defaultValue,
+			// defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
