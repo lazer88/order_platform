@@ -1109,9 +1109,13 @@ export const orderFobTableColumns: (
 			fixed: true,
 			width: 350,
 			render: (v, record, index) => {
+                const sortedStatusActionList = record.statusActionList?.sort((a: string, b: string) => {
+                    const order = actionMap ? Object.keys(actionMap) : [];
+                    return order.indexOf(a) - order.indexOf(b);
+                });
 				return (
 					<Space size={16}>
-						{record.statusActionList?.map((i: string) => {
+						{sortedStatusActionList.map((i: string) => {
 							if (i === '删除') {
 								if (getBtnJurisdiction(actionMap[i]?.permissionId)) {
 									return (
