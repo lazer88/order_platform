@@ -258,9 +258,9 @@ export default () => {
                         { title: '询价单号', dataIndex: 'inquiryCode' },
                         { title: '审批动作', dataIndex: 'actionName'},
                         { title: '审批意见', dataIndex: 'approvalContent' },
-                        { title: '财务部答复单价(元)', dataIndex: 'financeDeptRepliedPriceStr' },
-                        { title: '业务部门财务答复单价(元)', dataIndex: 'businessDeptFinanceRepliedPriceStr' },
-                        { title: '业务部门业务答复单价(元)', dataIndex: 'businessDeptBusinessRepliedPriceStr' },
+                        { title: '财务部答复单价(元)', dataIndex: 'financeDeptRepliedPriceStr', render: (_) => Number(_)?.toFixed(2) },
+                        { title: '业务部门财务答复单价(元)', dataIndex: 'businessDeptFinanceRepliedPriceStr', render: (_) => Number(_)?.toFixed(2) },
+                        { title: '业务部门业务答复单价(元)', dataIndex: 'businessDeptBusinessRepliedPriceStr', render: (_) => Number(_)?.toFixed(2) },
                         ...importState.type !== 'uncoded' ? [
                             { title: '价格类型', dataIndex: 'priceTypeStr' },
                             { title: '核价日期', dataIndex: 'pricingFinishedDateStr', render: (_: number) => _ ? dayjs(_)?.format('YYYY-MM-DD') : '--' }
@@ -272,8 +272,13 @@ export default () => {
                         { title: '序号', dataIndex: 'id', width: 80, render: (_, __, idx) => idx + 1 },
                         { title: '询价单号', dataIndex: 'inquiryCode' },
                         { title: '导入情况', dataIndex: 'importStatus', render: (_: number) => _ == 1 ? '导入中': _==2? '导入成功':'导入失败'},
-                        { title: '失败原因', dataIndex: 'failReason' }
+                        { title: '失败原因', dataIndex: 'failReason', render: (_) => _||'--'}
                     ]}
+                resultOrder={{
+                    3: 1, //'导入失败'
+                    1: 2, //'导入中'
+                    2: 3 //'导入成功'
+                }}
                 onClose={() => {
                     setImportState({ open: false, type: 'device' });
                     tableRef?.current?.tableInit?.()
