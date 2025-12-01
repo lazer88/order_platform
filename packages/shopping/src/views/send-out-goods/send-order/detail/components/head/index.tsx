@@ -460,7 +460,11 @@ export default function index({
 						</div>
 						<div
 							className={modules.status}
-							style={{ backgroundColor: orederStatusColor(detail?.deliveryStatus) }}
+							style={{
+								backgroundColor: detail?.deliveryStatus
+									? orederStatusColor(detail?.deliveryStatus) ?? '#000'
+									: undefined
+							}}
 						>
 							{dict.order_delivery_status[detail?.deliveryStatus]}
 						</div>

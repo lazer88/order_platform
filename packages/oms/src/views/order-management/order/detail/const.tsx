@@ -45,7 +45,8 @@ export const getGoodsListColumns = (
 		},
 		{
 			title: '商品型号',
-			dataIndex: 'commodityModel'
+			dataIndex: 'commodityModel',
+			width: 170
 		},
 		{
 			title: '商品编码',
@@ -54,6 +55,7 @@ export const getGoodsListColumns = (
 		{
 			title: '规格',
 			dataIndex: 'commoditySpecifications',
+			width: 170,
 			render: (text: string, record: any) => (
 				<>
 					{text ? (
@@ -65,7 +67,7 @@ export const getGoodsListColumns = (
 			)
 		},
 		{
-			width: 110,
+			width: 170,
 			title: '生产用编码',
 			dataIndex: 'productionCode',
 			render: (text: string) => <>{text ? text : '--'}</>
@@ -73,31 +75,31 @@ export const getGoodsListColumns = (
 		...(isSecondOrder
 			? []
 			: [
-					{
-						width: 110,
-						title: '机外余压值',
-						dataIndex: 'externalResidualPressure',
-						render: (text: string) => <>{text ? text : '--'}</>
-					},
-					{
-						width: 140,
-						title: '排产-批次号',
-						dataIndex: 'batchNum',
-						render: (text: string) => <>{text ? text : '--'}</>
-					},
-					{
-						width: 140,
-						title: '排产-物料编码',
-						dataIndex: 'materialCode',
-						render: (text: string) => <>{text ? text : '--'}</>
-					},
-					{
-						width: 140,
-						title: '排产-生产用编码',
-						dataIndex: 'productionScheduleCode',
-						render: (text: string) => <>{text ? text : '--'}</>
-					}
-			  ]),
+				{
+					width: 110,
+					title: '机外余压值',
+					dataIndex: 'externalResidualPressure',
+					render: (text: string) => <>{text ? text : '--'}</>
+				},
+				{
+					width: 140,
+					title: '排产-批次号',
+					dataIndex: 'batchNum',
+					render: (text: string) => <>{text ? text : '--'}</>
+				},
+				{
+					width: 140,
+					title: '排产-物料编码',
+					dataIndex: 'materialCode',
+					render: (text: string) => <>{text ? text : '--'}</>
+				},
+				{
+					width: 140,
+					title: '排产-生产用编码',
+					dataIndex: 'productionScheduleCode',
+					render: (text: string) => <>{text ? text : '--'}</>
+				}
+			]),
 
 		{
 			title: '是否标品',
@@ -111,12 +113,12 @@ export const getGoodsListColumns = (
 		...(isSecondOrder
 			? []
 			: [
-					{
-						title: '是否定制',
-						dataIndex: 'isCustomize',
-						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
-					}
-			  ]),
+				{
+					title: '是否定制',
+					dataIndex: 'isCustomize',
+					render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
+				}
+			]),
 		{
 			title: '下单数量',
 			width: 100,
@@ -215,43 +217,43 @@ export const getGoodsListColumns = (
 		},
 		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4
 			? [
-					// 点击之后弹出 货期咨询 详情
-					{
-						title: '特殊咨询单号',
-						dataIndex: 'specialInquiryNumber',
-						render: (text: number, record: any) => (
-							<Typography.Link
-								onClick={async () => {
-									try {
-										// 调用接口获取 processInstanceId
-										const res = await listConsultApproval({
-											consultId: record?.consultOrderDeliveryId,
-											sourceType: 2 //1-订单客户端 2-订单管理端
-										})
-										const processInstanceId = res?.data?.processInstanceId
-										setDrawerConfig({
-											open: true,
-											type: 2,
-											state: {
-												id: record.consultOrderDeliveryId,
-												processInstanceId,
-												showType: 'see',
-												consultType: data?.orderType == 4 ? 7 : 3
-											},
-											statusActionList: [],
-											footer: void 0
-										})
-									} catch (error: any) {
-										message.error(error?.response?.data?.msg)
-										console.error('获取 processInstanceId 失败:', error)
-									}
-								}}
-							>
-								{text || '-'}
-							</Typography.Link>
-						)
-					}
-			  ]
+				// 点击之后弹出 货期咨询 详情
+				{
+					title: '特殊咨询单号',
+					dataIndex: 'specialInquiryNumber',
+					render: (text: number, record: any) => (
+						<Typography.Link
+							onClick={async () => {
+								try {
+									// 调用接口获取 processInstanceId
+									const res = await listConsultApproval({
+										consultId: record?.consultOrderDeliveryId,
+										sourceType: 2 //1-订单客户端 2-订单管理端
+									})
+									const processInstanceId = res?.data?.processInstanceId
+									setDrawerConfig({
+										open: true,
+										type: 2,
+										state: {
+											id: record.consultOrderDeliveryId,
+											processInstanceId,
+											showType: 'see',
+											consultType: data?.orderType == 4 ? 7 : 3
+										},
+										statusActionList: [],
+										footer: void 0
+									})
+								} catch (error: any) {
+									message.error(error?.response?.data?.msg)
+									console.error('获取 processInstanceId 失败:', error)
+								}
+							}}
+						>
+							{text || '-'}
+						</Typography.Link>
+					)
+				}
+			]
 			: []),
 		{
 			title: '备注',

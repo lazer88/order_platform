@@ -551,36 +551,36 @@ export default function children(props: Partial<PContextProps>) {
 		console.log(pageData, data, checkEditPermission);
 		const { replyDeviceDetailsVO } = checkEditPermission
 		let quantityKey = 0
-		let totalUnitPriceInclTaxKey = 0
+		let totalSubtotalInclTaxKey = 0
 		let assemblyFeeTotalInclTaxKey = 0
 		columns?.map((v, index) => {
 			if (v.title === '数量') {
 				quantityKey = index
 			}
-			if (v.title === '机组汇总单价（含税）元/台') {
-				totalUnitPriceInclTaxKey = index
+			if (v.title === '小计（含税）元') {
+				totalSubtotalInclTaxKey = index
 			}
 			if (v.title === '拼装费总价（含税）元') {
 				assemblyFeeTotalInclTaxKey = index
 			}
 		})
 		let totalQuantity = 0
-		let totalTotalUnitPriceInclTax = 0
+		let totalSubtotalInclTax = 0
 		let totalAssemblyFeeTotalInclTax = 0
 		data?.map((val: any) => {
 			totalQuantity += Number(val.quantity)
-			totalTotalUnitPriceInclTax += Number(val.totalUnitPriceInclTax)
+			totalSubtotalInclTax += Number(val.subtotalInclTax)
 			totalAssemblyFeeTotalInclTax += Number(val.assemblyFeeTotalInclTax)
 		})
 		return (
 			<Table.Summary.Row>
 				<Table.Summary.Cell index={0} colSpan={quantityKey}>总计</Table.Summary.Cell>
-				<Table.Summary.Cell index={1} colSpan={totalUnitPriceInclTaxKey ? (totalUnitPriceInclTaxKey - quantityKey) : assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - (totalUnitPriceInclTaxKey || quantityKey)) : undefined}>
+				<Table.Summary.Cell index={1} colSpan={totalSubtotalInclTaxKey ? (totalSubtotalInclTaxKey - quantityKey) : assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - (totalSubtotalInclTaxKey || quantityKey)) : undefined}>
 					{totalQuantity}
 				</Table.Summary.Cell>
-				{(!consultDetail?.invisibleFieldTags?.includes('totalUnitPriceInclTax') && replyDeviceDetailsVO?.totalUnitPriceInclTax?.check) &&
-					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalUnitPriceInclTaxKey) : undefined}>
-						{Math.round(totalTotalUnitPriceInclTax * 100) / 100}
+				{(!consultDetail?.invisibleFieldTags?.includes('subtotalInclTax') && replyDeviceDetailsVO?.subtotalInclTax?.check) &&
+					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalSubtotalInclTaxKey) : undefined}>
+						{Math.round(totalSubtotalInclTax * 100) / 100}
 					</Table.Summary.Cell>}
 				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
 					<Table.Summary.Cell index={1}>
@@ -773,7 +773,7 @@ export default function children(props: Partial<PContextProps>) {
 						</div>
 						{/* 产品列表信息 */}
 						<div>
-							<div style={{ display: 'flex', alignItems: 'flex-start' }}>
+							<div style={{ display: 'flex', alignItems: 'baseline' }}>
 								<div
 									style={{
 										width: '180px',
@@ -799,7 +799,8 @@ export default function children(props: Partial<PContextProps>) {
 											style={{ marginBottom: '20px' }}
 											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
-											dataSource={(secondClassReplyOption === '1' && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
+											// secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
+											dataSource={((secondClassReplyOption === '1' || secondClassReplyOption === '2') && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
 											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}

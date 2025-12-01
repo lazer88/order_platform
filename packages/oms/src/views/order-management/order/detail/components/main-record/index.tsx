@@ -15,7 +15,7 @@ export default function index(props: props) {
 						<div className={modules.item} key={index}>
 							{index !== 0 && <span className={modules.line}></span>}
 							{item?.trajectoryContent?.includes('取消') || item?.trajectoryContent?.includes('拒单') ? (
-								<CloseOutlined className={modules.dot} style={{ backgroundColor: '#f03c3c' }} />
+								<CloseOutlined className={modules.dot} style={{ backgroundColor: '#f03c3c', padding: '2px', fontSize: '10px' }} />
 							) : (
 								<CheckOutlined
 									className={index < trendData.length - 1 ? modules.dot : modules.last}

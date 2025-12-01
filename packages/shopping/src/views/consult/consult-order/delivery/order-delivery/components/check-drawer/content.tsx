@@ -19,7 +19,11 @@ import Style from './index.module.scss'
 import { Spin, Table } from '@shared/deps/antd'
 
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getConsultOrderDeliveryByCode, getConsultOrderDeliveryReplyRecord, getConsultOrderManageDeliveryByCode } from '@/api/consult/order-fob'
+import {
+	getConsultOrderDeliveryByCode,
+	getConsultOrderDeliveryReplyRecord,
+	getConsultOrderManageDeliveryByCode
+} from '@/api/consult/order-fob'
 import { IConsultFobListItem, IConsultOrderDeliveryDetail } from '@/interface/consult-order'
 import dayjs from '@shared/deps/dayjs'
 import { getProjectInfoByParam } from '@/api/finance/price-apply'
@@ -32,7 +36,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
 import Template from '@/components/template'
-import ImportPrice from '../import-price'
+import ImportPrice, { IImportPriceRef } from '../import-price'
 
 interface IProps {
 	data?: Pick<
@@ -44,12 +48,15 @@ interface IProps {
 }
 
 const dict = await getDictDetails(
-	`oppty_project_type,oppty_project_status,oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_order_delivery_status,consult_action_type,consult_reply_device_details_product_type,consult_order_delivery_root_org_whitelist_config,consult_order_second_order_consult_root_org_whitelist_config`,
+	`oppty_project_type,oppty_project_status,oppty_participation_mode,oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_order_delivery_status,consult_action_type,consult_reply_device_details_product_type,consult_order_delivery_root_org_whitelist_config,consult_order_second_order_consult_root_org_whitelist_config,consult_second_class_reply_option`,
 	false,
 	ObjectMapStructure
 )
 
-const CheckDrawerContent: ForwardRefRenderFunction<any, IProps> = ({ data, isApprove = false, subType }, ref) => {
+const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
+	{ data, isApprove = false, subType },
+	ref
+) => {
 	const [templateData, setTemplateData] = useState<IConsultOrderDeliveryDetail>()
 	const [projectDetail, setProjectDetail] = useState<any>()
 	const [machineType, setMachineType] = useState<CONSULT_ORDER_TEMPLATE_TYPE>()
@@ -150,7 +157,10 @@ const CheckDrawerContent: ForwardRefRenderFunction<any, IProps> = ({ data, isApp
 	// 获取咨询单详情
 	const getConsultOrderDetail = useMemoizedFn(async (data: Pick<IConsultFobListItem, 'id' | 'consultType'>) => {
 		setLoading(true)
-        const api = subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE ? getConsultOrderManageDeliveryByCode : getConsultOrderDeliveryByCode
+		const api =
+			subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE
+				? getConsultOrderManageDeliveryByCode
+				: getConsultOrderDeliveryByCode
 		const res = await api({
 			consultId: data.id,
 			consultType: data.consultType
@@ -374,23 +384,22 @@ const CheckDrawerContent: ForwardRefRenderFunction<any, IProps> = ({ data, isApp
 						<Description title="产品信息" configList={productInfoConfigList} data={consultTemplate} />
 					</div>
 					{content}
+					<Template open={subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE}>
+						<div className="mb-64">
+							<TitleBar label={'答复内容'} />
+							<ImportPrice
+								ref={ref}
+								consultId={templateData?.id}
+								replyId={templateData?.replyDeviceDetailsVO?.replyId}
+							/>
+						</div>
+					</Template>
 					<Template open={isSecond}>
 						{answerProgress}
 						{approveRecord}
 					</Template>
 				</div>
-				<Template open={subType === CREATE_CONSULT_SUB_TYPE.IMPORT_PRICE}>
-					<div className="mt-64">
-						<TitleBar label={'答复内容'} />
-						<div className={Style['consult-wrapper']}>
-							<ImportPrice
-                                ref={ref}
-								consultId={templateData?.id}
-								replyId={templateData?.replyDeviceDetailsVO?.replyId}
-							/>
-						</div>
-					</div>
-				</Template>
+
 				<Template open={!isSecond}>
 					<div className="mt-64">
 						<TitleBar label="答复信息" />

@@ -437,7 +437,7 @@ const UploadModal: React.FC<IProps> = props => {
 							{result.tableData.length > 0 ? (
 								<Table
 									dataSource={result.tableData}
-									columns={columns()}
+									columns={columns(type)}
 									rowKey={record => JSON.stringify(record)}
 									scroll={{ y: 400 }}
 									virtual

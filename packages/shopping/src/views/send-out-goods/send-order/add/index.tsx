@@ -606,7 +606,7 @@ const Index = () => {
 							}
 						})
 					} else {
-						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip)
+						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
 			})
@@ -646,7 +646,7 @@ const Index = () => {
 						reactBus.$emit('closeCurrentPage')
 						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
 					} else {
-						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip)
+						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
 			})
@@ -671,7 +671,7 @@ const Index = () => {
 
 	//  提交失败更新明细数据
 	const updateCommodity = useMemoizedFn(
-		(codeMap: Record<number, any>, deliveryDetailCodeMap: Record<number, any>, tooltip?: string) => {
+		(codeMap: Record<number, any>, deliveryDetailCodeMap: Record<number, any>, tooltip?: string, sendData?: any) => {
 			const codeMapArr: IFailTableItem[] = Object.values(codeMap || deliveryDetailCodeMap)
 			const tooltipArr = codeMapArr.map((i: { tooltip: string }) => i.tooltip)
 			const isUpDate =
@@ -704,10 +704,13 @@ const Index = () => {
 				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
 				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
 			) {
+                const list = sendData?.orderDeliveryInfoDetailDTOList
+                const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
+                const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
 				setModalData({
 					title: '操作失败',
 					visible: true,
-					content: '部分价格申请单可用数量已更新,无法满足使用',
+					content: tips,
 					description: `提交订单`,
 					warningMsg: '操作失败，请检查!',
 					footer: [
