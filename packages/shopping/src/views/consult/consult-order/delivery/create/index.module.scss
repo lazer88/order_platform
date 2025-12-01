@@ -1,7 +1,7 @@
 .create-consult {
 	display: flex;
 	flex-direction: column;
-	height: 100%;
+	height: calc(100% - 56px);
 	&-content {
 		flex: 1;
 		height: 100%;
@@ -11,7 +11,7 @@
 		border-top: 1px solid #ecebf0;
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
+		justify-content: center;
 		padding-top: 16px;
 	}
 	&-desc-empty {
