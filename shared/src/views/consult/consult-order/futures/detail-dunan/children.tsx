@@ -773,7 +773,7 @@ export default function children(props: Partial<PContextProps>) {
 						</div>
 						{/* 产品列表信息 */}
 						<div>
-							<div style={{ display: 'flex', alignItems: 'flex-start' }}>
+							<div style={{ display: 'flex', alignItems: 'baseline' }}>
 								<div
 									style={{
 										width: '180px',
