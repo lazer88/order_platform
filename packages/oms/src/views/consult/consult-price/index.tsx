@@ -272,7 +272,7 @@ export default () => {
                         { title: '序号', dataIndex: 'id', width: 80, render: (_, __, idx) => idx + 1 },
                         { title: '询价单号', dataIndex: 'inquiryCode' },
                         { title: '导入情况', dataIndex: 'importStatus', render: (_: number) => _ == 1 ? '导入中': _==2? '导入成功':'导入失败'},
-                        { title: '失败原因', dataIndex: 'failReason' }
+                        { title: '失败原因', dataIndex: 'failReason', render: (_) => _||'--'}
                     ]}
                 resultOrder={{
                     3: 1, //'导入失败'
