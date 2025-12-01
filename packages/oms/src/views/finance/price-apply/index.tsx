@@ -3,7 +3,7 @@ import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } fro
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
-import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form } from '@shared/deps/antd'
+import { Button, message, Space, Checkbox, Dropdown, MenuProps, Form, Typography } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	cancelEstimate,
@@ -23,12 +23,14 @@ import ExtensionDrawer from './components/extension-drawer'
 import AdvanceShipmentDrawer from './components/advance-shipment-drawer'
 import UploadApproval from './components/upload-approval'
 import Progress from '@/views/approval/components/progress'
-import DisableShooseModal from './components/disable-shoose-modal'
+import ChangeCommodityStatus from './components/change-commodity-status'
 import TableRender, { TabsProps, TableRefProps } from '@/components/table-render'
 import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
 import { Columns } from './interface'
-import { importType } from './components/upload-approval/upload-modal/interface'
+import { importConfigType, importType } from './components/upload-approval/upload-modal/interface'
 import Style from './style.module.scss'
+import UploadModal from './components/upload-approval/upload-modal'
+import Template from '@/components/template'
 
 export default () => {
 	const navigate = useNavigate()
@@ -50,6 +52,14 @@ export default () => {
 			table: undefined
 		}
 	})
+
+
+	const [uploadModalState, setUploadModalState] = useSetState<{ visible: boolean, type: importType }>({
+		visible: false,
+		type: '', // 导入类型
+	})
+
+
 	const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
 		id: 0,
 		type: '',
@@ -71,7 +81,11 @@ export default () => {
 		processInstanceId: ''
 	})
 
-	const [disableState, setDisableState] = useSetState({ visible: false })
+	// 修改商品状态
+	const [changeCommodityStatusState, setChangeCommodityStatusState] = useSetState<{ visible: boolean, type: 'disable' | 'enable' }>({
+		type: 'disable',
+		visible: false,
+	})
 
 	const onClose = useMemoizedFn(() => {
 		setModalData({ visible: false, loading: false })
@@ -603,62 +617,142 @@ export default () => {
 				) : (
 					<></>
 				)}
-				<UploadApproval
-					importConfig={{
-						type: key as importType,
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`),
-						modalTitle: key === 'prices' ? '导入审批-价格申请' : '导入审批-延期申请'
-					}}
-				></UploadApproval>
-				<UploadApproval
-					importConfig={{
-						type: 'enableOrder',
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
-						modalTitle: '批量导入-启用整单',
-						btnName: '批量启用整单',
-						fileTitle: '价格申请单'
-					}}
-				></UploadApproval>
-				<UploadApproval
-					importConfig={{
-						type: 'extensionSetting',
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices',
-						modalTitle: '批量导入-延期设置',
-						btnName: '批量延期设置',
-						fileTitle: '价格申请单'
-					}}
-				></UploadApproval>
-				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
+				{
+					getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`) &&
 					<Button
 						type="primary"
-						ghost
-						danger
 						onClick={() => {
-							setDisableState({ visible: true })
+							setUploadModalState({
+								visible: true,
+								type: key as importType,
+							})
 						}}
 					>
-						批量禁用商品
+						导入审批
 					</Button>
+				}
+				{
+					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices' &&
+					<Button
+						type="primary"
+						onClick={() => {
+							setUploadModalState({
+								visible: true,
+								type: 'enableOrder',
+							})
+						}}
+					>
+						批量启用整单
+					</Button>
+				}
+				{
+					getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices' &&
+					<Button
+						type="primary"
+						onClick={() => {
+							setUploadModalState({
+								visible: true,
+								type: 'extensionSetting',
+							})
+						}}
+					>
+						批量延期设置
+					</Button>
+				}
+				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
+					<Dropdown
+						overlayClassName={'popcascc'}
+						menu={{
+							items: [
+								{ key: '1', label: '系统操作' },
+								{ key: '2', label: '批量导入' },
+							],
+							onClick: v => {
+								if (v.key === '1') {
+									setChangeCommodityStatusState({ visible: true, type: 'enable' })
+								} else {
+									setUploadModalState({
+										visible: true,
+										type: 'enableCommodity',
+									})
+								}
+							}
+						}}
+						trigger={['hover']}
+						placement="bottom"
+						arrow
+					>
+						<Button
+							type="primary"
+							loading={exportLoading}
+						>
+							批量启用商品
+						</Button>
+					</Dropdown>
 				)}
-				<UploadApproval
-					importConfig={{
-						type: 'disableOrder',
-						danger: true,
-						show: getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices',
-						modalTitle: '批量导入-禁用整单',
-						btnName: '批量禁用整单',
-						fileTitle: '价格申请单'
-					}}
-				></UploadApproval>
+				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
+					<Dropdown
+						overlayClassName={'popcascc'}
+						menu={{
+							items: [
+								{ key: '1', label: '系统操作' },
+								{ key: '2', label: '批量导入' },
+							],
+							onClick: v => {
+								if (v.key === '1') {
+									setChangeCommodityStatusState({ visible: true, type: 'disable' })
+								} else {
+									setUploadModalState({
+										visible: true,
+										type: 'disableCommodity',
+									})
+								}
+							}
+						}}
+						trigger={['hover']}
+						placement="bottom"
+						arrow
+					>
+						<Button
+							type="primary"
+							loading={exportLoading}
+							ghost
+							danger
+						>
+							批量禁用商品
+						</Button>
+					</Dropdown>
+				)}
+				{
+					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices' &&
+					<Button
+						type="primary"
+						onClick={() => {
+							setUploadModalState({
+								visible: true,
+								type: 'disableOrder',
+							})
+						}}
+						ghost
+						danger
+					>
+						批量禁用整单
+					</Button>
+				}
 			</Space>
 		)
 	}
 
 	const dependenciesOperate: React.FC<string> = key => {
 		return (
-			<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
-				<Checkbox>仅看待我审批</Checkbox>
-			</Form.Item>
+			<Space size={16}>
+				<Template open={!!selectedRowKey?.[key]?.length}>
+					已选择 <Typography.Link>{selectedRowKey?.[key]?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看待我审批</Checkbox>
+				</Form.Item>
+			</Space>
 		)
 	}
 
@@ -789,12 +883,20 @@ export default () => {
 				processInstanceId={progressState.processInstanceId}
 				onClose={() => setProgressState({ open: false })}
 			/>
-			<DisableShooseModal
-				disableState={disableState}
+			<ChangeCommodityStatus
+				visible={changeCommodityStatusState.visible}
+				type={changeCommodityStatusState.type}
 				onClose={() => {
-					setDisableState({ visible: false })
+					setChangeCommodityStatusState({ visible: false })
 				}}
-			></DisableShooseModal>
+			></ChangeCommodityStatus>
+			{uploadModalState.visible && <UploadModal
+				visible={uploadModalState.visible}
+				type={uploadModalState.type}
+				onClose={() => {
+					setUploadModalState({ visible: false })
+				}}
+			/>}
 		</>
 	)
 }

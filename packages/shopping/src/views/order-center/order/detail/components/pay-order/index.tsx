@@ -12,6 +12,8 @@ type Props = {
 	myRef: any
 }
 type TpaymentType = {
+	businessCode?: string
+	scene?: string
 	tradeBillNo: string
 	tradeCreatedTime: string
 	accountName: string
@@ -64,6 +66,8 @@ export default function index(props: Props) {
 			setList(
 				res.data?.map((item: TpaymentType) => ({
 					...item,
+					// scene: 2,
+					// businessCode: '6666',
 					tradeCreatedTime: item?.tradeCreatedTime
 						? dayjs(item?.tradeCreatedTime).format('YYYY-MM-DD HH:mm:ss')
 						: '--',
@@ -98,17 +102,20 @@ export default function index(props: Props) {
 					list?.map(val => {
 						return (
 							<div className={modules.order}>
+								{val.scene == '2' && val?.businessCode && <div className={modules.cancelCode}>
+									取消申请单（{val?.businessCode}）
+								</div>}
 								<div
 									className={modules.top}
 									style={{
-										background: `linear-gradient(180deg, ${
-											styleObj[val.type]?.background
-										}, rgba(243,36,23,0.00) 100%)`
+										paddingTop: val.scene == '2' ? '36px' : '16px',
+										background: `linear-gradient(180deg, ${styleObj[val.type]?.background
+											}, rgba(243,36,23,0.00) 100%)`
 									}}
 								>
 									<div className={modules.title}>交易金额</div>
 									<div className={modules.num}>
-										￥ {val.tradeAmount === '' ? '--.--' : (val.tradeAmount ?? '--.--') }
+										￥ {val.tradeAmount === '' ? '--.--' : (val.tradeAmount ?? '--.--')}
 										<span style={{ color: '#333', fontSize: '16px' }}>元</span>
 									</div>
 									<span
@@ -123,10 +130,10 @@ export default function index(props: Props) {
 										<div className={modules.item} key={item.label}>
 											<span className={modules.la}>{item.label}</span>
 											<span className={modules.va} style={{
-													color: item.getColor
-														? item.getColor[Number(val.status)] ?? '#333333'
-														: '#333333'
-												}}>
+												color: item.getColor
+													? item.getColor[Number(val.status)] ?? '#333333'
+													: '#333333'
+											}}>
 												{val[item.value as keyof TpaymentType] ?? '--'}
 											</span>
 										</div>

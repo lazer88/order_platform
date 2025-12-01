@@ -124,6 +124,7 @@ export interface PriceConsultDetailHeader {
     orgId: string
     orgName: string
     ownName: string
+    inquiryDescription: string
     priceItemCode: string
     priceWbmItemCode?: string
     priceItemId: number

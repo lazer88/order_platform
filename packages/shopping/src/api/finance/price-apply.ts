@@ -51,7 +51,7 @@ export const getReceiverCompanyName = () => get(`${CHANNEL_API}/channelOutlets/g
 
 // 根据文件id下载文件
 export const financeFileDownLoad = (id: number) =>
-	get(`${FINANCE_API}/financeFile/downloadByFileId/${id}`, { responseType: 'blob' })
+	get(`${FINANCE_API}/financeFile/downloadByFileId/${id}`, { timeout: 1800000, responseType: 'blob' })
 
 // 商城数据搜索
 export const mallCommoditySearch = (params: object) => get(`${COMMODITY_API}/mallCommoditySearch/search`, { params })

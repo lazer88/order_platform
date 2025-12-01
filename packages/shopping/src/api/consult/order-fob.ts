@@ -154,3 +154,46 @@ export const getConsultListOrderForSubmit = (consultOrderDeliveryIds: number[]) 
 			consultOrderDeliveryIds
 		}
 	})
+
+// 二列咨询-标记为已完结不涉及下单
+export const markSecondFinished = (data: { consultIdList: number[] }) =>
+	post(`${CONSULT_API}/client/second-order-consult/markAsFinishedNoOrder`, { data })
+
+//下载设备清单模版
+export const secondOrderConsultClientImportTemplateDownload = () =>
+	get(`${CONSULT_API}/client/second-order-consult/secondOrderConsultImportTemplateDownload`)
+
+// 货期咨询-二类订单-审批-确定导入
+export const secondOrderConsultClientImportSure = (params: object) =>
+	get(`${CONSULT_API}/client/second-order-consult/secondOrderConsultImportPriceImportSure`, { params })
+
+// 货期咨询-二类订单-审批-导入失败数据下载
+export const secondOrderConsultClientImportFailList = (params: object) =>
+	get(`${CONSULT_API}/client/second-order-consult/secondOrderConsultImportFailList`, {
+		params,
+		responseType: 'blob'
+	})
+
+// 导入设备清单获取数据
+export const secondOrderConsultClientImportDeviceList = (data: object) =>
+	post(`${CONSULT_API}/client/second-order-consult/secondOrderConsultImportPriceImport`, {
+		data
+	})
+
+// 导入价格获取
+export const getConsultOrderManageDeliveryByCode = (data: { consultId: number; consultType?: number }) =>
+	post<IConsultOrderDeliveryDetail>(
+		`${CONSULT_API}/client/consultOrderDelivery/viewDeliveryConsultForManagerApproval`,
+		{
+			data
+		}
+	)
+
+// 导入价格
+export const submitConsultOrderClientImportDevice = (data: { consultId: number; consultType?: number }) =>
+	post<IConsultOrderDeliveryDetail>(
+		`${CONSULT_API}/client/second-order-consult/secondOrderConsultImportPriceSubmit`,
+		{
+			data
+		}
+	)

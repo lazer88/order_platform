@@ -2,7 +2,13 @@ import React from '@shared/deps/react'
 import { Alert, Modal, Space, Table, Typography } from '@shared/deps/antd'
 import { ExclamationCircleFilled } from '@ant-design/icons'
 import { Fail } from './interface'
-import { commodityQtyErrorColumns, commodityStatusErrorColumns, errorErpCodeColumns, notExistColumns } from './config'
+import {
+	commodityQtyErrorColumns,
+	commodityStatusErrorColumns,
+	errorErpCodeColumns,
+	notExistColumns,
+	sameWaybillInfoColumns
+} from './config'
 import Template from '@/components/template'
 
 const Index: React.FC<Partial<Fail>> = props => {
@@ -41,6 +47,12 @@ const Index: React.FC<Partial<Fail>> = props => {
 				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
 					<Alert type="error" message="以下发货计划明细行未开出销售单，请移除后再提交" />
 					<Table columns={errorErpCodeColumns} dataSource={props.errorErpCodeList} pagination={false} />
+				</Space>
+			</Template>
+			<Template open={!!props.sameWaybillInfoList?.length}>
+				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
+					<Alert type="error" message="以下需要改发的明细行收货信息为本次申请的收货信息一致，不可修改" />
+					<Table columns={sameWaybillInfoColumns} dataSource={props.sameWaybillInfoList} pagination={false} />
 				</Space>
 			</Template>
 			<Template open={!!props.message?.length}>

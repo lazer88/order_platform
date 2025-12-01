@@ -115,7 +115,7 @@ export const orderDeliveryCheckSecondContent = (props: {
 						configList={secondAnswerConfigList({
 							dict
 						})}
-						ellipsisExclude={['deviceDetailVOList']}
+						ellipsisExclude={['deviceDetailVOList', 'additionalNotes']}
 					/>
 				</div>
 			</Template>
@@ -130,8 +130,19 @@ const secondAnswerConfigList = (props: { dict?: any }): IListConfigListItem[] =>
 	const deviceColumns = deviceDetailColumns(dict)
 
 	return [
+        {
+            label: '答复选项',
+            key: 'secondClassReplyOption',
+            span: 24,
+            labelStyle: {
+				flex: '0 0 11%'
+			},
+            render: v => {
+                return v?.secondClassReplyOption ? dict?.consult_second_class_reply_option?.[v.secondClassReplyOption] : '--'
+            }
+        },
 		{
-			label: '盾安产品列表',
+			label: '二类订单商品列表',
 			key: 'deviceDetailVOList',
 			labelCol: 3,
 			wrapperCol: 21,

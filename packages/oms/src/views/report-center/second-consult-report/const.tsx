@@ -3,7 +3,7 @@ import { Schema } from '@shared/deps/form-render'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
-import { statusColor } from '../consult-report/config'
+import { statusColor } from '@/views/consult/consult-order/futures/config'
 
 export interface CateNode {
 	id: number
@@ -39,7 +39,7 @@ export interface DataType {
 	plannedQty?: string
 	shippedQty?: string
 }
-const dict = await DictHandler(`channel_commercial_area_location,consult_order_delivery_status,consult_product_type`, {
+const dict = await DictHandler(`channel_commercial_area_location,consult_order_erlei_status,consult_product_type`, {
 	structure: STRUCTURE.OBJECT_MAP
 })
 const defaultValue: Partial<{ orderTime: string[]; ofbp?: string }> = {
@@ -70,7 +70,7 @@ export const formInputList = (cateOptions: any) => {
 			props: {
 				allowClear: true,
 				mode: 'multiple',
-				options: dict?.map?.consult_order_delivery_status ?? []
+				options: dict?.map?.consult_order_erlei_status ?? []
 			}
 		},
 		// productType: {
@@ -213,7 +213,7 @@ export const getColumns = () => {
 			render: (text: number) =>
 				text ? (
 					<span style={{ color: statusColor?.[text], fontWeight: 600 }}>
-						{dict?.consult_order_delivery_status?.[text]}
+						{dict?.consult_order_erlei_status?.[text]}
 					</span>
 				) : (
 					'--'

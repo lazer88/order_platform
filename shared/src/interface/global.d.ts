@@ -20,7 +20,26 @@ declare module '@orez/ofd.js' {
 	export { parseOfdDocument, renderOfd }
 }
 
-declare module '*.module.scss' {
-	const classes: Record<string, string>
-	export default classes
+declare module 'mime-lite' {
+	function define(options: Record<string, string[]>, force: boolean): void
+	function getType(e: string): string
+	function getExtension(e: string): string
+	export { define, getType, getExtension }
 }
+
+declare function showOpenFilePicker(options?: {
+	multiple?: boolean
+	excludeAcceptAllOption?: boolean
+	types?: { description: string; accept: Record<string, string[]> }[]
+}): Promise<FileSystemFileHandle[]>
+
+interface FileSystemDirectoryHandle {
+	createWritable: () => Promise<{ write: (value: any) => Promise<void>; close: () => Promise<void> }>
+	getFile: () => Promise<Promise<{ text: () => Promise<string> }>>
+	entries: () => FileSystemDirectoryHandleAsyncIterator<[string, FileSystemHandle]>
+}
+
+interface SharedWorkerGlobalScope {
+	onconnect: (event: MessageEvent) => void
+}
+declare var onconnect: SharedWorkerGlobalScope['onconnect']

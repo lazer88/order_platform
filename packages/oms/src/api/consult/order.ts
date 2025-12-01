@@ -121,3 +121,6 @@ export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manag
 // 获取所有类目树
 export const getCommodityCategoryTreeV3 = () =>
 	get<ICategoryListItem[]>(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
+
+// 咨询单批量审批办结 
+export const batchCompleteTaskForDelivery = (data: object) => put(`${CONSULT_API}/manager/consult-order-delivery/batchCompleteTaskForDelivery`, { data })

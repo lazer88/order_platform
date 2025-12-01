@@ -9,14 +9,14 @@ interface props{
     isModalOpen: boolean
     showModal: () => void
     countdown:  number | undefined
-    getPhoneCodeVerify:  (form: FormInstance, type: string, sendType: ISendType) => void
+    phoneMethod:  (form: FormInstance, type: string, sendType: ISendType) => void
     isPhoneLogin: boolean
     getPhoneCodeLogin: () => void
     setisPhoneLogin: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export default (props: props) => {
-    const { phoneCodeVerifyForm, state, isModalOpen, showModal, countdown, getPhoneCodeVerify, isPhoneLogin, getPhoneCodeLogin, setisPhoneLogin } = props
+    const { phoneCodeVerifyForm, state, isModalOpen, showModal, countdown, phoneMethod, isPhoneLogin, getPhoneCodeLogin, setisPhoneLogin } = props
     return (
         <Form name="phone-code-login" form={phoneCodeVerifyForm}>
             <Form.Item
@@ -53,7 +53,7 @@ export default (props: props) => {
                     loading={state.verifyLoading}
                     disabled={state.phoneCodeVerifyDisabled}
                     style={{ minWidth: state.verifyLoading || countdown ? 180 : 122 }}
-                    onClick={() => getPhoneCodeVerify(phoneCodeVerifyForm, '1', 'login')}
+                    onClick={() => phoneMethod(phoneCodeVerifyForm, '1', 'login')}
                 >
                     {countdown ? `${countdown}秒后` : ''}
                     获取验证码

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from '@shared/deps/react'
-import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { Modal, Steps, Space, Typography, Button, Row, Col, Table, message } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import Uploads from './uploads'
 import module from './upload-modal.module.scss'
@@ -26,6 +26,103 @@ const UploadModal: React.FC<IProps> = props => {
 	const [loading, setLoading] = useBoolean(false)
 	const [hasFile, setHasFile] = useState(false)
     const [fileSave, setFileSave] = useState<any>()
+    // 新增状态
+	const [isImporting, setIsImporting] = useState(false) // 是否正在导入
+	const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null) // 轮询定时器
+	const [taskId, setTaskId] = useState<string>('') // 导入任务ID
+	const [progress, setProgress] = useState(0) // 导入进度百分比
+
+	// 清理轮询定时器
+	useEffect(() => {
+		return () => {
+			if (pollingInterval) {
+				clearInterval(pollingInterval)
+			}
+		}
+	}, [pollingInterval])
+
+	// 开始轮询导入进度
+	const startPollingProgress = (taskId: string) => {
+		// 先清理之前的定时器
+		if (pollingInterval) {
+			clearInterval(pollingInterval)
+		}
+
+		const interval = setInterval(async () => {
+			try {
+				// 调用进度查询接口
+                const response = await props.getImportProgress?.({ successDataKey: file?.successDataKey  })
+				const progressData = response?.data || {}
+				
+				// 更新进度状态
+				setImportNum(progressData)
+				
+				// 计算进度百分比
+				const total = progressData.successNum + progressData.failNum + progressData.importingNum
+				const completed = progressData.successNum + progressData.failNum
+				const currentProgress = total > 0 ? Math.round((completed / total) * 100) : 0
+				setProgress(currentProgress)
+
+				// 如果导入完成
+				if (progressData.isFinish) {
+					clearInterval(interval)
+					setPollingInterval(null)
+					setIsImporting(false)
+					setFailTableData(progressData.failList || [])
+					setCurrent(2) // 跳转到结果页面
+					message.success('导入完成')
+				}
+			} catch (error) {
+				console.error('查询导入进度失败:', error)
+				// 可以选择重试或显示错误信息
+			}
+		}, 2000) // 每2秒轮询一次
+
+		setPollingInterval(interval)
+	}
+
+	// 终止导入
+	const stopImport = async () => {
+		if (!file.successDataKey) return
+		
+		try {
+			setLoading.on()
+			await props.stopImport?.({successDataKey: file.successDataKey})
+			
+			// 清理轮询
+			if (pollingInterval) {
+				clearInterval(pollingInterval)
+				setPollingInterval(null)
+			}
+			
+			setIsImporting(false)
+			setCurrent(0) // 返回第一步
+			message.info('导入已终止')
+		} catch (error) {
+			console.error('终止导入失败:', error)
+			message.error('终止导入失败')
+		} finally {
+			setLoading.off()
+		}
+	}
+
+	// 重置导入状态
+	const resetImportState = () => {
+		if (pollingInterval) {
+			clearInterval(pollingInterval)
+			setPollingInterval(null)
+		}
+		setIsImporting(false)
+		setTaskId('')
+		setProgress(0)
+		setImportNum({
+			importingNum: 0,
+			successNum: 0,
+			failNum: 0,
+			isFinish: false
+		})
+		setFailTableData([])
+	}
 	const [file, setFile] = useState<File>({
 		failKey: '',
 		failNum: 0,
@@ -91,7 +188,8 @@ const templateDom = (template: TemplateInfo) => {
 		
 	}
 
-	const handleClose = () => {
+    const handleClose = () => {
+        resetImportState()
 		setCurrent(0)
 		onClose()
 	}
@@ -207,7 +305,18 @@ const templateDom = (template: TemplateInfo) => {
 					></div>
 				</>
 			),
-			footer: [
+			footer: isImporting ? [
+				// 导入中显示终止按钮
+				<Button 
+					key="stop" 
+					type="primary" 
+					danger 
+					loading={loading}
+					onClick={stopImport}
+				>
+					终止导入
+				</Button>
+			] : [
 				<Button ghost type="primary" onClick={handleClose}>
 					关闭
 				</Button>

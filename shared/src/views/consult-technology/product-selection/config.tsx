@@ -7,7 +7,7 @@ import { ReactNode } from '@shared/deps/react'
 import { ExclamationCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import OverLine from '@/components/overLine'
 import { ColumnsType } from '@shared/deps/antd'
-import { IProjectDetail, ISeriesTree, ITechnologyReplyPricingDTOS } from './interface'
+import { IProjectDetail, IReplyType, ISeriesTree, ITechnologyReply, ITechnologyReplyPricingDTOS } from './interface'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IResponseData } from '../../login/interface'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
@@ -321,44 +321,45 @@ const getShowByValue = (value: string) => {
 // 产品选型信息--描述组件配置
 const productModelColumns = (
 	checkEditPermission: Record<string, { check: boolean; edit?: boolean }>,
-	replyType: 1 | 2 | 3
+	replyType: IReplyType,
+	replyMethodOpen?: boolean
 ) => {
 	const columns: FormDatasColumns = [
 		{
 			value: 'productType',
 			label: '产品类型:',
 			span: 8,
-			hidden: !checkEditPermission['productType'].check || replyType === 1,
+			hidden: !checkEditPermission['productType'].check || replyType === 1 || !replyMethodOpen,
 			render: text => (text ? dict?.consult_product_type?.[text] : '')
 		},
 		{
 			value: 'applicationModel',
 			label: '申请型号:',
-			hidden: !checkEditPermission['applicationModel'].check || replyType === 1,
+			hidden: !checkEditPermission['applicationModel'].check || replyType === 1 || !replyMethodOpen,
 			span: 8
 		},
 		{
 			value: 'referenceModel',
 			label: '参考型号:',
 			span: 8,
-			hidden: !checkEditPermission['referenceModel'].check || replyType === 1
+			hidden: !checkEditPermission['referenceModel'].check || replyType === 1 || !replyMethodOpen
 		},
 		{
 			value: 'referenceModelMaterialCode',
 			label: '参考型号物料编码:',
-			hidden: !checkEditPermission['referenceModelMaterialCode'].check || replyType === 1,
+			hidden: !checkEditPermission['referenceModelMaterialCode'].check || replyType === 1 || !replyMethodOpen,
 			span: 8
 		},
 		{
 			value: 'series',
 			label: '产品系列:',
-			hidden: !checkEditPermission['series'].check || replyType === 1,
+			hidden: !checkEditPermission['series'].check || replyType === 1 || !replyMethodOpen,
 			span: 8
 		},
 		{
 			value: 'selectionReport',
 			label: '选型报告/参数表:',
-			hidden: !checkEditPermission['selectionReport'].check || replyType === 1,
+			hidden: !checkEditPermission['selectionReport'].check || replyType === 1 || !replyMethodOpen,
 			span: 24,
 			render: text =>
 				text
@@ -375,7 +376,7 @@ const productModelColumns = (
 		{
 			value: 'instruction',
 			label: '说明:',
-			hidden: !checkEditPermission['instruction'].check || replyType === 1 || replyType === 3,
+			hidden: !checkEditPermission['instruction'].check || replyType === 1 || replyType === 3 || !replyMethodOpen,
 			span: 24,
 			render: text => {
 				return <div style={{ overflowWrap: 'break-word' }}>{text}</div>
@@ -434,7 +435,7 @@ const productModelColumns = (
 // 商经部答复--描述组件配置
 const sjbApplyColumns = (
 	checkEditPermission: Record<string, { check: boolean; edit?: boolean }>,
-	replyType: 1 | 2 | 3
+	replyType: IReplyType
 ) => {
 	const columns: FormDatasColumns = [
 		{
@@ -567,7 +568,7 @@ const techReplySchema = (
 const consultFormConfig = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
-	replyType: 1 | 2 | 3,
+	replyType: IReplyType,
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>,
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>,
 	isAllDisabled?: boolean
@@ -698,7 +699,7 @@ const consultFormConfig = (
 const addConsultFormConfig = (
 	checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean }>>,
 	type: string,
-	replyType: 1 | 2 | 3,
+	replyType: IReplyType,
 	isAllDisabled?: boolean
 ) => {
 	const schema: Schema = {
@@ -886,6 +887,159 @@ const searchTreeById = (node: ISeriesTree, id?: number | string) => {
 	return undefined
 }
 
+// 答复信息数据梳理 编辑
+const setReplyDataEdit = (technologyReply: ITechnologyReply, categoryName: string) => {
+	let endParams = { productType: undefined, ...technologyReply }
+
+	let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
+	if (endParams?.selectionReport) {
+		endParams.selectionReport = JSON.parse(endParams.selectionReport)?.map((v: { fileUrl: string; fileName: string }) => ({
+			src: v.fileUrl,
+			name: v.fileName
+		}))
+		endParams.selectionReport?.length === 0 ? endParams.selectionReport = undefined : endParams.selectionReport
+	}
+	// console.log(endParams, 'endParamsendParams');
+
+	endParams?.applicationModelCommodityId ? endParams.applicationModel = {
+		commodityModel: endParams?.applicationModel,
+		commodityId: endParams?.applicationModelCommodityId,
+		label: endParams?.applicationModel
+	} : endParams.applicationModel = endParams?.applicationModel ? {
+		label: endParams?.applicationModel,
+		value: endParams?.applicationModel
+	} : undefined
+
+	// console.log(endParams.applicationModel, 'modall');
+
+	if (endParams?.productType) {
+		// 参考型号为直接填写的时候，没有referenceModelCommodityId，参考型号referenceModel的label和产品系列series都要区别显示
+		endParams.productType = (endParams.productType && endParams.productType !== 0) ? String(endParams.productType) : undefined
+		// editTechnologyReply.series = editTechnologyReply?.referenceModelCommodityId ? editTechnologyReply.series : searchTreeById({ id: 1, children: res.data }, data?.technologyItem?.categoryId)?.name
+		endParams.series = endParams?.referenceModelCommodityId ? endParams.series : categoryName
+		endParams.referenceModel = {
+			series: endParams?.series,
+			category: endParams?.categoryId,
+			commodityModel: endParams?.referenceModel,
+			commodityId: endParams?.referenceModelCommodityId,
+			commodityCode: referenceModelMaterialCode?.[0],
+			productionCode: referenceModelMaterialCode?.[1],
+			label: endParams?.referenceModelCommodityId ? `${endParams?.series ? endParams?.series + '/' : ''}${endParams?.referenceModel ? endParams?.referenceModel + '/' : ''
+				}${endParams?.referenceModelMaterialCode}` : endParams?.referenceModel
+		}
+		endParams.referenceModelMaterialCode =
+			referenceModelMaterialCode?.length > 1
+				? referenceModelMaterialCode[1]
+				: referenceModelMaterialCode?.[0]
+	} else {
+		endParams.productType = undefined
+	}
+	return endParams
+}
+
+// 答复信息数据梳理 查看
+const setReplyDataCheck = (technologyReply: ITechnologyReply) => {
+	let endParams = technologyReply
+	let referenceModelMaterialCode = endParams?.referenceModelMaterialCode?.split('/')
+	if (endParams !== null) {
+		// technologyReply.projectType = dict?.oppty_project_type?.[technologyReply.projectType]
+		endParams.referenceModelMaterialCode =
+			referenceModelMaterialCode?.length > 1
+				? referenceModelMaterialCode[1]
+				: referenceModelMaterialCode?.[0]
+	}
+	return endParams
+}
+
+// 答复内容数据处理
+const setReplyData = (consultRes: any, id?: number | string) => {
+	console.log(consultRes, 'consultRes')
+	if (!consultRes) {
+		return undefined
+	}
+	let selectionReport = consultRes?.selectionReport ?? []
+	let endParams = consultRes
+	endParams = {
+		applicationModel: consultRes?.applicationModel?.commodityModel || consultRes?.applicationModel?.value,
+		applicationModelCommodityId: consultRes?.applicationModel?.commodityId,
+		categoryId: consultRes?.referenceModel?.category,
+		consultOrderDeliveryId: id,
+		instruction: consultRes?.instruction,
+		productType: consultRes?.productType,
+		// 生产编码id
+		productionCodeId: consultRes?.referenceModel?.productionCodeId,
+		referenceModel: consultRes?.referenceModel?.commodityModel ? consultRes?.referenceModel?.commodityModel : consultRes?.referenceModel?.value,
+		referenceModelCommodityId: consultRes?.referenceModel?.commodityId,
+		referenceModelMaterialCode: consultRes?.referenceModel?.commodityCode ? (consultRes?.referenceModel?.productionCode
+			? consultRes?.referenceModel?.commodityCode +
+			'/' +
+			consultRes?.referenceModel?.productionCode
+			: consultRes?.referenceModel?.commodityCode) : consultRes?.referenceModelMaterialCode, //顶码或子码
+		selectionReport: selectionReport?.length > 0 ? JSON.stringify(
+			selectionReport?.map((v: { name: string; src: string }) => ({
+				fileName: v.name,
+				fileUrl: v.src
+			}))
+		) : undefined,
+		series: consultRes?.series,
+		technologyConsultReplyType: consultRes?.technologyConsultReplyType,
+		file: consultRes?.file?.length > 0 ? JSON.stringify(
+			consultRes?.file?.map((v: { name: string; src: string }) => ({
+				fileName: v.name,
+				fileUrl: v.src
+			}))
+		) : undefined,
+		replyContent: consultRes?.replyContent,
+		internalReplyContent: consultRes?.internalReplyContent,
+		internalFile: consultRes?.internalFile?.length > 0 ? JSON.stringify(
+			consultRes?.internalFile?.map((v: { name: string; src: string }) => ({
+				fileName: v.name,
+				fileUrl: v.src
+			}))
+		) : undefined,
+	}
+	console.log(endParams);
+	
+	return endParams
+}
+
+// 默认权限
+const defaultPermissionData: Record<string, Record<string, { check: boolean; edit?: boolean; name?: string }>> = {
+	deliveryReply: {
+		//咨询答复vo，包含产品选型、交货周期和待报价
+		productType: { check: true, edit: true }, //产品类型
+		referenceModel: { check: true, edit: true }, //参考型号
+		referenceModelMaterialCode: { check: true, edit: true }, //参考型号物料编码
+		applicationModel: { check: true, edit: true }, //申请型号
+		series: { check: true, edit: true }, //产品系列
+		selectionReport: { check: true, edit: true }, //选型报告/参数表文件
+		instruction: { check: true, edit: true }, // 说明
+		deliveryCycle: { check: true, edit: true, name: 'deliveryCycle' }, // 交货周期日
+		financialQuotation: { check: true, edit: true }, //财务报价
+		// 商经部答复
+		businessInstruction: { check: true, edit: true },   // 商经部说明
+		needTechReply: { check: true, edit: true },  // 是否需要商技部说明
+		businessFile: { check: true, edit: true },   // 商经部文件
+		// 商经部最终答复销售公司添加字段
+		replyContent: { check: true, edit: true },   // 商经部答复内容
+		file: { check: true, edit: true },   // 附件
+		// 答复方式
+		technologyConsultReplyType: { check: true, edit: true },
+		// 商经部其他科室答复
+		businessInternalInstruction: { check: true, edit: true },	// 转给商经部其他科室内容
+		businessInternalFile: { check: true, edit: true },	// 转给商经部其他科室附件
+
+		internalReplyContent: { check: true, edit: true },	// 商经部其他科室答复
+		internalFile: { check: true, edit: true },	// 商经部其他科室附件
+	},
+	technologyReplyPricingDTOS: {
+		technologyReplyPricingDTOS: { check: true, edit: true }, //核价物料信息
+	},
+	technologyReplySjbVO: {
+		technologyReplySjbVO: { check: true, edit: true }, // 商技部答复
+	}
+}
+
 export interface IOpptyPermissionKeyRes {
 	invisibleFieldTags: string[]
 	uneditableFieldTags: string[]
@@ -1064,6 +1218,23 @@ const replyMethodSchema = (
 	return schema
 }
 
+const checkTechReply = (needTechReply: Number[]) => {
+	const has1 = needTechReply?.includes(1);
+	const has2 = needTechReply?.includes(2);
+	
+	if (has1 && has2) return 3;
+	if (has1) return 1;
+	if (has2) return 2;
+	return null;
+}
+
+const changeFileValue = (str?: string) => {
+	return str ? JSON.parse(str)?.map((v: { fileUrl: string; fileName: string }) => ({
+		src: v.fileUrl,
+		name: v.fileName
+	})) : undefined
+}
+
 export {
 	projectInfo,
 	formLabel,
@@ -1079,6 +1250,12 @@ export {
 	warningColumns,
 	addConsultFormConfig,
 	sjbApplyColumns,
-	replyMethodSchema
+	replyMethodSchema,
+	setReplyDataEdit,
+	setReplyDataCheck,
+	defaultPermissionData,
+	setReplyData,
+	checkTechReply,
+	changeFileValue
 }
 export type { ListProps }

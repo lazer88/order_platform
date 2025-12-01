@@ -127,6 +127,10 @@ export type ITechnologyReply = {
 	needTechReply?: number
 	businessInstruction?: string
 	businessFile?: string
+	businessInternalInstruction?: string
+	businessInternalFile?: string
+	internalReplyContent?: string
+	internalFile?: string
 }
 
 export interface ITechnologyReplyPricingDTOS {
@@ -243,9 +247,12 @@ interface TechnologyReplyPricingDTO {
 	updatedTime: string
 }
 
+// 答复类型 1是商经部 2是商技部 3是商经部最终答复销售公司 4是商经部其他科室答复
+type IReplyType = 1 | 2 | 3 | 4
+
 export interface ICommodityApi {
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>
 }
 
-export type { PContextProps }
+export type { PContextProps, IReplyType }

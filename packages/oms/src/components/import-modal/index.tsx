@@ -1,14 +1,15 @@
-import React, { useRef, useState } from '@shared/deps/react'
-import { Modal, Steps, Space, Typography, Button, Row, Col, Table } from '@shared/deps/antd'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { Modal, Steps, Space, Typography, Button, Row, Col, Table, message, Progress } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import Uploads from './uploads'
 import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
-import {TxtContent} from './const'
+import {DbCheckContent, TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils'
 import dayjs from '@shared/deps/dayjs'
+import useConfirmModal from '@/hooks/use-comfirm-modal'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {
@@ -26,6 +27,114 @@ const UploadModal: React.FC<IProps> = props => {
 	const [loading, setLoading] = useBoolean(false)
     const [hasFile, setHasFile] = useState(false)
     const [fileSave, setFileSave] = useState<any>()
+    const [modal, ModalDOM] = useConfirmModal()
+    const [dbCheckData, setDbCheckData] = useState<any>([])
+    const [isImporting, setIsImporting] = useState(false) // 是否正在导入
+    const [isStopping, setIsStopping] = useState(false) // 是否正在终止
+	const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null) // 轮询定时器
+	const [progress, setProgress] = useState(0) // 导入进度百分比
+
+	// 清理轮询定时器
+	useEffect(() => {
+		return () => {
+			if (pollingInterval) {
+				clearInterval(pollingInterval)
+			}
+		}
+	}, [pollingInterval])
+
+	// 开始轮询导入进度
+	const startPollingProgress = () => {
+		// 先清理之前的定时器
+		if (pollingInterval) {
+			clearInterval(pollingInterval)
+		}
+
+		const interval = setInterval(async () => {
+			try {
+				// 调用进度查询接口
+                const response = await props.progressConfig?.getImportProgress?.({ successDataKey: file?.successDataKey  })
+				const progressData = response?.data || {}
+				
+				// 更新进度状态
+				setImportNum(progressData)
+				
+				// 计算进度百分比
+				const total = progressData.successNum + progressData.failNum + progressData.importingNum
+				const completed = progressData.successNum + progressData.failNum
+				const currentProgress = total > 0 ? Math.round((completed / total) * 100) : 0
+				setProgress(currentProgress)
+
+				// 如果导入完成
+				if (progressData.isFinish) {
+					clearInterval(interval)
+					setPollingInterval(null)
+                    setIsImporting(false)
+                    setIsStopping(false)
+                    try {
+                        const finalResult:any = await props?.getFinalResult?.({ successDataKey: file?.successDataKey })
+                        setFailTableData(finalResult?.data || [])
+                    } catch (error) {
+						console.error('获取最终结果失败:', error)
+					}
+					setCurrent(2) // 跳转到结果页面
+                    message.success('导入完成')
+                    
+				}
+			} catch (error) {
+				console.error('查询导入进度失败:', error)
+				// 可以选择重试或显示错误信息
+			}
+		}, 1000) // 每1秒轮询一次
+
+		setPollingInterval(interval)
+	}
+
+	// 终止导入
+	const stopImport = async () => {
+		if (!file.successDataKey) return
+		
+        try {
+            setIsStopping(true)
+			setLoading.on()
+			await props.progressConfig?.stopImport?.({successDataKey: file.successDataKey})
+			
+			// // 清理轮询
+			// if (pollingInterval) {
+			// 	clearInterval(pollingInterval)
+			// 	setPollingInterval(null)
+			// }
+			
+			// setIsImporting(false)
+			// setCurrent(0) // 返回第一步
+            message.info('导入已终止')
+            modal.close()
+		} catch (error) {
+			console.error('终止导入失败:', error)
+            message.error('终止导入失败')
+            setIsStopping(false)
+		} finally {
+			setLoading.off()
+		}
+	}
+
+	// 重置导入状态
+	const resetImportState = () => {
+		if (pollingInterval) {
+			clearInterval(pollingInterval)
+			setPollingInterval(null)
+		}
+        setIsImporting(false)
+        setIsStopping(false)
+		setProgress(0)
+		setImportNum({
+			importingNum: 0,
+			successNum: 0,
+			failNum: 0,
+			isFinish: false
+		})
+		setFailTableData([])
+	}
 	const [file, setFile] = useState<File>({
 		failKey: '',
 		failNum: 0,
@@ -50,12 +159,23 @@ const UploadModal: React.FC<IProps> = props => {
 		uploadFile()
 			.then((res: any) => {
 				setFile(res.data)
-				setCurrent(1)
+                setCurrent(1)
+                res.data?.successDataKey && props.dbCheckConfig?.url?.({ successDataKey: res.data?.successDataKey }).then(res => {
+                    setDbCheckData(res.data)
+                })
 			})
 			.finally(() => {
 				setLoading.off()
             })
         setFileSave(getFileList())
+    }
+    const sortedData = (data: any) => {
+        const statusOrder: any = props.resultOrder
+
+        return data.length > 0? [...data].sort((a, b) => {
+            // 按状态优先级排序
+            return statusOrder[a.importStatus] - statusOrder[b.importStatus];
+        }): [];
     }
     const handleDownload = (api: Function) => {
         api().then(({data}:{data: string}) => {
@@ -77,42 +197,57 @@ const templateDom = (template: TemplateInfo) => {
 	)
 }
     const onHandleApproval = () => {
-            props.handleFile?.({ successDataKey: file?.successDataKey }).then(({ data }) => {
+        props.handleFile?.({ successDataKey: file?.successDataKey }).then(({ data }) => {
+                console.log(data)
                 if (props.getSuccessData) {
                     props.getSuccessData(data)
                 } else {
                     setImportNum(data)
 					setFailTableData(data.failList)
-					setCurrent(2)
+                    setCurrent(2)
+                    setIsImporting(true)
+                    startPollingProgress()
                 }
 			})
 		
 	}
 
-	const handleClose = () => {
-		setCurrent(0)
-		onClose()
+    const handleClose = () => {
+        if (isImporting && current == 2) {
+            modal.open({
+                title: '终止确认',
+                description: '终止导入审批信息',
+                content: <div>终止后，导入的单据将不再执行导入，</div>,
+                warningMsg: '请确认，是否继续？',
+                onConfirm: () => stopImport(),
+                onCancel: () => modal.close(),
+            })
+        } else {
+            resetImportState()
+            setCurrent(0)
+            onClose()
+        }
 	}
 	const steps = [
 		{
 			title: stepsTitle[0],
 			content: (
 				<div>
-					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
+					<div style={{ display: 'flex', justifyContent: 'center', width: '80%' }}>
 						<Space>
 							<>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-							</>
+                            </>
+                            <div style={{ display: 'flex' }}>
 							<Uploads
 								uploadRef={uploadRef}
                                 {...props.uploadConfig}
                                 filelist={fileSave}
 								getFile={(type: boolean) => setHasFile(type)}
 								setFile={setFileSuccess}
-							/>
-						</Space>
-						<div
+                            />
+                            <div
 							style={{
                                 display: 'flex',
 								alignItems: 'center',
@@ -124,7 +259,9 @@ const templateDom = (template: TemplateInfo) => {
 							}}
 						>
 							{templateDom(props.template)}
-						</div>
+                                </div>
+                        </div>
+						</Space>
 					</div>
 					{hasTip && (
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
@@ -146,14 +283,17 @@ const templateDom = (template: TemplateInfo) => {
 		},
 		{
 			title: stepsTitle[1],
-			content: TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName),
+            content: <>{TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName)}
+                {props.dbCheckConfig?.columns && dbCheckData.length>0 && DbCheckContent(dbCheckData,props.dbCheckConfig.columns)}
+            </>,
 			footer: [
 				<Button
 					key="back"
 					ghost
 					type="primary"
 					onClick={() => {
-                        setCurrent(0)
+                        setCurrent(0);
+                        setDbCheckData([])
 					}}
 				>
 					上一步
@@ -166,7 +306,19 @@ const templateDom = (template: TemplateInfo) => {
 		{
 			title: stepsTitle[2],
 			content: (
-				<>
+                <>{
+                    props.progressConfig ? (
+                    <div>
+                        <div style={{ marginBottom: 16 }}>
+                            <Space style={{ fontSize: 14, color: '#666' }}>
+                                <div>导入中: <Typography.Text type="warning">{importNum.importingNum}</Typography.Text>条</div>
+                                <div>成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text>条</div>
+                                <div>失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text>条</div>
+                            </Space>
+                            <Progress percent={progress} status="active" format={() => `${importNum.successNum+importNum.failNum}/${importNum.successNum+importNum.failNum+importNum.importingNum}`}/>
+                        </div>
+                    </div>
+                ) :  
 					<div>
 						成功
 						<Typography.Text style={{ fontWeight: 700 }} type="success">
@@ -177,10 +329,12 @@ const templateDom = (template: TemplateInfo) => {
 							{importNum.failNum}
 						</Typography.Text>
 						条
-					</div>
+                        </div>
+                }
+                    
 					{failTableData?.length > 0 && (
 						<Table
-							dataSource={failTableData}
+							dataSource={props.resultOrder? sortedData(failTableData): failTableData}
 							columns={columns}
 							rowKey={record => JSON.stringify(record)}
 							scroll={{ y: 400 }}
@@ -205,7 +359,25 @@ const templateDom = (template: TemplateInfo) => {
 					></div>
 				</>
 			),
-			footer: [
+			footer: isImporting ? [
+				// 导入中显示终止按钮
+				<Button 
+					key="stop" 
+                    danger 
+                    type='default'
+					loading={isStopping}
+					onClick={()=> modal.open({
+                        title: '终止确认',
+                        description: '终止导入审批信息',
+                        content: <div>终止后，导入的单据将不再执行导入，</div>,
+                        warningMsg: '请确认，是否继续？',
+                        onConfirm: () => stopImport(),
+                        onCancel: () => modal.close(),
+                    })}
+				>
+					终止导入
+				</Button>
+			] : [
 				<Button ghost type="primary" onClick={handleClose}>
 					关闭
 				</Button>
@@ -217,7 +389,7 @@ const templateDom = (template: TemplateInfo) => {
 		<>
 			<Modal
 				title={'导入' + title}
-				width={720}
+				width={props.width || 720}
 				open={visible}
 				closable
                 maskClosable={false}
@@ -233,7 +405,8 @@ const templateDom = (template: TemplateInfo) => {
 						{steps[current].content}
 					</Col>
 				</Row>
-			</Modal>
+            </Modal>
+            {ModalDOM}
 		</>
 	)
 }

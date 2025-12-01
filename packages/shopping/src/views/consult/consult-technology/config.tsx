@@ -42,7 +42,7 @@ export const fileAccept = fileAcceptList.join(',')
 export const fileAcceptWord = fileAcceptList.join(' ')
 
 export const defaultTime = [
-    `${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
+    `${dayjs().subtract(1, 'year').format('YYYY-MM-DD')} 00:00:00`,
     `${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
 
@@ -106,8 +106,8 @@ export const properties: Record<string, Schema> = {
         widget: 'dateRangePlus',
         defaultValue: defaultTime,
         props: {
-            cycle: 6,
-            cycleUnit: 'month'
+            cycle: 3,
+            cycleUnit: 'year'
         }
     },
     categoryIdList: {

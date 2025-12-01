@@ -101,6 +101,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 						//  更新已申请数量和可申请数量
 						requestedShipmentQty: updateData[0]?.requestedShipmentQty,
 						notShippedQtySum: updateData[0]?.notShippedQtySum,
+                        // 更新返利价可用数量
+                        availableQty: updateData[0]?.availableQuantity ? updateData[0]?.availableQuantity : i.availableQty,
 						...(updateData[0]?.commodityPrice ? { commodityPrice: updateData[0]?.commodityPrice } : {})
 					}
 				} else {
@@ -108,7 +110,10 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				}
 			})
 			form.setFieldValue('commodityDetails', newData)
-			getPayableAmount()
+			setTimeout(() => {
+                form.validateFields()
+            })
+            getPayableAmount()
 		}
 	}, [codeMap[0]?.key])
 

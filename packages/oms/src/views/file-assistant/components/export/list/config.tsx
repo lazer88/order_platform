@@ -1,7 +1,7 @@
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
 
 const CloudDownloadOutlined = (props: Partial<CustomIconComponentProps>) => {
-	const component = () => (
+	const Svg = () => (
 		<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
 			<path
 				fillRule="evenodd"
@@ -23,7 +23,7 @@ const CloudDownloadOutlined = (props: Partial<CustomIconComponentProps>) => {
 			/>
 		</svg>
 	)
-	return <Icon component={component} {...props} />
+	return <Icon component={Svg} {...props} />
 }
 
 export { CloudDownloadOutlined }

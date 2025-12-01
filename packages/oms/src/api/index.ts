@@ -1,4 +1,4 @@
-import { axios, AxiosError, AxiosRequestConfig } from '@shared/deps/axios'
+import axios, { AxiosError, AxiosRequestConfig } from '@shared/deps/axios'
 import { setToken } from '@/store/features/counter'
 import { OAUTH } from './request'
 import store from '@/store'

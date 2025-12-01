@@ -4,8 +4,7 @@ import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import OpptyInfo from '@shared/src/views/consult-price/components/oppty-info'
 import { AContext } from '@/components/approval'
-import { uncodedMaterialColumn ,approveUncodedConsultColumn} from '@shared/src/views/consult-price/config'
-import { approveConsultColumn,  getMaterialItem } from '../../create/config'
+import { uncodedMaterialColumn ,approveUncodedConsultColumn, approveConsultColumn} from '@shared/src/views/consult-price/config'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictDetails, inputLimitedReg, showStringByLength } from '@/utils/common'
 import ExpandableTable, { IMaterialItem } from './expandable-table'
@@ -466,7 +465,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             labelStyle={{width:'42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D' }}
                         >
                             <Descriptions.Item label="项目名称">{data?.projectInfo?.name || '--'}</Descriptions.Item>
-                            <Descriptions.Item label="项目编号">{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
+                            <Descriptions.Item label="项目编号" span={2}>{data?.projectInfo?.projectCode || '--'}</Descriptions.Item>
+                            {tabName == 'device' && <Descriptions.Item label="询价说明" span={3}>{data?.inquiryDescription || '--'}</Descriptions.Item>}
                         </Descriptions>
                 }
 			</div>
@@ -500,7 +500,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 													data?.commodityList[0].hasPricingFlag &&
 													data?.commodityList[0].isCustomize == 0 : data?.commodityList[0].hasPricingFlag,
                                                 applyPrice: handleApplyPrice,
-                                                form
+                                                form,
+                                                isOms: false
                                             }) 
 										}
 										dataSource={data?.commodityList}

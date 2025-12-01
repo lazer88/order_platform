@@ -62,3 +62,20 @@ export const downLoadfile = (id: number) => get(`${CONSULT_API}/manager/consult-
 
 export const applyAndSubmit = (data: object) => post(`${CONSULT_API}/external/signing/applyPricingForWbm`, { data })
 export const editMaterialInfo = (data: object) => put(`${CONSULT_API}/manager/consult-price-wbm/approval/editMaterialInfo`, { data })
+
+// 导入审批上传文件
+export const uploadFile = (data: object) => post(`${CONSULT_API}/manager/consult-price-wbm/approval-import/uploadFile`, { data })
+
+export const stopUpload = (params: object) => post(`${CONSULT_API}/manager/consult-price-wbm/approval-import/stop`, { params })
+
+export const getSusseccData = (params: object) => post(`${CONSULT_API}/manager/consult-price-wbm/approval-import/handleSuccessData`, { params })
+
+export const getImportTemplate = () => get(`${CONSULT_API}/manager/consult-price-wbm/approval-import/getTemplateUrl`)
+
+export const getFinalResult = (params: object) => get(`${CONSULT_API}/manager/consult-price-wbm/approval-import/getImportFinalResult`, { params })
+
+export const getFailRecord = (params: object) => get(`${CONSULT_API}/manager/consult-price-wbm/approval-import/downloadFailReasonFile`, { params, responseType: 'blob' })
+
+export const getImportSummary = (params: object) => get(`${CONSULT_API}/manager/consult-price-wbm/approval-import/getImportProgressSummary`, { params })
+
+export const getImportDbCheck = (params: object) => get(`${CONSULT_API}/manager/consult-price-wbm/approval-import/getSuccessData`, { params })

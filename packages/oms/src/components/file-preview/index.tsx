@@ -1,43 +1,37 @@
 import React, { useRef, useEffect } from '@shared/deps/react'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from 'ahooks'
 import { getFileExtension } from '@/utils'
-import { Modal, Spin } from '@shared/deps/antd'
+import { Modal, Spin } from 'antd'
 import { FORMAT, FORMAT_BASE, format } from './config'
 import { xlsx2Html } from '@shared/deps/xlsx-preview'
 import { getType } from '@shared/deps/mime-lite'
 import { renderAsync } from '@shared/deps/docx-preview'
-import * as pptxPreview from '@shared/deps/pptx-preview'
+import { FileDownloadManager } from '@/views/file-assistant'
+import { FCP, State } from './interface'
+import { syncOssFileToCenter } from '@/api/file-assistant'
 import ScrollBar from '@/components/scroll-bar'
-
-interface FCP {
-	open: boolean
-	name: string
-	src: string
-	onCancel: () => void
-}
-
-interface State {
-	loading: boolean
-	data: Blob
-}
+import * as pptxPreview from '@shared/deps/pptx-preview'
 
 const xhr = new XMLHttpRequest()
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const container = useRef<HTMLDivElement>(null)
+	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
-		const { name = '', src = '' } = props
-		const fileExtension = getFileExtension(src).toLocaleLowerCase()
-		const type = getType(fileExtension)
-		const blob = new Blob([state.data!], { type })
-		const link = document.createElement('a')
-		link.href = URL.createObjectURL(blob)
-		link.download = name
-		link.click()
-		URL.revokeObjectURL(link.href)
 		e.stopPropagation()
+		const { fileName = '', ossUrl = '', size } = props
+		if (ossUrl) {
+			setState({ download: true })
+			syncOssFileToCenter([ossUrl])
+				.then(() => {
+					fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
+				})
+				.finally(() => {
+					setState({ download: false })
+				})
+		}
 	})
 
 	const onCancel = useMemoizedFn(() => {
@@ -48,11 +42,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const init = useMemoizedFn(() => {
-		const { src = '' } = props
-		if (src && props.open && !state.data) {
-			const fileExtension = getFileExtension(src).toLocaleLowerCase()
+		const { ossUrl = '' } = props
+		if (ossUrl && props.open && !state.data) {
+			const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
 			const list = Object.entries(format)
-			xhr.open('GET', src, true)
+			xhr.open('GET', ossUrl, true)
 			xhr.responseType = 'blob'
 			xhr.onload = () => {
 				if (xhr.status === 200) {
@@ -120,7 +114,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			width={1000}
 			centered
 			okText={'下载'}
-			okButtonProps={{ loading: state.loading }}
+			okButtonProps={{ loading: state.loading || state.download }}
 			onCancel={onCancel}
 			onOk={onDownload}
 		>

@@ -106,13 +106,17 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 		async type => {
             const values = await form.validateFields()
             const value = await formConsult?.current?.validateFields()
-            console.log(value,values)
-			try {
+            const inquiryCommodityDTOList =
+                values.inquiryCommodityDTOList.some((o:any) => o.selectionReportFile?.fileName) ?
+                values.inquiryCommodityDTOList.map((o:any) => ({ ...o, selectionReportFile: o.selectionReportFile? JSON.stringify([{ fileName: o.selectionReportFile.fileName, fileUrl: o.selectionReportFile.ossUrl }]): null }))
+                :
+                values.inquiryCommodityDTOList
+            try {
 				let res: any = {}
                 if (type == 'edit') {
 					res = await typeApis.updatePriceConsult({
                         ...omit(value, ['opptyProjectName', 'opptyProjectCode']),
-                        ...values,
+                        inquiryCommodityDTOList: inquiryCommodityDTOList,
 						applyId: user.rootOrgId,
                         acquirerId: data.acquirerId,
                         opptyProjectId: data.opptyProjectId,
@@ -123,7 +127,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				} else {
                     res = await typeApis.submitCreatePriceConsult({
                         ...omit(value, ['opptyProjectName', 'opptyProjectCode']),
-                        ...values,
+                        inquiryCommodityDTOList: inquiryCommodityDTOList,
                         opptyProjectId: data.opptyProjectId,
                         applyId: user.rootOrgId,
                         acquirerId: data.acquirerId,
@@ -211,8 +215,9 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 			wait: 300
 		}
 	)
-	const getConsultInfo = async (id: number) => {
-        const res = await typeApis.getOrderConsultDetail({ id ,status: state.status
+    const getConsultInfo = async (id: number) => {
+        const res = await typeApis.getOrderConsultDetail({
+            id, status: state.status
         })
         const commodityList = await getCommodityList()
         setData((data) => ({
@@ -222,7 +227,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
             opptyProjectName: res.data.projectInfo?.name,
             opptyProjectCode: res.data.projectInfo?.projectCode,
             projectInfo: res.data.projectInfo,
-            opptyProjectAddress: res.data.projectInfo?.opptyProjectAddressVOS?.map((name:any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
+            opptyProjectAddress: res.data.projectInfo?.opptyProjectAddressVOS?.map((name: any) => `${name?.provinceName ?? ''}${name?.cityName ?? ''}${name?.downtownName ?? ''}${name?.detailAdress ?? ''}`).join('、')
         }))
         // formConsult?.current?.setValues({
         //     ...res.data,
@@ -230,12 +235,14 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
         //     opptyProjectName: res.data.projectInfo?.name,
         //     opptyProjectCode: res.data.projectInfo?.projectCode,
         // })
-		form.setFieldsValue({
-			inquiryCommodityDTOList: commodityList.map((i: any) => ({
+        form.setFieldsValue({
+            inquiryCommodityDTOList: commodityList.map((i: any) => {
+                return {
 				...i,
-				key: i.id,
-				opptyProjectId: res.data.opptyProjectId
-            })),
+                key: i.id,
+                opptyProjectId: res.data.opptyProjectId,
+                selectionReportFile: i.selectionReportFileName ? { fileName: i.selectionReportFileName, id: i.id } : null
+            }}),
 		
 		})
 	}
@@ -328,7 +335,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     <Descriptions
                         column={3}
                         colon
-                        labelStyle={{ width: '42.5%',  textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
+                        labelStyle={{ width: '200px',  textAlign: 'right', display: 'block', color: '#9D9D9D',fontWeight: 500 }}
                     >
                         <Descriptions.Item label="创建人">{showStringByLength(type == 'edit'? data.ownName: user.nickname , 12)}</Descriptions.Item>
                         <Descriptions.Item label="咨询单位">{showStringByLength(user.outletsName, 12)}</Descriptions.Item>
