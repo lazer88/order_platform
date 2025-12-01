@@ -12,7 +12,7 @@ import {
 } from '../order-delivery/config'
 import Description from '../order-delivery/components/description'
 import { Button, Col, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
 import ScrollBar from '@/components/scroll-bar'
@@ -104,6 +104,7 @@ const CreateConsult = () => {
 		}
 	})
 	const [loading, setLoading] = useState(false)
+	const [btnLoading, setBtnLoading] = useState(false)
 
 	const [copyDisabled, setCopyDisabled] = useState(false)
 
@@ -121,11 +122,11 @@ const CreateConsult = () => {
 		envCorrosiveOptionsMap: {}
 	})
 
-    const [consultData, setConsultData] = useState<IEditConsultOrderDeliveryDetail>()
+	const [consultData, setConsultData] = useState<IEditConsultOrderDeliveryDetail>()
 
 	// 再次咨询
 	const isReConsult = useMemo(() => {
-        // 再次咨询或者再次咨询编辑
+		// 再次咨询或者再次咨询编辑
 		return HistoryState?.type === 'reConsult' || !!consultData?.relationId
 	}, [HistoryState?.type, consultData?.relationId])
 
@@ -205,7 +206,7 @@ const CreateConsult = () => {
 				relationId
 			} = res.data
 
-            setConsultData(res.data)
+			setConsultData(res.data)
 
 			if (opptyProjectId) {
 				handleSelectModalGoods({ id: opptyProjectId })
@@ -224,12 +225,12 @@ const CreateConsult = () => {
 					envCorrosiveOptionsMap
 				})
 				form.setFieldsValue({
-                    [DELIVERY_CREATE_FORM_LIST_NAME]: consultList,
+					[DELIVERY_CREATE_FORM_LIST_NAME]: consultList,
 					engineeringDescription,
 					id: HistoryState?.type === 'reConsult' ? undefined : id, // 再次咨询不要id
 					consultType,
 					code,
-                    relationId: HistoryState?.type === 'reConsult' ? id : relationId,
+					relationId: HistoryState?.type === 'reConsult' ? id : relationId,
 					sourceId: sourceId
 				})
 			}
@@ -280,69 +281,92 @@ const CreateConsult = () => {
 	})
 
 	// 提交
-	const handleSubmit = useMemoizedFn(async () => {
-		if (!projectDetail?.id) {
-			message.warning('请先选择项目')
-			return
-		}
-
-		const values = await form.validateFields()
-		try {
-			let res: IResponseData<any> | undefined = undefined
-			const params = handleDeliverySubmitData({
-				values,
-				consultType: HistoryState?.consultType ?? values?.consultType,
-				sourceId: HistoryState?.sourceId ?? values?.sourceId,
-				projectDetail: projectDetail,
-				deliveryReplyData: deliveryReplyData,
-                isReConsult
-			})
-			res = await addConsultOrderDelivery(params)
-			if (res?.code === '00000') {
-				message.success('提交成功')
-				reactBus.$emit('closeCurrentPage')
-			} else {
-				message.error(res?.msg)
+	const { run: handleSubmit } = useDebounceFn(
+		async () => {
+			if (!projectDetail?.id) {
+				message.warning('请先选择项目')
+				return
 			}
-		} catch (error) {
-			handleApiError(error)
+			if (btnLoading) {
+				return
+			}
+
+			const values = await form.validateFields()
+			try {
+				setBtnLoading(true)
+				let res: IResponseData<any> | undefined = undefined
+				const params = handleDeliverySubmitData({
+					values,
+					consultType: HistoryState?.consultType ?? values?.consultType,
+					sourceId: HistoryState?.sourceId ?? values?.sourceId,
+					projectDetail: projectDetail,
+					deliveryReplyData: deliveryReplyData,
+					isReConsult
+				})
+				res = await addConsultOrderDelivery(params)
+				if (res?.code === '00000') {
+					message.success('提交成功')
+					reactBus.$emit('closeCurrentPage')
+				} else {
+					message.error(res?.msg)
+				}
+			} catch (error) {
+				handleApiError(error)
+			} finally {
+				setBtnLoading(false)
+			}
+		},
+		{
+			wait: 300,
+			leading: true
 		}
-	})
+	)
 
 	// 存草稿
-	const handleSaveDraft = useMemoizedFn(async () => {
-		if (!projectDetail?.id) {
-			message.warning('请先选择项目')
-			return
-		}
-		const values = await form.getFieldsValue()
-		const namePath =
-			values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
-				return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
-			}) ?? []
-		// 存草稿只需校验产品系列
-		await form.validateFields([...namePath])
-
-		try {
-			const params = handleDeliverySubmitData({
-				values,
-				consultType: HistoryState?.consultType ?? values?.consultType,
-				sourceId: HistoryState?.sourceId ?? values?.sourceId,
-				projectDetail: projectDetail,
-				deliveryReplyData: deliveryReplyData,
-                isReConsult
-			})
-			const res = await addConsultOrderDeliveryDraft(params)
-			if (res?.code === '00000') {
-				message.success('提交成功')
-				reactBus.$emit('closeCurrentPage')
-			} else {
-				message.error(res?.msg)
+	const { run: handleSaveDraft } = useDebounceFn(
+		async () => {
+			if (btnLoading) {
+				return
 			}
-		} catch (error) {
-			handleApiError(error)
+			if (!projectDetail?.id) {
+				message.warning('请先选择项目')
+				return
+			}
+			const values = await form.getFieldsValue()
+			const namePath =
+				values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
+					return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
+				}) ?? []
+			// 存草稿只需校验产品系列
+			await form.validateFields([...namePath])
+			setBtnLoading(true)
+			try {
+				const params = handleDeliverySubmitData({
+					values,
+					consultType: HistoryState?.consultType ?? values?.consultType,
+					sourceId: HistoryState?.sourceId ?? values?.sourceId,
+					projectDetail: projectDetail,
+					deliveryReplyData: deliveryReplyData,
+					isReConsult
+				})
+				const res = await addConsultOrderDeliveryDraft(params)
+				if (res?.code === '00000') {
+					message.success('提交成功')
+					reactBus.$emit('closeCurrentPage')
+				} else {
+					message.error(res?.msg)
+				}
+			} catch (error) {
+				handleApiError(error)
+			} finally {
+				setBtnLoading(false)
+			}
+		},
+		{
+			wait: 300,
+			leading: true
 		}
-	})
+	)
 
 	const handleApiError = useMemoizedFn((err: any) => {
 		if (err?.response?.data?.popupType == 2 || err?.popupType == 2) {
@@ -474,7 +498,7 @@ const CreateConsult = () => {
 			if (machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
 				productionSelectContent = (
 					<Template open={!sourceId}>
-						<TitleBar label="产品选型信息" />
+						<TitleBar label="产品选型信息" className="mt-64" />
 						{genConfigFormItem(productionSelectionFormConfig, index)}
 					</Template>
 				)
@@ -611,7 +635,7 @@ const CreateConsult = () => {
 							<Form.Item hidden name="id">
 								<Input />
 							</Form.Item>
-                            <Form.Item hidden name="relationId">
+							<Form.Item hidden name="relationId">
 								<Input />
 							</Form.Item>
 							<Form.Item hidden name="opptyProjectId">
@@ -646,7 +670,7 @@ const CreateConsult = () => {
 														productInfoFormConfig({
 															onChangeCategory: handleChangeCategory,
 															cateOptions,
-                                                            isReConsult
+															isReConsult
 														}),
 														index
 													)}
@@ -699,7 +723,7 @@ const CreateConsult = () => {
 																	})}
 																	{/* 有sourceId需要回显对应的产品选型信息 */}
 																	<Template open={!!sourceId}>
-																		<>
+																		<div className="mt-64">
 																			<Description
 																				data={deliveryReplyData}
 																				title="产品选型信息"
@@ -711,7 +735,7 @@ const CreateConsult = () => {
 																					'selectionReportFile'
 																				]}
 																			/>
-																		</>
+																		</div>
 																	</Template>
 
 																	<div className={Style['form-list-item-btn']}>
@@ -802,12 +826,18 @@ const CreateConsult = () => {
 							onClick={() => {
 								reactBus.$emit('closeCurrentPage')
 							}}
+							variant="outlined"
+							color="primary"
 						>
 							取消
 						</Button>
 						{/* 有单号的时候不能存草稿 */}
-						{!copyDisabled && <Button onClick={handleSaveDraft}>存草稿</Button>}
-						<Button onClick={handleSubmit} type="primary">
+						{!copyDisabled && (
+							<Button loading={btnLoading} variant="outlined" color="primary" onClick={handleSaveDraft}>
+								存草稿
+							</Button>
+						)}
+						<Button loading={btnLoading} onClick={handleSubmit} type="primary">
 							提交
 						</Button>
 					</Space>
