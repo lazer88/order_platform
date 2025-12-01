@@ -107,7 +107,8 @@ const UploadModal: React.FC<IProps> = props => {
 			
 			// setIsImporting(false)
 			// setCurrent(0) // 返回第一步
-			message.info('导入已终止')
+            message.info('导入已终止')
+            modal.close()
 		} catch (error) {
 			console.error('终止导入失败:', error)
             message.error('终止导入失败')
