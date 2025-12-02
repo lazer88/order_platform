@@ -197,7 +197,7 @@ const machineFormConfig = (
 		type: 'object',
 		labelCol: 8,
 		fieldCol: 17,
-		column: 2,
+		column: 3,
 		displayType: 'row',
 		properties: {
 			projectUnitQty: {
