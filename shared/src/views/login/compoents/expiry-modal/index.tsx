@@ -13,10 +13,14 @@ interface Props {
     setUpdateModal: SetState<IUpdateModal>
     updateModal: IUpdateModal
     resetPasswordInfo: (user: any, isNewUser: boolean, mobile?: string) => void
+    setSmsValue: SetState<{
+        open: boolean;
+        phone: string;
+    }>
 }
 
 export default (props: Props) => {
-    const { setUpdateModal, updateModal, resetPasswordInfo } = props
+    const { setUpdateModal, updateModal, resetPasswordInfo, setSmsValue } = props
     return (
         <ConfirmModal
             onCancel={() => setUpdateModal({ open: false })}
@@ -28,6 +32,7 @@ export default (props: Props) => {
             footer={[
                 <Button key="submit" type="primary" onClick={() => {
                     setUpdateModal({ open: false })
+                    setSmsValue({ open: false })
                     resetPasswordInfo({ name: updateModal?.username, id: updateModal?.id }, false, updateModal?.mobile ? updateModal?.mobile : undefined)
                 }}>
                     修改密码
