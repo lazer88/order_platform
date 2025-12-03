@@ -562,7 +562,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
 												applyPrice: handleApplyPrice,
 												showReferModal,
                                                 tabName,
-                                                isOms: true
+                                                ifOms: true
 											})}
 											dataSource={data?.commodityList}
 											scroll={{ x: 2800 }}
