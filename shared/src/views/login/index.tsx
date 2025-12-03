@@ -698,7 +698,7 @@ export default (props: IProps) => {
                 getPhoneCodeVerify={getPhoneCodeVerify}
             />
             <FailModal setBindValue={setBindValue} bindValue={bindValue} setSmsValue={setSmsValue}/>
-            <ExpiryModal setUpdateModal={setUpdateModal} updateModal={updateModal} resetPasswordInfo={resetPasswordInfo}></ExpiryModal>
+            <ExpiryModal setUpdateModal={setUpdateModal} updateModal={updateModal} resetPasswordInfo={resetPasswordInfo} setSmsValue={setSmsValue}></ExpiryModal>
         </div>
     </Spin>
 }
