@@ -82,11 +82,11 @@ const Index: FC = () => {
 						onClick={() => {
 							payDeliveryCancelApply(record.id)
 								.then(res => {
-									if (res.code == '00000' && res.data.createResult) {
+									if (res.code == '00000' && res.data.cashierUrlOfPC) {
 										window.open(
-											res.data?.preTradeUrl?.cashierUrlOfPC +
-												'&ticket=' +
-												res.data?.preTradeUrl?.ticket
+											res.data?.cashierUrlOfPC +
+											'&ticket=' +
+											res.data?.ticket
 										)
 									}
 								})
