@@ -1,4 +1,12 @@
-import React, { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react'
+import React, {
+	useCallback,
+	useContext,
+	useEffect,
+	useImperativeHandle,
+	useMemo,
+	useRef,
+	useState
+} from '@shared/deps/react'
 import type { FCP as AFCP } from '@/components/approval'
 import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
@@ -10,6 +18,7 @@ import { ConsultData, IOpptyPermissionKeyRes, THistoryColumns, TProductColumns }
 import { FormDetail } from '../../../components/form-detail'
 import ResultModal, { ModalState } from '../../../components/result-modal'
 import dayjs from '@shared/deps/dayjs'
+import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { getProjectColumns, goodsColumns } from '../detail/config'
 import {
 	getConsultColumns,
@@ -61,7 +70,8 @@ const dict = await getDictInfo(
 	false,
 	STRUCTURE.OBJECT_MAP
 )
-const additionalNotesDefaut = '1、设备使用地西藏、新疆在本报价基础上涨15%，青海、海南在本报价基础上涨10%；\u000A2、机组报价含运费（运输车辆由发运方选定，若由于现场条件限制或其他原因导致指定车辆类型，由此产生的差价需购买方承担）；\u000A3、本次初步报价单货期信息有误差，货期受多方因素制约，为避免误导，本次报价货期不可用，我司一旦收到正式询价订单确认数量、项目地址、偏远地区等信息，我们将立即启动货期核算流程，以最快速度为您反馈准确时间。'
+const additionalNotesDefaut =
+	'1、设备使用地西藏、新疆在本报价基础上涨15%，青海、海南在本报价基础上涨10%；\u000A2、机组报价含运费（运输车辆由发运方选定，若由于现场条件限制或其他原因导致指定车辆类型，由此产生的差价需购买方承担）；\u000A3、本次初步报价单货期信息有误差，货期受多方因素制约，为避免误导，本次报价货期不可用，我司一旦收到正式询价订单确认数量、项目地址、偏远地区等信息，我们将立即启动货期核算流程，以最快速度为您反馈准确时间。'
 const defaultProductFormVal = {
 	requestValidityPeriod: 3,
 	quoteIncludesTax: 13,
@@ -101,7 +111,7 @@ export default function children(props: Partial<PContextProps>) {
 		loading: false,
 		width: 1400
 	})
-	let pageData = Form.useWatch([], form);
+	let pageData = Form.useWatch([], form)
 
 	useEffect(() => {
 		setSpinning.on()
@@ -276,9 +286,10 @@ export default function children(props: Partial<PContextProps>) {
 					...replyDeviceDetailsVO,
 					additionalNotes: replyDeviceDetailsVO?.additionalNotes ?? additionalNotesDefaut,
 					quoteIncludesTax: replyDeviceDetailsVO?.quoteIncludesTax ?? defaultProductFormVal?.quoteIncludesTax,
-					requestValidityPeriod: replyDeviceDetailsVO?.requestValidityPeriod ? replyDeviceDetailsVO?.requestValidityPeriod : defaultProductFormVal?.requestValidityPeriod,
+					requestValidityPeriod: replyDeviceDetailsVO?.requestValidityPeriod
+						? replyDeviceDetailsVO?.requestValidityPeriod
+						: defaultProductFormVal?.requestValidityPeriod
 				})
-
 			}
 		} catch (error) {
 			console.log(error)
@@ -330,7 +341,7 @@ export default function children(props: Partial<PContextProps>) {
 					obj.actTaskHandleDTO = {
 						...obj.actTaskHandleDTO,
 						variablesMap: {
-							secondClassReplyOption: scoreData?.secondClassReplyOption,
+							secondClassReplyOption: scoreData?.secondClassReplyOption
 						}
 					}
 				}
@@ -469,7 +480,7 @@ export default function children(props: Partial<PContextProps>) {
 			deductionPointsChange(value)
 		},
 		secondClassReplyOption: (value: string) => {
-			console.log(value);
+			console.log(value)
 
 			setSecondClassReplyOption(value)
 		}
@@ -480,18 +491,9 @@ export default function children(props: Partial<PContextProps>) {
 			hidden: !value?.includes('6') || !checkEditPermission[REPLY_TYPE.DELIVERYREPLY]?.otherDescription?.check
 		})
 	})
-	// 审批 和查看的弹窗配置
-	const [historyDrawerConfig, setHistoryDrawerConfig] = useSetState<MyDrawerProps>({
-		type: 1, // 1是查看
-		state: { id: 0, showType: 'see', consultType: 0 },
-		title: '查看历史咨询单',
-		open: false,
-		loading: false,
-		width: 1000
-	})
 	// 查看历史咨询单
 	const checkHistory = useMemoizedFn((record: THistoryColumns) => {
-		setHistoryDrawerConfig({
+		setHisDrawerConfig({
 			open: true,
 			type: 2,
 			state: {
@@ -545,10 +547,9 @@ export default function children(props: Partial<PContextProps>) {
 		)
 	}, [consultDetail, showTablePrice, showType, checkEditPermission])
 	const summary = useCallback(() => {
-
 		if (!pageData || JSON.stringify(pageData) == '{}') return <></>
 		let data: any = Object.values(pageData)
-		console.log(pageData, data, checkEditPermission);
+		console.log(pageData, data, checkEditPermission)
 		const { replyDeviceDetailsVO } = checkEditPermission
 		let quantityKey = 0
 		let totalSubtotalInclTaxKey = 0
@@ -574,20 +575,42 @@ export default function children(props: Partial<PContextProps>) {
 		})
 		return (
 			<Table.Summary.Row>
-				<Table.Summary.Cell index={0} colSpan={quantityKey}>总计</Table.Summary.Cell>
-				<Table.Summary.Cell index={1} colSpan={totalSubtotalInclTaxKey ? (totalSubtotalInclTaxKey - quantityKey) : assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - (totalSubtotalInclTaxKey || quantityKey)) : undefined}>
+				<Table.Summary.Cell index={0} colSpan={quantityKey}>
+					总计
+				</Table.Summary.Cell>
+				<Table.Summary.Cell
+					index={1}
+					colSpan={
+						totalSubtotalInclTaxKey
+							? totalSubtotalInclTaxKey - quantityKey
+							: assemblyFeeTotalInclTaxKey
+							? assemblyFeeTotalInclTaxKey - (totalSubtotalInclTaxKey || quantityKey)
+							: undefined
+					}
+				>
 					{totalQuantity}
 				</Table.Summary.Cell>
-				{(!consultDetail?.invisibleFieldTags?.includes('subtotalInclTax') && replyDeviceDetailsVO?.subtotalInclTax?.check) &&
-					<Table.Summary.Cell index={1} colSpan={assemblyFeeTotalInclTaxKey ? (assemblyFeeTotalInclTaxKey - totalSubtotalInclTaxKey) : undefined}>
-						{Math.round(totalSubtotalInclTax * 100) / 100}
-					</Table.Summary.Cell>}
-				{(!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') && replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check) &&
-					<Table.Summary.Cell index={1}>
-						{Math.round(totalAssemblyFeeTotalInclTax * 100) / 100}
-					</Table.Summary.Cell>}
+				{!consultDetail?.invisibleFieldTags?.includes('subtotalInclTax') &&
+					replyDeviceDetailsVO?.subtotalInclTax?.check && (
+						<Table.Summary.Cell
+							index={1}
+							colSpan={
+								assemblyFeeTotalInclTaxKey
+									? assemblyFeeTotalInclTaxKey - totalSubtotalInclTaxKey
+									: undefined
+							}
+						>
+							{Math.round(totalSubtotalInclTax * 100) / 100}
+						</Table.Summary.Cell>
+					)}
+				{!consultDetail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax') &&
+					replyDeviceDetailsVO?.assemblyFeeTotalInclTax?.check && (
+						<Table.Summary.Cell index={1}>
+							{Math.round(totalAssemblyFeeTotalInclTax * 100) / 100}
+						</Table.Summary.Cell>
+					)}
 			</Table.Summary.Row>
-		);
+		)
 	}, [pageData])
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
@@ -706,8 +729,8 @@ export default function children(props: Partial<PContextProps>) {
 						{/* 机组信息 */}
 						<div>
 							{state?.showType == 'approval' &&
-								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
-									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
+							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
+								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
 								<>
 									<FormRender
 										ref={machineForm}
@@ -739,9 +762,9 @@ export default function children(props: Partial<PContextProps>) {
 						{/* 评分信息 */}
 						<div>
 							{state?.showType == 'approval' &&
-								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
-									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit ||
-									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].secondClassReplyOption.edit) ? (
+							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
+								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit ||
+								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].secondClassReplyOption.edit) ? (
 								<>
 									<FormRender
 										ref={scoreForm}
@@ -781,26 +804,38 @@ export default function children(props: Partial<PContextProps>) {
 										textAlign: 'right'
 									}}
 								>
-									二类产品列表:{checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit}
+									二类产品列表:
+									{
+										checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton
+											.edit
+									}
 								</div>
 								<div style={{ flex: 1, width: 0 }}>
-									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit &&
-										secondClassReplyOption === '1' && showType == 'approval') || showType == 'adjust') && (
-											<Button
-												type="primary"
-												style={{ marginBottom: '20px' }}
-												onClick={() => setShowUpload.on()}
-											>
-												导入设备明细
-											</Button>
-										)}
-									<Form form={form} component={false} >
+									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton
+										.edit &&
+										secondClassReplyOption === '1' &&
+										showType == 'approval') ||
+										showType == 'adjust') && (
+										<Button
+											type="primary"
+											style={{ marginBottom: '20px' }}
+											onClick={() => setShowUpload.on()}
+										>
+											导入设备明细
+										</Button>
+									)}
+									<Form form={form} component={false}>
 										<Table
 											style={{ marginBottom: '20px' }}
 											columns={columns}
 											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
 											// secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
-											dataSource={((secondClassReplyOption === '1' || secondClassReplyOption === '2') && consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList) ? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList : []}
+											dataSource={
+												(secondClassReplyOption === '1' || secondClassReplyOption === '2') &&
+												consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
+													? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
+													: []
+											}
 											summary={summary}
 											pagination={false}
 											scroll={{ x: 1500 }}
@@ -810,8 +845,8 @@ export default function children(props: Partial<PContextProps>) {
 							</div>
 
 							{state?.showType == 'approval' &&
-								(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
-									checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
+							(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
+								checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
 								<>
 									<FormRender
 										ref={ortherForm}
@@ -895,18 +930,22 @@ export default function children(props: Partial<PContextProps>) {
 				{...modal_obj}
 			></ResultModal>
 			{/* 历史咨询单弹窗 */}
-			<HistoryDetail
-				drawerConfig={historyDrawerConfig}
-				state={{ ...historyDrawerConfig?.state }}
-				setDrawerConfig={setHistoryDrawerConfig}
-				dict={dict}
-			></HistoryDetail>
-			<DetailDunAn
-				drawerConfig={hisDrawerConfig}
-				setDrawerConfig={setHisDrawerConfig}
-				state={{ ...hisDrawerConfig?.state }}
-				showTablePrice={false}
-			></DetailDunAn>
+			{hisDrawerConfig.type === 2 && (
+				<Approval
+					drawerConfig={hisDrawerConfig}
+					setDrawerConfig={setHisDrawerConfig}
+					state={{ ...hisDrawerConfig?.state }}
+					showTablePrice={true}
+				></Approval>
+			)}
+			{hisDrawerConfig.type === 3 && (
+				<DetailDunAn
+					drawerConfig={hisDrawerConfig}
+					setDrawerConfig={setHisDrawerConfig}
+					state={{ ...hisDrawerConfig?.state }}
+					showTablePrice={false}
+				></DetailDunAn>
+			)}
 		</Spin>
 	)
 }
