@@ -15,7 +15,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                     label: '总部参与方式',
                     key: 'participationMode',
                     span: 3,
-                    render: (val: any) => val.projectType ? dict.oppty_participation_mode?.[val.participationMode] : ''
+                    render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
                 },
                 {
                     label: '客户名称',

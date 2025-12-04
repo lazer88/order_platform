@@ -539,7 +539,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 
 				return true
 			}
-			const isReply = await handleReply?.current?.validateFields()
+			// 驳回不校验
+            const isReply = params?.actionType === 2 ? await handleReply?.current?.getValues() : await handleReply?.current?.validateFields()
 			// 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
 			isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit
 				? true

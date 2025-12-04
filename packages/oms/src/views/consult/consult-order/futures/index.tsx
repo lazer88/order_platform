@@ -304,7 +304,7 @@ const Index: React.FC = () => {
 						}
 						{
 							(getBtnJurisdiction('/consult/consult-order/futures/export')) &&
-							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} >
+							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} placement="bottom" arrow={{ pointAtCenter: true }}>
 								<Button loading={exportLoading} type="primary" >
 									导出
 								</Button>

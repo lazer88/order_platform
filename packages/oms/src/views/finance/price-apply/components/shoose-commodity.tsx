@@ -566,7 +566,7 @@ export default (props: props) => {
 							: null
 						}
 						{
-							['approve'].includes(state?.type) && detail?.sceneType === 5 && !todoTask?.editableFieldTags?.includes('purchasePrice') &&
+							['approve'].includes(state?.type) && detail?.sceneType === 5 && todoTask?.editableFieldTags?.includes('purchasePrice') &&
 							<Button
 								type="primary"
 								onClick={() => {

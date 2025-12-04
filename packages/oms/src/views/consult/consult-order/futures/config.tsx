@@ -185,7 +185,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '申请时间',
 			type: 'array',
 			widget: 'dateRangePlus',
-			defaultValue: defaultValue,
+			// defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
@@ -196,7 +196,7 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			title: '更新时间',
 			type: 'array',
 			widget: 'dateRangePlus',
-			defaultValue: defaultValue,
+			// defaultValue: defaultValue,
 			props: {
 				allowClear: true,
 				cycle: 3,
@@ -227,11 +227,11 @@ const statusColor: Record<number, string> = {
 	192: '#B0AEB9', //待修改
 	165: '#503FA6', //答复中
 	23: '#F03C3C', //已驳回
-	90: '#B0AEB9', //已完结
-	221: '#B0AEB9', //已完结不涉及价格
-	215: '#B0AEB9', //已完结不可接单
-	222: '#B0AEB9', //已完结不涉及下单
-	223: '#B0AEB9', //待销售公司导入价格
+	90: '#45AF2E', //已完结
+	221: '#45AF2E', //已完结不涉及价格
+	215: '#45AF2E', //已完结不可接单
+	222: '#45AF2E', //已完结不涉及下单
+	223: '#45AF2E', //待销售公司导入价格
 }
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
@@ -689,4 +689,4 @@ const batchColumns: ColumnsType<Columns> = [
 		)
 	}
 ]
-export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema }
+export { pagination, getPageColumns, getProperties, getApprovalColumns, batchColumns, rejectSchema, statusColor }
