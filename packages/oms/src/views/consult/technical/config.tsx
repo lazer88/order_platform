@@ -62,6 +62,10 @@ const dict = await DictHandler(keys, {
 	structure: STRUCTURE.OBJECT_MAP
 })
 
+const changeSendTime = (time?: string) => {
+	return time ? new Date(time)?.getTime() : null
+}
+
 const statusColor: Record<number, string> = {
 	21: '#F3B617', //待提交
 	124: '#F3B617', //待接单
@@ -607,4 +611,4 @@ any) => {
 }
 
 export type { LocationState, Columns, State }
-export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP }
+export { searchSchema, tabColumns, projectProgessDict, EXPORT_TYPE, EXPORT_TYPE_MAP, changeSendTime }
