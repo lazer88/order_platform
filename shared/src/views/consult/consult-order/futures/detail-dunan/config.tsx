@@ -77,10 +77,10 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 								file={
 									value
 										? JSON.parse(value)?.map((v: { fileName: any; fileUrl: any }) => ({
-											...v,
-											name: v?.fileName,
-											src: v?.fileUrl
-										}))
+												...v,
+												name: v?.fileName,
+												src: v?.fileUrl
+										  }))
 										: []
 								}
 							></FileShow>
@@ -124,10 +124,10 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 					file={
 						value
 							? JSON.parse(value)?.map((v: { fileName: any; fileUrl: any }) => ({
-								...v,
-								name: v?.fileName,
-								src: v?.fileUrl
-							}))
+									...v,
+									name: v?.fileName,
+									src: v?.fileUrl
+							  }))
 							: []
 					}
 				></FileShow>
@@ -151,7 +151,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 			value: 'changeDescription',
 			highlight: Boolean(diffMap?.changeDescription),
 			label: '变更说明:',
-			span: 24,
+			span: 24
 		},
 		{
 			value: 'itemHistoryConsultList',
@@ -206,17 +206,22 @@ const machineFormConfig = (
 				placeholder: '请输入',
 				disabled: !checkEditPermission.projectUnitQty.edit,
 				hidden: !checkEditPermission.projectUnitQty.check,
-				rules: [...comRule(), {
-					validator: (_: any, value: any) => {
-						let machineFormData = machineForm?.current?.getValues()
-						if (machineFormData?.unitSpecificationQuantity && value < machineFormData?.unitSpecificationQuantity) {
-							return false
-						}
-						return true
-
-					},
-					message: '必须大于等于机组规格数量'
-				}],
+				rules: [
+					...comRule(),
+					{
+						validator: (_: any, value: any) => {
+							let machineFormData = machineForm?.current?.getValues()
+							if (
+								machineFormData?.unitSpecificationQuantity &&
+								value < machineFormData?.unitSpecificationQuantity
+							) {
+								return false
+							}
+							return true
+						},
+						message: '必须大于等于机组规格数量'
+					}
+				],
 				max: 1000,
 				min: 1
 			},
@@ -224,17 +229,19 @@ const machineFormConfig = (
 				type: 'number',
 				title: '机组规格数量',
 				placeholder: '请输入',
-				rules: [...comRule(), {
-					validator: (_: any, value: any) => {
-						let machineFormData = machineForm?.current?.getValues()
-						if (machineFormData?.projectUnitQty && value > machineFormData?.projectUnitQty) {
-							return false
-						}
-						return true
-
-					},
-					message: '必须小于等于项目机组数量'
-				}],
+				rules: [
+					...comRule(),
+					{
+						validator: (_: any, value: any) => {
+							let machineFormData = machineForm?.current?.getValues()
+							if (machineFormData?.projectUnitQty && value > machineFormData?.projectUnitQty) {
+								return false
+							}
+							return true
+						},
+						message: '必须小于等于项目机组数量'
+					}
+				],
 				disabled: !checkEditPermission.unitSpecificationQuantity.edit,
 				hidden: `{{ ${!checkEditPermission.unitSpecificationQuantity.check} }}`,
 				max: 1000,
@@ -268,7 +275,6 @@ const scoreFormConfig = (
 	dict?: any,
 	consultDetail?: ConsultData
 ) => {
-
 	const schema: Schema = {
 		type: 'object',
 		labelCol: 8,
@@ -337,7 +343,7 @@ const scoreFormConfig = (
 }
 // 评分信息--描述组件配置
 const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, dict: any) => {
-	console.log(checkEditPermission, dict);
+	console.log(checkEditPermission, dict)
 
 	const columns: FormDatasColumns = [
 		{
@@ -367,7 +373,7 @@ const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: 
 			label: '答复选项:',
 			hidden: !checkEditPermission['secondClassReplyOption'].check,
 			span: 8,
-			render: value => value ? dict?.consult_second_class_reply_option[value] : null
+			render: value => (value ? dict?.consult_second_class_reply_option[value] : null)
 		}
 	]
 	return columns
@@ -383,13 +389,13 @@ const getFormItem = (index: number, keyName: string, min: number, max: number, i
 				},
 				min === 0
 					? {
-						pattern: /^(([0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/,
-						message: '请输入正确金额，精确到两位小数'
-					}
+							pattern: /^(([0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/,
+							message: '请输入正确金额，精确到两位小数'
+					  }
 					: {
-						pattern: /^(([1-9][0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/,
-						message: '请输入正确金额，精确到两位小数'
-					},
+							pattern: /^(([1-9][0-9]*)|(([0]\.\d{1,2}|[1-9][0-9]*\.\d{1,2})))$/,
+							message: '请输入正确金额，精确到两位小数'
+					  },
 				{
 					validator: async (rule: any, value: any) => {
 						if (value == null || value === '') return Promise.resolve(value)
@@ -413,7 +419,7 @@ const productColumns = (
 	delItem?: (index: number) => void,
 	showType?: string,
 	showTablePrice?: boolean,
-	detail?: any,
+	detail?: any
 ) => {
 	let isAdjust = showType == 'adjust'
 	const columns: ColumnsType<TProductColumns> = [
@@ -462,35 +468,56 @@ const productColumns = (
 						<Form.Item noStyle name={[index, 'unitPriceInclTax']} initialValue={record.unitPriceInclTax}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'unitElectricalPriceInclTax']} initialValue={record.unitElectricalPriceInclTax}>
+						<Form.Item
+							noStyle
+							name={[index, 'unitElectricalPriceInclTax']}
+							initialValue={record.unitElectricalPriceInclTax}
+						>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'unitSparePartsPriceInclTax']} initialValue={record.unitSparePartsPriceInclTax}>
+						<Form.Item
+							noStyle
+							name={[index, 'unitSparePartsPriceInclTax']}
+							initialValue={record.unitSparePartsPriceInclTax}
+						>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'totalUnitPriceInclTax']} initialValue={record.totalUnitPriceInclTax}>
+						<Form.Item
+							noStyle
+							name={[index, 'totalUnitPriceInclTax']}
+							initialValue={record.totalUnitPriceInclTax}
+						>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 						<Form.Item noStyle name={[index, 'subtotalInclTax']} initialValue={record.subtotalInclTax}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
-						<Form.Item noStyle name={[index, 'assemblyFeeTotalInclTax']} initialValue={record.assemblyFeeTotalInclTax}>
+						<Form.Item
+							noStyle
+							name={[index, 'assemblyFeeTotalInclTax']}
+							initialValue={record.assemblyFeeTotalInclTax}
+						>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 					</div>
 				)
 			}
 		},
-		...(showType == 'approval' && checkEditPermission.importDeviceDetailButton.edit ? [{
-			title: '操作',
-			width: 100,
-			render: (value: any, record: any, index: number) => {
-				return <Popconfirm title="确认取消?" onConfirm={() => delItem && delItem(index)}
-				>
-					<Typography.Link type="danger" >删除</Typography.Link>
-				</Popconfirm>
-			}
-		}] : []),
+		...(showType == 'approval' && checkEditPermission.importDeviceDetailButton.edit
+			? [
+					{
+						title: '操作',
+						width: 100,
+						render: (value: any, record: any, index: number) => {
+							return (
+								<Popconfirm title="确认取消?" onConfirm={() => delItem && delItem(index)}>
+									<Typography.Link type="danger">删除</Typography.Link>
+								</Popconfirm>
+							)
+						}
+					}
+			  ]
+			: []),
 		{
 			title: '机组名称（系列）',
 			width: 160,
@@ -562,6 +589,7 @@ const productColumns = (
 			title: '数量',
 			width: 140,
 			dataIndex: 'quantity',
+			key: 'quantity',
 			render: value => value ?? '/'
 		},
 		{
@@ -572,94 +600,111 @@ const productColumns = (
 		},
 		...(showTablePrice && detail?.invisibleFieldTags
 			? [
-				...(checkEditPermission?.unitPriceInclTax?.check &&
+					...(checkEditPermission?.unitPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitPriceInclTax')
-					? [{
-						title: '机组价格（含税）元/台',
-						width: 140,
-						dataIndex: 'unitPriceInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.unitPriceInclTax?.edit || isAdjust
-								? getFormItem(index, 'unitPriceInclTax', 0, 10000000, text)
-								: text
-						}
-					}]
-					: []),
-				...(checkEditPermission?.unitElectricalPriceInclTax?.check &&
+						? [
+								{
+									title: '机组价格（含税）元/台',
+									width: 140,
+									dataIndex: 'unitPriceInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.unitPriceInclTax?.edit || isAdjust
+											? getFormItem(index, 'unitPriceInclTax', 0, 10000000, text)
+											: text
+									}
+								}
+						  ]
+						: []),
+					...(checkEditPermission?.unitElectricalPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitElectricalPriceInclTax')
-					? [{
-						title: '电气价格（含税）元/台',
-						width: 140,
-						dataIndex: 'unitElectricalPriceInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.unitElectricalPriceInclTax?.edit || isAdjust
-								? getFormItem(index, 'unitElectricalPriceInclTax', 0, 10000000, text)
-								: text
-						}
-					}]
-					: []),
-				...(checkEditPermission?.unitSparePartsPriceInclTax?.check &&
+						? [
+								{
+									title: '电气价格（含税）元/台',
+									width: 140,
+									dataIndex: 'unitElectricalPriceInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.unitElectricalPriceInclTax?.edit || isAdjust
+											? getFormItem(index, 'unitElectricalPriceInclTax', 0, 10000000, text)
+											: text
+									}
+								}
+						  ]
+						: []),
+					...(checkEditPermission?.unitSparePartsPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('unitSparePartsPriceInclTax')
-					? [{
-						title: '散件拼装费（含税）',
-						width: 140,
-						dataIndex: 'unitSparePartsPriceInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.unitSparePartsPriceInclTax?.edit || isAdjust
-								? getFormItem(index, 'unitSparePartsPriceInclTax', 0, 10000000, text)
-								: text
-						}
-					}]
-					: []),
-				...(checkEditPermission?.totalUnitPriceInclTax?.check &&
+						? [
+								{
+									title: '散件拼装费（含税）',
+									width: 140,
+									dataIndex: 'unitSparePartsPriceInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.unitSparePartsPriceInclTax?.edit || isAdjust
+											? getFormItem(index, 'unitSparePartsPriceInclTax', 0, 10000000, text)
+											: text
+									}
+								}
+						  ]
+						: []),
+					...(checkEditPermission?.totalUnitPriceInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('totalUnitPriceInclTax')
-					? [{
-						title: '机组汇总单价（含税）元/台',
-						width: 140,
-						dataIndex: 'totalUnitPriceInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.totalUnitPriceInclTax?.edit || isAdjust
-								? getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text)
-								: text
-						}
-					}]
-					: []),
-				...(checkEditPermission?.subtotalInclTax?.check &&
+						? [
+								{
+									title: '机组汇总单价（含税）元/台',
+									width: 140,
+									dataIndex: 'totalUnitPriceInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.totalUnitPriceInclTax?.edit || isAdjust
+											? getFormItem(index, 'totalUnitPriceInclTax', 0, 1000000000, text)
+											: text
+									}
+								}
+						  ]
+						: []),
+					...(checkEditPermission?.subtotalInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('subtotalInclTax')
-					? [{
-						title: '小计（含税）元',
-						width: 140,
-						dataIndex: 'subtotalInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.subtotalInclTax?.edit || isAdjust
-								? getFormItem(index, 'subtotalInclTax', 0, 1000000000, text)
-								: text
-						}
-					}]
-					: []),
-				...(checkEditPermission?.assemblyFeeTotalInclTax?.check &&
+						? [
+								{
+									title: '小计（含税）元',
+									width: 140,
+									dataIndex: 'subtotalInclTax',
+									key: 'subtotalInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.subtotalInclTax?.edit || isAdjust
+											? getFormItem(index, 'subtotalInclTax', 0, 1000000000, text)
+											: text
+									}
+								}
+						  ]
+						: []),
+					...(checkEditPermission?.assemblyFeeTotalInclTax?.check &&
 					!detail?.invisibleFieldTags?.includes('assemblyFeeTotalInclTax')
-					? [{
-						title: '拼装费总价（含税）元',
-						width: 140,
-						dataIndex: 'assemblyFeeTotalInclTax',
-						render: (text: string, record: any, index: number) => {
-							return checkEditPermission?.assemblyFeeTotalInclTax?.edit || isAdjust
-								? getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text)
-								: text
-						}
-					}]
-					: [])
-			]
+						? [
+								{
+									title: '拼装费总价（含税）元',
+									width: 140,
+									dataIndex: 'assemblyFeeTotalInclTax',
+									key: 'assemblyFeeTotalInclTax',
+									render: (text: string, record: any, index: number) => {
+										return checkEditPermission?.assemblyFeeTotalInclTax?.edit || isAdjust
+											? getFormItem(index, 'assemblyFeeTotalInclTax', 0, 10000000, text)
+											: text
+									}
+								}
+						  ]
+						: [])
+			  ]
 			: []),
-		...(detail?.replyDeviceDetailsVO?.deviceDetailVOList?.findIndex((v: { factoryPrice: any }) => v.factoryPrice) > -1 ||
-			(checkEditPermission?.factoryPrice?.check && !isAdjust && !detail?.invisibleFieldTags?.includes('factoryPrice'))
-			? [{
-				title: '出厂价（元/台）',
-				width: 140,
-				dataIndex: 'factoryPrice',
-				render: (value: number | string) => value ?? '/'
-			}]
+		...(detail?.replyDeviceDetailsVO?.deviceDetailVOList?.findIndex((v: { factoryPrice: any }) => v.factoryPrice) >
+			-1 ||
+		(checkEditPermission?.factoryPrice?.check && !isAdjust && !detail?.invisibleFieldTags?.includes('factoryPrice'))
+			? [
+					{
+						title: '出厂价（元/台）',
+						width: 140,
+						dataIndex: 'factoryPrice',
+						render: (value: number | string) => value ?? '/'
+					}
+			  ]
 			: [])
 	]
 	return columns

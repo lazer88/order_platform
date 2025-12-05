@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Checkbox, Divider, Dropdown, MenuProps, Modal, PaginationProps, Space, Table, message } from '@shared/deps/antd'
+import {
+	Button,
+	Checkbox,
+	Divider,
+	Dropdown,
+	MenuProps,
+	Modal,
+	PaginationProps,
+	Space,
+	Table,
+	message
+} from '@shared/deps/antd'
 import { batchColumns, getApprovalColumns, getPageColumns, getProperties, pagination, rejectSchema } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
@@ -124,7 +135,7 @@ const Index: React.FC = () => {
 	const exportItems: MenuProps['items'] = [
 		{
 			key: 1,
-			label: <div onClick={e => exportFile(selectedRowKeys)} >已选择</div>
+			label: <div onClick={e => exportFile(selectedRowKeys)}>已选择</div>
 		},
 		{
 			key: 2,
@@ -162,12 +173,7 @@ const Index: React.FC = () => {
 				<Button type="primary" ghost onClick={onReset}>
 					重置
 				</Button>
-				<Button
-					type="primary"
-					htmlType="submit"
-					style={{ marginLeft: 16 }}
-					onClick={onSearch}
-				>
+				<Button type="primary" htmlType="submit" style={{ marginLeft: 16 }} onClick={onSearch}>
 					查询
 				</Button>
 			</div>
@@ -185,12 +191,12 @@ const Index: React.FC = () => {
 	}
 	const onSearch = async () => {
 		let res = await searchFormRef.current?.validateFields()
-		console.log(res);
+		console.log(res)
 		setBatchModal({
 			pageOption: {
 				...batchModal.pageOption,
 				consultCode: res.codeAllLike,
-				opptyProjectCode: res.opptyProjectCodeLike,
+				opptyProjectCode: res.opptyProjectCodeLike
 			}
 		})
 	}
@@ -198,7 +204,11 @@ const Index: React.FC = () => {
 	// 批量审批表格数据
 	const batchModalTable = useMemo(() => {
 		let { consultCode, opptyProjectCode } = batchModal.pageOption
-		return selectedRows.filter(item => (!consultCode || item.code.includes(consultCode)) && (!opptyProjectCode || item.projectCode.includes(opptyProjectCode)))
+		return selectedRows.filter(
+			item =>
+				(!consultCode || item.code.includes(consultCode)) &&
+				(!opptyProjectCode || item.projectCode.includes(opptyProjectCode))
+		)
 	}, [batchModal.pageOption.consultCode, batchModal.pageOption.opptyProjectCode, selectedRows])
 
 	const handleMap = useMemo(() => {
@@ -243,31 +253,32 @@ const Index: React.FC = () => {
 		}
 		setExportLoading.on()
 		let values = form?.current?.getValues?.()
-		console.log('values', values);
+		console.log('values', values)
 
 		let res = await exportConsultFile({
 			exportType: ids ? 1 : 2,
 			ids,
 			pageQuery: {
-				...(ids ? {} : {
-					...values,
-					createdTimeStart: values?.createdTime?.[0],
-					createdTimeEnd: values?.createdTime?.[1],
-					applicationTimeFrom: values?.applicationTime?.[0],
-					applicationTimeTo: values?.applicationTime?.[1],
-					updatedTimeFrom: values?.updatedTime?.[0],
-					updatedTimeTo: values?.updatedTime?.[1],
-					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
-				})
+				...(ids
+					? {}
+					: {
+							...values,
+							createdTimeStart: values?.createdTime?.[0],
+							createdTimeEnd: values?.createdTime?.[1],
+							applicationTimeFrom: values?.applicationTime?.[0],
+							applicationTimeTo: values?.applicationTime?.[1],
+							updatedTimeFrom: values?.updatedTime?.[0],
+							updatedTimeTo: values?.updatedTime?.[1],
+							categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+					  })
 			}
 		})
 		setExportLoading.off()
-		console.log(res);
+		console.log(res)
 		downloadFileFromStream(
 			res.data,
 			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 		)
-
 	})
 	const showBatchInputBtn = useMemo(() => {
 		console.log('selectedRows', selectedRows)
@@ -283,52 +294,92 @@ const Index: React.FC = () => {
 		return [...new Set(typeArr)]?.length === 1
 	}, [selectedRows])
 	const actions = useMemo(() => {
-		console.log('selectedRows', selectedRows?.filter(v => v.isOrderManagementBossApproval))
+		console.log(
+			'selectedRows',
+			selectedRows?.filter(v => v.isOrderManagementBossApproval)
+		)
 
-		let key = selectedRows?.findIndex(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批') && v?.isOrderManagementBossApproval)
-		let showBatchApprovalLength = selectedRows?.filter(v => [130, 165].includes(v.status) && v.statusActionList?.includes('审批') && v?.isOrderManagementBossApproval)?.length
+		let key = selectedRows?.findIndex(
+			v =>
+				[130, 165].includes(v.status) &&
+				v.statusActionList?.includes('审批') &&
+				v?.isOrderManagementBossApproval
+		)
+		let showBatchApprovalLength = selectedRows?.filter(
+			v =>
+				[130, 165].includes(v.status) &&
+				v.statusActionList?.includes('审批') &&
+				v?.isOrderManagementBossApproval
+		)?.length
 		let showBatchApproval = key > -1 && showBatchApprovalLength === selectedRows?.length
 		return [
 			{
 				type: 'html',
 				children: (
-					<Space
-					>
-						{
-							selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
-							<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
-						}
-						{
-							showBatchInputBtn && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
-							<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
-						}
-						{
-							(getBtnJurisdiction('/consult/consult-order/futures/export')) &&
-							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} placement="bottom" arrow={{ pointAtCenter: true }}>
-								<Button loading={exportLoading} type="primary" >
+					<Space>
+						{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 &&
+							getBtnJurisdiction(handleMap['接单']?.permissionId) && (
+								<AsyncButton
+									type="primary"
+									onClick={async () => {
+										await batchTakeOrder()
+									}}
+								>
+									接单
+								</AsyncButton>
+							)}
+						{showBatchInputBtn && getBtnJurisdiction(handleMap['录入商品']?.permissionId) && (
+							<AsyncButton
+								type="primary"
+								onClick={async () => {
+									await batchInputProduct()
+								}}
+							>
+								录入商品
+							</AsyncButton>
+						)}
+						{getBtnJurisdiction('/consult/consult-order/futures/export') && (
+							<Dropdown
+								menu={{ items: exportLoading ? [] : exportItems }}
+								placement="bottom"
+								arrow={{ pointAtCenter: true }}
+							>
+								<Button loading={exportLoading} type="primary">
 									导出
 								</Button>
 							</Dropdown>
-						}
+						)}
 
-						{showBatchApproval && <Button type='primary'
-							onClick={() => {
-								if (selectedRows?.length > 50) {
-									message.error('批量审批最大数量为50条，请减少审批数量')
-									return
-								}
-								getRejectOptions()
-								setBatchModal({ open: true, title: '批量同意', type: BATCH_TYPE.AGREE })
-							}}>批量同意</Button>}
-						{showBatchApproval && <Button type='primary'
-							onClick={() => {
-								if (selectedRows?.length > 50) {
-									message.error('批量审批最大数量为50条，请减少审批数量')
-									return
-								}
-								setBatchModal({ open: true, title: '批量驳回', type: BATCH_TYPE.REJECT })
-								getRejectOptions()
-							}}>批量驳回</Button>}
+						{showBatchApproval && (
+							<Button
+								type="primary"
+								onClick={() => {
+									if (selectedRows?.length > 50) {
+										message.error('批量审批最大数量为50条，请减少审批数量')
+										return
+									}
+									getRejectOptions()
+									setBatchModal({ open: true, title: '批量同意', type: BATCH_TYPE.AGREE })
+								}}
+							>
+								批量同意
+							</Button>
+						)}
+						{showBatchApproval && (
+							<Button
+								type="primary"
+								onClick={() => {
+									if (selectedRows?.length > 50) {
+										message.error('批量审批最大数量为50条，请减少审批数量')
+										return
+									}
+									setBatchModal({ open: true, title: '批量驳回', type: BATCH_TYPE.REJECT })
+									getRejectOptions()
+								}}
+							>
+								批量驳回
+							</Button>
+						)}
 					</Space>
 				)
 			}
@@ -337,24 +388,30 @@ const Index: React.FC = () => {
 	useEffect(() => {
 		if (!batchModal.open) {
 			onReset()
-			formRef.current?.resetFields()
 		}
 	}, [batchModal.open])
 	// 获取驳回选项
 	const getRejectOptions = async () => {
-		let { processInstanceId } = selectedRows?.[0] ?? ''
+		let { processInstanceId } = selectedRows?.[0] ?? {}
 		let { data } = await getUserTaskState({ processInstanceId })
 		if (!data?.length) return
 		let { data: arr } = await getTemplateInfo<ITempColumns[] | null>(data?.[0]?.formKey)
-		console.log(arr);
+		console.log(arr)
 		let options = arr?.map(val => ({ ...val, value: val.id, label: val.name, taskKey: data?.[0]?.taskKey }))
-		console.log(options);
+		console.log(options)
 		options && setRejectOptions(options)
 	}
 
-	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
+	const onRequest = (
+		values: Partial<{
+			createdTime?: number[]
+			applicationTime?: number[]
+			updatedTime?: number[]
+			categoryIds?: number[][]
+		}>
+	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
-			console.log(values);
+			console.log(values)
 
 			const { createdTime, applicationTime, updatedTime, categoryIds, ...rest } = values
 			let list: number[] = []
@@ -372,7 +429,7 @@ const Index: React.FC = () => {
 				updatedTimeFrom: updatedTimeFrom ? dayjs(updatedTimeFrom) : '',
 				updatedTimeTo: updatedTimeTo ? dayjs(updatedTimeTo) : '',
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
-				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
+				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
 			getConsultOrderDeliveryPage(params)
 				.then(({ data }) => {
@@ -484,7 +541,7 @@ const Index: React.FC = () => {
 		}
 	})
 	// 申请成品码
-	const applyCode = useMemoizedFn((e: Columns) => { })
+	const applyCode = useMemoizedFn((e: Columns) => {})
 	// 批量接单
 	const batchTakeOrder = useMemoizedFn(async () => {
 		let takeArr = selectedRows?.filter(v => v.status === 124)
@@ -566,7 +623,7 @@ const Index: React.FC = () => {
 	// 批量审批同意驳回
 	const batchApproval = async () => {
 		let data = await formRef?.current?.validateFields()
-		console.log(selectedRows, data, rejectOptions);
+		console.log(selectedRows, data, rejectOptions)
 		let actionObj = rejectOptions?.find(v => v.id === data?.reject)
 		let params = {
 			operation: batchModal.type,
@@ -586,11 +643,10 @@ const Index: React.FC = () => {
 		// return
 		try {
 			let res = await batchCompleteTaskForDelivery(params)
-			console.log(res);
+			console.log(res)
 			message.success('批量审批成功！')
 			setBatchModal({ open: false })
 			form.current?.tableInit()
-
 		} catch (error) {
 			setBatchModal({ open: false })
 			form.current?.tableInit()
@@ -600,7 +656,8 @@ const Index: React.FC = () => {
 	const onPaginationChange: PaginationProps['onChange'] = async (page, size) => {
 		setBatchModal({
 			pageOption: {
-				page, size
+				page,
+				size
 			}
 		})
 	}
@@ -618,7 +675,8 @@ const Index: React.FC = () => {
 				}}
 				columns={getPageColumns({ handleMap, user })}
 				scroll={{ x: 1920 }}
-				onRequest={onRequest} />
+				onRequest={onRequest}
+			/>
 			{/* 货期咨询和货期+价格咨询 的查看详情和接单 */}
 			{drawerConfig.type == 1 && drawerConfig.open ? (
 				<Detail
@@ -662,12 +720,22 @@ const Index: React.FC = () => {
 			>
 				{modal_obj.children}
 			</ResultModal>
-			<Modal title={batchModal.title} width={1000} open={batchModal.open} onOk={batchApproval} onCancel={() => {
-				setBatchModal({ open: false })
-			}}>
-				<div style={{ lineHeight: '32px', marginBottom: '10px', paddingLeft: '20px' }}>已选择咨询单数量 <span style={{ color: '#f6a944' }}>{selectedRowKeys?.length}</span> 条</div>
+			<Modal
+				title={batchModal.title}
+				width={1000}
+				open={batchModal.open}
+				onOk={batchApproval}
+				onCancel={() => {
+					setBatchModal({ open: false })
+				}}
+			>
+				<div style={{ lineHeight: '32px', marginBottom: '10px', paddingLeft: '20px' }}>
+					已选择咨询单数量 <span style={{ color: '#f6a944' }}>{selectedRowKeys?.length}</span> 条
+				</div>
 				<FormRender schema={getApprovalColumns()} ref={searchFormRef} widgets={{ searchBtnPage }}></FormRender>
-				<Table columns={batchColumns} dataSource={batchModalTable}
+				<Table
+					columns={batchColumns}
+					dataSource={batchModalTable}
 					scroll={{ y: 440 }}
 					pagination={{
 						showQuickJumper: true,
@@ -680,7 +748,13 @@ const Index: React.FC = () => {
 						onChange: onPaginationChange
 					}}
 				></Table>
-				{batchModal.type == BATCH_TYPE.REJECT && <FormRender style={{ marginTop: '24px' }} schema={rejectSchema(rejectOptions)} ref={formRef} ></FormRender>}
+				{batchModal.type == BATCH_TYPE.REJECT && (
+					<FormRender
+						style={{ marginTop: '24px' }}
+						schema={rejectSchema(rejectOptions)}
+						ref={formRef}
+					></FormRender>
+				)}
 			</Modal>
 		</>
 	)

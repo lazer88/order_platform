@@ -270,7 +270,7 @@ export default function children(props: Partial<PContextProps>) {
 			})
 			setSpinning.off()
 			if (deliveryReply?.secondClassReplyOption) {
-				setSecondClassReplyOption(deliveryReply?.secondClassReplyOption.toString())
+				setSecondClassReplyOption(deliveryReply?.secondClassReplyOption)
 			}
 			// 如果是审批或者调整价格，需要把字段回填
 			if (showType == 'adjust' || showType == 'approval') {
@@ -313,7 +313,7 @@ export default function children(props: Partial<PContextProps>) {
 			if (params.actionType == 1) {
 				let machineData = await machineForm?.current?.validateFields() //机组信息
 				let scoreData = await scoreForm?.current?.validateFields() // 评分内容
-				let ortherData = await ortherForm?.current?.validateFields() // 其他信息
+				let otherData = await ortherForm?.current?.validateFields() // 其他信息
 				let productData = await form?.validateFields() // 设备信息
 				if (
 					checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit &&
@@ -345,12 +345,12 @@ export default function children(props: Partial<PContextProps>) {
 						}
 					}
 				}
-				if (ortherData?.requestValidityPeriod || ortherData?.quoteIncludesTax) {
+				if (otherData?.requestValidityPeriod || otherData?.quoteIncludesTax) {
 					obj.deliveryReply = {
 						...obj.deliveryReply,
-						requestValidityPeriod: ortherData?.requestValidityPeriod,
-						quoteIncludesTax: ortherData?.quoteIncludesTax,
-						additionalNotes: ortherData?.additionalNotes
+						requestValidityPeriod: otherData?.requestValidityPeriod,
+						quoteIncludesTax: otherData?.quoteIncludesTax,
+						additionalNotes: otherData?.additionalNotes
 					}
 				}
 				if (Object.values(productData)?.length) {
@@ -549,19 +549,20 @@ export default function children(props: Partial<PContextProps>) {
 	const summary = useCallback(() => {
 		if (!pageData || JSON.stringify(pageData) == '{}') return <></>
 		let data: any = Object.values(pageData)
-		console.log(pageData, data, checkEditPermission)
 		const { replyDeviceDetailsVO } = checkEditPermission
 		let quantityKey = 0
 		let totalSubtotalInclTaxKey = 0
 		let assemblyFeeTotalInclTaxKey = 0
+		console.log(columns)
+
 		columns?.map((v, index) => {
-			if (v.title === '数量') {
+			if (v?.key === 'quantity') {
 				quantityKey = index
 			}
-			if (v.title === '小计（含税）元') {
+			if (v.key === 'subtotalInclTax') {
 				totalSubtotalInclTaxKey = index
 			}
-			if (v.title === '拼装费总价（含税）元') {
+			if (v.key === 'assemblyFeeTotalInclTax') {
 				assemblyFeeTotalInclTaxKey = index
 			}
 		})
@@ -828,7 +829,7 @@ export default function children(props: Partial<PContextProps>) {
 										<Table
 											style={{ marginBottom: '20px' }}
 											columns={columns}
-											rowKey={record => record?.deviceDetailId || JSON.stringify(record)}
+											rowKey={(record, index) => record?.deviceDetailId ?? index!}
 											// secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
 											dataSource={
 												(secondClassReplyOption === '1' || secondClassReplyOption === '2') &&
