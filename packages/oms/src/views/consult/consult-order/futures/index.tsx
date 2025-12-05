@@ -668,7 +668,7 @@ const Index: React.FC = () => {
 				actions={actions}
 				rowSelection={rowSelection}
 				ref={form}
-				query={{ properties: getProperties(cateOptions) }}
+				query={{ properties: getProperties(cateOptions, []) }}
 				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])

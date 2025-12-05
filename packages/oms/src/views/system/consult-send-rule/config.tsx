@@ -44,6 +44,7 @@ const getSearchSchema = (treeData: any) => {
 				placeholder: '请选择',
 				props: {
 					multiple: true,
+					showSearch: true,
 					options: treeData,
 					fieldNames: {
 						label: 'name',
@@ -119,6 +120,7 @@ const getFormSchema = (treeData: any, orgTreeData: any) => {
 				rules: [{ required: true, message: '请选择' }],
 				props: {
 					multiple: true,
+					showSearch: true,
 					options: treeData,
 					fieldNames: {
 						label: 'name',

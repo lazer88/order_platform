@@ -65,7 +65,7 @@ const defaultValue: string[] = [
 	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
-const getProperties = (treeData: any, isErlei?: boolean) => {
+const getProperties = (treeData: any, approvalOptions: { value: number; label: string }[], isErlei?: boolean) => {
 	const properties: SchemaBase['properties'] = {
 		codeAllLike: {
 			type: 'string',
@@ -244,14 +244,14 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			placeholder: '请输入',
 			max: 255
 		},
-		approvalProgress: {
+		approvalProgressList: {
 			title: '审批进度',
 			type: 'array',
 			widget: 'select',
 			hidden: !isErlei,
 			placeholder: '请选择',
 			props: {
-				options: [],
+				options: approvalOptions,
 				mode: 'multiple'
 			}
 		}

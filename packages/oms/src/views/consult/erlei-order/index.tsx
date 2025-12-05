@@ -54,7 +54,6 @@ const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
 
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
-	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// 审批 和查看的弹窗配置
@@ -93,6 +92,7 @@ const Index: React.FC = () => {
 		}
 	]
 	const [columns, setColumns] = useState<any>()
+	const [approvalOptions, setApprovalOptions] = useState([])
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -109,6 +109,13 @@ const Index: React.FC = () => {
 		}
 		const list = getPageColumns({ handleMap, user, isErlei: true })
 		listByProcessKey('consult_order_erlei_submit').then(res => {
+			setApprovalOptions(
+				res.data?.map((v: { progressName: string; id: number }) => ({
+					...v,
+					label: v.progressName,
+					value: v.id
+				}))
+			)
 			const TableColumns = res.data
 				?.filter((v: { progressName: string }) =>
 					['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName)
@@ -489,7 +496,7 @@ const Index: React.FC = () => {
 				actions={actions}
 				rowSelection={rowSelection}
 				ref={form}
-				query={{ properties: getProperties(cateOptions, true) }}
+				query={{ properties: getProperties(cateOptions, approvalOptions, true) }}
 				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])
