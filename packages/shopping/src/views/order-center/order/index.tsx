@@ -324,6 +324,9 @@ export default function index() {
 						title: '操作失败',
 						txt: data.failReason,
 						warn: '无法操作，请进行检查！'
+					},
+					onOk: () => {
+						setModal_obj({ open: false })
 					}
 				})
 			}
