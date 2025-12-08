@@ -571,13 +571,14 @@ const Index: React.FC = () => {
 		let params = {
 			operation: batchModal.type,
 			consultApprovalList: selectedRows?.map(v => {
+				let taskId = v.todoTasks?.find(val => val.assignee == user?.id)?.taskId
 				return {
 					actionName: actionObj?.name ?? rejectOptions?.find(v => v.type === 1)?.name,
 					actionType: actionObj?.type ?? 1,
 					content: data?.content,
 					id: v.id,
 					processInstanceId: v.processInstanceId,
-					taskId: v.todoTasks?.[0]?.taskId,
+					taskId,
 					taskKey: actionObj?.taskKey || rejectOptions?.[0]?.taskKey
 				}
 			})
