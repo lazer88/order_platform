@@ -2,8 +2,8 @@ import { Popover, Progress, Tag } from '@shared/deps/antd'
 import { ColumnsMergeProps, OssChunkUpload } from '../interface'
 import { STATUS } from './upload-manager'
 import { formatFileSize } from '../util'
-import _ from 'lodash'
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
+import _ from 'lodash'
 
 const STATUS_NAME = {
 	[STATUS.WAIT]: '等待上传',

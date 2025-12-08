@@ -187,39 +187,118 @@ export default function index({
 	}
 
 	//  取消发货单
-	const cancelSend = () => {
-		checkDeliveryNode(detail?.id).then(({ data }) => {
-			if (data === false) {
+	const cancelSend = useMemoizedFn(() => {
+		if (detail?.deliveryInfoType === 2) {
+			checkDeliveryNode(detail?.id).then(({ data }) => {
+				if (data === false) {
+					setModalData({
+						visible: true,
+						title: '取消确认',
+						width: 360,
+						description: (
+							<>
+								<div style={{ fontWeight: 'bold' }}>取消发货单</div>
+								<div style={{ fontWeight: 'normal', padding: '8px 0' }}>
+									取消后，发货单将失效，不可用
+								</div>
+							</>
+						),
+						warningMsg: '请确认，是否继续？',
+						footer: [
+							<>
+								<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
+									我再想想
+								</Button>
+								<Button
+									style={{ borderColor: 'red', color: 'red' }}
+									loading={modalData?.loading}
+									onClick={() => cancelWhole(detail?.id)}
+								>
+									取消发货单
+								</Button>
+							</>
+						]
+					})
+				}
+				if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
+			})
+		} else {
+			setModalData({
+				visible: true,
+				title: '取消确认',
+				width: 360,
+				description: (
+					<>
+						<div style={{ fontWeight: 'bold' }}>取消发货单</div>
+						<div style={{ fontWeight: 'normal', padding: '8px 0' }}>取消后，发货单将失效，不可用</div>
+					</>
+				),
+				warningMsg: '请确认，是否继续？',
+				footer: [
+					<>
+						<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
+							我再想想
+						</Button>
+						<Button
+							style={{ borderColor: 'red', color: 'red' }}
+							loading={modalData?.loading}
+							onClick={() => cancelSendExcludeOutStore()}
+						>
+							取消发货单
+						</Button>
+					</>
+				]
+			})
+		}
+	})
+
+	// 取消除了外仓单以外的其他发货单
+	const cancelSendExcludeOutStore = useMemoizedFn(() => {
+		setModalData({
+			footer: [
+				<>
+					<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
+						我再想想
+					</Button>
+					<Button style={{ borderColor: 'red', color: 'red' }} loading={true}>
+						取消发货单
+					</Button>
+				</>
+			]
+		})
+		cancleDelivery(detail)
+			.then((res: any) => {
+				if (res.code == '00000') {
+					getDetail(true)
+					message.success('发货单取消成功')
+					setModalData({ visible: false, loading: false })
+				}
+			})
+			.catch(err => {
+				console.log(err)
+				setModalData({ visible: false, loading: false })
+				if (err?.response?.data?.popupType == 1) return
 				setModalData({
 					visible: true,
-					title: '取消确认',
+					title: '操作失败',
 					width: 360,
 					description: (
 						<>
 							<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>取消后，发货单将失效，不可用</div>
+							<div style={{ fontWeight: 'normal', padding: '8px 0' }}>{err?.response?.data?.msg}</div>
 						</>
 					),
-					warningMsg: '请确认，是否继续？',
+					warningMsg: '操作失败，请检查！',
 					footer: [
 						<>
-							<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-								我再想想
-							</Button>
-							<Button
-								style={{ borderColor: 'red', color: 'red' }}
-								loading={modalData?.loading}
-								onClick={() => cancelWhole(detail?.id)}
-							>
-								取消发货单
+							<Button type="primary" onClick={() => setModalData({ visible: false })}>
+								确认
 							</Button>
 						</>
 					]
 				})
-			}
-			if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
-		})
-	}
+			})
+	})
 
 	//  整单取消
 	const cancelWhole = useMemoizedFn((id: number) => {
@@ -411,7 +490,11 @@ export default function index({
 						</div>
 						<div
 							className={modules.status}
-							style={{ backgroundColor: orederStatusColor(detail?.deliveryStatus) }}
+							style={{
+								backgroundColor: detail?.deliveryStatus
+									? orederStatusColor(detail?.deliveryStatus) ?? '#000'
+									: undefined
+							}}
 						>
 							{dict.order_delivery_status[detail?.deliveryStatus]}
 						</div>

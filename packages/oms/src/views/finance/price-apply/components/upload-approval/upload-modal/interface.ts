@@ -1,22 +1,25 @@
-export type importType = 'prices' | 'extension' | 'approval' | 'disableOrder' | 'enableOrder' | 'extensionSetting'
+export type importType =
+    'prices'
+    | 'extension'
+    | 'approval'
+    | 'disableOrder'
+    | 'enableOrder'
+    | 'extensionSetting'
+    | 'disableCommodity'
+    | 'enableCommodity'
+    | ''
 
 export interface IProps {
     visible: boolean
     hasTip?: boolean
-    stepsTitle: string[]
-    uploadConfig: UploadConfig
+    stepsTitle?: string[]
+    uploadConfig?: UploadConfig
+    type: importType
     onClose: Function
-    getWrongData?: Function
     importConfig?: importConfigType
 }
 export interface importConfigType {
-    type: importType
-    show?: boolean
-    btnName?: string
-    modalTitle?: string
-    fileTitle?: string
     priceId?: string
-    danger?: boolean
     change?: Function
 }
 export interface UploadConfig {

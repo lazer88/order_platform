@@ -6,6 +6,7 @@ import { CloudUploadOutlined, columns, STATUS } from './config'
 import { getFileExtension } from '@/utils'
 import { getFileFingerprint, getFileMap } from '../util'
 import { OssChunkUpload } from '../interface'
+import { ACTION, FileStorageManager } from '@/views/file-assistant'
 import Drawer from '@/components/drawer'
 import FileUploadManager from './upload-manager'
 import Template from '@/components/template'
@@ -27,6 +28,7 @@ const getFileSelect = async (accept: string) => {
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const managerRef = useRef(FileUploadManager.getInstance())
+	const storage = new FileStorageManager(ACTION.UPLOAD)
 	const [messageApi, messageContext] = message.useMessage()
 	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
@@ -49,9 +51,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 			managerRef.current.setPauseById(id)
 		})
 
-		const onContinue = useMemoizedFn(() => {
-			if (fileMap?.size) {
-				managerRef.current.setContinueById(id)
+		const onContinue = useMemoizedFn(async () => {
+			const handle = await storage.get(id)
+			if (handle) {
+				managerRef.current.setResumeById(id)
 			} else {
 				const fileExtension = getFileExtension(name).toLocaleLowerCase()
 				modalApi.confirm({
@@ -63,7 +66,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 							const fileMap = getFileMap(file)
 							if (fileId === id) {
 								managerRef.current.setRecordById(id, { fileMap })
-								managerRef.current.setContinueById(id)
+								managerRef.current.setResumeById(id)
 							} else {
 								messageApi.error('文件指纹不一致、请重新选择')
 							}
@@ -72,8 +75,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 				})
 			}
 		})
-		const onDelete = useMemoizedFn(() => {
-			managerRef.current.setDeleteById(id)
+		const onRemove = useMemoizedFn(() => {
+			managerRef.current.setRemoveById(id)
 		})
 		return (
 			<Space>
@@ -88,7 +91,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					</Typography.Link>
 				</Template>
 				<Template open={status !== STATUS.DONE}>
-					<Popconfirm title={'请确定取消上传'} onConfirm={onDelete}>
+					<Popconfirm title={'请确定取消上传'} onConfirm={onRemove}>
 						<Typography.Link type="danger">取消</Typography.Link>
 					</Popconfirm>
 				</Template>

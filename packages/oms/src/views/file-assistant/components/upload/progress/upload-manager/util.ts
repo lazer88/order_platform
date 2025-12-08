@@ -1,3 +1,4 @@
+import { OssChunkUpload } from '../../interface'
 import { MAX_CONCURRENT_CHUNKS_SIZE, MIN_CONCURRENT_CHUNKS_SIZE } from './config'
 import _ from '@shared/deps/lodash'
 
@@ -19,4 +20,19 @@ const getMaxChunkConcurrentSize = (length: number) => {
 	return Math.min(max, MAX_CONCURRENT_CHUNKS_SIZE)
 }
 
-export { getMaxChunkConcurrentSize, getFileMap }
+const getTransfer = async (records: Partial<OssChunkUpload>[]) => {
+	const transfer: ArrayBuffer[] = []
+	const data = records.map(async item => {
+		const { fileMap: _fileMap = new Map<number, Blob>() } = item
+		const fileMap = new Map<number, ArrayBuffer>()
+		for (const [index, file] of _fileMap) {
+			const chunk = await file.arrayBuffer()
+			transfer.push(chunk)
+			fileMap.set(index, chunk)
+		}
+		return { ...item, fileMap }
+	})
+	return Promise.all(data).then(data => ({ data, transfer }))
+}
+
+export { getMaxChunkConcurrentSize, getFileMap, getTransfer }

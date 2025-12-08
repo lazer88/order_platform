@@ -1,26 +1,14 @@
-import { Canceler } from 'axios'
-import { STATUS } from './config'
+import { SHARED_WORKER_ACTION } from './config'
 import { OssChunkUpload } from '../../interface'
 
-interface RecordType {
-	id: string
-	name: string
-	size: number
-	status: STATUS
-	progress: number
-	chunks: Map<number, Chunk>
-	fileMap: Map<number, Blob>
-	cancel?: Canceler
+interface SharedWorkerEvent {
+	type: SHARED_WORKER_ACTION
+	senderId: string
+	data: Partial<Columns>[]
 }
 
-interface Chunk {
-	done: boolean
-	loaded: number
-}
-
-interface Columns extends RecordType {
-	uploadId: string
-	ossKey: string
+interface Columns extends Omit<OssChunkUpload, 'fileMap'> {
+	fileMap: Map<number, ArrayBuffer>
 }
 
 interface Subscriber {
@@ -30,4 +18,4 @@ interface Subscriber {
 	onComplete: () => void
 }
 
-export type { RecordType, Chunk, Columns, Subscriber }
+export type { SharedWorkerEvent, Subscriber }

@@ -23,9 +23,10 @@ const Index: React.FC = () => {
 	const getDeliveryInfoExport = useMemoizedFn((exportType: number = 1, filePassword?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			const { getParams } = tabsRef.current?.itemsRef[0]?.current ?? {}
-			const { deliveryCreatedTime, plannedDeliveryTime, page, size, ...rest } = getParams?.() || {}
+			const { deliveryCreatedTime, plannedDeliveryTime, approvalTime, page, size, ...rest } = getParams?.() || {}
 			const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
 			const [timeStart, timeEnd] = plannedDeliveryTime ?? []
+			const [approvalTimeStart, approvalTimeEnd] = approvalTime ?? []
 			const params = {
 				...rest,
 				scenarioType: 1,
@@ -33,6 +34,8 @@ const Index: React.FC = () => {
 				deliveryCreatedTimeEnd: deliveryCreatedTimeEnd ? new Date(deliveryCreatedTimeEnd) : void 0,
 				plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
 				plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0,
+				approvalTimeStart: approvalTimeStart ? new Date(approvalTimeStart) : void 0,
+				approvalTimeEnd: approvalTimeEnd ? new Date(approvalTimeEnd) : void 0,
 				exportType,
 				filePassword
 			}
@@ -50,8 +53,8 @@ const Index: React.FC = () => {
 												const fileName = filename
 													? decodeURIComponent(filename)
 													: `发货单跟踪表.${dayjs(date ?? '').format(
-														'YYYY-MM-DD HH:mm:ss'
-													)}.xlsx`
+															'YYYY-MM-DD HH:mm:ss'
+													  )}.xlsx`
 												try {
 													const blob = new Blob([data])
 													const url = window.URL.createObjectURL(blob)
@@ -122,12 +125,19 @@ const Index: React.FC = () => {
 						}
 					],
 					columns: delivery.columns,
-					scroll: { x: 5000, y: 0 },
-					onRequest: (info: Partial<{ plannedDeliveryTime: number[]; deliveryCreatedTime: number[] }>) => {
+					scroll: { x: 5400, y: 0 },
+					onRequest: (
+						info: Partial<{
+							plannedDeliveryTime: number[]
+							deliveryCreatedTime: number[]
+							approvalTime: number[]
+						}>
+					) => {
 						return new Promise(resolve => {
-							const { plannedDeliveryTime, deliveryCreatedTime, ...rest } = info
+							const { plannedDeliveryTime, deliveryCreatedTime, approvalTime, ...rest } = info
 							const [deliveryCreatedTimeStart, deliveryCreatedTimeEnd] = deliveryCreatedTime ?? []
 							const [timeStart, timeEnd] = plannedDeliveryTime ?? []
+							const [approvalTimeStart, approvalTimeEnd] = approvalTime ?? []
 							const params = {
 								...rest,
 								scenarioType: 1,
@@ -138,7 +148,9 @@ const Index: React.FC = () => {
 									? new Date(deliveryCreatedTimeEnd)
 									: void 0,
 								plannedDeliveryTimeStart: timeStart ? new Date(timeStart) : void 0,
-								plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+								plannedDeliveryTimeEnd: timeEnd ? new Date(timeEnd) : void 0,
+								approvalTimeStart: approvalTimeStart ? new Date(approvalTimeStart) : void 0,
+								approvalTimeEnd: approvalTimeEnd ? new Date(approvalTimeEnd) : void 0
 							}
 							setState({ delivery: { ...state.delivery, loading: true } })
 							getDeliveryInfo(params)

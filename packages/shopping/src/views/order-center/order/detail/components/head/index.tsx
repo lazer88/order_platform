@@ -64,7 +64,8 @@ export const orederStatusColor = (status: number | string) => {
 		123: '#503fa6', // 待审批
 		22: '#f3b617', // 接单审批中
 		23: '#f03c3c', //已驳回
-		24: '#f1761c' //已通过
+		24: '#f1761c', //已通过
+        163: '#f3b617' // 消息处理中
 	}
 	return obj[status]
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
+import React, { useRef } from '@shared/deps/react'
 import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
 import { CloseOutlined, EyeOutlined } from '@ant-design/icons'
 import { Modal, Typography } from '@shared/deps/antd'
@@ -6,7 +6,8 @@ import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { getFileExtension } from '@/utils'
 import { format, MAX_PREVIEW_SIZE } from '@oms/components/file-preview/config'
 import { formatFileSize } from '@oms/views/file-assistant/components/upload/util'
-import { ACTION, FileDownloadManager } from '@/views/file-assistant'
+import { FileDownloadManager } from '@/views/file-assistant'
+import { syncOssFileToCenter } from '@/api/file-assistant'
 import Template from '@/components/template'
 import FilePreview from '@oms/components/file-preview'
 import style from './style.module.scss'
@@ -22,11 +23,20 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
 
-	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
-		const { fileName = '', ossUrl = '', size } = props
-		if (ossUrl) {
-			fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
-		}
+	const onDownload = useMemoizedFn(() => {
+		return new Promise<void>((resolve, reject) => {
+			const { fileName = '', ossUrl = '', size } = props
+			if (ossUrl) {
+				syncOssFileToCenter([ossUrl])
+					.then(() => {
+						fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
+						resolve()
+					})
+					.catch(reject)
+			} else {
+				reject()
+			}
+		})
 	})
 
 	const onView = useMemoizedFn((e: React.MouseEvent) => {

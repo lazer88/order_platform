@@ -1,6 +1,6 @@
 .form_render {
 	// overflow-x: hidden;
-	overflow: hidden;
+	overflow-x: clip;
 
 	:global {
 		.ant-row[style='margin-left: -8px; margin-right: -8px;'] {

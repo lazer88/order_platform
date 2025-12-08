@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useMemo } from '@shared/deps/react'
+import React, { useRef, useEffect } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { getFileExtension } from '@/utils'
 import { Modal, Spin } from 'antd'
@@ -6,10 +6,11 @@ import { FORMAT, FORMAT_BASE, format } from './config'
 import { xlsx2Html } from '@shared/deps/xlsx-preview'
 import { getType } from '@shared/deps/mime-lite'
 import { renderAsync } from '@shared/deps/docx-preview'
-import { ACTION, FileDownloadManager } from '@/views/file-assistant'
+import { FileDownloadManager } from '@/views/file-assistant'
 import { FCP, State } from './interface'
-import * as pptxPreview from '@shared/deps/pptx-preview'
+import { syncOssFileToCenter } from '@/api/file-assistant'
 import ScrollBar from '@/components/scroll-bar'
+import * as pptxPreview from '@shared/deps/pptx-preview'
 
 const xhr = new XMLHttpRequest()
 
@@ -19,11 +20,18 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
+		e.stopPropagation()
 		const { fileName = '', ossUrl = '', size } = props
 		if (ossUrl) {
-			fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
+			setState({ download: true })
+			syncOssFileToCenter([ossUrl])
+				.then(() => {
+					fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
+				})
+				.finally(() => {
+					setState({ download: false })
+				})
 		}
-		e.stopPropagation()
 	})
 
 	const onCancel = useMemoizedFn(() => {
@@ -106,7 +114,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			width={1000}
 			centered
 			okText={'下载'}
-			okButtonProps={{ loading: state.loading }}
+			okButtonProps={{ loading: state.loading || state.download }}
 			onCancel={onCancel}
 			onOk={onDownload}
 		>

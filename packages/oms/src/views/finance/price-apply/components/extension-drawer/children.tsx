@@ -420,11 +420,7 @@ const drawerFormRender = (props: props) => {
 			lookExtendType: {
 				title: '延期类别',
 				type: 'string',
-				hidden: todoTask?.editableFieldTags?.includes('extensionClassification')
-					? true
-					: todoTask?.visibleFieldTags?.includes('extensionClassification')
-						? false
-						: true,
+				hidden: !(todoTask?.editableFieldTags?.includes('extensionClassification') || todoTask?.visibleFieldTags?.includes('extensionClassification')),
 				widget: 'SiteInput',
 				readOnlyWidget: 'SiteInput',
 				props: {

@@ -12,9 +12,21 @@
         border: 1px solid #e9e8ed;
         margin-right: 20px;
         border-radius: 3px;
+        position: relative;
+
+        .cancelCode {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            line-height: 24px;
+            padding-left: 16px;
+            width: 100%;
+            color: #333333;
+            z-index: 2;
+        }
 
         .top {
-            height: 72px;
+            // height: 72px;
             opacity: 1;
             font-weight: 600;
             padding: 16px 0 0 16px;

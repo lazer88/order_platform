@@ -22,6 +22,14 @@ interface DeviceApi {
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     exportPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    uploadFile: (payload?: any) => Promise<IResponseData<any>>;
+    stopUpload: (payload?: any) => Promise<IResponseData<any>>;
+    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
+    getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
+    getFailRecord: (payload?: any) => Promise<IResponseData<any>>;
+    getImportSummary: (payload?: any) => Promise<IResponseData<any>>;
+    getImportDbCheck: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
 }
 
@@ -34,6 +42,14 @@ interface CodedApi {
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     exportPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    uploadFile: (payload?: any) => Promise<IResponseData<any>>;
+    stopUpload: (payload?: any) => Promise<IResponseData<any>>;
+    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
+    getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
+    getFailRecord: (payload?: any) => Promise<IResponseData<any>>;
+    getImportSummary: (payload?: any) => Promise<IResponseData<any>>;
+    getImportDbCheck: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
 }
 
@@ -49,6 +65,14 @@ interface UncodedApi {
     editMaterialInfo: (payload?: any) => Promise<IResponseData<any>>;
     editConsultInfo: (payload?: any) => Promise<IResponseData<any>>;
     applyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
+    uploadFile: (payload?: any) => Promise<IResponseData<any>>;
+    stopUpload: (payload?: any) => Promise<IResponseData<any>>;
+    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
+    getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
+    getFailRecord: (payload?: any) => Promise<IResponseData<any>>;
+    getImportSummary: (payload?: any) => Promise<IResponseData<any>>;
+    getImportDbCheck: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型

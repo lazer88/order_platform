@@ -591,7 +591,7 @@ const Index = () => {
 			.then(({ code, data }) => {
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap } = data
+					const { success, codeMap, deliveryDetailCodeMap, tooltip } = data
 					if (success) {
 						navigate('/send-out-goods/send-order/success', {
 							state: {
@@ -606,7 +606,7 @@ const Index = () => {
 							}
 						})
 					} else {
-						updateCommodity(codeMap, deliveryDetailCodeMap)
+						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
 			})
@@ -640,13 +640,13 @@ const Index = () => {
 				const { code, data } = res
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap } = data
+					const { success, codeMap, deliveryDetailCodeMap, tooltip } = data
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')
 						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
 					} else {
-						updateCommodity(codeMap, deliveryDetailCodeMap)
+						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
 			})
@@ -671,7 +671,7 @@ const Index = () => {
 
 	//  提交失败更新明细数据
 	const updateCommodity = useMemoizedFn(
-		(codeMap: Record<number, any>, deliveryDetailCodeMap: Record<number, any>) => {
+		(codeMap: Record<number, any>, deliveryDetailCodeMap: Record<number, any>, tooltip?: string, sendData?: any) => {
 			const codeMapArr: IFailTableItem[] = Object.values(codeMap || deliveryDetailCodeMap)
 			const tooltipArr = codeMapArr.map((i: { tooltip: string }) => i.tooltip)
 			const isUpDate =
@@ -694,10 +694,33 @@ const Index = () => {
 						key: key,
 						requestedShipmentQty: codeMapValue?.requestedShipmentQty,
 						notShippedQtySum: codeMapValue?.notShippedQtySum,
-						commodityPrice: codeMapValue?.commodityPrice
+						commodityPrice: codeMapValue?.commodityPrice,
+						availableQuantity: codeMapValue?.availableQuantity
 					}
 					codeMapData.push(item)
 				}
+			}
+			if (
+				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
+				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
+			) {
+                const list = sendData?.orderDeliveryInfoDetailDTOList
+                const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
+                const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
+				setModalData({
+					title: '操作失败',
+					visible: true,
+					content: tips,
+					description: `提交订单`,
+					warningMsg: '操作失败，请检查!',
+					footer: [
+						<Button type="primary" onClick={() => setModalData({ visible: false })}>
+							确定
+						</Button>
+					]
+				})
+				setCodeMap(codeMapData)
+				return
 			}
 			setFailData({
 				visible: true,

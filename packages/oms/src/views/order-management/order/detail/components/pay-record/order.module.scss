@@ -1,8 +1,8 @@
-
-.all{
+.all {
     display: flex;
     flex-wrap: wrap;
-    .order{
+
+    .order {
         width: 360px;
         margin-right: 16px;
         opacity: 1;
@@ -13,18 +13,31 @@
         border-radius: 3px;
         position: relative;
 
-        .top{
-            height: 72px;
+        .cancelCode {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            line-height: 24px;
+            padding-left: 16px;
+            width: 100%;
+        }
+
+        .top {
+            // height: 72px;
             opacity: 1;
-            // font-weight: 600;
             padding: 16px 0 0 16px;
-            background: linear-gradient(180deg,#fcf0d0, rgba(243,182,23,0.00) 100%);
-            .title{ color: #9d9d9d;}
-            .num{
+            background: linear-gradient(180deg, #fcf0d0, rgba(243, 182, 23, 0.00) 100%);
+
+            .title {
+                color: #9d9d9d;
+            }
+
+            .num {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                .tag{
+
+                .tag {
                     font-size: 12px;
                     color: #fff;
                     border-top-left-radius: 10px;
@@ -32,28 +45,32 @@
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                   
+
                     width: 56px;
                     height: 20px;
                 }
-            }   
-           
-           
+            }
+
+
         }
-        .body{
-            margin-top:10px;
-            .item{
+
+        .body {
+            margin-top: 10px;
+
+            .item {
                 display: flex;
                 font-size: 14px;
                 line-height: 20px;
-                margin-bottom:8px;
-                .la{
-                    width:100px;
+                margin-bottom: 8px;
+
+                .la {
+                    width: 100px;
                     display: block;
                     text-align: right;
                     color: #9d9d9d;
                 }
-                .va{
+
+                .va {
                     color: #333333;
                 }
             }

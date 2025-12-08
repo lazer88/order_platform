@@ -12,6 +12,12 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
         {
             list: [
                 {
+                    label: '总部参与方式',
+                    key: 'participationMode',
+                    span: 3,
+                    render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
+                },
+                {
                     label: '客户名称',
                     key: 'customerName',
                     render: (val: any) => showStringByLength(val.customerName ?? '', 12)
@@ -29,7 +35,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                     label: '项目类型',
                     key: 'projectType',
                     render: (val: any) => {
-                        return val.projectType ? dict.oppty_project_type[val.projectType] : ''
+                        return val.projectType ? dict.oppty_project_type?.[val.projectType] : ''
                     }
                 },
                 {
@@ -184,7 +190,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 })
             }
             {
-                (['approve', 'look', 'estimatedPrice', 'editEstimatedPrice','lookEstimatedPrice','officialPrice'].includes(state?.type)) && <div>
+                (['approve', 'look', 'estimatedPrice', 'editEstimatedPrice', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) && <div>
                     <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
                     <Table
                         dataSource={detailState.paymentTermVOList?.map((i: any, index: number) => { return { ...i, id: index } })}

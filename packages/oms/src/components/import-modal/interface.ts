@@ -12,19 +12,30 @@ export interface File {
 
 export interface IProps {
     visible: boolean
+    width?: number
     hasTip?: boolean
     title: string
     textData?: TextData
     template: TemplateInfo
+    getFinalResult?: (data: object) => Promise<IResponseData<any>>
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
     downloadFailedFile: (data: object) => Promise<IResponseData<any>>
     uploadConfig: UploadConfig
     onClose: Function
     columns?: ColumnsType<FailList>
+    resultOrder?: object // 导入结果列表排序
     // 兼容咨询单物料导入添加字段
     maxSize?: number                 // 单个文件不能超过xx条记录
     downloadFailedFileName?: string    // 下载失败文件重命名
+    dbCheckConfig?: { // 数据复核配置，在步骤2显示
+        columns: ColumnsType<any>
+        url: (data: object) => Promise<IResponseData<any>>
+    }
+    progressConfig?: { // 展示导入进度，支持终止
+        getImportProgress?: (data: object) => Promise<IResponseData<any>> //获取导入进度
+        stopImport?: (data: any) => void//终止导入
+    }
 }
 
 export interface TextData {

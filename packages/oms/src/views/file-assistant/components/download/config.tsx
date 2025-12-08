@@ -27,9 +27,9 @@ enum ACTION {
 }
 
 const ACTION_KEY = {
-	[ACTION.PAUSE]: 'getPauseDownloadById',
-	[ACTION.RESUME]: 'getResumeDownloadById',
-	[ACTION.CANCEL]: 'getRemoveRecordById'
+	[ACTION.PAUSE]: 'getPauseById',
+	[ACTION.RESUME]: 'getResumeById',
+	[ACTION.CANCEL]: 'getRemoveById'
 } as const
 
 const columnsMerge: ColumnsMerge = options => [

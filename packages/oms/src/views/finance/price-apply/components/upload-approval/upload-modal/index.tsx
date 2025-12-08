@@ -5,17 +5,31 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchExtensionSetting, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
-import { TxtContent, templateDom, columns, } from './const'
+import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchExtensionSetting, executeImportForBatchOperation, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { TxtContent, templateDom, columns, modalTitle, fileTitle, operateType, } from './const'
 import { IResponseData } from '@/interface/api'
 import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
 import warningIcon from '@/assets/images/icons/warning.png'
 
 const { Step } = Steps
 const modalWidth = 720
+const defaultStepsTitle = ['上传文件', '导入文件', '执行导入']
+const defaultUploadConfig = {
+	accept: '.xlsx',
+	postName: 'file',
+	max: 1
+}
 
 const UploadModal: React.FC<IProps> = props => {
-	const { visible, onClose, stepsTitle, hasTip = false, importConfig } = props
+	const {
+		visible,
+		onClose,
+		type,
+		importConfig,
+		stepsTitle = defaultStepsTitle,
+		hasTip = true,
+		uploadConfig = defaultUploadConfig,
+	} = props
 	const uploadRef = useRef<any>()
 	const [current, setCurrent] = useState(0)
 	const [loading, setLoading] = useBoolean(false)
@@ -57,8 +71,8 @@ const UploadModal: React.FC<IProps> = props => {
 
 	const fetchData = async () => {
 		try {
-			const params = importConfig?.type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
-			const response = await progressSummaryPromise[importConfig?.type ?? '']?.(params)
+			const params = type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
+			const response = await progressSummaryPromise[type ?? '']?.(params)
 			if (response?.data) {
 				setImportNum(response.data)
 				response.data?.isFinish && setIsActive.off()
@@ -89,8 +103,8 @@ const UploadModal: React.FC<IProps> = props => {
 	}
 
 	const onImportApprovalResult = () => {
-		const params = importConfig?.type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
-		onImportApprovalResultPromise[importConfig?.type ?? '']?.(params).then(({ data }) => {
+		const params = type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }
+		onImportApprovalResultPromise[type ?? '']?.(params).then(({ data }) => {
 			setIsStop.off()
 			let newData = data?.sort((a: ResultList, b: ResultList) => b.importStatus - a.importStatus)
 			setResult({ tableList: newData })
@@ -108,7 +122,7 @@ const UploadModal: React.FC<IProps> = props => {
 	const next = () => {
 		setLoading.on()
 		const { uploadFile }: { uploadFile: Function } = uploadRef.current
-		uploadFile(importConfig?.type, importConfig?.priceId)
+		uploadFile(type, importConfig?.priceId)
 			.then((res: any) => {
 				setFile(res.data)
 				setCurrent(1)
@@ -125,13 +139,19 @@ const UploadModal: React.FC<IProps> = props => {
 		disableOrder: executeImportForBatchDisable,
 		enableOrder: executeImportForBatchEnable,
 		extensionSetting: executeImportForBatchExtensionSetting,
+		disableCommodity: executeImportForBatchOperation,
+		enableCommodity: executeImportForBatchOperation,
 	}
 
 
 	const getHandleApproval = (type?: importType) => {
 		setConfirmVisible.off()
-		const params = type === 'prices' ? file.id : file.successDataKey;
-		if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '')) {
+		const params = {
+			id: file.id,
+			successDataKey: file.successDataKey,
+			operateType: operateType?.[type ?? '']
+		}
+		if (['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '')) {
 			setLoading.on()
 			setCurrent(2)
 		}
@@ -151,7 +171,7 @@ const UploadModal: React.FC<IProps> = props => {
 				}))
 				importConfig?.change && importConfig?.change(data)
 				setCurrent(2)
-			} else if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '')) {
+			} else if (['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '')) {
 				const { successNum = 0, failNum = 0 } = data
 				setImportNum((res) => ({
 					...res,
@@ -165,7 +185,7 @@ const UploadModal: React.FC<IProps> = props => {
 	}
 
 	const onHandleApproval = () => {
-		if (importConfig?.type === 'prices') {
+		if (type === 'prices') {
 			checkCorrespondingBusinessDeptChange(file.id ?? 0).then(({ data }) => {
 				if (data?.changeInfoVOList?.length) {
 					setModalData({
@@ -186,7 +206,7 @@ const UploadModal: React.FC<IProps> = props => {
 							{
 								key: 'submit',
 								type: 'primary',
-								onClick: () => getHandleApproval(importConfig?.type),
+								onClick: () => getHandleApproval(type),
 								btnText: '继续导入'
 							}
 						],
@@ -216,11 +236,11 @@ const UploadModal: React.FC<IProps> = props => {
 					})
 					setConfirmVisible.on()
 				} else {
-					getHandleApproval(importConfig?.type)
+					getHandleApproval(type)
 				}
 			})
 		} else {
-			getHandleApproval(importConfig?.type)
+			getHandleApproval(type)
 		}
 
 	}
@@ -266,8 +286,8 @@ const UploadModal: React.FC<IProps> = props => {
 
 	const handleConfirmClose = useMemoizedFn(() => {
 		if (isActive) {
-			const params = importConfig?.type === 'prices' ? file.id : file.successDataKey
-			importApprovalStopPromise[importConfig?.type ?? '']?.(params).then(({ data }) => {
+			const params = type === 'prices' ? file.id : file.successDataKey
+			importApprovalStopPromise[type ?? '']?.(params).then(({ data }) => {
 				if (data) {
 					setConfirmVisible.off()
 					setIsStop.on()
@@ -303,11 +323,11 @@ const UploadModal: React.FC<IProps> = props => {
 						<Space>
 							<>
 								<span style={{ color: 'red' }}>*</span>
-								{importConfig?.fileTitle ?? '审批信息'}
+								{fileTitle?.[type] ?? '审批信息'}
 							</>
 							<Uploads
 								uploadRef={uploadRef}
-								{...props.uploadConfig}
+								{...uploadConfig}
 								getFile={(type: boolean) => setHasFile(type)}
 								setFile={setFilelist}
 								filelist={filelist}
@@ -323,14 +343,14 @@ const UploadModal: React.FC<IProps> = props => {
 								width: 88
 							}}
 						>
-							{templateDom(importConfig?.type)}
+							{templateDom(type)}
 						</div>
 					</div>
 					{hasTip && (
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
 							说明:
 							<div>1.请按照模板上传对应文件</div>
-							<div>{`2.每个文件不能超过${['approval', 'disableOrder', 'enableOrder', 'extensionSetting'].includes(importConfig?.type ?? '') ? 1000 : 2000}条记录`}</div>
+							<div>{`2.每个文件不能超过${['approval', 'disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '') ? 1000 : 2000}条记录`}</div>
 						</div>
 					)}
 				</div>
@@ -346,7 +366,7 @@ const UploadModal: React.FC<IProps> = props => {
 		},
 		{
 			title: stepsTitle[1],
-			content: TxtContent(file, importConfig?.type),
+			content: TxtContent(file, type),
 			footer: [
 				<Button
 					key="back"
@@ -366,7 +386,7 @@ const UploadModal: React.FC<IProps> = props => {
 		{
 			title: stepsTitle[2],
 			content:
-				!['disableOrder', 'enableOrder', 'extensionSetting'].includes(importConfig?.type ?? '') ?
+				!['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '') ?
 					<>
 						<div className={module.statusSpan}>
 							<span>
@@ -417,7 +437,7 @@ const UploadModal: React.FC<IProps> = props => {
 							{result.tableData.length > 0 ? (
 								<Table
 									dataSource={result.tableData}
-									columns={columns()}
+									columns={columns(type)}
 									rowKey={record => JSON.stringify(record)}
 									scroll={{ y: 400 }}
 									virtual
@@ -477,7 +497,7 @@ const UploadModal: React.FC<IProps> = props => {
 									{result.tableData.length > 0 ? (
 										<Table
 											dataSource={result.tableData}
-											columns={columns(importConfig?.type)}
+											columns={columns(type)}
 											rowKey={record => JSON.stringify(record)}
 											scroll={{ y: 400 }}
 											virtual
@@ -518,7 +538,7 @@ const UploadModal: React.FC<IProps> = props => {
 	return (
 		<>
 			<Modal
-				title={importConfig?.modalTitle ?? '导入'}
+				title={modalTitle?.[type] ?? '导入'}
 				width={modalWidth}
 				open={visible}
 				closable
@@ -540,7 +560,7 @@ const UploadModal: React.FC<IProps> = props => {
 					</Col>
 				</Row>
 				{
-					['enableOrder'].includes(importConfig?.type ?? '') && [0, 1].includes(current) &&
+					['enableOrder'].includes(type ?? '') && [0, 1].includes(current) &&
 					<div style={{ width: modalWidth }} className={module.rowWarning}>
 						<img
 							src={warningIcon}
