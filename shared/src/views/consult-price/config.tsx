@@ -547,7 +547,7 @@ export const uncodedMaterialColumn = [
         },
         {
             title: '选型报告',
-            width:200,
+            width: 242,
             dataIndex: 'selectionReportFileName',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
@@ -555,7 +555,7 @@ export const uncodedMaterialColumn = [
                         onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport )}
                         showNum={1}
                         file={[{name: _, id: data.id }]}
-                        width={'200px'}
+                        width={'240px'}
                     ></FileShow>
 				</Template>
             }
@@ -900,7 +900,7 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
     },
         {
             title: '选型报告',
-            width: 233,
+            width: 242,
             dataIndex: 'selectionReportFileName',
             render: (_: any, data: any) => {
                 return <Template open={!!_} fillers={'--'}>
@@ -908,7 +908,7 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
                         onClick={(e) => handleDownloadFileFromUrl(data.id, _, downLoadSelectReport)}
                         showNum={1}
                         file={[{ name: _, id: data.id }]}
-                        width={'200px'}
+                        width={'240px'}
                     ></FileShow>
                 </Template>
             }

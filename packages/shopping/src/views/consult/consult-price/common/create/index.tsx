@@ -108,7 +108,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
             const value = await formConsult?.current?.validateFields()
             const inquiryCommodityDTOList =
                 values.inquiryCommodityDTOList.some((o:any) => o.selectionReportFile?.fileName) ?
-                values.inquiryCommodityDTOList.map((o:any) => ({ ...o, selectionReportFile: JSON.stringify([{ fileName: o.selectionReportFile.fileName, fileUrl: o.selectionReportFile.ossUrl }]) }))
+                values.inquiryCommodityDTOList.map((o:any) => ({ ...o, selectionReportFile: o.selectionReportFile? JSON.stringify([{ fileName: o.selectionReportFile.fileName, fileUrl: o.selectionReportFile.ossUrl }]): null }))
                 :
                 values.inquiryCommodityDTOList
             try {

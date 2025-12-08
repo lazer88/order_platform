@@ -197,7 +197,7 @@ const machineFormConfig = (
 		type: 'object',
 		labelCol: 8,
 		fieldCol: 17,
-		column: 2,
+		column: 3,
 		displayType: 'row',
 		properties: {
 			projectUnitQty: {
@@ -280,6 +280,7 @@ const scoreFormConfig = (
 				type: 'number',
 				title: '选型评分',
 				placeholder: '请输入',
+				readOnly: !checkEditPermission?.selectionRating?.edit,
 				disabled: !checkEditPermission.selectionRating.edit,
 				hidden: !checkEditPermission.selectionRating.check,
 				rules: comRule(),
@@ -292,6 +293,7 @@ const scoreFormConfig = (
 				widget: 'select',
 				required: true,
 				placeholder: '请选择',
+				readOnly: !checkEditPermission?.deductionPoints?.edit,
 				disabled: !checkEditPermission.deductionPoints.edit,
 				hidden: `{{ formData.selectionRating == 100 || !formData.selectionRating || ${!checkEditPermission
 					.deductionPoints.check} }}`,
@@ -305,6 +307,7 @@ const scoreFormConfig = (
 				title: '扣分点-其他说明',
 				required: true,
 				placeholder: '请输入',
+				readOnly: !checkEditPermission?.otherDescription?.edit,
 				disabled: !checkEditPermission.otherDescription.edit,
 				hidden:
 					!checkEditPermission.otherDescription.check ||
@@ -315,6 +318,7 @@ const scoreFormConfig = (
 				title: '答复选项',
 				widget: 'select',
 				required: true,
+				readOnly: !checkEditPermission?.secondClassReplyOption?.edit,
 				placeholder: '请选择',
 				disabled: !checkEditPermission?.secondClassReplyOption?.edit,
 				hidden: !checkEditPermission?.secondClassReplyOption?.check,

@@ -313,8 +313,8 @@ export default (props: Partial<PContextProps>) => {
 							table:
 								failedCommodityList?.length > 0
 									? failedCommodityList?.map((i: any, index: number) => {
-											return { ...i, id: index }
-									  })
+										return { ...i, id: index }
+									})
 									: ''
 						}
 					})
@@ -372,8 +372,8 @@ export default (props: Partial<PContextProps>) => {
 						warningMsg: '',
 						table: err.data
 							? err.data.map((i: any, index: number) => {
-									return { ...i, id: index }
-							  })
+								return { ...i, id: index }
+							})
 							: undefined
 					}
 				})
@@ -410,17 +410,18 @@ export default (props: Partial<PContextProps>) => {
 				editableFieldTags?.includes('validityDuration')
 					? (businessData.validityDuration = valInput.validityDuration)
 					: null
-				;[2, 5].includes(detailState?.sceneType) &&
-				todoTask?.editableFieldTags?.includes('contractOption') &&
-				detailState.contractOption !== 1
-					? (businessData.contractOption = valInput.contractOption)
-					: null
 				editableFieldTags?.includes('isCompanySpecialApproval')
 					? (businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval)
 					: null
-				;[2, 5].includes(detailState?.sceneType)
-					? (businessData.industryCategory = projectDetailState?.industryCategoryName || '')
-					: null
+				if ([2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+					businessData.contractOption = valInput.contractOption
+				}
+				if ([2, 5].includes(detailState?.sceneType)) {
+					businessData.industryCategory = projectDetailState?.industryCategoryName || ''
+					businessData.industrySegmentation = detailState?.industrySegmentation || ''
+					businessData.projectType = detailState?.projectType || ''
+					businessData.strategicParticipationMode = detailState?.strategicParticipationMode || ''
+				}
 				businessData.priceLists = rowSelect?.map(i => {
 					let priceList: Record<string, string | number> = {}
 					checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -442,9 +443,9 @@ export default (props: Partial<PContextProps>) => {
 					editableFieldTags?.includes('fixedUnitPrice')
 						? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
 						: null
-					;[5].includes(detailState?.sceneType) && editableFieldTags?.includes('purchasePrice')
-						? (priceList.purchasePrice = i.purchasePrice ?? '')
-						: null
+						;[5].includes(detailState?.sceneType) && editableFieldTags?.includes('purchasePrice')
+							? (priceList.purchasePrice = i.purchasePrice ?? '')
+							: null
 					return priceList
 				})
 				// 是否调价
@@ -463,80 +464,85 @@ export default (props: Partial<PContextProps>) => {
 							? { isAdjustPrice: isAdjustPrice }
 							: {}),
 						...([2, 5].includes(detailState?.sceneType)
-							? { industryCategory: projectDetailState?.industryCategoryName || '' }
+							? {
+								industryCategory: projectDetailState?.industryCategoryName || '',
+								industrySegmentation: detailState?.industrySegmentation || '',
+								projectType: detailState?.projectType || '',
+								strategicParticipationMode: detailState?.strategicParticipationMode || '',
+							}
 							: {})
 					}
 				}
 
-			if (value.actionType === 1) {
-				if (!valInput.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
-					message.error('请填写价格有效期')
-					setSubmitLoading(false)
-					return
-				}
-				if (detailState?.nature === 1 && ![2, 5].includes(detailState?.sceneType) && !valInput.correspondingBusinessDept && todoTask?.editableFieldTags?.includes('correspondingBusinessDept')) {
-					message.error('请选择业务科室')
-					setSubmitLoading(false)
-					return
-				}
-				if (detailState?.nature === 1 && !isNumber(valInput.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
-					message.error('请选择是否公司特批')
-					setSubmitLoading(false)
-					return
-				}
-				form?.validateFields()
-					.then(async (val) => {
-						// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗
-						await approvalsCheck({
-							id: Number(HisPriceId),
-							nature: detailState?.nature,
-							sceneType: detailState?.sceneType,
-							actionType: value.actionType,
-							// 无权限为空
-							priceList: (
-								(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
-								(detailState?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice'))
-							) ? checkList : []
-						}).then(() => onSubmitFn(params)
-						).catch((err) => getErr(err, params))
-					})
-					.catch((err) => {
-						message.error('请填写价格清单')
+				if (value.actionType === 1) {
+					if (!valInput.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
+						message.error('请填写价格有效期')
 						setSubmitLoading(false)
-					})
-			} else {
-				approvalsCheck({
-					id: Number(HisPriceId),
-					actionType: value.actionType
-				}).then(() => onSubmitFn(params)
-				).catch((err) => getErr(err, params))
-			}
-		}).catch((err) => {
-			err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
-			setSubmitLoading(false)
-		})
+						return
+					}
+					if (detailState?.nature === 1 && ![2, 5].includes(detailState?.sceneType) && !valInput.correspondingBusinessDept && todoTask?.editableFieldTags?.includes('correspondingBusinessDept')) {
+						message.error('请选择业务科室')
+						setSubmitLoading(false)
+						return
+					}
+					if (detailState?.nature === 1 && !isNumber(valInput.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
+						message.error('请选择是否公司特批')
+						setSubmitLoading(false)
+						return
+					}
+					form?.validateFields()
+						.then(async (val) => {
+							// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗
+							await approvalsCheck({
+								id: Number(HisPriceId),
+								nature: detailState?.nature,
+								sceneType: detailState?.sceneType,
+								actionType: value.actionType,
+								// 无权限为空
+								priceList: (
+									(detailState?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
+									(detailState?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice'))
+								) ? checkList : []
+							}).then(() => onSubmitFn(params)
+							).catch((err) => getErr(err, params))
+						})
+						.catch((err) => {
+							message.error('请填写价格清单')
+							setSubmitLoading(false)
+						})
+				} else {
+					approvalsCheck({
+						id: Number(HisPriceId),
+						actionType: value.actionType
+					}).then(() => onSubmitFn(params)
+					).catch((err) => getErr(err, params))
+				}
+			}).catch((err) => {
+				err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
+				setSubmitLoading(false)
+			})
 	})
 
 	const setOnUpdateConfig = useMemoizedFn((loading?: boolean) => {
 		const params = taskKey
 			? {
-					okButtonProps: {
-						onClick: externalSubmit,
-						loading: loading
-					},
-					cancelButtonProps: {
-						value: undefined
-					}
-			  }
+				okButtonProps: {
+					onClick: externalSubmit,
+					loading: loading
+				},
+				cancelButtonProps: {
+					value: undefined
+				}
+			}
 			: {
-					okButtonProps: {
-						onClick: externalSubmit,
-						show: false
-					},
-					cancelButtonProps: {
-						value: '关闭'
-					}
-			  }
+				okButtonProps: {
+					onClick: externalSubmit,
+					show: false
+				},
+				cancelButtonProps: {
+					value: '关闭'
+				}
+			}
 		onUpdateConfig?.(params)
 	})
 
@@ -582,8 +588,8 @@ export default (props: Partial<PContextProps>) => {
 						: i.adjustPrice
 					const declarationType =
 						detailState.sceneType === 5 &&
-						todoTask?.editableFieldTags?.includes('declarationType') &&
-						!i.declarationType
+							todoTask?.editableFieldTags?.includes('declarationType') &&
+							!i.declarationType
 							? '1'
 							: i.declarationType
 					lists[i.id] = {

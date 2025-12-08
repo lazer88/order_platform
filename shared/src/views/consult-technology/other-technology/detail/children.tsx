@@ -153,7 +153,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
         const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
         const endNeedTechReply = needTechReply === 3 ? [1, 2] : [needTechReply]
         handleReply?.current?.setValues({
-            needTechReply: needTechReply === 3 ? [1, 2] : [needTechReply],
+            // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
+            needTechReply: needTechReply ? (needTechReply === 3 ? [1, 2] : [needTechReply]) : undefined,
             businessInstruction: businessInstruction,
             businessFile: changeFileValue(businessFile),
             businessInternalInstruction: businessInternalInstruction,
@@ -538,7 +539,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 
 				return true
 			}
-			const isReply = await handleReply?.current?.validateFields()
+			// 驳回不校验
+            const isReply = params?.actionType === 2 ? await handleReply?.current?.getValues() : await handleReply?.current?.validateFields()
 			// 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
 			isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit
 				? true

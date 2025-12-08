@@ -6,6 +6,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { showStringByLength } from '@/utils'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
+import { statusColor } from '@/views/consult/consult-order/futures/config'
 const dict = await DictHandler(
     `oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency,channel_commercial_area_location,consult_market_conditions`,
     { structure: STRUCTURE.OBJECT_MAP }
@@ -154,14 +155,6 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
         }
     }
     return inputList
-}
-export const statusColor: Record<number, string> = {
-    21: '#F3B617', //待提交
-    124: '#F3B617', //待接单
-    130: '#45AF2E', //已接单
-    165: '#503FA6', //答复中
-    23: '#F03C3C', //已驳回
-    90: '#B0AEB9' //已完结
 }
 const getColumns = (tabs: string) => {
     const columnsList: Record<string, ColumnsType<ItemType>> = {

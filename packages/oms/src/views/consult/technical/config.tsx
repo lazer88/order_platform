@@ -207,8 +207,8 @@ export const properties: SchemaBase['properties'] = {
 		title: '申请时间',
 		widget: 'dateRangePlus',
 		props: {
-			cycle: 6,
-			cycleUnit: 'month'
+			cycle: 3,
+			cycleUnit: 'year'
 		}
 	},
 	updateTime: {
@@ -216,8 +216,8 @@ export const properties: SchemaBase['properties'] = {
 		title: '更新时间',
 		widget: 'dateRangePlus',
 		props: {
-			cycle: 6,
-			cycleUnit: 'month'
+			cycle: 3,
+			cycleUnit: 'year'
 		}
 	},
 	participationModelList: {
