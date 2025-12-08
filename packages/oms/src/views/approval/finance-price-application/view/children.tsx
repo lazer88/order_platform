@@ -410,15 +410,12 @@ export default (props: Partial<PContextProps>) => {
 				editableFieldTags?.includes('validityDuration')
 					? (businessData.validityDuration = valInput.validityDuration)
 					: null
-					;[2, 5].includes(detailState?.sceneType) &&
-						todoTask?.editableFieldTags?.includes('contractOption') &&
-						detailState.contractOption !== 1
-						? (businessData.contractOption = valInput.contractOption)
-						: null
 				editableFieldTags?.includes('isCompanySpecialApproval')
 					? (businessData.isCompanySpecialApproval = valInput.isCompanySpecialApproval)
 					: null
-					;
+				if ([2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+					businessData.contractOption = valInput.contractOption
+				}
 				if ([2, 5].includes(detailState?.sceneType)) {
 					businessData.industryCategory = projectDetailState?.industryCategoryName || ''
 					businessData.industrySegmentation = detailState?.industrySegmentation || ''

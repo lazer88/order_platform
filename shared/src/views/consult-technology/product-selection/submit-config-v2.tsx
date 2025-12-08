@@ -174,7 +174,8 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
         
                         return true;
                     };
-                    const isReply = await handleReply?.current?.validateFields()
+                    // 驳回不校验
+                    const isReply = params?.actionType === 2 ? await handleReply?.current?.getValues() : await handleReply?.current?.validateFields()
                     // 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
                     isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit ? true : actionNameIsSave(isReply?.needTechReply)
                     if (!isSave) {
@@ -191,8 +192,6 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                     if(technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))){
                         isRemark = true
                     }
-                    console.log(technologyConsultReplyType, 'technologyConsultReplyTypetechnologyConsultReplyType');
-                    
                     // 驳回不校验表单数据，也不传表单数据
                     if (params?.actionType === 2 && params?.actionName !== "转给技术部答复") {
                         endParams = {

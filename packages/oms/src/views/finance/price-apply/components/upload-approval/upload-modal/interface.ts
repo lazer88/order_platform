@@ -1,5 +1,5 @@
 export type importType =
-    'prices' /*11*/
+    'prices'
     | 'extension'
     | 'approval'
     | 'disableOrder'
