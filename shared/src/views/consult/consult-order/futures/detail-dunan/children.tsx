@@ -94,8 +94,8 @@ export default function children(props: Partial<PContextProps>) {
 	const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}) // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
 	const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
-		invisibleFieldTags: [],
-		uneditableFieldTags: []
+		visibleFieldTags: [],
+		editableFieldTags: []
 	}) //列表字段不可查看和不可编辑权限
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '导入确认',
@@ -182,49 +182,47 @@ export default function children(props: Partial<PContextProps>) {
 		const data: Record<any, Record<any, { check: boolean; edit?: boolean; name?: string }>> = {
 			deliveryReply: {
 				//机组信息评分信息 答复vo，
-				projectUnitQty: { check: true, edit: true }, //项目机组数量
-				unitSpecificationQuantity: { check: true, edit: true }, //机组规格数量
-				selectionRating: { check: true, edit: true }, //选型评分
-				deductionPoints: { check: true, edit: true }, //扣分点
-				otherDescription: { check: true, edit: true }, //扣分点说明
-				secondClassReplyOption: { check: true, edit: true }
+				projectUnitQty: { check: false, edit: false }, //项目机组数量
+				unitSpecificationQuantity: { check: false, edit: false }, //机组规格数量
+				selectionRating: { check: false, edit: false }, //选型评分
+				deductionPoints: { check: false, edit: false }, //扣分点
+				otherDescription: { check: false, edit: false }, //扣分点说明
+				secondClassReplyOption: { check: false, edit: false }
 			},
 			replyDeviceDetailsVO: {
-				importDeviceDetailButton: { check: true, edit: true }, // 导入按钮权限
-				unitPriceInclTax: { check: true, edit: true }, //机组价格
-				unitElectricalPriceInclTax: { check: true, edit: true }, //电气价格
-				unitSparePartsPriceInclTax: { check: true, edit: true }, //散件拼装费
-				totalUnitPriceInclTax: { check: true, edit: true }, //机组汇总价格
-				subtotalInclTax: { check: true, edit: true }, //小计价格
-				assemblyFeeTotalInclTax: { check: true, edit: true }, //拼装费总价格
-				factoryPrice: { check: true, edit: true }, //出厂价
-				requestValidityPeriod: { check: true, edit: true }, // 询价单的有效期（月）
-				quoteIncludesTax: { check: true, edit: true }, //本报价单含税
-				additionalNotes: { check: true, edit: true } //补充说明
+				importDeviceDetailButton: { check: false, edit: false }, // 导入按钮权限
+				unitPriceInclTax: { check: false, edit: false }, //机组价格
+				unitElectricalPriceInclTax: { check: false, edit: false }, //电气价格
+				unitSparePartsPriceInclTax: { check: false, edit: false }, //散件拼装费
+				totalUnitPriceInclTax: { check: false, edit: false }, //机组汇总价格
+				subtotalInclTax: { check: false, edit: false }, //小计价格
+				assemblyFeeTotalInclTax: { check: false, edit: false }, //拼装费总价格
+				factoryPrice: { check: false, edit: false }, //出厂价
+				requestValidityPeriod: { check: false, edit: false }, // 询价单的有效期（月）
+				quoteIncludesTax: { check: false, edit: false }, //本报价单含税
+				additionalNotes: { check: false, edit: false } //补充说明
 			}
 		}
-		permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+		permissionKey?.visibleFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
-					// v[i].check = true
-					v[i].check = false
+					v[i].check = true
 				}
 			})
 		})
-		permissionKey?.uneditableFieldTags?.forEach((i: string) => {
+		permissionKey?.editableFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
-					// v[i].edit = true
-					v[i].edit = false
+					v[i].edit = true
 				}
 			})
 		})
-		// data.replyDeviceDetailsVO.replyDeviceDetailsVO = { check: true, edit: true }
+		// data.replyDeviceDetailsVO.replyDeviceDetailsVO = {  check: false, edit: false }
 		// 如果是查看，所有的可编辑变成不可编辑
 		if (showType == 'see' || showType == 'receive' || !state?.processInstanceId) {
 			Object.values(data).map(v => {
 				Object.values(v)?.map(val => {
-					val.edit = false
+					val.check = true
 				})
 			})
 		}
@@ -237,6 +235,7 @@ export default function children(props: Partial<PContextProps>) {
 			let res: any
 			if (showType == 'adjust' && state?.id) {
 				res = await getAdjustDetailById(state?.id)
+
 				res.data.invisibleFieldTags = []
 			} else {
 				if (showType == 'see') {
@@ -248,7 +247,7 @@ export default function children(props: Partial<PContextProps>) {
 						processInstanceId: processParams?.processInstanceId,
 						taskKey: processParams?.taskKey
 					})
-					res.data.invisibleFieldTags = []
+					// res.data.invisibleFieldTags = []
 				}
 			}
 			let { deliveryReply, replyDeviceDetailsVO } = res.data

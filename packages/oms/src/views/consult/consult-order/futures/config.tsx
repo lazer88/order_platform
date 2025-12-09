@@ -13,6 +13,7 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 import { ITempColumns } from '.'
+import { getAuthOrgTree } from '@/api/auth-management'
 
 const dict = await DictHandler(
 	`consult_order_delivery_type,consult_order_erlei_status,consult_order_delivery_status,oppty_project_status,consult_product_type,
@@ -21,6 +22,7 @@ const dict = await DictHandler(
 		structure: STRUCTURE.OBJECT_MAP
 	}
 )
+const { data: orgTreeData } = await getAuthOrgTree({})
 export const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
 	1: {
 		value: 1,
@@ -228,13 +230,25 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 		},
 		assignDepartment: {
 			title: '指派科室',
-			type: 'string',
-			widget: 'select',
 			hidden: isErlei,
+			widget: 'treeSelect',
+			type: 'array',
 			placeholder: '请选择',
 			props: {
-				options: [],
-				mode: 'multiple'
+				allowClear: true,
+				showSearch: true,
+				treeCheckable: true,
+				popupMatchSelectWidth: 360,
+				// maxTagCount:'responsive',
+				showCheckedStrategy: 'SHOW_ALL',
+				// treeCheckStrictly: true,
+				treeData: orgTreeData,
+				treeNodeFilterProp: 'label',
+				fieldNames: {
+					label: 'label',
+					value: 'id',
+					children: 'children'
+				}
 			}
 		},
 		receive: {

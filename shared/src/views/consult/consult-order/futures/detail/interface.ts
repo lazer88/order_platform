@@ -139,8 +139,8 @@ export interface IListConfigListItem<T = any> {
 	render?: (data?: T) => JSX.Element | string
 }
 export interface IOpptyPermissionKeyRes {
-	invisibleFieldTags: string[]
-	uneditableFieldTags: string[]
+	visibleFieldTags: string[]
+	editableFieldTags: string[]
 }
 export type TModelOrlData = {
 	applicationModel: any

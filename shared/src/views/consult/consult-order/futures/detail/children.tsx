@@ -115,8 +115,8 @@ export default function index(props: Partial<PContextProps>) {
 		value: void 0
 	})
 	const [permissionKey, setPermissionKey] = useState<IOpptyPermissionKeyRes>({
-		invisibleFieldTags: [],
-		uneditableFieldTags: []
+		visibleFieldTags: [],
+		editableFieldTags: []
 	}) //列表字段不可查看和不可编辑权限
 	const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<number | undefined>(undefined)
 	let showWarnList = true
@@ -202,67 +202,67 @@ export default function index(props: Partial<PContextProps>) {
 		const data: Record<any, Record<any, { check: boolean; edit?: boolean; name?: string }>> = {
 			deliveryReply: {
 				//咨询答复vo，包含产品选型、交货周期和待报价
-				productType: { check: true, edit: true }, //产品类型
-				referenceModel: { check: true, edit: true }, //参考型号
-				referenceModelMaterialCode: { check: true, edit: true }, //参考型号物料编码
-				applicationModel: { check: true, edit: true }, //申请型号
-				series: { check: true, edit: true }, //产品系列
-				selectionReportFile: { check: true, edit: true }, //选型报告/参数表文件
-				description: { check: true, edit: true }, // 说明
-				deliveryCycle: { check: true, edit: true, name: 'deliveryCycle' }, // 交货周期日
-				financialQuotation: { check: true, edit: true } //财务报价
+				productType: { check: false, edit: false }, //产品类型
+				referenceModel: { check: false, edit: false }, //参考型号
+				referenceModelMaterialCode: { check: false, edit: false }, //参考型号物料编码
+				applicationModel: { check: false, edit: false }, //申请型号
+				series: { check: false, edit: false }, //产品系列
+				selectionReportFile: { check: false, edit: false }, //选型报告/参数表文件
+				description: { check: false, edit: false }, // 说明
+				deliveryCycle: { check: false, edit: false, name: 'deliveryCycle' }, // 交货周期日
+				financialQuotation: { check: false, edit: false } //财务报价
 			},
 			technicalReply: {
 				// 技术信息答复vo
-				isCompressorNonstandard: { check: true, edit: true }, //压缩机是否非标
-				compressorNonstandardDesc: { check: true, edit: true }, //压缩机非标描述
-				isInverterNonstandard: { check: true, edit: true }, //变频器是否非标
-				inverterNonstandardDesc: { check: true, edit: true }, //变频器非标描述
-				isShellNonstandard: { check: true, edit: true }, //壳管是否非标
-				shellNonstandardDesc: { check: true, edit: true }, //壳管非标描述
-				nonstandardDescription: { check: true, edit: true }, //非标描述
-				longTermDevCycle: { check: true, edit: true }, //长线物料开发周期
-				graphicAndTextDevCycle: { check: true, edit: true } //图文明细开发周期
-				// satisfyReceiveCondition: { check: true, edit: true }, //是否满足开单条件
-				// dissatisfyConditionDescription: { check: true, edit: true } //不满足条件说明
+				isCompressorNonstandard: { check: false, edit: false }, //压缩机是否非标
+				compressorNonstandardDesc: { check: false, edit: false }, //压缩机非标描述
+				isInverterNonstandard: { check: false, edit: false }, //变频器是否非标
+				inverterNonstandardDesc: { check: false, edit: false }, //变频器非标描述
+				isShellNonstandard: { check: false, edit: false }, //壳管是否非标
+				shellNonstandardDesc: { check: false, edit: false }, //壳管非标描述
+				nonstandardDescription: { check: false, edit: false }, //非标描述
+				longTermDevCycle: { check: false, edit: false }, //长线物料开发周期
+				graphicAndTextDevCycle: { check: false, edit: false } //图文明细开发周期
+				// satisfyReceiveCondition: {  check: false, edit: false }, //是否满足开单条件
+				// dissatisfyConditionDescription: {  check: false, edit: false } //不满足条件说明
 			},
 			pricingReplies: {
-				pricingReplies: { check: true, edit: true } //核价物料信息
+				pricingReplies: { check: false, edit: false } //核价物料信息
 			},
 			procurementReply: {
 				//货期信息-采购信息VO
-				compressorProcurementCycle: { check: true, edit: true }, //压缩机采购周期
-				shellProcurementCycle: { check: true, edit: true }, //壳管采购周期
-				inverterProcurementCycle: { check: true, edit: true }, //变频器采购周期
-				longTermProcurementCycle: { check: true, edit: true } //长线采购周期
+				compressorProcurementCycle: { check: false, edit: false }, //压缩机采购周期
+				shellProcurementCycle: { check: false, edit: false }, //壳管采购周期
+				inverterProcurementCycle: { check: false, edit: false }, //变频器采购周期
+				longTermProcurementCycle: { check: false, edit: false } //长线采购周期
 			},
 			productionReply: {
 				// 生产答复vo
-				isCompressorStock: { check: true, edit: true }, //压缩机是否有库存
-				compressorProductionDays: { check: true, edit: true }, //压缩机的生产天数
-				wholeMachineProductionCycle: { check: true, edit: true } //整机生产周期
+				isCompressorStock: { check: false, edit: false }, //压缩机是否有库存
+				compressorProductionDays: { check: false, edit: false }, //压缩机的生产天数
+				wholeMachineProductionCycle: { check: false, edit: false } //整机生产周期
 			}
 		}
-		permissionKey?.invisibleFieldTags?.forEach((i: string) => {
+		permissionKey?.visibleFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
-					v[i].check = false
+					v[i].check = true
 				}
 			})
 		})
-		permissionKey?.uneditableFieldTags?.forEach((i: string) => {
+		permissionKey?.editableFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
-					v[i].edit = false
+					v[i].edit = true
 				}
 			})
 		})
-		// data.pricingReplies.pricingReplies = { check: true, edit: true } //调试代码
+		// data.pricingReplies.pricingReplies = {  check: false, edit: false } //调试代码
 		// 如果是查看，所有的可编辑变成不可编辑
 		if (showType == 'see' || showType == 'receive') {
 			Object.values(data).map(v => {
 				Object.values(v)?.map(val => {
-					val.edit = false
+					val.check = true
 				})
 			})
 		}
