@@ -228,6 +228,8 @@ export default function children(props: Partial<PContextProps>) {
 		}
 		return data
 	}, [permissionKey, taskKey])
+	console.log(checkEditPermission)
+
 	/* 获取咨询单详情 */
 	const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
 		try {
@@ -247,7 +249,7 @@ export default function children(props: Partial<PContextProps>) {
 						processInstanceId: processParams?.processInstanceId,
 						taskKey: processParams?.taskKey
 					})
-					// res.data.invisibleFieldTags = []
+					res.data.invisibleFieldTags = res.data.invisibleFieldTags ?? []
 				}
 			}
 			let { deliveryReply, replyDeviceDetailsVO } = res.data
