@@ -5,7 +5,7 @@ import { useBoolean } from '@/hooks'
 import { Table, Modal, Button, Space, Badge, Typography, Dropdown, Form, Select } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { getDictInfo, showStringByLength } from '@/utils'
-import useConfirmModal from '@/hooks/use-comfirm-modal'
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import { ConfirmProps } from '@/components/confirm-modal'
 import { getCommodityTableData } from '@/api/commodity/batch'
 const dict = await getDictInfo(

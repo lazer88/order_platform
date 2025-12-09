@@ -52,7 +52,7 @@ export const uploadFile = (data: object) => post(`${CONSULT_API}/manager/consult
 
 export const stopUpload = (params: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/stop`, { params })
 
-export const getSusseccData = (params: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/handleSuccessData`, { params })
+export const getSuccessData = (params: object) => post(`${CONSULT_API}/manager/consult-price-eq/approval-import/handleSuccessData`, { params })
 
 export const getImportTemplate = () => get(`${CONSULT_API}/manager/consult-price-eq/approval-import/getTemplateUrl`)
 

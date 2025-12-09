@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-hooks'
-import useConfirmModal from '../use-comfirm-modal'
+import useConfirmModal from '../use-confirm-modal'
 import ConfirmModal from '@/components/confirm-modal'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
