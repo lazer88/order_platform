@@ -15,6 +15,7 @@ export interface IConsultFobDeliveryItem {
 	remark: string
 	updatedBy: number
 	updatedTime: string
+	code?: string
 }
 
 // 货期咨询列表
@@ -47,7 +48,7 @@ export interface IConsultFobListItem {
 	processInstanceId?: string
 	innerProcessInstanceId?: string
 	processInstanceIdList?: string[]
-    estimatedAmount?: number
+	estimatedAmount?: number
 }
 
 interface ITodoTasks {
@@ -63,6 +64,9 @@ interface ITodoTasks {
 
 /** 编辑回显 */
 export interface IEditConsultOrderDeliveryDetail {
+	applicationPerson: string
+	applicationTime: string
+	applicationPersonPhone?: string
 	code: string
 	consultType: number
 	engineeringDescription: string
@@ -192,6 +196,7 @@ export interface IConsultOrderDeliveryDetail {
 	applicationTime: string
 	categoryId: number
 	code: string
+	itemCode: string // 咨询子单号
 	commodityId: number
 	consultType: number
 	corrosiveSubstances: number

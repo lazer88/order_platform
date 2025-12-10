@@ -1,5 +1,5 @@
-import { IListResponseData } from '@/interface/api'
 import { ADMIN_API, COMMODITY_API, CONSULT_API, OPPTY_API, ORDER_CLIENT_API, del, get, post } from '../request'
+import { IListResponseData } from '@/interface/api'
 import {
 	ICategoryListItem,
 	IConsultFobListItem,
@@ -11,6 +11,7 @@ import {
 	INonstandardPointListItem,
 	IUsageEnvItem
 } from '@/interface/consult-order'
+import { ICheckDispatchRulerUsingPOSTParams, IConsultDispatchRuleCheckResultVO } from '@/interface/consult/order-fob';
 import {
 	IOrderDeliveryReplyRecordListItem,
 	IOrderHistoryConsultListItem
@@ -197,3 +198,27 @@ export const submitConsultOrderClientImportDevice = (data: { consultId: number; 
 			data
 		}
 	)
+
+/**
+ * No description
+ *
+ * @tags 咨询单派单规则表接口
+ * @name CreateCheckDispatchRuler
+ * @summary 是否维护咨询单派单规则
+ * @request POST:/consult-api/v1/client/consultDispatchRule/checkDispatchRuler
+ * @secure
+ * @response `200` `ICreateCheckDispatchRulerData` OK
+ * @response `201` `void` Created
+ * @response `401` `void` Unauthorized
+ * @response `403` `void` Forbidden
+ * @response `404` `void` Not Found
+ */
+export const checkConsultOrderDispatchRuler = (
+	dispatchRuleCheckDTO: ICheckDispatchRulerUsingPOSTParams,
+) =>
+	post<IConsultDispatchRuleCheckResultVO>(
+		`${CONSULT_API}/client/consultDispatchRule/checkDispatchRuler`,
+		{
+			data: dispatchRuleCheckDTO
+		},
+	);
