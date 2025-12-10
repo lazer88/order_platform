@@ -585,7 +585,7 @@ const tabColumns = ({
         {
 			title: '咨询子单号',
 			dataIndex: 'itemCode',
-			width: 160,
+			width: 200,
 			render: (text, record, index) => {
 				return <AuthWrapper permissionId={'/consult/consult-technology/see'} key={index} fillers={<>{text ? text : '/'}</>}>
 					<Typography.Link
