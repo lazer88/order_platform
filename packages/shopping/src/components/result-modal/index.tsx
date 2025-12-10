@@ -6,7 +6,7 @@ export interface IProps {
 	single?: boolean
 	tabsConf?: any
 	title?: string
-    description?: string
+	description?: string
 	visible: boolean
 	warnMsg?: string
 	contentTitle?: string
@@ -15,9 +15,10 @@ export interface IProps {
 	tableColumns: any[]
 	onOk: () => void
 	footer?: JSX.Element[]
+	width?: number
 }
 const ResultModal: React.FC<IProps> = props => {
-	const { title, visible, warnMsg, failureCount, description, failList, tableColumns, onOk, tabsConf, contentTitle } =
+	const { title, visible, warnMsg, failureCount, description, failList, tableColumns, onOk, tabsConf, contentTitle, width = 1060 } =
 		props
 	const [activePane, setActivePane] = useState<string>()
 	return (
@@ -28,15 +29,15 @@ const ResultModal: React.FC<IProps> = props => {
 				props.footer
 					? props.footer
 					: [
-							<Button type="primary" onClick={onOk}>
-								确定
-							</Button>
-					  ]
+						<Button type="primary" onClick={onOk}>
+							确定
+						</Button>
+					]
 			}
 			className={module['result-modal']}
 			closable
 			onCancel={onOk}
-			width={1060}
+			width={width}
 		>
 			{contentTitle ? (
 				<div style={{ marginBottom: 12, paddingLeft: 22, fontSize: 14, color: '#000', fontWeight: 600 }}>
