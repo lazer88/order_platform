@@ -719,8 +719,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							paddingBottom: '16px'
 						}}
 					>
-						<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>
-							咨询单号：{baseData?.code ?? '--'}
+						<div style={{ display: 'flex'}}>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{baseData?.technologyItem?.code ?? '--'}</div>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{baseData?.code ?? '--'}</div>
 						</div>
 						<div style={{ display: 'flex', alignItems: 'center' }}>
 							<div style={{ color: '#666666' }}>

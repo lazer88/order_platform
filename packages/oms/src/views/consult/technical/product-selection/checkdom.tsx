@@ -109,8 +109,9 @@ export default function Index(props: IProps) {
 					borderBottom: '1px solid #ecebf0'
 				}}
 			>
-				<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>
-					咨询单号：{consultTechnology?.code}
+				<div style={{ display: 'flex'}}>
+					<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{technologyItem?.code ?? '--'}</div>
+					<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{consultTechnology?.code}</div>
 				</div>
 				<div style={{ display: 'flex', alignItems: 'center' }}>
 					<div style={{ color: '#666666' }}>

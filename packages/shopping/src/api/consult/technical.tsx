@@ -86,3 +86,6 @@ export const technologyApprovalCompleteTask = (data: object) => put(`${CONSULT_A
 // 咨询单商品型号校验
 export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_API}/commodity/checkModelForConsultOrder`, { params })
 
+// 派单规则校验
+export const checkDispatchRuler = (data: object) => post(`${CONSULT_API}/client/consultDispatchRule/checkDispatchRuler`, { data })
+

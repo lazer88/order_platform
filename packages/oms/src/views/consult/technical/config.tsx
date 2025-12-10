@@ -144,7 +144,13 @@ export const properties: SchemaBase['properties'] = {
 		title: '咨询单号',
 		placeholder: '请输入单号',
 		type: 'string',
-		max: 15
+		max: 255
+	},
+	itemCodeAllLike: {
+		title: '咨询子单号',
+		placeholder: '请输入单号',
+		type: 'string',
+		max: 255
 	},
 	projectCodeLike: {
 		title: '项目编号',
@@ -323,7 +329,7 @@ any) => {
 			title: '序号',
 			dataIndex: 'id',
 			align: 'center',
-			width: 60,
+			// width: 60,
 			render: (_: any, record: Columns, index: number) => <>{index + 1}</>
 		},
 		{
@@ -449,6 +455,24 @@ any) => {
 			}
 		},
 		{
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
+			width: 160,
+			render: (text, record, index) => {
+				return <AuthWrapper permissionId={handleMap['查看']?.permissionId} key={index} fillers={<>{text ? text : '/'}</>}>
+					<Typography.Link
+						onClick={e => {
+							e.stopPropagation()
+							handleMap['查看']?.fn(record)
+						}}
+					>
+						{text ? text : '/'}
+					</Typography.Link>
+				</AuthWrapper>
+			}
+			
+		},
+		{
 			title: '咨询单号',
 			dataIndex: 'code',
 			width: 160,
@@ -528,7 +552,7 @@ any) => {
 		{
 			title: '项目状态',
 			dataIndex: 'projectStatus',
-			// width: 120,
+			width: 120,
 			render: text => (
 				<span style={{ color: text ? projectStatusColor[text] : '#666', fontWeight: 600 }}>
 					{text ? dict?.oppty_project_status?.[text] : ''}
