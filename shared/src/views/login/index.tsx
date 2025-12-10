@@ -144,13 +144,14 @@ export default (props: IProps) => {
     // 获取图片验证码
     const getImageVerify = () => {
         setState({ verifyLoading: true })
-        getCaptcha()
-            .then(({ data: { img, uuid } }) => {
-                setState({ uuid, imageVerify: img, verifyLoading: false })
-            })
-            .catch(() => {
-                setState({ imageVerify: '', verifyLoading: false })
-            })
+        // 去除原验证码接口，后续弃用再删除，先注释
+        // getCaptcha()
+        //     .then(({ data: { img, uuid } }) => {
+        //         setState({ uuid, imageVerify: img, verifyLoading: false })
+        //     })
+        //     .catch(() => {
+        //         setState({ imageVerify: '', verifyLoading: false })
+        //     })
     }
 
     // 更新短信倒计时

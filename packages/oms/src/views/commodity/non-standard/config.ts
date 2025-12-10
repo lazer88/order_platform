@@ -12,6 +12,7 @@ export const formInputList = (treeData: any) => ({
 		cellSpan: 2,
 		props: {
 			multiple: true,
+			showSearch: true,
 			options: treeData,
 			fieldNames: {
 				label: 'name',

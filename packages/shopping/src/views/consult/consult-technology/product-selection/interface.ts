@@ -8,6 +8,7 @@ export interface ITechnologyItemDTOS {
     id: number
     categoryName?: string
     consultPricingInfo?: boolean
+	code?: string
 }
 
 export interface ISeriesTree {

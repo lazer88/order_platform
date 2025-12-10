@@ -2,6 +2,7 @@ import { Button, Checkbox, Form, FormInstance, Input, Spin } from '@shared/deps/
 import {PhoneOutlined, SafetyCertificateOutlined } from '../../icons'
 import { ChangeEvent } from '@shared/deps/react'
 import { CodeObject, ISendType, regexp, customRegExp } from "../../config"
+import { CODETYPE } from '../../interface'
 
 interface props{
     phoneCodeVerifyForm: FormInstance<any>
@@ -53,7 +54,7 @@ export default (props: props) => {
                     loading={state.verifyLoading}
                     disabled={state.phoneCodeVerifyDisabled}
                     style={{ minWidth: state.verifyLoading || countdown ? 180 : 122 }}
-                    onClick={() => phoneMethod(phoneCodeVerifyForm, '1', 'login')}
+                    onClick={() => phoneMethod(phoneCodeVerifyForm, CODETYPE.LOGIN, 'login')}
                 >
                     {countdown ? `${countdown}秒后` : ''}
                     获取验证码

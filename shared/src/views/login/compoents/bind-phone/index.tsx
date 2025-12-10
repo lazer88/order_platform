@@ -9,6 +9,7 @@ import {
 	LeftOutlined,
     UserOutlined
 } from '@ant-design/icons'
+import { CODETYPE } from '../../interface'
 
 interface props {
     username?: string
@@ -93,7 +94,7 @@ export default (props: props) => {
                     loading={state.verifyLoading}
                     disabled={state.bindCodeVerifyDisabled}
                     style={{ minWidth: state.verifyLoading || countdown ? 180 : 122 }}
-                    onClick={() => phoneMethod(bindPhoneForm, '3', 'bind')}
+                    onClick={() => phoneMethod(bindPhoneForm, CODETYPE.BIND, 'bind')}
                 >
                     {countdown ? `${countdown}秒后` : ''}
                     获取验证码

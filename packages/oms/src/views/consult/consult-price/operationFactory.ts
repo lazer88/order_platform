@@ -24,7 +24,7 @@ interface DeviceApi {
     exportPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     uploadFile: (payload?: any) => Promise<IResponseData<any>>;
     stopUpload: (payload?: any) => Promise<IResponseData<any>>;
-    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getSuccessData: (payload?: any) => Promise<IResponseData<any>>;
     getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
     getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
     getFailRecord: (payload?: any) => Promise<IResponseData<any>>;
@@ -44,7 +44,7 @@ interface CodedApi {
     exportPriceConsult: (payload?: any) => Promise<IResponseData<any>>;
     uploadFile: (payload?: any) => Promise<IResponseData<any>>;
     stopUpload: (payload?: any) => Promise<IResponseData<any>>;
-    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getSuccessData: (payload?: any) => Promise<IResponseData<any>>;
     getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
     getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
     getFailRecord: (payload?: any) => Promise<IResponseData<any>>;
@@ -67,7 +67,7 @@ interface UncodedApi {
     applyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
     uploadFile: (payload?: any) => Promise<IResponseData<any>>;
     stopUpload: (payload?: any) => Promise<IResponseData<any>>;
-    getSusseccData: (payload?: any) => Promise<IResponseData<any>>;
+    getSuccessData: (payload?: any) => Promise<IResponseData<any>>;
     getImportTemplate: (payload?: any) => Promise<IResponseData<any>>;
     getFinalResult: (payload?: any) => Promise<IResponseData<any>>;
     getFailRecord: (payload?: any) => Promise<IResponseData<any>>;

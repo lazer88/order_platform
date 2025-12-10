@@ -84,7 +84,7 @@ export default function Index() {
 		contTxt: undefined,
 		children: <></>
 	}) // 提交错误后的提示弹窗
-	const [saleOutletsOptions, setSaleOutletsOptions] = useState<{ value: number, label: string }[]>([])
+	const [saleOutletsOptions, setSaleOutletsOptions] = useState<{ value: number; label: string }[]>([])
 
 	const isMontyly = state?.orderType == 3 ? true : false
 	useEffect(() => {
@@ -99,8 +99,8 @@ export default function Index() {
 	const getChannelOutlets = useMemoizedFn(async () => {
 		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
 		let res = await getSalesChannelOutlets()
-		console.log(res);
-		setSaleOutletsOptions(res.data?.map((v: { id: number, name: string }) => ({ value: v.id, label: v.name })))
+		console.log(res)
+		setSaleOutletsOptions(res.data?.map((v: { id: number; name: string }) => ({ value: v.id, label: v.name })))
 	})
 	// 新增寄存订单获取基础数据
 	const getDepositDetail = useMemoizedFn(() => {
@@ -116,10 +116,10 @@ export default function Index() {
 						isNeedPayForOrder: true,
 						linkVersionId: 1559,
 						deliveryConfig: [],
-						nextNodeCode: "takeOrderApproval",
+						nextNodeCode: 'takeOrderApproval',
 						payRatio: undefined,
-						processKey: "order_info_commercial_receive",
-						productLine: 1,
+						processKey: 'order_info_commercial_receive',
+						productLine: 1
 					},
 					commodityList: undefined
 				}
@@ -131,29 +131,31 @@ export default function Index() {
 		// setPageHandle({ pageLoading: true })
 		let { data }: { data: productColumns[] } = await getOrderSettleData(state?.key)
 		let handFixData = await handleOrderData(data, { state }, dict, childRefs)
-		console.log(handFixData);
+		console.log(handFixData)
 		setPageHandle({
 			canSubmit: handFixData.canSubmit,
 			isFromConsult: Boolean(handFixData.isConsultOrder),
 			addressList: handFixData.addressConfig,
 			tableData: handFixData.tabData,
-			pageLoading: false,
+			pageLoading: false
 		})
-		console.log('childRefs', childRefs);
+		console.log('childRefs', childRefs)
 
 		handFixData.tabData?.map((v, index) => {
-			console.log('v', v);
+			console.log('v', v)
 
 			let addod = childRefs?.current?.[index]?.current
 			addod?.setValues({
 				goodsList: v.commodityList,
 				linkInfo: v.linkInfo,
 				address: handFixData.addressConfig?.length === 1 ? handFixData.addressConfig[0]?.value : null,
-				arriveAddress: handFixData.addressConfig?.length === 1 ? { code: [], detail: handFixData.addressConfig[0]?.value } : null,
+				arriveAddress:
+					handFixData.addressConfig?.length === 1
+						? { code: [], detail: handFixData.addressConfig[0]?.value }
+						: null,
 				...v.oppty
 			})
 		})
-
 	})
 	// 订单修改时获取商品数据
 	// const [addressOptions, setAddressOptions] = useState<OptionType[]>()
@@ -162,12 +164,14 @@ export default function Index() {
 		let { data }: any = await getEditOrderDetail(state?.id!)
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
 
-		console.log('handFixData', handFixData);
+		console.log('handFixData', handFixData)
 		setDetail(data)
 		form.setFieldsValue({
 			shopping: {
 				pickupMerchantType: data?.pickupMerchantType?.toString(),
-				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId ? data?.pickupMerchantChannelOutletsId : void 0,
+				pickupMerchantChannelOutletsId: data?.pickupMerchantChannelOutletsId
+					? data?.pickupMerchantChannelOutletsId
+					: void 0,
 				pickupMerchantName: data?.pickupMerchantName
 			},
 			salesCompanyFollowUp: data?.salesCompanyFollowUp
@@ -256,7 +260,6 @@ export default function Index() {
 				linkInfo: v?.linkInfo
 			})
 		})
-
 	})
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
@@ -266,7 +269,7 @@ export default function Index() {
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
 		let arr: TSubmitData = []
 		childRefs?.current?.map(async v => {
-			console.log(v?.current?.getValues());
+			console.log(v?.current?.getValues())
 		})
 		try {
 			// childRefs?.current?.map
@@ -275,7 +278,7 @@ export default function Index() {
 			let pickupData: any
 			if (state?.placeOrderType == 1 || (!detail?.contractInfoId && state?.isEdit)) {
 				form.validateFields().then(res => {
-					console.log(res);
+					console.log(res)
 					pickupData = res
 				})
 			}
@@ -303,34 +306,40 @@ export default function Index() {
 				isConsultOrder: pageHandle.isFromConsult, //是否为咨询单直接下单
 				pickupMerchantChannelOutletsId: pickupData?.shopping?.pickupMerchantChannelOutletsId,
 				pickupMerchantType: pickupData?.shopping?.pickupMerchantType,
-				pickupMerchantName: shoopingType == 1 ? saleOutletsOptions?.find(v => v.value == pickupData?.shopping?.pickupMerchantChannelOutletsId)?.label : pickupData?.shopping?.pickupMerchantName,
+				pickupMerchantName:
+					shoopingType == 1
+						? saleOutletsOptions?.find(v => v.value == pickupData?.shopping?.pickupMerchantChannelOutletsId)
+								?.label
+						: pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				orderSubmitScene: isSave ? 2 : 1,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
-						address = pageHandle.addressList?.find((v: { detailAdress: any }) => v.detailAdress == val.address)
+						address = pageHandle.addressList?.find(
+							(v: { detailAdress: any }) => v.detailAdress == val.address
+						)
 					}
 					return {
 						productLine: pageHandle.tableData[index]?.productLine,
 						plannedDeliveryTime: val.plannedDeliveryTime,
 						opptyInfo: val?.opptyInfo?.projectId
 							? {
-								// ...val,
-								...address,
-								biddingFile: getFileString(val.bidFile),
-								nonStandardFile: getFileString(val.nonStandardFile),
-								reportContentSpecialRequest: getFileString(val.reportContentSpecialRequest),
-								// orderProxyContractFile: getFileString(val.orderProxyContractFile), 25.3.30-订单代合同文件：在提交页面去掉，调整到审批单以及订单详情页面展现
-								isBidding: val?.opptyInfo?.projectIsBid ? true : false,
-								isFactoryTestReport: val?.testReport === '1',
-								projectId: val?.opptyInfo?.projectId,
-								projectCode: val?.projectCode,
-								opptyInfoName: val?.opptyInfo?.name || val?.opptyInfo?.opptyInfoName,
-								opptyInfoCode: val?.opptyInfo?.code,
-								opptyInfoId: val?.opptyInfo?.opptyInfoId || val?.opptyInfo?.id,
-								detailAddress: address?.detailAdress
-							}
+									// ...val,
+									...address,
+									biddingFile: getFileString(val.bidFile),
+									nonStandardFile: getFileString(val.nonStandardFile),
+									reportContentSpecialRequest: getFileString(val.reportContentSpecialRequest),
+									// orderProxyContractFile: getFileString(val.orderProxyContractFile), 25.3.30-订单代合同文件：在提交页面去掉，调整到审批单以及订单详情页面展现
+									isBidding: val?.opptyInfo?.projectIsBid ? true : false,
+									isFactoryTestReport: val?.testReport === '1',
+									projectId: val?.opptyInfo?.projectId,
+									projectCode: val?.projectCode,
+									opptyInfoName: val?.opptyInfo?.name || val?.opptyInfo?.opptyInfoName,
+									opptyInfoCode: val?.opptyInfo?.code,
+									opptyInfoId: val?.opptyInfo?.opptyInfoId || val?.opptyInfo?.id,
+									detailAddress: address?.detailAdress
+							  }
 							: null,
 						commodityList: val?.goodsList?.map(item => {
 							if (item.isCustomize && !pageHandle.isFromConsult) {
@@ -384,43 +393,43 @@ export default function Index() {
 						}),
 						consigneeInfo: val.send_type
 							? {
-								areaCode: val?.delivery[0]?.downtownCode,
-								areaName: val?.delivery[0]?.downtownName,
-								cityCode: val?.delivery[0]?.cityCode,
-								cityName: val?.delivery[0]?.cityName,
-								consigneeName: val?.delivery[0]?.name,
-								consigneePhoneNumber: val?.delivery[0]?.mobilePhone,
-								deliveryMethod: val?.send_way,
-								deliveryType: val?.send_type,
-								companyWarehouseCode: val?.delivery[0]?.companyWarehouseCode,
-								detailedAddress:
-									val?.delivery[0]?.detailAddress || val?.delivery[0]?.detailedAddress,
-								idCardNumber: val?.delivery[0]?.idCardNumber,
-								licensePlateNumber: val?.delivery[0]?.licensePlateNumber,
-								orderInfoId: state?.id,
-								pickupTime: val?.send_way == '2' ? dayjs(val.pickupTime) : null,
-								provinceCode: val?.delivery[0]?.provinceCode,
-								provinceName: val?.delivery[0]?.provinceName,
-								townCode: val?.delivery[0]?.townCode,
-								townName: val?.delivery[0]?.townName,
-								warehouseCode: val?.warehouseCode || val?.warehouseCode2,
-								selfPickupFile: getFileString(val?.selfPickupFile),
-								directFile: getFileString(val?.directFile)
-							}
+									areaCode: val?.delivery[0]?.downtownCode,
+									areaName: val?.delivery[0]?.downtownName,
+									cityCode: val?.delivery[0]?.cityCode,
+									cityName: val?.delivery[0]?.cityName,
+									consigneeName: val?.delivery[0]?.name,
+									consigneePhoneNumber: val?.delivery[0]?.mobilePhone,
+									deliveryMethod: val?.send_way,
+									deliveryType: val?.send_type,
+									companyWarehouseCode: val?.delivery[0]?.companyWarehouseCode,
+									detailedAddress:
+										val?.delivery[0]?.detailAddress || val?.delivery[0]?.detailedAddress,
+									idCardNumber: val?.delivery[0]?.idCardNumber,
+									licensePlateNumber: val?.delivery[0]?.licensePlateNumber,
+									orderInfoId: state?.id,
+									pickupTime: val?.send_way == '2' ? dayjs(val.pickupTime) : null,
+									provinceCode: val?.delivery[0]?.provinceCode,
+									provinceName: val?.delivery[0]?.provinceName,
+									townCode: val?.delivery[0]?.townCode,
+									townName: val?.delivery[0]?.townName,
+									warehouseCode: val?.warehouseCode || val?.warehouseCode2,
+									selfPickupFile: getFileString(val?.selfPickupFile),
+									directFile: getFileString(val?.directFile)
+							  }
 							: null,
 						equipmentDeliveryAddress: val?.arriveAddress
 							? {
-								townCode: val?.arriveAddress.code?.[3].value,
-								townName: val?.arriveAddress.code?.[3].label,
-								areaCode: val?.arriveAddress.code?.[2].value,
-								areaName: val?.arriveAddress.code?.[2].label,
-								cityCode: val?.arriveAddress.code?.[1].value,
-								cityName: val?.arriveAddress.code?.[1].label,
-								provinceCode: val?.arriveAddress.code?.[0].value,
-								provinceName: val?.arriveAddress.code?.[0].label,
-								detailedAddress: val?.arriveAddress.detail,
-								orderInfoId: state.isEdit ? state?.id : null
-							}
+									townCode: val?.arriveAddress.code?.[3].value,
+									townName: val?.arriveAddress.code?.[3].label,
+									areaCode: val?.arriveAddress.code?.[2].value,
+									areaName: val?.arriveAddress.code?.[2].label,
+									cityCode: val?.arriveAddress.code?.[1].value,
+									cityName: val?.arriveAddress.code?.[1].label,
+									provinceCode: val?.arriveAddress.code?.[0].value,
+									provinceName: val?.arriveAddress.code?.[0].label,
+									detailedAddress: val?.arriveAddress.detail,
+									orderInfoId: state.isEdit ? state?.id : null
+							  }
 							: null
 					}
 				})
@@ -428,13 +437,14 @@ export default function Index() {
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
 			let isAllOk = true
 			let isRelation: boolean = false
-			console.log('params', params);
+			console.log('params', params)
 			let relationLength = 0
 			let incentiveLength = 0
 			params.fulfillmentOrderList.map(v => {
 				relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
-				incentiveLength = v.commodityList?.filter(val => val.sceneType == 6 || val.priceApplicationSceneType == 6).length || 0
-				console.log('relationLength', relationLength);
+				incentiveLength =
+					v.commodityList?.filter(val => val.sceneType == 6 || val.priceApplicationSceneType == 6).length || 0
+				console.log('relationLength', relationLength)
 				if (relationLength > 0 || incentiveLength > 0) {
 					isRelation = true
 				}
@@ -457,7 +467,6 @@ export default function Index() {
 					onCancel: () => {
 						setModal_obj({ open: false })
 						setPageHandle({ btnLoading: false })
-
 					},
 					contTxt: {
 						title: '提交订单',
@@ -508,15 +517,24 @@ export default function Index() {
 							result: res.data,
 							customerName: params.customerName,
 							createdName: user.nickname,
-							isSave: isSave,
-							...state,
+							isSave,
+							...state
 						}
 					})
 				} else {
-					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit, isSave })
+					failureModal({
+						errInfo: res.data,
+						arr,
+						setModal_obj,
+						state,
+						dict,
+						childRefs,
+						closePage,
+						submit,
+						isSave
+					})
 				}
 				setPageHandle({ btnLoading: false })
-
 			} catch (error: any) {
 				let { popupType, msg } = error?.response?.data ?? {}
 				if (popupType == 2) {
@@ -553,34 +571,34 @@ export default function Index() {
 				...val,
 				customizedFileList: val?.customizedFileList?.length
 					? val?.customizedFileList?.map((file: any) => ({
-						orderInfoLineId: val?.id || state?.id,
-						fileName: file?.name || file?.fileName,
-						fileUrl: file?.ossUrl || file?.url,
-						commodityFileId: val?.isEditCommodity ? null : file?.commodityFileId,
-						id: val?.isEditCommodity ? null : file?.id
-					}))
+							orderInfoLineId: val?.id || state?.id,
+							fileName: file?.name || file?.fileName,
+							fileUrl: file?.ossUrl || file?.url,
+							commodityFileId: val?.isEditCommodity ? null : file?.commodityFileId,
+							id: val?.isEditCommodity ? null : file?.id
+					  }))
 					: null,
 				customizedItemList: val?.customizedItemList?.length
 					? val?.customizedItemList?.map(
-						(item: {
-							deliveryPeriod: any
-							commodityNonstandardPointItemId: any
-							nonstandardPointItemId: any
-							orderInfoLineId: any
-						}) => ({
-							...item,
-							commodityNonstandardPointItemId:
-								item?.commodityNonstandardPointItemId || item?.nonstandardPointItemId,
-							orderInfoLineId: item?.orderInfoLineId || val?.id
-						})
-					)
+							(item: {
+								deliveryPeriod: any
+								commodityNonstandardPointItemId: any
+								nonstandardPointItemId: any
+								orderInfoLineId: any
+							}) => ({
+								...item,
+								commodityNonstandardPointItemId:
+									item?.commodityNonstandardPointItemId || item?.nonstandardPointItemId,
+								orderInfoLineId: item?.orderInfoLineId || val?.id
+							})
+					  )
 					: null,
 				customized: val?.customized
 					? {
-						id: val?.customized?.id,
-						isUserCustomization: val?.customized?.isUserCustomization,
-						userCustomizationContent: val?.customized?.userCustomizationContent
-					}
+							id: val?.customized?.id,
+							isUserCustomization: val?.customized?.isUserCustomization,
+							userCustomizationContent: val?.customized?.userCustomizationContent
+					  }
 					: null
 			})),
 			consigneeInfo: orderObj?.consigneeInfo,
@@ -596,9 +614,9 @@ export default function Index() {
 			pickupMerchantChannelOutletsId: pa.pickupMerchantChannelOutletsId,
 			pickupMerchantName: pa.pickupMerchantName,
 			pickupMerchantType: pa.pickupMerchantType,
-			salesCompanyFollowUp: pa.salesCompanyFollowUp,
+			salesCompanyFollowUp: pa.salesCompanyFollowUp
 		}
-		console.log(params, pa);
+		console.log(params, pa)
 
 		// return
 		try {
@@ -611,7 +629,17 @@ export default function Index() {
 					closePage()
 					// setLoading(false)
 				} else {
-					failureModal({ errInfo: res.data, arr, setModal_obj, state, dict, childRefs, closePage, submit, isSave })
+					failureModal({
+						errInfo: res.data,
+						arr,
+						setModal_obj,
+						state,
+						dict,
+						childRefs,
+						closePage,
+						submit,
+						isSave
+					})
 				}
 			}
 		} catch (error: any) {
@@ -640,15 +668,16 @@ export default function Index() {
 			},
 			'goodsList[].commodityTotalQty': getSummary,
 			address: (value: any) => {
-				console.log(value);
+				console.log(value)
 				let arriveAddress = childRefs?.current?.[index]?.current?.getValueByPath('arriveAddress')
 				childRefs?.current?.[index]?.current?.setValues({
-					arriveAddress: arriveAddress?.detail ? { ...arriveAddress } : { code: arriveAddress?.code, detail: value }
+					arriveAddress: arriveAddress?.detail
+						? { ...arriveAddress }
+						: { code: arriveAddress?.code, detail: value }
 				})
 			},
 			'#': (value: any) => {
-				console.log(value);
-
+				console.log(value)
 			}
 		}
 	}
@@ -663,7 +692,7 @@ export default function Index() {
 	// 打开驳回弹窗信息
 	const getRejectInfo = useMemoizedFn(async () => {
 		let res = await listOrderInfoTrajectory({ trajectoryContent: '已拒单', orderId: state?.id })
-		console.log(res);
+		console.log(res)
 		if (!res?.data?.[0]?.nodeDescription) return
 		setRejectInfo(res?.data?.[0]?.nodeDescription?.split('驳回原因：')?.[1])
 		// setModal_obj({
@@ -678,17 +707,16 @@ export default function Index() {
 		// })
 	})
 	const summRef = useRef<{ computeFn: () => void }>()
-	const [form] = Form.useForm();
+	const [form] = Form.useForm()
 	const shoopingType = Form.useWatch(['shopping', 'pickupMerchantType'], form) || '1'
 	// useEffect(() => {
 	// 	console.log(shoopingType);
-
 
 	// }, [shoopingType])
 	// const [deliveryMerchant, setDeliveryMerchant] = useState(1)
 	const shoopingTypeChange = useMemoizedFn(() => {
 		form.setFieldsValue({
-			shopping: { pickupMerchantName: void 0, pickupMerchantChannelOutletsId: void 0 },
+			shopping: { pickupMerchantName: void 0, pickupMerchantChannelOutletsId: void 0 }
 		})
 	})
 	return (
@@ -699,7 +727,16 @@ export default function Index() {
 						<span>{getOrderType(state?.orderType)}</span>
 					</div>
 					<Form form={form}>
-						<FormDatas columns={getBaseColumns({ state }, detail, shoopingType, saleOutletsOptions, shoopingTypeChange)} datas={baseData} />
+						<FormDatas
+							columns={getBaseColumns(
+								{ state },
+								detail,
+								shoopingType,
+								saleOutletsOptions,
+								shoopingTypeChange
+							)}
+							datas={baseData}
+						/>
 					</Form>
 
 					{Boolean(pageHandle.tableData?.length) &&
@@ -721,8 +758,8 @@ export default function Index() {
 												orderType: state?.orderType,
 												chooseBtnShow: Boolean(
 													!pageHandle.isFromConsult &&
-													((state?.placeOrderType && !state?.contractId) ||
-														(state?.id && !detail?.contractInfoId))
+														((state?.placeOrderType && !state?.contractId) ||
+															(state?.id && !detail?.contractInfoId))
 													// (state?.placeOrderType &&
 													//     !state?.contractId &&
 													//     !pageHandle.isFromConsult) ||
@@ -753,10 +790,14 @@ export default function Index() {
 								</div>
 							)
 						})}
-
-
 				</ScrollBar>
-				<SummaryTotal ref={summRef} childRefs={childRefs} pageHandle={pageHandle} submit={submit} closePage={closePage}></SummaryTotal>
+				<SummaryTotal
+					ref={summRef}
+					childRefs={childRefs}
+					pageHandle={pageHandle}
+					submit={submit}
+					closePage={closePage}
+				></SummaryTotal>
 				{/* 错误统一弹窗 */}
 				<MyModal
 					onCancel={() => {
@@ -766,10 +807,7 @@ export default function Index() {
 					width={360}
 					{...modal_obj}
 				></MyModal>
-				{
-					detail?.orderStatus == 126 ? <RejectReasonBth rejectReason={rejectInfo} /> : <></>
-				}
-
+				{detail?.orderStatus == 126 ? <RejectReasonBth rejectReason={rejectInfo} /> : <></>}
 			</Spin>
 		</div>
 	)
