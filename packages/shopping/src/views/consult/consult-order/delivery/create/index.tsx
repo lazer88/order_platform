@@ -11,7 +11,7 @@ import {
 	productionSelectionFormConfig
 } from '../order-delivery/config'
 import Description from '../order-delivery/components/description'
-import { Button, Col, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
+import { Button, Col, Descriptions, Empty, Form, Input, Space, Spin, message } from '@shared/deps/antd'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import Style from './index.module.scss'
@@ -23,6 +23,7 @@ import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
 import {
 	addConsultOrderDelivery,
 	addConsultOrderDeliveryDraft,
+	checkConsultOrderDispatchRuler,
 	getEditConsultOrderDeliveryDetail,
 	getUserProjectPageList
 } from '@/api/consult/order-fob'
@@ -45,13 +46,18 @@ import {
 	numberToZhDict
 } from './util'
 import useCategoryOptions from '../order-delivery/hooks'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { ICategoryListItem, IEditConsultOrderDeliveryDetail, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import Template from '@/components/template'
 import { secondaryConsultFormConfig } from '../order-delivery/second.config'
 import noData from '@/assets/images/nodata.png'
 import { cx } from '@shared/deps'
+import { ICheckDispatchRulerUsingPOSTParams } from '@/interface/consult/order-fob'
+import ResultModal, { IProps } from '@/components/result-modal'
+import dayjs from 'dayjs'
+import { getConstultUserDetail } from '@/api/consult/technical'
+import { setUser } from '@/store/features/counter'
 interface ILocationProps {
 	state?: {
 		type?: 'reConsult'
@@ -90,7 +96,7 @@ const CreateConsult = () => {
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
 		title: '',
 		description: '',
-		onCancel: () => {}
+		onCancel: () => { }
 	})
 
 	const { state: HistoryState } = useLocation() as ILocationProps
@@ -124,6 +130,7 @@ const CreateConsult = () => {
 
 	const [consultData, setConsultData] = useState<IEditConsultOrderDeliveryDetail>()
 
+	const dispatch = useDispatch()
 	// 再次咨询
 	const isReConsult = useMemo(() => {
 		// 再次咨询或者再次咨询编辑
@@ -131,6 +138,28 @@ const CreateConsult = () => {
 	}, [HistoryState?.type, consultData?.relationId])
 
 	const [nonStandardDataMap, setNonStandardDataMap] = useSetState<Record<string, DefaultOptionType[]>>({})
+
+	const [resultData, setResultData] = useSetState<Omit<IProps, 'onOk'>>({
+		visible: false,
+		single: true,
+		width: 500,
+		contentTitle: '提交失败',
+		warnMsg: '无法操作，请进行检查！',
+		tableColumns: [
+			{
+				title: '序号',
+				dataIndex: 'index',
+				render: (_: any, __: any, index: number) => index + 1
+			},
+			{
+				title: '产品系列',
+				dataIndex: 'category',
+				render: (text: string) => (text ? text : '--')
+			}
+		],
+		title: '提交失败'
+	})
+
 
 	// 技术咨询跳转过来初始化
 	const initFromTech = useMemoizedFn(async () => {
@@ -145,9 +174,9 @@ const CreateConsult = () => {
 				category,
 				model: HistoryState?.model
 					? {
-							label: HistoryState?.commodityId ? HistoryState?.model : undefined,
-							value: HistoryState?.commodityId ? HistoryState?.commodityId : HistoryState?.model
-					  }
+						label: HistoryState?.commodityId ? HistoryState?.model : undefined,
+						value: HistoryState?.commodityId ? HistoryState?.commodityId : HistoryState?.model
+					}
 					: undefined,
 				file: HistoryState?.file?.map(i => {
 					return {
@@ -182,7 +211,16 @@ const CreateConsult = () => {
 		if (!HistoryState?.id && !HistoryState?.projectId) {
 			handleOpenSelectProject()
 		}
+		getUserMobile()
 	}, [])
+
+	const getUserMobile = useMemoizedFn(async () => {
+		if (!user?.mobile) {
+			getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
+				dispatch(setUser({ ...user, mobile: data?.mobile }))
+			})
+		}
+	})
 
 	// 回显数据
 	const getEditDeliverData = useMemoizedFn(async (id: number) => {
@@ -280,6 +318,17 @@ const CreateConsult = () => {
 		})
 	})
 
+	// 检测咨询单是否需要维护派单规则
+	const handleCheckDispatchRuler = useMemoizedFn(async (params) => {
+		const data: ICheckDispatchRulerUsingPOSTParams = {
+			categoryIdList: params?.commonTemplateItemList?.map((i: any) => i.categoryId),
+			consultType: params?.consultType,
+			projectId: params?.opptyProjectId,
+			projectParticipationMode: projectDetail?.participationMode
+		}
+		return await checkConsultOrderDispatchRuler(data)
+	})
+
 	// 提交
 	const { run: handleSubmit } = useDebounceFn(
 		async () => {
@@ -303,6 +352,20 @@ const CreateConsult = () => {
 					deliveryReplyData: deliveryReplyData,
 					isReConsult
 				})
+				// 检测是否符合规则
+				const dispatchRuleCheckRes = await handleCheckDispatchRuler(params)
+				if (!dispatchRuleCheckRes?.data?.checkResult) {
+					// 没有校验通过
+					setResultData({
+						visible: true,
+						description: dispatchRuleCheckRes?.data?.failMessage,
+						failList: dispatchRuleCheckRes?.data?.failedCategoryPathNameList?.map((i: string) => ({
+							category: i
+						}))
+					})
+					return
+				}
+
 				res = await addConsultOrderDelivery(params)
 				if (res?.code === '00000') {
 					message.success('提交成功')
@@ -617,6 +680,82 @@ const CreateConsult = () => {
 			<div className={Style['create-consult']}>
 				<div className={Style['create-consult-content']}>
 					<ScrollBar>
+						<TitleBar label={'申请信息'}></TitleBar>
+						<div style={{ padding: '0 16px' }}>
+							<Descriptions column={3} colon={false}>
+								<Descriptions.Item
+									styles={{
+										label: {
+											color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 130,
+											fontWeight: 'bold'
+										}
+									}}
+									label='咨询单号:'
+								>
+									{
+										consultData?.code ? consultData?.code
+											: '--'
+									}
+								</Descriptions.Item>
+								<Descriptions.Item
+									styles={{
+										label: {
+											color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 130,
+											fontWeight: 'bold'
+										}
+									}}
+									label='咨询子单号:'
+								>
+									{
+										consultData?.consultDeliveryItemVOList?.[0]?.code ? consultData?.consultDeliveryItemVOList?.map(item => item.code).join(',')
+											: '--'
+									}
+								</Descriptions.Item>
+								<Descriptions.Item
+									styles={{
+										label: {
+											color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 130,
+											fontWeight: 'bold'
+										}
+									}}
+									label='申请人:'
+								>
+									{HistoryState?.id ? consultData?.applicationPerson ?? '--' : user?.nickname}
+								</Descriptions.Item>
+								<Descriptions.Item
+									styles={{
+										label: {
+											color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 130,
+											fontWeight: 'bold'
+										}
+									}}
+									label='申请人联系电话:'
+								>
+									{HistoryState?.id ? consultData?.applicationPersonPhone ?? '--' : user?.mobile ?? '--'}
+								</Descriptions.Item>
+								<Descriptions.Item
+									styles={{
+										label: {
+											color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 130,
+											fontWeight: 'bold'
+										}
+									}}
+									label='申请时间:'
+								>
+									{HistoryState?.id ? dayjs(consultData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') ?? '--' : dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')}
+								</Descriptions.Item>
+							</Descriptions>
+						</div>
 						<Form
 							colon={false}
 							form={form}
@@ -843,6 +982,12 @@ const CreateConsult = () => {
 					</Space>
 				</div>
 			</div>
+			<ResultModal
+				{...resultData}
+				onOk={() => {
+					setResultData({ visible: false })
+				}}
+			/>
 		</Spin>
 	)
 }

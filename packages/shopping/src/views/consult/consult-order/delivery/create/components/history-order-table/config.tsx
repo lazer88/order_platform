@@ -12,8 +12,8 @@ export const historyOrderTableColumns: (
 			render: (_, record, index) => index + 1
 		},
 		{
-			title: '咨询单号',
-			dataIndex: 'code',
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
 			render: (v, record) => {
 				return (
 					<Typography.Link
@@ -27,6 +27,25 @@ export const historyOrderTableColumns: (
 						{v}
 					</Typography.Link>
 				)
+			}
+		},
+		{
+			title: '咨询单号',
+			dataIndex: 'code',
+			render: (v, record) => {
+				return v || '--'
+				// return (
+				// 	<Typography.Link
+				// 		onClick={() =>
+				// 			onOpenCheckDrawer({
+				// 				id: record.id,
+				// 				consultType: record.consultType
+				// 			})
+				// 		}
+				// 	>
+				// 		{v}
+				// 	</Typography.Link>
+				// )
 			}
 		},
 		{
@@ -64,19 +83,38 @@ export const historyOrderColumns: (props: {
 				render: (_, record, index) => index + 1
 			},
 			{
+				title: '咨询子单号',
+				dataIndex: 'itemCode',
+				render: (v, record) => {
+					return (
+						<Typography.Link
+							onClick={() =>
+								onOpenCheckDrawer?.({
+									id: record.id,
+									consultType: record.consultType
+								})
+							}
+						>
+							{v}
+						</Typography.Link>
+					)
+				}
+			},
+			{
 				title: '咨询单号',
 				dataIndex: 'code',
 				render: (v, record) => (
-					<Typography.Link
-						onClick={() =>
-							onOpenCheckDrawer?.({
-								id: record.id,
-								consultType: record.consultType
-							})
-						}
-					>
-						{v}
-					</Typography.Link>
+					v || '--'
+					// <Typography.Link
+					// 	onClick={() =>
+					// 		onOpenCheckDrawer?.({
+					// 			id: record.id,
+					// 			consultType: record.consultType
+					// 		})
+					// 	}
+					// >
+					// 	{v}
+					// </Typography.Link>
 				)
 			},
 			{
@@ -86,7 +124,7 @@ export const historyOrderColumns: (props: {
 			{
 				title: '创建时间',
 				dataIndex: 'createdTime',
-                sorter: (a: any, b: any) => a.createdTime - b.createdTime,
+				sorter: (a: any, b: any) => a.createdTime - b.createdTime,
 				render: v => {
 					return v ? dayjs(v).format('YYYY-MM-DD HH:mm:ss') : '--'
 				}
@@ -109,20 +147,37 @@ export const historyOrderColumns: (props: {
 			}
 		},
 		{
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
+			render: (v, record) => (
+				<Typography.Link
+					onClick={() =>
+						onOpenCheckDrawer?.({
+							id: record.id,
+							consultType: record.consultType
+						})
+					}
+				>
+					{v}
+				</Typography.Link>
+			)
+		},
+		{
 			title: '咨询单号',
 			dataIndex: 'code',
 			render: (v, record) => (
-                <Typography.Link
-                    onClick={() =>
-                        onOpenCheckDrawer?.({
-                            id: record.id,
-                            consultType: record.consultType
-                        })
-                    }
-                >
-                    {v}
-                </Typography.Link>
-            )
+				v || '--'
+				// <Typography.Link
+				// 	onClick={() =>
+				// 		onOpenCheckDrawer?.({
+				// 			id: record.id,
+				// 			consultType: record.consultType
+				// 		})
+				// 	}
+				// >
+				// 	{v}
+				// </Typography.Link>
+			)
 		},
 		{
 			title: '咨询单类型',
@@ -138,7 +193,7 @@ export const historyOrderColumns: (props: {
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
-            sorter: (a: any, b: any) => a.createdTime - b.createdTime,
+			sorter: (a: any, b: any) => a.createdTime - b.createdTime,
 			render: v => {
 				return v ? dayjs(v).format('YYYY-MM-DD HH:mm:ss') : '--'
 			}

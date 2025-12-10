@@ -240,7 +240,7 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const renderTitle = useMemo(() => {
 		return (
 			<div className={Style['title-wrapper']}>
-				<div className={Style['title-code']}>咨询单号：{templateData?.code ?? '--'}</div>
+				<div className={Style['title-code']}><span className='mr-16'>咨询子单号: {templateData?.itemCode ?? '--'}</span> <span>咨询单号：{templateData?.code ?? '--'}</span></div>
 				<div className={Style['title-info']}>
 					<div className={Style['title-info-item']}>
 						<div className={Style['title-info-item-label']}>申请人</div>
