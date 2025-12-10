@@ -99,6 +99,7 @@ export const formInputList = (dict: Record<string, any>) => {
 			placeholder: '请选择类目',
 			props: {
 				multiple: true,
+				showSearch: true,
 				options: cateOptions,
 				fieldNames: {
 					label: 'name',
@@ -238,6 +239,7 @@ export const chooseSchema = () => {
 			placeholder: '请输入类目',
 			props: {
 				multiple: true,
+				showSearch: true,
 				fieldNames: {
 					label: 'name',
 					value: 'id',
