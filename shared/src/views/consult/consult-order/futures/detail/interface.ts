@@ -11,6 +11,7 @@ export type ConsultData = {
 	applicationPerson?: string
 	applicationTime?: string
 	code?: string
+	itemCode?: string
 	categoryId?: number
 	commodityId?: number
 	consultType?: number

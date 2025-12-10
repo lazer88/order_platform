@@ -228,7 +228,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 				mode: 'multiple'
 			}
 		},
-		assignDepartment: {
+		assignedDeptIdList: {
 			title: '指派科室',
 			hidden: isErlei,
 			widget: 'treeSelect',
@@ -251,7 +251,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 				}
 			}
 		},
-		receive: {
+		receiverNameLike: {
 			title: '接单人',
 			type: 'string',
 			hidden: !isErlei,
@@ -425,8 +425,9 @@ const getPageColumns = ({
 		{
 			title: '咨询子单号',
 			width: 160,
-			dataIndex: 'childCode',
-			ellipsis: { showTitle: true }
+			dataIndex: 'deliveryItemPageResultDTOS',
+			ellipsis: { showTitle: true },
+			render: value => value?.[0]?.code ?? '-'
 		},
 		{
 			title: '咨询单号',
@@ -456,22 +457,25 @@ const getPageColumns = ({
 					{
 						title: '审批进度',
 						width: 160,
-						dataIndex: 'approval',
-						ellipsis: { showTitle: true }
+						dataIndex: 'approvalProgress',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text : '-')
 					},
 					{
 						title: '接单人',
 						width: 160,
-						dataIndex: 'receive',
-						ellipsis: { showTitle: true }
+						dataIndex: 'receiverName',
+						ellipsis: { showTitle: true },
+						render: (val: string) => val ?? '-'
 					}
 			  ]
 			: [
 					{
 						title: '指派科室',
 						width: 160,
-						dataIndex: 'assignDepartment',
-						ellipsis: { showTitle: true }
+						dataIndex: 'receivingOrgNameList',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text?.join('，') : '-')
 					}
 			  ]),
 		{

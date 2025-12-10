@@ -94,13 +94,13 @@ export default function index(props: props) {
 					{payData.map((item: any, index: number) => {
 						return (
 							<div className={modules.order} key={index}>
-								{Number(item.scene) === 2 && item?.businessCode && (
+								{Number(item.scene) === 3 && item?.businessCode && (
 									<div className={modules.cancelCode}>取消申请单（{item?.businessCode}）</div>
 								)}
 								<div
 									className={modules.top}
 									style={{
-										paddingTop: Number(item.scene) === 2 ? '36px' : '16px',
+										paddingTop: Number(item.scene) === 3 ? '36px' : '16px',
 										background: `linear-gradient(180deg, ${
 											getTypeColor(+item.tradeType)?.background
 										}, rgba(243,36,23,0.00) 100%)`

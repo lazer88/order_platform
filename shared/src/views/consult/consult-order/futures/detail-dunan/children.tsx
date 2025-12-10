@@ -617,10 +617,16 @@ export default function children(props: Partial<PContextProps>) {
 	return (
 		<Spin spinning={spinning} style={{ marginBottom: '48px', position: 'relative' }}>
 			<div className={modules.boaseData}>
-				<div className={modules['boaseData-tit']}>
-					<span>咨询单号：</span>
-					<i>{consultDetail?.code}</i>
-				</div>
+				<Space size={32}>
+					<div className={modules['boaseData-tit']}>
+						<span>咨询子单号：</span>
+						<i>{consultDetail?.itemCode}</i>
+					</div>
+					<div className={modules['boaseData-tit']}>
+						<span>咨询单号：</span>
+						<i>{consultDetail?.code}</i>
+					</div>
+				</Space>
 				<div className={modules['boaseData-cont']}>
 					<div className={modules['boaseData-cont-item']}>
 						<span>申请人</span>
