@@ -166,6 +166,7 @@ export default ({ id, detail }: { id: number; detail: NonStandardDetail }) => {
 				>
 					<Cascader
 						multiple
+						showSearch
 						fieldNames={{ label: 'name', value: 'id', children: 'children' }}
 						options={options}
 						placeholder="请选择商品类目"
