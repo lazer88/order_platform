@@ -179,6 +179,7 @@ export default function Index(props: props) {
                 placeholder: '请选择类目',
                 options: cateOptions,
                 multiple: true,
+                showSearch: true,
                 maxTagCount: 'responsive',
                 showCheckedStrategy: 'SHOW_CHILD',
                 displayRender: (label: string[]) => label.join('/'),

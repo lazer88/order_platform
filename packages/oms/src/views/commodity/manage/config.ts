@@ -61,6 +61,7 @@ export const formInputList = (ifGree: boolean, treeData: any, prodOptions: any) 
         props: {
             multiple: true,
             options: treeData,
+            showSearch: true,
             fieldNames: {
                 label: 'name',
                 value: 'key',
@@ -240,7 +241,8 @@ export const middleFormList = (treeData: any, optionsGroup: any) => ({
 				label: 'name',
 				value: 'id',
 				children: 'children'
-			},
+            },
+            showSearch: true,
 			style: { width: '100%' },
 			showCheckedStrategy: 'SHOW_CHILD',
 			maxTagCount: 'responsive',

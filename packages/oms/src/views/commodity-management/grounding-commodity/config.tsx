@@ -61,7 +61,7 @@ const headerFormdata: any = (dict: any, cateOptions: any) => ({
 			multiple: 'multiple',
 			allowClear: true,
 			options: cateOptions,
-			
+            showSearch: true,
 			fieldNames: {
 				label: 'name',
 				value: 'key'
