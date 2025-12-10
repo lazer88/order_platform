@@ -4,7 +4,7 @@ import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
 import { customRegExp, characterLevel, CodeObject, ISendType, passwordExp, newPasswordExp, PasswordStrength, passwordStrengthValidator, regexp, setEncrypt } from "../../config"
 import { ChangeEvent, useEffect } from '@shared/deps/react'
 import { SetState } from '@shared/deps/ahooks'
-import { IResponseData } from '../../interface'
+import { CODETYPE, IResponseData } from '../../interface'
 
 interface props{
     forgotPasswordForm: FormInstance<any>
@@ -162,7 +162,7 @@ export default (props: props) => {
                     style={{
                         minWidth: state.verifyLoading || countdown ? 136 : 102
                     }}
-                    onClick={() => phoneMethod(forgotPasswordForm, '2', 'forget')}
+                    onClick={() => phoneMethod(forgotPasswordForm, CODETYPE.FORGET, 'forget')}
                 >
                     {countdown ? `${countdown}秒后重新获取` : '获取验证码'}
                 </Button>

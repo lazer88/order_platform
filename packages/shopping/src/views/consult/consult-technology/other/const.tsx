@@ -57,6 +57,10 @@ export const schema = (isRejected?: boolean) => {
 			correspondingBusinessDept: {
 				type: 'string',
 				widget: 'isFirstOpenDom',
+			},
+			participationMode: {
+				type: 'string',
+				widget: 'isFirstOpenDom',
 			}
 		}
 	}
@@ -65,6 +69,12 @@ export const baseColumns: FormDatasColumns = [
 	{
 		value: 'code',
 		label: '咨询单号：',
+		span: 8,
+		render: (text: string) => <>{text ? text : '/'}</>
+	},
+	{
+		value: 'itemCode',
+		label: '咨询子单号：',
 		span: 8,
 		render: (text: string) => <>{text ? text : '/'}</>
 	},
