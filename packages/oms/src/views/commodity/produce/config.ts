@@ -50,6 +50,7 @@ export const formInputList = (treeData: any, options: any) => ({
         props: {
             multiple: true,
             options: treeData,
+            showSearch: true,
             fieldNames: {
                 label: 'name',
                 value: 'key',

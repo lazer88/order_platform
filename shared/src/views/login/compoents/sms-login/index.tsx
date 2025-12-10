@@ -3,6 +3,7 @@ import { Button, Form, FormInstance, Input, Modal } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 import { ChangeEvent } from '@shared/deps/react';
 import { CodeObject, ISendType, customRegExp } from "../../config";
+import { CODETYPE } from '../../interface';
 
 type SmsValue = {
     open: boolean;
@@ -73,7 +74,7 @@ export default (props: Props) => {
                         disabled={state.doubleCodeVerifyDisabled}
                         style={{ minWidth: state.verifyLoading || countType.double.count ? 160 : 122 }}
                         onClick={() => {
-                            getPhoneCodeVerify(smsForm, '5', 'double', '0')
+                            getPhoneCodeVerify(smsForm, CODETYPE.DOUBLE, 'double', '0')
                         }}
                     >
                         {countType.double.count ? `${countType.double.count}秒后` : ''}

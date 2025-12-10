@@ -1,4 +1,4 @@
-import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, CUSTOMER_API } from '@/api/request'
+import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, CUSTOMER_API, ACTIVITI_API } from '@/api/request'
 import { AxiosRequestConfig, ResponseType } from 'axios'
 import { ICategoryListItem } from '@/views/consult/consult-order/futures/interface'
 

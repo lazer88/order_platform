@@ -61,6 +61,10 @@ export default function index(props: Props) {
         }
     }, [isFirstOpen])
 
+    useEffect(() => {
+        form.setFieldValue('participationMode', opptyData?.participationMode)
+    }, [opptyData])
+
     const oppSubmit = useMemoizedFn(data => {
         setIschooseOpp.off()
         // 区分商机 / 项目

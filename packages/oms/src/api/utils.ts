@@ -28,7 +28,7 @@ const deepReplace = <T = Record<string, any>>(obj: Replace<T>): Replace<T> => {
 const getCurrentTime = () => {
 	return new Promise<number>((resolve, reject) => {
 		const xhr = new XMLHttpRequest()
-		const orignUrl = location.origin.includes('localhost') ? `${location.origin}/gateway/captcha` : location.origin
+		const orignUrl = location.origin.includes('localhost') ? `${location.origin}/gateway/gree-business-order-admin/admin-api/v1/sliderCaptcha/sliderCaptchaEnable` : location.origin
 		xhr.open('GET', orignUrl, true)
 		xhr.send()
 		xhr.onload = () => {

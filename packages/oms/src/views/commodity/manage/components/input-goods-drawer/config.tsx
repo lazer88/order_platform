@@ -124,7 +124,8 @@ export const inputDrawerColumns = (params: {
 															[INPUT_GOODS_FORM_LIST_KEY, index, 'isSecondType'],
 															selectedOptions[0].name == '二类末端'
 														)
-													}}
+                                                    }}
+                                                    showSearch
 													options={cateOptions}
 													placeholder="请选择商品类目"
 													showCheckedStrategy="SHOW_CHILD"

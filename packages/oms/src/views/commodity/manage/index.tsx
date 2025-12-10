@@ -54,7 +54,7 @@ import Styles from './index.module.scss'
 import DimensionDrawer from './components/dimension-drawer'
 import { getProductionStateOptions } from '@/api/commodity-management'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import useConfirmModal from '@/hooks/use-comfirm-modal'
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import { Item, Param } from './interface'
 
 const dict = await getDictInfo(

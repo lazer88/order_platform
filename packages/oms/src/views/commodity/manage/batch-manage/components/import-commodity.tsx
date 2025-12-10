@@ -4,7 +4,7 @@ import { useBoolean } from '@/hooks'
 import { Table, Button, Typography } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { showStringByLength } from '@/utils'
-import useConfirmModal from '@/hooks/use-comfirm-modal'
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import Import from './import'
 import { getListById } from '@/api/commodity/batch'
 

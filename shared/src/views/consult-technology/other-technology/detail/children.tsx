@@ -230,17 +230,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					}))
 			})
 			const endTechnologyReplySjbVO = res?.data?.technologyReplySjbVO
-			setSJBValue(endTechnologyReplySjbVO)
 			// 商技部答复信息
-			// commerceReplyForm?.current?.setValues({
-			// 	replyContent: res?.data?.technologyReplySjbVO?.replyContent,
-			// 	file:
-			// 		res?.data?.technologyReplySjbVO?.file &&
-			// 		JSON.parse(res?.data?.technologyReplySjbVO?.file).map((u: any) => ({
-			// 			name: u.fileName,
-			// 			src: u.fileUrl
-			// 		}))
-			// })
+			setSJBValue(endTechnologyReplySjbVO)
+			
 			// 商经部说明
 			if (res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1) {
 				isReplyForm?.current?.setValueByPath('needTechReply', res?.data?.technologyReply?.needTechReply)
@@ -262,7 +254,12 @@ export default function index(props: Partial<PContextProps> & IProps) {
 			if (res?.data?.consultTechnology.opptyProjectId) {
 				let res2: any = await getProjectInfoByParam({ id: res?.data?.consultTechnology.opptyProjectId })
 				{/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签*/}
-				const openV2 = (res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)) && !res?.data?.consultTechnology?.remark?.includes('20251130')
+				// const openV2 = (res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)) && !res?.data?.consultTechnology?.remark?.includes('20251130')
+				const mode = res2?.data?.participationMode;
+				const isNotMode4 = mode != null && ![4].includes(mode);
+				const hasNoMagicRemark = !res?.data?.consultTechnology?.remark?.includes('20251130');
+				const openV2 = isNotMode4 && hasNoMagicRemark;
+
                 setIsShowApplyV2(openV2)
 				if(openV2){
 					setSJBOpen(false)
@@ -722,8 +719,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							paddingBottom: '16px'
 						}}
 					>
-						<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>
-							咨询单号：{baseData?.code ?? '--'}
+						<div style={{ display: 'flex'}}>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{baseData?.technologyItem?.code ?? '--'}</div>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{baseData?.code ?? '--'}</div>
 						</div>
 						<div style={{ display: 'flex', alignItems: 'center' }}>
 							<div style={{ color: '#666666' }}>

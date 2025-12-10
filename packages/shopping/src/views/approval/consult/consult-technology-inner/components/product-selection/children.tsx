@@ -157,11 +157,19 @@ export default function Index(props: IProps) {
     return (
         <div className={modules['right']}>
             <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '8px' }}>咨询单号：{consultTechnology?.code}</div>
+                <div style={{ display: 'flex' }}>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{technologyItem?.code ?? '--' }</div>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{consultTechnology?.code}</div>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                     <div style={{ color: '#666666' }}>
                         <div style={{ marginBottom: '16px' }}>申请人</div>
                         <div>{consultTechnology?.applicant}</div>
+                    </div>
+                    <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
+                    <div style={{ color: '#666666' }}>
+                        <div style={{ marginBottom: '16px' }}>申请人联系电话</div>
+                        <div>{consultTechnology?.applicationPersonPhone ?? '--'}</div>
                     </div>
                     <div style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}></div>
                     <div style={{ color: '#666666' }}>
