@@ -234,7 +234,7 @@ export const getColumns = (
 				return (
 					<>
 						<ActionList
-							items={record.actionList}
+							items={record.actionList || []}
 							type="link"
 							record={record}
 							activePane={activePane}
