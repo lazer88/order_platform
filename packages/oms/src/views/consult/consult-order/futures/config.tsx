@@ -82,13 +82,13 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 				// }
 			}
 		},
-		childCodeLike: {
+		itemCodeAllLike: {
 			type: 'string',
 			title: '咨询子单号',
 			placeholder: '请输入咨询子单号',
+			max: 255,
 			props: {
-				allowClear: true,
-				maxLength: 255
+				allowClear: true
 				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
 				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
 				// 	return e
@@ -427,7 +427,14 @@ const getPageColumns = ({
 			width: 160,
 			dataIndex: 'deliveryItemPageResultDTOS',
 			ellipsis: { showTitle: true },
-			render: value => value?.[0]?.code ?? '-'
+			render: value =>
+				value?.[0]?.code ? (
+					<Popover content={value?.[0]?.code ?? '-'} placement="topLeft">
+						{value?.[0]?.code ?? '-'}
+					</Popover>
+				) : (
+					'-'
+				)
 		},
 		{
 			title: '咨询单号',
