@@ -107,7 +107,10 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         >
             <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
+                    <div style={{ display: 'flex'}}>
+                        <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{detailValue?.technologyItemDTOS?.[0]?.code ?? '--'}</div>
+                        <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
+                    </div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                         <div style={{ color: '#666666' }}>
                             <div style={{ marginBottom: '16px' }}>申请人</div>

@@ -9,6 +9,7 @@ export type IOtherBaseData = {
     technologyFile?: string
     technologyRequirement?: string
     applicationPersonPhone?: string     // 申请人联系电话
+    itemCode?: string
 }
 
 export interface IOpptyData {

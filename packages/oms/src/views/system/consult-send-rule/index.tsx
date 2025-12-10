@@ -1,4 +1,4 @@
-import React, { useRef, useState } from '@shared/deps/react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { Button, Divider, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSearchSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
@@ -23,7 +23,7 @@ import { FormDetail } from '@/views/auth-management/common-components/form-detai
 import Template from '@/components/template'
 import AuthWrapper from '@/components/auth-wrapper'
 import { PlusOutlined } from '@/assets/images/icons'
-interface MyDrawerProps extends Omit <DrawerProps ,'id'> {
+interface MyDrawerProps extends Omit<DrawerProps, 'id'> {
 	id?: number
 	loading?: boolean
 }
@@ -68,6 +68,11 @@ const Index: React.FC = () => {
 			})
 		}
 	}
+	// useEffect(() => {
+	// 	if (!drawerConfig.open) {
+	// 		form2.current?.resetFields()
+	// 	}
+	// }, [drawerConfig.open])
 	//获取类目
 	const getCateData = async () => {
 		const res = await getCategoryTree()
@@ -252,7 +257,7 @@ const Index: React.FC = () => {
 		const { params } = HistoryState ?? {}
 		getDataSource({ params })
 	}
-    const {id, ...rest} = drawerConfig
+	const { id, ...rest } = drawerConfig
 	return (
 		<div className="shipment-tracking">
 			<FormRender

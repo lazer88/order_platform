@@ -33,7 +33,7 @@ export default ({ id, open, onClose }: Props) => {
                         replyRecord: resp.data.map((o: any) => ({...o,action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label}))
                     },
                 applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
-                projectCode: data.consultHvacDesignItemVOList[0].code
+                projectCode: projectData.projectCode
             })
         })
         })

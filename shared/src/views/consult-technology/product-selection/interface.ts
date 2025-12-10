@@ -2,6 +2,9 @@ import { SetState } from '@shared/deps/ahooks'
 import { ButtonProps as DefaultButtonProps } from 'antd'
 import { ReactNode } from 'react'
 import { IResponseData } from '../../login/interface'
+import { ParamsProps } from "@/components/approval/interface"
+import { FormInstance as FormRenderInstance } from "@/components/form-render"
+import { FormInstance } from "@shared/deps/antd"
 // import type { FCP as AFCP } from '@/components/approval'
 
 interface ButtonProps extends DefaultButtonProps {
@@ -253,6 +256,52 @@ type IReplyType = 1 | 2 | 3 | 4
 export interface ICommodityApi {
 	commodityPageForConsultOrderV2: (params: object) => Promise<IResponseData<any>>
 	commodityPageForConsultOrderV3: (params: object) => Promise<IResponseData<any>>
+}
+
+export interface ITechnologySubmit  {
+	onParamsHandler: (() => Promise<ParamsProps>) | undefined
+	setBtnLoading: React.Dispatch<React.SetStateAction<boolean>>
+	technologyApprovalCompleteTask: (data: object) => Promise<IResponseData<any>>
+	setProjectOpen: SetState<{
+		open: boolean
+	}>
+	onReset: () => void
+	consultTechnology?: IConsultTechnology
+	isReplyForm: React.RefObject<FormRenderInstance>
+	checkEditPermission: Record<string, Record<string, {
+		check: boolean;
+		edit?: boolean;
+		name?: string;
+	}>>
+	commerceReplyMethod: React.RefObject<FormRenderInstance>
+	replyMethod: React.RefObject<FormRenderInstance>
+	projectDetail?: IProjectDetail
+	detail: { id: number | string }
+	consultForm: React.RefObject<FormRenderInstance>
+	pricingingform: FormInstance<any>
+	commerceConsultForm: React.RefObject<FormRenderInstance>
+	pricingingSJBform: FormInstance<any>
+	techReplyForm: React.RefObject<FormRenderInstance>
+	addConsultForm: React.RefObject<FormRenderInstance>
+	SJBOpen: boolean
+	commerceAddConsultForm: React.RefObject<FormRenderInstance>
+	state: {
+		id: number | string
+		processInstanceId?: string
+	}
+	technologyReplyPricingSJBDTOS: {
+		pricingReplies: ITechnologyReplyPricingDTOS[];
+	} | undefined
+	setModalData: SetState<{
+		visible: boolean;
+		title: string;
+		onCancel: () => void;
+		description: string;
+		content: JSX.Element;
+		warningMsg: string;
+		tableContent: JSX.Element;
+		onConfirm: () => void;
+	}>
 }
 
 export type { PContextProps, IReplyType }

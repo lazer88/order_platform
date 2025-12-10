@@ -190,13 +190,18 @@ export default ({ onUpdateConfig, tabType }: any) => {
             })
         }
     }
+    const getModelOrName = (item: IMaterialItem) => {
+        if ([1, 2].includes(item.type)) return item.skuName || '--'
+        if ([4, 5].includes(item.type)) return item.model || '--'
+        return '--'
+    }
     const onSetImport = (list: IMaterialItem[]) => {
         form.setFieldsValue({
 			materialDetailList: []
         })
         const items: Partial<IMaterialItem>[] = list?.map(i => {
-            const modelOrName = [1,2].includes(i.type) ? i.skuName|| '--': i.model|| '--'
-			return {
+            const modelOrName = getModelOrName(i)
+            return {
 				type: i.type,
 				commodityCode: i.commodityCode,
 				commodityProductionCode: i.productionCode,

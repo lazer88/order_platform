@@ -13,6 +13,7 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import AuthWrapper from '@/components/auth-wrapper'
 import { User } from '@/store/features/counter'
 import { ITempColumns } from '.'
+import { getAuthOrgTree } from '@/api/auth-management'
 
 const dict = await DictHandler(
 	`consult_order_delivery_type,consult_order_erlei_status,consult_order_delivery_status,oppty_project_status,consult_product_type,
@@ -21,6 +22,7 @@ const dict = await DictHandler(
 		structure: STRUCTURE.OBJECT_MAP
 	}
 )
+const { data: orgTreeData } = await getAuthOrgTree({})
 export const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
 	1: {
 		value: 1,
@@ -65,7 +67,7 @@ const defaultValue: string[] = [
 	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
-const getProperties = (treeData: any, isErlei?: boolean) => {
+const getProperties = (treeData: any, approvalOptions: { value: number; label: string }[], isErlei?: boolean) => {
 	const properties: SchemaBase['properties'] = {
 		codeAllLike: {
 			type: 'string',
@@ -74,6 +76,19 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			props: {
 				allowClear: true,
 				maxLength: 15
+				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
+				// 	return e
+				// }
+			}
+		},
+		itemCodeAllLike: {
+			type: 'string',
+			title: '咨询子单号',
+			placeholder: '请输入咨询子单号',
+			max: 255,
+			props: {
+				allowClear: true
 				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
 				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
 				// 	return e
@@ -210,9 +225,50 @@ const getProperties = (treeData: any, isErlei?: boolean) => {
 			placeholder: '请选择',
 			props: {
 				options: Object.values(PARTICIPATIONMODEMAP),
-				mode: 'multiple',
-			},
+				mode: 'multiple'
+			}
 		},
+		assignedDeptIdList: {
+			title: '指派科室',
+			hidden: isErlei,
+			widget: 'treeSelect',
+			type: 'array',
+			placeholder: '请选择',
+			props: {
+				allowClear: true,
+				showSearch: true,
+				treeCheckable: true,
+				popupMatchSelectWidth: 360,
+				// maxTagCount:'responsive',
+				showCheckedStrategy: 'SHOW_ALL',
+				// treeCheckStrictly: true,
+				treeData: orgTreeData,
+				treeNodeFilterProp: 'label',
+				fieldNames: {
+					label: 'label',
+					value: 'id',
+					children: 'children'
+				}
+			}
+		},
+		receiverNameLike: {
+			title: '接单人',
+			type: 'string',
+			hidden: !isErlei,
+			placeholder: '请输入',
+			max: 255
+		},
+		approvalProgressList: {
+			title: '审批进度',
+			type: 'array',
+			widget: 'select',
+			hidden: !isErlei,
+			placeholder: '请选择',
+			props: {
+				options: approvalOptions,
+				mode: 'multiple'
+			}
+		}
 	}
 	return properties
 }
@@ -231,7 +287,7 @@ const statusColor: Record<number, string> = {
 	221: '#45AF2E', //已完结不涉及价格
 	215: '#45AF2E', //已完结不可接单
 	222: '#45AF2E', //已完结不涉及下单
-	223: '#45AF2E', //待销售公司导入价格
+	223: '#45AF2E' //待销售公司导入价格
 }
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
@@ -304,7 +360,11 @@ const getPageColumns = ({
 						}}
 					>
 						<div style={{ color: statusColor[value], fontWeight: 600 }}>
-							{value ? (isErlei ? dict?.consult_order_erlei_status?.[value] : dict?.consult_order_delivery_status?.[value]) : ''}
+							{value
+								? isErlei
+									? dict?.consult_order_erlei_status?.[value]
+									: dict?.consult_order_delivery_status?.[value]
+								: ''}
 						</div>
 						{/* 答复中 */}
 						{record?.todoTasks?.[0]?.assigneeName ? (
@@ -328,13 +388,13 @@ const getPageColumns = ({
 		},
 		...(!isErlei
 			? [
-				{
-					title: '区域',
-					width: 110,
-					dataIndex: 'areaLocation',
-					render: (v: string) => (v ? v : '--')
-				}
-			]
+					{
+						title: '区域',
+						width: 110,
+						dataIndex: 'areaLocation',
+						render: (v: string) => (v ? v : '--')
+					}
+			  ]
 			: []),
 		{
 			title: '项目编号',
@@ -363,6 +423,20 @@ const getPageColumns = ({
 			}
 		},
 		{
+			title: '咨询子单号',
+			width: 160,
+			dataIndex: 'deliveryItemPageResultDTOS',
+			ellipsis: { showTitle: true },
+			render: value =>
+				value?.[0]?.code ? (
+					<Popover content={value?.[0]?.code ?? '-'} placement="topLeft">
+						{value?.[0]?.code ?? '-'}
+					</Popover>
+				) : (
+					'-'
+				)
+		},
+		{
 			title: '咨询单号',
 			width: 160,
 			dataIndex: 'code',
@@ -375,43 +449,72 @@ const getPageColumns = ({
 				)
 			}
 		},
+
 		...(isErlei
 			? [
-				{
-					title: '选型单号',
-					width: 150,
-					dataIndex: 'selectionNum',
-					render: (v: any) => {
-						const text = v ?? '--'
-						return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+					{
+						title: '选型单号',
+						width: 150,
+						dataIndex: 'selectionNum',
+						render: (v: any) => {
+							const text = v ?? '--'
+							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+						}
+					},
+					{
+						title: '审批进度',
+						width: 160,
+						dataIndex: 'approvalProgress',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text : '-')
+					},
+					{
+						title: '接单人',
+						width: 160,
+						dataIndex: 'receiverName',
+						ellipsis: { showTitle: true },
+						render: (val: string) => val ?? '-'
 					}
-				}
-			]
-			: []),
+			  ]
+			: [
+					{
+						title: '指派科室',
+						width: 160,
+						dataIndex: 'receivingOrgNameList',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text?.join('，') : '-')
+					}
+			  ]),
 		{
 			title: '咨询类型',
 			width: 150,
 			dataIndex: 'consultType',
 			render: text => (text ? dict?.consult_order_delivery_type?.[text] : '/')
 		},
-		...(!isErlei ? [{
-			title: '申请型号',
-			width: 150,
-			dataIndex: 'replyPageListVO',
-			render: (val: { applicationModel: any }) => val?.applicationModel ? val?.applicationModel : '--'
-		},
-		{
-			title: '交货周期',
-			width: 150,
-			dataIndex: 'replyPageListVO',
-			render: (val: { deliveryCycle: any }) => val?.deliveryCycle ? val?.deliveryCycle : '--'
-		},
-		{
-			title: '长线物料开发周期',
-			width: 150,
-			dataIndex: 'replyTechnicalVO',
-			render: (val: { longTermDevCycle: any }) => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
-		},] : []),
+		...(!isErlei
+			? [
+					{
+						title: '申请型号',
+						width: 150,
+						dataIndex: 'replyPageListVO',
+						render: (val: { applicationModel: any }) =>
+							val?.applicationModel ? val?.applicationModel : '--'
+					},
+					{
+						title: '交货周期',
+						width: 150,
+						dataIndex: 'replyPageListVO',
+						render: (val: { deliveryCycle: any }) => (val?.deliveryCycle ? val?.deliveryCycle : '--')
+					},
+					{
+						title: '长线物料开发周期',
+						width: 150,
+						dataIndex: 'replyTechnicalVO',
+						render: (val: { longTermDevCycle: any }) =>
+							val?.longTermDevCycle ? val?.longTermDevCycle : '--'
+					}
+			  ]
+			: []),
 		{
 			title: '产品系列',
 			width: 150,
@@ -518,7 +621,7 @@ const getPageColumns = ({
 			render: text => {
 				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
 			}
-		},
+		}
 		// ...(isErlei
 		// 	? [
 		// 		{
@@ -570,7 +673,6 @@ const getApprovalColumns = () => {
 				widget: 'searchBtnPage'
 			}
 		}
-
 	}
 	return properties
 }
@@ -586,9 +688,7 @@ const rejectSchema = (rejectOptions: ITempColumns[]) => {
 				title: '驳回选项',
 				placeholder: '请选择',
 				widget: 'select',
-				rules: [
-					{ required: true, message: '请选择驳回选项' }
-				],
+				rules: [{ required: true, message: '请选择驳回选项' }],
 				props: {
 					allowClear: true,
 					options: rejectOptions ? rejectOptions?.filter(val => val.type === 2) : []
@@ -600,9 +700,7 @@ const rejectSchema = (rejectOptions: ITempColumns[]) => {
 				placeholder: '请输入驳回原因',
 				widget: 'textArea',
 				span: 24,
-				rules: [
-					{ required: true, message: '请输入驳回原因' }
-				],
+				rules: [{ required: true, message: '请输入驳回原因' }],
 				props: {
 					allowClear: true,
 					showCount: true,
@@ -610,7 +708,6 @@ const rejectSchema = (rejectOptions: ITempColumns[]) => {
 				}
 			}
 		}
-
 	}
 	return properties
 }
@@ -638,19 +735,19 @@ const batchColumns: ColumnsType<Columns> = [
 		title: '申请型号',
 		width: 150,
 		dataIndex: 'replyPageListVO',
-		render: val => val?.applicationModel ? val?.applicationModel : '--'
+		render: val => (val?.applicationModel ? val?.applicationModel : '--')
 	},
 	{
 		title: '交货周期',
 		width: 150,
 		dataIndex: 'replyPageListVO',
-		render: val => val?.deliveryCycle ? val?.deliveryCycle : '--'
+		render: val => (val?.deliveryCycle ? val?.deliveryCycle : '--')
 	},
 	{
 		title: '长线物料开发周期',
 		width: 150,
 		dataIndex: 'replyTechnicalVO',
-		render: val => val?.longTermDevCycle ? val?.longTermDevCycle : '--'
+		render: val => (val?.longTermDevCycle ? val?.longTermDevCycle : '--')
 	},
 	{
 		title: '项目编号',

@@ -28,7 +28,7 @@ export default function index() {
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
 
 	useEffect(() => {
-		console.log('state', state);
+		console.log('state', state)
 
 		if (state?.businessKey) {
 			setId(state?.businessKey)
@@ -100,14 +100,14 @@ export default function index() {
 						<PayRecord id={id}></PayRecord>
 					</AuthWrapper>
 				)
-			},
-			{
-				label: '取消记录',
-				key: '8',
-				dom: <AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
-					<CancelRecord id={id}></CancelRecord>
-				</AuthWrapper>
 			}
+			// {
+			// 	label: '取消记录',
+			// 	key: '8',
+			// 	dom: <AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+			// 		<CancelRecord id={id}></CancelRecord>
+			// 	</AuthWrapper>
+			// }
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
 		// 二类订单 4 && 产品线为1  才有关联信息
@@ -133,7 +133,7 @@ export default function index() {
 					setHeadData(headData)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	const getTrendData = (id: number) => {
 		listOrderInfoTrajectory({ orderId: id })
@@ -143,7 +143,7 @@ export default function index() {
 					setTrendData(data)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	return (
 		<>

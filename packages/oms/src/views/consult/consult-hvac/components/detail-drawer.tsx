@@ -4,7 +4,7 @@ import FormRender, { FormInstance } from "@/components/form-render"
 import { optionView, schema } from '@shared/src/views/consult-hvac/config'
 import { useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
-import useConfirmModal from '@/hooks/use-comfirm-modal'
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
 import { Form, Input, Table } from "@shared/deps/antd"
 import { getTaskListPage } from "@/api/approval"

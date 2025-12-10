@@ -421,7 +421,7 @@ export default function index() {
 		console.log('审批进度', e)
 		setProgressState({
 			open: true,
-			processInstanceId: e.processInstanceId!,
+			processInstanceId: e.processInstanceId ?? '',
 			status: 0
 		})
 	}
