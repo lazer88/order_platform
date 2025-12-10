@@ -103,10 +103,10 @@ export default function index(props: Partial<PContextProps>) {
 				if (code === '00000') {
 					// data?.orderType == 4 && setIsSecondOrder(true)
 					data.orderInfoCancelProgressDTOList =
-						data.orderInfoCancelProgressDTOList?.map((v: { content: any }) => ({
+						data.orderInfoCancelProgressDTOList?.map((v: { content: string; createdTime: number }) => ({
 							...v,
-							children: v.content
-						})) || []
+							children: dayjs(v.createdTime).format('YYYY-MM-DD HH:mm:ss') + ' ' + v.content
+						})) ?? []
 					setData(data)
 				}
 			})

@@ -24,7 +24,7 @@ import ReactBus from '@/utils/react-bus'
 import { schemaSearch, tabColumns } from './config'
 import type { orderColumns } from './config'
 import { log } from 'console'
-import { checkCancelDirectly, getOrderList } from '@/api/order'
+import { businessCancelFinanceCheck, checkCancelDirectly, getOrderList } from '@/api/order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail'
@@ -308,9 +308,28 @@ export default function index() {
 				]
 			})
 		} else {
-			navigate('/order-center/order/cancel-detail', {
-				state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code }
-			})
+			let { data } = await businessCancelFinanceCheck(e.id)
+			console.log(data)
+			if (data.checkResult) {
+				navigate('/order-center/order/cancel-detail', {
+					state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code }
+				})
+			} else {
+				setModal_obj({
+					open: true,
+					title: '操作失败',
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '确定' },
+					contTxt: {
+						title: '操作失败',
+						txt: data.failReason,
+						warn: '无法操作，请进行检查！'
+					},
+					onOk: () => {
+						setModal_obj({ open: false })
+					}
+				})
+			}
 		}
 	})
 	const goCancle = async (id: number) => {
