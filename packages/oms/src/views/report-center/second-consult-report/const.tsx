@@ -91,6 +91,7 @@ export const formInputList = (cateOptions: any) => {
 			placeholder: '请选择',
 			props: {
 				multiple: true,
+				showSearch: true,
 				options: cateOptions ?? [],
 				fieldNames: {
 					label: 'name',
@@ -307,7 +308,7 @@ export const getColumns = () => {
 			align: 'right',
 			dataIndex: 'totalTimeConsuming',
 			render: (text: string) => (text ? text : '--')
-		},
+		}
 		// {
 		// 	title: '末端暖通工程师接单(小时)',
 		// 	width: 200,
