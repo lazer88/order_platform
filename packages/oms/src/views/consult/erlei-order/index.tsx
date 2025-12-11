@@ -113,7 +113,7 @@ const Index: React.FC = () => {
 				res.data?.map((v: { progressName: string; id: number }) => ({
 					...v,
 					label: v.progressName,
-					value: v.id
+					value: v.progressName
 				}))
 			)
 			const TableColumns = res.data

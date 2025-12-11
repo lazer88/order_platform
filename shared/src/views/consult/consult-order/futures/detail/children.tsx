@@ -243,6 +243,8 @@ export default function index(props: Partial<PContextProps>) {
 				wholeMachineProductionCycle: { check: false, edit: false } //整机生产周期
 			}
 		}
+		if (!consultDetail?.id) return data
+
 		permissionKey?.visibleFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
@@ -265,9 +267,17 @@ export default function index(props: Partial<PContextProps>) {
 					val.check = true
 				})
 			})
+			Object.values(data).map(v => {
+				Object.keys(v)?.map(item => {
+					if (consultDetail?.invisibleFieldTags?.includes(item)) {
+						v[item].check = false
+					}
+				})
+			})
 		}
+
 		return data
-	}, [permissionKey, taskKey])
+	}, [permissionKey, taskKey, consultDetail])
 
 	const onSubmit = useMemoizedFn(async () => {
 		onParamsHandler?.().then(async params => {
