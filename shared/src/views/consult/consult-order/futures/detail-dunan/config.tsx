@@ -343,8 +343,6 @@ const scoreFormConfig = (
 }
 // 评分信息--描述组件配置
 const scoreColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, dict: any) => {
-	console.log(checkEditPermission, dict)
-
 	const columns: FormDatasColumns = [
 		{
 			value: 'selectionRating',
