@@ -149,12 +149,20 @@ const Index: React.FC = () => {
 					: {
 							...values,
 							consultType: 7,
-							createdTimeStart: values?.createdTime?.[0],
-							createdTimeEnd: values?.createdTime?.[1],
-							applicationTimeFrom: values?.applicationTime?.[0],
-							applicationTimeTo: values?.applicationTime?.[1],
-							updatedTimeFrom: values?.updatedTime?.[0],
-							updatedTimeTo: values?.updatedTime?.[1],
+							createdTimeStart: values?.createdTime?.[0]
+								? dayjs(values?.createdTime?.[0]).valueOf()
+								: null,
+							createdTimeEnd: values?.createdTime?.[1] ? dayjs(values?.createdTime?.[1]).valueOf() : null,
+							applicationTimeFrom: values?.applicationTime?.[0]
+								? dayjs(values?.applicationTime?.[0]).valueOf()
+								: null,
+							applicationTimeTo: values?.applicationTime?.[1]
+								? dayjs(values?.applicationTime?.[1]).valueOf()
+								: null,
+							updatedTimeFrom: values?.updatedTime?.[0]
+								? dayjs(values?.updatedTime?.[0]).valueOf()
+								: null,
+							updatedTimeTo: values?.updatedTime?.[1] ? dayjs(values?.updatedTime?.[1]).valueOf() : null,
 							categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
 					  })
 			}
