@@ -97,6 +97,7 @@ export const formInputList = (cateOptions: any) => {
                 style: { width: '100%' },
                 showCheckedStrategy: 'SHOW_CHILD',
                 maxTagCount: 'responsive',
+                showSearch: true,
                 displayRender: (label: string[]) => label.join('/')
             }
         },
