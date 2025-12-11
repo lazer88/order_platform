@@ -6,6 +6,7 @@ export type TabState = {
 	total: number
 }
 export type ConsultData = {
+	invisibleFieldTags?: string[]
 	applicationPersonPhone?: string
 	ambientTemperature?: string
 	applicationPerson?: string
