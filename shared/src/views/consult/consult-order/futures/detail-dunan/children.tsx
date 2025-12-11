@@ -202,6 +202,7 @@ export default function children(props: Partial<PContextProps>) {
 				additionalNotes: { check: false, edit: false } //补充说明
 			}
 		}
+		if (!consultDetail?.id) return data
 		permissionKey?.visibleFieldTags?.forEach((i: string) => {
 			Object.values(data).map(v => {
 				if (v[i]) {
@@ -224,10 +225,17 @@ export default function children(props: Partial<PContextProps>) {
 					val.check = true
 				})
 			})
+			Object.values(data).map(v => {
+				Object.keys(v)?.map(item => {
+					if (consultDetail?.invisibleFieldTags?.includes(item)) {
+						v[item].check = false
+					}
+				})
+			})
 		}
+
 		return data
-	}, [permissionKey, taskKey])
-	console.log(checkEditPermission)
+	}, [permissionKey, taskKey, consultDetail])
 
 	/* 获取咨询单详情 */
 	const getConsultDetail = useMemoizedFn(async (processParams?: Partial<TaskInfo> | undefined) => {
