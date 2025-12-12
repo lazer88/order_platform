@@ -3,7 +3,7 @@ import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { Columns } from './interface'
-import { DictHandler, toPrice } from '@/utils'
+import { DictHandler, getBtnJurisdiction, toPrice } from '@/utils'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import _ from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
@@ -344,6 +344,90 @@ const getPageColumns = ({
 				</Space>
 			)
 		},
+		...(!isErlei
+			? [
+					{
+						title: '指派科室',
+						width: 160,
+						dataIndex: 'receivingOrgNameList',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text?.join('，') : '-')
+					},
+					{
+						title: '区域',
+						width: 110,
+						dataIndex: 'areaLocation',
+						render: (v: string) => (v ? v : '--')
+					}
+			  ]
+			: []),
+		{
+			title: '咨询子单号',
+			width: 160,
+			dataIndex: 'deliveryItemPageResultDTOS',
+			ellipsis: { showTitle: true },
+			render: (value, record) =>
+				value?.[0]?.code ? (
+					<Template
+						open={
+							record.statusActionList?.includes('查看') &&
+							getBtnJurisdiction(handleMap['查看'].permissionId)
+						}
+						fillers={value?.[0]?.code ?? '-'}
+					>
+						<Popover content={value?.[0]?.code ?? '-'} placement="topLeft">
+							<span
+								style={{ color: '#503FA6', cursor: 'pointer' }}
+								onClick={e => handleMap['查看'].fn(record)}
+							>
+								{value?.[0]?.code ?? '-'}
+							</span>
+						</Popover>
+					</Template>
+				) : (
+					'-'
+				)
+		},
+		{
+			title: '咨询单号',
+			width: 160,
+			dataIndex: 'code',
+			ellipsis: { showTitle: true },
+			render: value => {
+				return (
+					<Popover content={value} placement="topLeft">
+						{value}
+					</Popover>
+				)
+			}
+		},
+		...(isErlei
+			? [
+					{
+						title: '审批进度',
+						width: 160,
+						dataIndex: 'approvalProgress',
+						ellipsis: { showTitle: true },
+						render: (text: string[]) => (text ? text : '-')
+					},
+					{
+						title: '接单人',
+						width: 160,
+						dataIndex: 'receiverName',
+						ellipsis: { showTitle: true },
+						render: (val: string) => val ?? '-'
+					},
+					{
+						title: '选型单号',
+						width: 150,
+						dataIndex: 'selectionNum',
+						render: (v: any) => {
+							const text = v ?? '--'
+							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
+						}
+					}
+			  ]
+			: []),
 		{
 			title: '状态',
 			width: 130,
@@ -386,16 +470,6 @@ const getPageColumns = ({
 				)
 			}
 		},
-		...(!isErlei
-			? [
-					{
-						title: '区域',
-						width: 110,
-						dataIndex: 'areaLocation',
-						render: (v: string) => (v ? v : '--')
-					}
-			  ]
-			: []),
 		{
 			title: '项目编号',
 			width: 160,
@@ -422,69 +496,6 @@ const getPageColumns = ({
 				)
 			}
 		},
-		{
-			title: '咨询子单号',
-			width: 160,
-			dataIndex: 'deliveryItemPageResultDTOS',
-			ellipsis: { showTitle: true },
-			render: value =>
-				value?.[0]?.code ? (
-					<Popover content={value?.[0]?.code ?? '-'} placement="topLeft">
-						{value?.[0]?.code ?? '-'}
-					</Popover>
-				) : (
-					'-'
-				)
-		},
-		{
-			title: '咨询单号',
-			width: 160,
-			dataIndex: 'code',
-			ellipsis: { showTitle: true },
-			render: value => {
-				return (
-					<Popover content={value} placement="topLeft">
-						{value}
-					</Popover>
-				)
-			}
-		},
-
-		...(isErlei
-			? [
-					{
-						title: '选型单号',
-						width: 150,
-						dataIndex: 'selectionNum',
-						render: (v: any) => {
-							const text = v ?? '--'
-							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
-						}
-					},
-					{
-						title: '审批进度',
-						width: 160,
-						dataIndex: 'approvalProgress',
-						ellipsis: { showTitle: true },
-						render: (text: string[]) => (text ? text : '-')
-					},
-					{
-						title: '接单人',
-						width: 160,
-						dataIndex: 'receiverName',
-						ellipsis: { showTitle: true },
-						render: (val: string) => val ?? '-'
-					}
-			  ]
-			: [
-					{
-						title: '指派科室',
-						width: 160,
-						dataIndex: 'receivingOrgNameList',
-						ellipsis: { showTitle: true },
-						render: (text: string[]) => (text ? text?.join('，') : '-')
-					}
-			  ]),
 		{
 			title: '咨询类型',
 			width: 150,
