@@ -1,0 +1,39 @@
+.header {
+	width: 100%;
+	padding: 0 $space-base;
+	.title {
+		font-weight: bold;
+		font-size: 16px;
+	}
+	.info {
+		width: 100%;
+		.item {
+			padding: 0 $space-base * 2;
+			position: relative;
+			&:first-child {
+				padding-left: 0;
+			}
+			&:last-child {
+				padding-right: 0;
+			}
+			& + .item {
+				&::after {
+					content: '';
+					width: 1px;
+					height: calc(100% - $space-sm * 2);
+					background-color: $color-border-secondary;
+					position: absolute;
+					left: 0;
+					top: 50%;
+					transform: translateY(-50%);
+				}
+			}
+			.item_title {
+				font-weight: bold;
+			}
+			.item_content {
+				font-size: 16px;
+			}
+		}
+	}
+}

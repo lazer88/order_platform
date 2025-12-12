@@ -1,5 +1,6 @@
 import { WidgetProps } from '@shared/deps/form-render'
 import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
+import React from 'react'
 
 interface FCP extends Omit<WidgetProps, 'value'> {
 	value: Partial<OssFileColumn> | Partial<OssFileColumn>[]
@@ -8,7 +9,8 @@ interface FCP extends Omit<WidgetProps, 'value'> {
 	multiple: boolean
 	maxCount: number
 	assistant: boolean
-	addonAfter: React.ReactNode
+	tooltip: boolean
+	addonAfter: React.ReactNode | React.FC
 	onChange: (value?: Partial<OssFileColumn> | Partial<OssFileColumn>[]) => void
 }
 

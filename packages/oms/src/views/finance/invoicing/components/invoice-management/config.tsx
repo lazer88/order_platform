@@ -183,7 +183,7 @@ const columns: ColumnsHandlerProps = config => {
 						{list.map((item, index) => {
 							const { title, type, key, onClick } = item
 							return (
-								<Template type="btn" src={key} key={index}>
+								<Template path={key} key={index}>
 									<Typography.Link type={type} onClick={() => onClick(record)}>
 										{title}
 									</Typography.Link>

@@ -17,6 +17,7 @@ import fileView from './components/file-view'
 import fileSelect from './components/file-select'
 import dayRange from '@/views/commodity/produce/components/range'
 import modules from './index.module.scss'
+import { useEffect } from 'react'
 
 const FormRender = formRender as unknown as React.FC<FRP>
 
@@ -46,6 +47,7 @@ const Index: React.FC<NFRP> = React.forwardRef(({ className, widgets, ...props }
 	return (
 		<FormRender
 			className={`${modules.form_render}${className ? ' ' + className : ''}`}
+			colon={false}
 			form={form}
 			widgets={{ ...widgetsDefault, ...widgets }}
 			{...props}

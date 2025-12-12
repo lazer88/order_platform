@@ -10,7 +10,7 @@ interface FCP {
 }
 
 const Index: React.FC<Partial<FCP>> = props => {
-	const { open = false, type, src, fillers = <></>, children = <></> } = props
+	const { open = false, type, src, fillers = null, children = <></> } = props
 
 	// 如果是按钮，则判断按钮权限
 	if (['btn', 'link'].includes(type ?? '')) {

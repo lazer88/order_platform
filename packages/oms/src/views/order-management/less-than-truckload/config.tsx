@@ -312,7 +312,7 @@ const Operate: React.FC<Columns> = props => {
 				const { code, type, onClick } = config.find(e => e.title === name) ?? {}
 				const key = code ? pathname.replaceAll('/admin', '') + `/${code}` : ''
 				return (
-					<Template type="link" src={key} key={index}>
+					<Template path={key} key={index}>
 						<Typography.Link type={type} onClick={() => onClick?.(pathname + `/${code}`)}>
 							{name}
 						</Typography.Link>
@@ -377,7 +377,7 @@ const columns: ColumnsType<Columns> = [
 			})
 
 			return (
-				<Template type="link" src={url} fillers={content}>
+				<Template path={url} fillers={content}>
 					<Space direction="vertical" size={0}>
 						{linkContent}
 					</Space>
@@ -408,7 +408,7 @@ const columns: ColumnsType<Columns> = [
 			})
 
 			return (
-				<Template type="link" src={url} fillers={content}>
+				<Template path={url} fillers={content}>
 					{linkContent}
 				</Template>
 			)

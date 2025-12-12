@@ -80,13 +80,16 @@ const Index: React.FC<Partial<FCP>> = props => {
 						container.current!.appendChild(element)
 					} else if (format === FORMAT.EXCEL) {
 						xlsx2Html(xhr.response).then(html => {
-							container.current!.innerHTML = html
-							container.current!.style.height = `${window.innerHeight - 184}px`
-							const excelSheets = container.current?.firstChild as HTMLDivElement
-							const excelSheetBar = Array.from(excelSheets.children).find(item =>
-								item.className.includes('sheet-toggle-bar')
-							) as HTMLDivElement
-							excelSheetBar.style.position = 'absolute'
+							const iframe = document.createElement('iframe')
+							const blob = new Blob([html], { type: 'text/html' })
+							const blobUrl = URL.createObjectURL(blob)
+							iframe.setAttribute('src', blobUrl)
+							iframe.style.setProperty('width', '100%')
+							iframe.style.setProperty('height', '100%')
+							iframe.style.setProperty('border-width', '0')
+							container.current?.appendChild(iframe)
+							container.current?.style.setProperty('height', `${window.innerHeight - 184}px`)
+							container.current?.style.setProperty('overflow', 'hidden')
 						})
 					} else if (format === FORMAT.WORD) {
 						renderAsync(xhr.response, container.current!).catch(() => {
