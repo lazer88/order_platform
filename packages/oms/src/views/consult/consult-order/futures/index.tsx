@@ -302,11 +302,6 @@ const Index: React.FC = () => {
 		return [...new Set(typeArr)]?.length === 1
 	}, [selectedRows])
 	const actions = useMemo(() => {
-		console.log(
-			'selectedRows',
-			selectedRows?.filter(v => v.isOrderManagementBossApproval)
-		)
-
 		let key = selectedRows?.findIndex(
 			v =>
 				[130, 165].includes(v.status) &&
