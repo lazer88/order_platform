@@ -16,30 +16,30 @@ const Index = (props: Props) => {
         onCancel: () => {}
     })
     useEffect(() => {
-        if (deleteModal) {
-            setModalData({
-                title: '操作确认',
-                onCancel: onCancel,
-                description: '删除数据',
-                warningMsg: '删除后，将无法保留数据，确认是否删除?',
-                footer: [
-                    {
-                        ghost: true,
-                        type: 'primary',
-                        onClick: onCancel,
-                        btnText: '取消'
-                    },
-                    {
-                        danger: true,
-                        type: 'primary',
-                        loading: loading,
-                        onClick: deleteOk,
-                        btnText: '删除'
-                    }
-                ]
-            })
-        }
-    }, [deleteModal])
+		if (deleteModal) {
+			setModalData({
+				title: '操作确认',
+				onCancel: onCancel,
+				description: '删除数据',
+				warningMsg: '删除后，将无法保留数据，确认是否删除?',
+				footer: [
+					{
+						ghost: true,
+						type: 'primary',
+						onClick: onCancel,
+						btnText: '取消'
+					},
+					{
+						danger: true,
+						type: 'primary',
+						loading: loading,
+						onClick: deleteOk,
+						btnText: '删除'
+					}
+				]
+			})
+		}
+	}, [deleteModal, loading, onCancel, deleteOk])
 
     return <>{deleteModal && <ComModal visible={deleteModal} {...modalData} />}</>
 }

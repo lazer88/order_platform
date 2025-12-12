@@ -94,41 +94,10 @@ export default function index() {
 
 	//  取消发货单
 	const cancelSend = (record: orderColumns) => {
-		// 外仓单需要先调接口
-		if (record.deliveryInfoType === 2) {
-			checkDeliveryNode(record?.id).then(({ data }) => {
-				if (data === false) {
-					setModalData({
-						visible: true,
-						title: '取消确认',
-						width: 360,
-						description: (
-							<>
-								<div style={{ fontWeight: 'bold' }}>取消发货单</div>
-								<div style={{ fontWeight: 'normal', padding: '8px 0' }}>
-									取消后，发货单将失效，不可用
-								</div>
-							</>
-						),
-						warningMsg: '请确认，是否继续？',
-						footer: [
-							<>
-								<Button type="primary" ghost onClick={() => setModalData({ visible: false })}>
-									我再想想
-								</Button>
-								<Button
-									style={{ borderColor: 'red', color: 'red' }}
-									loading={modalData?.loading}
-									onClick={() => cancelWhole(record?.id)}
-								>
-									取消发货单
-								</Button>
-							</>
-						]
-					})
-				}
-				if (data === true) navigate('/send-out-goods/cancel-delivery/add', { state: { id: record?.id } })
-			})
+		// 待付款和已驳回则进行整单取消，其他情况均进行取消申请
+        const cancelWholeStatus = [23, 77]
+		if (!cancelWholeStatus.includes(record?.deliveryStatus as number)) {
+			navigate('/send-out-goods/cancel-delivery/add', { state: { id: record?.id } })
 		} else {
 			setModalData({
 				visible: true,

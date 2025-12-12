@@ -81,9 +81,9 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
 
 	const showApprovalTableMap = useMemo(() => {
-		// if (isApprove) {
-		// 	return
-		// }
+		if (isApprove) { // 审批的时候下方就会有审批记录，不需要再进行展示，不需要经过白名单来控制
+			return
+		}
 		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
 			return
 		}
@@ -240,7 +240,7 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const renderTitle = useMemo(() => {
 		return (
 			<div className={Style['title-wrapper']}>
-				<div className={Style['title-code']}>咨询单号：{templateData?.code ?? '--'}</div>
+				<div className={Style['title-code']}><span className='mr-16'>咨询子单号: {templateData?.itemCode ?? '--'}</span> <span>咨询单号：{templateData?.code ?? '--'}</span></div>
 				<div className={Style['title-info']}>
 					<div className={Style['title-info-item']}>
 						<div className={Style['title-info-item-label']}>申请人</div>

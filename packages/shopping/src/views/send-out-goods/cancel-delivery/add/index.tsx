@@ -6,7 +6,7 @@ import ScrollBar from '@/components/scroll-bar'
 import { Button, message, Space } from 'antd'
 import style from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
 import { getDeliveryCancelApplyInfo, submitDeliveryCancelApply } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { pick } from 'lodash'
 import ResultModal, { IProps } from '@/components/result-modal'
@@ -18,6 +18,7 @@ const Index: FC = () => {
 	const navigate = useNavigate()
 	const { state }: { state?: { id: number } } = useLocation()
 	const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
+	const [loading, setLoading] = useState(false)
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
 		visible: false,
 		single: true,
@@ -52,8 +53,8 @@ const Index: FC = () => {
 				const list = res.data.orderdeliveryPlanItemDTOList?.map(i => {
 					return {
 						...i,
-						// 外仓单需要默认回填，且不能修改
-						applyCancelQty: deliveryInfoType === 2 ? i.canCanceledQty : undefined,
+						// 外仓单需要默认回填，且不能修改 -> 所有单默认回填，且不能修改
+						applyCancelQty: i.canCanceledQty,
 						deliveryInfoType
 					}
 				})
@@ -71,47 +72,73 @@ const Index: FC = () => {
 		}
 	}, [state?.id])
 
-	const onSubmit = useMemoizedFn(async () => {
-		const values = await formRef.current?.validateFields()
-		if (!values) {
-			return
-		}
-		const data: Record<string, any> = {
-			orderDeliveryInfoId: state?.id,
-			reason: values.reason
-		}
-		data.orderFileDTO = values.file.map((i: any) => {
-			return {
-				// ...i,
-				ossUrl: i.src,
-				name: i.name,
-				id: i.id,
-				size: i.size
+	const { run: onSubmit } = useDebounceFn(
+		async () => {
+			if (loading) {
+				return
 			}
-		})?.[0]
-		data.orderdeliveryPlanItemDTOList = values?.orderdeliveryPlanItemDTOList?.map((i: any) => {
-			return {
-				...pick(i, ['id', 'applyCancelQty'])
+			const values = await formRef.current?.validateFields()
+			if (!values) {
+				return
 			}
-		})
-		submitDeliveryCancelApply(data)
-			.then(res => {
-				if (res.code == '00000') {
-					const data = res.data
-					if (data.resultDTOList?.length) {
-						setResultData({
-							...resultData,
-							visible: true,
-							failList: data.resultDTOList
-						})
-						return
+			const data: Record<string, any> = {
+				orderDeliveryInfoId: state?.id,
+				reason: values.reason
+			}
+			data.orderFileDTO = values.file.map((i: any) => {
+				return {
+					// ...i,
+					ossUrl: i.src,
+					name: i.name,
+					id: i.id,
+					size: i.size
+				}
+			})?.[0]
+			data.orderdeliveryPlanItemDTOList = values?.orderdeliveryPlanItemDTOList?.map((i: any) => {
+				return {
+					...pick(i, ['id', 'applyCancelQty'])
+				}
+			})
+			setLoading(true)
+			submitDeliveryCancelApply(data)
+				.then(res => {
+					if (res.code == '00000') {
+						const data = res.data
+						if (data.resultDTOList?.length) {
+							setResultData({
+								...resultData,
+								visible: true,
+								failList: data.resultDTOList
+							})
+							return
+						}
+						if (data.errorMessage) {
+							setModalData({
+								title: '操作失败',
+								visible: true,
+								description: '提交失败',
+								content: data.errorMessage,
+								warningMsg: '无法操作，请进行检查！',
+								footer: [
+									<Button type="primary" onClick={() => setModalData({ visible: false })}>
+										确定
+									</Button>
+								]
+							})
+							return
+						}
+						message.success('已提交申请')
+						navigate('/send-out-goods/cancel-delivery')
 					}
-					if (data.errorMessage) {
+				})
+				.catch(e => {
+					const data = e?.response?.data ?? e?.data
+					if (data?.popupType === 2) {
 						setModalData({
 							title: '操作失败',
 							visible: true,
 							description: '提交失败',
-							content: data.errorMessage,
+							content: data.msg,
 							warningMsg: '无法操作，请进行检查！',
 							footer: [
 								<Button type="primary" onClick={() => setModalData({ visible: false })}>
@@ -119,30 +146,14 @@ const Index: FC = () => {
 								</Button>
 							]
 						})
-						return
 					}
-					message.success('已提交申请')
-					navigate('/send-out-goods/cancel-delivery')
-				}
-			})
-			.catch(e => {
-				const data = e?.response?.data ?? e?.data
-				if (data?.popupType === 2) {
-					setModalData({
-						title: '操作失败',
-						visible: true,
-						description: '提交失败',
-						content: data.msg,
-						warningMsg: '无法操作，请进行检查！',
-						footer: [
-							<Button type="primary" onClick={() => setModalData({ visible: false })}>
-								确定
-							</Button>
-						]
-					})
-				}
-			})
-	})
+				})
+				.finally(() => {
+					setLoading(false)
+				})
+		},
+		{ wait: 300, leading: true }
+	)
 
 	return (
 		<div>
@@ -160,7 +171,7 @@ const Index: FC = () => {
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={onSubmit}>
+					<Button loading={loading} type="primary" onClick={onSubmit}>
 						提交
 					</Button>
 				</Space>

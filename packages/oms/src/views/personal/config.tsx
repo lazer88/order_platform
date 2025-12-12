@@ -2,6 +2,7 @@ import { FormInstance, Schema } from '@/components/form-render'
 import React, { ChangeEvent, RefObject } from '@shared/deps/react'
 import { REG_EXP } from '@/const';
 import { characterLevel, newPasswordExp, passwordExp, passwordStrengthValidator } from '@shared/src/views/login/config';
+import { CODETYPE } from '@shared/src/views/login/interface';
 
 const POSITION: Record<string, string> = {
 	1: '负责人',
@@ -198,7 +199,7 @@ const savePhoneCodeSchame: (ref: RefObject<FormInstance>) => Schema = ref => {
 				rules: [{ required: true, min: 6, message: '请输入6位验证码' }],
 				props: {
 					phoneCodeKey: 'mobile',
-					codeType: 3
+					codeType: CODETYPE.BIND
 				}
 			}
 		}
@@ -224,7 +225,7 @@ const updatePhoneCodeSchema: (ref: RefObject<FormInstance>, mobile: string) => S
 				rules: [{ required: true, min: 6, message: '请输入6位验证码' }],
 				props: {
 					phoneCodeKey: 'mobile',
-					codeType: 4
+					codeType: CODETYPE.CHANGE
 				}
 			},
 			newMobile: {

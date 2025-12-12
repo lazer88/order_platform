@@ -167,7 +167,7 @@ const Index: React.FC = () => {
 			<Form.Item name={id} style={{ width: 200, marginBottom: 0 }}>
 				<Tooltip
                     color="#fff"
-                    title={popValue && <div style={{ color: '#333' }}>{popValue}</div>}
+                    title={popValue && <div style={{ color: '#333', maxHeight: '100px', overflow: 'scroll' }}>{popValue}</div>}
                     styles={{
                         root: {
                             maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应

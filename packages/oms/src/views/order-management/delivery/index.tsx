@@ -358,27 +358,27 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				)
 			}
 		},
-		{
-			title: '退款状态',
-			dataIndex: 'refundStatus',
-			render: (value, record) =>
-				value ? (
-					<div
-						style={{
-							display: 'flex',
-							flexDirection: 'column',
-							alignItems: 'center',
-							justifyContent: 'center'
-						}}
-					>
-						<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_refund_status?.[value]}
-						</span>
-					</div>
-				) : (
-					'--'
-				)
-		},
+		// {
+		// 	title: '退款状态',
+		// 	dataIndex: 'refundStatus',
+		// 	render: (value, record) =>
+		// 		value ? (
+		// 			<div
+		// 				style={{
+		// 					display: 'flex',
+		// 					flexDirection: 'column',
+		// 					alignItems: 'center',
+		// 					justifyContent: 'center'
+		// 				}}
+		// 			>
+		// 				<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+		// 					{dict?.order_delivery_cancel_refund_status?.[value]}
+		// 				</span>
+		// 			</div>
+		// 		) : (
+		// 			'--'
+		// 		)
+		// },
         {
             title: '收货函状态',
 			dataIndex: 'receiptFileStatus',

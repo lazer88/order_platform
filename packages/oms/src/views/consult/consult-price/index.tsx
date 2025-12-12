@@ -238,7 +238,7 @@ export default () => {
                         api: OperationFactory.getApis(importState.type)?.getImportTemplate,
                         name: `价格咨询单-${getExportName(importState.type)}审批-导入模板-${dayjs().format('YYYY-MM-DD')}`
                     }}
-                    handleFile={OperationFactory.getApis(importState.type)?.getSusseccData}
+                    handleFile={OperationFactory.getApis(importState.type)?.getSuccessData}
                     downloadFailedFile={OperationFactory.getApis(importState.type).getFailRecord}
                     progressConfig={{
                         stopImport: OperationFactory.getApis(importState.type).stopUpload,

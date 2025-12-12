@@ -130,3 +130,6 @@ export const getRebatePricesPage = (data: object) => post(`${COMMODITY_API}/comm
 
 // 订单删除
 export const orderDelete = (id: number) => del(`${ORDER_CLIENT_API}/orderInfo/orderDelete/${id}`)
+
+// 订单取消前调用财务校验
+export const businessCancelFinanceCheck = (id: number) => get(`${ORDER_CLIENT_API}/orderInfoCancelApply/businessCancelFinanceCheck/${id}`)

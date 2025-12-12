@@ -24,7 +24,7 @@ import ReactBus from '@/utils/react-bus'
 import { schemaSearch, tabColumns } from './config'
 import type { orderColumns } from './config'
 import { log } from 'console'
-import { checkCancelDirectly, getOrderList } from '@/api/order'
+import { businessCancelFinanceCheck, checkCancelDirectly, getOrderList } from '@/api/order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail'
@@ -184,7 +184,7 @@ export default function index() {
 					orderType: pageOption.search.orderType
 				}
 			})
-		} catch { }
+		} catch {}
 	}
 	useEffect(() => {
 		if (dict?.map && formRef?.current) {
@@ -204,7 +204,7 @@ export default function index() {
 	}, [dict, formRef.current])
 
 	const getList = async () => {
-		console.log(pageOption);
+		console.log(pageOption)
 
 		ReactBus.$emit('update-sub-menu', pageOption)
 		setPageOption({ loading: true })
@@ -308,9 +308,29 @@ export default function index() {
 				]
 			})
 		} else {
-			navigate('/order-center/order/cancel-detail', { state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code } })
+			let { data } = await businessCancelFinanceCheck(e.id)
+			console.log(data)
+			if (data.checkResult) {
+				navigate('/order-center/order/cancel-detail', {
+					state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code }
+				})
+			} else {
+				setModal_obj({
+					open: true,
+					title: '操作失败',
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '确定' },
+					contTxt: {
+						title: '操作失败',
+						txt: data.failReason,
+						warn: '无法操作，请进行检查！'
+					},
+					onOk: () => {
+						setModal_obj({ open: false })
+					}
+				})
+			}
 		}
-
 	})
 	const goCancle = async (id: number) => {
 		setModalData({
@@ -392,25 +412,26 @@ export default function index() {
 	}
 	const editOrder = (e: orderColumns) => {
 		console.log('去修改订单', e)
-		navigate('/order-center/order/edit', { state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id } })
+		navigate('/order-center/order/edit', {
+			state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id }
+		})
 	}
 
 	const approvalModal = (e: orderColumns) => {
 		console.log('审批进度', e)
 		setProgressState({
 			open: true,
-			processInstanceId: e.processInstanceId!,
+			processInstanceId: e.processInstanceId ?? '',
 			status: 0
 		})
 	}
 	const delOrder = async (e: orderColumns) => {
-		console.log(e);
+		console.log(e)
 		let { data } = await orderDelete(e.id)
 		if (data) {
 			message.success('删除成功！')
 			getList()
 		}
-
 	}
 	const typeConf = {
 		查看: {

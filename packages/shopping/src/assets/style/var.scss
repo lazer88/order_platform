@@ -21,6 +21,7 @@ $scrollbar-color: #c7c7c7;
 $spacing-lg: 16px;
 $spacing-sm: 8px;
 $container-width: 1300px + 32px;
+$control-height: 32px; // Ant Design 中按钮和输入框等基础控件的高度
 
 @mixin container {
 	width: $container-width;

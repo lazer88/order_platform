@@ -154,6 +154,15 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 				allowClear: true
 			}
 		},
+		itemCodeAllLike: {
+			type: 'string',
+			title: '咨询子单号',
+			placeholder: '请输入子单号',
+			max: 255,
+			props: {
+				allowClear: true
+			}
+		},
 		opptyProjectCodeLike: {
 			type: 'string',
 			title: '项目编号',
@@ -205,6 +214,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			props: {
 				multiple: true,
 				options: categoryData,
+				showSearch: true,
 				fieldNames: {
 					label: 'name',
 					value: 'key',
@@ -1227,24 +1237,51 @@ export const orderFobTableColumns: (
 				}
 			]
 			: []),
+
 		{
-			title: '咨询单号',
+			title: '咨询子单号',
 			width: 200,
 			dataIndex: 'code',
 			render: (v, record, index) => {
-				if (!v) {
+				const itemCode = record?.deliveryItemPageResultDTOS?.map(i => i.code)?.join('，')
+				if (!itemCode) {
 					return '--'
+				}
+				if (!getBtnJurisdiction(CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.CHECK) || !
+					record.statusActionList.includes('查看')) {
+					return itemCode
 				}
 				return (
 					<Typography.Link
 						onClick={() => {
 							getBtnJurisdiction(CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.CHECK) &&
-								actionMap['查看']?.fn(record)
+								record.statusActionList.includes('查看') && actionMap['查看']?.fn(record)
 						}}
 					>
-						{v}
+						{itemCode}
 					</Typography.Link>
 				)
+			}
+		},
+		{
+			title: '咨询单号',
+			width: 200,
+			dataIndex: 'code',
+			render: (v, record, index) => {
+				return v || '--'
+				// if (!v) {
+				// 	return '--'
+				// }
+				// return (
+				// 	<Typography.Link
+				// 		onClick={() => {
+				// 			getBtnJurisdiction(CONSULT_LIST_TYPE_MAP[listType].permissionKeyListMap.CHECK) &&
+				// 				actionMap['查看']?.fn(record)
+				// 		}}
+				// 	>
+				// 		{v}
+				// 	</Typography.Link>
+				// )
 			}
 		},
 		{

@@ -40,6 +40,7 @@ export interface DataType {
     planStatusStr?: string
     plannedQty?: string
     shippedQty?: string
+    progressInfoList?: {progressName?: string; rejectNum?: number; time?: number}[]
 }
 const dict = await DictHandler(`consult_technology_type,channel_commercial_area_location,consult_technology_status,consult_product_type`, {
     structure: STRUCTURE.OBJECT_MAP
@@ -96,6 +97,7 @@ export const formInputList = (cateOptions: any) => {
                 style: { width: '100%' },
                 showCheckedStrategy: 'SHOW_CHILD',
                 maxTagCount: 'responsive',
+                showSearch: true,
                 displayRender: (label: string[]) => label.join('/')
             }
         },
@@ -182,7 +184,7 @@ const progressInfoListValue = (str: string, progressInfoList: { progressName?: s
 }
 
 export const getColumns = () => {
-    const column: ColumnsType<any> = [
+    const column: ColumnsType<DataType> = [
         {
             title: '序号',
             dataIndex: 'id',
@@ -268,20 +270,21 @@ export const getColumns = () => {
             render: text => (text ? text : '--')
         },
         {
-            title: '项目金额（万）',
-            width: 140,
-            dataIndex: 'estimatedAmount',
-            ellipsis: {
-                showTitle: false
-            },
-            render: (val: number) => {
-                return (
-                    <Popover content={toPrice(val / 10000, 2)} placement="topLeft">
-                        {toPrice(val / 10000, 2)}
-                    </Popover>
-                )
-            }
-        },
+			title: '项目金额（万）',
+			width: 140,
+			dataIndex: 'estimatedAmount',
+			ellipsis: {
+				showTitle: false
+			},
+			render: (val: number) => {
+                const value = toPrice(val / 10000, 2)
+				return (
+					<Popover content={value} placement="topLeft">
+						{value}
+					</Popover>
+				)
+			}
+		},
         {
             width: 140,
             title: '行业大类',

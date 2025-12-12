@@ -6,11 +6,13 @@ export type TabState = {
 	total: number
 }
 export type ConsultData = {
+	invisibleFieldTags?: string[]
 	applicationPersonPhone?: string
 	ambientTemperature?: string
 	applicationPerson?: string
 	applicationTime?: string
 	code?: string
+	itemCode?: string
 	categoryId?: number
 	commodityId?: number
 	consultType?: number
@@ -139,8 +141,8 @@ export interface IListConfigListItem<T = any> {
 	render?: (data?: T) => JSX.Element | string
 }
 export interface IOpptyPermissionKeyRes {
-	invisibleFieldTags: string[]
-	uneditableFieldTags: string[]
+	visibleFieldTags: string[]
+	editableFieldTags: string[]
 }
 export type TModelOrlData = {
 	applicationModel: any
