@@ -399,6 +399,7 @@ export default function children(props: Partial<PContextProps>) {
 					getPageList && getPageList()
 				})
 				.catch(error => {
+					error?.response?.data?.msg && message.error(error?.response?.data?.msg)
 					error?.msg && message.error(error?.msg)
 					setDrawerConfig && setDrawerConfig({ open: false })
 					getPageList && getPageList()
