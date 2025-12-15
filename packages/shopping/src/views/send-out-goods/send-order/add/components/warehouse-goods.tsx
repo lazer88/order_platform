@@ -109,7 +109,7 @@ export default function index(props: Props) {
             }
             // setModalInfo({ data: param })
             getCommodityList(param)
-            backFillCommodity(val?.warehouseName)
+            // backFillCommodity(val?.warehouseName)
         })
     }
     const onReset = () => {
@@ -552,7 +552,8 @@ export default function index(props: Props) {
                 listP[i.commodityModel] = listP[i.commodityModel] ? listP[i.commodityModel] + Number(i.commodityQty) : Number(i.commodityQty)
             })
             data?.map((i) => {
-                const num = listP[i.commodityModel] ? listP[i.commodityModel] : i.canPickUpCommodityQty
+                //  同一个仓库下同一个商品才进行数量回填
+                const num = warehouseCode === param?.externalWarehouseCode && listP[i.commodityModel] ? listP[i.commodityModel] : i.canPickUpCommodityQty
                 const listN =
                 {
                     ...i,
@@ -563,6 +564,10 @@ export default function index(props: Props) {
             })
             setRowList(listT)
             form.setFieldsValue(listF)
+            const commodityModelArr = Object.keys(listF)
+            //  当查询结果存在回填的商品且是同一个仓库下才进行回填处理
+            const isBackFill = warehouseCode === param?.externalWarehouseCode && dataSource.some(i => commodityModelArr.includes(i.commodityModel))
+            backFillCommodity(isBackFill)
             // setRowList(data)
             // setPageOption({
             //     current,
@@ -599,8 +604,8 @@ export default function index(props: Props) {
     }, [commodityInfo])
 
     //  查询列表数据时回填已选商品操作
-    const backFillCommodity= useMemoizedFn((value: string) => {
-        if(value === warehouseCode) {
+    const backFillCommodity= useMemoizedFn((isBackFill: boolean) => {
+        if(isBackFill) {
             setSelectedRowKey(dataSource.map(i => i.commodityModel))
 			setSelectedRows(
 				dataSource.map(i => {
