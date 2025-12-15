@@ -31,7 +31,7 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
     useEffect(() => {
         getHvacDetail(id).then(res => {
             const data = res.data
-            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src })): []
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src ,ossUrl: i.src})): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,

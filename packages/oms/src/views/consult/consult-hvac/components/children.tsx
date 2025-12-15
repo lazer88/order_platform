@@ -93,7 +93,7 @@ export default ({id, onUpdateConfig, onClose}: any) => {
     useEffect(() => {
         getApprovalDetail(id).then(res => {
             const data = res.data
-            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({...i, fileName: i.name, fileUrl: i.src })): []
+            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })): []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
                 setState(data)
                 formRef.current?.setValues({
