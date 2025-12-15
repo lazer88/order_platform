@@ -483,6 +483,7 @@ export default function index(props: Partial<PContextProps>) {
 					getPageList && getPageList()
 				})
 				.catch(error => {
+					error?.response?.data?.msg && message.error(error?.response?.data?.msg)
 					error?.msg && message.error(error?.msg)
 					// setDrawerConfig && setDrawerConfig({ open: false })
 					// getPageList && getPageList()
@@ -804,7 +805,7 @@ export default function index(props: Partial<PContextProps>) {
 						>
 							<TitleBar label="历史咨询信息"></TitleBar>
 							<div>
-								咨询单号：
+								咨询子单号：
 								<span
 									onClick={() => {
 										setHistoryDrawerConfig({
