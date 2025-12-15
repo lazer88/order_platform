@@ -19,8 +19,8 @@ const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void)
 			}
 		},
 		{
-			title: '咨询单号',
-			dataIndex: 'code',
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
 			width: 160,
 			ellipsis: { showTitle: true },
 			render: (value, record) => {
@@ -30,6 +30,13 @@ const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void)
 					</Typography.Link>
 				)
 			}
+		},
+		{
+			title: '咨询单号',
+			dataIndex: 'code',
+			width: 160,
+			ellipsis: { showTitle: true },
+			render: (value, record) => value ?? '--'
 		},
 		{
 			title: '产品系列',
