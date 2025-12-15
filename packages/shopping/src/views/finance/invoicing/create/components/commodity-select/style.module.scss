@@ -1,0 +1,36 @@
+.container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	.form {
+		&.fold {
+			:global {
+				.ant-row {
+					.ant-col:nth-child(n + 4):not(:last-child) {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+	.table_wrapper {
+		flex-grow: 1;
+		overflow: hidden;
+		.table {
+			height: 100%;
+			:global {
+				.ant-table-wrapper {
+					height: 100%;
+					.ant-spin-container {
+						display: flex;
+						flex-direction: column;
+						.ant-table {
+							flex-grow: 1;
+							overflow: hidden;
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -37,7 +37,7 @@ const formateObjToParamStr = (paramObj: any) => {
 // 按钮权限校验
 const getBtnJurisdiction = (key: string) => {
 	const { counter } = store.getState()
-
+	console.log(key, counter.btnGatherer)
 	return key in counter.btnGatherer
 }
 

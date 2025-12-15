@@ -1,15 +1,65 @@
 .form_render {
 	// overflow-x: hidden;
 	overflow-x: clip;
-
 	:global {
+		.ant-row {
+			// 自动生成2-12列的所有布局
+			@for $columns from 2 through 12 {
+				@if 24 % $columns == 0 {
+					$col-width: 24 / $columns;
+
+					&:has(> .ant-col-#{$col-width}) {
+						@for $i from 1 through $columns {
+							.ant-col-#{$i * $col-width} {
+								.ant-form-item {
+									@for $j from 1 through 24 {
+										.ant-form-item-label.ant-col-#{$j} {
+											flex-basis: calc((100% - ($i - 1) * 16px) * $j / 24 / $i);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		.ant-row[style='margin-left: -8px; margin-right: -8px;'] {
 			width: calc(100% + 16px);
 		}
 
+		.ant-form-item {
+			&:has(.ant-form-item-no-colon) {
+				.ant-form-item-label {
+					min-width: 90px;
+					label {
+						padding-right: $space-sm / 2;
+						&::after {
+							display: none;
+						}
+					}
+				}
+			}
+			.ant-form-item-label {
+				min-width: 100px;
+				label:not(.ant-form-item-no-colon) {
+					font-weight: 500;
+					color: $color-grey;
+				}
+			}
+			.ant-form-item-control {
+				flex-grow: 1;
+				max-width: none;
+				.ant-form-item-control-input-content {
+					flex: auto;
+				}
+			}
+		}
+
 		.ant-form-item-control-input-content {
 			& > * {
-				flex: auto;
+				flex-grow: 1;
+				max-width: 100%;
 				&.ant-select:not(.ant-pagination-options-size-changer) {
 					.ant-select-selector {
 						max-height: 88px;

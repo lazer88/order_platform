@@ -3,7 +3,7 @@
 	display: flex;
 	flex-direction: column;
 	flex-wrap: nowrap;
-	gap: $space-size;
+	gap: $space-base;
 	&_item {
 		width: 100%;
 		border-radius: $border-radius;
@@ -22,14 +22,14 @@
 		}
 		&_title {
 			display: block;
-			padding: 0 $space-size;
+			padding: 0 $space-base;
 			height: 44px;
 			line-height: 44px;
 			border-bottom: 1px solid $color-border-secondary;
 		}
 		&_content {
 			width: 100%;
-			padding: $space-size;
+			padding: $space-base;
 			:global .ant-form-item {
 				margin-bottom: 0;
 			}

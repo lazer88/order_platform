@@ -112,7 +112,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				const { code = '', type, onClick } = config[name] ?? {}
 				const key = `/order-management/redelivery-application/${code}`
 				return (
-					<Template type="btn" src={key} key={index}>
+					<Template path={key} key={index}>
 						<Typography.Link type={type} onClick={() => onClick?.(`/admin${key}`)}>
 							{name}
 						</Typography.Link>

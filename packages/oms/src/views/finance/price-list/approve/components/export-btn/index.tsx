@@ -14,7 +14,7 @@ const ExportBtn: FC<IProps> = (props: IProps) => {
 	const { priceId, priceType, permission } = props
 	const [exportLoading, setExportLoading] = useState(false)
 	return (
-		<Template type="btn" src={permission}>
+		<Template path={permission}>
 			<Button
 				type="primary"
 				onClick={() => exportPriceList([priceId], priceType, setExportLoading)}
