@@ -1241,7 +1241,7 @@ export const orderFobTableColumns: (
 		{
 			title: '咨询子单号',
 			width: 200,
-			dataIndex: 'code',
+			dataIndex: 'itemCode',
 			render: (v, record, index) => {
 				const itemCode = record?.deliveryItemPageResultDTOS?.map(i => i.code)?.join('，')
 				if (!itemCode) {
