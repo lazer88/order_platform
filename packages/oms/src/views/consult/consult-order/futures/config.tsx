@@ -95,6 +95,17 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 				// }
 			}
 		},
+		selectionNumLike: {
+			type: 'string',
+			title: '选型单号',
+			placeholder: '请输入选型单号',
+			widget: 'input',
+			hidden: !isErlei,
+			max: 32,
+			props: {
+				allowClear: true
+			}
+		},
 		opptyProjectCodeLike: {
 			type: 'string',
 			title: '项目编号',
@@ -172,17 +183,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			placeholder: '请输入项目名称',
 			max: 255
 		},
-		selectionNumLike: {
-			type: 'string',
-			title: '选型单号',
-			placeholder: '请输入选型单号',
-			widget: 'input',
-			hidden: !isErlei,
-			max: 32,
-			props: {
-				allowClear: true
-			}
-		},
+
 		areaLocation: {
 			type: 'array',
 			title: '区域',

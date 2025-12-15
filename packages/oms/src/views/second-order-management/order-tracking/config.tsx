@@ -204,7 +204,7 @@ export const getTableColumns = () => {
 				const { orderInfoId } = record
 				const url = '/second-order-management/second-order/detail'
 				return (
-					<Template type="link" src={url} fillers={value}>
+					<Template path={url} fillers={value}>
 						<Link
 							to={`/admin${url}`}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}

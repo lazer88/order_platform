@@ -1,11 +1,12 @@
 import React, { useMemo, useRef } from '@shared/deps/react'
 import { FCP, State } from './interface'
-import { message, Modal, Popover, Space, theme, Typography } from '@shared/deps/antd'
+import { message, Modal, Popover, Space, Typography } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { formatFileSize } from '@oms/views/file-assistant/components/upload/util'
 import { CloseCircleFilled, CloudUploadOutlined, DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { getFileSelect } from './util'
 import { MAX_SIZE, MAX_COUNT } from './config'
+import useStyle from 'antd/es/select/style'
 import FileCenter, { RefAttributes } from '@oms/views/file-assistant/components/upload'
 import Template from '@/components/template'
 import FileView from '@oms/components/file-view'
@@ -14,9 +15,9 @@ import cx from 'classnames'
 import _ from 'lodash'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	const { hashId } = theme.useToken()
 	const wrapperRef = useRef<HTMLDivElement>(null)
 	const assistantRef = useRef<Partial<RefAttributes>>(null)
+	const [wrapCSSVar, hashId] = useStyle('ant-select')
 	const [messageApi, messageContext] = message.useMessage()
 	const [state, setState] = useSetState<Partial<State>>({})
 
@@ -53,6 +54,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 			</Space>
 		)
 	}, [props.accept, props.maxCount, props.maxSize, props.multiple])
+
+	const addonAfter = useMemo(() => {
+		const { addonAfter: AddonAfter } = props
+		return AddonAfter instanceof Function ? <AddonAfter /> : AddonAfter
+	}, [props.addonAfter])
 
 	const onClose = useMemoizedFn((key: React.Key) => {
 		if (Array.isArray(props.value)) {
@@ -117,7 +123,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 		e.stopPropagation()
 	})
 
-	return (
+	return wrapCSSVar(
 		<div ref={wrapperRef} className={style.file_select_wrapper}>
 			<div
 				className={cx(
@@ -158,12 +164,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 					</span>
 				</Template>
 			</div>
-			<Popover content={content}>
-				<Typography.Text type="secondary">
-					<QuestionCircleOutlined />
-				</Typography.Text>
-			</Popover>
-			{props.addonAfter}
+			<Template open={props.tooltip ?? true}>
+				<Popover content={content}>
+					<Typography.Text type="secondary">
+						<QuestionCircleOutlined />
+					</Typography.Text>
+				</Popover>
+			</Template>
+			{addonAfter}
 			{messageContext}
 			<Modal
 				open={state.open}

@@ -120,7 +120,12 @@ const Index: React.FC<Partial<FCP>> = props => {
 							</Form.Item>
 						</Col>
 						<Col span={8}>
-							<Form.Item label="列表总宽度" name="tableConfigScrollX" labelCol={{ span: 8 }}>
+							<Form.Item
+								label="列表总宽度"
+								name="tableConfigScrollX"
+								labelCol={{ span: 8 }}
+								wrapperCol={{ span: 16 }}
+							>
 								<InputNumber placeholder="请输入数字" min={0} />
 							</Form.Item>
 						</Col>

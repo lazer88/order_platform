@@ -11,16 +11,7 @@ type FCP = {
 const Errors = lazy(() => import('@/views/error'))
 
 // 引用所有组件
-const components = import.meta.glob('@/views/*/index.tsx')
-const components_ = import.meta.glob('@/views/*/*/index.tsx')
-const components__ = import.meta.glob('@/views/*/*/*/index.tsx')
-const components___ = import.meta.glob('@/views/*/*/*/*/index.tsx')
-const modules = {
-	...components,
-	...components_,
-	...components__,
-	...components___
-}
+const modules = import.meta.glob('@/views/**/index.tsx')
 
 const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>(({ path }, ref) => {
 	const scrollRef = ref === null || typeof ref === 'function' ? useRef<HTMLDivElement>(null) : ref

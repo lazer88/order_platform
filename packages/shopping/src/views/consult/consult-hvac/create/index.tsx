@@ -100,7 +100,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             engineeringDescription: values.engineeringDescription,
             id: status == 90 ? undefined: id,
             opptyProjectId: values.opptyProjectId,
-            // status: status
+            status: status
         }
         saveHvac(formatData).then(res => {
             if (res.data) {
@@ -126,7 +126,7 @@ export default ({ id, status }: { id: number; status: number }) => {
                 engineeringDescription: values.engineeringDescription,
                 id: status == 90 ? undefined :id,
                 opptyProjectId: values.opptyProjectId,
-                // status: status
+                status: status
             }
             submitHvac(formatData).then(res => {
                 if (res.data) {
