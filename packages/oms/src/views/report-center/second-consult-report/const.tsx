@@ -56,6 +56,16 @@ export const formInputList = (cateOptions: any) => {
 			max: 255,
 			placeholder: '请输入'
 		},
+		itemCodeAllLike: {
+			type: 'string',
+			title: '咨询子单号',
+			widget: 'input',
+			max: 255,
+			placeholder: '请输入',
+			props: {
+				allowClear: true
+			}
+		},
 		selectionNumLike: {
 			title: '选型编号',
 			type: 'string',
@@ -184,7 +194,13 @@ export const getColumns = () => {
 			render: (value: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
-			width: 140,
+			width: 200,
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
+			render: text => (text ? text : '--')
+		},
+		{
+			width: 180,
 			title: '咨询单号',
 			dataIndex: 'code',
 			render: text => (text ? text : '--')
