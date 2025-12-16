@@ -613,7 +613,8 @@ export const approvalSchema = (todoTask: any)=> ({
                 },
                 projectOverviewRequirement: {
                     title: '项目概况与设计要求',
-                    widget: 'html'
+                    widget: 'html',
+                    span: 24,
                 },
                 title:{
                     type: 'string',
