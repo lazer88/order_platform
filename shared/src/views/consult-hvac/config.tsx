@@ -372,7 +372,7 @@ export const schema =({
                     ],
                     span: 24,
                     props: {
-                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
                         singleMaxSize: 50,
                         maxNum: 10,
                         multiple: true,
