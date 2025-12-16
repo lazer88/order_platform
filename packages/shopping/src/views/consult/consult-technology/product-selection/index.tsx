@@ -169,20 +169,20 @@ export default function Index(props: Props) {
             );
 
             // 检查指派规则
-            // const { data } = await checkDispatchRuler({
-            //     categoryIdList: endParams.categoryIdList,
-            //     consultType: 1,
-            //     projectId: projectDetail.id,
-            //     projectParticipationMode: projectDetail.participationMode
-            // });
+            const { data } = await checkDispatchRuler({
+                categoryIdList: endParams.categoryIdList,
+                consultType: 1,
+                projectId: projectDetail.id,
+                projectParticipationMode: projectDetail.participationMode
+            });
 
-            // const { checkResult, failMessage, failedCategoryPathNameList } = data;
+            const { checkResult, failMessage, failedCategoryPathNameList } = data;
 
-            // if (!checkResult) {
-            //     showDispatchRuleError(failMessage, failedCategoryPathNameList);
-            //     setBtnLoading(false)
-            //     return;
-            // }
+            if (!checkResult) {
+                showDispatchRuleError(failMessage, failedCategoryPathNameList);
+                setBtnLoading(false)
+                return;
+            }
             await saveConsult(endParams);
             message.success(props?.id ? '编辑成功' : '创建成功');
             reactBus.$emit('closeCurrentPage');
