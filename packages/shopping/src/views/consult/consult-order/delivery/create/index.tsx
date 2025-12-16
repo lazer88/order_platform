@@ -353,18 +353,18 @@ const CreateConsult = () => {
 					isReConsult
 				})
 				// 检测是否符合规则
-				// const dispatchRuleCheckRes = await handleCheckDispatchRuler(params)
-				// if (!dispatchRuleCheckRes?.data?.checkResult) {
-				// 	// 没有校验通过
-				// 	setResultData({
-				// 		visible: true,
-				// 		description: dispatchRuleCheckRes?.data?.failMessage,
-				// 		failList: dispatchRuleCheckRes?.data?.failedCategoryPathNameList?.map((i: string) => ({
-				// 			category: i
-				// 		}))
-				// 	})
-				// 	return
-				// }
+				const dispatchRuleCheckRes = await handleCheckDispatchRuler(params)
+				if (!dispatchRuleCheckRes?.data?.checkResult) {
+					// 没有校验通过
+					setResultData({
+						visible: true,
+						description: dispatchRuleCheckRes?.data?.failMessage,
+						failList: dispatchRuleCheckRes?.data?.failedCategoryPathNameList?.map((i: string) => ({
+							category: i
+						}))
+					})
+					return
+				}
 
 				res = await addConsultOrderDelivery(params)
 				if (res?.code === '00000') {
