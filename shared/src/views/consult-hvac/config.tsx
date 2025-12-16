@@ -609,7 +609,7 @@ export const approvalSchema = (todoTask: any)=> ({
                     title: '项目资料附件',
                     widget: 'fileView',
                     // width: 250,
-                    span: 24,
+                    span: 12,
                 },
                 projectOverviewRequirement: {
                     title: '项目概况与设计要求',
@@ -639,7 +639,7 @@ export const approvalSchema = (todoTask: any)=> ({
                 replyAttachment: {
                     type: 'string',
                     title: '附件内容',
-                    span: 24,
+                    span: 12,
                     hidden: !todoTask.visibleFieldTags?.includes('replyAttachment'),
                     readOnlyWidget: 'fileView',
                     readOnly: todoTask.uneditableFieldTags?.includes('replyAttachment'),
