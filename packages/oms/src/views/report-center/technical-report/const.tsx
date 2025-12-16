@@ -59,6 +59,12 @@ export const formInputList = (cateOptions: any) => {
             max: 255,
             placeholder: '请输入'
         },
+        itemCodeAllLike: {
+            title: '咨询子单号',
+            type: 'string',
+            max: 255,
+            placeholder: '请输入'
+        },
         consultType: {
             title: '咨询类型',
             type: 'number',
@@ -191,6 +197,12 @@ export const getColumns = () => {
             width: 80,
             fixed: 'left',
             render: (value: string, record: DataType, index: number) => <>{index + 1}</>
+        },
+        {
+            width: 200,
+            title: '咨询子单号',
+            dataIndex: 'itemCode',
+            render: text => (text ? text : '--')
         },
         {
             width: 140,
