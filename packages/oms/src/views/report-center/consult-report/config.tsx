@@ -7,6 +7,7 @@ import { showStringByLength } from '@/utils'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import OverLine from '@/components/overLine'
 import { statusColor } from '@/views/consult/consult-order/futures/config'
+import Template from '@/components/template'
 const dict = await DictHandler(
 	`oppty_participation_mode,oppty_project_type,consult_order_delivery_status,oppty_project_type,consult_product_type,consult_fixed_or_variable_frequency,channel_commercial_area_location,consult_market_conditions`,
 	{ structure: STRUCTURE.OBJECT_MAP }
@@ -36,6 +37,16 @@ const lodashToFixed = (val: string | number) => _.round(Number(val), 2).toFixed(
 
 const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOptions) => {
 	const inputList: Schema = {
+		itemCodeAllLike: {
+			type: 'string',
+			title: '咨询子单号',
+			widget: 'input',
+			max: 255,
+			placeholder: '请输入',
+			props: {
+				allowClear: true
+			}
+		},
 		codeAllLike: {
 			type: 'string',
 			title: '咨询单号',
@@ -143,17 +154,17 @@ const getProperties: (tabs: string, cateOptions: any) => Schema = (tabs, cateOpt
 				cycle: 12,
 				cycleUnit: 'month'
 			}
-		},
-		productType: {
-			title: '产品类型',
-			type: 'array',
-			widget: 'select',
-			placeholder: '请选择产品类型',
-			hidden: tabs !== 'futures-consult',
-			props: {
-				options: dict?.map?.consult_product_type ?? []
-			}
 		}
+		// productType: {
+		// 	title: '产品类型',
+		// 	type: 'array',
+		// 	widget: 'select',
+		// 	placeholder: '请选择产品类型',
+		// 	hidden: tabs !== 'futures-consult',
+		// 	props: {
+		// 		options: dict?.map?.consult_product_type ?? []
+		// 	}
+		// }
 	}
 	return inputList
 }
@@ -166,6 +177,13 @@ const getColumns = (tabs: string) => {
 				title: '序号',
 				align: 'center',
 				render: (value, obj, index) => index + 1
+			},
+			{
+				title: '咨询子单号',
+				width: 200,
+				dataIndex: 'itemCode',
+				ellipsis: { showTitle: true },
+				render: (value, record) => (value ? value : '--')
 			},
 			{
 				title: '咨询单号',
@@ -377,6 +395,13 @@ const getColumns = (tabs: string) => {
 				title: '序号',
 				align: 'center',
 				render: (value, obj, index) => index + 1
+			},
+			{
+				title: '咨询子单号',
+				width: 200,
+				dataIndex: 'itemCode',
+				ellipsis: { showTitle: true },
+				render: (value, record) => (value ? value : '--')
 			},
 			{
 				title: '咨询单号',
@@ -660,6 +685,13 @@ const getColumns = (tabs: string) => {
 				title: '序号',
 				align: 'center',
 				render: (value, obj, index) => index + 1
+			},
+			{
+				title: '咨询子单号',
+				width: 200,
+				dataIndex: 'itemCode',
+				ellipsis: { showTitle: true },
+				render: (value, record) => (value ? value : '--')
 			},
 			{
 				title: '咨询单号',
