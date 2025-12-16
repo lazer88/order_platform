@@ -232,20 +232,20 @@ export default function index(props: Iprops) {
 		try {
 			const params = handleData(values)
 			// 检查指派规则
-			const { data } = await checkDispatchRuler({
-				categoryIdList: params.categoryIdList,
-				consultType: 1,
-				projectId: params?.opptyProjectId,
-				projectParticipationMode: params.participationMode
-			});
+			// const { data } = await checkDispatchRuler({
+			// 	categoryIdList: params.categoryIdList,
+			// 	consultType: 1,
+			// 	projectId: params?.opptyProjectId,
+			// 	projectParticipationMode: params.participationMode
+			// });
 
-			const { checkResult, failMessage, failedCategoryPathNameList } = data;
+			// const { checkResult, failMessage, failedCategoryPathNameList } = data;
 
-			if (!checkResult) {
-                showDispatchRuleError(failMessage, failedCategoryPathNameList);
-                setSubmitLoading.off()
-                return;
-            }
+			// if (!checkResult) {
+            //     showDispatchRuleError(failMessage, failedCategoryPathNameList);
+            //     setSubmitLoading.off()
+            //     return;
+            // }
 			
 			if (params?.opptyId || params?.opptyProjectId) {
 				const res = await saveAndSubmitConsultTechnology({ ...params, categoryIdList: undefined })
