@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { columnsMerge, properties, STATUS } from './config'
 import { Columns } from './interface'
-import { Popconfirm, Typography } from 'antd'
+import { Popconfirm, Space, Typography } from 'antd'
 import { useMemoizedFn } from 'ahooks'
 import TableRender, { TableRest } from '@/components/table-render'
 import Template from '@/components/template'
@@ -14,17 +14,17 @@ const Index: React.FC = () => {
 	const actions = useCallback((record: Partial<Columns>) => {
 		const { id, status = STATUS.NOT_START } = record
 		return (
-			<div style={{ display: 'flex', columnGap: 8 }}>
-				<Template
-					open={status === STATUS.NOT_START}
-					fillers={
-						<Template path={`${BASE_PATH}/view`}>
-							<Typography.Link onClick={() => navigate(`${pathname}/view`, { state: { id } })}>
-								查看
-							</Typography.Link>
-						</Template>
-					}
-				>
+			<Template
+				open={status === STATUS.NOT_START}
+				fillers={
+					<Template path={`${BASE_PATH}/view`}>
+						<Typography.Link onClick={() => navigate(`${pathname}/view`, { state: { id } })}>
+							查看
+						</Typography.Link>
+					</Template>
+				}
+			>
+				<Space size="small">
 					<Template path={`${BASE_PATH}/update`}>
 						<Typography.Link onClick={() => navigate(`${pathname}/update`, { state: { id } })}>
 							编辑
@@ -35,8 +35,8 @@ const Index: React.FC = () => {
 							<Typography.Link type="danger">删除</Typography.Link>
 						</Popconfirm>
 					</Template>
-				</Template>
-			</div>
+				</Space>
+			</Template>
 		)
 	}, [])
 

@@ -1,82 +1,89 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useMemoizedFn, useSetState, useSize } from 'ahooks'
-import { Button, Empty, Input, Modal, Space, Spin, Tree, Typography } from 'antd'
-import { CaretDownFilled } from '@ant-design/icons'
+import { Button, Empty, Form, Input, message, Modal, Space, Spin, Tree, Typography } from 'antd'
+import { CaretDownFilled, ExclamationCircleFilled } from '@ant-design/icons'
 import { DataNode } from 'rc-tree/es/interface'
 import { State } from './interface'
-import { getOmitByName, traverse } from './util'
-import { getCategoryTree } from '@/api/commodity'
-import type RcTree from 'rc-tree'
+import { getOmitByName, getSeriesOtherCategoryMap, listToTree, traverse } from './util'
+import { getCategoryTree } from '@/api/order-management/merchant-pick-up'
+import { getCategory, getCategoryRelationById, getCategorySave } from '@/api/sales-task/category'
+import { eventBus } from '@/utils'
 import Template from '@/components/template'
 import Title from '@/components/title'
 import style from './style.module.scss'
 import _ from 'lodash'
-import { eventBus } from '@/utils'
-
-const category: DataNode[] = [
-	{
-		title: '家装',
-		key: 1
-	},
-	{
-		title: '工装品类',
-		children: [
-			{
-				title: '冷水机组',
-				children: [
-					{
-						title: '离心机组',
-						key: 5
-					}
-				],
-				key: 3
-			},
-			{
-				title: '冷冻机组',
-				key: 4
-			}
-		],
-		key: 2
-	}
-]
-
-const categoryMap = traverse(category)
 
 const Index: React.FC = () => {
+	const [form] = Form.useForm()
 	const treeContainerRef = useRef<HTMLDivElement>(null)
-	const treeRef = useRef<RcTree>(null)
+	const [messageApi, messageContext] = message.useMessage()
 	const { state: History } = useLocation()
 	const [state, setState] = useSetState<Partial<State>>({})
 
+	const CATEGORY_MAP = useMemo(() => traverse(state.category?.data || []), [state.category?.data])
+
 	const title = useMemo(() => {
-		const [first] = state.selectedKeys ?? []
-		return categoryMap.get(first)
-	}, [state.selectedKeys])
+		const [first] = state.category?.selectedKeys ?? []
+		return CATEGORY_MAP.get(first)
+	}, [state.category?.selectedKeys, CATEGORY_MAP])
 	const treeSize = useSize(treeContainerRef)
 
+	const titleRender = useCallback(
+		(node: DataNode) => {
+			const { id = 0, name } = node as Partial<{ id: number; name: string }>
+			return (
+				<Template open={state.tree?.seriesInOtherCategory?.has(id)} fillers={name}>
+					<Space size={'middle'}>
+						{name}
+						<Space>
+							<Typography.Text type="warning">
+								<ExclamationCircleFilled />
+							</Typography.Text>
+							<Typography.Text type="secondary">
+								已存在于{state.tree?.seriesInOtherCategory?.get(id)}品类
+							</Typography.Text>
+						</Space>
+					</Space>
+				</Template>
+			)
+		},
+		[state.tree?.seriesInOtherCategory]
+	)
+
 	const onSelect = useMemoizedFn((selectedKeys: React.Key[]) => {
-		if (selectedKeys.length === 0 || selectedKeys === state.selectedKeys) return
+		if (selectedKeys.length === 0 || selectedKeys === state.category?.selectedKeys) return
 		if (state.edit?.open) {
 			setState({ edit: { ...state.edit, comfirm: true, selectedKeys } })
 		} else {
-			setState({ selectedKeys })
+			const [first] = selectedKeys
+			setState({ category: { ...state.category, selectedKeys }, tree: { ...state.tree, loading: true } })
+			getCorrelationByKey(first).then(({ seriesIds, seriesInOtherCategory }) => {
+				form.resetFields()
+				setState({
+					tree: {
+						...state.tree,
+						loading: false,
+						data: state.tree?.base,
+						defaultCheckedKeys: seriesIds,
+						checkedKeys: seriesIds,
+						seriesInOtherCategory
+					}
+				})
+			})
 			eventBus.$emit('update-sub-menu', { ...History, selectedKeys })
 		}
 	})
 
 	const saveConfirmFoot = useCallback(
-		(
-			originNode: React.ReactNode,
-			extra: {
-				OkBtn: React.FC
-				CancelBtn: React.FC
-			}
-		) => {
+		(_, extra: { OkBtn: React.FC; CancelBtn: React.FC }) => {
 			const { CancelBtn, OkBtn } = extra
 			const onNotSave = useMemoizedFn(() => {
-				const { selectedKeys } = state.edit ?? {}
-				setState({ selectedKeys, edit: void 0 })
+				const { selectedKeys = [] } = state.edit ?? {}
+				setState({ edit: void 0 })
+				setTimeout(() => {
+					onSelect(selectedKeys)
+				}, 300)
 			})
 			return (
 				<>
@@ -92,9 +99,8 @@ const Index: React.FC = () => {
 	)
 
 	const onSearch = useMemoizedFn((value: string) => {
-		const data = getOmitByName(value, state.base)
-		setState({ data })
-		console.log(value, getOmitByName(value, state.base), state.base)
+		const data = getOmitByName(value, state.tree?.base)
+		setState({ tree: { ...state.tree, data } })
 	})
 
 	const onConfirmCancel = useMemoizedFn(() => {
@@ -102,28 +108,81 @@ const Index: React.FC = () => {
 	})
 
 	const onConfirmSave = useMemoizedFn(() => {
-		const { selectedKeys } = state.edit ?? {}
-		onSave()
-		// setState({ selectedKeys, edit: void 0 })
+		const { selectedKeys = [] } = state.edit ?? {}
+		onSave().then(() => onSelect(selectedKeys))
+	})
+
+	const onEditCancel = useMemoizedFn(() => {
+		const { defaultCheckedKeys } = state.tree ?? {}
+		setState({ edit: void 0, tree: { ...state.tree, checkedKeys: defaultCheckedKeys } })
 	})
 
 	const onSave = useMemoizedFn(() => {
-		// TODO: 保存
-		setState({ edit: { ...state.edit, submit: true } })
-		console.log('保存', treeRef.current?.state.checkedKeys)
+		return new Promise<void>((resolve, reject) => {
+			const { selectedKeys = [] } = state.category ?? {}
+			const { checkedKeys } = state.tree ?? {}
+			const [productionCategoryId] = selectedKeys
+			const params = { productionCategoryId, seriesIdList: checkedKeys }
+			setState({ edit: { ...state.edit, submit: true } })
+			getCategorySave(params)
+				.then(() => {
+					messageApi.success('保存成功')
+					setState({ edit: void 0 })
+					resolve()
+				})
+				.catch(() => {
+					setState({ edit: { ...state.edit, submit: false } })
+					reject()
+				})
+		})
+	})
+
+	const onCheck = useMemoizedFn(checked => {
+		const { checked: checkedKeys } = checked
+		setState({ tree: { ...state.tree, checkedKeys } })
+	})
+
+	const getCorrelationByKey = useMemoizedFn(async (key: React.Key = 0) => {
+		try {
+			const { data } = await getCategoryRelationById(key as number)
+			const { seriesIds, seriesInOtherCategoryList } = data
+			const seriesInOtherCategory = getSeriesOtherCategoryMap(seriesInOtherCategoryList)
+			return { seriesIds, seriesInOtherCategory }
+		} catch (error) {
+			throw error
+		}
+	})
+
+	const treeDataInit = useMemoizedFn(async () => {
+		try {
+			const task = [
+				getCategory().then(({ data }) => listToTree(data)),
+				getCategoryTree().then(({ data }) => data)
+			]
+			const [category = [], base] = await Promise.all(task)
+			const [{ id } = {}] = category
+			const keys = id ? [id] : void 0
+			const { selectedKeys = keys } = History ?? {}
+			const { seriesIds, seriesInOtherCategory } = await getCorrelationByKey(selectedKeys?.[0])
+			setState({
+				loading: false,
+				category: { selectedKeys, data: category },
+				tree: {
+					loading: false,
+					defaultCheckedKeys: seriesIds,
+					checkedKeys: seriesIds,
+					seriesInOtherCategory,
+					base,
+					data: base
+				}
+			})
+		} catch (error) {
+			throw error
+		}
 	})
 
 	const init = useMemoizedFn(() => {
-		const [{ key } = {}] = category
-		const keys = key ? [key] : void 0
-		const { selectedKeys = keys } = History ?? {}
-		getCategoryTree()
-			.then(({ data }) => {
-				setState({ selectedKeys, base: data, data })
-			})
-			.finally(() => {
-				setState({ loading: false })
-			})
+		treeDataInit()
 	})
 
 	useEffect(init, [])
@@ -134,18 +193,27 @@ const Index: React.FC = () => {
 				<Space className={style.category} direction="vertical">
 					<Title message={'任务品类'} />
 					<Tree
-						selectedKeys={state.selectedKeys}
+						selectedKeys={state.category?.selectedKeys}
 						showLine
 						switcherIcon={<CaretDownFilled />}
-						defaultExpandAll
-						treeData={category}
+						expandedKeys={Array.from(CATEGORY_MAP.keys())}
+						fieldNames={{
+							title: 'name',
+							key: 'id',
+							children: 'children'
+						}}
+						treeData={state.category?.data as DataNode[]}
 						onSelect={onSelect}
 					/>
 				</Space>
 				<div className={style.content}>
 					<Title message={title} />
-					<Space>
-						<Input.Search enterButton placeholder="请输入内容" allowClear onSearch={onSearch} />
+					<Space size={'middle'}>
+						<Form form={form}>
+							<Form.Item name={'category'} noStyle>
+								<Input.Search enterButton placeholder="请输入内容" allowClear onSearch={onSearch} />
+							</Form.Item>
+						</Form>
 						<Template
 							open={state.edit?.open}
 							fillers={
@@ -154,8 +222,8 @@ const Index: React.FC = () => {
 								</Button>
 							}
 						>
-							<Space>
-								<Button type="primary" ghost onClick={() => setState({ edit: void 0 })}>
+							<Space size={'middle'}>
+								<Button type="primary" ghost onClick={onEditCancel}>
 									取消
 								</Button>
 								<Button type="primary" loading={state.edit?.submit} onClick={onSave}>
@@ -177,35 +245,37 @@ const Index: React.FC = () => {
 						</Modal>
 					</Space>
 					<div ref={treeContainerRef} className={style.tree}>
-						<Template open={!!state.data?.length} fillers={<Empty style={{ width: 240 }} />}>
-							<Tree
-								ref={treeRef}
-								showLine
-								checkable
-								checkStrictly
-								selectable={false}
-								defaultExpandAll
-								disabled={!state.edit?.open}
-								switcherIcon={<CaretDownFilled />}
-								treeData={state.data as DataNode[]}
-								fieldNames={{
-									title: 'name',
-									key: 'id',
-									children: 'children'
-								}}
-								height={treeSize?.height}
-								titleRender={node => {
-									return (node as unknown as { name: string }).name
-								}}
-							/>
+						<Template open={!!state.tree?.data?.length} fillers={<Empty style={{ width: 240 }} />}>
+							<Spin spinning={state.tree?.loading}>
+								<Tree
+									showLine
+									checkable
+									checkStrictly
+									selectable={false}
+									defaultExpandAll
+									disabled={!state.edit?.open}
+									switcherIcon={<CaretDownFilled />}
+									checkedKeys={state.tree?.checkedKeys}
+									treeData={state.tree?.data as DataNode[]}
+									fieldNames={{
+										title: 'name',
+										key: 'id',
+										children: 'children'
+									}}
+									height={treeSize?.height}
+									titleRender={titleRender}
+									onCheck={onCheck}
+								/>
+							</Spin>
 						</Template>
 					</div>
 				</div>
 			</div>
+			{messageContext}
 		</Spin>
 	)
 }
 
-export { category, categoryMap }
+// export { category, categoryMap }
 
 export default React.memo(Index)
