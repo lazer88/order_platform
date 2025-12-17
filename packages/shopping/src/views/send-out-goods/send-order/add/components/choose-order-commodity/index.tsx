@@ -189,6 +189,7 @@ const Index: React.FC<IProps> = ({
 				setSelectedRowKeys([])
 				selectedDataRef.current = new Map()
 				const formData = formRef.current?.getValues()
+				setTableState({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 				getDataList({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 			} else {
 				formRef.current?.setValues({ productLine: '' })
@@ -198,6 +199,7 @@ const Index: React.FC<IProps> = ({
 			setSelectedRowKeys([])
 			selectedDataRef.current = new Map()
 			const formData = formRef.current?.getValues()
+			setTableState({ ...tableState, ...formData })
 			getDataList({ ...tableState, ...formData })
 		},
 		orderType: (e: number) => {
@@ -206,6 +208,7 @@ const Index: React.FC<IProps> = ({
 				setSelectedRowKeys([])
 				selectedDataRef.current = new Map()
 				const formData = formRef.current?.getValues()
+				setTableState({ ...tableState, ...formData })
 				getDataList({ ...tableState, ...formData })
 			}
 		}
@@ -355,7 +358,7 @@ const Index: React.FC<IProps> = ({
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
-		const newTableState = { ...tableState, page, size } 
+		const newTableState = { ...tableState, page, size }
 		setTableState(newTableState)
 		getDataList(newTableState)
 	})
