@@ -1,5 +1,5 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
-import { Spin, Table, ColumnsType } from '@shared/deps/antd'
+import { Spin, Table, ColumnsType, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import NoData from '@/components/no-data'
@@ -8,15 +8,18 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getOrderCancelRecord } from '@/api/order-management/order/order-detail'
 import { refundStatusColor, statusColor } from '@/views/order-management/cancel-order/config'
+import { useNavigate } from 'react-router-dom'
 type Props = {
 	id: number
 	myRef: any
 }
 type orderColumns = {
 	applyCode: string
+	applyId: number
 	cancelQty: number
 	status: number
 	taskName: string
+	processInstanceId: string
 	completeTime: number
 	createdName: string
 	createdTime: number
@@ -28,6 +31,7 @@ const dict = await DictHandler(
 	}
 )
 export default function index(props: Props) {
+	const navigate = useNavigate()
 	const [list, setList] = useState<orderColumns[]>([])
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
@@ -53,6 +57,11 @@ export default function index(props: Props) {
 	useImperativeHandle(props.myRef, () => ({
 		getPaylist: getCancellist
 	}))
+	const goDetail = (record: orderColumns) => {
+		navigate('/admin/order-management/cancel-order/detail', {
+			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
+		})
+	}
 	const columns: ColumnsType<orderColumns> = [
 		{
 			title: '序号',
@@ -66,7 +75,12 @@ export default function index(props: Props) {
 			title: '申请单号',
 			dataIndex: 'applyCode',
 			width: 160,
-			render: text => text ?? '-'
+			render: (text, record) =>
+				isCancelDirectly ? (
+					text ?? '-'
+				) : (
+					<Typography.Link onClick={() => goDetail(record)}>{text ?? '-'}</Typography.Link>
+				)
 		},
 		{
 			title: '申请单状态',

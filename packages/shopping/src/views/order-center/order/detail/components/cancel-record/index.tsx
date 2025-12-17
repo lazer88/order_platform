@@ -10,7 +10,8 @@ import {
 	message,
 	Tag,
 	Popover,
-	ColumnsType
+	ColumnsType,
+	Typography
 } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
@@ -21,21 +22,25 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { refundStatusColor, statusColor } from '@/views/order-center/cancel-order/config'
 import { getOrderCancelRecord } from '@/api/order/detail'
+import { useNavigate } from 'react-router-dom'
 type Props = {
 	id: number
 	myRef: any
 }
 type orderColumns = {
 	applyCode: string
+	applyId: number
 	cancelQty: number
 	status: number
 	taskName: string
+	processInstanceId: string
 	completeTime: number
 	createdName: string
 	createdTime: number
 }
 const dict = await getDictDetails('order_info_cancel_status,order_cancel_apply_status', false, ObjectMapStructure)
 export default function index(props: Props) {
+	const navigate = useNavigate()
 	const [list, setList] = useState<orderColumns[]>([])
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
@@ -61,6 +66,11 @@ export default function index(props: Props) {
 	useImperativeHandle(props.myRef, () => ({
 		getPaylist: getCancellist
 	}))
+	const goDetail = (record: orderColumns) => {
+		navigate('/admin/order-management/cancel-order/detail', {
+			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
+		})
+	}
 	const columns: ColumnsType<orderColumns> = [
 		{
 			title: '序号',
@@ -74,7 +84,12 @@ export default function index(props: Props) {
 			title: '申请单号',
 			dataIndex: 'applyCode',
 			width: 160,
-			render: text => text ?? '-'
+			render: (text, record) =>
+				isCancelDirectly ? (
+					text ?? '-'
+				) : (
+					<Typography.Link onClick={() => goDetail(record)}>{text ?? '-'}</Typography.Link>
+				)
 		},
 		{
 			title: '申请单状态',
