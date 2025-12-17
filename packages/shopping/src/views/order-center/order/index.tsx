@@ -2,35 +2,17 @@ import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@sha
 import { useLocation, useNavigate } from 'react-router-dom'
 import FormRender from '@/components/form-render'
 import type { FormInstance, Schema } from '@shared/deps/form-render'
-import {
-	Button,
-	ButtonProps,
-	Modal,
-	PaginationProps,
-	Radio,
-	RadioChangeEvent,
-	RadioProps,
-	Space,
-	Table,
-	Tabs,
-	message
-} from '@shared/deps/antd'
-import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons'
+import { Button, PaginationProps, Tabs, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { PlusOutlined } from '@/assets/images/icons'
-import DrawerView from '@/components/drawer'
 import modules from './index.module.scss'
 import ReactBus from '@/utils/react-bus'
 import { schemaSearch, tabColumns } from './config'
 import type { orderColumns } from './config'
-import { log } from 'console'
 import { businessCancelFinanceCheck, checkCancelDirectly, getOrderList } from '@/api/order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail'
-import themeConfigToken from '@/const/theme-config-token'
 import store from '@/store'
-import { getFailType } from './detail/const'
 import MyModal, { ModalState } from './components/my-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Progress from '@/views/approval/components/progress'
@@ -115,7 +97,7 @@ export default function index() {
 		search: {
 			orderStatusList: [],
 			codeLike: '',
-			orderType: tabsConf?.find(v => v.permission)?.key,
+			orderType: tabsConf?.find(v => v.permission)?.key ?? '',
 			customerName: '',
 			createdName: '',
 			createdTime: undefined
@@ -472,7 +454,7 @@ export default function index() {
 			<FormRender
 				ref={formRef}
 				className={modules['header-search']}
-				schema={schemaSearch}
+				schema={schemaSearch(pageOption.search.orderType)}
 				onMount={formMount}
 				widgets={{ searchBtnPage }}
 			/>
@@ -494,7 +476,7 @@ export default function index() {
 			/>
 			<TableConfig
 				className="product-table"
-				columns={tabColumns({ seeDetail, typeConf, goPay }, dict)}
+				columns={tabColumns({ seeDetail, typeConf, goPay }, dict, pageOption.search.orderType ?? '')}
 				dataSource={tableData}
 				tableId={pageOption.search.orderType}
 				scroll={{ x: 1600 }}

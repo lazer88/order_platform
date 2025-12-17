@@ -91,11 +91,11 @@ export default function index() {
 				key: 8,
 				dom: <PayOrder myRef={ref} id={id}></PayOrder>
 			},
-			// {
-			// 	label: <span style={{ color: '#333', fontWeight: activeKey == 8 ? 'bold' : '' }}>取消记录</span>,
-			// 	key: 9,
-			// 	dom: <CancelRecord myRef={ref} id={id}></CancelRecord>
-			// }
+			{
+				label: <span style={{ color: '#333', fontWeight: activeKey == 9 ? 'bold' : '' }}>取消记录</span>,
+				key: 9,
+				dom: <CancelRecord myRef={ref} id={id}></CancelRecord>
+			}
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
 		if (!(detail?.productLine === 1 && [1, 2, 3, 4].includes(detail?.orderType))) {
@@ -133,7 +133,7 @@ export default function index() {
 					setTrendData(data)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 
 	return (

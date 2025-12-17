@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { message, Modal, Table } from '@shared/deps/antd'
-import { getBtnJurisdiction, getDictInfo } from '@/utils'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import HeadForm from '@/components/header-form'
 import Progress from '@/views/approval/components/progress'
-import { getOrderPage, getPageListProductionInfo, secondCategoryOrderInfoPage, updateProductionInfo } from '@/api/order-management/order/list'
+import {
+	getOrderPage,
+	getPageListProductionInfo,
+	secondCategoryOrderInfoPage,
+	updateProductionInfo
+} from '@/api/order-management/order/list'
 import dayjs from '@shared/deps/dayjs'
 import lodash from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
@@ -17,13 +21,12 @@ import { Button } from 'antd/lib'
 import { getSchema, maintenanceColumns, OrderDataType } from './config'
 import FormRender, { FormInstance } from '@/components/form-render'
 
-const dict = await getDictInfo('order_status,order_type,commodity_product_line_value', false, void 0, false)
 interface TMaintenanceModal {
 	open: boolean
 	loading: boolean
 	record?: DataType
-	page: number,
-	size: number,
+	page: number
+	size: number
 	total: number
 }
 export default function index() {
@@ -38,7 +41,11 @@ export default function index() {
 		size: 20,
 		total: 0
 	})
-	const [schedulingModal, setSchedulingModal] = useSetState<{ open: boolean, ids: number[] | React.Key[], record?: OrderDataType }>({
+	const [schedulingModal, setSchedulingModal] = useSetState<{
+		open: boolean
+		ids: number[] | React.Key[]
+		record?: OrderDataType
+	}>({
 		open: false,
 		ids: []
 	})
@@ -67,11 +74,15 @@ export default function index() {
 		if (!schedulingModal.open) {
 			formRef.current?.resetFields()
 		} else {
-			console.log(schedulingModal);
+			console.log(schedulingModal)
 			let record = schedulingModal?.record
 			formRef.current?.setValues({
-				productionScheduleDate: record?.productionScheduleDate ? dayjs(record?.productionScheduleDate).format('YYYY-MM-DD') : null,
-				expectedFinishTime: record?.expectedFinishTime ? dayjs(record?.expectedFinishTime).format('YYYY-MM-DD') : null,
+				productionScheduleDate: record?.productionScheduleDate
+					? dayjs(record?.productionScheduleDate).format('YYYY-MM-DD')
+					: null,
+				expectedFinishTime: record?.expectedFinishTime
+					? dayjs(record?.expectedFinishTime).format('YYYY-MM-DD')
+					: null,
 				completionStatus: record?.completionStatus ? record?.completionStatus?.toString() : '1'
 			})
 		}
@@ -117,77 +128,101 @@ export default function index() {
 	const getOrderPages = async () => {
 		setMaintenanceModal({ loading: true })
 		let { data } = await getPageListProductionInfo({ ...maintenanceModal, id: maintenanceModal?.record?.id })
-		console.log(data);
+		console.log(data)
 		setTableData(data.records)
 		setMaintenanceModal({ total: data.total, loading: false })
-
 	}
 	const maintenanceFn = (record: DataType) => {
-		console.log('打开维护排产信息');
+		console.log('打开维护排产信息')
 		setMaintenanceModal({
 			open: true,
 			record: record
 		})
-
 	}
 	const handleMaintenance = useMemoizedFn((record: OrderDataType) => {
-		console.log(record, formRef);
+		console.log(record, formRef)
 		setSchedulingModal({ open: true, ids: [record.id], record: record })
 	})
 
 	const submit = async () => {
-		formRef.current?.validateFields().then(async res => {
-			console.log("res", res, schedulingModal);
-			let params = schedulingModal?.ids?.map(val => {
-				return {
-					id: val,
-					...res,
-				}
+		formRef.current
+			?.validateFields()
+			.then(async res => {
+				console.log('res', res, schedulingModal)
+				let params = schedulingModal?.ids?.map(val => {
+					return {
+						id: val,
+						...res
+					}
+				})
+				console.log(params)
+				let result = await updateProductionInfo(params)
+				console.log(result, params)
+				message.success('排产信息更新成功')
+				setSchedulingModal({ open: false })
+				getOrderPages()
 			})
-			console.log(params)
-			let result = await updateProductionInfo(params)
-			console.log(result, params);
-			message.success('排产信息更新成功')
-			setSchedulingModal({ open: false })
-			getOrderPages()
-
-		}).catch(err => {
-			console.log(err);
-
-		})
+			.catch(err => {
+				console.log(err)
+			})
 	}
 	const rowSelection = {
 		selectedRowKeys,
 		onChange: (row: React.Key[]) => {
-			console.log(row);
+			console.log(row)
 			setSelectedRowKeys(row)
-		},
+		}
 	}
 	const mainColumns = useMemo(() => {
 		if (formRef?.current) {
-
 		}
 	}, [formRef, schedulingModal.open])
 	return (
 		<>
 			<TableRender
 				ref={tableForm}
-				query={{ properties: formInputList(dict, 2) }}
-				columns={getColumns({ goAction, goApprove, approveProgress, permission, activePane: '4', maintenanceFn }, dict)}
+				query={{ properties: formInputList(2) }}
+				columns={getColumns({
+					goAction,
+					goApprove,
+					approveProgress,
+					permission,
+					activePane: '4',
+					maintenanceFn
+				})}
 				onRequest={onRequest}
 			/>
-			<Drawer width={1200} title={`维护排产信息-${maintenanceModal?.record?.code}`} open={maintenanceModal.open} onOk={() => setMaintenanceModal({ open: false })} onClose={() => setMaintenanceModal({ open: false })}  >
-				{selectedRowKeys?.length > 0 && <Button style={{ marginBottom: '16px' }} type='primary' onClick={() => {
-					setSchedulingModal({ open: true, ids: selectedRowKeys })
-				}}>批量维护排产信息</Button>}
+			<Drawer
+				width={1200}
+				title={`维护排产信息-${maintenanceModal?.record?.code}`}
+				open={maintenanceModal.open}
+				onOk={() => setMaintenanceModal({ open: false })}
+				onClose={() => setMaintenanceModal({ open: false })}
+			>
+				{selectedRowKeys?.length > 0 && (
+					<Button
+						style={{ marginBottom: '16px' }}
+						type="primary"
+						onClick={() => {
+							setSchedulingModal({ open: true, ids: selectedRowKeys })
+						}}
+					>
+						批量维护排产信息
+					</Button>
+				)}
 				<Table
 					rowKey={'id'}
 					loading={maintenanceModal.loading}
 					columns={maintenanceColumns({ handleMaintenance })}
 					rowSelection={rowSelection}
 					dataSource={tableData}
-					pagination={{ pageSize: maintenanceModal.size, current: maintenanceModal.page, showSizeChanger: true, total: maintenanceModal.total }}
-					onChange={(pagination) => {
+					pagination={{
+						pageSize: maintenanceModal.size,
+						current: maintenanceModal.page,
+						showSizeChanger: true,
+						total: maintenanceModal.total
+					}}
+					onChange={pagination => {
 						setMaintenanceModal({
 							page: pagination.current!,
 							size: pagination.pageSize!
@@ -195,8 +230,14 @@ export default function index() {
 					}}
 					scroll={{ x: 1800 }}
 				></Table>
-				<Modal title="维护排产信息" open={schedulingModal.open} width={500} onCancel={() => setSchedulingModal({ open: false })} onOk={() => submit()} >
-					<FormRender ref={formRef} schema={getSchema(formRef)} ></FormRender>
+				<Modal
+					title="维护排产信息"
+					open={schedulingModal.open}
+					width={500}
+					onCancel={() => setSchedulingModal({ open: false })}
+					onOk={() => submit()}
+				>
+					<FormRender ref={formRef} schema={getSchema(formRef)}></FormRender>
 				</Modal>
 			</Drawer>
 
