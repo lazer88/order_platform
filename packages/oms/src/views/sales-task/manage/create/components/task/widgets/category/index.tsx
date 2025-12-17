@@ -1,4 +1,4 @@
-import { categoryMap } from '@/views/sales-task/category'
+import { CATEGORY_MAP } from '@/views/sales-task/category/config'
 import { WidgetProps } from '@shared/deps/form-render'
 import { Tag } from 'antd'
 import React from 'react'
@@ -6,7 +6,7 @@ import React from 'react'
 const Index: React.FC<WidgetProps> = props => {
 	return (
 		<Tag color="processing" style={{ flexGrow: 'revert' }}>
-			{categoryMap.get(props.value)}
+			{CATEGORY_MAP.get(props.value)}
 		</Tag>
 	)
 }

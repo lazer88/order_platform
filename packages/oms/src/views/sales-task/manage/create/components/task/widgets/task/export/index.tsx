@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef } from '@shared/deps/react'
 import { CRef, FCP, State } from './interface'
 import { Button, Modal, ModalProps, Steps } from '@shared/deps/antd'
-import { categoryMap } from '@/views/sales-task/category'
+import { CATEGORY_MAP } from '@/views/sales-task/category/config'
 import { items } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { TASK_TYPE } from '../config'
@@ -72,7 +72,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	return (
 		<Modal
-			title={`导入--${categoryMap.get(category)}`}
+			title={`导入--${CATEGORY_MAP.get(category)}`}
 			open={props.open}
 			footer={footer}
 			okText={'导入'}

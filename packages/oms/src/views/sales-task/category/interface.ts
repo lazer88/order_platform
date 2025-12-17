@@ -2,15 +2,10 @@ import React from 'react'
 
 interface State {
 	loading: boolean
-	category: Partial<{
-		selectedKeys: React.Key[]
-		data: Partial<Category>[]
-	}>
+	category: React.Key[]
 	tree: Partial<{
-		loading: boolean
 		defaultCheckedKeys: React.Key[]
 		checkedKeys: React.Key[]
-		base: Partial<Category>[]
 		data: Partial<Category>[]
 		seriesInOtherCategory: Map<number, string>
 	}>
