@@ -198,7 +198,8 @@ const getTableConfigColumns = (
 					show: true,
 					sort: 0,
 					render: (value: any, record: any, index: number) => {
-						return index + 1
+						const val = value?.['indexToRender'] ? value?.['indexToRender'] : index + 1
+						return val
 					}
 				} as any
 			}
