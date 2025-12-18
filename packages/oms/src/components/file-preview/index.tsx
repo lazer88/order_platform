@@ -21,7 +21,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
 		e.stopPropagation()
-		const { fileName = '', ossUrl = '', size } = props
+		const { fileName = '', fileUrl = '', ossUrl = fileUrl, size } = props
 		if (ossUrl) {
 			setState({ download: true })
 			syncOssFileToCenter([ossUrl])
@@ -42,7 +42,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const init = useMemoizedFn(() => {
-		const { ossUrl = '' } = props
+		const { fileUrl = '', ossUrl = fileUrl } = props
+		console.log(ossUrl)
 		if (ossUrl && props.open && !state.data) {
 			const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
 			const list = Object.entries(format)
