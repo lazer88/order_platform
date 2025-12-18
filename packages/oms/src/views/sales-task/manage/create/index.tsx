@@ -66,10 +66,15 @@ const Index = React.forwardRef<Partial<CRef>, { action: ACTIONS }>((props, ref) 
 				<Content ref={contentRef} />
 			</ScrollBar>
 			<Divider size={'middle'} />
-			<Space>
+			<Space size={'middle'}>
 				<Button onClick={onCancel}>取消</Button>
 				<Template open={prev}>
-					<Button type="primary" ghost onClick={onPrev}>
+					<Button
+						type="primary"
+						ghost
+						disabled={state.actions.save || state.actions.release}
+						onClick={onPrev}
+					>
 						上一步
 					</Button>
 				</Template>

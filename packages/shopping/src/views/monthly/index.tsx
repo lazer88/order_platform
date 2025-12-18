@@ -247,7 +247,7 @@ export default function Index() {
 
 	const tabs: Partial<TabsProps> = useMemo(() => {
 		return {
-			activeKey: state?.activeKey ?? '1',
+			activeKey: state?.activeKey ?? 'plan',
 			items: [
 				{
 					label: '计划清单',

@@ -1,9 +1,9 @@
 import { Schema } from '@/components/form-render'
 import { DictHandler } from '@/utils'
-import { category } from '@/views/sales-task/category'
+import { category } from '@/views/sales-task/category/config'
 import dayjs from 'dayjs'
 
-const sales_task_channel = await DictHandler(`sales_task_channel`)
+const sales_quota_sales_company = await DictHandler(`sales_quota_sales_company`)
 
 const schema: Schema = {
 	type: 'object',
@@ -67,8 +67,9 @@ const schema: Schema = {
 			props: {
 				allowClear: true,
 				fieldNames: {
-					label: 'title',
-					value: 'key'
+					label: 'name',
+					value: 'id',
+					children: 'children'
 				},
 				treeData: category
 			}
@@ -91,13 +92,13 @@ const schema: Schema = {
 		// 销售公司
 		company: {
 			type: 'array',
-			default: sales_task_channel?.map(({ value }) => value),
+			default: sales_quota_sales_company?.map(({ value }) => value),
 			widget: 'company',
 			span: 24,
 			fieldCol: 24,
 			rules: [{ required: true, message: '请选择销售公司' }],
 			props: {
-				options: sales_task_channel
+				options: sales_quota_sales_company
 			}
 		}
 	}

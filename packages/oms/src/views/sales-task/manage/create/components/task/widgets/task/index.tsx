@@ -37,6 +37,11 @@ const Index: React.FC<WidgetProps> = props => {
 						columns={columns}
 						dataSource={props.value?.[TASK_TYPE.BASE]}
 						scroll={{ x: 'max-content' }}
+						pagination={{
+							defaultPageSize: 20,
+							showSizeChanger: true,
+							showTotal: total => `共 ${total} 条`
+						}}
 					/>
 				)
 			},
@@ -50,6 +55,11 @@ const Index: React.FC<WidgetProps> = props => {
 						columns={columns}
 						dataSource={props.value?.[TASK_TYPE.CHALLENGE]}
 						scroll={{ x: 'max-content' }}
+						pagination={{
+							defaultPageSize: 20,
+							showSizeChanger: true,
+							showTotal: total => `共 ${total} 条`
+						}}
 					/>
 				)
 			}
