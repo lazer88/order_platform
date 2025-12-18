@@ -25,7 +25,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onDownload = useMemoizedFn(() => {
 		return new Promise<void>((resolve, reject) => {
-			const { fileName = '', ossUrl = '', size } = props
+			const { fileName = '', fileUrl = '', ossUrl = fileUrl, size } = props
 			if (ossUrl) {
 				syncOssFileToCenter([ossUrl])
 					.then(() => {
@@ -40,7 +40,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const onView = useMemoizedFn((e: React.MouseEvent) => {
-		const { ossUrl = '', size = 0 } = props
+		const { fileUrl = '', ossUrl = fileUrl, size = 0 } = props
 		if (size <= MAX_PREVIEW_SIZE) {
 			const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
 			const list = Object.entries(format)
@@ -72,7 +72,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const onClose = useMemoizedFn((e: React.MouseEvent) => {
-		const { id, ossUrl = '', onClose } = props
+		const { id, fileUrl = '', ossUrl = fileUrl, onClose } = props
 		e.stopPropagation()
 		onClose?.(id ?? ossUrl)
 	})
@@ -96,6 +96,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<FilePreview
 				open={open}
 				fileName={props.fileName}
+				fileUrl={props.fileUrl}
 				ossUrl={props.ossUrl}
 				size={props.size}
 				onCancel={setFalse}
