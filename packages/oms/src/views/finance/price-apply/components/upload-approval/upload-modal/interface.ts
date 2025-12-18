@@ -14,7 +14,7 @@ export interface IProps {
     hasTip?: boolean
     stepsTitle?: string[]
     uploadConfig?: UploadConfig
-    type: importType
+    type: string
     onClose: Function
     importConfig?: importConfigType
 }

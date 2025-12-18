@@ -5,7 +5,7 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchExtensionSetting, executeImportForBatchOperation, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchEnableCON, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingCON, executeImportForBatchOperation, executeImportForBatchOperationCON, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
 import { TxtContent, templateDom, columns, modalTitle, fileTitle, operateType, } from './const'
 import { IResponseData } from '@/interface/api'
 import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
@@ -136,22 +136,27 @@ const UploadModal: React.FC<IProps> = props => {
 		prices: priceHandleApproval,
 		extension: handleApproval,
 		approval: getSecondClassCommodityPurchasePriceImportList,
-		disableOrder: executeImportForBatchDisable,
-		enableOrder: executeImportForBatchEnable,
-		extensionSetting: executeImportForBatchExtensionSetting,
-		disableCommodity: executeImportForBatchOperation,
-		enableCommodity: executeImportForBatchOperation,
+		pricesDisableOrder: executeImportForBatchDisable,
+		contractDisableOrder: executeImportForBatchDisable,
+		pricesEnableOrder: executeImportForBatchEnable,
+		contractEnableOrder: executeImportForBatchEnableCON,
+		pricesExtensionSetting: executeImportForBatchExtensionSetting,
+		contractExtensionSetting: executeImportForBatchExtensionSettingCON,
+		pricesDisableCommodity: executeImportForBatchOperation,
+		contractDisableCommodity: executeImportForBatchOperationCON,
+		pricesEnableCommodity: executeImportForBatchOperation,
+		contractEnableCommodity: executeImportForBatchOperationCON,
 	}
 
 
-	const getHandleApproval = (type?: importType) => {
+	const getHandleApproval = (type?: string) => {
 		setConfirmVisible.off()
 		const params = {
 			id: file.id,
 			successDataKey: file.successDataKey,
 			operateType: operateType?.[type ?? '']
 		}
-		if (['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '')) {
+		if (['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity', 'pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '')) {
 			setLoading.on()
 			setCurrent(2)
 		}
@@ -171,7 +176,7 @@ const UploadModal: React.FC<IProps> = props => {
 				}))
 				importConfig?.change && importConfig?.change(data)
 				setCurrent(2)
-			} else if (['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '')) {
+			} else if (['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity','pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '')) {
 				const { successNum = 0, failNum = 0 } = data
 				setImportNum((res) => ({
 					...res,
@@ -350,7 +355,7 @@ const UploadModal: React.FC<IProps> = props => {
 						<div style={{ marginTop: 8, color: '#9D9D9D' }}>
 							说明:
 							<div>1.请按照模板上传对应文件</div>
-							<div>{`2.每个文件不能超过${['approval', 'disableOrder', 'enableOrder', 'extensionSetting'].includes(type ?? '') ? 1000 : 2000}条记录`}</div>
+							<div>{`2.每个文件不能超过${['approval', 'pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting'].includes(type ?? '') ? 1000 : 2000}条记录`}</div>
 						</div>
 					)}
 				</div>
@@ -386,7 +391,7 @@ const UploadModal: React.FC<IProps> = props => {
 		{
 			title: stepsTitle[2],
 			content:
-				!['disableOrder', 'enableOrder', 'extensionSetting', 'disableCommodity', 'enableCommodity'].includes(type ?? '') ?
+				!['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity','pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '') ?
 					<>
 						<div className={module.statusSpan}>
 							<span>
@@ -560,7 +565,7 @@ const UploadModal: React.FC<IProps> = props => {
 					</Col>
 				</Row>
 				{
-					['enableOrder'].includes(type ?? '') && [0, 1].includes(current) &&
+					['pricesEnableOrder', 'contractEnableOrder',].includes(type ?? '') && [0, 1].includes(current) &&
 					<div style={{ width: modalWidth }} className={module.rowWarning}>
 						<img
 							src={warningIcon}
