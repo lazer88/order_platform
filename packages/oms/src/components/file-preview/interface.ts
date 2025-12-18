@@ -1,6 +1,7 @@
 interface FCP {
 	open: boolean
 	fileName: string
+	fileUrl: string
 	ossUrl: string
 	size: number
 	onCancel: () => void
