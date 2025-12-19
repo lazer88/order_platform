@@ -417,7 +417,7 @@ export default () => {
 						<TitleBar label="商品信息" />
 						{isOrder.canOrder ? (
 							<div className="contract-goods-wrapper">
-								<Tabs defaultActiveKey="1" items={tabItem} onChange={handleTabChange} />
+								<Tabs destroyOnHidden defaultActiveKey="1" items={tabItem} onChange={handleTabChange} />
 							</div>
 						) : (
 							UnableOrder
