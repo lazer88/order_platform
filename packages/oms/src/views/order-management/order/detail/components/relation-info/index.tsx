@@ -248,7 +248,12 @@ export default function index(props: props) {
 						  ]
 						: [])
 			  ]
-			: [])
+			: []),
+		{
+			value: 'pickupMerchantName',
+			label: '提货商家：',
+			span: 8
+		}
 	]
 	return (
 		<>

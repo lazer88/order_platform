@@ -40,3 +40,9 @@ export interface GoodsList {
 	actualPaymentPrice: string | null // 实付价格
 	commodityTotalQty: number // 商品总数
 }
+export interface FailGoods {
+	canOrderNum: number
+	quotationId: number
+	quotationPriceListId: number
+	quotationVersion: number
+}

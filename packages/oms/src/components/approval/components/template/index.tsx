@@ -3,6 +3,7 @@ import { getUserTree, schema } from './config'
 import { Columns, FCP, ForwardedRef } from './interface'
 import { getTemplateInfo } from '@/api/approval'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
+import { REG_EXP } from '@/const'
 
 const evaluateCondition = (expr: string = '', vars: Record<string, any>) => {
 	// 1. 安全地提取变量名（使用正则匹配合法标识符）
@@ -82,10 +83,19 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 					hidden: !isUploadFile,
 					required: uploadFileIsRequired
 				})
-
 				setSchemaByPath?.('content', {
 					title: '审批意见',
-					rules: [{ required: approvalCommentIsRequired, message: '请输入审批意见' }]
+					rules: [
+						{ required: approvalCommentIsRequired, message: '请输入审批意见' },
+						{
+							validator: (_: any, e: string) => {
+								if (e.length && e.trim().length == 0 && approvalCommentIsRequired) {
+									throw new Error('请输入审批意见')
+								}
+								return true
+							}
+						}
+					]
 				})
 				if (defaultApprovalComments) {
 					setValueByPath?.('content', defaultApprovalComments)
@@ -106,7 +116,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 
 	useEffect(() => {
 		init()
-	}, [formKey, props?.variablesMap])		// 251112 增加流程变量更改也要重新渲染
+	}, [formKey, props?.variablesMap]) // 251112 增加流程变量更改也要重新渲染
 
 	return <FormRender ref={ref} schema={schema({ needToAppointNextNodeAssignee })} />
 })
@@ -114,10 +124,18 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 export type { FCP, ForwardedRef }
 
 export default memo(Index, (prevProps, nextProps) => {
-	const { formKey: prevFormKey, needToAppointNextNodeAssignee: prevNeedToAppointNextNodeAssignee, variablesMap: preVariablesMap } = prevProps
+	const {
+		formKey: prevFormKey,
+		needToAppointNextNodeAssignee: prevNeedToAppointNextNodeAssignee,
+		variablesMap: preVariablesMap
+	} = prevProps
 	const { formKey, needToAppointNextNodeAssignee, variablesMap } = nextProps
 	// 251112 增加流程变量更改也要重新渲染
-	if (prevFormKey !== formKey || prevNeedToAppointNextNodeAssignee !== needToAppointNextNodeAssignee || preVariablesMap !== variablesMap) {
+	if (
+		prevFormKey !== formKey ||
+		prevNeedToAppointNextNodeAssignee !== needToAppointNextNodeAssignee ||
+		preVariablesMap !== variablesMap
+	) {
 		return false
 	}
 	return true

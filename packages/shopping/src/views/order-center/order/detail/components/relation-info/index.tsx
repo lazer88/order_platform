@@ -68,7 +68,7 @@ export default function index(props: props) {
 		{
 			value: 'opptyInfoName',
 			label: '关联商机：',
-			span: 12,
+			span: 8,
 			render: (value: string) => {
 				return showStringByLength(value, 12)
 			}
@@ -76,7 +76,7 @@ export default function index(props: props) {
 		{
 			value: 'projectCode',
 			label: '项目编号：',
-			span: 12,
+			span: 8,
 			render: (value: string) => {
 				return <span>{value}</span>
 			}
@@ -235,7 +235,12 @@ export default function index(props: props) {
 						  ]
 						: [])
 			  ]
-			: [])
+			: []),
+		{
+			value: 'pickupMerchantName',
+			label: '提货商家：',
+			span: 8
+		}
 	]
 	return (
 		<>
