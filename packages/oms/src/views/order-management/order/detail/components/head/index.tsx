@@ -254,7 +254,7 @@ export default function index(props: props) {
 									<Tooltip
 										overlayClassName={'oppty-title'}
 										placement={'bottom'}
-										title={<span style={{ color: '#333' }}>订单编号</span>}
+										title={<span style={{ color: '#333' }}>{headData?.code}</span>}
 										color={'#fff'}
 									>
 										<div className={modules.txt}>

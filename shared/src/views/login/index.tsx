@@ -141,18 +141,18 @@ export default (props: IProps) => {
 		}
 	}
 
+	// 去除原验证码接口，后续弃用再删除，先注释
 	// 获取图片验证码
-	const getImageVerify = () => {
+	// const getImageVerify = () => {
 		// setState({ verifyLoading: true })
-		// 去除原验证码接口，后续弃用再删除，先注释
 		// getCaptcha()
 		//     .then(({ data: { img, uuid } }) => {
 		//         setState({ uuid, imageVerify: img, verifyLoading: false })
 		//     })
 		//     .catch(() => {
-		setState({ imageVerify: '', verifyLoading: false })
+		// setState({ imageVerify: '', verifyLoading: false })
 		//     })
-	}
+	// }
 
 	// 更新短信倒计时
 	const getTextMessage = (time: number | undefined, sendType: string) => {
@@ -363,13 +363,13 @@ export default (props: IProps) => {
 			setState({ loginBtnLoading: false })
 		}
 
-		const loginError = () => {
-			// 账号密码登录时失败刷新图片验证码
-			if (params.password) {
-				getImageVerify()
-			}
-			form.setFields([{ name: 'code', value: undefined, errors: ['请输入验证码'] }])
-		}
+		// const loginError = () => {
+		// 	// 账号密码登录时失败刷新图片验证码
+		// 	if (params.password) {
+		// 		getImageVerify()
+		// 	}
+		// 	form.setFields([{ name: 'code', value: undefined, errors: ['请输入验证码'] }])
+		// }
 		setState({ loginBtnLoading: true })
 		params.sourceType = 1
 		params.deviceKey = deviceKey
@@ -448,7 +448,7 @@ export default (props: IProps) => {
 								open: false
 							})
 						}
-						loginError()
+						// loginError()
 					}
 					resetLogin()
 				})
@@ -520,7 +520,7 @@ export default (props: IProps) => {
 				<PasswordLogin
 					nameAndPasswordForm={nameAndPasswordForm}
 					state={state}
-					getImageVerify={getImageVerify}
+					// getImageVerify={getImageVerify}
 					setState={setState}
 					isLogin={isLogin}
 					getNameAndPasswordLogin={getNameAndPasswordLogin}
@@ -614,7 +614,7 @@ export default (props: IProps) => {
 					getTextMessage(countType?.[i]?.count, i)
 				}
 			}
-			getImageVerify()
+			// getImageVerify()
 		}
 	}, [])
 

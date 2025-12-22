@@ -1,57 +1,45 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
-import { Button, Tabs, DatePicker, Space, Spin, Modal, Table, message, Tag, Popover } from '@shared/deps/antd'
+import { Spin, Table, ColumnsType, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
 import NoData from '@/components/no-data'
 import dayjs from '@shared/deps/dayjs'
-import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getOrderCancelRecord } from '@/api/order-management/order/order-detail'
+import { refundStatusColor, statusColor } from '@/views/order-management/cancel-order/config'
+import { useNavigate } from 'react-router-dom'
 type Props = {
 	id: number
+	myRef: any
 }
-type TpaymentType = {
+type orderColumns = {
 	applyCode: string
+	applyId: number
 	cancelQty: number
-	cancelStatus: number
-	completeTime: string
+	status: number
+	taskName: string
+	processInstanceId: string
+	completeTime: number
 	createdName: string
-	createdTime: string
-	refundAmount: number
-	cancelStatusVal: string
+	createdTime: number
 }
-const dict = await getDictInfo('order_info_cancel_status,order_cancel_apply_status', false, STRUCTURE.OBJECT_MAP)
-
+const dict = await DictHandler(
+	'order_info_cancel_status,order_cancel_apply_status,order_delivery_cancel_finance_status',
+	{
+		structure: STRUCTURE.OBJECT_MAP
+	}
+)
 export default function index(props: Props) {
-	const [list, setList] = useState<TpaymentType[]>([])
+	const navigate = useNavigate()
+	const [list, setList] = useState<orderColumns[]>([])
 	const [isCancelDirectly, setIsCancelDirectly] = useBoolean(false)
 	const [loading, setLoading] = useState(false)
 	useEffect(() => {
-		getPaylist()
+		getCancellist()
 	}, [])
 
-	const styleObj: { [key: number]: { titleBgColor: string; background: string } } = {
-		163: { titleBgColor: '#F1761C', background: '#fef8e9' }, //取消处理中
-		211: { titleBgColor: '#F3B617', background: '#fef8e9' }, //部分取消
-		73: { titleBgColor: '#F03C3C', background: '#feece9' }, //已取消
-		123: { titleBgColor: '#503FA6', background: '#efedf7' }, //待审批
-		22: { titleBgColor: '#503FA6', background: '#efedf7' }, //审批中
-		23: { titleBgColor: '#503FA6', background: '#efedf7' }, //已驳回
-		84: { titleBgColor: '#503FA6', background: '#efedf7' }, //已取消
-		204: { titleBgColor: '#503FA6', background: '#efedf7' } //取消失败
-	}
-	const getPaymentStatusColor: { [key: number]: string } = {
-		163: '#503FA6', // 取消处理中
-		211: '#F1761C', // 部分取消
-		73: '#F1761C', // 已取消
-
-		123: '#45AF2E', // 待审批
-		22: '#45AF2E', // 审批中
-		23: '#B0AEB9', // 已驳回
-		84: '#B0AEB9', //已取消
-		204: '#F03C3C' // 取消失败
-	}
-	const getPaylist = async () => {
+	const getCancellist = async () => {
 		setLoading(true)
 		let res: any = await getOrderCancelRecord(props.id)
 		console.log(res)
@@ -63,77 +51,109 @@ export default function index(props: Props) {
 			} else {
 				setIsCancelDirectly.off()
 			}
-			setList(
-				res.data?.orderInfoCancelApplyRecordDTOList?.map((item: TpaymentType) => {
-					return {
-						...item,
-						createdTime: item?.createdTime ? dayjs(item?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-						completeTime: item?.completeTime
-							? dayjs(item?.completeTime).format('YYYY-MM-DD HH:mm:ss')
-							: '--',
-						cancelStatusVal: res.data.isCancelDirectly
-							? dict?.order_info_cancel_status?.[item.cancelStatus]
-							: dict?.order_cancel_apply_status?.[item.cancelStatus]
-					}
-				})
-			)
+			setList(res.data?.orderInfoCancelApplyRecordDTOList)
 		}
 	}
-	// useImperativeHandle(props.myRef, () => ({
-	// 	getPaylist
-	// }))
-	const oppColumns = [
-		{ value: 'applyCode', label: '取消申请单号:' },
-		{ value: 'cancelQty', label: '取消商品数量:' },
-		{ value: 'createdTime', label: '创建时间:' },
-		{ value: 'createdName', label: '创建人:' },
-		{ value: 'completeTime', label: '完成时间:' }
+	useImperativeHandle(props.myRef, () => ({
+		getPaylist: getCancellist
+	}))
+	const goDetail = (record: orderColumns) => {
+		navigate('/admin/order-management/cancel-order/detail', {
+			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
+		})
+	}
+	const columns: ColumnsType<orderColumns> = [
+		{
+			title: '序号',
+			align: 'center',
+			dataIndex: 'id',
+			fixed: true,
+			width: 70,
+			render: (text: string, record: any, index: number) => <>{index + 1}</>
+		},
+		{
+			title: '申请单号',
+			dataIndex: 'applyCode',
+			width: 160,
+			render: (text, record) =>
+				isCancelDirectly ? (
+					text ?? '-'
+				) : (
+					<Typography.Link onClick={() => goDetail(record)}>{text ?? '-'}</Typography.Link>
+				)
+		},
+		{
+			title: '申请单状态',
+			dataIndex: 'status',
+			width: 160,
+			render: (value, record) =>
+				value ? (
+					<div
+						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							justifyContent: 'center'
+						}}
+					>
+						<span style={{ color: statusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_cancel_apply_status?.[value]}
+						</span>
+						{record?.taskName ? (
+							<span style={{ color: '#666', fontSize: '12px' }}>({record?.taskName})</span>
+						) : (
+							''
+						)}
+					</div>
+				) : (
+					'--'
+				)
+		},
+		{
+			title: '财务状态',
+			dataIndex: 'refundStatus',
+			width: 120,
+			render: (value, record) => {
+				return value ? (
+					<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+						{dict?.order_delivery_cancel_finance_status?.[value]}
+					</span>
+				) : (
+					'--'
+				)
+			}
+		},
+		{
+			title: '取消商品数量',
+			dataIndex: 'cancelQty',
+			align: 'right',
+			width: 130,
+			render: value => value ?? '--'
+		},
+		{
+			title: '创建人',
+			dataIndex: 'createdName',
+			width: 150,
+			render: value => value ?? '--'
+		},
+		{
+			title: '创建时间',
+			dataIndex: 'createdTime',
+			width: 210,
+			sorter: (a, b) => a.createdTime! - b.createdTime!,
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
+		},
+		{
+			title: '完成时间',
+			dataIndex: 'completeTime',
+			width: 210,
+			sorter: (a, b) => a.completeTime! - b.completeTime!,
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
+		}
 	]
 
 	return (
 		<Spin spinning={loading}>
-			<div className={modules.all}>
-				{list?.length ? (
-					list?.map(val => {
-						return (
-							<div className={modules.order}>
-								<div
-									className={modules.top}
-									style={{
-										background: `linear-gradient(180deg, ${
-											styleObj[val.cancelStatus]?.background
-										}, rgba(243,36,23,0.00) 100%)`
-									}}
-								>
-									<div className={modules.title}>退款金额</div>
-									<div className={modules.num}>
-										￥ {val.refundAmount ?? '--.--'}
-										<span style={{ color: '#333', fontSize: '16px' }}>元</span>
-									</div>
-									<span
-										className={modules.type}
-										style={{ backgroundColor: getPaymentStatusColor[val?.cancelStatus] }}
-									>
-										{val.cancelStatusVal}
-									</span>
-								</div>
-								<div className={modules.body}>
-									{oppColumns.map(item => (
-										<div className={modules.item} key={item.label}>
-											<span className={modules.la}>{item.label}</span>
-											<span className={modules.va}>
-												{val[item.value as keyof TpaymentType] ?? '--'}
-											</span>
-										</div>
-									))}
-								</div>
-							</div>
-						)
-					})
-				) : (
-					<NoData style={{ height: '400px', margin: 'auto' }}></NoData>
-				)}
-			</div>
+			<Table columns={columns} dataSource={list}></Table>
 		</Spin>
 	)
 }

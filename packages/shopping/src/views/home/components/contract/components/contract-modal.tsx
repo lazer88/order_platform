@@ -111,7 +111,7 @@ export default (props: Props) => {
 			render: (text: number) => <>{dict?.contract_type[text]}</>
 		},
 		{
-			title: '合同状态',
+			title: '签约状态',
 			dataIndex: 'contractStatus',
 			render: (text: number) => (
 				<div style={{ color: String(text) === '42' ? '#B0AEB9' : '#503FA6' }}>
@@ -155,18 +155,12 @@ export default (props: Props) => {
 				<Row>
 					<Col span={7} offset={1}>
 						<Form.Item name="contractNameAllLike" label="合同名称">
-							<Input
-								placeholder="请输入合同名称"
-								maxLength={100}
-							/>
+							<Input placeholder="请输入合同名称" maxLength={100} />
 						</Form.Item>
 					</Col>
 					<Col span={7} offset={1}>
 						<Form.Item name="contractNoAllLike" label="合同编号">
-							<Input
-								placeholder="请输入合同编号"
-								maxLength={100}
-							/>
+							<Input placeholder="请输入合同编号" maxLength={100} />
 						</Form.Item>
 					</Col>
 					<Col span={5} offset={3}>

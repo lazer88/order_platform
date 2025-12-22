@@ -2,7 +2,7 @@ import { useRef, useState, useImperativeHandle, useEffect } from '@shared/deps/r
 import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
-import { batchDisableOrder, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchExtensionSetting, importFileForBatchOperation, priceImportApproval } from '@/api/finance/price-apply'
+import { batchDisableOrder, batchDisableOrderCON, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchEnableCON, importFileForBatchExtensionSetting, importFileForBatchExtensionSettingCON, importFileForBatchOperation, importFileForBatchOperationCON, priceImportApproval } from '@/api/finance/price-apply'
 import { IResponseData } from '@/interface/api'
 import { operateType } from './const'
 type props = {
@@ -79,11 +79,16 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
         prices: priceImportApproval,
         extension: importApproval,
         approval: executeSecondClassCommodityPurchasePriceImport,
-        disableOrder: batchDisableOrder,
-        enableOrder: importFileForBatchEnable,
-        extensionSetting: importFileForBatchExtensionSetting,
-        enableCommodity: importFileForBatchOperation,
-        disableCommodity: importFileForBatchOperation,
+        pricesDisableOrder: batchDisableOrder,
+        contractDisableOrder: batchDisableOrderCON,
+        pricesEnableOrder: importFileForBatchEnable,
+        contractEnableOrder: importFileForBatchEnableCON,
+        pricesExtensionSetting: importFileForBatchExtensionSetting,
+        contractExtensionSetting: importFileForBatchExtensionSettingCON,
+        pricesDisableCommodity: importFileForBatchOperation,
+        contractDisableCommodity: importFileForBatchOperationCON,
+        pricesEnableCommodity: importFileForBatchOperation,
+        contractEnableCommodity: importFileForBatchOperationCON,
     }
 
     const uploadFile = (val: string, id?: string) => {
@@ -98,7 +103,7 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
                 if (val === 'approval' && id) {
                     formData.append('priceApplicationId', id)
                 }
-                if (val === 'disableCommodity' || val === 'enableCommodity') {
+                if (['pricesDisableCommodity', 'contractDisableCommodity', 'pricesEnableCommodity', 'contractEnableCommodity'].includes(val)) {
                     formData.append('operateType', operateType?.[val ?? ''])
 
                 }

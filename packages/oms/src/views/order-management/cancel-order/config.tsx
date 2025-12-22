@@ -12,7 +12,7 @@ const CANCEL_ORDER_PERMISSION = {
 	DETAIL: '/order-management/cancel-order/detail',
 	APPROVE: '/order-management/cancel-order/approve'
 }
-const statusColor: Record<number, string> = {
+export const statusColor: Record<number, string> = {
 	123: '#F3B617', //待审批
 	22: '#503FA6', //审批中
 	23: '#F03C3C', // 已驳回
@@ -20,12 +20,12 @@ const statusColor: Record<number, string> = {
 	84: '#45AF2E', // 已取消
 	204: '#F03C3C' // 取消失败
 }
-const refundStatusColor: Record<number, string> = {
+export const refundStatusColor: Record<number, string> = {
 	138: '#F3B617', //待处理
 	150: '#503FA6', //待退款
 	151: '#45AF2E', // 退款成功
 	162: '#503FA6', //待解冻
-	219: '#B0AEB9', // 无需退款
+	219: '#B0AEB9' // 无需退款
 }
 const schema: Schema = {
 	type: 'object',
@@ -194,7 +194,13 @@ const getColumns = ({
 			align: 'center',
 			width: 120,
 			render: (value, record) => {
-				return value ? <span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>{dict?.order_info_cancel_refund_status?.[value] ?? '--'}</span> : '--'
+				return value ? (
+					<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+						{dict?.order_info_cancel_refund_status?.[value] ?? '--'}
+					</span>
+				) : (
+					'--'
+				)
 			}
 		},
 		{

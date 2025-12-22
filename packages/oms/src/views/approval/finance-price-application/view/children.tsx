@@ -19,7 +19,10 @@ import {
 	getProjectInfoByParam,
 	getApprovalSummary,
 	queryTaskFormFieldPermission,
-	getIsAdjustPrice
+	getIsAdjustPrice,
+	getApprovalSummaryCON,
+	getApprovalPriceListCON,
+	getApprovalDetailCON
 } from '@/api/finance/price-apply'
 import DetailConf from '@/views/finance/price-apply/components/detailConf'
 import ProjectInformation from '@/views/finance/price-apply/components/project-information'
@@ -59,6 +62,10 @@ export default (props: Partial<PContextProps>) => {
 	} = useContext(AContext)
 	const { onUpdateConfig } = props
 	const { state: HistoryState } = useLocation()
+	const summaryFn = HistoryState?.tabKey === 'contract' ? getApprovalSummaryCON : getApprovalSummary
+	const priceListFn = HistoryState?.tabKey === 'contract' ? getApprovalPriceListCON : getApprovalPriceList
+	const detailFn = HistoryState?.tabKey === 'contract' ? getApprovalDetailCON : getApprovalDetail
+
 	const HisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
 	const [status, setStatus] = useState(0)
 	const [form] = Form.useForm()
@@ -198,10 +205,10 @@ export default (props: Partial<PContextProps>) => {
 		// 简要信息
 		let isNoPermission = false // 数据权限
 		HisPriceId > 0 &&
-			(await getApprovalSummary(Number(HisPriceId))
+			(await summaryFn(Number(HisPriceId))
 				.then(async res => {
 					// 详细信息
-					await getApprovalDetail(Number(HisPriceId)).then(({ data }) => {
+					await detailFn(Number(HisPriceId)).then(({ data }) => {
 						setDetailState({
 							...data,
 							...res.data,
@@ -244,7 +251,7 @@ export default (props: Partial<PContextProps>) => {
 		}
 		// 价格清单
 		HisPriceId > 0 &&
-			(await getApprovalPriceList(Number(HisPriceId)).then(({ data }) => {
+			(await priceListFn(Number(HisPriceId)).then(({ data }) => {
 				const lists: any = {}
 				setRowSelect(
 					data?.map((i: any) => {
