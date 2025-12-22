@@ -66,29 +66,40 @@ const OperateModal = (props: Props) => {
 	const modalDataTitle: Record<string, Record<string, Record<string, string>>> = {
 		DISABLE: {
 			prices: { bSpan: '禁用商品', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
+			contract: { bSpan: '禁用商品', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
 			advanceshipment: { bSpan: '禁用预估价', span: '禁用后，预估价将不生效，', msg: '请确认，是否继续？' }
 		},
 		ENABLE: {
-			prices1: {
+			pricesON: {
 				bSpan: '启用商品',
 				span: '此价格申请单仍有效，启用后将继续生效，',
 				msg: '请确认，是否继续启用？'
 			},
-			prices2: {
+			pricesOFF: {
 				bSpan: '启用商品',
 				span: '此价格申请单已失效，启用后将直接失效，',
 				msg: '请确认，是否继续启用？'
 			},
-			advanceshipment1: {
+			advanceshipmentON: {
 				bSpan: '启用预估价',
 				span: '此预估价格申请单仍有效，启用后将继续生效，',
 				msg: '请确认，是否继续？'
 			},
-			advanceshipment2: {
+			advanceshipmentOFF: {
 				bSpan: '启用预估价',
 				span: '此预估价格申请单已失效，启用后将直接失效，',
 				msg: '请确认，是否继续？'
-			}
+			},
+			contractON: {
+				bSpan: '启用商品',
+				span: '此价格申请单仍有效，启用后将继续生效，',
+				msg: '请确认，是否继续启用？'
+			},
+			contractOFF: {
+				bSpan: '启用商品',
+				span: '此价格申请单已失效，启用后将直接失效，',
+				msg: '请确认，是否继续启用？'
+			},
 		},
 		CANCEL: {
 			prices: { bSpan: '作废商品', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？' },
@@ -396,9 +407,8 @@ const OperateModal = (props: Props) => {
 						</div>
 						<div style={{ fontWeight: 500, fontSize: '14px' }}>
 							{!['declarationType', 'resourceCategory'].includes(props.type ?? '')
-								? `已勾选商品将根据以下公式计算更新【${
-										props?.failData?.title === '调价' ? '调整' : '预估'
-								  }单价】`
+								? `已勾选商品将根据以下公式计算更新【${props?.failData?.title === '调价' ? '调整' : '预估'
+								}单价】`
 								: `已勾选商品将填入/更新以下【${menuBtnFillType?.[props.type ?? '']?.label}】，`}
 						</div>
 					</>
@@ -410,9 +420,8 @@ const OperateModal = (props: Props) => {
 							{!['declarationType', 'resourceCategory'].includes(props.type ?? '') ? (
 								<div>
 									<div className={modules['span_A']}>
-										<span className={modules['spot_A']}>{`${
-											props?.failData?.title === '调价' ? '调整' : '预估'
-										}单价(元)=`}</span>
+										<span className={modules['spot_A']}>{`${props?.failData?.title === '调价' ? '调整' : '预估'
+											}单价(元)=`}</span>
 									</div>
 									<Select
 										style={{ width: '110px' }}
@@ -471,27 +480,23 @@ const OperateModal = (props: Props) => {
 									<div style={{ backgroundColor: '#fef1e8', marginTop: '16px', padding: '8px' }}>
 										<span style={{ color: '#9d9d9d' }}>计算逻辑复核:</span>
 										<span style={{ color: '#333333', marginLeft: '5px' }}>
-											<span>{`${
-												props?.failData?.title === '调价' ? '调整' : '预估'
-											}单价(元)=`}</span>
-											<span>{`${
-												modalStatus.roundType === undefined
+											<span>{`${props?.failData?.title === '调价' ? '调整' : '预估'
+												}单价(元)=`}</span>
+											<span>{`${modalStatus.roundType === undefined
 													? ''
 													: modalStatus.roundType === 1
-													? 'ROUND'
-													: 'ROUNDUP'
-											}`}</span>
+														? 'ROUND'
+														: 'ROUNDUP'
+												}`}</span>
 											<span>
 												{modalStatus.roundSelectType !== undefined &&
-												modalStatus.roundValue !== undefined &&
-												modalStatus.roundNumber !== undefined
-													? ` (${menuBtnType?.[props.type ?? '']?.label || ''} ${
-															modalStatus.roundSelectType === 1 ? '×' : '÷'
-													  }${
-															modalStatus.roundValue?.length
-																? modalStatus.roundValue
-																: '0'
-													  }% ，${modalStatus.roundNumber || 0})`
+													modalStatus.roundValue !== undefined &&
+													modalStatus.roundNumber !== undefined
+													? ` (${menuBtnType?.[props.type ?? '']?.label || ''} ${modalStatus.roundSelectType === 1 ? '×' : '÷'
+													}${modalStatus.roundValue?.length
+														? modalStatus.roundValue
+														: '0'
+													}% ，${modalStatus.roundNumber || 0})`
 													: ''}
 											</span>
 										</span>
@@ -500,9 +505,8 @@ const OperateModal = (props: Props) => {
 							) : (
 								<div>
 									<div className={modules['span_A']}>
-										<span className={modules['spot']}>{`${
-											menuBtnFillType?.[props.type ?? '']?.label
-										}`}</span>
+										<span className={modules['spot']}>{`${menuBtnFillType?.[props.type ?? '']?.label
+											}`}</span>
 									</div>
 									<Select
 										style={{ width: '200px' }}
@@ -511,8 +515,8 @@ const OperateModal = (props: Props) => {
 											props.type === 'declarationType'
 												? dict.map.finance_price_application_declaration_type
 												: props.type === 'resourceCategory'
-												? dict.map.finance_price_application_resource_category
-												: []
+													? dict.map.finance_price_application_resource_category
+													: []
 										}
 										value={modalStatus.selectValue ?? undefined}
 										onChange={val => {

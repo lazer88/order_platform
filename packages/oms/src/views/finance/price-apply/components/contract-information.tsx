@@ -4,7 +4,7 @@ import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { financeFileDownLoad, getContractRecords } from '@/api/finance/price-apply'
+import { financeFileDownLoad, getApprovalContractRecords, getApprovalContractRecordsCON, getContractRecords, getContractRecordsCON } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
 import { getFileCustomName, ShowLineUpload } from './const'
@@ -192,9 +192,27 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	})
 	const getContractInfo = useMemoizedFn(() => {
 		const HisPriceId = state?.businessKey ?? state?.id ?? 0
-		getContractRecords(HisPriceId).then((res) => {
-			setContractInfoTable(res.data)
-		})
+		if (state?.type === 'approve') {
+			if (state?.tabKey === 'contract') {
+				getApprovalContractRecords(HisPriceId).then((res) => {
+					setContractInfoTable(res.data)
+				})
+			} else {
+				getApprovalContractRecordsCON(HisPriceId).then((res) => {
+					setContractInfoTable(res.data)
+				})
+			}
+		} else {
+			if (state?.tabKey === 'contract') {
+				getContractRecordsCON(HisPriceId).then((res) => {
+					setContractInfoTable(res.data)
+				})
+			} else {
+				getContractRecords(HisPriceId).then((res) => {
+					setContractInfoTable(res.data)
+				})
+			}
+		}
 	})
 	useEffect(() => {
 		if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {
