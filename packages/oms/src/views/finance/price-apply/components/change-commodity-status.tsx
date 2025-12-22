@@ -1,6 +1,7 @@
-import { batchDisable, batchEnable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForEnable } from "@/api/finance/price-apply"
+import { batchDisable, batchDisableCON, batchEnable, batchEnableCON, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableCON, priceListForEnable, priceListForEnableCON } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
+import { IResponseData } from "@/interface/api"
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
@@ -8,7 +9,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 interface props {
 	onClose: Function
 	visible: boolean
-	type: 'disable' | 'enable'
+	type: string
 }
 
 interface ItemColumn {
@@ -181,42 +182,34 @@ export default (props: props) => {
 					disabled={selectedRowKey.length === 0}
 					onClick={() => {
 						setTableData({ footerLoading: true })
-						if (type === 'disable') {
-							batchDisable(selectedRows).then(({ data }) => {
-								const { successNum = 0, failNum = 0, failCommodityList } = data
-								onClose()
-								setResultData({
-									...resultData,
-									visible: true,
-									successCount: Number(successNum),
-									failureCount: Number(failNum),
-									failList: failCommodityList
-								})
-							}).finally(() => {
-								setTableData({ footerLoading: false })
+						batchBtnFn[type]?.(selectedRows).then(({ data }) => {
+							const { successNum = 0, failNum = 0, failCommodityList } = data
+							onClose()
+							setResultData({
+								...resultData,
+								visible: true,
+								successCount: Number(successNum),
+								failureCount: Number(failNum),
+								failList: failCommodityList
 							})
-						} else {
-							batchEnable(selectedRows).then(({ data }) => {
-								const { successNum = 0, failNum = 0, failCommodityList } = data
-								onClose()
-								setResultData({
-									...resultData,
-									visible: true,
-									successCount: Number(successNum),
-									failureCount: Number(failNum),
-									failList: failCommodityList
-								})
-							}).finally(() => {
-								setTableData({ footerLoading: false })
-							})
-						}
+						}).finally(() => {
+							setTableData({ footerLoading: false })
+
+						})
 					}}
 				>
-					{type === 'disable' ? '批量禁用' : '批量启用'}
+					{type.includes('Disable') ? '批量禁用' : '批量启用'}
 				</Button>
 			</Space>
 		</div>
 	))
+
+	const pageListFn: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+		pricesDisable: priceListForDisable,
+		pricesEnable: priceListForEnable,
+		contractDisable: priceListForDisableCON,
+		contractEnable: priceListForEnableCON,
+	}
 
 	const getPageList = useMemoizedFn((data: any) => {
 		setTableData({ loading: true })
@@ -224,37 +217,27 @@ export default (props: props) => {
 			...data,
 			categoryIdList: data.categoryIdList?.map((i: number[]) => i?.[i.length - 1] ?? null),
 		}
-		if (type === 'disable') {
-			priceListForDisable(getParam)
-				.then(res => {
-					setTableData({
-						data: res.data.records,
-						page: res.data.current,
-						size: res.data.size,
-						total: res.data.total,
-						param: data
-					})
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
-		} else {
-			priceListForEnable(getParam)
-				.then(res => {
-					setTableData({
-						data: res.data.records,
-						page: res.data.current,
-						size: res.data.size,
-						total: res.data.total,
-						param: data
-					})
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
-		}
 
+		pageListFn[type]?.(getParam).then(res => {
+			setTableData({
+				data: res.data.records,
+				page: res.data.current,
+				size: res.data.size,
+				total: res.data.total,
+				param: data
+			})
+		})
+			.finally(() => {
+				setTableData({ loading: false })
+			})
 	})
+
+	const batchBtnFn: Record<string, (data: any) => Promise<IResponseData<any>>> = {
+		pricesDisable: batchDisable,
+		pricesEnable: batchEnable,
+		contractDisable: batchDisableCON,
+		contractEnable: batchEnableCON,
+	}
 
 	const init = useMemoizedFn(async () => {
 		formRef.current?.resetFields()
@@ -277,7 +260,7 @@ export default (props: props) => {
 		<>
 			{visible &&
 				<Modal
-					title={type === 'disable' ? '批量禁用-价格清单商品' : '批量启用-价格清单商品'}
+					title={type.includes('Disable') ? '批量禁用-价格清单商品' : '批量启用-价格清单商品'}
 					open={visible}
 					width={1100}
 					onCancel={() => onClose()}
