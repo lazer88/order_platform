@@ -323,6 +323,8 @@ export default () => {
 					actualPaymentPrice: item.price,
 					productionCodeId: item.productionCodeId,
 					productionCode: item.productionCode,
+					quotationPriceCode: item.quotationPriceCode,
+					quotationVersion: item.quotationVersion,
 					displayName: item.displayName,
 					commoditySpecifications: item.commoditySpecifications
 				}
