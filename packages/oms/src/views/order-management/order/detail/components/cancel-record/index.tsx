@@ -92,7 +92,6 @@ export default function index(props: Props) {
 						style={{
 							display: 'flex',
 							flexDirection: 'column',
-							alignItems: 'center',
 							justifyContent: 'center'
 						}}
 					>
@@ -112,7 +111,6 @@ export default function index(props: Props) {
 		{
 			title: '财务状态',
 			dataIndex: 'refundStatus',
-			align: 'center',
 			width: 120,
 			render: (value, record) => {
 				return value ? (
@@ -133,8 +131,9 @@ export default function index(props: Props) {
 		},
 		{
 			title: '创建人',
-			dataIndex: 'createdByName',
-			width: 150
+			dataIndex: 'createdName',
+			width: 150,
+			render: value => value ?? '--'
 		},
 		{
 			title: '创建时间',
