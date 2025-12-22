@@ -26,6 +26,8 @@ export default function index() {
 	const [headData, setHeadData] = useState<any>({})
 	const [trendData, setTrendData] = useState<any>([])
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
+	const ref = useRef<{ getPaylist: () => void }>()
+	const [activeKey, setActiveKey] = useState<number>(1)
 
 	useEffect(() => {
 		console.log('state', state)
@@ -100,14 +102,16 @@ export default function index() {
 						<PayRecord id={id}></PayRecord>
 					</AuthWrapper>
 				)
+			},
+			{
+				label: '取消记录',
+				key: '8',
+				dom: (
+					<AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+						<CancelRecord myRef={ref} id={id}></CancelRecord>
+					</AuthWrapper>
+				)
 			}
-			// {
-			// 	label: '取消记录',
-			// 	key: '8',
-			// 	dom: <AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
-			// 		<CancelRecord id={id}></CancelRecord>
-			// 	</AuthWrapper>
-			// }
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
 		// 二类订单 4 && 产品线为1  才有关联信息
@@ -162,7 +166,9 @@ export default function index() {
 					></MainRecord>
 					<div>
 						<Tabs
+							destroyOnHidden
 							defaultActiveKey="1"
+							onChange={e => setActiveKey(Number(e))}
 							items={tabList.map((item: any) => {
 								return {
 									label: item.label,

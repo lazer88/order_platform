@@ -16,6 +16,7 @@ import TableConfig from '@/components/table-config'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { getBtnJurisdiction } from '@/utils/common'
+import FileShow from '@/components/file-show'
 
 type Data = {
 	loading: boolean
@@ -33,7 +34,7 @@ type props = {
 }
 
 const dict = await getDictDetails(
-	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
+	'commodity_attribute,commodity_price_type,finance_price_application_scene_type,order_file_classification',
 	false,
 	ObjectStructure
 )
@@ -57,7 +58,7 @@ export default function index(props: props) {
 	})
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
-		data: Pick<IConsultFobListItem, "consultType" | "id" | "processInstanceId" > | undefined
+		data: Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId'> | undefined
 	}>({
 		open: false,
 		data: undefined
@@ -155,14 +156,17 @@ export default function index(props: props) {
 		},
 		{
 			title: '商品型号',
+			width: 140,
 			dataIndex: 'commodityModel'
 		},
 		{
 			title: '商品编码',
+			width: 140,
 			dataIndex: 'commodityCode'
 		},
 		{
 			title: '规格',
+			width: 140,
 			dataIndex: 'commoditySpecifications',
 			render: (text: string, record: any) => (
 				<>
@@ -176,6 +180,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '生产用编码',
+			width: 140,
 			dataIndex: 'productionCode',
 			render: (text: string) => <>{text ? text : '--'}</>
 		},
@@ -205,6 +210,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '是否标品',
+			width: 140,
 			dataIndex: 'commodityAttribute',
 			render: (text: number) => (
 				<span
@@ -222,6 +228,7 @@ export default function index(props: props) {
 			: [
 					{
 						title: '是否定制',
+						width: 140,
 						dataIndex: 'isCustomize',
 						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
 					}
@@ -229,17 +236,20 @@ export default function index(props: props) {
 		{
 			title: '下单数量',
 			align: 'right',
+			width: 140,
 			dataIndex: 'commodityTotalQty',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '已取消数量',
 			align: 'right',
+			width: 140,
 			dataIndex: 'canceledQty',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
 		{
 			title: '价格(元)',
+			width: 170,
 			align: 'right',
 			dataIndex: 'commodityPrice',
 			render: (text: number | null, record: any) => {
@@ -276,6 +286,7 @@ export default function index(props: props) {
 		},
 		{
 			title: '价格类型',
+			width: 170,
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => (
 				<>
@@ -309,6 +320,7 @@ export default function index(props: props) {
 			title: '供货期(天)',
 			dataIndex: 'deliveryPeriod',
 			align: 'right',
+			width: 140,
 			render: (text: number) => <>{text ? text : 0}</>
 		},
 		...((detail?.orderType == 2 && detail?.productLine == 1) || detail?.orderType == 4
@@ -316,28 +328,29 @@ export default function index(props: props) {
 					{
 						title: '特殊咨询单号',
 						dataIndex: 'specialInquiryNumber',
+						width: 140,
 						render: (text: number, record: any) => (
 							<Typography.Link
-							onClick={async () => {
-								try {
-									// 调用接口获取 processInstanceId 管理端，客户端通用
-									const res = await listConsultApproval({
-										consultId: record?.consultOrderDeliveryId,
-										sourceType: 1 //1-订单客户端 2-订单管理端
-									})
-									const processInstanceId = res?.data?.processInstanceId
-									setCheckState({
-										open: true,
-										data: {
-											id: record?.consultOrderDeliveryId,
-											processInstanceId
-										}
-									})
-								} catch (error: any) {
-									message.error(error?.response?.data?.msg)
-									console.error('获取 processInstanceId 失败:', error)
-								}
-							}}
+								onClick={async () => {
+									try {
+										// 调用接口获取 processInstanceId 管理端，客户端通用
+										const res = await listConsultApproval({
+											consultId: record?.consultOrderDeliveryId,
+											sourceType: 1 //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data?.processInstanceId
+										setCheckState({
+											open: true,
+											data: {
+												id: record?.consultOrderDeliveryId,
+												processInstanceId
+											}
+										})
+									} catch (error: any) {
+										message.error(error?.response?.data?.msg)
+										console.error('获取 processInstanceId 失败:', error)
+									}
+								}}
 							>
 								{text || '-'}
 							</Typography.Link>
@@ -347,8 +360,31 @@ export default function index(props: props) {
 			: []),
 		{
 			title: '备注',
+			width: 140,
 			dataIndex: 'notes',
 			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
+			title: '选型报告/参数表文件',
+			dataIndex: 'orderFileDTOList',
+			width: 170,
+			render: value => {
+				let selectFile = value
+					?.filter((v: { classification: number }) => v.classification === 3)
+					?.map((item: { ossUrl: any }) => ({ ...item, src: item.ossUrl }))
+				return selectFile?.length ? <FileShow showNum={1} file={selectFile}></FileShow> : '--'
+			}
+		},
+		{
+			title: '图纸',
+			dataIndex: 'orderFileDTOList',
+			width: 170,
+			render: value => {
+				let selectFile = value
+					?.filter((v: { classification: number }) => v.classification === 4)
+					?.map((item: { ossUrl: any }) => ({ ...item, src: item.ossUrl }))
+				return selectFile?.length ? <FileShow showNum={1} file={selectFile}></FileShow> : '--'
+			}
 		}
 	]
 	const pageChangeHandler = (page: number, pageSize: number) => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Table, Tabs, message } from '@shared/deps/antd'
-import { getBtnJurisdiction, getDictInfo } from '@/utils'
+import { getBtnJurisdiction, DictHandler } from '@/utils'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import HeadForm from '@/components/header-form'
@@ -12,9 +12,7 @@ import lodash from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-
-const dict = await getDictInfo('order_status,order_type,commodity_product_line_value', false, void 0, false)
-
+import { STRUCTURE } from '@/utils/dict.handler'
 export default function Index() {
 	const { state } = useLocation()
 	// const permission = location.pathname.includes('second-order-management/second-order') ? 'second-' : ''
@@ -86,12 +84,15 @@ export default function Index() {
 					...item,
 					ref: tableForm,
 					query: {
-						properties: formInputList(dict, 1)
+						properties: formInputList(1, item.activePane)
 					},
-					columns: getColumns(
-						{ goAction, goApprove, approveProgress, permission, activePane: item.activePane },
-						dict
-					),
+					columns: getColumns({
+						goAction,
+						goApprove,
+						approveProgress,
+						permission,
+						activePane: item.activePane
+					}),
 					onRequest: values => onRequest(item.activePane, values)
 				}
 			})

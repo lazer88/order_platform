@@ -14,7 +14,7 @@ import {
 } from '@/utils/common'
 import { downloadOrderLinkOpptyFile, listConsultApproval } from '@/api/order/detail'
 import { getBtnJurisdiction } from '@/utils/common'
-
+import FileShow from '@/components/file-show'
 
 type File = {
 	classification: number
@@ -139,113 +139,114 @@ const relateColumns = (oppData: any, orderId: number, orderType: number, isSecon
 	},
 	...(orderType !== 4
 		? [
-			{
-				value: 'isBidding',
-				label: '是否需要招投标：',
-				span: 8,
-				render: (value: boolean) => {
-					return <span>{value ? '是' : '否'}</span>
+				{
+					value: 'isBidding',
+					label: '是否需要招投标：',
+					span: 8,
+					render: (value: boolean) => {
+						return <span>{value ? '是' : '否'}</span>
+					}
 				}
-			}
-		]
+		  ]
 		: []),
 	...(orderType == 2 || orderType == 4
 		? [
-			...(oppData?.isBidding && orderType == 2
-				? [
-					{
-						value: 'biddingFile',
-						label: '解读函：',
-						span: 8,
-						render: (value: string) => getShowByValue(value, 'bidding_file', orderId)
-					}
-				]
-				: []),
-			{
-				value: 'nonStandardFile',
-				label: '非标说明函：',
-				span: 8,
-				render: (value: string) => getShowByValue(value, 'non_standard_file', orderId)
-			},
-			...(orderType == 2
-				? [
-					{
-						value: 'selectionReport',
-						label: '选型报告：',
-						span: 8,
-						render: (value: string) => getShowByValue(value, 'selection_report', orderId)
-					},
-					{
-						value: 'drawingFile',
-						label: '图纸：',
-						span: 8,
-						render: (value: string) => getShowByValue(value, 'drawing_file', orderId)
-					}
-				]
-				: []),
-			...(orderType == 4
-				? [
-					{
-						value: 'provinceName',
-						label: '项目地址：',
-						span: 8,
-						render: (val: any) => {
-							return `${oppData['provinceName'] ?? ''}${oppData['cityName'] ?? ''}${oppData['areaName'] ?? ''
-								}${oppData['detailAddress'] ?? ''}`
-						}
-					}
-				]
-				: []),
-			{
-				value: 'isFactoryTestReport',
-				label: '出厂检测报告：',
-				span: 8,
-				render: (value: boolean) => {
-					return <span>{value ? '需要' : '不需要'}</span>
-				}
-			},
-			...(oppData?.isFactoryTestReport
-				? [
-					{
-						value: 'reportContentSpecialRequest',
-						label: '报告内容特殊要求：',
-						span: 8,
-						render: (value: string) =>
-							getShowByValue(value, 'report_content_special_request', orderId)
-					}
-				]
-				: []),
-			// ...(isSecondOrder
-			// 	? [
-			// 		{
-			// 			value: 'orderProxyContractFile',
-			// 			label: '订单代合同文件：',
-			// 			span: 8,
-			// 			render: (value: string) => getShowByValue(value, 'order_proxy_contract_file', orderId)
-			// 		}
-			// 	  ]
-			// 	: [])
-			...(orderType == 4
-				? [
-						{
-							value: 'equipmentDeliveryAddress',
-							label: '设备运达地点：',
-							span: 8,
-							render: (value: any) => {
-								return (
-									<>
-										{value?.provinceName}
-										{value?.cityName}
-										{value?.areaName}
-										{value?.townName}
-										{value?.detailedAddress}
-									</>
-								)
+				...(oppData?.isBidding && orderType == 2
+					? [
+							{
+								value: 'biddingFile',
+								label: '解读函：',
+								span: 8,
+								render: (value: string) => getShowByValue(value, 'bidding_file', orderId)
 							}
-						}
-				  ]
-				: [])
-		]
+					  ]
+					: []),
+				{
+					value: 'nonStandardFile',
+					label: '非标说明函：',
+					span: 8,
+					render: (value: string) => getShowByValue(value, 'non_standard_file', orderId)
+				},
+				...(orderType == 2
+					? [
+							{
+								value: 'selectionReport',
+								label: '选型报告：',
+								span: 8,
+								render: (value: string) => getShowByValue(value, 'selection_report', orderId)
+							},
+							{
+								value: 'drawingFile',
+								label: '图纸：',
+								span: 8,
+								render: (value: string) => getShowByValue(value, 'drawing_file', orderId)
+							}
+					  ]
+					: []),
+				...(orderType == 4
+					? [
+							{
+								value: 'provinceName',
+								label: '项目地址：',
+								span: 8,
+								render: (val: any) => {
+									return `${oppData['provinceName'] ?? ''}${oppData['cityName'] ?? ''}${
+										oppData['areaName'] ?? ''
+									}${oppData['detailAddress'] ?? ''}`
+								}
+							}
+					  ]
+					: []),
+				{
+					value: 'isFactoryTestReport',
+					label: '出厂检测报告：',
+					span: 8,
+					render: (value: boolean) => {
+						return <span>{value ? '需要' : '不需要'}</span>
+					}
+				},
+				...(oppData?.isFactoryTestReport
+					? [
+							{
+								value: 'reportContentSpecialRequest',
+								label: '报告内容特殊要求：',
+								span: 8,
+								render: (value: string) =>
+									getShowByValue(value, 'report_content_special_request', orderId)
+							}
+					  ]
+					: []),
+				// ...(isSecondOrder
+				// 	? [
+				// 		{
+				// 			value: 'orderProxyContractFile',
+				// 			label: '订单代合同文件：',
+				// 			span: 8,
+				// 			render: (value: string) => getShowByValue(value, 'order_proxy_contract_file', orderId)
+				// 		}
+				// 	  ]
+				// 	: [])
+				...(orderType == 4
+					? [
+							{
+								value: 'equipmentDeliveryAddress',
+								label: '设备运达地点：',
+								span: 8,
+								render: (value: any) => {
+									return (
+										<>
+											{value?.provinceName}
+											{value?.cityName}
+											{value?.areaName}
+											{value?.townName}
+											{value?.detailedAddress}
+										</>
+									)
+								}
+							}
+					  ]
+					: [])
+		  ]
 		: [])
 ]
 const payColumns = (hasPriceVisible: boolean, isNeedPay: boolean, dict: Record<string, any>) => [
@@ -698,12 +699,16 @@ const getApproveGoodsListColumns = (
 		{
 			title: '选型报告/参数表',
 			dataIndex: 'orderFileTable',
-			render: (value: File[]) => <>{value?.length > 0 ? getFileByUrl(value) : '/'}</>
+			render: (value: File[]) => (
+				<>{value?.length > 0 ? <FileShow file={value?.map(v => ({ ...v, src: v?.ossUrl }))} /> : '/'}</>
+			)
 		},
 		{
 			title: '图纸',
 			dataIndex: 'orderFilePaper',
-			render: (value: File[]) => <>{value?.length > 0 ? getFileByUrl(value) : '/'}</>
+			render: (value: File[]) => (
+				<>{value?.length > 0 ? <FileShow file={value?.map(v => ({ ...v, src: v?.ossUrl }))} /> : '/'}</>
+			)
 		},
 		// 客户端不展示
 		// ...(isSecondOrder
@@ -763,24 +768,24 @@ const stockColumns = (isErp: boolean) => {
 		},
 		...(isErp
 			? [
-				{
-					title: '现有库存',
-					dataIndex: 'erpFinanceQuantity',
-					render: (text: number) => <>{text ? text : 0}</>
-				}
-			]
+					{
+						title: '现有库存',
+						dataIndex: 'erpFinanceQuantity',
+						render: (text: number) => <>{text ? text : 0}</>
+					}
+			  ]
 			: [
-				{
-					title: '良品库存',
-					dataIndex: 'financeQuantity',
-					render: (text: number) => <>{text ? text : 0}</>
-				},
-				{
-					title: '锁定库存',
-					dataIndex: 'assignedQuantity',
-					render: (text: number) => <>{text ? text : 0}</>
-				}
-			])
+					{
+						title: '良品库存',
+						dataIndex: 'financeQuantity',
+						render: (text: number) => <>{text ? text : 0}</>
+					},
+					{
+						title: '锁定库存',
+						dataIndex: 'assignedQuantity',
+						render: (text: number) => <>{text ? text : 0}</>
+					}
+			  ])
 	]
 }
 
