@@ -33,6 +33,7 @@ import CancelRecord from '../components/cancel-record'
 import NoPer from '@/components/no-permission'
 import AuthWrapper from '@/components/auth-wrapper'
 import Template from '@/components/template'
+import CancelRecordV2 from '../components/cancel-record-v2'
 
 const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_method,order_type,order_product_line,commodity_price_type,finance_invoice_type,
@@ -270,21 +271,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											>
 												<div className={modules['head-value']}>
 													<Space>
-														<span className={modules.title}>{`${
-															returnOrderList?.type === 2 ? '补' : '退'
-														}差金额`}</span>
+														<span className={modules.title}>{`${returnOrderList?.type === 2 ? '补' : '退'
+															}差金额`}</span>
 														<span
 															className={modules.status}
 															style={{
 																background:
 																	supplementStatusColor?.[
-																		returnOrderList?.status ?? 0
+																	returnOrderList?.status ?? 0
 																	]
 															}}
 														>
 															{
 																dict.order_refund_supplement_status?.[
-																	returnOrderList?.status ?? 0
+																returnOrderList?.status ?? 0
 																]
 															}
 														</span>
@@ -296,11 +296,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																fontSize: '20px',
 																fontWeight: '600'
 															}}
-														>{`￥${
-															returnOrderList?.amount === ''
+														>{`￥${returnOrderList?.amount === ''
 																? '--.--'
 																: returnOrderList?.amount
-														} `}</span>
+															} `}</span>
 														<span
 															style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}
 														>
@@ -356,9 +355,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											<div
 												className={modules.top}
 												style={{
-													background: `linear-gradient(180deg, ${
-														styleObj?.[val.type]?.background ?? ''
-													}, rgba(243,36,23,0.00) 100%)`
+													background: `linear-gradient(180deg, ${styleObj?.[val.type]?.background ?? ''
+														}, rgba(243,36,23,0.00) 100%)`
 												}}
 											>
 												<div className={modules.title}>
@@ -431,7 +429,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`}
 					fillers={<NoPer />}
 				>
-					<CancelRecord id={state?.id}></CancelRecord>
+					<CancelRecordV2 id={state?.id}></CancelRecordV2>
 				</AuthWrapper>
 			)
 		}
