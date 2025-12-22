@@ -71,7 +71,7 @@ export default function index(props: Props) {
 		getPaylist: getCancellist
 	}))
 	const goDetail = (record: orderColumns) => {
-		navigate('/admin/order-management/cancel-order/detail', {
+		navigate('/order-center/cancel-order/detail', {
 			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
 		})
 	}
