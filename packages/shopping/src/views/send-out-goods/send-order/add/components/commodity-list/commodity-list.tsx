@@ -42,10 +42,11 @@ interface IProps {
 		orderType: number
 	}) => void
 	getPayableAmount: () => void
+	editOrderType?: number
 }
 
 const CommodityList: FC<IProps> = (props: IProps) => {
-	const { codeMap, commodityInfo, setCommodityInfo, getDeliveryTypeConfig, baseForm, getPayableAmount } = props
+	const { codeMap, commodityInfo, setCommodityInfo, getDeliveryTypeConfig, baseForm, getPayableAmount, editOrderType } = props
 	const { state } = useLocation()
 	const [openWarehouseModal, setOpenWarehouseModal] = useState(false)
 	const form = Form.useFormInstance()
@@ -101,8 +102,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 						//  更新已申请数量和可申请数量
 						requestedShipmentQty: updateData[0]?.requestedShipmentQty,
 						notShippedQtySum: updateData[0]?.notShippedQtySum,
-                        // 更新返利价可用数量
-                        availableQty: updateData[0]?.availableQuantity ? updateData[0]?.availableQuantity : i.availableQty,
+						// 更新返利价可用数量
+						availableQty: updateData[0]?.availableQuantity ? updateData[0]?.availableQuantity : i.availableQty,
 						...(updateData[0]?.commodityPrice ? { commodityPrice: updateData[0]?.commodityPrice } : {})
 					}
 				} else {
@@ -111,9 +112,9 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 			})
 			form.setFieldValue('commodityDetails', newData)
 			setTimeout(() => {
-                form.validateFields()
-            })
-            getPayableAmount()
+				form.validateFields()
+			})
+			getPayableAmount()
 		}
 	}, [codeMap[0]?.key])
 
@@ -698,7 +699,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					selectedCommodity={form.getFieldValue('commodityDetails')}
 					deliveryInfoType={baseForm.current?.getValues().deliveryType === '4' ? 2 : 1}
 					commodityInfo={commodityInfo}
-					orderType={orderType}
+					orderType={orderType ?? editOrderType}
 				/>
 			)}
 		</div>

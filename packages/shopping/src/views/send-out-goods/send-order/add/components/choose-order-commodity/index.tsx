@@ -47,7 +47,7 @@ interface IProps {
 	selectedCommodity: ICommodityTableItem[]
 	deliveryInfoType: number
 	commodityInfo: ICommodityInfo
-	orderType: number
+	orderType?: number
 }
 
 const Index: React.FC<IProps> = ({
@@ -143,7 +143,7 @@ const Index: React.FC<IProps> = ({
 						formRef.current?.setValues({
 							productLine: productLine,
 							customer: customerSource === 1 ? channelOutletsId : customerArchivesId,
-							...(orderType ? { orderType: orderType.toString() } : {}) //  回填订单类型
+							...(orderType ? { orderType: orderType?.toString() } : {}) //  回填订单类型
 						})
 						formRef.current?.setSchemaByPath('orderType', {
 							disabled: orderType ? true : false //  存在已选商品禁选订单类型
