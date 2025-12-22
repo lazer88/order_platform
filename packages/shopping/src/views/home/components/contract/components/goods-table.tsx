@@ -84,6 +84,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 				render: (text: string, record, index) => <>{index + 1}</>
 			},
 			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => text ?? '--'
+			},
+			{
 				title: '商品型号',
 				width: 170,
 				dataIndex: 'commodityModel'
@@ -176,7 +188,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}
@@ -295,6 +307,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 				)
 			},
 			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => text ?? '--'
+			},
+			{
 				title: '商品型号',
 				width: 170,
 				dataIndex: 'commodityModel'
@@ -386,7 +410,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}
@@ -477,6 +501,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '序号',
 				width: 60,
 				render: (text: string, record, index) => <>{index + 1}</>
+			},
+			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => text ?? '--'
 			},
 			{
 				title: '商品型号',
@@ -571,7 +607,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}

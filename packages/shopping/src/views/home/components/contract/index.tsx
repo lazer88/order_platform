@@ -401,10 +401,6 @@ export default () => {
 		setModal_obj({ open: false })
 	}
 
-	useEffect(() => {
-		console.log('tableList', tableList)
-	}, [tableList])
-
 	return (
 		<Template type="link" src="/home/contract" fillers={<NoPermission />}>
 			<ScrollBar style={{ height: 'calc(var(--home-height) - 186px)' }}>

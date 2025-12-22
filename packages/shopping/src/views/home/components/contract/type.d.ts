@@ -39,6 +39,8 @@ export interface GoodsList {
 	quotationPriceListId: number //价格清单id
 	actualPaymentPrice: string | null // 实付价格
 	commodityTotalQty: number // 商品总数
+	quotationPriceCode?: string  // 报价单
+	quotationVersion?: string  // 报价单版本号
 }
 export interface FailGoods {
 	canOrderNum: number
