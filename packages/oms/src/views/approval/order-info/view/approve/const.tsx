@@ -477,25 +477,7 @@ export const beautySpecification = (str: string) => {
 		return ''
 	}
 }
-const getFileByUrl = (arr: File[]) => {
-	return (
-		<>
-			{arr.map(i => {
-				return (
-					<span key={i.ossUrl} style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
-						{showFileStringByLength(i.name, 12)}
-						<span
-							style={{ marginLeft: ' 6px', color: '#503fa6' }}
-							onClick={() => downloadFileFromUrl(i.ossUrl, i.name)}
-						>
-							<DownloadOutlined />
-						</span>
-					</span>
-				)
-			})}
-		</>
-	)
-}
+
 const createColumn = (item: Item, openStock: (e: any, item: Item) => void, isErp: boolean) => ({
 	align: 'right',
 	title: isErp ? `${item.label}ERP` : `${item.label}`,
@@ -832,12 +814,16 @@ const getApproveGoodsListColumns = (
 		{
 			title: '选型报告/参数表',
 			dataIndex: 'orderFileTable',
-			render: (value: File[]) => <>{value?.length > 0 ? getFileByUrl(value) : '/'}</>
+			render: (value: File[]) => (
+				<>{value?.length > 0 ? <FileShow file={value?.map(v => ({ ...v, src: v?.ossUrl }))} /> : '/'}</>
+			)
 		},
 		{
 			title: '图纸',
 			dataIndex: 'orderFilePaper',
-			render: (value: File[]) => <>{value?.length > 0 ? getFileByUrl(value) : '/'}</>
+			render: (value: File[]) => (
+				<>{value?.length > 0 ? <FileShow file={value?.map(v => ({ ...v, src: v?.ossUrl }))} /> : '/'}</>
+			)
 		},
 		// 订单
 		// ...(isSecondOrder
