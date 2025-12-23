@@ -9,6 +9,7 @@ import type { ColumnsType } from '@shared/deps/antd'
 import { ObjectStructure } from '@/utils/dict.handler'
 import modules from './goods.module.scss'
 import { GoodsList } from '../type'
+import { QuotationList } from './contract-modal'
 
 interface Props {
 	contractId: number // 合同ID
@@ -26,7 +27,7 @@ interface Props {
 			secondClassList: GoodsList[]
 		}>
 	>
-	quotationIdList: number[] // 报价单id列表
+	quotationIdList: QuotationList[] // 报价单id列表
 	getGoodsNum: (standard: number, nonstandard: number, secondOrder: number) => void // 商品信息tab数量
 	getTableData: (e: {
 		totalSelect: number
@@ -175,7 +176,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
@@ -397,7 +399,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
@@ -594,7 +597,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
