@@ -112,27 +112,37 @@ export default function CancelRecordV2(props: Props) {
 		{
 			title: '申请单号',
 			dataIndex: 'applyCode',
-			render: (text: string, record: TpaymentType) => (
-				<a
-					onClick={() => handleToCancelDetail(record)}
-					style={{
-						cursor: record.applyId && !isCancelDirectly ? 'pointer' : 'default',
-						color: record.applyId && !isCancelDirectly ? undefined : 'inherit'
-					}}
-				>
-					{text}
-				</a>
-			)
+			render: (text: string, record: TpaymentType) => {
+				if (!text) {
+					return '--'
+				}
+				return (
+					<a
+						onClick={() => handleToCancelDetail(record)}
+						style={{
+							cursor: record.applyId && !isCancelDirectly ? 'pointer' : 'default',
+							color: record.applyId && !isCancelDirectly ? undefined : 'inherit'
+						}}
+					>
+						{text}
+					</a>
+				)
+			}
 		},
 		{
 			title: '申请单状态',
 			dataIndex: 'cancelStatusVal',
-			render: (text: string, record: TpaymentType) => (
-				<div style={{ color: getPaymentStatusColor[record.cancelStatus], display: 'flex', justifyContent: 'center', flexDirection: 'column' }}>
-					<span>{text}</span>
-					{record.taskName ? <span>（{record.taskName}）</span> : null}
-				</div>
-			)
+			render: (text: string, record: TpaymentType) => {
+				if (!text) {
+					return '--'
+				}
+				return (
+					<div style={{ color: getPaymentStatusColor[record.cancelStatus], display: 'flex', justifyContent: 'center', flexDirection: 'column' }}>
+						<span>{text}</span>
+						{record.taskName ? <span>（{record.taskName}）</span> : null}
+					</div>
+				)
+			}
 		},
 		{
 			title: '财务状态',
@@ -147,7 +157,8 @@ export default function CancelRecordV2(props: Props) {
 		},
 		{
 			title: '创建人',
-			dataIndex: 'createdName'
+			dataIndex: 'createdName',
+			render: (text: string, record: TpaymentType) => (text || '--')
 		},
 		{
 			title: '创建时间',
