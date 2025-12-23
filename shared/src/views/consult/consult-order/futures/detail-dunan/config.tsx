@@ -464,6 +464,9 @@ const productColumns = (
 						<Form.Item noStyle name={[index, 'ratedAirflow']} initialValue={record.ratedAirflow}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
+						<Form.Item noStyle name={[index, 'reviewNo']} initialValue={record.reviewNo}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
 						<Form.Item noStyle name={[index, 'quantity']} initialValue={record.quantity}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
