@@ -4,7 +4,7 @@ import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import GoodsTable from './components/goods-table'
-import ContractModal from './components/contract-modal'
+import ContractModal, { QuotationList } from './components/contract-modal'
 import { getContractOrderCommodity, getObjectsName, orderSettleContract } from '@/api/home'
 import type { CommodityList, FailGoods, GoodsList, GoodsNum } from './type'
 import type { WidgetProps } from '@shared/deps/form-render'
@@ -43,7 +43,7 @@ export default () => {
 	const [contractInfo, setContractInfo] = useState<{
 		id: number
 		contractName: string
-		contractQuotationIds: number[]
+		orderQuotationForOrderDTOList: QuotationList[]
 	}>()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '操作失败',
@@ -70,14 +70,18 @@ export default () => {
 		setIsModalOpen(false)
 	}
 	// 选择合同弹窗确认回调
-	const handleConfirm = (info: { id: number; contractName: string; contractQuotationIds: number[] }) => {
+	const handleConfirm = (info: {
+		id: number
+		contractName: string
+		orderQuotationForOrderDTOList: QuotationList[]
+	}) => {
 		console.log('handleConfirm', info)
-		const { id, contractName, contractQuotationIds } = info
-		setContractInfo({ id, contractName, contractQuotationIds })
-		if (id !== null && contractQuotationIds !== null && contractQuotationIds !== undefined) {
-			_getObjectsName({ id, quotationId: contractQuotationIds[0] })
+		const { id, contractName, orderQuotationForOrderDTOList } = info
+		setContractInfo({ id, contractName, orderQuotationForOrderDTOList })
+		if (id !== null && orderQuotationForOrderDTOList !== null && orderQuotationForOrderDTOList !== undefined) {
+			_getObjectsName({ id, quotationId: orderQuotationForOrderDTOList[0]?.financeQuotationId })
 			setChangeFlag(changFlag + 1)
-			_getTableList({ id, contractQuotationIds })
+			_getTableList({ id, orderQuotationForOrderDTOList })
 		} else {
 			setChangeFlag(changFlag + 1)
 			setIsOrder({ canOrder: false, tips: '该合同不存在【报价单】，无法下单' })
@@ -86,11 +90,23 @@ export default () => {
 		setIsModalOpen(false)
 		console.log('handleConfirm=======>')
 	}
-	const _getTableList = async ({ id, contractQuotationIds }: { id: number; contractQuotationIds: number[] }) => {
+	const _getTableList = async ({
+		id,
+		orderQuotationForOrderDTOList
+	}: {
+		id: number
+		orderQuotationForOrderDTOList: QuotationList[]
+	}) => {
 		setTableLoading(true)
 		const res: {
 			data: { nonstandardList: GoodsList[]; standardList: GoodsList[]; secondClassList: GoodsList[] }
-		} = await getContractOrderCommodity({ contractId: id, quotationIdList: contractQuotationIds })
+		} = await getContractOrderCommodity({
+			contractId: id,
+			quotationInfoList: orderQuotationForOrderDTOList?.map(v => ({
+				quotationId: v.financeQuotationId,
+				version: v?.quotationPriceListVersion
+			}))
+		})
 		console.log(res)
 		setTableLoading(false)
 
@@ -107,7 +123,7 @@ export default () => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		setIsOrder({
-			canOrder: handleNonstandardList?.length + handleNonstandardList?.length + handleNonstandardList?.length > 0,
+			canOrder: handleNonstandardList?.length + handleStandardList?.length + handleSecondClassList?.length > 0,
 			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
 		})
 		setTableList({
@@ -243,7 +259,7 @@ export default () => {
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}
@@ -262,7 +278,7 @@ export default () => {
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}
@@ -281,7 +297,7 @@ export default () => {
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}

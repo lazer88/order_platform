@@ -8,7 +8,7 @@ import { ObjectStructure } from '@/utils/dict.handler'
 interface Props {
 	isModalOpen: boolean
 	cancel: () => void
-	confirm: (info: { id: number; contractName: string; contractQuotationIds: number[] }) => void
+	confirm: (info: { id: number; contractName: string; orderQuotationForOrderDTOList: QuotationList[] }) => void
 }
 interface Loading {
 	btnLoading: boolean
@@ -33,8 +33,13 @@ interface ContractInfo {
 	contractNo: string // 合同编号
 	contractType: number // 合同类型
 	contractStatus: number // 合同状态
-	contractQuotationIds: number[] // 合同报价单
+	// contractQuotationIds: number[] // 合同报价单
+	orderQuotationForOrderDTOList: QuotationList[] // 合同报价单
 	companyNo: string // 公司编号
+}
+export interface QuotationList {
+	financeQuotationId: number
+	quotationPriceListVersion: string
 }
 interface Dict {
 	contract_type: Record<number, string>
