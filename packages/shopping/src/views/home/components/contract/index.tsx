@@ -109,7 +109,7 @@ export default () => {
 		})
 		console.log(res)
 		setTableLoading(false)
-
+		setTabsType('1')
 		const handleNonstandardList =
 			res?.data.nonstandardList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
@@ -431,7 +431,7 @@ export default () => {
 						<TitleBar label="商品信息" />
 						{isOrder.canOrder ? (
 							<div className="contract-goods-wrapper">
-								<Tabs destroyOnHidden defaultActiveKey="1" items={tabItem} onChange={handleTabChange} />
+								<Tabs destroyOnHidden activeKey={tabsType} items={tabItem} onChange={handleTabChange} />
 							</div>
 						) : (
 							UnableOrder
