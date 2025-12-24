@@ -124,12 +124,21 @@ const UploadModal: React.FC<IProps> = props => {
 		if (showType == 'adjust') {
 			formData.append('consultId', consultId ? consultId.toString() : '') // 文件
 			formData.append('replyId', replyId ? replyId.toString() : '') // 文件
-			res = await secondOrderConsultAdjustPriceImport(formData)
-			setStates({ loading: false })
-
+			try {
+				res = await secondOrderConsultAdjustPriceImport(formData)
+				setStates({ loading: false })
+			} catch (error) {
+				setStates({ loading: false })
+				return
+			}
 		} else {
-			res = await secondOrderConsultImportDeviceList(formData)
-			setStates({ loading: false })
+			try {
+				res = await secondOrderConsultImportDeviceList(formData)
+				setStates({ loading: false })
+			} catch (error) {
+				setStates({ loading: false })
+				return
+			}
 		}
 		message.success('上传成功')
 		setFile({ ...res.data, isAdjust: showType == 'adjust' })
