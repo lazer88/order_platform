@@ -23,8 +23,8 @@ export default function Index() {
 	const items: { label: string; activePane: string; key: string }[] = [
 		{ label: '标准订单', activePane: '1', key: 'standard-order' },
 		{ label: '非标订单', activePane: '2', key: 'nonstandard-order' },
-		{ label: '月计划订单', activePane: '3', key: 'monthly-order' },
-		{ label: '二类订单', activePane: '4', key: 'second-order-order' }
+		{ label: '月计划订单', activePane: '3', key: 'monthly-order' }
+		// { label: '二类订单', activePane: '4', key: 'second-order-order' }
 	]
 	const [progressState, setProgressState] = useSetState({
 		open: false,
