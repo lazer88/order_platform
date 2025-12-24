@@ -7,6 +7,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { ChangeEvent, useState } from '@shared/deps/react'
 import { statusColor } from './detail/components/head'
+import { statusColor as cancelStatusColor, refundStatusColor } from '../cancel-order/config'
 import { toPrice } from '@/utils/common'
 import { getOrderPaymentAccountTypeList } from '@/api/order'
 
@@ -279,31 +280,45 @@ export const tabColumns = (
 						title: '取消状态',
 						width: 120,
 						dataIndex: 'cancelStatus',
-						render: value => value ?? '--'
+						render: value =>
+							value ? (
+								<span style={{ color: cancelStatusColor?.[value], fontWeight: '600' }}>
+									{dict?.order_cancel_apply_status[value]}
+								</span>
+							) : (
+								'--'
+							)
 					},
 					{
 						title: '退款状态',
 						width: 120,
 						dataIndex: 'refundStatus',
-						render: value => value ?? '--'
+						render: value =>
+							value ? (
+								<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+									{dict?.order_info_cancel_refund_status[value]}
+								</span>
+							) : (
+								'--'
+							)
 					},
 					{
 						title: '项目编号',
 						width: 120,
 						dataIndex: 'projectCode',
-						render: value => value ?? '--'
+						render: value => (value ? value : '--')
 					},
 					{
 						title: '项目名称',
 						width: 120,
 						dataIndex: 'projectName',
-						render: value => value ?? '--'
+						render: value => (value ? value : '--')
 					},
 					{
 						title: '提货商家',
 						width: 120,
 						dataIndex: 'pickupMerchantName',
-						render: value => value ?? '--'
+						render: value => (value ? value : '--')
 					}
 			  ] as ColumnsType<orderColumns>)),
 		{
