@@ -1,6 +1,3 @@
-import base from './components/base'
-import task from './components/task'
-
 enum STEP {
 	BASE = 0,
 	TASK = 1
@@ -16,16 +13,4 @@ const actions = {
 	[ACTIONS.UPDATE]: '编辑'
 }
 
-// 配置项
-const items = [
-	{
-		title: '基础信息',
-		component: base
-	},
-	{
-		title: '任务制定',
-		component: task
-	}
-]
-
-export { STEP, ACTIONS, actions, items }
+export { STEP, ACTIONS, actions }

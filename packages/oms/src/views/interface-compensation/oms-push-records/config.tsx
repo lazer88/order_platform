@@ -1,10 +1,11 @@
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { GetColumnsProps, GetPropertiesProps } from './interface'
 import { CN_BOOLEAN } from '@/const'
-import { Badge, BaseType, Popover, Typography } from '@shared/deps/antd'
+import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { PresetStatusColorType } from 'antd/es/_util/colors'
+import { getTableInfo, getDeailTableInfo } from '@/api/interface-compensation/oms-push-records'
 import Template from '@/components/template'
 
 enum TAB_KEY {
@@ -26,11 +27,28 @@ enum RETRY_RESULT {
 const DICT_KEYS = `order_interface_event_type,order_delivery_status`
 const dict = await DictHandler(DICT_KEYS, { structure: STRUCTURE.OBJECT_MAP })
 
-const ESTIMATED_PRICT_UPDATE_EVENTLIST = ['正式价格申请单已批复', 'OMS回推OMS订单行号', 'OMS回推ERP开单结果']
+const ESTIMATED_PRICT_UPDATE_EVENT_LIST = {
+	[TAB_KEY.DELIVERY]: ['正式价格申请单已批复', 'OMS回推OMS订单行号', 'OMS回推ERP开单结果', '发货单信息推送到金蝶'],
+	[TAB_KEY.DETAIL]: [
+		'商用平台推送订单给OMS',
+		'商用平台更新收货人信息给OMS',
+		'商用平台推送订阅发货单物流轨迹信息给TMS',
+		'取消发货单退款解冻失败',
+		'取消订单退款解冻失败',
+		'正式价格申请单已批复',
+		'OMS回推OMS订单行号',
+		'OMS回推ERP开单结果'
+	]
+}
 
-const EVENT_TYPE_OPTIONS = dict.map.order_interface_event_type?.filter(({ label }) => {
-	return !ESTIMATED_PRICT_UPDATE_EVENTLIST?.includes(label)
-})
+const EVENT_TYPE_OPTIONS = {
+	[TAB_KEY.DELIVERY]: dict.map.order_interface_event_type?.filter(({ label }) => {
+		return !ESTIMATED_PRICT_UPDATE_EVENT_LIST[TAB_KEY.DELIVERY].includes(label)
+	}),
+	[TAB_KEY.DETAIL]: dict.map.order_interface_event_type?.filter(({ label }) => {
+		return !ESTIMATED_PRICT_UPDATE_EVENT_LIST[TAB_KEY.DETAIL].includes(label)
+	})
+}
 
 const PUSH_RESULT_OPTIONS = [
 	{ label: '成功', value: PUSH_RESULT.SUCCESS },
@@ -54,64 +72,68 @@ const RETRY_RESULT_TYPE: Record<RETRY_RESULT, PresetStatusColorType> = {
 	[RETRY_RESULT.FAIL]: 'error'
 }
 
-const getProperties: GetPropertiesProps = config => ({
-	eventType: {
-		type: 'string',
-		title: '事件类型',
-		placeholder: '请选择事件类型',
-		widget: 'select',
-		props: {
-			allowClear: true,
-			options: EVENT_TYPE_OPTIONS
-		}
-	},
-	codeAllLike: {
-		type: 'string',
-		title: '发货单号',
-		placeholder: '请输入发货单号',
-		rules: CN_BOOLEAN,
-		props: {
-			allowClear: true,
-			maxLength: 15
-		}
-	},
-	orderDeliveryPlanItemCodeAllLike: {
-		type: 'string',
-		title: '发货计划明细行号',
-		placeholder: '请输入发货计划明细行号',
-		hidden: config?.tabKey !== TAB_KEY.DETAIL,
-		rules: CN_BOOLEAN,
-		props: {
-			allowClear: true,
-			maxLength: 100
-		}
-	},
-	retryTimeRange: {
-		type: 'array',
-		title: '重推时间',
-		widget: 'dateRange'
-	},
-	pushResult: {
-		type: 'number',
-		title: '推送结果',
-		placeholder: '请选择推送结果',
-		widget: 'select',
-		props: {
-			allowClear: true,
-			options: PUSH_RESULT_OPTIONS
-		}
-	},
-	retryResult: {
-		type: 'number',
-		title: '重推结果',
-		placeholder: '请选择重推结果',
-		widget: 'select',
-		props: {
-			allowClear: true,
-			options: RETRY_RESULT_OPTIONS
+const getProperties: GetPropertiesProps = (config = {}) => {
+	const { tabKey = TAB_KEY.DELIVERY } = config
+	return {
+		eventType: {
+			type: 'string',
+			title: '事件类型',
+			placeholder: '请选择事件类型',
+			widget: 'select',
+			hidden: tabKey !== TAB_KEY.DELIVERY,
+			props: {
+				allowClear: true,
+				options: EVENT_TYPE_OPTIONS[tabKey]
+			}
+		},
+		codeAllLike: {
+			type: 'string',
+			title: '发货单号',
+			placeholder: '请输入发货单号',
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 15
+			}
+		},
+		orderDeliveryPlanItemCodeAllLike: {
+			type: 'string',
+			title: '发货计划明细行号',
+			placeholder: '请输入发货计划明细行号',
+			hidden: tabKey !== TAB_KEY.DETAIL,
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 100
+			}
+		},
+		retryTimeRange: {
+			type: 'array',
+			title: '重推时间',
+			widget: 'dateRange'
+		},
+		pushResult: {
+			type: 'number',
+			title: '推送结果',
+			placeholder: '请选择推送结果',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: PUSH_RESULT_OPTIONS
+			}
+		},
+		retryResult: {
+			type: 'number',
+			title: '重推结果',
+			placeholder: '请选择重推结果',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: RETRY_RESULT_OPTIONS
+			}
 		}
 	}
-})
+}
 
 const getColumns: GetColumnsProps = config => [
 	{
@@ -264,4 +286,9 @@ const getColumns: GetColumnsProps = config => [
 	}
 ]
 
-export { TAB_KEY, EVENT_TYPE_OPTIONS, getProperties, getColumns }
+const REQUEST = {
+	[TAB_KEY.DELIVERY]: getTableInfo,
+	[TAB_KEY.DETAIL]: getDeailTableInfo
+}
+
+export { TAB_KEY, EVENT_TYPE_OPTIONS, getProperties, getColumns, REQUEST }

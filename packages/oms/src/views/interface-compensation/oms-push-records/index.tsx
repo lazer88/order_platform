@@ -1,6 +1,6 @@
 import React, { useRef, useCallback, useMemo } from '@shared/deps/react'
 import TabTable, { Tab } from '@/components/tab-table'
-import { EVENT_TYPE_OPTIONS, getColumns, getProperties, TAB_KEY } from './config'
+import { EVENT_TYPE_OPTIONS, getColumns, getProperties, REQUEST, TAB_KEY } from './config'
 import { Columns, State } from './interface'
 import { getTableInfo, setRePush } from '@/api/interface-compensation/oms-push-records'
 import { App } from '@shared/deps/antd'
@@ -23,17 +23,17 @@ const Index: React.FC = () => {
 		})
 	}, [])
 
-	const onRequest = useCallback((value: Partial<{ retryTimeRange: string[] }>) => {
+	const onRequest = useCallback((tabKey: TAB_KEY, value: Partial<{ retryTimeRange: string[] }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { retryTimeRange = [], ...rest } = value
 			const [retryTimeFrom, retryTimeTo] = retryTimeRange
 			const params = {
 				...rest,
-				eventTypes: EVENT_TYPE_OPTIONS?.map(({ value = '' }) => value),
+				eventTypes: EVENT_TYPE_OPTIONS[tabKey]?.map(({ value = '' }) => value),
 				retryTimeFrom: retryTimeFrom ? new Date(`${retryTimeFrom} 00:00:00`) : void 0,
 				retryTimeTo: retryTimeTo ? new Date(`${retryTimeTo} 23:59:59`) : void 0
 			}
-			getTableInfo(params)
+			REQUEST[tabKey](params)
 				.then(({ data }) => {
 					const { records, total } = data ?? {}
 					resolve({ records, total })
@@ -128,7 +128,7 @@ const Index: React.FC = () => {
 					columns: getColumns({ onErrorLogView })
 				},
 				tabKey: TAB_KEY.DELIVERY,
-				onRequest
+				onRequest: value => onRequest(TAB_KEY.DELIVERY, value)
 			},
 			{
 				title: '发货计划明细行相关',
@@ -167,7 +167,7 @@ const Index: React.FC = () => {
 					columns: getColumns({ tabKey: TAB_KEY.DETAIL })
 				},
 				tabKey: TAB_KEY.DETAIL,
-				onRequest
+				onRequest: value => onRequest(TAB_KEY.DETAIL, value)
 			}
 		]
 		return items

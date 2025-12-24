@@ -1,6 +1,6 @@
 import { Location as RouterLocation } from 'react-router-dom'
 import { STEP } from './config'
-import { TASK_TEMPLATE_TYPE, TASK_TYPE } from './components/task/widgets/detail/config'
+import { TASK_TYPE } from './components/task/widgets/detail/config'
 import { Indicators, Periodicity } from './components/task/widgets/detail/interface'
 
 interface Location extends RouterLocation {
@@ -54,10 +54,6 @@ interface CRef {
 	submit: () => Promise<void>
 }
 
-interface CFCP {
-	fail: State['fail']
-	onNext: () => void
-	onFail: (fail: State['fail']) => void
-}
+interface CFCP {}
 
 export type { Location, State, CRef, CFCP }
