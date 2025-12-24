@@ -1,5 +1,5 @@
 import React, { useRef, useImperativeHandle } from '@shared/deps/react'
-import { Modal } from '@shared/deps/antd'
+import { App } from '@shared/deps/antd'
 import { schema } from './config'
 import { useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -10,6 +10,7 @@ import { STEP } from '../../config'
 import { TASK_TYPE } from '../task/widgets/detail/config'
 import { CATEGORY_MAP } from '@/views/sales-task/category/config'
 import { getSalesTaskOnly } from '@/api/sales-task/manage'
+import { TASK_TEMPLATE_TYPE } from '../../../view/config'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import widgets from './widgets'
 import dayjs from 'dayjs'
@@ -17,62 +18,79 @@ import dayjs from 'dayjs'
 const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Location
-	const [modalApi, modalContext] = Modal.useModal()
+	const { modal } = App.useApp()
 	const { id, formData } = History ?? {}
 
-	// 品类变化时，判断是否需要清空任务模版
+	const onHistory = useMemoizedFn((history: Location['state']) => {
+		eventBus.$emit('update-sub-menu', { ...History, ...history })
+	})
+
+	const onCategoryChangeCancel = useMemoizedFn((productionCategoryId: number) => {
+		onHistory({ formData: { ...formData, [STEP.BASE]: { ...formData?.[STEP.BASE], productionCategoryId } } })
+		form.current?.setValueByPath('productionCategoryId', productionCategoryId)
+	})
+
+	const onCategoryChangeConfirm = useMemoizedFn(() => {
+		onHistory({ formData: { ...formData, [STEP.TASK]: { ...formData?.[STEP.TASK], detail: void 0 } } })
+	})
+
 	const onProductionCategoryIdChange = useMemoizedFn((id: number) => {
 		const { productionCategoryId = 0 } = formData?.[STEP.BASE] ?? {}
 		const { detail = {} } = formData?.[STEP.TASK] ?? {}
-		const { type: taskTemplateType } = CATEGORY_MAP.get(productionCategoryId) ?? {}
+		const { type: taskTemplateType = TASK_TEMPLATE_TYPE.PERIODICITY } = CATEGORY_MAP.get(productionCategoryId) ?? {}
 		const { type } = CATEGORY_MAP.get(id) ?? {}
-		const base = detail?.[TASK_TYPE.BASE] ?? []
-		const challenge = detail?.[TASK_TYPE.CHALLENGE] ?? []
-		if (taskTemplateType && taskTemplateType !== type && base.length + challenge.length > 0) {
-			// 恢复数据等待用户确认修改
-			eventBus.$emit('update-sub-menu', {
-				...History,
-				formData: {
-					...formData,
-					[STEP.BASE]: {
-						...History?.formData?.[STEP.BASE],
-						productionCategoryId,
-						taskTemplateType
-					}
-				}
-			})
-			form.current?.setValueByPath('productionCategoryId', productionCategoryId)
+		if (
+			taskTemplateType !== type &&
+			Object.values(detail)
+				.filter(Boolean)
+				.some(list => list.length)
+		) {
 			// 弹窗确认
-			modalApi.confirm({
+			modal.confirm({
 				title: '提示',
 				content: '当前任务品类与已导入的任务模版不符，是否更换任务品类？确认后，已导入的任务模版将会被清空',
-				onOk() {
-					eventBus.$emit('update-sub-menu', {
-						...History,
-						formData: {
-							...History?.formData,
-							[STEP.BASE]: {
-								...History?.formData?.[STEP.BASE],
-								productionCategoryId: id
-							},
-							[STEP.TASK]: {
-								...History?.formData?.[STEP.TASK],
-								task: void 0
-							}
-						}
-					})
-					form.current?.setValueByPath('productionCategoryId', id)
-				}
+				onCancel: () => onCategoryChangeCancel(productionCategoryId),
+				onOk: onCategoryChangeConfirm
+			})
+		}
+	})
+
+	const onChannelChangeCancel = useMemoizedFn((selectedChannelCodeList: string[]) => {
+		onHistory({ formData: { ...formData, [STEP.BASE]: { ...formData?.[STEP.BASE], selectedChannelCodeList } } })
+		form.current?.setValueByPath('selectedChannelCodeList', selectedChannelCodeList)
+	})
+
+	const onChannelChangeConfirm = useMemoizedFn((channel: string[]) => {
+		const { detail = {} } = formData?.[STEP.TASK] ?? {}
+		const info = Object.keys(detail).reduce<typeof detail>((acc, key) => {
+			const path = key as unknown as TASK_TYPE
+			acc[path] = detail[path]?.filter(({ channelCode = '' }) => {
+				return channel.includes(channelCode)
+			})
+			return acc
+		}, {})
+		onHistory({ formData: { ...formData, [STEP.TASK]: { ...formData?.[STEP.TASK], detail: info } } })
+	})
+
+	const onChannelChange = useMemoizedFn((channel: string[]) => {
+		const { selectedChannelCodeList = [] } = formData?.[STEP.BASE] ?? {}
+		const { detail = {} } = formData?.[STEP.TASK] ?? {}
+		const task = Object.values(detail).filter(Boolean)
+		if (task.some(list => list.some(({ channelCode = '' }) => !channel.includes(channelCode)))) {
+			modal.confirm({
+				title: '提示',
+				content: `当前任务模版中存在所选销售公司范围外的任务，确认后、已导入的任务模版不在所选销售公司范围内的数据将会被清空`,
+				onCancel: () => onChannelChangeCancel(selectedChannelCodeList),
+				onOk: () => onChannelChangeConfirm(channel)
 			})
 		}
 	})
 
 	const watch: WatchProperties = useMemo(
 		() => ({
-			'#': value => {
-				eventBus.$emit('update-sub-menu', { ...History, formData: { ...formData, [STEP.BASE]: value } })
-			},
-			productionCategoryId: onProductionCategoryIdChange
+			'#': value => onHistory({ formData: { ...formData, [STEP.BASE]: value } }),
+			productionCategoryId: onProductionCategoryIdChange,
+			selectedChannelCodeList: onChannelChange
 		}),
 		[formData]
 	)
@@ -116,17 +134,14 @@ const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 	useImperativeHandle(ref, () => ({ submit, setValues: form.current?.setValues }))
 
 	return (
-		<>
-			<FormRender
-				ref={form}
-				schema={schema}
-				widgets={widgets}
-				watch={watch}
-				onMount={init}
-				style={{ width: 420, margin: '0 auto' }}
-			/>
-			{modalContext}
-		</>
+		<FormRender
+			ref={form}
+			schema={schema}
+			widgets={widgets}
+			watch={watch}
+			onMount={init}
+			style={{ width: 420, margin: '0 auto' }}
+		/>
 	)
 })
 

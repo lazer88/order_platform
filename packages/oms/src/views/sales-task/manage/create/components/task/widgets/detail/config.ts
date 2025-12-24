@@ -1,7 +1,6 @@
 import { ColumnsType } from '@shared/deps/antd'
 import { Indicators, Periodicity } from './interface'
 import { dict } from '../../../base/config'
-import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { toPrice } from '@/utils'
 
 enum TASK_TEMPLATE_TYPE {
