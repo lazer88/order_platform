@@ -23,6 +23,7 @@ interface Columns {
 	channelCode: string
 	status: SALES_TASK_DETAIL_STATUS
 	updatedByNickName: string
+	updatedByUserName: string
 	updatedTime: number
 	yearTask: number
 }

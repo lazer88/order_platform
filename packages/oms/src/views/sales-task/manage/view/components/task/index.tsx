@@ -34,7 +34,7 @@ const Index: React.FC = () => {
 	const [state, setState] = useSetState<Partial<State>>({})
 	const onView = useCallback(
 		(record: Partial<Columns>) => {
-			const { id, taskId, updatedByNickName, updatedTime } = record
+			const { id, taskId, updatedByNickName, updatedByUserName, updatedTime } = record
 			const params = {
 				taskTemplateType: taskTemplateType,
 				taskId,
@@ -82,6 +82,7 @@ const Index: React.FC = () => {
 							view: {
 								open: true,
 								updatedByNickName,
+								updatedByUserName,
 								updatedTime,
 								monthRecords,
 								quarterRecords,
@@ -234,7 +235,9 @@ const Index: React.FC = () => {
 					<Descriptions.Item label="任务时间范围">
 						{dayjs(taskStartDate).format('YYYY-MM-DD')} ~ {dayjs(taskEndDate).format('YYYY-MM-DD')}
 					</Descriptions.Item>
-					<Descriptions.Item label="更新人">{state.view?.updatedByNickName}</Descriptions.Item>
+					<Descriptions.Item label="更新人">
+						{state.view?.updatedByNickName}({state.view?.updatedByUserName})
+					</Descriptions.Item>
 					<Descriptions.Item label="更新时间">
 						<Template open={!!state.view?.updatedTime} fillers={'--'}>
 							{dayjs(state.view?.updatedTime).format('YYYY-MM-DD HH:mm:ss')}

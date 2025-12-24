@@ -1,4 +1,4 @@
-import { Typography } from 'antd'
+import { Popover, Typography } from 'antd'
 import { dict } from '../../config'
 import { Columns, DetailColumns, GetColumnsProps } from './interface'
 import { BaseType, ColumnsType } from '@shared/deps/antd'
@@ -71,7 +71,18 @@ const getColumns: GetColumnsProps<Partial<Columns>> = config => [
 	},
 	{
 		title: '更新人',
-		dataIndex: 'updatedByNickName'
+		ellipsis: {
+			showTitle: false
+		},
+		render: (_, record) => {
+			const { updatedByNickName, updatedByUserName } = record
+			const content = `${updatedByNickName}(${updatedByUserName})`
+			return (
+				<Popover content={content} placement={'topLeft'}>
+					{content}
+				</Popover>
+			)
+		}
 	},
 	{
 		title: '更新时间',
