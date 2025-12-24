@@ -41,7 +41,7 @@ type LocationState = {
 }
 
 const dict = await getDictDetails(
-	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type',
+	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
 	false,
 	ObjectMapStructure
 )
