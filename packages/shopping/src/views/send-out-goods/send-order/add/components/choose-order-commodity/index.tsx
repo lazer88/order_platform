@@ -178,6 +178,22 @@ const Index: React.FC<IProps> = ({
 			}
 		})
 	})
+	// 切换时回显订单中已有的数据
+	const setInitSelectedRowKeys = useMemoizedFn((params: any) => {
+		const key = customerSource === 1 ? 'channelOutletsId' : 'customerArchivesId'
+
+		if (params.productLine === commodityInfo.productLine && params.customer === commodityInfo[key] && selectedCommodity?.length) {
+			const selectedKeyArr = selectedCommodity.map(i => i.code)
+			setSelectedRowKeys(selectedKeyArr)
+			selectedDataRef.current = new Map()
+			selectedCommodity.forEach(i => {
+				selectedDataRef.current.set(i.code, i)
+			})
+		} else {
+			selectedDataRef.current = new Map()
+			setSelectedRowKeys([])
+		}
+	})
 
 	const watch = {
 		customer: (e: number) => {
@@ -186,9 +202,10 @@ const Index: React.FC<IProps> = ({
 			setProductOptions(productLineOptions)
 			if (productLineOptions?.length === 1) {
 				formRef.current?.setValues({ productLine: productLineOptions[0].value })
-				setSelectedRowKeys([])
-				selectedDataRef.current = new Map()
+				// setSelectedRowKeys([])
+				// selectedDataRef.current = new Map()
 				const formData = formRef.current?.getValues()
+				setInitSelectedRowKeys({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 				setTableState({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 				getDataList({ ...tableState, ...formData, productLine: productLineOptions[0].value })
 			} else {
@@ -196,18 +213,20 @@ const Index: React.FC<IProps> = ({
 			}
 		},
 		productLine: (e: number) => {
-			setSelectedRowKeys([])
-			selectedDataRef.current = new Map()
+			// setSelectedRowKeys([])
+			// selectedDataRef.current = new Map()
 			const formData = formRef.current?.getValues()
+			setInitSelectedRowKeys({ ...tableState, ...formData })
 			setTableState({ ...tableState, ...formData })
 			getDataList({ ...tableState, ...formData })
 		},
 		orderType: (e: number) => {
 			const { customer, productLine } = formRef.current?.getValues()
 			if (customer && productLine) {
-				setSelectedRowKeys([])
-				selectedDataRef.current = new Map()
+				// setSelectedRowKeys([])
+				// selectedDataRef.current = new Map()
 				const formData = formRef.current?.getValues()
+				setInitSelectedRowKeys({ ...tableState, ...formData })
 				setTableState({ ...tableState, ...formData })
 				getDataList({ ...tableState, ...formData })
 			}
