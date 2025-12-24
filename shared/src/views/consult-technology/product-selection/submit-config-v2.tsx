@@ -106,7 +106,7 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
             endParams = {
                 actTaskHandleDTO: {
                     ...params, variablesMap: {
-                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        // 1 商经部答复 2 转商技部答复 3 转商经部其他科室答复
                         replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
                         // 需要商技部答复，1 有商技部答复，3为商技部和商经部其他科室答复，也有商技部答复
                         technologyConsultReplyType: [1, 3]?.includes(checkTechReply(isReply?.needTechReply) || 0) ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
@@ -144,7 +144,8 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                     : pricingingSJBform?.validateFields()
             ]);
 
-            const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // 商经部答复销售公司添加字段 商经部答复选否，商技部可编辑的时候都要编辑    有答复权限，选（商经部其他科室答复2 || 商经部答复 0）的时候不用校验
+            const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && (SJBOpen || isReply?.needTechReply?.some((item: number) => [2, 0].includes(item)) )) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
             const addConsultValue = !addUnValida && await addConsultForm?.current?.validateFields()
             if (!addUnValida) {
