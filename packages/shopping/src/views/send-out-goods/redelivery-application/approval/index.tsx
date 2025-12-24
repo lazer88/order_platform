@@ -29,12 +29,20 @@ const Index = () => {
 			setApprovalState?.({ submit: true })
 			setTaskHandler(params)
 				.then(({ data }) => {
-					const { result, noRedevelopmentQtyList, redevelopmentFailList, errorErpCodeList } = data ?? {}
+					const {
+						result,
+						noRedevelopmentQtyList,
+						redevelopmentFailList,
+						errorErpCodeList,
+						errorWarehouseCodeList
+					} = data ?? {}
 					if (result) {
 						ReactBus.$emit('closeCurrentPage')
 					} else {
 						if (errorErpCodeList?.length) {
 							setState({ open: true, errorErpCodeList })
+						} else if (errorWarehouseCodeList?.length) {
+							setState({ open: true, errorWarehouseCodeList })
 						} else {
 							setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
 						}
@@ -66,6 +74,7 @@ const Index = () => {
 				noRedevelopmentQtyList={state.noRedevelopmentQtyList}
 				redevelopmentFailList={state.redevelopmentFailList}
 				errorErpCodeList={state.errorErpCodeList}
+				errorWarehouseCodeList={state.errorWarehouseCodeList}
 				onCancel={() => setState({ open: false })}
 				onOk={() => setState({ open: false })}
 			/>

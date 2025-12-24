@@ -1,33 +1,27 @@
 import { DrawerProps } from '@/components/drawer'
-import { TASK_TEMPLATE } from '@oms/views/sales-task/manage/create/components/task/widgets/task/config'
-import { SALES_TASK_DETAIL_STATUS } from '@oms/views/sales-task/manage/view/components/task/config'
+import { Columns } from '../../interface'
 
 interface FCP extends DrawerProps {
-	detail: Partial<Detail>
+	loading: boolean
+	record: Partial<Columns>
+	info: Partial<{
+		month: Partial<PeriodSalesTaskColumns>[]
+		quarter: Partial<PeriodSalesTaskColumns>[]
+		year: Partial<PeriodSalesTaskColumns>[]
+		indicator: Partial<IndicatorSalesTaskColumns>[]
+	}>
 }
 
-interface Detail {
-	name: string
-	taskNo: string
-	saleYear: string
-	timeRange: string[]
-	productionCategoryId: number
-	updateBy: string
-	status: SALES_TASK_DETAIL_STATUS
-	updateTime: string
-	taskTemplateType: TASK_TEMPLATE
-}
-
-interface Records {
-	month: Partial<Columns>[]
-	quarter: Partial<Columns>[]
-	year: Partial<Columns>[]
-}
-
-interface Columns {
+interface PeriodSalesTaskColumns {
 	time: string
 	base: number
 	challenge: number
 }
 
-export type { FCP, Records, Columns }
+interface IndicatorSalesTaskColumns {
+	taskSummaryMoney: number
+	taskSummaryNum: number
+	taskColdNum: number
+}
+
+export type { FCP, PeriodSalesTaskColumns, IndicatorSalesTaskColumns }

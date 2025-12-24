@@ -1,4 +1,4 @@
 import t2 from './t2'
-import company from './company'
+import channel from './channel'
 
-export default { t2, company }
+export default { t2, channel }

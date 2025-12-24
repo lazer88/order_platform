@@ -33,6 +33,7 @@ interface State {
 		commodityQtyError: Partial<FailCommodityQty>[]
 		notExistList: Partial<FailCommodityColumns>[]
 		sameWaybillInfoList: Partial<FailCommodityColumns>[]
+		errorWarehouseCodeList: Partial<FailCommodityColumns>[]
 		message: string
 		callback: () => void
 	}>

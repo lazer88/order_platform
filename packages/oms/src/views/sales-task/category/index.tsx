@@ -23,7 +23,7 @@ const Index: React.FC = () => {
 
 	const title = useMemo(() => {
 		const [first] = state.category ?? []
-		return CATEGORY_MAP.get(first)
+		return CATEGORY_MAP.get(first)?.name ?? '--'
 	}, [state.category, CATEGORY_MAP])
 	const treeSize = useSize(treeContainerRef)
 
@@ -181,19 +181,21 @@ const Index: React.FC = () => {
 		<div className={style.container}>
 			<Space className={style.category} direction="vertical">
 				<Title message={'任务品类'} />
-				<Tree
-					selectedKeys={state.category}
-					showLine
-					switcherIcon={<CaretDownFilled />}
-					expandedKeys={Array.from(CATEGORY_MAP.keys())}
-					fieldNames={{
-						title: 'name',
-						key: 'id',
-						children: 'children'
-					}}
-					treeData={category as DataNode[]}
-					onSelect={onSelect}
-				/>
+				<Template open={!!state.category?.length} fillers={<Empty />}>
+					<Tree
+						selectedKeys={state.category}
+						showLine
+						switcherIcon={<CaretDownFilled />}
+						expandedKeys={Array.from(CATEGORY_MAP.keys())}
+						fieldNames={{
+							title: 'name',
+							key: 'id',
+							children: 'children'
+						}}
+						treeData={category as DataNode[]}
+						onSelect={onSelect}
+					/>
+				</Template>
 			</Space>
 			<div className={style.content}>
 				<Title message={title} />

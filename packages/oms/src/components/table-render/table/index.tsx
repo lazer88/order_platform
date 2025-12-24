@@ -123,7 +123,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 
 	const formActions: React.FC = useCallback(() => {
 		return (
-			<div className={style.form_actions}>
+			<Space size={'middle'} style={{ justifyContent: 'flex-end' }}>
 				<Button type="primary" ghost onClick={onReset}>
 					重置
 				</Button>
@@ -146,7 +146,7 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 						</Space>
 					</Template>
 				</Typography.Link>
-			</div>
+			</Space>
 		)
 	}, [history?.fold])
 

@@ -1,11 +1,7 @@
 import React from 'react'
 import { Schema } from '@/components/form-render'
-import { TASK_TEMPLATE } from '../../../config'
-
-const templateSourceMap = {
-	[TASK_TEMPLATE.PERIODICITY]: `https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-12-09/98f97cd5d6a3426e8e537436e797851e.周期模版.xlsx`,
-	[TASK_TEMPLATE.INDICATORS]: `https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-12-09/87001607e64049bd96ca2343296fb9bb.多指标任务模版.xlsx`
-}
+import { TASK_TEMPLATE_TYPE } from '../../../config'
+import { getSalesTaskImportByMultiIndicator, getSalesTaskImportByPeriod } from '@/api/sales-task/manage'
 
 const getSchema: (config: Partial<{ addonAfter: React.FC }>) => Schema = config => ({
 	type: 'object',
@@ -23,6 +19,7 @@ const getSchema: (config: Partial<{ addonAfter: React.FC }>) => Schema = config 
 				accept: '.xlsx,.xls',
 				maxSize: 5,
 				tooltip: false,
+				result: 'file',
 				addonAfter: config.addonAfter,
 				key: Date.now()
 			}
@@ -30,4 +27,9 @@ const getSchema: (config: Partial<{ addonAfter: React.FC }>) => Schema = config 
 	}
 })
 
-export { templateSourceMap, getSchema }
+const IMPORT_REQUEST = {
+	[TASK_TEMPLATE_TYPE.PERIODICITY]: getSalesTaskImportByPeriod,
+	[TASK_TEMPLATE_TYPE.INDICATORS]: getSalesTaskImportByMultiIndicator
+}
+
+export { getSchema, IMPORT_REQUEST }

@@ -1,7 +1,7 @@
 import { upload } from '@/api/request'
 import { FCP, OssFileColumn, Result } from './interface'
 import { Space, Tag, Typography } from 'antd'
-import { MAX_SIZE, MAX_COUNT } from './config'
+import { MAX_SIZE, MAX_COUNT, RESULT } from './config'
 import _ from 'lodash'
 
 const magicNumbers: Record<string, string | string[]> = {
@@ -119,9 +119,9 @@ const getFileChecker = async (files: FileList | null, config: Partial<FCP>) => {
 }
 
 const getFileSelect = (config: Partial<FCP>) => {
-	return new Promise<Partial<OssFileColumn>[]>((resolve, reject) => {
+	return new Promise<Partial<OssFileColumn>[] | File[]>((resolve, reject) => {
 		const input = document.createElement('input')
-		const { accept = '', multiple = false, count = 0, maxCount = MAX_COUNT } = config
+		const { accept = '', multiple = false, count = 0, maxCount = MAX_COUNT, result = RESULT.URL } = config
 		input.type = 'file'
 		input.accept = accept
 		input.multiple = multiple
@@ -135,19 +135,23 @@ const getFileSelect = (config: Partial<FCP>) => {
 						for (let i = 0; i < files.length; i++) {
 							formData.append('files', files[i])
 						}
-						upload<Result>(formData).then(({ data }) => {
-							const list = data.map(item => {
-								const { oldFileName = '', fileSize, url } = item
-								const fileType = getFileExtension(oldFileName)
-								return {
-									fileName: oldFileName,
-									fileType,
-									size: fileSize,
-									ossUrl: url
-								}
+						if (result === RESULT.FILE) {
+							resolve(files)
+						} else {
+							upload<Result>(formData).then(({ data }) => {
+								const list = data.map(item => {
+									const { oldFileName = '', fileSize, url } = item
+									const fileType = getFileExtension(oldFileName)
+									return {
+										fileName: oldFileName,
+										fileType,
+										size: fileSize,
+										ossUrl: url
+									}
+								})
+								resolve(list)
 							})
-							resolve(list)
-						})
+						}
 					})
 					.catch(reject)
 			} else {

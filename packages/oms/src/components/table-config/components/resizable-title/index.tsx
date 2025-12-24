@@ -16,6 +16,7 @@ interface FCP {
 }
 
 const ResizableTitle: FC<Partial<FCP>> = props => {
+	console.log(props)
 	const thRef = useRef<HTMLTableHeaderCellElement>(null)
 	const {
 		width: _width,

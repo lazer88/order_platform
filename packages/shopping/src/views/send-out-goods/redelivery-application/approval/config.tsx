@@ -1,4 +1,5 @@
 import { ColumnsType } from '@shared/deps/antd'
+import { FailCommodityColumns } from '../create/components/fail/interface'
 import { NoRedevelopmentQty, RedevelopmentFail } from './interface'
 
 const noRedevelopmentQtyColumns: ColumnsType<Partial<NoRedevelopmentQty>> = [
@@ -39,4 +40,17 @@ const redevelopmentFailListColumns: ColumnsType<Partial<RedevelopmentFail>> = [
 	}
 ]
 
-export { noRedevelopmentQtyColumns, redevelopmentFailListColumns }
+const errorWarehouseCodeColumns: ColumnsType<Partial<FailCommodityColumns>> = [
+	{
+		width: 70,
+		align: 'center',
+		title: '序号',
+		render: (text, record, index) => index + 1
+	},
+	{
+		title: '发货计划明细行号',
+		dataIndex: 'deliveryPlanItemCode'
+	}
+]
+
+export { noRedevelopmentQtyColumns, redevelopmentFailListColumns, errorWarehouseCodeColumns }
