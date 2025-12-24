@@ -5,7 +5,7 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchEnable, executeImportForBatchEnableCON, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingCON, executeImportForBatchOperation, executeImportForBatchOperationCON, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchDisableCON, executeImportForBatchEnable, executeImportForBatchEnableCON, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingCON, executeImportForBatchOperation, executeImportForBatchOperationCON, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
 import { TxtContent, templateDom, columns, modalTitle, fileTitle, operateType, } from './const'
 import { IResponseData } from '@/interface/api'
 import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
@@ -137,7 +137,7 @@ const UploadModal: React.FC<IProps> = props => {
 		extension: handleApproval,
 		approval: getSecondClassCommodityPurchasePriceImportList,
 		pricesDisableOrder: executeImportForBatchDisable,
-		contractDisableOrder: executeImportForBatchDisable,
+		contractDisableOrder: executeImportForBatchDisableCON,
 		pricesEnableOrder: executeImportForBatchEnable,
 		contractEnableOrder: executeImportForBatchEnableCON,
 		pricesExtensionSetting: executeImportForBatchExtensionSetting,

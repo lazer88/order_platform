@@ -595,7 +595,6 @@ export default () => {
 							>
 								<Button
 									type="primary"
-									loading={exportLoading}
 								>
 									批量启用商品
 								</Button>
@@ -624,7 +623,6 @@ export default () => {
 							>
 								<Button
 									type="primary"
-									loading={exportLoading}
 									ghost
 									danger
 								>
@@ -747,6 +745,7 @@ export default () => {
 				drawerState={advanceShipmentDrawerState}
 				setDrawerState={setAdvanceShipmentDrawerState}
 				onClose={() => {
+					tableRef?.current?.tableInit?.()
 					setAdvanceShipmentDrawerState({ type: '', open: false, loading: false, submitLoading: false })
 				}}
 				onSubmit={() => {
@@ -771,6 +770,7 @@ export default () => {
 				type={uploadModalState.type}
 				onClose={() => {
 					setUploadModalState({ visible: false })
+					tableRef?.current?.tableInit?.()
 				}}
 			/>}
 		</>

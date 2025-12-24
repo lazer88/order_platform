@@ -4,13 +4,14 @@ import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FileType, RowListType, TotalType } from "./interface";
-import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns, titleBar } from "./const";
+import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from "./const";
 import { getChangeApplyRecord, getChangeApplyItemsById } from "@/api/finance/price-apply";
 import dayjs from "dayjs";
+import TitleBar from "@/components/title-bar";
 
 interface IProps {
     dict: any;
-    detail:any
+    detail: any
 }
 
 export default function Index(props: IProps) {
@@ -28,7 +29,7 @@ export default function Index(props: IProps) {
         border: 'none',
     };
 
-    const [itemData, setItemData] = useState<Record<string, Record<string, number | string>>>({})
+    const [itemData, setItemData] = useState<{ data: Record<string, number | string>, listId: number[] }>({ data: {}, listId: [] })
     const [itemChildren, setItemChildren] = useState<Record<string, { update: boolean, rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }>>({})
 
     const columnsMerge = useCallback((type) => {
@@ -54,10 +55,10 @@ export default function Index(props: IProps) {
 
     }, [state, dict,])
 
-    const getItemLabel = (item: { version: string, createdName: string, createdTime: number, status: number, isInitialVersion: boolean }, open: boolean) => {
+    const getItemLabel = (item: any, open: boolean) => {
         return <div
             style={{
-                backgroundColor: '#e8f4ff',
+                backgroundColor: '#eef4ff',
                 borderRadius: '4px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -66,15 +67,18 @@ export default function Index(props: IProps) {
                 width: '100%'
             }}>
             <div style={{ display: 'flex' }}>
-                <div style={{ width: '300px', padding: '2px 10px', borderRadius: '4px', backgroundColor: '#c9e6ff', }}>版本号：{item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
-                <div style={{ marginLeft: '40px', padding: '2px 10px', }}>创建人：{item.createdName ?? '--'}</div>
-                <div style={{ marginLeft: '40px', padding: '2px 10px', }}>创建时间：{item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
-                <div style={{ marginLeft: '40px', padding: '2px 10px' }}>状态：<span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
+                <div style={{ width: '300px', fontWeight: 'bold', padding: '2px 10px', borderRadius: '4px' }}>版本号：{item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
+                <div style={{ width: '250px', padding: '2px 10px', }}>
+                    <span style={{ color: '#9D9D9D' }}> 创建人：</span>
+                    {item.createdName ?? '--'}</div>
+                <div style={{ width: '250px', padding: '2px 10px', }}>
+                    <span style={{ color: '#9D9D9D' }}> 创建时间：</span>
+                    {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
+                <div style={{ padding: '2px 10px' }}>
+                    <span style={{ color: '#9D9D9D' }}> 状态：</span>
+                    <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
             </div>
             <div style={{ display: 'flex' }}>
-                {/* <div style={{ marginRight: '16px' }}>
-                    {item.status === 1 ? <a>审批单</a> : <></>}
-                </div> */}
                 <div >
                     {open ? <a>收起</a> : <a>展开</a>}
                     <DownOutlined style={{ marginLeft: '4px' }} rotate={open ? 180 : 0} />
@@ -94,7 +98,7 @@ export default function Index(props: IProps) {
 
 
 
-    const getItemChildren = useCallback((val: { changeDescription: string, loading: boolean }, data: { rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }) => {
+    const getItemChildren = useCallback((val: any, data: { rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }) => {
         return <div
             style={{
                 padding: '0px 15px 15px 25px',
@@ -114,8 +118,8 @@ export default function Index(props: IProps) {
                     pagination={false}
                     scroll={{ y: 700, x: 4700 }}
                 ></TableConfig>
-                <div style={{ marginBottom: '16px' }}>
-                    {titleBar({ label: '二类', marginTop: '64px' })}
+                <div style={{ marginBottom: '16px', marginTop: '64px'}}>
+                    <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>二类</span>} />
                 </div>
                 <TableConfig
                     rowKey={'key'}
@@ -132,11 +136,11 @@ export default function Index(props: IProps) {
     }, [])
 
     const getItems: () => CollapseProps['items'] = useCallback(() => {
-        return Object.values(itemData)?.map((item: any) => {
+        return itemData.listId?.map((id: number) => {
             return {
-                key: item.id,
-                label: getItemLabel(item, activeKey.includes(item.id + '')),
-                children: getItemChildren(item, itemChildren?.[item.id] ?? {}),
+                key: id,
+                label: getItemLabel(itemData.data?.[id], activeKey.includes(id + '')),
+                children: getItemChildren(itemData.data?.[id], itemChildren?.[id] ?? {}),
                 style: panelStyle,
                 showArrow: false,
             }
@@ -146,11 +150,13 @@ export default function Index(props: IProps) {
 
     useEffect(() => {
         state?.id && getChangeApplyRecord(state?.id).then((res: any) => {
+            const listId: number[] = []
             const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
                 acc[item.id] = item;
+                listId.push(item.id)
                 return acc;
             }, {} as Record<number, string | number>);
-            setItemData(data)
+            setItemData({ data, listId })
         })
     }, [])
 
