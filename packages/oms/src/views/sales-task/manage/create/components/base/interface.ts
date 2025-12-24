@@ -1,7 +1,7 @@
 interface Fail {
 	open: boolean
 	message: string
-	company: string[]
+	channel: Partial<{ channelCode: string; channelName: string }>[]
 }
 
 export type { Fail }

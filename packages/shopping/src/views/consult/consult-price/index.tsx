@@ -172,10 +172,11 @@ export default () => {
             content: string
             formConfig?: any
             loading?: boolean
+            footer?: any
             type?: "form" | "text" | "table" 
             errList?: JSX.Element
 			warningMsg: string
-			onConfirm: Function
+			onConfirm?: Function
 		}
 	} => ({
 		del: {
@@ -184,7 +185,21 @@ export default () => {
 			content: '删除后，数据不可恢复',
             warningMsg: '请确认，是否继续？',
             type: 'text',
-			onConfirm: () => handleDel(id, status, tabType)
+            footer: [{
+						key: 'back',
+						onClick: () => setStateModal({ visible: false }),
+						ghost: true,
+						type: 'primary',
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						ghost: true,
+						danger: true,
+						showLoading: true,
+						onClick: () => handleDel(id, status, tabType),
+						btnText: '删除'
+					}],
 		},
 		submit: {
 			title: '提交确认',
@@ -231,7 +246,6 @@ export default () => {
                         visible: true,
                         id: id,
                         actionName: 'del',
-                        footer: undefined
                     })
             },
             submit: {

@@ -4,15 +4,15 @@ import Title from '@/components/title'
 import { Form, Typography } from 'antd'
 
 const Index: React.FC<WidgetProps> = () => {
-	const company = Form.useWatch('company')
+	const selectedChannelCodeList = Form.useWatch('selectedChannelCodeList')
 	const addonAfter = useMemo(() => {
 		return (
 			<Typography.Text>
 				已选择
-				<Typography.Link> {company?.length ?? 0}</Typography.Link> 项
+				<Typography.Link> {selectedChannelCodeList?.length ?? 0}</Typography.Link> 项
 			</Typography.Text>
 		)
-	}, [company])
+	}, [selectedChannelCodeList])
 	return <Title message={'销售公司'} addonAfter={addonAfter} />
 }
 

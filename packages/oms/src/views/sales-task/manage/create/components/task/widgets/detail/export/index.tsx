@@ -8,8 +8,8 @@ import { TASK_TYPE } from '../config'
 import Template from '@/components/template'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	const contentRef = useRef<CRef>(null)
-	const { type, category = 0 } = props
+	const contentRef = useRef<Partial<CRef>>(null)
+	const { templateType, selectedChannelCodes, category = 0 } = props
 	const [state, setState] = useSetState<State>({ current: 0, submit: false, result: {} })
 
 	const Content = useMemo(() => {
@@ -27,7 +27,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const onNext = useCallback(() => {
 		setState({ submit: true })
 		contentRef.current
-			?.submit()
+			?.submit?.()
 			.then(result => {
 				setState({ current: state.current + 1, result })
 			})
@@ -61,22 +61,34 @@ const Index: React.FC<Partial<FCP>> = props => {
 		[prev, next, done, state.submit, onPrev, onNext]
 	)
 
-	const onSubmit = useMemoizedFn(() => {
-		const list = [{ id: Date.now(), channelCode: '10086', yearTask: 4655485, monthTaskJan: 55454522 }]
-		const params = {
-			[TASK_TYPE.BASE]: list,
-			[TASK_TYPE.CHALLENGE]: list
-		}
-		props.onOk?.(params)
-	})
+	const onCancel = useCallback(() => {
+		contentRef.current?.reset?.()
+		props.onCancel?.()
+		setState({ current: 0, result: {}, submit: false })
+	}, [])
+
+	const onSubmit = useCallback(() => {
+		setState({ submit: true })
+		contentRef.current?.submit?.().then(data => {
+			const { basePeriodTaskList, challengePeriodTaskList, multiIndicatorTaskList } = data
+			const params = {
+				[TASK_TYPE.BASE]: basePeriodTaskList,
+				[TASK_TYPE.CHALLENGE]: challengePeriodTaskList,
+				[TASK_TYPE.INDICATORS]: multiIndicatorTaskList
+			}
+			props.onOk?.(params)
+			setState({ current: 0, result: {}, submit: false })
+		})
+	}, [state.result])
 
 	return (
 		<Modal
-			title={`导入--${CATEGORY_MAP.get(category)}`}
+			title={`导入--${CATEGORY_MAP.get(category)?.name}`}
 			open={props.open}
 			footer={footer}
 			okText={'导入'}
-			onCancel={props.onCancel}
+			onCancel={onCancel}
+			okButtonProps={{ loading: state.submit, disabled: state.result.successNum === 0 }}
 			onOk={onSubmit}
 		>
 			<Steps
@@ -86,7 +98,13 @@ const Index: React.FC<Partial<FCP>> = props => {
 				items={items}
 				style={{ width: 320, margin: '0 auto 32px' }}
 			/>
-			<Content ref={contentRef} type={type} result={state.result} />
+			<Content
+				ref={contentRef}
+				category={category}
+				templateType={templateType}
+				selectedChannelCodes={selectedChannelCodes}
+				result={state.result}
+			/>
 		</Modal>
 	)
 }

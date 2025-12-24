@@ -60,6 +60,7 @@
 			& > * {
 				flex-grow: 1;
 				max-width: 100%;
+				overflow-wrap: break-word;
 				&.ant-select:not(.ant-pagination-options-size-changer) {
 					.ant-select-selector {
 						max-height: 88px;

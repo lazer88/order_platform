@@ -1,12 +1,26 @@
 .consult-create {
-        :global {
-            .ant-cascader .ant-select-selection-placeholder  {
-                color: #333333;
-            }
-            .ant-form-horizontal .ant-form-item-label {
-                width: 130px;
-            }
+    :global {
+        .ant-cascader .ant-select-selection-placeholder {
+            color: #333333;
+        }
+
+        .ant-form-horizontal .ant-form-item-label {
+            width: 130px;
+        }
+
+        .ant-input-group .ant-input-affix-wrapper:not(:last-child) {
+            border-right: none;
+        }
+
+        .ant-input-group-wrapper-outlined .ant-input-group-addon {
+            background: none;
+        }
+                .ant-form-item .ant-form-item-label>label {
+                    color: rgb(157, 157, 157);
+                        font-weight: 500;
+                }
     }
+
     &-footer {
         padding-top: 12px;
         display: flex;

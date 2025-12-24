@@ -1,35 +1,29 @@
 import { ColumnsType } from '@shared/deps/antd'
-import { SALES_TASK_DETAIL_STATUS } from './config'
-import { TASK_TEMPLATE } from '../../../create/components/task/widgets/task/config'
-
-interface FCP {
-	name: string
-	taskNo: string
-	productionCategoryId: number
-	taskTemplateType: TASK_TEMPLATE
-	saleYear: string
-	timeRange: string[]
-	records: Partial<Columns>[]
-}
+import { SALES_TASK_DETAIL_STATUS, TASK_TYPE } from './config'
 
 interface State {
+	loading: boolean
 	view: Partial<View>
+	base: Partial<Columns>[]
 	records: Partial<Columns>[]
 }
 
 interface View extends Columns {
 	open: boolean
+	loading: boolean
 	monthRecords: Partial<DetailColumns>[]
 	quarterRecords: Partial<DetailColumns>[]
 	yearRecords: Partial<DetailColumns>[]
+	indicator: Partial<{ taskSummaryMoney: number; taskSummaryNum: number; taskColdNum: number }>[]
 }
 
 interface Columns {
 	id: number
+	taskId: number
 	channelCode: string
 	status: SALES_TASK_DETAIL_STATUS
-	updateBy: string
-	updateTime: string
+	updatedByNickName: string
+	updatedTime: number
 	yearTask: number
 }
 
@@ -45,4 +39,25 @@ interface DetailColumns {
 	challenge: number
 }
 
-export type { FCP, State, Columns, GetColumnsProps, DetailColumns }
+interface PeriodicityResult {
+	type: TASK_TYPE
+	monthTaskJan: number
+	monthTaskFeb: number
+	monthTaskMar: number
+	monthTaskApr: number
+	monthTaskMay: number
+	monthTaskJun: number
+	monthTaskJul: number
+	monthTaskAug: number
+	monthTaskSep: number
+	monthTaskOct: number
+	monthTaskNov: number
+	monthTaskDec: number
+	q1Task: number
+	q2Task: number
+	q3Task: number
+	q4Task: number
+	yearTask: number
+}
+
+export type { State, Columns, GetColumnsProps, DetailColumns, PeriodicityResult }

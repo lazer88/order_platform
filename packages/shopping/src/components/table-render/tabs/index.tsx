@@ -49,8 +49,8 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<FCP>>((props, ref
 
 	const onChange = useMemoizedFn((tabKey: string) => {
 		console.log('tabKey', tabKey)
-        setHistory?.({ tabKey })
-        console.log(history)
+		setHistory?.({ tabKey })
+		console.log(history)
 		props.onChange?.(tabKey)
 	})
 

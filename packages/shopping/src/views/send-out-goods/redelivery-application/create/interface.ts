@@ -31,6 +31,7 @@ interface State {
 		notExistList: Partial<FailCommodityColumns>[]
 		errorErpCodeList: Partial<FailCommodityColumns>[]
 		sameWaybillInfoList: Partial<FailCommodityColumns>[]
+		errorWarehouseCodeList: Partial<FailCommodityColumns>[]
 		message: string
 	}>
 }

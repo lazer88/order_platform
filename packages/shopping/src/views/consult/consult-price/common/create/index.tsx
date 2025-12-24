@@ -345,9 +345,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                 <div style={{marginBottom: 24}}>
                     <TitleBar label="咨询信息" />
                     <ConsultInfo tabName={tabName} data={data} refForm={formConsult} dict={dictList} oppoInput={InputRender} readonly={false} />
-                    </div>
-                    <Form form={form} validateTrigger="onChange">
-            
+                </div>
+                <Form form={form} validateTrigger="onChange">
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"

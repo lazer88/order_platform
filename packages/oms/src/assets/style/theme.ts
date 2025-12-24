@@ -34,7 +34,7 @@ const theme: ThemeConfig = {
 			cellPaddingBlock: 10
 		},
 		Space: {
-			paddingXS: 16
+			// paddingXS: 16
 		},
 		Modal: {
 			// 头部样式

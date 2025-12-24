@@ -1,4 +1,5 @@
 import React from 'react'
+import { TASK_TEMPLATE_TYPE } from '../manage/view/config'
 
 interface State {
 	loading: boolean
@@ -21,11 +22,13 @@ interface Resut {
 	id: number
 	name: string
 	parent: number
+	taskTemplateType: TASK_TEMPLATE_TYPE
 }
 
 interface Category {
 	id: number
 	name: React.ReactNode
+	type: TASK_TEMPLATE_TYPE
 	children: Partial<Category>[]
 }
 
