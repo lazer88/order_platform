@@ -103,54 +103,47 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
 			return false
 		}
 
-		let isRemark = false
-		let isRemarkSjb = false
-		const technologyConsultReplyTypeSjb = commerceReplyMethod?.current?.getValueByPath?.(
-			'technologyConsultReplyTypeSjb'
-		)
-		if ([2, 3]?.includes(technologyConsultReplyTypeSjb)) {
-			isRemarkSjb = true
-		}
-		const technologyConsultReplyType = replyMethod?.current?.getValueByPath?.('technologyConsultReplyType') || []
-		if (technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))) {
-			isRemark = true
-		}
-		// 驳回不校验表单数据，也不传表单数据
-		if (params?.actionType === 2 && params?.actionName !== '转给技术部答复') {
-			endParams = {
-				actTaskHandleDTO: {
-					...params,
-					variablesMap: {
-						// 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-						replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
-						// 需要商技部答复，1 有商技部答复，3为商技部和商经部其他科室答复，也有商技部答复
-						technologyConsultReplyType: [1, 3]?.includes(checkTechReply(isReply?.needTechReply) || 0)
-							? technologyConsultReplyTypeSjb
-							: technologyConsultReplyType?.[0],
-						// 流程需要加咨询类型，1为产品选型
-						consultType: 1,
-						// 总部参与方式
-						participationMode: projectDetail?.participationMode
-					}
-				},
-				id: detail?.id
-			}
-		} else {
-			// 在商经部节点 有转给其他科室答复编辑权限
-			const firstNeed =
-				isReply?.needTechReply?.length > 0 &&
-				checkEditPermission?.deliveryReply?.businessInternalInstruction?.edit
-			// 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
-			const needTechReply = firstNeed || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-			// 原来的产品选型数据
-			const [consultRes, replyPricing] = await Promise.all([
-				needTechReply // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
-					? consultForm?.current?.getValues()
-					: consultForm?.current?.validateFields(),
-				needTechReply // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
-					? pricingingform?.getFieldsValue()
-					: pricingingform?.validateFields()
-			])
+        let isRemark = false
+        let isRemarkSjb = false
+        const technologyConsultReplyTypeSjb = commerceReplyMethod?.current?.getValueByPath?.('technologyConsultReplyTypeSjb')
+        if ([2, 3]?.includes(technologyConsultReplyTypeSjb)) {
+            isRemarkSjb = true
+        }
+        const technologyConsultReplyType = replyMethod?.current?.getValueByPath?.('technologyConsultReplyType') || []
+        if (technologyConsultReplyType?.some((item: number) => [2, 3].includes(item))) {
+            isRemark = true
+        }
+        // 驳回不校验表单数据，也不传表单数据
+        if (params?.actionType === 2 && params?.actionName !== "转给技术部答复") {
+            endParams = {
+                actTaskHandleDTO: {
+                    ...params, variablesMap: {
+                        // 1 商经部答复 2 转商技部答复 3 转商经部其他科室答复
+                        replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
+                        // 需要商技部答复，1 有商技部答复，3为商技部和商经部其他科室答复，也有商技部答复
+                        technologyConsultReplyType: [1, 3]?.includes(checkTechReply(isReply?.needTechReply) || 0) ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1,
+                        // 总部参与方式
+                        participationMode: projectDetail?.participationMode
+                    }
+                },
+                id: detail?.id,
+            }
+        } else {
+            // 在商经部节点 有转给其他科室答复编辑权限
+            const firstNeed = isReply?.needTechReply?.length > 0 && checkEditPermission?.deliveryReply?.businessInternalInstruction?.edit
+            // 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
+            const needTechReply = firstNeed || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // 原来的产品选型数据
+            const [consultRes, replyPricing] = await Promise.all([
+                needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
+                    ? consultForm?.current?.getValues()
+                    : consultForm?.current?.validateFields(),
+                needTechReply    // 商经部第一个节点现在不用校验了 250918  // 第一个节点选否要校验 250929
+                    ? pricingingform?.getFieldsValue()
+                    : pricingingform?.validateFields()
+            ]);
 
 			// 商技部数据
 			// 有编辑权限才直接校验
@@ -163,9 +156,8 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
 					: pricingingSJBform?.validateFields()
 			])
 
-			const addUnValida =
-				(checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) ||
-				checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // 商经部答复销售公司添加字段 商经部答复选否，商技部可编辑的时候都要编辑    有答复权限，选（商经部其他科室答复2 || 商经部答复 0）的时候不用校验
+            const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && (SJBOpen || isReply?.needTechReply?.some((item: number) => [2, 0].includes(item)) )) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
 			const addConsultValue = !addUnValida && (await addConsultForm?.current?.validateFields())
 			if (!addUnValida) {
