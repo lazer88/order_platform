@@ -1,18 +1,19 @@
 import React, { useImperativeHandle, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { App, Button, Divider, message, Modal, Space, Steps, Tag, Typography } from 'antd'
-import { actions, ACTIONS, items, STEP } from './config'
+import { App, Button, Divider, Modal, Space, Steps, Tag, Typography } from 'antd'
+import { actions, ACTIONS, STEP } from './config'
 import { CRef, Location, State } from './interface'
 import { eventBus } from '@/utils'
-import ScrollBar from '@/components/scroll-bar'
-import Template from '@/components/template'
-import style from './style.module.scss'
 import { ExclamationCircleFilled, ExclamationCircleOutlined } from '@ant-design/icons'
 import { getSalesTaskSave, getSalesTaskRelease } from '@/api/sales-task/manage'
-import dayjs from 'dayjs'
 import { CATEGORY_MAP } from '../../category/config'
 import { TASK_TYPE } from './components/task/widgets/detail/config'
+import ScrollBar from '@/components/scroll-bar'
+import Template from '@/components/template'
+import items from './items'
+import style from './style.module.scss'
+import dayjs from 'dayjs'
 
 const Index = React.forwardRef<Partial<CRef>, { action: ACTIONS }>((props, ref) => {
 	const contentRef = useRef<CRef>(null)
@@ -23,7 +24,7 @@ const Index = React.forwardRef<Partial<CRef>, { action: ACTIONS }>((props, ref) 
 	const [state, setState] = useSetState<State>({ current: 0, actions: {}, fail: {} })
 
 	const Content = useMemo(() => {
-		return items[current].component
+		return items[current].component ?? React.forwardRef(() => <></>)
 	}, [current])
 
 	const prev = useMemo(() => current !== 0, [current])
@@ -182,7 +183,7 @@ const Index = React.forwardRef<Partial<CRef>, { action: ACTIONS }>((props, ref) 
 		<div className={style.container}>
 			<Steps current={current} size={'small'} labelPlacement="vertical" items={items} style={{ width: 360 }} />
 			<ScrollBar className={style.scroll}>
-				<Content ref={contentRef} fail={state.fail} onNext={onNext} onFail={fail => setState({ fail })} />
+				<Content ref={contentRef} />
 			</ScrollBar>
 			<Divider size={'middle'} />
 			<Space size={'middle'}>
