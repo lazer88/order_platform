@@ -7,6 +7,7 @@ import {
 	associations,
 	checkEstimate,
 	completeTask,
+	getApprovalSummary,
 	getContractInfo,
 	getContractInfoDetails,
 	getDetail,
@@ -376,13 +377,14 @@ export default (props: { onUpdateConfig: Function }) => {
 						<a
 							style={{ color: '#503FA6' }}
 							onClick={() => {
-								navigate(`/admin/finance/price-apply/prices/approve`, {
-									state: {
-										id: detailState?.priceApplicationId ?? 0,
-										type: 'look',
-										processInstanceId: HistoryState.processInstanceId,
-										processKey: HistoryState.processKey
-									}
+								getApprovalSummary(detailState?.priceApplicationId ?? 0)?.then(({data}) => {
+									navigate(`/admin/finance/price-apply/prices/approve`, {
+										state: {
+											id: detailState?.priceApplicationId ?? 0,
+											type: 'approve',
+											processInstanceId: data.processInstanceId,
+										}
+									})
 								})
 							}}
 						>

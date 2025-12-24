@@ -103,7 +103,8 @@ const OperateModal = (props: Props) => {
 		},
 		CANCEL: {
 			prices: { bSpan: '作废商品', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？' },
-			advanceshipment: { bSpan: '作废预估价', span: '作废后，预估价将永久失效，', msg: '请确认，是否继续？' }
+			advanceshipment: { bSpan: '作废预估价', span: '作废后，预估价将永久失效，', msg: '请确认，是否继续？' },
+			contract: { bSpan: '作废商品', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？'}
 		}
 	}
 	const tabColumns: { [key: string]: any } = {

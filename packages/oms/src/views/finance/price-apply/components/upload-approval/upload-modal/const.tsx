@@ -96,8 +96,8 @@ export const fileTitle: Record<string, string> = {
 	contractEnableCommodity: '商品数据'
 }
 export const operateType: Record<string, string> = {
-	pricesEnableCommodity:'1',
-	contractEnableCommodity:'1',
+	pricesEnableCommodity: '1',
+	contractEnableCommodity: '1',
 	pricesDisableCommodity: '2',
 	contractDisableCommodity: '2',
 }
