@@ -192,6 +192,7 @@ export const schema =({
     type: 'object',
     column: 4,
     labelWidth: 140,
+    colon: true,
     displayType: 'row',
     properties: {
         opptyProjectId: {
@@ -441,6 +442,7 @@ export const schema =({
 export const approvalSchema = (todoTask: any)=> ({
     type: 'object',
     column: 4,
+    colon: true,
     labelWidth: 140,
     displayType: 'row',
     properties: {
