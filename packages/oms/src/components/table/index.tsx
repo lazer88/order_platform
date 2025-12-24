@@ -44,10 +44,17 @@ const Index = React.forwardRef<{ init: () => void }, Partial<FCP>>((props, ref) 
 
 	const onReset = useCallback(() => {
 		const pagination = defaultPagination
-		const params = { ...defaultPagination }
 		searchRef.current?.resetFields()
 		actionsRef.current?.resetFields()
-		onQuery(params, { pagination }, {})
+		const list = [searchRef.current?.validateFields(), actionsRef.current?.validateFields()]
+		Promise.all(list).then(([search, actions]) => {
+			const params = {
+				...defaultPagination,
+				...search,
+				...actions
+			}
+			onQuery(params, { pagination }, {})
+		})
 	}, [history])
 
 	const onSearch = useCallback(() => {
