@@ -34,18 +34,18 @@ const showStringByLength = (str: string, length: number, color?: string) => {
 const totalColumns = (props: constColumnsType) => {
     const { state, navigateToView, dict, type, } = props
     // status => 1 更改 2 新增 3 删除
-    const getColor = (status: number) => status === 2 ? '#F1761C' : ''
+    const getColor = (status: number) => status === 1 ? '#f59a24' : ''
+
     const getColSpan = (record: any, value: number | string, text?: string | number) => {
         if (!record.showCheckbox && record.indexToRender === '合计') {
             // 合计行根据text判断是否显示
-            return text
-        } else if (record.changeType === 2) {
-            //  新增行显示颜色
-            return <span style={{ color: '#F1761C' }}>
-                {value}
+            return text ? isNumber(text) ? lodashToFixed(text) : text : ''
+        } else if (record.changeType === 1) {
+            return <span style={{ color: '#f59a24' }}>
+                {isNumber(value) ? lodashToFixed(value) : value ? value : '--'}
             </span>
         } else {
-            return value
+            return isNumber(value) ? lodashToFixed(value) : value ? value : '--'
         }
     }
 
@@ -134,7 +134,7 @@ const totalColumns = (props: constColumnsType) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
 
                 const color = getColor(record.changeType)
-                return <span style={color ? { color: color } : { color: text == 1 ? '#5790FF' : '#F1761C', fontWeight: 'bold' }}>
+                return <span style={color ? { color: color } : { color: text == 1 ? '#5790FF' : '#f59a24', fontWeight: 'bold' }}>
                     {dict?.commodity_attribute?.[`${text}`] ?? '--'}
                 </span>
 
@@ -173,7 +173,7 @@ const totalColumns = (props: constColumnsType) => {
                             }
                         }}>{record.consultCode ?? '--'}
                         </Typography.Link> :
-                        <span style={record.changeType === 1 ? { color: '#F1761C' } : {}}>
+                        <span style={record.changeType === 1 ? { color: '#f59a24' } : {}}>
                             --
                         </span>
                     }
@@ -229,7 +229,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 // 变更类型=新增'
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
-                return getColSpan(record, val, text)
+                return getColSpan(record, val)
             }
         },
         col_16: {
@@ -250,7 +250,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 // 变更类型=新增'
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
-                return getColSpan(record, val, text)
+                return getColSpan(record, val)
             }
 
         },
@@ -273,7 +273,7 @@ const totalColumns = (props: constColumnsType) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
 
                 // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationQuantity !== record.originApprovedQuantity) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationQuantity !== record.originApprovedQuantity) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
                 return <span style={{ color: color }}>
@@ -288,7 +288,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
                 return <span style={{ color: color }}>
@@ -301,9 +301,9 @@ const totalColumns = (props: constColumnsType) => {
             width: 120,
             dataIndex: 'totalPrice',
             render: (text: number, record: any) => {
-                if (!record.showCheckbox && record.indexToRender === '合计') return lodashToFixed(text)
+                if (!record.showCheckbox && record.indexToRender === '合计') return text
                 // 变更状态=新增 || 变更状态=更改 && 变更总额 != 批复总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#f59a24' : ''
                 const val = record.applicationUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.applicationUnitPrice) * Number(record.applicationQuantity))}` : '--'
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
@@ -317,7 +317,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
                 return <span style={{ color: color }}>
@@ -332,7 +332,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
                 // 变更状态=新增 || 变更状态=更改 && 变更提货方总额 != 批复提货方总额总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#f59a24' : ''
                 const val = record.consignorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.consignorUnitPrice) * Number(record.applicationQuantity))}` : '--'
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
@@ -346,7 +346,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 // 变更状态=更改 || 变更执行方单价 != 原执行方单价 => 高亮
-                const color = record.changeType === 2 || (record.changeType === 1 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 2 || (record.changeType === 1 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
                 return <span style={{ color: color }}>
@@ -361,7 +361,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
                 // 变更状态=新增 || 变更状态=更改 && 变更执行方总额 != 原变更执行方总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#F1761C' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
                 const val = record.executorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.executorUnitPrice) * Number(record.applicationQuantity))}` : '--'
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
@@ -383,7 +383,9 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'approvedUnitPrice',
             render: (text: string, record: any) => {
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
-                return getColSpan(record, val, text)
+                console.log(text,isNumber(text) );
+                
+                return getColSpan(record, val)
             }
         },
         col_28: {
@@ -402,7 +404,7 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'approvedConsignorUnitPrice',
             render: (text: string, record: any) => {
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
-                return getColSpan(record, val, text)
+                return getColSpan(record, val)
             }
         },
         col_30: {
@@ -479,6 +481,29 @@ export const getTabColumns = (
     ]
 }
 
+const numericFields = [
+    'to_applicationQuantity',
+    'to_alreadyOrderQuantity',
+    'to_originApprovedQuantity',
+    'to_approvedQuantity',
+    'to_totalOriginApprovedUnitPrice',
+    'to_totalOriginApprovedConsignorUnitPrice',
+    'to_totalOriginExecutorUnitPrice',
+    'to_totalPrice',
+    'to_totalConsignorUnitPrice',
+    'to_totalExecutorUnitPrice',
+    'to_totalApprovedUnitPrice',
+    'to_totalApprovedConsignorUnitPrice',
+] as const;
+
+const totalNumber = [
+    'to_applicationQuantity',
+    'to_alreadyOrderQuantity',
+    'to_originApprovedQuantity',
+    'to_approvedQuantity',
+]
+
+
 const getNum = (num: number) => {
     return Number(num) > 0 ? Number(num) : 0
 }
@@ -524,14 +549,10 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     }
     getSummary(rowSelect)
     // 如果值为0，则显示 '--'
-    Object.keys(total)?.forEach(field => {
+    numericFields.forEach(field => {
         const val = total[field];
-        // 合计为 0 显示 '--', 排除数量的合计
-        if (typeof val === 'number') {
-            if (field?.includes('Quantity')) return val
-            if (val > 0) return total[field] = val.toFixed(2);
-            return total[field] = val === 0 ? '--' : val;
-
+        if (typeof val === 'number' && val > 0) {
+            total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);
         } else {
             total[field] = '--';
         }
@@ -583,24 +604,10 @@ export const getDataAndTotal = (rowSelect: RowListType[], total: TotalType, dele
         showCheckbox: false,
     };
 
-    if (['changeAdd', 'changeEdit'].includes(type)) {
-        return list
-    } else {
-        return [
-            ...(list?.length > 0 ? [...list, listTotal] : []),
-            ...(listDel?.length > 0 ? [...listDel, listTotalDel] : [])
-        ]
-    }
+    return [
+        ...(list?.length > 0 ? [...list, listTotal] : []),
+        ...(listDel?.length > 0 ? [...listDel, listTotalDel] : [])
+    ]
 }
 
-export const titleBar = (props: { label: string, marginTop?: string }) => {
-    return <div
-        style={{ marginTop: props.marginTop ?? '0px' }}
-    // className={modules['title-page']}
-    >
-        <div className="title-left">
-            <div className="name">{props.label}</div>
-        </div>
-    </div>
-}
 
