@@ -23,7 +23,7 @@ const applyTabs = [
 	{ key: 'prices', label: '价格申请' },
 	{ key: 'extension', label: '申请延期' },
 	{ key: 'advanceshipment', label: '申请提前发货' },
-	{ key: 'contract', label: '合同生产价' },
+	{ key: 'contract', label: '合同生成价' },
 
 ]
 
