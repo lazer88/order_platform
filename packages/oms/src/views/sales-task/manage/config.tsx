@@ -1,5 +1,5 @@
 import { Schema } from '@shared/deps/form-render'
-import { BaseType, Space, Tag, Typography } from '@shared/deps/antd'
+import { BaseType, Popover, Space, Tag, Typography } from '@shared/deps/antd'
 import { Columns, ColumnsMergeProps } from './interface'
 import { SALES_TASK_STATUS } from './view/components/header/config'
 import { category } from '../category/config'
@@ -38,6 +38,8 @@ const properties: Record<string, Schema> = {
 		props: {
 			showSearch: true,
 			allowClear: true,
+			optionFilterProp: 'label',
+			popupMatchSelectWidth: false,
 			options: dict.map.sales_quota_sales_company
 		}
 	},
@@ -118,7 +120,17 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 	},
 	{
 		title: '任务名称',
-		dataIndex: 'name'
+		dataIndex: 'name',
+		ellipsis: {
+			showTitle: false
+		},
+		render: value => {
+			return (
+				<Popover content={value} placement={'topLeft'}>
+					{value}
+				</Popover>
+			)
+		}
 	},
 	{
 		title: '任务品类',
@@ -154,25 +166,55 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		}
 	},
 	{
+		width: 240,
 		title: '销售公司',
 		dataIndex: 'salesQuotaDetailVOList',
+		ellipsis: {
+			showTitle: false
+		},
 		render: (value: { channelCode: string }[]) => {
-			return (
+			const content = (
 				<Space direction="vertical">
 					{value?.map(({ channelCode }) => {
 						return dict.sales_quota_sales_company?.[channelCode]
 					})}
 				</Space>
 			)
+			return (
+				<Popover content={content} placement={'topLeft'}>
+					{value.map(({ channelCode }) => dict.sales_quota_sales_company?.[channelCode]).join('、')}
+				</Popover>
+			)
 		}
 	},
 	{
 		title: '所属部门',
-		dataIndex: 'orgName'
+		dataIndex: 'orgName',
+		ellipsis: {
+			showTitle: false
+		},
+		render: value => {
+			return (
+				<Popover content={value} placement={'topLeft'}>
+					{value}
+				</Popover>
+			)
+		}
 	},
 	{
 		title: '更新人',
-		dataIndex: 'updatedByNickName'
+		ellipsis: {
+			showTitle: false
+		},
+		render: (_, record) => {
+			const { updatedByNickName, updatedByUserName } = record
+			const content = `${updatedByNickName}(${updatedByUserName})`
+			return (
+				<Popover content={content} placement={'topLeft'}>
+					{content}
+				</Popover>
+			)
+		}
 	},
 	{
 		width: 180,

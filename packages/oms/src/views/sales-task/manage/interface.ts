@@ -16,6 +16,8 @@ interface Columns {
 	taskStartDate: number
 	taskEndDate: number
 	statusActionList: ACTION[]
+	updatedByNickName: string
+	updatedByUserName: string
 }
 
 type ColumnsMergeProps<T> = (config: Partial<{ actions: React.FC<T> }>) => ColumnsType<T>
