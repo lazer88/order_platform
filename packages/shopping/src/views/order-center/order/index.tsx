@@ -192,8 +192,9 @@ export default function index() {
 		setPageOption({ loading: true })
 
 		let { search } = pageOption
-		console.log('获取列表数据')
+		console.log('获取列表数据', search)
 		let params = {
+			...search,
 			orderStatusList: search?.orderStatusList,
 			codeLike: search?.codeLike,
 			orderType: search?.orderType,

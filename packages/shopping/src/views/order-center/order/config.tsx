@@ -318,7 +318,7 @@ export const tabColumns = (
 						title: '提货商家',
 						width: 120,
 						dataIndex: 'pickupMerchantName',
-						render: value => (value ? value : '--')
+						render: value => (value ? <OverLine overLine={2}>{value}</OverLine> : '--')
 					}
 			  ] as ColumnsType<orderColumns>)),
 		{
