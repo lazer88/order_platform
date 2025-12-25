@@ -215,7 +215,13 @@ const Index: React.FC = () => {
 				<Space size={'middle'}>
 					<Form form={form}>
 						<Form.Item name={'category'} noStyle>
-							<Input.Search enterButton placeholder="请输入内容" allowClear onSearch={onSearch} />
+							<Input.Search
+								enterButton
+								placeholder="请输入内容"
+								maxLength={100}
+								allowClear
+								onSearch={onSearch}
+							/>
 						</Form.Item>
 					</Form>
 					<Template
