@@ -1,30 +1,27 @@
 import React, { useMemo } from '@shared/deps/react'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { WidgetProps } from '@shared/deps/form-render'
-import { Button, Form, Table, Tabs } from '@shared/deps/antd'
+import { Button, Table, Tabs } from '@shared/deps/antd'
 import { indicators, periodicity, TASK_TEMPLATE_TYPE, TASK_TYPE } from './config'
 import { Location } from '../../../../interface'
 import { useLocation } from 'react-router-dom'
 import { STEP } from '../../../../config'
-import Export from './export'
 import { CATEGORY_MAP } from '@/views/sales-task/category/config'
+import Export from './export'
 
 const Index: React.FC<WidgetProps> = props => {
-	const category = Form.useWatch('productionCategoryId') as TASK_TEMPLATE_TYPE
 	const { state: History } = useLocation() as Location
 	const [open, { setTrue, setFalse }] = useBoolean(false)
-	const templateType = useMemo(() => {
-		const { productionCategoryId = 0 } = History?.formData?.[STEP.BASE] ?? {}
-		const { type = TASK_TEMPLATE_TYPE.PERIODICITY } = CATEGORY_MAP.get(productionCategoryId) ?? {}
-		return type
-	}, [History])
+	const { formData = {} } = History ?? {}
+	const { productionCategoryId = 0 } = formData[STEP.BASE] ?? {}
 
 	const selectedChannelCodes = useMemo(() => {
-		const { selectedChannelCodeList = [] } = History?.formData?.[STEP.BASE] ?? {}
+		const { selectedChannelCodeList = [] } = formData[STEP.BASE] ?? {}
 		return selectedChannelCodeList.join(',')
-	}, [History])
+	}, [formData])
 
 	const items = useMemo(() => {
+		const { type = TASK_TEMPLATE_TYPE.PERIODICITY } = CATEGORY_MAP.get(productionCategoryId) ?? {}
 		return {
 			[TASK_TEMPLATE_TYPE.PERIODICITY]: [
 				{
@@ -72,8 +69,8 @@ const Index: React.FC<WidgetProps> = props => {
 					)
 				}
 			]
-		}[templateType]
-	}, [templateType, props.value])
+		}[type]
+	}, [props.value])
 
 	const onExportConfirm = useMemoizedFn((params: any) => {
 		props.onChange(params)
@@ -95,9 +92,8 @@ const Index: React.FC<WidgetProps> = props => {
 			/>
 			<Export
 				open={open}
-				templateType={templateType}
 				selectedChannelCodes={selectedChannelCodes}
-				category={category}
+				category={productionCategoryId}
 				onCancel={setFalse}
 				onOk={onExportConfirm}
 			/>

@@ -5,9 +5,9 @@ interface State {
 	loading: boolean
 	category: React.Key[]
 	tree: Partial<{
-		defaultExpandedKeys: React.Key[]
 		defaultCheckedKeys: React.Key[]
 		checkedKeys: React.Key[]
+		expandedKeys: React.Key[]
 		data: Partial<Category>[]
 		seriesInOtherCategory: Map<number, string>
 	}>
@@ -38,6 +38,7 @@ type CheckedProps = { checked: React.Key[]; halfChecked: React.Key[] } | React.K
 interface Commodity {
 	id: number
 	name: string
+	parentId: number
 	children: Partial<Commodity>[]
 }
 

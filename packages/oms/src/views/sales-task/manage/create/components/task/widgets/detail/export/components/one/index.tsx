@@ -6,12 +6,12 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { CRef, CFCP } from '../../interface'
 import { TASK_TEMPLATE_TYPE } from '../../../config'
 import { getSalesTaskImportTemplate } from '@/api/sales-task/manage'
-import FormRender, { FormInstance } from '@/components/form-render'
 import { CATEGORY_MAP } from '@/views/sales-task/category/config'
+import FormRender, { FormInstance } from '@/components/form-render'
 import dayjs from 'dayjs'
 
 const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
-	const { category = 0, templateType = TASK_TEMPLATE_TYPE.PERIODICITY, selectedChannelCodes = '' } = props
+	const { category = 0, selectedChannelCodes = '' } = props
 	const form = useRef<FormInstance>(null)
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 
@@ -38,7 +38,7 @@ const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
 				xhr.send()
 			})
 			.catch(setFalse)
-	}, [templateType])
+	}, [category])
 
 	const addonAfter: React.FC = useCallback(() => {
 		return (
@@ -54,11 +54,12 @@ const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
 
 	const submit = useMemoizedFn(async (): Promise<CFCP['result']> => {
 		try {
+			const { type = TASK_TEMPLATE_TYPE.PERIODICITY } = CATEGORY_MAP.get(category) ?? {}
 			const { file } = await form.current?.validateFields()
 			const formData = new FormData()
 			formData.append('file', file)
 			formData.append('selectedChannelCodes', selectedChannelCodes)
-			const { data } = await IMPORT_REQUEST[templateType](formData)
+			const { data } = await IMPORT_REQUEST[type](formData)
 			return { ...data, file }
 		} catch {
 			throw new Error('验证失败')
