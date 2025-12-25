@@ -14,7 +14,7 @@ const filter = (source: Partial<Source>[] = [], info: FCP['info'] = {}): Partial
 		const { id = 0, name, children = [] } = cur
 		if (filter(children, info)?.length > 0) {
 			acc.push({ id, name, children: filter(children, info) })
-		} else if (seriesIds.includes(id)) {
+		} else if (seriesIds?.includes(id)) {
 			acc.push({ id, name })
 		}
 		return acc

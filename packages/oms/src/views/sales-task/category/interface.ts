@@ -5,6 +5,7 @@ interface State {
 	loading: boolean
 	category: React.Key[]
 	tree: Partial<{
+		defaultExpandedKeys: React.Key[]
 		defaultCheckedKeys: React.Key[]
 		checkedKeys: React.Key[]
 		data: Partial<Category>[]
@@ -34,10 +35,16 @@ interface Category {
 
 type CheckedProps = { checked: React.Key[]; halfChecked: React.Key[] } | React.Key[]
 
+interface Commodity {
+	id: number
+	name: string
+	children: Partial<Commodity>[]
+}
+
 interface SeriesInOtherCategory {
 	productionCategoryIds: number[]
 	productionCategoryNames: string[]
 	seriesId: number
 }
 
-export type { State, Resut, Category, CheckedProps, SeriesInOtherCategory }
+export type { State, Resut, Category, CheckedProps, Commodity, SeriesInOtherCategory }

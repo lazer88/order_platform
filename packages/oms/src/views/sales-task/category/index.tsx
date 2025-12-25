@@ -156,10 +156,12 @@ const Index: React.FC = () => {
 			const keys = id ? [id] : void 0
 			const { selectedKeys = keys } = History ?? {}
 			const { seriesIds, seriesInOtherCategory } = await getCorrelationByKey(selectedKeys?.[0])
+			const defaultExpandedKeys = series.map(({ id = 0 }) => id)
 			setState({
 				loading: false,
 				category: selectedKeys,
 				tree: {
+					defaultExpandedKeys,
 					defaultCheckedKeys: seriesIds,
 					checkedKeys: seriesIds,
 					seriesInOtherCategory,
@@ -243,7 +245,8 @@ const Index: React.FC = () => {
 								checkable
 								checkStrictly
 								selectable={false}
-								defaultExpandAll
+								// defaultExpandAll
+								defaultExpandedKeys={state.tree?.defaultExpandedKeys}
 								disabled={!state.edit?.open}
 								switcherIcon={<CaretDownFilled />}
 								checkedKeys={state.tree?.checkedKeys}
