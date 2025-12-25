@@ -396,7 +396,13 @@ export default function index() {
 	const editOrder = (e: orderColumns) => {
 		console.log('去修改订单', e)
 		navigate('/order-center/order/edit', {
-			state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id }
+			state: {
+				isEdit: true,
+				isDraft: e.orderStatus == 92,
+				orderType: e.orderType,
+				id: e.id,
+				placeOrderType: e.customerArchivesId ? 2 : 1
+			}
 		})
 	}
 

@@ -12,6 +12,7 @@ import { toPrice } from '@/utils/common'
 import { getOrderPaymentAccountTypeList } from '@/api/order'
 
 export type orderColumns = {
+	customerArchivesId?: number
 	processInstanceId?: string
 	statusActionList: string[]
 	noPriceAvailable: boolean
