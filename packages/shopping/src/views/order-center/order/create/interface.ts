@@ -4,6 +4,10 @@ import { TFile } from './components/new-inline-upload'
 import { TProject } from './components/select-oppty'
 import { Dayjs } from '@shared/deps/dayjs'
 export type TProduct = {
+	quotationPriceId?: number
+	quotationId?: number
+	quotationPriceListVersion?: string
+	quotationVersion?: string
 	externalResidualPressure?: number
 	externalResidualPressureMax: number
 	externalResidualPressureMin: number
