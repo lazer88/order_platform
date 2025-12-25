@@ -142,8 +142,7 @@ const Index: React.FC = () => {
 		})
 	})
 
-	const onCheck = useMemoizedFn(checked => {
-		const { checked: checkedKeys } = checked
+	const onCheck = useMemoizedFn(checkedKeys => {
 		setState({ tree: { ...state.tree, checkedKeys } })
 	})
 
@@ -255,18 +254,13 @@ const Index: React.FC = () => {
 							<Tree
 								showLine
 								checkable
-								checkStrictly
 								selectable={false}
 								expandedKeys={state.tree?.expandedKeys}
 								disabled={!state.edit?.open}
 								switcherIcon={<CaretDownFilled />}
 								checkedKeys={state.tree?.checkedKeys}
 								treeData={state.tree?.data as DataNode[]}
-								fieldNames={{
-									title: 'name',
-									key: 'id',
-									children: 'children'
-								}}
+								fieldNames={{ title: 'name', key: 'id', children: 'children' }}
 								height={treeSize?.height}
 								titleRender={titleRender}
 								onExpand={onExpand}
