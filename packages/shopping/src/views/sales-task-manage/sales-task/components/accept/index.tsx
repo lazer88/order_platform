@@ -13,12 +13,10 @@ import dayjs from 'dayjs'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const VIEW_TITLE = useMemo(() => {
-		const { salesYear, productionCategoryName, status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = props.record ?? {}
+		const { name, status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = props.record ?? {}
 		return (
 			<Space>
-				<Typography.Text>
-					{salesYear}年{productionCategoryName}销售任务
-				</Typography.Text>
+				<Typography.Text>{name}</Typography.Text>
 				<Tag color={SALES_TASK_DETAIL_STATUS_COLOR[status]}>{dict.sales_quota_detail_status?.[status]}</Tag>
 			</Space>
 		)
