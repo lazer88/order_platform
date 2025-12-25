@@ -6,7 +6,14 @@ import { getAppointPriceList, getBasePriceList, getPriceForOrder, getRebatePrice
 import { CounterState } from '@/store/features/counter'
 import { useSelector } from 'react-redux'
 import { deepCopy, showStringByLength } from '@/utils/common'
-import { productColumns, TAppointPriceArr, TBasePriceArr, TOrderState, TProduct, TRebatePriceArr } from '../../interface'
+import {
+	productColumns,
+	TAppointPriceArr,
+	TBasePriceArr,
+	TOrderState,
+	TProduct,
+	TRebatePriceArr
+} from '../../interface'
 import style from './index.module.scss'
 import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
 import type { WidgetAddonsType } from '@shared/deps/form-render'
@@ -51,7 +58,7 @@ const Index = (props: Props) => {
 	}>({ data: [], open: false })
 
 	const [priceTypeOptions, defalutPriceTypeObj] = useMemo(() => {
-		console.log(record, priceOptions.data);
+		console.log(record, priceOptions.data)
 
 		let thisRecord = record
 
@@ -72,20 +79,23 @@ const Index = (props: Props) => {
 			1: !!priceApplicationPriceListId,
 			2: commodityPriceType === 1,
 			3: commodityPriceType === 3,
-			4: commodityPriceType === 4,
+			4: commodityPriceType === 4
 		}
 		const getValue = (allName?: boolean) => {
 			const values: Record<string, ReactNode> = {
-				1: `${dict?.finance_price_application_scene_type[sceneType || priceApplicationSceneType!]}申请单(${allName ? priceApplicationPriceCode : priceApplicationPriceCode?.slice(0, 6)
-					}${allName ? '' : '...'})`,
+				1: `${dict?.finance_price_application_scene_type[sceneType || priceApplicationSceneType!]}申请单(${
+					allName ? priceApplicationPriceCode : priceApplicationPriceCode?.slice(0, 6)
+				}${allName ? '' : '...'})`,
 				2: commodityPriceType ? dict?.commodity_price_type[commodityPriceType?.toString()] : '',
 				3: commodityPriceType
-					? `${dict?.commodity_price_type[commodityPriceType?.toString()]}(${allName ? commodityPriceName : commodityPriceName?.slice(0, 6)
-					}${allName ? '' : '...'})`
+					? `${dict?.commodity_price_type[commodityPriceType?.toString()]}(${
+							allName ? commodityPriceName : commodityPriceName?.slice(0, 6)
+					  }${allName ? '' : '...'})`
 					: '',
 				4: commodityPriceType
-					? `${dict?.commodity_price_type[commodityPriceType?.toString()]}(${allName ? commodityPriceName : commodityPriceName?.slice(0, 6)
-					}${allName ? '' : '...'})`
+					? `${dict?.commodity_price_type[commodityPriceType?.toString()]}(${
+							allName ? commodityPriceName : commodityPriceName?.slice(0, 6)
+					  }${allName ? '' : '...'})`
 					: ''
 			}
 			return values
@@ -100,22 +110,33 @@ const Index = (props: Props) => {
 		// console.log('name', name, 'allName', allName);
 
 		let obj: any =
-			thisRecord?.commodityPrice === null || (!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceListId)
+			thisRecord?.commodityPrice === null ||
+			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceListId)
 				? null
 				: {
-					...thisRecord,
-					selectPriceTypeKey: thisRecord?.selectPriceTypeKey || 0,
-					commodityId: thisRecord?.commodityId,
-					name: name?.toString() ?? '',
-					allName,
-					commodityPriceName,
-					canOrderNum: thisRecord.commodityPriceType == 4 ? (!numConfig && !availableRebateNum ? 0 : availableRebateNum) : canOrderNum,
-					availableQuantity: thisRecord.commodityPriceType == 4 ? (!numConfig && !availableRebateNum ? 0 : availableRebateNum) : canOrderNum,
-					// disabled: true,
-					code,
-					type: thisRecord.commodityPriceType ? thisRecord.commodityPriceType : 2,
-					price: thisRecord.actualPaymentPrice || thisRecord.commodityPrice
-				}
+						...thisRecord,
+						selectPriceTypeKey: thisRecord?.selectPriceTypeKey || 0,
+						commodityId: thisRecord?.commodityId,
+						name: name?.toString() ?? '',
+						allName,
+						commodityPriceName,
+						canOrderNum:
+							thisRecord.commodityPriceType == 4
+								? !numConfig && !availableRebateNum
+									? 0
+									: availableRebateNum
+								: canOrderNum,
+						availableQuantity:
+							thisRecord.commodityPriceType == 4
+								? !numConfig && !availableRebateNum
+									? 0
+									: availableRebateNum
+								: canOrderNum,
+						// disabled: true,
+						code,
+						type: thisRecord.commodityPriceType ? thisRecord.commodityPriceType : 2,
+						price: thisRecord.actualPaymentPrice || thisRecord.commodityPrice
+				  }
 		// console.log('obj', obj);
 
 		//  要把基准价和指定价过滤接口获取的数据
@@ -147,7 +168,6 @@ const Index = (props: Props) => {
 				}
 			} else if (v.type === 4) {
 				if (v.specifiedPriceId === obj?.specifiedPriceId && v.commodityId === obj?.commodityId) {
-
 					obj.canOrderNum = v?.canOrderNum
 					obj.availableQuantity = v?.canOrderNum
 					obj.orderQty = v?.canOrderNum
@@ -164,7 +184,7 @@ const Index = (props: Props) => {
 			return v
 		})
 		// }
-		console.log(obj, options);
+		console.log(obj, options)
 
 		return [obj ? [{ ...obj }, ...options] : options, obj]
 	}, [record, dict, priceOptions.data])
@@ -172,7 +192,7 @@ const Index = (props: Props) => {
 
 	const _getPrice = async () => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
-		console.log('请先选择设备运达地点', arriveAddress);
+		console.log('请先选择设备运达地点', arriveAddress)
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.length) {
 			message.error('请先选择设备运达地点')
@@ -226,8 +246,11 @@ const Index = (props: Props) => {
 		}
 		if (state?.orderType != 4) {
 			//返利价
-			let { data: rebateArr }: { data: TRebatePriceArr[] } = await getRebatePricesList({ commodityKeyList: [{ commodityId, productionCodeId }], excludeOrderId: detail?.id })
-			console.log('rebateArr', rebateArr);
+			let { data: rebateArr }: { data: TRebatePriceArr[] } = await getRebatePricesList({
+				commodityKeyList: [{ commodityId, productionCodeId }],
+				excludeOrderId: detail?.id
+			})
+			console.log('rebateArr', rebateArr)
 			// rebateArr = [{ commodityId: 909, price: 66.66, id: 77, relationId: 88, name: '我的返利价啊啊啊啊', availableRebateNum: 40, type: 4 }]
 			rebatePriceArr = rebateArr
 		}
@@ -249,7 +272,7 @@ const Index = (props: Props) => {
 			}
 		})
 		if (canGetData) {
-			console.log(canGetData, basePriceArr);
+			console.log(canGetData, basePriceArr)
 
 			appOptions = appOptions.concat(
 				basePriceArr?.map((v, index) => {
@@ -319,7 +342,7 @@ const Index = (props: Props) => {
 			)
 		}
 		setSelectLoading.off()
-		console.log('basePriceArr', basePriceArr, appOptions);
+		console.log('basePriceArr', basePriceArr, appOptions)
 
 		setPriceOptions({
 			open: true,
@@ -357,7 +380,7 @@ const Index = (props: Props) => {
 					priceApplicationSceneType: selectObj?.sceneType || selectObj?.priceApplicationSceneType,
 					specifiedPriceId: selectObj?.specifiedPriceId || selectObj?.priceId,
 					// TODO 返利价的处理
-					priceRelationId: selectObj.priceRelationId,
+					priceRelationId: selectObj.priceRelationId
 				}
 			}
 			return v
@@ -366,15 +389,17 @@ const Index = (props: Props) => {
 		addons.setErrorFields([{ name: `goodsList.${index}.commodityTotalQty`, error: [] }])
 	}
 	// console.log('defalutPriceTypeObj', defalutPriceTypeObj)
+	console.log('state', state)
 
 	return (
 		<>
 			{(!record?.canPay && state?.isEdit && !detail?.contractInfoId && state?.orderType != 4) ||
-				(state?.placeOrderType != 2 && !record?.canPay && state?.orderType != 4) ? (
+			(state?.placeOrderType != 2 && !record?.canPay && state?.orderType != 4) ? (
 				'暂无'
 			) : (state?.isEdit && !Number(detail?.actualPaymentAmount) && record?.canPay && !detail?.contractInfoId) ||
-				(!state?.isEdit && state?.placeOrderType != 2 && record?.canPay) ||
-				((!state?.isEdit && state?.placeOrderType != 2 && state?.orderType == 4) || (state?.orderType == 4 && state?.isEdit && !detail?.contractInfoId)) ? (
+			  (!state?.isEdit && state?.placeOrderType != 2 && record?.canPay) ||
+			  (!state?.isEdit && state?.placeOrderType != 2 && state?.orderType == 4) ||
+			  (state?.orderType == 4 && state?.isEdit && !detail?.contractInfoId) ? (
 				<Form.Item
 					name={[index, 'selectPriceTypeKey']}
 					rules={[{ required: true, message: '请选择价格类型' }]}
@@ -400,11 +425,15 @@ const Index = (props: Props) => {
 							if (open) _getPrice()
 						}}
 						style={{ width: '100%' }}
-					// options={[{ value: priceType, label: priceType }]}
+						// options={[{ value: priceType, label: priceType }]}
 					>
 						{priceTypeOptions.map((item, index) => {
 							return (
-								<Select.Option key={index} value={item.selectPriceTypeKey} disabled={item.canOrderNum === 0}>
+								<Select.Option
+									key={index}
+									value={item.selectPriceTypeKey}
+									disabled={item.canOrderNum === 0}
+								>
 									<div className={style['select-box']}>
 										{item.type === 1 ? (
 											<span>基准价</span>
@@ -423,7 +452,10 @@ const Index = (props: Props) => {
 										{priceOptions.open ? (
 											<span className={style['price-available-number']}>
 												可用数量：
-												{(([2, 4].includes(item?.type)) && (item.canOrderNum || item.canOrderNum === 0)) ? item.canOrderNum : '--'}
+												{[2, 4].includes(item?.type) &&
+												(item.canOrderNum || item.canOrderNum === 0)
+													? item.canOrderNum
+													: '--'}
 											</span>
 										) : (
 											<></>

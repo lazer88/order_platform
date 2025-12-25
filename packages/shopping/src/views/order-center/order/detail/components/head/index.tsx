@@ -1,5 +1,19 @@
 import { useEffect, useState, useRef, memo } from '@shared/deps/react'
-import { Tooltip, Row, Col, Space, Button, Dropdown, Tabs, Spin, Modal, Table, message, Tag, Popover } from '@shared/deps/antd'
+import {
+	Tooltip,
+	Row,
+	Col,
+	Space,
+	Button,
+	Dropdown,
+	Tabs,
+	Spin,
+	Modal,
+	Table,
+	message,
+	Tag,
+	Popover
+} from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import OverLine from '@/components/overLine'
 import modules from './head.module.scss'
@@ -65,7 +79,7 @@ export const orederStatusColor = (status: number | string) => {
 		22: '#f3b617', // 接单审批中
 		23: '#f03c3c', //已驳回
 		24: '#f1761c', //已通过
-        163: '#f3b617' // 消息处理中
+		163: '#f3b617' // 消息处理中
 	}
 	return obj[status]
 }
@@ -214,7 +228,11 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			setModal_obj({
 				title: '取消确认',
 				closeButtonProps: { value: '我再想想', show: true },
-				okButtonProps: { value: '取消订单', type: 'default', style: { borderColor: '#ff4d4f', color: '#ff4d4f' } },
+				okButtonProps: {
+					value: '取消订单',
+					type: 'default',
+					style: { borderColor: '#ff4d4f', color: '#ff4d4f' }
+				},
 				open: true,
 				loading: false,
 				contTxt: {
@@ -225,9 +243,10 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 				onOk: goCancel
 			})
 		} else {
-			navigate('/order-center/cancel-order/apply', { state: { isEdit: false, orderType: detail.orderType, id: detail.id, orderInfoCode: detail.code } })
+			navigate('/order-center/cancel-order/apply', {
+				state: { isEdit: false, orderType: detail.orderType, id: detail.id, orderInfoCode: detail.code }
+			})
 		}
-
 	})
 	const clickDelete = () => {
 		setModal_obj({
@@ -321,7 +340,8 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 
 		let seconds = parseInt((yu3 / 1000).toString())
 		setLastTime(
-			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
+			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${
+				minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
 			}${seconds >= 0 ? (seconds > 9 ? seconds : '0' + seconds) + '秒' : ''} `
 		)
 	}
@@ -361,7 +381,12 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			func: () => {
 				console.log('修改订单')
 				navigate('/order-center/order/edit', {
-					state: { isEdit: true, orderType: detail.orderType, id: detail.id }
+					state: {
+						isEdit: true,
+						orderType: detail.orderType,
+						id: detail.id,
+						placeOrderType: detail.customerArchivesId ? 2 : 1
+					}
 				})
 			}
 		}
@@ -485,8 +510,9 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 					{baseConf().map((i, index) => (
 						<div
 							key={index}
-							className={`${modules.item} ${!index ? modules.firstItem : ''} ${index == baseConf().length - 1 ? '' : modules.line
-								}`}
+							className={`${modules.item} ${!index ? modules.firstItem : ''} ${
+								index == baseConf().length - 1 ? '' : modules.line
+							}`}
 						>
 							<div className={modules.title}>{i.title}</div>
 							<div
