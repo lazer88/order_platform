@@ -34,7 +34,7 @@ const Index: React.FC = () => {
 	const [state, setState] = useSetState<Partial<State>>({})
 	const onView = useCallback(
 		(record: Partial<Columns>) => {
-			const { id, taskId, updatedByNickName, updatedByUserName, updatedTime } = record
+			const { id, taskId, updatedByNickName, updatedByUserName, updatedTime, channelCode } = record
 			const params = {
 				taskTemplateType: taskTemplateType,
 				taskId,
@@ -81,6 +81,7 @@ const Index: React.FC = () => {
 						setState({
 							view: {
 								open: true,
+								channelCode,
 								updatedByNickName,
 								updatedByUserName,
 								updatedTime,
@@ -92,17 +93,19 @@ const Index: React.FC = () => {
 						})
 					})
 					.catch(() => {
-						setState({ view: { open: true, updatedByNickName, updatedTime, loading: false } })
+						setState({ view: { open: true, channelCode, updatedByNickName, updatedTime, loading: false } })
 					})
 			} else if (taskTemplateType === TASK_TEMPLATE_TYPE.INDICATORS) {
 				getIndicatorsSalesTaskInfo(params)
 					.then(({ data }) => {
 						const { taskSummaryMoney, taskSummaryNum, taskColdNum } = data
 						const indicator = [{ key: 1, taskSummaryMoney, taskSummaryNum, taskColdNum }]
-						setState({ view: { open: true, updatedByNickName, updatedTime, indicator, loading: false } })
+						setState({
+							view: { open: true, channelCode, updatedByNickName, updatedTime, indicator, loading: false }
+						})
 					})
 					.catch(() => {
-						setState({ view: { open: true, updatedByNickName, updatedTime, loading: false } })
+						setState({ view: { open: true, channelCode, updatedByNickName, updatedTime, loading: false } })
 					})
 			}
 		},
@@ -136,6 +139,7 @@ const Index: React.FC = () => {
 
 	const VIEW_TITLE = useMemo(() => {
 		const { channelCode = '', status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = state.view ?? {}
+		console.log(channelCode)
 		return (
 			<Space>
 				<Typography.Text>
