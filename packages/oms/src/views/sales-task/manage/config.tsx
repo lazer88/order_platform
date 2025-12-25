@@ -74,7 +74,10 @@ const properties: Record<string, Schema> = {
 		type: 'string',
 		title: '任务名称',
 		placeholder: '请输入任务名称',
-		maxLength: 50
+		props: {
+			allowClear: true,
+			maxLength: 50
+		}
 	},
 	codeLike: {
 		type: 'string',
