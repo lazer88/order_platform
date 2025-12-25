@@ -20,7 +20,7 @@ export const getExtensionPage = (data: object) => post(`${FINANCE_API_EXT}/page`
 // 提前发货申请-分页列表
 export const getAdvancePage = (data: object) => post(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/page`, { data })
 
-// 合同生产价-分页列表
+// 合同生成价-分页列表
 export const getContractPage = (data: object) => post(`${FINANCE_API_CON}/page`, { data })
 
 // 创建价格申请单
@@ -155,7 +155,7 @@ export const getExport = (data: Object) => post(`${FINANCE_API_FIN}/export`, { d
 // 延期申请-导出
 export const getExportEXT = (data: Object) => post(`${FINANCE_API_EXT}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
 
-// 合同生产价-导出
+// 合同生成价-导出
 export const getExportCON = (data: Object) => post(`${FINANCE_API_CON}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
 
 // 获取登录账号所在组织路径中【组织类型=部门】的组织及其所有下级组织进行选择
@@ -309,16 +309,16 @@ export const downloadFailRecordForBatchDisable = (params: object) => get(`${FINA
 // 批量禁用-执行导入
 export const executeImportForBatchDisable = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchDisable?successDataKey=${params.successDataKey}`)
 
-// 合同生产价-批量禁用-下载模板
+// 合同生成价-批量禁用-下载模板
 export const getImportTemplateForBatchDisableCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchDisable`)
 
-// 合同生产价-批量禁用-导入文件
+// 合同生成价-批量禁用-导入文件
 export const batchDisableOrderCON = (data: object) => post(`${FINANCE_API_CON}/import/batchDisable`, { data })
 
-// 合同生产价-批量禁用-下载失败记录
+// 合同生成价-批量禁用-下载失败记录
 export const downloadFailRecordForBatchDisableCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchDisable`, { params, responseType: 'blob' })
 
-// 合同生产价-批量禁用-执行导入
+// 合同生成价-批量禁用-执行导入
 export const executeImportForBatchDisableCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchDisable?successDataKey=${params.successDataKey}`)
 
 // 批量启用-下载模板
@@ -333,16 +333,16 @@ export const downloadFailRecordForBatchEnable = (params: object) => get(`${FINAN
 // 批量启用-执行导入
 export const executeImportForBatchEnable = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
 
-// 合同生产价-批量启用-下载模板
+// 合同生成价-批量启用-下载模板
 export const getImportTemplateForBatchEnableCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchEnable`)
 
-// 合同生产价-批量启用-导入文件
+// 合同生成价-批量启用-导入文件
 export const importFileForBatchEnableCON = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchEnable`, { data })
 
-// 合同生产价-批量启用-下载失败记录
+// 合同生成价-批量启用-下载失败记录
 export const downloadFailRecordForBatchEnableCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchEnable`, { params, responseType: 'blob' })
 
-// 合同生产价-批量启用-执行导入
+// 合同生成价-批量启用-执行导入
 export const executeImportForBatchEnableCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
 
 // 批量延期设置-下载模板
@@ -357,16 +357,16 @@ export const downloadFailRecordForBatchExtensionSetting = (params: object) => ge
 // 批量延期设置-执行导入
 export const executeImportForBatchExtensionSetting = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchExtensionSetting?successDataKey=${params.successDataKey}`)
 
-// 合同生产价-批量延期设置-下载模板
+// 合同生成价-批量延期设置-下载模板
 export const getImportTemplateForBatchExtensionSettingCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchExtensionSetting`)
 
-// 合同生产价-批量延期设置-导入文件
+// 合同生成价-批量延期设置-导入文件
 export const importFileForBatchExtensionSettingCON = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchExtensionSetting`, { data })
 
-// 合同生产价-批量延期设置-下载失败记录
+// 合同生成价-批量延期设置-下载失败记录
 export const downloadFailRecordForBatchExtensionSettingCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
 
-// 合同生产价-批量延期设置-执行导入
+// 合同生成价-批量延期设置-执行导入
 export const executeImportForBatchExtensionSettingCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchExtensionSetting?successDataKey=${params.successDataKey}`)
 
 
