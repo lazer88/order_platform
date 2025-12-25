@@ -1,8 +1,8 @@
 import { getCategory } from '@/api/sales-task/category'
 import { getCategoryTree } from '@oms/api/order-management/merchant-pick-up'
 import { Category, Commodity, Resut, SeriesInOtherCategory } from './interface'
-import _ from 'lodash'
 import { TASK_TEMPLATE_TYPE } from '../manage/view/config'
+import _ from 'lodash'
 
 const getCategoryInfo = async () => {
 	try {
@@ -40,20 +40,15 @@ const traverse = (menus: Partial<Category>[]) => {
 	}, new Map())
 }
 
-const getOmitByName = (value: string, data?: Partial<Category>[]): Partial<Category>[] | undefined => {
-	return data?.reduce<Partial<Category>[]>((acc, cur) => {
+const getOmitByName = (value: string, data?: Partial<Commodity>[]): Partial<Commodity>[] | undefined => {
+	return data?.reduce<Partial<Commodity>[]>((acc, cur) => {
 		const { name = '', children, ...rest } = cur
 		const list = getOmitByName(value, children)
-		if ((name as string).includes(value) || list?.length) {
+		if (name?.includes(value) || list?.length) {
+			const __html = name?.replace(value, `<a>${value}</a>`)
 			acc.push({
 				...rest,
-				name: (
-					<span
-						dangerouslySetInnerHTML={{
-							__html: (name as string).replace(value, `<a>${value}</a>`)
-						}}
-					/>
-				),
+				name: (<span dangerouslySetInnerHTML={{ __html }} />) as unknown as string,
 				children: list
 			})
 		}

@@ -65,7 +65,7 @@ const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 		const info = Object.keys(detail).reduce<typeof detail>((acc, key) => {
 			const path = key as unknown as TASK_TYPE
 			acc[path] = detail[path]?.filter(({ channelCode = '' }) => {
-				return channel.includes(channelCode)
+				return channel?.includes(channelCode)
 			})
 			return acc
 		}, {})
@@ -76,7 +76,7 @@ const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 		const { selectedChannelCodeList = [] } = formData?.[STEP.BASE] ?? {}
 		const { detail = {} } = formData?.[STEP.TASK] ?? {}
 		const task = Object.values(detail).filter(Boolean)
-		if (task.some(list => list.some(({ channelCode = '' }) => !channel.includes(channelCode)))) {
+		if (task.some(list => list.some(({ channelCode = '' }) => !channel?.includes(channelCode)))) {
 			modal.confirm({
 				title: '提示',
 				content: `当前任务模版中存在所选销售公司范围外的任务，确认后、已导入的任务模版不在所选销售公司范围内的数据将会被清空`,

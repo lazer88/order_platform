@@ -3,13 +3,13 @@ import { CRef, FCP, State } from './interface'
 import { Button, Modal, ModalProps, Steps } from '@shared/deps/antd'
 import { CATEGORY_MAP } from '@/views/sales-task/category/config'
 import { items } from './config'
-import { useMemoizedFn, useSetState } from 'ahooks'
+import { useSetState } from 'ahooks'
 import { TASK_TYPE } from '../config'
 import Template from '@/components/template'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const contentRef = useRef<Partial<CRef>>(null)
-	const { templateType, selectedChannelCodes, category = 0 } = props
+	const { selectedChannelCodes, category = 0 } = props
 	const [state, setState] = useSetState<State>({ current: 0, submit: false, result: {} })
 
 	const Content = useMemo(() => {
@@ -101,7 +101,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<Content
 				ref={contentRef}
 				category={category}
-				templateType={templateType}
 				selectedChannelCodes={selectedChannelCodes}
 				result={state.result}
 			/>
