@@ -1,6 +1,6 @@
 import { getCategory } from '@/api/sales-task/category'
 import { getCategoryTree } from '@oms/api/order-management/merchant-pick-up'
-import { Category, Resut, SeriesInOtherCategory } from './interface'
+import { Category, Commodity, Resut, SeriesInOtherCategory } from './interface'
 import _ from 'lodash'
 import { TASK_TEMPLATE_TYPE } from '../manage/view/config'
 
@@ -72,7 +72,7 @@ const getSeriesOtherCategoryMap = (data: Partial<SeriesInOtherCategory>[] = []) 
 
 const getCategoryTreeInfo = async () => {
 	try {
-		const { data } = await getCategoryTree()
+		const { data } = await getCategoryTree<Partial<Commodity>[]>()
 		return data
 	} catch {
 		return []

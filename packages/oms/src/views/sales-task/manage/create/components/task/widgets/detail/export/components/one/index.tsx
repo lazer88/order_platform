@@ -7,15 +7,18 @@ import { CRef, CFCP } from '../../interface'
 import { TASK_TEMPLATE_TYPE } from '../../../config'
 import { getSalesTaskImportTemplate } from '@/api/sales-task/manage'
 import FormRender, { FormInstance } from '@/components/form-render'
+import { CATEGORY_MAP } from '@/views/sales-task/category/config'
+import dayjs from 'dayjs'
 
 const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
-	const { templateType = TASK_TEMPLATE_TYPE.PERIODICITY, selectedChannelCodes = '' } = props
+	const { category = 0, templateType = TASK_TEMPLATE_TYPE.PERIODICITY, selectedChannelCodes = '' } = props
 	const form = useRef<FormInstance>(null)
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 
 	const onDownload = useCallback(() => {
+		const { type, name } = CATEGORY_MAP.get(category) ?? {}
 		setTrue()
-		getSalesTaskImportTemplate({ templateType })
+		getSalesTaskImportTemplate({ templateType: type })
 			.then(({ data }) => {
 				const xhr = new XMLHttpRequest()
 				xhr.open('GET', data, true)
@@ -24,10 +27,8 @@ const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
 					if (this.status === 200) {
 						const blob = this.response
 						const a = document.createElement('a')
-						const regexp = /^https?:\/\/[^\s\/]+\/\d{4}-\d{2}-\d{2}\/[0-9a-fA-F]{32}\./
-						const name = data.replace(regexp, '')
 						a.href = window.URL.createObjectURL(blob)
-						a.download = name
+						a.download = `销售任务-${name}导入模版${dayjs().format('YYYYMMDD')}.xlsx`
 						a.click()
 						window.URL.revokeObjectURL(a.href)
 					}
