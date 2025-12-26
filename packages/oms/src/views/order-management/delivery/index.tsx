@@ -2,10 +2,10 @@ import React, { useRef, useMemo, useState } from '@shared/deps/react'
 import { Space, Tooltip, Button, message } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { useSetState } from '@shared/deps/ahooks'
-import { downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { deliveryInfoPage, secondCategoryPageList, downloadDeliveryLetterToZip } from '@/api/order-mangement/delivery'
+import { deliveryInfoPage, secondCategoryPageList, downloadDeliveryLetterToZip, downloadDeliveryLetter } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { isNumber } from '@shared/deps/lodash'
@@ -14,6 +14,7 @@ import Progress from '@/views/approval/components/progress'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { cancelApplyStatusColor, refundStatusColor } from '../cancel-delivery/config'
 import AuthWrapper from '@/components/auth-wrapper'
+import detail from './cancel-approve'
 interface DataType {
 	isLastPayNode: boolean
 	orderInfoDTOList: any
@@ -146,13 +147,16 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		}
 	}
 
-	const handleDownload = async (record: any) => {
+	const handleDownloadDeliveryLetter = async (record: any) => {
 		try {
-			if (record.shippedFileStr) {
-				downloadFileFromUrl(record.shippedFileStr, `发货函_${record.code}.pdf`)
-			} else {
-				message.warning('该发货单暂无发货函')
-			}
+			let { data, headers } = await downloadDeliveryLetter(record.id)
+
+			downloadFileFromStream(
+				data,
+				headers?.['content-disposition']
+					? decodeURIComponent(headers['content-disposition'].split('=')[1])
+					: `发货函${dayjs().format('YYYYMMDDHHmmss')}.xls`
+			)
 		} catch (error) {
 			console.error(error)
 			message.error('下载失败')
@@ -216,7 +220,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 														})
 														break
 													case '下载发货函':
-														handleDownload(record)
+														handleDownloadDeliveryLetter(record)
 														break
 													default:
 														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
