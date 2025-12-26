@@ -764,7 +764,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						: undefined
 				}
 				actions={
-					isSecondDelivery && (
+					isSecondDelivery && selectedRows?.length > 1 && (
 						<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/${ActionListRoute['下载发货函']?.key}`}>
 							<Button type="primary" onClick={handleBatchDownload}>
 								批量下载发货函
