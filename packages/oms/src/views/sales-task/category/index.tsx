@@ -4,7 +4,7 @@ import { useMemoizedFn, useSetState, useSize } from 'ahooks'
 import { Button, Empty, Form, Input, message, Modal, Space, Spin, Tree, Typography } from 'antd'
 import { CaretDownFilled, ExclamationCircleFilled } from '@ant-design/icons'
 import { DataNode } from 'rc-tree/es/interface'
-import { State } from './interface'
+import { Commodity, State } from './interface'
 import { getOmitByName, getSeriesOtherCategoryMap } from './util'
 import { getCategoryRelationById, getCategorySave } from '@/api/sales-task/category'
 import { eventBus } from '@/utils'
@@ -98,7 +98,15 @@ const Index: React.FC = () => {
 
 	const onSearch = useMemoizedFn((value: string) => {
 		const data = getOmitByName(value, series)
-		setState({ tree: { ...state.tree, data } })
+		const flatten = (tree: Partial<Commodity>[] = []): number[] => {
+			return tree?.reduce<number[]>((acc, cur) => {
+				const { parentId = 0, children = [] } = cur
+				acc.push(parentId)
+				return acc.concat(flatten(children))
+			}, [])
+		}
+		const expandedKeys = value ? _.uniq(flatten(data)) : series.map(({ id = 0 }) => id)
+		setState({ tree: { ...state.tree, expandedKeys, data } })
 	})
 
 	const onConfirmCancel = useMemoizedFn(() => {
@@ -134,8 +142,7 @@ const Index: React.FC = () => {
 		})
 	})
 
-	const onCheck = useMemoizedFn(checked => {
-		const { checked: checkedKeys } = checked
+	const onCheck = useMemoizedFn(checkedKeys => {
 		setState({ tree: { ...state.tree, checkedKeys } })
 	})
 
@@ -150,18 +157,22 @@ const Index: React.FC = () => {
 		}
 	})
 
+	const onExpand = useMemoizedFn(expandedKeys => {
+		setState({ tree: { ...state.tree, expandedKeys } })
+	})
+
 	const treeDataInit = useMemoizedFn(async () => {
 		try {
 			const [{ id } = {}] = category
 			const keys = id ? [id] : void 0
 			const { selectedKeys = keys } = History ?? {}
 			const { seriesIds, seriesInOtherCategory } = await getCorrelationByKey(selectedKeys?.[0])
-			const defaultExpandedKeys = series.map(({ id = 0 }) => id)
+			const expandedKeys = series.map(({ id = 0 }) => id)
 			setState({
 				loading: false,
 				category: selectedKeys,
 				tree: {
-					defaultExpandedKeys,
+					expandedKeys,
 					defaultCheckedKeys: seriesIds,
 					checkedKeys: seriesIds,
 					seriesInOtherCategory,
@@ -204,7 +215,13 @@ const Index: React.FC = () => {
 				<Space size={'middle'}>
 					<Form form={form}>
 						<Form.Item name={'category'} noStyle>
-							<Input.Search enterButton placeholder="请输入内容" allowClear onSearch={onSearch} />
+							<Input.Search
+								enterButton
+								placeholder="请输入内容"
+								maxLength={100}
+								allowClear
+								onSearch={onSearch}
+							/>
 						</Form.Item>
 					</Form>
 					<Template
@@ -243,21 +260,16 @@ const Index: React.FC = () => {
 							<Tree
 								showLine
 								checkable
-								checkStrictly
 								selectable={false}
-								// defaultExpandAll
-								defaultExpandedKeys={state.tree?.defaultExpandedKeys}
+								expandedKeys={state.tree?.expandedKeys}
 								disabled={!state.edit?.open}
 								switcherIcon={<CaretDownFilled />}
 								checkedKeys={state.tree?.checkedKeys}
 								treeData={state.tree?.data as DataNode[]}
-								fieldNames={{
-									title: 'name',
-									key: 'id',
-									children: 'children'
-								}}
+								fieldNames={{ title: 'name', key: 'id', children: 'children' }}
 								height={treeSize?.height}
 								titleRender={titleRender}
+								onExpand={onExpand}
 								onCheck={onCheck}
 							/>
 						</Spin>

@@ -13,15 +13,22 @@ import dayjs from 'dayjs'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const VIEW_TITLE = useMemo(() => {
-		const { salesYear, productionCategoryName, status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = props.record ?? {}
+		const { name, status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = props.record ?? {}
 		return (
 			<Space>
-				<Typography.Text>
-					{salesYear}年{productionCategoryName}销售任务
-				</Typography.Text>
+				<Typography.Text>{name}</Typography.Text>
 				<Tag color={SALES_TASK_DETAIL_STATUS_COLOR[status]}>{dict.sales_quota_detail_status?.[status]}</Tag>
 			</Space>
 		)
+	}, [props.record])
+
+	const tabBarExtraContent = useMemo(() => {
+		const { taskTemplateType = TASK_TEMPLATE_TYPE.PERIODICITY } = props.record ?? {}
+		if (taskTemplateType === TASK_TEMPLATE_TYPE.PERIODICITY) {
+			return {
+				right: <Typography.Text>单位：万元</Typography.Text>
+			}
+		}
 	}, [props.record])
 
 	const TASK_ITEMS = useMemo(
@@ -100,7 +107,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 		>
 			<Descriptions bordered column={2}>
 				<Descriptions.Item label="任务单号">{props.record?.code}</Descriptions.Item>
-				<Descriptions.Item label="任务名称">{props.record?.name}</Descriptions.Item>
+				<Descriptions.Item label="任务品类">{props.record?.productionCategoryName}</Descriptions.Item>
 				<Descriptions.Item label="销售年度">{props.record?.salesYear}</Descriptions.Item>
 				<Descriptions.Item label="任务时间范围">
 					{dayjs(props.record?.taskStartDate).format('YYYY-MM-DD')} ~{' '}
@@ -110,7 +117,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					{dayjs(props.record?.updatedTime).format('YYYY-MM-DD HH:mm:ss')}
 				</Descriptions.Item>
 			</Descriptions>
-			<Tabs items={items} />
+			<Tabs items={items} tabBarExtraContent={tabBarExtraContent} />
 		</Drawer>
 	)
 }

@@ -11,9 +11,10 @@ const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 
 	const onFailInfoDownload = useCallback(() => {
-		const { category = 0, templateType, result = {} } = props
+		const { category = 0, result = {} } = props
+		const { type } = CATEGORY_MAP.get(category) ?? {}
 		const { failKey } = result
-		const params = { templateType, failKey }
+		const params = { templateType: type, failKey }
 		setTrue()
 		getSalesTaskImportFailData(params)
 			.then(({ data }) => {
@@ -24,19 +25,20 @@ const Index = React.forwardRef<Partial<CRef>, Partial<CFCP>>((props, ref) => {
 				URL.revokeObjectURL(a.href)
 			})
 			.finally(setFalse)
-	}, [props.templateType, props.result])
+	}, [props.category, props.result])
 
 	const submit = useCallback(async () => {
-		const { result = {}, templateType } = props
+		const { category = 0, result = {} } = props
+		const { type } = CATEGORY_MAP.get(category) ?? {}
 		try {
 			const { successDataKey } = result
-			const params = { templateType, successDataKey }
+			const params = { templateType: type, successDataKey }
 			const { data } = await getSalesTaskImportSuccessData(params)
 			return data
 		} catch {
 			throw new Error('校验失败')
 		}
-	}, [props.result])
+	}, [props.category, props.result])
 
 	useImperativeHandle(ref, () => ({ submit }))
 

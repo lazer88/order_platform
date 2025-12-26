@@ -100,7 +100,10 @@ const Index: React.FC<Partial<Columns & { tableRef: RefObject<{ init: () => void
 
 	const onAccept = useCallback(() => {
 		getSalesTaskAccept(id)
-			.then(tableRef?.current?.init)
+			.then(() => {
+				tableRef?.current?.init()
+				setState({ accept: void 0 })
+			})
 			.catch(() => {
 				setState({ accept: { ...state.accept, submit: false } })
 			})

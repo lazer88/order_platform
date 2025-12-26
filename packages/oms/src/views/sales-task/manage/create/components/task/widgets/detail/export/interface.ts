@@ -1,9 +1,7 @@
-import { TASK_TEMPLATE_TYPE } from '../config'
 import { Indicators, Periodicity } from '../interface'
 
 interface FCP {
 	open: boolean
-	templateType: TASK_TEMPLATE_TYPE
 	selectedChannelCodes: string
 	category: number
 	onCancel: () => void
@@ -34,7 +32,6 @@ interface CRef {
 interface CFCP {
 	category: number
 	result: State['result']
-	templateType: TASK_TEMPLATE_TYPE
 	selectedChannelCodes: string
 	onSubmit: (submit: boolean) => void
 }

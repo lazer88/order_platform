@@ -248,10 +248,16 @@ export default function index(props: props) {
 				<div style={{ width: '100%', textAlign: 'center', marginTop: '80px' }}>
 					<Spin size="large" />
 				</div>
-			) : oppData?.id ? (
+			) : Object.values(oppData)?.findIndex(v => v) > -1 ? (
 				<div>
-					<TitleBar label={'项目信息'}></TitleBar>
-					<FormDatas columns={oppColumns} datas={oppData} />
+					{oppData?.id ? (
+						<>
+							<TitleBar label={'项目信息'}></TitleBar>
+							<FormDatas columns={oppColumns} datas={oppData} />
+						</>
+					) : (
+						<></>
+					)}
 					<TitleBar label={'其他信息'}></TitleBar>
 					<FormDatas columns={otherDataColumns} datas={oppData} />
 					{printVisible && (
@@ -259,7 +265,7 @@ export default function index(props: props) {
 					)}
 				</div>
 			) : (
-				<NoData style={{ height: '500px' }}></NoData>
+				<NoData style={{ height: '400px' }}></NoData>
 			)}
 		</>
 	)

@@ -169,6 +169,8 @@ export default function index(props: Iprops) {
 		try {
 			const params = handleData(values)
 			let isSave = true
+			console.log(params?.productChooseTypeItemDTOList, 'params?.productChooseTypeItemDTOList');
+			
 			if (params?.productChooseTypeItemDTOList?.length > 0) {
 				for (let i in params?.productChooseTypeItemDTOList) {
 					if (!params?.productChooseTypeItemDTOList?.[i]?.categoryId) {
@@ -234,7 +236,7 @@ export default function index(props: Iprops) {
 			// 检查指派规则
 			const { data } = await checkDispatchRuler({
 				categoryIdList: params.categoryIdList,
-				consultType: 1,
+				consultType: 2,
 				projectId: params?.opptyProjectId,
 				projectParticipationMode: params.participationMode
 			});
