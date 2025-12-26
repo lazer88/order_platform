@@ -90,7 +90,7 @@ export const formInputList = (listType?: number, orderType?: string) => {
 				allowClear: true
 			}
 		},
-		...(listType == 2 || orderType === '3'
+		...(orderType === '3'
 			? {}
 			: {
 					projectCodeLike: {
@@ -246,7 +246,7 @@ export const getColumns = ({
 				</span>
 			)
 		},
-		...(activePane === '3' || permission?.length
+		...(activePane === '3'
 			? []
 			: ([
 					// {

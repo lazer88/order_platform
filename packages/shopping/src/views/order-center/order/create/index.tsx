@@ -263,7 +263,7 @@ export default function Index() {
 	})
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		isMontyly ? navigate('/monthly') : navigate('/order-center/order')
+		// isMontyly ? navigate('/monthly') : navigate('/order-center/order')
 	}
 	//订单提交
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
