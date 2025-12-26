@@ -163,18 +163,18 @@ export default function index(props: props) {
 					},
 					...(detail?.orderType == 2
 						? [
-								{
-									value: 'selectionReport',
-									label: '选型报告：',
-									span: 8,
-									render: (value: string) => getShowByValue(value, 'selection_report')
-								},
-								{
-									value: 'drawingFile',
-									label: '图纸：',
-									span: 8,
-									render: (value: string) => getShowByValue(value, 'drawing_file')
-								},
+								// {
+								// 	value: 'selectionReport',
+								// 	label: '选型报告：',
+								// 	span: 8,
+								// 	render: (value: string) => getShowByValue(value, 'selection_report')
+								// },
+								// {
+								// 	value: 'drawingFile',
+								// 	label: '图纸：',
+								// 	span: 8,
+								// 	render: (value: string) => getShowByValue(value, 'drawing_file')
+								// },
 								{
 									value: 'nonStandardUnscrambleFile',
 									label: '非标解读函：',
