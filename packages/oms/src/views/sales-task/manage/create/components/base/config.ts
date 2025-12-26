@@ -1,12 +1,12 @@
 import { Schema } from '@/components/form-render'
 import { category } from '@/views/sales-task/category/config'
-import { getState } from '@/store'
+import { getUserInfo } from './util'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 
 const dict = await DictHandler(`sales_quota_sales_company`, { structure: STRUCTURE.OBJECT_MAP })
 
-const { user } = getState().counter
+const { orgName } = await getUserInfo()
 
 const schema: Schema = {
 	type: 'object',
@@ -29,7 +29,7 @@ const schema: Schema = {
 			placeholder: '请选择所属部门',
 			// widget: 'select',
 			disabled: true,
-			default: user?.orgName
+			default: orgName
 		},
 		// 销售年度
 		salesYear: {
