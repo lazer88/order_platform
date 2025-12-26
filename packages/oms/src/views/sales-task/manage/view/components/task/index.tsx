@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback, useMemo } from '@shared/deps/react'
-import { Descriptions, Input, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
+import { Descriptions, Input, Popover, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import {
 	getColumns,
 	SALES_TASK_DETAIL_STATUS,
@@ -32,9 +32,10 @@ const Index: React.FC = () => {
 		taskTemplateType = TASK_TEMPLATE_TYPE.PERIODICITY
 	} = (History as Partial<Main>) ?? {}
 	const [state, setState] = useSetState<Partial<State>>({})
+
 	const onView = useCallback(
 		(record: Partial<Columns>) => {
-			const { id, taskId, updatedByNickName, updatedByUserName, updatedTime, channelCode } = record
+			const { id, taskId, status, updatedByNickName, updatedByUserName, updatedTime, channelCode } = record
 			const params = {
 				taskTemplateType: taskTemplateType,
 				taskId,
@@ -82,6 +83,7 @@ const Index: React.FC = () => {
 							view: {
 								open: true,
 								channelCode,
+								status,
 								updatedByNickName,
 								updatedByUserName,
 								updatedTime,
@@ -93,7 +95,17 @@ const Index: React.FC = () => {
 						})
 					})
 					.catch(() => {
-						setState({ view: { open: true, channelCode, updatedByNickName, updatedTime, loading: false } })
+						setState({
+							view: {
+								open: true,
+								channelCode,
+								status,
+								updatedByUserName,
+								updatedByNickName,
+								updatedTime,
+								loading: false
+							}
+						})
 					})
 			} else if (taskTemplateType === TASK_TEMPLATE_TYPE.INDICATORS) {
 				getIndicatorsSalesTaskInfo(params)
@@ -101,11 +113,30 @@ const Index: React.FC = () => {
 						const { taskSummaryMoney, taskSummaryNum, taskColdNum } = data
 						const indicator = [{ key: 1, taskSummaryMoney, taskSummaryNum, taskColdNum }]
 						setState({
-							view: { open: true, channelCode, updatedByNickName, updatedTime, indicator, loading: false }
+							view: {
+								open: true,
+								channelCode,
+								status,
+								updatedByUserName,
+								updatedByNickName,
+								updatedTime,
+								indicator,
+								loading: false
+							}
 						})
 					})
 					.catch(() => {
-						setState({ view: { open: true, channelCode, updatedByNickName, updatedTime, loading: false } })
+						setState({
+							view: {
+								open: true,
+								channelCode,
+								status,
+								updatedByUserName,
+								updatedByNickName,
+								updatedTime,
+								loading: false
+							}
+						})
 					})
 			}
 		},
@@ -139,16 +170,15 @@ const Index: React.FC = () => {
 
 	const VIEW_TITLE = useMemo(() => {
 		const { channelCode = '', status = SALES_TASK_DETAIL_STATUS.WAIT_ACCEPT } = state.view ?? {}
-		console.log(channelCode)
 		return (
 			<Space>
-				<Typography.Text>
+				<Typography.Text ellipsis>
 					{dict.sales_quota_sales_company?.[channelCode]}--{productionCategoryName}
 				</Typography.Text>
 				<Tag color={SALES_TASK_DETAIL_STATUS_COLOR[status]}>{dict.sales_quota_detail_status?.[status]}</Tag>
 			</Space>
 		)
-	}, [state.view?.channelCode])
+	}, [state.view])
 
 	const TASK_ITEMS = useMemo(() => {
 		return {
@@ -234,13 +264,41 @@ const Index: React.FC = () => {
 			>
 				<Descriptions bordered column={2}>
 					<Descriptions.Item label="任务单号">{code}</Descriptions.Item>
-					<Descriptions.Item label="任务名称">{name}</Descriptions.Item>
+					<Descriptions.Item label="任务名称">
+						<Popover content={name} placement={'topLeft'} styles={{ body: { maxWidth: 180 } }}>
+							<div
+								style={{
+									maxWidth: 180,
+									textOverflow: 'ellipsis',
+									overflow: 'hidden',
+									whiteSpace: 'nowrap'
+								}}
+							>
+								{name}
+							</div>
+						</Popover>
+					</Descriptions.Item>
 					<Descriptions.Item label="销售年度">{salesYear}</Descriptions.Item>
 					<Descriptions.Item label="任务时间范围">
 						{dayjs(taskStartDate).format('YYYY-MM-DD')} ~ {dayjs(taskEndDate).format('YYYY-MM-DD')}
 					</Descriptions.Item>
 					<Descriptions.Item label="更新人">
-						{state.view?.updatedByNickName}({state.view?.updatedByUserName})
+						<Popover
+							content={`${state.view?.updatedByNickName}(${state.view?.updatedByUserName})`}
+							placement={'topLeft'}
+							styles={{ body: { maxWidth: 180 } }}
+						>
+							<div
+								style={{
+									maxWidth: 180,
+									textOverflow: 'ellipsis',
+									overflow: 'hidden',
+									whiteSpace: 'nowrap'
+								}}
+							>
+								{state.view?.updatedByNickName}({state.view?.updatedByUserName})
+							</div>
+						</Popover>
 					</Descriptions.Item>
 					<Descriptions.Item label="更新时间">
 						<Template open={!!state.view?.updatedTime} fillers={'--'}>

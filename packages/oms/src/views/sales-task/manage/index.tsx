@@ -6,11 +6,11 @@ import { message, Modal, Space, Typography } from 'antd'
 import { useMemoizedFn } from 'ahooks'
 import { getSalesTaskDeleteById, getSalesTaskPage } from '@/api/sales-task/manage'
 import { getBtnJurisdiction } from '@/utils'
-import TableRender from '@/components/table'
 import { BaseType } from '@shared/deps/antd'
+import TableRender, { TableReference } from '@/components/table'
 
 const Index: React.FC = () => {
-	const tableRef = useRef<{ init: () => void }>(null)
+	const tableRef = useRef<TableReference>(null)
 	const navigate = useNavigate()
 	const { pathname } = useLocation()
 	const [modalApi, modalContext] = Modal.useModal()
@@ -64,11 +64,13 @@ const Index: React.FC = () => {
 	const columns = useMemo(() => columnsMerge({ actions }), [actions])
 
 	const onRequest = useMemoizedFn(formData => {
-		return new Promise<{ records: Partial<Columns>[]; total: number }>(resolve => {
-			getSalesTaskPage(formData).then(({ data }) => {
-				const { records, total } = data ?? {}
-				resolve({ records, total })
-			})
+		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
+			getSalesTaskPage(formData)
+				.then(({ data }) => {
+					const { records, total } = data ?? {}
+					resolve({ records, total })
+				})
+				.catch(reject)
 		})
 	})
 

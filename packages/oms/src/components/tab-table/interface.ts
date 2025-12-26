@@ -1,4 +1,4 @@
-import { FCP as TableProps } from '@/components/table/interface'
+import { TableProps, TableReference } from '@/components/table'
 import { AnyObject } from '@shared/deps/antd'
 import { RefObject } from 'react'
 
@@ -8,7 +8,7 @@ interface FCP<RecordType = AnyObject> {
 }
 
 interface Tab<RecordType = AnyObject> extends TableProps<RecordType> {
-	ref: RefObject<{ init: () => void }>
+	ref: RefObject<TableReference>
 	title: React.ReactNode
 	key: string
 }

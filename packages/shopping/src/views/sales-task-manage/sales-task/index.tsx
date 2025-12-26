@@ -2,11 +2,11 @@ import React, { useCallback, useMemo, useRef } from 'react'
 import { columnsMerge, properties } from './config'
 import { Columns } from './interface'
 import { getSalesTaskPage } from '@/api/sales-task/manage'
-import TableRender from '@oms/components/table'
+import TableRender, { TableReference } from '@oms/components/table'
 import actions from './components/actions'
 
 const Index: React.FC = () => {
-	const tableRef = useRef<{ init: () => void }>(null)
+	const tableRef = useRef<TableReference>(null)
 	const columns = useMemo(() => columnsMerge({ actions, tableRef }), [])
 
 	const onRequest = useCallback(params => {

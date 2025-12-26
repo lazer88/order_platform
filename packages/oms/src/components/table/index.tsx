@@ -1,41 +1,27 @@
-import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
+import React, { useCallback, useImperativeHandle, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Divider, Table, Alert, AlertProps } from '@shared/deps/antd'
-import { Column, FCP, State } from './interface'
+import { Divider, Alert, AlertProps } from '@shared/deps/antd'
+import { FCP, State, TableReference } from './interface'
 import { useSetState } from 'ahooks'
 import { pagination as defaultPagination } from '@/const'
 import { eventBus } from '@/utils'
-import { getColumns } from './util'
+import type { Reference } from 'rc-table'
+import Config from './components/configurable'
 import Template from '@/components/template'
-import Search, { SearchFormInstance } from './components/search'
+import Search, { SearchRef } from './components/search'
 import Actions, { ActionsRef } from './components/actions'
-import headerCell from './components/header/cell'
-import bodyCell from './components/body/cell'
 import style from './style.module.scss'
 import cx from 'classnames'
 
-const Index = React.forwardRef<{ init: () => void }, Partial<FCP>>((props, ref) => {
-	const searchRef = useRef<SearchFormInstance>(null)
+const Index = React.forwardRef<TableReference, Partial<FCP>>((props, ref) => {
+	const searchRef = useRef<SearchRef>(null)
 	const actionsRef = useRef<ActionsRef>(null)
+	const tableRef = useRef<Reference>(null)
 	const { className, tabKey = 'base', properties, actions, alert, table = {}, onRequest } = props
 	const { state: History } = useLocation()
 	const history = History?.[tabKey] ?? {}
 
 	const [state, setState] = useSetState<Partial<State>>({})
-
-	const onHeaderCellResizabel = useCallback(
-		(cellId: string, width: number) => {
-			console.log(cellId, width)
-			setState({ config: { ...state.config, [cellId]: { ...state.config?.[cellId], width } } })
-		},
-		[state.config]
-	)
-
-	const columns = useMemo(() => {
-		const { columns = [] } = table
-		const { config } = state
-		return getColumns({ columns, config, onHeaderCellResizabel })
-	}, [state.config, table.columns, onHeaderCellResizabel])
 
 	const onHistory = useCallback(
 		(history: object) => eventBus.$emit('update-sub-menu', { ...History, [tabKey]: history }),
@@ -101,7 +87,7 @@ const Index = React.forwardRef<{ init: () => void }, Partial<FCP>>((props, ref) 
 		})
 	}, [])
 
-	useImperativeHandle(ref, () => ({ init }))
+	useImperativeHandle(ref, () => ({ searchRef, actionsRef, tableRef, init }))
 
 	return (
 		<div className={cx(style.table, className)}>
@@ -134,18 +120,9 @@ const Index = React.forwardRef<{ init: () => void }, Partial<FCP>>((props, ref) 
 				>
 					{alert}
 				</Template>
-				<Table
+				<Config
+					ref={tableRef}
 					{...table}
-					className={cx(style.table_wrapper, table?.className)}
-					components={{
-						header: {
-							cell: headerCell
-						},
-						body: {
-							cell: bodyCell
-						}
-					}}
-					columns={columns}
 					loading={state.loading}
 					dataSource={state.records}
 					pagination={{
@@ -157,11 +134,12 @@ const Index = React.forwardRef<{ init: () => void }, Partial<FCP>>((props, ref) 
 						showTotal: total => `共${total}条`,
 						onChange: onPaginationChange
 					}}
-					scroll={{ x: 'max-content' }}
 				/>
 			</div>
 		</div>
 	)
 })
+
+export type { FCP as TableProps, TableReference }
 
 export default React.memo(Index)

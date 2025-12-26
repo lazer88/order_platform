@@ -3,7 +3,7 @@ import { FCP, Tab } from './interface'
 import { Tabs } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 import { eventBus } from '@/utils'
-import TableRender from '@/components/table'
+import TableRender, { TableReference } from '@/components/table'
 import style from './style.module.scss'
 
 const Index: React.FC<Partial<FCP>> = props => {
@@ -42,6 +42,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 	return <Tabs className={style.tabs} activeKey={History?.tabKey} items={items} onChange={onChange} />
 }
 
-export type { Tab }
+export type { Tab, TableReference }
 
 export default React.memo(Index)
