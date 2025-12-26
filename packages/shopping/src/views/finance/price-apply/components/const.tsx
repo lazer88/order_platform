@@ -1807,7 +1807,7 @@ const getCol = (props: any) => {
 			dataIndex: 'purchasePrice',
 			align: `${todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? 'center' : 'right'}`,
 			editTable: todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId,
-			render: (text: string, record: PAItem) => text ? `${text}` : '--'
+			render: (text: string, record: PAItem) => text ? `${lodashToFixed(text)}` : '--'
 		},
 		col_50: {
 			// 采购差价(元)(相比初始采购价)

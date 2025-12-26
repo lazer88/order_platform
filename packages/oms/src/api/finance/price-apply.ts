@@ -177,13 +177,13 @@ export const getAdvanceDeliveryViewApproval = (id: number) => get(`${FINANCE_API
 export const getPriceListEnable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/enable/${id}`)
 
 // 合同-启用
-export const getPriceListEnableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractManager/enable/${id}`)
+export const getPriceListEnableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/enable/${id}`)
 
 // 价格清单-禁用
 export const getPriceListDisable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/disable/${id}`)
 
 // 合同-禁用
-export const getPriceListDisableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractManager/disable/${id}`)
+export const getPriceListDisableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/disable/${id}`)
 
 // 审批页校验价格清单
 export const approvalsCheck = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/approvals/price-list/check`, { data })
