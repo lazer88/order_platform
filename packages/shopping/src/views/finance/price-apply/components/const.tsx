@@ -990,7 +990,7 @@ const getCol = (props: any) => {
 				dataIndex: 'applicationUnitPrice',
 				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
-				render: (text: string, record: PAItem) => text ?? '--'
+				render: (text: string, record: PAItem) => text ? lodashToFixed(text) : '--'
 			},
 			{
 				// 申请数量
@@ -1032,7 +1032,7 @@ const getCol = (props: any) => {
 				width: 120,
 				align: 'right',
 				dataIndex: 'approvedUnitPrice',
-				render: (text: string, record: PAItem) => <span>{text ? `${text}` : '--'}</span>
+				render: (text: string, record: PAItem) => <span>{text ? `${lodashToFixed(text)}` : '--'}</span>
 			},
 			{
 				// 批复总额(元)
@@ -1103,7 +1103,7 @@ const getCol = (props: any) => {
 				width: 160,
 				dataIndex: 'approvedConsignorUnitPrice',
 				align: 'right',
-				render: (text: string, record: PAItem) => <span>{text ? `${text}` : '--'}</span>
+				render: (text: string, record: PAItem) => <span>{text ? `${lodashToFixed(text)}` : '--'}</span>
 			},
 			{
 				title: '批复提货方总额(元)',
@@ -1124,7 +1124,7 @@ const getCol = (props: any) => {
 				width: 140,
 				dataIndex: 'consignorUnitPrice',
 				align: 'right',
-				render: (text: string, record: PAItem) => <span>{text ? `${text}` : '--'}</span>
+				render: (text: string, record: PAItem) => <span>{text ? `${lodashToFixed(text)}` : '--'}</span>
 			},
 			{
 				title: '提货方总额(元)',
@@ -1146,7 +1146,7 @@ const getCol = (props: any) => {
 				dataIndex: 'executorUnitPrice',
 				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
-				render: (text: string, record: PAItem) => text ?? '--'
+				render: (text: string, record: PAItem) => text ? lodashToFixed(text) : '--'
 			},
 			{
 				title: '执行方总额(元)',
@@ -1166,7 +1166,7 @@ const getCol = (props: any) => {
 			dataIndex: 'adjustPrice',
 			editTable: todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId,
 			align: `${todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId ? 'center' : 'right'}`,
-			render: (text: string, record: PAItem) => text ? `${text}` : '--'
+			render: (text: string, record: PAItem) => text ? `${lodashToFixed(text)}` : '--'
 		},
 		col_17: {
 			// 调整总额
@@ -1209,7 +1209,7 @@ const getCol = (props: any) => {
 			align: 'center',
 			editTable: todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId,
 			dataIndex: 'estimatedPrice',
-			render: (text: string, record: any) => text ? text : '--'
+			render: (text: string, record: any) => text ? lodashToFixed(text) : '--'
 		},
 		col_20: {
 			// 预估总额
@@ -1252,7 +1252,7 @@ const getCol = (props: any) => {
 				width: 160,
 				align: 'right',
 				dataIndex: 'estimatedConsignorUnitPrice',
-				render: (text: string, record: any) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: any) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '预估提货方总额(元)',
@@ -1274,7 +1274,7 @@ const getCol = (props: any) => {
 				align: `${['add', 'edit', 'import'].includes(state?.type) ? 'left' : 'right'}`,
 				editTable: ['add', 'edit', 'import'].includes(state?.type),
 				dataIndex: 'contractUnitPrice',
-				render: (text: string, record: PAItem) => text ?? '--'
+				render: (text: string, record: PAItem) => text ? lodashToFixed(text) : '--'
 			},
 			{
 				title: '合同总额(元)',
@@ -1340,7 +1340,7 @@ const getCol = (props: any) => {
 			dataIndex: 'status',
 			render: (text: string, record: PAItem) => {
 				return (
-					<span style={{ color: record.status === 95 ? '#45af2e' : '#bfbfbf', fontWeight: 'bold'}}>
+					<span style={{ color: record.status === 95 ? '#45af2e' : '#bfbfbf', fontWeight: 'bold' }}>
 						{record.status === 95 ? '已启用' : '已禁用'}
 					</span>
 				)
@@ -1638,11 +1638,8 @@ const getCol = (props: any) => {
 			dataIndex: 'fixedUnitPrice',
 			editTable: todoTask?.editableFieldTags?.includes('fixedUnitPrice'),
 			align: `${todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? 'center' : 'right'}`,
-			render: (text: string, record: PAItem) => record.fixedUnitPrice ? (
-				record.fixedUnitPrice?.toString()
-			) : (
-				'--'
-			)
+			render: (text: string, record: PAItem) => text ? lodashToFixed(text) : '--'
+
 		},
 		col_42: [
 			{
