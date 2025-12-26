@@ -3,11 +3,22 @@ import { Resizable, ResizeCallbackData } from 'react-resizable'
 import { FCP } from './interface'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	const { cellId = '', width = 500, minWidth = 50, maxWidth = 1000, style, onHeaderCellResizabel, ...rest } = props
+	const ref = React.useRef<HTMLTableCellElement>(null)
+	const {
+		cellId = '',
+		width = ref.current?.getBoundingClientRect().width ?? 500,
+		minWidth = 70,
+		maxWidth = 1000,
+		style,
+		resize,
+		...rest
+	} = props
+
 	const onResize = useCallback((e: React.SyntheticEvent, data: ResizeCallbackData) => {
 		const { width } = data.size
-		onHeaderCellResizabel?.(cellId, width)
+		resize?.(cellId, width)
 	}, [])
+
 	return (
 		<Resizable
 			width={width}
@@ -17,7 +28,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			draggableOpts={{ grid: [1, 0] }}
 			onResize={onResize}
 		>
-			<th {...rest} style={{ ...style, '--x': props.width } as React.CSSProperties} />
+			<th ref={ref} {...rest} style={{ ...style, '--x': width } as React.CSSProperties} />
 		</Resizable>
 	)
 }

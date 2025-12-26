@@ -4,7 +4,7 @@ interface FCP {
 	minWidth: number
 	maxWidth: number
 	style: React.CSSProperties
-	onHeaderCellResizabel: (cellId: string, width: number) => void
+	resize: (cellId: string, width: number) => void
 }
 
 export type { FCP }

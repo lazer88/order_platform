@@ -3,7 +3,7 @@ import { Columns, ColumnsMergeProps } from './interface'
 import dayjs from 'dayjs'
 import { DictHandler } from '@/utils'
 import { STRUCTURE } from '@/utils/dict.handler'
-import { Tag, Typography } from 'antd'
+import { Popover, Tag, Typography } from 'antd'
 import {
 	SALES_TASK_DETAIL_STATUS,
 	SALES_TASK_DETAIL_STATUS_TYPE
@@ -82,8 +82,19 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		dataIndex: 'code'
 	},
 	{
+		width: 180,
 		title: '任务名称',
-		dataIndex: 'name'
+		dataIndex: 'name',
+		ellipsis: {
+			showTitle: false
+		},
+		render: value => {
+			return (
+				<Popover content={value} placement={'topLeft'} styles={{ body: { maxWidth: 300 } }}>
+					{value}
+				</Popover>
+			)
+		}
 	},
 	{
 		title: '销售年度',

@@ -122,6 +122,7 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		dataIndex: 'code'
 	},
 	{
+		width: 180,
 		title: '任务名称',
 		dataIndex: 'name',
 		ellipsis: {
@@ -129,7 +130,7 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		},
 		render: value => {
 			return (
-				<Popover content={value} placement={'topLeft'}>
+				<Popover content={value} placement={'topLeft'} styles={{ body: { maxWidth: 300 } }}>
 					{value}
 				</Popover>
 			)
@@ -224,6 +225,20 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		title: '更新时间',
 		dataIndex: 'updatedTime',
 		render: value => dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+	},
+	{
+		title: '测试列',
+		children: [
+			{
+				title: 'test1'
+			},
+			{
+				title: 'test2'
+			},
+			{
+				title: 'test3'
+			}
+		]
 	}
 ]
 

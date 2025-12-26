@@ -1,15 +1,15 @@
 import React, { useRef, useCallback, useMemo } from '@shared/deps/react'
-import TabTable, { Tab } from '@/components/tab-table'
+import TabTable, { Tab, TableReference } from '@/components/tab-table'
 import { EVENT_TYPE_OPTIONS, getColumns, getProperties, REQUEST, TAB_KEY } from './config'
 import { Columns, State } from './interface'
-import { getTableInfo, setRePush } from '@/api/interface-compensation/oms-push-records'
+import { setRePush } from '@/api/interface-compensation/oms-push-records'
 import { App } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 import { useSetState } from '@shared/deps/ahooks'
 
 const Index: React.FC = () => {
-	const deliveryRef = useRef<{ init: () => void }>(null)
-	const detailRef = useRef<{ init: () => void }>(null)
+	const deliveryRef = useRef<TableReference>(null)
+	const detailRef = useRef<TableReference>(null)
 	const { modal } = App.useApp()
 	const { pathname } = useLocation()
 	const [state, setState] = useSetState<Partial<State>>({})
@@ -131,6 +131,7 @@ const Index: React.FC = () => {
 				onRequest: value => onRequest(TAB_KEY.DELIVERY, value)
 			},
 			{
+				ref: detailRef,
 				title: '发货计划明细行相关',
 				properties: getProperties({ tabKey: TAB_KEY.DETAIL }),
 				actions: {

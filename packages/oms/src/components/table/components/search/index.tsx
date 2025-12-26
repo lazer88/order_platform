@@ -2,8 +2,6 @@ import React, { useCallback, useMemo, useRef, useImperativeHandle } from '@share
 import { Button, Space, Typography } from '@shared/deps/antd'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { FCP } from './interface'
-import { eventBus } from '@/utils'
-import { useLocation } from 'react-router-dom'
 import { parseAllExpression } from 'form-render/es/models/expression'
 import FormRender, { FormInstance, Schema, WatchProperties, WidgetProps } from '@/components/form-render'
 import Template from '@/components/template'
@@ -129,6 +127,6 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	)
 })
 
-export type { FormInstance as SearchFormInstance }
+export type { FormInstance as SearchRef }
 
 export default React.memo(Index)
