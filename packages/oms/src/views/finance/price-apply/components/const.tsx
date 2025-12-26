@@ -1315,7 +1315,7 @@ const getCol = ({
 				width: 120,
 				align: 'right',
 				dataIndex: 'approvedUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '批复总额(元)',
@@ -1384,7 +1384,7 @@ const getCol = ({
 				width: 160,
 				align: 'right',
 				dataIndex: 'approvedConsignorUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '批复提货方总额(元)',
@@ -1405,7 +1405,7 @@ const getCol = ({
 				width: 140,
 				align: 'right',
 				dataIndex: 'consignorUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '提货方总额(元)',
@@ -1426,7 +1426,7 @@ const getCol = ({
 				width: 140,
 				align: 'right',
 				dataIndex: 'executorUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '执行方总额(元)',
@@ -1451,7 +1451,7 @@ const getCol = ({
 			dataIndex: 'adjustPrice',
 			align: `${(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId) ? 'center' : 'right'}`,
 			editTable: (todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId),
-			render: (text: string, record: Item) => text ? `${text}` : '--'
+			render: (text: string, record: Item) => text ? `${lodashToFixed(text)}` : '--'
 		},
 		col_17: { // 调整总额(元
 			title: '调整总额(元)',
@@ -1498,7 +1498,7 @@ const getCol = ({
 			align: 'center',
 			dataIndex: 'estimatedPrice',
 			editTable: (todoTask?.editableFieldTags?.includes('estimatedUnitPrice') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
-			render: (text: string, record: Item) => text ? `${text}` : '--'
+			render: (text: string, record: Item) => text ? `${lodashToFixed(text)}` : '--'
 		},
 		col_20: { // 预估总额
 			title: '预估总额(元)',
@@ -1541,7 +1541,7 @@ const getCol = ({
 				width: 160,
 				align: 'right',
 				dataIndex: 'estimatedConsignorUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '预估提货方总额(元)',
@@ -1562,7 +1562,7 @@ const getCol = ({
 				width: 140,
 				align: 'right',
 				dataIndex: 'contractUnitPrice',
-				render: (text: string, record: Item) => <div>{text ? `${text}` : '--'}</div>
+				render: (text: string, record: Item) => <div>{text ? `${lodashToFixed(text)}` : '--'}</div>
 			},
 			{
 				title: '合同总额(元)',
@@ -1873,7 +1873,7 @@ const getCol = ({
 			dataIndex: 'fixedUnitPrice',
 			align: `${todoTask?.editableFieldTags?.includes('fixedUnitPrice') ? 'center' : 'right'}`,
 			editTable: todoTask?.editableFieldTags?.includes('fixedUnitPrice'),
-			render: (text: string, record: any) => record.fixedUnitPrice ? record.fixedUnitPrice : '--'
+			render: (text: string, record: any) => text ? lodashToFixed(text) : '--'
 		},
 		col_41: [ // 定价差价(元)(相比申请单价)
 			{
@@ -2029,7 +2029,7 @@ const getCol = ({
 			dataIndex: 'purchasePrice',
 			align: `${todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId ? 'center' : 'right'}`,
 			editTable: (todoTask?.editableFieldTags?.includes('purchasePrice') && todoTask?.taskId),
-			render: (text: string, record: any) => text ? `${text}` : '--'
+			render: (text: string, record: any) => text ? `${lodashToFixed(text)}` : '--'
 		},
 		col_50: {
 			// 采购差价(元)(相比初始采购价)
