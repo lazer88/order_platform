@@ -138,7 +138,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 
 			const link = document.createElement('a')
 			link.href = URL.createObjectURL(res.data)
-			link.download = `发货函_${dayjs().format('YYYYMMDD')}.zip`
+			link.download = `发货函_${dayjs().format('YYYYMMDDHHmmss')}.zip`
 			link.click()
 		} catch (error) {
 			console.error(error)
