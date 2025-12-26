@@ -1,4 +1,4 @@
-import { del, get, post, QUOTA_API } from '../request'
+import { ADMIN_API, del, get, post, QUOTA_API } from '../request'
 
 const getSalesTaskPage = (data: object) => post(`${QUOTA_API}/salesQuota/page`, { data })
 
@@ -33,6 +33,8 @@ const getSalesTaskSave = (data: object) => post(`${QUOTA_API}/salesQuota/save`, 
 
 const getSalesTaskRelease = (data: object) => post(`${QUOTA_API}/salesQuota/issue`, { data })
 
+const getUserInfoById = (id: number) => get(`${ADMIN_API}/users/getUserInfoForQuota/${id}`)
+
 export {
 	getSalesTaskPage,
 	getSalesTaskInfoById,
@@ -47,5 +49,6 @@ export {
 	getSalesTaskImportSuccessData,
 	getSalesTaskImportFailData,
 	getSalesTaskSave,
-	getSalesTaskRelease
+	getSalesTaskRelease,
+	getUserInfoById
 }
