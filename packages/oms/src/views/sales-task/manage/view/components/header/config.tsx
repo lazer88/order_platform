@@ -35,7 +35,7 @@ const info: Partial<{
 			return `${dayjs(taskStartDate).format('YYYY-MM-DD')} ~ ${dayjs(taskEndDate).format('YYYY-MM-DD')}`
 		}
 	},
-	{ title: '所属部门', key: 'orgName' }
+	{ title: '所属部门', key: 'deptName' }
 ]
 
 export { SALES_TASK_STATUS, SALES_TASK_STATUS_TYPE, info }

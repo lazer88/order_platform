@@ -193,7 +193,7 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 	},
 	{
 		title: '所属部门',
-		dataIndex: 'orgName',
+		dataIndex: 'deptName',
 		ellipsis: {
 			showTitle: false
 		},
@@ -225,20 +225,6 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		title: '更新时间',
 		dataIndex: 'updatedTime',
 		render: value => dayjs(value).format('YYYY-MM-DD HH:mm:ss')
-	},
-	{
-		title: '测试列',
-		children: [
-			{
-				title: 'test1'
-			},
-			{
-				title: 'test2'
-			},
-			{
-				title: 'test3'
-			}
-		]
 	}
 ]
 
