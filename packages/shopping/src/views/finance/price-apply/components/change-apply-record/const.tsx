@@ -302,9 +302,10 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'totalPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
-                // 变更状态=新增 || 变更状态=更改 && 变更总额 != 批复总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#f59a24' : ''
+                const originval = record.originApprovedUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
                 const val = record.applicationUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.applicationUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更总额 != 批复总额 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
                 </span>
@@ -331,9 +332,10 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'totalConsignorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
-                // 变更状态=新增 || 变更状态=更改 && 变更提货方总额 != 批复提货方总额总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#f59a24' : ''
+                const originval = record.originApprovedConsignorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedConsignorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
                 const val = record.consignorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.consignorUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更提货方总额 != 批复提货方总额总额 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
                 </span>
@@ -360,9 +362,10 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'totalExecutorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
-                // 变更状态=新增 || 变更状态=更改 && 变更执行方总额 != 原变更执行方总额 => 高亮
-                const color = record.changeType === 1 || (record.changeType === 2 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
+                const originval = record.originExecutorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originExecutorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
                 const val = record.executorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.executorUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更执行方总额 != 原变更执行方总额 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
                 return <span style={{ color: color }}>
                     {record.changeType === 3 ? '--' : val}
                 </span>
@@ -551,7 +554,9 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     // 如果值为0，则显示 '--'
     numericFields.forEach(field => {
         const val = total[field];
-        if (typeof val === 'number' && val > 0) {
+        if (field === 'to_alreadyOrderQuantity') {
+			total[field] = val ?? '0'
+		} else if (typeof val === 'number' && val > 0) {
             total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);
         } else {
             total[field] = '--';

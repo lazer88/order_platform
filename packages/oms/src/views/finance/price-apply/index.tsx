@@ -442,7 +442,7 @@ export default () => {
 		return (
 			<Space>
 				{btnList?.map((i: string, index: number) => {
-					return getBtnJurisdiction(`/finance/price-apply/prices/${operatePermiss[i]}`) ? (
+					return getBtnJurisdiction(`/finance/price-apply/${tabKey}/${operatePermiss[i]}`) ? (
 						<a
 							key={index}
 							style={{ color: ['禁用', '作废'].includes(i) ? '#F03C3C' : '#503FA6' }}
