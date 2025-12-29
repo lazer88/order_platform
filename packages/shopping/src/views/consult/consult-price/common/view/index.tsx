@@ -119,7 +119,7 @@ export default ({ tabName }: { tabName: TabType }) => {
     }
 	useEffect(() => {
 		state?.id && getConsultInfo(state.id)
-    }, [state?.id])
+    }, [])
 
     const multiFilter = (filters: any, array?: any[]) => {
 		const filterKeys = Object.keys(filters)
