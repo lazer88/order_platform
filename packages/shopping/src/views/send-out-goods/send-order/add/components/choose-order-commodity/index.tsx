@@ -182,7 +182,11 @@ const Index: React.FC<IProps> = ({
 	const setInitSelectedRowKeys = useMemoizedFn((params: any) => {
 		const key = customerSource === 1 ? 'channelOutletsId' : 'customerArchivesId'
 
-		if (params.productLine === commodityInfo.productLine && params.customer === commodityInfo[key] && selectedCommodity?.length) {
+		if (
+			params.productLine === commodityInfo.productLine &&
+			params.customer === commodityInfo[key] &&
+			selectedCommodity?.length
+		) {
 			const selectedKeyArr = selectedCommodity.map(i => i.code)
 			setSelectedRowKeys(selectedKeyArr)
 			selectedDataRef.current = new Map()
