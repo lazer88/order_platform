@@ -6,7 +6,7 @@ import dayjs from 'dayjs'
 
 const dict = await DictHandler(`sales_quota_sales_company`, { structure: STRUCTURE.OBJECT_MAP })
 
-const { orgName } = await getUserInfo()
+const { deptName } = await getUserInfo()
 
 const schema: Schema = {
 	type: 'object',
@@ -23,13 +23,13 @@ const schema: Schema = {
 			}
 		},
 		// 所属部门
-		orgName: {
+		deptName: {
 			type: 'number',
 			title: '所属部门',
 			placeholder: '请选择所属部门',
 			// widget: 'select',
 			disabled: true,
-			default: orgName
+			default: deptName
 		},
 		// 销售年度
 		salesYear: {

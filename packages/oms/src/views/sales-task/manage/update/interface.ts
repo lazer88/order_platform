@@ -3,7 +3,7 @@ import { TASK_TEMPLATE_TYPE } from '../view/config'
 
 interface Result {
 	name: string
-	orgName: string
+	deptName: string
 	salesYear: number
 	productionCategoryId: number
 	taskStartDate: number
