@@ -21,7 +21,7 @@ const Index: React.FC = () => {
 			setTrue()
 			getSalesTaskDetail<Partial<Result>>(id).then(({ data }) => {
 				const {
-					orgName,
+					deptName,
 					name,
 					salesYear,
 					productionCategoryId,
@@ -33,7 +33,7 @@ const Index: React.FC = () => {
 					periodTaskChallengeVOList
 				} = data ?? {}
 				const base = {
-					orgName,
+					deptName,
 					name,
 					salesYear: salesYear?.toString(),
 					productionCategoryId,
