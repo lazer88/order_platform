@@ -23,7 +23,7 @@ interface modalDataType {
 	loading?: boolean
 }
 interface TabColumnsProps {
-	state: { type: string },
+	state: { type: string ,tabKey: string},
 	changeValues: Function,
 	inputOnBlur: Function,
 	changeStatus?: Function,

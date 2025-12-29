@@ -2115,8 +2115,10 @@ export const getTabColumns = ({
 	detail,
 	todoTask,
 	rowSelect,
-	getWidth
+	getWidth,
 }: TabColumnsProps) => {
+	console.log(state);
+
 	const col = getCol({
 		state,
 		changeValues,
@@ -2135,7 +2137,10 @@ export const getTabColumns = ({
 		...col.col_1, // 序号
 		// 状态-正式取价格申请权限,预估取提前发货申请权限
 		...(['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) && [70, 33, 68, 39].includes(detail?.status ?? 0) &&
-			((detail?.nature === 1 && getBtnJurisdiction(`/finance/price-apply/prices/change-status`)) || (detail?.nature === 2 && getBtnJurisdiction(`/finance/price-apply/advanceshipment/change-status`)))
+			((state?.tabKey === 'prices' && detail?.nature === 1 && getBtnJurisdiction(`/finance/price-apply/prices/change-status`)) ||
+				state?.tabKey === 'advanceshipment' && (detail?.nature === 2 && getBtnJurisdiction(`/finance/price-apply/advanceshipment/change-status`)) ||
+				state?.tabKey === 'contract' && getBtnJurisdiction(`/finance/price-apply/contract/change-status`)
+			)
 			? [col.col_2]
 			: col.col_0), // 操作
 		// 申报类型
