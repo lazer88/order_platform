@@ -39,13 +39,13 @@ const totalColumns = (props: constColumnsType) => {
     const getColSpan = (record: any, value: number | string, text?: string | number) => {
         if (!record.showCheckbox && record.indexToRender === '合计') {
             // 合计行根据text判断是否显示
-            return text ? isNumber(text) ? lodashToFixed(text) : text : ''
+            return text ?? ''
         } else if (record.changeType === 1) {
             return <span style={{ color: '#f59a24' }}>
-                {isNumber(value) ? lodashToFixed(value) : value ? value : '--'}
+                {value}
             </span>
         } else {
-            return isNumber(value) ? lodashToFixed(value) : value ? value : '--'
+            return value
         }
     }
 
@@ -145,7 +145,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 100,
             dataIndex: 'isCustomization',
             render: (text: boolean, record: any) => {
-                const val = isBoolean(text) ? text ? '定制' : '非定制' : '--'
+                const val = text ? '定制' : '非定制'
                 return getColSpan(record, val)
             }
         },
@@ -206,7 +206,7 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'originApprovedUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
             }
         },
@@ -228,7 +228,7 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'originApprovedConsignorUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
             }
         },
@@ -249,7 +249,7 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'originExecutorUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
             }
 
@@ -290,7 +290,7 @@ const totalColumns = (props: constColumnsType) => {
                 // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
                 const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
-                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return <span style={{ color: color }}>
                     {val}
                 </span>
@@ -319,7 +319,7 @@ const totalColumns = (props: constColumnsType) => {
                 // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
                 const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
-                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return <span style={{ color: color }}>
                     {val}
                 </span>
@@ -348,7 +348,7 @@ const totalColumns = (props: constColumnsType) => {
                 // 变更状态=更改 || 变更执行方单价 != 原执行方单价 => 高亮
                 const color = record.changeType === 2 || (record.changeType === 1 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
-                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return <span style={{ color: color }}>
                     {val}
                 </span>
@@ -382,9 +382,9 @@ const totalColumns = (props: constColumnsType) => {
             width: 120,
             dataIndex: 'approvedUnitPrice',
             render: (text: string, record: any) => {
-                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
-                console.log(text,isNumber(text) );
-                
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                console.log(text, isNumber(text));
+
                 return getColSpan(record, val)
             }
         },
@@ -393,7 +393,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 120,
             dataIndex: 'totalApprovedUnitPrice',
             render: (text: string, record: any) => {
-                const price = record.approvedQuantity && record.approvedUnitPrice ? Number(record.approvedQuantity) * Number(record.approvedUnitPrice) : '--'
+                const price = record.approvedQuantity && record.approvedUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedUnitPrice)) : '--'
                 const applicationQuantity = record.changeType === 3 ? '--' : price
                 return getColSpan(record, applicationQuantity, text)
             }
@@ -403,7 +403,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 170,
             dataIndex: 'approvedConsignorUnitPrice',
             render: (text: string, record: any) => {
-                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
             }
         },
@@ -412,7 +412,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 170,
             dataIndex: 'totalApprovedConsignorUnitPrice',
             render: (text: string, record: any) => {
-                const price = record.approvedQuantity && record.approvedConsignorUnitPrice ? Number(record.approvedQuantity) * Number(record.approvedConsignorUnitPrice) : '--'
+                const price = record.approvedQuantity && record.approvedConsignorUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedConsignorUnitPrice)) : '--'
                 const applicationQuantity = record.changeType === 3 ? '--' : price
                 return getColSpan(record, applicationQuantity, text)
             }
