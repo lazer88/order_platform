@@ -41,7 +41,7 @@ const exportInvoicableDetailHandler = (values: object) => {
 			...values,
 			deliveryInfoType: 1,
 			customerSource: 1,
-			deliveryStatusList: [17, 81, 82, 83]
+			deliveryStatusList: [17, 80, 81, 82, 83]
 		}
 		getInvoiceDetailForKey(params)
 			.then(({ data }) => {

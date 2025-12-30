@@ -106,7 +106,7 @@ const Index: React.FC<FCP> = props => {
 				invoiceApplicationId: HistoryState?.id,
 				deliveryInfoType: 1,
 				customerSource: 1,
-				deliveryStatusList: [17, 81, 82, 83]
+				deliveryStatusList: [17, 80, 81, 82, 83]
 			}
 			setState(state ?? {})
 			setContext?.({ loading: true })
