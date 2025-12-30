@@ -149,7 +149,7 @@ export const orderFobSearchSchema = (dict: any, categoryData: any, listType: CON
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
-			max: 15,
+			max: 255,
 			props: {
 				allowClear: true
 			}
