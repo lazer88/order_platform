@@ -73,9 +73,9 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
+			max: 255,
 			props: {
-				allowClear: true,
-				maxLength: 15
+				allowClear: true
 				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
 				// 	e.target.value = e.target.value.replace(/[^0-9]/gi, '')
 				// 	return e
