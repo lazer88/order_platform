@@ -94,7 +94,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '报价单版本',
 				width: 140,
 				dataIndex: 'quotationVersion',
-				render: text => text ?? '--'
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
@@ -318,7 +318,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '报价单版本',
 				width: 140,
 				dataIndex: 'quotationVersion',
-				render: text => text ?? '--'
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
@@ -515,7 +515,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '报价单版本',
 				width: 140,
 				dataIndex: 'quotationVersion',
-				render: text => text ?? '--'
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
