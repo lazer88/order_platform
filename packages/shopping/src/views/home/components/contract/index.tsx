@@ -78,7 +78,12 @@ export default () => {
 		console.log('handleConfirm', info)
 		const { id, contractName, orderQuotationForOrderDTOList } = info
 		setContractInfo({ id, contractName, orderQuotationForOrderDTOList })
-		if (id !== null && orderQuotationForOrderDTOList !== null && orderQuotationForOrderDTOList !== undefined) {
+		if (
+			id !== null &&
+			orderQuotationForOrderDTOList !== null &&
+			orderQuotationForOrderDTOList !== undefined &&
+			orderQuotationForOrderDTOList?.length
+		) {
 			_getObjectsName({ id, quotationId: orderQuotationForOrderDTOList[0]?.financeQuotationId })
 			setChangeFlag(changFlag + 1)
 			_getTableList({ id, orderQuotationForOrderDTOList })
