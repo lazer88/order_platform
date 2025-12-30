@@ -165,7 +165,7 @@ const Index: React.FC = () => {
 						},
 						onChange: (keys, rows) => onSelected(keys, rows, TAB_KEY.DETAIL)
 					},
-					columns: getColumns({ tabKey: TAB_KEY.DETAIL })
+					columns: getColumns({ tabKey: TAB_KEY.DETAIL, onErrorLogView })
 				},
 				tabKey: TAB_KEY.DETAIL,
 				onRequest: value => onRequest(TAB_KEY.DETAIL, value)
