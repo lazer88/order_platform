@@ -348,7 +348,7 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 // 变更状态=更改 || 变更执行方单价 != 原执行方单价 => 高亮
-                const color = record.changeType === 2 || (record.changeType === 1 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
+                const color = record.changeType === 1 || (record.changeType === 2 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
                 // 变更类型=删除 => '--'
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return <span style={{ color: color }}>
