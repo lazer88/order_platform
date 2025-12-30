@@ -32,17 +32,12 @@
 	}
 }
 
-
 .descript {
 	label {
 		font-weight: bold;
-		color: #9d9d9d
+		color: #9d9d9d !important;
 	}
-
 }
-
-
-
 
 .contract-goods-wrapper {
 	@include container;
