@@ -5,7 +5,12 @@ import { useSetState } from '@shared/deps/ahooks'
 import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { deliveryInfoPage, secondCategoryPageList, downloadDeliveryLetterToZip, downloadDeliveryLetter } from '@/api/order-mangement/delivery'
+import {
+	deliveryInfoPage,
+	secondCategoryPageList,
+	downloadDeliveryLetterToZip,
+	downloadDeliveryLetter
+} from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { isNumber } from '@shared/deps/lodash'
@@ -191,87 +196,88 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				if (isHaveBilling) {
 					actionList.push('下载发货函')
 				}
-				return <Space>
-					{actionList?.map(
-						(i, index) =>
-							getBtnJurisdiction(
-								`${DELIVERY_PERMISSION_URL?.[endListType]}/${ActionListRoute?.[i]?.key}`
-							) && (
-								<span key={index}>
-									{
-										<a
-											onClick={() => {
-												switch (i) {
-													case '审批进度':
-														setProcessValue({
-															open: true,
-															status: record?.deliveryStatus === 123 ? 0 : 1,
-															processInstanceId: record?.processInstanceId
-															// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
-														})
-														break
-													case '取消审批单':
-														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
-															state: {
-																deliveryId: record.id,
-																processInstanceId: record?.cancelProcessInstanceId,
-																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
-															}
-														})
-														break
-													case '下载发货函':
-														handleDownloadDeliveryLetter(record)
-														break
-													default:
-														navigate(`/admin${ActionListRoute?.[i]?.link}`, {
-															state: {
-																id: record.id,
-																// id: 422,
-																processInstanceId:
-																	record?.todoTasks?.[0]?.processInstanceId,
-																path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
-																...(i === '审批'
-																	? {
-																		businessKey: record.id,
-																		processKey:
-																			'order_delivery_info_commercial_receive'
-																	}
-																	: {})
-															}
-														})
-												}
-												// i === '审批进度'
-												// 	? setProcessValue({
-												// 			open: true,
-												// 			status: record?.deliveryStatus === 123 ? 0 : 1,
-												// 			processInstanceId: record?.processInstanceId
-												// 			// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
-												// 	  })
-												// 	: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
-												// 			state: {
-												// 				id: record.id,
-												// 				// id: 422,
-												// 				processInstanceId:
-												// 					record?.todoTasks?.[0]?.processInstanceId,
-												// 				path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
-												// 				...(i === '审批'
-												// 					? {
-												// 							businessKey: record.id,
-												// 							processKey:
-												// 								'order_delivery_info_commercial_receive'
-												// 					  }
-												// 					: {})
-												// 			}
-												// 	  })
-											}}
-										>
-											{i}
-										</a>
-									}
-								</span>
-							)
-					)}
-					{/* <a onClick={() => {
+				return (
+					<Space>
+						{actionList?.map(
+							(i, index) =>
+								getBtnJurisdiction(
+									`${DELIVERY_PERMISSION_URL?.[endListType]}/${ActionListRoute?.[i]?.key}`
+								) && (
+									<span key={index}>
+										{
+											<a
+												onClick={() => {
+													switch (i) {
+														case '审批进度':
+															setProcessValue({
+																open: true,
+																status: record?.deliveryStatus === 123 ? 0 : 1,
+																processInstanceId: record?.processInstanceId
+																// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
+															})
+															break
+														case '取消审批单':
+															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+																state: {
+																	deliveryId: record.id,
+																	processInstanceId: record?.cancelProcessInstanceId,
+																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+																}
+															})
+															break
+														case '下载发货函':
+															handleDownloadDeliveryLetter(record)
+															break
+														default:
+															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+																state: {
+																	id: record.id,
+																	// id: 422,
+																	processInstanceId:
+																		record?.todoTasks?.[0]?.processInstanceId,
+																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
+																	...(i === '审批'
+																		? {
+																				businessKey: record.id,
+																				processKey:
+																					'order_delivery_info_commercial_receive'
+																		  }
+																		: {})
+																}
+															})
+													}
+													// i === '审批进度'
+													// 	? setProcessValue({
+													// 			open: true,
+													// 			status: record?.deliveryStatus === 123 ? 0 : 1,
+													// 			processInstanceId: record?.processInstanceId
+													// 			// processInstanceId: record?.todoTasks?.[0]?.processInstanceId
+													// 	  })
+													// 	: navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+													// 			state: {
+													// 				id: record.id,
+													// 				// id: 422,
+													// 				processInstanceId:
+													// 					record?.todoTasks?.[0]?.processInstanceId,
+													// 				path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
+													// 				...(i === '审批'
+													// 					? {
+													// 							businessKey: record.id,
+													// 							processKey:
+													// 								'order_delivery_info_commercial_receive'
+													// 					  }
+													// 					: {})
+													// 			}
+													// 	  })
+												}}
+											>
+												{i}
+											</a>
+										}
+									</span>
+								)
+						)}
+						{/* <a onClick={() => {
 						navigate(`/admin${ActionListRoute?.['审批']?.link}`, {
 							state: {
 								id: record.id,
@@ -282,10 +288,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 							}
 						})
 					}}>审批</a> */}
-				</Space>
+					</Space>
+				)
 			}
-
-
 		},
 		{
 			width: 160,
@@ -317,39 +322,40 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						<div style={{ width: '150px' }}>
 							{record?.orderInfoDTOList?.length
 								? record?.orderInfoDTOList.map((v: { code: number; id: number }, index: number) => {
-									return (
-										<div key={v.id}>
-											<span
-												onClick={() => {
-													if (
-														getBtnJurisdiction(
-															ORDER_PERMISSION_URL?.[
-															listType ? listType : 'normalDelivery'
-															]
-														)
-													) {
-														navigate(
-															`/admin${ORDER_PERMISSION_URL?.[
-															listType ? listType : 'normalDelivery'
-															]
-															}`,
-															{
-																state: {
-																	id: v.id,
-																	businessKey: v.id,
-																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+										return (
+											<div key={v.id}>
+												<span
+													onClick={() => {
+														if (
+															getBtnJurisdiction(
+																ORDER_PERMISSION_URL?.[
+																	listType ? listType : 'normalDelivery'
+																]
+															)
+														) {
+															navigate(
+																`/admin${
+																	ORDER_PERMISSION_URL?.[
+																		listType ? listType : 'normalDelivery'
+																	]
+																}`,
+																{
+																	state: {
+																		id: v.id,
+																		businessKey: v.id,
+																		path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
+																	}
 																}
-															}
-														)
-													}
-												}}
-												style={{ color: '#333', cursor: 'pointer' }}
-											>
-												{v.code}
-											</span>
-										</div>
-									)
-								})
+															)
+														}
+													}}
+													style={{ color: '#333', cursor: 'pointer' }}
+												>
+													{v.code}
+												</span>
+											</div>
+										)
+								  })
 								: '--'}
 						</div>
 					}
@@ -375,7 +381,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 												)
 											) {
 												navigate(
-													`/admin${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
+													`/admin${
+														ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
 													}`,
 													{
 														state: {
@@ -471,12 +478,12 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					'--'
 				)
 		},
-		...(isSecondDelivery ? [{
-			title: '是否已开单',
-			width: 120,
-			dataIndex: 'isBilled',
-			render: (val: any) => (val ? '是' : '否')
-		}] : []),
+		// ...(isSecondDelivery ? [{
+		// 	title: '是否已开单',
+		// 	width: 120,
+		// 	dataIndex: 'isBilled',
+		// 	render: (val: any) => (val ? '是' : '否')
+		// }] : []),
 		{
 			width: 120,
 			title: '发货单状态',
@@ -756,25 +763,27 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				rowSelection={
 					isSecondDelivery
 						? {
-							selectedRowKeys,
-							onChange: (keys: React.Key[], rows: DataType[]) => {
-								setSelectedRowKeys(keys)
-								setSelectedRows(rows)
-							},
-							getCheckboxProps: (record: DataType) => ({
-								disabled: !record.isBilled
-							})
-						}
+								selectedRowKeys,
+								onChange: (keys: React.Key[], rows: DataType[]) => {
+									setSelectedRowKeys(keys)
+									setSelectedRows(rows)
+								},
+								getCheckboxProps: (record: DataType) => ({
+									disabled: !record.isBilled
+								})
+						  }
 						: undefined
 				}
 				actions={
-					isSecondDelivery && selectedRows?.length > 1 && (
-						<AuthWrapper permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/${ActionListRoute['下载发货函']?.key}`}>
+					isSecondDelivery &&
+					selectedRows?.length > 1 && (
+						<AuthWrapper
+							permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/${ActionListRoute['下载发货函']?.key}`}
+						>
 							<Button type="primary" onClick={handleBatchDownload}>
 								批量下载发货函
 							</Button>
 						</AuthWrapper>
-
 					)
 				}
 			/>
