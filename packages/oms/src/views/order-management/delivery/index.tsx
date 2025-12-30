@@ -639,20 +639,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			placeholder: '请输入订单编号',
 			max: 15
 		},
-		isBilled: {
-			hidden: !isSecondDelivery,
-			type: 'string',
-			title: '是否已开单',
-			widget: 'select',
-			placeholder: '请选择',
-			props: {
-				allowClear: true,
-				options: [
-					{ label: '是', value: true },
-					{ label: '否', value: false }
-				]
-			}
-		},
+		// isBilled: {
+		// 	hidden: !isSecondDelivery,
+		// 	type: 'string',
+		// 	title: '是否已开单',
+		// 	widget: 'select',
+		// 	placeholder: '请选择',
+		// 	props: {
+		// 		allowClear: true,
+		// 		options: [
+		// 			{ label: '是', value: true },
+		// 			{ label: '否', value: false }
+		// 		]
+		// 	}
+		// },
 		customerNameLike: {
 			type: 'string',
 			title: '客户名称',
