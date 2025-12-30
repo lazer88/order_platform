@@ -118,7 +118,7 @@ export default function index(props: Partial<PContextProps>) {
 			<TitleBar label="基本信息" />
 			<FormDatas columns={baseColumns()} datas={data} />
 
-			<div style={{ marginTop: 16 }}>
+			<div style={{ marginTop: 45 }}>
 				<TitleBar label="商品明细" />
 				<TableConfig
 					columns={productColumns()}
@@ -128,7 +128,7 @@ export default function index(props: Partial<PContextProps>) {
 				></TableConfig>
 			</div>
 
-			<div style={{ marginTop: 16 }}>
+			<div style={{ marginTop: 64 }}>
 				<TitleBar label="取消进度" />
 				{data?.orderInfoCancelProgressDTOList?.length ? (
 					<Timeline style={{ marginLeft: '20px' }} items={data?.orderInfoCancelProgressDTOList}></Timeline>

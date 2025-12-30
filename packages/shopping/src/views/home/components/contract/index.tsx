@@ -433,7 +433,10 @@ export default () => {
 				</div>
 				{changFlag ? (
 					<Spin spinning={tableLoading}>
-						<TitleBar label="商品信息" />
+						<TitleBar
+							label="商品信息"
+							style={{ marginTop: '40px', marginBottom: isOrder.canOrder ? 4 : 16 }}
+						/>
 						{isOrder.canOrder ? (
 							<div className="contract-goods-wrapper">
 								<Tabs destroyOnHidden activeKey={tabsType} items={tabItem} onChange={handleTabChange} />
