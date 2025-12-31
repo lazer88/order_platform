@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useMemoizedFn, useSetState, useSize } from 'ahooks'
 import { Button, Empty, Form, Input, message, Modal, Space, Spin, Tree, Typography } from 'antd'
-import { CaretDownFilled, ExclamationCircleFilled } from '@ant-design/icons'
+import { CaretDownFilled, ExclamationCircleFilled, ExclamationCircleOutlined, SearchOutlined } from '@ant-design/icons'
 import { DataNode } from 'rc-tree/es/interface'
 import { Commodity, State } from './interface'
 import { getOmitByName, getSeriesOtherCategoryMap } from './util'
@@ -38,7 +38,7 @@ const Index: React.FC = () => {
 							<Typography.Text type="warning">
 								<ExclamationCircleFilled />
 							</Typography.Text>
-							<Typography.Text type="secondary">
+							<Typography.Text type="warning">
 								已存在于{state.tree?.seriesInOtherCategory?.get(id)}品类
 							</Typography.Text>
 						</Space>
@@ -96,17 +96,20 @@ const Index: React.FC = () => {
 		[state.edit]
 	)
 
-	const onSearch = useMemoizedFn((value: string) => {
-		const data = getOmitByName(value, series)
-		const flatten = (tree: Partial<Commodity>[] = []): number[] => {
-			return tree?.reduce<number[]>((acc, cur) => {
-				const { parentId = 0, children = [] } = cur
-				acc.push(parentId)
-				return acc.concat(flatten(children))
-			}, [])
-		}
-		const expandedKeys = value ? _.uniq(flatten(data)) : series.map(({ id = 0 }) => id)
-		setState({ tree: { ...state.tree, expandedKeys, data } })
+	const onSearch = useMemoizedFn(() => {
+		form.validateFields().then(formData => {
+			const { category } = formData
+			const data = getOmitByName(category, series)
+			const flatten = (tree: Partial<Commodity>[] = []): number[] => {
+				return tree?.reduce<number[]>((acc, cur) => {
+					const { parentId = 0, children = [] } = cur
+					acc.push(parentId)
+					return acc.concat(flatten(children))
+				}, [])
+			}
+			const expandedKeys = category ? _.uniq(flatten(data)) : series.map(({ id = 0 }) => id)
+			setState({ tree: { ...state.tree, expandedKeys, data } })
+		})
 	})
 
 	const onConfirmCancel = useMemoizedFn(() => {
@@ -197,7 +200,6 @@ const Index: React.FC = () => {
 				<Template open={!!state.category?.length} fillers={<Empty />}>
 					<Tree
 						selectedKeys={state.category}
-						showLine
 						switcherIcon={<CaretDownFilled />}
 						expandedKeys={Array.from(CATEGORY_MAP.keys())}
 						fieldNames={{
@@ -211,16 +213,28 @@ const Index: React.FC = () => {
 				</Template>
 			</Space>
 			<div className={style.content}>
-				<Title message={title} />
+				<Title
+					message={title}
+					addonAfter={
+						<Typography.Text>
+							已选择<Typography.Link>{state.tree?.checkedKeys?.length ?? 0}</Typography.Link>项
+						</Typography.Text>
+					}
+				/>
 				<Space size={'middle'}>
 					<Form form={form}>
 						<Form.Item name={'category'} noStyle>
-							<Input.Search
-								enterButton
+							<Input
 								placeholder="请输入内容"
 								maxLength={100}
 								allowClear
-								onSearch={onSearch}
+								suffix={
+									<Typography.Text type="secondary">
+										<SearchOutlined />
+										<button type="submit" hidden onClick={onSearch} />
+									</Typography.Text>
+								}
+								onClear={onSearch}
 							/>
 						</Form.Item>
 					</Form>
@@ -233,16 +247,16 @@ const Index: React.FC = () => {
 						}
 					>
 						<Space size={'middle'}>
-							<Button type="primary" ghost onClick={onEditCancel}>
-								取消
-							</Button>
 							<Button type="primary" loading={state.edit?.submit} onClick={onSave}>
 								保存
+							</Button>
+							<Button type="primary" ghost onClick={onEditCancel}>
+								取消
 							</Button>
 						</Space>
 					</Template>
 					<Modal
-						title="保存修改确认"
+						title="操作确认"
 						open={state.edit?.comfirm}
 						maskClosable={false}
 						footer={saveConfirmFoot}
@@ -251,14 +265,23 @@ const Index: React.FC = () => {
 						onCancel={onConfirmCancel}
 						onOk={onConfirmSave}
 					>
-						<Typography.Text>是否保存当前任务品类关联类目的修改？</Typography.Text>
+						<Space direction={'vertical'}>
+							<Typography.Text strong style={{ paddingLeft: 22 }}>
+								是否保存修改
+							</Typography.Text>
+							<Typography.Text type={'danger'}>
+								<Space>
+									<ExclamationCircleOutlined />
+									是否保存当前任务品类关联类目的修改？
+								</Space>
+							</Typography.Text>
+						</Space>
 					</Modal>
 				</Space>
 				<div ref={treeContainerRef} className={style.tree}>
 					<Template open={!!state.tree?.data?.length} fillers={<Empty style={{ width: 240 }} />}>
 						<Spin spinning={state.loading}>
 							<Tree
-								showLine
 								checkable
 								selectable={false}
 								expandedKeys={state.tree?.expandedKeys}

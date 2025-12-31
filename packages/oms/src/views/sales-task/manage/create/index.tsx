@@ -232,7 +232,9 @@ const Index = React.forwardRef<Partial<CRef>, { action: ACTIONS }>((props, ref) 
 				onOk={onCancelConfirm}
 			>
 				<Space direction="vertical" size="small">
-					<Typography.Text style={{ paddingLeft: 22 }}>取消{actions[action]}</Typography.Text>
+					<Typography.Text strong style={{ paddingLeft: 22 }}>
+						取消{actions[action]}
+					</Typography.Text>
 					<Typography.Text type="danger">
 						<Space size="small">
 							<ExclamationCircleOutlined />
