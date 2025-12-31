@@ -1,46 +1,54 @@
-import { Category, Resut, SeriesInOtherCategory } from './interface'
+import { getCategory } from '@/api/sales-task/category'
+import { getCategoryTree } from '@oms/api/order-management/merchant-pick-up'
+import { Category, Commodity, Resut, SeriesInOtherCategory } from './interface'
+import { TASK_TEMPLATE_TYPE } from '../manage/view/config'
 import _ from 'lodash'
+
+const getCategoryInfo = async () => {
+	try {
+		const { data } = await getCategory()
+		return listToTree(data)
+	} catch (error) {
+		return []
+	}
+}
 
 const listToTree = (list: Partial<Resut>[], parent = 0) => {
 	const group = _.groupBy(list, 'parent')
 	const build = (p: number): Partial<Category>[] => {
 		return (group[p] || []).map(item => {
-			const { id = 0, name } = item
+			const { id = 0, taskTemplateType, name } = item
 			return {
 				id,
 				name,
+				type: taskTemplateType,
 				children: build(id)
 			}
 		})
 	}
-
 	return build(parent)
 }
+
 const traverse = (menus: Partial<Category>[]) => {
-	return menus.reduce<Map<React.Key, React.ReactNode>>((acc, cur) => {
-		const { name, id = 0, children = [] } = cur
+	return menus.reduce<Map<React.Key, Partial<{ type: TASK_TEMPLATE_TYPE; name: React.ReactNode }>>>((acc, cur) => {
+		const { id = 0, name, type, children = [] } = cur
 		if (children.length) {
 			acc = new Map([...acc, ...traverse(children)])
 		}
-		acc.set(id, name)
+		acc.set(id, { type, name })
 		return acc
 	}, new Map())
 }
 
-const getOmitByName = (value: string, data?: Partial<Category>[]): Partial<Category>[] | undefined => {
-	return data?.reduce<Partial<Category>[]>((acc, cur) => {
+const getOmitByName = (value: string, data?: Partial<Commodity>[]): Partial<Commodity>[] | undefined => {
+	return data?.reduce<Partial<Commodity>[]>((acc, cur) => {
 		const { name = '', children, ...rest } = cur
 		const list = getOmitByName(value, children)
-		if ((name as string).includes(value) || list?.length) {
+		if (name?.includes(value) || list?.length) {
+			const __html = name?.replace(value, `<a>${value}</a>`)
 			acc.push({
 				...rest,
-				name: (
-					<span
-						dangerouslySetInnerHTML={{
-							__html: (name as string).replace(value, `<a>${value}</a>`)
-						}}
-					/>
-				),
+				name: (<span dangerouslySetInnerHTML={{ __html }} />) as unknown as string,
 				children: list
 			})
 		}
@@ -57,4 +65,13 @@ const getSeriesOtherCategoryMap = (data: Partial<SeriesInOtherCategory>[] = []) 
 	}, new Map())
 }
 
-export { listToTree, traverse, getOmitByName, getSeriesOtherCategoryMap }
+const getCategoryTreeInfo = async () => {
+	try {
+		const { data } = await getCategoryTree<Partial<Commodity>[]>()
+		return data
+	} catch {
+		return []
+	}
+}
+
+export { getCategoryInfo, listToTree, traverse, getOmitByName, getSeriesOtherCategoryMap, getCategoryTreeInfo }

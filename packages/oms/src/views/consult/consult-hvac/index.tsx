@@ -65,13 +65,10 @@ export default () => {
 
     const actions = selectedRowKeys?.length > 0 ?[
         {
-            type: 'html',
+            type: 'primary',
             src: `${location.pathname.replaceAll('/admin', '')}/receive`,
-            children: (
-                <Button type="primary" onClick={() => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')}>
-                    接单
-                </Button>
-            )
+            children: "接单",
+            onClick: () => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')
         }
     ]: []
 

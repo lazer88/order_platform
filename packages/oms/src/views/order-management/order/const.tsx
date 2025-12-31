@@ -6,6 +6,7 @@ import dayjs from '@shared/deps/dayjs'
 import { toPrice } from '@/utils'
 import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+import OverLine from '@shared/src/components/overLine'
 
 const dict = await DictHandler('order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
 	structure: STRUCTURE.OBJECT_MAP
@@ -89,7 +90,7 @@ export const formInputList = (listType?: number, orderType?: string) => {
 				allowClear: true
 			}
 		},
-		...(listType == 2 || orderType === '3'
+		...(orderType === '3'
 			? {}
 			: {
 					projectCodeLike: {
@@ -245,7 +246,7 @@ export const getColumns = ({
 				</span>
 			)
 		},
-		...(activePane === '3' || permission?.length
+		...(activePane === '3'
 			? []
 			: ([
 					// {
@@ -276,7 +277,7 @@ export const getColumns = ({
 						title: '提货商家',
 						width: 120,
 						dataIndex: 'pickupMerchantName',
-						render: value => value ?? '--'
+						render: value => (value ? <OverLine overLine={2}>{value}</OverLine> : '--')
 					}
 			  ] as ColumnsType<DataType>)),
 		{

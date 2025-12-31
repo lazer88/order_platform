@@ -1,28 +1,32 @@
 import React from 'react'
 import { Space, Tag, Typography } from 'antd'
-import { info, SALES_TASK_STATUS, SALES_TASK_STATUS_COLOR } from './config'
-import { FCP } from './interface'
+import { info, SALES_TASK_STATUS, SALES_TASK_STATUS_TYPE } from './config'
 import { dict } from '../../config'
+import { useLocation } from 'react-router-dom'
+import { Columns } from '../../../interface'
 import style from './style.module.scss'
 
-const Index: React.FC<Partial<FCP>> = props => {
-	const { name, status = SALES_TASK_STATUS.NOT_ISSUED } = props
+const Index: React.FC = () => {
+	const { state: History } = useLocation()
+	const { name, status = SALES_TASK_STATUS.NOT_ISSUED } = (History as Partial<Columns>) ?? {}
 	return (
 		<Space className={style.header} size="middle" direction="vertical">
 			<Space size="middle">
 				<Typography.Text className={style.title}>{name}</Typography.Text>
-				<Tag color={SALES_TASK_STATUS_COLOR[status]}>{dict.sales_task_status?.[status]}</Tag>
+				<Tag color={SALES_TASK_STATUS_TYPE[status]}>{dict.sales_quota_status?.[status]}</Tag>
 			</Space>
 			<div className={style.info}>
-				{info.map(item => {
+				{info.map((item, index) => {
 					const { title, key, render } = item
-					const value = props[key as keyof FCP]
+					const value = History?.[key as keyof Columns]
 					return (
-						<Space className={style.item} size="middle" direction="vertical" key={key}>
+						<Space className={style.item} size="middle" direction="vertical" key={index}>
 							<Typography.Text className={style.item_title} type="secondary">
 								{title}
 							</Typography.Text>
-							<Typography.Text className={style.item_content}>{render?.(value) ?? value}</Typography.Text>
+							<Typography.Text className={style.item_content}>
+								{render?.(value, History) ?? value}
+							</Typography.Text>
 						</Space>
 					)
 				})}

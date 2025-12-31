@@ -1,73 +1,100 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { columnsMerge, properties, STATUS } from './config'
+import { ACTION, columnsMerge, properties } from './config'
 import { Columns } from './interface'
-import { Popconfirm, Space, Typography } from 'antd'
+import { message, Modal, Space, Typography } from 'antd'
 import { useMemoizedFn } from 'ahooks'
-import TableRender, { TableRest } from '@/components/table-render'
-import Template from '@/components/template'
+import { getSalesTaskDeleteById, getSalesTaskPage } from '@/api/sales-task/manage'
+import { getBtnJurisdiction } from '@/utils'
+import { BaseType } from '@shared/deps/antd'
+import TableRender, { TableReference } from '@/components/table'
 
 const Index: React.FC = () => {
+	const tableRef = useRef<TableReference>(null)
 	const navigate = useNavigate()
 	const { pathname } = useLocation()
+	const [modalApi, modalContext] = Modal.useModal()
+	const [messageApi, messageContext] = message.useMessage()
 	const BASE_PATH = useMemo(() => pathname.replaceAll('/admin', ''), [pathname])
+
 	const actions = useCallback((record: Partial<Columns>) => {
-		const { id, status = STATUS.NOT_START } = record
-		return (
-			<Template
-				open={status === STATUS.NOT_START}
-				fillers={
-					<Template path={`${BASE_PATH}/view`}>
-						<Typography.Link onClick={() => navigate(`${pathname}/view`, { state: { id } })}>
-							查看
-						</Typography.Link>
-					</Template>
+		const { id = 0, statusActionList } = record
+		const config: Record<ACTION, Partial<{ code: string; type: BaseType; onClick: (path: string) => void }>> = {
+			[ACTION.VIEW]: {
+				code: 'view',
+				onClick: (code: string) => navigate(`${pathname}/${code}`, { state: record })
+			},
+			[ACTION.UPDATE]: {
+				code: 'update',
+				onClick: (code: string) => navigate(`${pathname}/${code}`, { state: { id } })
+			},
+			[ACTION.DELETE]: {
+				code: 'delete',
+				type: 'danger',
+				onClick: () => {
+					modalApi.confirm({
+						title: '删除任务',
+						content: '删除任务不会保留已填内容，是否继续？',
+						onOk: () =>
+							getSalesTaskDeleteById(id).then(() => {
+								tableRef.current?.init()
+								messageApi.success('删除成功')
+							})
+					})
 				}
-			>
-				<Space size="small">
-					<Template path={`${BASE_PATH}/update`}>
-						<Typography.Link onClick={() => navigate(`${pathname}/update`, { state: { id } })}>
-							编辑
-						</Typography.Link>
-					</Template>
-					<Template path={`${BASE_PATH}/delete`}>
-						<Popconfirm title={'删除任务不会保留已填内容，是否继续？'}>
-							<Typography.Link type="danger">删除</Typography.Link>
-						</Popconfirm>
-					</Template>
-				</Space>
-			</Template>
+			}
+		}
+		return (
+			<Space>
+				{statusActionList?.map((action, index) => {
+					const { code = '', type, onClick } = config[action] ?? {}
+					const path = `${BASE_PATH}/${code}`
+					if (getBtnJurisdiction(path)) {
+						return (
+							<Typography.Link type={type} key={index} onClick={() => onClick?.(code)}>
+								{action}
+							</Typography.Link>
+						)
+					}
+				})}
+			</Space>
 		)
 	}, [])
 
 	const columns = useMemo(() => columnsMerge({ actions }), [actions])
 
-	const onRequest = useMemoizedFn(() => {
-		return new Promise<TableRest<Partial<Columns>>>(resolve => {
-			// TODO
-			const records = [
-				{ id: 1, actionNames: ['编辑', '删除'] },
-				{ id: 2, actionNames: ['查看'], status: STATUS.START }
-			]
-			resolve({ records, total: 1 })
+	const onRequest = useMemoizedFn(formData => {
+		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
+			getSalesTaskPage(formData)
+				.then(({ data }) => {
+					const { records, total } = data ?? {}
+					resolve({ records, total })
+				})
+				.catch(reject)
 		})
 	})
 
 	return (
-		<TableRender
-			query={{ properties }}
-			actions={[
-				{
-					type: 'primary',
-					text: '新增任务',
-					src: `${BASE_PATH}/create`,
-					onClick: () => navigate(`${pathname}/create`)
-				}
-			]}
-			columns={columns}
-			scroll={{ x: 2400 }}
-			onRequest={onRequest}
-		/>
+		<>
+			<TableRender
+				ref={tableRef}
+				properties={properties}
+				actions={{
+					items: [
+						{
+							type: 'primary',
+							path: `${BASE_PATH}/create`,
+							children: '新增任务',
+							onClick: () => navigate(`${pathname}/create`)
+						}
+					]
+				}}
+				table={{ rowKey: 'id', columns, scroll: { x: 'max-content' } }}
+				onRequest={onRequest}
+			/>
+			{modalContext}
+			{messageContext}
+		</>
 	)
 }
 

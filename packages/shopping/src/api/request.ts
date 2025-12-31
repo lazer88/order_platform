@@ -84,6 +84,10 @@ const ORDER_REPORT_API = `${PROJECT_A}-order-report/order-api/v1/client`
 
 const MERCHANT_API = `${PROJECT_A}-order/admin-api/v1/client`
 
+const QUOTA_MANAGER_API = `${PROJECT_B}-quota/admin-api/v1/manager`
+
+const QUOTA_API = `${PROJECT_B}-quota/admin-api/v1/client`
+
 // <!-- 通用接口 -->
 // 上传
 const upload = <T>(data: object, config?: AxiosRequestConfig) =>
@@ -163,5 +167,7 @@ export {
 	downloadWaterMarkFile,
 	getDict,
 	getTreesFromUsageScenario,
-	STOCK_API
+	STOCK_API,
+	QUOTA_MANAGER_API,
+	QUOTA_API
 }

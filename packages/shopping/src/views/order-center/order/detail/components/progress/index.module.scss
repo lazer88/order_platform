@@ -1,43 +1,43 @@
 .scrollbox {
-    position: relative;
-    height: 54px;
-    width: 100%;
-    border-radius: 8px;
-    overflow: hidden;
+	position: relative;
+	height: 54px;
+	width: 100%;
+	border-radius: 8px;
+	overflow: hidden;
 }
 
 .progress {
-    width: 100%;
-    height: 58px;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    background-color: #edecf6;
-    border-radius: 8px;
-    overflow-x: scroll;
-    overflow-y: hidden;
-    white-space: nowrap;
-    position: absolute;
-    border-top: 2px solid #edecf6;
-    top: 9px;
-    .item {
-        display: flex;
-        align-items: center;
-    }
+	width: 100%;
+	height: 58px;
+	padding: 8px 16px;
+	display: flex;
+	align-items: center;
+	background-color: #edecf6;
+	border-radius: 8px;
+	overflow-x: scroll;
+	overflow-y: hidden;
+	white-space: nowrap;
+	position: absolute;
+	border-top: 2px solid #edecf6;
+	top: 5px;
+	.item {
+		display: flex;
+		align-items: center;
+	}
 }
 
 .dot {
-    background-color: #503FA6;
-    border-radius: 50%;
-    padding: 5px;
-    transform: scale(0.7);
-    margin-right: 4px;
-    color: #fff
+	background-color: #503fa6;
+	border-radius: 50%;
+	padding: 5px;
+	transform: scale(0.7);
+	margin-right: 4px;
+	color: #fff;
 }
 
 .line {
-    width: 32px;
-    height: 0px;
-    border: 1px solid #503fa6;
-    margin: 0 5px;
+	width: 32px;
+	height: 0px;
+	border: 1px solid #503fa6;
+	margin: 0 5px;
 }

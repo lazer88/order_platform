@@ -3,6 +3,7 @@ interface State {
 	noRedevelopmentQtyList: Partial<NoRedevelopmentQty>[]
 	redevelopmentFailList: Partial<RedevelopmentFail>[]
 	errorErpCodeList: Partial<ErrorErpCode>[]
+	errorWarehouseCodeList: Partial<ErrorErpCode>[]
 }
 
 interface TaskCompletedResult {
@@ -10,6 +11,7 @@ interface TaskCompletedResult {
 	noRedevelopmentQtyList: Partial<NoRedevelopmentQty>[]
 	redevelopmentFailList: Partial<RedevelopmentFail>[]
 	errorErpCodeList: Partial<ErrorErpCode>[]
+	errorWarehouseCodeList: Partial<ErrorErpCode>[]
 }
 
 interface NoRedevelopmentQty {

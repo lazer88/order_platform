@@ -23,7 +23,7 @@ const Index = React.forwardRef<Partial<ISliderCaptcha>, Partial<TableProps>>((pr
             // 请求验证码接口
             requestCaptchaDataUrl: `https://dun.gree.com/slider/gen?type=SLIDER`,
             // 验证验证码接口
-            validCaptchaUrl: `https://dun.gree.com/slider/check`,
+            validCaptchaUrl: `https://dun.gree.com/slider/check?appId=business`,
             // 绑定的div
             bindEl: "#greeCaptcha",
             // 图片域名前缀

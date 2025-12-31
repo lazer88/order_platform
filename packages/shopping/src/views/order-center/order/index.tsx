@@ -41,7 +41,7 @@ type LocationState = {
 }
 
 const dict = await getDictDetails(
-	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type',
+	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
 	false,
 	ObjectMapStructure
 )
@@ -192,8 +192,9 @@ export default function index() {
 		setPageOption({ loading: true })
 
 		let { search } = pageOption
-		console.log('获取列表数据')
+		console.log('获取列表数据', search)
 		let params = {
+			...search,
 			orderStatusList: search?.orderStatusList,
 			codeLike: search?.codeLike,
 			orderType: search?.orderType,
@@ -395,7 +396,13 @@ export default function index() {
 	const editOrder = (e: orderColumns) => {
 		console.log('去修改订单', e)
 		navigate('/order-center/order/edit', {
-			state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id }
+			state: {
+				isEdit: true,
+				isDraft: e.orderStatus == 92,
+				orderType: e.orderType,
+				id: e.id,
+				placeOrderType: e.customerArchivesId ? 2 : 1
+			}
 		})
 	}
 
