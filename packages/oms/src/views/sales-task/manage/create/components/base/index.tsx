@@ -122,7 +122,12 @@ const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 						})
 						.catch(reject)
 				})
-				.catch(reject)
+				.catch(err => {
+					const [{ name } = {}] = err?.errorFields ?? {}
+					const e = document.getElementById(`${name.join('_')}_help`)
+					e?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+					reject(err)
+				})
 		})
 	})
 
@@ -139,6 +144,7 @@ const Index = React.forwardRef<Partial<CRef>, CFCP>((props, ref) => {
 			schema={schema}
 			widgets={widgets}
 			watch={watch}
+			scrollToFirstError={{ behavior: 'instant', block: 'end', focus: true }}
 			onMount={init}
 			style={{ width: 420, margin: '0 auto' }}
 		/>

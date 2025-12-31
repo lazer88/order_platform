@@ -24,4 +24,9 @@
 			}
 		}
 	}
+	:global {
+		.ant-tree .ant-tree-treenode {
+			margin-bottom: $space-base;
+		}
+	}
 }
