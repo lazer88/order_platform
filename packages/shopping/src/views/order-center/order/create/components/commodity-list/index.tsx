@@ -61,7 +61,6 @@ const Index: React.FC<Props> = props => {
 		onChange,
 		FormIndex
 	} = props
-	console.log(props)
 
 	const { setErrorFields, getValueByPath } = addons ?? {}
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
@@ -134,7 +133,6 @@ const Index: React.FC<Props> = props => {
 		let arr: TProduct[] = goodsList
 		return [arr]
 	}, [addons.getValues(), tabData])
-	console.log('goodsList', goodsList, state)
 
 	useEffect(() => {
 		if (commodityList) {
@@ -143,7 +141,6 @@ const Index: React.FC<Props> = props => {
 	}, [commodityList?.length])
 	const updateForm = useMemoizedFn(data => {
 		// onChange(data)
-		console.log('88888888888888888', data)
 
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
@@ -172,13 +169,11 @@ const Index: React.FC<Props> = props => {
 			message.error('最少保留一个商品！')
 			return false
 		}
-		console.log(delKey)
 
 		let goodsList = addons.getValueByPath('goodsList')
 		let list = deepCopy(goodsList)
 
 		list.splice(delKey, 1)
-		console.log('list', list)
 
 		setSelectedRowKeys([])
 		updateForm(list?.map((v: any, index: number) => ({ ...v, index })))
@@ -197,7 +192,6 @@ const Index: React.FC<Props> = props => {
 		let key: number[] = []
 		let commodityKeyList: TcommodityKeyList = []
 		let { opptyInfo, goodsList } = addons.getValues()
-		console.log('goodsList', goodsList, selectedRowKeys)
 
 		goodsList?.map((record: TProduct, index: number) => {
 			if (selectedRowKeys.includes(index)) {
@@ -223,7 +217,6 @@ const Index: React.FC<Props> = props => {
 	// 批量关联价格申请单
 	const batchFinancePrice = async () => {
 		let { arriveAddress, opptyInfo } = addons?.getValues()
-		console.log('请先选择设备运达地点', arriveAddress)
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.length) {
 			message.error('请先选择设备运达地点')
@@ -232,7 +225,6 @@ const Index: React.FC<Props> = props => {
 		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(
 			v => !v.isCustomize || state?.orderType == ORDER_TYPE.SECOND_ORDER
 		)
-		console.log('commodityKeyList', commodityKeyList)
 
 		setFinancePriceOpen({
 			open: true,
@@ -252,7 +244,6 @@ const Index: React.FC<Props> = props => {
 	// 查看定制信息
 	const showCustomized = async (index: number) => {
 		let record = addons.getValueByPath('goodsList')?.[index]
-		console.log('查看定制信息', record)
 		if (isFromContract) {
 			let res: any = await getCustomByQuotationPriceId(record.quotationPriceListId!)
 			setCustomizedDetail({
@@ -309,7 +300,6 @@ const Index: React.FC<Props> = props => {
 	// 批量关联基准价
 	const batchBasePrice = useMemoizedFn(async (selectedRowKeys: React.Key[]) => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
-		console.log('请先选择设备运达地点', arriveAddress)
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.[0]) {
 			message.error('请先选择设备运达地点')
@@ -318,7 +308,6 @@ const Index: React.FC<Props> = props => {
 		let goodsList = addons?.getValueByPath('goodsList')
 		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
 		let list: TProduct[] = deepCopy(goodsList)
-		console.log('commodityKeyList', commodityKeyList)
 		if (!commodityKeyList?.length) return
 		let { data: basePriceArr }: { data: TBasePriceArr[] } = await getInEffectStandardPriceList({
 			// directOrder: true,
@@ -401,7 +390,6 @@ const Index: React.FC<Props> = props => {
 	// 批量关联指定价
 	const batchAppointPrice = useMemoizedFn(async (selectedRowKeys: React.Key[], isRelation?: boolean) => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
-		console.log('请先选择设备运达地点', arriveAddress)
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.length) {
 			message.error('请先选择设备运达地点')
@@ -426,7 +414,6 @@ const Index: React.FC<Props> = props => {
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
 	// 选中商品，进行回填表格
 	const getGoodsSubmit = useMemoizedFn(row => {
-		console.log(row)
 		row?.map((v: any) => {
 			return {
 				...v,
@@ -511,8 +498,6 @@ const Index: React.FC<Props> = props => {
 									// max={1}
 									accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 									onChange={(e: string | any[]) => {
-										console.log(e, getFinancePriceKeyOrParams(2))
-
 										batchUploadDrawingFile([e[e.length - 1]])
 									}}
 								>
@@ -597,7 +582,6 @@ const Index: React.FC<Props> = props => {
 					userCustomizationFlag={customizedVal?.userCustomization}
 					userCustomizationContent={customizedVal?.userCustomizationContent}
 					onClose={async (cusDatas?: any) => {
-						console.log(cusDatas)
 						if (!cusDatas?.fileList?.length) {
 							onCusOpen.off()
 							return
@@ -676,7 +660,6 @@ const Index: React.FC<Props> = props => {
 								return item
 							})
 						}
-						console.log('修改form', list)
 						updateForm(list)
 					}}
 				></CustomerAdd>

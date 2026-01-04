@@ -110,7 +110,7 @@ const Index: React.FC = () => {
 		const list = getPageColumns({ handleMap, user, isErlei: true })
 		listByProcessKey('consult_order_erlei_submit').then(res => {
 			setApprovalOptions(
-				res.data?.map((v: { progressName: string; id: number }) => ({
+				res.data?.map((v: { progressName: string }) => ({
 					...v,
 					label: v.progressName,
 					value: v.progressName

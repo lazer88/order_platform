@@ -14,10 +14,7 @@ const Index: React.FC<{
 	detail?: any
 }> = props => {
 	let { index, record, state, detail } = props
-	console.log(props)
 	const PriceShow = (props: any) => {
-		console.log(props)
-
 		const { commodityPrice, priceApplicationNature } = props?.value ?? {}
 		// console.log('commodityPrice', props, commodityPrice)
 		return (
