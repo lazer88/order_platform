@@ -361,7 +361,7 @@ const UploadModal: React.FC<IProps> = props => {
 				</div>
 			),
 			footer: [
-				<Button key="back" ghost type="primary" onClick={() => onClose()}>
+				<Button style={{marginRight: '8px'}} key="back" ghost type="primary" onClick={() => onClose()}>
 					取消
 				</Button>,
 				<Button key="submit" type="primary" disabled={!hasFile} loading={loading} onClick={() => next()}>
@@ -377,6 +377,7 @@ const UploadModal: React.FC<IProps> = props => {
 					key="back"
 					ghost
 					type="primary"
+					style={{marginRight: '8px'}}
 					onClick={() => {
 						setCurrent(0)
 					}}
