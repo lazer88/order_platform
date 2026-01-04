@@ -65,18 +65,18 @@ const OperateModal = (props: Props) => {
 
 	const modalDataTitle: Record<string, Record<string, Record<string, string>>> = {
 		DISABLE: {
-			prices: { bSpan: '禁用商品', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
-			contract: { bSpan: '禁用商品', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
+			prices: { bSpan: '禁用价格申请', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
+			contract: { bSpan: '禁用价格申请', span: '禁用后，此价格申请单将不生效，', msg: '请确认，是否继续禁用？' },
 			advanceshipment: { bSpan: '禁用预估价', span: '禁用后，预估价将不生效，', msg: '请确认，是否继续？' }
 		},
 		ENABLE: {
 			pricesON: {
-				bSpan: '启用商品',
+				bSpan: '启用价格申请',
 				span: '此价格申请单仍有效，启用后将继续生效，',
 				msg: '请确认，是否继续启用？'
 			},
 			pricesOFF: {
-				bSpan: '启用商品',
+				bSpan: '启用价格申请',
 				span: '此价格申请单已失效，启用后将直接失效，',
 				msg: '请确认，是否继续启用？'
 			},
@@ -91,20 +91,20 @@ const OperateModal = (props: Props) => {
 				msg: '请确认，是否继续？'
 			},
 			contractON: {
-				bSpan: '启用商品',
+				bSpan: '启用价格申请',
 				span: '此价格申请单仍有效，启用后将继续生效，',
 				msg: '请确认，是否继续启用？'
 			},
 			contractOFF: {
-				bSpan: '启用商品',
+				bSpan: '启用价格申请',
 				span: '此价格申请单已失效，启用后将直接失效，',
 				msg: '请确认，是否继续启用？'
 			},
 		},
 		CANCEL: {
-			prices: { bSpan: '作废商品', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？' },
+			prices: { bSpan: '作废价格申请', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？' },
 			advanceshipment: { bSpan: '作废预估价', span: '作废后，预估价将永久失效，', msg: '请确认，是否继续？' },
-			contract: { bSpan: '作废商品', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？'}
+			contract: { bSpan: '作废价格申请', span: '作废后，此价格申请单将永久失效，', msg: '请确认，是否继续作废？'}
 		}
 	}
 	const tabColumns: { [key: string]: any } = {
