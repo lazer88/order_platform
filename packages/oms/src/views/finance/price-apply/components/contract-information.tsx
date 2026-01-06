@@ -192,27 +192,16 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	})
 	const getContractInfo = useMemoizedFn(() => {
 		const HisPriceId = state?.businessKey ?? state?.id ?? 0
-		if (state?.type === 'approve') {
-			if (state?.tabKey === 'contract') {
-				getApprovalContractRecords(HisPriceId).then((res) => {
-					setContractInfoTable(res.data)
-				})
-			} else {
-				getApprovalContractRecordsContract(HisPriceId).then((res) => {
-					setContractInfoTable(res.data)
-				})
-			}
-		} else {
-			if (state?.tabKey === 'contract') {
-				getContractRecordsContract(HisPriceId).then((res) => {
-					setContractInfoTable(res.data)
-				})
-			} else {
-				getContractRecords(HisPriceId).then((res) => {
-					setContractInfoTable(res.data)
-				})
-			}
-		}
+		const isApprove = state?.type === 'approve'
+		const isContractTab = state?.tabKey === 'contract'
+		
+		const apiCall = isApprove 
+			? (isContractTab ? getApprovalContractRecords : getApprovalContractRecordsContract)
+			: (isContractTab ? getContractRecordsContract : getContractRecords)
+		
+		apiCall(HisPriceId).then((res) => {
+			setContractInfoTable(res.data)
+		})
 	})
 	useEffect(() => {
 		if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {
