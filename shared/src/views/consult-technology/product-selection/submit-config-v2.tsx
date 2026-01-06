@@ -144,9 +144,17 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                     : pricingingSJBform?.validateFields()
             ]);
 
-            // 商经部答复销售公司添加字段 商经部答复选否，商技部可编辑的时候都要编辑    有答复权限，选（商经部其他科室答复2 || 商经部答复 0）的时候不用校验
-            const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && (SJBOpen || isReply?.needTechReply?.some((item: number) => [2, 0].includes(item)) )) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // 有选答复的权限(即为第一个节点)
+            const hasNeedTechReplyEdit = checkEditPermission?.deliveryReply?.needTechReply?.edit
+            // 有商技部答复权限，即商经部模块不可编辑
+            const hasTechnologyReplySjbVOEdit = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // （商经部其他科室答复2 || 商经部答复 0）
+            const unCheckReply = [2, 0]
 
+            // 第一个节点，选（商经部其他科室答复2 || 商经部答复 0） || 有商技部答复权限，即商经部模块不可编辑
+            const addUnValida = (hasNeedTechReplyEdit && (SJBOpen || isReply?.needTechReply?.some((item: number) => unCheckReply.includes(item)) )) || hasTechnologyReplySjbVOEdit
+
+            // 除了上述情况不校验商经部最终答复模块外，其他情况都校验
             const addConsultValue = !addUnValida && await addConsultForm?.current?.validateFields()
             if (!addUnValida) {
                 addConsultValue.file = setEndFile(addConsultValue?.file)
