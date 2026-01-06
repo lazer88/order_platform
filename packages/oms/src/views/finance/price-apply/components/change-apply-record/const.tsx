@@ -184,6 +184,7 @@ const totalColumns = (props: constColumnsType) => {
             title: '原批复数量',
             width: 120,
             dataIndex: 'originApprovedQuantity',
+            align: 'right',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
@@ -193,16 +194,18 @@ const totalColumns = (props: constColumnsType) => {
         col_12: {
             title: '已使用数量',
             width: 120,
+            align: 'right',
             dataIndex: 'alreadyOrderQuantity',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
-                return getColSpan(record, val, text ?? '0')
+                return getColSpan(record, val, isNumber(text) ? text : text ?? '--')
             }
         },
         col_13: {
             title: '原批复单价(元)',
             width: 150,
+            align: 'right',
             dataIndex: 'originApprovedUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
@@ -213,6 +216,7 @@ const totalColumns = (props: constColumnsType) => {
         col_14: {
             title: '原批复总额(元)',
             width: 150,
+            align: 'right',
             dataIndex: 'totalOriginApprovedUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
@@ -225,6 +229,7 @@ const totalColumns = (props: constColumnsType) => {
         col_15: {
             title: '原批复提货方单价(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'originApprovedConsignorUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
@@ -235,6 +240,7 @@ const totalColumns = (props: constColumnsType) => {
         col_16: {
             title: '原批复提货方总额(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'totalOriginApprovedConsignorUnitPrice',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
@@ -246,6 +252,7 @@ const totalColumns = (props: constColumnsType) => {
         col_17: {
             title: '原执行方单价(元)',
             width: 150,
+            align: 'right',
             dataIndex: 'originExecutorUnitPrice',
             render: (text: number, record: any) => {
                 // 变更类型=新增'
@@ -257,6 +264,7 @@ const totalColumns = (props: constColumnsType) => {
         col_18: {
             title: '原执行方总额(元)',
             width: 150,
+            align: 'right',
             dataIndex: 'totalOriginExecutorUnitPrice',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
@@ -268,6 +276,7 @@ const totalColumns = (props: constColumnsType) => {
         col_19: {
             title: '变更数量',
             width: 120,
+            align: 'right',
             dataIndex: 'applicationQuantity',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
@@ -284,6 +293,7 @@ const totalColumns = (props: constColumnsType) => {
         col_20: {
             title: '变更单价(元)',
             width: 120,
+            align: 'right',
             dataIndex: 'applicationUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
@@ -299,6 +309,7 @@ const totalColumns = (props: constColumnsType) => {
         col_21: {
             title: '变更总额(元)',
             width: 120,
+            align: 'right',
             dataIndex: 'totalPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
@@ -314,6 +325,7 @@ const totalColumns = (props: constColumnsType) => {
         col_22: {
             title: '变更提货方单价(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'consignorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
@@ -329,6 +341,7 @@ const totalColumns = (props: constColumnsType) => {
         col_23: {
             title: '变更提货方总额(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'totalConsignorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
@@ -344,6 +357,7 @@ const totalColumns = (props: constColumnsType) => {
         col_24: {
             title: '变更执行方单价(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'executorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
@@ -359,6 +373,7 @@ const totalColumns = (props: constColumnsType) => {
         col_25: {
             title: '变更执行方总额(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'totalExecutorUnitPrice',
             render: (text: number, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return text
@@ -374,6 +389,7 @@ const totalColumns = (props: constColumnsType) => {
         col_26: {
             title: '批复数量',
             width: 120,
+            align: 'right',
             dataIndex: 'approvedQuantity',
             render: (text: string, record: any) => {
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
@@ -383,6 +399,7 @@ const totalColumns = (props: constColumnsType) => {
         col_27: {
             title: '批复单价(元)',
             width: 120,
+            align: 'right',
             dataIndex: 'approvedUnitPrice',
             render: (text: string, record: any) => {
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
@@ -392,6 +409,7 @@ const totalColumns = (props: constColumnsType) => {
         col_28: {
             title: '批复总额(元)',
             width: 120,
+            align: 'right',
             dataIndex: 'totalApprovedUnitPrice',
             render: (text: string, record: any) => {
                 const price = record.approvedQuantity && record.approvedUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedUnitPrice)) : '--'
@@ -401,7 +419,8 @@ const totalColumns = (props: constColumnsType) => {
         },
         col_29: {
             title: '批复提货方单价(元)',
-            width: 150,
+            width: 170,
+            align: 'right',
             dataIndex: 'approvedConsignorUnitPrice',
             render: (text: string, record: any) => {
                 const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
@@ -411,6 +430,7 @@ const totalColumns = (props: constColumnsType) => {
         col_30: {
             title: '批复提货方总额(元)',
             width: 170,
+            align: 'right',
             dataIndex: 'totalApprovedConsignorUnitPrice',
             render: (text: string, record: any) => {
                 const price = record.approvedQuantity && record.approvedConsignorUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedConsignorUnitPrice)) : '--'
