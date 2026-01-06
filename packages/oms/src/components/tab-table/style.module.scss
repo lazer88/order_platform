@@ -1,0 +1,18 @@
+.tabs {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	:global {
+		.ant-tabs-nav {
+			.ant-tabs-tab {
+				padding-block-start: initial;
+			}
+		}
+		.ant-tabs-content-holder {
+			.ant-tabs-content,
+			.ant-tabs-tabpane {
+				height: 100%;
+			}
+		}
+	}
+}

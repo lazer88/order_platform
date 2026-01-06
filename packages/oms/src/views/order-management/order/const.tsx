@@ -1,12 +1,16 @@
 import { Space } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { showStringByLength } from '@/utils'
 import { CN_BOOLEAN } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
 import { toPrice } from '@/utils'
 import { ColumnsType } from '@shared/deps/antd'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+import OverLine from '@shared/src/components/overLine'
 
+const dict = await DictHandler('order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
+	structure: STRUCTURE.OBJECT_MAP
+})
 export interface DataType {
 	id: number
 	code: string | number
@@ -54,7 +58,7 @@ export const getOrderStatusColor = (status: number) => {
 	return obj[status]
 }
 
-export const formInputList = (dict: Record<string, any>, listType?: number) => {
+export const formInputList = (listType?: number, orderType?: string) => {
 	const inputList: Schema = {
 		orderStatusList: {
 			type: 'array',
@@ -64,9 +68,7 @@ export const formInputList = (dict: Record<string, any>, listType?: number) => {
 			props: {
 				allowClear: true,
 				// 过滤掉 部分付款121 已付款122 已接单130 草稿 92
-				options: dict.order_status?.filter(
-					(i: { value: string }) => i.value != '121' && i.value != '122' && i.value != '130' && i.value !== '92'
-				)
+				options: dict.map.order_status?.filter(i => i.value && !['121', '122', '130', '92'].includes(i.value))
 			}
 		},
 		code: {
@@ -88,6 +90,37 @@ export const formInputList = (dict: Record<string, any>, listType?: number) => {
 				allowClear: true
 			}
 		},
+		...(orderType === '3'
+			? {}
+			: {
+					projectCodeLike: {
+						type: 'string',
+						title: '项目编号',
+						placeholder: '请输入项目编号',
+						max: 32,
+						props: {
+							allowClear: true
+						}
+					},
+					projectNameLike: {
+						type: 'string',
+						title: '项目名称',
+						placeholder: '请输入项目名称',
+						max: 255,
+						props: {
+							allowClear: true
+						}
+					},
+					pickupMerchantNameLike: {
+						type: 'string',
+						title: '提货商家',
+						placeholder: '请输入提货商家',
+						max: 255,
+						props: {
+							allowClear: true
+						}
+					}
+			  }),
 		createdName: {
 			type: 'string',
 			title: '创建人',
@@ -111,24 +144,21 @@ export const formInputList = (dict: Record<string, any>, listType?: number) => {
 	return inputList
 }
 
-export const getColumns = (
-	{
-		goAction,
-		goApprove,
-		approveProgress,
-		permission,
-		activePane,
-		maintenanceFn
-	}: {
-		goAction: (id: number) => void
-		goApprove: (e: DataType) => void
-		approveProgress: (e: DataType) => void
-		permission: string
-		activePane: string
-		maintenanceFn?: (e: DataType) => void
-	},
-	dict: Record<string, any>
-) => {
+export const getColumns = ({
+	goAction,
+	goApprove,
+	approveProgress,
+	permission,
+	activePane,
+	maintenanceFn
+}: {
+	goAction: (id: number) => void
+	goApprove: (e: DataType) => void
+	approveProgress: (e: DataType) => void
+	permission: string
+	activePane: string
+	maintenanceFn?: (e: DataType) => void
+}) => {
 	const cloumns: ColumnsType<DataType> = [
 		{
 			title: '序号',
@@ -151,23 +181,22 @@ export const getColumns = (
 							>
 								<a onClick={() => approveProgress(record)}>审批进度</a>
 							</AuthWrapper>
-							{record.processInstanceId && activePane &&
+							{record.processInstanceId &&
+								activePane &&
 								(+activePane < 4 ? (
-									record.showApprove && <a onClick={() => goApprove(record)}>审批</a>//订单 showApprove
+									record.showApprove && <a onClick={() => goApprove(record)}>审批</a> //订单 showApprove
 								) : (
-
-									<a onClick={() => goApprove(record)}>审批</a>  //二类订单
+									<a onClick={() => goApprove(record)}>审批</a> //二类订单
 								))}
 						</>
 					) : (
 						<></>
 					)}
-					{
-						[127, 128, 129, 80, 81, 83].includes(record.orderStatus) &&
+					{[127, 128, 129, 80, 81, 83].includes(record.orderStatus) && (
 						<AuthWrapper permissionId={`/${permission}order-management/${permission}order/maintenance`}>
 							<a onClick={() => maintenanceFn?.(record)}>维护排产信息</a>
 						</AuthWrapper>
-					}
+					)}
 				</Space>
 			)
 		},
@@ -197,29 +226,60 @@ export const getColumns = (
 		...(permission?.length > 0
 			? []
 			: [
-				{
-					title: '产品线',
-					dataIndex: 'productLine',
-					render: (text: string, record: DataType) => (
-						<>{dict?.commodity_product_line_value?.find((i: any) => i.value == text)?.label} </>
-					)
-				},
-				{
-					title: '订单类型',
-					dataIndex: 'orderType',
-					render: (text: string, record: DataType) =>
-						dict.order_type?.find((i: any) => i.value == text)?.label
-				}
-			]),
+					{
+						title: '产品线',
+						dataIndex: 'productLine',
+						render: (text: string, record: DataType) => <>{dict?.commodity_product_line_value?.[text]} </>
+					},
+					{
+						title: '订单类型',
+						dataIndex: 'orderType',
+						render: (text: string, record: DataType) => dict.order_type?.[text]
+					}
+			  ]),
 		{
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: (text: number, record: DataType) => (
 				<span style={{ color: getOrderStatusColor(+text), fontWeight: 'bold' }}>
-					{dict.order_status?.find((i: any) => +i.value === text)?.label}
+					{dict.order_status?.[text]}
 				</span>
 			)
 		},
+		...(activePane === '3'
+			? []
+			: ([
+					// {
+					// 	title: '取消状态',
+					// 	width: 120,
+					// 	dataIndex: 'cancelStatus',
+					// 	render: value => (value ? dict?.order_cancel_apply_status?.[value] : '--')
+					// },
+					// {
+					// 	title: '退款状态',
+					// 	width: 120,
+					// 	dataIndex: 'refundStatus',
+					// 	render: value => value ?? '--'
+					// },
+					{
+						title: '项目编号',
+						width: 120,
+						dataIndex: 'projectCode',
+						render: value => value ?? '--'
+					},
+					{
+						title: '项目名称',
+						width: 120,
+						dataIndex: 'projectName',
+						render: value => value ?? '--'
+					},
+					{
+						title: '提货商家',
+						width: 120,
+						dataIndex: 'pickupMerchantName',
+						render: value => (value ? <OverLine overLine={2}>{value}</OverLine> : '--')
+					}
+			  ] as ColumnsType<DataType>)),
 		{
 			title: '客户名称',
 			dataIndex: 'customerName',
@@ -245,4 +305,3 @@ export const getColumns = (
 	]
 	return cloumns
 }
-

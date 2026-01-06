@@ -44,7 +44,7 @@ export const getContractInfoByOrderPage = (data: { contractNameAllLike: string; 
 export const getObjectsName = (data: { id: number; quotationId: number }) =>
 	get(`${FINANCE_V2_API}/financeQuotation/getObjectsName/${data.quotationId}`, { data })
 // 合同报价单-可下单商品
-export const getContractOrderCommodity = (data: { contractId: number; quotationIdList: number[] }) =>
+export const getContractOrderCommodity = (data: { contractId: number; quotationInfoList: any[] }) =>
 	post(`${FINANCE_V2_API}/financeQuotation/getContractOrderCommodity`, { data })
 // 合同订单结算
 export const orderSettleContract = (data: {

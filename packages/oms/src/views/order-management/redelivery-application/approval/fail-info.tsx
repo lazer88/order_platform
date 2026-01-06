@@ -1,7 +1,12 @@
 import React from '@shared/deps/react'
 import { TaskCompletedResult } from './interface'
 import { Alert, Modal, ModalProps, Space, Table } from '@shared/deps/antd'
-import { errorErpCodeColumns, noRedevelopmentQtyColumns, redevelopmentFailListColumns } from './config'
+import {
+	errorErpCodeColumns,
+	errorWarehouseCodeColumns,
+	noRedevelopmentQtyColumns,
+	redevelopmentFailListColumns
+} from './config'
 import Template from '@/components/template'
 
 type FCP = ModalProps & TaskCompletedResult
@@ -33,6 +38,16 @@ const Index: React.FC<Partial<FCP>> = props => {
 				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
 					<Alert type="error" message="以下发货计划明细行未开出销售单，请移除后再提交" />
 					<Table columns={errorErpCodeColumns} dataSource={props.errorErpCodeList} pagination={false} />
+				</Space>
+			</Template>
+			<Template open={!!props.errorWarehouseCodeList?.length}>
+				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
+					<Alert type="error" message="以下需要改发的商品明细，发货基地不一致，不可修改，请驳回" />
+					<Table
+						columns={errorWarehouseCodeColumns}
+						dataSource={props.errorWarehouseCodeList}
+						pagination={false}
+					/>
 				</Space>
 			</Template>
 		</Modal>

@@ -9,16 +9,29 @@ import type { ColumnsType } from '@shared/deps/antd'
 import { ObjectStructure } from '@/utils/dict.handler'
 import modules from './goods.module.scss'
 import { GoodsList } from '../type'
+import { QuotationList } from './contract-modal'
 
 interface Props {
 	contractId: number // 合同ID
 	contractName: string // 合同名称
 	type: string // 1 标准商品 2 非标商品 4 二类订单
-	quotationIdList: number[] // 报价单id列表
+	tableList: {
+		nonstandardList: GoodsList[]
+		standardList: GoodsList[]
+		secondClassList: GoodsList[]
+	}
+	setTableList: React.Dispatch<
+		React.SetStateAction<{
+			nonstandardList: GoodsList[]
+			standardList: GoodsList[]
+			secondClassList: GoodsList[]
+		}>
+	>
+	quotationIdList: QuotationList[] // 报价单id列表
 	getGoodsNum: (standard: number, nonstandard: number, secondOrder: number) => void // 商品信息tab数量
 	getTableData: (e: {
-		totalSelect: number,
-		totalPrice: string | number,
+		totalSelect: number
+		totalPrice: string | number
 		selectedRows: GoodsList[] | undefined
 	}) => void
 }
@@ -38,14 +51,26 @@ interface CommodityList {
 	actualPaymentPrice: string | null
 }
 const Index = React.forwardRef((props: Props, ref) => {
-	const { contractId, type = '1', quotationIdList, getGoodsNum, contractName, getTableData } = props
+	const {
+		contractId,
+		type = '1',
+		quotationIdList,
+		getGoodsNum,
+		contractName,
+		getTableData,
+		tableList,
+		setTableList
+	} = props
 	const [form] = Form.useForm()
-	const [tableLoading, setTableLoading] = useState<boolean>(false)
+	// const [tableLoading, setTableLoading] = useState<boolean>(false)
 	const [dict, setDict] = useState<{
 		commodity_attribute: Record<number, string>
 		commodity_price_type: Record<number, string>
 	}>()
-
+	// 选中值key
+	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+	// 选中值
+	const [selectedRows, setSelectedRows] = useState<GoodsList[]>()
 	const [customModal, setCustomModal] = useState<{
 		isOpen: boolean
 		id: number
@@ -58,6 +83,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '序号',
 				width: 60,
 				render: (text: string, record, index) => <>{index + 1}</>
+			},
+			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
@@ -139,7 +176,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
@@ -152,7 +190,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}
@@ -205,8 +243,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 												record.price === ''
 													? ('￥--.--' as string)
 													: record.price === null
-														? null
-														: String(num * Number(record.price))
+													? null
+													: String(num * Number(record.price))
 											return newTableList
 										})
 									}}
@@ -269,6 +307,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 						)}
 					</>
 				)
+			},
+			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
@@ -349,7 +399,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
@@ -362,7 +413,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}
@@ -415,8 +466,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 												record.price === ''
 													? ('￥--.--' as string)
 													: record.price === null
-														? null
-														: String(num * Number(record.price))
+													? null
+													: String(num * Number(record.price))
 											return newTableList
 										})
 									}}
@@ -453,6 +504,18 @@ const Index = React.forwardRef((props: Props, ref) => {
 				title: '序号',
 				width: 60,
 				render: (text: string, record, index) => <>{index + 1}</>
+			},
+			{
+				title: '报价单',
+				width: 140,
+				dataIndex: 'quotationPriceCode',
+				render: text => text ?? '--'
+			},
+			{
+				title: '报价单版本',
+				width: 140,
+				dataIndex: 'quotationVersion',
+				render: text => (text ? text : '--')
 			},
 			{
 				title: '商品型号',
@@ -534,7 +597,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 			{
 				title: '价格类型',
 				width: 240,
-				dataIndex: 'priceType'
+				dataIndex: 'priceType',
+				render: text => text ?? '--'
 			},
 			{
 				title: '价格(元)',
@@ -547,7 +611,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						{text === '' ? (
 							'￥--.--'
 						) : text === null ? (
-							'暂无价格'
+							'暂无'
 						) : (
 							<div style={{ color: '#F1761C' }}>￥{toPrice(Number(text ? text : 0))}</div>
 						)}
@@ -600,8 +664,8 @@ const Index = React.forwardRef((props: Props, ref) => {
 												record.price === ''
 													? ('￥--.--' as string)
 													: record.price === null
-														? null
-														: String(num * Number(record.price))
+													? null
+													: String(num * Number(record.price))
 											return newTableList
 										})
 									}}
@@ -634,45 +698,20 @@ const Index = React.forwardRef((props: Props, ref) => {
 			}
 		]
 	}
-	const [tableList, setTableList] = useState<{
-		nonstandardList: GoodsList[]
-		standardList: GoodsList[]
-		secondClassList: GoodsList[]
-	}>({
-		nonstandardList: [],
-		standardList: [],
-		secondClassList: []
-	})
-	// 合同报价单-可下单商品
-	const _getContractOrderCommodity = async () => {
-		try {
-			setTableLoading(true)
-			const res: {
-				data: { nonstandardList: GoodsList[]; standardList: GoodsList[]; secondClassList: GoodsList[] }
-			} = await getContractOrderCommodity({ contractId, quotationIdList })
-			setTableLoading(false)
-			console.log(88888, res, res?.data?.secondClassList)
+	// const [tableList, setTableList] = useState<{
+	// 	nonstandardList: GoodsList[]
+	// 	standardList: GoodsList[]
+	// 	secondClassList: GoodsList[]
+	// }>({
+	// 	nonstandardList: [],
+	// 	standardList: [],
+	// 	secondClassList: []
+	// })
+	useEffect(() => {
+		setSelectedRowKeys([])
+		setSelectedRows([])
+	}, [type])
 
-			const handleNonstandardList = res?.data.nonstandardList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
-			})
-			const handleStandardList = res?.data?.standardList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
-			})
-			const handleSecondClassList =
-				res?.data?.secondClassList?.map(item => {
-					return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
-				}) ?? []
-			setTableList({
-				nonstandardList: handleNonstandardList,
-				standardList: handleStandardList,
-				secondClassList: handleSecondClassList
-			})
-			getGoodsNum(res.data.standardList.length, res.data.nonstandardList.length, handleSecondClassList?.length)
-		} catch (err) {
-			setTableLoading(false)
-		}
-	}
 	// 获取字典
 	useEffect(() => {
 		getDictDetails('commodity_attribute, commodity_price_type', false, ObjectStructure).then(
@@ -681,12 +720,10 @@ const Index = React.forwardRef((props: Props, ref) => {
 				setDict(res)
 			}
 		)
-		_getContractOrderCommodity()
-	}, [contractId, quotationIdList])
-	// 选中值key
-	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	// 选中值
-	const [selectedRows, setSelectedRows] = useState<GoodsList[]>()
+		getGoodsNum(tableList.standardList.length, tableList.nonstandardList.length, tableList.secondClassList?.length)
+		// _getContractOrderCommodity()
+	}, [contractId, quotationIdList, tableList])
+
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: GoodsList[]) => {
 			setSelectedRowKeys(selectedRowKeys)
@@ -711,10 +748,12 @@ const Index = React.forwardRef((props: Props, ref) => {
 			return 0
 		}
 	}, [selectedRowKeys, tableList.standardList, tableList.nonstandardList, tableList.secondClassList])
-	const totalSelect = useMemo(() => {
-		console.log('tableList', tableList, selectedRows);
+	useMemo(() => {
+		console.log('tableList', tableList, selectedRows)
 		getTableData({
-			totalSelect: selectedRows?.length ? (selectedRows as GoodsList[]).map(item => item.commodityTotalQty).reduce((pre, cur) => pre + cur, 0) : 0,
+			totalSelect: selectedRows?.length
+				? (selectedRows as GoodsList[]).map(item => item.commodityTotalQty).reduce((pre, cur) => pre + cur, 0)
+				: 0,
 			totalPrice: totalPrice,
 			selectedRows: selectedRows
 		})
@@ -737,17 +776,17 @@ const Index = React.forwardRef((props: Props, ref) => {
 					columns={columns[type]}
 					rowKey={record => record.quotationPriceListId}
 					rowSelection={{ type: 'checkbox', ...rowSelection }}
-					loading={tableLoading}
+					// loading={tableLoading}
 					dataSource={
 						type === '1'
 							? tableList.standardList
 							: type === '2'
-								? tableList.nonstandardList
-								: tableList.secondClassList
+							? tableList.nonstandardList
+							: tableList.secondClassList
 					}
 					scroll={{ y: 420, x: 1200 }}
 					pagination={false}
-				// style={{ height: '465px' }}
+					// style={{ height: '465px' }}
 				/>
 			</Form>
 			{customModal?.isOpen && (

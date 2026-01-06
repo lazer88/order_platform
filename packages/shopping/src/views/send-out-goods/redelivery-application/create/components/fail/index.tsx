@@ -55,6 +55,16 @@ const Index: React.FC<Partial<Fail>> = props => {
 					<Table columns={sameWaybillInfoColumns} dataSource={props.sameWaybillInfoList} pagination={false} />
 				</Space>
 			</Template>
+			<Template open={!!props.errorWarehouseCodeList?.length}>
+				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
+					<Alert type="error" message="以下需要改发的商品明细，发货基地不一致，不可修改，请驳回" />
+					<Table
+						columns={sameWaybillInfoColumns}
+						dataSource={props.errorWarehouseCodeList}
+						pagination={false}
+					/>
+				</Space>
+			</Template>
 			<Template open={!!props.message?.length}>
 				<Space align="end" size={'small'}>
 					<Typography.Text type="danger">

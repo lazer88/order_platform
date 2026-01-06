@@ -103,7 +103,7 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
     },
     {
         title: '操作',
-        width: 200,
+        width: tabType !== 'uncoded' ?260:350,
         fixed: true,
         render: (_, record) => (
             <Space>
@@ -218,7 +218,7 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
         render: (_, record) => showFirstComm(_,record, 'productParamsWarrantyAccessoryRequirements')
     }] as ColumnsType<IConsultTableItem>: [],
     {
-        width: 80,
+        width: 120,
         title: '数量',
         dataIndex: 'priceWbmItemPageResultDTOList',
         render: (_, record) => showFirstComm(_,record, 'qty')

@@ -1,9 +1,9 @@
 import category from './category'
 import dateRange from './date-range'
-import task from './task'
+import detail from './detail'
 
 export default {
 	category,
 	dateRange,
-	task
+	detail
 }

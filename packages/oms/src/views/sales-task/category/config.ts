@@ -1,10 +1,8 @@
-import { getCategory } from '@/api/sales-task/category'
-import { listToTree, traverse } from './util'
-import { getCategoryTree } from '@/api/order-management/merchant-pick-up'
+import { getCategoryInfo, getCategoryTreeInfo, traverse } from './util'
 
-const category = await getCategory().then(({ data }) => listToTree(data))
+const category = await getCategoryInfo()
 
-const series = await getCategoryTree().then(({ data }) => data)
+const series = await getCategoryTreeInfo()
 
 const CATEGORY_MAP = traverse(category)
 

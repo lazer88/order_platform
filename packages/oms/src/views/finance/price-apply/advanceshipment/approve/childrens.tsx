@@ -7,6 +7,7 @@ import {
 	associations,
 	checkEstimate,
 	completeTask,
+	getApprovalSummary,
 	getContractInfo,
 	getContractInfoDetails,
 	getDetail,
@@ -31,6 +32,7 @@ import TitleBar from '@/components/title-bar'
 import { AContext } from '@/components/approval'
 import OperateModal from '../../components/operate-modal'
 import Template from '@/components/template'
+import { Space } from 'antd/lib'
 
 const dict = await DictHandler(
 	`finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,
@@ -126,11 +128,11 @@ export default (props: { onUpdateConfig: Function }) => {
 				const { editableFieldTags } = todoTask
 				businessData = editableFieldTags?.includes('estimatedUnitPrice')
 					? rowSelect?.map(i => {
-							let priceList: Record<string, string | number> = {}
-							priceList.id = i.id
-							priceList.estimatedUnitPrice = i.estimatedPrice
-							return priceList
-					  })
+						let priceList: Record<string, string | number> = {}
+						priceList.id = i.id
+						priceList.estimatedUnitPrice = i.estimatedPrice
+						return priceList
+					})
 					: null
 
 				const fn = () => {
@@ -186,8 +188,8 @@ export default (props: { onUpdateConfig: Function }) => {
 					columnsType: 'failTableColumns',
 					table: err.data
 						? err.data.map((i: any, index: number) => {
-								return { ...i, id: index }
-						  })
+							return { ...i, id: index }
+						})
 						: undefined
 				}
 			})
@@ -197,23 +199,23 @@ export default (props: { onUpdateConfig: Function }) => {
 	const setOnUpdateConfig = useMemoizedFn((loading?: boolean) => {
 		const params = taskKey
 			? {
-					okButtonProps: {
-						onClick: externalSubmit,
-						loading: loading
-					},
-					cancelButtonProps: {
-						value: undefined
-					}
-			  }
+				okButtonProps: {
+					onClick: externalSubmit,
+					loading: loading
+				},
+				cancelButtonProps: {
+					value: undefined
+				}
+			}
 			: {
-					okButtonProps: {
-						onClick: externalSubmit,
-						show: false
-					},
-					cancelButtonProps: {
-						value: '关闭'
-					}
-			  }
+				okButtonProps: {
+					onClick: externalSubmit,
+					show: false
+				},
+				cancelButtonProps: {
+					value: '关闭'
+				}
+			}
 		onUpdateConfig?.(params)
 	})
 	useEffect(() => {
@@ -353,23 +355,43 @@ export default (props: { onUpdateConfig: Function }) => {
 						</span>
 					) : null}
 				</div>
-				<Template open={!!detailState?.priceApplicationId}>
-					<a
-						style={{ color: '#503FA6' }}
-						onClick={() => {
-							navigate(`/admin/finance/price-apply/prices/look`, {
-								state: {
-									id: detailState?.priceApplicationId ?? 0,
-									type: 'look',
-									processInstanceId: HistoryState.processInstanceId,
-									processKey: HistoryState.processKey
-								}
-							})
-						}}
-					>
-						查看
-					</a>
-				</Template>
+				<Space>
+					<Template open={!!detailState?.priceApplicationId}>
+						<a
+							style={{ color: '#503FA6' }}
+							onClick={() => {
+								navigate(`/admin/finance/price-apply/prices/look`, {
+									state: {
+										id: detailState?.priceApplicationId ?? 0,
+										type: 'look',
+										processInstanceId: HistoryState.processInstanceId,
+										processKey: HistoryState.processKey
+									}
+								})
+							}}
+						>
+							查看
+						</a>
+					</Template>
+					<Template open={!!detailState?.priceApplicationId}>
+						<a
+							style={{ color: '#503FA6' }}
+							onClick={() => {
+								getApprovalSummary(detailState?.priceApplicationId ?? 0)?.then(({data}) => {
+									navigate(`/admin/finance/price-apply/prices/approve`, {
+										state: {
+											id: detailState?.priceApplicationId ?? 0,
+											type: 'approve',
+											processInstanceId: data.processInstanceId,
+										}
+									})
+								})
+							}}
+						>
+							审批单
+						</a>
+					</Template>
+				</Space>
 			</div>
 			<div className={modules.info}>
 				{detailsInfo.map((item, index) => {

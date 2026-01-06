@@ -361,7 +361,11 @@ export default function children(props: Partial<PContextProps>) {
 						additionalNotes: otherData?.additionalNotes
 					}
 				}
-				if (Object.values(productData)?.length) {
+				if (
+					Object.values(productData)?.length &&
+					checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton.edit
+				) {
+					console.log('productData', productData)
 					obj.replyDeviceDetailList = Object.values(productData)?.map((v: any) => ({
 						...v,
 						id: v?.id || v?.deviceDetailId,
@@ -401,8 +405,8 @@ export default function children(props: Partial<PContextProps>) {
 				.catch(error => {
 					error?.response?.data?.msg && message.error(error?.response?.data?.msg)
 					error?.msg && message.error(error?.msg)
-					setDrawerConfig && setDrawerConfig({ open: false })
-					getPageList && getPageList()
+					// setDrawerConfig && setDrawerConfig({ open: false })
+					// getPageList && getPageList()
 				})
 				.finally(() => {
 					setLoading.off()

@@ -171,6 +171,7 @@ export type THistoryColumns = {
 	processInstanceId: string
 }
 export type TProductColumns = {
+	reviewNo?: string
 	deviceDetailId?: number //设备明细表id
 	series: string
 	deviceNum: string

@@ -5,7 +5,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { formatFileSize } from '@oms/views/file-assistant/components/upload/util'
 import { CloseCircleFilled, CloudUploadOutlined, DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { getFileSelect } from './util'
-import { MAX_SIZE, MAX_COUNT } from './config'
+import { MAX_SIZE, MAX_COUNT, RESULT } from './config'
 import useStyle from 'antd/es/select/style'
 import FileCenter, { RefAttributes } from '@oms/views/file-assistant/components/upload'
 import Template from '@/components/template'
@@ -96,14 +96,22 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onUpload = useMemoizedFn((e: React.MouseEvent) => {
 		if (wrapperRef.current?.contains(e.target as Node)) {
-			const { value, assistant, accept, multiple, maxCount = MAX_COUNT, maxSize = MAX_SIZE } = props
+			const {
+				value,
+				assistant,
+				accept,
+				multiple,
+				maxCount = MAX_COUNT,
+				maxSize = MAX_SIZE,
+				result = RESULT.URL
+			} = props
 			if (assistant) {
 				const rows = (value ? (Array.isArray(value) ? value : [value]) : []).filter(item => item.ossUrl)
 				assistantRef.current?.setSelectedRows?.(rows)
 				setState({ open: true })
 			} else {
 				const count = Array.isArray(value) ? value.length : 0
-				const config = { accept, multiple, count, maxCount, maxSize }
+				const config = { accept, multiple, count, maxCount, maxSize, result }
 				getFileSelect(config)
 					.then(files => {
 						if (multiple && Array.isArray(value)) {

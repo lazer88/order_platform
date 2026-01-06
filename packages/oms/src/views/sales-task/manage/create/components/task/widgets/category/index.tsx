@@ -6,7 +6,7 @@ import React from 'react'
 const Index: React.FC<WidgetProps> = props => {
 	return (
 		<Tag color="processing" style={{ flexGrow: 'revert' }}>
-			{CATEGORY_MAP.get(props.value)}
+			{CATEGORY_MAP.get(props.value)?.name}
 		</Tag>
 	)
 }

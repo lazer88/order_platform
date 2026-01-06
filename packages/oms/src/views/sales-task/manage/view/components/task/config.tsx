@@ -1,13 +1,20 @@
-import { Typography } from 'antd'
+import { Popover, Typography } from 'antd'
 import { dict } from '../../config'
 import { Columns, DetailColumns, GetColumnsProps } from './interface'
 import { BaseType, ColumnsType } from '@shared/deps/antd'
+import { toPrice } from '@/utils'
+import dayjs from 'dayjs'
 
 enum SALES_TASK_DETAIL_STATUS {
-	WAIT_ACCEPT = 1,
-	PENDING_EXECUTION = 2,
-	EXECUTED = 3,
-	END = 4
+	WAIT_ACCEPT = 230,
+	PENDING_EXECUTION = 231,
+	EXECUTED = 232,
+	END = 229
+}
+
+enum TASK_TYPE {
+	BASE = 1,
+	CHALLENGE = 2
 }
 
 const SALES_TASK_DETAIL_STATUS_COLOR = {
@@ -48,7 +55,7 @@ const getColumns: GetColumnsProps<Partial<Columns>> = config => [
 		title: '销售公司',
 		dataIndex: 'channelCode',
 		render: value => {
-			return dict.sales_task_channel?.[value]
+			return dict.sales_quota_sales_company?.[value]
 		}
 	},
 	{
@@ -57,34 +64,76 @@ const getColumns: GetColumnsProps<Partial<Columns>> = config => [
 		render: (value: SALES_TASK_DETAIL_STATUS) => {
 			return (
 				<Typography.Link strong type={SALES_TASK_DETAIL_STATUS_TYPE[value]}>
-					{dict.sales_task_detail_status?.[value]}
+					{dict.sales_quota_detail_status?.[value]}
 				</Typography.Link>
 			)
 		}
 	},
 	{
 		title: '更新人',
-		dataIndex: 'updateBy'
+		ellipsis: {
+			showTitle: false
+		},
+		render: (_, record) => {
+			const { updatedByNickName, updatedByUserName } = record
+			const content = `${updatedByNickName}(${updatedByUserName})`
+			return (
+				<Popover content={content} placement={'topLeft'}>
+					{content}
+				</Popover>
+			)
+		}
 	},
 	{
 		title: '更新时间',
-		dataIndex: 'updateTime'
+		dataIndex: 'updatedTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
 	}
 ]
 
-const detailColumns: ColumnsType<Partial<DetailColumns>> = [
+const PERIODICITY_COLUMNS: ColumnsType<Partial<DetailColumns>> = [
 	{
 		title: '时间',
 		dataIndex: 'time'
 	},
 	{
 		title: '基准任务',
-		dataIndex: 'base'
+		dataIndex: 'base',
+		render: value => toPrice(value)
 	},
 	{
 		title: '挑战任务',
-		dataIndex: 'challenge'
+		dataIndex: 'challenge',
+		render: value => toPrice(value)
 	}
 ]
 
-export { getColumns, SALES_TASK_DETAIL_STATUS, SALES_TASK_DETAIL_STATUS_COLOR, detailColumns }
+const INDICATORS_COLUMNS: ColumnsType<
+	Partial<{ taskSummaryMoney: number; taskSummaryNum: number; taskColdNum: number }>
+> = [
+	{
+		title: '任务金额（万元）',
+		dataIndex: 'taskSummaryMoney',
+		render: value => toPrice(value)
+	},
+	{
+		title: '任务数量（台）',
+		dataIndex: 'taskSummaryNum'
+	},
+	{
+		title: '任务冷量（RT）',
+		dataIndex: 'taskColdNum'
+	}
+]
+
+export {
+	getColumns,
+	SALES_TASK_DETAIL_STATUS,
+	TASK_TYPE,
+	SALES_TASK_DETAIL_STATUS_COLOR,
+	SALES_TASK_DETAIL_STATUS_TYPE,
+	PERIODICITY_COLUMNS,
+	INDICATORS_COLUMNS
+}

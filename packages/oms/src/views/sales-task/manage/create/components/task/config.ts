@@ -36,11 +36,12 @@ const schema: Schema = {
 			title: '任务时间范围',
 			readOnlyWidget: 'dateRange'
 		},
-		task: {
+		detail: {
 			readOnly: false,
 			type: 'object',
-			widget: 'task',
-			span: 24
+			widget: 'detail',
+			span: 24,
+			rules: [{ required: true, message: '任务明细不能为空' }]
 		}
 	}
 }

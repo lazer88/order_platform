@@ -10,9 +10,12 @@ import {
 	disableEstimate,
 	enableEstimate,
 	getCancel,
+	getCancelCON,
 	getDelete,
 	getDisable,
+	getDisableCON,
 	getEnable,
+	getEnableCON,
 	getExport,
 	getExportEXT,
 	getSubmit
@@ -25,12 +28,13 @@ import UploadApproval from './components/upload-approval'
 import Progress from '@/views/approval/components/progress'
 import ChangeCommodityStatus from './components/change-commodity-status'
 import TableRender, { TabsProps, TableRefProps } from '@/components/table-render'
-import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject } from './config'
+import { applyTabs, bntList, columns, getParamsTime, operatePermiss, pricePage, properties, timeObject, exportUrl, operateMsg } from './config'
 import { Columns } from './interface'
 import { importConfigType, importType } from './components/upload-approval/upload-modal/interface'
 import Style from './style.module.scss'
 import UploadModal from './components/upload-approval/upload-modal'
 import Template from '@/components/template'
+import { IResponseData } from '@/interface/api'
 
 export default () => {
 	const navigate = useNavigate()
@@ -54,7 +58,7 @@ export default () => {
 	})
 
 
-	const [uploadModalState, setUploadModalState] = useSetState<{ visible: boolean, type: importType }>({
+	const [uploadModalState, setUploadModalState] = useSetState<{ visible: boolean, type: string }>({
 		visible: false,
 		type: '', // 导入类型
 	})
@@ -82,7 +86,7 @@ export default () => {
 	})
 
 	// 修改商品状态
-	const [changeCommodityStatusState, setChangeCommodityStatusState] = useSetState<{ visible: boolean, type: 'disable' | 'enable' }>({
+	const [changeCommodityStatusState, setChangeCommodityStatusState] = useSetState<{ visible: boolean, type: string }>({
 		type: 'disable',
 		visible: false,
 	})
@@ -115,154 +119,97 @@ export default () => {
 			})
 	})
 
+
+	const disablesFn: Record<string, (id: number) => Promise<IResponseData<any>>> = {
+		prices: getDisable,
+		advanceshipment: disableEstimate,
+		contract: getDisableCON,
+	}
+
 	const getDisables = useMemoizedFn((type?: string) => {
 		setModalData({ loading: true })
-		if (type === 'prices') {
-			getDisable(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('禁用价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '禁用失败',
-								msg: msg,
-								warningMsg: '禁用失败，请检查!'
-							}
-						})
-					}
-				})
-		}
-		if (type === 'advanceshipment') {
-			disableEstimate(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('禁用预估价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '禁用预估价',
-								msg: msg,
-								warningMsg: '操作失败!'
-							}
-						})
-					}
-				})
-		}
+		const { title, success, warningMsg } = operateMsg[type ?? ''] ?? {}
+		disablesFn[type ?? '']?.(modalData.id).then(res => {
+			onClose()
+			message.success(success)
+			tableRef?.current?.tableInit?.()
+		}).catch(({ code, msg }) => {
+			setModalData({
+				visible: true,
+				loading: false,
+				operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
+				failData: {
+					type: '操作',
+					title,
+					msg: msg,
+					warningMsg: warningMsg,
+					table: undefined
+				}
+			})
+		})
 	})
+
+	const enablesFn: Record<string, (id: number) => Promise<IResponseData<any>>> = {
+		pricesON: getEnable,
+		pricesOFF: getEnable,
+		advanceshipmentON: enableEstimate,
+		advanceshipmentOFF: enableEstimate,
+		contractON: getEnableCON,
+		contractOFF: getEnableCON,
+	}
 
 	const getEnables = useMemoizedFn((type?: string) => {
+		const { title, success, warningMsg } = operateMsg[type ?? ''] ?? {}
 		setModalData({ loading: true })
-		if (['prices1', 'prices2'].includes(type ?? '')) {
-			getEnable(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('启用价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '启用失败',
-								msg: msg,
-								warningMsg: '启用失败，请检查!'
-							}
-						})
+		enablesFn[type ?? '']?.(modalData.id).then(res => {
+			onClose()
+			message.success(success)
+			tableRef?.current?.tableInit?.()
+		}).catch(({ code, msg }) => {
+			if (msg) {
+				setModalData({
+					visible: true,
+					loading: false,
+					operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
+					failData: {
+						type: '操作',
+						title,
+						msg: msg,
+						warningMsg
 					}
 				})
-		}
-		if (['advanceshipment1', 'advanceshipment2'].includes(type ?? '')) {
-			enableEstimate(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('启用预估价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '启用预估价',
-								msg: msg,
-								warningMsg: '操作失败，请检查!'
-							}
-						})
-					}
-				})
-		}
+			}
+		})
 	})
 
+	const cancelsFn: Record<string, (id: number) => Promise<IResponseData<any>>> = {
+		prices: getCancel,
+		advanceshipment: cancelEstimate,
+		contract: getCancelCON,
+	}
+
 	const getCancels = useMemoizedFn((type?: string) => {
+		const { title, success, warningMsg } = operateMsg[type + 'Cancel'] ?? {}
 		setModalData({ loading: true })
-		if (type === 'prices') {
-			getCancel(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('作废价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '作废失败',
-								msg: msg,
-								warningMsg: '作废失败，请检查!'
-							}
-						})
+		cancelsFn[type ?? '']?.(modalData.id).then(res => {
+			onClose()
+			message.success(success)
+			tableRef?.current?.tableInit?.()
+		}).catch(({ code, msg }) => {
+			if (msg) {
+				setModalData({
+					visible: true,
+					loading: false,
+					operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
+					failData: {
+						type: '操作',
+						title,
+						msg: msg,
+						warningMsg
 					}
 				})
-		}
-		if (type === 'advanceshipment') {
-			cancelEstimate(modalData.id)
-				.then(res => {
-					onClose()
-					message.success('作废预估价格申请单成功')
-					tableRef?.current?.tableInit?.()
-				})
-				.catch(({ code, msg }) => {
-					if (msg) {
-						setModalData({
-							visible: true,
-							loading: false,
-							operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
-							failData: {
-								type: '操作',
-								title: '作废预估价',
-								msg: msg,
-								warningMsg: '操作失败，请检查!'
-							}
-						})
-					}
-				})
-		}
+			}
+		})
 	})
 
 	const getSub = useMemoizedFn(() => {
@@ -295,8 +242,8 @@ export default () => {
 		view: {
 			title: '查看',
 			fun: (record: Columns, tabKey?: string) => {
-				if (tabKey === 'prices') {
-					navigate(`/admin/finance/price-apply/${tabKey}/look`, { state: { id: record.id, type: 'look' } })
+				if (['prices', 'contract'].includes(tabKey ?? '')) {
+					navigate(`/admin/finance/price-apply/${tabKey}/look`, { state: { id: record.id, type: 'look', tabKey: tabKey } })
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
@@ -383,7 +330,7 @@ export default () => {
 		enable: {
 			title: '启用',
 			fun: (record: Columns, tabKey?: string) => {
-				const getTabKey = dayjs().valueOf() < dayjs(record.endTime).valueOf() ? `${tabKey}1` : `${tabKey}2`
+				const getTabKey = dayjs().valueOf() < dayjs(record.endTime).valueOf() ? `${tabKey}ON` : `${tabKey}OFF`
 				setModalData({
 					id: record.id,
 					visible: true,
@@ -415,16 +362,9 @@ export default () => {
 		lookEstimatedPrice: {
 			title: '查看预估价',
 			fun: (record: Columns, tabKey: string) => {
-				if (tabKey === 'prices') {
-					navigate('/admin/finance/price-apply/prices/look-estimated-price', {
-						state: { id: record.naturePriceApplicationId, type: 'lookEstimatedPrice' }
-					})
-				}
-				if (tabKey === 'advanceshipment') {
-					navigate('/admin/finance/price-apply/prices/look-estimated-price', {
-						state: { id: record.estimatePriceApplicationId, type: 'lookEstimatedPrice' }
-					})
-				}
+				navigate('/admin/finance/price-apply/prices/look-estimated-price', {
+					state: { id: record.naturePriceApplicationId, type: 'lookEstimatedPrice' }
+				})
 			}
 		},
 		officialPrice: {
@@ -502,7 +442,7 @@ export default () => {
 		return (
 			<Space>
 				{btnList?.map((i: string, index: number) => {
-					return getBtnJurisdiction(`/finance/price-apply/prices/${operatePermiss[i]}`) ? (
+					return getBtnJurisdiction(`/finance/price-apply/${tabKey}/${operatePermiss[i]}`) ? (
 						<a
 							key={index}
 							style={{ color: ['禁用', '作废'].includes(i) ? '#F03C3C' : '#503FA6' }}
@@ -521,35 +461,10 @@ export default () => {
 	}
 
 	const ExportFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params =
-			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
-				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
-				: {}
-		getExport({ exportType: btnKey, ...params, ...ExpParam })
-			.then((res: any) => {
-				const { data, headers } = res
-				const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
-					'attachment; filename=',
-					''
-				)
-				downloadFileFromStream(data, name)
-				setTimeout(() => {
-					setExportLoading(false)
-				}, 1500)
-			})
-			.catch(() => setExportLoading(false))
-	}
-
-	const ExportEXTFn = (tabKey: string, btnKey: string, ExpParam?: object) => {
-		const params =
-			btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
-				? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
-				: {}
-		getExportEXT({
-			exportType: btnKey,
-			...params,
-			...ExpParam
-		})
+		const params = btnKey === '3' && HistoryState?.tab?.[tabKey]?.params
+			? getParamsTimeObject(tabKey, HistoryState?.tab?.[tabKey]?.params)
+			: {};
+		exportUrl[tabKey]?.({ exportType: btnKey, ...params, ...ExpParam })
 			.then((res: any) => {
 				const { data, headers } = res
 				const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
@@ -568,20 +483,25 @@ export default () => {
 		return (
 			<Space size={16}>
 				{(key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/finance-export`)) ||
-					(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ? (
-					<Dropdown
-						overlayClassName={'popcascc'}
-						menu={{
-							items: dropdownMenu as MenuProps['items'],
-							onClick: v => {
-								setExportLoading(true)
-								if (key === 'prices') {
+					(key === 'extension' && getBtnJurisdiction(`/finance/price-apply/extension/export`)) ||
+					(key === 'contract' && getBtnJurisdiction(`/finance/price-apply/contract/finance-export`))
+					? (
+						<Dropdown
+							overlayClassName={'popcascc'}
+							menu={{
+								items: dropdownMenu as MenuProps['items'],
+								onClick: v => {
+									setExportLoading(true)
 									if (v.key === '1') {
 										ExportFn(key, v.key)
 									} else if (v.key === '2') {
 										const priceApplicationIds = selectedRowKey[key]
 										if (priceApplicationIds?.length > 0) {
-											ExportFn(key, v.key, { priceApplicationIds: priceApplicationIds })
+											if (key === 'extension') {
+												ExportFn(key, v.key, { extensionApplicationIds: priceApplicationIds })
+											} else {
+												ExportFn(key, v.key, { priceApplicationIds: priceApplicationIds })
+											}
 										} else {
 											setExportLoading(false)
 											message.error('请选择需导出数据')
@@ -589,35 +509,21 @@ export default () => {
 									} else if (v.key === '3') {
 										ExportFn(key, v.key)
 									}
-								} else if (key === 'extension') {
-									if (v.key === '1') {
-										ExportEXTFn(key, v.key)
-									} else if (v.key === '2') {
-										const getSelectedRowKey = selectedRowKey[key]
-										if (getSelectedRowKey?.length > 0) {
-											ExportEXTFn(key, v.key, { extensionApplicationIds: getSelectedRowKey })
-										} else {
-											setExportLoading(false)
-											message.error('请选择需导出数据')
-										}
-									} else if (v.key === '3') {
-										ExportEXTFn(key, v.key)
-									}
 								}
-							}
-						}}
-						trigger={['hover']}
-						placement="bottom"
-						arrow
-					>
-						<Button type="primary" loading={exportLoading}>
-							{key === 'prices' ? '财务导出' : '导出'}
-						</Button>
-					</Dropdown>
-				) : (
-					<></>
-				)}
+							}}
+							trigger={['hover']}
+							placement="bottom"
+							arrow
+						>
+							<Button type="primary" loading={exportLoading}>
+								{key === 'extension' ? '导出' : '财务导出'}
+							</Button>
+						</Dropdown>
+					) : (
+						<></>
+					)}
 				{
+					['prices', 'extension'].includes(key) &&
 					getBtnJurisdiction(`/finance/price-apply/${key}/import-approval`) &&
 					<Button
 						type="primary"
@@ -632,13 +538,14 @@ export default () => {
 					</Button>
 				}
 				{
-					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices' &&
+					['prices', 'contract'].includes(key) &&
+					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) &&
 					<Button
 						type="primary"
 						onClick={() => {
 							setUploadModalState({
 								visible: true,
-								type: 'enableOrder',
+								type: key + 'EnableOrder'
 							})
 						}}
 					>
@@ -646,99 +553,97 @@ export default () => {
 					</Button>
 				}
 				{
-					getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) && key === 'prices' &&
+					['prices', 'contract'].includes(key) &&
+					getBtnJurisdiction(`/finance/price-apply/${key}/batch-extension`) &&
 					<Button
 						type="primary"
 						onClick={() => {
 							setUploadModalState({
 								visible: true,
-								type: 'extensionSetting',
+								type: key + 'ExtensionSetting',
 							})
 						}}
 					>
 						批量延期设置
 					</Button>
 				}
-				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
-					<Dropdown
-						overlayClassName={'popcascc'}
-						menu={{
-							items: [
-								{ key: '1', label: '系统操作' },
-								{ key: '2', label: '批量导入' },
-							],
-							onClick: v => {
-								if (v.key === '1') {
-									setChangeCommodityStatusState({ visible: true, type: 'enable' })
-								} else {
-									setUploadModalState({
-										visible: true,
-										type: 'enableCommodity',
-									})
-								}
-							}
-						}}
-						trigger={['hover']}
-						placement="bottom"
-						arrow
-					>
-						<Button
-							type="primary"
-							loading={exportLoading}
-						>
-							批量启用商品
-						</Button>
-					</Dropdown>
-				)}
-				{key === 'prices' && getBtnJurisdiction(`/finance/price-apply/prices/change-status`) && (
-					<Dropdown
-						overlayClassName={'popcascc'}
-						menu={{
-							items: [
-								{ key: '1', label: '系统操作' },
-								{ key: '2', label: '批量导入' },
-							],
-							onClick: v => {
-								if (v.key === '1') {
-									setChangeCommodityStatusState({ visible: true, type: 'disable' })
-								} else {
-									setUploadModalState({
-										visible: true,
-										type: 'disableCommodity',
-									})
-								}
-							}
-						}}
-						trigger={['hover']}
-						placement="bottom"
-						arrow
-					>
-						<Button
-							type="primary"
-							loading={exportLoading}
-							ghost
-							danger
-						>
-							批量禁用商品
-						</Button>
-					</Dropdown>
-				)}
 				{
-					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && key === 'prices' &&
-					<Button
-						type="primary"
-						onClick={() => {
-							setUploadModalState({
-								visible: true,
-								type: 'disableOrder',
-							})
-						}}
-						ghost
-						danger
-					>
-						批量禁用整单
-					</Button>
-				}
+					['prices', 'contract'].includes(key) &&
+					getBtnJurisdiction(`/finance/price-apply/${key}/change-status`) && (
+						<>
+							<Dropdown
+								overlayClassName={'popcascc'}
+								menu={{
+									items: [
+										{ key: '1', label: '系统操作' },
+										{ key: '2', label: '批量导入' },
+									],
+									onClick: v => {
+										if (v.key === '1') {
+											setChangeCommodityStatusState({ visible: true, type: key + 'Enable' })
+										} else {
+											setUploadModalState({
+												visible: true,
+												type: key + 'EnableCommodity',
+											})
+										}
+									}
+								}}
+								trigger={['hover']}
+								placement="bottom"
+								arrow
+							>
+								<Button
+									type="primary"
+								>
+									批量启用商品
+								</Button>
+							</Dropdown>
+							<Dropdown
+								overlayClassName={'popcascc'}
+								menu={{
+									items: [
+										{ key: '1', label: '系统操作' },
+										{ key: '2', label: '批量导入' },
+									],
+									onClick: v => {
+										if (v.key === '1') {
+											setChangeCommodityStatusState({ visible: true, type: key + 'Disable' })
+										} else {
+											setUploadModalState({
+												visible: true,
+												type: key + 'DisableCommodity',
+											})
+										}
+									}
+								}}
+								trigger={['hover']}
+								placement="bottom"
+								arrow
+							>
+								<Button
+									type="primary"
+									ghost
+									danger
+								>
+									批量禁用商品
+								</Button>
+							</Dropdown>
+							<Button
+								type="primary"
+								onClick={() => {
+									setUploadModalState({
+										visible: true,
+										type: key + 'DisableOrder',
+									})
+								}}
+								ghost
+								danger
+							>
+								批量禁用整单
+							</Button>
+						</>
+					)}
 			</Space>
 		)
 	}
@@ -780,35 +685,6 @@ export default () => {
 				// pricePage[key]?.({ ...values, size: customePageSize })
 				.then(({ data }) => {
 					setCustomePageSize(data?.size)
-					// if (data?.size !== customePageSize) {
-					// 	setHistory({
-					// 		...history,
-					// 		tab: {
-					// 			...history?.tab,
-					// 			advanceshipment: {
-					// 				...history?.tab?.advanceshipment,
-					// 				pagination: {
-					// 					page: history?.tab?.advanceshipment?.pagination?.page ?? 1,
-					// 					size: data?.size
-					// 				}
-					// 			},
-					// 			extension: {
-					// 				...history?.tab?.extension,
-					// 				pagination: {
-					// 					page: history?.tab?.extension?.pagination?.page ?? 1,
-					// 					size: data?.size
-					// 				}
-					// 			},
-					// 			prices: {
-					// 				...history?.tab?.prices,
-					// 				pagination: {
-					// 					page: history?.tab?.prices?.pagination?.page ?? 1,
-					// 					size: data?.size
-					// 				}
-					// 			},
-					// 		}
-					// 	})
-					// }
 					resolve(data)
 				})
 				.catch(reject)
@@ -829,11 +705,9 @@ export default () => {
 					},
 					columns: columns({ tabs: item.key, Operate }),
 					onRequest: values => onRequest(item.key, values),
-					rowSelection:
-						getBtnJurisdiction(`/finance/price-apply/prices/finance-export`) &&
-							['prices', 'extension'].includes(item.key)
-							? rowSelection(item.key)
-							: undefined,
+					rowSelection: ['prices', 'extension', 'contract'].includes(item.key)
+						? rowSelection(item.key)
+						: undefined,
 					actions: actionsOperate(item.key),
 					dependencies: dependenciesOperate(item.key),
 					scroll: { x: 2500 },
@@ -871,6 +745,7 @@ export default () => {
 				drawerState={advanceShipmentDrawerState}
 				setDrawerState={setAdvanceShipmentDrawerState}
 				onClose={() => {
+					tableRef?.current?.tableInit?.()
 					setAdvanceShipmentDrawerState({ type: '', open: false, loading: false, submitLoading: false })
 				}}
 				onSubmit={() => {
@@ -895,6 +770,7 @@ export default () => {
 				type={uploadModalState.type}
 				onClose={() => {
 					setUploadModalState({ visible: false })
+					tableRef?.current?.tableInit?.()
 				}}
 			/>}
 		</>

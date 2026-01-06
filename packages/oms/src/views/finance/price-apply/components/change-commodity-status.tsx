@@ -1,14 +1,15 @@
-import { batchDisable, batchEnable, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForEnable } from "@/api/finance/price-apply"
+import { batchDisable, batchDisableCON, batchEnable, batchEnableCON, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableCON, priceListForEnable, priceListForEnableCON } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
+import { IResponseData } from "@/interface/api"
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { Button, Divider, Modal, Space, Table } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface props {
 	onClose: Function
 	visible: boolean
-	type: 'disable' | 'enable'
+	type: string
 }
 
 interface ItemColumn {
@@ -39,13 +40,38 @@ export default (props: props) => {
 	const TableColumns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
-		{ title: '价格编号', dataIndex: 'priceCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '关联订单', dataIndex: 'orderCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '商品型号', dataIndex: 'commodityModel', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '商品编码', dataIndex: 'commodityCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '生产用编码', dataIndex: 'productionCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{
+			title: '价格编号',
+			width: 200,
+			dataIndex: 'priceCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '关联订单',
+			width: 150,
+			dataIndex: 'orderCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '商品型号',
+			width: 200,
+			dataIndex: 'commodityModel',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '商品编码',
+			width: 150,
+			dataIndex: 'commodityCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '生产用编码',
+			dataIndex: 'productionCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
 	]
 	const [categoryOptions, setCategoryOptions] = useState()
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
@@ -181,42 +207,34 @@ export default (props: props) => {
 					disabled={selectedRowKey.length === 0}
 					onClick={() => {
 						setTableData({ footerLoading: true })
-						if (type === 'disable') {
-							batchDisable(selectedRows).then(({ data }) => {
-								const { successNum = 0, failNum = 0, failCommodityList } = data
-								onClose()
-								setResultData({
-									...resultData,
-									visible: true,
-									successCount: Number(successNum),
-									failureCount: Number(failNum),
-									failList: failCommodityList
-								})
-							}).finally(() => {
-								setTableData({ footerLoading: false })
+						batchBtnFn[type]?.(selectedRows).then(({ data }) => {
+							const { successNum = 0, failNum = 0, failCommodityList } = data
+							onClose()
+							setResultData({
+								...resultData,
+								visible: true,
+								successCount: Number(successNum),
+								failureCount: Number(failNum),
+								failList: failCommodityList
 							})
-						} else {
-							batchEnable(selectedRows).then(({ data }) => {
-								const { successNum = 0, failNum = 0, failCommodityList } = data
-								onClose()
-								setResultData({
-									...resultData,
-									visible: true,
-									successCount: Number(successNum),
-									failureCount: Number(failNum),
-									failList: failCommodityList
-								})
-							}).finally(() => {
-								setTableData({ footerLoading: false })
-							})
-						}
+						}).finally(() => {
+							setTableData({ footerLoading: false })
+
+						})
 					}}
 				>
-					{type === 'disable' ? '批量禁用' : '批量启用'}
+					{type.includes('Disable') ? '批量禁用' : '批量启用'}
 				</Button>
 			</Space>
 		</div>
 	))
+
+	const pageListFn: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+		pricesDisable: priceListForDisable,
+		pricesEnable: priceListForEnable,
+		contractDisable: priceListForDisableCON,
+		contractEnable: priceListForEnableCON,
+	}
 
 	const getPageList = useMemoizedFn((data: any) => {
 		setTableData({ loading: true })
@@ -224,37 +242,27 @@ export default (props: props) => {
 			...data,
 			categoryIdList: data.categoryIdList?.map((i: number[]) => i?.[i.length - 1] ?? null),
 		}
-		if (type === 'disable') {
-			priceListForDisable(getParam)
-				.then(res => {
-					setTableData({
-						data: res.data.records,
-						page: res.data.current,
-						size: res.data.size,
-						total: res.data.total,
-						param: data
-					})
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
-		} else {
-			priceListForEnable(getParam)
-				.then(res => {
-					setTableData({
-						data: res.data.records,
-						page: res.data.current,
-						size: res.data.size,
-						total: res.data.total,
-						param: data
-					})
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
-		}
 
+		pageListFn[type]?.(getParam).then(res => {
+			setTableData({
+				data: res.data.records,
+				page: res.data.current,
+				size: res.data.size,
+				total: res.data.total,
+				param: data
+			})
+		})
+			.finally(() => {
+				setTableData({ loading: false })
+			})
 	})
+
+	const batchBtnFn: Record<string, (data: any) => Promise<IResponseData<any>>> = {
+		pricesDisable: batchDisable,
+		pricesEnable: batchEnable,
+		contractDisable: batchDisableCON,
+		contractEnable: batchEnableCON,
+	}
 
 	const init = useMemoizedFn(async () => {
 		formRef.current?.resetFields()
@@ -277,7 +285,7 @@ export default (props: props) => {
 		<>
 			{visible &&
 				<Modal
-					title={type === 'disable' ? '批量禁用-价格清单商品' : '批量启用-价格清单商品'}
+					title={type.includes('Disable') ? '批量禁用-价格清单商品' : '批量启用-价格清单商品'}
 					open={visible}
 					width={1100}
 					onCancel={() => onClose()}
@@ -291,6 +299,7 @@ export default (props: props) => {
 						schema={formList}
 						widgets={{ FormFooter }}
 					/>
+					<Divider style={{margin: '0 0 16px 0'}}></Divider>
 					<Table
 						columns={TableColumns}
 						dataSource={tableData.data}

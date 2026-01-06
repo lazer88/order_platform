@@ -5,89 +5,63 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { eventBus } from '@/utils'
 import { STEP } from '../create/config'
-import { TASK_TYPE } from '../create/components/task/widgets/task/config'
-import { Indicators, Periodicity } from '../create/components/task/widgets/task/interface'
+import { TASK_TYPE } from '../create/components/task/widgets/detail/config'
+import { getSalesTaskDetail } from '@/api/sales-task/manage'
+import { Result } from './interface'
 import Create, { ACTIONS, Location, CRef } from '../create'
+import dayjs from 'dayjs'
 
 const Index: React.FC = () => {
 	const createRef = useRef<CRef>(null)
 	const { state: History } = useLocation() as Location
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 	const init = useMemoizedFn(() => {
-		if (!History?.formData) {
+		const { id = 0, formData } = History ?? {}
+		if (!formData) {
 			setTrue()
-			setTimeout(() => {
+			getSalesTaskDetail<Partial<Result>>(id).then(({ data }) => {
+				const {
+					deptName,
+					name,
+					salesYear,
+					productionCategoryId,
+					taskStartDate,
+					taskEndDate,
+					selectedChannelVOList,
+					multiIndicatorTaskVOList,
+					periodTaskBaseVOList,
+					periodTaskChallengeVOList
+				} = data ?? {}
 				const base = {
-					salesYear: '2025',
-					name: '测试',
-					productionCategoryId: 2,
-					taskTemplateType: 1,
-					timeRange: ['2025-01-01', '2025-12-31']
+					deptName,
+					name,
+					salesYear: salesYear?.toString(),
+					productionCategoryId,
+					timeRange: [dayjs(taskStartDate).format('YYYY-MM-DD'), dayjs(taskEndDate).format('YYYY-MM-DD')],
+					selectedChannelCodeList: selectedChannelVOList?.map(({ channelCode }) => channelCode)
 				}
-				const periodicityBase: Partial<Periodicity>[] = Array.from({ length: 32 }).map((_, index) => ({
-					id: index,
-					channelCode: '1',
-					yearTask: Math.floor(Math.random() * 9999999),
-					monthTaskJan: Math.floor(Math.random() * 9999999),
-					monthTaskFeb: Math.floor(Math.random() * 9999999),
-					monthTaskMar: Math.floor(Math.random() * 9999999),
-					monthTaskApr: Math.floor(Math.random() * 9999999),
-					monthTaskMay: Math.floor(Math.random() * 9999999),
-					monthTaskJun: Math.floor(Math.random() * 9999999),
-					monthTaskJul: Math.floor(Math.random() * 9999999),
-					monthTaskAug: Math.floor(Math.random() * 9999999),
-					monthTaskSep: Math.floor(Math.random() * 9999999),
-					monthTaskOct: Math.floor(Math.random() * 9999999),
-					monthTaskNov: Math.floor(Math.random() * 9999999),
-					monthTaskDec: Math.floor(Math.random() * 9999999),
-					q1Task: Math.floor(Math.random() * 9999999),
-					q2Task: Math.floor(Math.random() * 9999999),
-					q3Task: Math.floor(Math.random() * 9999999),
-					q4Task: Math.floor(Math.random() * 9999999)
-				}))
-				const periodicityChallenge: Partial<Periodicity>[] = Array.from({ length: 32 }).map((_, index) => ({
-					id: index,
-					channelCode: '1',
-					yearTask: Math.floor(Math.random() * 9999999),
-					monthTaskJan: Math.floor(Math.random() * 9999999),
-					monthTaskFeb: Math.floor(Math.random() * 9999999),
-					monthTaskMar: Math.floor(Math.random() * 9999999),
-					monthTaskApr: Math.floor(Math.random() * 9999999),
-					monthTaskMay: Math.floor(Math.random() * 9999999),
-					monthTaskJun: Math.floor(Math.random() * 9999999),
-					monthTaskJul: Math.floor(Math.random() * 9999999),
-					monthTaskAug: Math.floor(Math.random() * 9999999),
-					monthTaskSep: Math.floor(Math.random() * 9999999),
-					monthTaskOct: Math.floor(Math.random() * 9999999),
-					monthTaskNov: Math.floor(Math.random() * 9999999),
-					monthTaskDec: Math.floor(Math.random() * 9999999),
-					q1Task: Math.floor(Math.random() * 9999999),
-					q2Task: Math.floor(Math.random() * 9999999),
-					q3Task: Math.floor(Math.random() * 9999999),
-					q4Task: Math.floor(Math.random() * 9999999)
-				}))
-				const indicators: Partial<Indicators>[] = Array.from({ length: 32 }).map((_, index) => ({
-					id: index,
-					channelCode: 'test',
-					taskSummaryMoney: Math.floor(Math.random() * 9999999),
-					taskSummaryNum: Math.floor(Math.random() * 9999999),
-					taskColdNum: Math.floor(Math.random() * 9999999)
-				}))
+				const task = {
+					name,
+					productionCategoryId,
+					salesYear,
+					timeRange: [dayjs(taskStartDate).format('YYYY-MM-DD'), dayjs(taskEndDate).format('YYYY-MM-DD')],
+					detail: {
+						[TASK_TYPE.INDICATORS]: multiIndicatorTaskVOList,
+						[TASK_TYPE.BASE]: periodTaskBaseVOList,
+						[TASK_TYPE.CHALLENGE]: periodTaskChallengeVOList
+					}
+				}
 				eventBus.$emit('update-sub-menu', {
 					...History,
 					formData: {
 						[STEP.BASE]: base,
-						[STEP.TASK]: {
-							task: {
-								[TASK_TYPE.BASE]: periodicityBase,
-								[TASK_TYPE.CHALLENGE]: periodicityChallenge
-							}
-						}
+						[STEP.TASK]: task
 					}
 				})
 				setFalse()
 				createRef.current?.setValues(base)
-			}, 1000)
+			})
+			setTimeout(() => {}, 1000)
 		}
 	})
 

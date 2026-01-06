@@ -263,7 +263,7 @@ export default function Index() {
 	})
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		isMontyly ? navigate('/monthly') : navigate('/order-center/order')
+		// isMontyly ? navigate('/monthly') : navigate('/order-center/order')
 	}
 	//订单提交
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
@@ -289,7 +289,7 @@ export default function Index() {
 				})
 			)
 			setPageHandle({ btnLoading: true })
-			console.log(arr, pageHandle.addressList)
+			console.log(detail)
 
 			// return
 			let isIgnorePrompt = true
@@ -388,6 +388,8 @@ export default function Index() {
 							item.priceApplicationPriceListId = item?.priceApplicationPriceListId
 								? item?.priceApplicationPriceListId
 								: void 0
+							item.quotationVersion = item?.quotationPriceListVersion || item.quotationVersion
+							item.quotationId = item?.quotationPriceId || item.quotationId
 							if (item.priceApplicationPriceListId) isIgnorePrompt = false
 							return item
 						}),
@@ -567,6 +569,7 @@ export default function Index() {
 			orderInfoId: state?.id,
 			isIgnorePrompt,
 			plannedDeliveryTime: orderObj?.plannedDeliveryTime,
+			contractInfoId: pa?.contractInfoId,
 			commodityList: orderObj?.commodityList?.map((val: any) => ({
 				...val,
 				customizedFileList: val?.customizedFileList?.length

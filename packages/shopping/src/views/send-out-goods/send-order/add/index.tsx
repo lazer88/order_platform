@@ -97,6 +97,9 @@ const Index = () => {
 		open: false,
 		failData: []
 	})
+	// 编辑时候的orderType，传入选择商品里面，且不能更改orderType类型
+	const [editOrderType, setEditOrderType] = useState<number>()
+
 	useEffect(() => {
 		if (state?.deliveryId) {
 			getEdit()
@@ -257,6 +260,7 @@ const Index = () => {
 				form.setFieldsValue({
 					commodityDetails: editCommodityData
 				})
+				setEditOrderType(editCommodityData[0].orderType)
 				footFormRef.current?.setValues({
 					planDeliveryTime: dayjs(data.plannedDeliveryTime).format('YYYY-MM-DD')
 				})
@@ -336,15 +340,15 @@ const Index = () => {
 					sceneType: i?.sceneType,
 					...(state?.deliveryId
 						? {
-								...(i.externalWarehouseDeliveryDetailCode
-									? { id: i.deliveryInfoDetailId, code: i.deliveryInfoDetailCode }
-									: {}), //  编辑时有externalWarehouseDeliveryDetailCode(旧数据，外仓提货的数据)才传id,code,如果没有这个字段说明是新数据，就不用传id和code
-								orderDeliveryInfoId: state?.deliveryId,
-								orderDeliveryInfoCode: i.orderDeliveryInfoCode,
-								externalWarehouseDeliveryDetailCode: i.externalWarehouseDeliveryDetailCode //  编辑时，如果选择了回显的商品明细才有externalWarehouseDeliveryDetailCode，才传这个，重新选择其他商品没有externalWarehouseDeliveryDetailCode就传deliveryInfoDetailCode
-									? i.externalWarehouseDeliveryDetailCode
-									: i.deliveryInfoDetailCode
-						  }
+							...(i.externalWarehouseDeliveryDetailCode
+								? { id: i.deliveryInfoDetailId, code: i.deliveryInfoDetailCode }
+								: {}), //  编辑时有externalWarehouseDeliveryDetailCode(旧数据，外仓提货的数据)才传id,code,如果没有这个字段说明是新数据，就不用传id和code
+							orderDeliveryInfoId: state?.deliveryId,
+							orderDeliveryInfoCode: i.orderDeliveryInfoCode,
+							externalWarehouseDeliveryDetailCode: i.externalWarehouseDeliveryDetailCode //  编辑时，如果选择了回显的商品明细才有externalWarehouseDeliveryDetailCode，才传这个，重新选择其他商品没有externalWarehouseDeliveryDetailCode就传deliveryInfoDetailCode
+								? i.externalWarehouseDeliveryDetailCode
+								: i.deliveryInfoDetailCode
+						}
 						: {})
 				}
 				return obj
@@ -379,12 +383,12 @@ const Index = () => {
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
-								id: i.deliveryInfoDetailId,
-								code: i.deliveryInfoDetailCode,
-								externalWarehouseDeliveryDetailCode: i.externalWarehouseDeliveryDetailCode,
-								orderDeliveryInfoId: state?.deliveryId,
-								orderDeliveryInfoCode: editParams.code
-						  }
+							id: i.deliveryInfoDetailId,
+							code: i.deliveryInfoDetailCode,
+							externalWarehouseDeliveryDetailCode: i.externalWarehouseDeliveryDetailCode,
+							orderDeliveryInfoId: state?.deliveryId,
+							orderDeliveryInfoCode: editParams.code
+						}
 						: {})
 				}
 				return obj
@@ -406,18 +410,18 @@ const Index = () => {
 			selfPickupFile:
 				baseForm.deliveryMethod === '2'
 					? JSON.stringify(
-							baseForm?.selfPickupFile?.map((i: { name: string; src: string }) => {
-								return { fileName: i.name, fileUrl: i.src }
-							})
-					  )
+						baseForm?.selfPickupFile?.map((i: { name: string; src: string }) => {
+							return { fileName: i.name, fileUrl: i.src }
+						})
+					)
 					: void 0,
 			directFile:
 				baseForm.deliveryType === '2'
 					? JSON.stringify(
-							baseForm?.directFile?.map((i: { name: string; src: string }) => {
-								return { fileName: i.name, fileUrl: i.src }
-							})
-					  )
+						baseForm?.directFile?.map((i: { name: string; src: string }) => {
+							return { fileName: i.name, fileUrl: i.src }
+						})
+					)
 					: void 0,
 			...(state?.deliveryId ? { id: editParams.consigneeInfoId } : {}) //  编辑时，配送信息的id要传回显的id，即使换了新的配送信息
 		}
@@ -527,7 +531,7 @@ const Index = () => {
 					),
 					okText: '继续',
 					cancelText: '取消',
-					onCancel() {},
+					onCancel() { },
 					onOk() {
 						submit(result)
 					}
@@ -704,9 +708,9 @@ const Index = () => {
 				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
 				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
 			) {
-                const list = sendData?.orderDeliveryInfoDetailDTOList
-                const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
-                const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
+				const list = sendData?.orderDeliveryInfoDetailDTOList
+				const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
+				const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
 				setModalData({
 					title: '操作失败',
 					visible: true,
@@ -782,7 +786,7 @@ const Index = () => {
 				),
 				okText: '继续',
 				cancelText: '取消',
-				onCancel() {},
+				onCancel() { },
 				onOk() {
 					//  每个配送类型下配置的配送方式不同，切换配送类型，清空配送方式和商品
 					formRef.current?.setValues({
@@ -877,6 +881,7 @@ const Index = () => {
 							getDeliveryTypeConfig={getDeliveryTypeConfig}
 							codeMap={codeMap}
 							getPayableAmount={getPayableAmount}
+							editOrderType={editOrderType}
 						/>
 					</Form>
 				</ScrollBar>

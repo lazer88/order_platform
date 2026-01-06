@@ -1,9 +1,12 @@
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
 import { category } from '@/views/sales-task/category/config'
+import { getUserInfo } from './util'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 
-const sales_quota_sales_company = await DictHandler(`sales_quota_sales_company`)
+const dict = await DictHandler(`sales_quota_sales_company`, { structure: STRUCTURE.OBJECT_MAP })
+
+const { deptName } = await getUserInfo()
 
 const schema: Schema = {
 	type: 'object',
@@ -20,12 +23,13 @@ const schema: Schema = {
 			}
 		},
 		// 所属部门
-		orgId: {
+		deptName: {
 			type: 'number',
 			title: '所属部门',
 			placeholder: '请选择所属部门',
-			widget: 'select',
-			readOnly: true
+			// widget: 'select',
+			disabled: true,
+			default: deptName
 		},
 		// 销售年度
 		salesYear: {
@@ -54,7 +58,7 @@ const schema: Schema = {
 			],
 			props: {
 				allowClear: true,
-				maxLength: 20
+				maxLength: 50
 			}
 		},
 		// 任务品类
@@ -90,18 +94,18 @@ const schema: Schema = {
 			span: 24
 		},
 		// 销售公司
-		company: {
+		selectedChannelCodeList: {
 			type: 'array',
-			default: sales_quota_sales_company?.map(({ value }) => value),
-			widget: 'company',
+			default: dict.map?.sales_quota_sales_company?.map(({ value }) => value),
+			widget: 'channel',
 			span: 24,
 			fieldCol: 24,
 			rules: [{ required: true, message: '请选择销售公司' }],
 			props: {
-				options: sales_quota_sales_company
+				options: dict.map?.sales_quota_sales_company
 			}
 		}
 	}
 }
 
-export { schema }
+export { dict, schema }

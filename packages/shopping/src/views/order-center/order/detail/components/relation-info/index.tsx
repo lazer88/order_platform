@@ -9,6 +9,8 @@ import { useBoolean } from '@/hooks'
 import { Spin, Tooltip, Typography } from '@shared/deps/antd'
 import PrintModal from '../print-modal'
 import FileShow from '@/components/file-show'
+import TitleBar from '@/components/title-bar'
+import { PARTICIPATIONMODEMAP } from '@shared/src/views/consult/consult-order/futures/config'
 
 type props = {
 	id: number
@@ -66,7 +68,7 @@ export default function index(props: props) {
 		{
 			value: 'opptyInfoName',
 			label: '关联商机：',
-			span: 12,
+			span: 8,
 			render: (value: string) => {
 				return showStringByLength(value, 12)
 			}
@@ -74,10 +76,40 @@ export default function index(props: props) {
 		{
 			value: 'projectCode',
 			label: '项目编号：',
-			span: 12,
+			span: 8,
 			render: (value: string) => {
 				return <span>{value}</span>
 			}
+		},
+		{
+			value: 'projectName',
+			label: '项目名称：',
+			span: 8,
+			render: (value: string) => value ?? void 0
+		},
+		{
+			value: 'participationMode',
+			label: '总部参与方式：',
+			span: 8,
+			render: (value: number) => (value ? PARTICIPATIONMODEMAP?.[value]?.label : void 0)
+		},
+		{
+			value: 'executiveSubjectName',
+			label: '执行单位：',
+			span: 8,
+			render: (value: string) => value ?? void 0
+		},
+		{
+			value: 'executiveSubjectContactName',
+			label: '执行单位联系人：',
+			span: 8,
+			render: (value: string) => value ?? void 0
+		},
+		{
+			value: 'executiveSubjectContactNo',
+			label: '联系人手机号：',
+			span: 8,
+			render: (value: string) => value ?? void 0
 		},
 		{
 			value: 'isBidding',
@@ -87,113 +119,128 @@ export default function index(props: props) {
 				return <span>{value ? '是' : '否'}</span>
 			}
 		},
-		...(oppData?.isBidding && (detail?.orderType == 2 || detail?.orderType == 4)
-			? [
-				{
-					value: 'biddingFile',
-					label: '解读函：',
-					span: 12,
-					render: (value: string) => getShowByValue(value, 'bidding_file')
-				}
-			]
-			: []),
-		...(detail?.orderType == 2 || detail?.orderType == 4
-			? [
-				{
-					value: 'nonStandardFile',
-					label: '非标说明函：',
-					span: 12,
-					render: (value: string) => getShowByValue(value, 'non_standard_file')
-				},
-				{
-					value: 'selectionReport',
-					label: '选型报告：',
-					span: 12,
-					render: (value: string) => getShowByValue(value, 'selection_report')
-				},
-				{
-					value: 'drawingFile',
-					label: '图纸：',
-					span: 12,
-					render: (value: string) => getShowByValue(value, 'drawing_file')
-				},
-				{
-					value: 'nonStandardUnscrambleFile',
-					label: '非标解读函：',
-					span: 8,
-					render: (value: any) => {
-						return value ? <FileShow showNum={1} file={JSON.parse(value)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow> : '待上传'
-					}
-				},
-				{
-					value: 'isFactoryTestReport',
-					label: '出厂检测报告：',
-					span: 12,
-					render: (value: boolean) => {
-						return <span>{value ? '需要' : '不需要'}</span>
-					}
-				}
-			]
-			: []),
-		...(oppData?.isFactoryTestReport && (detail?.orderType == 2 || detail?.orderType == 4)
-			? [
-				{
-					value: 'reportContentSpecialRequest',
-					label: '报告内容特殊要求：',
-					span: 12,
-					render: (value: string) => getShowByValue(value, 'report_content_special_request')
-				}
-			]
-			: []),
-		// ...(detail?.orderType == 4
-		// 	? [
-		// 		{
-		// 			value: 'orderProxyContractFile',
-		// 			label: '订单代合同文件：',
-		// 			span: 8,
-		// 			render: (value: string) => !value ? <Tooltip
-		// 				placement="topLeft"
-		// 				title={'点击查看可预览和保存成pdf文件'}
-		// 				color="#fff"
-		// 				styles={{
-		//     body: { color: '#333' }
-		// }}
-		// 			>
-		// 				<Typography.Link
-		// 					onClick={() => {
-		// 						setPrintVisible(true)
-		// 					}}
-		// 				>
-		// 					<span style={{ marginRight: ' 6px' }}>
-		// 						<QuestionCircleOutlined />
-		// 					</span>
-		// 					点击查看
-		// 				</Typography.Link>
-		// 			</Tooltip> : <>/</>
-		// 		}
-		// 	]
-		// 	: [])
 		...(detail?.orderType == 4
 			? [
-				{
-					value: 'equipmentDeliveryAddress',
-					label: '设备运达地点：',
-					span: 12,
-					render: (value: any) => {
-						return (
-							<>
-								{value?.provinceName}
-								{value?.cityName}
-								{value?.areaName}
-								{value?.townName}
-								{value?.detailedAddress}
-							</>
-						)
+					{
+						value: 'provinceName',
+						label: '项目地址：',
+						span: 8,
+						render: (val: any) => {
+							return oppData?.provinceName ? (
+								<>
+									{oppData?.provinceName}
+									{oppData?.cityName}
+									{oppData?.areaName}
+									{oppData?.downtownName}
+									{oppData?.detailAddress}
+								</>
+							) : (
+								void 0
+							)
+						}
 					}
-				}
-			]
+			  ]
 			: [])
-
+	]
+	const otherDataColumns: FormDatasColumns = [
+		...(detail?.orderType == 2 || detail?.orderType == 4
+			? [
+					...(oppData?.isBidding && detail?.orderType == 2
+						? [
+								{
+									value: 'biddingFile',
+									label: '解读函：',
+									span: 8,
+									render: (value: string) => getShowByValue(value, 'bidding_file')
+								}
+						  ]
+						: []),
+					{
+						value: 'nonStandardFile',
+						label: '非标说明函：',
+						span: 8,
+						render: (value: string) => getShowByValue(value, 'non_standard_file')
+					},
+					...(detail?.orderType == 2
+						? [
+								// {
+								// 	value: 'selectionReport',
+								// 	label: '选型报告：',
+								// 	span: 8,
+								// 	render: (value: string) => getShowByValue(value, 'selection_report')
+								// },
+								// {
+								// 	value: 'drawingFile',
+								// 	label: '图纸：',
+								// 	span: 8,
+								// 	render: (value: string) => getShowByValue(value, 'drawing_file')
+								// },
+								{
+									value: 'nonStandardUnscrambleFile',
+									label: '非标解读函：',
+									span: 8,
+									render: (value: any) => {
+										return value ? (
+											<FileShow
+												showNum={1}
+												file={JSON.parse(value)?.map((v: { fileName: any; fileUrl: any }) => ({
+													...v,
+													name: v.fileName,
+													src: v.fileUrl
+												}))}
+											></FileShow>
+										) : (
+											'待上传'
+										)
+									}
+								}
+						  ]
+						: []),
+					{
+						value: 'isFactoryTestReport',
+						label: '出厂检测报告：',
+						span: 8,
+						render: (value: boolean) => {
+							return <span>{value ? '需要' : '不需要'}</span>
+						}
+					},
+					...(oppData?.isFactoryTestReport
+						? [
+								{
+									value: 'reportContentSpecialRequest',
+									label: '报告内容特殊要求：',
+									span: 8,
+									render: (value: string) => getShowByValue(value, 'report_content_special_request')
+								}
+						  ]
+						: []),
+					...(detail?.orderType == 4
+						? [
+								{
+									value: 'equipmentDeliveryAddress',
+									label: '设备运达地点：',
+									span: 24,
+									render: (value: any) => {
+										return (
+											<>
+												{value?.provinceName}
+												{value?.cityName}
+												{value?.areaName}
+												{value?.townName}
+												{value?.detailedAddress}
+											</>
+										)
+									}
+								}
+						  ]
+						: [])
+			  ]
+			: []),
+		{
+			value: 'pickupMerchantName',
+			label: '提货商家：',
+			span: 8
+		}
 	]
 	return (
 		<>
@@ -201,15 +248,25 @@ export default function index(props: props) {
 				<div style={{ width: '100%', textAlign: 'center', marginTop: '80px' }}>
 					<Spin size="large" />
 				</div>
-			) : oppData?.id ? (
+			) : Object.values(oppData)?.findIndex(v => v) > -1 ? (
 				<div>
-					<FormDatas columns={oppColumns} datas={oppData} />
-					{printVisible && <PrintModal visible={printVisible} orderId={id} onClose={() => setPrintVisible(false)} />}
+					{oppData?.id ? (
+						<>
+							<TitleBar label={'项目信息'}></TitleBar>
+							<FormDatas columns={oppColumns} datas={oppData} />
+						</>
+					) : (
+						<></>
+					)}
+					<TitleBar label={'其他信息'}></TitleBar>
+					<FormDatas columns={otherDataColumns} datas={oppData} />
+					{printVisible && (
+						<PrintModal visible={printVisible} orderId={id} onClose={() => setPrintVisible(false)} />
+					)}
 				</div>
 			) : (
-				<NoData style={{ height: '500px' }}></NoData>
+				<NoData style={{ height: '400px' }}></NoData>
 			)}
-
 		</>
 	)
 }

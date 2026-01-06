@@ -128,3 +128,8 @@ export const downloadDeliveryLetter = (id: number) => post(`${ORDER_API}/approva
 
 // 上传厂家发货函
 export const uploadManufacturerDeliveryLetter = (id: number | string, data: object) => post(`${ORDER_API}/deliveryInfoDetail/uploadManufacturerDeliveryLetter/${id}`, { data, timeout: 1000 * 60 * 30 })
+
+// 批量下载发货函
+export const downloadDeliveryLetterToZip = (data: number[]) => post(`${ORDER_API}/deliveryInfo/downloadShippedFileToZip`, {
+	responseType: 'blob', data
+})

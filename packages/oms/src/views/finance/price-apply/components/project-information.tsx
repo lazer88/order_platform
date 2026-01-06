@@ -205,7 +205,7 @@ export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 				return detailTitle
 			})}
 			{['ASapprove', 'approve', 'look', 'estimatedPrice', 'editEstimatedPrice', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) && (
-				<div>
+				<div style={{ marginTop: '32px' }}>
 					<TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
 					<Table
 						dataSource={detailState.paymentTermVOList?.map((i: any, index: number) => {

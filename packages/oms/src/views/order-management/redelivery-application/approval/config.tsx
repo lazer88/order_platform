@@ -58,4 +58,17 @@ const errorErpCodeColumns: ColumnsType<Partial<ErrorErpCode>> = [
 	}
 ]
 
-export { noRedevelopmentQtyColumns, redevelopmentFailListColumns, errorErpCodeColumns }
+const errorWarehouseCodeColumns: ColumnsType<Partial<ErrorErpCode>> = [
+	{
+		width: 70,
+		align: 'center',
+		title: '序号',
+		render: (text, record, index) => index + 1
+	},
+	{
+		title: '发货计划明细行号',
+		dataIndex: 'deliveryPlanItemCode'
+	}
+]
+
+export { noRedevelopmentQtyColumns, redevelopmentFailListColumns, errorErpCodeColumns, errorWarehouseCodeColumns }
