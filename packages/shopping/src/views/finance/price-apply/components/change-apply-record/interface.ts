@@ -1,4 +1,4 @@
-export interface RowListType {
+export interface RowList {
     key: string
     // 查询
     id: number
@@ -43,6 +43,7 @@ export interface RowListType {
 
 }[]
 
+export type RowListType = RowList[]
 export interface constColumnsType {
     type: string,
     state: { type: string },
