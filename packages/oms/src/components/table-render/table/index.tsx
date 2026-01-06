@@ -66,7 +66,8 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 
 	const formRowSize = useMemo(() => {
 		const { properties = {} } = query
-		return Math.floor((Object.keys(properties).length + 1) / 4)
+		const value = (Object.keys(properties).length + 1) / 4
+		return Number.isInteger(value) ? value - 1 : Math.floor(value)
 	}, [query.properties])
 
 	const schema: Schema = useMemo(() => {
