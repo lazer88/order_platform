@@ -740,164 +740,169 @@ export default function children(props: Partial<PContextProps>) {
 					<></>
 				)}
 			</div>
-
-			<TitleBar label="答复信息"></TitleBar>
-			<div className={modules.card}>
-				{showType != 'receive' && (
-					<div>
-						<TitleBar label="答复内容"></TitleBar>
-						{/* 机组信息 */}
+			{showType != 'receive' && (
+				<>
+					<TitleBar label="答复信息"></TitleBar>
+					<div className={modules.card}>
 						<div>
-							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
-								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
-								<>
-									<FormRender
-										ref={machineForm}
-										watch={machineChange}
-										schema={machineFormConfig(
-											checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
-											machineForm
+							<TitleBar label="答复内容"></TitleBar>
+							{/* 机组信息 */}
+							<div>
+								{state?.showType == 'approval' &&
+								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].projectUnitQty.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].unitSpecificationQuantity.edit) ? (
+									<>
+										<FormRender
+											ref={machineForm}
+											watch={machineChange}
+											schema={machineFormConfig(
+												checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
+												machineForm
+											)}
+										></FormRender>
+									</>
+								) : (
+									// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
+									<>
+										{consultDetail?.[REPLY_TYPE.DELIVERYREPLY] && (
+											<>
+												<FormDetail
+													columns={machineColumns(
+														checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
+														consultDetail
+													)}
+													labelStyle={{ width: '140px' }}
+													datas={consultDetail?.[REPLY_TYPE.DELIVERYREPLY]}
+												></FormDetail>
+											</>
 										)}
-									></FormRender>
-								</>
-							) : (
-								// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
-								<>
-									{consultDetail?.[REPLY_TYPE.DELIVERYREPLY] && (
-										<>
-											<FormDetail
-												columns={machineColumns(
-													checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
-													consultDetail
-												)}
-												labelStyle={{ width: '140px' }}
-												datas={consultDetail?.[REPLY_TYPE.DELIVERYREPLY]}
-											></FormDetail>
-										</>
-									)}
-								</>
-							)}
-						</div>
-						{/* 评分信息 */}
-						<div>
-							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
-								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit ||
-								checkEditPermission[REPLY_TYPE.DELIVERYREPLY].secondClassReplyOption.edit) ? (
-								<>
-									<FormRender
-										ref={scoreForm}
-										schema={scoreFormConfig(
-											checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
-											dict,
-											consultDetail
-										)}
-										watch={scoreFormWatch}
-									></FormRender>
-								</>
-							) : (
-								// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
-								<>
-									{consultDetail?.[REPLY_TYPE.DELIVERYREPLY] && (
-										<>
-											<FormDetail
-												columns={scoreColumns(
-													checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
-													dict
-												)}
-												labelStyle={{ width: '140px' }}
-												datas={consultDetail?.[REPLY_TYPE.DELIVERYREPLY]}
-											></FormDetail>
-										</>
-									)}
-								</>
-							)}
-						</div>
-						{/* 产品列表信息 */}
-						<div>
-							<div style={{ display: 'flex', alignItems: 'baseline' }}>
-								<div
-									style={{
-										width: '180px',
-										marginRight: '7px',
-										textAlign: 'right'
-									}}
-								>
-									二类产品列表:
-									{
-										checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton
-											.edit
-									}
-								</div>
-								<div style={{ flex: 1, width: 0 }}>
-									{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]?.importDeviceDetailButton
-										.edit &&
-										secondClassReplyOption === '1' &&
-										showType == 'approval') ||
-										showType == 'adjust') && (
-										<Button
-											type="primary"
-											style={{ marginBottom: '20px' }}
-											onClick={() => setShowUpload.on()}
-										>
-											导入设备明细
-										</Button>
-									)}
-									<Form form={form} component={false}>
-										<Table
-											style={{ marginBottom: '20px' }}
-											columns={columns}
-											rowKey={(record, index) => record?.deviceDetailId ?? index!}
-											// secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
-											dataSource={
-												(secondClassReplyOption === '1' || secondClassReplyOption === '2') &&
-												consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
-													? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
-													: []
-											}
-											summary={summary}
-											pagination={false}
-											scroll={{ x: 1500 }}
-										></Table>
-									</Form>
-								</div>
+									</>
+								)}
 							</div>
+							{/* 评分信息 */}
+							<div>
+								{state?.showType == 'approval' &&
+								(checkEditPermission[REPLY_TYPE.DELIVERYREPLY].selectionRating.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].deductionPoints.edit ||
+									checkEditPermission[REPLY_TYPE.DELIVERYREPLY].secondClassReplyOption.edit) ? (
+									<>
+										<FormRender
+											ref={scoreForm}
+											schema={scoreFormConfig(
+												checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
+												dict,
+												consultDetail
+											)}
+											watch={scoreFormWatch}
+										></FormRender>
+									</>
+								) : (
+									// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
+									<>
+										{consultDetail?.[REPLY_TYPE.DELIVERYREPLY] && (
+											<>
+												<FormDetail
+													columns={scoreColumns(
+														checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
+														dict
+													)}
+													labelStyle={{ width: '140px' }}
+													datas={consultDetail?.[REPLY_TYPE.DELIVERYREPLY]}
+												></FormDetail>
+											</>
+										)}
+									</>
+								)}
+							</div>
+							{/* 产品列表信息 */}
+							<div>
+								<div style={{ display: 'flex', alignItems: 'baseline' }}>
+									<div
+										style={{
+											width: '180px',
+											marginRight: '7px',
+											textAlign: 'right'
+										}}
+									>
+										二类产品列表:
+										{
+											checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+												?.importDeviceDetailButton.edit
+										}
+									</div>
+									<div style={{ flex: 1, width: 0 }}>
+										{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+											?.importDeviceDetailButton.edit &&
+											secondClassReplyOption === '1' &&
+											showType == 'approval') ||
+											showType == 'adjust') && (
+											<Button
+												type="primary"
+												style={{ marginBottom: '20px' }}
+												onClick={() => setShowUpload.on()}
+											>
+												导入设备明细
+											</Button>
+										)}
+										<Form form={form} component={false}>
+											<Table
+												style={{ marginBottom: '20px' }}
+												columns={columns}
+												rowKey={(record, index) => record?.deviceDetailId ?? index!}
+												// secondClassReplyOption === '1' => secondClassReplyOption === '1' || secondClassReplyOption === '2' 兼容客户端导入价格，在2的情况下也能查看数据
+												dataSource={
+													(secondClassReplyOption === '1' ||
+														secondClassReplyOption === '2') &&
+													consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
+														? consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList
+														: []
+												}
+												summary={summary}
+												pagination={false}
+												scroll={{ x: 1500 }}
+											></Table>
+										</Form>
+									</div>
+								</div>
 
-							{state?.showType == 'approval' &&
-							(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
-								checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
-								<>
-									<FormRender
-										ref={ortherForm}
-										initialValues={defaultProductFormVal}
-										schema={productFormConfig(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO])}
-									></FormRender>
-								</>
-							) : (
-								// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
-								<>
-									{consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO] && (
-										<>
-											<FormDetail
-												columns={ortherFormColumns(
-													checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-												)}
-												labelStyle={{ width: '179px' }}
-												datas={consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO]}
-											></FormDetail>
-										</>
-									)}
-								</>
-							)}
-							{/* <FormRender
+								{state?.showType == 'approval' &&
+								(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].requestValidityPeriod.edit ||
+									checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO].quoteIncludesTax.edit) ? (
+									<>
+										<FormRender
+											ref={ortherForm}
+											initialValues={defaultProductFormVal}
+											schema={productFormConfig(
+												checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+											)}
+										></FormRender>
+									</>
+								) : (
+									// 查看时候，详情接口有对应数据才显示模块，且如果有审批id，要根据权限显示对应字段
+									<>
+										{consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO] && (
+											<>
+												<FormDetail
+													columns={ortherFormColumns(
+														checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+													)}
+													labelStyle={{ width: '179px' }}
+													datas={consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO]}
+												></FormDetail>
+											</>
+										)}
+									</>
+								)}
+								{/* <FormRender
 								ref={ortherForm}
 								schema={productFormConfig(checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO])}
 							></FormRender> */}
+							</div>
 						</div>
 					</div>
-				)}
-			</div>
+				</>
+			)}
+
 			<UploadModal
 				visible={showUpload}
 				hasTip={true}

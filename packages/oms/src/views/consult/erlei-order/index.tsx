@@ -350,7 +350,7 @@ const Index: React.FC = () => {
 	const takeOrder = useMemoizedFn((e: Columns) => {
 		setDrawerConfig({
 			open: true,
-			type: 3,
+			type: e?.processInstanceId ? 2 : 3,
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
