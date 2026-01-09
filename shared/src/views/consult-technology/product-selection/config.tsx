@@ -218,7 +218,7 @@ const projectInfo = (projectValue: IProjectDetail) => {
 								label: {
 									color: '#9D9D9D',
 									justifyContent: 'right',
-									width: 120,
+									width: 160,
 									fontWeight: 'bold'
 								}
 							}}
@@ -254,7 +254,7 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 				label: {
 					color: '#9D9D9D',
 					justifyContent: 'right',
-					width: 120,
+					width: 160,
 					fontWeight: 'bold'
 				}
 			}}

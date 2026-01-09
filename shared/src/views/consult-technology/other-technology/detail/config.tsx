@@ -196,13 +196,13 @@ export const productColumns = () => {
 	return [
 		{
 			value: 'categoryName',
-			label: '产品系列：',
+			label: '产品系列:',
 			span: 12,
 			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'model',
-			label: '产品机型：',
+			label: '产品机型:',
 			span: 12,
 		},
 	]
@@ -230,13 +230,13 @@ export const consultColumns = () => {
 	return [
 		{
 			value: 'technologyFile',
-			label: '技术文件：',
+			label: '技术文件:',
 			span: 24,
 			render: (value: string) => getShowByValue(value)
 		},
 		{
 			value: 'technologyRequirement',
-			label: '技术要求：',
+			label: '技术要求:',
 			span: 24,
 		}
 	]

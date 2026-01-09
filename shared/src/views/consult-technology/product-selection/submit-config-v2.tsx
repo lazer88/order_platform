@@ -12,7 +12,49 @@ interface IApplyDomV2Submit extends ITechnologySubmit {
     otherHandleReply: React.RefObject<FormRenderInstance>
 }
 
+// 选项配置
+const optionsConfig = [
+  { name: '商经部答复', value: 0, bit: 1 << 2 }, // 二进制 100 (十进制 4)
+  { name: '商经部其他科室答复', value: 2, bit: 1 << 1 }, // 二进制 010 (十进制 2)
+  { name: '商技部答复', value: 1, bit: 1 << 0 } // 二进制 001 (十进制 1)
+];
 
+/**
+ * 将选择的数组转换为二进制值
+ * @param {Array} selectedArray - 选择的选项数组，如 [1, 2, 3]
+ * @returns {number} - 转换后的十进制值
+ */
+export const arrayToBinaryValue = (selectedArray: number[]) => {
+    let binaryValue = 0;
+    
+    selectedArray.forEach(item => {
+        const option = optionsConfig.find(opt => opt.value === item);
+        if (option) {
+        binaryValue |= option.bit;
+        }
+    });
+    
+    return binaryValue;
+}
+
+/**
+ * 将二进制值转换回选项数组
+ * @param {number} binaryValue - 二进制值（十进制表示）
+ * @returns {Array} - 选项数组
+ */
+export const binaryValueToArray = (binaryValue?: number) =>  {
+    const result: number[] = [];
+    if(!binaryValue){
+        return undefined
+    }
+    optionsConfig.forEach(option => {
+        if ((binaryValue & option.bit) !== 0) {
+        result.push(option.value);
+        }
+    });
+    
+  return result.sort(); // 按数字排序，保持一致性
+}
 
 /**
  * 选择是，只能选转给技术部答复，选其他提示 "当前咨询单需商技部答复，审批动作需要选择转给技术部答复"
@@ -178,14 +220,14 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                 
                 return sjbData ? { ...sjbData } : undefined;
             };
-
+            
             endParams = {
                 actTaskHandleDTO: {
                     ...params, variablesMap: {
                         // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
                         replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
-                        // 需要商技部答复，1 有商技部答复，3为商技部和商经部其他科室答复，也有商技部答复
-                        technologyConsultReplyType: [1, 3]?.includes(checkTechReply(isReply?.needTechReply) || 0) ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 需要商技部答复，1 有商技部答复
+                        technologyConsultReplyType: isReply?.needTechReply?.includes?.(1) ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
                         // 流程需要加咨询类型，1为产品选型
                         consultType: 1,
                         // 总部参与方式
@@ -201,7 +243,7 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                         ...remarkValue, ...applyV2Value
                     }, state?.id),
                     // 商经部内容
-                    needTechReply: checkTechReply(isReply?.needTechReply),
+                    needTechReply: arrayToBinaryValue(isReply?.needTechReply),
                     businessInstruction: isReply?.businessInstruction,
                     businessFile: setEndFile(isReply?.businessFile),
                     // 商经部其他科室答复
