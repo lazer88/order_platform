@@ -27,11 +27,8 @@ export default function index() {
 	const [trendData, setTrendData] = useState<any>([])
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
 	const ref = useRef<{ getPaylist: () => void }>()
-	const [activeKey, setActiveKey] = useState<number>(1)
 
 	useEffect(() => {
-		console.log('state', state)
-
 		if (state?.businessKey) {
 			setId(state?.businessKey)
 			getHeadData(state?.businessKey)
@@ -168,7 +165,6 @@ export default function index() {
 						<Tabs
 							destroyOnHidden
 							defaultActiveKey="1"
-							onChange={e => setActiveKey(Number(e))}
 							items={tabList.map((item: any) => {
 								return {
 									label: item.label,

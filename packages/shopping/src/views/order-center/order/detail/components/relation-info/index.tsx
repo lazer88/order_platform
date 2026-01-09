@@ -249,7 +249,7 @@ export default function index(props: props) {
 					<Spin size="large" />
 				</div>
 			) : Object.values(oppData)?.findIndex(v => v) > -1 ? (
-				<div>
+				<>
 					{oppData?.id ? (
 						<>
 							<TitleBar label={'项目信息'}></TitleBar>
@@ -263,7 +263,7 @@ export default function index(props: props) {
 					{printVisible && (
 						<PrintModal visible={printVisible} orderId={id} onClose={() => setPrintVisible(false)} />
 					)}
-				</div>
+				</>
 			) : (
 				<NoData style={{ height: '400px' }}></NoData>
 			)}
