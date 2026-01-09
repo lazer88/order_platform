@@ -3,6 +3,7 @@ import { fileAccept, fileAcceptWord, getShowByValue } from "../../config";
 import { IReplyType } from "../../interface";
 import { FormDatasColumns } from "../form-detail";
 import { Schema } from '@/components/form-render'
+import { binaryValueToArray } from "../../submit-config-v2";
 
 const uploadProps = {
 	maxNum: 10,
@@ -26,7 +27,7 @@ const applyDomV2Columns = (
 			hidden: !checkEditPermission['needTechReply'].check || replyType !== 1,
 			span: 24,
 			render: text => {
-                const value = text === 3 ? [1, 2] : [text]
+                const value = binaryValueToArray(text)
 				return (
                     <Checkbox.Group 
                         disabled
@@ -38,7 +39,11 @@ const applyDomV2Columns = (
                         {
 							label: '转商经部其他科室答复',
 							value: 2
-						},]}></Checkbox.Group>
+						},
+						{
+							label: '商经部答复',
+							value: 0
+						}]}></Checkbox.Group>
 					// <Radio.Group
 					// 	disabled
 					// 	value={text}
@@ -126,7 +131,12 @@ const applyDomV2Schema = (
 							label: '转商经部其他科室答复',
 							value: 2
 						},
-					]
+						{
+							label: '商经部答复',
+							value: 0
+						}
+					],
+					style: { padding: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24

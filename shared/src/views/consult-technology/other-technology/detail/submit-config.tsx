@@ -9,6 +9,62 @@ interface IApplyDomSubmit extends ITechnologySubmit {
     techReplyForm: React.RefObject<FormRenderInstance>
 }
 
+interface IReplyRes {
+    file?: {
+        name: string;
+        src: string;
+    }[]
+    replyContent?: string
+}
+
+interface ITechnologyReplyDTO {
+    file?: string
+    replyContent?: string 
+    needTechReply: number
+    businessInstruction?: string
+    businessFile?: string
+}
+
+interface ITechnologySjbDTO {
+    file?: string 
+    replyContent?: string
+}
+
+interface IObj {
+    id?: string | number 
+    actTaskHandleDTO?: {
+        variablesMap: {
+            replyOption: number
+            technologyConsultReplyType: number
+            consultType: number
+        };
+        actionType?: number
+        actionName?: string
+        taskId?: string
+        processInstanceId?: string
+        fileList?: {
+            fileName: string
+            fileUrl: string
+        }[]
+        content?: string
+        nextNodeAssigneeList?: number[]
+        businessDataJson?: string
+    };
+    actionType?: number
+    actionName?: string
+    taskId?: string
+    processInstanceId?: string
+    fileList?: {
+            fileName: string;
+            fileUrl: string;
+        }[];
+    content?: string
+    nextNodeAssigneeList?: number[]
+    businessDataJson?: string
+    technologyReplyDTO?: ITechnologyReplyDTO
+    technologyReplySjbDTO?: ITechnologySjbDTO
+}
+
 const oldSubmit = async (params: IApplyDomSubmit) => {
     const {
         onParamsHandler,
@@ -28,7 +84,7 @@ const oldSubmit = async (params: IApplyDomSubmit) => {
     } = params
     onParamsHandler?.().then(async params => {
         const { actionType } = params
-        let replyRes: any = {}
+        let replyRes: IReplyRes = {}
         let isSave = true
         const isReply = await isReplyForm?.current?.validateFields()
         // 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
@@ -44,7 +100,7 @@ const oldSubmit = async (params: IApplyDomSubmit) => {
             (isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit) ||
             checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 
-        let obj: any = {
+        let obj: IObj = {
             ...params,
             id: state?.id,
             actTaskHandleDTO: {
@@ -97,13 +153,22 @@ const oldSubmit = async (params: IApplyDomSubmit) => {
         }
 
         // 没有编辑权限不传参
-        for (let i in checkEditPermission.deliveryReply) {
-            if (checkEditPermission.deliveryReply[i].edit === false) {
+        // for (let i in checkEditPermission.deliveryReply) {
+        //     if (checkEditPermission.deliveryReply[i].edit === false) {
+        //         if (obj.technologyReplyDTO) {
+        //             obj.technologyReplyDTO[i as ITechnologyReplyDTO] = undefined
+        //         }
+        //     }
+        // }
+
+        // 过滤商经部答复节点权限
+        Object.keys(checkEditPermission.deliveryReply || {}).forEach(key => {
+            if (checkEditPermission.deliveryReply[key].edit === false) {
                 if (obj.technologyReplyDTO) {
-                    obj.technologyReplyDTO[i] = undefined
+                    delete obj.technologyReplyDTO[key as keyof ITechnologyReplyDTO]
                 }
             }
-        }
+        })
 
         // 商技部没有编辑权限，商技部数据不传
         for (let i in checkEditPermission.technologyReplySjbVO) {
