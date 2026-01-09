@@ -23,6 +23,7 @@ import { FormDetail } from '@/views/auth-management/common-components/form-detai
 import Template from '@/components/template'
 import AuthWrapper from '@/components/auth-wrapper'
 import { PlusOutlined } from '@/assets/images/icons'
+import relatedList from './related-list'
 interface MyDrawerProps extends Omit<DrawerProps, 'id'> {
 	id?: number
 	loading?: boolean
@@ -37,7 +38,7 @@ const Index: React.FC = () => {
 	const [orgTreeData, setOrgTreeData] = useState([])
 	const [detail, setDetail] = useState()
 	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
-		width: 650,
+		width: 850,
 		title: '新增',
 		open: false,
 		loading: false,
@@ -68,11 +69,6 @@ const Index: React.FC = () => {
 			})
 		}
 	}
-	// useEffect(() => {
-	// 	if (!drawerConfig.open) {
-	// 		form2.current?.resetFields()
-	// 	}
-	// }, [drawerConfig.open])
 	//获取类目
 	const getCateData = async () => {
 		const res = await getCategoryTree()
@@ -184,7 +180,16 @@ const Index: React.FC = () => {
 		})
 		categoryIdList = lodash.uniq(categoryIdList)
 		let orgIdList = lodash.uniq(formData?.orgIdList)
-		let param = { ...formData, categoryIdList, id: drawerConfig?.id, orgIdList }
+		let param = {
+			...formData,
+			categoryIdList,
+			id: drawerConfig?.id,
+			orgIdList,
+			consultTypeList: drawerConfig?.id
+				? [Number(formData.consultTypeList)]
+				: formData.consultTypeList.map((v: string) => Number(v)),
+			dispatchRuleSaveInfoDTOList: formData.list ?? []
+		}
 		setDrawerConfig({ okButtonProps: { loading: true } })
 
 		try {
@@ -246,8 +251,13 @@ const Index: React.FC = () => {
 			categoryIdList: res.data?.pathList?.map((v: string) => {
 				return v.split('/').map((item: string) => Number(item) * 1)
 			}),
-			consultType: res.data?.consultType?.toString(),
-			opptyChannelOutletsType: res.data?.opptyChannelOutletsType?.toString()
+			consultTypeList: res.data?.consultType?.toString(),
+			list: [
+				{
+					projectParticipationMode: res.data.projectParticipationMode,
+					opptyChannelOutletsType: res.data.opptyChannelOutletsType?.toString()
+				}
+			]
 		})
 	}
 	// 删除
@@ -258,6 +268,11 @@ const Index: React.FC = () => {
 		getDataSource({ params })
 	}
 	const { id, ...rest } = drawerConfig
+	useEffect(() => {
+		if (!drawerConfig.open) {
+			form2.current?.resetFields()
+		}
+	}, [drawerConfig.open])
 	return (
 		<div className="shipment-tracking">
 			<FormRender
@@ -301,7 +316,6 @@ const Index: React.FC = () => {
 				onOk={submit}
 				onClose={() => {
 					setDrawerConfig({ open: false, id: void 0 })
-					form2.current?.resetFields()
 				}}
 			>
 				{drawerConfig.title === '详情' ? (
@@ -316,7 +330,8 @@ const Index: React.FC = () => {
 				) : (
 					<FormRender
 						disabled={drawerConfig.loading}
-						schema={getFormSchema(cateOptions, orgTreeData)}
+						schema={getFormSchema(cateOptions, orgTreeData, Boolean(drawerConfig.id))}
+						widgets={{ relatedList }}
 						ref={form2}
 					/>
 				)}
