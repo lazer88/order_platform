@@ -15,9 +15,10 @@ export const inputDrawerColumns = (params: {
 	form: FormInstance
 	delFn: Function
 	cateOptions?: any
-	dict?: any
+    dict?: any
+    type: string
 }): ColumnsType<any> => {
-	const { delFn, dict, form, cateOptions } = params
+	const { delFn, dict, form, cateOptions, type } = params
 	return [
 		{
 			title: '序号',
@@ -79,11 +80,11 @@ export const inputDrawerColumns = (params: {
 				)
 			}
         },
-        {
+        ...type == 'futures'? [        {
 			title: '采购编码',
             dataIndex: 'commodityCode',
             width: 200,
-			render: (_, record, index) => {
+			render: (_: string, record: any, index: number) => {
 				return (
 					<Form.Item
 						className={modules['drawer-category-select']}
@@ -121,6 +122,7 @@ export const inputDrawerColumns = (params: {
 				)
 			}
 		},
+        ]: [],
 		{
 			title: '单位',
 			width: 200,

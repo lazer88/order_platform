@@ -16,10 +16,11 @@ interface IDrawersProps {
 	open: boolean
 	onClose?: (refresh?: boolean) => void
 	cateOptions?: any
-	list: any[]
+    list: any[]
+    type: string
 }
 
-const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list }) => {
+const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type }) => {
 	const [form] = Form.useForm()
 
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -178,7 +179,8 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 												let data = tableData.filter((v: any, index: number) => index !== key)
 												setTableData(data)
 												remove(key)
-											},
+                                            },
+                                            type,
 											form,
 											cateOptions
 										})}
