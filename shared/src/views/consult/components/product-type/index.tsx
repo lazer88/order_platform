@@ -204,6 +204,7 @@ const Index = (props: Props) => {
 		// <div style={{ width: '100%' }}>
 		<AutoComplete
 			showSearch
+			maxLength={100}
 			disabled={disabled}
 			ref={selectRef}
 			value={props.value}

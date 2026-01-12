@@ -110,7 +110,7 @@ const Index: React.FC = () => {
 		const list = getPageColumns({ handleMap, user, isErlei: true })
 		listByProcessKey('consult_order_erlei_submit').then(res => {
 			setApprovalOptions(
-				res.data?.map((v: { progressName: string; id: number }) => ({
+				res.data?.map((v: { progressName: string }) => ({
 					...v,
 					label: v.progressName,
 					value: v.progressName
@@ -350,7 +350,7 @@ const Index: React.FC = () => {
 	const takeOrder = useMemoizedFn((e: Columns) => {
 		setDrawerConfig({
 			open: true,
-			type: 3,
+			type: e?.processInstanceId ? 2 : 3,
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -549,7 +549,8 @@ const Index: React.FC = () => {
 			) : (
 				<></>
 			)}
-			<InputGoodsDrawers
+            <InputGoodsDrawers
+                type='erlei'
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}

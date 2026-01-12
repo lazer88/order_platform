@@ -1426,7 +1426,8 @@ export const CONSULT_PROJECT_STATUS_COLOR: Record<string, string> = {
 	已丢标: '#F03C3C',
 	已完结: '#B0AEB9',
 	已流标: '#F03C3C',
-	已暂停: '#F3B617'
+	已暂停: '#F3B617',
+	已签单: '#45AF2E'
 }
 
 //  工程项目进展

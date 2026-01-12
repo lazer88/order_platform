@@ -323,6 +323,7 @@ interface orderCommodityModalType {
 	loading: boolean
 }
 interface modalType {
+	loading: boolean,
 	chooseVisible: boolean
 	selectModal: selectModalType
 	orderCommodityModal: orderCommodityModalType

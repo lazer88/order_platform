@@ -18,12 +18,12 @@ import {
 	getProjectInfoByParam,
 	getSummary,
 	getPriceApplicationUsage,
-	getSummaryCON,
-	getPriceListCON,
-	getModificationHistoryCON,
-	getDetailCON,
-	associationsCON,
-	getPriceApplicationUsageCON
+	getSummaryContract,
+	getPriceListContract,
+	getModificationHistoryContract,
+	getDetailContract,
+	associationsContract,
+	getPriceApplicationUsageContract
 } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import ProjectInformation from '../components/project-information'
@@ -52,12 +52,12 @@ export default () => {
 	const { state } = useLocation()
 	const navigate = useNavigate()
 	const headFormRef = useRef<any>(null)
-	const summaryFn = state?.tabKey === 'contract' ? getSummaryCON : getSummary
-	const priceListFn = state?.tabKey === 'contract' ? getPriceListCON : getPriceList
-	const historyFn = state?.tabKey === 'contract' ? getModificationHistoryCON : getModificationHistory
-	const detailFn = state?.tabKey === 'contract' ? getDetailCON : getDetail
-	const associationsFn = state?.tabKey === 'contract' ? associationsCON : associations
-	const UsageFn = state?.tabKey === 'contract' ? getPriceApplicationUsageCON : getPriceApplicationUsage
+	const summaryFn = state?.tabKey === 'contract' ? getSummaryContract : getSummary
+	const priceListFn = state?.tabKey === 'contract' ? getPriceListContract : getPriceList
+	const historyFn = state?.tabKey === 'contract' ? getModificationHistoryContract : getModificationHistory
+	const detailFn = state?.tabKey === 'contract' ? getDetailContract : getDetail
+	const associationsFn = state?.tabKey === 'contract' ? associationsContract : associations
+	const UsageFn = state?.tabKey === 'contract' ? getPriceApplicationUsageContract : getPriceApplicationUsage
 	// 产品线
 	const [productType, setProductType] = useState(1)
 	// 选择商品

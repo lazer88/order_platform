@@ -183,7 +183,7 @@
     display: inline-block;
     font-size: 12px;
     text-align: center;
-	line-height: 20px;
+    line-height: 20px;
 }
 
 .flex-end {
@@ -378,6 +378,7 @@
     position: relative;
     left: -52px;
     bottom: -28px;
+
     .img {
         font-size: 15px;
         color: #ff5f67;
@@ -388,5 +389,13 @@
     >span {
         color: #ff5f67;
         font-size: 14px;
+    }
+}
+
+.tableContainer {
+    :global {
+        .ant-table-wrapper .ant-table {
+            scrollbar-color: unset;
+        }
     }
 }

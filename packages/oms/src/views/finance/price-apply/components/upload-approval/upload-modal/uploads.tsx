@@ -2,7 +2,7 @@ import { useRef, useState, useImperativeHandle, useEffect } from '@shared/deps/r
 import { message, Typography } from '@shared/deps/antd'
 import { UploadOutlined, CloseOutlined } from '@ant-design/icons'
 import modules from './inline-uploads.module.scss'
-import { batchDisableOrder, batchDisableOrderCON, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchEnableCON, importFileForBatchExtensionSetting, importFileForBatchExtensionSettingCON, importFileForBatchOperation, importFileForBatchOperationCON, priceImportApproval } from '@/api/finance/price-apply'
+import { batchDisableOrder, batchDisableOrderContract, executeSecondClassCommodityPurchasePriceImport, importApproval, importFileForBatchEnable, importFileForBatchEnableContract, importFileForBatchExtensionSetting, importFileForBatchExtensionSettingContract, importFileForBatchOperation, importFileForBatchOperationContract, priceImportApproval } from '@/api/finance/price-apply'
 import { IResponseData } from '@/interface/api'
 import { operateType } from './const'
 type props = {
@@ -80,15 +80,15 @@ export default ({ accept, maxFileSize, filelist = [], setFile, getFile, postName
         extension: importApproval,
         approval: executeSecondClassCommodityPurchasePriceImport,
         pricesDisableOrder: batchDisableOrder,
-        contractDisableOrder: batchDisableOrderCON,
+        contractDisableOrder: batchDisableOrderContract,
         pricesEnableOrder: importFileForBatchEnable,
-        contractEnableOrder: importFileForBatchEnableCON,
+        contractEnableOrder: importFileForBatchEnableContract,
         pricesExtensionSetting: importFileForBatchExtensionSetting,
-        contractExtensionSetting: importFileForBatchExtensionSettingCON,
+        contractExtensionSetting: importFileForBatchExtensionSettingContract,
         pricesDisableCommodity: importFileForBatchOperation,
-        contractDisableCommodity: importFileForBatchOperationCON,
+        contractDisableCommodity: importFileForBatchOperationContract,
         pricesEnableCommodity: importFileForBatchOperation,
-        contractEnableCommodity: importFileForBatchOperationCON,
+        contractEnableCommodity: importFileForBatchOperationContract,
     }
 
     const uploadFile = (val: string, id?: string) => {

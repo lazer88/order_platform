@@ -39,31 +39,31 @@ export const getUpdate = (data: object) => put(`${FINANCE_API_FIN}/update`, { da
 export const getSummary = (id: number) => get(`${FINANCE_API_FIN}/summary/${id}`)
 
 // 合同-查看-简要信息
-export const getSummaryCON = (id: number) => get(`${FINANCE_API_CON}/summary/${id}`)
+export const getSummaryContract = (id: number) => get(`${FINANCE_API_CON}/summary/${id}`)
 
 // 价格申请-审批页-简要信息
 export const getApprovalSummary = (id: number) => get(`${FINANCE_API_FIN}/approval/summary/${id}`)
 
 // 合同-审批页-简要信息
-export const getApprovalSummaryCON = (id: number) => get(`${FINANCE_API_CON}/approval/summary/${id}`)
+export const getApprovalSummaryContract = (id: number) => get(`${FINANCE_API_CON}/approval/summary/${id}`)
 
 // 价格申请-查看-价格清单
 export const getPriceList = (id: number) => get(`${FINANCE_API_FIN}/price-list/${id}`)
 
 // 合同-查看-价格清单
-export const getPriceListCON = (id: number) => get(`${FINANCE_API_CON}/price-list/${id}`)
+export const getPriceListContract = (id: number) => get(`${FINANCE_API_CON}/price-list/${id}`)
 
 // 价格申请-查看-修改记录
 export const getModificationHistory = (id: number) => get(`${FINANCE_API_FIN}/modification-history/${id}`)
 
 // 合同-查看-修改记录
-export const getModificationHistoryCON = (id: number) => get(`${FINANCE_API_CON}/modification-history/${id}`)
+export const getModificationHistoryContract = (id: number) => get(`${FINANCE_API_CON}/modification-history/${id}`)
 
 // 价格申请-查看-详细信息
 export const getDetail = (id: number) => get(`${FINANCE_API_FIN}/detail/${id}`)
 
 // 合同-查看-详细信息
-export const getDetailCON = (id: number) => get(`${FINANCE_API_CON}/detail/${id}`)
+export const getDetailContract = (id: number) => get(`${FINANCE_API_CON}/detail/${id}`)
 
 // 账号的所属公司在渠道网点的上级公司 不传递顶级组织id默认取上下文-- 受理方
 export const getReceiverCompanyName = () => get(`${CHANNEL_API}/channelOutlets/getParentOutlets`)
@@ -90,19 +90,19 @@ export const getTaskListPage = (params: object) => get(`${ACTIVITI_API}/activiti
 export const getDisable = (id: number) => put(`${FINANCE_API_FIN}/disable/${id}`)
 
 // 合同-禁用
-export const getDisableCON = (id: number) => put(`${FINANCE_API_CON}/disable/${id}`)
+export const getDisableContract = (id: number) => put(`${FINANCE_API_CON}/disable/${id}`)
 
 // 价格申请-启用
 export const getEnable = (id: number) => put(`${FINANCE_API_FIN}/enable/${id}`)
 
 // 合同-启用
-export const getEnableCON = (id: number) => put(`${FINANCE_API_CON}/enable/${id}`)
+export const getEnableContract = (id: number) => put(`${FINANCE_API_CON}/enable/${id}`)
 
 // 价格申请-作废
 export const getCancel = (id: number) => put(`${FINANCE_API_FIN}/cancel/${id}`)
 
 // 合同-作废
-export const getCancelCON = (id: number) => put(`${FINANCE_API_CON}/cancel/${id}`)
+export const getCancelContract = (id: number) => put(`${FINANCE_API_CON}/cancel/${id}`)
 
 // 根据商机id查询项目信息(订单用)
 export const getProjectInfoByParam = (data: object) => post(`${OPPTY_API}/pc/opptyProjectInfo/getProjectInfoByParam`, { data })
@@ -117,13 +117,13 @@ export const getContractInfoDetails = (id: number) => get(`${CONTRACT_API}/contr
 export const getPriceApplicationUsage = (id: number) => get(`${FINANCE_API_FIN}/getPriceApplicationUsage/${id}`)
 
 // 合同-查看-使用情况
-export const getPriceApplicationUsageCON = (id: number) => get(`${FINANCE_API_CON}/getPriceApplicationUsage/${id}`)
+export const getPriceApplicationUsageContract = (id: number) => get(`${FINANCE_API_CON}/getPriceApplicationUsage/${id}`)
 
 // 价格申请-查看-关联项目信息
 export const associations = (id: number) => get(`${FINANCE_API_FIN}/projects/${id}/associations`)
 
 // 合同-查看-关联项目信息
-export const associationsCON = (id: number) => get(`${FINANCE_API_CON}/projects/${id}/associations`)
+export const associationsContract = (id: number) => get(`${FINANCE_API_CON}/projects/${id}/associations`)
 
 // 审批 编辑、查看权限
 export const queryTaskFormFieldPermission = (data: object) => post(`${ACTIVITI_API}/actFormFieldPermission/queryTaskFormFieldPermission`, { data })
@@ -141,13 +141,13 @@ export const getAwardEstimatePriceList = (id: number) => get(`${FINANCE_API_FIN}
 export const getApprovalDetail = (id: number) => get(`${FINANCE_API_FIN}/approval/detail/${id}`)
 
 // 合同-审批页-详细信息
-export const getApprovalDetailCON = (id: number) => get(`${FINANCE_API_CON}/approval/detail/${id}`)
+export const getApprovalDetailContract = (id: number) => get(`${FINANCE_API_CON}/approval/detail/${id}`)
 
 // 价格申请-审批页-价格清单
 export const getApprovalPriceList = (id: number) => get(`${FINANCE_API_FIN}/approval/price-list/${id}`)
 
 // 合同-审批页-价格清单
-export const getApprovalPriceListCON = (id: number) => get(`${FINANCE_API_CON}/approval/price-list/${id}`)
+export const getApprovalPriceListContract = (id: number) => get(`${FINANCE_API_CON}/approval/price-list/${id}`)
 
 // 价格申请-导出
 export const getExport = (data: Object) => post(`${FINANCE_API_FIN}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
@@ -156,7 +156,7 @@ export const getExport = (data: Object) => post(`${FINANCE_API_FIN}/export`, { d
 export const getExportEXT = (data: Object) => post(`${FINANCE_API_EXT}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
 
 // 合同生成价-导出
-export const getExportCON = (data: Object) => post(`${FINANCE_API_CON}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
+export const getExportContract = (data: Object) => post(`${FINANCE_API_CON}/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
 
 // 获取登录账号所在组织路径中【组织类型=部门】的组织及其所有下级组织进行选择
 export const getDeptOrgTree = () => get(`/gree-business-order-admin/admin-api/v1/org/getDeptOrgTree`)
@@ -177,13 +177,13 @@ export const getAdvanceDeliveryViewApproval = (id: number) => get(`${FINANCE_API
 export const getPriceListEnable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/enable/${id}`)
 
 // 合同-启用
-export const getPriceListEnableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/enable/${id}`)
+export const getPriceListEnableContract = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/enable/${id}`)
 
 // 价格清单-禁用
 export const getPriceListDisable = (id: number) => put(`${FINANCE_API}/financePriceApplicationPriceList/disable/${id}`)
 
 // 合同-禁用
-export const getPriceListDisableCON = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/disable/${id}`)
+export const getPriceListDisableContract = (id: number) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/disable/${id}`)
 
 // 审批页校验价格清单
 export const approvalsCheck = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/approvals/price-list/check`, { data })
@@ -195,13 +195,13 @@ export const listAdjustPriceInfos = (params: object) => get(`${FINANCE_API}/fina
 export const getContractRecords = (id: number) => get(`${FINANCE_API}/financePriceApplicationManager/contract-records/${id}`)
 
 // 合同-查看-合同信息记录
-export const getContractRecordsCON = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/contract-records/${id}`)
+export const getContractRecordsContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/contract-records/${id}`)
 
 // 价格申请-审批-合同信息记录
 export const getApprovalContractRecords = (id: number) => get(`${FINANCE_API}/financePriceApplicationManager/approval/contract-records/${id}`)
 
 // 合同-审批-合同信息记录
-export const getApprovalContractRecordsCON = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approval/contract-records/${id}`)
+export const getApprovalContractRecordsContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approval/contract-records/${id}`)
 
 // 价格申请-提前发货申请-审批单
 export const viewApproval = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApproval/${id}`)
@@ -249,13 +249,13 @@ export const getCategoryTreeWithinUserProductLinePermissions = () => get(`/gree-
 export const priceListForDisable = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/priceListForDisable`, { data })
 
 // 合同-批量禁用商品适用
-export const priceListForDisableCON = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/priceListForDisable`, { data })
+export const priceListForDisableContract = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/priceListForDisable`, { data })
 
 // 价格申请-批量禁用商品
 export const batchDisable = (data: object) => put(`${FINANCE_API}/financePriceApplicationPriceList/batchDisable`, { data })
 
 // 合同-批量禁用商品
-export const batchDisableCON = (data: object) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/batchDisable`, { data })
+export const batchDisableContract = (data: object) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/batchDisable`, { data })
 
 // 价格申请-导入审批-下载模板
 export const getPriceTemplate = () => get(`${FINANCE_API}/financePriceApplicationManager/importApproval/template`)
@@ -294,7 +294,7 @@ export const executeSecondClassCommodityPurchasePriceImport = (data: object) => 
 export const downloadSecondClassCommodityPurchasePriceImportFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/downloadSecondClassCommodityPurchasePriceImportFailRecord`, { params, responseType: 'blob' })
 
 // 价格申请-二类商品-采购价导入-获取导入成功数据
-export const getSecondClassCommodityPurchasePriceImportList = (params: batchOperationType) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${params.successDataKey}`)
+export const getSecondClassCommodityPurchasePriceImportList = (params: batchOperationType) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${params.successDataKey}}`)
 
 
 // 批量禁用-下载模板
@@ -310,16 +310,16 @@ export const downloadFailRecordForBatchDisable = (params: object) => get(`${FINA
 export const executeImportForBatchDisable = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchDisable?successDataKey=${params.successDataKey}`)
 
 // 合同生成价-批量禁用-下载模板
-export const getImportTemplateForBatchDisableCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchDisable`)
+export const getImportTemplateForBatchDisableContract = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchDisable`)
 
 // 合同生成价-批量禁用-导入文件
-export const batchDisableOrderCON = (data: object) => post(`${FINANCE_API_CON}/import/batchDisable`, { data })
+export const batchDisableOrderContract = (data: object) => post(`${FINANCE_API_CON}/import/batchDisable`, { data })
 
 // 合同生成价-批量禁用-下载失败记录
-export const downloadFailRecordForBatchDisableCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchDisable`, { params, responseType: 'blob' })
+export const downloadFailRecordForBatchDisableContract = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchDisable`, { params, responseType: 'blob' })
 
 // 合同生成价-批量禁用-执行导入
-export const executeImportForBatchDisableCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchDisable?successDataKey=${params.successDataKey}`)
+export const executeImportForBatchDisableContract = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchDisable?successDataKey=${params.successDataKey}`)
 
 // 批量启用-下载模板
 export const getImportTemplateForBatchEnable = () => get(`${FINANCE_API_FIN}/import/getImportTemplateForBatchEnable`)
@@ -334,16 +334,16 @@ export const downloadFailRecordForBatchEnable = (params: object) => get(`${FINAN
 export const executeImportForBatchEnable = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
 
 // 合同生成价-批量启用-下载模板
-export const getImportTemplateForBatchEnableCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchEnable`)
+export const getImportTemplateForBatchEnableContract = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchEnable`)
 
 // 合同生成价-批量启用-导入文件
-export const importFileForBatchEnableCON = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchEnable`, { data })
+export const importFileForBatchEnableContract = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchEnable`, { data })
 
 // 合同生成价-批量启用-下载失败记录
-export const downloadFailRecordForBatchEnableCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchEnable`, { params, responseType: 'blob' })
+export const downloadFailRecordForBatchEnableContract = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchEnable`, { params, responseType: 'blob' })
 
 // 合同生成价-批量启用-执行导入
-export const executeImportForBatchEnableCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
+export const executeImportForBatchEnableContract = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
 
 // 批量延期设置-下载模板
 export const getImportTemplateForBatchExtensionSetting = () => get(`${FINANCE_API_FIN}/import/getImportTemplateForBatchExtensionSetting`)
@@ -358,53 +358,53 @@ export const downloadFailRecordForBatchExtensionSetting = (params: object) => ge
 export const executeImportForBatchExtensionSetting = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchExtensionSetting?successDataKey=${params.successDataKey}`)
 
 // 合同生成价-批量延期设置-下载模板
-export const getImportTemplateForBatchExtensionSettingCON = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchExtensionSetting`)
+export const getImportTemplateForBatchExtensionSettingContract = () => get(`${FINANCE_API_CON}/import/getImportTemplateForBatchExtensionSetting`)
 
 // 合同生成价-批量延期设置-导入文件
-export const importFileForBatchExtensionSettingCON = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchExtensionSetting`, { data })
+export const importFileForBatchExtensionSettingContract = (data: object) => post(`${FINANCE_API_CON}/import/importFileForBatchExtensionSetting`, { data })
 
 // 合同生成价-批量延期设置-下载失败记录
-export const downloadFailRecordForBatchExtensionSettingCON = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
+export const downloadFailRecordForBatchExtensionSettingContract = (params: object) => get(`${FINANCE_API_CON}/import/downloadFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
 
 // 合同生成价-批量延期设置-执行导入
-export const executeImportForBatchExtensionSettingCON = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchExtensionSetting?successDataKey=${params.successDataKey}`)
+export const executeImportForBatchExtensionSettingContract = (params: batchOperationType) => put(`${FINANCE_API_CON}/import/executeImportForBatchExtensionSetting?successDataKey=${params.successDataKey}`)
 
 
 // 价格申请-批量启用商品适用
 export const priceListForEnable = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceList/priceListForEnable`, { data })
 
 // 合同-批量启用商品适用
-export const priceListForEnableCON = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/priceListForEnable`, { data })
+export const priceListForEnableContract = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/priceListForEnable`, { data })
 
 // 价格申请-批量启用商品
 export const batchEnable = (data: object) => put(`${FINANCE_API}/financePriceApplicationPriceList/batchEnable`, { data })
 
 // 合同-批量启用商品
-export const batchEnableCON = (data: object) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/batchEnable`, { data })
+export const batchEnableContract = (data: object) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/batchEnable`, { data })
 
 // 价格申请-导入-批量启用/禁用操作-下载模板
 export const getImportTemplateForBatchOperation = () => get(`${FINANCE_API}/financePriceApplicationPriceListManager/import/getImportTemplateForBatchOperation`, { params: { operateType: 1 } })
 
 // 合同-导入-批量启用/禁用操作-下载模板
-export const getImportTemplateForBatchOperationCON = () => get(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/getImportTemplateForBatchOperation`, { params: { operateType: 2 } })
+export const getImportTemplateForBatchOperationContract = () => get(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/getImportTemplateForBatchOperation`, { params: { operateType: 2 } })
 
 // 价格申请-导入-批量启用操作-导入文件
 export const importFileForBatchOperation = (data: object) => post(`${FINANCE_API}/financePriceApplicationPriceListManager/import/importFileForBatchOperation`, { data })
 
 // 合同-导入-批量启用操作-导入文件
-export const importFileForBatchOperationCON = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/importFileForBatchOperation`, { data })
+export const importFileForBatchOperationContract = (data: object) => post(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/importFileForBatchOperation`, { data })
 
 // 价格申请-批量延期设置-下载失败记录
 export const downloadFailRecordForBatchOperation = (params: object) => get(`${FINANCE_API}/financePriceApplicationPriceListManager/import/downloadFailRecordForBatchOperation`, { params, responseType: 'blob' })
 
 // 合同-批量延期设置-下载失败记录
-export const downloadFailRecordForBatchOperationCON = (params: object) => get(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/downloadFailRecordForBatchOperation`, { params, responseType: 'blob' })
+export const downloadFailRecordForBatchOperationContract = (params: object) => get(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/downloadFailRecordForBatchOperation`, { params, responseType: 'blob' })
 
 // 价格申请-导入-批量操作-执行导入
 export const executeImportForBatchOperation = (params: batchOperationType) => put(`${FINANCE_API}/financePriceApplicationPriceListManager/import/executeImportForBatchOperation?successDataKey=${params.successDataKey}&operateType=${params.operateType}`)
 
 // 合同-导入-批量操作-执行导入
-export const executeImportForBatchOperationCON = (params: batchOperationType) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/executeImportForBatchOperation?successDataKey=${params.successDataKey}&operateType=${params.operateType}`)
+export const executeImportForBatchOperationContract = (params: batchOperationType) => put(`${FINANCE_API}/financePriceApplicationContractPriceListManager/import/executeImportForBatchOperation?successDataKey=${params.successDataKey}&operateType=${params.operateType}`)
 
 // 查看-变更记录
 export const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/getChangeApplyRecord/${id}`)

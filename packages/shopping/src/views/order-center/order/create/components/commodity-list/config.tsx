@@ -78,7 +78,6 @@ export const getTabColumns = ({
 	addons,
 	updateForm
 }: TabProps) => {
-	console.log('isFromConsult', isFromConsult)
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
 	let tabColumns: ColumnsType<TProduct> = [
 		{
@@ -419,7 +418,6 @@ export const getTabColumns = ({
 			width: 135,
 			render: (_, record: TProduct, index) => {
 				const MoneyShow = (props: any) => {
-					// console.log(props)
 					let { commodityPrice, commodityTotalQty } = props.value ?? {}
 					return (
 						<span>
@@ -654,7 +652,6 @@ export const getTabColumns = ({
 										maxFileSize={50}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
-											console.log(e)
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
 										}}
 									></NewInlineUpload>
@@ -708,7 +705,6 @@ export const batchItem = (
 		{
 			label: '使用价格申请单',
 			onClick: () => {
-				console.log('使用价格申请单')
 				batchFinancePrice(selectedRowKeys, true)
 			},
 			key: '3'
@@ -719,7 +715,6 @@ export const batchItem = (
 					{
 						label: '使用返利价',
 						onClick: () => {
-							console.log('使用价格申请单')
 							batchAppointPrice(selectedRowKeys, true)
 						},
 						key: '4'

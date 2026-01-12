@@ -88,7 +88,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 					rules: [
 						{ required: approvalCommentIsRequired, message: '请输入审批意见' },
 						{
-							validator: (_: any, e: string) => {
+							validator: (_: any, e?: string) => {
 								if (e?.length && e?.trim()?.length == 0 && approvalCommentIsRequired) {
 									throw new Error('请输入审批意见')
 								}

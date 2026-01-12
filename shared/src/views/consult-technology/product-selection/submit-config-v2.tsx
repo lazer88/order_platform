@@ -19,6 +19,50 @@ interface IApplyDomV2Submit extends ITechnologySubmit {
 	otherHandleReply: React.RefObject<FormRenderInstance>
 }
 
+// 选项配置
+const optionsConfig = [
+  { name: '商经部答复', value: 0, bit: 1 << 2 }, // 二进制 100 (十进制 4)
+  { name: '商经部其他科室答复', value: 2, bit: 1 << 1 }, // 二进制 010 (十进制 2)
+  { name: '商技部答复', value: 1, bit: 1 << 0 } // 二进制 001 (十进制 1)
+];
+
+/**
+ * 将选择的数组转换为二进制值
+ * @param {Array} selectedArray - 选择的选项数组，如 [1, 2, 3]
+ * @returns {number} - 转换后的十进制值
+ */
+export const arrayToBinaryValue = (selectedArray: number[]) => {
+    let binaryValue = 0;
+    
+    selectedArray.forEach(item => {
+        const option = optionsConfig.find(opt => opt.value === item);
+        if (option) {
+        binaryValue |= option.bit;
+        }
+    });
+    
+    return binaryValue;
+}
+
+/**
+ * 将二进制值转换回选项数组
+ * @param {number} binaryValue - 二进制值（十进制表示）
+ * @returns {Array} - 选项数组
+ */
+export const binaryValueToArray = (binaryValue?: number) =>  {
+    const result: number[] = [];
+    if(!binaryValue){
+        return undefined
+    }
+    optionsConfig.forEach(option => {
+        if ((binaryValue & option.bit) !== 0) {
+        result.push(option.value);
+        }
+    });
+    
+  return result.sort(); // 按数字排序，保持一致性
+}
+
 /**
  * 选择是，只能选转给技术部答复，选其他提示 "当前咨询单需商技部答复，审批动作需要选择转给技术部答复"
  * 选择否，只能选同意和驳回给用户，选转给技术部答复则提示 "当前咨询单无需商技部答复，审批动作不可选择转给技术部答复"
@@ -156,13 +200,21 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
 					: pricingingSJBform?.validateFields()
 			])
 
-            // 商经部答复销售公司添加字段 商经部答复选否，商技部可编辑的时候都要编辑    有答复权限，选（商经部其他科室答复2 || 商经部答复 0）的时候不用校验
-            const addUnValida = (checkEditPermission?.deliveryReply?.needTechReply?.edit && (SJBOpen || isReply?.needTechReply?.some((item: number) => [2, 0].includes(item)) )) || checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // 有选答复的权限(即为第一个节点)
+            const hasNeedTechReplyEdit = checkEditPermission?.deliveryReply?.needTechReply?.edit
+            // 有商技部答复权限，即商经部模块不可编辑
+            const hasTechnologyReplySjbVOEdit = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+            // （商经部其他科室答复2 || 商经部答复 0）
+            const unCheckReply = [2, 0]
 
-			const addConsultValue = !addUnValida && (await addConsultForm?.current?.validateFields())
-			if (!addUnValida) {
-				addConsultValue.file = setEndFile(addConsultValue?.file)
-			}
+            // 第一个节点，选（商经部其他科室答复2 || 商经部答复 0） || 有商技部答复权限，即商经部模块不可编辑
+            const addUnValida = (hasNeedTechReplyEdit && (SJBOpen || isReply?.needTechReply?.some((item: number) => unCheckReply.includes(item)) )) || hasTechnologyReplySjbVOEdit
+
+            // 除了上述情况不校验商经部最终答复模块外，其他情况都校验
+            const addConsultValue = !addUnValida && await addConsultForm?.current?.validateFields()
+            if (!addUnValida) {
+                addConsultValue.file = setEndFile(addConsultValue?.file)
+            }
 
 			const hasDeliveryReplyEdit = checkEditPermission?.deliveryReply?.internalReplyContent?.edit === true
 
@@ -172,72 +224,56 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
 				hasDeliveryReplyEdit ? otherHandleReply?.current?.validateFields() : Promise.resolve(undefined)
 			])
 
-			// 构建商技部答复DTO
-			const buildTechnologyReplySjbDTO = () => {
-				const sjbData = setReplyData(
-					{
-						...SJBConsultRes,
-						technologyConsultReplyType: technologyConsultReplyTypeSjb,
-						...remarkSjbValue
-					},
-					state?.id
-				)
-
-				return sjbData ? { ...sjbData } : undefined
-			}
-
-			endParams = {
-				actTaskHandleDTO: {
-					...params,
-					variablesMap: {
-						// 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-						replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
-						// 需要商技部答复，1 有商技部答复，3为商技部和商经部其他科室答复，也有商技部答复
-						technologyConsultReplyType: [1, 3]?.includes(checkTechReply(isReply?.needTechReply) || 0)
-							? technologyConsultReplyTypeSjb
-							: technologyConsultReplyType?.[0],
-						// 流程需要加咨询类型，1为产品选型
-						consultType: 1,
-						// 总部参与方式
-						participationMode: projectDetail?.participationMode
-					}
-				},
-				id: detail?.id,
-				// 商技部有编辑权限的时候，商经部数据不传
-				technologyReplyDTO: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-					? undefined
-					: {
-							...setReplyData(
-								{
-									...consultRes,
-									// 答复方式要提交的字段
-									...remarkValue,
-									...applyV2Value
-								},
-								state?.id
-							),
-							// 商经部内容
-							needTechReply: checkTechReply(isReply?.needTechReply),
-							businessInstruction: isReply?.businessInstruction,
-							businessFile: setEndFile(isReply?.businessFile),
-							// 商经部其他科室答复
-							businessInternalInstruction: isReply?.businessInternalInstruction,
-							businessInternalFile: setEndFile(isReply?.businessInternalFile),
-							// 答复方式
-							technologyConsultReplyType: technologyConsultReplyType?.[0],
-							// 商经部最终答复销售公司添加字段
-							...addConsultValue
-					  },
-				// 商技部有编辑权限的时候，商经部数据不传
-				technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-					? undefined
-					: replyPricing?.materialDetailList,
-				// technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
-				technologyReplySjbDTO: buildTechnologyReplySjbDTO(),
-				technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList
-					? SJBReplyPricing?.materialDetailList
-					: technologyReplyPricingSJBDTOS?.pricingReplies
-			}
+            // 构建商技部答复DTO
+            const buildTechnologyReplySjbDTO = () => {
+                const sjbData = setReplyData({
+                    ...SJBConsultRes,
+                    technologyConsultReplyType: technologyConsultReplyTypeSjb,
+                    ...remarkSjbValue
+                }, state?.id);
+                
+                return sjbData ? { ...sjbData } : undefined;
+            };
+            
+            endParams = {
+                actTaskHandleDTO: {
+                    ...params, variablesMap: {
+                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
+                        replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
+                        // 需要商技部答复，1 有商技部答复
+                        technologyConsultReplyType: isReply?.needTechReply?.includes?.(1) ? technologyConsultReplyTypeSjb : technologyConsultReplyType?.[0],
+                        // 流程需要加咨询类型，1为产品选型
+                        consultType: 1,
+                        // 总部参与方式
+                        participationMode: projectDetail?.participationMode
+                    }
+                },
+                id: detail?.id,
+                // 商技部有编辑权限的时候，商经部数据不传
+                technologyReplyDTO: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : {
+                    ...setReplyData({
+                        ...consultRes,
+                        // 答复方式要提交的字段
+                        ...remarkValue, ...applyV2Value
+                    }, state?.id),
+                    // 商经部内容
+                    needTechReply: arrayToBinaryValue(isReply?.needTechReply),
+                    businessInstruction: isReply?.businessInstruction,
+                    businessFile: setEndFile(isReply?.businessFile),
+                    // 商经部其他科室答复
+                    businessInternalInstruction: isReply?.businessInternalInstruction,
+                    businessInternalFile: setEndFile(isReply?.businessInternalFile),
+                    // 答复方式
+                    technologyConsultReplyType: technologyConsultReplyType?.[0],
+                    // 商经部最终答复销售公司添加字段
+                    ...addConsultValue
+                },
+                // 商技部有编辑权限的时候，商经部数据不传
+                technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : replyPricing?.materialDetailList,
+                // technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
+                technologyReplySjbDTO: buildTechnologyReplySjbDTO(),
+                technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
+            }
 
 			// 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空
 			if (

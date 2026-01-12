@@ -290,3 +290,6 @@ export const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financeP
 
 // 查看-变更记录-变更明细
 export const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financePriceApplication/getChangeApplyItemsById/${id}`)
+
+// 价格申请-校验价格编号是否可编辑
+export const checkPriceCodeForEdit = (id: number) => get(`${FINANCE_API}/financePriceApplication/checkPriceCodeForEdit/${id}`)

@@ -66,7 +66,7 @@ export default function index(props: Props) {
                     marginTop: '6px',
                     position: 'absolute',
                     bottom: '-24px'
-                }}>可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}</div>
+                }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
             </div>
 
         )
@@ -109,7 +109,7 @@ export default function index(props: Props) {
                                                     <>
                                                         {form.getFieldValue(['consultInfo', name, 'category']) ?
                                                             <>
-                                                                <Form.Item style={{ marginBottom: '28px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ className: 'custom-label-width' }} wrapperCol={{ span: 5 }}>
+                                                                <Form.Item style={{ marginBottom: '34px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ className: 'custom-label-width' }} wrapperCol={{ span: 5 }}>
                                                                     <NewInlineUpload
                                                                         accept={fileAccept}
                                                                         singleMaxSize={50}

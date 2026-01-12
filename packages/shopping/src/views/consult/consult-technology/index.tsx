@@ -97,12 +97,12 @@ const Index: React.FC = () => {
 	const menuProps = {
 		items: [
 			{
-				label: <span>产品选型咨询</span>,
+				label: <span>非标产品选型咨询</span>,
 				key: 'productSelection'
 				// icon: <UserOutlined />,
 			},
 			{
-				label: <span>其他技术咨询</span>,
+				label: <span>技术咨询</span>,
 				key: 'other'
 				// icon: <UserOutlined />,
 			}

@@ -698,15 +698,6 @@ const Index = React.forwardRef((props: Props, ref) => {
 			}
 		]
 	}
-	// const [tableList, setTableList] = useState<{
-	// 	nonstandardList: GoodsList[]
-	// 	standardList: GoodsList[]
-	// 	secondClassList: GoodsList[]
-	// }>({
-	// 	nonstandardList: [],
-	// 	standardList: [],
-	// 	secondClassList: []
-	// })
 	useEffect(() => {
 		setSelectedRowKeys([])
 		setSelectedRows([])

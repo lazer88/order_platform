@@ -8,7 +8,6 @@ import widgets from './widgets'
 
 const Index: React.FC<ColumnWidgetProps> = props => {
 	const { id, editable, dataIndex, index, isFromConsult, children, detail, state, record, ...restProps } = props
-	console.log(props)
 
 	const RenderView = useMemo(() => widgets[dataIndex] ?? (() => <></>), [dataIndex])
 

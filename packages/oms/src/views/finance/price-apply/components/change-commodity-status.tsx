@@ -1,4 +1,4 @@
-import { batchDisable, batchDisableCON, batchEnable, batchEnableCON, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableCON, priceListForEnable, priceListForEnableCON } from "@/api/finance/price-apply"
+import { batchDisable, batchDisableContract, batchEnable, batchEnableContract, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableContract, priceListForEnable, priceListForEnableContract } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
 import { IResponseData } from "@/interface/api"
@@ -232,8 +232,8 @@ export default (props: props) => {
 	const pageListFn: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 		pricesDisable: priceListForDisable,
 		pricesEnable: priceListForEnable,
-		contractDisable: priceListForDisableCON,
-		contractEnable: priceListForEnableCON,
+		contractDisable: priceListForDisableContract,
+		contractEnable: priceListForEnableContract,
 	}
 
 	const getPageList = useMemoizedFn((data: any) => {
@@ -260,8 +260,8 @@ export default (props: props) => {
 	const batchBtnFn: Record<string, (data: any) => Promise<IResponseData<any>>> = {
 		pricesDisable: batchDisable,
 		pricesEnable: batchEnable,
-		contractDisable: batchDisableCON,
-		contractEnable: batchEnableCON,
+		contractDisable: batchDisableContract,
+		contractEnable: batchEnableContract,
 	}
 
 	const init = useMemoizedFn(async () => {
