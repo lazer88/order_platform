@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Divider, Spin, Table, message } from '@shared/deps/antd'
+import { Button, Divider, Space, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSearchSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
-import { useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getAuthOrgTree } from '@/api/auth-management'
 import {
+	batchDelDispatchRule,
 	delSendConsultConfig,
 	getSendConsultConfig,
 	getSendConsultConfigPage,
@@ -37,6 +38,8 @@ const Index: React.FC = () => {
 	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
 	const [orgTreeData, setOrgTreeData] = useState([])
 	const [detail, setDetail] = useState()
+	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+
 	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
 		width: 850,
 		title: '新增',
@@ -181,14 +184,18 @@ const Index: React.FC = () => {
 		categoryIdList = lodash.uniq(categoryIdList)
 		let orgIdList = lodash.uniq(formData?.orgIdList)
 		let param = {
-			...formData,
 			categoryIdList,
 			id: drawerConfig?.id,
 			orgIdList,
 			consultTypeList: drawerConfig?.id
 				? [Number(formData.consultTypeList)]
 				: formData.consultTypeList.map((v: string) => Number(v)),
-			dispatchRuleSaveInfoDTOList: formData.list ?? []
+			dispatchRuleSaveInfoDTOList: formData.list
+				? formData.list?.map((v: { projectParticipationMode: string; opptyChannelOutletsType: string }) => ({
+						projectParticipationMode: Number(v.projectParticipationMode),
+						opptyChannelOutletsType: Number(v.opptyChannelOutletsType)
+				  }))
+				: []
 		}
 		setDrawerConfig({ okButtonProps: { loading: true } })
 
@@ -267,12 +274,29 @@ const Index: React.FC = () => {
 		const { params } = HistoryState ?? {}
 		getDataSource({ params })
 	}
+	// 批量删除
+	const batchDel = async () => {
+		try {
+			await batchDelDispatchRule(selectedRowKeys)
+			message.success('删除成功！')
+			const { params } = HistoryState ?? {}
+			getDataSource({ params })
+		} catch (error) {}
+	}
 	const { id, ...rest } = drawerConfig
 	useEffect(() => {
 		if (!drawerConfig.open) {
 			form2.current?.resetFields()
 		}
 	}, [drawerConfig.open])
+
+	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[]) => {
+		setSelectedRowKeys(newSelectedRowKeys)
+	})
+	const rowSelection = {
+		selectedRowKeys,
+		onChange: onSelectChange
+	}
 	return (
 		<div className="shipment-tracking">
 			<FormRender
@@ -284,20 +308,33 @@ const Index: React.FC = () => {
 				onMount={init}
 			/>
 			<Divider style={{ marginTop: 8, marginBottom: 16 }} />
-			<AuthWrapper permissionId="/system/consult-send-rule/add">
-				<Button
-					type="primary"
-					icon={<PlusOutlined />}
-					style={{ marginBottom: '16px' }}
-					onClick={() => setDrawerConfig({ open: true, title: '新增' })}
-				>
-					新增派单规则
-				</Button>
-			</AuthWrapper>
+			<Space>
+				<AuthWrapper permissionId="/system/consult-send-rule/add">
+					<Button
+						type="primary"
+						icon={<PlusOutlined />}
+						style={{ marginBottom: '16px' }}
+						onClick={() => setDrawerConfig({ open: true, title: '新增' })}
+					>
+						新增派单规则
+					</Button>
+				</AuthWrapper>
+				<AuthWrapper permissionId="/system/consult-send-rule/batch-del">
+					{Boolean(selectedRowKeys?.length) ? (
+						<Button type="primary" style={{ marginBottom: '16px' }} onClick={batchDel}>
+							批量删除
+						</Button>
+					) : (
+						<></>
+					)}
+				</AuthWrapper>
+			</Space>
+
 			<Table
 				rowKey="id"
 				className={style.table}
 				loading={state.loading}
+				rowSelection={rowSelection}
 				columns={getColumns({ seeDetail, editAuth, delItem })}
 				dataSource={state.data}
 				pagination={{

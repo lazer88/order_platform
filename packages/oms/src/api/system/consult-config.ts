@@ -28,3 +28,6 @@ export const getConsultSeriesMaintenancePage = (data: object) =>
 // 咨询单所属组织数据删除
 export const delConsultSeriesMaintenance = (id: number) =>
 	put(`${CONSULT_API}/manager/consultSeriesMaintenance/removeById/${id}`)
+
+// 批量删除派单规则
+export const batchDelDispatchRule = (data: React.Key[]) => post(`${CONSULT_API}/manager/consultDispatchRule/remove/batch`, { data })
