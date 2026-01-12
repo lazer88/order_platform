@@ -78,6 +78,48 @@ export const inputDrawerColumns = (params: {
 					</Form.Item>
 				)
 			}
+        },
+        {
+			title: '采购编码',
+            dataIndex: 'commodityCode',
+            width: 200,
+			render: (_, record, index) => {
+				return (
+					<Form.Item
+						className={modules['drawer-category-select']}
+						name={[index, 'purchaseCode']}
+						rules={[
+							{
+								validator: (_: any, value: string) => {
+                                    const reg = /[^a-zA-Z0-9]/g
+                                    const ifRequired = ['工程辅材','专用工具'].includes(form.getFieldValue([INPUT_GOODS_FORM_LIST_KEY, index, 'categoryNamePath']).split('/')?.[0])
+									if (
+										!value && ifRequired
+									) {
+										return Promise.reject('请输入采购编码')
+									} else if (value && reg.test(value)) {
+										return Promise.reject('支持英文、数字')
+									}
+                                    const values = form.getFieldValue(INPUT_GOODS_FORM_LIST_KEY)
+									const hasRepeatValue = values.some(
+										(i: any, idx: number) => idx !== index && i.purchaseCode === value
+									)
+									if (hasRepeatValue && value) {
+										return Promise.reject('采购编码重复')
+									}
+									return Promise.resolve()
+								}
+							}
+						]}
+					>
+						<Input
+							className={modules['drawer-category-select']}
+							placeholder="请输入采购编码"
+							maxLength={100}
+						/>
+					</Form.Item>
+				)
+			}
 		},
 		{
 			title: '单位',

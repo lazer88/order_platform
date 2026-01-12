@@ -67,7 +67,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
                 consultId: i?.consultId,
                 unit: i.unit
 			}
-			return data
+			return i
 		})
 		let res: IResponseData<any>
 		res = await createForConsultOrder({ detailList: sendList })
