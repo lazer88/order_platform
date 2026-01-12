@@ -1,5 +1,5 @@
 import modules from '../index.module.scss'
-import { Space, Tabs } from '@shared/deps/antd'
+import { Space, Tabs, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useMemo } from '@shared/deps/react'
 import { getBtnJurisdiction, getDictInfo, showFileStringByLength } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
@@ -32,6 +32,8 @@ import RejectReason from '../components/reject-reason'
 import CancelRecord from '../components/cancel-record'
 import NoPer from '@/components/no-permission'
 import AuthWrapper from '@/components/auth-wrapper'
+import Template from '@/components/template'
+import CancelRecordV2 from '../components/cancel-record-v2'
 
 const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_method,order_type,order_product_line,commodity_price_type,finance_invoice_type,
@@ -53,6 +55,7 @@ type TpaymentType = {
 	type: number
 	status: number
 	scene: number
+	businessCode?: string
 }
 export const detailsInfo = [
 	{
@@ -80,6 +83,14 @@ export const detailsInfo = [
 			`${val?.provinceName ?? ''}${val?.cityName ?? ''}${val?.areaName ?? ''}${val?.detailAddress ?? ''}`
 	}
 ]
+
+enum SCENE_TYPE {
+	CONSUME = 1,
+	REFUND = 2,
+	CANCEL = 3
+}
+
+const hasBusinessTitleList = [SCENE_TYPE.REFUND, SCENE_TYPE.CANCEL]
 
 export default function index(props: { listType?: 'secondDelivery' }) {
 	const { listType } = props
@@ -192,7 +203,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		{
 			key: '1',
 			label: '发货轨迹',
-			children: <Track trendData={trendData} getDetail={getDetail} detail={details} listType={props?.listType}></Track>
+			children: (
+				<Track trendData={trendData} getDetail={getDetail} detail={details} listType={props?.listType}></Track>
+			)
 		},
 		{
 			key: '2',
@@ -284,8 +297,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																fontWeight: '600'
 															}}
 														>{`￥${returnOrderList?.amount === ''
-															? '--.--'
-															: returnOrderList?.amount
+																? '--.--'
+																: returnOrderList?.amount
 															} `}</span>
 														<span
 															style={{ color: '#333', fontSize: '16px', fontWeight: 500 }}
@@ -325,11 +338,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 									</div>
 								</>
 							)}
-							<TitleBar label="交易记录" />
+							<TitleBar label="交易账单" />
 							<div className={modules.all}>
 								{detailSingle?.map((val, index) => {
 									return (
 										<div className={modules.order} key={index}>
+											<Template open={hasBusinessTitleList.includes(val.scene)}>
+												<Typography.Text
+													ellipsis={{ tooltip: val.businessCode }}
+													className={modules.business}
+												>
+													{dict?.order_trade_bill_scene[val.scene]}单
+													<Template open={!!val.businessCode}>({val.businessCode})</Template>
+												</Typography.Text>
+											</Template>
 											<div
 												className={modules.top}
 												style={{
@@ -339,7 +361,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 											>
 												<div className={modules.title}>
 													交易金额
-													{val.scene === 2 && (
+													{/* {val.scene === 2 && (
 														<span
 															style={{
 																background: 'rgb(237, 235, 246)',
@@ -354,7 +376,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 														>
 															退补
 														</span>
-													)}
+													)} */}
 												</div>
 												<div className={modules.num}>
 													￥ {val?.tradeAmount === '' ? '--.--' : val?.tradeAmount}
@@ -407,7 +429,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					permissionId={`${DELIVERY_PERMISSION_URL?.[endListType]}/cancel-record`}
 					fillers={<NoPer />}
 				>
-					<CancelRecord id={state?.id}></CancelRecord>
+					<CancelRecordV2 id={state?.id}></CancelRecordV2>
 				</AuthWrapper>
 			)
 		}

@@ -315,7 +315,7 @@ const columns: ColumnsType<Columns> = [
 			const { orderDeliveryInfoId } = record
 			const url = '/order-management/delivery/look'
 			return (
-				<Template type="link" src={url} fillers={value}>
+				<Template path={url} fillers={value}>
 					<Link to={`/admin${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
@@ -332,7 +332,7 @@ const columns: ColumnsType<Columns> = [
 			const { orderInfoId } = record
 			const url = '/order-management/order/detail'
 			return (
-				<Template type="link" src={url} fillers={value}>
+				<Template path={url} fillers={value}>
 					<Link to={`/admin${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
@@ -348,7 +348,7 @@ const columns: ColumnsType<Columns> = [
 		render: (value, record) => {
 			const { orderMonthPlanId } = record
 			return (
-				<Template type="link" src="/order-management/monthly/plan/detail" fillers={value || '--'}>
+				<Template path="/order-management/monthly/plan/detail" fillers={value || '--'}>
 					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
 						<Link
 							to="/admin/order-management/monthly/plan/detail"

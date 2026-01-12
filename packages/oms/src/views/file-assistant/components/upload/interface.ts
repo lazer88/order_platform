@@ -12,6 +12,7 @@ interface OssFileColumn {
 	id: number
 	fileName: string
 	fileType: string
+	fileUrl: string
 	ossUrl: string
 	size: number
 }

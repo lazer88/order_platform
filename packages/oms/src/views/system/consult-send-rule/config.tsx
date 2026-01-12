@@ -44,6 +44,7 @@ const getSearchSchema = (treeData: any) => {
 				placeholder: '请选择',
 				props: {
 					multiple: true,
+					showSearch: true,
 					options: treeData,
 					fieldNames: {
 						label: 'name',
@@ -67,50 +68,16 @@ const getSearchSchema = (treeData: any) => {
 	return schema
 }
 
-const getFormSchema = (treeData: any, orgTreeData: any) => {
+const getFormSchema = (treeData: any, orgTreeData: any, isEdit: boolean) => {
 	console.log(orgTreeData)
 
 	const schema: Schema = {
 		type: 'object',
 		colon: false,
-		labelCol: 7,
-		fieldCol: 18,
+		labelWidth: 165,
 		column: 1,
 		displayType: 'row',
 		properties: {
-			consultType: {
-				type: 'string',
-				title: '咨询单二级分类',
-				placeholder: '请选择',
-				widget: 'select',
-				rules: [{ required: true, message: '请选择' }],
-				props: {
-					allowClear: true,
-					options: dict?.map?.consult_type ?? []
-				}
-			},
-			projectParticipationMode: {
-				type: 'string',
-				title: '关联项目总部参与方式',
-				placeholder: '请选择',
-				widget: 'select',
-				rules: [{ required: true, message: '请选择' }],
-				props: {
-					allowClear: true,
-					options: Object.values(PARTICIPATIONMODEMAP)
-				}
-			},
-			opptyChannelOutletsType: {
-				type: 'string',
-				title: '关联商机所属渠道类型',
-				placeholder: '请选择',
-				widget: 'select',
-				rules: [{ required: true, message: '请选择' }],
-				props: {
-					allowClear: true,
-					options: dict?.map?.channel_company_type ?? []
-				}
-			},
 			categoryIdList: {
 				title: '产品系列',
 				widget: 'cascader',
@@ -119,6 +86,7 @@ const getFormSchema = (treeData: any, orgTreeData: any) => {
 				rules: [{ required: true, message: '请选择' }],
 				props: {
 					multiple: true,
+					showSearch: true,
 					options: treeData,
 					fieldNames: {
 						label: 'name',
@@ -128,6 +96,18 @@ const getFormSchema = (treeData: any, orgTreeData: any) => {
 					showCheckedStrategy: 'SHOW_CHILD',
 					maxTagCount: 'responsive',
 					displayRender: (label: string[]) => label.join('/')
+				}
+			},
+			consultTypeList: {
+				type: 'string',
+				title: '咨询单二级分类',
+				placeholder: '请选择',
+				widget: 'select',
+				rules: [{ required: true, message: '请选择' }],
+				props: {
+					mode: isEdit ? '' : 'multiple',
+					allowClear: true,
+					options: dict?.map?.consult_type ?? []
 				}
 			},
 			orgIdList: {
@@ -151,6 +131,15 @@ const getFormSchema = (treeData: any, orgTreeData: any) => {
 						value: 'id',
 						children: 'children'
 					}
+				}
+			},
+			list: {
+				type: 'array',
+				widget: 'relatedList',
+				default: [{ projectParticipationMode: undefined, opptyChannelOutletsType: undefined }],
+				props: {
+					dict,
+					isEdit
 				}
 			}
 		}
@@ -203,13 +192,7 @@ const getColumns = ({
 		{
 			title: '咨询单类型',
 			dataIndex: 'consultType',
-			render: value => {
-				return (
-					<Popover content={value} placement="topLeft">
-						{dict?.consult_type[value]}
-					</Popover>
-				)
-			}
+			render: value => (value ? dict?.consult_type[value] : '--')
 		},
 		{
 			title: '产品系列',
@@ -258,24 +241,6 @@ const getColumns = ({
 }
 const detailColumns: FormDatasColumns = [
 	{
-		value: 'consultType',
-		label: '咨询单二级分类:',
-		span: 24,
-		render: value => dict?.consult_type[value]
-	},
-	{
-		value: 'projectParticipationMode',
-		label: '关联项目总部参与方式:',
-		span: 24,
-		render: value => (value ? PARTICIPATIONMODEMAP[value].label : '')
-	},
-	{
-		value: 'opptyChannelOutletsType',
-		label: '关联商机所属渠道类型:',
-		span: 24,
-		render: value => dict?.channel_company_type[value]
-	},
-	{
 		value: 'categoryNameList',
 		label: '选择系列:',
 		span: 24,
@@ -292,6 +257,12 @@ const detailColumns: FormDatasColumns = [
 		}
 	},
 	{
+		value: 'consultType',
+		label: '咨询单二级分类:',
+		span: 24,
+		render: value => (value ? dict?.consult_type[value] : '--')
+	},
+	{
 		value: 'orgNameList',
 		label: '选择答复组织:',
 		span: 24,
@@ -306,6 +277,18 @@ const detailColumns: FormDatasColumns = [
 				</div>
 			)
 		}
+	},
+	{
+		value: 'projectParticipationMode',
+		label: '关联项目总部参与方式:',
+		span: 12,
+		render: value => (value ? PARTICIPATIONMODEMAP[value].label : '')
+	},
+	{
+		value: 'opptyChannelOutletsType',
+		label: '关联商机所属渠道类型:',
+		span: 12,
+		render: value => dict?.channel_company_type[value]
 	}
 ]
 export { getSearchSchema, pagination, getColumns, getFormSchema, detailColumns }

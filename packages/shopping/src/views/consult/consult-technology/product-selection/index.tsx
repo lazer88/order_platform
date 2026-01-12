@@ -10,7 +10,7 @@ import lodash from '@shared/deps/lodash';
 import Cards from "./cards";
 import ScrollBar from "@/components/scroll-bar";
 import Template from '@/components/template'
-import { draftSaveConsult, getConsult, getOpptyProjectInfoDetail, pageByUserId, saveConsult } from "@/api/consult/technical";
+import { checkDispatchRuler, draftSaveConsult, getConsult, getOpptyProjectInfoDetail, pageByUserId, saveConsult } from "@/api/consult/technical";
 import ChooseModal from "@/components/choose-modal";
 import { deliveryProjectChooseColumn, deliveryProjectSearchSchema } from '@/views/consult/consult-order/delivery/create/config'
 import { ObjectMapStructure, getDictDetails } from "@/utils/dict.handler";
@@ -22,6 +22,7 @@ import dayjs from '@shared/deps/dayjs';
 import noData from '@/assets/images/nodata.png'
 import { ITechnologyItemDTOS } from "./interface";
 import { debounce, throttle } from '@shared/deps/lodash'
+import ConfirmModal, { ConfirmProps } from '@shared/src/components/confirm-modal'
 
 interface Props {
     type: 'add' | 'edit' | 'see'
@@ -55,6 +56,7 @@ export default function Index(props: Props) {
     }
 
     const [copyDisabled, setCopyDisabled] = useState(false)
+    const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
 
     const [editData, setEditData] = useState<{
         code: string
@@ -66,59 +68,139 @@ export default function Index(props: Props) {
 
     const [btnLoading, setBtnLoading] = useState(false)
 
+    // 显示指派规则错误弹窗
+    const showDispatchRuleError = (failMessage: string, failedCategoryPathNameList: string[]) => {
+        const failList = failedCategoryPathNameList.map(series => ({
+			series: series
+		}))
+
+		setModalData({
+			visible: true,
+			description: failMessage,
+			title: '提交失败',
+			warningMsg: '无法操作，请进行检查！',
+			type: 'table',
+			tableContent: <Table pagination={false} dataSource={failList} columns={[{
+				width: 80,
+				title: '序号',
+				dataIndex: 'key',
+				render: (_, record, index) => index + 1
+			},{
+				title: '产品系列',
+				dataIndex: 'series'
+			}]}></Table>,
+			footer: [
+				<Button type="primary" onClick={() => setModalData({ visible: false })}>
+					确定
+				</Button>
+			]
+		})
+    };
+
+    const getEndParams = async (params: any, paramss: any) => {
+        let productChooseTypeItemDTOList = []
+        let categoryIdList = []
+        for (let item of params?.consultInfo) {
+            let file = []
+            // item.selfPickupFile
+            if (item?.selfPickupFile) {
+                for (let listItem of item.selfPickupFile) {
+                    let card = {
+                        fileName: listItem.name,
+                        fileUrl: listItem.src
+                    }
+                    file.push(card)
+                }
+            }
+
+            let endItem = {
+                file: file?.length > 0 ? JSON.stringify(file) : undefined,
+                categoryId: item?.category?.value,
+                selectionRequirement: item?.stylingRequirements,
+                technologyItemId: !props?.isReConsult ? item?.technologyItemId : undefined,
+                // 产品机型，有选择传commodityId和model，直接输入只传model
+                commodityId: item?.productType?.label ? item?.productType?.value : undefined,
+                model: item?.productType?.label ? item?.productType?.label : item?.productType?.value,
+                // 核价  
+                consultPricingInfo: item.consultPricingInfo && item.consultPricingInfo?.includes(2) ? true : false
+            }
+            productChooseTypeItemDTOList.push(endItem)
+            categoryIdList.push(endItem?.categoryId)
+        }
+        let endParams = {
+            // 咨询单号（驳回后传）
+            code: !props?.isReConsult ? editData?.code : undefined,
+            // id(编辑时传)
+            id: props?.id && !props?.isReConsult ? props?.id : undefined,
+            // 项目id
+            opptyProjectId: projectDetail?.id,
+            // 咨询类型
+            consultType: 1,
+            // 工程详细说明
+            engineeringDescription: paramss?.detailedEngineeringDescription,
+            // 条目DTO列表
+            productChooseTypeItemDTOList: productChooseTypeItemDTOList,
+            // 项目的对口业务科室id
+            correspondingBusinessDept: projectDetail?.correspondingBusinessDept,
+            // 类目idList
+            categoryIdList
+        }
+        // console.log(endParams);
+        return endParams
+    }
+
+    // 处理正式提交
+    const handleSubmit = async () => {
+        if (!projectDetail?.id) {
+            message.error('请选择项目');
+            setBtnLoading(false)
+            return;
+        }
+
+        // 提交数据
+        try {
+            // 验证表单
+            const paramss = await projectForm.validateFields()
+            const params = await cardForm.validateFields()
+
+            const endParams = await getEndParams(
+                params,
+                paramss
+            );
+
+            // 检查指派规则
+            const { data } = await checkDispatchRuler({
+                categoryIdList: endParams.categoryIdList,
+                consultType: 1,
+                projectId: projectDetail.id,
+                projectParticipationMode: projectDetail.participationMode
+            });
+
+            if (!data) {
+				message.error('指派规则校验服务异常，请稍后重试')
+				setBtnLoading(false)
+            }
+
+            const { checkResult, failMessage, failedCategoryPathNameList } = data;
+
+            if (!checkResult) {
+                showDispatchRuleError(failMessage, failedCategoryPathNameList);
+                setBtnLoading(false)
+                return;
+            }
+            await saveConsult(endParams);
+            message.success(props?.id ? '编辑成功' : '创建成功');
+            reactBus.$emit('closeCurrentPage');
+            setBtnLoading(false)
+        } catch (error) {
+            setBtnLoading(false)
+            throw new Error('提交失败');
+        }
+    };
+
     const onSubmitData = async (type: string) => {
         setBtnLoading(true)
         try {
-            // console.log(type);
-            // console.log(projectDetail);
-            const getEndParams = async (params: any, paramss: any) => {
-                let productChooseTypeItemDTOList = []
-                for (let item of params?.consultInfo) {
-                    let file = []
-                    // item.selfPickupFile
-                    if (item?.selfPickupFile) {
-                        for (let listItem of item.selfPickupFile) {
-                            let card = {
-                                fileName: listItem.name,
-                                fileUrl: listItem.src
-                            }
-                            file.push(card)
-                        }
-                    }
-
-                    let endItem = {
-                        file: file?.length > 0 ? JSON.stringify(file) : undefined,
-                        categoryId: item?.category?.value,
-                        selectionRequirement: item?.stylingRequirements,
-                        technologyItemId: !props?.isReConsult ? item?.technologyItemId : undefined,
-                        // 产品机型，有选择传commodityId和model，直接输入只传model
-                        commodityId: item?.productType?.label ? item?.productType?.value : undefined,
-                        model: item?.productType?.label ? item?.productType?.label : item?.productType?.value,
-                        // 核价  
-                        consultPricingInfo: item.consultPricingInfo && item.consultPricingInfo?.includes(2) ? true : false
-                    }
-                    productChooseTypeItemDTOList.push(endItem)
-                }
-                let endParams = {
-                    // 咨询单号（驳回后传）
-                    code: !props?.isReConsult ? editData?.code : undefined,
-                    // id(编辑时传)
-                    id: props?.id && !props?.isReConsult ? props?.id : undefined,
-                    // 项目id
-                    opptyProjectId: projectDetail?.id,
-                    // 咨询类型
-                    consultType: 1,
-                    // 工程详细说明
-                    engineeringDescription: paramss?.detailedEngineeringDescription,
-                    // 条目DTO列表
-                    productChooseTypeItemDTOList: productChooseTypeItemDTOList,
-                    // 项目的对口业务科室id
-                    correspondingBusinessDept: projectDetail?.correspondingBusinessDept
-                }
-                // console.log(endParams);
-                return endParams
-            }
-            
             if (type === 'draft') {
                 let isSave = true
                 let params = cardForm?.getFieldsValue()
@@ -149,34 +231,7 @@ export default function Index(props: Props) {
                 }
 
             } else {
-                //  区分草稿还是提交 区分新建还是编辑 编辑数据尚未联调
-                if (projectDetail?.id) {
-                    const paramss = await projectForm.validateFields()
-                    const params = await cardForm.validateFields()
-                    let endParams = await getEndParams(params, paramss)
-                    // console.log(endParams);
-                    // 新建
-                    saveConsult(endParams).then(() => {
-                        props?.id ? message.success('编辑成功') : message.success('创建成功')
-                        setBtnLoading(false)
-                        reactBus.$emit('closeCurrentPage')
-                    }).finally(() => { setBtnLoading(false) })
-                    // if(type === 'draft'){
-                    //     draftSaveConsult(endParams).then(() => {
-                    //         props?.id ? message.success('编辑成功') : message.success('创建成功')
-                    //         reactBus.$emit('closeCurrentPage')
-                    //     })
-                    // }else if(type === 'new'){
-                    //     saveConsult(endParams).then(() => {
-                    //         props?.id ? message.success('编辑成功') : message.success('创建成功')
-                    //         reactBus.$emit('closeCurrentPage')
-                    //     })
-                    // }
-
-                } else {
-                    message.error('请选择项目')
-                    setBtnLoading(false)
-                }
+                handleSubmit()
             }
 
 
@@ -194,6 +249,7 @@ export default function Index(props: Props) {
     const openModal = () => {
         modal.on()
     }
+
     useEffect(() => {
         if (props.id) {
             getConsult(props?.id).then(({ data }) => {
@@ -259,6 +315,23 @@ export default function Index(props: Props) {
                                     fontWeight: 'bold'
                                 }
                             }}
+                            label='咨询子单号:'
+                        >
+                            {
+                                editData?.technologyItemDTOS?.[0]?.code ? editData?.technologyItemDTOS?.[0]?.code
+                                    : '--'
+                            }
+                        </Descriptions.Item>
+                        
+                        <Descriptions.Item
+                            styles={{
+                                label: {
+                                    color: '#9D9D9D',
+                                    justifyContent: 'right',
+                                    width: 130,
+                                    fontWeight: 'bold'
+                                }
+                            }}
                             label='申请人:'
                         >
                             {props.id ? editData?.applicationPerson ?? '--' : user?.nickname}
@@ -307,7 +380,7 @@ export default function Index(props: Props) {
                                                 width: 130
                                             }
                                         }}
-                                        label={<span style={{ fontWeight: 'bold' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
+                                        label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明</span>}
                                     >
                                         <div style={{ width: '100%' }}>
                                             <Form form={projectForm} name="project-detail">
@@ -383,6 +456,7 @@ export default function Index(props: Props) {
                     ghost: true
                 }}
             />
+            <ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
         </div>
     )
 }

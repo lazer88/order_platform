@@ -66,7 +66,7 @@ export default function index(props: Props) {
                     marginTop: '6px',
                     position: 'absolute',
                     bottom: '-24px'
-                }}>可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}</div>
+                }}>可上传参数表或者技术相关资料，文件格式为{fileAcceptWord}</div>
             </div>
 
         )
@@ -91,12 +91,12 @@ export default function index(props: Props) {
                                         <TitleBar label={'产品信息'} />
                                         <Row gutter={4}>
                                             <Col span={8} >
-                                                <Form.Item name={[name, 'category']} label="产品系列" rules={[{ required: true }]} {...formItemLayout} >
+                                                <Form.Item name={[name, 'category']} label="产品系列" rules={[{ required: true }]} labelCol={{ className: 'custom-label-width' }} >
                                                     <ProductSelect treeData={cateOptions as ICategoryListItem[]} />
                                                 </Form.Item>
                                             </Col>
                                             <Col span={8} >
-                                                <Form.Item name={[name, 'model']} label="产品机型" {...formItemLayout}>
+                                                <Form.Item name={[name, 'model']} label="产品机型" labelCol={{ className: 'custom-label-width' }}>
                                                     <ProductType path={['consultInfo', name]} />
                                                 </Form.Item>
                                             </Col>
@@ -109,7 +109,7 @@ export default function index(props: Props) {
                                                     <>
                                                         {form.getFieldValue(['consultInfo', name, 'category']) ?
                                                             <>
-                                                                <Form.Item style={{ marginBottom: '28px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ span: 2 }} wrapperCol={{ span: 5 }}>
+                                                                <Form.Item style={{ marginBottom: '34px' }} name={[name, 'technologyFile']} label="技术文件" labelCol={{ className: 'custom-label-width' }} wrapperCol={{ span: 5 }}>
                                                                     <NewInlineUpload
                                                                         accept={fileAccept}
                                                                         singleMaxSize={50}
@@ -120,7 +120,7 @@ export default function index(props: Props) {
                                                                         singleDocumentMaxSize={50}
                                                                         allMaxSize={500} />
                                                                 </Form.Item>
-                                                                <Form.Item name={[name, 'technologyRequirement']} label="技术要求" rules={[{ required: true }]} labelCol={{ span: 2 }} wrapperCol={{ span: 20 }} >
+                                                                <Form.Item name={[name, 'technologyRequirement']} label="技术要求" rules={[{ required: true }]} labelCol={{ className: 'custom-label-width' }} wrapperCol={{ span: 20 }} >
                                                                     <Input.TextArea rows={4} maxLength={500} ></Input.TextArea>
                                                                 </Form.Item>
                                                                 {/* <Form.Item name={[name, 'type']} label="同时咨询" labelCol={{ span: 2 }} >

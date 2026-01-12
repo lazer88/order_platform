@@ -13,12 +13,22 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const first = useMemo(() => {
 		const [first] = files
+		if (first instanceof File) {
+			const { name, size } = first
+			return { fileName: name, size, blob: first }
+		}
 		return first
 	}, [files])
 
 	const fold = useMemo(() => {
 		const [, ...rest] = files
-		return rest
+		return rest.map(file => {
+			if (file instanceof File) {
+				const { name, size } = file
+				return { fileName: name, size, blob: file }
+			}
+			return file
+		})
 	}, [files])
 
 	return (
@@ -28,9 +38,8 @@ const Index: React.FC<Partial<FCP>> = props => {
 				<Popover
 					content={
 						<div className={style.file_view_fold}>
-							{fold.map(file => {
-								const { id, ossUrl } = file
-								return <FileTag {...file} onClose={props.onClose} key={id ?? ossUrl} />
+							{fold.map((file, index) => {
+								return <FileTag {...file} onClose={props.onClose} key={index} />
 							})}
 						</div>
 					}

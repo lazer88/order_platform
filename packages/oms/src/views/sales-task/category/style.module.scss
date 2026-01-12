@@ -1,0 +1,32 @@
+.container {
+	display: flex;
+	gap: $space-base;
+	height: 100%;
+	.category {
+		min-width: 300px;
+		max-width: 500px;
+		height: 100%;
+		padding-right: $space-base;
+		border-right: 1px solid $color-border-secondary;
+	}
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: $space-base;
+		flex-grow: 1;
+		.tree {
+			flex-grow: 1;
+			overflow: hidden;
+			:global {
+				.ant-tree {
+					width: 100%;
+				}
+			}
+		}
+	}
+	:global {
+		.ant-tree .ant-tree-treenode {
+			margin-bottom: $space-base;
+		}
+	}
+}

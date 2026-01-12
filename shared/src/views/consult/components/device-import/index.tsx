@@ -120,16 +120,17 @@ const UploadModal: React.FC<IProps> = props => {
 		let res: any
 		formData.append('file', states.file[0]) // 文件
 		setStates({ loading: true })
-
+		let handleApi = showType == 'adjust' ? secondOrderConsultAdjustPriceImport : secondOrderConsultImportDeviceList
 		if (showType == 'adjust') {
 			formData.append('consultId', consultId ? consultId.toString() : '') // 文件
 			formData.append('replyId', replyId ? replyId.toString() : '') // 文件
-			res = await secondOrderConsultAdjustPriceImport(formData)
+		}
+		try {
+			res = await handleApi(formData)
 			setStates({ loading: false })
-
-		} else {
-			res = await secondOrderConsultImportDeviceList(formData)
+		} catch (error) {
 			setStates({ loading: false })
+			return
 		}
 		message.success('上传成功')
 		setFile({ ...res.data, isAdjust: showType == 'adjust' })

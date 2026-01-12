@@ -21,8 +21,13 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
 		e.stopPropagation()
-		const { fileName = '', ossUrl = '', size } = props
-		if (ossUrl) {
+		const { fileName = '', fileUrl = '', ossUrl = fileUrl, size, blob } = props
+		if (blob) {
+			const a = document.createElement('a')
+			a.href = URL.createObjectURL(blob)
+			a.download = fileName
+			a.click()
+		} else if (ossUrl) {
 			setState({ download: true })
 			syncOssFileToCenter([ossUrl])
 				.then(() => {
@@ -41,61 +46,78 @@ const Index: React.FC<Partial<FCP>> = props => {
 		props.onCancel?.()
 	})
 
+	const toHtml = useMemoizedFn(async (response: ArrayBuffer) => {
+		const { fileName = '', fileUrl = fileName, ossUrl = fileUrl } = props
+		const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
+		const list = Object.entries(format)
+		const [fileformat] = list.find(([key, value]) => value.includes(fileExtension))!
+		if (FORMAT_BASE.includes(fileformat as (typeof FORMAT_BASE)[number])) {
+			const element = document.createElement(fileformat as (typeof FORMAT_BASE)[number])
+			const type = getType(fileExtension)
+			const blob = new Blob([response], { type })
+			// 文档预览使用iframe需要调整默认样式
+			if (fileformat === FORMAT.DOC) {
+				element.style.display = 'block'
+				element.style.width = '100%'
+				element.style.height = `${window.innerHeight - 184}px`
+			} else {
+				container.current!.style.display = 'flex'
+				container.current!.style.justifyContent = 'center'
+				container.current!.style.alignItems = 'center'
+				container.current!.style.minHeight = '100%'
+			}
+			if ([FORMAT.VIDEO, FORMAT.AUDIO].includes(fileformat as FORMAT)) {
+				const source = document.createElement('source')
+				source.src = URL.createObjectURL(blob)
+				source.type = type
+				element.setAttribute('controls', '')
+				element.setAttribute('name', 'media')
+				element.appendChild(source)
+			} else {
+				element.src = URL.createObjectURL(blob)
+			}
+			element.style.maxWidth = '100%'
+			container.current!.appendChild(element)
+		} else if (fileformat === FORMAT.EXCEL) {
+			xlsx2Html(response).then(html => {
+				const iframe = document.createElement('iframe')
+				const blob = new Blob([html], { type: 'text/html' })
+				const blobUrl = URL.createObjectURL(blob)
+				iframe.setAttribute('src', blobUrl)
+				iframe.style.setProperty('width', '100%')
+				iframe.style.setProperty('height', '100%')
+				iframe.style.setProperty('border-width', '0')
+				container.current?.appendChild(iframe)
+				container.current?.style.setProperty('height', `${window.innerHeight - 184}px`)
+				container.current?.style.setProperty('overflow', 'hidden')
+			})
+		} else if (fileformat === FORMAT.WORD) {
+			renderAsync(response, container.current!).catch(() => {
+				container.current!.innerHTML = '文件加载失败、可尝试下载后使用其他软件打开'
+			})
+		} else if (fileformat === FORMAT.PPT) {
+			const pptx = pptxPreview.init(container.current!, { width: 960 })
+			pptx.preview(response)
+		}
+	})
+
 	const init = useMemoizedFn(() => {
-		const { ossUrl = '' } = props
-		if (ossUrl && props.open && !state.data) {
-			const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
-			const list = Object.entries(format)
+		const { fileUrl = '', ossUrl = fileUrl, blob } = props
+		if (blob) {
+			blob.arrayBuffer()
+				.then(response => {
+					toHtml(response)
+					setState({ loading: false, data: response })
+				})
+				.catch(() => {
+					setState({ loading: false })
+				})
+		} else if (ossUrl && props.open && !state.data) {
 			xhr.open('GET', ossUrl, true)
 			xhr.responseType = 'blob'
 			xhr.onload = () => {
 				if (xhr.status === 200) {
-					const [format] = list.find(([key, value]) => value.includes(fileExtension))!
-					if (FORMAT_BASE.includes(format as (typeof FORMAT_BASE)[number])) {
-						const element = document.createElement(format as (typeof FORMAT_BASE)[number])
-						const type = getType(fileExtension)
-						const blob = new Blob([xhr.response], { type })
-						// 文档预览使用iframe需要调整默认样式
-						if (format === FORMAT.DOC) {
-							element.style.display = 'block'
-							element.style.width = '100%'
-							element.style.height = `${window.innerHeight - 184}px`
-						} else {
-							container.current!.style.display = 'flex'
-							container.current!.style.justifyContent = 'center'
-							container.current!.style.alignItems = 'center'
-							container.current!.style.minHeight = '100%'
-						}
-						if ([FORMAT.VIDEO, FORMAT.AUDIO].includes(format as FORMAT)) {
-							const source = document.createElement('source')
-							source.src = URL.createObjectURL(blob)
-							source.type = type
-							element.setAttribute('controls', '')
-							element.setAttribute('name', 'media')
-							element.appendChild(source)
-						} else {
-							element.src = URL.createObjectURL(blob)
-						}
-						element.style.maxWidth = '100%'
-						container.current!.appendChild(element)
-					} else if (format === FORMAT.EXCEL) {
-						xlsx2Html(xhr.response).then(html => {
-							container.current!.innerHTML = html
-							container.current!.style.height = `${window.innerHeight - 184}px`
-							const excelSheets = container.current?.firstChild as HTMLDivElement
-							const excelSheetBar = Array.from(excelSheets.children).find(item =>
-								item.className.includes('sheet-toggle-bar')
-							) as HTMLDivElement
-							excelSheetBar.style.position = 'absolute'
-						})
-					} else if (format === FORMAT.WORD) {
-						renderAsync(xhr.response, container.current!).catch(() => {
-							container.current!.innerHTML = '文件加载失败、可尝试下载后使用其他软件打开'
-						})
-					} else if (format === FORMAT.PPT) {
-						const pptx = pptxPreview.init(container.current!, { width: 960 })
-						pptx.preview(xhr.response)
-					}
+					toHtml(xhr.response)
 					setState({ loading: false, data: xhr.response })
 				} else {
 					setState({ loading: false })

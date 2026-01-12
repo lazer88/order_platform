@@ -8,7 +8,7 @@ import { ObjectStructure } from '@/utils/dict.handler'
 interface Props {
 	isModalOpen: boolean
 	cancel: () => void
-	confirm: (info: { id: number; contractName: string; contractQuotationIds: number[] }) => void
+	confirm: (info: { id: number; contractName: string; orderQuotationForOrderDTOList: QuotationList[] }) => void
 }
 interface Loading {
 	btnLoading: boolean
@@ -33,8 +33,13 @@ interface ContractInfo {
 	contractNo: string // 合同编号
 	contractType: number // 合同类型
 	contractStatus: number // 合同状态
-	contractQuotationIds: number[] // 合同报价单
+	// contractQuotationIds: number[] // 合同报价单
+	orderQuotationForOrderDTOList: QuotationList[] // 合同报价单
 	companyNo: string // 公司编号
+}
+export interface QuotationList {
+	financeQuotationId: number
+	quotationPriceListVersion: string
 }
 interface Dict {
 	contract_type: Record<number, string>
@@ -111,7 +116,7 @@ export default (props: Props) => {
 			render: (text: number) => <>{dict?.contract_type[text]}</>
 		},
 		{
-			title: '合同状态',
+			title: '签约状态',
 			dataIndex: 'contractStatus',
 			render: (text: number) => (
 				<div style={{ color: String(text) === '42' ? '#B0AEB9' : '#503FA6' }}>
@@ -155,18 +160,12 @@ export default (props: Props) => {
 				<Row>
 					<Col span={7} offset={1}>
 						<Form.Item name="contractNameAllLike" label="合同名称">
-							<Input
-								placeholder="请输入合同名称"
-								maxLength={100}
-							/>
+							<Input placeholder="请输入合同名称" maxLength={100} />
 						</Form.Item>
 					</Col>
 					<Col span={7} offset={1}>
 						<Form.Item name="contractNoAllLike" label="合同编号">
-							<Input
-								placeholder="请输入合同编号"
-								maxLength={100}
-							/>
+							<Input placeholder="请输入合同编号" maxLength={100} />
 						</Form.Item>
 					</Col>
 					<Col span={5} offset={3}>

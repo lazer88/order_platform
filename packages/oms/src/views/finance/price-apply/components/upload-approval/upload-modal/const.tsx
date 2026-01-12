@@ -3,15 +3,22 @@ import { DownloadOutlined } from '@ant-design/icons'
 import {
 	downloadFailRecord,
 	downloadFailRecordForBatchDisable,
+	downloadFailRecordForBatchDisableContract,
 	downloadFailRecordForBatchEnable,
+	downloadFailRecordForBatchEnableContract,
 	downloadFailRecordForBatchExtensionSetting,
+	downloadFailRecordForBatchExtensionSettingContract,
 	downloadFailRecordForBatchOperation,
+	downloadFailRecordForBatchOperationContract,
 	downloadSecondClassCommodityPurchasePriceImportFailRecord,
 	getImportTemplateForBatchDisable,
+	getImportTemplateForBatchDisableContract,
 	getImportTemplateForBatchEnable,
+	getImportTemplateForBatchEnableContract,
 	getImportTemplateForBatchExtensionSetting,
-	getImportTemplateForBatchOperationDisable,
-	getImportTemplateForBatchOperationEnable,
+	getImportTemplateForBatchExtensionSettingContract,
+	getImportTemplateForBatchOperation,
+	getImportTemplateForBatchOperationContract,
 	getPriceTemplate,
 	getSecondClassCommodityPurchasePriceImportTemplate,
 	getTemplate,
@@ -25,52 +32,74 @@ import { File, ResultList } from './interface'
 
 
 
-const pricePage: Record<string, () => Promise<IResponseData<any>>> = {
+const downloadFileFn: Record<string, () => Promise<IResponseData<any>>> = {
 	prices: getPriceTemplate,
 	extension: getTemplate,
 	approval: getSecondClassCommodityPurchasePriceImportTemplate,
-	disableOrder: getImportTemplateForBatchDisable,
-	enableOrder: getImportTemplateForBatchEnable,
-	extensionSetting: getImportTemplateForBatchExtensionSetting,
-	disableCommodity: getImportTemplateForBatchOperationDisable,
-	enableCommodity: getImportTemplateForBatchOperationEnable,
+	pricesDisableOrder: getImportTemplateForBatchDisable,
+	contractDisableOrder: getImportTemplateForBatchDisableContract,
+	pricesEnableOrder: getImportTemplateForBatchEnable,
+	contractEnableOrder: getImportTemplateForBatchEnableContract,
+	pricesExtensionSetting: getImportTemplateForBatchExtensionSetting,
+	contractExtensionSetting: getImportTemplateForBatchExtensionSettingContract,
+	pricesDisableCommodity: getImportTemplateForBatchOperation,
+	contractDisableCommodity: getImportTemplateForBatchOperationContract,
+	pricesEnableCommodity: getImportTemplateForBatchOperation,
+	contractEnableCommodity: getImportTemplateForBatchOperationContract,
 }
 
 const downloadFileName: Record<string, string> = {
 	prices: '价格申请单-价格申请审批',
 	extension: '价格申请单-延期申请审批',
 	approval: '【二类商品】价格申请单-采购价',
-	disableOrder: '价格申请单-批量禁用整单',
-	enableOrder: '价格申请单-批量启用整单',
-	extensionSetting: '价格申请单-批量延期设置',
-	disableCommodity: '价格申请单-批量禁用价格清单商品',
-	enableCommodity: '价格申请单-批量启用价格清单商品'
+	pricesDisableOrder: '价格申请单-批量禁用整单',
+	contractDisableOrder: '价格申请单-批量禁用整单',
+	pricesEnableOrder: '价格申请单-批量启用整单',
+	contractEnableOrder: '价格申请单-批量启用整单',
+	pricesExtensionSetting: '价格申请单-批量延期设置',
+	contractExtensionSetting: '价格申请单-批量延期设置',
+	pricesDisableCommodity: '价格申请单-批量禁用价格清单商品',
+	contractDisableCommodity: '价格申请单-批量禁用价格清单商品',
+	pricesEnableCommodity: '价格申请单-批量启用价格清单商品',
+	contractEnableCommodity: '价格申请单-批量启用价格清单商品'
 }
 
 export const modalTitle: Record<string, string> = {
 	prices: '导入审批-价格申请',
 	extension: '导入审批-延期申请',
 	approval: '导入采购价',
-	disableOrder: '批量导入-禁用整单',
-	enableOrder: '批量导入-启用整单',
-	extensionSetting: '批量导入-延期设置',
-	disableCommodity: '批量导入-禁用价格清单商品',
-	enableCommodity: '批量导入-启用价格清单商品'
+	pricesDisableOrder: '批量导入-禁用整单',
+	contractDisableOrder: '批量导入-禁用整单',
+	pricesEnableOrder: '批量导入-启用整单',
+	contractEnableOrder: '批量导入-启用整单',
+	pricesExtensionSetting: '批量导入-延期设置',
+	contractExtensionSetting: '批量导入-延期设置',
+	pricesDisableCommodity: '批量导入-禁用价格清单商品',
+	contractDisableCommodity: '批量导入-禁用价格清单商品',
+	pricesEnableCommodity: '批量导入-启用价格清单商品',
+	contractEnableCommodity: '批量导入-启用价格清单商品'
 }
 
 export const fileTitle: Record<string, string> = {
 	prices: '审批信息',
 	extension: '审批信息',
 	approval: '采购价数据',
-	disableOrder: '价格申请单',
-	enableOrder: '价格申请单',
-	extensionSetting: '价格申请单',
-	disableCommodity: '商品数据',
-	enableCommodity: '商品数据'
+	pricesDisableOrder: '价格申请单',
+	contractDisableOrder: '价格申请单',
+	pricesEnableOrder: '价格申请单',
+	contractEnableOrder: '价格申请单',
+	pricesExtensionSetting: '价格申请单',
+	contractExtensionSetting: '价格申请单',
+	pricesDisableCommodity: '商品数据',
+	contractDisableCommodity: '商品数据',
+	pricesEnableCommodity: '商品数据',
+	contractEnableCommodity: '商品数据'
 }
 export const operateType: Record<string, string> = {
-	enableCommodity: '1',
-	disableCommodity: '2'
+	pricesEnableCommodity: '1',
+	contractEnableCommodity: '1',
+	pricesDisableCommodity: '2',
+	contractDisableCommodity: '2',
 }
 
 
@@ -79,7 +108,7 @@ export const templateDom = (type?: string) => {
 		<a
 			onClick={() => {
 				const dayjsTime = dayjs().format('YYYY-MM-DD')
-				pricePage[type ?? '']?.().then(res => {
+				downloadFileFn[type ?? '']?.().then(res => {
 					downloadFileFromUrl(
 						res?.data,
 						`${type ? downloadFileName[type] : ''}-导入模板-${dayjsTime}.xlsx`
@@ -97,11 +126,16 @@ const failRecordPromise: Record<string, (data: object) => Promise<IResponseData<
 	prices: priceDownloadFailRecord,
 	extension: downloadFailRecord,
 	approval: downloadSecondClassCommodityPurchasePriceImportFailRecord,
-	disableOrder: downloadFailRecordForBatchDisable,
-	enableOrder: downloadFailRecordForBatchEnable,
-	extensionSetting: downloadFailRecordForBatchExtensionSetting,
-	enableCommodity: downloadFailRecordForBatchOperation,
-	disableCommodity: downloadFailRecordForBatchOperation,
+	pricesDisableOrder: downloadFailRecordForBatchDisable,
+	contractDisableOrder: downloadFailRecordForBatchDisableContract,
+	pricesEnableOrder: downloadFailRecordForBatchEnable,
+	contractEnableOrder: downloadFailRecordForBatchEnableContract,
+	pricesExtensionSetting: downloadFailRecordForBatchExtensionSetting,
+	contractExtensionSetting: downloadFailRecordForBatchExtensionSettingContract,
+	pricesDisableCommodity: downloadFailRecordForBatchOperation,
+	contractDisableCommodity: downloadFailRecordForBatchOperationContract,
+	pricesEnableCommodity: downloadFailRecordForBatchOperation,
+	contractEnableCommodity: downloadFailRecordForBatchOperationContract
 }
 
 export const getFailRecord = (file: File, activePane?: string) => {
@@ -199,9 +233,9 @@ const columnsList = [
 ]
 
 export const columns: (key?: string) => ColumnsType<ResultList> = (key) => {
-	if (['disableOrder', 'enableOrder', 'extensionSetting'].includes(key ?? '')) {
+	if (['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting'].includes(key ?? '')) {
 		return columnsList?.filter((i) => ['key', 'priceCode', 'failReason'].includes(i.dataIndex))
-	} else if (['disableCommodity', 'enableCommodity'].includes(key ?? '')) {
+	} else if (['pricesDisableCommodity', 'contractDisableCommodity', 'pricesEnableCommodity', 'contractEnableCommodity'].includes(key ?? '')) {
 		return columnsList?.filter((i) => ['key', 'priceCode', 'commodityCode', 'failReason'].includes(i.dataIndex))
 	} else {
 		return columnsList?.filter((i) => !['commodityCode'].includes(i.dataIndex))

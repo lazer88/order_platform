@@ -11,7 +11,15 @@ import NewInlineUpload, { TFile } from '../new-inline-upload'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
 import { CounterState } from '@/store'
-import { batchItem, chooseGoodsColumns, chooseGoodsList, getTabColumns, noBasePriceColumns, TChooseProduct, TcommodityKeyList } from './config'
+import {
+	batchItem,
+	chooseGoodsColumns,
+	chooseGoodsList,
+	getTabColumns,
+	noBasePriceColumns,
+	TChooseProduct,
+	TcommodityKeyList
+} from './config'
 import { getCommodityNodesList, getCustomByQuotationPriceId } from '@/api/order'
 import { useBoolean } from '@/hooks'
 import CustomizedModal from '../../../components/customized-modal'
@@ -42,8 +50,17 @@ interface Props extends WidgetProps {
 }
 
 const Index: React.FC<Props> = props => {
-	let { addons, tableList: commodityList, state, detail, dict, isFromConsult, productLine, onChange, FormIndex } = props
-	console.log(props);
+	let {
+		addons,
+		tableList: commodityList,
+		state,
+		detail,
+		dict,
+		isFromConsult,
+		productLine,
+		onChange,
+		FormIndex
+	} = props
 
 	const { setErrorFields, getValueByPath } = addons ?? {}
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
@@ -116,21 +133,17 @@ const Index: React.FC<Props> = props => {
 		let arr: TProduct[] = goodsList
 		return [arr]
 	}, [addons.getValues(), tabData])
-	console.log('goodsList', goodsList, state);
-
 
 	useEffect(() => {
 		if (commodityList) {
 			setTabData(deepCopy(commodityList?.map((v, index) => ({ ...v, index }))))
 		}
 	}, [commodityList?.length])
-	const updateForm = useMemoizedFn((data) => {
+	const updateForm = useMemoizedFn(data => {
 		// onChange(data)
-		console.log('88888888888888888', data);
 
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
-
 	})
 	// 批量删除商品
 	const batchDel = useMemoizedFn(() => {
@@ -156,17 +169,14 @@ const Index: React.FC<Props> = props => {
 			message.error('最少保留一个商品！')
 			return false
 		}
-		console.log(delKey);
 
 		let goodsList = addons.getValueByPath('goodsList')
 		let list = deepCopy(goodsList)
 
 		list.splice(delKey, 1)
-		console.log('list', list);
 
 		setSelectedRowKeys([])
 		updateForm(list?.map((v: any, index: number) => ({ ...v, index })))
-
 	})
 	const onSelectChange = (e: React.SetStateAction<React.Key[]>) => {
 		setSelectedRowKeys(e)
@@ -182,7 +192,6 @@ const Index: React.FC<Props> = props => {
 		let key: number[] = []
 		let commodityKeyList: TcommodityKeyList = []
 		let { opptyInfo, goodsList } = addons.getValues()
-		console.log('goodsList', goodsList, selectedRowKeys);
 
 		goodsList?.map((record: TProduct, index: number) => {
 			if (selectedRowKeys.includes(index)) {
@@ -208,14 +217,14 @@ const Index: React.FC<Props> = props => {
 	// 批量关联价格申请单
 	const batchFinancePrice = async () => {
 		let { arriveAddress, opptyInfo } = addons?.getValues()
-		console.log('请先选择设备运达地点', arriveAddress);
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.length) {
 			message.error('请先选择设备运达地点')
 			return
 		}
-		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize || state?.orderType == ORDER_TYPE.SECOND_ORDER)
-		console.log('commodityKeyList', commodityKeyList);
+		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(
+			v => !v.isCustomize || state?.orderType == ORDER_TYPE.SECOND_ORDER
+		)
 
 		setFinancePriceOpen({
 			open: true,
@@ -234,9 +243,7 @@ const Index: React.FC<Props> = props => {
 	}
 	// 查看定制信息
 	const showCustomized = async (index: number) => {
-
 		let record = addons.getValueByPath('goodsList')?.[index]
-		console.log('查看定制信息', record);
 		if (isFromContract) {
 			let res: any = await getCustomByQuotationPriceId(record.quotationPriceListId!)
 			setCustomizedDetail({
@@ -293,7 +300,6 @@ const Index: React.FC<Props> = props => {
 	// 批量关联基准价
 	const batchBasePrice = useMemoizedFn(async (selectedRowKeys: React.Key[]) => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
-		console.log('请先选择设备运达地点', arriveAddress);
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.[0]) {
 			message.error('请先选择设备运达地点')
@@ -302,20 +308,20 @@ const Index: React.FC<Props> = props => {
 		let goodsList = addons?.getValueByPath('goodsList')
 		let commodityKeyList = getFinancePriceKeyOrParams(2)?.filter(v => !v.isCustomize)
 		let list: TProduct[] = deepCopy(goodsList)
-		console.log('commodityKeyList', commodityKeyList);
 		if (!commodityKeyList?.length) return
 		let { data: basePriceArr }: { data: TBasePriceArr[] } = await getInEffectStandardPriceList({
 			// directOrder: true,
 			orderType: state?.orderType,
 			outletsId: state?.supplierOutletsId || 1,
 			commodityKeyList: commodityKeyList,
-			regionCode: arriveAddress?.code?.[0]?.value,
+			regionCode: arriveAddress?.code?.[0]?.value
 		})
 		list = list.map((item, index) => {
-			let key = basePriceArr.findIndex(v =>
-				(item.productionCodeId
-					? v.commodityId === item.commodityId && v.productionCodeId === item.productionCodeId
-					: v.commodityId === item.commodityId) && !item.isCustomize
+			let key = basePriceArr.findIndex(
+				v =>
+					(item.productionCodeId
+						? v.commodityId === item.commodityId && v.productionCodeId === item.productionCodeId
+						: v.commodityId === item.commodityId) && !item.isCustomize
 			)
 
 			if (key > -1) {
@@ -340,7 +346,6 @@ const Index: React.FC<Props> = props => {
 					priceListId: void 0,
 					approvedUnitPrice: void 0
 				}
-
 			}
 			return item
 		})
@@ -385,7 +390,6 @@ const Index: React.FC<Props> = props => {
 	// 批量关联指定价
 	const batchAppointPrice = useMemoizedFn(async (selectedRowKeys: React.Key[], isRelation?: boolean) => {
 		let arriveAddress = addons?.getValues()?.arriveAddress
-		console.log('请先选择设备运达地点', arriveAddress);
 
 		if (state?.orderType == ORDER_TYPE.SECOND_ORDER && !arriveAddress?.code?.length) {
 			message.error('请先选择设备运达地点')
@@ -409,8 +413,7 @@ const Index: React.FC<Props> = props => {
 	})
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
 	// 选中商品，进行回填表格
-	const getGoodsSubmit = useMemoizedFn((row) => {
-		console.log(row);
+	const getGoodsSubmit = useMemoizedFn(row => {
 		row?.map((v: any) => {
 			return {
 				...v,
@@ -448,6 +451,7 @@ const Index: React.FC<Props> = props => {
 					dataIndex,
 					productLine,
 					state,
+					detail
 				})
 			}
 		})
@@ -461,47 +465,50 @@ const Index: React.FC<Props> = props => {
 							删除
 						</Button>
 						{((goodsList?.[0]?.canPay && !isFromContract) ||
-							(goodsList?.[0]?.canPay && state?.isEdit && !detail?.contractInfoId) || (state?.orderType == 4 && !isFromContract)) && (
-								<Dropdown
-									menu={{
-										items: batchItem(
-											batchBasePrice,
-											batchAppointPrice,
-											batchFinancePrice,
-											selectedRowKeys,
-											getFinancePriceKeyOrParams(2) as TcommodityKeyList,
-											state
-										)
+							(goodsList?.[0]?.canPay && state?.isEdit && !detail?.contractInfoId) ||
+							(state?.orderType == 4 && !isFromContract)) && (
+							<Dropdown
+								menu={{
+									items: batchItem(
+										batchBasePrice,
+										batchAppointPrice,
+										batchFinancePrice,
+										selectedRowKeys,
+										getFinancePriceKeyOrParams(2) as TcommodityKeyList,
+										state
+									)
+								}}
+								placement="bottomLeft"
+								arrow
+							>
+								<Button type="primary">选择价格</Button>
+							</Dropdown>
+						)}
+
+						{((state?.orderType == 4 &&
+							getFinancePriceKeyOrParams(2)?.findIndex(v => v.commodityAttribute == 1) == -1 &&
+							isFromContract) ||
+							isFromConsult ||
+							(state?.orderType == 2 &&
+								!Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => !v.isCustomize) > -1))) && (
+							<div>
+								<NewInlineUpload
+									onlyUpload
+									maxFileSize={50}
+									// max={1}
+									accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
+									onChange={(e: string | any[]) => {
+										batchUploadDrawingFile([e[e.length - 1]])
 									}}
-									placement="bottomLeft"
-									arrow
 								>
-									<Button type="primary">选择价格</Button>
-								</Dropdown>
-							)}
-
-						{((state?.orderType == 4 && getFinancePriceKeyOrParams(2)?.findIndex(v => v.commodityAttribute == 1) == -1 && isFromContract)
-							|| (isFromConsult) || (state?.orderType == 2 && !Boolean(getFinancePriceKeyOrParams(2)?.findIndex(v => !v.isCustomize) > -1))) && (
-								<div>
-									<NewInlineUpload
-										onlyUpload
-										maxFileSize={50}
-										// max={1}
-										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
-										onChange={(e: string | any[]) => {
-											console.log(e, getFinancePriceKeyOrParams(2));
-
-											batchUploadDrawingFile([e[e.length - 1]])
-										}}
-									>
-										上传无图纸说明
-									</NewInlineUpload>
-								</div>
-							)}
+									上传无图纸说明
+								</NewInlineUpload>
+							</div>
+						)}
 					</Space>
 				)}
 				{/* 修改订单时候新增商品弹窗 */}
-				{state?.isEdit && detail?.actualPaymentAmount == 0 && !isFromConsult && (!isFromContract) && (
+				{state?.isEdit && detail?.actualPaymentAmount == 0 && !isFromConsult && !isFromContract && (
 					<SelectGoods
 						productLine={productLine}
 						standardOrder={state?.orderType == 1}
@@ -514,8 +521,8 @@ const Index: React.FC<Props> = props => {
 				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
 			<Form.List name={['goodsList']}>
-				{
-					(fields) => <div>
+				{fields => (
+					<div>
 						<TableConfig
 							className="create-table"
 							rowSelection={{
@@ -529,149 +536,156 @@ const Index: React.FC<Props> = props => {
 								}
 							}}
 							dataSource={tabData}
-							scroll={{ x: 1400, }}
+							scroll={{ x: 1400 }}
 							rowKey={record => record?.index}
 							pagination={false}
 						/>
 					</div>
-				}
+				)}
 			</Form.List>
 
 			{/* 申请单选择,批量关联申请单 */}
-			{financePriceOpen.open && <SelectFinancePrice
-				isMontyly={state?.orderType == 3}
-				financePriceOpen={financePriceOpen}
-				addons={addons}
-				selectedRowKeys={selectedRowKeys}
-				onChange={updateForm}
-				setFinancePriceOpen={setFinancePriceOpen}
-				dict={dict}
-			></SelectFinancePrice>}
+			{financePriceOpen.open && (
+				<SelectFinancePrice
+					isMontyly={state?.orderType == 3}
+					financePriceOpen={financePriceOpen}
+					addons={addons}
+					selectedRowKeys={selectedRowKeys}
+					onChange={updateForm}
+					setFinancePriceOpen={setFinancePriceOpen}
+					dict={dict}
+				></SelectFinancePrice>
+			)}
 			{/* 咨询单选择 */}
-			{consultOpen.open && <SelectConsult
-				consultOpen={consultOpen}
-				setConsultOpen={setConsultOpen}
-				commodityList={goodsList}
-				onChange={updateForm}
-				dict={dict}
-			></SelectConsult>}
+			{consultOpen.open && (
+				<SelectConsult
+					consultOpen={consultOpen}
+					setConsultOpen={setConsultOpen}
+					commodityList={goodsList}
+					onChange={updateForm}
+					dict={dict}
+				></SelectConsult>
+			)}
 			{/* 咨询单详情弹窗 */}
 			{/* 定制要求 */}
-			{cusOpen && <CustomerAdd
-				type="edit"
-				unUsePost={state?.isEdit}
-				open={cusOpen}
-				commodityId={customizedVal?.commodityId!}
-				commodityKey={customizedVal?.commodityKey}
-				commodityModel={customizedVal?.commodityModel!}
-				commodityCode={customizedVal?.commodityCode!}
-				customizedFileList={customizedVal?.customizedFileList}
-				customizedList={customizedVal?.customizedItemList || []}
-				userCustomizationFlag={customizedVal?.userCustomization}
-				userCustomizationContent={customizedVal?.userCustomizationContent}
-				onClose={async (cusDatas?: any) => {
-					console.log(cusDatas);
-					if (!cusDatas?.fileList?.length) {
+			{cusOpen && (
+				<CustomerAdd
+					type="edit"
+					unUsePost={state?.isEdit}
+					open={cusOpen}
+					commodityId={customizedVal?.commodityId!}
+					commodityKey={customizedVal?.commodityKey}
+					commodityModel={customizedVal?.commodityModel!}
+					commodityCode={customizedVal?.commodityCode!}
+					customizedFileList={customizedVal?.customizedFileList}
+					customizedList={customizedVal?.customizedItemList || []}
+					userCustomizationFlag={customizedVal?.userCustomization}
+					userCustomizationContent={customizedVal?.userCustomizationContent}
+					onClose={async (cusDatas?: any) => {
+						if (!cusDatas?.fileList?.length) {
+							onCusOpen.off()
+							return
+						}
 						onCusOpen.off()
-						return
-					}
-					onCusOpen.off()
-					let keyList: string[] = []
-					let arr: TProduct[] = addons.getValueByPath('goodsList')
-					let list = arr.map(item => {
-						if (
-							(item.isCustomize && !state?.isEdit) ||
-							(state?.isEdit && cusDatas?.fileList && item.commodityKey)
-						) {
-							keyList.push(item.commodityKey)
-						}
-						if (state?.isEdit && customizedVal?.id == item.id && cusDatas?.fileList) {
-							item.customizedFileList = cusDatas?.fileList.map((v: { name: any }) => ({
-								...v,
-								fileName: v.name
-							}))
-							item.customizedItemList = cusDatas?.tableContent
-							// 如果存在咨询单，供货期不用变
-							if (!item.specialInquiryNumber) {
-								item.deliveryPeriod = cusDatas?.tableContent?.length
-									? Math.max.apply(
-										Math,
-										cusDatas?.tableContent?.map(
-											(val: { deliveryPeriod: any }) => val?.deliveryPeriod
-										)
-									)
-									: undefined
+						let keyList: string[] = []
+						let arr: TProduct[] = addons.getValueByPath('goodsList')
+						let list = arr.map(item => {
+							if (
+								(item.isCustomize && !state?.isEdit) ||
+								(state?.isEdit && cusDatas?.fileList && item.commodityKey)
+							) {
+								keyList.push(item.commodityKey)
 							}
-							if (cusDatas?.userCustomizationFlag && cusDatas?.userCustomizationContent) {
-								item.customized = {
-									id: item?.customized?.id,
-									isUserCustomization: Boolean(cusDatas?.userCustomizationFlag),
-									userCustomizationContent: cusDatas?.userCustomizationContent
-								}
-							} else if (cusDatas?.userCustomizationFlag === 0) {
-								item.customized = {
-									id: item?.customized?.id,
-									isUserCustomization: false,
-									userCustomizationContent: ''
-								}
-							}
-						}
-
-						return item
-					})
-					//如果有keyList,需要获取最新的定制信息，
-					if (keyList.length) {
-						let res2: any = await getCustomList({ commodityKeyList: keyList })
-						list = goodsList.map(item => {
-							let key = res2.data.findIndex(
-								(v: { commodityKey: string }) => v.commodityKey == item.commodityKey
-							)
-							if (key > -1) {
+							if (state?.isEdit && customizedVal?.id == item.id && cusDatas?.fileList) {
+								item.customizedFileList = cusDatas?.fileList.map((v: { name: any }) => ({
+									...v,
+									fileName: v.name
+								}))
+								item.customizedItemList = cusDatas?.tableContent
+								// 如果存在咨询单，供货期不用变
 								if (!item.specialInquiryNumber) {
-									item.deliveryPeriod = res2.data[key].customVOList?.length
+									item.deliveryPeriod = cusDatas?.tableContent?.length
 										? Math.max.apply(
-											Math,
-											res2.data[key].customVOList.map(
-												(val: { deliveryPeriod: any }) => val.deliveryPeriod
-											)
-										)
+												Math,
+												cusDatas?.tableContent?.map(
+													(val: { deliveryPeriod: any }) => val?.deliveryPeriod
+												)
+										  )
 										: undefined
 								}
-								item.userCustomization = res2.data[key].userCustomization
-								item.userCustomizationContent = res2.data[key].userCustomizationContent
-								item.customizedItemList = res2.data[key].customVOList
-								item.customizedFileList = res2.data[key].fileVOList
-								item.customized = {
-									isUserCustomization: res2.data[key].userCustomization,
-									userCustomizationContent: res2.data[key].userCustomizationContent
+								if (cusDatas?.userCustomizationFlag && cusDatas?.userCustomizationContent) {
+									item.customized = {
+										id: item?.customized?.id,
+										isUserCustomization: Boolean(cusDatas?.userCustomizationFlag),
+										userCustomizationContent: cusDatas?.userCustomizationContent
+									}
+								} else if (cusDatas?.userCustomizationFlag === 0) {
+									item.customized = {
+										id: item?.customized?.id,
+										isUserCustomization: false,
+										userCustomizationContent: ''
+									}
 								}
 							}
+
 							return item
 						})
-					}
-					console.log('修改form', list);
-					updateForm(list)
-
-				}}
-			></CustomerAdd>}
+						//如果有keyList,需要获取最新的定制信息，
+						if (keyList.length) {
+							let res2: any = await getCustomList({ commodityKeyList: keyList })
+							list = goodsList.map(item => {
+								let key = res2.data.findIndex(
+									(v: { commodityKey: string }) => v.commodityKey == item.commodityKey
+								)
+								if (key > -1) {
+									if (!item.specialInquiryNumber) {
+										item.deliveryPeriod = res2.data[key].customVOList?.length
+											? Math.max.apply(
+													Math,
+													res2.data[key].customVOList.map(
+														(val: { deliveryPeriod: any }) => val.deliveryPeriod
+													)
+											  )
+											: undefined
+									}
+									item.userCustomization = res2.data[key].userCustomization
+									item.userCustomizationContent = res2.data[key].userCustomizationContent
+									item.customizedItemList = res2.data[key].customVOList
+									item.customizedFileList = res2.data[key].fileVOList
+									item.customized = {
+										isUserCustomization: res2.data[key].userCustomization,
+										userCustomizationContent: res2.data[key].userCustomizationContent
+									}
+								}
+								return item
+							})
+						}
+						updateForm(list)
+					}}
+				></CustomerAdd>
+			)}
 			{/* 指定价批量选择&返利价选择 */}
-			{appointPriceOpen.open && <SelectAppointPrice
-				appointPriceOpen={appointPriceOpen}
-				setAppointPriceOpen={setAppointPriceOpen}
-				commodityList={goodsList}
-				dict={dict}
-				addons={addons}
-				onChange={updateForm}
-			></SelectAppointPrice>}
+			{appointPriceOpen.open && (
+				<SelectAppointPrice
+					appointPriceOpen={appointPriceOpen}
+					setAppointPriceOpen={setAppointPriceOpen}
+					commodityList={goodsList}
+					dict={dict}
+					addons={addons}
+					onChange={updateForm}
+				></SelectAppointPrice>
+			)}
 			{/* 定制详情 */}
-			{cusDetailOpen && <CustomizedModal
-				title="定制要求"
-				open={cusDetailOpen}
-				customizedDetail={customizedDetail}
-				onOk={onCusDetailOpen.off}
-				onCancel={onCusDetailOpen.off}
-				closeButtonProps={{ show: false }}
-			></CustomizedModal>}
+			{cusDetailOpen && (
+				<CustomizedModal
+					title="定制要求"
+					open={cusDetailOpen}
+					customizedDetail={customizedDetail}
+					onOk={onCusDetailOpen.off}
+					onCancel={onCusDetailOpen.off}
+					closeButtonProps={{ show: false }}
+				></CustomizedModal>
+			)}
 			<CheckDrawer
 				onClose={() =>
 					setCheckState({
@@ -691,18 +705,21 @@ const Index: React.FC<Props> = props => {
 				{...modal_obj}
 			></MyModal>
 			{/* 选择商品弹窗 */}
-			{chooseProduct.visible && <ChooseModal
-				searchObj={chooseProduct.searchObj}
-				visible={chooseProduct.visible}
-				title="选择合同"
-				type="checkbox"
-				schemaList={chooseGoodsList(chooseProduct.cateOptions)}
-				columns={chooseGoodsColumns}
-				getList={chooseProduct.api}
-				onClose={() => {
-					setChooseProduct({ visible: false })
-				}}
-				onSubmit={getGoodsSubmit}></ChooseModal>}
+			{chooseProduct.visible && (
+				<ChooseModal
+					searchObj={chooseProduct.searchObj}
+					visible={chooseProduct.visible}
+					title="选择合同"
+					type="checkbox"
+					schemaList={chooseGoodsList(chooseProduct.cateOptions)}
+					columns={chooseGoodsColumns}
+					getList={chooseProduct.api}
+					onClose={() => {
+						setChooseProduct({ visible: false })
+					}}
+					onSubmit={getGoodsSubmit}
+				></ChooseModal>
+			)}
 		</div>
 	)
 }

@@ -30,6 +30,7 @@ const getSchema = (treeData: any) => {
 				placeholder: '请选择',
 				props: {
 					multiple: true,
+					showSearch: true,
 					options: treeData,
 					fieldNames: {
 						label: 'name',
@@ -160,6 +161,7 @@ const getFormSchema = (treeData: any, orgTreeData: any) => {
 				props: {
 					multiple: true,
 					options: treeData,
+					showSearch: true,
 					fieldNames: {
 						label: 'name',
 						value: 'key',

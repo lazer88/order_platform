@@ -79,6 +79,8 @@ const ORDER_REPORT_API = `${PROJECT_A}-order-report/order-api/v1/manager`
 
 const ORDER_REPORT_ADMIN_API = `${PROJECT_A}-order-report/admin-api/v1/manager`
 
+const QUOTA_API = `${PROJECT_B}-quota/admin-api/v1/manager`
+
 // <!-- 通用接口 -->
 // 上传
 const upload = <T = any>(data: object, config?: AxiosRequestConfig) =>
@@ -151,6 +153,7 @@ export {
 	ORDER_REPORT_API,
 	ORDER_REPORT_ADMIN_API,
 	ORDER_API_V2,
+	QUOTA_API,
 	upload,
 	getAddress,
 	getCustomerInfo,

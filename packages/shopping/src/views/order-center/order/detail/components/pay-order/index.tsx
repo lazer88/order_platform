@@ -24,7 +24,11 @@ type TpaymentType = {
 	type: number
 	status: number
 }
-const dict = await getDictDetails('order_trade_bill_trade_status,order_trade_bill_trade_type', false, ObjectMapStructure)
+const dict = await getDictDetails(
+	'order_trade_bill_trade_status,order_trade_bill_trade_type',
+	false,
+	ObjectMapStructure
+)
 export default function index(props: Props) {
 	const [list, setList] = useState<TpaymentType[]>([])
 	const [loading, setLoading] = useState(false)
@@ -53,8 +57,8 @@ export default function index(props: Props) {
 		152: '#F03C3C', // 退款失败
 		157: '#45AF2E', // 解冻成功
 		158: '#F03C3C', // 解冻失败
-		154: '#45AF2E',  // 冻结成功
-		155: '#F03C3C'  // 冻结失败
+		154: '#45AF2E', // 冻结成功
+		155: '#F03C3C' // 冻结失败
 	}
 	const getPaylist = async () => {
 		setLoading(true)
@@ -77,7 +81,7 @@ export default function index(props: Props) {
 					tradeStatus: dict?.order_trade_bill_trade_status[item?.tradeStatus],
 					tradeType: dict?.order_trade_bill_trade_type[item?.tradeType],
 					type: item?.tradeType,
-					status: item?.tradeStatus,
+					status: item?.tradeStatus
 				}))
 			)
 		}
@@ -102,20 +106,21 @@ export default function index(props: Props) {
 					list?.map(val => {
 						return (
 							<div className={modules.order}>
-								{val.scene == '2' && val?.businessCode && <div className={modules.cancelCode}>
-									取消申请单（{val?.businessCode}）
-								</div>}
+								{Number(val?.scene) === 3 && val?.businessCode && (
+									<div className={modules.cancelCode}>取消申请单（{val?.businessCode}）</div>
+								)}
 								<div
 									className={modules.top}
 									style={{
-										paddingTop: val.scene == '2' ? '36px' : '16px',
-										background: `linear-gradient(180deg, ${styleObj[val.type]?.background
-											}, rgba(243,36,23,0.00) 100%)`
+										paddingTop: Number(val?.scene) === 3 ? '36px' : '16px',
+										background: `linear-gradient(180deg, ${
+											styleObj[val.type]?.background
+										}, rgba(243,36,23,0.00) 100%)`
 									}}
 								>
 									<div className={modules.title}>交易金额</div>
 									<div className={modules.num}>
-										￥ {val.tradeAmount === '' ? '--.--' : (val.tradeAmount ?? '--.--')}
+										￥ {val.tradeAmount === '' ? '--.--' : val.tradeAmount ?? '--.--'}
 										<span style={{ color: '#333', fontSize: '16px' }}>元</span>
 									</div>
 									<span
@@ -129,11 +134,14 @@ export default function index(props: Props) {
 									{oppColumns.map(item => (
 										<div className={modules.item} key={item.label}>
 											<span className={modules.la}>{item.label}</span>
-											<span className={modules.va} style={{
-												color: item.getColor
-													? item.getColor[Number(val.status)] ?? '#333333'
-													: '#333333'
-											}}>
+											<span
+												className={modules.va}
+												style={{
+													color: item.getColor
+														? item.getColor[Number(val.status)] ?? '#333333'
+														: '#333333'
+												}}
+											>
 												{val[item.value as keyof TpaymentType] ?? '--'}
 											</span>
 										</div>

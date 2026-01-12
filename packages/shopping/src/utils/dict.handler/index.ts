@@ -82,7 +82,7 @@ const DictHandler = async <K extends string, C extends DictConfigProps<C>>(code?
 					}
 				)
 			})
-		} catch (error) {}
+		} catch (error) { }
 	}
 
 	const data: DictProps | undefined = keys?.reduce<Record<string, any>>((map, key) => {
@@ -104,7 +104,7 @@ const getDictDetails = async <T = any>(
 // 兼容oms，shared组件用到
 const getDictInfo = getDictDetails
 
-export { STRUCTURE, ObjectStructure, ObjectMapStructure, getDictDetails, getDictInfo }
+export { STRUCTURE, ObjectStructure, ObjectMapStructure, getDictDetails, getDictInfo, DictHandler }
 
 export type { DictConfigProps, DictItemProps }
 

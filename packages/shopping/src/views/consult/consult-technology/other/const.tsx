@@ -57,6 +57,10 @@ export const schema = (isRejected?: boolean) => {
 			correspondingBusinessDept: {
 				type: 'string',
 				widget: 'isFirstOpenDom',
+			},
+			participationMode: {
+				type: 'string',
+				widget: 'isFirstOpenDom',
 			}
 		}
 	}
@@ -65,6 +69,12 @@ export const baseColumns: FormDatasColumns = [
 	{
 		value: 'code',
 		label: '咨询单号：',
+		span: 8,
+		render: (text: string) => <>{text ? text : '/'}</>
+	},
+	{
+		value: 'itemCode',
+		label: '咨询子单号：',
 		span: 8,
 		render: (text: string) => <>{text ? text : '/'}</>
 	},
@@ -147,7 +157,7 @@ export const chooseOppColumns = (dict: Record<string, any>) => {
 			title: '项目状态',
 			dataIndex: 'projectStatus',
 			render: (text: number) =>
-				<span style={{ color: getOppStatusColor(text) }}>
+				<span style={{ color: getOppStatusColor(text), fontWeight: 'bold' }}>
 					{dict?.oppty_project_status[text] ?? '--'}
 				</span>
 		}

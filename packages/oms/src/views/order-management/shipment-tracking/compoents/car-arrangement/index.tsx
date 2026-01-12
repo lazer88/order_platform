@@ -4,7 +4,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { DictHandler } from '@/utils'
 import { Popover } from '@shared/deps/antd'
-import { isNumber }  from '@shared/deps/lodash'
+import { isNumber } from '@shared/deps/lodash'
 import { Link } from 'react-router-dom'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
@@ -96,7 +96,7 @@ const columns: ColumnsType<Columns> = [
 				value?.map((col, index) => {
 					return (
 						<div key={index}>
-							<Template type="link" src={url} fillers={col?.code}>
+							<Template path={url} fillers={col?.code}>
 								<Link to={`/admin${url}`} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
 									{col?.code}
 								</Link>

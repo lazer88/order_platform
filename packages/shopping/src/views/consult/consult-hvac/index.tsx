@@ -60,13 +60,10 @@ export default () => {
     };
     const actions = [
         {
-            type: 'html',
+            type: 'primary',
             src: `${location.pathname}/create`,
-            children: (
-                <Button type="primary" onClick={onCreate}>
-                    新建咨询单
-                </Button>
-            )
+            children: "新建咨询单",
+            onClick: () => onCreate()
         }
     ]
     // 新增

@@ -26,10 +26,9 @@ export default function index() {
 	const [headData, setHeadData] = useState<any>({})
 	const [trendData, setTrendData] = useState<any>([])
 	const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
+	const ref = useRef<{ getPaylist: () => void }>()
 
 	useEffect(() => {
-		console.log('state', state);
-
 		if (state?.businessKey) {
 			setId(state?.businessKey)
 			getHeadData(state?.businessKey)
@@ -104,9 +103,11 @@ export default function index() {
 			{
 				label: '取消记录',
 				key: '8',
-				dom: <AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
-					<CancelRecord id={id}></CancelRecord>
-				</AuthWrapper>
+				dom: (
+					<AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+						<CancelRecord myRef={ref} id={id}></CancelRecord>
+					</AuthWrapper>
+				)
 			}
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
@@ -133,7 +134,7 @@ export default function index() {
 					setHeadData(headData)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	const getTrendData = (id: number) => {
 		listOrderInfoTrajectory({ orderId: id })
@@ -143,7 +144,7 @@ export default function index() {
 					setTrendData(data)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	return (
 		<>
@@ -162,6 +163,7 @@ export default function index() {
 					></MainRecord>
 					<div>
 						<Tabs
+							destroyOnHidden
 							defaultActiveKey="1"
 							items={tabList.map((item: any) => {
 								return {

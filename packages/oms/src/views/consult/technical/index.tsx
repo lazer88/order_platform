@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { properties, tabColumns, Columns, CONSULT_TECHNICAL_PERMISSION, defaultTime, State, EXPORT_TYPE_MAP, EXPORT_TYPE } from './config'
+import { properties, tabColumns, Columns, CONSULT_TECHNICAL_PERMISSION, defaultTime, State, EXPORT_TYPE_MAP, EXPORT_TYPE, changeSendTime } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
@@ -98,12 +98,12 @@ const Index: React.FC = () => {
 				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
 				const params =  {
 					...values,
-					createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-					createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-					updatedTimeFrom: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
-					updatedTimeTo: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
-					applicationTimeFrom: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
-					applicationTimeTo: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
+					createdTimeFrom: changeSendTime(timeStart),
+					createdTimeTo: changeSendTime(timeEnd),
+					updatedTimeFrom: changeSendTime(updateTimeStart),
+					updatedTimeTo: changeSendTime(updateTimeEnd),
+					applicationTimeFrom: changeSendTime(applyTimeStart),
+					applicationTimeTo: changeSendTime(applyTimeEnd),
 					categoryIdList: values?.categoryIdList?.flat()
 				}
 				const param = {
@@ -249,12 +249,12 @@ const Index: React.FC = () => {
 			const [applyTimeStart, applyTimeEnd] = applyTime ?? []
 			const params = {
 				...rest,
-				createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
-				createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
-				updatedTimeFrom: updateTimeStart ? new Date(updateTimeStart)?.getTime() : null,
-				updatedTimeTo: updateTimeEnd ? new Date(updateTimeEnd)?.getTime() : null,
-				applicationTimeFrom: applyTimeStart ? new Date(applyTimeStart)?.getTime() : null,
-				applicationTimeTo: applyTimeEnd ? new Date(applyTimeEnd)?.getTime() : null,
+				createdTimeFrom: changeSendTime(timeStart),
+				createdTimeTo: changeSendTime(timeEnd),
+				updatedTimeFrom: changeSendTime(updateTimeStart),
+				updatedTimeTo: changeSendTime(updateTimeEnd),
+				applicationTimeFrom: changeSendTime(applyTimeStart),
+				applicationTimeTo: changeSendTime(applyTimeEnd),
 				categoryIdList: rest?.categoryIdList?.flat()
 			}
 			setState({ loading: true })

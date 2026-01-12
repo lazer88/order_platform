@@ -299,7 +299,7 @@ const ChoosePrice: FC<IProps> = ({
 								availableQty: matchRebate?.availableRebateNum,
 								commodityPrice: matchRebate?.price,
 								commodityPriceType: 4,
-                                priceRebateId: data[0]?.id,
+								priceRebateId: data[0]?.id,
 								commodityQty: matchRebate?.availableRebateNum
 									? Number(i.commodityQty) > matchRebate?.availableRebateNum
 										? matchRebate?.availableRebateNum
@@ -367,7 +367,7 @@ const ChoosePrice: FC<IProps> = ({
 							isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 							priceRelationId: void 0,
 							priceRebateId: void 0,
-                            sceneType: matchData[0]?.sceneType,
+							sceneType: matchData[0]?.sceneType,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${matchData[0]?.priceListId}`
 						}
 					} else {

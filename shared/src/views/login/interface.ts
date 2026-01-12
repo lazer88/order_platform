@@ -11,6 +11,13 @@ type ISetLocalStrorageState = (this: unknown, value: SetState<number | undefined
 type ILocalStrorageState = number | undefined
 type ISendType = "login" | "forget" | "bind" | "double"
 type ILoginIcon = (props: Partial<CustomIconComponentProps>) => JSX.Element
+enum CODETYPE {
+	LOGIN = '1',
+	FORGET = '2',
+	BIND = '3',
+	CHANGE = '4',
+	DOUBLE = '5'
+}
 
 export interface IResponseData<T> {
 	msg: string
@@ -127,3 +134,4 @@ interface CodeObject {
 }
 
 export type { IProps, CodeObject, ISendType, ILoginIcon, ILoginType }
+export { CODETYPE }

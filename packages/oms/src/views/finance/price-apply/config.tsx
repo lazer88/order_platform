@@ -4,7 +4,7 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, message } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
-import { getAdvancePage, getExtensionPage, getPage } from '@/api/finance/price-apply'
+import { getAdvancePage, getContractPage, getExport, getExportContract, getExportEXT, getExtensionPage, getPage } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import modules from './style.module.scss'
 import { Tooltip, Typography } from '@shared/deps/antd'
@@ -22,7 +22,9 @@ const dict = await getDictInfo(dictKey, false, STRUCTURE.OBJECT_MAP)
 const applyTabs = [
 	{ key: 'prices', label: '价格申请' },
 	{ key: 'extension', label: '申请延期' },
-	{ key: 'advanceshipment', label: '申请提前发货' }
+	{ key: 'advanceshipment', label: '申请提前发货' },
+	{ key: 'contract', label: '合同生成价' },
+
 ]
 
 const bntList = [
@@ -395,7 +397,151 @@ const properties: (tabs: string) => Schema = tabs => {
 				widget: 'input',
 				placeholder: '请输入价格申请方'
 			}
-		}
+		},
+		contract: {
+			statusList: {
+				title: '状态',
+				widget: 'select',
+				type: 'array',
+				placeholder: '请选择状态',
+				colon: false,
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: dict.map.finance_price_application_status ?? []
+				}
+			},
+			codeAllLike: {
+				type: 'string',
+				title: '价格单号',
+				max: 100,
+				widget: 'input',
+				placeholder: '请输入价格单号',
+				props: {
+					allowClear: true
+				}
+			},
+			priceCodeAllLike: {
+				type: 'string',
+				title: '价格编号',
+				max: 100,
+				widget: 'input',
+				placeholder: '请输入价格编号',
+				props: {
+					allowClear: true
+				}
+			},
+			advanceDeliveryApplicationStatusList: {
+				type: 'string',
+				title: '提前发货申请',
+				widget: 'select',
+				placeholder: '请选择提前发货申请状态',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: dict?.map?.finance_price_application_advance_delivery_application_status
+				}
+			},
+			specialApproval: {
+				type: 'string',
+				title: '是否特批',
+				widget: 'select',
+				placeholder: '请选择是否特批',
+				props: {
+					allowClear: true,
+					options: [
+						{ label: '是', value: true },
+						{ label: '否', value: false }
+					]
+				}
+			},
+			applicantNameAllLike: {
+				title: '申请方',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入申请方'
+			},
+			applicationTime: {
+				title: '申请时间',
+				type: 'array',
+				widget: 'dateRange'
+			},
+			startTime: {
+				title: '开始时间',
+				type: 'array',
+				widget: 'dateRange'
+			},
+			endTime: {
+				title: '结束时间',
+				type: 'array',
+				widget: 'dateRange'
+			},
+			isFinished: {
+				title: '是否完结',
+				type: 'string',
+				widget: 'select',
+				placeholder: '请选择是否完结',
+				props: {
+					allowClear: true,
+					options: [
+						{ label: '是', value: true },
+						{ label: '否', value: false }
+					]
+				}
+			},
+			isExtendable: {
+				type: 'string',
+				title: '允许延期',
+				widget: 'select',
+				placeholder: '请选择是否完结',
+				props: {
+					allowClear: true,
+					options: [
+						{ label: '是', value: 1 },
+						{ label: '否', value: 0 }
+					]
+				}
+			},
+			extensionApplicationStatusList: {
+				type: 'string',
+				title: '延期申请',
+				widget: 'select',
+				placeholder: '请选择延期申请状态',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: dict?.map?.finance_price_application_extension_application_status
+				}
+			},
+			ownerNameAllLike: {
+				title: '所属人',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入所属人'
+			},
+			projectCodeAllLike: {
+				title: '项目编号',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目编号'
+			},
+			projectNameAllLike: {
+				title: '项目名称',
+				type: 'string',
+				widget: 'input',
+				max: 100,
+				placeholder: '请输入项目名称'
+			}
+		},
 	}
 	return inputList[tabs]
 }
@@ -977,7 +1123,231 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'priceApplicationApplicantName',
 				render: (text: string) => showStringByLength(text, 12)
 			}
-		]
+		],
+		contract: [
+			{
+				width: 60,
+				fixed: true,
+				title: '序号',
+				align: 'center',
+				render: (value, obj, index) => index + 1
+			},
+			{
+				title: '操作',
+				fixed: true,
+				width: 300,
+				render: (value, obj) => {
+					return <Operate tabKey={tabs} {...obj} />
+				}
+			},
+			{
+				title: '状态',
+				dataIndex: 'status',
+				width: 150,
+				render: (text: number, record) => (
+					<div>
+						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+							{dict?.finance_price_application_status[text]}
+						</span>
+						{text == 22 ? (
+							<div style={{ fontSize: '12px', color: '#666666' }}>
+								({showStringByLength(record.processInstanceName ?? '', 8)})
+							</div>
+						) : null}
+					</div>
+				)
+			},
+			{
+				title: '产品线',
+				width: 100,
+				dataIndex: 'productLineValue',
+				render: (text: number, record) => dict?.commodity_product_line_value[text]
+			},
+			{
+				title: <span>价格单号</span>,
+				// width: nature ? '170px' : '130px',
+				width: 170,
+				dataIndex: 'code',
+				render: (text: number, record) => (
+					<div>
+						{record.nature === 2 && (
+							<span style={{ position: 'absolute' }} className={modules.estimatedTip}>
+								预估
+							</span>
+						)}
+						{/* <span style={{ marginLeft: nature ? '40px' : '0px' }}>{text}</span> */}
+						<span style={{ marginLeft: record.nature === 2 ? '40px' : '0px' }}>{text}</span>
+					</div>
+				)
+			},
+			{
+				title: '价格编号',
+				width: 190,
+				dataIndex: 'priceCode',
+				render: (text: string) => (text ? text : '--')
+			},
+			{
+				title: '允许延期',
+				width: 150,
+				dataIndex: 'isExtendable',
+				render: (text: number | undefined, record) => {
+					return (
+						<div>
+							<div>{isNumber(text) ? (text ? '是' : '否') : '--'}</div>
+							{record?.extensionDescription && (
+								<div style={{ fontSize: '12px', color: '#666666' }}>
+									<OverLine overLine={1}>{`(${record.extensionDescription})`}</OverLine>
+								</div>
+							)}
+						</div>
+					)
+				}
+			},
+			{
+				title: '延期申请',
+				dataIndex: 'extensionApplicationStatus',
+				width: 150,
+				render: (text: number, record) => (
+					<div>
+						{record.extensionApplicationStatus ? (
+							<div>
+								<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+									{dict?.finance_price_application_extension_application_status[text]}
+								</div>
+								<div style={{ color: '#666666', fontSize: '12px' }}>
+									{`(已申请: ${record.extendTimes ?? 0}次)`}
+								</div>
+							</div>
+						) : (
+							'--'
+						)}
+					</div>
+				)
+			},
+			{
+				title: (
+					<>
+						<span>是否完结</span>
+						<span style={{ marginLeft: '5px' }}>
+							<Tooltip
+								color="#fff"
+								styles={{
+									body: {
+										color: '#333'
+									},
+									root: {
+										maxWidth: '450px'
+									}
+								}}
+								trigger="hover"
+								arrow={{ pointAtCenter: false }}
+								placement="top"
+								title="完结：价格申请单所有商品可用数量=0"
+							>
+								<QuestionCircleOutlined />
+							</Tooltip>
+						</span>
+					</>
+				),
+				width: 120,
+				dataIndex: 'isFinished',
+				render: (text: string) => (text ? '是' : '否')
+			},
+			{
+				title: '提前发货申请',
+				dataIndex: 'advanceDeliveryApplicationStatus',
+				width: 130,
+				render: (text: number) =>
+					text ? (
+						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+							{dict?.finance_price_application_advance_delivery_application_status?.[text] ?? ''}
+						</span>
+					) : (
+						'--'
+					)
+			},
+			{
+				title: '特批',
+				dataIndex: 'specialApproval',
+				width: 60,
+				render: (text: string) => (text ? '是' : '否')
+			},
+			{
+				title: '场景类型',
+				width: 110,
+				dataIndex: 'sceneType',
+				render: (text: number) => dict?.finance_price_application_scene_type[text]
+			},
+			{
+				title: '项目编号',
+				width: 200,
+				dataIndex: 'projectCode',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+			},
+			{
+				title: '项目名称',
+				width: 300,
+				dataIndex: 'projectName',
+				render: (text: string, record) => <OverLine overLine={1}>{text ? text : '--'}</OverLine>
+			},
+			{
+				title: '申请方',
+				width: 230,
+				dataIndex: 'applicantName',
+				render: (text: string) => showStringByLength(text, 12)
+			},
+			{
+				title: '申请时间',
+				dataIndex: 'applicationTime',
+				width: 180,
+				render: (_: any, record) => (
+					<>{renderDateTime(record.applicationTime)}</>
+				),
+				sorter: (a: any, b: any) => {
+					const aTime = +new Date(a.applicationTime)
+					const bTime = +new Date(b.applicationTime)
+					return aTime - bTime
+				}
+			},
+			{
+				title: '开始时间',
+				dataIndex: 'startTime',
+				width: 180,
+				render: (_: any, record) => (
+					<>{record.startTime ? dayjs(record.startTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+				),
+				sorter: (a: any, b: any) => {
+					const aTime = +new Date(a.startTime)
+					const bTime = +new Date(b.startTime)
+					return aTime - bTime
+				}
+			},
+			{
+				title: '结束时间',
+				dataIndex: 'endTime',
+				width: 180,
+				render: (_: any, record) => (
+					<>{record.endTime ? dayjs(record.endTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+				),
+				sorter: (a: any, b: any) => {
+					const aTime = +new Date(a.endTime)
+					const bTime = +new Date(b.endTime)
+					return aTime - bTime
+				}
+			},
+			{
+				title: '所属人',
+				width: 120,
+				dataIndex: 'ownerName',
+				render: (text: string) => showStringByLength(text, 5)
+			},
+			{
+				title: '所属组织',
+				width: 230,
+				dataIndex: 'ownerOrgName',
+				render: (text: string) => showStringByLength(text, 12)
+			}
+		],
 	}
 	return columnsList[tabs]
 }
@@ -985,7 +1355,14 @@ const columns = (config: ColumnsConfig) => {
 const pricePage: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 	prices: getPage,
 	extension: getExtensionPage,
-	advanceshipment: getAdvancePage
+	advanceshipment: getAdvancePage,
+	contract: getContractPage
+}
+
+const exportUrl: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+	prices: getExport,
+	extension: getExportEXT,
+	contract: getExportContract
 }
 
 const timeObject = [
@@ -1072,6 +1449,23 @@ const COL_SUMMRY: Record<string, string> = {
 	机组型号: 'unitModel',
 	设备编号: 'deviceNum'
 }
+
+
+const operateMsg: Record<string, Record<string, string>> = {
+	prices: { title: '禁用价格申请单', success: '禁用价格申请单成功', warningMsg: '禁用失败，请检查!' },
+	advanceshipment: { title: '禁用预估价', success: '禁用预估价格申请单成功', warningMsg: '禁用失败，请检查!' },
+	contract: { title: '禁用价格申请单', success: '禁用价格申请单成功', warningMsg: '禁用失败，请检查!' },
+	pricesON: { title: '启用失败', success: '启用价格申请单成功', warningMsg: '启用失败，请检查!' },
+	pricesOFF: { title: '启用失败', success: '启用价格申请单成功', warningMsg: '启用失败，请检查!' },
+	advanceshipmentON: { title: '启用预估价', success: '启用预估价格申请单成功', warningMsg: '操作失败，请检查!' },
+	advanceshipmentOFF: { title: '启用预估价', success: '启用预估价格申请单成功', warningMsg: '操作失败，请检查!' },
+	contractON: { title: '启用失败', success: '启用价格申请单成功', warningMsg: '启用失败，请检查!' },
+	contractOFF: { title: '启用失败', success: '启用价格申请单成功', warningMsg: '启用失败，请检查!' },
+	pricesCancel: { title: '作废失败', success: '作废价格申请单成功', warningMsg: '作废失败，请检查!' },
+	advanceshipmentCancel: { title: '作废预估价', success: '作废预估价格申请单成功', warningMsg: '操作失败，请检查!' },
+	contractCancel: { title: '作废失败', success: '作废价格申请单成功', warningMsg: '作废失败，请检查!' }
+}
+
 export {
 	applyTabs,
 	properties,
@@ -1082,5 +1476,7 @@ export {
 	operatePermiss,
 	tableScrollX,
 	timeObject,
-	COL_SUMMRY
+	COL_SUMMRY,
+	exportUrl,
+	operateMsg
 }

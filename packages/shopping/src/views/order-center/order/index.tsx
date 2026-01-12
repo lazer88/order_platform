@@ -2,35 +2,17 @@ import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@sha
 import { useLocation, useNavigate } from 'react-router-dom'
 import FormRender from '@/components/form-render'
 import type { FormInstance, Schema } from '@shared/deps/form-render'
-import {
-	Button,
-	ButtonProps,
-	Modal,
-	PaginationProps,
-	Radio,
-	RadioChangeEvent,
-	RadioProps,
-	Space,
-	Table,
-	Tabs,
-	message
-} from '@shared/deps/antd'
-import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons'
+import { Button, PaginationProps, Tabs, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { PlusOutlined } from '@/assets/images/icons'
-import DrawerView from '@/components/drawer'
 import modules from './index.module.scss'
 import ReactBus from '@/utils/react-bus'
 import { schemaSearch, tabColumns } from './config'
 import type { orderColumns } from './config'
-import { log } from 'console'
-import { checkCancelDirectly, getOrderList } from '@/api/order'
+import { businessCancelFinanceCheck, checkCancelDirectly, getOrderList } from '@/api/order'
 import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail'
-import themeConfigToken from '@/const/theme-config-token'
 import store from '@/store'
-import { getFailType } from './detail/const'
 import MyModal, { ModalState } from './components/my-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Progress from '@/views/approval/components/progress'
@@ -59,7 +41,7 @@ type LocationState = {
 }
 
 const dict = await getDictDetails(
-	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type',
+	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
 	false,
 	ObjectMapStructure
 )
@@ -115,7 +97,7 @@ export default function index() {
 		search: {
 			orderStatusList: [],
 			codeLike: '',
-			orderType: tabsConf?.find(v => v.permission)?.key,
+			orderType: tabsConf?.find(v => v.permission)?.key ?? '',
 			customerName: '',
 			createdName: '',
 			createdTime: undefined
@@ -184,7 +166,7 @@ export default function index() {
 					orderType: pageOption.search.orderType
 				}
 			})
-		} catch { }
+		} catch {}
 	}
 	useEffect(() => {
 		if (dict?.map && formRef?.current) {
@@ -204,14 +186,15 @@ export default function index() {
 	}, [dict, formRef.current])
 
 	const getList = async () => {
-		console.log(pageOption);
+		console.log(pageOption)
 
 		ReactBus.$emit('update-sub-menu', pageOption)
 		setPageOption({ loading: true })
 
 		let { search } = pageOption
-		console.log('获取列表数据')
+		console.log('获取列表数据', search)
 		let params = {
+			...search,
 			orderStatusList: search?.orderStatusList,
 			codeLike: search?.codeLike,
 			orderType: search?.orderType,
@@ -308,9 +291,29 @@ export default function index() {
 				]
 			})
 		} else {
-			navigate('/order-center/order/cancel-detail', { state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code } })
+			let { data } = await businessCancelFinanceCheck(e.id)
+			console.log(data)
+			if (data.checkResult) {
+				navigate('/order-center/order/cancel-detail', {
+					state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code }
+				})
+			} else {
+				setModal_obj({
+					open: true,
+					title: '操作失败',
+					closeButtonProps: { show: false },
+					okButtonProps: { value: '确定' },
+					contTxt: {
+						title: '操作失败',
+						txt: data.failReason,
+						warn: '无法操作，请进行检查！'
+					},
+					onOk: () => {
+						setModal_obj({ open: false })
+					}
+				})
+			}
 		}
-
 	})
 	const goCancle = async (id: number) => {
 		setModalData({
@@ -392,25 +395,32 @@ export default function index() {
 	}
 	const editOrder = (e: orderColumns) => {
 		console.log('去修改订单', e)
-		navigate('/order-center/order/edit', { state: { isEdit: true, isDraft: e.orderStatus == 92, orderType: e.orderType, id: e.id } })
+		navigate('/order-center/order/edit', {
+			state: {
+				isEdit: true,
+				isDraft: e.orderStatus == 92,
+				orderType: e.orderType,
+				id: e.id,
+				placeOrderType: e.customerArchivesId ? 2 : 1
+			}
+		})
 	}
 
 	const approvalModal = (e: orderColumns) => {
 		console.log('审批进度', e)
 		setProgressState({
 			open: true,
-			processInstanceId: e.processInstanceId!,
+			processInstanceId: e.processInstanceId ?? '',
 			status: 0
 		})
 	}
 	const delOrder = async (e: orderColumns) => {
-		console.log(e);
+		console.log(e)
 		let { data } = await orderDelete(e.id)
 		if (data) {
 			message.success('删除成功！')
 			getList()
 		}
-
 	}
 	const typeConf = {
 		查看: {
@@ -451,7 +461,7 @@ export default function index() {
 			<FormRender
 				ref={formRef}
 				className={modules['header-search']}
-				schema={schemaSearch}
+				schema={schemaSearch(pageOption?.search?.orderType ?? '')}
 				onMount={formMount}
 				widgets={{ searchBtnPage }}
 			/>
@@ -473,7 +483,7 @@ export default function index() {
 			/>
 			<TableConfig
 				className="product-table"
-				columns={tabColumns({ seeDetail, typeConf, goPay }, dict)}
+				columns={tabColumns({ seeDetail, typeConf, goPay }, dict, pageOption.search.orderType ?? '')}
 				dataSource={tableData}
 				tableId={pageOption.search.orderType}
 				scroll={{ x: 1600 }}

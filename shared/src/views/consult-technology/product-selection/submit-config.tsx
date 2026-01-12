@@ -1,5 +1,5 @@
 import { ParamsProps } from "@/components/approval/interface"
-import { IConsultTechnology, IProductTechnologyParams, IProjectDetail, ITechnologyReplyPricingDTOS, TechnologyReplyDTO } from "./interface"
+import { IConsultTechnology, IProductTechnologyParams, IProjectDetail, ITechnologyReplyPricingDTOS, ITechnologySubmit, TechnologyReplyDTO } from "./interface"
 import { IResponseData } from "../../login/interface"
 import { FormInstance, message, Table } from "@shared/deps/antd"
 import { SetState } from "@shared/deps/ahooks"
@@ -7,105 +7,115 @@ import { FormInstance as FormRenderInstance } from "@/components/form-render"
 import { warningColumns } from "./config"
 
 
-interface IOldSubmit  {
-    onParamsHandler: (() => Promise<ParamsProps>) | undefined
-    setBtnLoading: React.Dispatch<React.SetStateAction<boolean>>
-    technologyApprovalCompleteTask: (data: object) => Promise<IResponseData<any>>
-    setProjectOpen: SetState<{
-        open: boolean
-    }>
-    onReset: () => void
-    consultTechnology?: IConsultTechnology
-    isReplyForm: React.RefObject<FormRenderInstance>
-    checkEditPermission: Record<string, Record<string, {
-        check: boolean;
-        edit?: boolean;
-        name?: string;
-    }>>
-    commerceReplyMethod: React.RefObject<FormRenderInstance>
-    replyMethod: React.RefObject<FormRenderInstance>
-    projectDetail?: IProjectDetail
-    detail: { id: number | string }
-    consultForm: React.RefObject<FormRenderInstance>
-    pricingingform: FormInstance<any>
-    commerceConsultForm: React.RefObject<FormRenderInstance>
-    pricingingSJBform: FormInstance<any>
-    techReplyForm: React.RefObject<FormRenderInstance>
-    addConsultForm: React.RefObject<FormRenderInstance>
-    SJBOpen: boolean
-    commerceAddConsultForm: React.RefObject<FormRenderInstance>
-    state: {
-        id: number | string
-        processInstanceId?: string
-    }
-    technologyReplyPricingSJBDTOS: {
-        pricingReplies: ITechnologyReplyPricingDTOS[];
-    } | undefined
-    setModalData: SetState<{
-        visible: boolean;
-        title: string;
-        onCancel: () => void;
-        description: string;
-        content: JSX.Element;
-        warningMsg: string;
-        tableContent: JSX.Element;
-        onConfirm: () => void;
-    }>
+// 对file格式化传参
+export const setEndFile = (file?: { name: string; src: string }[]) => {
+    return (file && file?.length > 0) ? JSON.stringify(
+        file?.map((v: { name: string; src: string }) => ({
+            fileName: v.name,
+            fileUrl: v.src
+        }))
+    ) : undefined
 }
 
 // 答复内容数据处理
-const setReplyData = (consultRes: any, id?: number | string) => {
-	console.log(consultRes, 'consultRes')
-	if (!consultRes) {
-		return undefined
-	}
-	let selectionReport = consultRes?.selectionReport ?? []
-	let endParams = consultRes
-	endParams = {
-		applicationModel: consultRes?.applicationModel?.commodityModel || consultRes?.applicationModel?.value,
-		applicationModelCommodityId: consultRes?.applicationModel?.commodityId,
-		categoryId: consultRes?.referenceModel?.category,
-		consultOrderDeliveryId: id,
-		instruction: consultRes?.instruction,
-		productType: consultRes?.productType,
-		// 生产编码id
-		productionCodeId: consultRes?.referenceModel?.productionCodeId,
-		referenceModel: consultRes?.referenceModel?.commodityModel ? consultRes?.referenceModel?.commodityModel : consultRes?.referenceModel?.value,
-		referenceModelCommodityId: consultRes?.referenceModel?.commodityId,
-		referenceModelMaterialCode: consultRes?.referenceModel?.commodityCode ? (consultRes?.referenceModel?.productionCode
-			? consultRes?.referenceModel?.commodityCode +
-			'/' +
-			consultRes?.referenceModel?.productionCode
-			: consultRes?.referenceModel?.commodityCode) : consultRes?.referenceModelMaterialCode, //顶码或子码
-		selectionReport: selectionReport?.length > 0 ? JSON.stringify(
-			selectionReport?.map((v: { name: string; src: string }) => ({
-				fileName: v.name,
-				fileUrl: v.src
-			}))
-		) : undefined,
-		series: consultRes?.series,
-		technologyConsultReplyType: consultRes?.technologyConsultReplyType,
-		file: consultRes?.file?.length > 0 ? JSON.stringify(
-			consultRes?.file?.map((v: { name: string; src: string }) => ({
-				fileName: v.name,
-				fileUrl: v.src
-			}))
-		) : undefined,
-		replyContent: consultRes?.replyContent,
-		internalReplyContent: consultRes?.internalReplyContent,
-		internalFile: consultRes?.internalFile?.length > 0 ? JSON.stringify(
-			consultRes?.internalFile?.map((v: { name: string; src: string }) => ({
-				fileName: v.name,
-				fileUrl: v.src
-			}))
-		) : undefined,
-	}
-	console.log(endParams);
-	
-	return endParams
+export const setReplyData = (consultRes: any, id?: number | string) => {
+    if (!consultRes) {
+        return undefined
+    }
+    let selectionReport = consultRes?.selectionReport ?? []
+    let endParams = consultRes
+    endParams = {
+        applicationModel: consultRes?.applicationModel?.commodityModel || consultRes?.applicationModel?.value,
+        applicationModelCommodityId: consultRes?.applicationModel?.commodityId,
+        categoryId: consultRes?.referenceModel?.category,
+        consultOrderDeliveryId: id,
+        instruction: consultRes?.instruction,
+        productType: consultRes?.productType,
+        // 生产编码id
+        productionCodeId: consultRes?.referenceModel?.productionCodeId,
+        referenceModel: consultRes?.referenceModel?.commodityModel ? consultRes?.referenceModel?.commodityModel : consultRes?.referenceModel?.value,
+        referenceModelCommodityId: consultRes?.referenceModel?.commodityId,
+        referenceModelMaterialCode: consultRes?.referenceModel?.commodityCode ? (consultRes?.referenceModel?.productionCode
+            ? consultRes?.referenceModel?.commodityCode +
+            '/' +
+            consultRes?.referenceModel?.productionCode
+            : consultRes?.referenceModel?.commodityCode) : consultRes?.referenceModelMaterialCode, //顶码或子码
+        selectionReport: setEndFile(selectionReport),
+        series: consultRes?.series,
+        technologyConsultReplyType: consultRes?.technologyConsultReplyType,
+        file: setEndFile(consultRes?.file),
+        replyContent: consultRes?.replyContent,
+        internalReplyContent: consultRes?.internalReplyContent,
+        internalFile: setEndFile(consultRes?.internalFile),
+    }
+    return endParams
 }
 
-const oldSubmit = async (params: IOldSubmit) => {
+// 工具函数：检查报废物料警告
+const checkScrappedMaterials = (materialLists: any[][]) => {
+    const warningList: any[] = []
+    
+    materialLists.forEach(list => {
+        if (!list?.length) return
+        
+        list.forEach(item => {
+            if (item?.warningMsg === '已报废') {
+                warningList.push(item)
+            }
+        })
+    })
+    
+    return warningList
+}
+
+// 工具函数：根据权限过滤参数
+export const filterParamsByPermission = (
+    params: IProductTechnologyParams,
+    checkEditPermission: Record<string, Record<string, { check: boolean; edit?: boolean; name?: string }>>,
+    firstNeed?: boolean
+) => {
+    const result = { ...params }
+
+    // 过滤商经部答复节点权限
+    Object.keys(checkEditPermission.deliveryReply || {}).forEach(key => {
+        if (checkEditPermission.deliveryReply[key].edit === false) {
+            if (result.technologyReplyDTO) {
+                delete result.technologyReplyDTO[key as keyof TechnologyReplyDTO]
+            }
+            if (result.technologyReplySjbDTO) {
+                delete result.technologyReplySjbDTO[key as keyof TechnologyReplyDTO]
+            }
+        }
+    })
+
+    // 过滤商技部编辑权限
+    Object.keys(checkEditPermission.technologyReplySjbVO || {}).forEach(key => {
+        if (checkEditPermission.technologyReplySjbVO[key].edit === false) {
+            delete result.technologyReplySjbDTO
+            delete result.technologyReplyPricingSjbDTOS
+        }
+    })
+
+    // 过滤核价物料权限
+    Object.keys(checkEditPermission.technologyReplyPricingDTOS || {}).forEach(key => {
+        if (checkEditPermission.technologyReplyPricingDTOS[key].edit === false) {
+            delete result.technologyReplyPricingDTOS
+            delete result.technologyReplyPricingSjbDTOS
+        }
+    })
+
+    // 检查是否需要显示报废物料警告
+    if (firstNeed) return {result, warningList: []}
+
+    const warningList = checkScrappedMaterials([
+        result.technologyReplyPricingDTOS || [],
+        result.technologyReplyPricingSjbDTOS || []
+    ])
+
+    return { result, warningList }
+}
+
+const oldSubmit = async (params: ITechnologySubmit) => {
     const { 
         onParamsHandler, 
         setBtnLoading, 
@@ -253,19 +263,22 @@ const oldSubmit = async (params: IOldSubmit) => {
 
                 const addConsultValue = !addUnValida && await addConsultForm?.current?.validateFields()
                 if (!addUnValida) {
-                    addConsultValue.file = addConsultValue?.file?.length > 0 ? JSON.stringify(
-                        addConsultValue?.file?.map((v: { name: string; src: string }) => ({
-                            fileName: v.name,
-                            fileUrl: v.src
-                        }))
-                    ) : undefined
+                    addConsultValue.file = setEndFile(addConsultValue?.file)
                 }
-
-                
-                
                 const remarkValue = isRemark ? await addConsultForm?.current?.validateFields() : undefined
                 const remarkSjbValue = isRemarkSjb ? await commerceAddConsultForm?.current?.validateFields() : undefined
                 
+                // 构建商技部答复DTO
+                const buildTechnologyReplySjbDTO = () => {
+                    const sjbData = setReplyData({
+                        ...SJBConsultRes,
+                        technologyConsultReplyType: technologyConsultReplyTypeSjb,
+                        ...remarkSjbValue
+                    }, state?.id);
+                    
+                    return sjbData ? { ...sjbData } : undefined;
+                };
+
                 endParams = {
                     actTaskHandleDTO: { ...params, variablesMap: {
                         // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
@@ -286,12 +299,7 @@ const oldSubmit = async (params: IOldSubmit) => {
                         // 商经部内容
                         needTechReply: isReply?.needTechReply,
                         businessInstruction: businessValue?.businessInstruction,
-                        businessFile: JSON.stringify(
-                            businessValue?.businessFile?.map((v: { name: string; src: string }) => ({
-                                fileName: v.name,
-                                fileUrl: v.src
-                            }))
-                        ),
+                        businessFile: setEndFile(businessValue?.businessFile),
                         // 答复方式
                         technologyConsultReplyType: technologyConsultReplyType?.[0],
                         // 商经部最终答复销售公司添加字段
@@ -300,19 +308,7 @@ const oldSubmit = async (params: IOldSubmit) => {
                     // 商技部有编辑权限的时候，商经部数据不传
                     technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : replyPricing?.materialDetailList,
                     // technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
-                    technologyReplySjbDTO: setReplyData({...SJBConsultRes,
-                        // 答复方式
-                        technologyConsultReplyType: technologyConsultReplyTypeSjb,
-                        // 答复方式要提交的字段
-                        ...remarkSjbValue
-                    }, state?.id) ? {
-                        ...setReplyData({...SJBConsultRes,
-                        // 答复方式
-                        technologyConsultReplyType: technologyConsultReplyTypeSjb,
-                        // 答复方式要提交的字段
-                        ...remarkSjbValue
-                    }, state?.id),
-                    } : undefined,
+                    technologyReplySjbDTO: buildTechnologyReplySjbDTO(),
                     technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
                 }
 
@@ -320,51 +316,13 @@ const oldSubmit = async (params: IOldSubmit) => {
                 if (endParams?.technologyReplyPricingDTOS?.length === 1 && !endParams?.technologyReplyPricingDTOS?.[0]?.code && !endParams?.technologyReplyPricingDTOS?.[0]?.qty) {
                     endParams.technologyReplyPricingDTOS = []
                 }
-                // 没有编辑权限不传参
-                for (let i in checkEditPermission.deliveryReply) {
-                    if (checkEditPermission.deliveryReply[i].edit === false) {
-                        if (endParams.technologyReplyDTO) {
-                            endParams.technologyReplyDTO[i as keyof TechnologyReplyDTO] = undefined
-                        }
-                        if (endParams.technologyReplySjbDTO) {
-                            endParams.technologyReplySjbDTO[i as keyof TechnologyReplyDTO] = undefined
-                        }
-
-                    }
-                }
-                // 没有商技部编辑权限，商技部数据不传
-                for (let i in checkEditPermission.technologyReplySjbVO) {
-                    if (checkEditPermission.technologyReplySjbVO[i].edit === false) {
-                        endParams.technologyReplySjbDTO = undefined
-                        endParams.technologyReplyPricingSjbDTOS = undefined
-                    }
-                }
-                let warningList = []
-                for (let i in checkEditPermission.technologyReplyPricingDTOS) {
-                    if (checkEditPermission.technologyReplyPricingDTOS[i].edit === false) {
-                        endParams.technologyReplyPricingDTOS = undefined
-                        endParams.technologyReplyPricingSjbDTOS = undefined
-                    }
-                    else {
-                        if (replyPricing?.materialDetailList?.length > 0) {
-                            for (let item of replyPricing?.materialDetailList) {
-                                // 已报废
-                                if (item?.warningMsg === '已报废') {
-                                    warningList.push(item)
-                                }
-                            }
-                        }
-                        if (SJBReplyPricing?.materialDetailList?.length > 0) {
-                            for (let item of SJBReplyPricing?.materialDetailList) {
-                                // 已报废
-                                if (item?.warningMsg === '已报废') {
-                                    warningList.push(item)
-                                }
-                            }
-                        }
-
-                    }
-                }
+                 // 根据权限过滤参数
+                const { result: filteredParams, warningList } = filterParamsByPermission(
+                    endParams,
+                    checkEditPermission,
+                    firstNeed
+                )
+                endParams = filteredParams
                 // 跳过商经部答复节点
                 if (warningList?.length > 0 && !firstNeed) {
                     setModalData({

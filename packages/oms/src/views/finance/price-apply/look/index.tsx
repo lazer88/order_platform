@@ -17,7 +17,13 @@ import {
 	getPriceList,
 	getProjectInfoByParam,
 	getSummary,
-	getPriceApplicationUsage
+	getPriceApplicationUsage,
+	getSummaryContract,
+	getPriceListContract,
+	getModificationHistoryContract,
+	getDetailContract,
+	associationsContract,
+	getPriceApplicationUsageContract
 } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
 import ProjectInformation from '../components/project-information'
@@ -27,6 +33,7 @@ import ConstModules from '../components/const.module.scss'
 import { Item } from '../components/interface'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
 import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
+import ChangeApplyRecord from '../components/change-apply-record/index'
 
 const dict = await getDictInfo(
 	`
@@ -35,7 +42,7 @@ finance_price_application_modification_type,commodity_product_line_value,order_t
 oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation,
-oppty_participation_mode,
+oppty_participation_mode,finance_price_application_change_apply_status,finance_price_application_change_apply_change_type
 `,
 	false,
 	STRUCTURE.OBJECT_MAP
@@ -45,6 +52,12 @@ export default () => {
 	const { state } = useLocation()
 	const navigate = useNavigate()
 	const headFormRef = useRef<any>(null)
+	const summaryFn = state?.tabKey === 'contract' ? getSummaryContract : getSummary
+	const priceListFn = state?.tabKey === 'contract' ? getPriceListContract : getPriceList
+	const historyFn = state?.tabKey === 'contract' ? getModificationHistoryContract : getModificationHistory
+	const detailFn = state?.tabKey === 'contract' ? getDetailContract : getDetail
+	const associationsFn = state?.tabKey === 'contract' ? associationsContract : associations
+	const UsageFn = state?.tabKey === 'contract' ? getPriceApplicationUsageContract : getPriceApplicationUsage
 	// 产品线
 	const [productType, setProductType] = useState(1)
 	// 选择商品
@@ -293,6 +306,11 @@ export default () => {
 			label: '调价记录',
 			children: <AdjustPriceRecord type={1} HisPriceId={state?.id} />
 		}
+        const list_F = {
+            key: '8',
+            label: '变更记录',
+            children: <ChangeApplyRecord detail={summary} dict={dict}/>
+        }
 		if (summary.nature === 2) {
 			list.splice(1, 1)
 		}
@@ -305,8 +323,11 @@ export default () => {
 		if (summary.contractId || summary.contractOption) {
 			list.push(list_D)
 		}
-		if (getBtnJurisdiction(`/finance/price-apply/prices/look`) && getBtnJurisdiction(`/finance/price-apply/prices/adjust-price-records`) ) {
+		if (getBtnJurisdiction(`/finance/price-apply/prices/look`) && getBtnJurisdiction(`/finance/price-apply/prices/adjust-price-records`)) {
 			list.push(list_E)
+		}
+		if (summary.nature === 1 && summary.sceneType == 4 && summary.approvalPass) {
+			list.push(list_F)
 		}
 		return list
 	})
@@ -357,7 +378,7 @@ export default () => {
 	})
 	const updatePriceList = useMemoizedFn(() => {
 		setLoading(true)
-		getPriceList(state?.id)
+		priceListFn(state?.id)
 			.then(({ data }) => {
 				setRowSelect(
 					data?.map((i: any) => {
@@ -379,11 +400,13 @@ export default () => {
 			})
 			.finally(() => setLoading(false))
 	})
+
+
 	useEffect(() => {
 		// 简要信息
-		getSummary(state?.id).then(res => {
+		summaryFn(state?.id).then(res => {
 			// 详细信息
-			getDetail(state?.id).then(({ data }) => {
+			detailFn(state?.id).then(({ data }) => {
 				setDetailState(data)
 				setSummary({
 					...data,
@@ -397,14 +420,14 @@ export default () => {
 			setStatus(res.data.status)
 			if ([70, 33, 68, 39].includes(res.data.status)) {
 				// 使用情况
-				getPriceApplicationUsage(state?.id).then(({ data }) => {
+				UsageFn(state?.id).then(({ data }) => {
 					setTabDatas(data)
 				})
 			}
 			if (res.data.projectId) {
 				// 项目信息
 				getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-					associations(state?.id).then(res_a => {
+					associationsFn(state?.id).then(res_a => {
 						setProjectDetailState({
 							...ress.data,
 							...res_a.data
@@ -425,7 +448,7 @@ export default () => {
 		// 价格清单
 		updatePriceList()
 		// 修改记录
-		getModificationHistory(state?.id).then(({ data }) => {
+		historyFn(state?.id).then(({ data }) => {
 			setRecordData(data)
 		})
 	}, [])

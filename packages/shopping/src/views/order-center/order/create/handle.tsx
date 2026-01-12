@@ -64,7 +64,7 @@ export const handleOrderData = async (
 			item.canPay = v.linkInfo?.isNeedPayForOrder
 			item.isDeliveryOnOrder = v.linkInfo?.isDeliveryOnOrder
 			item.externalResidualPressureMin = item.externalResidualPressureMin ? item.externalResidualPressureMin : 0
-			item.orderQty = item.canOrderNum  // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
+			item.orderQty = item.canOrderNum // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
 			item.availableQuantity = item?.priceRelationId ? item.availableRebateNum : void 0 // availableRebateNum返利价可用数量
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
@@ -126,7 +126,7 @@ export const getDeliveryConfig = async (dict: any, state: TOrderState) => {
 				value: v?.deliveryType,
 				label: dict?.order_delivery_type[v?.deliveryType],
 				deliveryOptions: v.deliveryMethodList
-					?.filter(val => !(['3', '4'].includes(val))) // 过滤中小车配送和零担运输
+					?.filter(val => !['3', '4'].includes(val)) // 过滤中小车配送和零担运输
 					?.map(item => ({
 						value: item,
 						label: dict?.order_delivery_method[item]
@@ -155,10 +155,17 @@ export const getNodesList = async (commodityIds: number[], orginData: productCol
 // const { administrativeCode } = useSelector((store: StoreState) => store.counter)
 
 // 订单修改 处理表单数据
-export const handleEditOrderData = async (resData: any, state: TOrderState, dict: any, administrativeCode: {
-	whole: Record<string | number, string>;
-	options: Partial<OptionType>[];
-} | undefined) => {
+export const handleEditOrderData = async (
+	resData: any,
+	state: TOrderState,
+	dict: any,
+	administrativeCode:
+		| {
+				whole: Record<string | number, string>
+				options: Partial<OptionType>[]
+		  }
+		| undefined
+) => {
 	let {
 		opptyInfo,
 		productLine,
@@ -167,7 +174,7 @@ export const handleEditOrderData = async (resData: any, state: TOrderState, dict
 		isConsultOrder,
 		orderType,
 		orderInfoLineList,
-		equipmentDeliveryAddress,
+		equipmentDeliveryAddress
 	} = resData
 	let commodityIds: number[] = []
 
@@ -210,19 +217,30 @@ export const handleEditOrderData = async (resData: any, state: TOrderState, dict
 			label: v.provinceName + v.cityName + v.downtownName + v.detailAdress
 		}))
 	}
-	let equipmentAddress: { code: { value: number, label: string }[], detail: string } = { code: [], detail: '' }
+	let equipmentAddress: { code: { value: number; label: string }[]; detail: string } = { code: [], detail: '' }
 	// 回填设备运达地点
 	let newOptions: OptionType[] | undefined = []
 	if (equipmentDeliveryAddress) {
-		let { provinceCode, provinceName, cityCode, cityName, areaName, areaCode, townCode, townName, detailedAddress } = equipmentDeliveryAddress
+		let {
+			provinceCode,
+			provinceName,
+			cityCode,
+			cityName,
+			areaName,
+			areaCode,
+			townCode,
+			townName,
+			detailedAddress
+		} = equipmentDeliveryAddress
 		equipmentAddress.code = [
 			{ value: Number(provinceCode), label: provinceName },
 			{ value: Number(cityCode), label: cityName },
 			{ value: Number(areaCode), label: areaName },
-			{ value: Number(townCode), label: townName }]
+			{ value: Number(townCode), label: townName }
+		]
 		equipmentAddress.detail = detailedAddress
 		let res: any = await getFourLevelAddress(areaCode)
-		console.log('res', res);
+		console.log('res', res)
 		const newArr = res.data.map((v: { code: string | number; name: string; parentCode: any }) => {
 			return {
 				label: v.name,
@@ -248,8 +266,7 @@ export const handleEditOrderData = async (resData: any, state: TOrderState, dict
 			}
 			return v
 		})
-		console.log('新的数据', newOptions);
-
+		console.log('新的数据', newOptions)
 	}
 	// 获取可用配送信息
 	let deliveryConfig: TDeliveryType[] = []
@@ -272,29 +289,29 @@ export const handleEditOrderData = async (resData: any, state: TOrderState, dict
 		plannedDeliveryTime: dayjs(resData?.plannedDeliveryTime),
 		directFile: consigneeInfo?.directFile
 			? JSON.parse(consigneeInfo?.directFile)?.map((v: { fileName: string; fileUrl: string }) => ({
-				name: v.fileName,
-				src: v.fileUrl
-			}))
+					name: v.fileName,
+					src: v.fileUrl
+			  }))
 			: null,
 		pickupTime: consigneeInfo?.pickupTime ? dayjs(consigneeInfo?.pickupTime).format('YYYY-MM-DD HH:mm') : null,
 		warehouseCode2: consigneeInfo?.warehouseCode,
 		selfPickupFile: consigneeInfo?.selfPickupFile
 			? JSON.parse(consigneeInfo?.selfPickupFile)?.map((v: { fileName: string; fileUrl: string }) => ({
-				name: v.fileName,
-				src: v.fileUrl
-			}))
+					name: v.fileName,
+					src: v.fileUrl
+			  }))
 			: null,
 		delivery: consigneeInfo
 			? [
-				{
-					...consigneeInfo,
-					companyWarehouseCode: consigneeInfo?.companyWarehouseCode,
-					name: consigneeInfo?.consigneeName,
-					mobilePhone: consigneeInfo?.consigneePhoneNumber,
-					downtownName: consigneeInfo?.areaName,
-					downtownCode: consigneeInfo?.areaCode
-				}
-			]
+					{
+						...consigneeInfo,
+						companyWarehouseCode: consigneeInfo?.companyWarehouseCode,
+						name: consigneeInfo?.consigneeName,
+						mobilePhone: consigneeInfo?.consigneePhoneNumber,
+						downtownName: consigneeInfo?.areaName,
+						downtownCode: consigneeInfo?.areaCode
+					}
+			  ]
 			: null,
 		opptyInfo: {
 			...opptyInfo,
@@ -310,45 +327,47 @@ export const handleEditOrderData = async (resData: any, state: TOrderState, dict
 			: null,
 		nonStandardFile: opptyInfo?.nonStandardFile
 			? JSON.parse(opptyInfo?.nonStandardFile)?.map((v: TFile) => ({
-				name: v?.fileName,
-				src: v?.fileUrl
-			}))
+					name: v?.fileName,
+					src: v?.fileUrl
+			  }))
 			: null,
 		address: opptyInfo?.detailAddress,
 		testReport: opptyInfo?.isFactoryTestReport ? '1' : '2',
 		arriveAddress: equipmentAddress,
 		reportContentSpecialRequest: opptyInfo?.reportContentSpecialRequest
 			? JSON.parse(opptyInfo?.reportContentSpecialRequest)?.map((v: TFile) => ({
-				name: v?.fileName,
-				src: v?.fileUrl
-			}))
+					name: v?.fileName,
+					src: v?.fileUrl
+			  }))
 			: null,
 		drawingFile: opptyInfo?.drawingFile
 			? JSON.parse(opptyInfo?.drawingFile)?.map((v: TFile) => ({ name: v?.fileName, src: v?.fileUrl }))
 			: null,
 		orderProxyContractFile: opptyInfo?.orderProxyContractFile
 			? JSON.parse(opptyInfo?.orderProxyContractFile)?.map((v: TFile) => ({
-				name: v?.fileName,
-				src: v?.fileUrl
-			}))
+					name: v?.fileName,
+					src: v?.fileUrl
+			  }))
 			: null,
 		linkInfo: {
 			...linkNodeInfo,
 			productLine,
-			deliveryConfig: state?.isDraft ? deliveryConfig : consigneeInfo?.deliveryType
+			deliveryConfig: state?.isDraft
+				? deliveryConfig
+				: consigneeInfo?.deliveryType
 				? [
-					{
-						value: consigneeInfo?.deliveryType,
-						label: dict?.order_delivery_type[consigneeInfo?.deliveryType],
-						deliveryOptions: [
-							{
-								value: consigneeInfo?.deliveryMethod,
-								label: dict?.order_delivery_method[consigneeInfo?.deliveryMethod]
-							}
-						]
-					}
-				]
-				: null
+						{
+							value: consigneeInfo?.deliveryType,
+							label: dict?.order_delivery_type[consigneeInfo?.deliveryType],
+							deliveryOptions: [
+								{
+									value: consigneeInfo?.deliveryMethod,
+									label: dict?.order_delivery_method[consigneeInfo?.deliveryMethod]
+								}
+							]
+						}
+				  ]
+				: []
 		}
 	}
 	// let tabData2 = await getNodesList(commodityIds, [tabData])
@@ -420,7 +439,6 @@ const getOpptyAddressById = async (
 		}[]
 	>
 ) => {
-
 	let opptyCurrent: FormInstance | undefined
 	childRefs?.current?.map(v => {
 		if (v?.current) {
@@ -458,9 +476,9 @@ const getCustomListById = async (arr: number[], orginData: productColumns[]) => 
 
 				val.deliveryPeriod = cusList[key]?.infoVO
 					? Math.max.apply(
-						Math,
-						cusList[key]?.infoVO?.map((val: { deliveryPeriod: any }) => val?.deliveryPeriod)
-					)
+							Math,
+							cusList[key]?.infoVO?.map((val: { deliveryPeriod: any }) => val?.deliveryPeriod)
+					  )
 					: null
 			}
 			return val
@@ -482,11 +500,11 @@ export const postCustomList = async (keyList: string[], orginData: productColumn
 					if (!item.specialInquiryNumber) {
 						item.deliveryPeriod = res2.data[key].customVOList?.length
 							? Math.max.apply(
-								Math,
-								res2.data[key].customVOList.map(
-									(val: { deliveryPeriod: any }) => val.deliveryPeriod
-								)
-							)
+									Math,
+									res2.data[key].customVOList.map(
+										(val: { deliveryPeriod: any }) => val.deliveryPeriod
+									)
+							  )
 							: undefined
 					}
 					item.userCustomization = res2.data[key].userCustomization
@@ -595,7 +613,7 @@ export const failureModal = ({
 		}[]
 	>
 	closePage: () => void
-	submit: (isIgnore?: boolean, isSave?: boolean) => void,
+	submit: (isIgnore?: boolean, isSave?: boolean) => void
 	isSave?: boolean
 }) => {
 	// childRefs.current[0]?.current?.setErrorFields([
@@ -695,7 +713,7 @@ export const failureModal = ({
 			contTxt: {
 				title: `${isSave ? '暂存' : '提交'}订单`,
 				txt: '部分商品价格已更新',
-				warn: '提交失败，请进行更新！',
+				warn: '提交失败，请进行更新！'
 			}
 		})
 		return

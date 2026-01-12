@@ -4,7 +4,7 @@ import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { financeFileDownLoad, getContractRecords } from '@/api/finance/price-apply'
+import { financeFileDownLoad, getApprovalContractRecords, getApprovalContractRecordsContract, getContractRecords, getContractRecordsContract } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
 import { getFileCustomName, ShowLineUpload } from './const'
@@ -192,7 +192,14 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	})
 	const getContractInfo = useMemoizedFn(() => {
 		const HisPriceId = state?.businessKey ?? state?.id ?? 0
-		getContractRecords(HisPriceId).then((res) => {
+		const isApprove = state?.type === 'approve'
+		const isContractTab = state?.tabKey === 'contract'
+		
+		const apiCall = isApprove 
+			? (isContractTab ? getApprovalContractRecords : getApprovalContractRecordsContract)
+			: (isContractTab ? getContractRecordsContract : getContractRecords)
+		
+		apiCall(HisPriceId).then((res) => {
 			setContractInfoTable(res.data)
 		})
 	})

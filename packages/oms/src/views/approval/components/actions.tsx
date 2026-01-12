@@ -25,7 +25,7 @@ const Index: React.FC<Partial<Columns>> = props => {
 	const { id, ...rest } = props
 
 	const onView = () => {
-		console.log(business, processKey, processMap);
+		console.log(business, processKey, processMap)
 		// return
 		if (processMap.includes(processKey ?? '')) {
 			setAContext?.({ drawer: { open: true, businessSector, ...rest, VIEW_TEXT } })
@@ -34,14 +34,13 @@ const Index: React.FC<Partial<Columns>> = props => {
 				processKey === 'finance_price_application_commercial_request_estimate'
 					? { type: 'ASapprove' }
 					: ['finance-price-application'].includes(business)
-						? { type: 'approve' }
-						: {}
+					? { type: 'approve' }
+					: {}
 			navigate(`/admin/approval/${business}/view`, { state: { ...rest, ...params } })
 		}
 	}
 
 	const onUpdate = () => {
-
 		if (['finance-price-application'].includes(business)) {
 			// 可编辑-授予预估
 			const getPath = !['finance_price_application_commercial_estimate'].includes(processKey ?? '')
@@ -56,10 +55,10 @@ const Index: React.FC<Partial<Columns>> = props => {
 
 	return (
 		<div className={style.actions}>
-			<Template type="btn" src={`/approval/${business}/progress`}>
+			<Template path={`/approval/${business}/progress`}>
 				<Typography.Link onClick={onOpenProgress}>查看进度</Typography.Link>
 			</Template>
-			<Template type="btn" src={`/approval/${business}/view`}>
+			<Template path={`/approval/${business}/view`}>
 				<Typography.Link onClick={onView}>{VIEW_TEXT}</Typography.Link>
 			</Template>
 			<Template open={UPDATE}>

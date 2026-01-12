@@ -6,6 +6,7 @@ import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
 import { getBtnJurisdiction } from '@/utils'
 import { listConsultApproval } from '@/api/order-management/order/approve'
+import FileShow from '@/components/file-show'
 
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
@@ -50,6 +51,7 @@ export const getGoodsListColumns = (
 		},
 		{
 			title: '商品编码',
+			width: 170,
 			dataIndex: 'commodityCode'
 		},
 		{
@@ -75,35 +77,36 @@ export const getGoodsListColumns = (
 		...(isSecondOrder
 			? []
 			: [
-				{
-					width: 110,
-					title: '机外余压值',
-					dataIndex: 'externalResidualPressure',
-					render: (text: string) => <>{text ? text : '--'}</>
-				},
-				{
-					width: 140,
-					title: '排产-批次号',
-					dataIndex: 'batchNum',
-					render: (text: string) => <>{text ? text : '--'}</>
-				},
-				{
-					width: 140,
-					title: '排产-物料编码',
-					dataIndex: 'materialCode',
-					render: (text: string) => <>{text ? text : '--'}</>
-				},
-				{
-					width: 140,
-					title: '排产-生产用编码',
-					dataIndex: 'productionScheduleCode',
-					render: (text: string) => <>{text ? text : '--'}</>
-				}
-			]),
+					{
+						width: 110,
+						title: '机外余压值',
+						dataIndex: 'externalResidualPressure',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-批次号',
+						dataIndex: 'batchNum',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-物料编码',
+						dataIndex: 'materialCode',
+						render: (text: string) => <>{text ? text : '--'}</>
+					},
+					{
+						width: 140,
+						title: '排产-生产用编码',
+						dataIndex: 'productionScheduleCode',
+						render: (text: string) => <>{text ? text : '--'}</>
+					}
+			  ]),
 
 		{
 			title: '是否标品',
 			dataIndex: 'commodityAttribute',
+			width: 140,
 			render: (text: number) => (
 				<span style={{ color: text && text == 2 ? '#F1761C' : '#503FA6', fontWeight: 600 }}>
 					{text ? dict?.commodity_attribute[text] : ''}
@@ -113,12 +116,13 @@ export const getGoodsListColumns = (
 		...(isSecondOrder
 			? []
 			: [
-				{
-					title: '是否定制',
-					dataIndex: 'isCustomize',
-					render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
-				}
-			]),
+					{
+						title: '是否定制',
+						width: 140,
+						dataIndex: 'isCustomize',
+						render: (text: number) => <>{text == 1 ? '定制' : '非定制'}</>
+					}
+			  ]),
 		{
 			title: '下单数量',
 			width: 100,
@@ -127,6 +131,7 @@ export const getGoodsListColumns = (
 		},
 		{
 			title: '已取消数量',
+			width: 140,
 			dataIndex: 'canceledQty',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
@@ -176,6 +181,7 @@ export const getGoodsListColumns = (
 		{
 			title: '价格类型',
 			align: 'right',
+			width: 170,
 			dataIndex: 'commodityPriceType',
 			render: (text: string, record: any) => {
 				const {
@@ -212,53 +218,78 @@ export const getGoodsListColumns = (
 		},
 		{
 			title: '供货期(天)',
+			width: 140,
 			dataIndex: 'deliveryPeriod',
 			render: (text: number) => <>{text ? text : 0}</>
 		},
 		...((data?.orderType == 2 && data?.productLine == 1) || data?.orderType == 4
 			? [
-				// 点击之后弹出 货期咨询 详情
-				{
-					title: '特殊咨询单号',
-					dataIndex: 'specialInquiryNumber',
-					render: (text: number, record: any) => (
-						<Typography.Link
-							onClick={async () => {
-								try {
-									// 调用接口获取 processInstanceId
-									const res = await listConsultApproval({
-										consultId: record?.consultOrderDeliveryId,
-										sourceType: 2 //1-订单客户端 2-订单管理端
-									})
-									const processInstanceId = res?.data?.processInstanceId
-									setDrawerConfig({
-										open: true,
-										type: 2,
-										state: {
-											id: record.consultOrderDeliveryId,
-											processInstanceId,
-											showType: 'see',
-											consultType: data?.orderType == 4 ? 7 : 3
-										},
-										statusActionList: [],
-										footer: void 0
-									})
-								} catch (error: any) {
-									message.error(error?.response?.data?.msg)
-									console.error('获取 processInstanceId 失败:', error)
-								}
-							}}
-						>
-							{text || '-'}
-						</Typography.Link>
-					)
-				}
-			]
+					// 点击之后弹出 货期咨询 详情
+					{
+						title: '特殊咨询单号',
+						width: 140,
+						dataIndex: 'specialInquiryNumber',
+						render: (text: number, record: any) => (
+							<Typography.Link
+								onClick={async () => {
+									try {
+										// 调用接口获取 processInstanceId
+										const res = await listConsultApproval({
+											consultId: record?.consultOrderDeliveryId,
+											sourceType: 2 //1-订单客户端 2-订单管理端
+										})
+										const processInstanceId = res?.data?.processInstanceId
+										setDrawerConfig({
+											open: true,
+											type: 2,
+											state: {
+												id: record.consultOrderDeliveryId,
+												processInstanceId,
+												showType: 'see',
+												consultType: data?.orderType == 4 ? 7 : 3
+											},
+											statusActionList: [],
+											footer: void 0
+										})
+									} catch (error: any) {
+										message.error(error?.response?.data?.msg)
+										console.error('获取 processInstanceId 失败:', error)
+									}
+								}}
+							>
+								{text || '-'}
+							</Typography.Link>
+						)
+					}
+			  ]
 			: []),
 		{
 			title: '备注',
+			width: 140,
 			dataIndex: 'notes',
 			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
+			title: '选型报告/参数表文件',
+			width: 170,
+			dataIndex: 'orderFileDTOList',
+			render: value => {
+				let selectFile = value
+					?.filter((v: { classification: number }) => v.classification === 3)
+					?.map((item: { ossUrl: any }) => ({ ...item, src: item.ossUrl }))
+				return selectFile?.length ? <FileShow showNum={1} file={selectFile}></FileShow> : '--'
+			}
+		},
+		{
+			title: '图纸',
+			width: 170,
+			dataIndex: 'orderFileDTOList',
+			render: value => {
+				let selectFile = value
+					?.filter((v: { classification: number }) => v.classification === 4)
+					?.map((item: { ossUrl: any }) => ({ ...item, src: item.ossUrl }))
+				return selectFile?.length ? <FileShow showNum={1} file={selectFile}></FileShow> : '--'
+			}
 		}
 	]
 	return columns

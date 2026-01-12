@@ -12,7 +12,7 @@ import { associations, getContractInfo, getContractInfoDetails, getDetail, getMo
 import { formatTime, getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
 import ProjectInformation from "../components/project-information"
 import ContractInformation from "../components/contract-information"
-import { ObjectMapStructure } from '@/utils/dict.handler'
+import ChangeApplyRecord from '../components/change-apply-record'
 import ConstModules from '../components/const.module.scss'
 import { PAItem } from '../components/interface'
 import { detailsInfo, dict } from './const'
@@ -228,6 +228,11 @@ export default () => {
             label: '合同信息',
             children: <ContractInformation detail={summary} detailState={contractDetailState} contractTable={contractTable} dict={dict} />
         }
+        const list_E = {
+            key: '7',
+            label: '变更记录',
+            children: <ChangeApplyRecord detail={summary} dict={dict}/>
+        }
         if (summary.nature === 2) {
             list.splice(1, 1)
         }
@@ -239,6 +244,9 @@ export default () => {
         }
         if (summary.contractOption || summary.contractId) {
             list.push(list_D)
+        }
+        if (summary.nature === 1 && summary.sceneType == 4 && summary.approvalPass) {
+            list.push(list_E)
         }
         return list
     }

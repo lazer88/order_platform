@@ -8,7 +8,7 @@ import SliderCaptcha, { ISliderCaptcha } from '@shared/src/views/login/compoents
 interface IProps {
 	value?: string
 	phoneCodeKey: string
-	codeType: number
+	codeType: number | string
 	addons: FormInstance
 	onChange: (e: ChangeEvent<HTMLInputElement>) => void
 }
@@ -29,7 +29,7 @@ const Index: React.FC<IProps> = props => {
 		const mobileError = props.addons.getFieldError(props.phoneCodeKey)
 		if (mobile) {
 			if (!mobileError.length) {
-				const request = props.codeType === 4 ? sendSmsCodeForCheck : sendSmsCode
+				const request = props.codeType === '4' ? sendSmsCodeForCheck : sendSmsCode
 				const params = new FormData()
 				params.append('phoneNumber', mobile)
 				params.append('smsCodeType', props.codeType.toString())

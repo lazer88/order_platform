@@ -284,3 +284,12 @@ export const downloadSecondClassCommodityPurchasePriceImportFailRecord = (params
 
 // 价格申请-二类商品-采购价导入-获取导入成功数据
 export const getSecondClassCommodityPurchasePriceImportList = (key: string) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${key}`)
+
+// 查看-变更记录
+export const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financePriceApplication/getChangeApplyRecord/${id}`)
+
+// 查看-变更记录-变更明细
+export const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financePriceApplication/getChangeApplyItemsById/${id}`)
+
+// 价格申请-校验价格编号是否可编辑
+export const checkPriceCodeForEdit = (id: number) => get(`${FINANCE_API}/financePriceApplication/checkPriceCodeForEdit/${id}`)

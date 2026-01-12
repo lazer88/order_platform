@@ -28,7 +28,6 @@ const apiDataV2: Record<string, { label: string; value: number }[] | null> = {} 
 const apiDataV3: Record<string, { label: string; value: number }[] | null> = {} //参考型号
 
 const Index = (props: Props) => {
-
 	const { path, mode, disabled, hidden, setModelOrlData, modelOrlData, addons } = props
 	const form = Form.useFormInstance()
 	let timeout = useRef<any>(null)
@@ -46,7 +45,6 @@ const Index = (props: Props) => {
 		}
 	}, [modelOrlData])
 	const handleSearch = (newValue: string) => {
-
 		textRef.current = newValue
 		props.onChange && props.onChange(newValue)
 		if (mode === 1) {
@@ -115,10 +113,20 @@ const Index = (props: Props) => {
 					if (records.length > 0) {
 						const datas = records.map((item: any) => ({
 							...item,
-							value: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`,
-							label: `${item.series ? item.series + '/' : ''}${item.commodityModel}${mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
-								}${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
+							value:
+								mode == 1
+									? `${item.series ? item.series + '/' : ''}${item.commodityModel}${
+											mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+									  }${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
+									: item.commodityModel,
+							// value: `${item.commodityModel}`,
+							label:
+								mode == 1
+									? `${item.series ? item.series + '/' : ''}${item.commodityModel}${
+											mode == 1 && item?.commodityCode ? '/' + item?.commodityCode : ''
+									  }${mode == 1 && item?.productionCode ? '/' + item?.productionCode : ''}`
+									: item.commodityModel
+							// label: `${item.commodityModel}`
 						}))
 
 						if (mode == 1) {
@@ -126,9 +134,10 @@ const Index = (props: Props) => {
 						} else {
 							apiDataV2[value] = datas
 						}
+						console.log('datas', datas)
+
 						callback(datas)
 					} else {
-
 						if (mode == 1) {
 							apiDataV3[value] = null
 						} else {
@@ -174,7 +183,6 @@ const Index = (props: Props) => {
 		if (data) return
 		addons.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
 		setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
-
 	}
 	const dealText = () => {
 		if (mode == 1) {
@@ -196,6 +204,7 @@ const Index = (props: Props) => {
 		// <div style={{ width: '100%' }}>
 		<AutoComplete
 			showSearch
+			maxLength={100}
 			disabled={disabled}
 			ref={selectRef}
 			value={props.value}

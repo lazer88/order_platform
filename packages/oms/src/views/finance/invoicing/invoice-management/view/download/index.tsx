@@ -13,7 +13,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const [open, { toggle }] = useBoolean()
 
 	return (
-		<Template type="btn" src="/finance/invoicing/invoice-management/download">
+		<Template path="/finance/invoicing/invoice-management/download">
 			<Typography.Link onClick={toggle}>
 				<Space>
 					<DownloadOutlined />

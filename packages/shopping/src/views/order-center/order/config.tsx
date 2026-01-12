@@ -7,10 +7,12 @@ import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { ChangeEvent, useState } from '@shared/deps/react'
 import { statusColor } from './detail/components/head'
+import { statusColor as cancelStatusColor, refundStatusColor } from '../cancel-order/config'
 import { toPrice } from '@/utils/common'
 import { getOrderPaymentAccountTypeList } from '@/api/order'
 
 export type orderColumns = {
+	customerArchivesId?: number
 	processInstanceId?: string
 	statusActionList: string[]
 	noPriceAvailable: boolean
@@ -27,98 +29,110 @@ export type orderColumns = {
 }
 
 // 搜索栏配置
-export const schemaSearch: Schema = {
-	type: 'object',
-	column: 4,
-	labelWidth: 100,
-	displayType: 'row',
-	colon: false,
-	properties: {
-		orderStatusList: {
-			title: '订单状态',
-			type: 'array',
-			widget: 'select',
-			placeholder: '请选择',
-			props: {
-				allowClear: true,
+export const schemaSearch = (orderType?: string) => {
+	const schema: Schema = {
+		type: 'object',
+		column: 4,
+		labelWidth: 100,
+		displayType: 'row',
+		colon: false,
+		properties: {
+			orderStatusList: {
+				title: '订单状态',
+				type: 'array',
+				widget: 'select',
+				placeholder: '请选择',
+				props: {
+					allowClear: true,
 
-				mode: 'multiple',
-				options: []
-			}
-		},
-		codeLike: {
-			type: 'string',
-			title: '订单号',
-			placeholder: '请输入',
-			props: {
-				allowClear: true,
-				maxLength: 15,
-				onInput: (e: ChangeEvent<HTMLInputElement>) => {
-					e.target.value = e.target.value.trim()
-					return e
+					mode: 'multiple',
+					options: []
 				}
-			}
-			// rules: [
-			// 	{
-			// 		validator: (_: any, value: string) => {
-			// 			console.log(value)
-
-			// 			if (value !== undefined && value.length > 15) {
-			// 				throw new Error('订单号长度不能大于15')
-			// 			}
-			// 			return true
-			// 		}
-			// 	}
-			// ]
-		},
-		// orderType: {
-		// 	type: 'string',
-		// 	title: '订单类型',
-		// 	placeholder: '请选择',
-		// 	widget: 'select',
-		// 	props: {
-		// 		allowClear: true,
-		// 		options: []
-		// 	}
-		// },
-		customerName: {
-			type: 'string',
-			title: '客户名称',
-			placeholder: '请输入',
-			max: 100,
-			props: {
-				allowClear: true,
-				onInput: (e: ChangeEvent<HTMLInputElement>) => {
-					e.target.value = e.target.value.trim()
-					return e
+			},
+			codeLike: {
+				type: 'string',
+				title: '订单号',
+				placeholder: '请输入',
+				props: {
+					allowClear: true,
+					maxLength: 15,
+					onInput: (e: ChangeEvent<HTMLInputElement>) => {
+						e.target.value = e.target.value.trim()
+						return e
+					}
 				}
-			}
-		},
-		createdName: {
-			type: 'string',
-			title: '创建人',
-			placeholder: '请输入',
-			max: 100,
-			props: {
-				allowClear: true,
-				onInput: (e: ChangeEvent<HTMLInputElement>) => {
-					e.target.value = e.target.value.trim()
-					return e
+			},
+			customerName: {
+				type: 'string',
+				title: '客户名称',
+				placeholder: '请输入',
+				max: 100,
+				props: {
+					allowClear: true,
+					onInput: (e: ChangeEvent<HTMLInputElement>) => {
+						e.target.value = e.target.value.trim()
+						return e
+					}
 				}
+			},
+			...(orderType === '3'
+				? {}
+				: {
+						projectCodeLike: {
+							type: 'string',
+							title: '项目编号',
+							placeholder: '请输入项目编号',
+							max: 32,
+							props: {
+								allowClear: true
+							}
+						},
+						projectNameLike: {
+							type: 'string',
+							title: '项目名称',
+							placeholder: '请输入项目名称',
+							max: 255,
+							props: {
+								allowClear: true
+							}
+						},
+						pickupMerchantNameLike: {
+							type: 'string',
+							title: '提货商家',
+							placeholder: '请输入提货商家',
+							max: 255,
+							props: {
+								allowClear: true
+							}
+						}
+				  }),
+			createdName: {
+				type: 'string',
+				title: '创建人',
+				placeholder: '请输入',
+				max: 100,
+				props: {
+					allowClear: true,
+					onInput: (e: ChangeEvent<HTMLInputElement>) => {
+						e.target.value = e.target.value.trim()
+						return e
+					}
+				}
+			},
+			createdTime: {
+				type: 'array',
+				title: '创建日期',
+				widget: 'dateRange'
+			},
+			search: {
+				span: orderType === '3' ? 18 : 24,
+				cellSpan: '6',
+				type: 'html',
+				widget: 'searchBtnPage'
 			}
-		},
-		createdTime: {
-			type: 'array',
-			title: '创建日期',
-			widget: 'dateRange'
-		},
-		search: {
-			span: 18,
-			cellSpan: '6',
-			type: 'html',
-			widget: 'searchBtnPage'
 		}
 	}
+	return schema
 }
 
 // 表格配置
@@ -132,7 +146,8 @@ export const tabColumns = (
 		typeConf: Record<string, any>
 		goPay: (key: string, orderId: number) => void
 	},
-	dict: Record<string, any>
+	dict: Record<string, any>,
+	orderType: string
 ) => {
 	const [menuItems, setMenuItems] = useState([])
 
@@ -174,41 +189,43 @@ export const tabColumns = (
 						{record?.statusActionList?.map((v, index) => {
 							return v === '支付'
 								? typeConf[v]?.permission && (
-									<Dropdown
-										menu={{
-											items: menuItems,
-											onClick: v => handleClickDropMenu(v.key, record.id)
-										}}
-										onOpenChange={visible => onOpenChange(visible, record.id)}
-									>
-										<Typography.Link style={{ color: typeConf[v]?.color }} key={index}>
-											支付
-										</Typography.Link>
-									</Dropdown>
-								)
-								: typeConf[v]?.permission && (
-									typeConf[v]?.showPopconfirm ? <Popconfirm
-										title="你确定要删除该订单吗？"
-										onConfirm={() => typeConf[v]?.func(record)}
-										okText="确定"
-										cancelText="取消"
-									>
-										<Typography.Link
-											// onClick={e => typeConf[v]?.func(record)}
-											style={{ color: typeConf[v]?.color }}
-											key={index}
+										<Dropdown
+											menu={{
+												items: menuItems,
+												onClick: v => handleClickDropMenu(v.key, record.id)
+											}}
+											onOpenChange={visible => onOpenChange(visible, record.id)}
 										>
-											{v}
-										</Typography.Link>
-									</Popconfirm> :
-										<Typography.Link
-											onClick={e => typeConf[v]?.func(record)}
-											style={{ color: typeConf[v]?.color }}
-											key={index}
-										>
-											{v}
-										</Typography.Link>
-								)
+											<Typography.Link style={{ color: typeConf[v]?.color }} key={index}>
+												支付
+											</Typography.Link>
+										</Dropdown>
+								  )
+								: typeConf[v]?.permission &&
+										(typeConf[v]?.showPopconfirm ? (
+											<Popconfirm
+												title="你确定要删除该订单吗？"
+												onConfirm={() => typeConf[v]?.func(record)}
+												okText="确定"
+												cancelText="取消"
+											>
+												<Typography.Link
+													// onClick={e => typeConf[v]?.func(record)}
+													style={{ color: typeConf[v]?.color }}
+													key={index}
+												>
+													{v}
+												</Typography.Link>
+											</Popconfirm>
+										) : (
+											<Typography.Link
+												onClick={e => typeConf[v]?.func(record)}
+												style={{ color: typeConf[v]?.color }}
+												key={index}
+											>
+												{v}
+											</Typography.Link>
+										))
 						})}
 					</Space>
 				)
@@ -257,6 +274,54 @@ export const tabColumns = (
 				</div>
 			)
 		},
+		...(orderType === '3'
+			? []
+			: ([
+					{
+						title: '取消状态',
+						width: 120,
+						dataIndex: 'cancelStatus',
+						render: value =>
+							value ? (
+								<span style={{ color: cancelStatusColor?.[value], fontWeight: '600' }}>
+									{dict?.order_cancel_apply_status[value]}
+								</span>
+							) : (
+								'--'
+							)
+					},
+					{
+						title: '退款状态',
+						width: 120,
+						dataIndex: 'refundStatus',
+						render: value =>
+							value ? (
+								<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+									{dict?.order_info_cancel_refund_status[value]}
+								</span>
+							) : (
+								'--'
+							)
+					},
+					{
+						title: '项目编号',
+						width: 120,
+						dataIndex: 'projectCode',
+						render: value => (value ? value : '--')
+					},
+					{
+						title: '项目名称',
+						width: 120,
+						dataIndex: 'projectName',
+						render: value => (value ? value : '--')
+					},
+					{
+						title: '提货商家',
+						width: 120,
+						dataIndex: 'pickupMerchantName',
+						render: value => (value ? <OverLine overLine={2}>{value}</OverLine> : '--')
+					}
+			  ] as ColumnsType<orderColumns>)),
 		{
 			title: '客户名称',
 			width: 130,

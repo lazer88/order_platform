@@ -18,7 +18,7 @@ import OperateModal from './operate-modal'
 import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'
 import { Item, ModalData, TabColumnsType, excelRoundType, props } from './interface'
-import { getPriceListDisable, getPriceListEnable } from '@/api/finance/price-apply'
+import { getPriceListDisable, getPriceListDisableContract, getPriceListEnable, getPriceListEnableContract } from '@/api/finance/price-apply'
 // import CheckDrawer from '@/views/consult/consult-order/futures/approval'
 import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
@@ -52,6 +52,9 @@ export default (props: props) => {
 		loading
 	} = props
 	const { state } = useLocation()
+	const disableFn = state?.tabKey === 'contract' ? getPriceListDisableContract : getPriceListDisable
+	const enableFn = state?.tabKey === 'contract' ? getPriceListEnableContract : getPriceListEnable
+	
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
 	const { menuBtnList, menuBtnFillList } = getMenuBtnList(
 		detail?.sceneType,
@@ -285,7 +288,7 @@ export default (props: props) => {
 
 	const changeStatus = useMemoizedFn((val: boolean, record: any) => {
 		if (val) {
-			getPriceListEnable(record.id)
+			enableFn(record.id)
 				.then(() => {
 					message.success('启用商品成功')
 					updatePriceList?.()
@@ -303,7 +306,7 @@ export default (props: props) => {
 					}
 				})
 		} else {
-			getPriceListDisable(record.id)
+			disableFn(record.id)
 				.then(() => {
 					message.success('禁用商品成功')
 					updatePriceList?.()

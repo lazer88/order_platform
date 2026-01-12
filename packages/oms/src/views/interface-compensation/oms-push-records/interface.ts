@@ -1,46 +1,32 @@
+import { SchemaBase } from '@/components/form-render'
+import { TAB_KEY } from './config'
+import { ColumnsType } from '@shared/deps/antd'
 import React from '@shared/deps/react'
-import type { Location as Locations } from 'react-router-dom'
-
-interface Location extends Locations {
-	state: {
-		formData?: object
-		params?: { page: number; size: number; date?: string[] }
-		pagination?: { page: number; size: number }
-		selectedRowKeys?: React.Key[]
-		eventStatus?: number
-	} | null
-}
-
-type DP = Record<string, { label: string; value: string | number; status?: 'success' | 'error' | 'default' }[]>
 
 interface State {
-	loading: boolean
-	data: Columns[]
-	total: number
-	pagination: { page: number; size: number }
-	selectedRowKeys: React.Key[]
-	eventStatus: number
-	seeError: {
-		open: boolean
-		log: string
-	}
+	tabKey: TAB_KEY
+	loading: Partial<Record<TAB_KEY, boolean>>
+	selectedRowKeys: Partial<Record<TAB_KEY, React.Key[]>>
+	selectedRows: Partial<Record<TAB_KEY, Partial<Columns>[]>>
 }
+
+interface PropertiesConfig {
+	tabKey: TAB_KEY
+}
+
+type GetPropertiesProps = (config?: Partial<PropertiesConfig>) => Record<string, Partial<SchemaBase>>
 
 interface Columns {
 	id: number
-	retryResult: number
-	eventType: number
+	eventType: string
 	orderDeliveryInfoId: number
-	pushResult: number
 }
 
-interface IPushResponse {
-	isRetrySuccess: boolean
-	orderPushFailDataVOList: IOrderPushFailDataVOListItem[]
-}
-interface IOrderPushFailDataVOListItem {
-	deliveryStatus: number
-	orderDeliveryInfoCode: string
+interface ColumnsConfig {
+	tabKey: TAB_KEY
+	onErrorLogView: (value: string) => void
 }
 
-export type { Location, DP, State, Columns, IPushResponse, IOrderPushFailDataVOListItem }
+type GetColumnsProps = (config?: Partial<ColumnsConfig>) => ColumnsType<Partial<Columns>>
+
+export type { State, GetPropertiesProps, Columns, GetColumnsProps }

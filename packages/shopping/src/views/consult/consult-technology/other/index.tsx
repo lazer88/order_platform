@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Space, message } from '@shared/deps/antd'
+import { Button, Modal, Space, Table, message } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { baseColumns, schema } from './const'
 import { FormDetail } from "@shared/src/views/consult-technology/product-selection/components/form-detail"
@@ -8,7 +8,7 @@ import opptyInfo from './components/oppty-info'
 import consultInfo from './components/consult-info'
 import { saveAndSubmitConsultTechnology, saveConsultTechnologyDraft } from '@/api/consult/other-consult'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getConsult } from '@/api/consult/technical'
+import { checkDispatchRuler, getConsult } from '@/api/consult/technical'
 import { useNavigate } from 'react-router-dom'
 import { useBoolean } from '@/hooks'
 import useCategoryOptions from '../../consult-order/delivery/order-delivery/hooks'
@@ -16,6 +16,9 @@ import ScrollBar from '@/components/scroll-bar'
 import modules from './consult-order.module.scss'
 import { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
+import { ExclamationCircleTwoTone } from '@ant-design/icons'
+import ConfirmModal, { ConfirmProps } from '@shared/src/components/confirm-modal'
+// import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 
 type Iprops = {
 	type: string
@@ -33,6 +36,7 @@ export default function index(props: Iprops) {
 	const [cateOptions] = useCategoryOptions()
 
 	const [copyDisabled, setCopyDisabled] = useState(false)
+	const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
 
 	useEffect(() => {
 		if (props?.id) {
@@ -105,7 +109,7 @@ export default function index(props: Iprops) {
 				isFirstOpen: data?.opptyId || data?.opptyProjectId ? false : true
 			})
 			if (data?.technologyItemDTOS) {
-				setBaseData(data)
+				setBaseData({ ...data, itemCode: data?.technologyItemDTOS?.[0]?.code })
 			} else {
 				let technologyItemDTOS = [
 					{
@@ -151,7 +155,11 @@ export default function index(props: Iprops) {
 					consultDelivery: i?.type?.includes(1) ? 1 : 0,
 					consultPrice: i?.type?.includes(2) ? 1 : 0
 				}
-			})
+			}),
+			categoryIdList: values?.consultInfo?.map((i: { category: { value: number | string}}) => {
+				return i?.category?.value
+			}),
+			participationMode: values?.participationMode
 		}
 		return params
 	}
@@ -161,6 +169,8 @@ export default function index(props: Iprops) {
 		try {
 			const params = handleData(values)
 			let isSave = true
+			console.log(params?.productChooseTypeItemDTOList, 'params?.productChooseTypeItemDTOList');
+			
 			if (params?.productChooseTypeItemDTOList?.length > 0) {
 				for (let i in params?.productChooseTypeItemDTOList) {
 					if (!params?.productChooseTypeItemDTOList?.[i]?.categoryId) {
@@ -188,13 +198,65 @@ export default function index(props: Iprops) {
 			setStashLoading.off()
 		}
 	})
+
+	// 显示指派规则错误弹窗
+    const showDispatchRuleError = (failMessage: string, failedCategoryPathNameList: string[]) => {
+		const failList = failedCategoryPathNameList.map(series => ({
+			series: series
+		}))
+
+		setModalData({
+			visible: true,
+			description: failMessage,
+			title: '提交失败',
+			warningMsg: '无法操作，请进行检查！',
+			type: 'table',
+			tableContent: <Table pagination={false} dataSource={failList} columns={[{
+				width: 80,
+				title: '序号',
+				dataIndex: 'key',
+				render: (_, record, index) => index + 1
+			},{
+				title: '产品系列',
+				dataIndex: 'series'
+			}]}></Table>,
+			footer: [
+				<Button type="primary" onClick={() => setModalData({ visible: false })}>
+					确定
+				</Button>
+			]
+		})
+    };
+
 	const onSubmit = useMemoizedFn(async () => {
 		const values = await formRef?.current?.validateFields()
 		setSubmitLoading.on()
 		try {
 			const params = handleData(values)
+			// 检查指派规则
+			const { data } = await checkDispatchRuler({
+				categoryIdList: params.categoryIdList,
+				consultType: 2,
+				projectId: params?.opptyProjectId,
+				projectParticipationMode: params.participationMode
+			});
+
+			if (!data) {
+				message.error('指派规则校验服务异常，请稍后重试')
+				setSubmitLoading.off()
+				return
+			}
+
+			const { checkResult, failMessage, failedCategoryPathNameList } = data;
+
+			if (!checkResult) {
+                showDispatchRuleError(failMessage, failedCategoryPathNameList);
+                setSubmitLoading.off()
+                return;
+            }
+			
 			if (params?.opptyId || params?.opptyProjectId) {
-				const res = await saveAndSubmitConsultTechnology(params)
+				const res = await saveAndSubmitConsultTechnology({ ...params, categoryIdList: undefined })
 				if (res?.code === '00000') {
 					setSubmitLoading.off()
 					message.success(props?.id ? '编辑成功' : '提交成功')
@@ -247,6 +309,7 @@ export default function index(props: Iprops) {
 					</Button>
 				</Space>
 			</div>
+			<ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
 		</div>
 	)
 }

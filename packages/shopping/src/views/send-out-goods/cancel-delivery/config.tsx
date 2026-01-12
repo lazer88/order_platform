@@ -9,7 +9,7 @@ import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 
 const dict = await getDictDetails(
-	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status',
+	'order_delivery_cancel_apply_status,order_delivery_cancel_refund_status,order_delivery_cancel_finance_status',
 	false,
 	ObjectMapStructure
 )
@@ -82,6 +82,17 @@ export const refundStatusColor: Record<number, string> = {
 	210: '#503FA6', // 退款处理中
 	152: '#F03C3C', // 退款失败
 	27: '#45AF2E' // 已退款
+}
+
+export const financeStatusColor: Record<number, string> = {
+    162: '#503FA6', // 待解冻
+    161: '#503FA6', // 待冻结
+    150: '#503FA6', // 待退款
+    138: '#503FA6', // 待处理
+    218: '#F03C3C', // 待补款
+    219: '#45AF2E', // 无需退款
+    151: '#45AF2E', // 退款成功
+    220: '#45AF2E' // 补款成功
 }
 
 export const getTableColumns = (
@@ -157,10 +168,31 @@ export const getTableColumns = (
 					'--'
 				)
 		},
-		{
-			title: '退款状态',
-			dataIndex: 'refundStatus',
-			render: (value, record) =>
+		// {
+		// 	title: '退款状态',
+		// 	dataIndex: 'refundStatus',
+		// 	render: (value, record) =>
+		// 		value ? (
+		// 			<div
+		// 				style={{
+		// 					display: 'flex',
+		// 					flexDirection: 'column',
+		// 					alignItems: 'center',
+		// 					justifyContent: 'center'
+		// 				}}
+		// 			>
+		// 				<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
+		// 					{dict?.order_delivery_cancel_refund_status?.[value]}
+		// 				</span>
+		// 			</div>
+		// 		) : (
+		// 			'--'
+		// 		)
+		// },
+        {
+            title: '财务状态',
+            dataIndex: 'financeStatus',
+            render: (value, record) =>
 				value ? (
 					<div
 						style={{
@@ -170,14 +202,14 @@ export const getTableColumns = (
 							justifyContent: 'center'
 						}}
 					>
-						<span style={{ color: refundStatusColor?.[value], fontWeight: '600' }}>
-							{dict?.order_delivery_cancel_refund_status?.[value]}
+						<span style={{ color: financeStatusColor?.[value], fontWeight: '600' }}>
+							{dict?.order_delivery_cancel_finance_status?.[value]}
 						</span>
 					</div>
 				) : (
 					'--'
 				)
-		},
+        },
 		{
 			title: '客户名称',
 			dataIndex: 'customerName'

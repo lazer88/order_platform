@@ -1,55 +1,89 @@
-import { Schema } from '@/components/form-render'
-import { ReactBus, formatTime, getDictInfo } from '@/utils'
-import { Location, Columns, DP } from './interface'
-import { ColumnsType } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
-import { Badge, Popover, Typography } from '@shared/deps/antd'
-import { ChangeEvent } from '@shared/deps/react'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+import { GetColumnsProps, GetPropertiesProps } from './interface'
 import { CN_BOOLEAN } from '@/const'
-import { estimated_prict_update_eventList } from '../estimated-price-update-push/config'
-import { STRUCTURE } from '@/utils/dict.handler'
+import { Badge, Popover, Typography } from '@shared/deps/antd'
+import { Link } from 'react-router-dom'
+import dayjs from 'dayjs'
+import { PresetStatusColorType } from 'antd/es/_util/colors'
+import { getTableInfo, getDeailTableInfo } from '@/api/interface-compensation/oms-push-records'
+import Template from '@/components/template'
 
-const order_interface_event_type = await getDictInfo('order_interface_event_type')
+enum TAB_KEY {
+	DELIVERY = 'delivery',
+	DETAIL = 'detail'
+}
 
-const dictInfo = await getDictInfo('order_delivery_status', false, STRUCTURE.OBJECT_MAP)
+enum PUSH_RESULT {
+	SUCCESS = 1,
+	FAIL = 2
+}
 
-export const orderDeliveryStatusDict = dictInfo?.order_delivery_status
+enum RETRY_RESULT {
+	NOT_RETRY = 1,
+	SUCCESS = 2,
+	FAIL = 3
+}
 
-const dict: DP = {
-	order_interface_event_type,
-	push_result: [
-		{ label: '成功', value: 1, status: 'success' },
-		{ label: '失败', value: 2, status: 'error' }
-	],
-	retry_result: [
-		{ label: '未重推', value: 1, status: 'default' },
-		{ label: '成功', value: 2, status: 'success' },
-		{ label: '失败', value: 3, status: 'error' }
+const DICT_KEYS = `order_interface_event_type,order_delivery_status`
+const dict = await DictHandler(DICT_KEYS, { structure: STRUCTURE.OBJECT_MAP })
+
+const ESTIMATED_PRICT_UPDATE_EVENT_LIST = {
+	[TAB_KEY.DELIVERY]: ['正式价格申请单已批复', 'OMS回推OMS订单行号', 'OMS回推ERP开单结果', '发货单信息推送到金蝶'],
+	[TAB_KEY.DETAIL]: [
+		'商用平台推送订单给OMS',
+		'商用平台更新收货人信息给OMS',
+		'商用平台推送订阅发货单物流轨迹信息给TMS',
+		'取消发货单退款解冻失败',
+		'取消订单退款解冻失败',
+		'正式价格申请单已批复',
+		'OMS回推OMS订单行号',
+		'OMS回推ERP开单结果'
 	]
 }
 
-export const oms_push_records_eventData = dict?.order_interface_event_type
-	?.filter(item => !estimated_prict_update_eventList?.includes(item.label))
-	?.map(item => item.value)
+const EVENT_TYPE_OPTIONS = {
+	[TAB_KEY.DELIVERY]: dict.map.order_interface_event_type?.filter(({ label }) => {
+		return !ESTIMATED_PRICT_UPDATE_EVENT_LIST[TAB_KEY.DELIVERY].includes(label)
+	}),
+	[TAB_KEY.DETAIL]: dict.map.order_interface_event_type?.filter(({ label }) => {
+		return !ESTIMATED_PRICT_UPDATE_EVENT_LIST[TAB_KEY.DETAIL].includes(label)
+	})
+}
 
-const schema: Schema = {
-	type: 'object',
-	colon: false,
-	labelCol: 6,
-	fieldCol: 18,
-	column: 4,
-	displayType: 'row',
-	properties: {
+const PUSH_RESULT_OPTIONS = [
+	{ label: '成功', value: PUSH_RESULT.SUCCESS },
+	{ label: '失败', value: PUSH_RESULT.FAIL }
+]
+
+const PUSH_RESULT_TYPE: Record<PUSH_RESULT, PresetStatusColorType> = {
+	[PUSH_RESULT.SUCCESS]: 'success',
+	[PUSH_RESULT.FAIL]: 'error'
+}
+
+const RETRY_RESULT_OPTIONS = [
+	{ label: '未重推', value: RETRY_RESULT.NOT_RETRY },
+	{ label: '成功', value: RETRY_RESULT.SUCCESS },
+	{ label: '失败', value: RETRY_RESULT.FAIL }
+]
+
+const RETRY_RESULT_TYPE: Record<RETRY_RESULT, PresetStatusColorType> = {
+	[RETRY_RESULT.NOT_RETRY]: 'default',
+	[RETRY_RESULT.SUCCESS]: 'success',
+	[RETRY_RESULT.FAIL]: 'error'
+}
+
+const getProperties: GetPropertiesProps = (config = {}) => {
+	const { tabKey = TAB_KEY.DELIVERY } = config
+	return {
 		eventType: {
 			type: 'string',
 			title: '事件类型',
 			placeholder: '请选择事件类型',
 			widget: 'select',
+			hidden: tabKey !== TAB_KEY.DELIVERY,
 			props: {
 				allowClear: true,
-				options: dict.order_interface_event_type?.filter(
-					(item: { label: string }) => !estimated_prict_update_eventList?.includes(item?.label)
-				)
+				options: EVENT_TYPE_OPTIONS[tabKey]
 			}
 		},
 		codeAllLike: {
@@ -62,7 +96,18 @@ const schema: Schema = {
 				maxLength: 15
 			}
 		},
-		date: {
+		orderDeliveryPlanItemCodeAllLike: {
+			type: 'string',
+			title: '发货计划明细行号',
+			placeholder: '请输入发货计划明细行号',
+			hidden: tabKey !== TAB_KEY.DETAIL,
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 100
+			}
+		},
+		retryTimeRange: {
 			type: 'array',
 			title: '重推时间',
 			widget: 'dateRange'
@@ -74,7 +119,7 @@ const schema: Schema = {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.push_result
+				options: PUSH_RESULT_OPTIONS
 			}
 		},
 		retryResult: {
@@ -84,24 +129,18 @@ const schema: Schema = {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: dict.retry_result
+				options: RETRY_RESULT_OPTIONS
 			}
-		},
-		btn: {
-			span: 18,
-			fieldCol: 24,
-			widget: 'searchBtnPage'
 		}
 	}
 }
 
-const manualPushBtnKey = '/interface-compensation/oms-push-records/manual-push'
-
-const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<Columns> = ({ onSeeErrorLog }) => [
+const getColumns: GetColumnsProps = config => [
 	{
-		width: 60,
-		title: '序号',
 		fixed: 'left',
+		align: 'center',
+		width: 70,
+		title: '序号',
 		render: (text, record, index) => index + 1
 	},
 	{
@@ -113,10 +152,10 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		width: 160,
 		fixed: 'left',
 		render: value => {
-			const { label } = dict?.order_interface_event_type?.find(item => item.value === value.toString()) ?? {}
+			const content = dict.order_interface_event_type?.[value]
 			return (
-				<Popover content={label} placement="topLeft">
-					{label}
+				<Popover content={content} placement="topLeft">
+					{content}
 				</Popover>
 			)
 		}
@@ -127,19 +166,26 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		dataIndex: 'code',
 		fixed: 'left',
 		render: (value, record) => {
+			const { orderDeliveryInfoId } = record
 			return (
-				<Link to="/admin/order-management/delivery/look" state={{ id: record.orderDeliveryInfoId }}>
+				<Link to="/admin/order-management/delivery/look" state={{ id: orderDeliveryInfoId }}>
 					{value}
 				</Link>
 			)
 		}
 	},
 	{
+		width: 170,
+		title: '发货计划明细行号',
+		dataIndex: 'orderDeliveryPlanItemCode',
+		hidden: config?.tabKey !== TAB_KEY.DETAIL
+	},
+	{
 		width: 180,
 		title: '创建时间',
 		dataIndex: 'createdTime',
 		render: value => {
-			return formatTime(value)
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 		}
 	},
 	{
@@ -147,15 +193,19 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		title: '推送时间',
 		dataIndex: 'pushTime',
 		render: value => {
-			return formatTime(value)
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 		}
 	},
 	{
 		title: '推送状态',
 		dataIndex: 'pushResult',
 		render: value => {
-			const { status, label } = dict.push_result.find(item => item.value === value) ?? {}
-			return label ? <Badge status={status}>{label}</Badge> : '/'
+			const { label } = PUSH_RESULT_OPTIONS.find(item => item.value === value) ?? {}
+			return (
+				<Template open={!!label} fillers={'--'}>
+					<Badge status={PUSH_RESULT_TYPE[value as PUSH_RESULT]}>{label}</Badge>
+				</Template>
+			)
 		}
 	},
 	{
@@ -175,8 +225,12 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 	{
 		title: '推送日志',
 		dataIndex: 'failLog',
-		render: (value, record) => {
-			return value ? <Typography.Link onClick={() => onSeeErrorLog(value)}>查看</Typography.Link> : <>/</>
+		render: value => {
+			return (
+				<Template open={value} fillers={'--'}>
+					<Typography.Link onClick={() => config?.onErrorLogView?.(value)}>查看</Typography.Link>
+				</Template>
+			)
 		}
 	},
 	{
@@ -187,8 +241,12 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		title: '重推结果',
 		dataIndex: 'retryResult',
 		render: value => {
-			const obj = dict.retry_result.find(item => item.value === value)
-			return <Badge status={obj?.status}>{obj?.label}</Badge>
+			const { label } = RETRY_RESULT_OPTIONS.find(item => item.value === value) ?? {}
+			return (
+				<Template open={!!label} fillers={'--'}>
+					<Badge status={RETRY_RESULT_TYPE[value as RETRY_RESULT]}>{label}</Badge>
+				</Template>
+			)
 		}
 	},
 	{
@@ -223,15 +281,14 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		title: '重推时间',
 		dataIndex: 'retryTime',
 		render: value => {
-			return formatTime(value)
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
 		}
 	}
 ]
 
-const setHistoryState = (data: Location['state']) => {
-	const HistoryState = history.state.usr ?? {}
-	const state = { ...HistoryState, ...data }
-	ReactBus.$emit('update-sub-menu', state)
+const REQUEST = {
+	[TAB_KEY.DELIVERY]: getTableInfo,
+	[TAB_KEY.DETAIL]: getDeailTableInfo
 }
 
-export { schema, manualPushBtnKey, columns, setHistoryState }
+export { TAB_KEY, EVENT_TYPE_OPTIONS, getProperties, getColumns, REQUEST }

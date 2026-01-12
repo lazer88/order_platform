@@ -25,14 +25,6 @@
 			}
 			:global {
 				.ant-form-item {
-					.ant-form-item-label {
-						.ant-form-item-no-colon {
-							padding-right: 4px;
-							&::after {
-								content: none;
-							}
-						}
-					}
 					.ant-form-item-control {
 						max-width: 100%;
 						.ant-form-item-control-input-content {

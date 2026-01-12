@@ -236,7 +236,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 			})
 
 			return (
-				<Template type="link" src={url} fillers={content}>
+				<Template path={url} fillers={content}>
 					<Space direction="vertical" size={0}>
 						{linkContent}
 					</Space>
@@ -267,7 +267,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 			})
 
 			return (
-				<Template type="link" src={url} fillers={content}>
+				<Template path={url} fillers={content}>
 					{linkContent}
 				</Template>
 			)

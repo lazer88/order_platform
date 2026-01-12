@@ -78,7 +78,6 @@ export const getTabColumns = ({
 	addons,
 	updateForm
 }: TabProps) => {
-	console.log('isFromConsult', isFromConsult)
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
 	let tabColumns: ColumnsType<TProduct> = [
 		{
@@ -93,33 +92,42 @@ export const getTabColumns = ({
 			dataIndex: 'operation',
 			required: true,
 			fixed: 'left',
-			width: state?.orderType == ORDER_TYPE.STANDARD_ORDER ? 250 : state?.orderType == ORDER_TYPE.DEPOSIT_ORDER ? 100 : 330,
+			width:
+				state?.orderType == ORDER_TYPE.STANDARD_ORDER
+					? 250
+					: state?.orderType == ORDER_TYPE.DEPOSIT_ORDER
+					? 100
+					: 330,
 			render: (text: string, record: TProduct, index: number) => {
 				return (
 					<Space size={16}>
 						<Popconfirm title="请确认是否删除?" onConfirm={() => handleDel(index, productLine)}>
 							<Typography.Link type="danger">删除</Typography.Link>
 						</Popconfirm>
-						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.isCustomize && (record?.customizedItemList?.length != 1 || record?.customized?.isUserCustomization))
-							|| (state?.orderType == ORDER_TYPE.SECOND_ORDER && record.commodityAttribute == 2 && isFromContract)
-						) && (
-								<Typography.Link
-									style={{ color: themeConfigToken.colorPrimary }}
-									onClick={() => {
-										let { opptyInfo } = addons.getValues()
-										if (!opptyInfo) return message.error('请先选择关联商机')
-										setConsultOpen({
-											open: true,
-											model: record.commodityModel,
-											productLine: record?.productLine,
-											index,
-											opptyProjectId: opptyInfo?.projectId
-										})
-									}}
-								>
-									选择咨询单
-								</Typography.Link>
-							)}
+						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+							!isFromConsult &&
+							record?.isCustomize &&
+							(record?.customizedItemList?.length != 1 || record?.customized?.isUserCustomization)) ||
+							(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+								record.commodityAttribute == 2 &&
+								isFromContract)) && (
+							<Typography.Link
+								style={{ color: themeConfigToken.colorPrimary }}
+								onClick={() => {
+									let { opptyInfo } = addons.getValues()
+									if (!opptyInfo) return message.error('请先选择关联商机')
+									setConsultOpen({
+										open: true,
+										model: record.commodityModel,
+										productLine: record?.productLine,
+										index,
+										opptyProjectId: opptyInfo?.projectId
+									})
+								}}
+							>
+								选择咨询单
+							</Typography.Link>
+						)}
 						{/* 如果是咨询单过来，隐藏定制按钮 */}
 						{record?.isCustomize && !isFromConsult ? (
 							<Typography.Link
@@ -144,7 +152,7 @@ export const getTabColumns = ({
 		{
 			title: '商品编码',
 			width: 140,
-			dataIndex: 'commodityCode',
+			dataIndex: 'commodityCode'
 			// render: (text, record, index) => {
 			// 	return (
 			// 		<Form.Item
@@ -169,7 +177,8 @@ export const getTabColumns = ({
 			width: 140,
 			dataIndex: 'displayName',
 			render: (displayName, record, index) => {
-				let txt = record.commoditySpecifications &&
+				let txt =
+					record.commoditySpecifications &&
 					JSON.parse(record.commoditySpecifications)
 						?.map((v: { name: string; value: string }) => {
 							return v.name + '：' + v.value
@@ -228,150 +237,159 @@ export const getTabColumns = ({
 		...(state?.orderType == ORDER_TYPE.STANDARD_ORDER || state?.orderType == ORDER_TYPE.MONTH_PLAN_ORDER
 			? []
 			: [
-				{
-					title: '是否标品',
-					width: 90,
-					dataIndex: 'commodityAttribute',
-					render: (value: number) => (
-						<span
-							style={{
-								color: value == 1 ? themeConfigToken.colorPrimary : '#F1761C',
-								fontWeight: 'bold'
-							}}
-						>
-							{value && dict?.commodity_attribute ? dict?.commodity_attribute[value] : '--'}
-						</span>
-					)
-				},
-				{
-					title: '是否定制',
-					width: 90,
-					dataIndex: 'isCustomize',
-					render: (value: any) => (value ? '是' : '否')
-				}
-			]),
+					{
+						title: '是否标品',
+						width: 90,
+						dataIndex: 'commodityAttribute',
+						render: (value: number) => (
+							<span
+								style={{
+									color: value == 1 ? themeConfigToken.colorPrimary : '#F1761C',
+									fontWeight: 'bold'
+								}}
+							>
+								{value && dict?.commodity_attribute ? dict?.commodity_attribute[value] : '--'}
+							</span>
+						)
+					},
+					{
+						title: '是否定制',
+						width: 90,
+						dataIndex: 'isCustomize',
+						render: (value: any) => (value ? '是' : '否')
+					}
+			  ]),
 		...(state?.placeOrderType == 2 || state?.orderType == ORDER_TYPE.MONTH_PLAN_ORDER
 			? [
-				{
-					title: '可下单数量',
-					dataIndex: 'orderQty',
-					required: true,
-					width: 120,
-					render: (text: number, record: any, index: number) => {
-						const OrderQtyShow = ({ value }: any) => {
-							return <>{value || value == 0 ? value : 0}</>
+					{
+						title: '可下单数量',
+						dataIndex: 'orderQty',
+						required: true,
+						width: 120,
+						render: (text: number, record: any, index: number) => {
+							const OrderQtyShow = ({ value }: any) => {
+								return <>{value || value == 0 ? value : 0}</>
+							}
+							return (
+								<Form.Item name={[index, 'orderQty']}>
+									<OrderQtyShow></OrderQtyShow>
+								</Form.Item>
+							)
 						}
-						return (
-							<Form.Item name={[index, 'orderQty']}>
-								<OrderQtyShow></OrderQtyShow>
-							</Form.Item>
-						)
 					}
-				}
-			]
+			  ]
 			: []),
 		...(state?.orderType == ORDER_TYPE.MONTH_PLAN_ORDER //月计划
 			? [
-				{
-					title: (
-						<>
-							<span style={{ color: '#FF5F67' }}> * </span>
-							选择数量
-						</>
-					),
-					required: true,
-					width: 160,
-					dataIndex: 'commodityTotalQty',
-					render: (text: string, record: any, index: number) => (
-						<Form.Item
-							name={[index, 'commodityTotalQty']}
-							initialValue={text}
-							rules={[
-								{
-									required: true,
-									validator: async (rule, value) => {
-										let goodsList = addons?.getValueByPath('goodsList')
-										if (goodsList[index]?.orderQty && value > goodsList[index]?.orderQty) {
-											throw new Error('不能超过可下单数量')
-										}
-									}
-								},
-								{
-									validator: async (rule, value) => {
-										if (value && /[^0-9]/.test(value)) {
-											throw new Error('请输入数字')
-										} else if (value && +value == 0) {
-											throw new Error('最低数量不能小于1')
-										}
-									}
-								},
-								{ required: true, message: '请填写数量' }
-							]}
-						>
-							<Input style={{ width: '80px' }}></Input>
-						</Form.Item>
-					)
-				}
-			]
-			: [
-				{
-					title: (
-						<>
-							<span style={{ color: '#FF5F67' }}> * </span>
-							选择数量
-						</>
-					),
-					width: 194,
-					required: true,
-					dataIndex: 'commodityTotalQty',
-					render: (text: any, record: TProduct, index: number) => {
-						return (
+					{
+						title: (
+							<>
+								<span style={{ color: '#FF5F67' }}> * </span>
+								选择数量
+							</>
+						),
+						required: true,
+						width: 160,
+						dataIndex: 'commodityTotalQty',
+						render: (text: string, record: any, index: number) => (
 							<Form.Item
 								name={[index, 'commodityTotalQty']}
+								initialValue={text}
 								rules={[
-									{ required: true, message: '选择数量' },
 									{
-										validator: async (_, value) => {
+										required: true,
+										validator: async (rule, value) => {
 											let goodsList = addons?.getValueByPath('goodsList')
-											if (
-												(goodsList?.[index]?.orderQty && value > goodsList?.[index]?.orderQty &&
-													state?.placeOrderType == 2) ||
-												(goodsList?.[index]?.availableQuantity && value > goodsList?.[index]?.availableQuantity)
-											) {
-												throw new Error(
-													state?.placeOrderType == 2
-														? '不能超过可下单数量'
-														: `${goodsList?.[index]?.commodityPriceType == 4 ? '不能超过返利价格表可用数量' : '不能超过价格表可用数量'}`
-												)
+											if (goodsList[index]?.orderQty && value > goodsList[index]?.orderQty) {
+												throw new Error('不能超过可下单数量')
 											}
 										}
-									}
+									},
+									{
+										validator: async (rule, value) => {
+											if (value && /[^0-9]/.test(value)) {
+												throw new Error('请输入数字')
+											} else if (value && +value == 0) {
+												throw new Error('最低数量不能小于1')
+											}
+										}
+									},
+									{ required: true, message: '请填写数量' }
 								]}
 							>
-								{(detail?.actualPaymentAmount == 0 && state?.isEdit && !detail?.contractInfoId) ||
-									!state?.isEdit ? (
-									<InputNumberCard
-										controls={false} min={1} max={99999} />
-								) : (
-									<>{record.commodityTotalQty}</>
-								)}
+								<Input style={{ width: '80px' }}></Input>
 							</Form.Item>
 						)
 					}
-				}
-			]),
-		...state?.orderType === ORDER_TYPE.DEPOSIT_ORDER ? [] : [{
-			title: '机外余压值',
-			required: true,
-			width: 200,
-			dataIndex: 'externalResidualPressure',
-		}],
+			  ]
+			: [
+					{
+						title: (
+							<>
+								<span style={{ color: '#FF5F67' }}> * </span>
+								选择数量
+							</>
+						),
+						width: 194,
+						required: true,
+						dataIndex: 'commodityTotalQty',
+						render: (text: any, record: TProduct, index: number) => {
+							return (
+								<Form.Item
+									name={[index, 'commodityTotalQty']}
+									rules={[
+										{ required: true, message: '选择数量' },
+										{
+											validator: async (_, value) => {
+												let goodsList = addons?.getValueByPath('goodsList')
+												if (
+													(goodsList?.[index]?.orderQty &&
+														value > goodsList?.[index]?.orderQty &&
+														state?.placeOrderType == 2) ||
+													(goodsList?.[index]?.availableQuantity &&
+														value > goodsList?.[index]?.availableQuantity)
+												) {
+													throw new Error(
+														state?.placeOrderType == 2
+															? '不能超过可下单数量'
+															: `${
+																	goodsList?.[index]?.commodityPriceType == 4
+																		? '不能超过返利价格表可用数量'
+																		: '不能超过价格表可用数量'
+															  }`
+													)
+												}
+											}
+										}
+									]}
+								>
+									{(detail?.actualPaymentAmount == 0 && state?.isEdit && !detail?.contractInfoId) ||
+									!state?.isEdit ? (
+										<InputNumberCard controls={false} min={1} max={99999} />
+									) : (
+										<>{record.commodityTotalQty}</>
+									)}
+								</Form.Item>
+							)
+						}
+					}
+			  ]),
+		...(state?.orderType === ORDER_TYPE.DEPOSIT_ORDER
+			? []
+			: [
+					{
+						title: '机外余压值',
+						required: true,
+						width: 200,
+						dataIndex: 'externalResidualPressure'
+					}
+			  ]),
 		{
 			title: '价格(元)',
 			width: 160,
 			dataIndex: 'commodityPrice',
 			required: true,
-			align: 'right',
+			align: 'right'
 		},
 		{
 			title: '价格类型',
@@ -400,17 +418,16 @@ export const getTabColumns = ({
 			width: 135,
 			render: (_, record: TProduct, index) => {
 				const MoneyShow = (props: any) => {
-					// console.log(props)
 					let { commodityPrice, commodityTotalQty } = props.value ?? {}
 					return (
 						<span>
 							{(!commodityPrice && commodityPrice !== '') ||
-								(!record.canPay && state?.placeOrderType != 2 && !state?.isEdit && state?.orderType != 4) ||
-								(!record.canPay && state?.isEdit && !detail?.contractInfoId && state?.orderType != 4)
+							(!record.canPay && state?.placeOrderType != 2 && !state?.isEdit && state?.orderType != 4) ||
+							(!record.canPay && state?.isEdit && !detail?.contractInfoId && state?.orderType != 4)
 								? '暂无'
 								: commodityPrice
-									? '￥' + toPrice(commodityPrice * commodityTotalQty)
-									: '￥--.--'}
+								? '￥' + toPrice(commodityPrice * commodityTotalQty)
+								: '￥--.--'}
 						</span>
 					)
 				}
@@ -429,9 +446,7 @@ export const getTabColumns = ({
 			align: 'right',
 			dataIndex: 'deliveryPeriod',
 			render: (text, record, index) => {
-				return (
-					text ?? '--'
-				)
+				return text ?? '--'
 			}
 		},
 		// ...state?.orderType === ORDER_TYPE.DEPOSIT_ORDER ? [
@@ -455,13 +470,13 @@ export const getTabColumns = ({
 			title: '备注',
 			width: 140,
 			align: 'right',
-			dataIndex: 'notes',
+			dataIndex: 'notes'
 		},
 		...(state?.orderType == 3 || state?.orderType === ORDER_TYPE.DEPOSIT_ORDER
 			? []
 			: productLine != 1 || state?.orderType == 1
-				? []
-				: [
+			? []
+			: [
 					{
 						title: (
 							<>
@@ -497,10 +512,16 @@ export const getTabColumns = ({
 									</span>
 								)
 							}
-							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
+							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+								isFromContract &&
+								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									!isFromConsult &&
+									record?.customizedItemList?.length == 1) ||
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									!isFromConsult &&
+									!record?.isCustomize) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -509,9 +530,10 @@ export const getTabColumns = ({
 										{
 											required:
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
-												(state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
-											,
+												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+													record?.customizedItemList?.length != 1) ||
+												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+													(isFromContract || isFromConsult)),
 											message: '请选择咨询单'
 										}
 									]}
@@ -539,11 +561,14 @@ export const getTabColumns = ({
 						required: true,
 						width: 400,
 						render: (text: any, record: TProduct, index: number) => {
-
-							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
+							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+								isFromContract &&
+								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									!isFromConsult &&
+									!record?.isCustomize) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -551,11 +576,14 @@ export const getTabColumns = ({
 									rules={[
 										{
 											required:
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
+												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+													isFromContract &&
+													record?.commodityAttribute == 2) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
-												(state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
-											,
+												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+													record?.customizedItemList?.length != 1) ||
+												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+													(isFromContract || isFromConsult)),
 											message: '请选择选型报告/参数表文件'
 										},
 										{
@@ -593,24 +621,25 @@ export const getTabColumns = ({
 						required: true,
 						width: 380,
 						render: (text: any, record: TProduct, index: number) => {
-
-							return (state?.orderType == ORDER_TYPE.SECOND_ORDER && isFromContract && record?.commodityAttribute == 1) ||
+							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+								isFromContract &&
+								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && !record?.isCustomize) ? (
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									!isFromConsult &&
+									!record?.isCustomize) ? (
 								'--'
 							) : (
 								<Form.Item
 									name={[index, 'drawingFile']}
 									rules={[
 										{
-											required:
-												false
+											required: false,
 											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract && record?.commodityAttribute == 2) ||
 											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
 											// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && (record?.customizedItemList?.length != 1)) ||
 											// (state?.orderType == ORDER_TYPE.SECOND_ORDER && (isFromContract || isFromConsult))
-											,
 											message: '请选择图纸文件'
 										}
 									]}
@@ -623,7 +652,6 @@ export const getTabColumns = ({
 										maxFileSize={50}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
-											console.log(e)
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
 										}}
 									></NewInlineUpload>
@@ -631,7 +659,7 @@ export const getTabColumns = ({
 							)
 						}
 					}
-				])
+			  ])
 	]
 
 	// 修改订单时候，支付金额如果大于0或者是合同订单，就去掉操作
@@ -677,19 +705,21 @@ export const batchItem = (
 		{
 			label: '使用价格申请单',
 			onClick: () => {
-				console.log('使用价格申请单')
 				batchFinancePrice(selectedRowKeys, true)
 			},
 			key: '3'
 		},
-		...(state?.orderType == 4 ? [] : [{
-			label: '使用返利价',
-			onClick: () => {
-				console.log('使用价格申请单')
-				batchAppointPrice(selectedRowKeys, true)
-			},
-			key: '4'
-		}])
+		...(state?.orderType == 4
+			? []
+			: [
+					{
+						label: '使用返利价',
+						onClick: () => {
+							batchAppointPrice(selectedRowKeys, true)
+						},
+						key: '4'
+					}
+			  ])
 	]
 	return hidden ? items?.filter(v => v?.key == '3') : items
 }
@@ -730,13 +760,13 @@ export const chooseGoodsColumns: ColumnsType<TableType> = [
 	{
 		title: '型号',
 		dataIndex: 'commodityModel',
-		width: 130,
+		width: 130
 	},
 	{
 		title: '商品编码',
 		dataIndex: 'commodityCode',
-		width: 130,
-	},
+		width: 130
+	}
 ]
 /** 选择商品搜索配置 */
 export const chooseGoodsList = (cateOptions: any) => {
@@ -758,7 +788,7 @@ export const chooseGoodsList = (cateOptions: any) => {
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
 				maxTagCount: 'responsive',
-				displayRender: (label: string[]) => label.join('/'),
+				displayRender: (label: string[]) => label.join('/')
 			}
 		},
 		model: {

@@ -192,6 +192,7 @@ export const schema =({
     type: 'object',
     column: 4,
     labelWidth: 140,
+    colon: true,
     displayType: 'row',
     properties: {
         opptyProjectId: {
@@ -372,7 +373,7 @@ export const schema =({
                     ],
                     span: 24,
                     props: {
-                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
                         singleMaxSize: 50,
                         maxNum: 10,
                         multiple: true,
@@ -419,7 +420,7 @@ export const schema =({
                         }
                     ],
                     props: {
-                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
                         singleMaxSize: 10,
                         maxNum: 10,
                         multiple: true,
@@ -441,6 +442,7 @@ export const schema =({
 export const approvalSchema = (todoTask: any)=> ({
     type: 'object',
     column: 4,
+    colon: true,
     labelWidth: 140,
     displayType: 'row',
     properties: {
@@ -609,11 +611,12 @@ export const approvalSchema = (todoTask: any)=> ({
                     title: '项目资料附件',
                     widget: 'fileView',
                     // width: 250,
-                    span: 24,
+                    span: 12,
                 },
                 projectOverviewRequirement: {
                     title: '项目概况与设计要求',
-                    widget: 'html'
+                    widget: 'html',
+                    span: 24,
                 },
                 title:{
                     type: 'string',
@@ -638,7 +641,7 @@ export const approvalSchema = (todoTask: any)=> ({
                 replyAttachment: {
                     type: 'string',
                     title: '附件内容',
-                    span: 24,
+                    span: 12,
                     hidden: !todoTask.visibleFieldTags?.includes('replyAttachment'),
                     readOnlyWidget: 'fileView',
                     readOnly: todoTask.uneditableFieldTags?.includes('replyAttachment'),
@@ -651,7 +654,7 @@ export const approvalSchema = (todoTask: any)=> ({
                         }
                     ],
                     props: {
-                        accept: '.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg',
+                        accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
                         singleMaxSize: 10,
                         maxNum: 10,
                         multiple: true,

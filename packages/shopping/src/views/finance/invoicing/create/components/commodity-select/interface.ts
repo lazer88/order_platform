@@ -1,8 +1,11 @@
+import { Schema } from '@/components/form-render'
+
 interface FCP {
 	current: number
 }
 
 interface State {
+	fold: boolean
 	data: Partial<Columns>[]
 	total: number
 	pagination: {
@@ -45,4 +48,10 @@ interface Columns {
 	invoiceCategory: number
 }
 
-export type { FCP, State, Columns }
+interface SchemeConfig {
+	fold: boolean
+}
+
+type GetSchemeProps = (config: Partial<SchemeConfig>) => Schema
+
+export type { FCP, State, Columns, GetSchemeProps }

@@ -54,7 +54,6 @@ const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
 
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
-	const [state, setState] = useSetState({ loading: false, data: [], total: 0, pagination })
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// 审批 和查看的弹窗配置
@@ -85,7 +84,7 @@ const Index: React.FC = () => {
 	const exportItems: MenuProps['items'] = [
 		{
 			key: 1,
-			label: <div onClick={e => exportFile(selectedRowKeys)} >已选择</div>
+			label: <div onClick={e => exportFile(selectedRowKeys)}>已选择</div>
 		},
 		{
 			key: 2,
@@ -93,6 +92,7 @@ const Index: React.FC = () => {
 		}
 	]
 	const [columns, setColumns] = useState<any>()
+	const [approvalOptions, setApprovalOptions] = useState([])
 	useEffect(() => {
 		if (HistoryState?.sysCRM) {
 			setDrawerConfig({
@@ -108,15 +108,26 @@ const Index: React.FC = () => {
 			ReactBus.$emit('setLocationsState', { ...HistoryState, sysCRM: false })
 		}
 		const list = getPageColumns({ handleMap, user, isErlei: true })
-		listByProcessKey('consult_order_erlei_submit').then((res) => {
-			const TableColumns = res.data?.filter((v: { progressName: string }) => ['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName))?.map((i: { progressName: string, id: number }) => {
-				return {
-					dataIndex: 'erlei_approval_' + i.id,
-					title: i.progressName + '审批人',
-					width: (i.progressName?.length * 15) + 92,
-					render: (text: number) => text ? text : '--'
-				}
-			})
+		listByProcessKey('consult_order_erlei_submit').then(res => {
+			setApprovalOptions(
+				res.data?.map((v: { progressName: string }) => ({
+					...v,
+					label: v.progressName,
+					value: v.progressName
+				}))
+			)
+			const TableColumns = res.data
+				?.filter((v: { progressName: string }) =>
+					['厂家技术工程师审核', '末端暖通工程师确认'].includes(v.progressName)
+				)
+				?.map((i: { progressName: string; id: number }) => {
+					return {
+						dataIndex: 'erlei_approval_' + i.id,
+						title: i.progressName + '审批人',
+						width: i.progressName?.length * 15 + 92,
+						render: (text: number) => (text ? text : '--')
+					}
+				})
 			setColumns(list.concat(TableColumns))
 		})
 	}, [])
@@ -133,27 +144,36 @@ const Index: React.FC = () => {
 			exportType: ids ? 1 : 2,
 			ids,
 			pageQuery: {
-				...(ids ? {} : {
-					...values,
-					consultType: 7,
-					createdTimeStart: values?.createdTime?.[0],
-					createdTimeEnd: values?.createdTime?.[1],
-					applicationTimeFrom: values?.applicationTime?.[0],
-					applicationTimeTo: values?.applicationTime?.[1],
-					updatedTimeFrom: values?.updatedTime?.[0],
-					updatedTimeTo: values?.updatedTime?.[1],
-					categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
-				})
+				...(ids
+					? {}
+					: {
+							...values,
+							consultType: 7,
+							createdTimeStart: values?.createdTime?.[0]
+								? dayjs(values?.createdTime?.[0]).valueOf()
+								: null,
+							createdTimeEnd: values?.createdTime?.[1] ? dayjs(values?.createdTime?.[1]).valueOf() : null,
+							applicationTimeFrom: values?.applicationTime?.[0]
+								? dayjs(values?.applicationTime?.[0]).valueOf()
+								: null,
+							applicationTimeTo: values?.applicationTime?.[1]
+								? dayjs(values?.applicationTime?.[1]).valueOf()
+								: null,
+							updatedTimeFrom: values?.updatedTime?.[0]
+								? dayjs(values?.updatedTime?.[0]).valueOf()
+								: null,
+							updatedTimeTo: values?.updatedTime?.[1] ? dayjs(values?.updatedTime?.[1]).valueOf() : null,
+							categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+					  })
 			}
 		})
-		console.log(res);
+		console.log(res)
 		setExportLoading.off()
 
 		downloadFileFromStream(
 			res.data,
 			`二类咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
 		)
-
 	})
 	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
 		setSelectedRowKeys(newSelectedRowKeys)
@@ -164,7 +184,7 @@ const Index: React.FC = () => {
 		onChange: onSelectChange
 	}
 	const handleMap = useMemo(() => {
-		console.log('产品系列', cateOptions);
+		console.log('产品系列', cateOptions)
 		return {
 			查看: {
 				key: 'check',
@@ -193,9 +213,16 @@ const Index: React.FC = () => {
 			}
 		}
 	}, [cateOptions])
-	const onRequest = (values: Partial<{ createdTime?: number[], applicationTime?: number[], updatedTime?: number[], categoryIds?: number[][] }>) => {
+	const onRequest = (
+		values: Partial<{
+			createdTime?: number[]
+			applicationTime?: number[]
+			updatedTime?: number[]
+			categoryIds?: number[][]
+		}>
+	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
-			console.log(values);
+			console.log(values)
 
 			const { createdTime, applicationTime, updatedTime, categoryIds, ...rest } = values
 			let list: number[] = []
@@ -214,21 +241,24 @@ const Index: React.FC = () => {
 				updatedTimeFrom: updatedTimeFrom ? dayjs(updatedTimeFrom) : '',
 				updatedTimeTo: updatedTimeTo ? dayjs(updatedTimeTo) : '',
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
-				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null,
+				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
 			secondOrderPageList(params)
 				.then(({ data }) => {
-					const getData = data?.records?.map((item: { progressAssigneeList?: Array<{ progressId: number; assigneeName: string }> }) => {
-						const progressIdList = item.progressAssigneeList?.reduce((acc, curr) => {
-							acc[`erlei_approval_${curr.progressId}`] = curr.assigneeName
-							return acc
-						}, {} as Record<string, string>) ?? {}
+					const getData = data?.records?.map(
+						(item: { progressAssigneeList?: Array<{ progressId: number; assigneeName: string }> }) => {
+							const progressIdList =
+								item.progressAssigneeList?.reduce((acc, curr) => {
+									acc[`erlei_approval_${curr.progressId}`] = curr.assigneeName
+									return acc
+								}, {} as Record<string, string>) ?? {}
 
-						return {
-							...item,
-							...progressIdList
+							return {
+								...item,
+								...progressIdList
+							}
 						}
-					})
+					)
 					resolve({
 						...data,
 						records: getData
@@ -238,29 +268,45 @@ const Index: React.FC = () => {
 		})
 	}
 	const actions = useMemo(() => {
-
 		return [
 			{
 				type: 'html',
 				children: (
-					<Space
-					>
-						{
-							selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 && getBtnJurisdiction(handleMap['接单']?.permissionId) &&
-							<AsyncButton type='primary' onClick={async () => { await batchTakeOrder() }}>接单</AsyncButton>
-						}
-						{
-							selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) > -1 && getBtnJurisdiction(handleMap['录入商品']?.permissionId) &&
-							<AsyncButton type='primary' onClick={async () => { await batchInputProduct() }}>录入商品</AsyncButton>
-						}
-						{
-							(getBtnJurisdiction('/consult/erlei-order/export')) &&
-							<Dropdown menu={{ items: exportLoading ? [] : exportItems }} placement="bottom" arrow={{ pointAtCenter: true }}>
-								<Button loading={exportLoading} type="primary" >
+					<Space>
+						{selectedRows?.findIndex(v => v.status === 124 && v.statusActionList?.includes('接单')) > -1 &&
+							getBtnJurisdiction(handleMap['接单']?.permissionId) && (
+								<AsyncButton
+									type="primary"
+									onClick={async () => {
+										await batchTakeOrder()
+									}}
+								>
+									接单
+								</AsyncButton>
+							)}
+						{selectedRows?.findIndex(v => v.status === 90 && v.statusActionList?.includes('录入商品')) >
+							-1 &&
+							getBtnJurisdiction(handleMap['录入商品']?.permissionId) && (
+								<AsyncButton
+									type="primary"
+									onClick={async () => {
+										await batchInputProduct()
+									}}
+								>
+									录入商品
+								</AsyncButton>
+							)}
+						{getBtnJurisdiction('/consult/erlei-order/export') && (
+							<Dropdown
+								menu={{ items: exportLoading ? [] : exportItems }}
+								placement="bottom"
+								arrow={{ pointAtCenter: true }}
+							>
+								<Button loading={exportLoading} type="primary">
 									导出
 								</Button>
 							</Dropdown>
-						}
+						)}
 					</Space>
 				)
 			}
@@ -269,6 +315,8 @@ const Index: React.FC = () => {
 	// 查看
 	const see = useMemoizedFn((e: Columns) => {
 		// e.processInstanceId='468c30a1-aede-11ef-9deb-cae7bcf2aa01'
+		console.log(e)
+
 		setDrawerConfig({
 			open: true,
 			type: e?.processInstanceId ? 2 : 3,
@@ -302,7 +350,7 @@ const Index: React.FC = () => {
 	const takeOrder = useMemoizedFn((e: Columns) => {
 		setDrawerConfig({
 			open: true,
-			type: 3,
+			type: e?.processInstanceId ? 2 : 3,
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -373,39 +421,40 @@ const Index: React.FC = () => {
 				resolve()
 				return
 			}
-			receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) }).then(res => {
-				if (res.data.failConsultList?.length) {
-					setModal_obj({
-						open: true,
-						closeButtonProps: { show: false },
-						okButtonProps: { value: '确定', loading: false },
-						tips: false,
-						contTxt: {
-							title: '接单失败',
-							txt: '以下咨询单接单失败',
-							warn: '操作失败，请检查！',
-							list: res.data.failConsultList,
-							columns: [
-								{ dataIndex: 'consultCode', title: '咨询单号', width: '200px' },
-								{
-									dataIndex: 'failReason',
-									title: '失败原因',
-									width: '200px',
-									ellipsis: { showTitle: true }
-								}
-							]
-						}
-					})
-				}
-				message.success(`成功接单${res?.data?.successNum}条，失败${res?.data?.failNum}条。`)
-				form?.current?.tableInit()
-			}).finally(() => {
-				resolve()
-			})
+			receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) })
+				.then(res => {
+					if (res.data.failConsultList?.length) {
+						setModal_obj({
+							open: true,
+							closeButtonProps: { show: false },
+							okButtonProps: { value: '确定', loading: false },
+							tips: false,
+							contTxt: {
+								title: '接单失败',
+								txt: '以下咨询单接单失败',
+								warn: '操作失败，请检查！',
+								list: res.data.failConsultList,
+								columns: [
+									{ dataIndex: 'consultCode', title: '咨询单号', width: '200px' },
+									{
+										dataIndex: 'failReason',
+										title: '失败原因',
+										width: '200px',
+										ellipsis: { showTitle: true }
+									}
+								]
+							}
+						})
+					}
+					message.success(`成功接单${res?.data?.successNum}条，失败${res?.data?.failNum}条。`)
+					form?.current?.tableInit()
+				})
+				.finally(() => {
+					resolve()
+				})
 		})
 
 		// let res: any = await receiveConsultOrder({ deliveryIdList: takeArr?.map(v => v.id) })
-
 	})
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
@@ -455,14 +504,15 @@ const Index: React.FC = () => {
 				actions={actions}
 				rowSelection={rowSelection}
 				ref={form}
-				query={{ properties: getProperties(cateOptions, true) }}
+				query={{ properties: getProperties(cateOptions, approvalOptions, true) }}
 				onQueryChange={() => {
 					setSelectedRowKeys([])
 					setSelectedRows([])
 				}}
 				columns={columns}
 				scroll={{ x: 1920 }}
-				onRequest={onRequest} />
+				onRequest={onRequest}
+			/>
 			{/* 盾安咨询单的查看详情和接单 */}
 			{drawerConfig.type == 3 && drawerConfig.open ? (
 				<DetailDunAn
@@ -499,7 +549,8 @@ const Index: React.FC = () => {
 			) : (
 				<></>
 			)}
-			<InputGoodsDrawers
+            <InputGoodsDrawers
+                type='erlei'
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}

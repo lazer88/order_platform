@@ -119,7 +119,7 @@ export default ({ tabName }: { tabName: TabType }) => {
     }
 	useEffect(() => {
 		state?.id && getConsultInfo(state.id)
-    }, [state?.id])
+    }, [])
 
     const multiFilter = (filters: any, array?: any[]) => {
 		const filterKeys = Object.keys(filters)
@@ -182,7 +182,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 						申请单号：{data?.code}
 					</Typography.Title>
 				) : (
-					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+					<div style={{ display: 'flex', justifyContent: 'space-between',marginBottom: '16px'  }}>
 						<Space size={16}>
                             <b style={{fontSize: 16}}>询价单号：{data?.priceItemCode || data?.priceWbmItemCode}</b>
                             <Tag  color={StatusColorConfig[data?.status || 0]}>

@@ -49,12 +49,12 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				record?.isCustomize === 1
 					? { data: [] }
 					: await getInEffectStandardPriceList({
-							outletsId: record?.supplierOutletsId,
-							commodityKeyList: [
-								{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }
-							],
-							orderType: record?.orderType
-					  })
+						outletsId: record?.supplierOutletsId,
+						commodityKeyList: [
+							{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }
+						],
+						orderType: record?.orderType
+					})
 			const params = {
 				channelOutletsId: channelOutletsId,
 				parentChannelOutletsId: record?.supplierOutletsId,
@@ -221,14 +221,15 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
                 sceneType: 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 			}
-		} else if (type === '2') { // 指定价
+		} else if (type === '2') {
+			// 指定价
 			//  根据商品id和生产用编码id匹配找到对应的商品价格
-            const matchData = data?.priceCommodityVOList?.find(
+			const matchData = data?.priceCommodityVOList?.find(
 				(j: { commodityId: number; price: string; productionCodeId: number }) =>
 					j.commodityId === currentRow.commodityId && j.productionCodeId === currentRow.productionCodeId
 			)
 			const price = matchData?.price
-            const relationId = matchData?.relationId
+			const relationId = matchData?.relationId
 			return {
 				...currentRow,
 				commodityPriceType: 3,
@@ -246,7 +247,8 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
                 sceneType: 0,
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
 			}
-		} else if (type === '3') { // 价格申请单
+		} else if (type === '3') {
+			// 价格申请单
 			const priceTypeObj: Record<number, string> = {
 				1: data?.approvedUnitPrice,
 				2: data?.estimatedUnitPrice
@@ -271,7 +273,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				commodityPriceType: 0,
 				priceRebateId: void 0,
 				priceRelationId: void 0,
-                sceneType: data?.sceneType,
+				sceneType: data?.sceneType,
 				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
 				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
 			}

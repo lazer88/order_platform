@@ -15,6 +15,7 @@ import cx from 'classnames'
 
 interface FCP extends OssFileColumn {
 	className: string
+	blob: File
 	onClose: (id: React.Key) => void
 }
 
@@ -25,8 +26,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const onDownload = useMemoizedFn(() => {
 		return new Promise<void>((resolve, reject) => {
-			const { fileName = '', ossUrl = '', size } = props
-			if (ossUrl) {
+			const { fileName = '', fileUrl = '', ossUrl = fileUrl, size, blob } = props
+			if (blob) {
+				const a = document.createElement('a')
+				a.href = URL.createObjectURL(blob)
+				a.download = fileName
+				a.click()
+				resolve()
+			} else if (ossUrl) {
 				syncOssFileToCenter([ossUrl])
 					.then(() => {
 						fileDownloadManagerRef.current.create([{ fileName, ossUrl, size }])
@@ -40,7 +47,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const onView = useMemoizedFn((e: React.MouseEvent) => {
-		const { ossUrl = '', size = 0 } = props
+		const { fileName = '', fileUrl = fileName, ossUrl = fileUrl, size = 0 } = props
 		if (size <= MAX_PREVIEW_SIZE) {
 			const fileExtension = getFileExtension(ossUrl).toLocaleLowerCase()
 			const list = Object.entries(format)
@@ -72,7 +79,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	})
 
 	const onClose = useMemoizedFn((e: React.MouseEvent) => {
-		const { id, ossUrl = '', onClose } = props
+		const { id, fileUrl = '', ossUrl = fileUrl, onClose } = props
 		e.stopPropagation()
 		onClose?.(id ?? ossUrl)
 	})
@@ -96,7 +103,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<FilePreview
 				open={open}
 				fileName={props.fileName}
+				fileUrl={props.fileUrl}
 				ossUrl={props.ossUrl}
+				blob={props.blob}
 				size={props.size}
 				onCancel={setFalse}
 			/>

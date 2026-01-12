@@ -8,7 +8,7 @@ import { SetState } from '@shared/deps/ahooks'
 interface props {
     nameAndPasswordForm: FormInstance<any>
     state: CodeObject
-    getImageVerify: () => void
+    // getImageVerify: () => void
     setState: SetState<CodeObject>
     isLogin: boolean
     getNameAndPasswordLogin: () => void
@@ -18,7 +18,7 @@ interface props {
 }
 
 export default (props: props) => {
-    const { nameAndPasswordForm, state, getImageVerify, setState, isLogin, getNameAndPasswordLogin, isModalOpen, showModal, setisLogin } = props
+    const { nameAndPasswordForm, state, setState, isLogin, getNameAndPasswordLogin, isModalOpen, showModal, setisLogin } = props
     return (
         <Form name="name-and-password-login" form={nameAndPasswordForm}>
             <Form.Item

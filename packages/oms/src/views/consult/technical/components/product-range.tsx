@@ -85,12 +85,14 @@ const productRange = (props: {
         <Form.Item name={id} style={{ width: 200, marginBottom: 0 }}>
             <Tooltip
                 color="#fff"
-                title={popValue && <div style={{ color: '#333' }}>{popValue}</div>}
+                placement="topRight"
+                title={popValue && <div style={{ color: '#333', maxHeight: '100px', overflow: 'scroll' }}>{popValue}</div>}
                 styles={{
                     root: {
                         maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应
                         wordBreak: 'break-all', // 允许在任意字符间断开
-                        whiteSpace: 'normal' // 允许文本自动换行
+                        whiteSpace: 'normal', // 允许文本自动换行
+                        
                     }
                 }}
             // trigger={['click']}

@@ -2,21 +2,26 @@
 	&-wrapper {
 		padding: 0 16px 16px;
 		border-bottom: 1px solid #ecebf0;
-        margin-bottom: 16px;
+		margin-bottom: 16px;
 	}
+
 	&-code {
 		font-size: 16px;
 		font-weight: 600;
 		color: #333;
 		margin-bottom: 16px;
 	}
+
 	&-info {
 		display: flex;
+
 		&-item {
 			margin-right: 24px;
 			padding-right: 24px;
+
 			& {
 				position: relative;
+
 				&::after {
 					content: '';
 					position: absolute;
@@ -28,11 +33,13 @@
 					background-color: #ecebf0;
 				}
 			}
+
 			&-label {
 				font-size: 14px;
 				color: #666;
-                margin-bottom: 16px;
+				margin-bottom: 16px;
 			}
+
 			&-value {
 				color: #333;
 				font-size: 16px;
@@ -44,9 +51,9 @@
 .consult {
 	&-wrapper {
 		// border: 1px solid #d9d7e4;
-        margin: 0 8px;
+		margin: 0 8px 16px 8px;
 		border-radius: 8px;
-        padding: 16px;
-        box-shadow: 0px 4px 12px 0px rgba(0,0,0,0.15); 
+		padding: 16px;
+		box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.15);
 	}
 }

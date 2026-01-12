@@ -31,6 +31,7 @@ import RejectReason from './components/reject-reason'
 import CancelRecord from './components/cancel-record'
 import AuthWrapper from '@/components/auth-wrapper'
 import NoPer from '@/components/no-permission'
+import CancelRecordV2 from './components/cancel-record-v2'
 
 const { TabPane } = Tabs
 interface ItabList {
@@ -166,7 +167,7 @@ export default function index() {
 				key: '8',
 				dom: (
 					<AuthWrapper permissionId={`/send-out-goods/send-order/cancel-record`} fillers={<NoPer />}>
-						<CancelRecord id={detail?.id}></CancelRecord>
+						<CancelRecordV2 id={detail?.id}></CancelRecordV2>
 					</AuthWrapper>
 				)
 			}

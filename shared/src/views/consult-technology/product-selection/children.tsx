@@ -1,6 +1,6 @@
 import TitleBar from "@/components/title-bar"
 import { Button, Descriptions, Form, Space, Table, message } from '@shared/deps/antd'
-import { DescripItem, IOpptyPermissionKeyRes, changeFileValue, checkTechReply, defaultPermissionData, getShowByValue, projectInfo, searchTreeById, setReplyData, setReplyDataCheck, setReplyDataEdit, warningColumns } from "./config"
+import { DescripItem, IOpptyPermissionKeyRes, changeFileValue, defaultPermissionData, getShowByValue, projectInfo, searchTreeById, setReplyData, setReplyDataCheck, setReplyDataEdit, warningColumns } from "./config"
 import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from "@/components/form-render"
@@ -17,7 +17,7 @@ import { ACP } from './components/approval/interface'
 import { IResponseData } from "../../login/interface"
 import { getReferDetailTech } from "@/api/consult/order"
 import { oldSubmit } from './submit-config'
-import { applyDomV2Submit } from './submit-config-v2'
+import { applyDomV2Submit, binaryValueToArray } from './submit-config-v2'
 
 interface Item {
     key: string;
@@ -242,10 +242,10 @@ export default function Index(props: IProps) {
     const applyV2SetState = (technologyReply: ITechnologyReply, editTechnologyReplySjbVO: any, categoryName?: string, technologyReplyPricingSjbVOList?: any) => {
         
         const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
-        const endNeedTechReply = needTechReply === 3 ? [1, 2] : [needTechReply]
+        const endNeedTechReply = binaryValueToArray(needTechReply)
         handleReply?.current?.setValues({
             // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
-            needTechReply: needTechReply ? (needTechReply === 3 ? [1, 2] : [needTechReply]) : undefined,
+            needTechReply: endNeedTechReply,
             businessInstruction: businessInstruction,
             businessFile: changeFileValue(businessFile),
             businessInternalInstruction: businessInternalInstruction,
@@ -362,7 +362,11 @@ export default function Index(props: IProps) {
                                     engineeringDescription: consultTechnology?.engineeringDescription
                                 })
                                 {/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签 */}
-                                const openV2 = (data?.participationMode && ![4]?.includes(data?.participationMode) && !consultTechnology?.remark?.includes('20251130'))
+                                // const openV2 = (data?.participationMode && ![4]?.includes(data?.participationMode) && !consultTechnology?.remark?.includes('20251130'))
+                                const mode = data?.participationMode;
+                                const isNotMode4 = mode != null && ![4].includes(mode);
+                                const hasNoMagicRemark = !consultTechnology?.remark?.includes('20251130');
+                                const openV2 = isNotMode4 && hasNoMagicRemark;
                                 setIsShowApplyV2(openV2)
                                 if(openV2){
                                     setSJBOpen(false)
@@ -463,7 +467,10 @@ export default function Index(props: IProps) {
     return (
         <div className={modules['right']}>
             <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{consultTechnology?.code}</div>
+                <div style={{ display: 'flex'}}>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{technologyItem?.code ?? '--'}</div>
+                    <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{consultTechnology?.code ?? '--'}</div>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                     <div style={{ color: '#666666' }}>
                         <div style={{ marginBottom: '16px' }}>申请人</div>
@@ -482,9 +489,11 @@ export default function Index(props: IProps) {
                 </div>
             </div>
             <TitleBar label={'项目信息'}></TitleBar>
-            <Descriptions column={3} colon={false}>
-                {projectDetail && projectInfo(projectDetail)}
-            </Descriptions>
+            <div>
+                <Descriptions column={3} colon={false}>
+                    {projectDetail && projectInfo(projectDetail)}
+                </Descriptions>
+            </div>
             <div style={{ marginBottom: '45px' }}></div>
             <div >
                 <TitleBar label={'咨询信息'} ></TitleBar>

@@ -37,6 +37,9 @@ import { DrawerProps } from '@/components/drawer'
 import { changeFileValue, checkTechReply, IOpptyPermissionKeyRes } from '../../product-selection/config'
 import { FormDetail } from '../../product-selection/components/form-detail'
 import ApplyDomV2 from './components/apply-dom-v2'
+import { applyDomV2Submit } from '../detail/submit-config-v2'
+import { oldSubmit } from '../detail/submit-config'
+import { binaryValueToArray } from '../../product-selection/submit-config-v2'
 
 const dict = await DictHandler('oppty_project_type,oppty_project_status,oppty_participation_mode', {
 	structure: STRUCTURE.OBJECT_MAP
@@ -151,10 +154,10 @@ export default function index(props: Partial<PContextProps> & IProps) {
 
 	const applyV2SetState = (technologyReply: any, technologyReplySjbVO: { replyContent?: string, file?: string } ) => {
         const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
-        const endNeedTechReply = needTechReply === 3 ? [1, 2] : [needTechReply]
+        const endNeedTechReply = binaryValueToArray(needTechReply)
         handleReply?.current?.setValues({
             // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
-            needTechReply: needTechReply ? (needTechReply === 3 ? [1, 2] : [needTechReply]) : undefined,
+            needTechReply: endNeedTechReply,
             businessInstruction: businessInstruction,
             businessFile: changeFileValue(businessFile),
             businessInternalInstruction: businessInternalInstruction,
@@ -230,17 +233,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					}))
 			})
 			const endTechnologyReplySjbVO = res?.data?.technologyReplySjbVO
-			setSJBValue(endTechnologyReplySjbVO)
 			// 商技部答复信息
-			// commerceReplyForm?.current?.setValues({
-			// 	replyContent: res?.data?.technologyReplySjbVO?.replyContent,
-			// 	file:
-			// 		res?.data?.technologyReplySjbVO?.file &&
-			// 		JSON.parse(res?.data?.technologyReplySjbVO?.file).map((u: any) => ({
-			// 			name: u.fileName,
-			// 			src: u.fileUrl
-			// 		}))
-			// })
+			setSJBValue(endTechnologyReplySjbVO)
+			
 			// 商经部说明
 			if (res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1) {
 				isReplyForm?.current?.setValueByPath('needTechReply', res?.data?.technologyReply?.needTechReply)
@@ -262,7 +257,12 @@ export default function index(props: Partial<PContextProps> & IProps) {
 			if (res?.data?.consultTechnology.opptyProjectId) {
 				let res2: any = await getProjectInfoByParam({ id: res?.data?.consultTechnology.opptyProjectId })
 				{/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签*/}
-				const openV2 = (res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)) && !res?.data?.consultTechnology?.remark?.includes('20251130')
+				// const openV2 = (res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)) && !res?.data?.consultTechnology?.remark?.includes('20251130')
+				const mode = res2?.data?.participationMode;
+				const isNotMode4 = mode != null && ![4].includes(mode);
+				const hasNoMagicRemark = !res?.data?.consultTechnology?.remark?.includes('20251130');
+				const openV2 = isNotMode4 && hasNoMagicRemark;
+
                 setIsShowApplyV2(openV2)
 				if(openV2){
 					setSJBOpen(false)
@@ -360,327 +360,26 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		return data
 	}, [permissionKey, baseData?.technologyReply, showType])
 
-	const oldSubmit = async () => {
-		onParamsHandler?.().then(async params => {
-			const { actionType } = params
-			let replyRes: any = {}
-			let isSave = true
-			// 是否需要商技部答复
-			/**
-			 * 选择是，只能选转给技术部答复，选其他提示 "当前咨询单需商技部答复，审批动作需要选择转给技术部答复"
-			 * 选择否，只能选同意和驳回给用户，选转给技术部答复则提示 "当前咨询单无需商技部答复，审批动作不可选择转给技术部答复"
-			 */
-			const actionNameIsSave = (isReply: number) => {
-				const actionName = params?.actionName // 提取重复使用的变量
-				// 是否为旧版本
-				const isOld = baseData?.remark?.includes('20251030')
-
-				// 需要技术部答复但未选择正确动作
-				if (isReply === 1 && actionName !== '转给技术部答复' && isOld) {
-					message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复')
-					return false
-				}
-
-				// 无需技术部答复但选择了技术部动作
-				if (isReply === 0 && actionName === '转给技术部答复' && isOld) {
-					message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复')
-					return false
-				}
-
-				return true
-			}
-			const isReply = await isReplyForm?.current?.validateFields()
-			// 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
-			isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit
-				? true
-				: actionNameIsSave(isReply?.needTechReply)
-			if (!isSave) {
-				return false
-			}
-
-			// 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
-			const needTechReply =
-				(isReply?.needTechReply === 1 && checkEditPermission?.deliveryReply?.needTechReply?.edit) ||
-				checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-
-            let obj: any = {
-                ...params,
-                id: state?.id,
-                actTaskHandleDTO: {
-                    ...params,
-                    variablesMap: {
-                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-                        replyOption: isReply?.needTechReply === 1 ? 2 : 1,
-                        // 流程需要塞一个没有意义的值
-                        technologyConsultReplyType: 0,
-                        // 流程需要加咨询类型，2为其他技术咨询
-                        consultType: 2
-                    }
-                },
-                // technologyReplyDTO,
-                // technologyReplySjbDTO
-            }
-
-			// 1 通过 2驳回 不传回复内容 转给技术部答复要传
-			if (actionType == 1 || params?.actionName === '转给技术部答复') {
-				replyRes = needTechReply
-					? await replyForm?.current?.getValues()
-					: await replyForm?.current?.validateFields() // 回复内容
-				// 商技部数据
-				// 有编辑权限才直接校验
-				// const SJBConsultRes = await commerceReplyForm?.current?.validateFields()
-				const SJBConsultRes = !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check
-					? await commerceReplyForm?.current?.getValues()
-					: await commerceReplyForm?.current?.validateFields()
-
-				// 商经部添加字段数据
-				const businessValue = needTechReply ? await techReplyForm?.current?.validateFields() : undefined
-
-				const technologyReplyDTO = {
-					file:
-						replyRes?.file?.length > 0
-							? JSON.stringify(
-									replyRes?.file?.map((v: { name: any; src: any }) => ({
-										fileName: v.name,
-										fileUrl: v.src
-									}))
-							  )
-							: undefined,
-					replyContent: replyRes?.replyContent,
-					// 商经部内容
-					needTechReply: isReply?.needTechReply,
-					businessInstruction: businessValue?.businessInstruction,
-					businessFile: JSON.stringify(
-						businessValue?.businessFile?.map((v: { name: string; src: string }) => ({
-							fileName: v.name,
-							fileUrl: v.src
-						}))
-					)
-				}
-				const technologyReplySjbDTO = {
-					file:
-						SJBConsultRes?.file?.length > 0
-							? JSON.stringify(
-									SJBConsultRes?.file?.map((v: { name: any; src: any }) => ({
-										fileName: v.name,
-										fileUrl: v.src
-									}))
-							  )
-							: undefined,
-					replyContent: SJBConsultRes?.replyContent
-				}
-				// 商技部有编辑权限的时候，商经部数据不传
-				obj.technologyReplyDTO = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-					? undefined
-					: technologyReplyDTO
-				obj.technologyReplySjbDTO = technologyReplySjbDTO
-			}
-
-			// 没有编辑权限不传参
-			for (let i in checkEditPermission.deliveryReply) {
-				if (checkEditPermission.deliveryReply[i].edit === false) {
-					if (obj.technologyReplyDTO) {
-						obj.technologyReplyDTO[i] = undefined
-					}
-				}
-			}
-
-			// 商技部没有编辑权限，商技部数据不传
-			for (let i in checkEditPermission.technologyReplySjbVO) {
-				if (checkEditPermission.technologyReplySjbVO[i].edit === false) {
-					// if(obj.technologyReplySjbDTO){
-					obj.technologyReplySjbDTO = undefined
-					// }
-				}
-			}
-
-			onSetApprovalState?.({ submit: true })
-			setSubmitLoading.on()
-			consultApprove(obj)
-				.then(() => {
-					message.success('审批成功')
-					setOtherDrawer && setOtherDrawer({ open: false })
-					getPageList && getPageList()
-					setSubmitLoading.off()
-				})
-				.catch(() => {
-					onSetApprovalState?.({ submit: false })
-					setSubmitLoading.off()
-				})
-		})
-	}
-
-	const applyDomV2Submit = async () => {
-		onParamsHandler?.().then(async params => {
-			const { actionType } = params
-			let replyRes: any = {}
-			let isSave = true
-			// 是否需要商技部答复
-			/**
-			 * 选择是，只能选转给技术部答复，选其他提示 "当前咨询单需商技部答复，审批动作需要选择转给技术部答复"
-			 * 选择否，只能选同意和驳回给用户，选转给技术部答复则提示 "当前咨询单无需商技部答复，审批动作不可选择转给技术部答复"
-			 */
-			const actionNameIsSave = (isReply: number) => {
-				const actionName = params?.actionName // 提取重复使用的变量
-				// 是否为旧版本
-				const isOld = baseData?.remark?.includes('20251030')
-
-				// 需要技术部答复但未选择正确动作
-				if (isReply === 1 && actionName !== '转给技术部答复' && isOld) {
-					message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复')
-					return false
-				}
-
-				// 无需技术部答复但选择了技术部动作
-				if (isReply === 0 && actionName === '转给技术部答复' && isOld) {
-					message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复')
-					return false
-				}
-
-				return true
-			}
-			// 驳回不校验
-            const isReply = params?.actionType === 2 ? await handleReply?.current?.getValues() : await handleReply?.current?.validateFields()
-			// 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限  或 到了商技部编辑，有商技部编辑权限
-			isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit
-				? true
-				: actionNameIsSave(isReply?.needTechReply)
-			if (!isSave) {
-				return false
-			}
-
-			// 需要商技部答复，而且是否需要商技部答复有编辑权限的话,不校验，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
-			const needTechReply =
-				(isReply?.needTechReply?.length > 0 && checkEditPermission?.deliveryReply?.needTechReply?.edit) ||
-				checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-
-            let obj: any = {
-                ...params,
-                id: state?.id,
-                actTaskHandleDTO: {
-                    ...params,
-                    variablesMap: {
-                        // 流程节点，商经部答复：1 转商技部答复：2 转商经部其他科室答复：3 驳回给用户：4；needTechReply为是否需要商技部答复， 是为1传2，为0传1
-                        replyOption: isReply?.needTechReply?.map((v: number) => v + 1)?.join(','),
-                        // 流程需要塞一个没有意义的值
-                        technologyConsultReplyType: 0,
-                        // 流程需要加咨询类型，2为其他技术咨询
-                        consultType: 2,
-						// 总部参与方式
-                        participationMode: opptyData?.participationMode
-                    }
-                },
-                // technologyReplyDTO,
-                // technologyReplySjbDTO
-            }
-
-			// 1 通过 2驳回 不传回复内容 转给技术部答复要传
-			if (actionType == 1 || params?.actionName === '转给技术部答复') {
-				replyRes = needTechReply
-					? await replyForm?.current?.getValues()
-					: await replyForm?.current?.validateFields() // 回复内容
-				// 商技部数据
-				// 有编辑权限才直接校验
-				// const SJBConsultRes = await commerceReplyForm?.current?.validateFields()
-				const SJBConsultRes = !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check
-					? await commerceReplyForm?.current?.getValues()
-					: await commerceReplyForm?.current?.validateFields()
-
-				// 商经部添加字段数据
-				// const businessValue = needTechReply ? await techReplyForm?.current?.validateFields() : undefined
-				let isApplyV2Value = false 
-                isApplyV2Value = checkEditPermission?.deliveryReply?.internalReplyContent?.edit === true ? true : false
-				const applyV2Value = isApplyV2Value ? await otherHandleReply?.current?.validateFields() : undefined
-				const technologyReplyDTO = {
-					file:
-						replyRes?.file?.length > 0
-							? JSON.stringify(
-									replyRes?.file?.map((v: { name: any; src: any }) => ({
-										fileName: v.name,
-										fileUrl: v.src
-									}))
-							  )
-							: undefined,
-					replyContent: replyRes?.replyContent,
-					// 商经部内容
-					needTechReply: checkTechReply(isReply?.needTechReply),
-					businessInstruction: isReply?.businessInstruction,
-					businessFile: JSON.stringify(
-						isReply?.businessFile?.map((v: { name: string; src: string }) => ({
-							fileName: v.name,
-							fileUrl: v.src
-						}))
-					),
-					businessInternalInstruction: isReply?.businessInternalInstruction,
-					businessInternalFile: JSON.stringify(
-						isReply?.businessInternalFile?.map((v: { name: string; src: string }) => ({
-							fileName: v.name,
-							fileUrl: v.src
-						}))
-					),
-					internalReplyContent: applyV2Value?.internalReplyContent,
-					internalFile: applyV2Value?.internalFile?.length > 0 ? JSON.stringify(
-						applyV2Value?.internalFile?.map((v: { name: string; src: string }) => ({
-							fileName: v.name,
-							fileUrl: v.src
-						}))
-					) : undefined,
-				}
-				const technologyReplySjbDTO = {
-					file:
-						SJBConsultRes?.file?.length > 0
-							? JSON.stringify(
-									SJBConsultRes?.file?.map((v: { name: any; src: any }) => ({
-										fileName: v.name,
-										fileUrl: v.src
-									}))
-							  )
-							: undefined,
-					replyContent: SJBConsultRes?.replyContent
-				}
-				// 商技部有编辑权限的时候，商经部数据不传
-				obj.technologyReplyDTO = checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-					? undefined
-					: technologyReplyDTO
-				obj.technologyReplySjbDTO = technologyReplySjbDTO
-			}
-
-			// 没有编辑权限不传参
-			for (let i in checkEditPermission.deliveryReply) {
-				if (checkEditPermission.deliveryReply[i].edit === false) {
-					if (obj.technologyReplyDTO) {
-						obj.technologyReplyDTO[i] = undefined
-					}
-				}
-			}
-
-			// 商技部没有编辑权限，商技部数据不传
-			for (let i in checkEditPermission.technologyReplySjbVO) {
-				if (checkEditPermission.technologyReplySjbVO[i].edit === false) {
-					// if(obj.technologyReplySjbDTO){
-					obj.technologyReplySjbDTO = undefined
-					// }
-				}
-			}
-
-			onSetApprovalState?.({ submit: true })
-			setSubmitLoading.on()
-			consultApprove(obj)
-				.then(() => {
-					message.success('审批成功')
-					setOtherDrawer && setOtherDrawer({ open: false })
-					getPageList && getPageList()
-					setSubmitLoading.off()
-				})
-				.catch(() => {
-					onSetApprovalState?.({ submit: false })
-					setSubmitLoading.off()
-				})
-		})
-	}
-
 	const handleSubmit = useMemoizedFn(async () => {
-		isShowApplyDomV2 ? applyDomV2Submit() : oldSubmit()
+		const params = {
+			onParamsHandler,
+			baseData,
+			handleReply,
+			checkEditPermission,
+			state,
+			replyForm,
+			opptyData,
+			commerceReplyForm,
+			otherHandleReply,
+			setSubmitLoading,
+			consultApprove,
+			setOtherDrawer,
+			getPageList,
+			onSetApprovalState,
+			isReplyForm,
+			techReplyForm
+		}
+		isShowApplyDomV2 ? applyDomV2Submit(params) : oldSubmit(params)
 	})
 
 	useEffect(() => {
@@ -722,8 +421,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							paddingBottom: '16px'
 						}}
 					>
-						<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>
-							咨询单号：{baseData?.code ?? '--'}
+						<div style={{ display: 'flex'}}>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{baseData?.technologyItem?.code ?? '--'}</div>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{baseData?.code ?? '--'}</div>
 						</div>
 						<div style={{ display: 'flex', alignItems: 'center' }}>
 							<div style={{ color: '#666666' }}>
@@ -761,22 +461,24 @@ export default function index(props: Partial<PContextProps> & IProps) {
 						</div>
 					</div>
 					<TitleBar label={'商机/项目信息'}></TitleBar>
-					<FormDetail
-						labelStyle={{ fontWeight: 'bold' }}
-						columns={opptyColumns(dict, isOpp)}
-						datas={{ ...opptyData, ...baseData }}
-					/>
+					<div style={{ padding: '0 24px'}}>
+						<FormDetail
+							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							columns={opptyColumns(dict, isOpp)}
+							datas={{ ...opptyData, ...baseData }}
+						/>
+					</div>
 					<div style={{ marginBottom: '45px' }}></div>
 					<TitleBar label={'咨询信息'}></TitleBar>
 					<div className={modules['card']}>
 						<TitleBar label={'产品信息'}></TitleBar>
-						<FormDetail labelStyle={{ fontWeight: 'bold' }} columns={productColumns()} datas={baseData} />
+						<FormDetail labelStyle={{ fontWeight: 'bold', width: '160px' }} columns={productColumns()} datas={baseData} />
 						{baseData?.technologyItem && (
 							<>
 								{' '}
 								<TitleBar label={'咨询内容'}></TitleBar>
 								<FormDetail
-									labelStyle={{ fontWeight: 'bold' }}
+									labelStyle={{ fontWeight: 'bold', width: '160px' }}
 									columns={consultColumns()}
 									datas={baseData?.technologyItem}
 								/>

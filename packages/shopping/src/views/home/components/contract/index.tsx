@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Tabs } from '@shared/deps/antd'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Spin, Tabs } from '@shared/deps/antd'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import GoodsTable from './components/goods-table'
-import ContractModal from './components/contract-modal'
-import { getObjectsName, orderSettleContract } from '@/api/home'
-import type { CommodityList, GoodsList, GoodsNum } from './type'
+import ContractModal, { QuotationList } from './components/contract-modal'
+import { getContractOrderCommodity, getObjectsName, orderSettleContract } from '@/api/home'
+import type { CommodityList, FailGoods, GoodsList, GoodsNum } from './type'
 import type { WidgetProps } from '@shared/deps/form-render'
 import './index.scss'
 import Template from '@/components/template'
@@ -15,6 +15,7 @@ import ScrollBar from '@/components/scroll-bar'
 import { useNavigate } from 'react-router-dom'
 import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
+import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 
 export default () => {
 	// formRender实例
@@ -29,16 +30,32 @@ export default () => {
 	// 选择合同弹窗
 	const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
 	const [changFlag, setChangeFlag] = useState<number>(0)
+	const [tableList, setTableList] = useState<{
+		nonstandardList: GoodsList[]
+		standardList: GoodsList[]
+		secondClassList: GoodsList[]
+	}>({
+		nonstandardList: [],
+		standardList: [],
+		secondClassList: []
+	})
 	// 合同信息
 	const [contractInfo, setContractInfo] = useState<{
 		id: number
 		contractName: string
-		contractQuotationIds: number[]
+		orderQuotationForOrderDTOList: QuotationList[]
 	}>()
+	const [modal_obj, setModal_obj] = useSetState<ModalState>({
+		title: '操作失败',
+		open: false,
+		loading: false,
+		contTxt: undefined,
+		children: <></>
+	}) // 提交错误后的提示弹窗
 	// 受理方、提货方和受理方
 	const [objName, setObjName] = useState<{ consigneeName: string; customerName: string; receiverName: string }>()
 	// 是否可下单
-	const [isOrder, setIsOrder] = useState<boolean>(false)
+	const [isOrder, setIsOrder] = useSetState<{ canOrder: boolean; tips?: string }>({ canOrder: false, tips: '' })
 	useEffect(() => {
 		// formRender赋值
 		formRef.current?.setValues({
@@ -53,21 +70,72 @@ export default () => {
 		setIsModalOpen(false)
 	}
 	// 选择合同弹窗确认回调
-	const handleConfirm = (info: { id: number; contractName: string; contractQuotationIds: number[] }) => {
+	const handleConfirm = (info: {
+		id: number
+		contractName: string
+		orderQuotationForOrderDTOList: QuotationList[]
+	}) => {
 		console.log('handleConfirm', info)
-		const { id, contractName, contractQuotationIds } = info
-		setContractInfo({ id, contractName, contractQuotationIds })
-		if (id !== null && contractQuotationIds !== null && contractQuotationIds !== undefined) {
-			setIsOrder(true)
-			_getObjectsName({ id, quotationId: contractQuotationIds[0] })
+		const { id, contractName, orderQuotationForOrderDTOList } = info
+		setContractInfo({ id, contractName, orderQuotationForOrderDTOList })
+		if (
+			id !== null &&
+			orderQuotationForOrderDTOList !== null &&
+			orderQuotationForOrderDTOList !== undefined &&
+			orderQuotationForOrderDTOList?.length
+		) {
+			_getObjectsName({ id, quotationId: orderQuotationForOrderDTOList[0]?.financeQuotationId })
 			setChangeFlag(changFlag + 1)
+			_getTableList({ id, orderQuotationForOrderDTOList })
 		} else {
 			setChangeFlag(changFlag + 1)
-			setIsOrder(false)
+			setIsOrder({ canOrder: false, tips: '该合同不存在【报价单】，无法下单' })
 			setObjName({ consigneeName: '', customerName: '', receiverName: '' })
 		}
 		setIsModalOpen(false)
 		console.log('handleConfirm=======>')
+	}
+	const _getTableList = async ({
+		id,
+		orderQuotationForOrderDTOList
+	}: {
+		id: number
+		orderQuotationForOrderDTOList: QuotationList[]
+	}) => {
+		setTableLoading(true)
+		const res: {
+			data: { nonstandardList: GoodsList[]; standardList: GoodsList[]; secondClassList: GoodsList[] }
+		} = await getContractOrderCommodity({
+			contractId: id,
+			quotationInfoList: orderQuotationForOrderDTOList?.map(v => ({
+				quotationId: v.financeQuotationId,
+				version: v?.quotationPriceListVersion
+			}))
+		})
+		console.log(res)
+		setTableLoading(false)
+		setTabsType('1')
+		const handleNonstandardList =
+			res?.data.nonstandardList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
+		const handleStandardList =
+			res?.data?.standardList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
+		const handleSecondClassList =
+			res?.data?.secondClassList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
+		setIsOrder({
+			canOrder: handleNonstandardList?.length + handleStandardList?.length + handleSecondClassList?.length > 0,
+			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
+		})
+		setTableList({
+			nonstandardList: handleNonstandardList,
+			standardList: handleStandardList,
+			secondClassList: handleSecondClassList
+		})
 	}
 	// 选择合同
 	const renderChoose: React.FC<WidgetProps> = props => {
@@ -140,27 +208,27 @@ export default () => {
 	const handleTabChange = (key: string) => {
 		setTabsType(key)
 	}
+	const [tableLoading, setTableLoading] = useState<boolean>(false)
 	const [tabData, setTabData] = useSetState<{
-		totalSelect: number,
-		totalPrice: string | number,
-		selectedRows: GoodsList[] | undefined,
+		totalSelect: number
+		totalPrice: string | number
+		selectedRows: GoodsList[] | undefined
 	}>({
 		totalSelect: 0,
 		totalPrice: 0,
 		selectedRows: []
 	})
 	const getTableData = (e: {
-		totalSelect: number,
-		totalPrice: string | number,
-		selectedRows: GoodsList[] | undefined,
+		totalSelect: number
+		totalPrice: string | number
+		selectedRows: GoodsList[] | undefined
 	}) => {
-		console.log(e);
+		console.log(e)
 		setTabData({
 			totalSelect: e.totalSelect,
 			totalPrice: e.totalPrice,
 			selectedRows: e.selectedRows
 		})
-
 	}
 	const IconSettle = () => (
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -191,10 +259,12 @@ export default () => {
 				<GoodsTable
 					getTableData={getTableData}
 					// ref={tableRef}
+					tableList={tableList}
+					setTableList={setTableList}
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}
@@ -207,11 +277,13 @@ export default () => {
 			children: (
 				<GoodsTable
 					getTableData={getTableData}
+					tableList={tableList}
+					setTableList={setTableList}
 					// ref={tableRef}
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}
@@ -224,11 +296,13 @@ export default () => {
 			children: (
 				<GoodsTable
 					getTableData={getTableData}
+					tableList={tableList}
+					setTableList={setTableList}
 					// ref={tableRef}
 					contractId={contractInfo?.id as number}
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
-					quotationIdList={contractInfo?.contractQuotationIds as number[]}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
 					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
 						setGoodsNum({ standard, nonstandard, secondOrder })
 					}
@@ -238,19 +312,19 @@ export default () => {
 	]
 
 	// 无法下单
-	const UnableOrder = () => {
+	const UnableOrder = useMemo(() => {
 		return (
 			<div className="unable-order">
 				<ExclamationCircleOutlined className="unable-order-icon" />
-				<div className="unable-order-text">该合同不存在【供货清单】，无法下单</div>
+				<div className="unable-order-text">{isOrder.tips}</div>
 			</div>
 		)
-	}
+	}, [isOrder.tips])
 	const navigate = useNavigate()
 
 	const [btnLoading, setBtnLoading] = useState<boolean>(false)
 	const _orderSettleContract = async () => {
-		console.log('_orderSettleContract_orderSettleContract', tabData?.selectedRows);
+		console.log('_orderSettleContract_orderSettleContract', tabData?.selectedRows)
 
 		try {
 			setBtnLoading(true)
@@ -270,11 +344,13 @@ export default () => {
 					actualPaymentPrice: item.price,
 					productionCodeId: item.productionCodeId,
 					productionCode: item.productionCode,
+					quotationPriceCode: item.quotationPriceCode,
+					quotationVersion: item.quotationVersion,
 					displayName: item.displayName,
 					commoditySpecifications: item.commoditySpecifications
 				}
 			})
-			console.log('commodityList', commodityList);
+			console.log('commodityList', commodityList)
 
 			const res: any = await orderSettleContract({
 				contractId: contractInfo?.id as number,
@@ -283,7 +359,24 @@ export default () => {
 				contractName: contractInfo?.contractName as string,
 				commodityList
 			})
+			console.log(res)
 			setBtnLoading(false)
+			if (!res.data.flag) {
+				// 更新可用数量  res.data.orderSettleContractCheckDTOList?.length
+				setModal_obj({
+					open: true,
+					contTxt: {
+						title: '合同下单',
+						txt: res.data.msg,
+						warn: '操作失败，请检查！'
+					},
+					okButtonProps: {
+						value: '确定',
+						onClick: () => failHandle(res.data.orderSettleContractCheckDTOList)
+					}
+				})
+				return
+			}
 			navigate('/order-center/order/create', {
 				state: {
 					key: res.data.orderSettleKey,
@@ -304,7 +397,32 @@ export default () => {
 			setBtnLoading(false)
 		}
 	}
-	console.log('tabData', tabData);
+	const failHandle = (orderList: FailGoods[]) => {
+		if (!orderList?.length) {
+			setModal_obj({ open: false })
+			return
+		}
+		let data =
+			tabsType === '1'
+				? tableList.standardList
+				: tabsType === '2'
+				? tableList.nonstandardList
+				: tableList.secondClassList
+
+		orderList?.map(v => {
+			let key = data.findIndex(
+				item => v.quotationPriceListId == item.quotationPriceListId && v.quotationId == item.quotationId
+			)
+			key > -1 && (data[key].canOrderNum = v.canOrderNum)
+		})
+		let obj: Record<string, string> = {
+			'1': 'standardList',
+			'2': 'nonstandardList',
+			'3': 'secondClassList'
+		}
+		setTableList({ ...tableList, [obj?.[tabsType]]: data })
+		setModal_obj({ open: false })
+	}
 
 	return (
 		<Template type="link" src="/home/contract" fillers={<NoPermission />}>
@@ -314,16 +432,19 @@ export default () => {
 					<FormRender ref={formRef} schema={schema} widgets={{ renderChoose }} />
 				</div>
 				{changFlag ? (
-					<>
-						<TitleBar label="商品信息" />
-						{isOrder ? (
+					<Spin spinning={tableLoading}>
+						<TitleBar
+							label="商品信息"
+							style={{ marginTop: '40px', marginBottom: isOrder.canOrder ? 4 : 16 }}
+						/>
+						{isOrder.canOrder ? (
 							<div className="contract-goods-wrapper">
-								<Tabs defaultActiveKey="1" items={tabItem} onChange={handleTabChange} />
+								<Tabs destroyOnHidden activeKey={tabsType} items={tabItem} onChange={handleTabChange} />
 							</div>
 						) : (
-							<UnableOrder />
+							UnableOrder
 						)}
-					</>
+					</Spin>
 				) : (
 					<></>
 				)}
@@ -346,8 +467,8 @@ export default () => {
 							fontSize: '14px'
 						}}
 					>
-						已选择 <div style={{ color: '#503FA6' }}>{tabData?.selectedRows?.length}</div> 项
-						共<div style={{ color: '#503FA6' }}>{tabData?.totalSelect}</div> 件
+						已选择 <div style={{ color: '#503FA6' }}>{tabData?.selectedRows?.length}</div> 项 共
+						<div style={{ color: '#503FA6' }}>{tabData?.totalSelect}</div> 件
 					</div>
 					<div
 						style={{
@@ -358,16 +479,16 @@ export default () => {
 							margin: '0 64px'
 						}}
 					>
-						<div onClick={() => {
-							console.log('tabData?.selectedRows', tabData?.selectedRows);
-
-						}}>总金额：</div>
+						<div
+							onClick={() => {
+								console.log('tabData?.selectedRows', tabData?.selectedRows)
+							}}
+						>
+							总金额：
+						</div>
 						<div style={{ display: 'flex', alignItems: 'baseline' }}>
 							<div style={{ color: '#F1761C', fontSize: '20px' }}>
-								￥
-								{tabData?.totalPrice === '--.--'
-									? '--.--'
-									: toPrice(Number(tabData?.totalPrice))}
+								￥{tabData?.totalPrice === '--.--' ? '--.--' : toPrice(Number(tabData?.totalPrice))}
 							</div>
 							<div>元</div>
 						</div>
@@ -399,6 +520,15 @@ export default () => {
 			{isModalOpen && (
 				<ContractModal isModalOpen={isModalOpen} cancel={handleModalClose} confirm={handleConfirm} />
 			)}
+			<MyModal
+				onCancel={() => {
+					setModal_obj({ open: false })
+				}}
+				closable
+				width={360}
+				closeButtonProps={{ show: false }}
+				{...modal_obj}
+			></MyModal>
 		</Template>
 	)
 }

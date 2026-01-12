@@ -79,28 +79,28 @@ body {
 	.ant-form-item {
 		margin-bottom: 16px;
 
-		&.read-only {
-			margin-bottom: 6px;
+		// &.read-only {
+		// 	margin-bottom: 6px;
 
-			.ant-form-item-label > label {
-				font-weight: bold;
-				color: $color-grey;
+		// 	.ant-form-item-label > label {
+		// 		font-weight: bold;
+		// 		color: $color-grey;
 
-				&::after {
-					content: ':';
-				}
-			}
-		}
+		// 		&::after {
+		// 			content: ':';
+		// 		}
+		// 	}
+		// }
 
-		&:not(.read-only) {
-			.ant-form-item-label > label {
-				padding-right: 4px;
+		// &:not(.read-only) {
+		// 	.ant-form-item-label > label {
+		// 		padding-right: 4px;
 
-				&::after {
-					display: none;
-				}
-			}
-		}
+		// 		&::after {
+		// 			display: none;
+		// 		}
+		// 	}
+		// }
 	}
 
 	// table组件样式统一调整
@@ -113,7 +113,7 @@ body {
 
 			.ant-table-content {
 				// overflow: scroll;
-				overflow: auto;
+				// overflow: auto;
 
 				&::-webkit-scrollbar {
 					width: 8px;
@@ -271,10 +271,6 @@ body {
 		}
 	}
 
-	.ant-space-gap-col-small {
-		column-gap: 8px;
-	}
-
 	.ant-form-item .ant-form-item-label-wrap {
 		white-space: nowrap;
 	}
@@ -385,7 +381,7 @@ body {
 			.ant-modal-title {
 				margin: 0;
 				color: #333;
-				font-weight: 500;
+				font-weight: 600;
 				font-size: 16px;
 				line-height: 22px;
 				word-wrap: break-word;

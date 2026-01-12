@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { ColumnsType } from '@shared/deps/antd'
-import { Columns } from './interface'
+import { Columns, GetSchemeProps } from './interface'
 import { Popover } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -11,7 +11,7 @@ import { CN_BOOLEAN } from '@/const'
 const keys = `order_delivery_status,order_product_line,finance_price_application_scene_type,commodity_price_type,order_delivery_detail_status,commodity_price_type,finance_invoice_type,global_bank,order_sale_order_type,finance_invoice_application_category`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure, valueToNumber: true })
 
-const schema: Schema = {
+const getSchema: GetSchemeProps = config => ({
 	type: 'object',
 	displayType: 'row',
 	labelCol: 8,
@@ -100,11 +100,11 @@ const schema: Schema = {
 		searchBtnPage: {
 			type: 'html',
 			widget: 'searchBtnPage',
-			span: 24,
+			span: config.fold ? void 0 : 24,
 			fieldCol: 24
 		}
 	}
-}
+})
 
 const { colorPrimary, colorError, colorSuccess, colorWarning } = themeConfigToken
 const orderDeliveryStatusColorMap: Record<string, string> = {
@@ -399,4 +399,4 @@ const columns: ColumnsType<Partial<Columns>> = [
 	}
 ]
 
-export { dict, schema, columns }
+export { dict, getSchema, columns }

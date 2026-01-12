@@ -11,6 +11,7 @@ import OverLine from "@/components/overLine";
 import { IOtherDrawer, IProjectOpen } from "./product-selection/interface";
 import { SetState } from '@shared/deps/ahooks';
 import { IApprovalView } from "./interface";
+import AuthWrapper from "@/components/auth-wrapper";
 
 type LocationState = {
     search: any
@@ -81,7 +82,13 @@ export const properties: Record<string, Schema> = {
         title: '咨询单号',
         placeholder: '请输入单号',
         type: 'string',
-        max: 15
+        max: 255
+    },
+    itemCodeAllLike: {
+        title: '咨询子单号',
+        placeholder: '请输入单号',
+        type: 'string',
+        max: 255
     },
     projectCodeLike: {
         title: '项目编号',
@@ -249,6 +256,35 @@ const searchSchema = (categoryData: any): Schema => {
     }
 }
 
+const linkCheck = (props: OperationsProps) => {
+    const { record, setProjectOpen, setOtherDrawer, onReset, setApprovalView } = props
+    if (record?.consultType == 1) {
+        getDetailConsult(record?.id).then(({ data }) => {
+            let detailValue = data
+            // 产品类型
+            if (detailValue?.technologyReply) {
+                detailValue.technologyReply.productType = dict?.consult_product_type?.[detailValue?.technologyReply?.productType]
+            }
+            // 流程实例id
+            detailValue.processInstanceId = record?.processInstanceId
+            detailValue.processInstanceIdList = record?.processInstanceIdList
+            // detailValue.processInstanceId = "6b42b81c-76fe-11ef-bb59-3e0e681124e0"
+            detailValue.status = +record?.status
+            detailValue.innerProcessInstanceId = record?.innerProcessInstanceId
+            setProjectOpen({ open: true, detailValue: detailValue, type: 'see' })
+        })
+    } else {
+        setOtherDrawer({ 
+            open: true, 
+            id: record?.id, 
+            processInstanceId: record?.processInstanceId, 
+            innerProcessInstanceId: record?.innerProcessInstanceId, 
+            processInstanceIdList: record?.processInstanceIdList,
+            status: +record?.status 
+        })
+    }
+}
+
 const Operations: React.FC<OperationsProps> = props => {
     const { record, setProjectOpen, setOtherDrawer, onReset, setApprovalView } = props
     const navigate = useNavigate()
@@ -324,44 +360,7 @@ const Operations: React.FC<OperationsProps> = props => {
         {
             title: '查看',
             show: getBtnJurisdiction('/consult/consult-technology/see'),
-            onClick: () => {
-                navigate(`/consult/consult-technology`)
-                //1-产品选型咨询，2-其他技术咨询
-                if (record?.consultType == 1) {
-                    getDetailConsult(record?.id).then(({ data }) => {
-                        let detailValue = data
-                        // 产品类型
-                        if (detailValue?.technologyReply) {
-                            detailValue.technologyReply.productType = dict?.consult_product_type?.[detailValue?.technologyReply?.productType]
-                        }
-                        // 流程实例id
-                        detailValue.processInstanceId = record?.processInstanceId
-                        detailValue.processInstanceIdList = record?.processInstanceIdList
-                        // detailValue.processInstanceId = "6b42b81c-76fe-11ef-bb59-3e0e681124e0"
-                        detailValue.status = +record?.status
-                        detailValue.innerProcessInstanceId = record?.innerProcessInstanceId
-                        // getReplyList({ consultTechnologyId: record?.id }).then(({ data }) => {
-                        //     // console.log(data);
-                        //     let list = data.map((item: { action: string | undefined; actionType: string | number; }) => {
-                        //         item.action = dict?.consult_action_type?.[item.actionType]
-                        //         return item
-                        //     })
-                        //     detailValue.replyList = list
-                        // })
-                        setProjectOpen({ open: true, detailValue: detailValue, type: 'see' })
-                    })
-                } else {
-                    setOtherDrawer({ 
-                        open: true, 
-                        id: record?.id, 
-                        processInstanceId: record?.processInstanceId, 
-                        innerProcessInstanceId: record?.innerProcessInstanceId, 
-                        processInstanceIdList: record?.processInstanceIdList,
-                        status: +record?.status 
-                    })
-                }
-
-            }
+            onClick: () => {linkCheck(props)}
         },
         // 已驳回 
         {
@@ -492,7 +491,7 @@ const tabColumns = ({
             title: '序号',
             dataIndex: 'index',
             render: (_, __, i) => i + 1,
-            width: 80,
+            // width: 80,
             fixed: 'left'
         },
         {
@@ -584,6 +583,24 @@ const tabColumns = ({
             }
         },
         {
+			title: '咨询子单号',
+			dataIndex: 'itemCode',
+			width: 200,
+			render: (text, record, index) => {
+				return <AuthWrapper permissionId={'/consult/consult-technology/see'} key={index} fillers={<>{text ? text : '/'}</>}>
+					<Typography.Link
+						onClick={e => {
+							e.stopPropagation()
+							linkCheck({record, setProjectOpen, setOtherDrawer, onReset, setApprovalView})
+						}}
+					>
+						{text ? text : '/'}
+					</Typography.Link>
+				</AuthWrapper>
+			}
+			
+		},
+        {
             title: '咨询单号',
             dataIndex: 'code',
             width: 160,
@@ -669,12 +686,12 @@ const tabColumns = ({
         {
             title: '项目状态',
             dataIndex: 'projectStatus',
-            // width: 120,
+            width: 120,
             render: (value) => {
                 if (value) {
                     const text = dict?.oppty_project_status?.[value]
                     if (text) {
-                        return <span style={{ color: CONSULT_PROJECT_STATUS_COLOR?.[text] }}>{text}</span>
+                        return <span style={{ color: CONSULT_PROJECT_STATUS_COLOR?.[text], fontWeight: 'bold' }}>{text}</span>
                     }
                 }
                 return '--'

@@ -224,7 +224,7 @@ const wareHousesHandler = () => {
 				const { orderInfoId } = record
 				const url = '/order-management/order/detail'
 				return (
-					<Template type="link" src={url} fillers={value}>
+					<Template path={url} fillers={value}>
 						<Link
 							to={`/admin${url}`}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}

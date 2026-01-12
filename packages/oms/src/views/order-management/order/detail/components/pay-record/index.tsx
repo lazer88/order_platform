@@ -12,7 +12,11 @@ import { STRUCTURE } from '@/utils/dict.handler'
 type props = {
 	id: number
 }
-const dict = await getDictInfo('order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene', false, STRUCTURE.OBJECT_MAP)
+const dict = await getDictInfo(
+	'order_trade_bill_trade_type,order_trade_bill_trade_status,order_trade_bill_scene',
+	false,
+	STRUCTURE.OBJECT_MAP
+)
 export default function index(props: props) {
 	const { id } = props
 	const [payData, setPayData] = useState([])
@@ -25,14 +29,10 @@ export default function index(props: props) {
 			.then((res: any) => {
 				const { code, data } = res
 				if (code === '00000') {
-					// data?.map((v: { businessCode: string; scene: number }) => {
-					// 	v.businessCode = '6666'
-					// 	v.scene = 2
-					// })
 					setPayData(data)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	const getTypeColor = (type: number) => {
 		const obj: { [key: number]: { color: string; background: string } } = {
@@ -94,17 +94,16 @@ export default function index(props: props) {
 					{payData.map((item: any, index: number) => {
 						return (
 							<div className={modules.order} key={index}>
-								{
-									item.scene == 2 && item?.businessCode && <div className={modules.cancelCode}>
-										取消申请单（{item?.businessCode}）
-									</div>
-								}
+								{Number(item.scene) === 3 && item?.businessCode && (
+									<div className={modules.cancelCode}>取消申请单（{item?.businessCode}）</div>
+								)}
 								<div
 									className={modules.top}
 									style={{
-										paddingTop: item.scene == 2 ? '36px' : '16px',
-										background: `linear-gradient(180deg, ${getTypeColor(+item.tradeType)?.background
-											}, rgba(243,36,23,0.00) 100%)`
+										paddingTop: Number(item.scene) === 3 ? '36px' : '16px',
+										background: `linear-gradient(180deg, ${
+											getTypeColor(+item.tradeType)?.background
+										}, rgba(243,36,23,0.00) 100%)`
 									}}
 								>
 									<div className={modules.title}>交易金额</div>

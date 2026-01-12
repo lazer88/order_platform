@@ -1,9 +1,10 @@
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { DownOutlined, UpOutlined } from '@ant-design/icons'
+import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
 import { Button, Divider, Space, Table, Typography } from '@shared/deps/antd'
 import { Columns, FCP, State } from './interface'
 import { pagination } from '@/const'
-import { columns, schema } from './config'
+import { columns, getSchema } from './config'
 import { useLocation } from 'react-router-dom'
 import { Locations } from '../../interface'
 import { TableRowSelection } from '@shared/deps/antd'
@@ -12,20 +13,34 @@ import { InvoiceContext } from '../..'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import TableConfig from '@/components/table-config'
 import ReactBus from '@/utils/react-bus'
+import Template from '@/components/template'
+import style from './style.module.scss'
+import cx from 'classnames'
 import _ from '@shared/deps/lodash'
 
 const Index: React.FC<FCP> = props => {
 	const form = useRef<FormInstance>(null)
+	const tableCoontentRef = useRef<HTMLDivElement>(null)
 	const { loading, setContext } = useContext(InvoiceContext)
 	const { current } = props
 	const { state: HistoryState } = useLocation() as Locations
 	const { selectedRowKeys = [], selectedRows } = HistoryState?.[current] ?? {}
-	const [state, setState] = useSetState<Partial<State>>({ pagination })
+	const [state, setState] = useSetState<Partial<State>>({ fold: true, pagination })
+	const tableCoontentSize = useSize(tableCoontentRef)
+	const tableCoontentHeight = useMemo(() => {
+		const { height = 100 } = tableCoontentSize ?? {}
+		return height - 90
+	}, [tableCoontentSize?.height])
 
 	const historyStateHandler = (state: object) => {
 		const values = _.assign(HistoryState?.[current] ?? {}, state)
 		return _.assign(HistoryState ?? {}, { [current]: values })
 	}
+
+	const schema = useMemo(() => {
+		const { fold } = state
+		return getSchema({ fold })
+	}, [state.fold])
 
 	const watch: WatchProperties = {
 		'#': formData => {
@@ -57,6 +72,22 @@ const Index: React.FC<FCP> = props => {
 				<Button type="primary" loading={loading} htmlType="submit" onClick={onSearch}>
 					查询
 				</Button>
+				<Typography.Link onClick={() => setState({ fold: !state.fold })}>
+					<Template
+						open={state?.fold}
+						fillers={
+							<Space size={'small'}>
+								收起
+								<UpOutlined />
+							</Space>
+						}
+					>
+						<Space size={'small'}>
+							展开
+							<DownOutlined />
+						</Space>
+					</Template>
+				</Typography.Link>
 			</Space>
 		)
 	})
@@ -75,7 +106,7 @@ const Index: React.FC<FCP> = props => {
 				invoiceApplicationId: HistoryState?.id,
 				deliveryInfoType: 1,
 				customerSource: 1,
-				deliveryStatusList: [17, 81, 82, 83]
+				deliveryStatusList: [17, 80, 81, 82, 83]
 			}
 			setState(state ?? {})
 			setContext?.({ loading: true })
@@ -156,30 +187,40 @@ const Index: React.FC<FCP> = props => {
 	)
 
 	return (
-		<div>
-			<FormRender ref={form} schema={schema} widgets={{ searchBtnPage }} watch={watch} onMount={init} />
+		<div className={style.container}>
+			<FormRender
+				ref={form}
+				className={cx(style.form, { [style.fold]: state.fold })}
+				schema={schema}
+				widgets={{ searchBtnPage }}
+				watch={watch}
+				onMount={init}
+			/>
 			<Divider style={{ margin: '0 0 16px' }} />
 			<div style={{ marginBottom: 16, textAlign: 'right' }}>
 				已选择 <Typography.Link strong>{selectedRowKeys.length ?? 0}</Typography.Link> 项
 			</div>
-			<TableConfig
-				rowKey={'id'}
-				tableId="commodity-select"
-				rowSelection={rowSelection}
-				columns={columns}
-				dataSource={state.data}
-				loading={loading}
-				pagination={{
-					current: state.pagination?.page,
-					pageSize: state.pagination?.size,
-					total: state.total,
-					showQuickJumper: true,
-					showSizeChanger: true,
-					showTotal: (total: number) => `共 ${total} 条`,
-					onChange: onPaginationChange
-				}}
-				scroll={{ x: 3200 }}
-			/>
+			<div ref={tableCoontentRef} className={style.table_wrapper}>
+				<TableConfig
+					rowKey={'id'}
+					className={style.table}
+					tableId="commodity-select"
+					rowSelection={rowSelection}
+					columns={columns}
+					dataSource={state.data}
+					loading={loading}
+					pagination={{
+						current: state.pagination?.page,
+						pageSize: state.pagination?.size,
+						total: state.total,
+						showQuickJumper: true,
+						showSizeChanger: true,
+						showTotal: (total: number) => `共 ${total} 条`,
+						onChange: onPaginationChange
+					}}
+					scroll={{ x: 3200, y: tableCoontentHeight }}
+				/>
+			</div>
 		</div>
 	)
 }
