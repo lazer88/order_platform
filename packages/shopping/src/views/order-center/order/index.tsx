@@ -461,7 +461,7 @@ export default function index() {
 			<FormRender
 				ref={formRef}
 				className={modules['header-search']}
-				schema={schemaSearch(pageOption.search.orderType)}
+				schema={schemaSearch(pageOption?.search?.orderType ?? '')}
 				onMount={formMount}
 				widgets={{ searchBtnPage }}
 			/>

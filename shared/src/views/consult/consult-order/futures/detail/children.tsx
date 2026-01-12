@@ -128,7 +128,6 @@ export default function index(props: Partial<PContextProps>) {
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
-					getConsultDetail(res)
 					if (state.showType != 'see') {
 						queryTaskFormFieldPermission({
 							processInstanceId: state?.processInstanceId,
@@ -142,6 +141,7 @@ export default function index(props: Partial<PContextProps>) {
 							// }
 						})
 					}
+					getConsultDetail(res)
 				})
 				.finally(toggle)
 		} else if (state?.id) {
@@ -550,7 +550,11 @@ export default function index(props: Partial<PContextProps>) {
 					submitApplicationModelErr: void 0,
 					canSubmitReferenceModel: true
 				})
-
+				if (technicalReply) {
+					setSatisfyReceiveCondition(
+						technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition
+					) //
+				}
 				consultForm?.current?.setValues({
 					productType: deliveryReply?.productType ? deliveryReply?.productType?.toString() : null,
 					referenceModel: deliveryReply ? referenceModel.label : null,
@@ -595,14 +599,11 @@ export default function index(props: Partial<PContextProps>) {
 						editingKey: '修改'
 					}
 				}) // 核价答复
+				console.log('回填technicalReply', technicalReply, technologyForm, procureForm, productForm, consultForm)
+
 				technologyForm?.current?.setValues({ ...technicalReply }) //技术信息
 				procureForm?.current?.setValues({ ...procurementReply }) //采购信息
 				productForm?.current?.setValues({ ...productionReply }) //生产信息
-			}
-			if (technicalReply) {
-				setSatisfyReceiveCondition(
-					technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition
-				) //
 			}
 		} catch (error) {
 			setSpinning.off()

@@ -681,7 +681,7 @@ const CreateConsult = () => {
 				<div className={Style['create-consult-content']}>
 					<ScrollBar>
 						<TitleBar label={'申请信息'}></TitleBar>
-						<div style={{ padding: '0 16px' }}>
+						<div style={{ padding: '0 16px', marginLeft: 12, marginBottom: 64 }}>
 							<Descriptions column={3} colon={false}>
 								<Descriptions.Item
 									styles={{
@@ -765,6 +765,7 @@ const CreateConsult = () => {
 							wrapperCol={{ span: 16 }}
 							labelCol={{ span: 8 }}
 							layout="horizontal"
+							className={Style['create-consult-form']}
 						>
 							<div>
 								<TitleBar label="项目信息" />

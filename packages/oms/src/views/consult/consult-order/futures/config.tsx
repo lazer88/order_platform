@@ -67,7 +67,7 @@ const defaultValue: string[] = [
 	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
-const getProperties = (treeData: any, approvalOptions: { value: number; label: string }[], isErlei?: boolean) => {
+const getProperties = (treeData: any, approvalOptions: { value: number; label: string }[] = [], isErlei?: boolean) => {
 	const properties: SchemaBase['properties'] = {
 		codeAllLike: {
 			type: 'string',

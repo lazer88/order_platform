@@ -93,7 +93,7 @@ export default function index(props: Props) {
                         <div>
                             <img src={noData} style={{ height: '144px' }} />
                         </div>
-                        <div style={{ fontSize: 14, color: '#666666', margin: '24px 0' }}>请先选择对应的商机/项目进行编辑</div>
+                        <div style={{ fontSize: 14, color: '#666666', margin: '16px 0' }}>请先选择对应的商机/项目进行编辑</div>
                         <Button type="primary" onClick={() => setShowOpp.on()}>选择商机/项目</Button>
                     </div>
                 </>

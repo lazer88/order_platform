@@ -241,6 +241,12 @@ export default function index(props: Iprops) {
 				projectParticipationMode: params.participationMode
 			});
 
+			if (!data) {
+				message.error('指派规则校验服务异常，请稍后重试')
+				setSubmitLoading.off()
+				return
+			}
+
 			const { checkResult, failMessage, failedCategoryPathNameList } = data;
 
 			if (!checkResult) {

@@ -3,6 +3,7 @@ import { ITechnologySubmit } from "./interface"
 import { FormInstance, message, Table } from "@shared/deps/antd"
 import { checkTechReply } from "../../product-selection/config"
 import { setEndFile } from "../../product-selection/submit-config"
+import { arrayToBinaryValue } from "../../product-selection/submit-config-v2"
 
 
 interface IApplyDomV2Submit extends ITechnologySubmit {
@@ -113,7 +114,7 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                 file: setEndFile(replyRes?.file),
                 replyContent: replyRes?.replyContent,
                 // 商经部内容
-                needTechReply: checkTechReply(isReply?.needTechReply),
+                needTechReply: arrayToBinaryValue(isReply?.needTechReply),
                 businessInstruction: isReply?.businessInstruction,
                 businessFile: setEndFile(isReply?.businessFile),
                 businessInternalInstruction: isReply?.businessInternalInstruction,

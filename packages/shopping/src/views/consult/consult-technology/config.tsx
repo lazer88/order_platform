@@ -691,7 +691,7 @@ const tabColumns = ({
                 if (value) {
                     const text = dict?.oppty_project_status?.[value]
                     if (text) {
-                        return <span style={{ color: CONSULT_PROJECT_STATUS_COLOR?.[text] }}>{text}</span>
+                        return <span style={{ color: CONSULT_PROJECT_STATUS_COLOR?.[text], fontWeight: 'bold' }}>{text}</span>
                     }
                 }
                 return '--'

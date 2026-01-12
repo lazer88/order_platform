@@ -99,7 +99,7 @@ export default function Index() {
 	const getChannelOutlets = useMemoizedFn(async () => {
 		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
 		let res = await getSalesChannelOutlets()
-		console.log(res)
+
 		setSaleOutletsOptions(res.data?.map((v: { id: number; name: string }) => ({ value: v.id, label: v.name })))
 	})
 	// 新增寄存订单获取基础数据
@@ -131,7 +131,7 @@ export default function Index() {
 		// setPageHandle({ pageLoading: true })
 		let { data }: { data: productColumns[] } = await getOrderSettleData(state?.key)
 		let handFixData = await handleOrderData(data, { state }, dict, childRefs)
-		console.log(handFixData)
+
 		setPageHandle({
 			canSubmit: handFixData.canSubmit,
 			isFromConsult: Boolean(handFixData.isConsultOrder),
@@ -139,11 +139,8 @@ export default function Index() {
 			tableData: handFixData.tabData,
 			pageLoading: false
 		})
-		console.log('childRefs', childRefs)
 
 		handFixData.tabData?.map((v, index) => {
-			console.log('v', v)
-
 			let addod = childRefs?.current?.[index]?.current
 			addod?.setValues({
 				goodsList: v.commodityList,
@@ -164,7 +161,6 @@ export default function Index() {
 		let { data }: any = await getEditOrderDetail(state?.id!)
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
 
-		console.log('handFixData', handFixData)
 		setDetail(data)
 		form.setFieldsValue({
 			shopping: {
@@ -268,9 +264,7 @@ export default function Index() {
 	//订单提交
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
 		let arr: TSubmitData = []
-		childRefs?.current?.map(async v => {
-			console.log(v?.current?.getValues())
-		})
+
 		try {
 			// childRefs?.current?.map
 			// arr=	await Promise.all(childRefs.current.map(e => e.current?.validateFields()))
@@ -278,7 +272,6 @@ export default function Index() {
 			let pickupData: any
 			if (state?.placeOrderType == 1 || (!detail?.contractInfoId && state?.isEdit)) {
 				form.validateFields().then(res => {
-					console.log(res)
 					pickupData = res
 				})
 			}
@@ -289,7 +282,6 @@ export default function Index() {
 				})
 			)
 			setPageHandle({ btnLoading: true })
-			console.log(detail)
 
 			// return
 			let isIgnorePrompt = true
@@ -439,14 +431,13 @@ export default function Index() {
 			params.isIgnorePrompt = isIgnore || isIgnorePrompt
 			let isAllOk = true
 			let isRelation: boolean = false
-			console.log('params', params)
 			let relationLength = 0
 			let incentiveLength = 0
 			params.fulfillmentOrderList.map(v => {
 				relationLength = v.commodityList?.filter(val => val.commodityPriceType == 4).length || 0
 				incentiveLength =
 					v.commodityList?.filter(val => val.sceneType == 6 || val.priceApplicationSceneType == 6).length || 0
-				console.log('relationLength', relationLength)
+
 				if (relationLength > 0 || incentiveLength > 0) {
 					isRelation = true
 				}
@@ -500,15 +491,11 @@ export default function Index() {
 				})
 				return
 			}
-			// return console.log('params', params, arr)
 			if (state.isEdit) {
 				editSubmit(params, arr, isSave)
 				return
 			}
 			try {
-				// setPageHandle({ btnLoading: false })
-				// return
-
 				let res: any = await orderSubmit(params)
 				if (res.data.success) {
 					message.success(`订单${isSave ? '暂存' : '创建'}成功！`)
@@ -619,7 +606,6 @@ export default function Index() {
 			pickupMerchantType: pa.pickupMerchantType,
 			salesCompanyFollowUp: pa.salesCompanyFollowUp
 		}
-		console.log(params, pa)
 
 		// return
 		try {
@@ -671,7 +657,6 @@ export default function Index() {
 			},
 			'goodsList[].commodityTotalQty': getSummary,
 			address: (value: any) => {
-				console.log(value)
 				let arriveAddress = childRefs?.current?.[index]?.current?.getValueByPath('arriveAddress')
 				childRefs?.current?.[index]?.current?.setValues({
 					arriveAddress: arriveAddress?.detail
@@ -695,7 +680,7 @@ export default function Index() {
 	// 打开驳回弹窗信息
 	const getRejectInfo = useMemoizedFn(async () => {
 		let res = await listOrderInfoTrajectory({ trajectoryContent: '已拒单', orderId: state?.id })
-		console.log(res)
+
 		if (!res?.data?.[0]?.nodeDescription) return
 		setRejectInfo(res?.data?.[0]?.nodeDescription?.split('驳回原因：')?.[1])
 		// setModal_obj({

@@ -157,7 +157,7 @@ export const chooseOppColumns = (dict: Record<string, any>) => {
 			title: '项目状态',
 			dataIndex: 'projectStatus',
 			render: (text: number) =>
-				<span style={{ color: getOppStatusColor(text) }}>
+				<span style={{ color: getOppStatusColor(text), fontWeight: 'bold' }}>
 					{dict?.oppty_project_status[text] ?? '--'}
 				</span>
 		}
