@@ -1114,15 +1114,14 @@ export default () => {
 			})
 
 			await checkPriceCodeForEdit(state?.id).then(res => {
-				if (res.data) {
-					formRef.current?.setSchemaByPath('priceCode',
-						{
-							props: {
-								disabled: true,
-							}
+				const disabled = typeof res?.data === 'boolean' ? !res.data : false
+				formRef.current?.setSchemaByPath('priceCode',
+					{
+						props: {
+							disabled: disabled,
 						}
-					)
-				}
+					}
+				)
 			})
 		} else if ((state?.type === 'import' && stateCachesData) || ['add'].includes(state?.type)) {
 			const {
