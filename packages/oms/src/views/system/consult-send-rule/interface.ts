@@ -5,7 +5,7 @@ interface Locations extends Location {
 interface HistoryState {
 	formData: Partial<FormData>
 	pagination: Pagination
-	params: object
+	params: any
 }
 interface FormData {
 	consultType: string
@@ -23,7 +23,7 @@ interface Columns {
 	updatedTime: number
 	createdBy: string
 	createdTime: number
-	id?:number
+	id?: number
 }
 
 export type { Locations, HistoryState, FormData, Pagination, Columns }

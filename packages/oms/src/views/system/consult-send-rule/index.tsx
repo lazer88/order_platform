@@ -156,12 +156,20 @@ const Index: React.FC = () => {
 		const pagination = { ...state.pagination, page: size === state.pagination.size ? page : 1, size }
 		const params = getParams({ formData, pagination })
 		getDataSource({ params, data: { pagination } })
+		setSelectedRowKeys([])
 	}
 
 	const init = () => {
 		getCateData()
 		const { formData, params } = HistoryState ?? {}
 		form.current?.setValues(formData)
+		setState({
+			pagination: {
+				...state.pagination,
+				page: params?.page ?? pagination.page,
+				size: params?.size ?? pagination.size
+			}
+		})
 		getDataSource({ params })
 		getOrgList()
 	}
@@ -204,8 +212,11 @@ const Index: React.FC = () => {
 			if (res.data.result) {
 				setDrawerConfig({ okButtonProps: { loading: false }, open: false })
 				message.success(drawerConfig?.id ? '修改成功' : '提交成功')
-				const { params } = HistoryState ?? {}
-				getDataSource({ params })
+				const { formData } = HistoryState ?? {}
+				console.log(formData)
+				// const pagination = { ...state.pagination, page: state.pagination.page - 1 }
+				let pa = getParams({ formData, pagination: state?.pagination })
+				getDataSource({ params: pa })
 				// form2.current?.resetFields()
 			} else {
 				setResultModalConfig({
@@ -279,8 +290,25 @@ const Index: React.FC = () => {
 		try {
 			await batchDelDispatchRule(selectedRowKeys)
 			message.success('删除成功！')
-			const { params } = HistoryState ?? {}
+			const { formData } = HistoryState ?? {}
+			console.log(HistoryState)
+
+			let params: any
+			if (selectedRowKeys?.length == state.data?.length) {
+				const pagination = {
+					...state.pagination,
+					page: state.pagination.page - 1 == 0 ? 1 : state.pagination.page - 1
+				}
+				setState({
+					pagination: {
+						...state.pagination,
+						page: pagination.page
+					}
+				})
+				params = getParams({ formData, pagination })
+			}
 			getDataSource({ params })
+			setSelectedRowKeys([])
 		} catch (error) {}
 	}
 	const { id, ...rest } = drawerConfig
