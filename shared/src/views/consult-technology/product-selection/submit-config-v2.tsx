@@ -1,15 +1,22 @@
-import { ParamsProps } from "@/components/approval/interface"
-import { IConsultTechnology, IProductTechnologyParams, IProjectDetail, ITechnologyReplyPricingDTOS, ITechnologySubmit, TechnologyReplyDTO } from "./interface"
-import { IResponseData } from "../../login/interface"
-import { FormInstance, message, Table } from "@shared/deps/antd"
-import { SetState } from "@shared/deps/ahooks"
-import { FormInstance as FormRenderInstance } from "@/components/form-render"
-import { checkTechReply, setReplyData, warningColumns } from "./config"
-import { filterParamsByPermission, setEndFile } from "./submit-config"
+import { ParamsProps } from '@/components/approval/interface'
+import {
+	IConsultTechnology,
+	IProductTechnologyParams,
+	IProjectDetail,
+	ITechnologyReplyPricingDTOS,
+	ITechnologySubmit,
+	TechnologyReplyDTO
+} from './interface'
+import { IResponseData } from '../../login/interface'
+import { FormInstance, message, Table } from '@shared/deps/antd'
+import { SetState } from '@shared/deps/ahooks'
+import { FormInstance as FormRenderInstance } from '@/components/form-render'
+import { checkTechReply, setReplyData, warningColumns } from './config'
+import { filterParamsByPermission, setEndFile } from './submit-config'
 
 interface IApplyDomV2Submit extends ITechnologySubmit {
-    handleReply: React.RefObject<FormRenderInstance>
-    otherHandleReply: React.RefObject<FormRenderInstance>
+	handleReply: React.RefObject<FormRenderInstance>
+	otherHandleReply: React.RefObject<FormRenderInstance>
 }
 
 // 选项配置
@@ -61,77 +68,84 @@ export const binaryValueToArray = (binaryValue?: number) =>  {
  * 选择否，只能选同意和驳回给用户，选转给技术部答复则提示 "当前咨询单无需商技部答复，审批动作不可选择转给技术部答复"
  */
 const actionNameIsSave = (isReply: number, actionName?: string, remark?: string[]) => {
-    // const actionName = params?.actionName; // 提取重复使用的变量
-    // 是否为旧版本
-    const isOld = remark?.includes('20251030')
+	// const actionName = params?.actionName; // 提取重复使用的变量
+	// 是否为旧版本
+	const isOld = remark?.includes('20251030')
 
-    // // 需要技术部答复但未选择正确动作
-    if (isReply === 1 && actionName !== "转给技术部答复" && isOld) {
-        message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复');
-        return false;
-    }
+	// // 需要技术部答复但未选择正确动作
+	if (isReply === 1 && actionName !== '转给技术部答复' && isOld) {
+		message.error('当前咨询单需商技部答复，审批动作需要选择转给技术部答复')
+		return false
+	}
 
-    // 无需技术部答复但选择了技术部动作
-    if (isReply === 0 && actionName === "转给技术部答复" && isOld) {
-        message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复');
-        return false;
-    }
+	// 无需技术部答复但选择了技术部动作
+	if (isReply === 0 && actionName === '转给技术部答复' && isOld) {
+		message.error('当前咨询单无需商技部答复，审批动作不可选择转给技术部答复')
+		return false
+	}
 
-    return true;
-};
+	return true
+}
 
 const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
-    const {
-        onParamsHandler,
-        setBtnLoading,
-        technologyApprovalCompleteTask,
-        setProjectOpen,
-        onReset,
-        consultTechnology,
-        isReplyForm,
-        checkEditPermission,
-        commerceReplyMethod,
-        replyMethod,
-        projectDetail,
-        detail,
-        consultForm,
-        pricingingform,
-        commerceConsultForm,
-        pricingingSJBform,
-        techReplyForm,
-        addConsultForm,
-        SJBOpen,
-        commerceAddConsultForm,
-        state,
-        technologyReplyPricingSJBDTOS,
-        setModalData,
-        handleReply,
-        otherHandleReply
-    } = params || {}
-    onParamsHandler?.().then(async params => {
-        const approveMethod = (endParams: IProductTechnologyParams) => {
-            setBtnLoading(true)
-            technologyApprovalCompleteTask(endParams).then(({ data }) => {
-                setBtnLoading(false)
-                message.success('审批成功')
-                setProjectOpen({ open: false })
-                onReset()
-            }).catch((e) => {
-                console.log(e);
-                setBtnLoading(false)
-            })
-        }
-        let endParams: IProductTechnologyParams = {}
-        let isSave = true
-        // 是否需要商技部答复 
+	const {
+		onParamsHandler,
+		setBtnLoading,
+		technologyApprovalCompleteTask,
+		setProjectOpen,
+		onReset,
+		consultTechnology,
+		isReplyForm,
+		checkEditPermission,
+		commerceReplyMethod,
+		replyMethod,
+		projectDetail,
+		detail,
+		consultForm,
+		pricingingform,
+		commerceConsultForm,
+		pricingingSJBform,
+		techReplyForm,
+		addConsultForm,
+		SJBOpen,
+		commerceAddConsultForm,
+		state,
+		technologyReplyPricingSJBDTOS,
+		setModalData,
+		handleReply,
+		otherHandleReply
+	} = params || {}
+	onParamsHandler?.().then(async params => {
+		const approveMethod = (endParams: IProductTechnologyParams) => {
+			setBtnLoading(true)
+			technologyApprovalCompleteTask(endParams)
+				.then(({ data }) => {
+					setBtnLoading(false)
+					message.success('审批成功')
+					setProjectOpen({ open: false })
+					onReset()
+				})
+				.catch(e => {
+					console.log(e)
+					setBtnLoading(false)
+				})
+		}
+		let endParams: IProductTechnologyParams = {}
+		let isSave = true
+		// 是否需要商技部答复
 
-        // 驳回不校验
-        const isReply = params?.actionType === 2 ? await handleReply?.current?.getValues() : await handleReply?.current?.validateFields()
-        // 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
-        isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit ? true : actionNameIsSave(isReply?.needTechReply, params?.actionName, consultTechnology?.remark)
-        if (!isSave) {
-            return false
-        }
+		// 驳回不校验
+		const isReply =
+			params?.actionType === 2
+				? await handleReply?.current?.getValues()
+				: await handleReply?.current?.validateFields()
+		// 是否需要商技部答复没有编辑权限的话，跳过这块，只有商经部答复节点需要这个判断，只有这个节点有是否需要商技部答复编辑权限
+		isSave = !checkEditPermission?.deliveryReply?.needTechReply?.edit
+			? true
+			: actionNameIsSave(isReply?.needTechReply, params?.actionName, consultTechnology?.remark)
+		if (!isSave) {
+			return false
+		}
 
         let isRemark = false
         let isRemarkSjb = false
@@ -175,16 +189,16 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                     : pricingingform?.validateFields()
             ]);
 
-            // 商技部数据
-            // 有编辑权限才直接校验
-            const [SJBConsultRes, SJBReplyPricing] = await Promise.all([
-                !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-                    ? commerceConsultForm?.current?.getValues()
-                    : commerceConsultForm?.current?.validateFields(),
-                !checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
-                    ? pricingingSJBform?.getFieldsValue()
-                    : pricingingSJBform?.validateFields()
-            ]);
+			// 商技部数据
+			// 有编辑权限才直接校验
+			const [SJBConsultRes, SJBReplyPricing] = await Promise.all([
+				!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+					? commerceConsultForm?.current?.getValues()
+					: commerceConsultForm?.current?.validateFields(),
+				!checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
+					? pricingingSJBform?.getFieldsValue()
+					: pricingingSJBform?.validateFields()
+			])
 
             // 有选答复的权限(即为第一个节点)
             const hasNeedTechReplyEdit = checkEditPermission?.deliveryReply?.needTechReply?.edit
@@ -202,13 +216,13 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                 addConsultValue.file = setEndFile(addConsultValue?.file)
             }
 
-            const hasDeliveryReplyEdit = checkEditPermission?.deliveryReply?.internalReplyContent?.edit === true
+			const hasDeliveryReplyEdit = checkEditPermission?.deliveryReply?.internalReplyContent?.edit === true
 
-            const [remarkValue, remarkSjbValue, applyV2Value] = await Promise.all([
-                isRemark ? addConsultForm?.current?.validateFields() : Promise.resolve(undefined),
-                isRemarkSjb ? commerceAddConsultForm?.current?.validateFields() : Promise.resolve(undefined),
-                hasDeliveryReplyEdit ? otherHandleReply?.current?.validateFields() : Promise.resolve(undefined)
-            ]);
+			const [remarkValue, remarkSjbValue, applyV2Value] = await Promise.all([
+				isRemark ? addConsultForm?.current?.validateFields() : Promise.resolve(undefined),
+				isRemarkSjb ? commerceAddConsultForm?.current?.validateFields() : Promise.resolve(undefined),
+				hasDeliveryReplyEdit ? otherHandleReply?.current?.validateFields() : Promise.resolve(undefined)
+			])
 
             // 构建商技部答复DTO
             const buildTechnologyReplySjbDTO = () => {
@@ -261,36 +275,36 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                 technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
             }
 
-            // 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空
-            if (endParams?.technologyReplyPricingDTOS?.length === 1 && !endParams?.technologyReplyPricingDTOS?.[0]?.code && !endParams?.technologyReplyPricingDTOS?.[0]?.qty) {
-                endParams.technologyReplyPricingDTOS = []
-            }
-            // 根据权限过滤参数
-            const { result: filteredParams, warningList } = filterParamsByPermission(
-                endParams,
-                checkEditPermission,
-                firstNeed
-            )
-            endParams = filteredParams
-            // 跳过商经部答复节点
-            if (warningList?.length > 0 && !firstNeed) {
-                setModalData({
-                    visible: true,
-                    tableContent: <Table
-                        columns={warningColumns}
-                        dataSource={warningList}
-                        pagination={false}
-                    ></Table>,
-                    onConfirm: () => {
-                        setModalData({ visible: false })
-                        approveMethod(endParams)
-                    }
-                })
-                return false
-            }
-        }
-        approveMethod(endParams)
-    })
+			// 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空
+			if (
+				endParams?.technologyReplyPricingDTOS?.length === 1 &&
+				!endParams?.technologyReplyPricingDTOS?.[0]?.code &&
+				!endParams?.technologyReplyPricingDTOS?.[0]?.qty
+			) {
+				endParams.technologyReplyPricingDTOS = []
+			}
+			// 根据权限过滤参数
+			const { result: filteredParams, warningList } = filterParamsByPermission(
+				endParams,
+				checkEditPermission,
+				firstNeed
+			)
+			endParams = filteredParams
+			// 跳过商经部答复节点
+			if (warningList?.length > 0 && !firstNeed) {
+				setModalData({
+					visible: true,
+					tableContent: <Table columns={warningColumns} dataSource={warningList} pagination={false}></Table>,
+					onConfirm: () => {
+						setModalData({ visible: false })
+						approveMethod(endParams)
+					}
+				})
+				return false
+			}
+		}
+		approveMethod(endParams)
+	})
 }
 
 export { applyDomV2Submit }
