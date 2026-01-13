@@ -49,7 +49,11 @@ const Index: React.FC = () => {
 						deliveryInfoDetailId,
 						actualShippedQty,
 						applyInvoiceQtyExcludingCurrent,
-						deliveryLineCode
+						deliveryLineCode,
+						orderCreatedTime,
+						equipmentDeliveryAddress,
+						deliveryCreatedTime,
+						paymentTime
 					} = item
 					return {
 						...item,
@@ -69,7 +73,11 @@ const Index: React.FC = () => {
 						priceApplicationCode: priceCode,
 						actualDeliveryTime: deliveryTime,
 						releaseQty: actualShippedQty,
-						sorderCodeList: saleOrder?.split(',')
+						sorderCodeList: saleOrder?.split(','),
+						orderInfoCreatedTime: orderCreatedTime,
+						equipmentDeliveryAddress,
+						deliveryInfoCreatedTime: deliveryCreatedTime,
+						paymentTime
 					}
 				})
 

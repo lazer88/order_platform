@@ -178,7 +178,7 @@ const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
 		},
 		render: (value: { channelCode: string }[]) => {
 			const content = (
-				<Space direction="vertical">
+				<Space direction="vertical" style={{ maxHeight: 300, overflowY: 'auto' }}>
 					{value?.map(({ channelCode }) => {
 						return dict.sales_quota_sales_company?.[channelCode]
 					})}

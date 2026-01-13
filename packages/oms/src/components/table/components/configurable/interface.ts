@@ -6,6 +6,7 @@ interface FCP<RecordType = AnyObject> extends Omit<TableProps<RecordType>, 'colu
 
 interface State {
 	open: boolean
+	version: number
 	config: Record<string, Partial<Column>>
 }
 
@@ -25,6 +26,7 @@ interface ColumnsMergeConfig<RecordType = AnyObject> {
 	columns: ColumnsType<RecordType>
 	config: Record<string, Partial<Column>>
 	resize: (id: string, width: number) => void
+	stop: () => void
 }
 
 export type { FCP, State, Column, ColumnsType, ColumnsMergeConfig }

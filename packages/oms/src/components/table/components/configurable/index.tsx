@@ -1,5 +1,5 @@
 import React, { useMemo } from '@shared/deps/react'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { SettingOutlined } from '@ant-design/icons'
 import { ColumnsType, FCP, State } from './interface'
 import type { Reference } from 'rc-table'
@@ -9,6 +9,7 @@ import ConfigModal from './components/config'
 import headerCell from './components/header/cell'
 import bodyCell from './components/body/cell'
 import style from './style.module.scss'
+import _ from 'lodash'
 
 const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 	const { columns: _columns, components: _components, summary: _summary, ...restProps } = props
@@ -27,9 +28,13 @@ const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 		setState({ config: { ...config, [cellId]: { ...config[cellId], width } } })
 	})
 
+	const stop = useMemoizedFn(() => {
+		setState({ version: Date.now() })
+	})
+
 	const columns = useMemo(() => {
 		const { config } = state
-		return getColumns({ columns: _columns, config, resize })
+		return getColumns({ columns: _columns, config, resize, stop })
 	}, [state.config, _columns])
 
 	const onOk = useMemoizedFn(config => {
@@ -41,7 +46,13 @@ const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 		<div className={style.table_wrapper}>
 			<Table ref={ref} {...restProps} components={components} columns={columns} scroll={{ x: 'max-content' }} />
 			<Button className={style.config} icon={<SettingOutlined />} onClick={() => setState({ open: true })} />
-			<ConfigModal open={state.open} records={columns} onCancel={() => setState({ open: false })} onOk={onOk} />
+			<ConfigModal
+				open={state.open}
+				version={state.version}
+				records={columns}
+				onCancel={() => setState({ open: false })}
+				onOk={onOk}
+			/>
 		</div>
 	)
 })

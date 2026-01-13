@@ -53,6 +53,10 @@ interface Columns {
 	actualShippedQty: number
 	applyInvoiceQtyExcludingCurrent: number
 	saleOrder: string
+	orderCreatedTime: number
+	equipmentDeliveryAddress: Partial<{ provinceName: string }>
+	deliveryCreatedTime: number
+	paymentTime: number
 }
 
 export type { Locations, State, Columns }
