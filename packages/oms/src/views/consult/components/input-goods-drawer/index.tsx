@@ -63,12 +63,13 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 				commodityCode:i?.commodityCode,
 				categoryType: i.categoryType, // 自定义还是选择类目
 				categoryId: i.categoryId,
-				productType: i?.productType,
+                productType: i?.productType,
+                purchaseCode: i?.purchaseCode,
 				consultType:i?.consultType,
                 consultId: i?.consultId,
                 unit: i.unit
 			}
-			return i
+			return data
 		})
 		let res: IResponseData<any>
 		res = await createForConsultOrder({ detailList: sendList })
