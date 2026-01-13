@@ -126,7 +126,8 @@ const applyDomV2Schema = (
 							label: '商经部答复',
 							value: 0
 						}
-					]
+					],
+					style: { paddingLeft: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24
