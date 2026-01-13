@@ -464,6 +464,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					<div style={{ padding: '0 24px'}}>
 						<FormDetail
 							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							valueStyle={{ width: 'calc(100% - 160px)'}}
 							columns={opptyColumns(dict, isOpp)}
 							datas={{ ...opptyData, ...baseData }}
 						/>
