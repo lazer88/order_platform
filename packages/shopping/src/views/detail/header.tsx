@@ -325,9 +325,9 @@ export default function Index() {
 						<Total data={data} priceInfo={priceInfo} dict={dict} specification={specification} />
 					</div>
 				</div>
+				<Divider plain>规格属性</Divider>
 				{propertyList?.length > 0 && (
 					<div>
-						<Divider plain>规格属性</Divider>
 						<Descriptions>
 							{propertyList?.map((i: { id: number; name: string; value: string }) => {
 								return (
@@ -341,7 +341,6 @@ export default function Index() {
 				)}
 				{data?.commodityViewSizePackageInfo && (
 					<div>
-						<Divider plain>规格属性</Divider>
 						<Descriptions>
 							<Descriptions.Item label="毛重">
 								{displayValue(data?.commodityViewSizePackageInfo?.grossWeight)}
