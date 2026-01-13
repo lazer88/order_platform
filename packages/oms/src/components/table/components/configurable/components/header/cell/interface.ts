@@ -5,6 +5,7 @@ interface FCP {
 	maxWidth: number
 	style: React.CSSProperties
 	resize: (cellId: string, width: number) => void
+	stop: () => void
 }
 
 export type { FCP }
