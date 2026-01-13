@@ -136,7 +136,7 @@ const applyDomV2Schema = (
 							value: 0
 						}
 					],
-					style: { padding: '8px'}
+					style: { paddingLeft: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24
