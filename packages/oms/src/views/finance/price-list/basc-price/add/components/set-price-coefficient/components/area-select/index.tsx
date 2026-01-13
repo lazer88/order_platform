@@ -67,6 +67,8 @@ const Index: React.FC<IProps> = (props: IProps) => {
 	return (
 		<Form.Item name={[currentIndex, 'regionCodeList']} rules={[{ required: true, message: '请选择地区' }]}>
 			<Select
+				showSearch
+				optionFilterProp="label"
 				mode="multiple"
 				onChange={e => handleChange(e, currentIndex)}
 				dropdownRender={dropdownRender(currentIndex)}
