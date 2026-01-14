@@ -17,9 +17,10 @@ interface IDrawersProps {
 	onClose?: (refresh?: boolean) => void
 	cateOptions?: any
 	list: any[]
+	type: string
 }
 
-const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list }) => {
+const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type }) => {
 	const [form] = Form.useForm()
 
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -65,6 +66,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 				categoryType: i.categoryType, // 自定义还是选择类目
 				categoryId: i.categoryId,
 				productType: i?.productType,
+				purchaseCode: i?.purchaseCode,
 				consultType: i?.consultType,
 				consultId: i?.consultId,
 				unit: i.unit
@@ -181,6 +183,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 												setTableData(data)
 												remove(key)
 											},
+											type,
 											form,
 											cateOptions
 										})}

@@ -2117,7 +2117,7 @@ export const getTabColumns = ({
 	rowSelect,
 	getWidth,
 }: TabColumnsProps) => {
-	console.log(state);
+	// console.log(state);
 
 	const col = getCol({
 		state,

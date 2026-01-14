@@ -20,9 +20,9 @@ import {
 	getApprovalSummary,
 	queryTaskFormFieldPermission,
 	getIsAdjustPrice,
-	getApprovalSummaryCON,
-	getApprovalPriceListCON,
-	getApprovalDetailCON
+	getApprovalSummaryContract,
+	getApprovalPriceListContract,
+	getApprovalDetailContract
 } from '@/api/finance/price-apply'
 import DetailConf from '@/views/finance/price-apply/components/detailConf'
 import ProjectInformation from '@/views/finance/price-apply/components/project-information'
@@ -62,9 +62,9 @@ export default (props: Partial<PContextProps>) => {
 	} = useContext(AContext)
 	const { onUpdateConfig } = props
 	const { state: HistoryState } = useLocation()
-	const summaryFn = HistoryState?.tabKey === 'contract' ? getApprovalSummaryCON : getApprovalSummary
-	const priceListFn = HistoryState?.tabKey === 'contract' ? getApprovalPriceListCON : getApprovalPriceList
-	const detailFn = HistoryState?.tabKey === 'contract' ? getApprovalDetailCON : getApprovalDetail
+	const summaryFn = HistoryState?.tabKey === 'contract' ? getApprovalSummaryContract : getApprovalSummary
+	const priceListFn = HistoryState?.tabKey === 'contract' ? getApprovalPriceListContract : getApprovalPriceList
+	const detailFn = HistoryState?.tabKey === 'contract' ? getApprovalDetailContract : getApprovalDetail
 
 	const HisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
 	const [status, setStatus] = useState(0)

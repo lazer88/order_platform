@@ -41,8 +41,9 @@ export interface RowListType {
     adjustUnitPrice: number // 调整单价
     adjustConsigneeUnitPrice: number // 调整提货方单价
 
-}[]
+}
 
+// export type RowListType = RowList[]
 export interface constColumnsType {
     type: string,
     state: { type: string },

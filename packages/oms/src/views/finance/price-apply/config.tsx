@@ -4,7 +4,7 @@ import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, message } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
 import { IResponseData } from '@/interface/api'
-import { getAdvancePage, getContractPage, getExport, getExportCON, getExportEXT, getExtensionPage, getPage } from '@/api/finance/price-apply'
+import { getAdvancePage, getContractPage, getExport, getExportContract, getExportEXT, getExtensionPage, getPage } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import modules from './style.module.scss'
 import { Tooltip, Typography } from '@shared/deps/antd'
@@ -1362,7 +1362,7 @@ const pricePage: Record<string, (data: object) => Promise<IResponseData<any>>> =
 const exportUrl: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 	prices: getExport,
 	extension: getExportEXT,
-	contract: getExportCON
+	contract: getExportContract
 }
 
 const timeObject = [

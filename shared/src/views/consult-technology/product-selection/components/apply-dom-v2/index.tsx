@@ -80,7 +80,8 @@ export default function Index(props: IProps) {
                 technologyReply?.id && <div>
                     <FormDetail
                         labelStyle={{
-                            fontWeight: 'bold'
+                            fontWeight: 'bold',
+                            width: '160px'
                         }}
                         columns={applyDomV2Columns(checkEditPermission.deliveryReply, replyType)}
                         datas={technologyReply}></FormDetail>

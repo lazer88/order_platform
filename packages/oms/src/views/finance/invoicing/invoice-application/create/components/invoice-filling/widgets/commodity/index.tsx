@@ -102,7 +102,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				columns={columns}
 				dataSource={records}
 				pagination={false}
-				scroll={{ x: 5200, y: 360 }}
+				scroll={{ x: 6200, y: 360 }}
 				summary={summary}
 			/>
 		</div>

@@ -176,6 +176,11 @@ export default function Index(props: Props) {
                 projectParticipationMode: projectDetail.participationMode
             });
 
+            if (!data) {
+				message.error('指派规则校验服务异常，请稍后重试')
+				setBtnLoading(false)
+            }
+
             const { checkResult, failMessage, failedCategoryPathNameList } = data;
 
             if (!checkResult) {
@@ -375,7 +380,7 @@ export default function Index(props: Props) {
                                                 width: 130
                                             }
                                         }}
-                                        label={<span style={{ fontWeight: 'bold' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明:</span>}
+                                        label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>工程详细说明</span>}
                                     >
                                         <div style={{ width: '100%' }}>
                                             <Form form={projectForm} name="project-detail">

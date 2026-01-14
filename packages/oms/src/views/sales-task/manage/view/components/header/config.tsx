@@ -10,10 +10,10 @@ enum SALES_TASK_STATUS {
 }
 
 const SALES_TASK_STATUS_TYPE = {
-	[SALES_TASK_STATUS.NOT_ISSUED]: 'warning',
-	[SALES_TASK_STATUS.ISSUED]: 'processing',
-	[SALES_TASK_STATUS.ACCEPT]: 'success',
-	[SALES_TASK_STATUS.END]: 'default'
+	[SALES_TASK_STATUS.NOT_ISSUED]: '#f4b713',
+	[SALES_TASK_STATUS.ISSUED]: '#5040a6',
+	[SALES_TASK_STATUS.ACCEPT]: '#44b02d',
+	[SALES_TASK_STATUS.END]: '#b1aeb9'
 }
 
 const info: Partial<{
@@ -24,7 +24,11 @@ const info: Partial<{
 	{
 		title: '任务单号',
 		key: 'code',
-		render: value => <Typography.Link style={{ fontSize: 16 }}>{value}</Typography.Link>
+		render: value => (
+			<Typography.Link strong style={{ fontSize: 16 }}>
+				{value}
+			</Typography.Link>
+		)
 	},
 	{ title: '任务品类', key: 'productionCategoryName' },
 	{ title: '销售年度', key: 'salesYear' },

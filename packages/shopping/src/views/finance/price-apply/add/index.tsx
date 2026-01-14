@@ -11,6 +11,7 @@ import ShooseCommodityModal from '../components/shoose-commodity-modal'
 import ScrollBar from 'react-custom-scrollbars'
 import {
 	associations,
+	checkPriceCodeForEdit,
 	getContractInfo,
 	getContractInfoByProjectId,
 	getContractInfoDetails,
@@ -112,6 +113,7 @@ export default () => {
 
 	const [modalStatus, setModalStatus] = useSetState<modalType>({
 		chooseVisible: false,
+		loading: false,
 		selectModal: {
 			type: 1, // 1-选择项目 2-选择政策 3-批量使用政策
 			visible: false,
@@ -776,16 +778,6 @@ export default () => {
 		})
 	})
 
-	const orderCommodityModalClose = useMemoizedFn(() => {
-		setModalStatus({
-			orderCommodityModal: {
-				...modalStatus.orderCommodityModal,
-				visible: false,
-				loading: false
-			}
-		})
-	})
-
 	// 项目-付款条件
 	const getPaymentTerm = useMemoizedFn((paymentTermVOList: any) => {
 		const aa: any = []
@@ -974,7 +966,7 @@ export default () => {
 				}
 			})
 		)
-		orderCommodityModalClose()
+		setModalStatus({ loading: false })
 	})
 
 	const setStateToMenu = useMemoizedFn((val?: boolean) => {
@@ -1004,7 +996,7 @@ export default () => {
 			querySelect_c,
 			formAllValue
 		} = stateCachesData ?? {}
-
+		setModalStatus({ loading: true })
 		// 顶级组织id
 		await getSuperiorChannelOutletsRootOrgInfo({}).then(res => {
 			editStatusData.supplier = res.data.id
@@ -1119,6 +1111,17 @@ export default () => {
 				})
 				setRequestData(editRequestData)
 				setStatusData(editStatusData)
+			})
+
+			await checkPriceCodeForEdit(state?.id).then(res => {
+				const disabled = typeof res?.data === 'boolean' ? !res.data : false
+				formRef.current?.setSchemaByPath('priceCode',
+					{
+						props: {
+							disabled: disabled,
+						}
+					}
+				)
 			})
 		} else if ((state?.type === 'import' && stateCachesData) || ['add'].includes(state?.type)) {
 			const {
@@ -1265,15 +1268,11 @@ export default () => {
 			setRequestData(editRequestData)
 			setStatusData(editStatusData)
 		}
+		setModalStatus({ loading: false })
 	})
 
 	const onClickSubmit = useMemoizedFn(() => {
-		setModalStatus({
-			orderCommodityModal: {
-				...modalStatus.orderCommodityModal,
-				loading: true
-			}
-		})
+		setModalStatus({ loading: true })
 		setTimeout(() => {
 			formRef.current
 				?.validateFields()
@@ -1399,12 +1398,10 @@ export default () => {
 														})
 														if (code === 'G2664') {
 															getErrorData(data)
-														} else {
-															orderCommodityModalClose()
 														}
 													}
+													setModalStatus({ loading: false })
 												})
-												.catch(() => orderCommodityModalClose())
 										}
 										if (state?.type === 'edit') {
 											const list = {
@@ -1446,12 +1443,10 @@ export default () => {
 														})
 														if (code === 'G2664') {
 															getErrorData(data)
-														} else {
-															orderCommodityModalClose()
 														}
 													}
+													setModalStatus({ loading: false })
 												})
-												.catch(() => orderCommodityModalClose())
 										}
 									}
 								})
@@ -1460,9 +1455,9 @@ export default () => {
 										message.error(err?.errorFields?.[0].errors?.[0])
 									}
 								})
-								.finally(() => orderCommodityModalClose())
+								.finally(() => setModalStatus({ loading: false }))
 						})
-						.finally(() => orderCommodityModalClose())
+						.finally(() => setModalStatus({ loading: false }))
 				})
 				.catch(err => {
 					if (err?.errorFields?.[0].errors?.[0]?.length > 0) {
@@ -1470,7 +1465,7 @@ export default () => {
 					}
 				})
 				.finally(() => {
-					orderCommodityModalClose()
+					setModalStatus({ loading: false })
 				})
 		}, 300)
 	})
@@ -1801,7 +1796,7 @@ export default () => {
 					<Button
 						type="primary"
 						disabled={rowSelect.length == 0}
-						loading={modalStatus.orderCommodityModal.loading}
+						loading={modalStatus.loading}
 						onClick={() => {
 							onClickSubmit()
 						}}

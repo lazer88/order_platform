@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback, useMemo } from '@shared/deps/react'
-import { Descriptions, Input, Popover, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
+import { Descriptions, Form, Input, Popover, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import {
 	getColumns,
 	SALES_TASK_DETAIL_STATUS,
@@ -16,10 +16,13 @@ import Drawer from '@/components/drawer'
 import { getSalesTaskInfoById } from '@/api/sales-task/manage'
 import { useLocation } from 'react-router-dom'
 import { Columns as Main } from '../../../interface'
+import { SearchOutlined } from '@ant-design/icons'
 import Template from '@/components/template'
 import dayjs from 'dayjs'
+import style from './style.module.scss'
 
 const Index: React.FC = () => {
+	const [form] = Form.useForm()
 	const { state: History } = useLocation()
 	const {
 		id = 0,
@@ -159,13 +162,16 @@ const Index: React.FC = () => {
 		}
 	}, [taskTemplateType])
 
-	const onSearch = useMemoizedFn((value: string) => {
-		const records = state.base?.filter(item => {
-			const { channelCode = '' } = item
-			const channelName = dict.sales_quota_sales_company?.[channelCode]
-			return channelName?.includes(value)
+	const onSearch = useMemoizedFn(() => {
+		form.validateFields().then(formData => {
+			const { name } = formData
+			const records = state.base?.filter(item => {
+				const { channelCode = '' } = item
+				const channelName = dict.sales_quota_sales_company?.[channelCode]
+				return channelName?.includes(name)
+			})
+			setState({ records })
 		})
-		setState({ records })
 	})
 
 	const VIEW_TITLE = useMemo(() => {
@@ -238,14 +244,23 @@ const Index: React.FC = () => {
 
 	return (
 		<Space size="middle" direction="vertical" style={{ width: '100%' }}>
-			<Input.Search
-				style={{ width: 'fit-content' }}
-				placeholder="请输入销售公司名称"
-				allowClear
-				maxLength={100}
-				enterButton
-				onSearch={onSearch}
-			/>
+			<Form form={form}>
+				<Form.Item name={'name'}>
+					<Input
+						style={{ width: 'fit-content' }}
+						placeholder="请输入销售公司名称"
+						allowClear
+						maxLength={100}
+						suffix={
+							<Typography.Text type="secondary">
+								<SearchOutlined />
+								<button type="submit" hidden onClick={onSearch} />
+							</Typography.Text>
+						}
+						onClear={onSearch}
+					/>
+				</Form.Item>
+			</Form>
 			<Table
 				rowKey={'id'}
 				loading={state.loading}
@@ -258,6 +273,7 @@ const Index: React.FC = () => {
 				open={state.view?.open}
 				width={720}
 				loading={state.view?.loading}
+				className={style.drawer}
 				closeButtonProps={{ ghost: false, value: '关闭' }}
 				okButtonProps={{ show: false }}
 				onClose={() => setState({ view: void 0 })}

@@ -25,7 +25,7 @@ const getCellId = <RecordType = AnyObject>(record: Partial<Column<RecordType>>) 
 const getColumns = <RecordType = AnyObject>(
 	options: Partial<ColumnsMergeConfig<RecordType>>
 ): ColumnsType<RecordType> => {
-	const { columns = [], config = {}, resize } = options
+	const { columns = [], config = {}, resize, stop } = options
 	return columns
 		.map((item, index) => {
 			if ('children' in item) {
@@ -46,7 +46,7 @@ const getColumns = <RecordType = AnyObject>(
 					width,
 					hidden,
 					sort,
-					children: getColumns({ columns: children, config, resize }),
+					children: getColumns({ columns: children, config, resize, stop }),
 					onHeaderCell: () => ({ cellId, width, resize }),
 					onCell: () => ({ width })
 				}
@@ -68,7 +68,7 @@ const getColumns = <RecordType = AnyObject>(
 					width,
 					hidden,
 					sort,
-					onHeaderCell: () => ({ cellId, width, resize }),
+					onHeaderCell: () => ({ cellId, width, resize, stop }),
 					onCell: () => ({ width })
 				}
 			}

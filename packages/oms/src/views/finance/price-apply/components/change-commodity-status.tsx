@@ -1,9 +1,9 @@
-import { batchDisable, batchDisableCON, batchEnable, batchEnableCON, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableCON, priceListForEnable, priceListForEnableCON } from "@/api/finance/price-apply"
+import { batchDisable, batchDisableContract, batchEnable, batchEnableContract, getCategoryTreeWithinUserProductLinePermissions, priceListForDisable, priceListForDisableContract, priceListForEnable, priceListForEnableContract } from "@/api/finance/price-apply"
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
 import { IResponseData } from "@/interface/api"
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { Button, Modal, Space, Table } from '@shared/deps/antd'
+import { Button, Divider, Modal, Space, Table } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 
 interface props {
@@ -40,13 +40,38 @@ export default (props: props) => {
 	const TableColumns = [
 		{
 			title: '序号',
+			width: 80,
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
-		{ title: '价格编号', dataIndex: 'priceCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '关联订单', dataIndex: 'orderCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '商品型号', dataIndex: 'commodityModel', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '商品编码', dataIndex: 'commodityCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
-		{ title: '生产用编码', dataIndex: 'productionCode', render: (text: string, record: ItemColumn) => text ? text : '--' },
+		{
+			title: '价格编号',
+			width: 200,
+			dataIndex: 'priceCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '关联订单',
+			width: 150,
+			dataIndex: 'orderCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '商品型号',
+			width: 200,
+			dataIndex: 'commodityModel',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '商品编码',
+			width: 150,
+			dataIndex: 'commodityCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
+		{
+			title: '生产用编码',
+			dataIndex: 'productionCode',
+			render: (text: string, record: ItemColumn) => text ? text : '--'
+		},
 	]
 	const [categoryOptions, setCategoryOptions] = useState()
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
@@ -207,8 +232,8 @@ export default (props: props) => {
 	const pageListFn: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 		pricesDisable: priceListForDisable,
 		pricesEnable: priceListForEnable,
-		contractDisable: priceListForDisableCON,
-		contractEnable: priceListForEnableCON,
+		contractDisable: priceListForDisableContract,
+		contractEnable: priceListForEnableContract,
 	}
 
 	const getPageList = useMemoizedFn((data: any) => {
@@ -235,8 +260,8 @@ export default (props: props) => {
 	const batchBtnFn: Record<string, (data: any) => Promise<IResponseData<any>>> = {
 		pricesDisable: batchDisable,
 		pricesEnable: batchEnable,
-		contractDisable: batchDisableCON,
-		contractEnable: batchEnableCON,
+		contractDisable: batchDisableContract,
+		contractEnable: batchEnableContract,
 	}
 
 	const init = useMemoizedFn(async () => {
@@ -274,6 +299,7 @@ export default (props: props) => {
 						schema={formList}
 						widgets={{ FormFooter }}
 					/>
+					<Divider style={{margin: '0 0 16px 0'}}></Divider>
 					<Table
 						columns={TableColumns}
 						dataSource={tableData.data}

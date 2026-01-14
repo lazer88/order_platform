@@ -290,7 +290,11 @@ export const detailConf = [
 			{
 				label: '单位',
 				key: 'unit'
-			}
+            },
+            {
+                label: '采购编码',
+                key: 'purchaseCode'
+            }
 		]
 	},
 	{

@@ -4,6 +4,7 @@ import { IReplyType } from "../../../../product-selection/interface";
 import { FormDatasColumns } from "../../../../product-selection/components/form-detail";
 import { Schema } from '@/components/form-render'
 import { Checkbox } from "@shared/deps/antd";
+import { binaryValueToArray } from "@shared/src/views/consult-technology/product-selection/submit-config-v2";
 
 // 商经部处理信息--描述组件配置
 const applyDomV2Columns = (
@@ -17,7 +18,7 @@ const applyDomV2Columns = (
 			hidden: !checkEditPermission['needTechReply'].check || replyType !== 1,
 			span: 24,
 			render: text => {
-                const value = text === 3 ? [1, 2] : [text]
+                const value = binaryValueToArray(text)
 				return (
                     <Checkbox.Group 
                         disabled
@@ -29,7 +30,11 @@ const applyDomV2Columns = (
                         {
 							label: '转商经部其他科室答复',
 							value: 2
-						},]}></Checkbox.Group>
+						},
+						{
+							label: '商经部答复',
+							value: 0
+						}]}></Checkbox.Group>
 					// <Radio.Group
 					// 	disabled
 					// 	value={text}
@@ -117,7 +122,12 @@ const applyDomV2Schema = (
 							label: '转商经部其他科室答复',
 							value: 2
 						},
-					]
+						{
+							label: '商经部答复',
+							value: 0
+						}
+					],
+					style: { paddingLeft: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24
@@ -148,9 +158,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -194,9 +206,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -244,9 +258,11 @@ const otherApplyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24

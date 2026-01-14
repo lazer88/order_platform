@@ -196,14 +196,14 @@ export const productColumns = () => {
 	return [
 		{
 			value: 'categoryName',
-			label: '产品系列：',
-			span: 12,
+			label: '产品系列:',
+			span: 8,
 			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'model',
-			label: '产品机型：',
-			span: 12,
+			label: '产品机型:',
+			span: 8,
 		},
 	]
 }
@@ -230,13 +230,13 @@ export const consultColumns = () => {
 	return [
 		{
 			value: 'technologyFile',
-			label: '技术文件：',
+			label: '技术文件:',
 			span: 24,
 			render: (value: string) => getShowByValue(value)
 		},
 		{
 			value: 'technologyRequirement',
-			label: '技术要求：',
+			label: '技术要求:',
 			span: 24,
 		}
 	]
@@ -271,6 +271,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: IR
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
 					accept: fileAccept,
+					allMaxSize: 500,
 					description: `(支持格式：${fileAcceptWord}，文件大小在10M以内)`
 				},
 			}

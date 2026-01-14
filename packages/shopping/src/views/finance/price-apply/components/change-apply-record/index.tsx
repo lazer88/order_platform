@@ -8,6 +8,7 @@ import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from 
 import { getChangeApplyRecord, getChangeApplyItemsById } from "@/api/finance/price-apply";
 import dayjs from "dayjs";
 import TitleBar from "@/components/title-bar";
+import Style from '../const.module.scss'
 
 interface IProps {
     dict: any;
@@ -19,7 +20,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
     const { token } = theme.useToken();
     const { state, pathname }: { state: any; pathname: string } = useLocation()
-    const [activeKey, setActiveKey] = useState<string[]>([]);
+    const [activeKey, setActiveKey] = useState<number[]>([]);
     const navigate = useNavigate();
     const panelStyle: React.CSSProperties = {
         // marginBottom: 24,
@@ -54,36 +55,56 @@ const ChangeLog: React.FC<IProps> = props => {
     }, [state, dict, detail])
 
     const getItemLabel = (item: any, open: boolean) => {
-        return <div
-            style={{
-                backgroundColor: '#e4f4ff',
-                borderRadius: '4px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '15px',
-                width: '100%'
-            }}>
-            <div style={{ display: 'flex' }}>
-                <div style={{ width: '300px', fontWeight: 'bold', padding: '2px 10px', borderRadius: '4px' }}>版本号：{item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
-                <div style={{ width: '250px', padding: '2px 10px', }}>
-                    <span style={{ color: '#9D9D9D' }}> 创建人：</span>
-                    {item.createdName ?? '--'}</div>
-                <div style={{ width: '250px', padding: '2px 10px', }}>
-                    <span style={{ color: '#9D9D9D' }}> 创建时间：</span>
-                    {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
-                <div style={{ padding: '2px 10px' }}>
-                    <span style={{ color: '#9D9D9D' }}> 状态：</span>
-                    <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
-            </div>
-            <div style={{ display: 'flex' }}>
-                {/* <div style={{ marginRight: '16px' }}>
-                    {item.status === 1 ? <a>审批单</a> : <></>}
-                </div> */}
-                <div >
-                    {open ? <a>收起</a> : <a>展开</a>}
-                    <DownOutlined style={{ marginLeft: '4px' }} rotate={open ? 180 : 0} />
+        return <div style={{ marginBottom: '32px' }}>
+            <div
+                onClick={() => {
+                    const keyList = activeKey.includes(item.id) ? activeKey.filter((i) => i !== item.id) : [...activeKey, item.id]
+                    setActiveKey(keyList)
+                    getItemData(keyList)
+                }}
+                style={{
+                    backgroundColor: '#edecf6',
+                    borderRadius: '8px 8px 0 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '15px',
+                    width: '100%'
+                }}>
+                <div style={{ display: 'flex' }}>
+                    <div style={{ width: '300px', padding: '2px 10px' }}>
+                        <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 版本号：</span>
+                        {item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
+                    <div style={{ width: '250px', padding: '2px 10px', }}>
+                        <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 创建人：</span>
+                        {item.createdName ?? '--'}</div>
+                    <div style={{ width: '250px', padding: '2px 10px', }}>
+                        <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 创建时间：</span>
+                        {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
+                    <div style={{ padding: '2px 10px' }}>
+                        <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 状态：</span>
+                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
                 </div>
+                <div style={{ display: 'flex' }}>
+                    <div >
+                        {open ? <a>收起</a> : <a>展开</a>}
+                        <DownOutlined style={{ marginLeft: '4px' }} rotate={open ? 180 : 0} />
+                    </div>
+                </div>
+            </div>
+            <div
+                style={{
+                    border: '1px solid #F0F0F0',
+                    padding: '0 16px',
+                    borderRadius: '0 0 8px 8px',
+                }}>
+                <div style={{ margin: '16px 0px' }}>
+                    <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 变更说明：</span>
+                    {item.changeDescription ?? '--'}</div>
+                {
+                    activeKey.includes(item.id) &&
+                    getItemChildren(itemData.data?.[item.id], itemChildren?.[item.id] ?? {})
+                }
             </div>
         </div>
     }
@@ -98,25 +119,17 @@ const ChangeLog: React.FC<IProps> = props => {
     }, [])
 
     const getItemChildren = useCallback((val: any, data: { rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }) => {
-
-        return <div
-            style={{
-                padding: '0px 15px 15px 25px',
-                border: '1px solid #e8f4ff',
-                position: 'relative',
-                top: '-20px',
-            }}>
-            <div style={{ margin: '16px 0px' }}>变更说明：{val.changeDescription}</div>
-            <div>
+        return <div style={{marginBottom: '16px' }}>
+            <div className={Style.tableContainer}>
                 <TableConfig
                     rowKey={'key'}
                     loading={val?.loading}
                     columns={columnsMerge('default')}
-                    // virtual={val?.rowSelect?.length > 20}
+                    virtual={val?.rowSelect?.length > 20}
                     tableId={pathname}
                     dataSource={dataSourceDefault(data.rowListsDefault ?? [], data.changeDefaultDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700, }}
+                    scroll={{ y: 700, x: 4700 }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>二类</span>} />
@@ -125,27 +138,15 @@ const ChangeLog: React.FC<IProps> = props => {
                     rowKey={'key'}
                     loading={val?.loading}
                     columns={columnsMerge('classII')}
-                    // virtual={val?.rowSelectClassII?.length > 20}
+                    virtual={val?.rowSelectClassII?.length > 20}
                     tableId={`${pathname}-calssII`}
                     dataSource={dataSourceDefault(data.rowListsClass ?? [], data.changeCalssIIDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700 }}
+                    scroll={{ y: 700, x: 4700 }}
                 ></TableConfig>
             </div>
         </div>
     }, [])
-
-    const getItems: () => CollapseProps['items'] = useCallback(() => {
-        return itemData.listId?.map((id: number) => {
-            return {
-                key: id,
-                label: getItemLabel(itemData.data?.[id], activeKey.includes(id + '')),
-                children: getItemChildren(itemData.data?.[id], itemChildren?.[id] ?? {}),
-                style: panelStyle,
-                showArrow: false,
-            }
-        })
-    }, [activeKey, itemData, itemChildren])
 
 
     useEffect(() => {
@@ -160,10 +161,14 @@ const ChangeLog: React.FC<IProps> = props => {
         })
     }, [])
 
-
+    const getItems = useCallback(() => {
+        return itemData.listId?.map((id: number) => {
+            return getItemLabel(itemData.data?.[id], activeKey.includes(id))
+        })
+    }, [activeKey, itemData, itemChildren])
 
     const getItemData = async (keyList: string[]) => {
-        keyList.map(async (key) => {
+        keyList?.map(async (key) => {
             if (itemChildren?.[key]?.update) return
             const rowList: RowListType[] = [] // 接口数据
             const rowListsDefault: RowListType[] = [] // 默认清单商品
@@ -209,16 +214,9 @@ const ChangeLog: React.FC<IProps> = props => {
     }
 
     return (
-        <Collapse
-            bordered={false}
-            activeKey={activeKey}
-            onChange={(key) => {
-                setActiveKey(key as string[])
-                getItemData(key)
-            }}
-            style={{ background: '#ffffff', color: '#e8f4ff' }}
-            items={getItems()}
-        />
+        <>
+            {getItems()}
+        </>
     );
 }
 

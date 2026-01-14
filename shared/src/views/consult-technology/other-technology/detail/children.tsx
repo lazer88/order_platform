@@ -39,6 +39,7 @@ import { FormDetail } from '../../product-selection/components/form-detail'
 import ApplyDomV2 from './components/apply-dom-v2'
 import { applyDomV2Submit } from '../detail/submit-config-v2'
 import { oldSubmit } from '../detail/submit-config'
+import { binaryValueToArray } from '../../product-selection/submit-config-v2'
 
 const dict = await DictHandler('oppty_project_type,oppty_project_status,oppty_participation_mode', {
 	structure: STRUCTURE.OBJECT_MAP
@@ -153,10 +154,10 @@ export default function index(props: Partial<PContextProps> & IProps) {
 
 	const applyV2SetState = (technologyReply: any, technologyReplySjbVO: { replyContent?: string, file?: string } ) => {
         const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
-        const endNeedTechReply = needTechReply === 3 ? [1, 2] : [needTechReply]
+        const endNeedTechReply = binaryValueToArray(needTechReply)
         handleReply?.current?.setValues({
             // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
-            needTechReply: needTechReply ? (needTechReply === 3 ? [1, 2] : [needTechReply]) : undefined,
+            needTechReply: endNeedTechReply,
             businessInstruction: businessInstruction,
             businessFile: changeFileValue(businessFile),
             businessInternalInstruction: businessInternalInstruction,
@@ -460,22 +461,25 @@ export default function index(props: Partial<PContextProps> & IProps) {
 						</div>
 					</div>
 					<TitleBar label={'商机/项目信息'}></TitleBar>
-					<FormDetail
-						labelStyle={{ fontWeight: 'bold' }}
-						columns={opptyColumns(dict, isOpp)}
-						datas={{ ...opptyData, ...baseData }}
-					/>
+					<div style={{ padding: '0 24px'}}>
+						<FormDetail
+							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							valueStyle={{ width: 'calc(100% - 160px)'}}
+							columns={opptyColumns(dict, isOpp)}
+							datas={{ ...opptyData, ...baseData }}
+						/>
+					</div>
 					<div style={{ marginBottom: '45px' }}></div>
 					<TitleBar label={'咨询信息'}></TitleBar>
 					<div className={modules['card']}>
 						<TitleBar label={'产品信息'}></TitleBar>
-						<FormDetail labelStyle={{ fontWeight: 'bold' }} columns={productColumns()} datas={baseData} />
+						<FormDetail labelStyle={{ fontWeight: 'bold', width: '160px' }} columns={productColumns()} datas={baseData} />
 						{baseData?.technologyItem && (
 							<>
 								{' '}
 								<TitleBar label={'咨询内容'}></TitleBar>
 								<FormDetail
-									labelStyle={{ fontWeight: 'bold' }}
+									labelStyle={{ fontWeight: 'bold', width: '160px' }}
 									columns={consultColumns()}
 									datas={baseData?.technologyItem}
 								/>

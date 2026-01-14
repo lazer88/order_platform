@@ -194,6 +194,12 @@ export default function Index() {
 	const isNumber = (str: string): boolean => {
 		return !isNaN(Number(str)) && !isNaN(parseFloat(str));
 	}
+	const displayValue = (value: string) => {
+		if (value === '' || value == null) {
+			return '--'
+		}
+		return value
+	}
 	return (
 		<>
 			<div className={modules.header}>
@@ -226,8 +232,8 @@ export default function Index() {
 										translateX > -maxTranslateX && translateX < 0
 											? '86%'
 											: translateX > -maxTranslateX || translateX < 0
-												? '92%'
-												: '100%'
+											? '92%'
+											: '100%'
 								}}
 							>
 								<ul
@@ -305,7 +311,6 @@ export default function Index() {
 														key={index}
 														className={i.propertyList == propertyList ? modules.active : ''}
 														onClick={() => specificationChange(i)}
-
 													>
 														{showStringByLength(i.displayName || i.code, 10)}
 													</li>
@@ -315,15 +320,14 @@ export default function Index() {
 									</div>
 								</div>
 							)}
-
 						</div>
-						<MemoizedList isFold={true} ></MemoizedList>
+						<MemoizedList isFold={true}></MemoizedList>
 						<Total data={data} priceInfo={priceInfo} dict={dict} specification={specification} />
 					</div>
 				</div>
+				<Divider plain>规格属性</Divider>
 				{propertyList?.length > 0 && (
 					<div>
-						<Divider plain>规格属性</Divider>
 						<Descriptions>
 							{propertyList?.map((i: { id: number; name: string; value: string }) => {
 								return (
@@ -335,6 +339,23 @@ export default function Index() {
 						</Descriptions>
 					</div>
 				)}
+				{data?.commodityViewSizePackageInfo && (
+					<div>
+						<Descriptions>
+							<Descriptions.Item label="毛重">
+								{displayValue(data?.commodityViewSizePackageInfo?.grossWeight)}
+							</Descriptions.Item>
+							<Descriptions.Item label="包装箱体积">
+								{displayValue(data?.commodityViewSizePackageInfo?.packageVolume)}
+							</Descriptions.Item>
+							<Descriptions.Item label="包装箱尺寸(宽*深*高)">
+								{data?.commodityViewSizePackageInfo?.packageWidth
+									? `${data?.commodityViewSizePackageInfo?.packageWidth} * ${data?.commodityViewSizePackageInfo?.packageDepth} * ${data?.commodityViewSizePackageInfo.packageHeight}`
+									: '--'}
+							</Descriptions.Item>
+						</Descriptions>
+					</div>
+				)}
 				{data?.detailPagePictureList?.length > 0 && (
 					<>
 						<Divider plain>商品详情</Divider>
@@ -342,7 +363,7 @@ export default function Index() {
 							<img key={i} src={i} style={{ width: '100%' }}></img>
 						))}
 					</>
-				)} 
+				)}
 			</div>
 			<Modal
 				closable
@@ -352,7 +373,7 @@ export default function Index() {
 				onCancel={() => setVisible.off()}
 				footer={[null]}
 			>
-				<MemoizedList isFold={false} ></MemoizedList>
+				<MemoizedList isFold={false}></MemoizedList>
 			</Modal>
 		</>
 	)

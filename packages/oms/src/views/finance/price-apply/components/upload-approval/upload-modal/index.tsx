@@ -5,7 +5,7 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchDisableCON, executeImportForBatchEnable, executeImportForBatchEnableCON, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingCON, executeImportForBatchOperation, executeImportForBatchOperationCON, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchDisableContract, executeImportForBatchEnable, executeImportForBatchEnableContract, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingContract, executeImportForBatchOperation, executeImportForBatchOperationContract, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
 import { TxtContent, templateDom, columns, modalTitle, fileTitle, operateType, } from './const'
 import { IResponseData } from '@/interface/api'
 import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
@@ -137,15 +137,15 @@ const UploadModal: React.FC<IProps> = props => {
 		extension: handleApproval,
 		approval: getSecondClassCommodityPurchasePriceImportList,
 		pricesDisableOrder: executeImportForBatchDisable,
-		contractDisableOrder: executeImportForBatchDisableCON,
+		contractDisableOrder: executeImportForBatchDisableContract,
 		pricesEnableOrder: executeImportForBatchEnable,
-		contractEnableOrder: executeImportForBatchEnableCON,
+		contractEnableOrder: executeImportForBatchEnableContract,
 		pricesExtensionSetting: executeImportForBatchExtensionSetting,
-		contractExtensionSetting: executeImportForBatchExtensionSettingCON,
+		contractExtensionSetting: executeImportForBatchExtensionSettingContract,
 		pricesDisableCommodity: executeImportForBatchOperation,
-		contractDisableCommodity: executeImportForBatchOperationCON,
+		contractDisableCommodity: executeImportForBatchOperationContract,
 		pricesEnableCommodity: executeImportForBatchOperation,
-		contractEnableCommodity: executeImportForBatchOperationCON,
+		contractEnableCommodity: executeImportForBatchOperationContract,
 	}
 
 
@@ -361,7 +361,7 @@ const UploadModal: React.FC<IProps> = props => {
 				</div>
 			),
 			footer: [
-				<Button key="back" ghost type="primary" onClick={() => onClose()}>
+				<Button style={{marginRight: '8px'}} key="back" ghost type="primary" onClick={() => onClose()}>
 					取消
 				</Button>,
 				<Button key="submit" type="primary" disabled={!hasFile} loading={loading} onClick={() => next()}>
@@ -377,6 +377,7 @@ const UploadModal: React.FC<IProps> = props => {
 					key="back"
 					ghost
 					type="primary"
+					style={{marginRight: '8px'}}
 					onClick={() => {
 						setCurrent(0)
 					}}

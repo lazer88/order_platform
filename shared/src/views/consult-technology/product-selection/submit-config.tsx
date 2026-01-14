@@ -8,8 +8,8 @@ import { warningColumns } from "./config"
 
 
 // 对file格式化传参
-export const setEndFile = (file: { name: string; src: string }[]) => {
-    return file?.length > 0 ? JSON.stringify(
+export const setEndFile = (file?: { name: string; src: string }[]) => {
+    return (file && file?.length > 0) ? JSON.stringify(
         file?.map((v: { name: string; src: string }) => ({
             fileName: v.name,
             fileUrl: v.src

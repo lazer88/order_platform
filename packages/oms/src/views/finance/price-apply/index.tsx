@@ -10,12 +10,12 @@ import {
 	disableEstimate,
 	enableEstimate,
 	getCancel,
-	getCancelCON,
+	getCancelContract,
 	getDelete,
 	getDisable,
-	getDisableCON,
+	getDisableContract,
 	getEnable,
-	getEnableCON,
+	getEnableContract,
 	getExport,
 	getExportEXT,
 	getSubmit
@@ -123,7 +123,7 @@ export default () => {
 	const disablesFn: Record<string, (id: number) => Promise<IResponseData<any>>> = {
 		prices: getDisable,
 		advanceshipment: disableEstimate,
-		contract: getDisableCON,
+		contract: getDisableContract,
 	}
 
 	const getDisables = useMemoizedFn((type?: string) => {
@@ -154,8 +154,8 @@ export default () => {
 		pricesOFF: getEnable,
 		advanceshipmentON: enableEstimate,
 		advanceshipmentOFF: enableEstimate,
-		contractON: getEnableCON,
-		contractOFF: getEnableCON,
+		contractON: getEnableContract,
+		contractOFF: getEnableContract,
 	}
 
 	const getEnables = useMemoizedFn((type?: string) => {
@@ -185,7 +185,7 @@ export default () => {
 	const cancelsFn: Record<string, (id: number) => Promise<IResponseData<any>>> = {
 		prices: getCancel,
 		advanceshipment: cancelEstimate,
-		contract: getCancelCON,
+		contract: getCancelContract,
 	}
 
 	const getCancels = useMemoizedFn((type?: string) => {
@@ -362,8 +362,9 @@ export default () => {
 		lookEstimatedPrice: {
 			title: '查看预估价',
 			fun: (record: Columns, tabKey: string) => {
+				const id = tabKey !== 'prices' ? record.estimatePriceApplicationId : record.naturePriceApplicationId
 				navigate('/admin/finance/price-apply/prices/look-estimated-price', {
-					state: { id: record.naturePriceApplicationId, type: 'lookEstimatedPrice' }
+					state: { id, type: 'lookEstimatedPrice' }
 				})
 			}
 		},

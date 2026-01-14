@@ -218,7 +218,7 @@ const projectInfo = (projectValue: IProjectDetail) => {
 								label: {
 									color: '#9D9D9D',
 									justifyContent: 'right',
-									width: 120,
+									width: 160,
 									fontWeight: 'bold'
 								}
 							}}
@@ -254,7 +254,7 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 				label: {
 					color: '#9D9D9D',
 					justifyContent: 'right',
-					width: 120,
+					width: 160,
 					fontWeight: 'bold'
 				}
 			}}
@@ -549,9 +549,11 @@ const techReplySchema = (
 				props: {
 					maxNum: 10,
 					singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
 					multiple: true,
 					accept: fileAccept,
 					isTiled: true,
+					allMaxSize: 500,
 					description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 				}
 			}
@@ -672,8 +674,10 @@ const consultFormConfig = (
 				props: {
 					maxNum: 10,
 					singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
 					multiple: true,
 					accept: fileAccept,
+					allMaxSize: 500,
 					isTiled: true
 				},
 				span: 24
@@ -742,8 +746,10 @@ const addConsultFormConfig = (
 				props: {
 					maxNum: 10,
 					singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
 					multiple: true,
 					accept: fileAccept,
+					allMaxSize: 500,
 					isTiled: true
 				},
 				span: 24

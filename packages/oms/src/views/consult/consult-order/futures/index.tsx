@@ -704,7 +704,8 @@ const Index: React.FC = () => {
 			) : (
 				<></>
 			)}
-			<InputGoodsDrawers
+            <InputGoodsDrawers
+                type='futures'
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}

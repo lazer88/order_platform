@@ -255,7 +255,7 @@ export const inputDrawerColumns = (params: {
 					</Form.Item>
 				)
 			}
-		},
+        },
 		{
 			title: '单位',
 			width: 80,
