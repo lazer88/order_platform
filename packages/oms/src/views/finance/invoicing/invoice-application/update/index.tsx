@@ -73,7 +73,9 @@ const Index = () => {
 							releaseQty: actualShippedQty,
 							sorderCodeList: saleOrder?.split(','),
 							orderInfoCreatedTime: orderCreatedTime,
-							equipmentDeliveryAddress,
+							equipmentDeliveryAddress: {
+								provinceName: equipmentDeliveryAddress
+							},
 							deliveryInfoCreatedTime: deliveryCreatedTime,
 							paymentTime
 						}
