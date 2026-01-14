@@ -188,6 +188,16 @@ export const getSearchSchema = () => {
 				maxLength: 32
 			}
 		},
+		purchaseCodeLike: {
+			type: 'string',
+			title: '采购单号',
+			placeholder: '请输入采购单号',
+			rules: CN_BOOLEAN,
+			props: {
+				allowClear: true,
+				maxLength: 12
+			}
+		},
 		erpTransferCodeLike: {
 			type: 'string',
 			title: '转移单号',
@@ -555,7 +565,14 @@ export const getTableColumns = () => {
 		{
 			width: 140,
 			title: '销售单号',
-			dataIndex: 'saleCode'
+			dataIndex: 'saleCode',
+			render: text => (text ? text : '--')
+		},
+		{
+			width: 140,
+			title: '采购单号',
+			dataIndex: 'purchaseCode',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
