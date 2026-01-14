@@ -44,6 +44,8 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 	useEffect(() => {
 		if (list) {
 			// setResultData({})
+			console.log(list)
+
 			setTableData(list)
 			form.setFieldValue(INPUT_GOODS_FORM_LIST_KEY, list)
 		}
@@ -59,13 +61,13 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 				deliveryPeriod: i.deliveryPeriod,
 				consultationCode: i.consultationCode,
 				commodityModel: i.commodityModel,
-				commodityCode:i?.commodityCode,
+				commodityCode: i?.commodityCode,
 				categoryType: i.categoryType, // 自定义还是选择类目
 				categoryId: i.categoryId,
 				productType: i?.productType,
-				consultType:i?.consultType,
-                consultId: i?.consultId,
-                unit: i.unit
+				consultType: i?.consultType,
+				consultId: i?.consultId,
+				unit: i.unit
 			}
 			return data
 		})
@@ -171,7 +173,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 												// setTableData(data=>{
 												// 	data.
 												// })
-												if(tableData?.length===1){
+												if (tableData?.length === 1) {
 													message.warning('最少保留一个')
 													return
 												}
