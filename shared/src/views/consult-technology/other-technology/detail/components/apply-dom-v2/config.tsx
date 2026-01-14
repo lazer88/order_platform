@@ -158,9 +158,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -204,9 +206,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -254,9 +258,11 @@ const otherApplyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
