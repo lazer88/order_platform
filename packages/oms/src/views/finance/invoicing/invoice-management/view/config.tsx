@@ -80,9 +80,8 @@ const columns: (
 		{
 			title: '设备运达地点',
 			dataIndex: 'equipmentDeliveryAddress',
-			render: (value: Partial<{ provinceName: string }>) => {
-				const { provinceName } = value ?? {}
-				return provinceName ?? '--'
+			render: (value: string) => {
+				return value ?? '--'
 			}
 		},
 		{
