@@ -80,7 +80,7 @@ export default ({
 			}
 			if (singleDocumentMaxSizeError.length) {
 				return message.error(
-					`文档文件：${singleMaxSizeError.join(
+					`文档文件：${singleDocumentMaxSizeError.join(
 						'、'
 					)}，超过最大尺寸 ${singleDocumentMaxSize}MB 限制、上传失败！`,
 					5
