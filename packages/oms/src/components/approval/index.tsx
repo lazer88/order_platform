@@ -1,4 +1,4 @@
-import React,{ useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
+import React, { useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ApproveTaskProps, FCP, Locations, ParamsProps, State, ACP, TaskInfo } from './interface'
 import { Button, Spin, Table, message } from '@shared/deps/antd'
@@ -13,6 +13,7 @@ import ScrollBar from '../scroll-bar'
 import ReactBus from '@/utils/react-bus'
 import { cx } from '@shared/deps'
 import style from './style.module.scss'
+import TransferModal, { ModuleProps } from './components/transfer-modal'
 
 const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
@@ -27,8 +28,16 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 	}, [])
 
 	const [loading, { toggle }] = useBoolean(false)
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	const [{ className, cancelButtonProps, okButtonProps, footer }, setProps] = useSetState(props)
-	const [state, setState] = useSetState<Partial<State>>({ list: [], options: [], submit: false })
+	const [state, setState] = useSetState<Partial<State>>({
+		list: [],
+		options: [],
+		submit: false,
+		allowTransfer: false
+	})
 
 	const showDefaultFooter = !!(state.formKey || cancelButtonProps || okButtonProps)
 
@@ -148,7 +157,11 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 	const onSetApprovalProps = <K extends keyof FCP>(key: K, value: FCP[K]) => {
 		setProps({ [key]: value })
 	}
-
+	const onTransfer = () => {
+		setTransferModal({
+			open: true
+		})
+	}
 	useEffect(() => {
 		setProps(props)
 	}, [props])
@@ -202,6 +215,11 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 											{cancelButtonProps?.value ?? '取消'}
 										</Button>
 									</Template>
+									<Template open={state?.allowTransfer}>
+										<Button type="primary" loading={state.submit} onClick={onTransfer}>
+											转审
+										</Button>
+									</Template>
 									<Template open={okButtonProps?.show ?? true}>
 										<Button
 											type="primary"
@@ -220,6 +238,12 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 					</Template>
 				</Spin>
 			</AContext.Provider>
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				taskId={state?.taskId}
+			></TransferModal>
 		</div>
 	)
 })
