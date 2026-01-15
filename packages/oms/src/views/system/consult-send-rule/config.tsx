@@ -68,7 +68,7 @@ const getSearchSchema = (treeData: any) => {
 	return schema
 }
 
-const getFormSchema = (treeData: any, orgTreeData: any, isEdit: boolean) => {
+const getFormSchema = (treeData: any, orgTreeData: any) => {
 	console.log(orgTreeData)
 
 	const schema: Schema = {
@@ -105,7 +105,7 @@ const getFormSchema = (treeData: any, orgTreeData: any, isEdit: boolean) => {
 				widget: 'select',
 				rules: [{ required: true, message: '请选择' }],
 				props: {
-					mode: isEdit ? '' : 'multiple',
+					mode: 'multiple',
 					allowClear: true,
 					options: dict?.map?.consult_type ?? []
 				}
@@ -138,8 +138,7 @@ const getFormSchema = (treeData: any, orgTreeData: any, isEdit: boolean) => {
 				widget: 'relatedList',
 				default: [{ projectParticipationMode: undefined, opptyChannelOutletsType: undefined }],
 				props: {
-					dict,
-					isEdit
+					dict
 				}
 			}
 		}
@@ -190,11 +189,6 @@ const getColumns = ({
 			}
 		},
 		{
-			title: '咨询单类型',
-			dataIndex: 'consultType',
-			render: value => (value ? dict?.consult_type[value] : '--')
-		},
-		{
 			title: '产品系列',
 			dataIndex: 'categoryNameList',
 			ellipsis: { showTitle: true },
@@ -208,6 +202,17 @@ const getColumns = ({
 				)
 			}
 		},
+		{
+			title: '总部参与方式',
+			dataIndex: 'projectParticipationMode',
+			render: value => (value ? PARTICIPATIONMODEMAP[value].label : '--')
+		},
+		{
+			title: '咨询单类型',
+			dataIndex: 'consultType',
+			render: value => (value ? dict?.consult_type[value] : '--')
+		},
+
 		{
 			title: '更新人',
 			dataIndex: 'updatedByName',
