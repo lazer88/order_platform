@@ -40,7 +40,7 @@ import ApplyDomV2 from './components/apply-dom-v2'
 import { applyDomV2Submit } from '../detail/submit-config-v2'
 import { oldSubmit } from '../detail/submit-config'
 import { binaryValueToArray } from '../../product-selection/submit-config-v2'
-
+import TransferModal, { ModuleProps } from './components/transfer-modal'
 const dict = await DictHandler('oppty_project_type,oppty_project_status,oppty_participation_mode', {
 	structure: STRUCTURE.OBJECT_MAP
 })
@@ -74,6 +74,8 @@ type IProps = {
 }
 
 export default function index(props: Partial<PContextProps> & IProps) {
+	console.log(props)
+
 	const { onUpdateConfig, state, setOtherDrawer, getPageList, AContext } = props
 	// 商经部
 	const commerceEconomics = {
@@ -81,8 +83,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		replyForm: useRef<FormInstance>(null),
 		techReplyForm: useRef<FormInstance>(null),
 
-		handleReply: useRef<FormInstance>(null),        // 直代签商经部处理 商经部答复内容
-        otherHandleReply: useRef<FormInstance>(null)    // 直代签商经部处理 商经部其他科室答复内容
+		handleReply: useRef<FormInstance>(null), // 直代签商经部处理 商经部答复内容
+		otherHandleReply: useRef<FormInstance>(null) // 直代签商经部处理 商经部其他科室答复内容
 	}
 	const { isReplyForm, replyForm, techReplyForm, handleReply, otherHandleReply } = commerceEconomics
 	// 商技部
@@ -93,7 +95,18 @@ export default function index(props: Partial<PContextProps> & IProps) {
 	}
 	const { commerceIsReplyForm, commerceReplyForm, commerceTechReplyForm } = commerceTechnical
 	const { showType } = state ?? {}
-	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, onVariablesMapChange } = useContext(AContext)
+	const {
+		toggle,
+		onAsyncInit,
+		onParamsHandler,
+		onCancel,
+		onSetApprovalState,
+		onVariablesMapChange,
+		allowTransfer,
+		taskId
+	} = useContext(AContext)
+	console.log(useContext(AContext))
+
 	const [isOpp, setIsOpp] = useBoolean(true)
 	const [baseData, setBaseData] = useState<any>({})
 	const [opptyData, setOpptyData] = useState<any>({})
@@ -103,12 +116,14 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		invisibleFieldTags: [],
 		uneditableFieldTags: []
 	}) //列表字段不可查看和不可编辑权限
-
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	// 商经部其他科室答复
-    const [otherSJBOpen, setOtherSJBOpen] = useState(false)
+	const [otherSJBOpen, setOtherSJBOpen] = useState(false)
 
 	// 直代签标志
-    const [isShowApplyDomV2, setIsShowApplyV2] = useState(false)
+	const [isShowApplyDomV2, setIsShowApplyV2] = useState(false)
 
 	useEffect(() => {
 		if (!cateOptions) return
@@ -131,9 +146,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 								'businessFile',
 								'technologyReplySjbVO',
 								'technologyConsultReplyType',
-								'businessInternalInstruction', 
-								'businessInternalFile', 
-								'internalReplyContent', 
+								'businessInternalInstruction',
+								'businessInternalFile',
+								'internalReplyContent',
 								'internalFile'
 							]
 							let endData = data
@@ -152,36 +167,44 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		}
 	}, [state?.processInstanceId])
 
-	const applyV2SetState = (technologyReply: any, technologyReplySjbVO: { replyContent?: string, file?: string } ) => {
-        const { needTechReply, businessInstruction, businessFile, businessInternalInstruction, businessInternalFile, internalReplyContent, internalFile } = technologyReply || {}
-        const endNeedTechReply = binaryValueToArray(needTechReply)
-        handleReply?.current?.setValues({
-            // 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
-            needTechReply: endNeedTechReply,
-            businessInstruction: businessInstruction,
-            businessFile: changeFileValue(businessFile),
-            businessInternalInstruction: businessInternalInstruction,
-            businessInternalFile: changeFileValue(businessInternalFile),
-        })
-        
-        if(endNeedTechReply?.includes?.(2)){
-            setOtherSJBOpen && setOtherSJBOpen?.(true)
-        }else{
-            setOtherSJBOpen && setOtherSJBOpen?.(false)
-        }
-        if(endNeedTechReply?.includes?.(1)){
-            setSJBOpen && setSJBOpen?.(true)
-        }else{
-            setSJBOpen && setSJBOpen?.(false)
-        }
-        otherHandleReply?.current?.setValues({
-            internalReplyContent: internalReplyContent,
-            internalFile: changeFileValue(internalFile),
-        })
-		setSJBValue(technologyReplySjbVO)
-    }
+	const applyV2SetState = (technologyReply: any, technologyReplySjbVO: { replyContent?: string; file?: string }) => {
+		const {
+			needTechReply,
+			businessInstruction,
+			businessFile,
+			businessInternalInstruction,
+			businessInternalFile,
+			internalReplyContent,
+			internalFile
+		} = technologyReply || {}
+		const endNeedTechReply = binaryValueToArray(needTechReply)
+		handleReply?.current?.setValues({
+			// 有值情况下，3要赋值成[1, 2]，1 或者 2赋值成数组，没有直接用undefined，不然会默认赋值[]，导致跳过必填校验
+			needTechReply: endNeedTechReply,
+			businessInstruction: businessInstruction,
+			businessFile: changeFileValue(businessFile),
+			businessInternalInstruction: businessInternalInstruction,
+			businessInternalFile: changeFileValue(businessInternalFile)
+		})
 
-	const setSJBValue = ((technologyReplySjbVO: { replyContent?: string, file?: string }) => {
+		if (endNeedTechReply?.includes?.(2)) {
+			setOtherSJBOpen && setOtherSJBOpen?.(true)
+		} else {
+			setOtherSJBOpen && setOtherSJBOpen?.(false)
+		}
+		if (endNeedTechReply?.includes?.(1)) {
+			setSJBOpen && setSJBOpen?.(true)
+		} else {
+			setSJBOpen && setSJBOpen?.(false)
+		}
+		otherHandleReply?.current?.setValues({
+			internalReplyContent: internalReplyContent,
+			internalFile: changeFileValue(internalFile)
+		})
+		setSJBValue(technologyReplySjbVO)
+	}
+
+	const setSJBValue = (technologyReplySjbVO: { replyContent?: string; file?: string }) => {
 		// 商技部答复信息
 		commerceReplyForm?.current?.setValues({
 			replyContent: technologyReplySjbVO?.replyContent,
@@ -192,7 +215,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					src: u.fileUrl
 				}))
 		})
-	})
+	}
 
 	const onGetDetail = async (id: number) => {
 		try {
@@ -235,7 +258,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 			const endTechnologyReplySjbVO = res?.data?.technologyReplySjbVO
 			// 商技部答复信息
 			setSJBValue(endTechnologyReplySjbVO)
-			
+
 			// 商经部说明
 			if (res?.data?.technologyReply?.needTechReply === 0 || res?.data?.technologyReply?.needTechReply === 1) {
 				isReplyForm?.current?.setValueByPath('needTechReply', res?.data?.technologyReply?.needTechReply)
@@ -256,15 +279,17 @@ export default function index(props: Partial<PContextProps> & IProps) {
 			// 项目 商机数据
 			if (res?.data?.consultTechnology.opptyProjectId) {
 				let res2: any = await getProjectInfoByParam({ id: res?.data?.consultTechnology.opptyProjectId })
-				{/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签*/}
+				{
+					/* // 总部代签 总部参与方式 = 总部直签 | 总部代签 | 总部直签工程商; 总部参与方式 !== 销售公司直接操作 1130版本之前的用销售公司的逻辑，不为1130的才可用直代签*/
+				}
 				// const openV2 = (res2?.data?.participationMode && ![4]?.includes(res2?.data?.participationMode)) && !res?.data?.consultTechnology?.remark?.includes('20251130')
-				const mode = res2?.data?.participationMode;
-				const isNotMode4 = mode != null && ![4].includes(mode);
-				const hasNoMagicRemark = !res?.data?.consultTechnology?.remark?.includes('20251130');
-				const openV2 = isNotMode4 && hasNoMagicRemark;
+				const mode = res2?.data?.participationMode
+				const isNotMode4 = mode != null && ![4].includes(mode)
+				const hasNoMagicRemark = !res?.data?.consultTechnology?.remark?.includes('20251130')
+				const openV2 = isNotMode4 && hasNoMagicRemark
 
-                setIsShowApplyV2(openV2)
-				if(openV2){
+				setIsShowApplyV2(openV2)
+				if (openV2) {
 					setSJBOpen(false)
 					applyV2SetState(res?.data?.technologyReply, endTechnologyReplySjbVO)
 				}
@@ -297,14 +322,14 @@ export default function index(props: Partial<PContextProps> & IProps) {
 				businessFile: { check: true, edit: true }, // 商经部文件
 
 				// 答复方式
-                technologyConsultReplyType: { check: true, edit: true },
+				technologyConsultReplyType: { check: true, edit: true },
 
 				// 商经部其他科室答复
-                businessInternalInstruction: { check: true, edit: true },	// 转给商经部其他科室内容
-                businessInternalFile: { check: true, edit: true },	// 转给商经部其他科室附件
+				businessInternalInstruction: { check: true, edit: true }, // 转给商经部其他科室内容
+				businessInternalFile: { check: true, edit: true }, // 转给商经部其他科室附件
 
-                internalReplyContent: { check: true, edit: true },	// 商经部其他科室答复
-                internalFile: { check: true, edit: true },	// 商经部其他科室附件
+				internalReplyContent: { check: true, edit: true }, // 商经部其他科室答复
+				internalFile: { check: true, edit: true } // 商经部其他科室附件
 			},
 			technologyReplySjbVO: {
 				technologyReplySjbVO: { check: true, edit: true } // 商技部答复
@@ -381,7 +406,11 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		}
 		isShowApplyDomV2 ? applyDomV2Submit(params) : oldSubmit(params)
 	})
-
+	const onTransfer = () => {
+		setTransferModal({
+			open: true
+		})
+	}
 	useEffect(() => {
 		if (onUpdateConfig && setOtherDrawer) {
 			if (showType == 'approve') {
@@ -391,6 +420,11 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							<Button type="primary" ghost onClick={() => setOtherDrawer({ open: false })}>
 								取消
 							</Button>
+							{allowTransfer && (
+								<Button type="primary" loading={submitLoading} onClick={onTransfer}>
+									转审
+								</Button>
+							)}
 							<Button type="primary" loading={submitLoading} onClick={handleSubmit}>
 								提交
 							</Button>
@@ -407,7 +441,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 				})
 			}
 		}
-	}, [onUpdateConfig, setOtherDrawer, submitLoading])
+	}, [onUpdateConfig, setOtherDrawer, submitLoading, allowTransfer])
 
 	return (
 		<>
@@ -421,9 +455,15 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							paddingBottom: '16px'
 						}}
 					>
-						<div style={{ display: 'flex'}}>
-							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{baseData?.technologyItem?.code ?? '--'}</div>
-							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{baseData?.code ?? '--'}</div>
+						<div style={{ display: 'flex' }}>
+							<div
+								style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}
+							>
+								咨询子单号：{baseData?.technologyItem?.code ?? '--'}
+							</div>
+							<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>
+								咨询单号：{baseData?.code ?? '--'}
+							</div>
 						</div>
 						<div style={{ display: 'flex', alignItems: 'center' }}>
 							<div style={{ color: '#666666' }}>
@@ -461,10 +501,10 @@ export default function index(props: Partial<PContextProps> & IProps) {
 						</div>
 					</div>
 					<TitleBar label={'商机/项目信息'}></TitleBar>
-					<div style={{ padding: '0 24px'}}>
+					<div style={{ padding: '0 24px' }}>
 						<FormDetail
 							labelStyle={{ fontWeight: 'bold', width: '160px' }}
-							valueStyle={{ width: 'calc(100% - 160px)'}}
+							valueStyle={{ width: 'calc(100% - 160px)' }}
 							columns={opptyColumns(dict, isOpp)}
 							datas={{ ...opptyData, ...baseData }}
 						/>
@@ -473,7 +513,11 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					<TitleBar label={'咨询信息'}></TitleBar>
 					<div className={modules['card']}>
 						<TitleBar label={'产品信息'}></TitleBar>
-						<FormDetail labelStyle={{ fontWeight: 'bold', width: '160px' }} columns={productColumns()} datas={baseData} />
+						<FormDetail
+							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							columns={productColumns()}
+							datas={baseData}
+						/>
 						{baseData?.technologyItem && (
 							<>
 								{' '}
@@ -492,8 +536,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							<TitleBar label={'答复信息'}></TitleBar>
 							<div className={modules['card']}>
 								{/* 商经部答复内容 */}
-								{
-									isShowApplyDomV2 ? <ApplyDomV2
+								{isShowApplyDomV2 ? (
+									<ApplyDomV2
 										showType={showType}
 										technologyReply={baseData?.technologyReply}
 										checkEditPermission={checkEditPermission}
@@ -503,7 +547,9 @@ export default function index(props: Partial<PContextProps> & IProps) {
 										setOtherSJBOpen={setOtherSJBOpen}
 										setSJBOpen={setSJBOpen}
 										onVariablesMapChange={onVariablesMapChange}
-									></ApplyDomV2> : <ApplyDom
+									></ApplyDomV2>
+								) : (
+									<ApplyDom
 										isReplyForm={isReplyForm}
 										showType={showType}
 										replyForm={replyForm}
@@ -521,8 +567,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 											checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit
 										}
 									></ApplyDom>
-								}
-								
+								)}
+
 								{/* 商技部答复内容 需要商技部答复，且允许查看时显示 */}
 								{SJBOpen && checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.check && (
 									<ApplyDom
@@ -540,8 +586,8 @@ export default function index(props: Partial<PContextProps> & IProps) {
 									></ApplyDom>
 								)}
 								{/* 商经部其他科室答复 */}
-								{
-									otherSJBOpen && checkEditPermission?.deliveryReply?.internalReplyContent?.check && <ApplyDomV2
+								{otherSJBOpen && checkEditPermission?.deliveryReply?.internalReplyContent?.check && (
+									<ApplyDomV2
 										showType={showType}
 										technologyReply={baseData?.technologyReply}
 										checkEditPermission={checkEditPermission}
@@ -551,7 +597,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 										otherHandleReply={otherHandleReply}
 										setOtherSJBOpen={setOtherSJBOpen}
 									></ApplyDomV2>
-								}
+								)}
 								{showType !== 'see' ||
 								(showType === 'see' && baseData?.technologyReply?.replyContent) ? (
 									<ApplyDom
@@ -569,7 +615,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 										// 有商技部编辑权限，或者 有是否需要商技部编辑权限的时候不可编辑 或者 有转给其他科室答复编辑权限
 										isAllDisabled={
 											(checkEditPermission?.deliveryReply?.needTechReply?.edit && SJBOpen) ||
-											checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit || 
+											checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ||
 											checkEditPermission?.deliveryReply?.businessInternalInstruction?.edit
 										}
 									></ApplyDom>
@@ -598,6 +644,16 @@ export default function index(props: Partial<PContextProps> & IProps) {
 						</>
 					)}
 				</div>
+				<TransferModal
+					width={600}
+					{...transferModal}
+					onCancel={() => setTransferModal({ open: false })}
+					closeDrawer={() => {
+						setOtherDrawer && setOtherDrawer({ open: false })
+						getPageList && getPageList()
+					}}
+					taskId={taskId ?? ''}
+				></TransferModal>
 			</div>
 		</>
 	)
