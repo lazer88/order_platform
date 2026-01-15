@@ -1,0 +1,34 @@
+export interface ITableItem {
+    applicantId: number
+    applicantName: string
+    applicantType: number
+    applicationTime: string
+    changeApplyId: number
+    changeApplyProcessInstanceName: string
+    changeApplyStatus: number
+    changeApplyVersion: string
+    code: string
+    createdTime: string
+    endTime: string
+    extendTimes: number
+    extensionApplicationStatus: number
+    id: number
+    isExtendable: number
+    isFinished: number
+    isSpecialApproval: number
+    ownerId: number
+    ownerName: string
+    ownerOrgId: number
+    ownerOrgName: string
+    priceCode: string
+    processInstanceId: string
+    processInstanceName: string
+    productLineValue: number
+    projectCode: string
+    projectName: string
+    sceneType: number
+    startTime: string
+    status: number
+    statusActionList: string[]
+    taskId: number
+}

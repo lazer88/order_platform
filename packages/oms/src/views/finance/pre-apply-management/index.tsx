@@ -1,0 +1,285 @@
+import { getHvacList } from "@/api/consult/hvac"
+import TableRender, { TableRefProps, TabsProps } from "@/components/table-render"
+import { useBoolean } from "@/hooks"
+import { Button, Checkbox, Dropdown, Form, Space, Typography } from "@shared/deps/antd"
+import { useCallback, useMemo, useRef, useState } from "@shared/deps/react"
+import { preApplyTableColumn, formInputList, dalayApplyTableColumn } from '@shared/src/views/pre-apply/config'
+import { ITableItem } from '@shared/src/views/pre-apply/interface'
+import { useNavigate } from "react-router-dom"
+import { message } from "antd/lib"
+import { getBtnJurisdiction } from "@/utils"
+import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
+import Template from "@/components/template"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig } from "./config"
+import { getTableInfo } from "@/api/finance/pre-apply"
+export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
+
+export default () => {
+    const navigate: any = useNavigate()
+    const tableRef = useRef<TableRefProps>(null)
+    const tabsRef = useRef<TableRefProps>(null)
+    const [open, modal] = useBoolean(false)
+    const [state, setState] = useState({ id: 0 })
+    const [exportLoading, setExportLoading] = useSetState<Record<string, boolean>>({
+        'pre-apply': false,
+        'change-apply': false,
+        'delay-apply': false,
+    })
+    const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
+
+    const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
+
+    const navigateToView = (record: ITableItem) => {
+        navigate(`${location.pathname.replaceAll('/admin', '')}/view`, { state: { id: record.id, status: record.status } })
+    }
+    const navigateToApprove = (tabType: TabType , record: ITableItem) => {
+            navigate(`${location.pathname.replaceAll('/admin', '')}/approval`, {
+                state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
+            })
+        }
+    const createActionRenderer = useCallback((tabType: TabType) => {
+        return {
+            view: {
+                title: '查看',
+                permission: 'view',
+                func: (id: number, record: ITableItem) => navigateToView(record)
+            },
+            approval: {
+                title: '审批单',
+                permission: 'approval',
+                func: (id: number, record: ITableItem) => navigateToApprove(tabType, record)
+            },
+            progress: {
+                title: '审批进度',
+                permission: 'progress',
+                func: (id: number, record: ITableItem) => {}
+            },
+
+        }
+    }, [navigateToView]);
+    const items = (key: string) => [
+        {
+            label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
+            key: 'item-3',
+            onClick: () =>
+                !exportLoading[key] && onExport(key, EXPORT_TYPE.APPROVAL)
+        },
+        {
+            label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
+            key: 'item-1',
+            onClick: () =>
+                selectedRowKeys[key]?.length >= 1 ? !exportLoading[key] && onExport(key, EXPORT_TYPE.PART): message.error('请选择需导出数据')
+        }, // 菜单项务必填写 key
+        {
+            label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL],
+            key: 'item-2', onClick: () => {
+                !exportLoading[key] && onExport(key, EXPORT_TYPE.ALL)
+            }
+        }
+    ]
+    const manageDependencies: React.FC<string> = key => {
+		return (
+			<Space size={16}>
+				<Template open={!!selectedRowKeys?.[key]?.length}>
+					已选择 <Typography.Link>{selectedRowKeys?.[key]?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看待我审批</Checkbox>
+				</Form.Item>
+			</Space>
+		)
+	}
+    const actions = (activeTab: TabType) => {
+        const conf = {
+            'pre-apply': [{
+                type: 'html',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                children: (
+                    <Dropdown menu={{ items: items(activeTab) }}>
+                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
+                            财务导出
+                        </Button>
+                    </Dropdown>
+                )
+            }, {
+                type: 'primary',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                text: '批量延期设置',
+                onClick: () => { }
+            }, {
+                type: 'primary',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                text: '批量启用整单',
+                onClick: () => { }
+            }, {
+                type: 'default',
+                danger: true,
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                text: '批量禁用整单',
+                onClick: () => { }
+            }, {
+                type: 'primary',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                text: '批量启用商品',
+                onClick: () => { }
+            }, {
+                type: 'default',
+                danger: true,
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                text: '批量禁用商品',
+                onClick: () => { }
+            }],
+            'delay-apply': [{
+                type: 'html',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                children: (
+                    <Dropdown menu={{ items: items(activeTab) }}>
+                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
+                            导出
+                        </Button>
+                    </Dropdown>
+                )
+            },
+            {
+                type: 'primary',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
+                children: '导入审批',
+                onClick: () => {
+                }
+            }
+            ],
+            'change-apply': [{
+                type: 'html',
+                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
+                children: (
+                    <Dropdown menu={{ items: items(activeTab) }}>
+                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
+                            财务导出
+                        </Button>
+                    </Dropdown>
+                )
+            }]
+        }
+        return conf[activeTab]
+    }
+
+    const onRequest = (key: any, values: any) => {
+        return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
+            const { createdTime, ...rest } = values
+            const [timeStart, timeEnd] = createdTime ?? []
+            const params = {
+                ...rest,
+                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+            }
+            resolve({ records: [{ id: 1, statusActionList: ['查看', '审批单', '审批进度', '启用', '作废', '禁用'] }],total:1 })
+            getTableInfo(params)
+                .then(({ data }) => {
+                    resolve(data)
+                })
+                .catch(reject)
+        })
+    }
+    const { run: onExport } = useDebounceFn(
+        (key, type) => {
+            try {
+                console.log('0000')
+                setExportLoading({ [key]: true })
+                const index = key === 'pre-apply' ? 0 : key === 'delay-apply' ? 1 : 2
+                const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
+                const { applicationTime, page, size, ...rest } = getParams?.() || {}
+                const [timeStart, timeEnd] = applicationTime ?? []
+                const params = {
+                    ...rest,
+                    applicationTimeStart: timeStart ? new Date(timeStart) : void 0,
+                    applicationTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+                }
+                const param = {
+                    exportType: type,
+                    ...(type == 1
+                        ? {
+                            ids: selectedRowKeys[key]
+                        }
+                        : {
+                            pageQuery: params
+                        })
+                }
+                // OperationFactory.getApis(key)
+                //     .exportPriceConsult(param)
+                //     .then(res => {
+                //         downloadFileFromStream(
+                //             res.data,
+                //             `价格咨询-(${getExportName(key)})-物料导出-${type == 1 ? '已选择' : '全部'}-${dayjs().format(
+                //                 'YYYY-MM-DD-HHmm'
+                //             )}.xlsx`
+                //         )
+                //         setTimeout(() => {
+                //             setExportLoading({ [key]: false })
+                //         }, 1500)
+                //     })
+                //     .finally(() => {
+                //         setSelectedRowKeys({ [key]: [] })
+                //         setExportLoading({ [key]: false })
+                //     })
+            } catch (err) {
+                console.log(err)
+                message.error(`导出发生错误、请联系管理员`)
+            }
+        },
+        {
+            trailing: true,
+            wait: 800
+        }
+    )
+    const tabs: Partial<TabsProps> = useMemo(() => {
+        return {
+            items: [
+                {
+                    label: '预报申请',
+                    key: 'pre-apply'
+                },
+                {
+                    label: '延期申请',
+                    key: 'delay-apply'
+                },
+                {
+                    label: '变更申请',
+                    key: 'change-apply'
+                }
+            ].filter(i => getBtnJurisdiction(`/finance/pre-apply-management/${i.key}`)).map(item => {
+                return {
+                    ...item,
+                    ref: tableRef,
+                    query: {
+                        properties: schemaConfig?.[item.key]
+                    },
+                    scroll: { x: 2500 },
+                    dependencies: manageDependencies,
+                    actions: actions(item.key as TabType),
+                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer) : dalayApplyTableColumn(createActionRenderer),
+                    onRequest: values => onRequest(item.key, values),
+                    rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
+                        {
+                            type: 'checkbox',
+                            selectedRowKeys: selectedRowKeys[item.key],
+                            onChange: (selectedRowKeys1: React.Key[]) => {
+                                setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
+                            }
+                        }
+                        : undefined,
+                    onQueryChange: () => {
+                        setSelectedRowKeys({ ...selectedRowKeys,[item.key]: [] })
+                    }
+                }
+            })
+        }
+    }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
+    return (
+        <>
+            <TableRender
+                type='tab'
+                tabs={tabs}
+            />
+        </>
+    )
+}
