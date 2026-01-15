@@ -65,6 +65,8 @@ interface ACP extends Partial<State> {
 	onSetApprovalState?: SetState<Partial<ACP>>
 	onParamsHandler?: () => Promise<ParamsProps>
 	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
+	allowTransfer?: boolean
+	taskId?: string
 }
 
 interface ApproveTaskProps {

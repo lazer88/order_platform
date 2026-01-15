@@ -48,6 +48,9 @@ import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
 import { deepCopy } from '@/utils'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
+import TransferModal, {
+	ModuleProps
+} from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -79,7 +82,9 @@ const defaultProductFormVal = {
 export default function children(props: Partial<PContextProps>) {
 	const { onUpdateConfig, setDrawerConfig, state, getPageList, formRef, showTablePrice } = props
 	const { showType, apiFn } = state ?? {}
-
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	const [loading, setLoading] = useBoolean(false)
 	const [form] = Form.useForm()
 	const machineForm = useRef<FormInstance>(null) // 机组表单
@@ -87,8 +92,17 @@ export default function children(props: Partial<PContextProps>) {
 	const ortherForm = useRef<FormInstance>(null) // 产品其他信息表单
 	const [spinning, setSpinning] = useBoolean(false) // 导入
 	const [showUpload, setShowUpload] = useBoolean(false)
-	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey, options } =
-		useContext(AContext)
+	const {
+		toggle,
+		onAsyncInit,
+		onParamsHandler,
+		onCancel,
+		onSetApprovalState,
+		taskKey,
+		options,
+		allowTransfer,
+		taskId
+	} = useContext(AContext)
 	const [secondClassReplyOption, setSecondClassReplyOption] = useState<string>()
 	const [consultDetail, setConsultDetail] = useSetState<ConsultData>({}) // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
@@ -165,6 +179,19 @@ export default function children(props: Partial<PContextProps>) {
 								<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
 									取消
 								</Button>
+								{allowTransfer && (
+									<Button
+										type="primary"
+										loading={loading}
+										onClick={() =>
+											setTransferModal({
+												open: true
+											})
+										}
+									>
+										转审
+									</Button>
+								)}
 								<Button type="primary" onClick={onSubmit} loading={loading}>
 									提交
 								</Button>
@@ -902,7 +929,16 @@ export default function children(props: Partial<PContextProps>) {
 					</div>
 				</>
 			)}
-
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				closeDrawer={() => {
+					setDrawerConfig && setDrawerConfig({ open: false })
+					getPageList && getPageList()
+				}}
+				taskId={taskId ?? ''}
+			></TransferModal>
 			<UploadModal
 				visible={showUpload}
 				hasTip={true}

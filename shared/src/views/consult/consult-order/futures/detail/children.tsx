@@ -48,6 +48,7 @@ import pricingRepliesDom from './pricingReplies'
 import { TaskInfo } from '../../../components/approval/interface'
 import Detail from '.'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
+import TransferModal from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
 interface Item {
 	id: number
 	commodityModel?: string
@@ -103,12 +104,15 @@ export default function index(props: Partial<PContextProps>) {
 		loading: false,
 		width: 1400
 	})
-	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey } = useContext(AContext)
+	const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, taskKey, allowTransfer, taskId } =
+		useContext(AContext)
 
 	const [consultDetail, setConsultDetail] = useState<ConsultData>() // 咨询信息详细
 	const [projectDetail, setProjectDetail] = useState({}) //项目信息
 	const [lastProductTypeVal, setLastProductTypeVal] = useState<string | undefined>('')
-
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	const [deliveryCycleEdit, setDeliveryCycleEdit] = useSetState<{ edit: boolean; isError: boolean; value?: number }>({
 		edit: false,
 		isError: false,
@@ -174,6 +178,19 @@ export default function index(props: Partial<PContextProps>) {
 							<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
 								取消
 							</Button>
+							{allowTransfer && (
+								<Button
+									type="primary"
+									loading={loading}
+									onClick={() =>
+										setTransferModal({
+											open: true
+										})
+									}
+								>
+									转审
+								</Button>
+							)}
 							<Button type="primary" onClick={onSubmit} loading={loading}>
 								提交
 							</Button>
@@ -655,16 +672,6 @@ export default function index(props: Partial<PContextProps>) {
 					setModelOrlData({ submitApplicationModelErr: '' })
 				}
 			}
-
-			// if (e == 1 && !modelOrlData.submitApplicationModelErr) {// 标准机，要校验申请型号是否上架
-			//   let { data } = await checkModelForConsultOrder({ model: modelOrlData.applicationModel?.commodityModel })
-			//   if (!data) return
-			//   consultForm?.current?.setErrorFields([{ name: 'applicationModel', error: ['商品未上架，请修改产品类型为衍生机或者全新开发'] }])
-			//   setModelOrlData({ submitApplicationModelErr: '商品未上架，请修改产品类型为衍生机或者全新开发' })
-			// } else if (modelOrlData.submitApplicationModelErr === '商品未上架，请修改产品类型为衍生机或者全新开发') {
-			//   consultForm?.current?.removeErrorField('applicationModel')
-			//   setModelOrlData({ submitApplicationModelErr: '' })
-			// }
 		}
 	}
 	//   产品选型描述组件
@@ -1096,6 +1103,16 @@ export default function index(props: Partial<PContextProps>) {
 					</div>
 				)}
 			</div>
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				closeDrawer={() => {
+					setDrawerConfig && setDrawerConfig({ open: false })
+					getPageList && getPageList()
+				}}
+				taskId={taskId ?? ''}
+			></TransferModal>
 			<ResultModal
 				{...resultModalConfig}
 				onOk={() => {
