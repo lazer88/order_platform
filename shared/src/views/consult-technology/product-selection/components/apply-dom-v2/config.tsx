@@ -8,9 +8,11 @@ import { binaryValueToArray } from "../../submit-config-v2";
 const uploadProps = {
 	maxNum: 10,
 	singleMaxSize: 50,
+	singleDocumentMaxSize: 50,
 	multiple: true,
 	accept: fileAccept,
 	isTiled: true,
+	allMaxSize: 500,
 	description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
 };
 
@@ -136,7 +138,7 @@ const applyDomV2Schema = (
 							value: 0
 						}
 					],
-					style: { padding: '8px'}
+					style: { paddingLeft: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24

@@ -25,9 +25,15 @@ const columns: CurrentColumnsType<Partial<Column>> = [
 		width: 90,
 		title: '是否隐藏',
 		render: (_, record, index) => {
+			const { required } = record
 			return (
 				<Form.Item name={[index, 'hidden']} valuePropName="checked">
-					<Switch checkedChildren="是" unCheckedChildren="否" style={{ flexGrow: 'initial' }} />
+					<Switch
+						disabled={required}
+						checkedChildren="是"
+						unCheckedChildren="否"
+						style={{ flexGrow: 'initial' }}
+					/>
 				</Form.Item>
 			)
 		}

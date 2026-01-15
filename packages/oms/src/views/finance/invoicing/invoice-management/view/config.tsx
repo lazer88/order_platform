@@ -70,8 +70,40 @@ const columns: (
 			dataIndex: 'orderInfoCode'
 		},
 		{
+			width: 180,
+			title: '订单创建时间',
+			dataIndex: 'orderCreatedTime',
+			render: (value: string) => {
+				return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
+		},
+		{
+			title: '设备运达地点',
+			dataIndex: 'equipmentDeliveryAddress',
+			render: (value: string) => {
+				return value ?? '--'
+			}
+		},
+		{
+			width: 170,
 			title: '发货单号',
 			dataIndex: 'orderDeliveryInfoCode'
+		},
+		{
+			width: 180,
+			title: '发货单创建时间',
+			dataIndex: 'deliveryCreatedTime',
+			render: (value: string) => {
+				return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
+		},
+		{
+			width: 180,
+			title: '支付时间',
+			dataIndex: 'paymentTime',
+			render: (value: string) => {
+				return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
 		},
 		{
 			title: '项目名称',
@@ -480,7 +512,7 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 						}
 					],
 					scroll: {
-						x: linkStatus !== 'view' ? 5500 : 4200,
+						x: linkStatus !== 'view' ? 6500 : 5200,
 						y: 43 * 5
 					}
 				}

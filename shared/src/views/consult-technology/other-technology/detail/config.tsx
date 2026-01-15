@@ -197,13 +197,13 @@ export const productColumns = () => {
 		{
 			value: 'categoryName',
 			label: '产品系列:',
-			span: 12,
+			span: 8,
 			// render: (text: string) => <>{showStringByLength(text, 16)}</>
 		},
 		{
 			value: 'model',
 			label: '产品机型:',
-			span: 12,
+			span: 8,
 		},
 	]
 }
@@ -271,6 +271,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: IR
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
 					accept: fileAccept,
+					allMaxSize: 500,
 					description: `(支持格式：${fileAcceptWord}，文件大小在10M以内)`
 				},
 			}

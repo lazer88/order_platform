@@ -126,7 +126,8 @@ const applyDomV2Schema = (
 							label: '商经部答复',
 							value: 0
 						}
-					]
+					],
+					style: { paddingLeft: '8px'}
 				},
                 rules: [{ required: true, message: '请选择' }],
 				span: 24
@@ -157,9 +158,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -203,9 +206,11 @@ const applyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24
@@ -253,9 +258,11 @@ const otherApplyDomV2Schema = (
                 props: {
                     maxNum: 10,
                     singleMaxSize: 50,
+					singleDocumentMaxSize: 50,
                     multiple: true,
                     accept: fileAccept,
                     isTiled: true,
+					allMaxSize: 500,
                     description: `可上传参数表或者技术相关资料，文件格式为${fileAcceptWord}`
                 },
                 span: 24

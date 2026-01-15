@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Divider, Space, Spin, Table, message } from '@shared/deps/antd'
+import { Button, Divider, Popconfirm, Space, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSearchSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -195,9 +195,7 @@ const Index: React.FC = () => {
 			categoryIdList,
 			id: drawerConfig?.id,
 			orgIdList,
-			consultTypeList: drawerConfig?.id
-				? [Number(formData.consultTypeList)]
-				: formData.consultTypeList.map((v: string) => Number(v)),
+			consultTypeList: formData.consultTypeList.map((v: string) => Number(v)),
 			dispatchRuleSaveInfoDTOList: formData.list
 				? formData.list?.map((v: { projectParticipationMode: string; opptyChannelOutletsType: string }) => ({
 						projectParticipationMode: Number(v.projectParticipationMode),
@@ -269,7 +267,7 @@ const Index: React.FC = () => {
 			categoryIdList: res.data?.pathList?.map((v: string) => {
 				return v.split('/').map((item: string) => Number(item) * 1)
 			}),
-			consultTypeList: res.data?.consultType?.toString(),
+			consultTypeList: [res.data?.consultType.toString()],
 			list: [
 				{
 					projectParticipationMode: res.data.projectParticipationMode,
@@ -282,7 +280,26 @@ const Index: React.FC = () => {
 	const delItem = async (record: Columns) => {
 		await delSendConsultConfig(record.id!)
 		message.success('删除成功！')
-		const { params } = HistoryState ?? {}
+		const { formData } = HistoryState ?? {}
+		let params: any
+		console.log(state.data)
+
+		if (state.data.length == 1) {
+			const pagination = {
+				...state.pagination,
+				page: state.pagination.page - 1 == 0 ? 1 : state.pagination.page - 1
+			}
+			setState({
+				pagination: {
+					...state.pagination,
+					page: pagination.page
+				}
+			})
+			params = getParams({ formData, pagination })
+		} else {
+			params = getParams({ formData, pagination: state?.pagination })
+		}
+
 		getDataSource({ params })
 	}
 	// 批量删除
@@ -306,6 +323,8 @@ const Index: React.FC = () => {
 					}
 				})
 				params = getParams({ formData, pagination })
+			} else {
+				params = getParams({ formData, pagination: state?.pagination })
 			}
 			getDataSource({ params })
 			setSelectedRowKeys([])
@@ -349,9 +368,17 @@ const Index: React.FC = () => {
 				</AuthWrapper>
 				<AuthWrapper permissionId="/system/consult-send-rule/batch-del">
 					{Boolean(selectedRowKeys?.length) ? (
-						<Button type="primary" style={{ marginBottom: '16px' }} onClick={batchDel}>
-							批量删除
-						</Button>
+						<Popconfirm
+							title="删除提示"
+							description="是否继续删除已勾选的规则？"
+							onConfirm={batchDel}
+							okText="是"
+							cancelText="否"
+						>
+							<Button type="primary" style={{ marginBottom: '16px' }}>
+								批量删除
+							</Button>
+						</Popconfirm>
 					) : (
 						<></>
 					)}
@@ -395,7 +422,7 @@ const Index: React.FC = () => {
 				) : (
 					<FormRender
 						disabled={drawerConfig.loading}
-						schema={getFormSchema(cateOptions, orgTreeData, Boolean(drawerConfig.id))}
+						schema={getFormSchema(cateOptions, orgTreeData)}
 						widgets={{ relatedList }}
 						ref={form2}
 					/>
