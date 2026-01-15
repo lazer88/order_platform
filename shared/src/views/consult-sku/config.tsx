@@ -149,6 +149,26 @@ const processList: { label: string; value: number }[] = [
 	{ label: '关闭', value: 17 },
 	{ label: '取消', value: 18 }
 ]
+export const projectProgessDict: Record<number | string, string> = {
+	1: '土建中',
+	2: '土建完成',
+	3: '初步沟通',
+	4: '工程方案设计',
+	5: '投标文件制作',
+	6: '合同签订',
+	7: '订单供货',
+	8: '安装调试',
+	9: '财务决算',
+	10: '丢单',
+	11: '项目完结',
+	12: '投标结果跟进',
+	13: '战略项目执行中',
+	14: '项目质保',
+	15: '项目收尾',
+	16: '暂停',
+	17: '关闭',
+	18: '取消'
+}
 const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
 	1: {
 		value: 1,
@@ -343,4 +363,4 @@ const getPageColumns = ({
 	]
 	return columns
 }
-export { getConsultPermission, getProperties, getPageColumns }
+export { getConsultPermission, getProperties, getPageColumns, PARTICIPATIONMODEMAP }

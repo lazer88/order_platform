@@ -4,12 +4,15 @@ import { Columns } from './interface'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
+import { useLocation, useNavigate } from 'react-router-dom'
+
 type Props = {
 	system: 'ordering' | 'oms'
 }
 export default function index(props: Props) {
 	let { system } = props
 	const form = useRef<TableRefProps>(null)
+	const navigate = useNavigate()
 
 	const handleMap = useMemo(() => {
 		return {
@@ -21,7 +24,13 @@ export default function index(props: Props) {
 			审批: {
 				key: 'approval',
 				permissionId: getConsultPermission(system).APPROVAL,
-				fn: (e: Columns) => {}
+				fn: (e: Columns) => {
+					if (system === 'oms') {
+						navigate(`/admin/consult/consult-sku-apply/approval`)
+					} else {
+						navigate(`/consult/consult-sku-apply/approval`)
+					}
+				}
 			},
 			审批进度: {
 				key: 'progress',
@@ -41,21 +50,10 @@ export default function index(props: Props) {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			console.log(values)
 
-			const { createdTime, applicationTime, updatedTime, categoryIds, ...rest } = values
-			let list: number[] = []
-			categoryIds?.map(v => {
-				list.push(v[v?.length - 1])
-			})
+			const { createdTime, ...rest } = values
 			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
-			const [applicationTimeFrom, applicationTimeTo] = applicationTime ?? []
-			const [updatedTimeFrom, updatedTimeTo] = updatedTime ?? []
 			const params = {
 				...rest,
-				categoryIds: list,
-				applicationTimeFrom: applicationTimeFrom ? dayjs(applicationTimeFrom) : '',
-				applicationTimeTo: applicationTimeTo ? dayjs(applicationTimeTo) : '',
-				updatedTimeFrom: updatedTimeFrom ? dayjs(updatedTimeFrom) : '',
-				updatedTimeTo: updatedTimeTo ? dayjs(updatedTimeTo) : '',
 				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
@@ -67,7 +65,7 @@ export default function index(props: Props) {
 		})
 	}
 	return (
-		<div>
+		<>
 			<TableRender
 				// rowKey={record => record?.orderDeliveryInfoId}
 				// actions={actions}
@@ -78,6 +76,6 @@ export default function index(props: Props) {
 				scroll={{ x: 1920 }}
 				onRequest={onRequest}
 			/>
-		</div>
+		</>
 	)
 }
