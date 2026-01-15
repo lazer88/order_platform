@@ -53,6 +53,7 @@ interface TaskInfo {
 interface State extends Partial<TaskInfo> {
 	list: Columns[]
 	submit: boolean
+	allowTransfer: boolean
 	options: AsyncEffectConfig['options']
 }
 
