@@ -33,3 +33,9 @@ export const getProgressKeyOfConfigList = <T = any>(processKey?: string) =>
 
 export const getBusinessSectorListByTenantId = <T = any>(tenantId?: React.Key) =>
 	get<T>(`${ACTIVITI_ADMIN_API}/actBusinessSector/getBusinessSectorByTenantId/${tenantId}`)
+
+//根据用户姓名查询顶级组织下的用户
+export const getUsersByNickName = (userName: string) => get(`${ADMIN_API}/users/getRootOrgUsersByNickname/${userName}`)
+
+//审批节点转他人审批
+export const transferUserTask = (data: object) => post(`${ACTIVITI_API}/activitiFlow/transferTask`, { data }) 
