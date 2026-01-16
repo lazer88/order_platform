@@ -73,6 +73,8 @@ interface ACP extends Partial<State> {
 	onParamsHandler?: () => Promise<ParamsProps>
 	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
 	onVariablesMapChange?: (values: State['variablesMap']) => void
+	allowTransfer: boolean
+	taskId: string
 }
 
 interface ApproveTaskProps {
