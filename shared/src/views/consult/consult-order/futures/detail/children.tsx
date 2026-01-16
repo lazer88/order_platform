@@ -540,6 +540,12 @@ export default function index(props: Partial<PContextProps>) {
 			setSpinning.off()
 			// 如果是审批，需要把字段回填
 			let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
+			// 260116 查看无法显示技术信息，这里判断了审批页面逻辑，把这块逻辑放到前面判断了
+			if (technicalReply) {
+				setSatisfyReceiveCondition(
+					technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition
+				) //
+			}
 			if (state?.processInstanceId && state.showType == 'approval') {
 				let referenceModelMaterialCode = deliveryReply?.referenceModelMaterialCode?.split('/')
 				let referenceModel = {
@@ -567,11 +573,12 @@ export default function index(props: Partial<PContextProps>) {
 					submitApplicationModelErr: void 0,
 					canSubmitReferenceModel: true
 				})
-				if (technicalReply) {
-					setSatisfyReceiveCondition(
-						technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition
-					) //
-				}
+				// 260116 查看无法显示技术信息，这里判断了审批页面逻辑，把这块逻辑放到前面判断了
+				// if (technicalReply) {
+				// 	setSatisfyReceiveCondition(
+				// 		technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition
+				// 	) //
+				// }
 				consultForm?.current?.setValues({
 					productType: deliveryReply?.productType ? deliveryReply?.productType?.toString() : null,
 					referenceModel: deliveryReply ? referenceModel.label : null,
