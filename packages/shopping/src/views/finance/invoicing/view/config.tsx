@@ -51,8 +51,7 @@ const columns: ColumnsType<Columns> = [
 		title: '设备运达地点',
 		dataIndex: 'equipmentDeliveryAddress',
 		render: value => {
-			const { provinceName } = value ?? {}
-			return provinceName ?? '--'
+			return value ?? '--'
 		}
 	},
 	{

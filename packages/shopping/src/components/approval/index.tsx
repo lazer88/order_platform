@@ -14,6 +14,7 @@ import ScrollBar from '../scroll-bar'
 import ReactBus from '@/utils/react-bus'
 import { cx } from '@shared/deps'
 import style from './style.module.scss'
+import TransferModal, { ModuleProps } from './components/transfer-modal'
 
 const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const form = useRef<FormInstance>(null)
@@ -27,7 +28,9 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 		}
 		return HistoryState ?? {}
 	}, [])
-
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	const [loading, { toggle }] = useBoolean(false)
 	const [
 		{
@@ -40,7 +43,12 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 		},
 		setProps
 	] = useSetState(props)
-	const [state, setState] = useSetState<Partial<State>>({ list: [], options: [], submit: false })
+	const [state, setState] = useSetState<Partial<State>>({
+		list: [],
+		options: [],
+		submit: false,
+		allowTransfer: false
+	})
 
 	const showDefaultFooter = !!(state.formKey || cancelButtonProps || okButtonProps)
 
@@ -157,7 +165,11 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const onVariablesMapChange = useMemoizedFn((variablesMap: State['variablesMap']) => {
 		setState({ variablesMap: { ...state.variablesMap, ...variablesMap } })
 	})
-
+	const onTransfer = () => {
+		setTransferModal({
+			open: true
+		})
+	}
 	const approvalContextValue = {
 		...state,
 		form,
@@ -220,6 +232,11 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 												{cancelButtonProps?.value ?? '取消'}
 											</Button>
 										</Template>
+										<Template open={state?.allowTransfer}>
+											<Button type="primary" loading={state.submit} onClick={onTransfer}>
+												转审
+											</Button>
+										</Template>
 										<Template open={okButtonProps?.show ?? true}>
 											<Button
 												type="primary"
@@ -239,6 +256,12 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 					</div>
 				</Spin>
 			</AContext.Provider>
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				taskId={state?.taskId}
+			></TransferModal>
 		</div>
 	)
 })

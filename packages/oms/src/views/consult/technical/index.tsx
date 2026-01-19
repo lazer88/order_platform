@@ -1,6 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import { properties, tabColumns, Columns, CONSULT_TECHNICAL_PERMISSION, defaultTime, State, EXPORT_TYPE_MAP, EXPORT_TYPE, changeSendTime } from './config'
+import {
+	properties,
+	tabColumns,
+	Columns,
+	CONSULT_TECHNICAL_PERMISSION,
+	defaultTime,
+	State,
+	EXPORT_TYPE_MAP,
+	EXPORT_TYPE,
+	changeSendTime
+} from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
@@ -86,7 +96,7 @@ const Index: React.FC = () => {
 	const onExport = useMemoizedFn((exportType: 1 | 2, ids?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
-				if(exportType === 1 && (ids?.length ?? 0) === 0) {
+				if (exportType === 1 && (ids?.length ?? 0) === 0) {
 					message.error('请选择需要导出的咨询单！')
 					reject()
 					return false
@@ -96,7 +106,7 @@ const Index: React.FC = () => {
 				const [timeStart, timeEnd] = createTime ?? []
 				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
-				const params =  {
+				const params = {
 					...values,
 					createdTimeFrom: changeSendTime(timeStart),
 					createdTimeTo: changeSendTime(timeEnd),
@@ -107,35 +117,37 @@ const Index: React.FC = () => {
 					categoryIdList: values?.categoryIdList?.flat()
 				}
 				const param = {
-						exportType,
-						...(exportType === 1
-								? {
-										ids
-								}
+					exportType,
+					...(exportType === 1
+						? {
+								ids
+						  }
 						: {
 								pageQuery: params
-						})
+						  })
 				}
-				getTechnologyExport(param).then(res => {
-					try {
-						const { data, headers } = res
-						const blob = new Blob([data])
-						const url = window.URL.createObjectURL(blob)
-						const a = document.createElement('a')
+				getTechnologyExport(param)
+					.then(res => {
+						try {
+							const { data, headers } = res
+							const blob = new Blob([data])
+							const url = window.URL.createObjectURL(blob)
+							const a = document.createElement('a')
 
-						a.href = url
-						a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
-							'YYYY-MM-DD-HHmm'
-						)}.xlsx`
-						document.body.appendChild(a)
-						a.click()
-						a.remove()
-						resolve()
-					} catch (err) {
-						message.error(`导出发生错误、请联系管理员`)
-						reject()
-					}
-				}).catch(() => reject())
+							a.href = url
+							a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(
+								headers?.date ?? ''
+							).format('YYYY-MM-DD-HHmm')}.xlsx`
+							document.body.appendChild(a)
+							a.click()
+							a.remove()
+							resolve()
+						} catch (err) {
+							message.error(`导出发生错误、请联系管理员`)
+							reject()
+						}
+					})
+					.catch(() => reject())
 			} else {
 				message.error('暂无可导出数据')
 				reject()
@@ -170,6 +182,8 @@ const Index: React.FC = () => {
 	}
 
 	const approval = (e: Columns) => {
+		console.log(e)
+
 		navigate('/admin/consult/technical', {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
@@ -185,7 +199,9 @@ const Index: React.FC = () => {
 				type: 2,
 				state: {
 					id: e?.id,
-					processInstanceId: e?.processInstanceId ? e?.processInstanceId : (e?.todoTasks && e?.todoTasks[0]?.processInstanceId),
+					processInstanceId: e?.processInstanceId
+						? e?.processInstanceId
+						: e?.todoTasks && e?.todoTasks[0]?.processInstanceId,
 					showType: 'approve',
 					consultType: e?.consultType
 					// status: e?.status
@@ -241,7 +257,9 @@ const Index: React.FC = () => {
 	const onReset = () => {
 		form?.current?.tableInit()
 	}
-	const onRequest = (values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>) => {
+	const onRequest = (
+		values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>
+	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { applyTime, updateTime, createTime, ...rest } = values
 			const [timeStart, timeEnd] = createTime ?? []
@@ -313,7 +331,9 @@ const Index: React.FC = () => {
 	}
 
 	const isHasSelect = useMemo(() => {
-		const isHasSelect = state?.selectedRows && state?.selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+		const isHasSelect =
+			state?.selectedRows &&
+			state?.selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
 		return isHasSelect
 	}, [state?.selectedRows, state?.selectedRows])
 
@@ -367,7 +387,7 @@ const Index: React.FC = () => {
 		]
 	}, [EXPORT_CONTENT, isHasSelect])
 
-	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[]) => {
 		setState({ selectedRowKeys, selectedRows })
 	})
 

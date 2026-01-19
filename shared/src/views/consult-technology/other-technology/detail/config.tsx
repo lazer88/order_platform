@@ -271,6 +271,7 @@ export const replySchema = (permissionKey: IOpptyPermissionKeyRes, replyType: IR
 					singleMaxSize: 50,
 					singleDocumentMaxSize: 50,
 					accept: fileAccept,
+					allMaxSize: 500,
 					description: `(支持格式：${fileAcceptWord}，文件大小在10M以内)`
 				},
 			}
