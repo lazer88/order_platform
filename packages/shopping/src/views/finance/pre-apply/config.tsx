@@ -1,9 +1,575 @@
-import { ObjectMapStructure } from "@/utils/dict.handler"
-import { getDictDetails } from '@/utils/common'
+import { DictHandler } from "@/utils/common"
+import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Tooltip, Typography } from "@shared/deps/antd"
+import dayjs from "dayjs"
+import { lodashToFixed } from "../price-apply/components/const"
+export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method', { valueToNumber: true })
+const disabledDate: RangePickerProps['disabledDate'] = current => {
+    return current && current < dayjs().subtract(1, 'days').endOf('day')
+}
+const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
+export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice }) =>
+    [{
+        title: '序号',
+        dataIndex: 'index',
+        width: 80,
+        render: (_, record, index) => index + 1
+    }, {
+        title: '操作',
+        dataIndex: 'operate',
+        width: 120,
+        render: (_, record, index) => <>
+            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
+                删除
+            </Typography.Link>
+            <Form.Item
+                name={[index, 'commoditySource']}
+                hidden
+                initialValue={1}
+            >
+                <Input style={{ visibility: 'hidden' }} />
+            </Form.Item>
+        </>
+    }, {
+        title: '关联咨询单',
+        width: 120,
+        dataIndex: 'consultItemCode',
+        render: (_) => _ || '--'
+    },
+    {
+        dataIndex: 'commodityModel',
+        title: '商品型号',
+        width: 120,
+    },
+    {
+        dataIndex: 'commodityCode',
+        title: '商品编码',
+        width: 120,
+        render: (_) => _ || '--'
+    }, {
+        dataIndex: 'propertyList',
+        title: '规格',
+        width: 120,
+        render: (_, record) => {
+            let tit = ''
+            _?.map(
+                (i: { propertyName: string; propertyValue: string }, index: number) => {
+                    tit += record.propertyList?.[index + 1]
+                        ? `${i.propertyName} : ${i.propertyValue},`
+                        : `${i.propertyName} : ${i.propertyValue}`
+                }
+            )
+            return record.propertyList?.length > 0 ? (
+                <Tooltip
+                    placement="topLeft"
+                    title={
+                        <div style={{ padding: '12px' }}>
+                            <div>{record.displayName}</div>
+                            <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
+                            <div>{tit}</div>
+                        </div>
+                    }
+                    color="#fff"
+                    styles={{
+                        root: { minWidth: 300, maxWidth: '450px' },
+                        body: { color: '#333' }
+                    }}
+                >
+                    {record.displayName?.length > 12
+                        ? `${record.displayName.slice(0, 12)}...`
+                        : record.displayName}
+                </Tooltip>
+            ) : (
+                '--'
+            )
+        }
 
-const keys = `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,
-    finance_price_application_extension_application_status,finance_price_application_advance_delivery_application_status,finance_price_application_extension_application_extension_mode`
+    }, {
+        dataIndex: 'productionCode',
+        title: '生产用编码',
+        width: 120,
+        render: (_) => _ || '--'
+    },
+    {
+        dataIndex: 'unit',
+        title: '单位',
+        width: 120,
+    },
+    {
+        dataIndex: 'attribute',
+        title: '是否标品',
+        width: 120,
+        render: (_) => _ == 1 ? '标品' : '非标品'
+    },
+    {
+        dataIndex: 'isCustomizable',
+        title: '是否定制',
+        width: 120,
+        render: (_, record) => record.commoditySource == 1 ? '非定制' : '定制'
+    },
+    {
+        dataIndex: 'inquiryOrderNo',
+        title: '询价单号',
+        width: 180,
+        render: () => {
+            return <>
 
-const dict = await getDictDetails(keys, false, ObjectMapStructure)
+            </>
+        }
 
-export { dict }
+    },
+    {
+        dataIndex: 'applicationUnitPrice',
+        title: (<span>
+            <span style={{ color: 'red' }}>*</span>申请单价(元)
+        </span>
+        ),
+        width: 180,
+        render: (_, record, index) => {
+            return (
+                <Form.Item name={[index, 'applicationUnitPrice']} initialValue={0} rules={[{ required: true, message: '请输入申请单价(元)' }]}>
+                    <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    },
+    {
+        dataIndex: 'applicationQuantity',
+        title: (<span>
+            <span style={{ color: 'red' }}>*</span>申请数量
+        </span>
+        ),
+        width: 180,
+        render: (_, record, index) => {
+            return (
+                <Form.Item name={[index, 'applicationQuantity']} initialValue={0} rules={[{ required: true, message: '请输入申请数量' }]}>
+                    <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    },
+    {
+        dataIndex: 'applyTotalAmount',
+        title: '申请总额(元)',
+        width: 180,
+        render: (_, record, index) => {
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue }) => {
+                    const isCustomize = getFieldValue('priceList')
+                    return getNum(isCustomize[index].applicationUnitPrice, isCustomize[index].applicationQuantity)
+                }}
+            </Form.Item>
+        }
+
+    }, {
+        title: '浮动点位(基于基准价)',
+        dataIndex: 'floatingPoint',
+        render: (_, record, index) => {
+            return (
+                ''
+            )
+        }
+    },
+    ...hasExecutorUnitPrice ? [{
+        title: (<span>
+            <span style={{ color: 'red' }}>*</span>执行方单价(元)
+        </span>
+        ),
+        dataIndex: 'executorUnitPrice',
+        render: (_: number, record: any, index: number) => {
+            return (
+                <Form.Item name={[index, 'executorUnitPrice']} rules={[{ required: true, message: '请输入执行方单价(元)' }]}>
+                    <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    },
+    {
+        title: '执行方总额(元)',
+        dataIndex: 'executorTotalAmount',
+        render: (_: number, record: any, index: number) => {
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue }) => {
+                    const isCustomize = getFieldValue('priceList')
+                    return getNum(isCustomize[index].executorUnitPrice, isCustomize[index].applicationQuantity)
+                }}
+            </Form.Item>
+        }
+
+    }] : [],
+    {
+        title: (<span>
+            <span style={{ color: 'red' }}>*</span>合同单价(元)
+        </span>
+        ),
+        dataIndex: 'contractUnitPrice',
+        render: (_, record, index) => {
+            return (
+                <Form.Item name={[index, 'contractUnitPrice']} rules={[{ required: true, message: '请输入合同单价(元)' }]}>
+                    <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    },
+
+    {
+        title: '合同总额(元)',
+        dataIndex: 'contractTotalAmount',
+        render: (_, record, index) => {
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue }) => {
+                    const isCustomize = getFieldValue('priceList')
+                    return getNum(isCustomize[index].contractUnitPrice, isCustomize[index].applicationQuantity)
+                }}
+            </Form.Item>
+        }
+    }, {
+        title: '相近机型型号',
+        width: 200,
+        dataIndex: 'similarModel',
+        render: (_, record, index) => {
+            return (
+                <Form.Item name={[index, 'similarModel']} rules={[{ required: false, message: '请输入相近机型型号' }]}>
+                    <Input placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    },
+
+    {
+        title: '相近机型编码',
+        dataIndex: 'similarCode',
+        width: 200,
+        render: (_, record, index) => {
+            return (
+                <Form.Item name={[index, 'similarCode']} rules={[{ required: false, message: '请输入相近机型编码' }]}>
+                    <Input placeholder="请输入" />
+                </Form.Item>
+            )
+        }
+    }]
+export const schema = (customImportButton: any, onChangeContract: any) => ({
+    type: 'object',
+    column: 3,
+    labelWidth: 140,
+    colon: true,
+    displayType: 'row',
+    properties: {
+        opptyProjectId1: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '基本信息'
+            }
+        },
+        createdByName: {
+            title: '创建人',
+            type: 'string',
+            widget: 'html',
+        },
+        applicantName: {
+            title: '申请方',
+            type: 'string',
+            widget: 'html',
+        },
+        receiverCompanyName: {
+            title: '受理方',
+            type: 'string',
+            widget: 'html',
+        },
+        opptyProjectId: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '申请信息'
+            }
+        },
+        priceCode: {
+            title: '价格编号',
+            type: 'string',
+            widget: 'input',
+            placeholder: '请输入价格编号',
+            required: true,
+            // rules: [{ required: true, message: '请输入价格编号' }, ...CN_RULES_BOOLEAN],
+            props: {
+                maxLength: 20
+            }
+        },
+        estimateDeliveryTime: {
+            title: '预计提货时间',
+            type: 'string',
+            widget: 'datePicker',
+            props: {
+                disabledDate: disabledDate
+            },
+            required: true
+        },
+        correspondingBusinessDeptId: {
+            title: '业务科室',
+            type: 'number',
+            required: `{{formData.sceneType != '1'}}`,
+            widget: `{{formData.sceneType == '1' ? 'html': 'treeSelect' }}`,
+            props: {
+                treeNodeFilterProp: 'name',
+                showSearch: true,
+                maxTagCount: 1,
+                fieldNames: {
+                    label: 'name',
+                    value: 'id',
+                    children: 'children'
+                }
+            }
+        },
+        sceneType: {
+            title: '场景类型',
+            type: 'number',
+            widget: 'select',
+            required: true,
+            props: {
+                options: dict.finance_forecast_quotation_scene_type
+            }
+        },
+        relateProject: {
+            title: '关联项目',
+            hidden: `{{formData.sceneType !== 1}}`,
+            type: 'number',
+            required: true,
+            widget: 'InputRender'
+        },
+        contractOption: {
+            title: '合同信息',
+            type: 'number',
+            widget: 'radioHasReset',
+            hidden: `{{formData.sceneType !== 1}}`,
+            props: {
+                options: dict.finance_forecast_quotation_contract_option
+            }
+        },
+        contractId: {
+            title: '关联合同',
+            widget: 'select',
+            type: 'number',
+            required: true,
+            placeholder: '请选择',
+            hidden: `{{formData.contractOption !== 1}}`,
+            props: {
+                onSelect: (value: number, options: { label: string; value: number }) => {
+                    onChangeContract({
+                        contractName: options.label
+                    })
+                }
+            }
+        },
+        relateContractUpload: {
+            title: '上传合同',
+            widget: 'fileSelect',
+            type: 'number',
+            required: true,
+            hidden: `{{formData.contractOption !== 2}}`,
+            props: {
+                maxCount: 1,
+                assistant: true
+            }
+        },
+        explainFile: {
+            title: '上传说明',
+            widget: 'fileSelect',
+            type: 'number',
+            required: true,
+            hidden: `{{formData.contractOption !== 3}}`,
+            props: {
+                maxCount: 1,
+                assistant: true
+            }
+        },
+        applicationReason: {
+            title: '申请原因',
+            widget: 'textArea',
+            type: 'number',
+            required: true,
+            span: 24,
+            placeholder: '请输入申请原因，包含但不限于项目基本信息、关系运作情况、竞争品牌相关信息、优惠原因（800字符内）',
+            props: {
+                maxLength: 800
+            }
+        },
+        attachmentFileList: {
+            title: '附件',
+            widget: 'fileSelect',
+            props: {
+                assistant: true,
+                multiple: true,
+            }
+        },
+        titleBar2: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            hidden: `{{formData.sceneType !== 1}}`,
+            props: {
+                label: '项目信息'
+            }
+        },
+        projectInfo: {
+            type: 'object',
+            properties: {
+                customerName: {
+                    type: 'string',
+                    title: '客户名称',
+                    widget: 'html',
+                    hidden: `{{formData.sceneType !== 1}}`,
+                },
+                isStrategicHeadquartersCustomer: {
+                    title: '总部签订战略客户',
+                    type: 'number',
+                    placeholder: '请选择',
+                    widget: 'select',
+                    required: true,
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    props: {
+                        options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
+                    }
+                },
+                engineeringContractTotalCost: {
+                    title: '工程合同总造价(元)',
+                    type: 'number',
+                    widget: 'inputNumber',
+                    placeholder: '请输入',
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    min: 0.01,
+                    max: 999999999999.99,
+                    props: {
+                        precision: 2
+                    }
+                },
+                bidTotalPrice: {
+                    title: '投标总价(元)',
+                    type: 'number',
+                    widget: 'inputNumber',
+                    placeholder: '请输入',
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    min: 0.01,
+                    max: 999999999999.99,
+                    props: {
+                        precision: 2
+                    }
+                },
+                installationFee: {
+                    title: '安装费(元)',
+                    type: 'number',
+                    widget: 'inputNumber',
+                    placeholder: '请输入',
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    min: 0.01,
+                    max: 999999999999.99,
+                    props: {
+                        precision: 2
+                    }
+                },
+                paymentTermList: {
+                    title: '付款条件',
+                    widget: 'enhancedTableList',
+                    span: 24,
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    items: {
+                        type: 'array',
+                        properties: {
+                            termType: {
+                                title: '条款',
+                                widget: 'select',
+                                type: 'string',
+                                options: dict.contract_terms_type,
+                                required: true,
+                            },
+                            ratio: {
+                                title: '比例(%)',
+                                widget: 'number',
+                                type: 'number',
+                                required: true,
+                                min: 0.01,
+                                max: 100,
+                                precision: 2
+                            },
+                            settlementMethod: {
+                                title: '结算方式',
+                                widget: 'select',
+                                options: dict.contract_performance_clause_settlement_method,
+                                type: 'string',
+                                required: true,
+                            },
+                        },
+                    },
+                    props: {
+                        showImport: false,
+                    }
+                },
+            }
+        },
+        titleBar3: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            hidden: `{{formData.sceneType == 1}}`,
+            props: {
+                label: '执行区域'
+            }
+        },
+        regionScopeConfig: {
+            title: '区域范围',
+            widget: 'radio',
+            type: 'number',
+            required: true,
+            hidden: `{{formData.sceneType == 1}}`,
+            disabled: true,
+            default: 2,
+            props: {
+                options: dict.finance_forecast_quotation_region_scope_config
+            }
+        },
+        customerList: {
+            widget: 'enhancedTableList',
+            span: 24,
+            hidden: `{{formData.sceneType == 1}}`,
+            items: {
+                type: 'array',
+                properties: {
+                    commercialAreaLocation: {
+                        title: '商用区域所在地',
+                        widget: 'html',
+                        type: 'string',
+                    },
+                    name: {
+                        title: '客户名称',
+                        widget: 'html',
+                        type: 'string',
+                    },
+                }
+            },
+            props: {
+                querySchema: {
+                    name: {
+                        type: 'string',
+                        title: '客户名称',
+                        max: 100,
+                        placeholder: '请输入客户名称'
+                    },
+                },
+                showImport: false,
+                showBatchDelete: true,
+                toolbarRenderer: ({ selectedRowKeys }: any) => {
+                    return customImportButton(selectedRowKeys)
+                }
+            }
+        },
+        priceList: {
+            type: 'array',
+            widget: 'commodityList',
+            span: 24,
+        },
+    }
+})

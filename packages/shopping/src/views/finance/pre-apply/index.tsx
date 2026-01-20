@@ -50,7 +50,7 @@ export default () => {
         navigate(`${location.pathname}/create`)
     }
     const navigateToEdit = (record: ITableItem) => {
-        navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status } })
+        navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status, type: 'edit' } })
     }
     const navigateToView = (record: ITableItem) => {
         navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status } })
