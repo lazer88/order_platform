@@ -19,4 +19,6 @@ const getPreApplySummary = (params: object) => get(`${FINANCE_API}/financeForeca
 const getPreApplyProjectInfo = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getAssociatedProjects`, { params })
 
 const getPreApplyCommodityList = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getPriceCatalog`, { params })
-export { getTableInfo, getCustomerList, createPreApply, updatePreApply, mallCommoditySearch, getPreApplyDetail, getPreApplySummary, getPreApplyProjectInfo, getPreApplyCommodityList }
+
+const getPreApplyRegionScope = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getRegionScope`, { params })
+export { getTableInfo, getCustomerList, createPreApply, updatePreApply, mallCommoditySearch, getPreApplyDetail, getPreApplySummary, getPreApplyProjectInfo, getPreApplyCommodityList, getPreApplyRegionScope }

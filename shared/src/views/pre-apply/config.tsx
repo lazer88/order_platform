@@ -5,7 +5,7 @@ import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 import { optionView } from "../consult-hvac/config"
-export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method', { valueToNumber: true })
+export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 
 export const preApplyTableColumn: (type: string, actionListConf: any) => ColumnsType<ITableItem> = (type, actionListConf) => [
     {
@@ -459,3 +459,64 @@ export const radioHasReset = (props: any) => {
     </Flex>
 }
 
+export const delayApplySchema = {
+        type: 'object',
+        column: 3,
+        labelWidth: 140,
+        colon: true,
+        displayType: 'row',
+        properties: {
+            opptyProjectId: {
+                type: 'string',
+                widget: 'titleBar',
+                readOnlyWidget: 'titleBar',
+                span: 24,
+                props: {
+                    label: '基本信息'
+                }
+            },
+            applicantName: {
+                type: 'string',
+                title: '申请人',
+                widget: 'html',
+            },
+            applicationTime: {
+                title: '申请时间',
+                widget: 'html',
+            },
+            opptyProject: {
+                type: 'string',
+                widget: 'titleBar',
+                readOnlyWidget: 'titleBar',
+                span: 24,
+                props: {
+                    label: '申请信息'
+                }
+            },
+            extensionMode: {
+                title: '延期方式',
+                widget: 'optionView',
+                props: {
+                    options: dict?.finance_forecast_quotation_extension_application_extension_mode
+                },
+            },
+            extensionDays: {
+                title: '延期时间(天)',
+                widget: 'html',
+            },
+            endTimeBeforeExtension: {
+                title: '延期前有效期',
+                widget: 'html',
+            },
+            applicationReason: {
+                title: '申请原因',
+                widget: 'html',
+                span: 24,
+            },
+            contractFileVO: {
+                title: '补充合同',
+                widget: 'html',
+                span: 24,
+            },
+        }
+    }

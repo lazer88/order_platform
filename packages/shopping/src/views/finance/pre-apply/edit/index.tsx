@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom'
 const Index: React.FC<any> = (props) => {
     const { state }: any = useLocation()
     return (
-        <Create id={state.id} status={state.status} />
+        <Create id={state?.id} status={state?.status} type='edit'/>
     )
 }
 

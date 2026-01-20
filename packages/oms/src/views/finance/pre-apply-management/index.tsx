@@ -13,6 +13,7 @@ import Template from "@/components/template"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig } from "./config"
 import { getTableInfo } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
+import DelayApplyDetail from "./components/delay-apply-detail"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -27,7 +28,7 @@ export default () => {
         'delay-apply': false,
     })
     const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
-
+    const [showDrawer, setShowDrawer] = useState(true)
     const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
 
     const navigateToView = (record: ITableItem) => {
@@ -43,7 +44,13 @@ export default () => {
             view: {
                 title: '查看',
                 permission: 'view',
-                func: (id: number, record: ITableItem) => navigateToView(record)
+                func: (id: number, record: ITableItem) => {
+                    if (tabType == 'delay-apply') {
+                        setShowDrawer(true)
+                    } else {
+                        navigateToView(record)
+                    }
+                }
             },
             approval: {
                 title: '审批单',
@@ -285,6 +292,7 @@ export default () => {
                 type='tab'
                 tabs={tabs}
             />
+            <DelayApplyDetail open={ showDrawer} id={1} onClose={() => setShowDrawer(false)}/>
         </>
     )
 }

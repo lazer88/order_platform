@@ -15,14 +15,15 @@ import fileView from '@oms/components/file-view'
 import fileSelect from '@oms/components/form-render/components/file-select'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
-
+import EnhancedTableList from './components/enhancedTableList'
 const FormRender = formRender as React.FC<FRProps>
 
 const defaultWidgets = {
 	inlineUpload,
 	uploadBlock,
 	uploadFile,
-	monthRange,
+    monthRange,
+    enhancedTableList:EnhancedTableList,
 	cascader,
 	titleBar,
 	table,
