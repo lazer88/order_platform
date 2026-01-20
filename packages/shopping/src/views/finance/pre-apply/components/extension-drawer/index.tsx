@@ -114,7 +114,7 @@ const ExtensionDrawer = (props: {
 		visible: false,
 		operateType: '',
 		id: 0,
-		failData: { title: '编辑保存失败', msg: '此价格申请单已不存在', warningMsg: '保存失败，请检查！' }
+		failData: { title: '编辑保存失败', msg: '此预报单已不存在', warningMsg: '保存失败，请检查！' }
 	})
 	const isEditing = (record: DataType) => record.key == config.editingKey
 

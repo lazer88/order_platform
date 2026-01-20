@@ -5,9 +5,16 @@ import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './index.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from 'react-router-dom'
-import store, { StoreState } from '@/store'
-import { downloadFailRecord, downloadFile, getCurrentOrgProductLine, getLineValue, getReceiverCompanyName, getSuccessData, getSuperiorChannelOutletsRootOrgInfo, importFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
+import { StoreState } from '@/store'
+import {
+	financeForecastQuotationImport,
+	financeForecastQuotationImportDownloadFailRecord,
+	financeForecastQuotationImportGetSuccessData,
+	financeForecastQuotationImportTemplate,
+	getCurrentOrgProductLine,
+	getLineValue,
+	getReceiverCompanyName
+} from '@/api/finance/pre-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useSelector } from 'react-redux'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
@@ -15,14 +22,12 @@ import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 const { Step } = Steps
 
 const ImportModal: React.FC<PAUMIProps> = props => {
-	const navigate = useNavigate()
 	const uploadForm = useRef<FormInstance>(null)
 	const inputRef: any = useRef()
-	const { dict, title, visible, onClose } = props
+	const { dict, title, visible, onClose, onSuccess } = props
 	const { accept, maxFileSize, filelist } = props.uploadConfig ?? {}
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const [productTypeList, setProductTypeList] = useState<number[]>([])
-	const [supplier, setSupplier] = useState(0) // 顶级组织ID
 
 	const [states, setStates] = useSetState<PAUMstates>({
 		key: 1,
@@ -51,36 +56,14 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 
 	const handleOk = useMemoizedFn(async () => {
 		if (file.successNum > 0) {
-			let priceListData: any = {}
 			try {
 				setStates({ loading: true })
-				await getSuccessData({ successDataKey: file.successDataKey, sceneType: downFileState.sceneType }).then(async (res) => {
-					priceListData = res.data
-					await listEffectiveStandardPrice({ // 基准价
-						channelOutletsId: supplier,
-						commodityIdAndProductionCodeIdQueries: res.data?.priceList?.map((i: { commodityId: number, productionCodeId: number }) => {
-							return {
-								commodityId: i.commodityId,
-								productionCodeId: i.productionCodeId
-							}
-						})
-					}).then((ress) => {
-						const obj: { [key: number]: number } = {}
-						ress.data?.map((i: { commodityId: number; price: number, productionCodeId: number }) => {
-							obj[i.productionCodeId ? i.productionCodeId : i.commodityId] = i.price
-						})
-						priceListData.priceList = res.data?.priceList?.map((i: any) => {
-							return {
-								...i,
-								standardPrice: obj[i.productionCodeId ? i.productionCodeId : i.commodityId] ?? undefined,
-								orderLineId: i.orderInfoLineId ?? null,
-							}
-						})
-					})
-				}).finally(() => {
-					navigate('/finance/price-apply/add', { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
-					localStorage.setItem(`price_apply_import_cachesData`, JSON.stringify(priceListData))
+				const res = await financeForecastQuotationImportGetSuccessData({
+					successDataKey: file.successDataKey,
+					sceneType: downFileState.sceneType
 				})
+				onSuccess?.(res?.data)
+				onClose?.()
 			} finally {
 				setStates({ loading: false })
 			}
@@ -105,16 +88,11 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 			formData.append('file', states.file[0]) // 文件
 			formData.append('sceneType', val.sceneType ?? '') // 场景类型
 			formData.append('productLineValue', val.productLineValue) // 产品线
-			importFile(formData)
+			financeForecastQuotationImport(formData)
 				.then((res: any) => {
 					message.success('上传成功')
 					setFile(res.data)
 					setStates({ key: 1, data: val })
-					if (res.data?.successNum > 0) {
-						getSuperiorChannelOutletsRootOrgInfo({}).then(res => {
-							setSupplier(res.data.id)
-						})
-					}
 				})
 				.catch(res => {
 					// message.error()
@@ -250,8 +228,11 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 						onClick={() => {
 							if (!downFileState.disabled) {
 								// console.log('下载',);
-								downloadFile(downFileState.sceneType).then(({ data }) => {
-									downloadFileFromUrl(data, `【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】价格申请单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+								financeForecastQuotationImportTemplate(downFileState.sceneType).then(({ data }) => {
+									downloadFileFromUrl(
+										data,
+										`【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】预报申请单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
+									)
 								})
 							} else {
 								message.error('请先选择场景类型')
@@ -390,7 +371,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				<div className={module['exprot-result']}>
 					<div className={module['exprot-result-title']}>校验结果</div>
 					<div>无法导入信息：<span style={{ color: '#f36060' }}>{file.unableImportInfo}</span></div>
-					<div className={module['exprot-result-title']}>价格清单</div>
+					<div className={module['exprot-result-title']}>预报申请单</div>
 					<div>
 						<span className={module['exprot-result-span']}>共有记录</span>
 						<span>
@@ -416,9 +397,12 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 								type='primary'
 								ghost
 								onClick={() => {
-									downloadFailRecord({ failKey: file.failKey, sceneType: downFileState.sceneType }).then((res: any) => {
+									financeForecastQuotationImportDownloadFailRecord({ failKey: file.failKey, sceneType: downFileState.sceneType }).then((res: any) => {
 										const { data, headers } = res
-										downloadFileFromStream(data, `【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】价格申请单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+										downloadFileFromStream(
+											data,
+											`【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】预报申请单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`
+										)
 									})
 								}}>
 								<DownloadOutlined />
