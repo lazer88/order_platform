@@ -371,7 +371,7 @@ const EditTable = ({
 						取消
 					</Button>
 					<Button
-						disabled={data.length == 0 || !data[0].name || !!editingKey}
+						disabled={type == 'create'? (data.length == 0 || !data[0].name || !!editingKey): !!editingKey}
 						type="primary"
 						onClick={() => form.validateFields().then(() => submit(isUserCustomization))}
 					>
