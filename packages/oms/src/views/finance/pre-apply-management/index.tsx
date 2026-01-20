@@ -11,7 +11,8 @@ import { getBtnJurisdiction } from "@/utils"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig } from "./config"
-import { getTableInfo } from "@/api/finance/pre-apply"
+import { getTableInfo } from "@/api/finance/forecast/pre-apply"
+import OperationFactory from "./operationFactory"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -57,6 +58,7 @@ export default () => {
 
         }
     }, [navigateToView]);
+
     const items = (key: string) => [
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
@@ -165,15 +167,18 @@ export default () => {
 
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { createdTime, ...rest } = values
-            const [timeStart, timeEnd] = createdTime ?? []
+            const { startTime, applyTime,endTime,   ...rest } = values
+            const [timeStart, timeEnd] = startTime ?? []
             const params = {
                 ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+                endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+                endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+                startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+                startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
             }
-            resolve({ records: [{ id: 1, statusActionList: ['查看', '审批单', '审批进度', '启用', '作废', '禁用'] }],total:1 })
-            getTableInfo(params)
+            OperationFactory.getApis(key).getTableInfo(params)
                 .then(({ data }) => {
                     resolve(data)
                 })
@@ -256,7 +261,7 @@ export default () => {
                     scroll: { x: 2500 },
                     dependencies: manageDependencies,
                     actions: actions(item.key as TabType),
-                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer) : dalayApplyTableColumn(createActionRenderer),
+                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType)),
                     onRequest: values => onRequest(item.key, values),
                     rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
                         {
