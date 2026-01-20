@@ -1,15 +1,15 @@
 import { SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
 enum EXPORT_TYPE {
-	PART = 1,
-	ALL = 2,
-	APPROVAL = 3
+    PART = 1,
+    ALL = 2,
+    APPROVAL = 3
 }
 
 const EXPORT_TYPE_MAP = {
-	[EXPORT_TYPE.PART]: '已选择',
-	[EXPORT_TYPE.ALL]: '全部',
-	[EXPORT_TYPE.APPROVAL]: '待我审批'
+    [EXPORT_TYPE.PART]: '已选择',
+    [EXPORT_TYPE.ALL]: '全部',
+    [EXPORT_TYPE.APPROVAL]: '待我审批'
 }
 
 const schemaConfig: any = {
@@ -27,32 +27,33 @@ const schemaConfig: any = {
             placeholder: '请选择',
             widget: 'select',
             props: {
-                }
+            }
         },
         applyTime: {
-        type: 'array',
-        title: '申请时间',
-        widget: 'dateRangePlus',
-        props: {
-            allowClear: true,
-        }
-    },codeAllLike: {
-        type: 'string',
-        title: '预报单号',
-        placeholder: '请输入预报单号',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },    priceCodeLike: {
-        type: 'string',
-        title: '价格编号',
-        placeholder: '请输入价格编号',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },    projectCategory: {
+            type: 'array',
+            title: '申请时间',
+            widget: 'dateRangePlus',
+            props: {
+                allowClear: true,
+            }
+        }, codeAllLike: {
+            type: 'string',
+            title: '预报单号',
+            placeholder: '请输入预报单号',
+            widget: 'input',
+            props: {
+                maxLength: 100
+            }
+        }, priceCodeLike: {
+            type: 'string',
+            title: '价格编号',
+            placeholder: '请输入价格编号',
+            widget: 'input',
+            props: {
+                maxLength: 100
+            }
+        },
+        projectCategory: {
             title: '场景类型',
             placeholder: '请选择',
             widget: 'select',
@@ -63,33 +64,33 @@ const schemaConfig: any = {
             }
         },
         applyLike: {
-        type: 'string',
-        title: '申请人',
-        placeholder: '请输入申请人',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
+            type: 'string',
+            title: '申请人',
+            placeholder: '请输入申请人',
+            widget: 'input',
+            props: {
+                maxLength: 100
+            }
+        },
         applyLike1: {
-        type: 'string',
-        title: '申请方',
-        placeholder: '请输入申请方',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
+            type: 'string',
+            title: '申请方',
+            placeholder: '请输入申请方',
+            widget: 'input',
+            props: {
+                maxLength: 100
+            }
         },
         delayTime: {
-        type: 'array',
-        title: '延期有效时间',
-        widget: 'dateRangePlus',
-        props: {
-            allowClear: true,
-        }
+            type: 'array',
+            title: '延期有效时间',
+            widget: 'dateRangePlus',
+            props: {
+                allowClear: true,
+            }
+        },
     },
-    },
-    'change-apply':formInputList(true),
+    'change-apply': formInputList(true),
 }
 
-export { EXPORT_TYPE, EXPORT_TYPE_MAP,schemaConfig }
+export { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig }

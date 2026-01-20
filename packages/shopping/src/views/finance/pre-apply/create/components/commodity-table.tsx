@@ -1,0 +1,175 @@
+import { getContractInfo, getContractInfoDetails } from "@/api/finance/price-apply"
+import TableConfig from "@/components/table-config";
+import ContractInformation from "@/views/finance/price-apply/components/contract-information"
+import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
+import { commodityListColumns } from "../../config";
+import ChooseCommodity from "./choose-commodity";
+import { Button, Form, Table } from "@shared/deps/antd";
+import useConfirmModal from "@/hooks/use-comfirm-modal"
+
+type Props = {
+    onChange: any;
+    value: commodityItem[];
+    dict: any;
+    productLineValue: any;
+    hasExecutorUnitPrice: boolean;
+    sceneType?: number
+}
+type commodityItem = {
+    productLineValue?: number
+    applicationQuantity?: string
+    applyTotalAmount?: string
+    key: string
+}
+export default (({ value = [], onChange, dict, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
+    const [open, setOpen] = useState(false)
+    const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
+    const [modal, ModalDOM] = useConfirmModal()
+
+    const handleCommodity = (e: commodityItem[]) => {
+        if (!!productLineValue && e[0].productLineValue !== productLineValue) {
+                modal.open({
+                        title: '选择确认',
+                        content: '当前选择商品与已选商品产品线不一致，',
+                        warningMsg: '将覆盖已选商品，请确认，是否继续？',
+                    footer: [
+                        {
+                            key: 'cancel',
+                            type: 'default',
+                            onClick: () => {
+                                    modal.close()
+                                },
+                                btnText: '取消'
+                        },
+                            {
+                                key: 'submit',
+                                type: 'primary',
+                                onClick: () => {
+                                    onChange?.(e)
+                                    modal.close()
+                                    setOpen(false)
+                                },
+                                btnText: '覆盖'
+                            }]
+                    })
+        } else {
+            onChange?.([...value,...e])
+            setOpen(false)
+        }
+    }
+    const summaryColumns = ['applicationQuantity', 'applyTotalAmount']
+
+    const summaryData = useMemo(() => {
+
+        const sums: Record<string, number> = {};
+            summaryColumns.forEach(col => {
+                sums[col] = 0;
+                value?.forEach((item: any) => {
+                    const value = parseFloat(item[col]);
+                    if (!isNaN(value)) {
+                        sums[col] += value;
+                    }
+                });
+
+        });
+        return sums;
+    }, [value, summaryColumns]);
+
+    const SummaryRow = useCallback(() => {
+        // 默认统计渲染
+        return (
+            <Table.Summary fixed>
+                <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
+                    <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
+                    {commodityListColumns({ delFn: () => { } }).filter((i, index) => index >1).map((field: any, index) => {
+                        if (summaryColumns.includes(field.dataIndex)) {
+                            const sum = summaryData?.[field.dataIndex] || 0;
+                            return (
+                                <Table.Summary.Cell key={field.dataIndex} index={index -2}>
+                                    <div>
+                                        {sum.toFixed(2)}
+                                    </div>
+                                </Table.Summary.Cell>
+                            );
+                        }
+                        return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
+                    })}
+
+
+                </Table.Summary.Row>
+            </Table.Summary>
+        );
+    }, [summaryData]);
+    
+    const handleBatchDelete = () => {
+        const newDataSource = value.filter(item => !selectedRowKey.includes(item.key));
+        onChange?.(newDataSource)
+        setSelectedRowKey([])
+    }
+    
+    return <>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Button
+                type="primary"
+                onClick={() => { setOpen(true) }}
+            >
+                选择商品
+            </Button>
+            {
+                sceneType == 1 &&
+                <Button
+                    type="primary"
+                    onClick={() => { setOpen(true) }}
+                >
+                    选择咨询单商品
+                    </Button>
+            }
+            {
+                selectedRowKey.length> 0 && 
+                <Button
+                    type="default"
+                    danger
+                    onClick={() => { handleBatchDelete() }}
+                >
+                    批量删除
+            </Button>
+            }
+        
+        </div>
+        产品线: {dict.commodity_product_line_value[productLineValue] }
+        <Form.List name={'priceList'}>
+            {(fields, { add, remove }) => {
+                return (
+                    <>
+                        <TableConfig
+                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice })}
+                            dataSource={value}
+                            scroll={{
+                                x: 3400
+                            }}
+                            rowKey={'key'}
+                            rowSelection={{
+                                selectedRowKeys: selectedRowKey,
+                                onChange: (selectedRowKeys: React.Key[]) => {
+                                    setSelectedRowKey(selectedRowKeys)
+                                }
+                            }}
+                            pagination={false}
+                            summary={SummaryRow}
+                        />
+                    </>)
+            }}
+        </Form.List>
+        {
+            open && <ChooseCommodity
+                open={open}
+                dict={dict}
+                value={value}
+                productLineValue={productLineValue}
+                onSubmit={handleCommodity}
+                close={() => { setOpen(false) }}
+            />}
+        {ModalDOM}
+        
+    </>
+})
