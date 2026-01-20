@@ -1,15 +1,41 @@
 import { SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
+// enum EXPORT_TYPE {
+//     PART = 1,
+//     ALL = 2,
+//     APPROVAL = 3
+// }
 enum EXPORT_TYPE {
-    PART = 1,
-    ALL = 2,
-    APPROVAL = 3
+    APPROVAL = 1,
+    PART = 2,
+    ALL = 3
+}
+
+const itemsList = [
+	{
+		label: '预报申请',
+		key: 'pre-apply'
+	},
+	{
+		label: '延期申请',
+		key: 'delay-apply'
+	},
+	{
+		label: '变更申请',
+		key: 'change-apply'
+	}
+]
+// 导出类型 1-待我审批 2-已选择 3-全部
+const getExportName = (key: string, type: number) => {
+	const text = itemsList?.find(item => item.key == key)?.label
+	const typeTxt = EXPORT_TYPE_MAP[type as 1 | 2 | 3]
+	return `${text}-导出-${typeTxt}`
 }
 
 const EXPORT_TYPE_MAP = {
+    [EXPORT_TYPE.APPROVAL]: '待我审批',
     [EXPORT_TYPE.PART]: '已选择',
     [EXPORT_TYPE.ALL]: '全部',
-    [EXPORT_TYPE.APPROVAL]: '待我审批'
 }
 
 const schemaConfig: any = {
@@ -93,4 +119,4 @@ const schemaConfig: any = {
     'change-apply': formInputList(true),
 }
 
-export { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig }
+export {  EXPORT_TYPE, getExportName, EXPORT_TYPE_MAP, schemaConfig }
