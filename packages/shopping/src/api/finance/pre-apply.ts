@@ -1,5 +1,15 @@
 
-import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2 } from '../request'
+import {
+    ADMIN_API,
+    CHANNEL_API,
+    CHANNEL_API_V2,
+    COMMODITY_API,
+    FINANCE_API,
+    get,
+    post,
+    put,
+    del
+} from '../request'
 
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/page`, { data })
 
@@ -7,6 +17,28 @@ const createPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuo
 
 const getCustomerList = (params: object) => get(`${CHANNEL_API_V2}/channelOutletsQuery/directSubordinatePageListForForecastQuotation`, { params })
 export { getTableInfo, getCustomerList, createPreApply }
+
+export const financeForecastQuotationExport = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotation/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
+
+export const financeForecastQuotationImportTemplate = (type: string) =>
+    get(`${FINANCE_API}/financeForecastQuotation/import/template/${type}`)
+
+export const financeForecastQuotationImport = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotation/import`, { data })
+
+export const financeForecastQuotationImportGetSuccessData = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotation/import/getSuccessData`, { params })
+
+export const financeForecastQuotationImportDownloadFailRecord = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotation/import/downloadFailRecord`, { params, responseType: 'blob' })
+
+export const getReceiverCompanyName = () => get(`${CHANNEL_API}/channelOutlets/getParentOutlets`)
+
+export const getLineValue = () => get(`${COMMODITY_API}/mallCommoditySearch/listMallCommodityProductLineValue`)
+
+export const getCurrentOrgProductLine = (data: object) =>
+    post(`${ADMIN_API}/sysOrgProduct/getCurrentOrgProductLine`, { data })
 
 // 查看申请延期
 export const viewApplyExtension = (id: number) =>
