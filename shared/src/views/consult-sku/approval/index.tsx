@@ -1,24 +1,16 @@
-import React from 'react'
-import TitleBar from '@/components/title-bar'
-import { FormDetail } from '../../consult/components/form-detail/index'
-import { applyDataColumns, getProjectColumns } from './config'
-export default function index() {
+import React, { createContext } from '@shared/deps/react'
+import { useSetState } from '@shared/deps/ahooks'
+import Approval, { FCP as AFCP } from '@/components/approval'
+import Children from './components/children'
+import { PContextProps } from '@/views/approval/finance-price-application/view/interface'
+
+const Index: React.FC<any> = props => {
+	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	return (
-		<div>
-			<TitleBar label={'申请信息'}></TitleBar>
-			<FormDetail
-				columns={applyDataColumns()}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={{}}
-			></FormDetail>
-			<TitleBar label={'项目信息'}></TitleBar>
-			<FormDetail
-				columns={getProjectColumns()}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={{}}
-			></FormDetail>
-		</div>
+		<Approval {...config}>
+			<Children {...props} onUpdateConfig={setConfig} />
+		</Approval>
 	)
 }
+
+export default Index

@@ -286,6 +286,15 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	// 申请成品码
 	const { run: handleApplyCode } = useDebounceFn(
 		async (record: IConsultFobListItem) => {
+			navigate('/consult/consult-sku-apply/apply', {
+				state: {
+					id: record.id,
+					consultProjectId: record?.opptyProjectId,
+					isErleiApply: true,
+					consultType: record?.consultType
+				}
+			})
+			return
 			const newApplyCodeTime = {
 				[record.id]: dayjs().valueOf()
 			}

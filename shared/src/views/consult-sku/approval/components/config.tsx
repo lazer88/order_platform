@@ -1,0 +1,352 @@
+import dayjs from '@shared/deps/dayjs'
+import { FormDatasColumns } from '../../../consult/components/form-detail'
+import { PARTICIPATIONMODEMAP, projectProgessDict } from '../../config'
+import { DictHandler, toPrice } from '@/utils'
+import { STRUCTURE } from '@/utils/dict.handler'
+import { ColumnsType, Form, Input, InputNumber, Select, Typography } from '@shared/deps/antd'
+import { TProductColumns } from './interface'
+import { User } from '@/store/features/counter'
+const dict = await DictHandler(`oppty_project_type,consult_commodity_unit`, {
+	structure: STRUCTURE.OBJECT_MAP
+})
+// 申请信息
+const applyDataColumns = (user: User) => {
+	const columns: FormDatasColumns = [
+		{
+			value: 'consultCode',
+			label: '咨询单号:',
+			span: 8
+		},
+		{
+			value: 'createdByName',
+			label: '申请人:',
+			span: 8,
+			render: value => (value ? value : user?.nickname)
+		},
+		{
+			value: 'createdTime',
+			label: '申请时间:',
+			span: 8,
+			render: value => (value ? dayjs().format('YYYY-MM-DD HH:mm:ss') : '--')
+		}
+	]
+	return columns
+}
+// 项目信息
+const getProjectColumns = () => {
+	const columns: FormDatasColumns = [
+		{
+			value: 'projectCode',
+			label: '项目编号:',
+			span: 8
+		},
+		{
+			value: 'name',
+			label: '项目名称:',
+			span: 8
+		},
+		{
+			value: 'participationMode',
+			label: '总部参与方式:',
+			span: 8,
+			render: text => (text ? PARTICIPATIONMODEMAP[text].label : '')
+		},
+		{
+			value: 'projectType',
+			label: '项目类型:',
+			span: 8,
+			render: text => (text ? dict?.oppty_project_type?.[text] : '')
+		},
+		{
+			value: 'contractUnit',
+			label: '合同单位:',
+			span: 8
+		},
+		{
+			value: 'executiveSubject',
+			label: '执行单位:',
+			span: 8
+		},
+		{
+			value: 'executiveSubjectContactName',
+			label: '执行单位联系人:',
+			span: 8
+		},
+		{
+			value: 'executiveSubjectContactNo',
+			label: '联系人手机号:',
+			span: 8
+		},
+		{
+			value: 'industryCategoryName',
+			label: '行业大类:',
+			span: 8
+		},
+		{
+			value: 'industrySegmentationName',
+			label: '行业细分:',
+			span: 8
+		},
+		{
+			value: 'projectUseName',
+			label: '项目用途:',
+			span: 8
+		},
+		{
+			value: 'projectProgress',
+			label: '工程项目进展:',
+			span: 8,
+			render: val => (val ? projectProgessDict[val] : '--')
+		},
+		{
+			value: 'engineeringDescription',
+			label: '工程详细说明:',
+			span: 24
+		},
+		{
+			value: 'estimatedAmount',
+			label: '预计金额(万):',
+			span: 24,
+			render: (value: number) => {
+				return value ? toPrice(value / 10000) : undefined
+			}
+		}
+	]
+	return columns
+}
+const getErleiColumns = ({
+	isErleiApply,
+	handleSecondDel,
+	editableFieldTags,
+	system,
+	commodityCodeBlur
+}: {
+	isErleiApply?: boolean
+	handleSecondDel: (index: number) => void
+	editableFieldTags: string[]
+	system?: 'oms' | 'ordering'
+	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number) => void
+}) => {
+	const columns: ColumnsType<TProductColumns> = [
+		{
+			width: 70,
+			title: '序号',
+			dataIndex: 'index',
+			render: (value, record, index) => {
+				return (
+					<div>
+						{index + 1}
+						<Form.Item noStyle name={['erlei', index, 'series']} initialValue={record.series}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['erlei', index, 'id']} initialValue={record.id}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['erlei', index, 'secondMsgType']} initialValue={record.secondMsgType}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['erlei', index, 'secondMsg']} initialValue={record.secondMsg}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+					</div>
+				)
+			}
+		},
+		...(isErleiApply
+			? [
+					{
+						title: '操作',
+						width: 150,
+						render: (_: any, record: TProductColumns, index: number) => {
+							return (
+								<Typography.Text
+									type="danger"
+									style={{ cursor: 'pointer' }}
+									onClick={() => handleSecondDel?.(index)}
+								>
+									删除
+								</Typography.Text>
+							)
+						}
+					}
+			  ]
+			: []),
+		{
+			width: 130,
+			title: '机组名称（系列）',
+			dataIndex: 'series'
+		},
+		{
+			width: 130,
+			title: '设备编号',
+			dataIndex: 'deviceNum'
+		},
+		{
+			width: 130,
+			title: '机组型号',
+			dataIndex: 'unitModel'
+		},
+		{
+			width: 130,
+			title: '商品型号',
+			dataIndex: 'commodityModel'
+		},
+		{
+			width: 130,
+			title: '商品编码',
+			dataIndex: 'commodityCode',
+			render: (value, record, index) => {
+				console.log(record)
+
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item
+							name={['erlei', index, 'commodityCode']}
+							rules={[
+								{
+									validator: (_, value) => {
+										console.log('record', record, value)
+										if (value && record.secondMsg && record.secondMsgType == 1) {
+											return Promise.reject(new Error(record.secondMsg))
+										} else if (!value) {
+											return Promise.reject(new Error('请输入商品编码'))
+										}
+									}
+								}
+							]}
+						>
+							<Input placeholder="请输入" onBlur={e => commodityCodeBlur(e, record?.id)}></Input>
+						</Form.Item>
+					)
+				} else {
+					return value ? value : '--'
+				}
+			}
+		},
+		{
+			width: 130,
+			title: '单位',
+			dataIndex: 'unit',
+			render: (value, record, index) => {
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item name={['erlei', index, 'unit']} rules={[{ required: true, message: '请选择单位' }]}>
+							<Select placeholder="请选择" options={dict?.map?.consult_commodity_unit ?? []}></Select>
+						</Form.Item>
+					)
+				} else {
+					return value ? dict?.consult_commodity_unit?.[value] : '--'
+				}
+			}
+		},
+		...(system == 'oms'
+			? [
+					{
+						width: 130,
+						title: 'ERP-商品型号',
+						dataIndex: 'erpCommodityModel'
+					}
+			  ]
+			: [])
+	]
+	return columns
+}
+const getToolColumns = (isToolApply?: boolean, handleSecondDel?: (index: number) => void) => {
+	const columns: ColumnsType<TProductColumns> = [
+		{
+			width: 70,
+			title: '序号',
+			dataIndex: 'index',
+			render: (value, record, index) => {
+				return (
+					<div>
+						{index + 1}
+						<Form.Item noStyle name={['tool', index, 'series']} initialValue={record.series}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['tool', index, 'id']} initialValue={record.id}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+					</div>
+				)
+			}
+		},
+		...(isToolApply
+			? [
+					{
+						title: '操作',
+						width: 150,
+						render: (_: any, record: TProductColumns, index: number) => {
+							return (
+								<Typography.Text
+									type="danger"
+									style={{ cursor: 'pointer' }}
+									onClick={() => handleSecondDel?.(index)}
+								>
+									删除
+								</Typography.Text>
+							)
+						}
+					}
+			  ]
+			: []),
+		{
+			width: 130,
+			title: '产品系列',
+			dataIndex: 'series'
+		},
+		// {
+		// 	width: 130,
+		// 	title: '物料名称',
+		// 	dataIndex: 'deviceNum'
+		// },
+		{
+			width: 130,
+			title: '商品型号',
+			dataIndex: 'commodityModel'
+		},
+
+		{
+			width: 130,
+			title: '厂家',
+			dataIndex: 'brand'
+		},
+		{
+			width: 130,
+			title: '商品编码',
+			dataIndex: 'commodityCode'
+		},
+		{
+			width: 130,
+			title: '采购编码',
+			dataIndex: 'purchaseCode'
+		},
+		{
+			width: 130,
+			title: '单位',
+			dataIndex: 'unit',
+			render: value => (value ? dict?.consult_commodity_unit?.[value] : '--')
+		},
+		{
+			width: 130,
+			title: '申购数量',
+			dataIndex: 'applyQty',
+			render: (value, record, index) => {
+				if (isToolApply) {
+					return (
+						<Form.Item
+							name={['tool', index, 'applyQty']}
+							rules={[{ required: true, message: '请输入申购数量' }]}
+						>
+							<InputNumber placeholder="请输入"></InputNumber>
+						</Form.Item>
+					)
+				} else {
+					return value
+				}
+			}
+		}
+	]
+	return columns
+}
+export { getProjectColumns, applyDataColumns, getErleiColumns, getToolColumns }

@@ -1,4 +1,8 @@
 type Columns = {
+    processInstanceId: any
+    consultProjectId: any
+    id: number
+    enterSkuStageTime: number
     createdTime: number
     statusActionList: string[]
     todoTasks?: {

@@ -5,9 +5,12 @@ import { Columns } from './interface'
 import AuthWrapper from '@/components/auth-wrapper'
 import { DictHandler } from '@/utils'
 import { STRUCTURE } from '@/utils/dict.handler'
-const dict = await DictHandler(`oppty_project_status`, {
-	structure: STRUCTURE.OBJECT_MAP
-})
+const dict = await DictHandler(
+	`oppty_project_status,consult_sku_code_application_type,consult_sku_code_application_status`,
+	{
+		structure: STRUCTURE.OBJECT_MAP
+	}
+)
 const defaultValue: string[] = [
 	`${dayjs().subtract(12, 'month').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
@@ -33,7 +36,7 @@ const getConsultPermission = (system: string) => {
 }
 const getProperties = () => {
 	const properties: SchemaBase['properties'] = {
-		codeAllLike: {
+		consultCodeAllLike: {
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
@@ -53,28 +56,22 @@ const getProperties = () => {
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: [
-					{ value: 1, label: '二类' },
-					{ value: 2, label: '专用工具' },
-					{ value: 3, label: '工程辅材' }
-				]
+				mode: 'multiple',
+				options: dict?.map.consult_sku_code_application_type ?? []
 			}
 		},
-		status: {
+		statusList: {
 			type: 'string',
 			title: '单据状态',
 			placeholder: '请选择',
 			widget: 'select',
 			props: {
 				allowClear: true,
-				options: [
-					{ value: 1, label: '待审批' },
-					{ value: 2, label: '审批中' },
-					{ value: 3, label: '已完结' }
-				]
+				mode: 'multiple',
+				options: dict?.map.consult_sku_code_application_status ?? []
 			}
 		},
-		opptyProjectCodeLike: {
+		projectCodeAllLike: {
 			type: 'string',
 			title: '项目编号',
 			placeholder: '请输入项目编号',
@@ -83,7 +80,7 @@ const getProperties = () => {
 				maxLength: 32
 			}
 		},
-		projectNameLike: {
+		projectNameAllLike: {
 			type: 'string',
 			title: '项目名称',
 			placeholder: '请输入项目名称',
@@ -104,18 +101,10 @@ const getProperties = () => {
 	return properties
 }
 const statusColor: Record<number, string> = {
-	21: '#F3B617', //待提交
-	31: '#F3B617', //待确认
-	124: '#F3B617', //待接单
-	130: '#45AF2E', //已接单
-	192: '#B0AEB9', //待修改
-	165: '#503FA6', //答复中
+	123: '#B0AEB9', //待确认
+	22: '#503FA6', //审批中
 	23: '#F03C3C', //已驳回
-	90: '#45AF2E', //已完结
-	221: '#45AF2E', //已完结不涉及价格
-	215: '#45AF2E', //已完结不可接单
-	222: '#45AF2E', //已完结不涉及下单
-	223: '#45AF2E' //待销售公司导入价格
+	90: '#45AF2E' //已完结
 }
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
@@ -229,7 +218,7 @@ const getPageColumns = ({
 		{
 			title: '咨询单号',
 			width: 160,
-			dataIndex: 'code',
+			dataIndex: 'consultCode',
 			ellipsis: { showTitle: true },
 			render: value => {
 				return (
@@ -242,7 +231,8 @@ const getPageColumns = ({
 		{
 			title: '咨询类型',
 			width: 150,
-			dataIndex: 'consultType'
+			dataIndex: 'consultType',
+			render: value => (value ? dict?.consult_sku_code_application_type?.[value] : '--')
 		},
 		{
 			title: '状态',
@@ -259,7 +249,9 @@ const getPageColumns = ({
 							justifyContent: 'center'
 						}}
 					>
-						<div style={{ color: statusColor[value], fontWeight: 600 }}>{value}</div>
+						<div style={{ color: statusColor[value], fontWeight: 600 }}>
+							{dict?.consult_sku_code_application_status?.[value]}
+						</div>
 						{/* 答复中 */}
 						{record?.todoTasks?.[0]?.assigneeName ? (
 							<Popover
@@ -283,7 +275,8 @@ const getPageColumns = ({
 		{
 			title: '成品码申请耗时(天)',
 			width: 160,
-			dataIndex: 'skuApplyTime'
+			dataIndex: 'skuStageSumTimeConsumed',
+			render: value => (value / (60 * 24)).toFixed(1)
 		},
 		{
 			title: '项目编号',

@@ -74,6 +74,7 @@ interface ACP extends Partial<State> {
 	getApprovalParams?: () => Promise<ParamsProps>
 	setApprovalState?: SetState<Partial<ACP>>
 	setApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
+	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
 	onVariablesMapChange?: (values: State['variablesMap']) => void
 }
 

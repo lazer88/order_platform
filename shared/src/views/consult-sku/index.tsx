@@ -4,7 +4,10 @@ import { Columns } from './interface'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
+import { skuCodeApplicationList } from '@/api/consult/sku-consult'
 import { useLocation, useNavigate } from 'react-router-dom'
+import Progress from '@/views/approval/components/progress'
+import { useSetState } from '@shared/deps/ahooks'
 
 type Props = {
 	system: 'ordering' | 'oms'
@@ -13,13 +16,29 @@ export default function index(props: Props) {
 	let { system } = props
 	const form = useRef<TableRefProps>(null)
 	const navigate = useNavigate()
-
+	const [progress, setProgress] = useSetState<
+		Partial<{
+			open: boolean
+			showProgressName: boolean
+			processInstanceId: string
+		}>
+	>({})
 	const handleMap = useMemo(() => {
 		return {
 			查看: {
 				key: 'see',
 				permissionId: getConsultPermission(system).CHECK,
-				fn: (e: Columns) => {}
+				fn: (e: Columns) => {
+					console.log(e, system)
+
+					if (system === 'oms') {
+						navigate(`/admin/consult/consult-sku-apply/see`, { state: { id: e.id } })
+					} else {
+						navigate(`/consult/consult-sku-apply/see?state=33333`, {
+							state: { id: e.id, consultProjectId: e.consultProjectId }
+						})
+					}
+				}
 			},
 			审批: {
 				key: 'approval',
@@ -28,14 +47,27 @@ export default function index(props: Props) {
 					if (system === 'oms') {
 						navigate(`/admin/consult/consult-sku-apply/approval`)
 					} else {
-						navigate(`/consult/consult-sku-apply/approval`)
+						navigate(`/consult/consult-sku-apply/approval`, {
+							state: {
+								id: e.id,
+								system: system,
+								consultProjectId: e.consultProjectId,
+								processInstanceId: e?.processInstanceId
+							}
+						})
 					}
 				}
 			},
 			审批进度: {
 				key: 'progress',
 				permissionId: getConsultPermission(system).RECEIVE,
-				fn: (e: Columns) => {}
+				fn: (e: Columns) => {
+					setProgress({
+						open: true,
+						processInstanceId: e.processInstanceId,
+						showProgressName: true
+					})
+				}
 			}
 		}
 	}, [])
@@ -54,11 +86,12 @@ export default function index(props: Props) {
 			const [createdTimeStart, createdTimeEnd] = createdTime ?? []
 			const params = {
 				...rest,
-				createdTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
-				createdTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
+				createTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
+				createTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
-			getConsultOrderDeliveryPage(params)
-				.then(({ data }) => {
+			let api = system == 'ordering' ? skuCodeApplicationList : getConsultOrderDeliveryPage
+			api(params)
+				.then(({ data }: any) => {
 					resolve(data)
 				})
 				.catch(reject)
@@ -75,6 +108,12 @@ export default function index(props: Props) {
 				columns={getPageColumns({ handleMap })}
 				scroll={{ x: 1920 }}
 				onRequest={onRequest}
+			/>
+			<Progress
+				open={progress?.open}
+				showProgressName={progress?.showProgressName}
+				processInstanceId={progress?.processInstanceId}
+				onClose={() => setProgress({ open: false })}
 			/>
 		</>
 	)
