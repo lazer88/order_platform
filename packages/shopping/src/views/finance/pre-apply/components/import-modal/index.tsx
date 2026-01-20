@@ -11,13 +11,11 @@ import {
 	financeForecastQuotationImportDownloadFailRecord,
 	financeForecastQuotationImportGetSuccessData,
 	financeForecastQuotationImportTemplate,
-	getCurrentOrgProductLine,
-	getLineValue,
-	getReceiverCompanyName
-} from '@/api/finance/pre-apply'
+} from '@/api/finance/apply-extension'
 import dayjs from '@shared/deps/dayjs'
 import { useSelector } from 'react-redux'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
+import { getCurrentOrgProductLine, getLineValue, getReceiverCompanyName } from '@/api/finance/price-apply'
 
 const { Step } = Steps
 

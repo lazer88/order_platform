@@ -25,7 +25,7 @@ import {
 	viewApplyExtension,
 	extensionCreate,
 	extensionUpdate,
-} from '@/api/finance/pre-apply'
+} from '@/api/finance/apply-extension'
 
 interface DataType {
 	key: string

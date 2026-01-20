@@ -7,12 +7,14 @@ import { ITableItem } from '@shared/src/views/pre-apply/interface'
 import { useNavigate } from "react-router-dom"
 import { downloadFileFromStream } from "@/utils/common"
 import {
+    getTableInfo,
+} from "@/api/finance/pre-apply"
+import {
     cancelPreApply,
     deletePreApply,
     financeForecastQuotationExport,
-    getTableInfo,
     submitPreApply
-} from "@/api/finance/pre-apply"
+} from "@/api/finance/apply-extension"
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
