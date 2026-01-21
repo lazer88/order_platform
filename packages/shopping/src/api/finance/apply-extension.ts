@@ -49,3 +49,8 @@ export const getPreApplySupplementaryContractList = (data: object) =>
 // 批量申请延期 创建
 export const extensionApplicatiobatchCreate = (data: object) =>
     post(`${FINANCE_API}/financeForecastQuotationExtensionApplication/batchCreate`, { data })
+
+
+// 延期申请-审批页
+export const viewForApproval = (id: number) =>
+    get(`${FINANCE_API}/financeForecastQuotationExtensionApplication/viewForApproval/${id}`)

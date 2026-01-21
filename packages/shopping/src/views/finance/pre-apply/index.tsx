@@ -356,8 +356,8 @@ export default () => {
         onChange: (keys: any[], rows: any[]) => {
             let show = true
             const priceIdList: number[] = []
-            rows?.map((i: { statusActionList: string[]; id: number }) => {
-                if (!i.statusActionList || !getBtnJurisdiction(`/finance/pre-apply/apply-delay`)) {
+            rows?.map((i: { isExtendable: number; id: number }) => {
+                if (i.isExtendable !== 1 || !getBtnJurisdiction(`/finance/pre-apply/apply-delay`)) {
                     show = false
                 }
                 priceIdList.push(i.id)
