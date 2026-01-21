@@ -21,7 +21,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 
 import modules from './head.module.scss'
 
-import { showStringByLength, getDictDetails, toPrice, getBtnJurisdiction } from '@/utils/common'
+import { showStringByLength, getDictDetails, toPrice, getBtnJurisdiction, downLoadFn } from '@/utils/common'
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import EditDelivery from './edit-delivery'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -35,6 +35,7 @@ import {
 	editDeliveryInfo,
 	executeFullOrderCancel,
 	getDeliveryDetail,
+	getImportShippedFileUrl,
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
 import dayjs from '@shared/deps/dayjs'
@@ -369,6 +370,12 @@ export default function index({
 			})
 		}
 	}
+	// 下载厂家发运信息
+	const downImportShippedFileUrl = async () => {
+		let { data } = await getImportShippedFileUrl(detail?.id)
+		// console.log(res)
+		// data && downLoadFn(data,data)
+	}
 
 	const btnConfig: Record<string, JSX.Element> = {
 		支付: (
@@ -508,6 +515,14 @@ export default function index({
 								)
 							}
 						})}
+						<Template
+							type="btn"
+							open={detail.orderType == 4 && [81, 82, 83, 17].includes(detail.deliveryStatus)}
+						>
+							<Button onClick={downImportShippedFileUrl} type="primary">
+								下载厂家发运信息
+							</Button>
+						</Template>
 					</Space>
 				</div>
 				<Row className={modules['header-cont']}>

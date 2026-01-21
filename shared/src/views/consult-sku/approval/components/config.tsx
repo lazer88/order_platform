@@ -242,7 +242,7 @@ const getErleiColumns = ({
 				}
 			}
 		},
-		...(system == 'oms' || true
+		...(system == 'oms'
 			? [
 					{
 						width: 130,

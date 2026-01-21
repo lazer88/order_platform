@@ -3,7 +3,6 @@ import { getConsultPermission, getPageColumns, getProperties } from './config'
 import { Columns } from './interface'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
-import { getConsultOrderDeliveryPage } from '@/api/consult/order'
 import { skuCodeApplicationList } from '@/api/consult/sku-consult'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Progress from '@/views/approval/components/progress'
@@ -32,10 +31,26 @@ export default function index(props: Props) {
 					console.log(e, system)
 
 					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/see`, { state: { id: e.id } })
+						navigate(`/admin/consult/consult-sku-apply/see`, {
+							state: {
+								id: e.id,
+								consultProjectId: e.consultProjectId,
+								system,
+								showType: 'see',
+								status: e.status,
+								processInstanceId: e?.processInstanceId
+							}
+						})
 					} else {
-						navigate(`/consult/consult-sku-apply/see?state=33333`, {
-							state: { id: e.id, consultProjectId: e.consultProjectId }
+						navigate(`/consult/consult-sku-apply/see`, {
+							state: {
+								id: e.id,
+								consultProjectId: e.consultProjectId,
+								system,
+								status: e.status,
+								showType: 'see',
+								processInstanceId: e?.processInstanceId
+							}
 						})
 					}
 				}
@@ -45,12 +60,21 @@ export default function index(props: Props) {
 				permissionId: getConsultPermission(system).APPROVAL,
 				fn: (e: Columns) => {
 					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/approval`)
+						navigate(`/admin/consult/consult-sku-apply/approval`, {
+							state: {
+								id: e.id,
+								system,
+								showType: 'approval',
+								consultProjectId: e.consultProjectId,
+								processInstanceId: e?.processInstanceId
+							}
+						})
 					} else {
 						navigate(`/consult/consult-sku-apply/approval`, {
 							state: {
 								id: e.id,
 								system: system,
+								showType: 'approval',
 								consultProjectId: e.consultProjectId,
 								processInstanceId: e?.processInstanceId
 							}
@@ -89,8 +113,7 @@ export default function index(props: Props) {
 				createTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
-			let api = system == 'ordering' ? skuCodeApplicationList : getConsultOrderDeliveryPage
-			api(params)
+			skuCodeApplicationList(params, system)
 				.then(({ data }: any) => {
 					resolve(data)
 				})

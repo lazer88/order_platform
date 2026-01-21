@@ -20,6 +20,7 @@ interface HistoryState {
 
 interface FCP {
 	see?: boolean
+	showTaskInfo?: boolean
 	className?: string
 	cancelButtonProps?: ButtonProps
 	okButtonProps?: ButtonProps

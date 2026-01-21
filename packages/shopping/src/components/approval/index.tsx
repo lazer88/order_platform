@@ -255,7 +255,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 								</Template>
 							}
 						>
-							{footer ?? <></>}
+							{footer ? <div className={style.btns}>{footer}</div> : <></>}
 						</Template>
 					</div>
 				</Spin>

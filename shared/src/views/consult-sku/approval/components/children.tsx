@@ -33,10 +33,12 @@ type PContextProps = {
 	isToolApply?: boolean
 	onUpdateConfig: SetState<Partial<PContextProps>>
 	system: 'ordering' | 'oms'
+	showType: string
+	status: number
 }
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
-	const { isErleiApply, isToolApply, id, processInstanceId, system } = props
+	const { isErleiApply, isToolApply, id, processInstanceId, system, showType, status } = props
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -74,9 +76,10 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			toggle?.()
 			onAsyncInit?.()
 				.then(res => {
-					console.log(res)
+					console.log('res888888888888888888888888888', res)
 					approvalInit(res?.taskKey)
 					// getConsultDetail(res)
+					if (showType == 'see') return
 					queryTaskFormFieldPermission({
 						processInstanceId: processInstanceId,
 						taskKey: res?.taskKey
@@ -143,7 +146,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		})
 	}
 	const consultType = useMemo(() => {
-		if (detail?.id) {
+		if (detail?.id && showType == 'approval') {
 			if (system == 'ordering') {
 				setApprovalProps?.('okButtonProps', { onClick: submit })
 			} else {
@@ -162,11 +165,39 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		} else if (isToolApply) {
 			api = getMaterialListForSkuCodeApply
 		}
-		let { data }: any = await api(props.id)
+		let { data }: any = await api(props.id, system!)
 		setDetail(data)
 		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
 		setOppoData(res.data)
+		if (showType == 'see') {
+			if (system == 'ordering') {
+				if (status && [123, 22].includes(status)) {
+					setApprovalProps?.('showTaskInfo', false)
+				}
+				setApprovalProps?.('cancelButtonProps', { show: false })
+				setApprovalState?.({ taskName: void 0 })
+				setApprovalProps?.(
+					'footer',
+					<>
+						<Button type="primary" ghost onClick={onCancel}>
+							关闭
+						</Button>
+					</>
+				)
+			} else {
+				onSetApprovalProps?.('cancelButtonProps', { show: false })
+				onSetApprovalState?.({ taskName: void 0 })
+				onSetApprovalProps?.(
+					'footer',
+					<>
+						<Button type="primary" ghost onClick={onCancel}>
+							关闭
+						</Button>
+					</>
+				)
+			}
+		}
 		toggle?.()
 	}
 	const approvalInit = async (taskKey?: string) => {
@@ -175,6 +206,34 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
 		setOppoData(res.data)
+		if (showType == 'see') {
+			if (system == 'ordering') {
+				if (status && [123, 22].includes(status)) {
+					setApprovalProps?.('showTaskInfo', false)
+				}
+				setApprovalProps?.('cancelButtonProps', { show: false })
+				setApprovalState?.({ taskName: void 0 })
+				setApprovalProps?.(
+					'footer',
+					<>
+						<Button type="primary" ghost onClick={onCancel}>
+							关闭
+						</Button>
+					</>
+				)
+			} else {
+				onSetApprovalProps?.('cancelButtonProps', { show: false })
+				onSetApprovalState?.({ taskName: void 0 })
+				onSetApprovalProps?.(
+					'footer',
+					<>
+						<Button type="primary" ghost onClick={onCancel}>
+							关闭
+						</Button>
+					</>
+				)
+			}
+		}
 		toggle?.()
 	}
 

@@ -1,4 +1,5 @@
 type Columns = {
+    status: number
     processInstanceId: any
     consultProjectId: any
     id: number
