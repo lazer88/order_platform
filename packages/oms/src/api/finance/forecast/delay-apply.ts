@@ -4,4 +4,7 @@ const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuota
 const getDelayDetail = (id: number) => get(`${FINANCE_API}/financeForecastQuotationExtensionApplicationManager/view/${id}`)
 const getApprovalDetail = (id: number) => get(`${FINANCE_API}/financeForecastQuotationExtensionApplicationManager/viewForApproval/${id}`)
 
-export { getTableInfo, getDelayDetail, getApprovalDetail }
+const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationExtensionApplicationManager/export`,{ data, responseType: 'blob' })
+
+
+export { getTableInfo, getDelayDetail, getApprovalDetail, exportPreApply }
