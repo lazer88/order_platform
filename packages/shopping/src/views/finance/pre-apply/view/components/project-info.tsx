@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
 
 export default ({ detailState, dict }: { detailState: any, dict: any }) => {
+    console.log("** ~~ detailState:", detailState)
     const { state } = useLocation()
 
     const detailConf = [

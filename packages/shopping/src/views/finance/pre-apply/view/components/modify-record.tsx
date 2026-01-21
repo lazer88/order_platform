@@ -1,3 +1,4 @@
+import { formatTime } from '@/utils'
 import { Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 
@@ -50,6 +51,7 @@ export default ({ recordData, dict }: { recordData: any, dict: any }) => {
             title: '修改时间',
             dataIndex: 'updatedTime',
             width: '180px',
+            render: (text: string) => text ? formatTime(text)  : '--'
         },
     ]
     return (

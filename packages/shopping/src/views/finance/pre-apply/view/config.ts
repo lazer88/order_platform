@@ -23,7 +23,15 @@ const dictList = [
     'order_type',
     'finance_price_application_change_apply_status',
     'finance_price_application_change_apply_change_type',
-    'commodity_attribute',
+    'finance_forecast_quotation_scene_type',
+    'finance_forecast_quotation_status',
+    'finance_forecast_quotation_price_list_status',
+    'global_business_classification',
+    'finance_forecast_quotation_commodity_source',
+    'finance_forecast_quotation_declaration_type',
+    'finance_forecast_quotation_resource_category',
+    'finance_business_type',
+    'finance_forecast_quotation_region_scope_config'
 ]
 // 简要信息
 const detailsInfo = [
@@ -105,8 +113,6 @@ export const getTabColumns = ({
     rowSelect,
     setCheckState
 }: PriceListProps) => {
-    console.log("** ~~ detail:", detail)
-
     const col = getCol({
         dict,
         setCheckState
@@ -117,27 +123,27 @@ export const getTabColumns = ({
         type_3: [3].includes(detail?.sceneType),
         // type_13: [1, 3].includes(detail?.sceneType),
         typeAll: [1, 2, 3].includes(detail?.sceneType),
-        approvalPass: detail?.approvalPass === true,
+        isApprovalPass: detail?.isApprovalPass === true,
         showConsignorUnitPrice: detail?.consignorChannelOutletsId !== detail?.receiverCompanyId,
         showExecutorUnitPrice_1: detail?.consignorChannelOutletsId == detail?.executiveSubject,
         showExecutorUnitPrice_3: detail?.consignorChannelOutletsId !== detail?.executiveSubject && detail?.executiveSubjectSource != 3
     }
     return [
         col.col_1, // 序号
-        ...(status.typeAll && status.approvalPass ? [col.col_2] : []), // 状态
+        ...(status.typeAll && status.isApprovalPass ? [col.col_2] : []), // 状态
         ...(status.type_1 ? [col.col_3] : []), // 关联咨询单
         ...(status.type_3 ? [col.col_4] : []), // 关联报价单
         // 商品型号/编码/规格生产用编码/单位/是否标品/是否定制/询价单号
         ...(status.typeAll ? [col.col_5, col.col_6, col.col_7, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12] : []),
         // 批复数量/单价/总额
-        ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
+        ...(status.typeAll && status.isApprovalPass ? [col.col_13, col.col_14, col.col_15] : []),
         // 批复提货方单价/总额
-        ...(status.type_3 && status.approvalPass && status.showConsignorUnitPrice ? [col.col_16, col.col_17] : []),
+        ...(status.type_3 && status.isApprovalPass && status.showConsignorUnitPrice ? [col.col_16, col.col_17] : []),
         // 已用数量/可用数量
-        ...(status.typeAll && status.approvalPass ? [col.col_18, col.col_19] : []),
+        ...(status.typeAll && status.isApprovalPass ? [col.col_18, col.col_19] : []),
         // 申请数量/单价/总额
         ...(status.typeAll ? [col.col_20, col.col_21, col.col_22] : []),
-        ...(status.typeAll && !status.approvalPass ? [col.col_23] : []), // 浮动点位
+        ...(status.typeAll && !status.isApprovalPass ? [col.col_23] : []), // 浮动点位
         // 提货方单价/总额
         ...(status.type_3 && status.showConsignorUnitPrice ? [col.col_24, col.col_25] : []),
         // 执行方单价/总额
@@ -164,7 +170,7 @@ const getMultiplication = (num_1: number, num_2: number) => {
 
 export const totalNumList = [
     'approvedQuantity', // 批复数量
-    'usedQty', // 已用数量
+    'usedQuantity', // 已用数量
     'usedQtys', // 可用数量
     'applicationQuantity', // 申请数量
 ]
@@ -190,12 +196,12 @@ export const calculateSummary = (currentData: PriceListType[]) => {
             total.to_approvedQuantity += Number(item.approvedQuantity)
             total.to_totalApproved += getMultiplication(item.approvedQuantity, item.approvedUnitPrice)
             total.to_totalApprovedConsignorUnitPrice += getMultiplication(item.approvedConsignorUnitPrice, item.approvedQuantity)
-            total.to_usedQty += Number(item.usedQty)
-            total.to_usedQtys += item.approvedQuantity > 0 ? Number(item.approvedQuantity) - Number(item.usedQty) : 0
+            total.to_usedQty += Number(item.usedQuantity)
+            total.to_usedQtys += item.approvedQuantity > 0 ? Number(item.approvedQuantity) - Number(item.usedQuantity) : 0
             total.to_applicationQuantity += Number(item.applicationQuantity)
             total.to_totalPrice += getMultiplication(item.applicationUnitPrice, item.applicationQuantity)
-            total.to_totalPrice_stand += item.standardPrice? getMultiplication(item.applicationUnitPrice, item.applicationQuantity) : 0
-            total.to_applicationQuantity_stand += item?.standardPrice  ? getMultiplication(item.applicationQuantity, Number(item.standardPrice)) : 0
+            total.to_totalPrice_stand += item.standardPrice ? getMultiplication(item.applicationUnitPrice, item.applicationQuantity) : 0
+            total.to_applicationQuantity_stand += item?.standardPrice ? getMultiplication(item.applicationQuantity, Number(item.standardPrice)) : 0
             total.to_totalConsignorUnitPrice += getMultiplication(item.consignorUnitPrice, item.applicationQuantity)
             total.to_totalExecutorUnitPrice += getMultiplication(item.executorUnitPrice, item.applicationQuantity)
             total.to_totalContractPrice += getMultiplication(item.contractUnitPrice, item.applicationQuantity)

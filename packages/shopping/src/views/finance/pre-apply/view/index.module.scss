@@ -106,43 +106,43 @@
 }
 
 .headForm {
-	:global {
-		.ant-form-item .ant-form-item-label>label::after {
-			margin-inline-end: 2px;
-		}
-	}
+    :global {
+        .ant-form-item .ant-form-item-label>label::after {
+            margin-inline-end: 2px;
+        }
+    }
 }
 
 .preApply_DescriptionsItem_after {
-	:global {
-		.ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
-			content: ':';
-			position: relative;
-			top: -0.5px;
-			margin: 0 8px 0 2px;
-		}
-	}
+    :global {
+        .ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+            content: ':';
+            position: relative;
+            top: -0.5px;
+            margin: 0 8px 0 2px;
+        }
+    }
 }
 
 .expandedTableUploads {
-	:global {
-		.upload-body {
-			.upload-btn {
-				display: inline-block;
-			}
+    :global {
+        .upload-body {
+            .upload-btn {
+                display: inline-block;
+            }
 
-			.file-tag {
-				display: inline;
-				background-color: #f5f4fb;
-				padding: 2px 4px;
-				border-radius: 2px;
+            .file-tag {
+                display: inline;
+                background-color: #f5f4fb;
+                padding: 2px 4px;
+                border-radius: 2px;
 
-				>a {
-					margin-left: 5px;
-				}
-			}
-		}
-	}
+                >a {
+                    margin-left: 5px;
+                }
+            }
+        }
+    }
 }
 
 .tableContainer {
@@ -154,67 +154,68 @@
 }
 
 .span::after {
-	display: inline-block;
-	margin-right: 4px;
-	color: #ff4d4f;
-	font-size: 14px;
-	font-family: SimSun, sans-serif;
-	line-height: 1;
-	content: '*';
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    line-height: 1;
+    content: '*';
 }
-// :global {
 
-//     .inline-upload {
-//         width: 100%;
+:global {
 
-//         .upload-body {
-//             display: flex;
-//             // align-items: center;
-//             width: 100%;
-//             height: 22px;
-//             line-height: 22px;
-//             font-size: 14px;
-//             border-radius: 2px;
+    .inline-upload {
+        width: 100%;
 
-//             :global {
-//                 .file-tag {
-//                     flex: auto;
-//                     display: flex;
-//                     justify-content: space-between;
-//                     align-items: center;
-//                     background-color: #f5f4fb;
-//                     padding: 0 8px;
-//                     border-radius: 3px;
-//                     height: 22px;
-//                     line-height: 22px;
-//                     color: #333;
+        .upload-body {
+            display: flex;
+            // align-items: center;
+            width: 100%;
+            height: 22px;
+            line-height: 22px;
+            font-size: 14px;
+            border-radius: 2px;
 
-//                     >span:first-child {
-//                         display: inline-block;
-//                         overflow: hidden;
-//                         max-width: 350px;
-//                         white-space: nowrap;
-//                         text-overflow: ellipsis;
-//                     }
+            :global {
+                .file-tag {
+                    flex: auto;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background-color: #f5f4fb;
+                    padding: 0 8px;
+                    border-radius: 3px;
+                    height: 22px;
+                    line-height: 22px;
+                    color: #333;
 
-//                     .anticon-close {
-//                         margin-left: 16px;
-//                         font-size: 14px;
-//                         color: #666;
-//                     }
-//                 }
+                    >span:first-child {
+                        display: inline-block;
+                        overflow: hidden;
+                        max-width: 350px;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
 
-//                 .upload-btn {
-//                     font-size: 14px;
-//                     cursor: pointer;
-//                 }
-//             }
-//         }
+                    .anticon-close {
+                        margin-left: 16px;
+                        font-size: 14px;
+                        color: #666;
+                    }
+                }
 
-//         .upload-desc {
-//             margin-top: 6px;
-//             color: #9d9d9d;
-//             font-size: 12px;
-//         }
-//     }
-// }
+                .upload-btn {
+                    font-size: 14px;
+                    cursor: pointer;
+                }
+            }
+        }
+
+        .upload-desc {
+            margin-top: 6px;
+            color: #9d9d9d;
+            font-size: 12px;
+        }
+    }
+}

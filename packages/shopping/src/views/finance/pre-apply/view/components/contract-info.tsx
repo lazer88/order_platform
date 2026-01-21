@@ -4,13 +4,14 @@ import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from "@/components/form-render/components/inline-upload"
-import { financeFileDownLoad, getContractRecords } from "@/api/finance/price-apply"
+import { financeFileDownLoad } from "@/api/finance/price-apply"
 import dayjs from '@shared/deps/dayjs'
 import modules from "../index.module.scss"
 import { useLocation } from "react-router-dom"
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from "@shared/src/views/price-apply/config"
 import { getFileCustomName } from "@/views/finance/price-apply/components/const"
+import { getContractRecords } from "@/api/finance/pre-apply"
 
 interface props {
     detail?: any
@@ -187,7 +188,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
     })
 
     const getContractInfo = useMemoizedFn(() => {
-        getContractRecords(state?.id).then((res) => {
+        getContractRecords({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
             setContractInfoTable(res.data)
         })
     })

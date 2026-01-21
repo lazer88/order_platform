@@ -15,7 +15,7 @@ export default (props: BriefProps) => {
                     <span> {`预报单号 : ${briefInfo.code ?? ''}`}</span>
                     <span>
                         {briefInfo.sceneType
-                            ? `(${dict.finance_price_application_scene_type[briefInfo.sceneType] ?? ''})`
+                            ? `(${dict.finance_forecast_quotation_scene_type[briefInfo.sceneType] ?? ''})`
                             : ''}
                     </span>
                 </span>
@@ -28,7 +28,7 @@ export default (props: BriefProps) => {
                             margin: '0 10px'
                         }}
                     >
-                        {dict.finance_price_application_status[briefInfo.status] ?? ''}
+                        {dict.finance_forecast_quotation_status[briefInfo.status] ?? ''}
                     </span>
                 )}
                 {briefInfo.specialApproval && (
@@ -66,7 +66,7 @@ export default (props: BriefProps) => {
                     </div>
                 )
                 return ['startTime', 'endTime'].includes(item.value as string)
-                    ? briefInfo.approvalPass ? info : <></>
+                    ? briefInfo.isApprovalPass ? info : <></>
                     : info
             })}
         </div>

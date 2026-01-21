@@ -43,14 +43,14 @@ export const getCol = ({
             dataIndex: 'status',
             render: (text: number, record: PriceListType) => {
                 return text ? <span style={{ color: getStatusColor(text), fontWeight: 'bold' }}>
-                    {dict?.finance_price_application_status[text]}
+                    {dict?.finance_forecast_quotation_price_list_status[text]}
                 </span> : ''
             }
         },
         col_3: {
             title: '关联咨询单',
             width: 170,
-            dataIndex: 'orderInfoCode',
+            dataIndex: 'consultItemCode',
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_4: {
@@ -76,14 +76,14 @@ export const getCol = ({
             width: 170,
             render: (text: string, record: PriceListType) => {
                 let tit = ''
-                if (record.commodityPropertyPairList) {
-                    record.commodityPropertyPairList?.map((i: { name: string; value: string }, index: number) => {
-                        tit += record.commodityPropertyPairList?.[index + 1]
-                            ? `${i.name} : ${i.value},`
-                            : `${i.name} : ${i.value}`
+                if (record.propertyPairVOList) {
+                    record.propertyPairVOList?.map((i: { propertyName: string; value: string }, index: number) => {
+                        tit += record.propertyPairVOList?.[index + 1]
+                            ? `${i.propertyName} : ${i.value},`
+                            : `${i.propertyName} : ${i.value}`
                     })
                 }
-                return record.commodityPropertyPairList?.length > 0 ? (
+                return record.propertyPairVOList?.length > 0 ? (
                     <Tooltip
                         styles={{
                             root: {
@@ -137,7 +137,7 @@ export const getCol = ({
         col_11: {
             title: '是否定制',
             width: 100,
-            dataIndex: 'isCustomizable',
+            dataIndex: 'isCustomization',
             render: (text: boolean, record: PriceListType) => {
                 return isBoolean(text) ? text ? '定制' : '非定制' : '--'
             }
@@ -145,22 +145,22 @@ export const getCol = ({
         col_12: {
             title: '询价单号',
             width: 200,
-            dataIndex: 'consultCode',
+            dataIndex: 'inquiryItemCode',
             render: (text: string, record: PriceListType) => {
-                return record.consultCode ? (
+                return record.inquiryItemCode ? (
                     <Typography.Link
                         onClick={async () => {
                             if (getBtnJurisdiction('/consult/consult-second-order/check')) {
                                 setCheckState?.({
                                     open: true,
-                                    data: { id: record.consultId, consultType: 7 } // 619
+                                    data: { id: record.inquiryItemId, consultType: 7 } // 619
                                 })
                             } else {
                                 message.error('没有查看权限，无法查看！')
                             }
                         }}
                     >
-                        {record.consultCode}
+                        {record.inquiryItemCode}
                     </Typography.Link>
                 ) : (
                     '--'
@@ -215,7 +215,7 @@ export const getCol = ({
             title: '已用数量',
             width: 100,
             align: 'right',
-            dataIndex: 'usedQty',
+            dataIndex: 'usedQuantity',
             total: true,
             render: (text: number, record: PriceListType) => getNumtoString(text, 'number')
         },
@@ -226,7 +226,7 @@ export const getCol = ({
             dataIndex: 'usedQtys',
             total: true,
             render: (text: number, record: PriceListType) => {
-                const num = record.approvedQuantity - record.usedQty
+                const num = record.approvedQuantity - record.usedQuantity
                 return getNumtoString(num, 'number')
             }
         },

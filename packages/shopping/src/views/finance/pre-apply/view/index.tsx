@@ -3,7 +3,7 @@ import { message, Tabs } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { useCallback, useEffect, useState } from 'react'
 import { BriefInfoType, PriceListType } from './interface'
-import { associations, getContractInfo, getContractInfoDetails, getDetail, getModificationHistory, getPriceApplicationUsage, getPriceList, getProjectInfoByParam, getSummary } from '@/api/finance/price-apply'
+import { associations, getContractInfo, getContractInfoDetails, getProjectInfoByParam, getSummary } from '@/api/finance/price-apply'
 import { formatTime } from '@/utils'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
@@ -16,7 +16,7 @@ import ContractInfo from './components/contract-info'
 import UsageInfo from './components/usage-record'
 import ExecutionArea from './components/execution-area'
 import ChangeApplyRecord from './components/change-apply-record'
-import { getPreApplyInfo } from '@/api/finance/pre-apply'
+import { getAssociatedProjects, getDetail, getModificationHistory, getPreApplyInfo, getPriceCatalog, getUsage } from '@/api/finance/pre-apply'
 
 
 export default () => {
@@ -31,7 +31,6 @@ export default () => {
     const [loading, setLoading] = useState(false)
 
     const [recordData, setRecordData] = useState([])
-    // const [detailState, setDetailState] = useSetState<{ [key: string]: string }>({})
     // 项目信息
     const [projectDetailState, setProjectDetailState] = useState({})
     // 合同信息
@@ -43,23 +42,28 @@ export default () => {
 
     const initFn = async () => {
         setLoading(true)
+        const ID = { forecastQuotationId: state?.id ?? 0 }
         try {
-            await getPreApplyInfo({ forecastQuotationId: state?.id ?? 0 }).then(async res => {
-                setDetail({
-                    ...res.data,
-                    // 开始/结束时间
-                    productLineValue: res.data.productLineValue ? dict.commodity_product_line_value[res.data.productLineValue] : '--',
-                    endTime: res.data.startTime ? formatTime(res.data.endTime) : '--',
-                    startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
+            await getPreApplyInfo(ID).then(async res => {
+                // 详细信息
+                await getDetail(ID).then(({ data }) => {
+                    setDetail({
+                        ...data,
+                        ...res.data,
+                        // 开始/结束时间
+                        productLineValue: res.data.productLineValue ? dict.commodity_product_line_value[res.data.productLineValue] : '--',
+                        endTime: res.data.startTime ? formatTime(res.data.endTime) : '--',
+                        startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
+                    })
                 })
-                if (res.data.approvalPass) {// 使用情况
-                    await getPriceApplicationUsage(state?.id).then(({ data }) => {
+                if (res.data.isApprovalPass) {// 使用情况
+                    await getUsage(ID).then(({ data }) => {
                         setTabDatas(data)
                     })
                 }
                 if (res.data.projectId) {  // 项目信息
                     await getProjectInfoByParam({ id: res.data.projectId }).then((ress) => {
-                        associations(state?.id ?? 0).then((res_a) => {
+                        getAssociatedProjects(ID).then((res_a) => {
                             setProjectDetailState({
                                 ...ress.data,
                                 ...res_a.data,
@@ -76,8 +80,8 @@ export default () => {
                     })
                 }
             })
-            // 价格清单
-            await getPriceList(state?.id ?? 0).then(({ data }) => {
+            // 预报清单
+            await getPriceCatalog(ID).then(({ data }) => {
                 setRowSelect(data?.map((i: any) => {
                     return {
                         ...i,
@@ -94,7 +98,7 @@ export default () => {
                 }))
             })
             // 修改记录
-            await getModificationHistory(state?.id ?? 0).then(({ data }) => {
+            await getModificationHistory(ID).then(({ data }) => {
                 setRecordData(data)
             })
             setLoading(false)
@@ -157,13 +161,7 @@ export default () => {
         const list_E = {
             key: '7',
             label: '执行区域',
-            children: <ExecutionArea recordData={[
-                { id: 1, area: '华北地区', customerName: '张三' },
-                { id: 2, area: '华南地区', customerName: '李四' },
-                { id: 3, area: '华东地区', customerName: '王五' }
-
-            ]} detailState={detail} dict={dict} />
-            // children: <ExecutionArea recordData={tabDatas} detailState={detail}  dict={dict} />
+            children: <ExecutionArea detailState={detail} dict={dict} />
         }
         const list_F = {
             key: '8',
@@ -173,16 +171,16 @@ export default () => {
         if (detail.projectId) {
             list.push(list_C)
         }
-        if (detail.contractId || detail.contractOption) {
+        if ([1, 3].includes(detail?.sceneType) && detail.contractId) {
             list.push(list_D)
         }
-        if (detail.approvalPass) {
+        if (detail.isApprovalPass) {
             list.push(list_B)
         }
         if ([2].includes(detail?.sceneType)) {
             list.push(list_E)
         }
-        if (detail.approvalPass) {
+        if (detail.isApprovalPass) {
             list.push(list_F)
         }
         return list

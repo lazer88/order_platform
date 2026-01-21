@@ -11,7 +11,7 @@ interface BriefInfoType {
 	status: number;
 	specialApproval: boolean;
 	processInstanceId: string;
-	approvalPass: boolean;
+	isApprovalPass: boolean;
 	endTime: string;
 	startTime: string;
 	productLineValue: string;
@@ -21,15 +21,15 @@ interface BriefInfoType {
 interface PriceListType {
 	id: number;
 
-	commodityPropertyPairList: { name: string, value: string }[];
+	propertyPairVOList: { propertyName: string, value: string }[];
 	displayName: string;
-	consultCode: string;
-	consultId: number;
+	inquiryItemCode: string;
+	inquiryItemId: number;
 	isCustomizable: boolean;
 	approvedUnitPrice: number;
 	approvedQuantity: number;
 	approvedConsignorUnitPrice: number;
-	usedQty: number;
+	usedQuantity: number;
 	applicationUnitPrice: number;
 	applicationQuantity: number;
 	standardPrice: string;
