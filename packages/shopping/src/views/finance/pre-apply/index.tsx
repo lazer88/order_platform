@@ -379,7 +379,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={preApplyTableColumn('shopping', createActionRenderer)}
-                scroll={{ x: 2000 }}
+                scroll={{ x: 3200 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
                 onQueryChange={() => {

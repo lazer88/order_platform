@@ -45,6 +45,7 @@ interface OpenTableListProps {
         handleAdd: () => void;
         handleBatchDelete: () => void;
         selectedCount: number;
+        dataSource: any;
         openImport: (callback: (data: any[]) => void) => void;
         // handleImportData: (callback: (data: any[]) => void) => void;
     }) => React.ReactNode;
@@ -463,6 +464,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         handleAdd,
                         handleBatchDelete,
                         selectedCount: selectedRowKeys.length,
+                        dataSource: dataSource,
                         openImport,
                     }):
                     showAdd && !readOnly && !disabled && (

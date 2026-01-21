@@ -389,9 +389,11 @@ const [productTypeList, setProductTypeList] = useState([])
                 title: '产品线',
                 widget: 'select',
                 placeholder: '请选择产品线',
+                default:2,
                 required: true,
                 props: {
-                    options: productTypeList,
+                    options: dict.map?.commodity_product_line_value,
+                    // options: productTypeList,
                     disabled: state?.type === 'edit',
                 }
             },

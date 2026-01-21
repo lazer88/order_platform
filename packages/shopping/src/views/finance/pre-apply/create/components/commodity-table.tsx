@@ -142,10 +142,10 @@ export default (({ value = [], onChange, dict, sceneType, productLineValue, hasE
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice })}
+                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
                             dataSource={value}
                             scroll={{
-                                x: 3400
+                                x: sceneType == 1?3400: 2500
                             }}
                             rowKey={'key'}
                             rowSelection={{
