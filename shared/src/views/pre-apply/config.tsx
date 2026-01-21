@@ -6,7 +6,20 @@ import { DictHandler } from '@/utils'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 import { optionView } from "../consult-hvac/config"
 export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
-
+export const getPriceStatusColor = (status: number) => {
+	const obj: { [key: number]: string } = {
+		21: '#F3B617', // 待提交
+		22: '#503FA6', // 审批中
+		23: '#F03C3C', // 已驳回
+		24: '#45AF2E', // 已通过
+		33: '#B0AEB9', // 已失效
+		39: '#B0AEB9', // 已作废
+		68: '#B0AEB9', // 已禁用
+		70: '#45AF2E', // 生效中
+		73: '#B0AEB9' // 已取消
+	}
+	return obj[status]
+}
 export const preApplyTableColumn: (type: string, actionListConf: any) => ColumnsType<ITableItem> = (type, actionListConf) => [
     {
         title: '序号',
@@ -39,19 +52,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         dataIndex: 'status',
         width: 150,
         render: (val, record) => {
-            const obj: { [key: number]: string } = {
-                21: '#F3B617', // 待提交
-                124: '#F3B617', //待接单
-                90: '#45AF2E', // 已完结
-                23: '#F03C3C', // 已驳回
-                165: '#503FA6', // 答复中
-                130: '#503FA6', // 已接单
-                // 90: '#B0AEB9' //已完结
-            }
             const todo = record.processInstanceName
             return (
                 <div>
-                    <span style={{ color: obj[val], fontWeight: 600 }}>
+                    <span style={{ color: getPriceStatusColor(val), fontWeight: 600 }}>
                         {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
                     </span>
                     {(val == 165 || val == 130) && todo && (
@@ -200,19 +204,10 @@ export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<IDelayT
     title: '状态',
     dataIndex: 'status',
     render: (val, record) => {
-        const obj: { [key: number]: string } = {
-            21: '#F3B617', // 待提交
-            124: '#F3B617', //待接单
-            90: '#45AF2E', // 已完结
-            23: '#F03C3C', // 已驳回
-            165: '#503FA6', // 答复中
-            130: '#503FA6', // 已接单
-            // 90: '#B0AEB9' //已完结
-        }
         const todo = record.processInstanceName
         return (
             <div>
-                <span style={{ color: obj[val], fontWeight: 600 }}>
+                <span style={{ color: getPriceStatusColor(val), fontWeight: 600 }}>
                     {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
                 </span>
                 {(val == 165 || val == 130) && todo && (

@@ -6,11 +6,14 @@ import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
 import { Button, Form, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-comfirm-modal"
+import FormRender from "@/components/form-render";
+import HeaderForm from "@/components/header-form";
 
 type Props = {
     onChange: any;
     value: commodityItem[];
     dict: any;
+    projectId?: number
     productLineValue: any;
     hasExecutorUnitPrice: boolean;
     sceneType?: number
@@ -21,8 +24,10 @@ type commodityItem = {
     applyTotalAmount?: string
     key: string
 }
-export default (({ value = [], onChange, dict, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
-    const [open, setOpen] = useState(false)
+export default (({ value = [], onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
+    const [open, setOpen] = useState<{
+        type?: string; show: boolean
+} >({ type: '', show: false })
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [modal, ModalDOM] = useConfirmModal()
 
@@ -54,7 +59,7 @@ export default (({ value = [], onChange, dict, sceneType, productLineValue, hasE
                     })
         } else {
             onChange?.([...value,...e])
-            setOpen(false)
+            setOpen({ show: false })
         }
     }
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount']
@@ -109,17 +114,26 @@ export default (({ value = [], onChange, dict, sceneType, productLineValue, hasE
     
     return <>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {/* <HeaderForm
+                schema={{
+                    model: {
+                        title: '商品型号'
+                    }
+                }}
+                submit={ () => {}}
+            /> */}
             <Button
                 type="primary"
-                onClick={() => { setOpen(true) }}
+                onClick={() => { setOpen({ show: true, type: '' }) }}
             >
                 选择商品
             </Button>
             {
                 sceneType == 1 &&
                 <Button
-                    type="primary"
-                    onClick={() => { setOpen(true) }}
+                        type="primary"
+                        disabled={!projectId}
+                    onClick={() => { setOpen({ show: true, type: 'consult' }) }}
                 >
                     选择咨询单商品
                     </Button>
@@ -161,13 +175,16 @@ export default (({ value = [], onChange, dict, sceneType, productLineValue, hasE
             }}
         </Form.List>
         {
-            open && <ChooseCommodity
+            open.show &&
+            <ChooseCommodity
                 open={open}
+                type={open.type}
                 dict={dict}
                 value={value}
                 productLineValue={productLineValue}
                 onSubmit={handleCommodity}
-                close={() => { setOpen(false) }}
+                projectId={projectId}
+                close={() => { setOpen({ show: false }) }}
             />}
         {ModalDOM}
         

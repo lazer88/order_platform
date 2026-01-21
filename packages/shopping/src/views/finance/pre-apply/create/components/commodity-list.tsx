@@ -40,7 +40,15 @@ export default (({ value, onChange, contractId, projectId, productLineValue, has
         {
 			label: '预报清单',
 			key: '1',
-            children: <CommodityTable value={value} productLineValue={productLineValue} sceneType={sceneType} hasExecutorUnitPrice={hasExecutorUnitPrice} onChange={handleCommodity} dict={dict}  />
+            children: <CommodityTable
+                value={value}
+                productLineValue={productLineValue}
+                sceneType={sceneType}
+                projectId={projectId}
+                hasExecutorUnitPrice={hasExecutorUnitPrice}
+                onChange={handleCommodity}
+                dict={dict}
+            />
         },
         ... !!projectId ? [{
             label: '项目信息',

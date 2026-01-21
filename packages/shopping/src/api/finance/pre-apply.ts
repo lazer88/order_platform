@@ -1,6 +1,6 @@
 
 import { COMMODITY_API_V2 } from '@oms/api/request'
-import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2 } from '../request'
+import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2, CONSULT_API } from '../request'
 
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/page`, { data })
 
@@ -26,4 +26,22 @@ const getPreApplyProjectInfo = (params: object) => get(`${FINANCE_API}/financeFo
 const getPreApplyCommodityList = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getPriceCatalog`, { params })
 
 const getPreApplyRegionScope = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getRegionScope`, { params })
-export { getTableInfo, getCustomerList, createPreApply, updatePreApply, mallCommoditySearch, getPreApplyDetail, getPreApplySummary, getPreApplyProjectInfo, getPreApplyCommodityList, getPreApplyRegionScope, getPreApplyInfo }
+
+const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrderPrice/getUserClientListForFinance`, { data })
+
+const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
+export {
+    getTableInfo,
+    getCustomerList,
+    createPreApply,
+    updatePreApply,
+    mallCommoditySearch,
+    getPreApplyDetail,
+    getPreApplySummary,
+    getPreApplyProjectInfo,
+    getPreApplyCommodityList,
+    getPreApplyRegionScope,
+    getPreApplyInfo,
+    getConsultList,
+    getConsultCommodity
+}

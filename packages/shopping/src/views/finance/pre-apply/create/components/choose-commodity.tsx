@@ -9,7 +9,7 @@ import { useContext, useEffect, useRef, useState, useMemo } from "@shared/deps/r
 import OverLine from "@shared/src/components/overLine"
 import { useLocation } from "react-router-dom"
 import { MainContext } from '@/components/layouts'
-import { mallCommoditySearch } from "@/api/finance/pre-apply"
+import { getConsultCommodity, mallCommoditySearch } from "@/api/finance/pre-apply"
 
 interface commodityType {
     applicationDimension: number
@@ -36,7 +36,7 @@ interface specificationListType {
     }[]
     standardPrice: string
 }
-export default (({ dict, open, close, onSubmit, productLineValue, value }: any) => {
+export default (({ dict, open, close, onSubmit, productLineValue,projectId, value, type }: any) => {
     const { state } = useLocation()
     const formRef = useRef<FormInstance>(null)
     const [categoryOptions, setCategoryOptions] = useState()
@@ -47,8 +47,8 @@ export default (({ dict, open, close, onSubmit, productLineValue, value }: any) 
     const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
     const [allList, setAllList] = useState<{ [key: string]: any }>({})
     const { scrollSize } = useContext(MainContext)
-    const [rowSelectId, setRowSelectId] = useState<React.Key[]>([])
 const [productTypeList, setProductTypeList] = useState([])
+
     const expandedRowRender = useMemoizedFn((myprops: commodityType) => {
         const columns: TableColumnsType<specificationListType> = [
             {
@@ -211,14 +211,13 @@ const [productTypeList, setProductTypeList] = useState([])
 
         const params = {
             ...val,
-            ...(state?.type === 'edit' ? { businessId: state?.id } : {}),
             page: page,
             size: size,
-            businessClassification: 1,
-            type: -1,
             categoryIdList: getCategoryIdList,
+            projectId: 5197
         }
-        mallCommoditySearch(params)
+        const api = type == 'consult' ?  getConsultCommodity: mallCommoditySearch
+        api(params)
             .then(async (res: any) => {
                 getCommoditySearch(res.data, params, page, size)
             }).finally(() => setTableData({ loading: false }))
@@ -292,11 +291,8 @@ const [productTypeList, setProductTypeList] = useState([])
 		setProductTypeList(list)
 	})
     const init = useMemoizedFn(() => {
-        
         open && getLineValue().then(res => {
-            getLineValue().then(res => {
-					getLineValueToDict(res.data, 'default')
-				})
+			getLineValueToDict(res.data, 'default')
             formRef.current?.setValues({
 				productLineValue: productLineValue ? productLineValue.toString() : undefined
 			})
@@ -325,7 +321,20 @@ const [productTypeList, setProductTypeList] = useState([])
                 <span style={{ marginLeft: '40px' }}>{index + 1}</span>
             </div>
         },
-        { title: '商品类目', dataIndex: 'categoryPathName', width: '300px', render: (text: string, record: any) => text ? text : '--' },
+        ...type == 'consult' ? [
+            {
+                title: '咨询单号',
+                width: 180,
+                dataIndex: 'consultItemCode'
+            },
+            {
+                title: '状态',
+                width: 120,
+                dataIndex: 'consultStatus',
+                render: (_: number) => dict.consult_order_delivery_status[_]
+            }
+        ]:[
+        { title: '商品类目', dataIndex: 'categoryPathName', width: '300px', render: (text: string, record: any) => text ? text : '--' }],
         { title: '商品型号', dataIndex: 'commodityModel', width: '150px', render: (text: string) => text ? text : '--' },
         { title: '商品编码', dataIndex: 'commodityCode', width: '150px', render: (text: string, record: any) => text ? text : '--' },
         {
@@ -392,8 +401,7 @@ const [productTypeList, setProductTypeList] = useState([])
                 default:2,
                 required: true,
                 props: {
-                    options: dict.map?.commodity_product_line_value,
-                    // options: productTypeList,
+                    options: productTypeList,
                     disabled: state?.type === 'edit',
                 }
             },
@@ -406,13 +414,25 @@ const [productTypeList, setProductTypeList] = useState([])
                     label: '选择商品'
                 }
             },
+            ...type == 'consult' ? {
+                consultItemCodeFuzzy: {
+                    type: 'string',
+                    title: '咨询单号',
+                    hidden: '{{!formData.productLineValue}}',
+                    widget: 'input',
+                    placeholder: '请输入咨询单号',
+                    props: {
+                        maxLength: 100
+                    }
+                }
+            }: {
             categoryIdList: {
                 type: 'array',
                 title: '商品类目',
                 placeholder: '请选择商品类目',
                 widget: 'cascader',
                 cellSpan: 2,
-                hidden: '{{!formData.productLineValue}}',
+                hidden: '{{!formData.productLineValue && type == "consult"}}',
                 labelWidth: '80px',
                 props: {
                     style: {
@@ -430,7 +450,7 @@ const [productTypeList, setProductTypeList] = useState([])
                     showCheckedStrategy: 'SHOW_CHILD',
                     maxTagCount: 1
                 }
-            },
+            }},
             commodityModelFuzzy: {
                 type: 'string',
                 title: '商品型号',
@@ -497,6 +517,7 @@ const [productTypeList, setProductTypeList] = useState([])
         console.log(result)
         onSubmit(result.map((i: any) => ({
             ...i,
+            commoditySource: type =='consult'? 2:1,
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
     }
@@ -527,7 +548,7 @@ const [productTypeList, setProductTypeList] = useState([])
     ))
     return <>
         <Modal
-            title="选择商品"
+            title={type == 'consult'? '选择咨询单商品':"选择商品"}
             open={open}
             width={'calc(100vw - 240px)'}
             style={{ top: 60 }}
