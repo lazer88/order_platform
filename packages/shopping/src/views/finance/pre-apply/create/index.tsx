@@ -22,8 +22,9 @@ import { isImage } from "@/utils/common"
 import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import { getStatusColor } from "../view/config"
+import { getFileData } from "../../price-apply/add/const"
 const dict = await getDictDetails(
-    `oppty_project_type,oppty_project_status,oppty_participation_mode,consult_product_type,finance_price_application_status`,
+    `consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_price_application_status`,
     false,
     ObjectMapStructure
 )
@@ -90,7 +91,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                }:{customerList: projectRes.data},
+                } : { customerList: projectRes.data },
+                attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
+                ...res.data.contractOption == 2 ? {
+                    relateContractUpload: getFileData([res.data.contractFile], 'down'),
+                }: {
+                explainFile: getFileData([res.data.contractFile], 'down')},
                 priceList: commodityListRes.data,
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -106,7 +112,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 'sceneType': {
                     disabled: true
                 },
-                relateProject: {
+                projectName: {
                     disabled: true
                 }
             })
@@ -152,7 +158,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const onSetOppty = async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
         formRef.current?.setValues({
-            relateProject: e.name,
+            projectName: e.name,
             projectInfo: {
                 customerName: res.data.customerName,
             },
@@ -181,7 +187,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             projectName: undefined
         }))
         formRef.current?.setValues({
-            relateProject: undefined
+            projectName: undefined
         })
     }
     const InputRender = ({ value, disabled }: any) => <Input
@@ -224,7 +230,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue || 2,
-                channelIdList: values.customerList.map((i: {id: number}) => i.id)
+                channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
                 data.contractFile = values.contractOption != 1 ? fileTransfer(values.relateContractUpload || values.explainFile) : {}
@@ -351,7 +357,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
 
     return (
         <div style={{ paddingBottom: '50px' }}>
-            {type == 'create' ? <h2>预报单</h2> : <>预报单号：{state.code} {<span
+            {type == 'create' ? <h2>预报单</h2> : <h3>预报单号：{state.code} {<span
                         style={{
                             background: getStatusColor(status),
                             color: '#ffffff',
@@ -359,7 +365,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         }}
                     >
                         {dict.finance_price_application_status[status] ?? ''}
-                    </span>}</>}
+                    </span>}</h3>}
             <FormRender
                 ref={formRef}
                 watch={watch}
