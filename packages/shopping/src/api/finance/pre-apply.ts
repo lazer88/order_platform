@@ -50,6 +50,7 @@ const getPreApplyRegionScope = (params: object) => get(`${FINANCE_API}/financeFo
 const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrderPrice/getUserClientListForFinance`, { data })
 
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
+
 export {
     getTableInfo,
     getCustomerList,
@@ -63,5 +64,12 @@ export {
     getPreApplyRegionScope,
     getPreApplyInfo,
     getConsultList,
-    getConsultCommodity
+    getConsultCommodity,
+    getRegionScope,
+    getAssociatedProjects,
+    getContractRecords,
+    getPriceCatalog,
+    getModificationHistory,
+    getUsage,
+    getDetail
 }
