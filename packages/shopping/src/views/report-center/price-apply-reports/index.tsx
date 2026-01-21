@@ -122,13 +122,6 @@ export default function index() {
         }
     }, [HistoryState, exportLoading])
 
-    useEffect(() => {
-        if (HistoryState?.tabKey !== 'price-details') {
-            // 单个tabs用,多个删除
-            eventBus.$emit('update-sub-menu', { ...HistoryState, tabKey: 'price-details' })
-        }
-    }, [HistoryState])
-
     return <div className={Style['price-apply-reports']}>
         <TableRender tabs={tabs} />
     </div>

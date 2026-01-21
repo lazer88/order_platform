@@ -103,7 +103,7 @@ const Index = React.forwardRef<ACP, FCP>((props, ref) => {
 						const [info] = data ?? []
 						console.log('我服了', info, state)
 						if (info) {
-							setState(info)
+							setState({ ...info })
 						} else {
 							setState({ processInstanceId })
 						}

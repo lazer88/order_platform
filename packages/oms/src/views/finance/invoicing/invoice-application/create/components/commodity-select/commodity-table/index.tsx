@@ -86,7 +86,7 @@ const Index: React.FC<WidgetProps> = props => {
 					showTotal: (total: number) => `共 ${total} 条`,
 					onChange: onPaginationChange
 				}}
-				scroll={{ x: 5000 }}
+				scroll={{ x: 6000 }}
 			/>
 		</div>
 	)

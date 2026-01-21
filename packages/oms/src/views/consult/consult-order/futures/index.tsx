@@ -515,7 +515,7 @@ const Index: React.FC = () => {
 			let list = [
 				{
 					categoryId: deliveryItemPageResultDTOS?.[0]?.categoryId,
-					categoryNamePath: deliveryItemPageResultDTOS?.[0]?.categoryName,
+					categoryNamePath: deliveryItemPageResultDTOS?.[0]?.categoryPathName,
 					categoryType: 1,
 					consultId: e.id,
 					consultType: e?.consultType,

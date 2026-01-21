@@ -6,6 +6,11 @@ const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuota
 
 const createPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/create`, { data })
 
+
+// 预报单查看-简要信息
+const getPreApplyInfo = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getSummaryInfo`, {params})
+
+
 const updatePreApply = (data: object) => put(`${FINANCE_API}/financeForecastQuotation/update`, { data })
 
 const getCustomerList = (params: object) => get(`${CHANNEL_API_V2}/channelOutletsQuery/directSubordinatePageListForForecastQuotation`, { params })

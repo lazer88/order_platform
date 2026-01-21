@@ -64,7 +64,7 @@ export default () => {
         navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status, type: 'edit' } })
     }
     const navigateToView = (record: ITableItem) => {
-        navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status } })
+        navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
     const handleDel = (id: number) => {
         setModalData({ id: id, visible: true, operateType: ModalTypeEnum.DELETE })

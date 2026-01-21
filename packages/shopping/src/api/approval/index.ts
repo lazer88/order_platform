@@ -59,3 +59,9 @@ export const getTaskListHistoryPageByInstance = (data: any[]) =>
 // 查询任务处理记录
 export const getTaskListHistoryPage = (data: { businessId?: number; processKeyList?: any }) =>
 	post(`${ACTIVITI_API}/activitiFlow/listHistoryTasks`, { data })
+
+//根据用户姓名查询顶级组织下的用户
+export const getUsersByNickName = (userName: string) => get(`${ADMIN_API}/users/getRootOrgUsersByNickname/${userName}`)
+
+//审批节点转他人审批
+export const transferUserTask = (data: object) => post(`${ACTIVITI_API}/activitiFlow/transferTask`, { data }) 

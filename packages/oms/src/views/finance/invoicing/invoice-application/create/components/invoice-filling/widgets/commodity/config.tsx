@@ -32,8 +32,41 @@ const columnsMerge: ColumnsMerge = config => [
 		dataIndex: 'orderInfoCode'
 	},
 	{
+		width: 180,
+		title: '订单创建时间',
+		dataIndex: 'orderInfoCreatedTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		title: '设备运达地点',
+		dataIndex: 'equipmentDeliveryAddress',
+		render: value => {
+			const { provinceName } = value ?? {}
+			return provinceName ?? '--'
+		}
+	},
+	{
+		width: 170,
 		title: '发货单号',
 		dataIndex: 'orderDeliveryInfoCode'
+	},
+	{
+		width: 180,
+		title: '发货单创建时间',
+		dataIndex: 'deliveryInfoCreatedTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
+	},
+	{
+		width: 180,
+		title: '支付时间',
+		dataIndex: 'paymentTime',
+		render: value => {
+			return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
+		}
 	},
 	{
 		title: '项目名称',

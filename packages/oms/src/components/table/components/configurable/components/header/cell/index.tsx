@@ -11,6 +11,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 		maxWidth = 1000,
 		style,
 		resize,
+		stop,
 		...rest
 	} = props
 
@@ -27,6 +28,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			height={0} // 不需要调整高度，设为 0
 			draggableOpts={{ grid: [1, 0] }}
 			onResize={onResize}
+			onResizeStop={stop}
 		>
 			<th ref={ref} {...rest} style={{ ...style, '--x': width } as React.CSSProperties} />
 		</Resizable>

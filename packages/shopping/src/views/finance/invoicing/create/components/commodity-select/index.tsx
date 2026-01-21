@@ -218,7 +218,7 @@ const Index: React.FC<FCP> = props => {
 						showTotal: (total: number) => `共 ${total} 条`,
 						onChange: onPaginationChange
 					}}
-					scroll={{ x: 3200, y: tableCoontentHeight }}
+					scroll={{ x: 5000, y: tableCoontentHeight }}
 				/>
 			</div>
 		</div>

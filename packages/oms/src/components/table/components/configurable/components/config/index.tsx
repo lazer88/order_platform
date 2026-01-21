@@ -1,16 +1,33 @@
-import React, { useEffect, useRef } from 'react'
-import { useMemoizedFn } from 'ahooks'
+import React, { useCallback, useRef } from 'react'
+import { useMemoizedFn, useUpdateLayoutEffect } from 'ahooks'
 import { FCP } from './interface'
-import { Modal } from '@shared/deps/antd'
+import { Button, Modal, Space } from '@shared/deps/antd'
 import { schema } from './config'
-import FormRender, { FormInstance } from '@/components/form-render'
-import columns from './columns'
 import { ColumnsType } from '../../'
 import { traverse } from './util'
+import FormRender, { FormInstance } from '@/components/form-render'
+import columns from './columns'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const form = useRef<FormInstance>(null)
-	const { open, records = [], onCancel, onOk } = props
+	const { open, version, records = [], onCancel, onOk } = props
+
+	const onReset = useMemoizedFn(() => {
+		// form.current?.resetFields()
+	})
+
+	const footer = useCallback((originNode, extra: { OkBtn: React.FC; CancelBtn: React.FC }) => {
+		const { OkBtn, CancelBtn } = extra
+		return (
+			<Space>
+				<CancelBtn />
+				<Button type={'primary'} ghost onClick={onReset}>
+					恢复默认配置
+				</Button>
+				<OkBtn />
+			</Space>
+		)
+	}, [])
 
 	const onSubmit = useMemoizedFn(() => {
 		form.current?.validateFields().then(formData => {
@@ -18,6 +35,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			const data = columns.map((item, index) => {
 				return { ...item, fixed: index < left ? 'left' : index >= columns.length - right ? 'right' : void 0 }
 			}) as ColumnsType
+
 			onOk?.(traverse(data))
 		})
 	})
@@ -29,10 +47,18 @@ const Index: React.FC<Partial<FCP>> = props => {
 		form.current?.setValues(value)
 	})
 
-	useEffect(init, [])
+	useUpdateLayoutEffect(init, [version])
 
 	return (
-		<Modal open={open} title={'自定义配置'} width={1000} centered onCancel={onCancel} onOk={onSubmit}>
+		<Modal
+			open={open}
+			title={'自定义配置'}
+			width={1000}
+			centered
+			footer={footer}
+			onCancel={onCancel}
+			onOk={onSubmit}
+		>
 			<FormRender ref={form} schema={schema} widgets={{ columns }} onMount={init} />
 		</Modal>
 	)
