@@ -195,7 +195,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 
 	useImperativeHandle(ref, () => tableRef.current as Reference, [tableRef.current])
 
-	console.log(columns)
+	// console.log(columns)
 
 	return (
 		<div className={cx(className, style.table_config)}>

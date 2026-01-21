@@ -7,7 +7,7 @@ const disabledDate: RangePickerProps['disabledDate'] = current => {
     return current && current < dayjs().subtract(1, 'days').endOf('day')
 }
 const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
-export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice }) =>
+export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice, sceneType }) =>
     [{
         title: '序号',
         dataIndex: 'index',
@@ -29,12 +29,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 <Input style={{ visibility: 'hidden' }} />
             </Form.Item>
         </>
-    }, {
+        },
+        ...sceneType == 1 ?[{
         title: '关联咨询单',
         width: 120,
         dataIndex: 'consultItemCode',
-        render: (_) => _ || '--'
-    },
+        render: (_: string) => _ || '--'
+    }]:[],
     {
         dataIndex: 'commodityModel',
         title: '商品型号',
@@ -196,13 +197,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         }
 
     }]:[],
-    {
+    ...sceneType == 1 ?[{
         title: (<span>
             <span style={{ color: 'red'}}>*</span>合同单价(元)
 		</span>
 		),
         dataIndex: 'contractUnitPrice',
-        render: (_, record, index) => {
+        render: (_: number, record:any, index: number) => {
             return (
                 <Form.Item name={[index, 'contractUnitPrice']} rules={[{ required: true, message: '请输入合同单价(元)' }]}>
                     <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
@@ -214,7 +215,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         title: '合同总额(元)',
         dataIndex: 'contractTotalAmount',
-        render: (_, record, index) => {
+        render: (_: number, record:any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const isCustomize = getFieldValue('priceList')
@@ -222,7 +223,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 }}
             </Form.Item>
         }
-    }, {
+        }]: [],
+        {
         title: '相近机型型号',
         width: 200,
         dataIndex: 'similarModel',
@@ -312,6 +314,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             type: 'number',
             required: `{{formData.sceneType != '1'}}`,
             widget: `{{formData.sceneType == '1' ? 'html': 'treeSelect' }}`,
+            placeholder: '请选择',
             props: {
                 treeNodeFilterProp: 'name',
                 showSearch: true,
@@ -561,8 +564,9 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 },
                 showImport: false,
                 showBatchDelete: true,
-                toolbarRenderer: ({ selectedRowKeys }: any) => {
-                    return customImportButton(selectedRowKeys)
+                toolbarRenderer: ({ dataSource }: any) => {
+                    console.log(dataSource)
+                    return customImportButton(dataSource)
                 }
             }
         },

@@ -21,12 +21,14 @@ import { schema } from "../config"
 import { isImage } from "@/utils/common"
 import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-comfirm-modal"
+import { getStatusColor } from "../view/config"
 const dict = await getDictDetails(
-    `oppty_project_type,oppty_project_status,oppty_participation_mode,consult_product_type`,
+    `oppty_project_type,oppty_project_status,oppty_participation_mode,consult_product_type,finance_price_application_status`,
     false,
     ObjectMapStructure
 )
 type State = {
+    code?: string //预报单号
     projectId?: number
     contractId?: number
     customerName?: string
@@ -40,10 +42,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
     const [state, setState] = useState<State>({
-        projectId: 0,
-        customerName: '0',
-        projectName: '0',
-        correspondingBusinessDeptId: 0,
     })
     const [modal, ModalDOM] = useConfirmModal()
     const [showModal, setShowModal] = useState<boolean>(false)
@@ -67,6 +65,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const commodityListRes = await getPreApplyCommodityList({ forecastQuotationId: id })
             getContractList(res.data.projectId)
             setState({
+                code: res.data.code,
                 contractId: res.data.contractId,
                 correspondingBusinessDeptId: res.data.correspondingBusinessDept
             })
@@ -224,7 +223,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const data = {
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
-                productLineValue: state.productLineValue
+                productLineValue: state.productLineValue || 2,
+                channelIdList: values.customerList.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
                 data.contractFile = values.contractOption != 1 ? fileTransfer(values.relateContractUpload || values.explainFile) : {}
@@ -238,7 +238,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ReactBus.$emit('closeCurrentPage')
                     }
                 }).catch(({ code, msg, data, popupType }) => {
-                    modal.open({
+                    popupType == 2 && modal.open({
                         title: '新增失败',
                         description: '新增预报申请',
                         content: msg,
@@ -291,10 +291,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             })
         },
         priceList: (value: any[]) => {
-            if (type != 'create') {
-                
+            if (type == 'create') {
             setState((state: State) => ({ ...state, productLineValue: value[0]?.productLineValue }))
-            console.log(value[0], value[0]?.productLineValue)
             formRef.current?.setSchemaByPath('priceList', {
                 props: {
                     productLineValue: value[0]?.productLineValue
@@ -310,7 +308,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             ...value
         }))
     }
-    const customImportButton = (e: string[]) => {
+    const customImportButton = (e: {id: number}[]) => {
         return (
             <ChooseModalAdapter
                 title="选择项目"
@@ -331,7 +329,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 columns={[
                     { title: '客户名称', dataIndex: 'name' },
                 ]}
-                disabledIds={e}
+                disabledIds={e?.map(o => o.id?.toString())}
                 getList={getCustomerList}
                 type="checkbox"
                 onImport={handleImportData}
@@ -353,7 +351,15 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
 
     return (
         <div style={{ paddingBottom: '50px' }}>
-            <h2>预报单</h2>
+            {type == 'create' ? <h2>预报单</h2> : <>预报单号：{state.code} {<span
+                        style={{
+                            background: getStatusColor(status),
+                            color: '#ffffff',
+                            margin: '0 10px'
+                        }}
+                    >
+                        {dict.finance_price_application_status[status] ?? ''}
+                    </span>}</>}
             <FormRender
                 ref={formRef}
                 watch={watch}

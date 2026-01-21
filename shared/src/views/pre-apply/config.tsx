@@ -1,11 +1,11 @@
 import { Button, ColumnsType, Flex, Popconfirm, Radio, RangePickerProps, Space, Typography } from "@shared/deps/antd"
-import { ITableItem } from "./interface"
+import { IDelayTableItem, ITableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 import { optionView } from "../consult-hvac/config"
-export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
+export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 
 export const preApplyTableColumn: (type: string, actionListConf: any) => ColumnsType<ITableItem> = (type, actionListConf) => [
     {
@@ -16,19 +16,19 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
     }, {
         title: '操作',
-        width: 200,
+        width: 250,
         fixed: true,
         render: (_, record) => (
             <Space>
                 {record.statusActionList?.map(o => {
                     const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
                     return (
-                        <AuthWrapper permissionId={type == 'shopping'? `/finance/pre-apply/${item?.permission}`:`/finance/pre-apply-management/${type}/${item?.permission}`}>
-                                <Typography.Link
-                                    onClick={() => item?.func(record.id, record)}
-                                >
-                                    {item?.title}
-                                </Typography.Link>
+                        <AuthWrapper permissionId={type == 'shopping' ? `/finance/pre-apply/${item?.permission}` : `/finance/pre-apply-management/${type}/${item?.permission}`}>
+                            <Typography.Link
+                                onClick={() => item?.func(record.id, record)}
+                            >
+                                {item?.title}
+                            </Typography.Link>
                         </AuthWrapper>
                     )
                 })}
@@ -37,6 +37,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }, {
         title: '状态',
         dataIndex: 'status',
+        width: 150,
         render: (val, record) => {
             const obj: { [key: number]: string } = {
                 21: '#F3B617', // 待提交
@@ -63,60 +64,77 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         }
     }, {
         title: '产品线',
+        width: 150,
         dataIndex: 'productLineValue',
-        render: (_)=> optionView({value: _, options: dict.commodity_product_line_value})
+        render: (_) => optionView({ value: _, options: dict.commodity_product_line_value })
     }, {
         title: '预报单号',
-        dataIndex: 'code'
+        dataIndex: 'code',
+        width: 170,
     }, {
         title: '价格编号',
+        width: 180,
         dataIndex: 'priceCode'
     },
     ...['shopping', 'pre-apply'].includes(type) ? [
         {
             title: '允许延期',
             dataIndex: 'isExtendable',
+            width: 150,
             render: (value: number) => {
-                return <span>{value == 1 ? '是': '否'}</span>
+                return <span>{value == 1 ? '是' : value === 0 ? '否' : '--'}</span>
             }
         }, {
             title: '延期申请',
             dataIndex: 'extensionApplicationStatus',
+            width: 150,
             render: (_: number, record: any) => {
-                return <>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status })}已延期{record.extendTimes }次</>
+                return <>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status })}
+                    {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}</>
             }
-        }, type =='pre-apply' ? {}:{
+        },
+        ...type == 'pre-apply' ? [] : [{
             title: '变更状态',
+            width: 150,
             dataIndex: 'changeApplyStatus',
-            render: (_: number)=> optionView({value: _, options: dict.commodity_product_line_value})
-        }, {
+            render: (_: number) => optionView({ value: _, options: dict.commodity_product_line_value })
+        }], {
             title: '是否完结',
             dataIndex: 'isFinished',
+            width: 150,
             render: (value: number) => {
-                return <span>{value == 1 ? '是': '否'}</span>
+                return <span>{value == 1 ? '是' : '否'}</span>
             }
         }] : [{
-            title:'版本号'
+            title: '版本号',
+            width: 150,
+            datIndex: 'version'
         }],
     {
         title: '特批',
         dataIndex: 'isSpecialApproval',
+        width: 150,
         render: (value: number) => {
-                return <span>{value == 1 ? '是': '否'}</span>
-            }
+            return <span>{value == 1 ? '是' : '否'}</span>
+        }
     }, {
         title: '场景类型',
+        width: 150,
         dataIndex: 'sceneType',
-        render: (_)=> optionView({value: _, options: dict.finance_forecast_quotation_scene_type})
+        render: (_) => optionView({ value: _, options: dict.finance_forecast_quotation_scene_type })
     }, {
         title: '项目编号',
         dataIndex: 'projectCode',
+        width: 150,
     }, {
         title: '项目名称',
         dataIndex: 'projectName',
+        render: (_)=> _||'--',
+        width: 150,
     }, {
         title: '申请方',
         dataIndex: 'applicantName',
+        width: 150,
     }, {
         title: '申请时间',
         dataIndex: 'applicationTime',
@@ -142,154 +160,157 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }, {
         title: '所属组织',
         dataIndex: 'ownerOrgName'
-        },
-        type =='shopping' ? {
+    },
+    ...type == 'shopping' ? [{
         title: '创建时间',
         dataIndex: 'createdTime',
         render: (value: number) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
         }
-    }: {}]: []
+    }] : []] : []
 ]
-export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<ITableItem> = (actionListConf) => [{
-        title: '序号',
-        width: 80,
-        dataIndex: 'id',
-        fixed: true,
-        render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
-    }, {
-        title: '操作',
-        width: 200,
-        fixed: true,
-        render: (_, record) => (
-            <Space>
-                {record.statusActionList?.map(o => {
-                    const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
-                    return (
-                        <AuthWrapper permissionId={`/consult/consult-hvac/${item?.permission}`}>
-                                <Typography.Link
-                                    onClick={() => item?.func(record.id, record)}
-                                >
-                                    {item?.title}
-                                </Typography.Link>
-                        </AuthWrapper>
-                    )
-                })}
-            </Space>
-        )
-    }, {
-        title: '状态',
-        dataIndex: 'status',
-        render: (val, record) => {
-            const obj: { [key: number]: string } = {
-                21: '#F3B617', // 待提交
-                124: '#F3B617', //待接单
-                90: '#45AF2E', // 已完结
-                23: '#F03C3C', // 已驳回
-                165: '#503FA6', // 答复中
-                130: '#503FA6', // 已接单
-                // 90: '#B0AEB9' //已完结
-            }
-            const todo = record.processInstanceName
-            return (
-                <div>
-                    <span style={{ color: obj[val], fontWeight: 600 }}>
-                        {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
-                    </span>
-                    {(val == 165 || val == 130) && todo && (
-                        <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
-                            ({todo})
-                        </div>
-                    )}
-                </div>
-            )
+
+export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<IDelayTableItem> = (actionListConf) => [{
+    title: '序号',
+    width: 80,
+    dataIndex: 'id',
+    fixed: true,
+    render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
+}, {
+    title: '操作',
+    width: 200,
+    fixed: true,
+    render: (_, record) => (
+        <Space>
+            {record.actionList?.map(o => {
+                const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
+                return (
+                    <AuthWrapper permissionId={`/finance/pre-apply-management/delay-apply/${item?.permission}`}>
+                        <Typography.Link
+                            onClick={() => item?.func(record.id, record)}
+                        >
+                            {item?.title}
+                        </Typography.Link>
+                    </AuthWrapper>
+                )
+            })}
+        </Space>
+    )
+}, {
+    title: '状态',
+    dataIndex: 'status',
+    render: (val, record) => {
+        const obj: { [key: number]: string } = {
+            21: '#F3B617', // 待提交
+            124: '#F3B617', //待接单
+            90: '#45AF2E', // 已完结
+            23: '#F03C3C', // 已驳回
+            165: '#503FA6', // 答复中
+            130: '#503FA6', // 已接单
+            // 90: '#B0AEB9' //已完结
         }
-    }, {
-        title: '延期方式',
-        width: 180,
+        const todo = record.processInstanceName
+        return (
+            <div>
+                <span style={{ color: obj[val], fontWeight: 600 }}>
+                    {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
+                </span>
+                {(val == 165 || val == 130) && todo && (
+                    <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
+                        ({todo})
+                    </div>
+                )}
+            </div>
+        )
+    }
+}, {
+    title: '延期方式',
+    width: 180,
+    dataIndex: 'extensionMode',
+    render: (_) => { return optionView({ value: _, options: dict?.finance_forecast_quotation_extension_application_extension_mode }) }
+}, {
+    title: '延期信息',
+    width: 180,
+    dataIndex: 'id',
+    render: (_, record) => {
+        return record.extensionMode == 1 ? `延期${record.extensionDays}天` : `延期至${record.extensionDate ? dayjs(record.extensionDate).format('YYYY-MM-DD') : '--'}`
+    }
+}, {
+    title: '申请原因',
+    width: 180,
+    dataIndex: 'applicationReason',
+    render: (_) => (_ || '--')
+}, {
+    title: '补充合同',
+    width: 180,
     dataIndex: 'id',
     render: (_) => { }
-    }, {
-        title: '延期信息',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '申请原因',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '补充合同',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '申请人',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '申请时间',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '预报单号',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '价格编号',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '批复日期',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '延期前有效期',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '已延期次数',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '场景类型',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '申请方',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '项目编号',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '项目名称',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '战略项目编号',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }, {
-        title: '战略项目名称',
-        width: 180,
-        dataIndex: 'id',
-        render: (_) => { }
-    }]
+}, {
+    title: '申请人',
+    width: 180,
+    dataIndex: 'applicantName',
+    render: (_) => (_ || '--')
+}, {
+    title: '申请时间',
+    width: 180,
+    dataIndex: 'applicationTime',
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+}, {
+    title: '预报单号',
+    width: 180,
+    dataIndex: 'forecastQuotationId',
+    render: (_) => (_ || '--')
+}, {
+    title: '价格编号',
+    width: 180,
+    dataIndex: 'code',
+    render: (_) => (_ || '--')
+}, {
+    title: '批复日期',
+    width: 180,
+    dataIndex: 'approvedDate',
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+}, {
+    title: '延期前有效期',
+    width: 180,
+    dataIndex: 'endTimeBeforeExtension',
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+}, {
+    title: '已延期次数',
+    width: 180,
+    dataIndex: 'extendTimes',
+    render: (_) => (_ || '--')
+}, {
+    title: '场景类型',
+    width: 180,
+    dataIndex: 'sceneType',
+    render: (_) => (optionView({ value: _, options: dict?.finance_forecast_quotation_scene_type }))
+}, {
+    title: '申请方',
+    width: 180,
+    dataIndex: 'forecastQuotationApplicantName',
+    render: (_) => (_ || '--')
+}, {
+    title: '项目编号',
+    width: 180,
+    dataIndex: 'projectCode',
+    render: (_) => (_ || '--')
+}, {
+    title: '项目名称',
+    width: 180,
+    dataIndex: 'projectName',
+    render: (_) => (_ || '--')
+}, {
+    title: '战略项目编号',
+    width: 180,
+    dataIndex: 'strategicProjectCode',
+    render: (_) => (_ || '--')
+}, {
+    title: '战略项目名称',
+    width: 180,
+    dataIndex: 'strategicProjectName',
+    render: (_) => (_ || '--')
+}]
 
 export const formInputList = (ifChange: boolean) => ({
     statusList: {
@@ -324,7 +345,7 @@ export const formInputList = (ifChange: boolean) => ({
         placeholder: '请选择',
         widget: 'select',
         props: {
-            options: [{label: '是', value:1}, {label: '否', value:0}]
+            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
     sceneTypeList: {
@@ -398,7 +419,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
-            options: [{label: '是', value:1}, {label: '否', value:0}]
+            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
     isExtendable: {
@@ -407,7 +428,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
-            options: [{label: '是', value:1}, {label: '否', value:0}]
+            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
     extensionApplicationStatusList: {
@@ -460,63 +481,64 @@ export const radioHasReset = (props: any) => {
 }
 
 export const delayApplySchema = {
-        type: 'object',
-        column: 3,
-        labelWidth: 140,
-        colon: true,
-        displayType: 'row',
-        properties: {
-            opptyProjectId: {
-                type: 'string',
-                widget: 'titleBar',
-                readOnlyWidget: 'titleBar',
-                span: 24,
-                props: {
-                    label: '基本信息'
-                }
+    type: 'object',
+    column: 3,
+    labelWidth: 140,
+    colon: true,
+    displayType: 'row',
+    properties: {
+        opptyProjectId: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '基本信息'
+            }
+        },
+        applicantName: {
+            type: 'string',
+            title: '申请人',
+            widget: 'html',
+        },
+        applicationTime: {
+            title: '申请时间',
+            widget: 'html',
+
+        },
+        opptyProject: {
+            type: 'string',
+            widget: 'titleBar',
+            readOnlyWidget: 'titleBar',
+            span: 24,
+            props: {
+                label: '申请信息'
+            }
+        },
+        extensionMode: {
+            title: '延期方式',
+            widget: 'optionView',
+            props: {
+                options: dict?.finance_forecast_quotation_extension_application_extension_mode
             },
-            applicantName: {
-                type: 'string',
-                title: '申请人',
-                widget: 'html',
-            },
-            applicationTime: {
-                title: '申请时间',
-                widget: 'html',
-            },
-            opptyProject: {
-                type: 'string',
-                widget: 'titleBar',
-                readOnlyWidget: 'titleBar',
-                span: 24,
-                props: {
-                    label: '申请信息'
-                }
-            },
-            extensionMode: {
-                title: '延期方式',
-                widget: 'optionView',
-                props: {
-                    options: dict?.finance_forecast_quotation_extension_application_extension_mode
-                },
-            },
-            extensionDays: {
-                title: '延期时间(天)',
-                widget: 'html',
-            },
-            endTimeBeforeExtension: {
-                title: '延期前有效期',
-                widget: 'html',
-            },
-            applicationReason: {
-                title: '申请原因',
-                widget: 'html',
-                span: 24,
-            },
-            contractFileVO: {
-                title: '补充合同',
-                widget: 'html',
-                span: 24,
-            },
-        }
+        },
+        extensionDays: {
+            title: '延期时间(天)',
+            widget: 'html',
+        },
+        endTimeBeforeExtension: {
+            title: '延期前有效期',
+            widget: 'html',
+        },
+        applicationReason: {
+            title: '申请原因',
+            widget: 'html',
+            span: 24,
+        },
+        contractFileVO: {
+            title: '补充合同',
+            widget: 'html',
+            span: 24,
+        },
     }
+}

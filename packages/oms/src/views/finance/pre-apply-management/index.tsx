@@ -14,6 +14,7 @@ import { EXPORT_TYPE, EXPORT_TYPE_MAP, schemaConfig } from "./config"
 import { getTableInfo } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
+import DelayApplyApproval from "./components/delay-apply-approval"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -21,14 +22,14 @@ export default () => {
     const tableRef = useRef<TableRefProps>(null)
     const tabsRef = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
-    const [state, setState] = useState({ id: 0 })
+    const [state, setState] = useState<{ id: number; type: string; processInstanceId?: string;  status?: number}>({ id: 0, type: '',processInstanceId : ''})
     const [exportLoading, setExportLoading] = useSetState<Record<string, boolean>>({
         'pre-apply': false,
         'change-apply': false,
         'delay-apply': false,
     })
     const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
-    const [showDrawer, setShowDrawer] = useState(true)
+    const [showDrawer, setShowDrawer] = useState({id: 0, open: false, type: ''})
     const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
 
     const navigateToView = (record: ITableItem) => {
@@ -46,7 +47,8 @@ export default () => {
                 permission: 'view',
                 func: (id: number, record: ITableItem) => {
                     if (tabType == 'delay-apply') {
-                        setShowDrawer(true)
+                        setState({ id: record.id, type: 'view', })
+                        modal.on()
                     } else {
                         navigateToView(record)
                     }
@@ -55,7 +57,14 @@ export default () => {
             approval: {
                 title: '审批单',
                 permission: 'approval',
-                func: (id: number, record: ITableItem) => navigateToApprove(tabType, record)
+                func: (id: number, record: ITableItem) => {
+                    if (tabType == 'delay-apply') {
+                        setState({ id: record.id, type: 'approval',processInstanceId: record.processInstanceId })
+                    modal.on()
+                    } else {
+                        navigateToApprove(tabType, record)
+                    }
+                }
             },
             progress: {
                 title: '审批进度',
@@ -265,7 +274,7 @@ export default () => {
                     query: {
                         properties: schemaConfig?.[item.key]
                     },
-                    scroll: { x: 2500 },
+                    scroll: { x: 3200 },
                     dependencies: manageDependencies,
                     actions: actions(item.key as TabType),
                     columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType)),
@@ -292,7 +301,8 @@ export default () => {
                 type='tab'
                 tabs={tabs}
             />
-            <DelayApplyDetail open={ showDrawer} id={1} onClose={() => setShowDrawer(false)}/>
+            {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
+            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
         </>
     )
 }

@@ -1,14 +1,8 @@
 import {
     get,
     post,
-    del,
-    FINANCE_API,
-    OPPTY_API,
-    CHANNEL_API_V2,
     CONSULT_API,
-    COMMODITY_API,
     put,
-    ACTIVITI_API
 } from '@/api/request'
 
 export const getHvacList = (data: object) =>

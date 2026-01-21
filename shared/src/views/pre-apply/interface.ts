@@ -32,3 +32,45 @@ export interface ITableItem {
     statusActionList: string[]
     taskId: number
 }
+
+export interface IDelayTableItem {
+    actionList: string[]
+    applicantId: number
+    applicantName: string
+    applicationReason: string
+    applicationTime: string
+    approvedDate: string
+    code: string
+    contractFileVO: {
+        classification: number
+        id: number
+        name: string
+        ossUrl: string
+        size: number
+        source: number
+        sourceId: number
+        type: number
+    },
+    contractId: number
+    contractName: string
+    endTimeAfterExtension: string
+    endTimeBeforeExtension: string
+    extendTimes: number
+    extensionDate: string
+    extensionDays: number
+    extensionMode: number
+    forecastQuotationApplicantName: string
+    forecastQuotationId: number
+    id: number
+    priceCode: string
+    processInstanceId: string
+    processInstanceName: string
+    projectCode: string
+    projectName: string
+    sceneType: number
+    status: number
+    strategicProjectCode: string
+    strategicProjectName: string
+    supplementaryContractOption: number
+    taskId: string
+}

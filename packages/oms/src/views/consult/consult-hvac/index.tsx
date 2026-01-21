@@ -7,6 +7,7 @@ import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/c
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import DetailDrawer from "./components/detail-drawer"
 import ApprovalDrawer from "./components/approval-drawer"
+
 export default () => {
     const formTable = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
@@ -103,7 +104,7 @@ export default () => {
 		}
 	}
     return (
-        <>
+        <div>
             <TableRender
                 ref={formTable}
                 query={{ properties: formInputList() }}
@@ -116,6 +117,6 @@ export default () => {
             />
             {open && state.type == 'view' && <DetailDrawer open={open} status={state.status} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off() }} onReject={handleReject} onReceive={handleReceive} />}
             {open && state.type == 'approval' && <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off(); formTable.current?.tableInit()}} onSubmit={handleReceive}/>}
-        </>
+        </div>
     )
 }
