@@ -15,19 +15,19 @@ export type TabType = 'pre-apply' | 'change-apply' | 'delay-apply';
 // 定义API接口类型
 interface PreApplyApi {
     getTableInfo: (payload?: any) => Promise<IResponseData<any>>;
-    
+    exportPreApply: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
 }
 
 interface ChangeApplyApi {
     getTableInfo: (payload?: any) => Promise<IResponseData<any>>;
-    
+    exportPreApply: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
 }
 
 interface DelayApplyApi {
     getTableInfo: (payload?: any) => Promise<IResponseData<any>>;
-    
+    exportPreApply: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型
