@@ -186,70 +186,70 @@ const linkCheck = (props: OperationsProps) => {
                 ...data,
                 processInstanceId: record?.processInstanceId,
                 processInstanceIdList: record?.processInstanceIdList,
-                replyVOList: [
-                    {
-                        "id": 21,
-                        "consultCommercialToolId": 7,
-                        "consultCommercialToolItemId": 8,
-                        "replyModule": 4,
-                        "replyContent": "管理科",
-                        "file": "[{\"fileName\":\"批量导入模板 (11).xlsx\",\"fileUrl\":\"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-01-21/6c4c73ee7a2040e7a26ac27e6f1ae902.批量导入模板 (11).xlsx\"}]",
-                        "createdTime": null,
-                        "updatedTime": null,
-                        "createdBy": null,
-                        "updatedBy": null,
-                        "remark": null,
-                        "materialItemVOList": [
-                            {
-                                "id": 8,
-                                "consultCommercialToolId": 7,
-                                "consultCommercialToolItemId": 8,
-                                "consultCommercialToolReplyId": 21,
-                                "commodityInstockStatus": 0,
-                                "categoryId": 92904,
-                                "categoryPathName": "工程辅材/工程辅材/工程辅材",
-                                "model": "1",
-                                "qty": 1,
-                                "unit": 1,
-                                "commodityCode": "400",
-                                "purchaseCode": "998",
-                                "brand": "厂家",
-                                "createdTime": null,
-                                "updatedTime": null,
-                                "createdBy": null,
-                                "updatedBy": null
-                            }
-                        ]
-                    },
-                    {
-                        "id": 18,
-                        "consultCommercialToolId": 7,
-                        "consultCommercialToolItemId": 8,
-                        "replyModule": 2,
-                        "replyContent": "额发顺丰啊",
-                        "file": null,
-                        "createdTime": null,
-                        "updatedTime": null,
-                        "createdBy": null,
-                        "updatedBy": null,
-                        "remark": null,
-                        "materialItemVOList": null
-                    },
-                    {
-                        "id": 17,
-                        "consultCommercialToolId": 7,
-                        "consultCommercialToolItemId": 8,
-                        "replyModule": 1,
-                        "replyContent": "饿饿发",
-                        "file": "[{\"fileName\":\"批量导入模板 (11).xlsx\",\"fileUrl\":\"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-01-21/40b71895bf204c9d98dfe0c23c5bebab.批量导入模板 (11).xlsx\"}]",
-                        "createdTime": null,
-                        "updatedTime": null,
-                        "createdBy": null,
-                        "updatedBy": null,
-                        "remark": null,
-                        "materialItemVOList": null
-                    }
-                ]
+                // replyVOList: [
+                //     {
+                //         "id": 21,
+                //         "consultCommercialToolId": 7,
+                //         "consultCommercialToolItemId": 8,
+                //         "replyModule": 4,
+                //         "replyContent": "管理科",
+                //         "file": "[{\"fileName\":\"批量导入模板 (11).xlsx\",\"fileUrl\":\"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-01-21/6c4c73ee7a2040e7a26ac27e6f1ae902.批量导入模板 (11).xlsx\"}]",
+                //         "createdTime": null,
+                //         "updatedTime": null,
+                //         "createdBy": null,
+                //         "updatedBy": null,
+                //         "remark": null,
+                //         "materialItemVOList": [
+                //             {
+                //                 "id": 8,
+                //                 "consultCommercialToolId": 7,
+                //                 "consultCommercialToolItemId": 8,
+                //                 "consultCommercialToolReplyId": 21,
+                //                 "commodityInstockStatus": 0,
+                //                 "categoryId": 92904,
+                //                 "categoryPathName": "工程辅材/工程辅材/工程辅材",
+                //                 "model": "1",
+                //                 "qty": 1,
+                //                 "unit": 1,
+                //                 "commodityCode": "400",
+                //                 "purchaseCode": "998",
+                //                 "brand": "厂家",
+                //                 "createdTime": null,
+                //                 "updatedTime": null,
+                //                 "createdBy": null,
+                //                 "updatedBy": null
+                //             }
+                //         ]
+                //     },
+                //     {
+                //         "id": 18,
+                //         "consultCommercialToolId": 7,
+                //         "consultCommercialToolItemId": 8,
+                //         "replyModule": 2,
+                //         "replyContent": "额发顺丰啊",
+                //         "file": null,
+                //         "createdTime": null,
+                //         "updatedTime": null,
+                //         "createdBy": null,
+                //         "updatedBy": null,
+                //         "remark": null,
+                //         "materialItemVOList": null
+                //     },
+                //     {
+                //         "id": 17,
+                //         "consultCommercialToolId": 7,
+                //         "consultCommercialToolItemId": 8,
+                //         "replyModule": 1,
+                //         "replyContent": "饿饿发",
+                //         "file": "[{\"fileName\":\"批量导入模板 (11).xlsx\",\"fileUrl\":\"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-01-21/40b71895bf204c9d98dfe0c23c5bebab.批量导入模板 (11).xlsx\"}]",
+                //         "createdTime": null,
+                //         "updatedTime": null,
+                //         "createdBy": null,
+                //         "updatedBy": null,
+                //         "remark": null,
+                //         "materialItemVOList": null
+                //     }
+                // ]
             },
             type: 'see'
         })
