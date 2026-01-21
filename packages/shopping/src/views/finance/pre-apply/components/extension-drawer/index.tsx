@@ -60,7 +60,7 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 
 interface extensionParamsType {
 	applicationReason: string
-	priceApplicationId: number
+	forecastQuotationId: number
 	supplementaryContractOption?: number
 	consultInfoSelect?: number
 	contractId?: number
@@ -151,9 +151,9 @@ const ExtensionDrawer = (props: {
 			const row = (await form.validateFields()) as any
 			let params: extensionParamsType = {
 				applicationReason: row.applicationReason ?? '',
-				priceApplicationId: drawerState.id ?? ''
+				forecastQuotationId: drawerState.id ?? ''
 			}
-			if ([2, 5].includes(drawerState?.sceneType ?? 0)) {
+			if ([1, 3].includes(drawerState?.sceneType ?? 0)) {
 				params.supplementaryContractOption = row.supplementaryContractOption ?? 2
 				if (row.supplementaryContractOption === 1) {
 					params.contractId = row.consultInfoSelect ?? 0
@@ -321,7 +321,6 @@ const ExtensionDrawer = (props: {
 			dataIndex: 'extensionMode',
 			render: (text: string, record: any) => {
 				const extensionModeval = text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
-				console.log('extensionModeval', extensionModeval)
 				if (extensionModeval === EX_MODE.DAYS) {
 					return `延期${record.extensionDays ?? 60}天`
 				}
@@ -344,8 +343,8 @@ const ExtensionDrawer = (props: {
 			title: '补充合同',
 			width: 250,
 			dataIndex: 'consultInfo',
-			hidden: ![2, 5].includes(drawerState?.sceneType ?? 0),
-			span: ![2, 5].includes(drawerState?.sceneType ?? 0) ? 0 : 1,
+			hidden: ![1, 3].includes(drawerState?.sceneType ?? 0), //【场景类型=渠道公司申报、总部战略项目申报】时，才有此字段，非必填；
+			span: ![1, 3].includes(drawerState?.sceneType ?? 0) ? 0 : 1,
 			render: (text: string, record: any) => {
 				const { id, name } = record.contractFileVO ?? {}
 				const fn = () => {
