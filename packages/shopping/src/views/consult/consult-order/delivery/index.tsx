@@ -47,7 +47,7 @@ import Approval from '@shared/src/views/consult/consult-order/futures/approval'
 import { getSecondOrderApprovalDetail } from '@/api/order-management/order/approve'
 
 const dict = await getDictDetails(
-	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode,consult_order_erlei_status`,
+	`consult_order_delivery_status,consult_order_delivery_type,oppty_project_status,consult_product_type,oppty_participation_mode,consult_order_erlei_status,consult_sku_code_application_status`,
 	false,
 	ObjectMapStructure
 )

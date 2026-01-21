@@ -60,7 +60,7 @@ export default function index(props: Props) {
 			},
 			审批进度: {
 				key: 'progress',
-				permissionId: getConsultPermission(system).RECEIVE,
+				permissionId: getConsultPermission(system).PROGRESS,
 				fn: (e: Columns) => {
 					setProgress({
 						open: true,

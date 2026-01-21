@@ -116,13 +116,13 @@ const getProjectColumns = () => {
 }
 const getErleiColumns = ({
 	isErleiApply,
-	handleSecondDel,
+	handletableDel,
 	editableFieldTags,
 	system,
 	commodityCodeBlur
 }: {
 	isErleiApply?: boolean
-	handleSecondDel: (index: number) => void
+	handletableDel: (index: number) => void
 	editableFieldTags: string[]
 	system?: 'oms' | 'ordering'
 	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number) => void
@@ -162,7 +162,7 @@ const getErleiColumns = ({
 								<Typography.Text
 									type="danger"
 									style={{ cursor: 'pointer' }}
-									onClick={() => handleSecondDel?.(index)}
+									onClick={() => handletableDel?.(index)}
 								>
 									删除
 								</Typography.Text>
@@ -196,8 +196,6 @@ const getErleiColumns = ({
 			title: '商品编码',
 			dataIndex: 'commodityCode',
 			render: (value, record, index) => {
-				console.log(record)
-
 				if (editableFieldTags?.includes('importApplyResult')) {
 					return (
 						<Form.Item
@@ -211,11 +209,16 @@ const getErleiColumns = ({
 										} else if (!value) {
 											return Promise.reject(new Error('请输入商品编码'))
 										}
+										return Promise.resolve()
 									}
 								}
 							]}
 						>
-							<Input placeholder="请输入" onBlur={e => commodityCodeBlur(e, record?.id)}></Input>
+							<Input
+								max={100}
+								placeholder="请输入"
+								onBlur={e => commodityCodeBlur(e, record?.id)}
+							></Input>
 						</Form.Item>
 					)
 				} else {
@@ -239,19 +242,35 @@ const getErleiColumns = ({
 				}
 			}
 		},
-		...(system == 'oms'
+		...(system == 'oms' || true
 			? [
 					{
 						width: 130,
 						title: 'ERP-商品型号',
-						dataIndex: 'erpCommodityModel'
+						dataIndex: 'erpCommodityModel',
+						render: (value: string) => {
+							console.log(value)
+							return value
+						}
 					}
 			  ]
 			: [])
 	]
 	return columns
 }
-const getToolColumns = (isToolApply?: boolean, handleSecondDel?: (index: number) => void) => {
+const getToolColumns = ({
+	isToolApply,
+	handletableDel,
+	editableFieldTags,
+	system,
+	commodityCodeBlur
+}: {
+	isToolApply?: boolean
+	handletableDel: (index: number) => void
+	editableFieldTags: string[]
+	system?: 'oms' | 'ordering'
+	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number) => void
+}) => {
 	const columns: ColumnsType<TProductColumns> = [
 		{
 			width: 70,
@@ -265,6 +284,12 @@ const getToolColumns = (isToolApply?: boolean, handleSecondDel?: (index: number)
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 						<Form.Item noStyle name={['tool', index, 'id']} initialValue={record.id}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['tool', index, 'secondMsgType']} initialValue={record.secondMsgType}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item noStyle name={['tool', index, 'secondMsg']} initialValue={record.secondMsg}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 					</div>
@@ -281,7 +306,7 @@ const getToolColumns = (isToolApply?: boolean, handleSecondDel?: (index: number)
 								<Typography.Text
 									type="danger"
 									style={{ cursor: 'pointer' }}
-									onClick={() => handleSecondDel?.(index)}
+									onClick={() => handletableDel?.(index)}
 								>
 									删除
 								</Typography.Text>
@@ -314,12 +339,70 @@ const getToolColumns = (isToolApply?: boolean, handleSecondDel?: (index: number)
 		{
 			width: 130,
 			title: '商品编码',
-			dataIndex: 'commodityCode'
+			dataIndex: 'commodityCode',
+			render: (value, record, index) => {
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item
+							name={['tool', index, 'commodityCode']}
+							rules={[
+								{
+									validator: (_, value) => {
+										console.log('record', record, value)
+										if (value && record.commercialCodeMsg) {
+											return Promise.reject(new Error(record.commercialCodeMsg))
+										} else if (!value) {
+											return Promise.reject(new Error('请输入商品编码'))
+										}
+									}
+								}
+							]}
+						>
+							<Input
+								max={100}
+								placeholder="请输入"
+								onBlur={e => commodityCodeBlur(e, record?.id)}
+							></Input>
+						</Form.Item>
+					)
+				} else {
+					return value ? value : '--'
+				}
+			}
 		},
 		{
 			width: 130,
 			title: '采购编码',
-			dataIndex: 'purchaseCode'
+			dataIndex: 'purchaseCode',
+			render: (value, record, index) => {
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item
+							name={['tool', index, 'purchaseCode']}
+							rules={[
+								{
+									validator: (_, value) => {
+										console.log('record', record, value)
+										if (value && record.purchaseCodeMsg) {
+											return Promise.reject(new Error(record.purchaseCodeMsg))
+										} else if (!value) {
+											return Promise.reject(new Error('采购编码'))
+										}
+									}
+								}
+							]}
+						>
+							<Input
+								max={100}
+								placeholder="请输入"
+								onBlur={e => commodityCodeBlur(e, record?.id)}
+							></Input>
+						</Form.Item>
+					)
+				} else {
+					return value ? value : '--'
+				}
+			}
 		},
 		{
 			width: 130,

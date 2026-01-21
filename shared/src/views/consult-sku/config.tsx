@@ -30,7 +30,7 @@ const getConsultPermission = (system: string) => {
 		// 审批
 		APPROVAL: `${prefix_path}/approval`,
 		// 审批进度
-		RECEIVE: `${prefix_path}/progress`
+		PROGRESS: `${prefix_path}/progress`
 	}
 	return CONSULT_ORDER_PERMISSION
 }

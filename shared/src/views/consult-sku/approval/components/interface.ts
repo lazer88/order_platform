@@ -1,4 +1,6 @@
 export type TProductColumns = {
+    commercialCodeMsg?: string
+    purchaseCodeMsg?: string
     secondMsgType?: number
     secondMsg?: string
     id: number
@@ -7,7 +9,7 @@ export type TProductColumns = {
     consultCommodityListId: number[]
     consultSkuCodeApplicationId: number
     deviceNum: string
-    erpCommodityModel: string
+    erpCommodityModel?: string
     series: string
     unit?: string
     unitModel: string

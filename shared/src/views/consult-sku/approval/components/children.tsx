@@ -48,6 +48,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		visibleFieldTags: []
 	})
 	const [detail, setDetail] = useState<Partial<TSkuDetail>>()
+	const [tableData, setTableData] = useState<TProductColumns[]>([])
 	const [oppoData, setOppoData] = useState()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '导入确认',
@@ -95,8 +96,11 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	const submit = () => {
 		console.log('提交', permissionKey.editableFieldTags.includes('importApplyResult'))
 		let getParams = system == 'ordering' ? getApprovalParams : onParamsHandler
+		console.log(getParams)
 		getParams?.().then(async params => {
+			console.log(params)
 			let res: any
+			let businessDataJson
 			if (permissionKey.editableFieldTags.includes('importApplyResult')) {
 				try {
 					res = await form?.validateFields()
@@ -105,21 +109,29 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					return
 				}
 			}
-			let businessDataJson
-			console.log(params, res)
+			console.log(res)
+			let data: TProductColumns[] = deepCopy(tableData)
+			if (res) {
+				data = data?.map(val => {
+					let obj = res[consultType].find((v: { id: number }) => v.id == val.id)
+					console.log(obj)
 
-			// if(permissionKey?.editableFieldTags.includes(''))
-			if (consultType === 'erlei') {
-				businessDataJson = JSON.stringify({ secondCommodityListDTOList: detail?.secondCommodityListVOList })
-			} else {
-				businessDataJson = JSON.stringify({
-					commercialToolCommodityListDTOList: detail?.commercialToolCommodityListVOList
+					val = {
+						...val,
+						...obj
+					}
+					return val
 				})
 			}
+			console.log(data)
+
+			// if(permissionKey?.editableFieldTags.includes(''))
+			businessDataJson = JSON.stringify({
+				[consultType == 'erlei' ? 'secondCommodityListDTOList' : 'commercialToolCommodityListDTOList']: data
+			})
 			params.businessDataJson = businessDataJson
 			setApprovalState?.({ submit: true })
-			console.log(params)
-			return
+			// return
 			setUserTaskComplete(params)
 				.then(() => {
 					message.success('审批成功')
@@ -137,10 +149,9 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			} else {
 				onSetApprovalProps?.('okButtonProps', { onClick: submit })
 			}
-			toggle?.()
 		}
 		return detail?.consultType === 7 ? 'erlei' : 'tool'
-	}, [detail])
+	}, [detail, tableData])
 
 	// 非审批页面查看的初始化
 	const init = async () => {
@@ -153,14 +164,18 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		}
 		let { data }: any = await api(props.id)
 		setDetail(data)
+		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
 		setOppoData(res.data)
+		toggle?.()
 	}
 	const approvalInit = async (taskKey?: string) => {
 		let { data }: any = await getApprovalViewSkuCodeApplyDetail({ id: props.id, processInstanceId, taskKey })
 		setDetail(data)
+		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
 		setOppoData(res.data)
+		toggle?.()
 	}
 
 	useImperativeHandle(ref, () => ({
@@ -174,36 +189,27 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			setSelectedRowKeys(selectedRowKeys)
 		}
 	}
-	const handleSecondDel = (index: number) => {
-		if (detail?.secondCommodityListVOList?.length == 1) {
+	const handletableDel = (index: number) => {
+		if (tableData?.length == 1) {
 			message.error('至少保留一条商品明细')
 			return
 		}
 		console.log('删除', index)
-		let data: Partial<TSkuDetail> | undefined = deepCopy(detail)
-		data?.secondCommodityListVOList?.splice(index, 1)
+		let data: TProductColumns[] = deepCopy(tableData)
+		data.splice(index, 1)
 		console.log(data)
 		setSelectedRowKeys([])
-		setDetail(data)
+		setTableData(data)
 	}
 	const batchDel = () => {
-		let length = detail?.secondCommodityListVOList?.length || detail?.commercialToolCommodityListVOList?.length
+		let length = tableData?.length
 		if (selectedRowKeys?.length == length) {
 			message.error('至少保留一条商品明细')
 			return
 		}
-		let data: Partial<TSkuDetail> | undefined = deepCopy(detail)
-		// if (!data?.secondCommodityListVOList) return
-		if (consultType == 'erlei' && data?.secondCommodityListVOList) {
-			data.secondCommodityListVOList = data?.secondCommodityListVOList?.filter(
-				item => !selectedRowKeys.includes(item?.id!)
-			)
-		} else if (consultType == 'tool' && data?.commercialToolCommodityListVOList) {
-			data.commercialToolCommodityListVOList = data?.commercialToolCommodityListVOList?.filter(
-				item => !selectedRowKeys.includes(item?.id!)
-			)
-		}
-		setDetail(data)
+		let data: TProductColumns[] = deepCopy(tableData)
+		data = data?.filter(item => !selectedRowKeys.includes(item?.id!))
+		setTableData(data)
 		setSelectedRowKeys([])
 	}
 	//审批确认导入数据
@@ -213,11 +219,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		let { data }: any = await api({
 			successDataKey: fileData?.successDataKey
 		})
-		let list =
-			consultType == 'erlei' ? detail?.secondCommodityListVOList : detail?.commercialToolCommodityListVOList
+		let list: TProductColumns[] = deepCopy(tableData)
 		let result = form.getFieldsValue()
-		console.log(result)
-
 		// list?.map
 		list?.map(item => {
 			let key = data?.findIndex((v: { commodityModel: string }) => v.commodityModel == item.commodityModel)
@@ -240,21 +243,48 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		}
 		checkCommodityCode(params, list)
 	})
+	// 商品编码校验
 	const commodityCodeBlur = async (e: React.FocusEvent<HTMLInputElement>, id: number) => {
-		let list =
-			consultType == 'erlei' ? detail?.secondCommodityListVOList : detail?.commercialToolCommodityListVOList
-		let result = form.getFieldsValue()
-		console.log(e, id, result)
+		let list: TProductColumns[] = deepCopy(tableData)
+		console.log(e, id)
 		if (!e.target.value) {
 			//清除之前的校验
 			list?.map(v => {
 				if (v.id == id) {
 					v.secondMsg = void 0
 					v.secondMsgType = void 0
+					v.erpCommodityModel = void 0
+					v.purchaseCodeMsg = void 0
+					v.commercialCodeMsg = void 0
 				}
 			})
+			setTableData(list)
 			return
 		}
+		if (list && list?.findIndex(v => v?.id != id && e?.target?.value == v?.commodityCode) > -1) {
+			list?.map((v, index) => {
+				if (v.id == id) {
+					v.secondMsg = '商品编码已存在，不可重复'
+					v.secondMsgType = 1
+					v.erpCommodityModel = void 0
+					v.commercialCodeMsg = '编码已存在，不可重复'
+					v.purchaseCodeMsg = '编码已存在，不可重复'
+					form?.setFields([
+						{
+							name: [consultType, index, 'commodityCode'],
+							errors: [v.secondMsg || v.commercialCodeMsg]
+						},
+						{
+							name: [consultType, index, 'purchaseCode'],
+							errors: [v.purchaseCodeMsg]
+						}
+					])
+				}
+			})
+			setTableData(list)
+			return
+		}
+		let result = form.getFieldsValue()
 		let params = {
 			consultType: detail?.consultType,
 			commercialToolCommodityListDTOList:
@@ -280,32 +310,51 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		}
 		checkCommodityCode(params, list)
 	}
-	const checkCommodityCode = async (params: any, list: TProductColumns[] | undefined) => {
+	const checkCommodityCode = async (params: any, list: TProductColumns[]) => {
 		console.log(list)
 
 		let res = await skuCodeApplyApprovalCheck(params)
 		console.log(res)
 
 		let { checkFailedCommodityList, checkResult } = res.data
-		checkFailedCommodityList?.map((val: { commodityModel: string; secondMsg: string; secondMsgType: number }) => {
-			if (consultType == 'erlei') {
+		checkFailedCommodityList?.map(
+			(val: {
+				erpCommodityModel: string | undefined
+				commodityModel: string
+				secondMsg: string
+				purchaseCodeMsg: string
+				commercialCodeMsg: string
+				secondMsgType: number
+			}) => {
+				// if (consultType == 'erlei') {
 				let key = list?.findIndex(v => v.commodityModel == val.commodityModel) ?? -1
 				if (key > -1 && list) {
 					list[key].secondMsgType = val.secondMsgType
 					list[key].secondMsg = val.secondMsg
+					list[key].erpCommodityModel = val.erpCommodityModel
+					list[key].purchaseCodeMsg = val.purchaseCodeMsg
+					list[key].commercialCodeMsg = val.commercialCodeMsg
 				}
+				// }
 			}
-		})
-		console.log(detail)
-		setDetail(detail)
+		)
+		setTableData(list)
 		form.setFieldsValue({ [consultType]: list })
 		form?.setFields(
 			list?.map((v, index) => ({
 				name: [consultType, index, 'commodityCode'],
-				errors: v.secondMsg ? [v.secondMsg] : []
+				errors: v.secondMsg || v.commercialCodeMsg ? [v.secondMsg || v.commercialCodeMsg || ''] : []
 			})) ?? []
 		)
+		form?.setFields(
+			list?.map((v, index) => ({
+				name: [consultType, index, 'purchaseCode'],
+				errors: v.purchaseCodeMsg ? [v.purchaseCodeMsg] : []
+			})) ?? []
+		)
+		// setDetail(data)
 	}
+
 	return (
 		<div>
 			<TitleBar label={'申请信息'}></TitleBar>
@@ -359,22 +408,28 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 						rowKey={'id'}
 						columns={getErleiColumns({
 							isErleiApply,
-							handleSecondDel,
+							handletableDel,
 							editableFieldTags: permissionKey.editableFieldTags,
 							system,
 							commodityCodeBlur
 						})}
 						pagination={false}
 						rowSelection={isErleiApply ? rowSelection : void 0}
-						dataSource={detail?.secondCommodityListVOList}
+						dataSource={tableData}
 					></Table>
 				) : (
 					<Table
 						rowKey={'id'}
-						columns={getToolColumns(isToolApply, handleSecondDel)}
+						columns={getToolColumns({
+							isToolApply,
+							handletableDel,
+							editableFieldTags: permissionKey.editableFieldTags,
+							system,
+							commodityCodeBlur
+						})}
 						rowSelection={isToolApply ? rowSelection : void 0}
 						pagination={false}
-						dataSource={detail?.commercialToolCommodityListVOList}
+						dataSource={tableData}
 					></Table>
 				)}
 			</Form>
