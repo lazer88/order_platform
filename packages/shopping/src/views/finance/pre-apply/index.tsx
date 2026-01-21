@@ -5,7 +5,7 @@ import { useRef, useState } from "@shared/deps/react"
 import { preApplyTableColumn, formInputList } from '@shared/src/views/pre-apply/config'
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
 import { useNavigate } from "react-router-dom"
-import { downloadFileFromStream } from "@/utils/common"
+import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import {
     getTableInfo,
 } from "@/api/finance/pre-apply"
@@ -18,13 +18,14 @@ import {
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
-import Template from "@/components/template"
 import { drawerStateType, modalDataType } from "./components/interface"
 import ExtensionDrawer from "./components/extension-drawer"
 import { dict } from "./config"
 import OperateModal from "./components/operate-modal"
 import { ModalTypeEnum } from "./components/const"
 import ImportModal from "./components/import-modal"
+import { extensionModalType } from "./interface"
+import BatchExtensionModal from "./components/batch-extesion-modal"
 
 export default () => {
     const navigate: any = useNavigate()
@@ -32,6 +33,7 @@ export default () => {
     const [showUpload, { on: showUploadOn, off: showUploadOff }] = useBoolean()
     const [exportLoading, setExportLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
+    const [selectedRows, setSelectedRows] = useState<any[]>([])
 
     const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
         id: 0,
@@ -46,6 +48,13 @@ export default () => {
         operateType: '',
         id: 0,
         failData: { title: '编辑保存失败', msg: '此预报单已不存在', warningMsg: '保存失败，请检查！' }
+    })
+
+    // 批量操作-延期申请
+    const [extensionModal, setExtensionModal] = useSetState<extensionModalType>({
+        showBtn: false,
+        visible: false,
+        priceIdList: []
     })
 
     const onCreate = () => {
@@ -106,7 +115,7 @@ export default () => {
         },
         appplyDelay: {
             title: '申请延期',
-            permission: 'appplyDelay',
+            permission: 'apply-delay',
             func: (id: number, record: ITableItem) => {
                 setExtensionDrawerState({
                     type: '',
@@ -115,6 +124,13 @@ export default () => {
                     id: record.id,
                     time: record.endTime
                 })
+            }
+        },
+        applyChange: {
+            title: '申请变更',
+            permission: 'apply-change',
+            func: (id: number, record: ITableItem) => {
+
             }
         }
     };
@@ -188,11 +204,26 @@ export default () => {
             children: "新建",
             onClick: () => onCreate()
         },
-        <Template src={`${location.pathname}/apply-delay`} open={selectedRowKeys?.length >= 1}>
-            <Button onClick={() => handleApplyDelay()} type="primary">
+        extensionModal.showBtn && selectedRowKeys.length > 0 ? (
+            <Button onClick={() => {
+                if (selectedRowKeys.length > 20) {
+                    setModalData({
+                        visible: true,
+                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                        failData: {
+                            type: '操作',
+                            title: '批量申请延期',
+                            msg: '一次最多可批量操作20条',
+                            warningMsg: '操作失败，请检查!'
+                        }
+                    })
+                } else {
+                    setExtensionModal({ visible: true })
+                }
+            }} type="primary">
                 批量申请延期
             </Button>
-        </Template>,
+        ) : null,
         {
             type: 'primary',
             src: `${location.pathname}/create`,
@@ -210,7 +241,7 @@ export default () => {
                 </Dropdown>
             )
         }
-    ]
+    ].filter(Boolean)
     // 新增
 
     const onRequest = (values: any) => {
@@ -322,8 +353,21 @@ export default () => {
     const rowSelection = {
         selectedRowKeys,
         preserveSelectedRowKeys: true,
-        onChange: (keys: any[]) => {
+        onChange: (keys: any[], rows: any[]) => {
+            let show = true
+            const priceIdList: number[] = []
+            rows?.map((i: { statusActionList: string[]; id: number }) => {
+                if (!i.statusActionList || !getBtnJurisdiction(`/finance/pre-apply/apply-delay`)) {
+                    show = false
+                }
+                priceIdList.push(i.id)
+            })
+            setExtensionModal({
+                showBtn: show,
+                priceIdList
+            })
             setSelectedRowKeys(keys as number[])
+            setSelectedRows(rows)
         }
     }
 
@@ -338,7 +382,10 @@ export default () => {
                 scroll={{ x: 2000 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
-                onQueryChange={() => setSelectedRowKeys([])}
+                onQueryChange={() => {
+                    setSelectedRowKeys([])
+                    setSelectedRows([])
+                }}
                 alert={
                     <div style={{
                         width: '100%',
@@ -380,12 +427,19 @@ export default () => {
             />
             {/* 申请延期 */}
             <ExtensionDrawer
-                dict={dict}
                 drawerState={extensionDrawerState}
                 setDrawerState={setExtensionDrawerState}
                 onClose={() => {
                     setExtensionDrawerState({ type: '', open: false, loading: false, submitLoading: false })
                 }}
+            />
+            <BatchExtensionModal
+                {...extensionModal}
+                onClose={() => {
+                    setExtensionModal({ visible: false })
+                }}
+                priceList={selectedRows}
+                num={selectedRows.length}
             />
             <OperateModal
                 {...modalData}

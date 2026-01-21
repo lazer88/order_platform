@@ -1,6 +1,11 @@
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+
+const keys = 'finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type'
+export const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT })
+
 export const DRAWER_TITLE: Record<string, string> = {
-    'extension': '申请延期',
-    'advanceShipment': '申请提前发货',
+	'extension': '申请延期',
+	'advanceShipment': '申请提前发货',
 }
 
 export const getStatusColor = (status: number) => {

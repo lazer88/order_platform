@@ -1,4 +1,4 @@
-import { getStatusColor } from './const'
+import { dict, getStatusColor } from './const'
 import { Button, Form, Input, Radio, Select, Space, Table, Typography, message } from '@shared/deps/antd'
 import { drawerStateType, modalDataType } from '../interface'
 import { CloseOutlined, PlusOutlined } from '@ant-design/icons'
@@ -76,9 +76,8 @@ const ExtensionDrawer = (props: {
 	drawerState: drawerStateType
 	setDrawerState: Function
 	onClose: Function
-	dict: any
 }) => {
-	const { drawerState, dict, onClose } = props
+	const { drawerState, onClose } = props
 	const [form] = Form.useForm()
 	const { user } = useSelector((store: StoreState) => store.counter)
 
@@ -301,7 +300,7 @@ const ExtensionDrawer = (props: {
 				<div>
 					<div style={{ color: getStatusColor(text), fontWeight: 600 }}>
 						{record.status
-							? dict?.finance_price_application_extension_application_status[text] ?? ''
+							? dict?.finance_forecast_quotation_extension_application_status?.[text] ?? ''
 							: '--'}
 					</div>
 					{/* <div>
@@ -314,14 +313,15 @@ const ExtensionDrawer = (props: {
 			title: '延期方式',
 			width: 150,
 			dataIndex: 'extensionMode',
-			render: (text: string) => text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? text : ''
+			render: (text: string) => text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
 		},
 		{
 			title: '延期信息',
 			width: 150,
 			dataIndex: 'extensionMode',
 			render: (text: string, record: any) => {
-				const extensionModeval = text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? text : ''
+				const extensionModeval = text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
+				console.log('extensionModeval', extensionModeval)
 				if (extensionModeval === EX_MODE.DAYS) {
 					return `延期${record.extensionDays ?? 60}天`
 				}

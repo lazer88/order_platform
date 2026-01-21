@@ -6,23 +6,24 @@ import { inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { getFileCustomName, ModalTypeEnum } from '../const'
-import { extensionApplicatiobatchCreate, getContractInfoByProjectIds, getPriceApplicationSupplementaryContractList } from '@/api/finance/price-apply'
+import { getContractInfoByProjectIds } from '@/api/finance/price-apply'
+import { getPreApplySupplementaryContractList, extensionApplicatiobatchCreate } from '@/api/finance/apply-extension'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { modalDataType } from '../interface'
 import OperateModal from '../operate-modal'
+import { dict } from '../extension-drawer/const'
 
 interface props {
 	num: number
 	visible: boolean
 	priceList: any
-	dict: any
 	onClose: Function
 }
 
-const UploadModal = (props: props) => {
+const BatchExtensionModal = (props: props) => {
 	const [form] = Form.useForm()
 
-	const { num, visible, priceList, dict, onClose } = props
+	const { num, visible, priceList, onClose } = props
 	const [recordParams, setRecordParams] = useState<{ idList: number[], priceList: { [key: number]: { code: string, sceneType: number, priceCode: string } } }>({
 		idList: [],
 		priceList: {}
@@ -54,7 +55,7 @@ const UploadModal = (props: props) => {
 		{
 			title: '场景类型',
 			dataIndex: 'sceneType',
-			render: (text: number, record: any) => dict?.finance_price_application_scene_type[text]
+			render: (text: number, record: any) => dict?.finance_forecast_quotation_scene_type?.[text]
 		},
 		{
 			title: '失败原因',
@@ -80,7 +81,7 @@ const UploadModal = (props: props) => {
 	const onSubmit = useMemoizedFn(() => {
 		setLoading(true)
 		const idList: number[] = []
-		const priceApplicationInfoList: any = []
+		const forecastQuotationInfoList: any = []
 		let isOk = true
 		if (!valueInputTextArea.value) {
 			setValueInputTextArea({ value: valueInputTextArea.value, error: '请输入申请原因' })
@@ -88,8 +89,8 @@ const UploadModal = (props: props) => {
 			return
 		}
 		setTableData(tableData?.map((i) => {
-			priceApplicationInfoList.push({
-				priceApplicationId: i.priceApplicationId,
+			forecastQuotationInfoList.push({
+				forecastQuotationId: i.forecastQuotationId,
 				supplementaryContractOption: i.consultInfoOption,
 				contractId: i.consultInfoOption === 1 ? i.consultInfoSelect : null,
 				contractFile: i.consultInfoOption === 2 ? {
@@ -97,8 +98,8 @@ const UploadModal = (props: props) => {
 					type: i.consultInfoFile?.name ? isImage(i.consultInfoFile?.name ?? '') ? 1 : 2 : 1
 				} : null
 			})
-			if (recordParams.idList?.includes(i.priceApplicationId)) {
-				idList.push(i.priceApplicationId)
+			if (recordParams.idList?.includes(i.forecastQuotationId)) {
+				idList.push(i.forecastQuotationId)
 			}
 			if (i.consultInfoOption === 1 && !i.consultInfoSelect) {
 				isOk = false
@@ -114,14 +115,14 @@ const UploadModal = (props: props) => {
 			setLoading(false)
 			return
 		}
-		const noContract: { priceApplicationId: number }[] = []
+		const noContract: { forecastQuotationId: number }[] = []
 		recordParams.idList?.map((i: number) => {
 			if (!idList.includes(i)) {
-				noContract.push({ priceApplicationId: i })
+				noContract.push({ forecastQuotationId: i })
 			}
 		})
-		const addPriceParams = noContract.concat(priceApplicationInfoList)?.map((i) => {
-			const addParams = recordParams.priceList?.[i.priceApplicationId] ?? {}
+		const addPriceParams = noContract.concat(forecastQuotationInfoList)?.map((i) => {
+			const addParams = recordParams.priceList?.[i.forecastQuotationId] ?? {}
 			return {
 				...i,
 				...addParams
@@ -129,9 +130,9 @@ const UploadModal = (props: props) => {
 		})
 		extensionApplicatiobatchCreate({
 			applicationReason: valueInputTextArea.value,
-			priceApplicationInfoList: addPriceParams,
+			forecastQuotationInfoList: addPriceParams,
 		}).then((res) => {
-			const { successNum, failNum, failPriceApplications } = res.data
+			const { successNum, failNum, failInfos } = res.data
 			setModalData({
 				visible: true,
 				operateType: ModalTypeEnum.RESULT,
@@ -142,7 +143,7 @@ const UploadModal = (props: props) => {
 					Failures: failNum ?? 0,
 					tableContent: failNum > 0 ? <Table
 						columns={tabColumnsResult}
-						dataSource={failPriceApplications ?? []}
+						dataSource={failInfos ?? []}
 						rowKey="id"
 						pagination={false}
 					>
@@ -270,20 +271,20 @@ const UploadModal = (props: props) => {
 				idList: idList,
 				priceList: recordList
 			})
-			getPriceApplicationSupplementaryContractList(idList).then(async (res) => {
+			getPreApplySupplementaryContractList(idList).then(async (res: any) => {
 				const list: any = []
 				const lists: any = {}
 				const projectIdList: number[] = []
 				const projectContractList: { [key: number]: { value: number, label: string }[] } = {}
-				res.data?.map((i: { priceApplicationId: number, projectId: number }) => {
+				res.data?.map((i: { forecastQuotationId: number, projectId: number }) => {
 					const newI = {
 						...i,
-						key: i.priceApplicationId,
+						key: i.forecastQuotationId,
 						consultInfoOption: 2,
 					}
 					projectIdList.push(i.projectId)
 					list.push(newI)
-					lists[i.priceApplicationId] = newI
+					lists[i.forecastQuotationId] = newI
 				})
 				await getContractInfoByProjectIds([...new Set(projectIdList)]).then(({ data }) => {
 					data?.map((i: { projectId: number, contractInfoVOList: { contractName: string, id: number }[] }) => {
@@ -329,7 +330,7 @@ const UploadModal = (props: props) => {
 				<div style={{ paddingLeft: '30px' }}>
 					<div style={{ fontWeight: 600, fontSize: 15 }}>延期申请</div>
 					<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项</div>
-					<div style={{ fontSize: 13, lineHeight: '28px' }}>已勾选价格申请单，将以以下原因发起延期申请</div>
+					<div style={{ fontSize: 13, lineHeight: '28px' }}>已勾选预报单，将以以下原因发起延期申请</div>
 					<div style={{ color: '#FF5F67', position: 'relative', left: '-24px', lineHeight: '28px', marginBottom: '16px' }}>
 						<ExclamationCircleOutlined
 							style={{
@@ -404,4 +405,4 @@ const UploadModal = (props: props) => {
 	)
 }
 
-export default UploadModal
+export default BatchExtensionModal

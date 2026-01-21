@@ -39,3 +39,13 @@ export const cancelPreApply = (id: number) => put(`${FINANCE_API}/financeForecas
 
 // 预报申请-提交
 export const submitPreApply = (id: number) => put(`${FINANCE_API}/financeForecastQuotation/submit/${id}`)
+
+// 批量申请延期-获取需要补充合同信息的预报申请
+export const getPreApplySupplementaryContractList = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotationExtensionApplication/getSupplementaryContractList`, {
+        data
+    })
+
+// 批量申请延期 创建
+export const extensionApplicatiobatchCreate = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotationExtensionApplication/batchCreate`, { data })
