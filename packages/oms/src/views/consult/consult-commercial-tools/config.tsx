@@ -185,7 +185,7 @@ const properties: SchemaBase['properties'] = {
     //     max: 32
     // },
     
-    statusList: {
+    status: {
         type: 'number',
         title: '单据状态',
         placeholder: '请选择单据状态',
