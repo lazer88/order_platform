@@ -18,6 +18,7 @@ import DelayApplyApproval from "./components/delay-apply-approval"
 import  CompConfirmModal,{ ConfirmProps } from "@shared/src/components/confirm-modal"
 import dayjs from "@shared/deps/dayjs"
 import PreImport from "./components/pre-import"
+import Progress from "@/views/approval/components/progress"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -31,6 +32,11 @@ export default () => {
         'change-apply': false,
         'delay-apply': false,
     })
+    const [progressState, setProgressState] = useSetState({
+		open: false,
+		showProgressName: false,
+		processInstanceId: ''
+	})
     const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
     const [showDrawer, setShowDrawer] = useState({id: 0, open: false, type: ''})
     const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
@@ -84,7 +90,13 @@ export default () => {
             progress: {
                 title: '审批进度',
                 permission: 'progress',
-                func: (id: number, record: ITableItem) => {}
+                func: (id: number, record: ITableItem) => {
+                    if (record?.processInstanceId) {
+                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                    } else {
+                        message.error('当前单据没有审批流')
+                    }
+                }
             },
 
             enable:{
@@ -511,6 +523,14 @@ export default () => {
                     onClose={() => setImportModal({ showImportModal: false, type: '' })}
                 ></PreImport>
             )}
+            {progressState?.open && (
+				<Progress
+					{...progressState}
+					onClose={() => {
+						setProgressState({ open: false })
+					}}
+				></Progress>
+			)}
         </>
     )
 }
