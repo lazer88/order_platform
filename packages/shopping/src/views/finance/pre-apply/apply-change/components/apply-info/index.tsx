@@ -11,6 +11,8 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+import { getApplyInfoForChangeApply } from '@/api/finance/apply-change'
+import { IForecastQuotationApplyVO } from '@/interface/finance/apply-change'
 
 interface props {
     detailState: { [key: string]: any }
@@ -36,18 +38,11 @@ const inVisibleFieldTagsList = [
     'approvedUnitPrice'
 ]
 
-const visibleFieldTags = (todoTask: todoTaskType | undefined, key: string) => {
-    if (inVisibleFieldTagsList.includes(key)) {
-        return !todoTask?.invisibleFieldTags?.includes(key)
-    } else {
-        return todoTask?.visibleFieldTags?.includes(key)
-    }
-}
-
 const ApplyInfo = (props: props) => {
 
-    const { detailState, dict, todoTask, valInput, setValInput } = props
+    const { detailState, dict, valInput, setValInput } = props
     const [fileDownStatus, setFileDownStatus] = useState(true)
+    const [infoData, setInfoData] = useState<IForecastQuotationApplyVO>()
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
         if (fileDownStatus) {
             setFileDownStatus(false)
@@ -58,6 +53,18 @@ const ApplyInfo = (props: props) => {
         } else {
             message.warning('文件下载中，请稍后')
         }
+    })
+
+    useEffect(() => {
+        if (detailState?.id) {
+            getInfo()
+        }
+    }, [detailState?.id])
+
+    const getInfo = useMemoizedFn(() => {
+        getApplyInfoForChangeApply(detailState?.id).then(({ data }) => {
+            setInfoData(data)
+        })
     })
 
     const [changeInput, setChangeInput] = useSetState<{ [key: string]: { val: string | undefined | number, status: '' | 'error' } }>({
@@ -120,136 +127,38 @@ const ApplyInfo = (props: props) => {
             title: '申请信息',
             list: [
                 {
-                    label: <><span className={modules.span}></span>价格有效期(天)</>,
-                    span: (state?.type === 'approve' && detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')) ? 1 : 3,
-                    key: 'periodOfValidity',
-                    hidden: !(state?.type === 'approve' && todoTask?.visibleFieldTags?.includes('validityDuration')),
-                    getTitColor: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
-                    noColon: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
-                    render: () => <div>
-                        {
-                            (todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId) ? <>
-                                <Input
-                                    placeholder='请输入有效期'
-                                    value={changeInput.validityDuration.val}
-                                    status={changeInput.validityDuration.status}
-                                    maxLength={4}
-                                    style={{ width: '100%' }}
-                                    onInput={(e: ChangeEvent<HTMLInputElement>) => {
-                                        e.target.value = e.target.value.replace(/[^\d]/g, '')
-                                        return e
-                                    }}
-                                    onChange={(val) => {
-                                        if (val.target.value && /^([0-9]*)$/g.test(val.target.value)) {
-                                            const vals = Number(val.target.value) <= 1 ? '1' : Number(val.target.value) >= 365 ? '365' : val.target.value
-                                            setValInput && setValInput({ ...valInput, validityDuration: vals })
-                                            setChangeInput({ ...changeInput, validityDuration: { val: vals, status: '' } })
-                                        } else if (val.target.value?.length === 0) {
-                                            setValInput && setValInput({ ...valInput, validityDuration: '' })
-                                            setChangeInput({ ...changeInput, validityDuration: { val: '', status: 'error' } })
-                                        }
-                                    }}></Input>
-                                {changeInput.validityDuration.status == 'error' &&
-                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请输入有效期</div>
-                                }
-                            </> : detailState.validityDuration ?? '--'
-                        }
-                    </div>
-                },
-                {
-                    label: <><span className={modules.span}></span>公司特批</>,
-                    span: (todoTask?.visibleFieldTags?.includes('validityDuration') && todoTask?.taskId) ? 2 : 3,
-                    key: 'isCompanySpecialApproval',
-                    hidden: !(state?.type === 'approve' && detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')),
-                    getTitColor: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
-                    noColon: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
-                    render: () => <div>
-                        {
-                            (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? <>
-                                <Select
-                                    placeholder='请选择是否公司特批'
-                                    value={changeInput.isCompanySpecialApproval.val}
-                                    status={changeInput.isCompanySpecialApproval.status}
-                                    options={[{ value: 1, label: '是' }, { value: 0, label: '否' }]}
-                                    style={{ width: '100%' }}
-                                    onChange={(val) => {
-                                        setValInput && setValInput({ ...valInput, isCompanySpecialApproval: val })
-                                        setChangeInput({ ...changeInput, isCompanySpecialApproval: { val: val, status: '' } })
-                                    }}></Select>
-                                {changeInput.isCompanySpecialApproval.status == 'error' &&
-                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择是否公司特批</div>
-                                }
-                            </> : isNumber(detailState.isCompanySpecialApproval) ? detailState.isCompanySpecialApproval ? '是' : '否' : '--'
-                        }
-                    </div>
-                },
-                {
                     label: '价格编号',
                     key: 'priceCode',
-                    // hidden: state?.type !== 'approve',
                 },
                 {
                     label: '预计提货时间',
                     key: 'estimateDeliveryTime',
-                    // hidden: state?.type !== 'approve',
                     render: (record: { [key: string]: string }) => record.estimateDeliveryTime ? dayjs(record.estimateDeliveryTime).format('YYYY-MM-DD') : '--'
                 },
                 {
-                    label: <><span className={modules.span}></span>业务科室</>,
+                    label: <>业务科室</>,
                     key: 'correspondingBusinessDeptName',
-                    // hidden: state?.type !== 'approve',
-                    getTitColor: todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1,
-                    noColon: todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1,
                     render: (record: { [key: string]: string }) => <div style={{ width: '100%' }}>
                         {
-                            todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1 ? <>
-                                <TreeSelect
-                                    allowClear={true}
-                                    showSearch={true}
-                                    treeData={treeSleectlist}
-                                    style={{ width: '100%' }}
-                                    popupMatchSelectWidth={false}
-                                    value={changeInput.correspondingBusinessDept.val}
-                                    status={changeInput.correspondingBusinessDept.status}
-                                    disabled={[2, 5].includes(detailState?.sceneType)}
-                                    showArrow={true}
-                                    placeholder='请选择'
-                                    placement='bottomRight'
-                                    treeNodeFilterProp='name'
-                                    fieldNames={{
-                                        label: 'name',
-                                        value: 'id',
-                                        children: 'children'
-                                    }}
-                                    onChange={(value) => {
-                                        setChangeInput({ ...changeInput, correspondingBusinessDept: { val: value, status: !value ? 'error' : '' } })
-                                        setValInput && setValInput({ ...valInput, correspondingBusinessDept: value })
-                                    }}
-                                >
-                                </TreeSelect>
-                                {changeInput.correspondingBusinessDept.status == 'error' &&
-                                    <div style={{ position: 'absolute', color: '#ff4d4f' }} className='ant-form-item-explain-error'>请选择业务科室</div>
-                                }
-                            </> : detailState.correspondingBusinessDeptName ?? '--'
+                            record.correspondingBusinessDeptName ?? '--'
                         }
                     </div >
                 },
                 {
                     label: '场景类型',
                     key: 'sceneType',
-                    render: (record: { [key: string]: string }) => (dict.finance_price_application_scene_type && record.sceneType) ? dict.finance_price_application_scene_type[record.sceneType] : ''
+                    render: (record: { [key: string]: string }) => (dict.finance_forecast_quotation_scene_type && record.sceneType) ? dict.finance_forecast_quotation_scene_type[record.sceneType] : ''
                 },
                 {
                     label: '申请特批',
-                    span: detailState?.status === 23 || detailState.specialApproval ? 1 : 2,
-                    key: 'specialApproval',
-                    render: (record: { [key: string]: string }) => isBoolean(record?.specialApproval) ? record.specialApproval ? '是' : '否' : ''
+                    key: 'isSpecialApproval',
+                    render: (record: { [key: string]: string }) => record.isSpecialApproval ? '是' : '否'
                 },
                 {
                     label: '特批说明',
-                    key: 'fileVO',
-                    hidden: !detailState.specialApproval,
+                    key: 'specialFileVO',
                     render: (record: any) => {
+                        if (!record.specialFileVO) return '--'
                         return <div style={{ width: '100%' }}>
                             <InlineUpload
                                 maxNum={1}
@@ -257,121 +166,35 @@ const ApplyInfo = (props: props) => {
                                 singleDocumentMaxSize={100}
                                 allMaxSize={100}
                                 value={[{
-                                    name: record.fileVO?.name ?? '',
-                                    customName: getFileCustomName(record.fileVO?.name),
+                                    name: record.specialFileVO?.name ?? '',
+                                    customName: getFileCustomName(record.specialFileVO?.name),
                                     size: 0,
-                                    id: record.fileVO?.id,
+                                    id: record.specialFileVO?.id,
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
                                     // financeFileDownLoad(id).then(({ data }) => {
                                     //     downloadFileFromStream(data, record.fileVO?.name ?? '')
                                     // })
-                                    downloadLargeFilefn(record.fileVO)
+                                    downloadLargeFilefn(record.specialFileVO)
                                 }}
                                 disable={true} />
                         </div>
                     }
                 },
                 {
-                    label: '预计提货时间',
-                    key: 'estimateDeliveryTime',
-                    hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? ''),
-                    render: (record: { [key: string]: string }) => record.estimateDeliveryTime ? dayjs(record.estimateDeliveryTime).format('YYYY-MM-DD') : '--'
-                },
-                {
-                    label: '业务科室',
-                    span: detailState.sceneType == 4 && (detailState.consignorChannelOutletsId != detailState.receiverCompanyId || (detailState.executiveSubject != detailState.consignorChannelOutletsId && detailState.executiveSubjectSource != 3)) ? 1 : 2,
-                    key: 'correspondingBusinessDeptName',
-                    hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? ''),
-                    render: (record: { [key: string]: string }) => record.correspondingBusinessDeptName ?? '--'
-                },
-                {
-                    label: '提货方',
-                    key: 'consignorChannelOutletsName',
-                    hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? '') ? true :
-                        (detailState.sceneType == 4 && detailState.consignorChannelOutletsId != detailState.receiverCompanyId) ? false : true,
-                    render: (record: { [key: string]: string }) => record.consignorChannelOutletsName ?? '--'
-                },
-                {
-                    label: '执行方',
-                    key: 'executiveSubjectName',
-                    hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? '') ? true :
-                        (detailState.sceneType == 4 && detailState.executiveSubject != detailState.consignorChannelOutletsId && detailState.executiveSubjectSource != 3) ? false : true,
-                    render: (record: { [key: string]: string }) => record.executiveSubjectName ?? '--'
-                },
-                {
                     label: '关联项目',
                     key: 'projectName',
-                    span: !visibleFieldTags(todoTask, 'contractOption') ? 3 : 1,
-                    hidden: !detailState.projectId,
-                    render: (record: { [key: string]: string }) => showStringByLength(record.projectName ?? '', 12)
+                    render: (record: { [key: string]: string }) => showStringByLength(record.projectName ?? '--', 12)
                 },
                 {
-                    label: <><span className={modules.span}></span>合同信息</>,
+                    label: <>合同信息</>,
                     key: 'contractOption',
-                    hidden: !visibleFieldTags(todoTask, 'contractOption') || state?.type !== 'approve' || ![2, 5].includes(detailState?.sceneType),
-                    getTitColor: !todoTask?.editableFieldTags?.includes('contractOption') || detailState?.nature === 2 ? false : detailState.contractOption !== 1,
                     render: (record: { [key: string]: string }) => {
-                        let disabled = !todoTask?.editableFieldTags?.includes('contractOption') ? true : detailState.contractOption == 1
-                        let options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
-                        return detailState?.nature === 1 ?
-                            <div style={{ position: 'relative' }}>
-                                <div style={{ position: 'absolute', width: '300px' }}>
-                                    <Radio.Group
-                                        // className={modules.RadioGroup} 
-                                        onChange={(vals) => {
-                                            setChangeInput({ ...changeInput, contractOption: { val: vals.target.value, status: '' } })
-                                            setValInput && setValInput({ ...valInput, contractOption: Number(vals.target.value) })
-                                        }}
-                                        disabled={disabled}
-                                        value={changeInput?.contractOption.val}
-                                        options={options}>
-                                    </Radio.Group>
-                                </div>
-                            </div> :
-                            (dict.finance_price_application_contract_option && record.contractOption) ? dict.finance_price_application_contract_option[record.contractOption] : ''
+                        const disabled = true
+                        const options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
+                        return (dict.finance_price_application_contract_option && record.contractOption) ? dict.finance_price_application_contract_option[record.contractOption] : '--'
                     }
-                },
-                {
-                    label: '关联合同',
-                    key: 'contractOption',
-                    hidden: !visibleFieldTags(todoTask, 'contractOption') || changeInput.contractOption.val != 1 || state?.type !== 'approve',
-                    render: (record: { [key: string]: string }) => record.contractName ?? ''
-                },
-                {
-                    label: '合同文件',
-                    key: 'contractFile',
-                    hidden: !visibleFieldTags(todoTask, 'contractOption') || changeInput.contractOption.val != 2 || state?.type !== 'approve',
-                    render: (record: { contractFile: { id: number }, explainFile: {} }) => {
-                        let list = {}
-                        if ([2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
-                            list = record.contractFile?.id ? record.contractFile : record.explainFile
-                        } else {
-                            list = record.contractFile
-                        }
-                        return getInlineUpload(list)
-                    }
-                },
-                {
-                    label: '无合同说明',
-                    key: 'explainFile',
-                    hidden: !visibleFieldTags(todoTask, 'contractOption') || changeInput.contractOption.val != 3 || state?.type !== 'approve',
-                    render: (record: { contractFile: {}, explainFile: { id: number } }) => {
-                        let list = {}
-                        if ([2, 5].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
-                            list = record.explainFile?.id ? record.explainFile : record.contractFile
-                        } else {
-                            list = record.explainFile
-                        }
-                        return getInlineUpload(list)
-                    }
-                },
-                {
-                    label: '收货地址',
-                    key: 'shippingAddressPathName',
-                    span: 3,
-                    hidden: detailState.sceneType !== 5,
                 },
                 {
                     label: '申请原因',
@@ -383,6 +206,7 @@ const ApplyInfo = (props: props) => {
                     key: 'fileVO',
                     span: 3,
                     render: (record: any) => {
+                        if (!record.attachmentFileVOList?.length) return '--'
                         const fileList: any = []
                         const fileNameList: Record<number, string> = {}
                         record?.attachmentFileVOList?.map((i: any) => {
@@ -424,39 +248,16 @@ const ApplyInfo = (props: props) => {
         })
     })
 
-    const info = useMemoizedFn(() => {
-        setFileDownStatus(true)
-        if (todoTask && detailState) {
-            const { validityDuration, correspondingBusinessDeptId, contractOption, sceneType, correspondingBusinessDeptName, isCompanySpecialApproval } = detailState
-            setChangeInput({
-                validityDuration: { val: validityDuration ?? '', status: '' },
-                correspondingBusinessDept: { val: correspondingBusinessDeptId ?? '--', status: '', },
-                contractOption: { val: contractOption?.toString() ?? undefined, status: '' },
-                isCompanySpecialApproval: { val: isCompanySpecialApproval ?? undefined, status: '' }
-            })
-            setValInput?.({
-                correspondingBusinessDept: correspondingBusinessDeptId,
-                validityDuration: validityDuration ?? '',
-                contractOption: contractOption ?? '',
-                isCompanySpecialApproval: isCompanySpecialApproval ?? undefined,
-            })
-            if ([2, 5].includes(sceneType ?? 0)) {
-                let data: Option[] = []
-                data = [{ name: correspondingBusinessDeptName ?? '', id: correspondingBusinessDeptId ?? 0, children: [] }]
-                setTreeSleectlist(data)
-            }
-        }
-    })
-
-    useEffect(info, [todoTask, detailState])
-
     useEffect(getOrgTreeOption, [])
+
+    if (!infoData) return null
+
     return (
         <>
             {
                 detailConf.map((i, index: number) => {
                     const detailTitle = <div key={index} style={{ marginTop: index > 0 && !['approve', 'ASapprove'].includes(state?.type) ? '64px' : '' }}>
-                        <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
+                        {/* <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} /> */}
                         <Descriptions column={3} colon={false}>
                             {i.list.map((e: {
                                 key: string,
@@ -482,7 +283,7 @@ const ApplyInfo = (props: props) => {
                                     span={e.span ? e.span : 1}
                                     label={e.label}
                                 >
-                                    <span style={{ alignItems: 'center', width: '100%', display: 'inline-flex' }}>{e.render ? e.render(detailState) : detailState[e.key] || '/'}</span>
+                                    <span style={{ alignItems: 'center', width: '100%', display: 'inline-flex' }}>{e.render ? e.render(infoData) : (infoData as any)?.[e.key] || '--'}</span>
                                 </Descriptions.Item> : null
                             })}
                         </Descriptions>

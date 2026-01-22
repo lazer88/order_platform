@@ -1,12 +1,27 @@
 import TitleBar from "@/components/title-bar"
 import { showStringByLength } from "@/utils/common"
 import { Descriptions, Table } from '@shared/deps/antd'
-import { useEffect } from '@shared/deps/react'
+import { useEffect, useState } from '@shared/deps/react'
 import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
+import { useMemoizedFn } from "ahooks"
+import { getAssociatedProjectsForChangeApply } from "@/api/finance/apply-change"
 
 export default ({ detailState, dict }: { detailState: any, dict: any }) => {
-    const { state } = useLocation()
+    const [info, setInfo] = useState<any>({})
+
+    const getProjectInfo = useMemoizedFn(async () => {
+        const { data } = await getAssociatedProjectsForChangeApply(detailState?.id)
+        setInfo(data)
+    })
+
+    useEffect(() => {
+        if (detailState?.id) {
+            getProjectInfo()
+        }
+    }, [detailState?.id])
+
+    const dataSource = { ...detailState, ...info }
 
     const detailConf = [
         {
@@ -118,12 +133,11 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '空调面积(m²)',
                     key: 'airConditioningArea',
-                    span: state?.type == 'add' ? 2 : 1,
+                    span: 1,
                 },
                 {
                     label: '总部签订战略客户',
                     key: 'isStrategicHeadquartersCustomer',
-                    hidden: state?.type == 'add',
                     render: (val: any) => val.isStrategicHeadquartersCustomer ? '是' : '否'
                 },
                 {
@@ -144,17 +158,14 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '工程合同总造价(元)',
                     key: 'engineeringContractTotalCost',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
                 },
                 {
                     label: '投标总价(元)',
                     key: 'bidTotalPrice',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
                 },
                 {
                     label: '安装费(元)',
                     key: 'installationFee',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
                 },
             ]
         }
@@ -181,7 +192,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                                     span={e.span ? e.span : 1}
                                     label={e.label}
                                 >
-                                    {e.render ? e.render(detailState) || '--' : detailState[e.key] || '--'}
+                                    {e.render ? e.render(dataSource) || '--' : dataSource[e.key] || '--'}
                                 </Descriptions.Item> : null
                             })}
                         </Descriptions>
@@ -189,39 +200,39 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                     return detailTitle
                 })
             }
-            {
-                (['approve', 'look', 'estimatedPrice', 'editEstimatedPrice', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) && <div>
-                    <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
-                    <Table
-                        dataSource={detailState.paymentTermVOList?.map((i: any, index: number) => { return { ...i, id: index } })}
-                        pagination={false}
-                        rowKey={'id'}
-                        columns={[
-                            {
-                                title: '序号',
-                                dataIndex: 'id',
-                                render: (text: string, record: any, index: number) => index + 1
-                            },
-                            {
-                                title: '条款',
-                                dataIndex: 'termType',
-                                render: (text: string, record: any, index: number) => dict.contract_terms_type?.[text ?? '']
-                            },
-                            {
-                                title: '比例%',
-                                dataIndex: 'ratio',
-                                render: (text: string, record: any, index: number) => text
-                            },
-                            {
-                                title: '结算方式',
-                                dataIndex: 'settlementMethod',
-                                render: (text: string, record: any, index: number) => dict.contract_performance_clause_settlement_method?.[text ?? '']
-                            }
-                        ]}
-                    >
-                    </Table>
-                </div>
-            }
+
+            <div>
+                <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
+                <Table
+                    dataSource={dataSource.paymentTermVOList?.map((i: any, index: number) => { return { ...i, id: index } })}
+                    pagination={false}
+                    rowKey={'id'}
+                    columns={[
+                        {
+                            title: '序号',
+                            dataIndex: 'id',
+                            render: (text: string, record: any, index: number) => index + 1
+                        },
+                        {
+                            title: '条款',
+                            dataIndex: 'termType',
+                            render: (text: string, record: any, index: number) => dict.contract_terms_type?.[text ?? '']
+                        },
+                        {
+                            title: '比例%',
+                            dataIndex: 'ratio',
+                            render: (text: string, record: any, index: number) => text
+                        },
+                        {
+                            title: '结算方式',
+                            dataIndex: 'settlementMethod',
+                            render: (text: string, record: any, index: number) => dict.contract_performance_clause_settlement_method?.[text ?? '']
+                        }
+                    ]}
+                >
+                </Table>
+            </div>
+
         </>
     )
 }
