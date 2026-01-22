@@ -14,35 +14,35 @@ import FormApplyList from './components/form-apply-list'
 import { useLocation } from 'react-router-dom'
 import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
+import { getSummaryInfoForChangeApply } from '@/api/finance/apply-change'
+import { useMemoizedFn } from 'ahooks'
+import { getStatusColor } from '../view/config'
 
 const ApplyChange = () => {
     const { state } = useLocation()
     const tableRef = useRef<TableRefProps>(null)
     const formRef = useRef<FormInstance>(null)
     const [form] = Form.useForm()
-    // Mock data based on the user requirement/image
-    const [summary] = useState<any>({
-        code: 'YB202309-001',
-        sceneType: '1', // Assuming 1 maps to 渠道公司申报
-        status: 70, // 70 maps to 生效中 in price-apply const
-        specialApproval: true,
-        priceCode: 'TradeCode21',
-        ownerName: '张三',
-        ownerOrgName: '广州盛世欣兴格力贸易有限公司/...',
-        applicantName: '广州盛世欣兴格力贸易有限公司',
-        receiverCompanyName: '珠海格力电器股份有限公司',
-        productLineValue: '商用空调',
-        startTime: '2016-09-21 13:24:23',
-        endTime: '2016-09-21 13:24:23',
-        nature: 1,
-        projectCode: 'ProjectMock123',
-        contractNo: 'ContractMock123',
-        applyTime: '--'
+
+    const [summary, setSummary] = useState<any>({})
+
+    const getSummary = useMemoizedFn(async () => {
+        const { data } = await getSummaryInfoForChangeApply(state.id)
+        setSummary({
+            ...data,
+            productLineValue: dict.commodity_product_line_value?.[data.productLineValue!] ?? data?.productLineValue,
+        })
     })
 
     useEffect(() => {
-        formRef.current?.setValues(summary)
-    }, [summary])
+        if (state?.id) {
+            getSummary()
+        }
+
+    }, [state?.id])
+    // useEffect(() => {
+    //     formRef.current?.setValues(summary)
+    // }, [summary])
 
     const items = [
         {
@@ -55,15 +55,15 @@ const ApplyChange = () => {
             label: '项目信息',
             children: <ProjectInfo detailState={summary} dict={dict} />
         },
-        summary.contractNo && {
+        summary.contractId && {
             key: '3',
             label: '合同信息',
-            children: <ContractInfo detailState={summary} dict={dict} contractTable={[]} detail={summary} />
+            children: <ContractInfo detailState={summary} dict={dict} />
         },
-        dict.finance_price_application_scene_type?.[summary.sceneType] === '总部经营部门申报' && {
+        summary.sceneType === 2 && { // 总部经营部门申报
             key: '4',
             label: '执行区域',
-            children: <ExecutionArea />
+            children: <ExecutionArea detailState={summary} dict={dict} />
         }
     ].filter(Boolean)
 
@@ -73,7 +73,7 @@ const ApplyChange = () => {
                 <div>
                     <span className={modules.headName}>预报单号 : {`${summary.code ?? ''}`}
                         <span>
-                            {summary.sceneType ? `(${dict.finance_price_application_scene_type[summary.sceneType] ?? ''})` : ''}
+                            {summary.sceneType ? `(${dict.finance_forecast_quotation_scene_type[summary.sceneType] ?? ''})` : ''}
                         </span>
                     </span>
                     {
@@ -82,12 +82,19 @@ const ApplyChange = () => {
                     }
                     {
                         summary.status ?
-                            <span className={modules.status} style={{ background: getOrderStatusColor(summary.status), color: '#ffffff', margin: '0 10px' }}>
-                                {dict.finance_price_application_status[summary.status] ?? ''}
+                            <span
+                                className={modules.status}
+                                style={{
+                                    background: getStatusColor(summary.status),
+                                    color: '#ffffff',
+                                    margin: '0 10px'
+                                }}
+                            >
+                                {dict.finance_forecast_quotation_status[summary.status] ?? ''}
                             </span> : null
                     }
                     {
-                        summary.specialApproval ?
+                        summary.isSpecialApproval ?
                             <span className={modules.status} style={{ background: '#F1761C', color: '#ffffff' }}>
                                 特批
                             </span> : null

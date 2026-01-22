@@ -323,7 +323,11 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		checkCommodityCode(params, list)
 	})
 	// 商品编码校验
-	const commodityCodeBlur = async (e: React.FocusEvent<HTMLInputElement>, id: number, name?: string) => {
+	const commodityCodeBlur = async (
+		e: React.FocusEvent<HTMLInputElement>,
+		id: number,
+		name?: 'purchaseCode' | 'commodityCode'
+	) => {
 		let list: TProductColumns[] = deepCopy(tableData)
 		console.log(e, id)
 		if (!e.target.value) {
@@ -364,15 +368,27 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return
 		}
 		let result = form.getFieldsValue()
+		console.log(result)
+
 		let params = {
 			consultType: detail?.consultType,
 			commercialToolCommodityListDTOList:
 				consultType !== 'erlei'
 					? list?.filter(v => {
-							if (v.id == id) {
-								v.commodityCode = e?.target?.value
+							if (v.id == id && name) {
+								v[name] = e?.target?.value
 							}
-							v.unit = result?.[consultType]?.find((val: { id: number }) => val.id == v.id)?.unit
+							v.brand =
+								result?.[consultType]?.find((val: { id: number }) => val.id == v.id)?.brand || v.brand
+							if (name == 'commodityCode') {
+								v.purchaseCode =
+									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
+										?.purchaseCode || v.purchaseCode
+							} else {
+								v.commodityCode =
+									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
+										?.commodityCode || v.commodityCode
+							}
 							return v.commodityCode && v.id == id
 					  })
 					: void 0,
@@ -387,14 +403,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					  })
 					: void 0
 		}
-		checkCommodityCode(params, list)
+		checkCommodityCode(params, list, name)
 	}
-	const checkCommodityCode = async (params: any, list: TProductColumns[]) => {
+	const checkCommodityCode = async (
+		params: any,
+		list: TProductColumns[],
+		name?: 'purchaseCode' | 'commodityCode'
+	) => {
 		console.log(list)
 
 		let res = await skuCodeApplyApprovalCheck(params)
 		console.log(res)
-
 		let { checkFailedCommodityList, checkResult } = res.data
 		if (checkResult) {
 			// 把没问题的商品编码的错误提示去除

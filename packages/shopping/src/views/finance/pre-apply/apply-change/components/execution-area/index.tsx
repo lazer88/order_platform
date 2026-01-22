@@ -1,40 +1,36 @@
+import { getRegionScopeForChangeApply } from '@/api/finance/apply-change'
+import { IGetRegionScopeForChangeApplyUsingGET1Res } from '@/interface/finance/apply-change'
 import { Table } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
-import { useState } from '@shared/deps/react'
+import { useEffect, useState } from '@shared/deps/react'
+import { useMemoizedFn } from 'ahooks'
 
-export interface ExecutionAreaDataItem {
-    key: string | number
-    location: string
-    customerName: string
-}
 
 export interface ExecutionAreaProps {
-    areaScope?: string
-    tableData?: ExecutionAreaDataItem[]
+    detailState?: any
+    dict?: any
 }
 
-const MOCK_DATA: ExecutionAreaDataItem[] = [
-    {
-        key: '1',
-        location: '粤西',
-        customerName: '珠海盛世欣兴格力贸易有限公司',
-    },
-    {
-        key: '2',
-        location: '河南',
-        customerName: '河南格力安装工程有限公司',
-    },
-    {
-        key: '3',
-        location: '湖北',
-        customerName: '湖北盛世欣兴格力电器销售有限公司',
-    },
-]
+
 
 const ExecutionArea = (props: ExecutionAreaProps) => {
-    const { areaScope = '限制范围', tableData = MOCK_DATA } = props
+    const { detailState, dict } = props
+    const [regionList, setRegionList] = useState<IGetRegionScopeForChangeApplyUsingGET1Res[]>([])
+    const getRegion = useMemoizedFn(async () => {
+        if (detailState?.id) {
+            const res = await getRegionScopeForChangeApply(detailState.id)
+            setRegionList(res?.data || [])
+        }
+    })
+    useEffect(() => {
+        if (detailState?.id) {
+            getRegion()
+        }
+    }, [detailState?.id])
 
-    const columns: ColumnsType<ExecutionAreaDataItem> = [
+
+
+    const columns: ColumnsType<IGetRegionScopeForChangeApplyUsingGET1Res> = [
         {
             title: '序号',
             dataIndex: 'index',
@@ -44,25 +40,26 @@ const ExecutionArea = (props: ExecutionAreaProps) => {
         },
         {
             title: '商用区域所在地',
-            dataIndex: 'location',
-            key: 'location',
+            dataIndex: 'commercialAreaLocation',
+            key: 'commercialAreaLocation',
         },
         {
             title: '客户名称',
-            dataIndex: 'customerName',
-            key: 'customerName',
+            dataIndex: 'channelOutletsName',
+            key: 'channelOutletsName',
         },
     ]
 
     return (
         <div style={{ padding: '16px', backgroundColor: '#fff' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', fontSize: '14px' }}>
-                <span style={{ fontWeight: 500, marginRight: '8px', color: '#333' }}>区域范围:</span>
-                <span style={{ color: '#666' }}>{areaScope}</span>
+                <span style={{ fontWeight: 500, marginRight: '8px', color: '#333' }}>区域范围: {dict?.finance_forecast_quotation_region_scope_config?.[detailState?.regionScopeConfig] ?? ''}</span>
+                <span style={{ color: '#666' }}>{detailState?.regionScope}</span>
             </div>
             <Table
                 columns={columns}
-                dataSource={tableData}
+                dataSource={regionList}
+                rowKey={'channelOutletsId'}
                 pagination={false}
                 bordered={false}
             />

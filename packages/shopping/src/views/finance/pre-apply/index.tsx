@@ -27,6 +27,7 @@ import ImportModal from "./components/import-modal"
 import { extensionModalType } from "./interface"
 import BatchExtensionModal from "./components/batch-extesion-modal"
 import { getReceiverCompanyName } from "@/api/finance/price-apply"
+import Progress from "@/views/approval/components/progress"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -40,7 +41,11 @@ export default () => {
     const [exportLoading, setExportLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
     const [selectedRows, setSelectedRows] = useState<any[]>([])
-
+    const [progressState, setProgressState] = useSetState({
+		open: false,
+		showProgressName: false,
+		processInstanceId: ''
+	})
     const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
         id: 0,
         type: '',
@@ -100,10 +105,16 @@ export default () => {
         progress: {
             title: '审批进度',
             permission: 'progress',
-            func: (id: number, record: ITableItem) => navigateToEdit(record)
+            func: (id: number, record: ITableItem) => {
+                if (record?.processInstanceId) {
+                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                    } else {
+                        message.error('当前单据没有审批流')
+                    }
+            }
         },
         approval: {
-            title: '审批',
+            title: '审批单',
             permission: 'approval',
             func: (id: number, record: ITableItem) => navigateToEdit(record)
         },
@@ -142,7 +153,11 @@ export default () => {
             title: '申请变更',
             permission: 'apply-change',
             func: (id: number, record: ITableItem) => {
-
+                navigate(`${location.pathname}/apply-change`, {
+                    state: {
+                        id
+                    }
+                })
             }
         }
     };
@@ -460,6 +475,14 @@ export default () => {
                 cancelPreApply={cancelPreApplyFn}
                 submit={submitPreApplyFn}
             />
+            {progressState?.open && (
+				<Progress
+					{...progressState}
+					onClose={() => {
+						setProgressState({ open: false })
+					}}
+				></Progress>
+			)}
         </>
     )
 }

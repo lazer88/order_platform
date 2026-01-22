@@ -5,7 +5,7 @@ export const skuCodeApplicationList = (data: object) =>
     post(`${CONSULT_API}/manager/consultSkuCodeApplication/pageList`, { data })
 
 // 成品码申请 查看
-export const viewSkuApplyDetail = (id: number, system: string) => get(`${CONSULT_API}/manager/consultSkuCodeApplication/viewSkuCodeApply/${id}`)
+export const viewSkuApplyDetail = (id: number) => get(`${CONSULT_API}/manager/consultSkuCodeApplication/viewSkuCodeApply/${id}`)
 
 
 // 商用工具咨询-提供物料列表给成品码申请
