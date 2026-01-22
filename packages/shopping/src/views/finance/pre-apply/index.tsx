@@ -27,6 +27,7 @@ import ImportModal from "./components/import-modal"
 import { extensionModalType } from "./interface"
 import BatchExtensionModal from "./components/batch-extesion-modal"
 import { getReceiverCompanyName } from "@/api/finance/price-apply"
+import Progress from "@/views/approval/components/progress"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string

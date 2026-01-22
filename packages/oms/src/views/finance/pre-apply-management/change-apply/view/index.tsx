@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "@shared/deps/react";
 import { getApplyInfo, getBrief, getChangeApplyList, getSummary } from "@/api/finance/forecast/change-apply";
 import OppoInfo from '@shared/src/views/pre-apply/components/oppoty-info'
 import ContractInfo from '@shared/src/views/pre-apply/components/contract-info'
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { DictHandler } from "@/utils";
 import { STRUCTURE } from "@/utils/dict.handler";
 import ApplyInfo from "./components/apply-info";
 import TitleBar from "@/components/title-bar";
 import dayjs from "@shared/deps/dayjs";
 import TableConfig from "@/components/table-config";
+import { changeApplyTableColumns } from "../../config";
 
 const dict = await DictHandler(
     `consult_order_delivery_status,finance_forecast_quotation_scene_type,oppty_participation_mode,consult_product_type,finance_price_application_status`,
@@ -24,7 +25,7 @@ interface TabConfig {
 export default (() => {
     // const 
     const { state } = useLocation()
-    
+    const navigate = useNavigate();
     const [activeKey, setActiveKey] = useState('tab1');
     // 使用 useRef 存储已加载的数据（内存缓存）
     const dataCache = useRef<Record<string, any>>({});
@@ -81,6 +82,9 @@ export default (() => {
 
         
     };
+    const navigateToView = (path: string, params: Object) => {
+                navigate(path, { state: params })
+            }
     const applicationConfig = [{
         label: '申请人', key: 'applicantName',
     }, {
@@ -101,7 +105,9 @@ export default (() => {
                 <TitleBar label='变更申请' />
                 <Descriptions items={applicationConfig.map(o => ({...o,children: o.render? o.render(detail?.changeInfo?.[o.key]):detail?.changeInfo?.[o.key] })) }></Descriptions>
                 <TableConfig
+                    columns={changeApplyTableColumns(dict, navigateToView)}
                     dataSource={detail?.changeList || []}
+                    scroll={{ y: 700, x: 4700 }}
                 />
             </div>
         </div>
