@@ -1,0 +1,561 @@
+.span::after {
+	display: inline-block;
+	margin-right: 4px;
+	color: #ff4d4f;
+	font-size: 14px;
+	font-family: SimSun, sans-serif;
+	line-height: 1;
+	content: '*';
+}
+
+.content {
+	:global {
+		.ant-form-item {
+			margin-bottom: 16px;
+		}
+
+		.mr_bot_10 {
+			margin-bottom: 10px;
+		}
+
+		.mr_bot10_top64 {
+			margin-bottom: 10px;
+			margin-top: 64px;
+		}
+
+		.content_show {
+			.ant-form-item-no-colon::after {
+				content: ':';
+			}
+		}
+	}
+}
+
+.content_drawer {
+	:global {
+		.ant-form-item {
+			margin-bottom: 16px;
+		}
+
+		.mr_bot_10 {
+			margin-bottom: 10px;
+		}
+
+		.mr_bot10_top64 {
+			margin-top: 64px;
+		}
+
+		.ant-form-item-label>label {
+			color: #9d9d9d;
+			font-weight: 600;
+			font-family: PingFang SC, PingFang SC-Semibold;
+		}
+
+		.col_333 {
+			.ant-form-item-label>label {
+				color: #333333;
+				font-weight: 500;
+				font-family: PingFang SC, PingFang SC-Semibold;
+			}
+
+			.ant-form-item-label>label::after {
+				content: ' ';
+			}
+		}
+
+		.content_show {
+			.ant-form-item-no-colon::after {
+				content: ':';
+			}
+		}
+	}
+}
+
+.Table {
+	:global {
+		.ant-select-in-form-item {
+			width: unset;
+		}
+	}
+}
+
+.bottom-bth {
+	position: fixed;
+	bottom: 0;
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	z-index: 99;
+}
+
+.warning {
+	display: flex;
+	justify-content: space-between;
+	margin: 8px 0;
+	width: 100%;
+
+	>div {
+		width: 100%;
+		height: 24px;
+		line-height: 24px;
+		// background-color: #FFE0E0;
+		color: #ff5f5f;
+		// border: 1px solid #FF5F5F;
+		margin-bottom: 8px;
+
+		>img {
+			width: 12px;
+			height: 12px;
+			margin-left: 8px;
+			margin-right: 4px;
+			margin-top: -4px;
+		}
+	}
+}
+
+:global {
+	.ant-table-summary {
+		z-index: 0;
+	}
+}
+
+:global {
+	.inline-upload .upload-desc {
+		margin-top: 0px !important;
+	}
+}
+
+.expandedTable {
+	margin: 8px 4px;
+
+	:global {
+		.ant-table-container {
+			border: 1px solid #f0f0f0 !important;
+		}
+	}
+}
+
+.expandedTableUpload {
+	:global {
+		.inline-upload {
+			width: 100%;
+			display: flex;
+			align-items: center;
+
+			.upload-body {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				height: 32px;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+
+				:global {
+					.file-tag {
+						flex: auto;
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						margin: 5px 0;
+						background-color: #f5f4fb;
+						padding: 0 8px;
+						border-radius: 3px;
+						line-height: 20px;
+						color: #333;
+						max-width: 96%;
+
+						span {
+							text-overflow: ellipsis;
+							overflow: hidden;
+							white-space: nowrap;
+						}
+
+						.anticon-close {
+							margin-left: 16px;
+							font-size: 14px;
+							color: #666;
+						}
+					}
+
+					.upload-btn {
+						font-size: 14px;
+						cursor: pointer;
+					}
+				}
+			}
+
+			.upload-tiled {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				line-height: 30px;
+				font-size: 12px;
+				border-radius: 2px;
+				padding: 0 8px;
+				border: 1px solid #d7dce4;
+				transition: all 0.3s;
+
+				.upload-son {
+					display: flex;
+					flex-wrap: wrap;
+					// width: auto;
+					width: calc(100% - 30px);
+					margin-right: 60px;
+
+					:global {
+						.file-tag {
+							// flex: auto;
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							margin: 5px 0;
+							background-color: #f5f4fb;
+							padding: 0 8px;
+							border-radius: 3px;
+							line-height: 20px;
+							color: #333;
+							max-width: 95%;
+
+							span {
+								overflow: hidden;
+								/* 确保超出容器的文本被隐藏 */
+								white-space: nowrap;
+								/* 确保文本在一行内显示，不换行 */
+								text-overflow: ellipsis;
+								/* 使用省略符号表示被截断的文本 */
+								display: flex;
+								align-items: center;
+							}
+
+							.file-name {
+								width: calc(100% - 20px);
+								overflow: hidden;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+							}
+
+							.anticon-close {
+								width: 14px;
+								margin-left: 8px;
+								font-size: 14px;
+								color: #666;
+							}
+						}
+
+						.upload-btn {
+							font-size: 14px;
+							cursor: pointer;
+						}
+					}
+				}
+			}
+
+			.upload-desc {
+				margin-top: 6px;
+				color: #9d9d9d;
+				font-size: 12px;
+			}
+		}
+	}
+}
+
+:global {
+	.fileVO {
+		.inline-upload {
+			width: 100%;
+			display: flex;
+			align-items: center;
+
+			.upload-tiled {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				line-height: 30px;
+				font-size: 14px;
+				transition: all 0.3s;
+
+				.upload-son {
+					display: flex;
+					flex-wrap: wrap;
+					width: auto;
+
+					:global {
+						.file-tag {
+							// flex: auto;
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							margin: 5px 0;
+							background-color: #f5f4fb;
+							padding: 0 8px;
+							border-radius: 3px;
+							line-height: 22px;
+							color: #333;
+							max-width: 95%;
+
+							span {
+								overflow: hidden;
+								/* 确保超出容器的文本被隐藏 */
+								white-space: nowrap;
+								/* 确保文本在一行内显示，不换行 */
+								text-overflow: ellipsis;
+								/* 使用省略符号表示被截断的文本 */
+								display: flex;
+								align-items: center;
+							}
+
+							a {
+								padding-left: 5px;
+							}
+
+							.file-name {
+								width: calc(100% - 18px);
+								overflow: hidden;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+							}
+
+							.anticon-close {
+								width: 14px;
+								margin-left: 8px;
+								font-size: 14px;
+								color: #666;
+							}
+						}
+
+						.upload-btn {
+							font-size: 14px;
+							cursor: pointer;
+						}
+					}
+				}
+			}
+
+			.upload-desc {
+				margin-top: 6px;
+				color: #9d9d9d;
+				font-size: 12px;
+			}
+		}
+	}
+}
+
+.expandedTableUploads {
+	:global {
+		.upload-body {
+			.upload-btn {
+				display: inline-block;
+			}
+
+			.file-tag {
+				display: inline;
+				background-color: #f5f4fb;
+				padding: 2px 4px;
+				border-radius: 2px;
+
+				>a {
+					margin-left: 5px;
+				}
+			}
+		}
+	}
+}
+
+.span_A {
+	display: inline-flex;
+
+	:first-child {
+		text-align: right;
+		width: 100%;
+		height: 32px;
+		color: #333;
+		font-size: 14px;
+		line-height: 32px;
+	}
+
+	.spot::before {
+		margin-right: 4px;
+		color: #ff4d4f;
+		font-size: 14px;
+		font-family: SimSun, sans-serif;
+		content: '*';
+	}
+
+	.spot_A::before {
+		margin-right: 4px;
+		color: #ff4d4f;
+		font-size: 14px;
+		font-family: SimSun, sans-serif;
+		content: '*';
+	}
+
+	.spot::after {
+		content: ':';
+		margin: 0 8px 0 2px;
+	}
+}
+
+.extensionClass {
+	color: #333;
+	font-size: 14px;
+	width: 100%;
+
+	&_disF {
+		width: 100%;
+		display: flex;
+	}
+
+	&_after {
+		width: 100px;
+		text-align: end;
+	}
+
+	&_after::after {
+		content: '';
+		margin: 0 5px 0 0;
+	}
+
+	&_after_w {
+		width: 100px;
+		text-align: end;
+		font-weight: 600;
+		color: #9d9d9d;
+	}
+
+	&_after_w::after {
+		content: ':';
+		margin: 0 5px 0 0;
+		font-weight: 600;
+		color: #9d9d9d;
+	}
+
+	&_spot::before {
+		margin-right: 4px;
+		color: #ff4d4f;
+		font-size: 14px;
+		font-family: SimSun, sans-serif;
+		content: '*';
+	}
+}
+
+.estimatedTip {
+	background-color: rgb(255, 224, 224);
+	color: rgb(255, 95, 95);
+	border: 1px solid rgb(255, 95, 95);
+	border-radius: 12px;
+	height: 20px;
+	width: 36px;
+	margin-right: 10px;
+	line-height: 20px;
+	display: inline-block;
+	font-size: 12px;
+	text-align: center;
+}
+
+.flex-end {
+	width: 100%;
+	display: flex;
+	justify-content: end;
+}
+
+.drawer_content {
+	:global {
+		.mr_bot_10 {
+			margin-bottom: 10px;
+		}
+
+		.mr_bot10_top48 {
+			margin-top: 48px;
+		}
+	}
+
+	:global {
+		.upload-body {
+			border: none !important;
+			padding: 0 !important;
+		}
+
+		.ant-form-item {
+			margin-bottom: 16px;
+		}
+
+		.col_333 .ant-form-item-label>label {
+			color: #333333;
+			font-weight: normal;
+			font-family: PingFang SC, PingFang SC-Semibold;
+		}
+
+		.ant-form-item-label>label {
+			color: #9d9d9d;
+			font-weight: 600;
+			font-family: PingFang SC, PingFang SC-Semibold;
+		}
+	}
+}
+
+.financeMinTableHeight {
+	:global {
+		.ant-table {
+			min-height: calc(var(--content-scroll-height) - 253px);
+		}
+	}
+}
+
+.priceApply_DescriptionsItem_after {
+	:global {
+		.ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+			content: ':';
+			position: relative;
+			top: -0.5px;
+			margin: 0 8px 0 2px;
+		}
+	}
+}
+
+.RadioGroup {
+	:global {
+		.ant-radio-wrapper {
+			font-size: 12px;
+		}
+	}
+}
+
+.priceApplyUploads {
+	:global {
+		.upload-body {
+			.anticon-upload {
+				height: 22px;
+				line-height: 22px;
+			}
+		}
+	}
+}
+
+.rowWarning {
+	width: 100%;
+	background-color: #ffe1e4;
+	padding: 4px 10px;
+
+	.img {
+		font-size: 15px;
+		color: #ff5f67;
+		display: inline-block;
+		margin-right: 10px;
+	}
+
+	>span {
+		color: #ff5f67;
+		font-size: 14px;
+	}
+}
+
+.tableContainer {
+    :global {
+        .ant-table-wrapper .ant-table {
+            scrollbar-color: unset;
+        }
+    }
+}
