@@ -220,7 +220,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     }
                 },
                 {
-                    title:  <div>商品编码 <span>即400编码</span></div>,
+                    title:  <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
                     width: 120,
                     render: (value, record, index) => {
@@ -247,7 +247,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     }
                 },
                 {
-                    title:  <div>采购编码 <span>即998编码</span></div>,
+                    title:  <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
                     width: 120,
                     render: (value, record, index) => {
@@ -331,12 +331,12 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     }
                 },
                 {
-                    title: <div>商品编码 <span>即400编码</span></div>,
+                    title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
                     width: 120,
                 },
                 {
-                    title: <div>采购编码 <span>即998编码</span></div>,
+                    title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'commodityCode',
                     width: 120,
                 },
