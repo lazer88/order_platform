@@ -3,16 +3,19 @@ import { useLocation } from 'react-router-dom'
 import HeadForm from '@/components/header-form'
 import { useMemoizedFn } from 'ahooks'
 import { PriceListType } from '../interface'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Input } from 'form-render'
+import { getRegionScope } from '@/api/finance/pre-apply'
 
-export default ({ recordData, dict, detailState }: { recordData: any, dict: any, detailState: any }) => {
+export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const { state } = useLocation()
 
     const [usageQuerySelect, setUsageQuerySelect] = useState<{ showQuery: boolean, rowList: PriceListType[] }>({
         showQuery: false,
         rowList: []
     })
+
+    const [recordData, setRecordData] = useState<any>([])
 
     const tabColumns = [
         {
@@ -23,13 +26,13 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
         },
         {
             title: '商用区域所在地',
-            dataIndex: 'area',
+            dataIndex: 'commercialAreaLocation',
             width: 200,
             render: (text: string) => text ? text : '--'
         },
         {
             title: '客户名称',
-            dataIndex: 'customerName',
+            dataIndex: 'channelOutletsName',
             render: (text: string) => text ? text : '--'
         },
     ]
@@ -40,7 +43,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
         if (!e) {
             setUsageQuerySelect({ showQuery: false, rowList: [] })
         } else {
-            list = recordData?.filter((i: any) => (e ? i.customerName.toLowerCase().includes(e.toLowerCase()) : true))
+            list = recordData?.filter((i: any) => (e ? i.channelOutletsName.toLowerCase().includes(e.toLowerCase()) : true))
             setUsageQuerySelect({ showQuery: true, rowList: list })
         }
     })
@@ -50,8 +53,19 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
         setUsageQuerySelect({ showQuery: false, rowList: [] })
     })
 
-    const [customerName, setCustomerName] = useState<string>('')
+    const [channelOutletsName, setCustomerName] = useState<string>('')
 
+    const getInfo = useMemoizedFn(() => {
+        getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+            setRecordData(res.data)
+        })
+    })
+    
+    useEffect(() => {
+        if (['view'].includes(state?.type)) {
+            getInfo()
+        }
+    }, [])
     return (
         <>
             <div>
@@ -68,7 +82,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                         span={3}
                         label={'区域范围'}
                     >
-                        {detailState.areaName ? dict?.area[detailState.areaName] : '--'}
+                        {detailState.regionScopeConfig ? dict?.finance_forecast_quotation_region_scope_config[detailState.regionScopeConfig] : '--'}
                     </Descriptions.Item>
                     <Descriptions.Item
                         styles={{
@@ -92,13 +106,13 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                         >
                             <Input
                                 placeholder="请输入客户名称"
-                                value={customerName}
+                                value={channelOutletsName}
                                 style={{ width: 300 }}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCustomerName(e.target.value)}
                             ></Input>
                             <Space>
                                 <Button type="primary" ghost onClick={resetParamss}>重置</Button>
-                                <Button type="primary" onClick={() => submits(customerName)}>查询</Button>
+                                <Button type="primary" onClick={() => submits(channelOutletsName)}>查询</Button>
                             </Space>
                         </div>
                     </Descriptions.Item>

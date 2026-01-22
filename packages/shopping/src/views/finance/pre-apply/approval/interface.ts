@@ -84,7 +84,7 @@ interface PreApplyListType {
 	approvedUnitPrice: number;
 	approvedQuantity: number;
 	approvedConsignorUnitPrice: number;
-	usedQty: number;
+	usedQuantity: number;
 	applicationUnitPrice: number;
 	applicationQuantity: number;
 	standardPrice: string;

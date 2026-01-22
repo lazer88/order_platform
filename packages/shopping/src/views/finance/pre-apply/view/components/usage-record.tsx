@@ -63,26 +63,26 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
             },
             col_2: {
                 title: '版本号',
-                dataIndex: 'version',
+                dataIndex: 'forecastQuotationVersion',
                 width: 100,
                 render: (text: string) => text ? text : '--'
             },
             col_3: {
                 title: '关联咨询单',
-                dataIndex: 'consultationOrder',
+                dataIndex: 'forecastQuotationConsultItemCode',
                 width: 100,
                 render: (text: string) => text ? text : '--'
             },
             col_4: [
                 {
                     title: '商品型号',
-                    dataIndex: 'commodityModel',
+                    dataIndex: 'forecastQuotationCommodityModel',
                     width: 120,
                     render: (text: string) => text ? text : '--'
                 },
                 {
                     title: '商品编码',
-                    dataIndex: 'commodityCode',
+                    dataIndex: 'forecastQuotationCommodityCode',
                     width: 120,
                     render: (text: string) => text ? text : '--'
                 },
@@ -90,53 +90,53 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                     title: '规格',
                     width: 170,
                     render: (text: string, record: any) => {
-                        const tit = record.propertyPairVOList?.map((i: { propertyName: string, value: string }, index: number) => {
-                            return record.propertyPairVOList?.[index + 1] ? `${i.propertyName} : ${i.value},` : `${i.propertyName} : ${i.value}`
+                        const tit = record.forecastQuotationPropertyPairVOList?.map((i: { propertyName: string, value: string }, index: number) => {
+                            return record.forecastQuotationPropertyPairVOList?.[index + 1] ? `${i.propertyName} : ${i.value},` : `${i.propertyName} : ${i.value}`
                         })
-                        return record.propertyPairVOList?.length > 0 ? <Tooltip
+                        return record.forecastQuotationPropertyPairVOList?.length > 0 ? <Tooltip
                             placement="topLeft"
                             title={<div style={{ padding: '12px' }}>
-                                <div>{record.displayName}</div>
+                                <div>{record.forecastQuotationDisplayName}</div>
                                 <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
                                 <div>{tit}</div>
                             </div>} color="#fff" styles={{
                                 root: { minWidth: '300px', maxWidth: '450px' },
                                 body: { color: '#333' }
                             }}>
-                            {record.displayName?.length > 12 ? `${record.displayName.slice(0, 12)}...` : record.displayName}
+                            {record.forecastQuotationDisplayName?.length > 12 ? `${record.forecastQuotationDisplayName.slice(0, 12)}...` : record.forecastQuotationDisplayName}
                         </Tooltip> : '--'
                     }
                 },
                 {
                     title: '生产用编码',
                     width: 170,
-                    dataIndex: 'productionCode',
+                    dataIndex: 'forecastQuotationProductionCode',
                     render: (text: string, record: PriceListType) => text ? text : '--'
                 },
                 {
                     title: '使用价格申请单',
                     width: 170,
-                    dataIndex: 'priceCode'
+                    dataIndex: 'priceApplicationPriceCode'
                 },
                 {
                     title: '场景类型',
-                    dataIndex: 'sceneType',
+                    dataIndex: 'priceApplicationSceneType',
                     width: 120,
-                    render: (text: string) => text ? dict.order_type[text] : '--'
+                    render: (text: string) => text ? dict.finance_price_application_scene_type[text] : '--'
                 },
                 {
                     title: '申请方',
                     width: 120,
-                    dataIndex: 'applicantName',
+                    dataIndex: 'priceApplicationApplicantName',
                 },
                 {
                     title: '使用数量',
                     width: 120,
-                    dataIndex: 'applicationQuantity',
+                    dataIndex: 'priceApplicationUsedQuantity',
                 },
                 {
                     title: '使用时间',
-                    dataIndex: 'useTime',
+                    dataIndex: 'priceApplicationUsedTime',
                     width: 180,
                     render: (text: string) => text ? formatTime(text) : ''
                 },

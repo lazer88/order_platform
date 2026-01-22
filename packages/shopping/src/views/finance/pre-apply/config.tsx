@@ -1,7 +1,8 @@
 import { DictHandler } from "@/utils/common"
-import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Tooltip, Typography } from "@shared/deps/antd"
+import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Select, Tooltip, Typography } from "@shared/deps/antd"
 import dayjs from "dayjs"
 import { lodashToFixed } from "../price-apply/components/const"
+import ConsultSelect from "./create/components/consult-select"
 export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method', { valueToNumber: true })
 const disabledDate: RangePickerProps['disabledDate'] = current => {
     return current && current < dayjs().subtract(1, 'days').endOf('day')
@@ -111,9 +112,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'inquiryOrderNo',
         title: '询价单号',
         width: 180,
-        render: () => {
+        render: (_, record, index) => {
             return <>
-
+                <Form.Item name={[index, 'inquiryOrderNo']} initialValue={0} rules={[{ required: true, message: '请输入申请单价(元)' }]}>
+                    <ConsultSelect isCustomize={record.commoditySource == 1 ?0:1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
+                </Form.Item>
             </>
         }
 
@@ -335,7 +338,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 options: dict.finance_forecast_quotation_scene_type
             }
         },
-        relateProject: {
+        projectName: {
             title: '关联项目',
             hidden: `{{formData.sceneType !== 1}}`,
             type: 'number',

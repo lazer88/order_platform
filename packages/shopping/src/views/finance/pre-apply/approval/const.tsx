@@ -154,7 +154,7 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             const num = {
                 approvedQuantity: Number(item?.approvedQuantity ?? ''), // 批复数量
                 totalApproved: Number(item?.approvedUnitPrice ?? '') * Number(item?.approvedQuantity ?? ''), // 批复总额
-                usedQty: Number(item?.usedQty ?? ''), // 已用数量
+                usedQuantity: Number(item?.usedQuantity ?? ''), // 已用数量
                 applicationQuantity: Number(item?.applicationQuantity ?? ''), // 申请数量
                 applicationUnitPrice: Number(item?.applicationUnitPrice ?? ''), // 申请单价
                 standardPrice: Number(item?.standardPrice ?? ''), // 基准价
@@ -170,8 +170,8 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             total.to_totalApproved += num.totalApproved
             total.to_applicationQuantity += num.applicationQuantity
             total.to_totalApprovedConsignorUnitPrice += num.approvedConsignorUnitPrice * num.approvedQuantity
-            total.to_usedQty += num.usedQty
-            total.to_usedQtys += num.approvedQuantity > 0 ? num.approvedQuantity - num.usedQty : 0
+            total.to_usedQty += num.usedQuantity
+            total.to_usedQtys += num.approvedQuantity > 0 ? num.approvedQuantity - num.usedQuantity : 0
             total.to_totalPrice += num.applicationUnitPrice * num.applicationQuantity
             total.to_totalPrice_stand += num.standardPrice > 0 ? num.applicationUnitPrice * num.applicationQuantity : 0
             total.to_applicationQuantity_stand += num?.standardPrice > 0 ? num.applicationQuantity * num.standardPrice : 0
@@ -256,7 +256,6 @@ export const getSummary = (props: any) => {
     }
 
     const total = calculateSummary(currentData, todoTask)
-    console.log("** ~~ total:", keyList, total)
 
     return (
         <Table.Summary fixed>
