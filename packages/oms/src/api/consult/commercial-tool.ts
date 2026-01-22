@@ -1,0 +1,27 @@
+import { get, post, put, CONSULT_API,  OPPTY_API, COMMODITY_API, ORDER_API_V2 } from '@/api/request'
+
+// 商用工具咨询单分页列表查询
+// /gree-business-order-consult/admin-api/v1/manager/consultCommercialTool/page
+export const consultCommercialToolPage = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/page`, { data })
+
+// 商用工具咨询（待接单）驳回操作
+// /gree-business-order-consult/admin-api/v1/manager/consultCommercialTool/pending-approval-reject
+export const consultCommercialToolReject = (data: Object) => put(`${CONSULT_API}/manager/consultCommercialTool/pending-approval-reject`, { data })
+
+// 接单
+export const consultCommercialToolReceive = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/receiveOrder`, { data })
+
+// 指派他人接单
+export const consultCommercialToolAssignReceiver = (data: Object) => post(`${CONSULT_API}/manager/consultCommercialTool/assignReceiverOrder`, { data })
+
+// 根据咨询单id查询商用工具咨询详情（审批回显）
+export const consultCommercialToolAssignView = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/viewForApproval/${id}`)
+
+// 根据咨询单id查询商用工具咨询-管理端-详情
+export const consultCommercialToolAssignCheck = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detail/${id}`)
+
+// 商用工具咨询单审批，通过时完成本次审批节点
+export const consultCommercialToolApproval = (data: object) => put(`${CONSULT_API}/manager/consultCommercialTool/commercialToolApprovalCompleteTask`, { data })
+
+// 录入商品回显接口
+export const consultCommercialTooldetailForInStock = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detailForInStock/${id}`)
