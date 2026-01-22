@@ -274,7 +274,11 @@ const getToolColumns = ({
 	handletableDel: (index: number) => void
 	editableFieldTags: string[]
 	system?: 'oms' | 'ordering'
-	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number, name?: string) => void
+	commodityCodeBlur: (
+		event: React.FocusEvent<HTMLInputElement>,
+		id: number,
+		name?: 'purchaseCode' | 'commodityCode'
+	) => void
 }) => {
 	const columns: ColumnsType<TProductColumns> = [
 		{
@@ -353,7 +357,21 @@ const getToolColumns = ({
 		{
 			width: 130,
 			title: '厂家',
-			dataIndex: 'brand'
+			dataIndex: 'brand',
+			render: (value, record, index) => {
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item
+							name={['tool', index, 'brand']}
+							rules={[{ required: true, message: '请输入厂家名称' }]}
+						>
+							<Input max={100} placeholder="请输入"></Input>
+						</Form.Item>
+					)
+				} else {
+					return value ? value : '--'
+				}
+			}
 		},
 		{
 			width: 130,
