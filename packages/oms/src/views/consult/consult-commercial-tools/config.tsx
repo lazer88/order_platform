@@ -31,6 +31,7 @@ type Columns = {
     statusActionList?: string[]
     status?: number
 	code?: string
+	itemId?: number
 }
 
 interface State {

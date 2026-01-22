@@ -25,3 +25,6 @@ export const consultCommercialToolApproval = (data: object) => put(`${CONSULT_AP
 
 // 录入商品回显接口
 export const consultCommercialTooldetailForInStock = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detailForInStock/${id}`)
+
+// 录入商品后调用更新入库状态
+export const updateCommodityInstockStatus = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/updateCommodityInstockStatus`, { data })

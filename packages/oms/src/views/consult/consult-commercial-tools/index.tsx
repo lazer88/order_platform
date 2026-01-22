@@ -18,7 +18,7 @@ const Index: React.FC = () => {
     const form = useRef<TableRefProps>(null)
 	const [cateOptions] = useCategoryOptions()
 	// 手工录入商品弹窗
-	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[] }>({
+	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[], consultId?: number | string, itemId?: number | string }>({
 		open: false,
 		list: []
 	})
@@ -61,7 +61,9 @@ const Index: React.FC = () => {
 		})
 		setInputDrawerOpen({
 			open: true,
-			list: list
+			list: list,
+			consultId: e?.id,
+			itemId: e?.itemId
 		})
 	})
 
@@ -418,6 +420,8 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
+				itemId={inputDrawerOpen?.itemId}
+				consultId={inputDrawerOpen?.consultId}
 				onClose={() => setInputDrawerOpen({ open: false })}
 			/>
         </>
