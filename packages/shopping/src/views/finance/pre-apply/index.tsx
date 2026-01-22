@@ -1,31 +1,62 @@
-import { delHvac, getHvacList } from "@/api/consult/hvac"
 import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
-import { Button, Dropdown } from "@shared/deps/antd"
+import { Button, Dropdown, message } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
 import { preApplyTableColumn, formInputList } from '@shared/src/views/pre-apply/config'
-import {  ITableItem } from '@shared/src/views/pre-apply/interface'
+import { ITableItem } from '@shared/src/views/pre-apply/interface'
 import { useNavigate } from "react-router-dom"
-import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { message } from "antd/lib"
-import { getTableInfo } from "@/api/finance/pre-apply"
+import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
+import {
+    getTableInfo,
+} from "@/api/finance/pre-apply"
+import {
+    cancelPreApply,
+    deletePreApply,
+    financeForecastQuotationExport,
+    submitPreApply
+} from "@/api/finance/apply-extension"
 import warningIcon from '@/assets/images/icons/warning.png'
-import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
+import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
-
-interface StateModal extends ConfirmProps {
-    actionName: string
-    id: number
-}
+import { drawerStateType, modalDataType } from "./components/interface"
+import ExtensionDrawer from "./components/extension-drawer"
+import { dict } from "./config"
+import OperateModal from "./components/operate-modal"
+import { ModalTypeEnum } from "./components/const"
+import ImportModal from "./components/import-modal"
+import { extensionModalType } from "./interface"
+import BatchExtensionModal from "./components/batch-extesion-modal"
 
 export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
-    const [open, modal] = useBoolean(false)
-    const [state, setState] = useState({ id: 0 })
-    const [stateModal, setStateModal] = useSetState<StateModal>({ visible: false, actionName: '', title: '', id: 0 })
-    const [exportLoading, setExportLoading]= useState(false)
+    const [showUpload, { on: showUploadOn, off: showUploadOff }] = useBoolean()
+    const [exportLoading, setExportLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
+    const [selectedRows, setSelectedRows] = useState<any[]>([])
+
+    const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
+        id: 0,
+        type: '',
+        open: false,
+        loading: false,
+        submitLoading: false
+    })
+
+    const [modalData, setModalData] = useSetState<modalDataType>({
+        visible: false,
+        operateType: '',
+        id: 0,
+        failData: { title: '编辑保存失败', msg: '此预报单已不存在', warningMsg: '保存失败，请检查！' }
+    })
+
+    // 批量操作-延期申请
+    const [extensionModal, setExtensionModal] = useSetState<extensionModalType>({
+        showBtn: false,
+        visible: false,
+        priceIdList: []
+    })
+
     const onCreate = () => {
         navigate(`${location.pathname}/create`)
     }
@@ -36,139 +67,99 @@ export default () => {
         navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
     const handleDel = (id: number) => {
-        delHvac(id).then(res => {
-            if (res.data) {
-                message.success('删除成功')
-                formTable.current?.tableInit()
-            }
-        })
+        setModalData({ id: id, visible: true, operateType: ModalTypeEnum.DELETE })
     }
-    const handleCancel = (id: number)=> {
-
-    }
-    const handleSubmit = (id:number, status:number) => {
-
-    }
-    const createActionRenderer =  {
-            view: {
-                title: '查看',
-                permission: 'view',
-                func: (id: number, record: ITableItem) => navigateToView(record)
-            },
-            edit: {
-                title: '编辑',
-                permission: 'edit',
-                func: (id: number, record: ITableItem) => navigateToEdit(record)
-            },
-            del: {
-                title: '删除',
-                permission: 'delete',
-                func: (id: number, record: ITableItem) => handleDel(id)
-            },
-            progress: {
-                title: '审批进度',
-                permission: 'progress',
-                func: (id: number, record: ITableItem) => navigateToEdit(record)
-            },
-            approval: {
-                title: '审批',
-                permission: 'approval',
-                func: (id: number, record: ITableItem) => navigateToEdit(record)
-            },
-            cancel: {
-                title: '取消',
-                permission: 'cancel',
-                func: (id: number, record: ITableItem) => setStateModal({
-                        ...actionConf(id, record.status)['cancel'],
-                        visible: true,
-                        id: id,
-                        actionName: 'cancel',
-                    })
+    const createActionRenderer = {
+        view: {
+            title: '查看',
+            permission: 'view',
+            func: (id: number, record: ITableItem) => navigateToView(record)
         },
-        submit: {
-                title: '提交',
-                permission: 'submit',
-                func: (id: number, record: ITableItem) => handleCancel(id)
-            }
-    };
-    	    const actionConf = (
-                id: number,
-                status: number,
-            ): {
-		[key: string]: {
-			title: string
-			description: string
-            content: string
-            formConfig?: any
-            loading?: boolean
-            footer?: any
-            type?: "form" | "text" | "table" 
-            errList?: JSX.Element
-			warningMsg: string
-			onConfirm?: Function
-		}
-	} => ({
-		del: {
-			title: '删除确认',
-			description: '删除预报申请',
-			content: '删除后，数据不可恢复',
-            warningMsg: '请确认，是否继续？',
-            type: 'text',
-            footer: [{
-						key: 'back',
-						onClick: () => setStateModal({ visible: false }),
-						ghost: true,
-						type: 'primary',
-						btnText: '取消'
-					},
-					{
-						key: 'submit',
-						ghost: true,
-						danger: true,
-						showLoading: true,
-						onClick: () => handleDel(id),
-						btnText: '删除'
-					}],
-		},
-		submit: {
-			title: '提交确认',
-			description: '提交价格咨询单',
-			content: '提交后不可修改',
-            warningMsg: '请确认，是否继续？',
-            type: 'text',
-			onConfirm: () => handleSubmit(id, status)
+        edit: {
+            title: '编辑',
+            permission: 'edit',
+            func: (id: number, record: ITableItem) => navigateToEdit(record)
+        },
+        del: {
+            title: '删除',
+            permission: 'delete',
+            func: (id: number, record: ITableItem) => handleDel(id)
+        },
+        progress: {
+            title: '审批进度',
+            permission: 'progress',
+            func: (id: number, record: ITableItem) => navigateToEdit(record)
+        },
+        approval: {
+            title: '审批',
+            permission: 'approval',
+            func: (id: number, record: ITableItem) => navigateToEdit(record)
         },
         cancel: {
-			title: '取消确认',
-            description: '取消预报申请',
-            loading: false,
-			content: '取消后，将永久不可操作，',
-            warningMsg: '请确认，是否继续？',
-            type: 'text',
-            onConfirm: (e: any) => handleCancel(id),
-            footer: [{
-						key: 'back',
-						onClick: () => setStateModal({ visible: false }),
-						ghost: true,
-						type: 'primary',
-						btnText: '我再想想'
-					},
-					{
-						key: 'submit',
-						ghost: true,
-						danger: true,
-						showLoading: true,
-						onClick: () => handleCancel(id),
-						btnText: '确认取消'
-					}],
-        },
+            title: '取消',
+            permission: 'cancel',
+            func: (id: number, record: ITableItem) => setModalData({
+                id,
+                visible: true,
+                operateType: ModalTypeEnum.PRICE_CANCEL
             })
-        const items = () => [
+        },
+        submit: {
+            title: '提交',
+            permission: 'submit',
+            func: (id: number, record: ITableItem) => setModalData({
+                id,
+                visible: true,
+                operateType: ModalTypeEnum.SUBMIT
+            })
+        },
+        appplyDelay: {
+            title: '申请延期',
+            permission: 'apply-delay',
+            func: (id: number, record: ITableItem) => {
+                setExtensionDrawerState({
+                    type: '',
+                    open: true,
+                    sceneType: record.sceneType,
+                    id: record.id,
+                    time: record.endTime
+                })
+            }
+        },
+        applyChange: {
+            title: '申请变更',
+            permission: 'apply-change',
+            func: (id: number, record: ITableItem) => {
+
+            }
+        }
+    };
+
+    const getExportFile = useMemoizedFn((params: object) => {
+        setExportLoading(true)
+        financeForecastQuotationExport(params)
+            .then((res: any) => {
+                const { data, headers } = res
+                const name =
+                    decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll('attachment; filename=', '') ||
+                    `预报申请单-导出.xlsx`
+                downloadFileFromStream(data, name)
+            })
+            .catch(() => {
+                message.error(`导出发生错误、请联系管理员`)
+            })
+            .finally(() => {
+                setTimeout(() => {
+                    setExportLoading(false)
+                }, 1500)
+            })
+    })
+    const items = () => [
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
             key: 'item-1',
             onClick: () =>
-                selectedRowKeys?.length >= 1 ? !exportLoading && onExport(EXPORT_TYPE.PART): message.error('请选择需导出数据')
+                selectedRowKeys?.length >= 1 ? !exportLoading && onExport(EXPORT_TYPE.PART) : message.error('请选择需导出数据')
         }, // 菜单项务必填写 key
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL],
@@ -176,58 +167,36 @@ export default () => {
                 !exportLoading && onExport(EXPORT_TYPE.ALL)
             }
         }
-        ]
+    ]
     const { run: onExport } = useDebounceFn(
         (type) => {
             try {
-                console.log('0000')
-                setExportLoading( true )
                 const { getParams } = formTable?.current ?? {}
-                const { applicationTime, page, size, ...rest } = getParams?.() || {}
-                const [timeStart, timeEnd] = applicationTime ?? []
-                const params = {
-                    ...rest,
-                    applicationTimeStart: timeStart ? new Date(timeStart) : void 0,
-                    applicationTimeEnd: timeEnd ? new Date(timeEnd) : void 0
-                }
-                const param = {
-                    exportType: type,
-                    ...(type == 1
-                        ? {
-                            ids: selectedRowKeys
-                        }
-                        : {
-                            pageQuery: params
-                        })
-                }
-            //     OperationFactory.getApis(key)
-            //         .exportPriceConsult(param)
-            //         .then(res => {
-            //             downloadFileFromStream(
-            //                 res.data,
-            //                 `价格咨询-(${getExportName(key)})-物料导出-${type == 1 ? '已选择' : '全部'}-${dayjs().format(
-            //                     'YYYY-MM-DD-HHmm'
-            //                 )}.xlsx`
-            //             )
-            //             setTimeout(() => {
-            //                 setExportLoading({ [key]: false })
-            //             }, 1500)
-            //         })
-            //         .finally(() => {
-            //             setSelectedRowKeys({ [key]: [] })
-            //             setExportLoading({ [key]: false })
-            //         })
+                const { page, size, ...rest } = getParams?.() || {}
+                const params =
+                    type === EXPORT_TYPE.PART
+                        ? { exportType: type, ids: selectedRowKeys }
+                        : { exportType: type, ...rest }
+                getExportFile(params)
             } catch (err) {
-                console.log(err)
                 message.error(`导出发生错误、请联系管理员`)
-                }
-                
+            }
+
         },
         {
             trailing: true,
             wait: 800
         }
     )
+
+    const handleApplyDelay = () => {
+        navigate(`${location.pathname}/apply-delay`, {
+            state: {
+                ids: selectedRowKeys
+            }
+        })
+    }
+
     const actions = [
         {
             type: 'primary',
@@ -235,30 +204,44 @@ export default () => {
             children: "新建",
             onClick: () => onCreate()
         },
-        {
-            type: 'primary',
-            src: `${location.pathname}/create`,
-            children: "批量申请延期",
-            onClick: () => onCreate()
-        },
+        extensionModal.showBtn && selectedRowKeys.length > 0 ? (
+            <Button onClick={() => {
+                if (selectedRowKeys.length > 20) {
+                    setModalData({
+                        visible: true,
+                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                        failData: {
+                            type: '操作',
+                            title: '批量申请延期',
+                            msg: '一次最多可批量操作20条',
+                            warningMsg: '操作失败，请检查!'
+                        }
+                    })
+                } else {
+                    setExtensionModal({ visible: true })
+                }
+            }} type="primary">
+                批量申请延期
+            </Button>
+        ) : null,
         {
             type: 'primary',
             src: `${location.pathname}/create`,
             children: "导入",
-            onClick: () => onCreate()
+            onClick: () => showUploadOn()
         },
         {
             src: `${location.pathname}/create`,
             type: 'html',
-                children: (
-                    <Dropdown menu={{ items: items() }}>
-                        <Button type="primary" loading={exportLoading ?? false}>
-                            导出
-                        </Button>
-                    </Dropdown>
-                )
+            children: (
+                <Dropdown menu={{ items: items() }}>
+                    <Button type="primary" loading={exportLoading ?? false}>
+                        导出
+                    </Button>
+                </Dropdown>
+            )
         }
-    ]
+    ].filter(Boolean)
     // 新增
 
     const onRequest = (values: any) => {
@@ -278,6 +261,116 @@ export default () => {
         })
     }
 
+    const onClose = useMemoizedFn(() => {
+        setModalData({ visible: false, loading: false })
+    })
+
+    const delPreApply = useMemoizedFn(() => {
+        deletePreApply(modalData.id)
+            .then(res => {
+                onClose()
+                message.success('删除申请单成功')
+                formTable?.current?.tableInit()
+            })
+            .catch(({ code, msg }) => {
+                if (msg) {
+                    setModalData({
+                        visible: true,
+                        loading: false,
+                        operateType: ModalTypeEnum.OPERATE_FAIL,
+                        failData: {
+                            title: '删除失败',
+                            msg: code === 'G2669' ? '此预报申请单已删除' : msg,
+                            warningMsg: code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
+                        }
+                    })
+                } else {
+                    setModalData({ loading: false })
+                }
+            })
+    })
+
+    const cancelPreApplyFn = useMemoizedFn(() => {
+        setModalData({ loading: true })
+        cancelPreApply(modalData.id)
+            .then(({ data }) => {
+                message.success('取消预报单成功')
+                formTable?.current?.tableInit()
+                onClose()
+            })
+            .catch(err => {
+                if (err.popupType === 2) {
+                    setModalData({
+                        visible: true,
+                        loading: false,
+                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                        failData: {
+                            type: '操作',
+                            title: '取消预报申请',
+                            msg: err?.msg || err.response?.data?.msg
+                        }
+                    })
+                } else {
+                    setModalData({ loading: false })
+                }
+            })
+    })
+
+    const submitPreApplyFn = useMemoizedFn(() => {
+        setModalData({ loading: true })
+        submitPreApply(modalData.id)
+            .then(res => {
+                onClose()
+                message.success('提交预报单成功')
+                formTable?.current?.tableInit()
+            })
+            .catch(({ code, msg, data }) => {
+                if (msg) {
+                    onClose()
+                    setModalData({
+                        visible: true,
+                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                        loading: false,
+                        failData: {
+                            title: '提交预报申请',
+                            type: '操作',
+                            msg: msg,
+                            warningMsg: '',
+                            table:
+                                code === 'G2664'
+                                    ? data?.map((i: any, index: number) => {
+                                        return { ...i, id: index }
+                                    })
+                                    : ''
+                        }
+                    })
+                } else {
+                    setModalData({ loading: false })
+                }
+            })
+    })
+
+    const rowSelection = {
+        selectedRowKeys,
+        preserveSelectedRowKeys: true,
+        onChange: (keys: any[], rows: any[]) => {
+            let show = true
+            const priceIdList: number[] = []
+            rows?.map((i: { isExtendable: number; id: number }) => {
+                if (i.isExtendable !== 1 || !getBtnJurisdiction(`/finance/pre-apply/apply-delay`)) {
+                    show = false
+                }
+                priceIdList.push(i.id)
+            })
+            setExtensionModal({
+                showBtn: show,
+                priceIdList
+            })
+            setSelectedRowKeys(keys as number[])
+            setSelectedRows(rows)
+        }
+    }
+
     return (
         <>
             <TableRender
@@ -288,25 +381,73 @@ export default () => {
                 columns={preApplyTableColumn('shopping', createActionRenderer)}
                 scroll={{ x: 3200 }}
                 onRequest={onRequest}
+                rowSelection={rowSelection}
+                onQueryChange={() => {
+                    setSelectedRowKeys([])
+                    setSelectedRows([])
+                }}
                 alert={
-					<div style={{    width: '100%',
+                    <div style={{
+                        width: '100%',
                         backgroundColor: '#ffe1e4',
-                        padding: '4px 10px'}}>
-						<img
-							src={warningIcon}
-							style={{ marginRight: '5px', marginBottom: '2px' }}
-							height={14}
-							width={14}
-						/>
-						<span>
-							{
-								'注意：延期申请请在每月1-3号提交，遇周末或节假日可后延两天提交，超过时间提交则会顺延至下月处理，特殊情况请与总部联系。'
-							}
-						</span>
-					</div>
-				}
+                        padding: '4px 10px'
+                    }}>
+                        <img
+                            src={warningIcon}
+                            style={{ marginRight: '5px', marginBottom: '2px' }}
+                            height={14}
+                            width={14}
+                        />
+                        <span>
+                            {
+                                '注意：延期申请请在每月1-3号提交，遇周末或节假日可后延两天提交，超过时间提交则会顺延至下月处理，特殊情况请与总部联系。'
+                            }
+                        </span>
+                    </div>
+                }
             />
-            {stateModal.visible && <ConfirmModal {...stateModal} onCancel={() => setStateModal({ visible: false })} />}
+            <ImportModal
+                visible={showUpload}
+                hasTip={true}
+                onClose={() => showUploadOff()}
+                stepsTitle={['上传文件', '导入文件']}
+                title={'导入预报申请单'}
+                uploadConfig={{
+                    accept: '.xlsx',
+                    postName: 'file',
+                    max: 1,
+                    maxFileSize: 1024 * 1024
+                }}
+                confirmUpload={() => { }}
+                onSuccess={() => {
+                    showUploadOff()
+                    formTable?.current?.tableInit()
+                }}
+                dict={dict}
+            />
+            {/* 申请延期 */}
+            <ExtensionDrawer
+                drawerState={extensionDrawerState}
+                setDrawerState={setExtensionDrawerState}
+                onClose={() => {
+                    setExtensionDrawerState({ type: '', open: false, loading: false, submitLoading: false })
+                }}
+            />
+            <BatchExtensionModal
+                {...extensionModal}
+                onClose={() => {
+                    setExtensionModal({ visible: false })
+                }}
+                priceList={selectedRows}
+                num={selectedRows.length}
+            />
+            <OperateModal
+                {...modalData}
+                onClose={() => setModalData({ visible: false })}
+                delSelect={delPreApply}
+                cancelPreApply={cancelPreApplyFn}
+                submit={submitPreApplyFn}
+            />
         </>
     )
 }

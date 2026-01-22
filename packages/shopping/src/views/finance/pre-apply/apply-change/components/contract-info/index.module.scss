@@ -1,0 +1,20 @@
+.expandedTableUploads {
+    :global {
+        .upload-body {
+            .upload-btn {
+                display: inline-block;
+            }
+
+            .file-tag {
+                display: inline;
+                background-color: #f5f4fb;
+                padding: 2px 4px;
+                border-radius: 2px;
+
+                >a {
+                    margin-left: 5px;
+                }
+            }
+        }
+    }
+}

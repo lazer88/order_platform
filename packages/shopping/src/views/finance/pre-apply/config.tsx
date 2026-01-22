@@ -30,13 +30,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 <Input style={{ visibility: 'hidden' }} />
             </Form.Item>
         </>
-        },
-        ...sceneType == 1 ?[{
+    },
+    ...sceneType == 1 ? [{
         title: '关联咨询单',
         width: 120,
         dataIndex: 'consultItemCode',
         render: (_: string) => _ || '--'
-    }]:[],
+    }] : [],
     {
         dataIndex: 'commodityModel',
         title: '商品型号',
@@ -54,35 +54,35 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record) => {
             let tit = ''
             _?.map(
-							(i: { propertyName: string; propertyValue: string }, index: number) => {
-								tit += record.propertyList?.[index + 1]
-									? `${i.propertyName} : ${i.propertyValue},`
-									: `${i.propertyName} : ${i.propertyValue}`
-							}
+                (i: { propertyName: string; propertyValue: string }, index: number) => {
+                    tit += record.propertyList?.[index + 1]
+                        ? `${i.propertyName} : ${i.propertyValue},`
+                        : `${i.propertyName} : ${i.propertyValue}`
+                }
             )
-            return record.propertyList?.length > 0  ? (
-						<Tooltip
-							placement="topLeft"
-							title={
-								<div style={{ padding: '12px' }}>
-									<div>{record.displayName}</div>
-									<div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
-									<div>{tit}</div>
-								</div>
-							}
-							color="#fff"
-							styles={{
-								root: { minWidth: 300, maxWidth: '450px' },
-								body: { color: '#333' }
-							}}
-						>
-							{record.displayName?.length > 12
-								? `${record.displayName.slice(0, 12)}...`
-								: record.displayName}
-						</Tooltip>
-					) : (
-						'--'
-					)
+            return record.propertyList?.length > 0 ? (
+                <Tooltip
+                    placement="topLeft"
+                    title={
+                        <div style={{ padding: '12px' }}>
+                            <div>{record.displayName}</div>
+                            <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
+                            <div>{tit}</div>
+                        </div>
+                    }
+                    color="#fff"
+                    styles={{
+                        root: { minWidth: 300, maxWidth: '450px' },
+                        body: { color: '#333' }
+                    }}
+                >
+                    {record.displayName?.length > 12
+                        ? `${record.displayName.slice(0, 12)}...`
+                        : record.displayName}
+                </Tooltip>
+            ) : (
+                '--'
+            )
         }
 
     }, {
@@ -124,9 +124,9 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         dataIndex: 'applicationUnitPrice',
         title: (<span>
-            <span style={{ color: 'red'}}>*</span>申请单价(元)
-		</span>
-		),
+            <span style={{ color: 'red' }}>*</span>申请单价(元)
+        </span>
+        ),
         width: 180,
         render: (_, record, index) => {
             return (
@@ -139,9 +139,9 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         dataIndex: 'applicationQuantity',
         title: (<span>
-            <span style={{ color: 'red'}}>*</span>申请数量
-		</span>
-		),
+            <span style={{ color: 'red' }}>*</span>申请数量
+        </span>
+        ),
         width: 180,
         render: (_, record, index) => {
             return (
@@ -159,7 +159,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const isCustomize = getFieldValue('priceList')
-                    return getNum(isCustomize[index].applicationUnitPrice , isCustomize[index].applicationQuantity)
+                    return getNum(isCustomize[index].applicationUnitPrice, isCustomize[index].applicationQuantity)
                 }}
             </Form.Item>
         }
@@ -173,11 +173,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             )
         }
     },
-...hasExecutorUnitPrice?  [{
+    ...hasExecutorUnitPrice ? [{
         title: (<span>
-            <span style={{ color: 'red'}}>*</span>执行方单价(元)
-		</span>
-		),
+            <span style={{ color: 'red' }}>*</span>执行方单价(元)
+        </span>
+        ),
         dataIndex: 'executorUnitPrice',
         render: (_: number, record: any, index: number) => {
             return (
@@ -194,19 +194,19 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const isCustomize = getFieldValue('priceList')
-                    return getNum(isCustomize[index].executorUnitPrice ,isCustomize[index].applicationQuantity)
+                    return getNum(isCustomize[index].executorUnitPrice, isCustomize[index].applicationQuantity)
                 }}
             </Form.Item>
         }
 
-    }]:[],
-    ...sceneType == 1 ?[{
+    }] : [],
+    ...sceneType == 1 ? [{
         title: (<span>
-            <span style={{ color: 'red'}}>*</span>合同单价(元)
-		</span>
-		),
+            <span style={{ color: 'red' }}>*</span>合同单价(元)
+        </span>
+        ),
         dataIndex: 'contractUnitPrice',
-        render: (_: number, record:any, index: number) => {
+        render: (_: number, record: any, index: number) => {
             return (
                 <Form.Item name={[index, 'contractUnitPrice']} rules={[{ required: true, message: '请输入合同单价(元)' }]}>
                     <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
@@ -218,7 +218,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         title: '合同总额(元)',
         dataIndex: 'contractTotalAmount',
-        render: (_: number, record:any, index: number) => {
+        render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const isCustomize = getFieldValue('priceList')
@@ -226,8 +226,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 }}
             </Form.Item>
         }
-        }]: [],
-        {
+    }] : [],
+    {
         title: '相近机型型号',
         width: 200,
         dataIndex: 'similarModel',
@@ -251,8 +251,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 </Form.Item>
             )
         }
-        }]
-    export const schema = (customImportButton: any, onChangeContract: any) => ({
+    }]
+export const schema = (customImportButton: any, onChangeContract: any) => ({
     type: 'object',
     column: 3,
     labelWidth: 140,
@@ -322,11 +322,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 treeNodeFilterProp: 'name',
                 showSearch: true,
                 maxTagCount: 1,
-					fieldNames: {
-						label: 'name',
-						value: 'id',
-						children: 'children'
-					}
+                fieldNames: {
+                    label: 'name',
+                    value: 'id',
+                    children: 'children'
+                }
             }
         },
         sceneType: {
@@ -362,7 +362,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             placeholder: '请选择',
             hidden: `{{formData.contractOption !== 1}}`,
             props: {
-                onSelect: (value: number, options: { label: string; value: number}) => {
+                onSelect: (value: number, options: { label: string; value: number }) => {
                     onChangeContract({
                         contractName: options.label
                     })
@@ -437,7 +437,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                     required: true,
                     hidden: `{{formData.sceneType !== 1}}`,
                     props: {
-                        options: [{ label: '是', value: 1},{ label: '否', value: 0}]
+                        options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
                     }
                 },
                 engineeringContractTotalCost: {
@@ -476,43 +476,43 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         precision: 2
                     }
                 },
-            paymentTermList: {
-            title: '付款条件',
-            widget: 'enhancedTableList',
-            span: 24,
-            hidden: `{{formData.sceneType !== 1}}`,
-            items: {
-                type: 'array',
-                properties: {
-                    termType: {
-                        title: '条款',
-                        widget: 'select',
-                        type: 'string',
-                        options: dict.contract_terms_type,
-                        required: true,
+                paymentTermList: {
+                    title: '付款条件',
+                    widget: 'enhancedTableList',
+                    span: 24,
+                    hidden: `{{formData.sceneType !== 1}}`,
+                    items: {
+                        type: 'array',
+                        properties: {
+                            termType: {
+                                title: '条款',
+                                widget: 'select',
+                                type: 'string',
+                                options: dict.contract_terms_type,
+                                required: true,
+                            },
+                            ratio: {
+                                title: '比例(%)',
+                                widget: 'number',
+                                type: 'number',
+                                required: true,
+                                min: 0.01,
+                                max: 100,
+                                precision: 2
+                            },
+                            settlementMethod: {
+                                title: '结算方式',
+                                widget: 'select',
+                                options: dict.contract_performance_clause_settlement_method,
+                                type: 'string',
+                                required: true,
+                            },
+                        },
                     },
-                    ratio: {
-                        title: '比例(%)',
-                        widget: 'number',
-                        type: 'number',
-                        required: true,
-                        min: 0.01,
-                        max: 100,
-                        precision: 2
-                    },
-                    settlementMethod: {
-                        title: '结算方式',
-                        widget: 'select',
-                        options: dict.contract_performance_clause_settlement_method,
-                        type: 'string',
-                        required: true,
-                    },
+                    props: {
+                        showImport: false,
+                    }
                 },
-            },
-            props: {
-                showImport: false,
-            }
-            },
             }
         },
         titleBar3: {

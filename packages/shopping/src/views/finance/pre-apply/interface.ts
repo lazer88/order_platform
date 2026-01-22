@@ -125,3 +125,9 @@ export interface ModificationRecordItem {
     modifier: string; // 修改人
     modificationTime: string | Date; // 修改时间
 }
+
+export interface extensionModalType {
+    showBtn: boolean,
+    visible: boolean,
+    priceIdList: React.Key[]
+}
