@@ -374,7 +374,7 @@ export default function index({
 	const downImportShippedFileUrl = async () => {
 		let { data } = await getImportShippedFileUrl(detail?.id)
 		// console.log(res)
-		// data && downLoadFn(data,data)
+		data && downLoadFn(data.split('/').pop().split('.').slice(-2).join('.'), data)
 	}
 
 	const btnConfig: Record<string, JSX.Element> = {

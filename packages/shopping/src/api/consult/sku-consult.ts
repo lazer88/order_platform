@@ -52,3 +52,9 @@ export const getCommercialSuccessData = (params: object) => get(`${CONSULT_API}/
 
 // 成品码申请审批校验
 export const skuCodeApplyApprovalCheck = (data: object) => post(`${CONSULT_API}/client/consultSkuCodeApplication/skuCodeApplyApprovalCheck`, { data })
+
+// 成品码申请-二类咨询单-下载模板数据
+export const downloadConsultSkuCommodityTemplate = (params: object) => get(`${CONSULT_API}/client/consultSkuCodeApplicationSecondCommodityList/download`, { params, responseType: 'blob' })
+
+// 成品码申请-商用工具咨询单-下载模板数据
+export const downloadConsultSkuToolTemplate = (params: object) => get(`${CONSULT_API}/client/consultSkuCodeApplicationCommercialToolCommodityList/download`, { params, responseType: 'blob' })

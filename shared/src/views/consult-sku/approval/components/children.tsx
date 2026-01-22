@@ -2,6 +2,8 @@ import { forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useSta
 import TitleBar from '@/components/title-bar'
 import { FormDetail } from '../../../consult/components/form-detail/index'
 import {
+	downloadConsultSkuCommodityTemplate,
+	downloadConsultSkuToolTemplate,
 	getApprovalViewSkuCodeApplyDetail,
 	getCommercialSuccessData,
 	getDeviceListForSkuCodeApply,
@@ -14,7 +16,7 @@ import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } 
 import { getProjectDetailById } from '@/api/consult/order'
 import { Button, Form, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
-import { deepCopy } from '@/utils'
+import { deepCopy, downloadFileFromStream } from '@/utils'
 import { message } from 'antd/lib'
 import { AContext } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -25,6 +27,7 @@ import store from '@/store'
 import { setUserTaskComplete } from '@/api/approval'
 import UploadModal from '../../components/sku-result-import'
 import ResultModal, { ModalState } from '@shared/src/views/consult/components/result-modal'
+import dayjs from '@shared/deps/dayjs'
 type PContextProps = {
 	id: number
 	consultProjectId: number
@@ -51,7 +54,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	})
 	const [detail, setDetail] = useState<Partial<TSkuDetail>>()
 	const [tableData, setTableData] = useState<TProductColumns[]>([])
-	const [oppoData, setOppoData] = useState()
+	const [oppoData, setOppoData] = useState<any>()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '导入确认',
 		open: false,
@@ -165,7 +168,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		} else if (isToolApply) {
 			api = getMaterialListForSkuCodeApply
 		}
-		let { data }: any = await api(props.id, system!)
+		let { data }: any = await api(props.id)
 		setDetail(data)
 		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
@@ -413,7 +416,26 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		)
 		// setDetail(data)
 	}
-
+	const downloadTemplateFile = async (type: number) => {
+		let res: any
+		if (type == 1) {
+			res = await downloadConsultSkuCommodityTemplate({ consultSkuCodeApplicationId: props.id })
+		} else {
+			res = await downloadConsultSkuToolTemplate({
+				consultSkuCodeApplicationId: props.id,
+				isCommodityCode: type == 2
+			})
+		}
+		console.log(res)
+		downloadFileFromStream(
+			res?.data,
+			res.headers['content-disposition']
+				? decodeURIComponent(res.headers['content-disposition'].split('=')[1])
+				: `${oppoData?.name}_${
+						type == 1 ? '选型单号' : (type == 2 ? '400' : '998') + '编码申请单'
+				  }_${dayjs().format('YYYY-MM-DD')}.xlsx`
+		)
+	}
 	return (
 		<div>
 			<TitleBar label={'申请信息'}></TitleBar>
@@ -439,6 +461,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				{permissionKey?.editableFieldTags?.includes('importApplyResult') && (
 					<Button
 						type="primary"
+						ghost
 						onClick={() => {
 							setShowUpload.on()
 						}}
@@ -447,13 +470,19 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					</Button>
 				)}
 				{permissionKey?.editableFieldTags?.includes('secondConsultExportTemplate') && (
-					<Button type="primary">导出成品码申请模板</Button>
+					<Button type="primary" onClick={() => downloadTemplateFile(1)}>
+						导出成品码申请模板
+					</Button>
 				)}
 				{permissionKey?.editableFieldTags?.includes('commercialToolConsult400ExportTemplate') && (
-					<Button type="primary">导出400商品编码申请模板</Button>
+					<Button type="primary" onClick={() => downloadTemplateFile(2)}>
+						导出400商品编码申请模板
+					</Button>
 				)}
 				{permissionKey?.editableFieldTags?.includes('commercialToolConsult998ExportTemplate') && (
-					<Button type="primary">导出998商品编码申请模板</Button>
+					<Button type="primary" onClick={() => downloadTemplateFile(3)}>
+						导出998商品编码申请模板
+					</Button>
 				)}
 				{Boolean(selectedRowKeys?.length) && (isErleiApply || isToolApply) && (
 					<Button ghost danger onClick={batchDel}>
