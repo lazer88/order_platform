@@ -20,6 +20,7 @@ interface HistoryState {
 
 interface FCP {
 	see?: boolean
+	showTaskInfo?: boolean
 	className?: string
 	cancelButtonProps?: ButtonProps
 	okButtonProps?: ButtonProps
@@ -67,8 +68,13 @@ interface ACP extends Partial<State> {
 	onAsyncInit?: () => Promise<Partial<TaskInfo> | undefined>
 	onCancel?: () => void
 	onSetApprovalState?: SetState<Partial<ACP>>
+	setApprovalState?: SetState<Partial<ACP>>
+	setApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
 	onParamsHandler?: () => Promise<ParamsProps>
+	getApprovalParams?: () => Promise<ParamsProps>
 	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
+	onVariablesMapChange?: (values: State['variablesMap']) => void
+
 }
 
 interface ApproveTaskProps {

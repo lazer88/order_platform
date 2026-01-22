@@ -16,6 +16,7 @@ export interface IConsultFobDeliveryItem {
 	updatedBy: number
 	updatedTime: string
 	code?: string
+	skuCodeApplyStatus?: string
 }
 
 // 货期咨询列表
