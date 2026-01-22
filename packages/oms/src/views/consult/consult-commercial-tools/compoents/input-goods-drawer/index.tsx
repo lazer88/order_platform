@@ -152,7 +152,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 					{
 						label: '取消',
 						type: 'default',
-						onClick: handleClose
+						onClick: () => handleClose(false)
 					},
 					{
 						label: '确定',
@@ -160,7 +160,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 					}
 				]}
 				title={'手工录入商品'}
-				onClose={handleClose}
+				onClose={() => handleClose(false)}
 				open={open}
 			>
 				<Form form={form}>
