@@ -28,7 +28,8 @@ const Index: React.FC<editRowProps> = props => {
 			channelOutletsId: state?.type !== 'edit' ? user.outletsId : detail.applicantId,
 			commodityKey: {
 				commodityId: record.commodityId,
-				productionCodeId: record.productionCodeId
+				productionCodeId: record.productionCodeId,
+				isCustomization: (record.isCustomizable || record.customization) ? 1 : 0,
 			},
 			excludePriceApplicationId: detail.id ?? null
 
@@ -55,7 +56,7 @@ const Index: React.FC<editRowProps> = props => {
 			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
 			forecastQuotationPriceListId && setOptions([{ key: record.forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 		}
-	}, [forecastCode])
+	}, [forecastCode, dict])
 
 
 
