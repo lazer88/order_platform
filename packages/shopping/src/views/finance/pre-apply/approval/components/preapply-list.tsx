@@ -162,9 +162,9 @@ export default (props: PreapplyListProps) => {
 					rowList.push(i)
 					formRowList[i.key] = i
 				} else {
-					const list = getAdjustRowPrice(i, type, val, detail?.nature, title)
-					rowList.push(list)
-					formRowList[i.key] = list
+					const list = getAdjustRowPrice(i as any, type, val, detail?.nature, title)
+					rowList.push(list as any)
+					formRowList[i.key] = list as any
 				}
 			} else {
 				rowList.push(i)

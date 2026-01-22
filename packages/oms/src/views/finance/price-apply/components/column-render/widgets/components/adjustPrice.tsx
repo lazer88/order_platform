@@ -32,6 +32,7 @@ const Index: React.FC<editRowProps> = props => {
 			initialValue={record.adjustPrice}
 			rules={required}>
 			<InputNumber
+				placeholder='请输入'
 				controls={false}
 				precision={2}
 				min={0.01}

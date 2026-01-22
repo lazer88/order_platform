@@ -1,0 +1,65 @@
+import { todoTaskType } from "@/views/approval/finance-price-application/view/interface";
+
+
+interface BriefProps {
+	briefInfo: Partial<BriefInfoType>;
+}
+
+interface BriefInfoType {
+	id: number;
+	code: string;
+	sceneType: number;
+	status: number;
+	specialApproval: boolean;
+	processInstanceId: string;
+	isApprovalPass: boolean;
+	endTime: string;
+	startTime: string;
+	productLineValue: string;
+	hasAssociatedApproval: boolean;
+}
+
+interface PriceListType {
+	id: number;
+	key: string;
+	propertyPairVOList: { propertyName: string, value: string }[];
+	displayName: string;
+	inquiryItemCode: string;
+	inquiryItemId: number;
+	isCustomizable: boolean;
+	approvedUnitPrice: number;
+	approvedQuantity: number;
+	approvedConsignorUnitPrice: number;
+	usedQuantity: number;
+	applicationUnitPrice: number;
+	applicationQuantity: number;
+	standardPrice: string;
+	consignorUnitPrice: number;
+	executorUnitPrice: number;
+	contractUnitPrice: number;
+	commodityModel: string;
+	commodityCode: string;
+	adjustPrice: number;
+	fixedUnitPrice: number;
+	declarationType: number;
+	resourceCategory: number;
+	similarModel: string;
+	similarCode: string;
+}
+interface PriceListProps {
+	state?: any
+	dict: any
+	detail?: any
+	setRowSelect?: (rowSelect: PriceListType[]) => void
+	rowSelect?: PriceListType[]
+	toNavigate?: ({ id, type }: { id: number, type: number }) => void
+	querySelect?: { showQuery: boolean, params?: object, rowList: PriceListType[] }
+	loading?: boolean
+	setQuerySelect?: ({ showQuery, rowList }: { showQuery: boolean, rowList: PriceListType[] }) => void
+	todoTask?: Partial<todoTaskType>
+	form?: any
+	changeStatus?: (status: boolean, record: PriceListType) => void
+	updatePriceList?: () => void
+}
+
+export type { BriefProps, BriefInfoType, PriceListProps, PriceListType }
