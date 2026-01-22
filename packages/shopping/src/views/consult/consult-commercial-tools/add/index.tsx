@@ -42,10 +42,8 @@ export default function Index() {
         'tools': 9
     }
 
-    useEffect(() => {
-        console.log(state, 'sttt');
-        
-    }, [state])
+    // 初始化
+    const [isInitialized, setIsInitialized] = useState(false);
 
     useEffect(() => {
         if (state?.id) {
@@ -68,13 +66,18 @@ export default function Index() {
                     // setProjectDetail
                     getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data }) => {
                         setProjectDetail({ ...data, id: editData?.opptyProjectId, consultId: state?.id })
+                        setIsInitialized(true)
                     })
-                } 
+                } else {
+                    setIsInitialized(true)
+                }
                 if(data?.code && !state?.isReConsult){
                     setCopyDisabled(true)
                 }
             })
-        } 
+        }  else {
+            setIsInitialized(true)
+        }
     }, [state])
 
     // 显示指派规则错误弹窗
@@ -108,7 +111,7 @@ export default function Index() {
 
     const getEndParams = async (params: any, paramss: any) => {
         let productChooseTypeItemDTOList = []
-        // let categoryIdList = []
+        let categoryIdList = []
         for (let item of params?.consultInfo) {
             let file = []
             // item.selfPickupFile
@@ -134,11 +137,11 @@ export default function Index() {
                 specifiedManufacturer: item?.specifiedManufacturer
             }
             productChooseTypeItemDTOList.push(endItem)
-            // categoryIdList.push(endItem?.categoryId)
+            categoryIdList.push(endItem?.categoryId)
         }
         let endParams = {
             // 咨询单号（驳回后传）
-            code: !state?.isReConsult ? state?.code : undefined,
+            code: !state?.isReConsult ? editData?.code : undefined,
             // id(编辑时传)
             id: state?.id && !state?.isReConsult ? state?.id : undefined,
             // 项目id
@@ -152,7 +155,7 @@ export default function Index() {
             // 项目的对口业务科室id
             correspondingBusinessDept: projectDetail?.correspondingBusinessDept,
             // 类目idList
-            // categoryIdList
+            categoryIdList
         }
         // console.log(endParams);
         return endParams
@@ -178,25 +181,25 @@ export default function Index() {
             );
 
             // 检查指派规则
-            // const { data } = await checkDispatchRuler({
-            //     categoryIdList: endParams.categoryIdList,
-            //     consultType: 1,
-            //     projectId: projectDetail.id,
-            //     projectParticipationMode: projectDetail.participationMode
-            // });
+            const { data } = await checkDispatchRuler({
+                categoryIdList: endParams.categoryIdList,
+                consultType: state?.type,
+                projectId: projectDetail.id,
+                projectParticipationMode: projectDetail.participationMode
+            });
 
-            // if (!data) {
-            //     message.error('指派规则校验服务异常，请稍后重试')
-            //     setBtnLoading(false)
-            // }
+            if (!data) {
+                message.error('指派规则校验服务异常，请稍后重试')
+                setBtnLoading(false)
+            }
 
-            // const { checkResult, failMessage, failedCategoryPathNameList } = data;
+            const { checkResult, failMessage, failedCategoryPathNameList } = data;
 
-            // if (!checkResult) {
-            //     showDispatchRuleError(failMessage, failedCategoryPathNameList);
-            //     setBtnLoading(false)
-            //     return;
-            // }
+            if (!checkResult) {
+                showDispatchRuleError(failMessage, failedCategoryPathNameList);
+                setBtnLoading(false)
+                return;
+            }
             console.log(endParams);
             await consultCommercialToolSubmit(endParams);
             
@@ -270,6 +273,7 @@ export default function Index() {
                 <TitleBar label={'项目信息'} style={{ marginTop: '64px' }}></TitleBar>
                 <ProjectDetail
                     id={state?.id}
+                    isInitialized={isInitialized}
                     projectDetail={projectDetail}
                     setProjectDetail={setProjectDetail}
                     projectForm={projectForm}

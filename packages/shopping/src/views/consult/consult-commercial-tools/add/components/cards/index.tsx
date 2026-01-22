@@ -40,10 +40,10 @@ export default function Index(props: IProps) {
         // 递归查找最后一层节点并构建路径
         function findDeepestNode(node: ICategoryListItem, path: string[] = []) {
             // 添加当前节点name到路径
-            const currentPath = [...path, node.name];
+            const currentPath = [...path, node?.name];
             
             // 如果没有子节点，返回当前节点和路径
-            if (!node.children || node.children.length === 0) {
+            if (!node?.children || node?.children?.length === 0) {
                 return {
                     node: node,
                     path: currentPath
@@ -51,7 +51,7 @@ export default function Index(props: IProps) {
             }
             
             // 递归查找第一个子节点的最深节点
-            return findDeepestNode(node.children[0], currentPath);
+            return findDeepestNode(node?.children[0], currentPath);
         }
         
         // 从根节点开始
@@ -60,7 +60,7 @@ export default function Index(props: IProps) {
         
         return {
             label: path.join('/'),
-            value: lastNode.id
+            value: lastNode?.id
         };
     }
 

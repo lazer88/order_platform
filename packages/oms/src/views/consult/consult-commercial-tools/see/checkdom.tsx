@@ -56,7 +56,11 @@ export default function Index(props: IProps) {
 			consultCommercialToolAssignCheck(props?.id).then(async ({ data }) => {
 				// console.log(data);
 				let commercialToolVO = data?.commercialToolVO
-				setcommercialToolVO(data?.commercialToolVO)
+				setcommercialToolVO({
+					...data?.commercialToolVO,
+					applicant: data?.applicationPerson,
+					applicationPersonPhone: data?.applicationPersonPhone
+				})
 				setTechnologyItem(data?.itemInfoVO)
 				if (data?.commercialToolVO?.opptyProjectId) {
 					// setProjectDetail
