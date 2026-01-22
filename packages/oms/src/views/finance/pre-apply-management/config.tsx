@@ -1,9 +1,17 @@
 import { SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
-import { DictHandler } from '@/utils'
-import { Typography } from '@shared/deps/antd'
-import dayjs from '@shared/deps/dayjs'
+import { DictHandler, showStringByLength } from '@/utils'
+import { changeApplyListItem } from './interface'
+import { ColumnsType, Tag, Tooltip, Typography } from '@shared/deps/antd'
+import { isNumber } from '@shared/deps/lodash'
+import { lodashToFixed } from '../price-apply/components/const'
+
 export const dict = await DictHandler('finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
+const changeTypeColor: Record<number, string> = {
+    1: 'processing',
+    2: 'orange',
+    3: 'error'
+}
 
 enum EXPORT_TYPE {
     APPROVAL = 1,
@@ -119,134 +127,435 @@ const schemaConfig: any = {
     'change-apply': formInputList(true),
 }
 
-const delayApprovalSchema = (todoTask: any)=> ({
-    type: 'object',
-    column: 3,
-    colon: true,
-    labelWidth: 140,
-    displayType: 'row',
-    properties: {
-        title1: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '预报单'
+const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType<changeApplyListItem> = (dict, navigateToView) => {
+        const getColor = (status: number) => status === 1 ? '#f59a24' : ''
+
+    const getColSpan = (record: any, value: number | string, text?: string | number) => {
+        if (!record.showCheckbox && record.indexToRender === '合计') {
+            // 合计行根据text判断是否显示
+            return text ?? ''
+        } else if (record.changeType === 1) {
+            return <span style={{ color: '#f59a24' }}>
+                {value}
+            </span>
+        } else {
+            return value
+        }
+    }
+    return [
+        {
+            title: '序号',
+            width: 70,
+            render: (text: string, record: changeApplyListItem, index: number) => {
+                return index + 1
             }
         },
-        priceCode: {
-            title: '价格编号',
-            type: 'string',
-            widget: 'viewDetail',
-        },
-        sceneType: {
-            title: '场景类型',
-            widget: 'optionView',
-            props: {
-                options: dict?.finance_forecast_quotation_scene_type
-            }
-        }, 
-        replyTime: {
-            title: '批复日期',
-            widget: 'html',
-        },
-        extensionNum: {
-            title: '已延期次数',
-            widget: 'html',
-        },
-        opptyProject: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '基本信息'
-            }
-        },
-        applicantName: {
-            title: '申请人',
-            type: 'string',
-            widget: 'html',
-        },
-        applicationTime: {
-            title: '申请时间',
-            type: 'string',
-            widget: 'html',
-        },
-        opptyProjectId: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '申请信息'
-            }
-        },
-        extensionMode: {
-            title: '延期方式',
-            type: 'string',
-            widget: 'radio',
-            props: {
-                options: dict?.finance_forecast_quotation_extension_application_extension_mode
-            }
-        },
-        extensionDays: {
-            title: '延期时间（天）',
-            required: true,
-            widget: 'inputNumber',
-            type: 'number',
-            max: 365,
-            min: 1,
-            hidden: `{{formData.extensionMode != 1}}`,
-            props: {
-                precision: 0,
-            }
-        },
-        extensionDate: {
-            title: '延期日期',
-            widget: 'datePicker',
-            required: true,
-            hidden: `{{formData.extensionMode != 2}}`,
-            dependencies: ['endTimeBeforeExtension'],
-            props: {
-                disabledDate: (current: any, ) => {
-                    return current && current < dayjs().subtract(1, 'days')
+        {
+            title: '变更类型',
+            width: 120,
+            dataIndex: 'changeType',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+                const typeConfig: Record<number, string> = {
+                    1:'新增',
+                    2: '更改',
+                    3: '删除',
+                    
                 }
+                return text && text !== 4 ? <Tag
+                    color={changeTypeColor[text] ?? ''}
+                >
+                    {typeConfig?.[text] ?? '--'}
+                </Tag> : '--'
             }
         },
-        endTimeBeforeExtension: {
-            title: '延期前有效期',
-            type: 'string',
-            widget: 'html',
+        {
+            title: '关联咨询单',
+            dataIndex: 'consultItemCode',
+            render: (_) => _||'--'
         },
-        applicationReason: {
-            title: '申请原因',
-            type: 'string',
-            widget: 'html',
-            span: 24
+        {
+            title: '商品型号',
+            width: 170,
+            dataIndex: 'commodityModel',
+            render: (text: string, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+                return getColSpan(record, text ?? '--')
+            }
         },
-        projectCode: {
-            type: 'string',
-            title: '补充合同',
-            widget: 'fileView',
-            readonly: true,
-            span: 24
+        {
+            title: '商品编码',
+            width: 170,
+            dataIndex: 'commodityCode',
+            render: (text: string, record: any) => getColSpan(record, text ?? '--')
         },
-        extensionClassification: {
-            title: '延期类别',
-            type: 'string',
-            widget: 'select',
-            props: {
+        {
+            title: '规格',
+            width: 220,
+            render: (text: string, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+
+                const tit = record.commoditySpecifications?.map((i: { propertyName: string, value: string }, index: number) => {
+                    return record.commoditySpecifications?.[index + 1] ? `${i.propertyName}：${i.value}；` : `${i.propertyName}：${i.value}`
+                })
+                return record.commoditySpecifications?.length > 0 ?
+                    <Tooltip
+                        styles={{ body: { color: '#333' }, root: { minWidth: '300px', maxWidth: '450px' } }}
+                        placement="topLeft"
+                        title={<div style={{ padding: '12px' }}>
+                            <div>{record.displayName}</div>
+                            <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}>
+                            </div>
+                            <div>{tit}</div>
+                        </div>}
+                        color="#fff"
+                    >
+                        {showStringByLength(record.displayName, 12, getColor(record.changeType))}
+                    </Tooltip> :
+                    getColSpan(record, '--')
+            }
+        },
+        {
+            title: '生产用编码',
+            width: 170,
+            dataIndex: 'productionCode',
+            render: (text: string, record: any) => {
+                return getColSpan(record, text ?? '--')
+            }
+        },
+        {
+            title: '单位',
+            width: 70,
+            dataIndex: 'unit',
+            render: (text: string, record: any) => getColSpan(record, text ?? '--')
+        },
+        {
+            title: '是否标品',
+            width: 100,
+            dataIndex: 'attribute',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+
+                const color = getColor(record.changeType)
+                return <span style={color ? { color: color } : { color: text == 1 ? '#5790FF' : '#f59a24', fontWeight: 'bold' }}>
+                    {dict?.commodity_attribute?.[`${text}`] ?? '--'}
+                </span>
 
             }
         },
-        extensionRemark: {
-            title: '延期备注',
-            type: 'string',
-            widget: 'input',
-            span: 16
+        {
+            title: '是否定制',
+            width: 100,
+            dataIndex: 'isCustomization',
+            render: (text: boolean, record: any) => {
+                const val = text ? '定制' : '非定制'
+                return getColSpan(record, val)
+            }
         },
-    }
-})
-export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, delayApprovalSchema }
+        {
+            title: '询价单号',
+            width: 200,
+            dataIndex: 'consultCode',
+            render: (text: boolean, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+
+                return <div>
+                    {record.consultCode && record.consultId
+                        ? <Typography.Link onClick={async () => {
+                            const params = {
+                                id: record.consultId,
+                                status: 90,
+                                type: 'inquiry',
+                                tabName: 'device',
+                                sysCRM: true
+                            }
+                            if (record.commodityClassification === 2) { // 货期咨询id
+                                navigateToView?.('/admin/consult/consult-order', params)
+                            } else { // 价格咨询id
+                                navigateToView?.('/admin/consult/consult-price/device/view', params)
+                            }
+                        }}>{record.consultCode ?? 'consultCode'}
+                        </Typography.Link> :
+                        <span style={record.changeType === 1 ? { color: '#f59a24' } : {}}>
+                            --
+                        </span>
+                    }
+                </div>
+            }
+        },
+        {
+            title: '原批复数量',
+            width: 120,
+            dataIndex: 'originApprovedQuantity',
+            align: 'right',
+            render: (text: string, record: any) => {
+                // 变更类型=新增'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                return getColSpan(record, val, text)
+            }
+        },
+        {
+            title: '已使用数量',
+            width: 120,
+            align: 'right',
+            dataIndex: 'alreadyOrderQuantity',
+            render: (text: string, record: any) => {
+                // 变更类型=新增'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                return getColSpan(record, val, isNumber(text) ? text : text ?? '--')
+            }
+        },
+        {
+            title: '原批复单价(元)',
+            width: 150,
+            align: 'right',
+            dataIndex: 'originApprovedUnitPrice',
+            render: (text: number, record: any) => {
+                // 变更类型=新增'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return getColSpan(record, val)
+            }
+        },
+        {
+            title: '原批复总额(元)',
+            width: 150,
+            align: 'right',
+            dataIndex: 'totalOriginApprovedUnitPrice',
+            render: (text: number, record: any) => {
+                // 变更类型=新增'
+                const show = record.changeType === 1 ? false : true
+                const val = show && record.originApprovedUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                return getColSpan(record, val, text)
+
+            }
+        },
+        {
+            title: '原批复提货方单价(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'originApprovedConsignorUnitPrice',
+            render: (text: number, record: any) => {
+                // 变更类型=新增'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return getColSpan(record, val)
+            }
+        },
+        {
+            title: '原批复提货方总额(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'totalOriginApprovedConsignorUnitPrice',
+            render: (text: string, record: any) => {
+                // 变更类型=新增'
+                const show = record.changeType === 1 ? false : true
+                const val = show && record.originApprovedConsignorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedConsignorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                return getColSpan(record, val, text)
+            }
+        },
+        {
+            title: '原执行方单价(元)',
+            width: 150,
+            align: 'right',
+            dataIndex: 'originExecutorUnitPrice',
+            render: (text: number, record: any) => {
+                // 变更类型=新增'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return getColSpan(record, val)
+            }
+
+        },
+        {
+            title: '原执行方总额(元)',
+            width: 150,
+            align: 'right',
+            dataIndex: 'totalOriginExecutorUnitPrice',
+            render: (text: string, record: any) => {
+                // 变更类型=新增'
+                const show = record.changeType === 1 ? false : true
+                const val = show && record.originExecutorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originExecutorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                return getColSpan(record, val, text)
+            }
+        },
+        {
+            title: '变更数量',
+            width: 120,
+            align: 'right',
+            dataIndex: 'applicationQuantity',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return text
+
+                // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationQuantity !== record.originApprovedQuantity) ? '#f59a24' : ''
+                // 变更类型=删除 => '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                return <span style={{ color: color }}>
+                    {val}
+                </span>
+            }
+        },
+        {
+            title: '变更单价(元)',
+            width: 120,
+            align: 'right',
+            dataIndex: 'applicationUnitPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+                // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && record.applicationUnitPrice !== record.originApprovedUnitPrice) ? '#f59a24' : ''
+                // 变更类型=删除 => '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return <span style={{ color: color }}>
+                    {val}
+                </span>
+            }
+        },
+        {
+            title: '变更总额(元)',
+            width: 120,
+            align: 'right',
+            dataIndex: 'totalPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return text
+                const originval = record.originApprovedUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                const val = record.applicationUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.applicationUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更总额 != 批复总额 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
+                return <span style={{ color: color }}>
+                    {record.changeType === 3 ? '--' : val}
+                </span>
+            }
+        },
+        {
+            title: '变更提货方单价(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'consignorUnitPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+                // 变更状态=更改 || 变更数量 != 批复数量 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && record.consignorUnitPrice !== record.originApprovedConsignorUnitPrice) ? '#f59a24' : ''
+                // 变更类型=删除 => '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return <span style={{ color: color }}>
+                    {val}
+                </span>
+            }
+        },
+        {
+            title: '变更提货方总额(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'totalConsignorUnitPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return text
+                const originval = record.originApprovedConsignorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originApprovedConsignorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更提货方总额 != 批复提货方总额总额 => 高亮
+                const val = record.consignorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.consignorUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
+                return <span style={{ color: color }}>
+                    {record.changeType === 3 ? '--' : val}
+                </span>
+            }
+        },
+        {
+            title: '变更执行方单价(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'executorUnitPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return ''
+                // 变更状态=更改 || 变更执行方单价 != 原执行方单价 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && record.executorUnitPrice !== record.originExecutorUnitPrice) ? '#f59a24' : ''
+                // 变更类型=删除 => '--'
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return <span style={{ color: color }}>
+                    {val}
+                </span>
+            }
+        },
+        {
+            title: '变更执行方总额(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'totalExecutorUnitPrice',
+            render: (text: number, record: any) => {
+                if (!record.showCheckbox && record.indexToRender === '合计') return text
+                const originval = record.originExecutorUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originExecutorUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
+                const val = record.executorUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.executorUnitPrice) * Number(record.applicationQuantity))}` : '--'
+                // 变更状态=新增 || 变更状态=更改 && 变更执行方总额 != 原变更执行方总额 => 高亮
+                const color = record.changeType === 1 || (record.changeType === 2 && originval !== val) ? '#f59a24' : ''
+                return <span style={{ color: color }}>
+                    {record.changeType === 3 ? '--' : val}
+                </span>
+            }
+        },
+        {
+            title: '批复数量',
+            width: 120,
+            align: 'right',
+            dataIndex: 'approvedQuantity',
+            render: (text: string, record: any) => {
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? text : '--'
+                return getColSpan(record, val, text)
+            }
+        },
+        {
+            title: '批复单价(元)',
+            width: 120,
+            align: 'right',
+            dataIndex: 'approvedUnitPrice',
+            render: (text: string, record: any) => {
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return getColSpan(record, val)
+            }
+        },
+        {
+            title: '批复总额(元)',
+            width: 120,
+            align: 'right',
+            dataIndex: 'totalApprovedUnitPrice',
+            render: (text: string, record: any) => {
+                const price = record.approvedQuantity && record.approvedUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedUnitPrice)) : '--'
+                const applicationQuantity = record.changeType === 3 ? '--' : price
+                return getColSpan(record, applicationQuantity, text)
+            }
+        },
+        {
+            title: '批复提货方单价(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'approvedConsignorUnitPrice',
+            render: (text: string, record: any) => {
+                const val = record.changeType === 3 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
+                return getColSpan(record, val)
+            }
+        },
+        {
+            title: '批复提货方总额(元)',
+            width: 170,
+            align: 'right',
+            dataIndex: 'totalApprovedConsignorUnitPrice',
+            render: (text: string, record: any) => {
+                const price = record.approvedQuantity && record.approvedConsignorUnitPrice ? lodashToFixed(Number(record.approvedQuantity) * Number(record.approvedConsignorUnitPrice)) : '--'
+                const applicationQuantity = record.changeType === 3 ? '--' : price
+                return getColSpan(record, applicationQuantity, text)
+            }
+        },
+        {
+            title: '相近机型型号',
+            width: 150,
+            dataIndex: 'similarModel',
+            render: (text: string, record: any) => getColSpan(record, text ?? '--')
+        },
+        {
+            title: '相近机型编码',
+            width: 150,
+            dataIndex: 'similarCode',
+            render: (text: string, record: any) => getColSpan(record, text ?? '--')
+        },
+
+    
+    ]
+}
+
+export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, changeApplyTableColumns }

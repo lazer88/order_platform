@@ -31,6 +31,7 @@ export interface ITableItem {
     status: number
     statusActionList: string[]
     taskId: number
+    actionList: string[]
 }
 
 export interface IDelayTableItem {

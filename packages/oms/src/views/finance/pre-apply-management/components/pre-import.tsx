@@ -2,15 +2,15 @@ import ImportModal from '@/views/commodity-management/monthly-plan-commodity/com
 import * as api from '@/api/commodity-management/monthly-plan-commodity'
 
 const CONFIG_MAP = {
-    increase: {
-        text: '添加',
+    enable: {
+        text: '批量导入-启用整单',
         templateApi: api.getChannelAddTemplate,
         importFileApi: api.channelAddImportFile,
         downloadFailApi: api.channelAddDownloadFailRecord,
         executeImportApi: api.channelAddExecuteImport
     },
-    decrease: {
-        text: '移出',
+    disable: {
+        text: '批量导入-禁用整单',
         templateApi: api.getChannelMoveOutTemplate,
         importFileApi: api.channelMoveOutImportFile,
         downloadFailApi: api.channelMoveOutDownloadFailRecord,
@@ -28,11 +28,11 @@ interface Props {
 }
 
 const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClose }) => {
-    const { text, templateApi, importFileApi, downloadFailApi, executeImportApi } = CONFIG_MAP[type || 'increase']
+    const { text, templateApi, importFileApi, downloadFailApi, executeImportApi } = CONFIG_MAP[type || 'enable']
     return (
         <ImportModal
             visible={showImportModal}
-            title={`${text}月计划机型操作`}
+            title={text}
             hasTip
             textData={{
                 labelText: '月计划机型清单',

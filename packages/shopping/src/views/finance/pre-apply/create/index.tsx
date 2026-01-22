@@ -23,6 +23,7 @@ import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
+import { useLocation } from "react-router-dom"
 const dict = await getDictDetails(
     `consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_price_application_status`,
     false,
@@ -41,6 +42,7 @@ type State = {
 }
 export default ({ id, status, type = 'create' }: { id: number; status: number, type: string }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
+    const { state: History } = useLocation()
     const formRef = useRef<FormInstance>(null)
     const [state, setState] = useState<State>({
     })
@@ -68,7 +70,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             setState({
                 code: res.data.code,
                 contractId: res.data.contractId,
-                correspondingBusinessDeptId: res.data.correspondingBusinessDept
+                correspondingBusinessDeptId: res.data.correspondingBusinessDeptId
             })
             formRef.current?.setSchemaByPath('priceList', {
                 props: {
@@ -92,11 +94,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
                 } : { customerList: projectRes.data },
+                correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
-                    relateContractUpload: getFileData([res.data.contractFile], 'down'),
+                    relateContractUpload: getFileData(res.data.contractFile, 'down'),
                 }: {
-                explainFile: getFileData([res.data.contractFile], 'down')},
+                explainFile: getFileData(res.data.contractFile, 'down')},
                 priceList: commodityListRes.data,
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -122,6 +125,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setValues({
             createdByName: user.nickname,
             applicantName: user.outletsName,
+            receiverCompanyName: History?.name,
             sceneType: user.rootOrgId == 1 ? 2 : 1
         })
         const options = formRef.current?.getSchemaByPath('sceneType')?.props?.options
@@ -225,18 +229,24 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
-            // values.contractFile
             const data = {
                 ...values, ...state,
+                estimateDeliveryTime: typeof values.estimateDeliveryTime == 'string'? dayjs( values.estimateDeliveryTime): values.estimateDeliveryTime,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue || 2,
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
-                data.contractFile = values.contractOption != 1 ? fileTransfer(values.relateContractUpload || values.explainFile) : {}
+                console.log(values)
+                data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
             }
             if (id) {
-                updatePreApply({ id: id, ...data })
+                updatePreApply({ id: id, ...data }).then(res => {
+                    if (res.code == "00000") {
+                        message.success('保存预报单成功')
+                        ReactBus.$emit('closeCurrentPage')
+                    }
+                })
             } else {
                 createPreApply(data).then(res => {
                     if (res.code == "00000") {

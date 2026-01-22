@@ -1,52 +1,71 @@
-import { message, Spin, Table, Tabs } from "@shared/deps/antd"
-// import ForecastTable from "./components/list-table";
-import { PriceReviewStatus, SceneType, ForecastDataItem, ModificationRecordItem } from "../interface";
+import { Descriptions, message, Spin, Table, Tabs } from "@shared/deps/antd"
 import { useEffect, useRef, useState } from "@shared/deps/react";
-import ProjectInformation from "@/views/finance/price-apply/components/project-information";
-// import ModificationRecordTable, { generateSampleData } from "./components/modify-record";
-// import { useEffect, useRef, useState } from "@shared/deps/react";
-import { getMultipleTabData } from "./service";
-import ContractInformation from "@/views/finance/price-apply/components/contract-information";
-// import detailInfo from "./components/detail-info";
-// import projectInfo from "./components/project-info";
-// import contractInfo from "./components/contract-info";
-// import usageInfo from "./components/usage-info";
-// import changeRecord from "./components/change-record";
+import { getApplyInfo, getBrief, getChangeApplyList, getSummary } from "@/api/finance/forecast/change-apply";
+import OppoInfo from '@shared/src/views/pre-apply/components/oppoty-info'
+import ContractInfo from '@shared/src/views/pre-apply/components/contract-info'
+import { useLocation, useNavigate } from "react-router-dom";
+import { DictHandler } from "@/utils";
+import { STRUCTURE } from "@/utils/dict.handler";
+import ApplyInfo from "./components/apply-info";
+import TitleBar from "@/components/title-bar";
+import dayjs from "@shared/deps/dayjs";
+import TableConfig from "@/components/table-config";
+import { changeApplyTableColumns } from "../../config";
+
+const dict = await DictHandler(
+    `consult_order_delivery_status,finance_forecast_quotation_scene_type,oppty_participation_mode,consult_product_type,finance_price_application_status`,
+    { structure: STRUCTURE.OBJECT_MAP }
+)
+
 interface TabConfig {
     key: string;
     label: string;
-    api: () => void; // 接口函数
-    component: React.ComponentType<{ data: any; sceneType: SceneType; status: number }>;
+    children: React.ComponentType<{ data: any; status: number }>;
 }
 export default (() => {
     // const 
+    const { state } = useLocation()
+    const navigate = useNavigate();
     const [activeKey, setActiveKey] = useState('tab1');
     // 使用 useRef 存储已加载的数据（内存缓存）
     const dataCache = useRef<Record<string, any>>({});
     // 记录已加载过的 tab，避免重复请求
     const loadedTabs = useRef<Set<string>>(new Set());
     const [loading, setLoading] = useState<boolean>(false)
+    const [detail, setDetail] = useState<{ projectId?: number; contractId?: number; changeList: any; changeInfo: any;}>()
+    const getInfomation = async () => {
+        const res = await getSummary(state.id)
+        const applyRes = await getApplyInfo(state.id)
+        const changeBriefRes = await getBrief(state.id)
+        const changeListRes = await getChangeApplyList(state.id)
+        setDetail({
+            ...res.data,
+            applyInfo: applyRes.data,
+            changeInfo: changeBriefRes.data,
+            changeList: changeListRes.data
+        })
 
+    }   
+    useEffect(() => {
+        state?.id && getInfomation()
+    }, [state?.id])
+    
     // Tab 配置
-    const tabConfigs: TabConfig[] = [{
+    const tabConfigs = [{
         label: '申请信息', key: 'tab1',
-        api: () => { },
-        component: ForecastTable
+        children: <ApplyInfo id={ state.id} dict={dict} />
     },
-    {
+    ... !!detail?.projectId ? [{
         label: '项目信息', key: 'list3',
-        api: () => () => { },
-        component: <ProjectInformation detailState={state} dict={dict} />
-    },
-    {
+        children: <OppoInfo id={detail.projectId} dict={dict} />
+    }]:[],
+    ... !!detail?.contractId ? [{
         label: '合同信息', key: 'li2st',
-        api: () => () => { },
-        component: <ContractInformation
-            detailState={state?.detail}
-            contractTable={state?.contractTable}
+        children: <ContractInfo
+            id={detail.contractId}
             dict={dict}
         />
-    },
+    }]:[],
         // ... 其他 6 个 tab 配置
     ];
     // 切换 Tab 时加载数据
@@ -61,45 +80,35 @@ export default (() => {
         const config = tabConfigs.find(t => t.key === key);
         if (!config) return;
 
-        try {
-            setLoading(true);
-            const data = await getMultipleTabData('1', [key]);
-            console.log(data)
-            dataCache.current[key] = data.find(i => i.key == key)?.data;
-            loadedTabs.current.add(key);
-        } catch (error) {
-            message.error(`加载${config.label}失败`);
-        } finally {
-            setLoading(false);
-        }
+        
     };
-
+    const navigateToView = (path: string, params: Object) => {
+                navigate(path, { state: params })
+            }
+    const applicationConfig = [{
+        label: '申请人', key: 'applicantName',
+    }, {
+        label: '申请时间', key: 'applicationTime', render: (_: number) => _? dayjs(_).format('YYYY-MM-DD hh:mm:ss'): '--'
+        }, {
+        label: '变更说明', key: 'changeDescription'
+    }]
     // 初始加载第一个 tab
     useEffect(() => {
-        handleTabChange('tab1');
     }, []);
-
-    const renderTabContent = () => {
-        const config = tabConfigs.find(t => t.key === activeKey);
-        if (!config) return null;
-
-        const TabComponent = config.component;
-        const data = dataCache.current[activeKey];
-
-        if (!loadedTabs.current.has(activeKey)) {
-            return <Spin spinning={loading} />;
-        }
-
-        return <TabComponent data={data} status={1}
-            sceneType={SceneType.CHANNEL} />;
-    };
-
     return (
         <div>
+
             <Tabs activeKey={activeKey} onChange={handleTabChange} items={tabConfigs}>
             </Tabs>
-            <div style={{ marginTop: 20 }}>
-                {renderTabContent()}
+
+            <div>
+                <TitleBar label='变更申请' />
+                <Descriptions items={applicationConfig.map(o => ({...o,children: o.render? o.render(detail?.changeInfo?.[o.key]):detail?.changeInfo?.[o.key] })) }></Descriptions>
+                <TableConfig
+                    columns={changeApplyTableColumns(dict, navigateToView)}
+                    dataSource={detail?.changeList || []}
+                    scroll={{ y: 700, x: 4700 }}
+                />
             </div>
         </div>
     )
