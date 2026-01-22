@@ -130,7 +130,11 @@ export default () => {
             title: '申请变更',
             permission: 'apply-change',
             func: (id: number, record: ITableItem) => {
-
+                navigate(`${location.pathname}/apply-change`, {
+                    state: {
+                        id
+                    }
+                })
             }
         }
     };

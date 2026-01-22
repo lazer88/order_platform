@@ -1,38 +1,23 @@
 import TitleBar from "@/components/title-bar"
-import { downloadFileFromStream, showStringByLength } from "@/utils/common"
+import { showStringByLength } from "@/utils/common"
 import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from "@/components/form-render/components/inline-upload"
-import { financeFileDownLoad, getContractRecords } from "@/api/finance/price-apply"
+import { getContractInfo } from "@/api/finance/price-apply"
 import dayjs from '@shared/deps/dayjs'
-import modules from "./index.module.scss"
-
-import { useLocation } from "react-router-dom"
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from "@shared/src/views/price-apply/config"
 import { getFileCustomName } from "../../../components/const"
 
 interface props {
-    detail?: any
     detailState: { [key: string]: any },
-    contractTable: any,
     dict: any
 }
 
-interface infoType {
-    recordByName: string
-    recordTime: string
-    operate: string
-    contractOption: number
-    contractOptions: number
-    operation: number
-    contractName?: string
-}
 
-export default ({ detailState, contractTable, dict, detail }: props) => {
-    const { state } = useLocation()
-    const [contractInfoTable, setContractInfoTable] = useState<infoType[]>([])
+export default ({ detailState, dict }: props) => {
+    const [contractInfo, setContractInfo] = useState<any>({})
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
         if (fileDownStatus) {
@@ -116,54 +101,6 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         },
     ]
 
-    const tabInfoColumns: ColumnsType<{}> = [
-        {
-            title: '序号',
-            render: (text: string, record, index) => index + 1
-        },
-        {
-            title: '更新人',
-            dataIndex: 'recordByName',
-        },
-        {
-            title: '更新时间',
-            dataIndex: 'recordTime',
-            render: (text: number) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : ''
-        },
-        {
-            title: '更新操作',
-            dataIndex: 'operation',
-            render: (text: string) => dict.finance_price_application_contract_record_operation[text] ?? ''
-        },
-        {
-            title: '合同情况',
-            dataIndex: 'contractOption',
-            render: (text: string) => dict.finance_price_application_contract_option[text] ?? ''
-        },
-        {
-            title: '合同信息',
-            dataIndex: 'info',
-            render: (text: string, record: any) => {
-                const fn = () => {
-                    if (record?.contractOption == 1) { // 关联合同
-                        return <div>
-                            <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同名称:</span>
-                            <span>{showStringByLength(record?.contractName, 12)}</span>
-                        </div>
-                    } else {
-                        return <div style={{ width: '100%' }}>
-                            <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>{record?.contractOption == 2 ? '合同文件' : '无合同说明'}：</span>
-                            <div style={{ display: 'inline-block', minWidth: '280px' }} className={modules.expandedTableUploads}>
-                                {getInlineUpload(record?.fileVO)}
-                            </div>
-                        </div>
-
-                    }
-                }
-                return fn()
-            }
-        },
-    ]
     const getInlineUpload = useMemoizedFn((val: any) => {
         return <InlineUpload
             maxNum={1}
@@ -187,89 +124,53 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
             disable={true} />
     })
 
-    const getContractInfo = useMemoizedFn(() => {
-        getContractRecords(state?.id).then((res) => {
-            setContractInfoTable(res.data)
+    const getContractInfoDetail = useMemoizedFn(() => {
+        getContractInfo(detailState?.contractId).then((res) => {
+            setContractInfo(res.data)
         })
     })
     useEffect(() => {
-        if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {
-            getContractInfo()
-        }
-    }, [])
+
+        getContractInfoDetail()
+
+    }, [detailState?.contractId])
 
     return (
         <>
-            {(detail?.contractOption == 2 || detail?.contractOption == 3) ? <>
-                <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
-                <Descriptions column={3} colon>
-                    <Descriptions.Item
-                        styles={{
-                            label: {
-                                color: '#9D9D9D',
-                                justifyContent: 'right',
-                                width: 160,
-                                fontWeight: 'bold'
-                            }
-                        }}
-                        label={'合同文件'}
-                        span={3}
-                    >
-                        <div style={{ width: '100%' }}>
-                            <div style={{ width: '260px' }}>
-                                {getInlineUpload(detail?.contractOption == 2 ? detail?.contractFile : detail?.explainFile)}
-                            </div>
-                        </div>
-                    </Descriptions.Item>
-                </Descriptions>
-            </> : <>
-                {
-                    detailConf.map((i, index: number) => {
-                        const detailTitle = <div key={index}>
-                            <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
-                            <Descriptions column={3} colon>
-                                {i.list.map((e: { key: string, label: string, span?: number, render?: (detailState: any) => JSX.Element | string, hidden?: boolean }, eIndex: number) => {
-                                    return !e.hidden ? <Descriptions.Item
-                                        key={eIndex}
-                                        styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                justifyContent: 'right',
-                                                width: 160,
-                                            }
-                                        }}
-                                        span={e.span ? e.span : 1}
-                                        label={e.label}
-                                    >
-                                        {e.render ? e.render(detailState) || '--' : detailState[e.key] || '--'}
-                                    </Descriptions.Item> : null
-                                })}
-                            </Descriptions>
-                        </div>
-                        return detailTitle
-                    })
-                }
-                <TitleBar style={{ marginTop: '64px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>履约条款</span>} />
-                <Table
-                    columns={tabColumns}
-                    dataSource={contractTable}
-                    rowKey="id"
-                    pagination={false}
-                ></Table>
-            </>
-            }
+            <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
             {
-                ['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) ?
-                    <>
-                        <TitleBar style={{ marginTop: '64px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同信息记录</span>} />
-                        <Table
-                            columns={tabInfoColumns}
-                            dataSource={contractInfoTable}
-                            rowKey="id"
-                            pagination={false}
-                        ></Table>
-                    </> : null
+                detailConf.map((i, index: number) => {
+                    const detailTitle = <div key={index}>
+                        <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
+                        <Descriptions column={3} colon>
+                            {i.list.map((e: { key: string, label: string, span?: number, render?: (detailState: any) => JSX.Element | string, hidden?: boolean }, eIndex: number) => {
+                                return !e.hidden ? <Descriptions.Item
+                                    key={eIndex}
+                                    styles={{
+                                        label: {
+                                            color: '#9D9D9D',
+                                            justifyContent: 'right',
+                                            width: 160,
+                                        }
+                                    }}
+                                    span={e.span ? e.span : 1}
+                                    label={e.label}
+                                >
+                                    {e.render ? e.render(contractInfo) || '--' : contractInfo?.[e.key] || '--'}
+                                </Descriptions.Item> : null
+                            })}
+                        </Descriptions>
+                    </div>
+                    return detailTitle
+                })
             }
+            <TitleBar style={{ marginTop: '64px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>履约条款</span>} />
+            <Table
+                columns={tabColumns}
+                dataSource={contractInfo?.contractPerformanceClauseDTOList || []}
+                rowKey="id"
+                pagination={false}
+            ></Table>
         </>
     )
 }
