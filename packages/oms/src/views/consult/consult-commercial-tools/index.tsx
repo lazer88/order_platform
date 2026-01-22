@@ -18,7 +18,7 @@ const Index: React.FC = () => {
     const form = useRef<TableRefProps>(null)
 	const [cateOptions] = useCategoryOptions()
 	// 手工录入商品弹窗
-	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[] }>({
+	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[], consultId?: number | string, itemId?: number | string }>({
 		open: false,
 		list: []
 	})
@@ -47,21 +47,22 @@ const Index: React.FC = () => {
 	}
 
 	// 手工录入商品
-	const inputProduct = useMemoizedFn(async (e: Columns) => {
-		let res = await consultCommercialTooldetailForInStock(e.id)
-		const list = res?.data?.map((item: { consultationCode?: string, unit?: number | string, consultCommercialToolId?: string | number, model?: string }) => {
+	const inputProduct = useMemoizedFn(async (idList: number[]) => {
+		let res = await consultCommercialTooldetailForInStock(idList)
+		const list = res?.data?.map((item: { consultationCode?: string, unit?: number | string, consultCommercialToolId?: number, model?: string, itemId: number, code?: string }) => {
 			return {
 				...item,
-				consultationCode: e.code,
+				consultationCode: item?.code,
 				unit: item.unit && dict?.consult_commodity_unit?.[item.unit],
-				consultId: item.consultCommercialToolId,
+				consultId: item?.consultCommercialToolId,
 				commodityModel: item.model,
-				categoryType: 1
+				categoryType: 1,
+				itemId: item?.itemId
 			}
 		})
 		setInputDrawerOpen({
 			open: true,
-			list: list
+			list: list,
 		})
 	})
 
@@ -85,7 +86,7 @@ const Index: React.FC = () => {
 			录入商品: {
 				key: 'input',
 				permissionId: CONSULT_COMMERCIAL_TOOLS_PERMISSION.INPUT,
-				fn: (e: Columns) => inputProduct(e)
+				fn: (e: Columns) => inputProduct([e?.id])
 			}
 		}
 	}, [])
@@ -120,94 +121,6 @@ const Index: React.FC = () => {
 				.finally(() => {
 					setState({ loading: false })
 				})
-
-// 			resolve({ total: 1, records: [{
-//     "id": 353,
-//     "consultType": 1,
-//     "code": "总部20251210001JS",
-//     "status": 124,
-//     "applicationTime": 1765329604000,
-//     "opptyId": 283,
-//     "opptyCode": "op2406187700005",
-//     "estimatedAmount": 110000,
-//     "opptyName": "test61802",
-//     "opptyProjectId": 5683,
-//     "projectCode": "xm2408202800001",
-//     "projectName": "test2",
-//     "projectStatus": 4,
-//     "projectProgress": 11,
-//     "participationMode": 4,
-//     "rootOrgId": 1,
-//     "rootOrgName": "格力",
-//     "createdTime": 1765260177000,
-//     "updatedTime": 1765329612000,
-//     "createdBy": 7,
-//     "createdByName": "李四",
-//     "itemId": null,
-//     "itemCode": "总部20251210001JS-001",
-//     "categoryId": 568,
-//     "categoryName": "CCE系列磁悬浮变频离心式冷水机组",
-//     "categoryNameList": null,
-//     "model": null,
-//     "modelList": null,
-//     "productType": null,
-//     "todoTasks": null,
-//     "statusActionList": [
-//         "查看"
-//     ],
-//     "processInstanceId": null,
-//     "innerProcessInstanceId": null,
-//     "processInstanceIdList": null,
-//     "receivingOrgIdList": null,
-//     "receivingOrgNameList": null
-// },{
-//     "id": 286,
-//     "consultType": 1,
-//     "code": "总部20250918003",
-//     "status": 165,
-//     "applicationTime": 1758193165000,
-//     "opptyId": 283,
-//     "opptyCode": "op2406187700005",
-//     "estimatedAmount": 110000,
-//     "opptyName": "test61802",
-//     "opptyProjectId": 5683,
-//     "projectCode": "xm2408202800001",
-//     "projectName": "test2",
-//     "projectStatus": 4,
-//     "projectProgress": 11,
-//     "participationMode": 4,
-//     "rootOrgId": 1,
-//     "rootOrgName": "格力",
-//     "createdTime": 1758193165000,
-//     "updatedTime": 1758193458000,
-//     "createdBy": 7,
-//     "createdByName": "李四",
-//     "itemId": null,
-//     "itemCode": "20250918003",
-//     "categoryId": 418,
-//     "categoryName": "GMV多联壁挂整机",
-//     "categoryNameList": null,
-//     "model": null,
-//     "modelList": null,
-//     "productType": null,
-//     "todoTasks": [
-//         {
-//             "taskId": "510b2e66-947f-11f0-b3cb-ae9f752d1148",
-//             "taskName": "商经部技术主管审批",
-//             "assignee": 2,
-//             "assigneeName": "系统管理员"
-//         }
-//     ],
-//     "statusActionList": [
-//         "查看",
-//         "审批"
-//     ],
-//     "processInstanceId": "96fda219-947e-11f0-b3cb-ae9f752d1148",
-//     "innerProcessInstanceId": null,
-//     "processInstanceIdList": null,
-//     "receivingOrgIdList": null,
-//     "receivingOrgNameList": null
-// }]})
 		})
 	}
 
@@ -326,6 +239,11 @@ const Index: React.FC = () => {
 		return isHasSelect
 	}, [state?.selectedRows, state?.selectedRows])
 
+	const showBatchInputBtn = useMemo(() => {
+		const showBatchInputBtn = state?.selectedRows && state?.selectedRows?.findIndex(v => v?.status === 90 && v?.statusActionList?.includes('录入商品')) > -1
+		return showBatchInputBtn
+	}, [state?.selectedRows, state?.selectedRows])
+
 	const EXPORT_CONTENT = useMemo(() => {
 		return (
 			<Dropdown
@@ -350,8 +268,32 @@ const Index: React.FC = () => {
 		)
 	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
 
+	const inputBatchProduct = useMemoizedFn(() => {
+		console.log(state.selectedRowKeys, 'keyyy');
+		let takeArr = state?.selectedRows?.filter(v => (v.status === 90 && v?.statusActionList?.includes('录入商品')))
+		let endList = takeArr?.map(v => v.id)
+		endList && inputProduct(endList)
+	})
+
 	const actions = useMemo(() => {
 		return [
+			// showBatchInputBtn
+			{
+				type: 'html',
+				children: (
+					<AuthWrapper permissionId={handleMap['录入商品']?.permissionId}>
+						{showBatchInputBtn ? (
+							<div className="btn-page">
+								<Button type="primary" className="add-btn" onClick={() => inputBatchProduct()}>
+									录入商品
+								</Button>
+							</div>
+						) : (
+							<></>
+						)}
+					</AuthWrapper>
+				)
+			},
 			{
 				type: 'html',
 				children: (
@@ -378,6 +320,13 @@ const Index: React.FC = () => {
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {
 		setState({ selectedRowKeys, selectedRows })
+	})
+
+	const handleInputDrawerClose = useMemoizedFn((refresh?: boolean) => {
+		if(refresh) {
+			onReset()
+		}
+		setInputDrawerOpen({ open: false })
 	})
     
     return (
@@ -418,7 +367,7 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
-				onClose={() => setInputDrawerOpen({ open: false })}
+				onClose={handleInputDrawerClose}
 			/>
         </>
     )

@@ -74,7 +74,14 @@ const Index: React.FC = () => {
 		children: <></>
 	})
 	// 手工录入商品弹窗
-	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[] }>({
+	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{
+		open: boolean
+		list: any[]
+		itemId?: number
+		consultId: number
+	}>({
+		consultId: 0,
+		itemId: 0,
 		open: false,
 		list: []
 	})
@@ -379,38 +386,18 @@ const Index: React.FC = () => {
 	})
 	// 录入商品
 	const inputProduct = useMemoizedFn(async (e: Columns) => {
-		if (e.consultType != 7) {
-			const { replyPageListVO, code, deliveryItemPageResultDTOS } = e ?? {}
-			let list = [
-				{
-					categoryId: deliveryItemPageResultDTOS?.[0]?.categoryId,
-					categoryNamePath: deliveryItemPageResultDTOS?.[0]?.categoryName,
-					categoryType: 1,
-					consultId: e.id,
-					consultType: e?.consultType,
-					commodityModel: replyPageListVO?.applicationModel,
-					deliveryPeriod: replyPageListVO?.deliveryCycle,
-					consultationCode: code,
-					productType: replyPageListVO?.productType
-				}
-			]
-			setInputDrawerOpen({
-				open: true,
-				list: list
-			})
-		} else {
-			let res: any = await secondOrderConsultManualEntryCommodityList({ idList: [e?.id] })
-			setInputDrawerOpen({
-				open: true,
-				list: res?.data?.map((v: any) => ({
-					...v,
-					consultId: e.id,
-					consultType: e?.consultType,
-					commodityCode: v?.commodityCode,
-					categoryType: 1
-				}))
-			})
-		}
+		let res: any = await secondOrderConsultManualEntryCommodityList({ idList: [e?.id] })
+		setInputDrawerOpen({
+			open: true,
+			consultId: e.id,
+			list: res?.data?.map((v: any) => ({
+				...v,
+				consultId: e.id,
+				consultType: e?.consultType,
+				commodityCode: v?.commodityCode,
+				categoryType: 1
+			}))
+		})
 	})
 	// 批量接单
 	const batchTakeOrder = useMemoizedFn(async () => {
@@ -459,26 +446,7 @@ const Index: React.FC = () => {
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
 		let list: any[] = []
-		selectedRows
-			?.filter(v => v.consultType != 7)
-			.map(v => {
-				let { replyPageListVO, code, statusActionList, consultType, id } = v ?? {}
-				if (statusActionList?.includes('录入商品')) {
-					if (consultType != 7) {
-						list.push({
-							categoryId: replyPageListVO?.categoryId,
-							categoryNamePath: replyPageListVO?.categoryPathName,
-							categoryType: 1,
-							consultId: id,
-							consultType,
-							commodityModel: replyPageListVO?.applicationModel,
-							deliveryPeriod: replyPageListVO?.deliveryCycle,
-							consultationCode: code,
-							productType: replyPageListVO?.productType
-						})
-					}
-				}
-			})
+		console.log(selectedRows)
 		let secondRow = selectedRows?.filter(v => v.consultType == 7 && v.statusActionList?.includes('录入商品'))
 
 		if (secondRow?.length) {
@@ -493,6 +461,7 @@ const Index: React.FC = () => {
 		}
 
 		setInputDrawerOpen({
+			consultId: secondRow?.[0]?.id,
 			open: true,
 			list: list
 		})
@@ -549,11 +518,12 @@ const Index: React.FC = () => {
 			) : (
 				<></>
 			)}
-            <InputGoodsDrawers
-                type='erlei'
+			<InputGoodsDrawers
+				type="erlei"
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
+				consultId={inputDrawerOpen.consultId}
 				onClose={() => setInputDrawerOpen({ open: false })}
 			/>
 			<ResultModal

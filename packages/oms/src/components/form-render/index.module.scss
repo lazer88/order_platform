@@ -6,7 +6,7 @@
 			// 自动生成2-12列的所有布局
 			@for $columns from 2 through 12 {
 				@if 24 % $columns == 0 {
-					$col-width: 24 / $columns;
+					$col-width: calc(24 / $columns);
 
 					&:has(> .ant-col-#{$col-width}) {
 						@for $i from 1 through $columns {
@@ -33,7 +33,7 @@
 				.ant-form-item-label {
 					min-width: 90px;
 					label {
-						padding-right: $space-sm / 2;
+						padding-right: calc($space-sm / 2);
 						&::after {
 							display: none;
 						}

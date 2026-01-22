@@ -11,6 +11,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { createForConsultOrder } from '@/api/consult/order'
+import { updateInstockStatus } from '@/api/consult/sku-consult'
 
 interface IDrawersProps {
 	open: boolean
@@ -18,9 +19,11 @@ interface IDrawersProps {
 	cateOptions?: any
 	list: any[]
 	type: string
+	consultId: number
+	itemId?: number
 }
 
-const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type }) => {
+const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type, consultId, itemId }) => {
 	const [form] = Form.useForm()
 
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -104,8 +107,12 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 		} else {
 			message.success('手工录入商品提交成功')
 			handleClose(true)
+			type == 'erlei' && updateStock()
 		}
 	})
+	const updateStock = async () => {
+		let res = await updateInstockStatus({ id: consultId, itemId: itemId })
+	}
 
 	const _showFailModal = (msg: string) => {
 		setModalData({

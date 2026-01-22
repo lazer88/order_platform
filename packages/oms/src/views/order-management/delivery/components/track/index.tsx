@@ -30,9 +30,7 @@ type props = {
 	trendData: any
 	detail: any
 	listType?: 'secondDelivery'
-	getDetail: (params: {
-		orderId?: number | undefined;
-	}) => void
+	getDetail: (params: { orderId?: number | undefined }) => void
 }
 export default function index(props: props) {
 	const formRef = useRef<FormInstance>(null)
@@ -46,9 +44,8 @@ export default function index(props: props) {
 	const [loading, setLoading] = useState(false)
 	const [currentItem, setCurrentItem] = useState<TList>()
 
-
 	useEffect(() => {
-		console.log(detail);
+		console.log(detail)
 
 		if (detail?.code) {
 			getList()
@@ -73,7 +70,7 @@ export default function index(props: props) {
 			displayType: 'row',
 			properties: {
 				sendFile: {
-					widget: 'InlineUploadSecond',
+					widget: 'inlineUpload',
 					extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
 					rules: [{ required: true, message: '请上传厂家发货函' }],
 					hidden: detail?.shippingFile?.ossUrl,
@@ -95,7 +92,9 @@ export default function index(props: props) {
 					type: 'html',
 					hidden: !detail?.shippingFile?.ossUrl,
 					props: {
-						file: detail?.shippingFile ? [{ ...detail?.shippingFile, src: detail?.shippingFile?.ossUrl }] : []
+						file: detail?.shippingFile
+							? [{ ...detail?.shippingFile, src: detail?.shippingFile?.ossUrl }]
+							: []
 					}
 				},
 				submitBtn: {
@@ -111,21 +110,27 @@ export default function index(props: props) {
 	const submit = () => {
 		formRef.current?.validateFields().then(async res => {
 			setLoading(true)
-			console.log(res, detail);
-			const formData = new FormData()
-			formData.append('file', res.sendFile?.[0]?.target?.files?.[0])
-			let result = await uploadManufacturerDeliveryLetter(detail.id, formData)
+			console.log(res, detail)
+			// const formData = new FormData()
+			// formData.append('file', res.sendFile?.[0]?.target?.files?.[0])
+			// return
+			let result = await uploadManufacturerDeliveryLetter(detail.id, {
+				...res.sendFile?.[0],
+				ossUrl: res.sendFile?.[0]?.src
+			})
 			// if(result.data)
-			console.log(result);
+			console.log(result)
 			message.success('厂家发货函上传成功')
 			getDetail({ orderId: detail.id })
 			setLoading(false)
-
-
 		})
 	}
 	const submitBtn = () => {
-		return <Button type='primary' loading={loading} onClick={submit}>提交</Button>
+		return (
+			<Button type="primary" loading={loading} onClick={submit}>
+				提交
+			</Button>
+		)
 	}
 
 	return (
@@ -135,22 +140,7 @@ export default function index(props: props) {
 				<div>
 					<TitleBar label={<span style={{ fontWeight: 600 }}>收货信息</span>}></TitleBar>
 					<Descriptions>
-						{detail?.deliveryStatus === 17 && <Descriptions.Item
-							styles={{
-								label: {
-									// color: '#9D9D9D',
-									justifyContent: 'right',
-									width: 120,
-									lineHeight: '32px'
-
-								}
-							}}
-							label={'收货确认函'}
-						>
-							{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
-							{detail?.receiptConfirmationFile ? <div style={{ marginTop: '6px', width: '100%' }}><FileShow file={JSON.parse(detail?.receiptConfirmationFile)?.map((v: { fileName: any; fileUrl: any }) => ({ ...v, name: v.fileName, src: v.fileUrl }))}></FileShow></div> : '--'}
-						</Descriptions.Item>}
-						{![84, 23].includes(detail?.deliveryStatus) && getBtnJurisdiction('/second-order-management/second-delivery/factory-send-file') &&
+						{detail?.deliveryStatus === 17 && (
 							<Descriptions.Item
 								styles={{
 									label: {
@@ -160,15 +150,47 @@ export default function index(props: props) {
 										lineHeight: '32px'
 									}
 								}}
-								label={'厂家发货函'}
+								label={'收货确认函'}
 							>
-								<FormRender
-									style={{ width: '400px' }}
-									ref={formRef}
-									widgets={{ submitBtn, InlineUploadSecond, FileShow }}
-									schema={schema as Schema}
-								></FormRender>
-							</Descriptions.Item>}
+								{/* {getShowByValue(`[{"fileName":"111111.pdf","fileUrl":"https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2024-07-16/a3a76b47ee854abda5899c52dc1a30c6.111111.pdf"}]`)} */}
+								{detail?.receiptConfirmationFile ? (
+									<div style={{ marginTop: '6px', width: '100%' }}>
+										<FileShow
+											file={JSON.parse(detail?.receiptConfirmationFile)?.map(
+												(v: { fileName: any; fileUrl: any }) => ({
+													...v,
+													name: v.fileName,
+													src: v.fileUrl
+												})
+											)}
+										></FileShow>
+									</div>
+								) : (
+									'--'
+								)}
+							</Descriptions.Item>
+						)}
+						{![84, 23].includes(detail?.deliveryStatus) &&
+							getBtnJurisdiction('/second-order-management/second-delivery/factory-send-file') && (
+								<Descriptions.Item
+									styles={{
+										label: {
+											// color: '#9D9D9D',
+											justifyContent: 'right',
+											width: 120,
+											lineHeight: '32px'
+										}
+									}}
+									label={'厂家发货函'}
+								>
+									<FormRender
+										style={{ width: '400px' }}
+										ref={formRef}
+										widgets={{ submitBtn, FileShow }}
+										schema={schema as Schema}
+									></FormRender>
+								</Descriptions.Item>
+							)}
 					</Descriptions>
 				</div>
 			)}

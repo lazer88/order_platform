@@ -19,7 +19,7 @@ type Columns = {
     statusActionList?: string[]
 }
 
-const keys = `consult_commodity_unit,consult_reply_module_type,consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_sku_code_apply_status,consult_commercial_tool_root_org_whitelist_config`
+const keys = `consult_commodity_unit,consult_reply_module_type,consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_sku_code_application_status,consult_commercial_tool_root_org_whitelist_config`
 const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
@@ -167,7 +167,7 @@ export const properties: Record<string, Schema> = {
         widget: 'select',
         props: {
             allowClear: true,
-            options: dict?.map?.consult_sku_code_apply_status ?? [],
+            options: dict?.map?.consult_sku_code_application_status ?? [],
             // options: []
         }
     },

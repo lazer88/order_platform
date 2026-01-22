@@ -31,6 +31,7 @@ type Columns = {
     statusActionList?: string[]
     status?: number
 	code?: string
+	itemId?: number
 }
 
 interface State {
@@ -58,7 +59,7 @@ const EXPORT_TYPE_MAP = {
     [EXPORT_TYPE.ALL]: '全部'
 }
 
-const keys = `consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_status,oppty_participation_mode,consult_commodity_instock_status,consult_sku_code_apply_status,consult_commodity_unit`
+const keys = `consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_status,oppty_participation_mode,consult_commodity_instock_status,consult_sku_code_application_status,consult_commodity_unit`
 const dict = await DictHandler(keys, {
     structure: STRUCTURE.OBJECT_MAP
 })
@@ -185,7 +186,7 @@ const properties: SchemaBase['properties'] = {
     //     max: 32
     // },
     
-    statusList: {
+    status: {
         type: 'number',
         title: '单据状态',
         placeholder: '请选择单据状态',
@@ -241,29 +242,28 @@ const properties: SchemaBase['properties'] = {
         placeholder: '请选择总部参与方式',
         props: {
             allowClear: true,
-            mode: 'multiple',
+			mode: 'multiple',
             options: dict?.map?.oppty_participation_mode
         }
     },
-    skuCodeApplyStatusList: {
-        type: 'array',
+    skuCodeApplyStatus: {
         title: '成品码申请状态',
-        widget: 'select',
+        type: 'number',
         placeholder: '请选择',
+        widget: 'select',
         props: {
             allowClear: true,
-            mode: 'multiple',
-            options: dict?.map?.consult_sku_code_apply_status
+            options: dict?.map?.consult_sku_code_application_status ?? [],
+            // options: []
         }
     },
-    commodityInstockStatusList: {
-        type: 'array',
+    commodityInstockStatus: {
+        type: 'number',
         title: '商品入库状态',
         widget: 'select',
         placeholder: '请选择',
         props: {
             allowClear: true,
-            mode: 'multiple',
             options: dict?.map?.consult_commodity_instock_status
         }
     },
@@ -444,7 +444,7 @@ const tabColumns = ({
 			dataIndex: 'skuCodeApplyStatus',
 			width: 150,
 			render: text => {
-				return dict?.consult_sku_code_apply_status?.[text]
+				return dict?.consult_sku_code_application_status?.[text]
 			}
 		},
         {
