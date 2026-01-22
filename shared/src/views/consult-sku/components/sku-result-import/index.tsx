@@ -246,7 +246,15 @@ const UploadModal: React.FC<IProps> = props => {
 			),
 			footer: (
 				<>
-					<Button key="back" ghost type="primary" onClick={() => onClose()}>
+					<Button
+						key="back"
+						ghost
+						type="primary"
+						onClick={() => {
+							onClose()
+							reset()
+						}}
+					>
 						取消
 					</Button>
 					<Button
@@ -301,7 +309,15 @@ const UploadModal: React.FC<IProps> = props => {
 			),
 			footer: (
 				<>
-					<Button key="cancel" ghost type="primary" onClick={() => onClose()}>
+					<Button
+						key="cancel"
+						ghost
+						type="primary"
+						onClick={() => {
+							onClose()
+							reset()
+						}}
+					>
 						取消
 					</Button>
 					<Button

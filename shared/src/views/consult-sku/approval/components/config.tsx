@@ -213,6 +213,7 @@ const getErleiColumns = ({
 									}
 								}
 							]}
+							initialValue={value}
 						>
 							<Input
 								max={100}
@@ -233,7 +234,11 @@ const getErleiColumns = ({
 			render: (value, record, index) => {
 				if (editableFieldTags?.includes('importApplyResult')) {
 					return (
-						<Form.Item name={['erlei', index, 'unit']} rules={[{ required: true, message: '请选择单位' }]}>
+						<Form.Item
+							name={['erlei', index, 'unit']}
+							rules={[{ required: true, message: '请选择单位' }]}
+							initialValue={value?.toString()}
+						>
 							<Select placeholder="请选择" options={dict?.map?.consult_commodity_unit ?? []}></Select>
 						</Form.Item>
 					)
@@ -269,7 +274,7 @@ const getToolColumns = ({
 	handletableDel: (index: number) => void
 	editableFieldTags: string[]
 	system?: 'oms' | 'ordering'
-	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number) => void
+	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number, name?: string) => void
 }) => {
 	const columns: ColumnsType<TProductColumns> = [
 		{
@@ -290,6 +295,20 @@ const getToolColumns = ({
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 						<Form.Item noStyle name={['tool', index, 'secondMsg']} initialValue={record.secondMsg}>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item
+							noStyle
+							name={['tool', index, 'commercialCodeMsg']}
+							initialValue={record.commercialCodeMsg}
+						>
+							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+						</Form.Item>
+						<Form.Item
+							noStyle
+							name={['tool', index, 'purchaseCodeMsg']}
+							initialValue={record.purchaseCodeMsg}
+						>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 					</div>
@@ -354,6 +373,7 @@ const getToolColumns = ({
 										} else if (!value) {
 											return Promise.reject(new Error('请输入商品编码'))
 										}
+										return Promise.resolve()
 									}
 								}
 							]}
@@ -388,6 +408,7 @@ const getToolColumns = ({
 										} else if (!value) {
 											return Promise.reject(new Error('采购编码'))
 										}
+										return Promise.resolve()
 									}
 								}
 							]}
@@ -395,7 +416,7 @@ const getToolColumns = ({
 							<Input
 								max={100}
 								placeholder="请输入"
-								onBlur={e => commodityCodeBlur(e, record?.id)}
+								onBlur={e => commodityCodeBlur(e, record?.id, 'purchaseCode')}
 							></Input>
 						</Form.Item>
 					)
@@ -421,7 +442,7 @@ const getToolColumns = ({
 							name={['tool', index, 'applyQty']}
 							rules={[{ required: true, message: '请输入申购数量' }]}
 						>
-							<InputNumber placeholder="请输入"></InputNumber>
+							<InputNumber min={1} max={100000} placeholder="请输入"></InputNumber>
 						</Form.Item>
 					)
 				} else {

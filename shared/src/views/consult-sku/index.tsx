@@ -113,7 +113,7 @@ export default function index(props: Props) {
 				createTimeStart: createdTimeStart ? +new Date(createdTimeStart) : null,
 				createTimeEnd: createdTimeEnd ? +new Date(createdTimeEnd) : null
 			}
-			skuCodeApplicationList(params, system)
+			skuCodeApplicationList(params)
 				.then(({ data }: any) => {
 					resolve(data)
 				})

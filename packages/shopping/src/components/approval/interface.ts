@@ -71,10 +71,12 @@ interface ACP extends Partial<State> {
 	onAsyncInit?: () => Promise<Partial<TaskInfo> | undefined>
 	onCancel?: () => void
 	getTaskInfo?: () => void
+	onParamsHandler?: () => Promise<ParamsProps>
 	getApprovalParams?: () => Promise<ParamsProps>
 	setApprovalState?: SetState<Partial<ACP>>
 	setApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
 	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
+	onSetApprovalState?: SetState<Partial<ACP>>
 	onVariablesMapChange?: (values: State['variablesMap']) => void
 }
 

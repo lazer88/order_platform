@@ -14,7 +14,7 @@ import {
 } from '@/api/consult/sku-consult'
 import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } from './config'
 import { getProjectDetailById } from '@/api/consult/order'
-import { Button, Form, Space, Spin, Table } from '@shared/deps/antd'
+import { Button, Form, notification, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
 import { deepCopy, downloadFileFromStream } from '@/utils'
 import { message } from 'antd/lib'
@@ -80,15 +80,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			onAsyncInit?.()
 				.then(res => {
 					console.log('res888888888888888888888888888', res)
-					approvalInit(res?.taskKey)
-					// getConsultDetail(res)
-					if (showType == 'see') return
-					queryTaskFormFieldPermission({
-						processInstanceId: processInstanceId,
-						taskKey: res?.taskKey
-					}).then(({ data }) => {
-						setPermissionKey(data)
-					})
+					if (showType === 'approval') {
+						queryTaskFormFieldPermission({
+							processInstanceId: processInstanceId,
+							taskKey: res?.taskKey
+						}).then(({ data }) => {
+							approvalInit(res?.taskKey, data.editableFieldTags?.includes('importApplyResult'))
+							setPermissionKey(data)
+						})
+					} else {
+						init()
+					}
 				})
 				.catch(err => {
 					console.log('err', err)
@@ -124,7 +126,10 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 
 					val = {
 						...val,
-						...obj
+						...obj,
+						erpCommodityModel: permissionKey.editableFieldTags?.includes('importApplyResult')
+							? val?.erpCommodityModel || val?.commodityModel
+							: null
 					}
 					return val
 				})
@@ -136,6 +141,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				[consultType == 'erlei' ? 'secondCommodityListDTOList' : 'commercialToolCommodityListDTOList']: data
 			})
 			params.businessDataJson = businessDataJson
+			// return console.log(params)
 			setApprovalState?.({ submit: true })
 			// return
 			setUserTaskComplete(params)
@@ -143,7 +149,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					message.success('审批成功')
 					onCancel?.()
 				})
-				.catch(() => {
+				.catch(error => {
 					setApprovalState?.({ submit: false })
 				})
 		})
@@ -203,12 +209,18 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		}
 		toggle?.()
 	}
-	const approvalInit = async (taskKey?: string) => {
+	const approvalInit = async (taskKey?: string, haveImportApplyResult?: boolean) => {
 		let { data }: any = await getApprovalViewSkuCodeApplyDetail({ id: props.id, processInstanceId, taskKey })
 		setDetail(data)
-		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
+		let list = data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList']
+		setTableData(list)
 		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
 		setOppoData(res.data)
+		console.log(haveImportApplyResult, form)
+
+		if (haveImportApplyResult) {
+			form.setFieldsValue({ [consultType]: list })
+		}
 		if (showType == 'see') {
 			if (system == 'ordering') {
 				if (status && [123, 22].includes(status)) {
@@ -242,8 +254,13 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 
 	useImperativeHandle(ref, () => ({
 		getDetail: () => {
-			return detail
-		}
+			if (consultType == 'tool') {
+				return { ...detail, commercialToolCommodityListVOList: tableData }
+			} else {
+				return { ...detail, secondCommodityListVOList: tableData }
+			}
+		},
+		form
 	}))
 	const rowSelection = {
 		selectedRowKeys,
@@ -306,7 +323,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		checkCommodityCode(params, list)
 	})
 	// 商品编码校验
-	const commodityCodeBlur = async (e: React.FocusEvent<HTMLInputElement>, id: number) => {
+	const commodityCodeBlur = async (e: React.FocusEvent<HTMLInputElement>, id: number, name?: string) => {
 		let list: TProductColumns[] = deepCopy(tableData)
 		console.log(e, id)
 		if (!e.target.value) {
@@ -379,27 +396,44 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		console.log(res)
 
 		let { checkFailedCommodityList, checkResult } = res.data
-		checkFailedCommodityList?.map(
-			(val: {
-				erpCommodityModel: string | undefined
-				commodityModel: string
-				secondMsg: string
-				purchaseCodeMsg: string
-				commercialCodeMsg: string
-				secondMsgType: number
-			}) => {
-				// if (consultType == 'erlei') {
+		if (checkResult) {
+			// 把没问题的商品编码的错误提示去除
+			let data =
+				consultType === 'erlei' ? params.secondCommodityListDTOList : params?.commercialToolCommodityListDTOList
+			data?.map((val: { commodityModel: string }) => {
 				let key = list?.findIndex(v => v.commodityModel == val.commodityModel) ?? -1
-				if (key > -1 && list) {
-					list[key].secondMsgType = val.secondMsgType
-					list[key].secondMsg = val.secondMsg
-					list[key].erpCommodityModel = val.erpCommodityModel
-					list[key].purchaseCodeMsg = val.purchaseCodeMsg
-					list[key].commercialCodeMsg = val.commercialCodeMsg
+				if (key > -1) {
+					list[key].secondMsgType = void 0
+					list[key].secondMsg = void 0
+					list[key].erpCommodityModel = void 0
+					list[key].purchaseCodeMsg = void 0
+					list[key].commercialCodeMsg = void 0
 				}
-				// }
-			}
-		)
+			})
+		} else {
+			checkFailedCommodityList?.map(
+				(val: {
+					erpCommodityModel: string | undefined
+					commodityModel: string
+					secondMsg: string
+					purchaseCodeMsg: string
+					commercialCodeMsg: string
+					secondMsgType: number
+				}) => {
+					// if (consultType == 'erlei') {
+					let key = list?.findIndex(v => v.commodityModel == val.commodityModel) ?? -1
+					if (key > -1 && list) {
+						list[key].secondMsgType = val.secondMsgType
+						list[key].secondMsg = val.secondMsg
+						list[key].erpCommodityModel = val.erpCommodityModel
+						list[key].purchaseCodeMsg = val.purchaseCodeMsg
+						list[key].commercialCodeMsg = val.commercialCodeMsg
+					}
+					// }
+				}
+			)
+		}
+
 		setTableData(list)
 		form.setFieldsValue({ [consultType]: list })
 		form?.setFields(

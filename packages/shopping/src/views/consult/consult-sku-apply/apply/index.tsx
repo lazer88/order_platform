@@ -9,10 +9,11 @@ import { message } from 'antd/lib'
 import reactBus from '@/utils/react-bus'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { useSetState } from '@shared/deps/ahooks'
+import { FormInstance } from 'antd'
 
 export default function index() {
 	const { state } = useLocation()
-	const ref = useRef<{ getDetail: () => Partial<TSkuDetail> | undefined }>()
+	const ref = useRef<{ getDetail: () => Partial<TSkuDetail> | undefined; form: FormInstance<any> }>()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '提交失败',
 		closeButtonProps: { show: false },
@@ -25,7 +26,17 @@ export default function index() {
 	console.log(state)
 	const submit = async () => {
 		let detail = ref?.current?.getDetail()
-		console.log(detail)
+		let form = ref?.current?.form
+		console.log(detail, form)
+		if (state?.isToolApply && detail?.commercialToolCommodityListVOList) {
+			let formData = await form?.validateFields()
+			console.log(formData)
+
+			detail.commercialToolCommodityListVOList = detail.commercialToolCommodityListVOList?.map(v => ({
+				...v,
+				applyQty: formData?.tool?.find((val: { id: number }) => val.id == v.id)?.applyQty
+			}))
+		}
 		let params = {
 			secondCommodityListDTOList: state?.isErleiApply
 				? detail?.secondCommodityListVOList?.map(v => ({ ...v, id: null, consultCommodityListId: v.id }))
@@ -42,6 +53,7 @@ export default function index() {
 			consultType: state?.consultType,
 			consultItemId: detail?.consultItemId
 		}
+
 		try {
 			let res: any = await submitSkuCodeApply(params)
 			if (res.data?.resultFlag) {

@@ -33,7 +33,7 @@ const dict = await DictHandler('consult_order_delivery_and_price_assign_orgs', {
 	structure: STRUCTURE.OBJECT_MAP
 })
 export default function index({ drawerConfig, setDrawerConfig, state, getPageList, showTablePrice, source }: Iprops) {
-	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
+	const [config, setConfig] = useSetState<Partial<any>>({})
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
 
@@ -51,8 +51,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').RECEIVE
 			) &&
-			drawerConfig?.statusActionList &&
-			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+				drawerConfig?.statusActionList &&
+				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(
 				getConsultPermission([3, 4].includes(state?.consultType!) ? 'futures' : 'erlei').ASSGIN
 			) && state?.status === 124,
@@ -99,7 +99,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 				setDrawerConfig({ open: false })
 			}
 		} catch (error) {
-
 			setLoading.off()
 		}
 	})
@@ -131,7 +130,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 		})
 	}
 	const foot = useMemo(() => {
-
 		return (
 			<div className="footer-center" style={{ padding: '4px' }}>
 				{receiveBtn && (
