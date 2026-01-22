@@ -661,7 +661,7 @@ const excelRound = (val: excelRoundType, num: number) => {
 	}
 }
 
-export const getAdjustRowPrice = (row: PAItem, type: string, val: excelRoundType, nature: number, title: string) => {
+export const getAdjustRowPrice = (row: any, type: string, val: excelRoundType, nature: number, title: string) => {
 	if (!['declarationType', 'resourceCategory'].includes(type)) {
 		// 调整数值
 		const price: Record<string, string> = {
@@ -1880,6 +1880,34 @@ const getCol = (props: any) => {
 				dataIndex: 'deviceNum',
 				render: (text: string, record: any) => <div>{text && record.consultCode ? text : '--'}</div>
 			},
+		],
+		col_54: [
+			{
+				title: '关联预报单',
+				width: 250,
+				dataIndex: 'forecastCode',
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
+				render: (text: string, record: any) => {
+					const val = record.forecastQuotationPriceListId ? `${dict?.finance_forecast_quotation_scene_type?.[record.forecastQuotationSceneType ?? 0]}(${record.forecastQuotationPriceCode})` : '--'
+					return val
+				}
+			},
+			{
+				title: '预报单价(元)',
+				align: 'right',
+				width: 120,
+				dataIndex: 'forecastApprovedUnitPrice',
+				render: (text: string, record: any) => {
+					if (['add', 'edit', 'import'].includes(state?.type)) {
+						const { approvedUnitPrice } = getOptionsValue(record.forecastCode)
+						return approvedUnitPrice ? `${lodashToFixed(approvedUnitPrice)}` : '--'
+					} else {
+						const val = record.forecastQuotationPriceListId && record.forecastQuotationApprovedUnitPrice ? `${lodashToFixed(record.forecastQuotationApprovedUnitPrice)}` : '--'
+						return val
+					}
+
+				}
+			},
 		]
 	}
 	return col
@@ -1937,6 +1965,8 @@ export const getTabColumns = (props: any) => {
 			...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
 			// 可使用政策数量
 			...([2, 3].includes(colStatus.type) ? [col.col_7] : col.col_0),
+			// 关联预报单/预报单价
+			...([2, 3].includes(colStatus.type) ? col.col_54 : col.col_0),
 			// 批复数量-批复单价-批复总额 / 正式价 & 通过审批流程
 			...(colStatus.nature_1 && detail?.approvalPass === true ? col.col_10 : col.col_0),
 			// 申请单价/申请数量/申请总额
@@ -1980,6 +2010,8 @@ export const getTabColumns = (props: any) => {
 				...([5].includes(colStatus.type) ? col.col_53 : col.col_0),
 				// 使用政策-政策单价
 				...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
+				// 关联预报单/预报单价
+				...([2, 3].includes(colStatus.type) ? col.col_54 : col.col_0),
 				// 批复单价
 				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice')
 					? [col.col_10[1]]
@@ -2220,6 +2252,8 @@ export const getTabColumns = (props: any) => {
 				...([5].includes(colStatus.type) ? [col.col_29] : col.col_0),
 				// 使用政策-政策单价
 				...([2, 3].includes(colStatus.type) ? col.col_6 : col.col_0),
+				// 关联预报单/预报单价
+				...([2, 3].includes(colStatus.type) ? col.col_54 : col.col_0),
 				// 批复数量-批复单价-批复总额 / 生效中、已失效、已禁用、已作废 & 正式
 				...(colStatus.status_1 && colStatus.nature_1 ? col.col_10 : col.col_0),
 				// 已用数量-可用数量
@@ -2575,7 +2609,7 @@ export const getSummary = (props: any) => {
 
 	return (
 		<Table.Summary fixed>
-			<Table.Summary.Row style={{ marginRight: '8px' }}>
+			<Table.Summary.Row>
 				{keyList.map((is: any, indexs: number) => {
 					const val =
 						indexs === 0 ? (
@@ -2604,7 +2638,7 @@ export const getSummary = (props: any) => {
 								: '#F03C3C'
 						: '#000000'
 					const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
-					const marginRight = indexs == keyList.length - 1 ? 8 : 0
+					const marginRight = indexs == keyList.length - 1 ? 32 : 0
 					return (
 						<Table.Summary.Cell
 							key={indexs}
@@ -2626,4 +2660,19 @@ export const getSummary = (props: any) => {
 			</Table.Summary.Row>
 		</Table.Summary>
 	)
+}
+
+export const getOptionsValue = (label: string) => {
+	if (!label) return {}
+	// 编号_预报清单ID_场景类型_可用数量_预报价格
+	// lable:'TEST_2601121770_44_3_20_30.52' 或 'TEST2601121770_44_3_20_30.52'
+	const parts = label.split('_')
+	// 确保总是从末尾获取最后四个部分
+	return {
+		priceCode: parts?.slice(0, -4).join('_') ?? '', // 除了最后三个部分外的所有部分作为code
+		forecastQuotationPriceListId: parts?.[parts.length - 4] ?? 0, // 倒数第四个部分是forecastQuotationPriceListId
+		sceneType: parts?.[parts.length - 3] ?? 0,
+		availableQuantity: parts?.[parts.length - 2] ?? 0,
+		approvedUnitPrice: parts?.[parts.length - 1] ?? 0
+	}
 }

@@ -16,6 +16,8 @@ import style from './style.module.scss'
 import TransferModal, { ModuleProps } from './components/transfer-modal'
 
 const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
+	console.log(props)
+
 	const form = useRef<FormInstance>(null)
 	const { showProgressName = false } = props
 	const { state: HistoryState } = useLocation() as unknown as Locations
@@ -40,6 +42,7 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 	})
 
 	const showDefaultFooter = !!(state.formKey || cancelButtonProps || okButtonProps)
+	console.log(showDefaultFooter)
 
 	const getDefaultHeight = props.subtractHeight
 		? props.subtractHeight
@@ -234,7 +237,7 @@ const Index = React.forwardRef<ACP, Partial<FCP>>((props, ref) => {
 							</Template>
 						}
 					>
-						{footer ?? <></>}
+						{footer ? <div className={style.btns}>{footer}</div> : <></>}
 					</Template>
 				</Spin>
 			</AContext.Provider>

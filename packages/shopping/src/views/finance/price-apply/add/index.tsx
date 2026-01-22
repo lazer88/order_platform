@@ -2,7 +2,7 @@ import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CN_RULES_BOOLEAN } from '@/const'
 import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
-import { ModalTypeEnum, getOrderStatusColor, lodashToFixed } from '../components/const'
+import { ModalTypeEnum, getOptionsValue, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLocalStorageState, useMemoizedFn, useSetState, } from '@shared/deps/ahooks'
@@ -29,6 +29,7 @@ import {
 import { deepCopy, showStringByLength } from '@/utils/common'
 import OperateModal from '../components/operate-modal'
 import SelectModal from '../components/select-modal'
+import SelectForecastModal from '../components/select-forecast'
 import OrderCommodity from '../components/order-commodity'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
@@ -132,6 +133,11 @@ export default () => {
 			operateType: '',
 			id: 0,
 			failData: { title: '', msg: '', warningMsg: '' }
+		},
+		selectForecastModal: {
+			id: 0,
+			visible: false,
+			commodityKeyList: []
 		}
 	})
 
@@ -678,7 +684,14 @@ export default () => {
 					querySelect={statusData?.querySelect}
 					setQuerySelect={(val: querySelectType) => setStatusData({ querySelect: val })}
 					sceneType={statusData?.sceneType}
-					setSelectModal={(val: selectModalType) => setModalStatus({ selectModal: val })}
+					setSelectModal={(val: selectModalType) => {
+						if (val.type === 'forecast') {
+							setModalStatus({ selectForecastModal: val as any })
+
+						} else {
+							setModalStatus({ selectModal: val })
+						}
+					}}
 					setOrderCommodityModal={(val: orderCommodityModalType) =>
 						setModalStatus({ orderCommodityModal: val })
 					}
@@ -841,14 +854,14 @@ export default () => {
 						: i.purchasePrice,
 					factoryPrice: setPrice
 						? setPrice?.[i.productionCodeId ? i.productionCodeId : i.commodityId]?.factoryPrice
-						: i.factoryPrice
+						: i.factoryPrice,
+					forecastCode: i.forecastQuotationPriceListId ? `${i.forecastQuotationPriceCode}_${i.forecastQuotationPriceListId}_${i.forecastQuotationSceneType}_${i.availableForecastQuotationCount}_${i.forecastQuotationApprovedUnitPrice}` : undefined
 				}
 				list[`${i.id}-${i.productionCodeId || i.commodityId}`] = item
 				return item
 			})
 		)
 		form.setFieldsValue(list)
-
 		setRowSelect(lists)
 	})
 
@@ -1324,17 +1337,20 @@ export default () => {
 								.then(async vals => {
 									let okk = false
 									const formRow: Record<string, PAItem[]> = form.getFieldsValue()
+
 									const params = {
 										...param,
 										productLineValue: statusData?.productType, // 产品线
 										priceList: rowSelect?.map((e: any, index) => {
 											const i = { ...e, ...formRow[e.key ?? ''] }
+											const { forecastQuotationPriceListId } = getOptionsValue(e.forecastCode)
 											i.pricesname &&
 												i.applicationQuantity &&
 												Number(i.pricesk) < Number(i.applicationQuantity)
 												? (okk = true)
 												: null
 											return {
+												forecastQuotationPriceListId, // 预算报价id
 												applicationQuantity: i.applicationQuantity,
 												applicationUnitPrice: i.applicationUnitPrice,
 												commodityId: i.commodityId ?? null,
@@ -1814,6 +1830,48 @@ export default () => {
 				dict={dict}
 				supplier={statusData?.supplier}
 				proiectId={[]}
+				customePageSize={customePageSize}
+				setCustomePageSize={setCustomePageSize}
+			/>
+			<SelectForecastModal
+				selectModal={modalStatus.selectForecastModal}
+				summary={{ ...requestData, ...statusData }}
+				onClose={() => {
+					setModalStatus({
+						...modalStatus,
+						selectForecastModal: {
+							...modalStatus.selectForecastModal,
+							visible: false
+						}
+					})
+				}}
+				onAdd={(val: any) => {
+					const { priceCode, forecastQuotationPriceListInfos, sceneType } = val ?? {}
+					const { forecastQuotationPriceListId, availableQuantity, approvedUnitPrice } = forecastQuotationPriceListInfos?.[0] ?? {}
+					const forecastCode = `${priceCode}_${forecastQuotationPriceListId}_${sceneType}_${availableQuantity}_${approvedUnitPrice}`
+					const formList: Record<string, object> = {}
+					val?.keyList?.map((i: string) => {
+						formList[`${i}`] = { forecastCode }
+					})
+					setRowSelect(rowSelect?.map((i: PAItem) => {
+						if (val?.keyList?.includes(i.key)) {
+							return {
+								...i,
+								forecastCode,
+							}
+						}
+						return i
+					}))
+					form?.setFieldsValue(formList)
+					setModalStatus({
+						...modalStatus,
+						selectForecastModal: {
+							...modalStatus.selectForecastModal,
+							visible: false
+						}
+					})
+				}}
+				dict={dict}
 				customePageSize={customePageSize}
 				setCustomePageSize={setCustomePageSize}
 			/>

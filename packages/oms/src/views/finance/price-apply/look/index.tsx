@@ -1,4 +1,4 @@
-import { Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
 import { getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
@@ -404,6 +404,7 @@ export default () => {
 
 	useEffect(() => {
 		// 简要信息
+		if (!state?.id) return message.error('价格申请ID为空')
 		summaryFn(state?.id).then(res => {
 			// 详细信息
 			detailFn(state?.id).then(({ data }) => {

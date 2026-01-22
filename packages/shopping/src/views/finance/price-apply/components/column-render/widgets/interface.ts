@@ -17,6 +17,7 @@ interface editRowProps {
 	detail: any,
 	status: number,
 	sceneType: number,
+	dict:any
 }
 
 type WidgetProps = Omit<ColumnWidgetProps, 'editTable'>
