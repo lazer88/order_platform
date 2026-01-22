@@ -321,6 +321,13 @@ const Index: React.FC = () => {
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {
 		setState({ selectedRowKeys, selectedRows })
 	})
+
+	const handleInputDrawerClose = useMemoizedFn((refresh?: boolean) => {
+		if(refresh) {
+			onReset()
+		}
+		setInputDrawerOpen({ open: false })
+	})
     
     return (
         <>
@@ -360,10 +367,7 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
-				onClose={() => {
-					setInputDrawerOpen({ open: false })
-					onReset()
-				}}
+				onClose={handleInputDrawerClose}
 			/>
         </>
     )
