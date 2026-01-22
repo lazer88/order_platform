@@ -368,11 +368,11 @@ const Index: React.FC = () => {
 					</AuthWrapper>
 				)
 			},
-			{
-				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
-				children: EXPORT_CONTENT
-			}
+			// {
+			// 	type: 'html',
+			// 	src: `${location.pathname.replaceAll('/admin', '')}/export`,
+			// 	children: EXPORT_CONTENT
+			// }
 		]
 	}, [EXPORT_CONTENT, isHasSelect])
 
