@@ -481,6 +481,7 @@ export interface ProjectValue {
 	projectProgress: number;
 	executiveSubjectSource: number;
 	executiveSubjectChannelOutletsId: number;
+    consultId?: number
 }
 
 export type { Columns }

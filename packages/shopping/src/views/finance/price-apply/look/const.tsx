@@ -7,7 +7,7 @@ const dict = await getDictDetails(`
     oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
     finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,finance_price_application_declaration_type,
     finance_price_application_resource_category,finance_price_application_contract_record_operation,oppty_participation_mode,
-    finance_price_application_change_apply_status,finance_price_application_change_apply_change_type
+    finance_price_application_change_apply_status,finance_price_application_change_apply_change_type,finance_forecast_quotation_scene_type
     `, false, ObjectMapStructure)
 
 const detailsInfo = [

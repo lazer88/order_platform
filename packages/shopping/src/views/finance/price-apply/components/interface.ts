@@ -58,6 +58,8 @@ interface PAItem {
 	initialPurchasePrice?: number
 	policyPrice?: number
 	usedQtys?: number
+	forecastCode?: string
+	forecastName?: string
 }
 export type { PAItem }
 interface FailData {
@@ -308,7 +310,7 @@ export interface excelRoundType {
 
 interface selectModalType {
 	visible: boolean
-	type: number
+	type: number | string
 	id: number
 	productionCodeId: number
 	key: string
@@ -328,6 +330,11 @@ interface modalType {
 	selectModal: selectModalType
 	orderCommodityModal: orderCommodityModalType
 	operateModal: modalDataType
+	selectForecastModal: {
+		id: number,
+		visible: boolean,
+		commodityKeyList: any[]
+	}
 }
 interface querySelectType {
 	showQuery: boolean,
@@ -360,7 +367,7 @@ interface conditionDataSourceType {
 interface conditionType {
 	conditionDataSource: conditionDataSourceType[]
 	termOptions: { value: string, disabled: boolean }[]
-	termSelect: Record<string,string>
+	termSelect: Record<string, string>
 	setTlementOptions: []
 }
 
