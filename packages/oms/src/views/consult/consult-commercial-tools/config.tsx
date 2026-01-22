@@ -442,7 +442,7 @@ const tabColumns = ({
         {
 			title: '成品码申请状态',
 			dataIndex: 'skuCodeApplyStatus',
-			width: 120,
+			width: 150,
 			render: text => {
 				return dict?.consult_sku_code_apply_status?.[text]
 			}
