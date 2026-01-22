@@ -1,7 +1,7 @@
 // import Approval from '@/views/consult/components/approval'
 import { useSetState } from '@shared/deps/ahooks'
 import { SetState } from '@shared/deps/ahooks'
-import type { FCP as AFCP } from '@/components/approval'
+import type { FCP as AFCP } from '@/views/approval/consult/consult-technology/components/approval/interface'
 import Approval from '../../../approval'
 import Children from '../../children'
 import { useEffect } from '@shared/deps/react'
