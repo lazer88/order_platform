@@ -8,6 +8,7 @@ import { Button, Form, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
+import { useLocation } from "react-router-dom";
 
 type Props = {
     onChange: any;
@@ -25,6 +26,7 @@ type commodityItem = {
     key: string
 }
 export default (({ value = [], onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
+    const { state } = useLocation()
     const [open, setOpen] = useState<{
         type?: string; show: boolean
 } >({ type: '', show: false })
@@ -32,7 +34,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
     const [modal, ModalDOM] = useConfirmModal()
 
     const handleCommodity = (e: commodityItem[]) => {
-        if (!!productLineValue && e[0].productLineValue !== productLineValue) {
+        if (!!productLineValue && e[0].productLineValue !== productLineValue && state.type != 'edit') {
                 modal.open({
                         title: '选择确认',
                         content: '当前选择商品与已选商品产品线不一致，',
@@ -52,7 +54,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
                                 onClick: () => {
                                     onChange?.(e)
                                     modal.close()
-                                    setOpen(false)
+                                    setOpen({ show: false })
                                 },
                                 btnText: '覆盖'
                             }]
@@ -62,7 +64,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
             setOpen({ show: false })
         }
     }
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount']
+    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
 
     const summaryData = useMemo(() => {
 
@@ -76,7 +78,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
                     }
                 });
 
-        });
+            });
         return sums;
     }, [value, summaryColumns]);
 
@@ -86,7 +88,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
             <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
                     <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
-                    {commodityListColumns({ delFn: () => { } }).filter((i, index) => index >1).map((field: any, index) => {
+                    {commodityListColumns({ delFn: () => { },sceneType, hasExecutorUnitPrice }).filter((i, index) => index >1).map((field: any, index) => {
                         if (summaryColumns.includes(field.dataIndex)) {
                             const sum = summaryData?.[field.dataIndex] || 0;
                             return (

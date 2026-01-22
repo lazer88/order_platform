@@ -18,6 +18,7 @@ import DelayApplyApproval from "./components/delay-apply-approval"
 import  CompConfirmModal,{ ConfirmProps } from "@shared/src/components/confirm-modal"
 import dayjs from "@shared/deps/dayjs"
 import PreImport from "./components/pre-import"
+import Progress from "@/views/approval/components/progress"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -31,6 +32,11 @@ export default () => {
         'change-apply': false,
         'delay-apply': false,
     })
+    const [progressState, setProgressState] = useSetState({
+		open: false,
+		showProgressName: false,
+		processInstanceId: ''
+	})
     const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
     const [showDrawer, setShowDrawer] = useState({id: 0, open: false, type: ''})
     const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
@@ -47,11 +53,11 @@ export default () => {
 		}
 	)
 
-    const navigateToView = (record: ITableItem) => {
-        navigate(`${location.pathname.replaceAll('/admin', '')}/view`, { state: { id: record.id, status: record.status } })
+    const navigateToView = (tabType: TabType, record: ITableItem) => {
+        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status } })
     }
     const navigateToApprove = (tabType: TabType , record: ITableItem) => {
-            navigate(`${location.pathname.replaceAll('/admin', '')}/approval`, {
+            navigate(`${location.pathname}/${tabType}/approval`, {
                 state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
             })
         }
@@ -65,7 +71,7 @@ export default () => {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
-                        navigateToView(record)
+                        navigateToView(tabType, record)
                     }
                 }
             },
@@ -84,7 +90,13 @@ export default () => {
             progress: {
                 title: '审批进度',
                 permission: 'progress',
-                func: (id: number, record: ITableItem) => {}
+                func: (id: number, record: ITableItem) => {
+                    if (record?.processInstanceId) {
+                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                    } else {
+                        message.error('当前单据没有审批流')
+                    }
+                }
             },
 
             enable:{
@@ -477,7 +489,7 @@ export default () => {
                     scroll: { x: 3200 },
                     dependencies: manageDependencies,
                     actions: actions(item.key as TabType),
-                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType)),
+                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),
                     rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
                         {
@@ -511,6 +523,14 @@ export default () => {
                     onClose={() => setImportModal({ showImportModal: false, type: '' })}
                 ></PreImport>
             )}
+            {progressState?.open && (
+				<Progress
+					{...progressState}
+					onClose={() => {
+						setProgressState({ open: false })
+					}}
+				></Progress>
+			)}
         </>
     )
 }

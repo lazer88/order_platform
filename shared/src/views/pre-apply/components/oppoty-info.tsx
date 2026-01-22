@@ -1,6 +1,6 @@
 import {getProjectInfoByParam } from "@/api/finance/price-apply"
 import ProjectInformation from "@/views/finance/price-apply/components/project-information"
-import { useEffect, useState } from "@shared/deps/react"
+import { useEffect, useState } from "react"
 
 export default (({ id, dict }: { id: number;  dict: any}) => {
     const [state, setState] = useState({})
