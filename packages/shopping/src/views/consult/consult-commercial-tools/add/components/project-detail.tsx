@@ -18,6 +18,7 @@ interface IProps {
     setProjectDetail: React.Dispatch<React.SetStateAction<ProjectValue | undefined>>
     dict: any
     projectForm: FormInstance<any>
+    isInitialized?: boolean
 }
 
 export default function Index(props: IProps) {
@@ -35,17 +36,13 @@ export default function Index(props: IProps) {
     })
 
     useEffect(() => {
+        if (!props?.isInitialized) return;
         if(projectDetail?.consultId){
-            if(projectDetail){
-                modal.off()
-            }else{
-                modal.on()
-            }
-            
+            modal.off()
         }else{
             modal.on()
         }
-    }, [projectDetail?.consultId])
+    }, [projectDetail?.consultId, props?.isInitialized])
 
     return (
         <>
