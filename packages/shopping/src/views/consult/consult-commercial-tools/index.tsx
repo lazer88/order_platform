@@ -53,7 +53,7 @@ const Index: React.FC = () => {
 		}
 	]
 
-    const onRequest = (values: Partial<{ creeateTime: string[] }>) => {
+    const onRequest = (values: Partial<{ creeateTime: string[]; categoryIdList: any }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { creeateTime, ...rest } = values
 			const [timeStart, timeEnd] = creeateTime ?? []
@@ -61,6 +61,7 @@ const Index: React.FC = () => {
 				...rest,
 				createdTimeFrom: timeStart ? new Date(timeStart)?.getTime() : null,
 				createdTimeTo: timeEnd ? new Date(timeEnd)?.getTime() : null,
+				categoryIdList: rest?.categoryIdList?.flat()
 			}
             console.log(params);
             

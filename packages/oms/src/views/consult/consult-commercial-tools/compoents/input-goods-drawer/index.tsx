@@ -19,11 +19,9 @@ interface IDrawersProps {
 	cateOptions?: any
 	list: any[]
 	type: string
-	consultId?: number | string
-	itemId?: number | string
 }
 
-const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type, consultId, itemId }) => {
+const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type }) => {
 	const [form] = Form.useForm()
 
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -105,14 +103,25 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			})
 			setShowResult(true)
 		} else {
+			const updateList: { id: number; itemId: number }[] = goodsList?.map((i: { consultCommercialToolId: number; consultCommercialToolItemId: number }) => {
+				return {
+					id: i?.consultCommercialToolId,
+					itemId: i?.consultCommercialToolItemId
+				}
+			})
+			const uniqueArr: { id: number; itemId: number }[] = Array.from(
+				new Map(
+					updateList.map((item: { id: number; itemId: number }) => [`${item.id}-${item.itemId}`, item])
+				).values()
+			)
+			await updateStock(uniqueArr)
 			message.success('手工录入商品提交成功')
 			handleClose(true)
-			updateStock()
 		}
 	})
 
-	const updateStock = async () => {
-		let res = await updateCommodityInstockStatus([{ id: consultId, itemId: itemId }])
+	const updateStock = async (uniqueArr: { id: number; itemId: number }[]) => {
+		let res = await updateCommodityInstockStatus(uniqueArr)
 	}
 
 	const _showFailModal = (msg: string) => {
