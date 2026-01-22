@@ -1,16 +1,12 @@
 import { Button, Form, Table, Tabs } from "@shared/deps/antd"
-import ContractInfo from "./contract-info"
+import ContractInfo from "@shared/src/views/pre-apply/components/contract-info"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
-import OppoInfo from "./oppo-info"
+import OppoInfo from "@shared/src/views/pre-apply/components/oppoty-info"
 import CommodityTable from "./commodity-table"
 const dict = await getDictDetails(
     `finance_price_application_status,finance_price_application_scene_type,oppty_cross_regional_approval_result,
 commodity_product_line_value,commodity_attribute,finance_price_application_modification_type,
-oppty_project_type,oppty_project_status,finance_price_application_contract_option,contract_type,
-contract_terms_type,contract_price_type,contract_payment_collection_condition,order_type,order_status,
-finance_price_application_commodity_source,contract_performance_clause_settlement_method,contract_terms_type,
-commodity_application_dimension,finance_price_application_declaration_type,finance_price_application_resource_category,
-finance_price_application_import_scene_type,oppty_participation_mode
+oppty_project_type,oppty_project_status
 `,
     false,
     ObjectMapStructure
