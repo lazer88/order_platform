@@ -11,13 +11,14 @@ import { downloadFileFromStream, getBtnJurisdiction } from "@/utils"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig } from "./config"
-import { getTableInfo } from "@/api/finance/forecast/pre-apply"
+import { enableListById, disableListById, getTableInfo } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
 import DelayApplyApproval from "./components/delay-apply-approval"
 import  CompConfirmModal,{ ConfirmProps } from "@shared/src/components/confirm-modal"
 import dayjs from "@shared/deps/dayjs"
 import PreImport from "./components/pre-import"
+import Progress from "@/views/approval/components/progress"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -31,6 +32,11 @@ export default () => {
         'change-apply': false,
         'delay-apply': false,
     })
+    const [progressState, setProgressState] = useSetState({
+		open: false,
+		showProgressName: false,
+		processInstanceId: ''
+	})
     const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({})
     const [showDrawer, setShowDrawer] = useState({id: 0, open: false, type: ''})
     const [importState, setImportState] = useState<{ open: boolean; type: TabType }>({ open: false, type: 'pre-apply' })
@@ -40,7 +46,7 @@ export default () => {
 		description: '',
 		onCancel: () => {}
 	})
-	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'decrease' | 'increase' | '' }>( //批量导入
+	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'enable' | 'disable' | '' }>( //批量导入
 		{
 			showImportModal: false,
 			type: ''
@@ -84,189 +90,183 @@ export default () => {
             progress: {
                 title: '审批进度',
                 permission: 'progress',
-                func: (id: number, record: ITableItem) => {}
+                func: (id: number, record: ITableItem) => {
+                    if (record?.processInstanceId) {
+                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                    } else {
+                        message.error('当前单据没有审批流')
+                    }
+                }
             },
 
             enable:{
                 title: '启用',
                 permission: 'enable',
-                func: (id: number, record: ITableItem) => showConfirmModal(id, record,'enable', )
+                func: (id: number, record: ITableItem) => showConfirmModal(id, record,'enable')
             },
              disable:{
                 title: '禁用',
                 permission: 'disable',
-                func: (id: number, record: ITableItem) => showConfirmModal(id, record,'disable', )
+                func: (id: number, record: ITableItem) => showConfirmModal(id, record,'disable')
             },
              cancel:{
                 title: '作废',
                 permission: 'cancel',
-                func: (id: number, record: ITableItem) => showConfirmModal(id,record, 'cancel', )
+                func: (id: number, record: ITableItem) => showConfirmModal(id, record, 'cancel')
             },
 
         }
     }, [navigateToView]);
 
     const showConfirmModal = (id: React.Key, record: ITableItem, type: string) => {
-            const modalOption: { [key: string]: Omit<ConfirmProps, 'visible'> } = {
+		const modalOption: { [key: string]: Omit<ConfirmProps, 'visible'> } = {
+			enable: {
+				title: '启用确认',
+				onCancel: () => onShowModal.off(),
+				description: '启用报价单',
+				content: (
+					<>
+						{dayjs().valueOf() < +record?.endTime
+							? '此预报单仍有效，启用后将继续生效，'
+							: '此预报单已失效，启用后将直接失效，'}
+					</>
+				),
+				warningMsg: <>请确认，是否继续？</>,
+				footer: [
+					{
+						key: 'back',
+						onClick: () => onShowModal.off(),
+						ghost: true,
+						type: 'primary',
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						type: 'primary',
+						showLoading: true,
+						onClick: () => handleItem(id, 'enable'),
+						btnText: '启用'
+					}
+				]
+			},
+			disable: {
+				title: '禁用确认',
+				onCancel: () => onShowModal.off(),
+				description: '禁用预报单',
+				content: <>禁用后，此预报单将不生效，</>,
+				warningMsg: '请确认，是否继续？',
+				footer: [
+					{
+						key: 'back',
+						ghost: true,
+						type: 'primary',
+						onClick: () => onShowModal.off(),
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						ghost: true,
+						danger: true,
+						showLoading: true,
+						onClick: () => handleItem(id, 'disable'),
+						btnText: '禁用'
+					}
+				]
+			},
+			cancel: {
+				title: '作废确认',
+				onCancel: () => onShowModal.off(),
+				description: '作废预报单',
+				content: <>作废后，此预报单将永久失效，</>,
+				warningMsg: '请确认，是否继续？',
+				errList: (
+					<>
+						<Alert message="注意：作废后，将同步设置【允许延期=否】" type="error" />
+					</>
+				),
+				footer: [
+					{
+						key: 'back',
+						ghost: true,
+						type: 'primary',
+						onClick: () => onShowModal.off(),
+						btnText: '取消'
+					},
+					{
+						key: 'submit',
+						ghost: true,
+						danger: true,
+						showLoading: true,
+						onClick: () => handleItem(id, 'cancel'),
+						btnText: '作废'
+					}
+				]
+			}
+		}
+		setModalData(modalOption[type])
+		onShowModal.on()
+	}
+
+	const handleItem = (id: React.Key, type: string) => {
+		return new Promise<void>((resolve, reject) => {
+			const typeConf: { [key: string]: { title: string; successTxt: string; func: Function } } = {
 				enable: {
-					title: '启用确认',
-					onCancel: () => onShowModal.off(),
-					description: '启用报价单',
-					content: <>{record.status == 1 ? '此预报单仍有效，启用后将继续生效' : '444444444444'}</>,
-					warningMsg: <>请确认，是否继续？</>,
-					footer: [
-						{
-							key: 'back',
-							onClick: () => onShowModal.off(),
-							ghost: true,
-							type: 'primary',
-							btnText: '取消'
-						},
-						{
-							key: 'submit',
-							type: 'primary',
-							showLoading: true,
-							onClick: () => handleItem(id, 'enable'),
-							btnText: '启用'
-						}
-					]
+					title: '启用',
+					successTxt: '启用预报单',
+					func: enableListById
 				},
 				disable: {
-					title: '禁用确认',
-					onCancel: () => onShowModal.off(),
-					description: '禁用预报单',
-					content: <>禁用后，此预报单将不生效，</>,
-					warningMsg: '请确认，是否继续？',
-					footer: [
-						{
-							key: 'back',
-							ghost: true,
-							type: 'primary',
-							onClick: () => onShowModal.off(),
-							btnText: '取消'
-						},
-						{
-							key: 'submit',
-							ghost: true,
-							danger: true,
-							showLoading: true,
-							onClick: () => handleItem(id, 'disable'),
-							btnText: '禁用'
-						}
-					]
-				},
-				cancel: {
-					title: '作废确认',
-					onCancel: () => onShowModal.off(),
-					description: '作废预报单',
-					content: <>作废后，此预报单将永久失效，</>,
-					warningMsg: '请确认，是否继续？',
-					errList: (
-						<>
-							<Alert message="注意：作废后，将同步设置【允许延期=否】" type="error" />
-						</>
-					),
-					footer: [
-						{
-							key: 'back',
-							ghost: true,
-							type: 'primary',
-							onClick: () => onShowModal.off(),
-							btnText: '取消'
-						},
-						{
-							key: 'submit',
-							ghost: true,
-							danger: true,
-							showLoading: true,
-							onClick: () => handleItem(id, 'cancel'),
-							btnText: '作废'
-						}
-					]
+					title: '禁用',
+					successTxt: '禁用预报单',
+					func: disableListById
 				}
+				// cancel: {
+				//     title: '作废',
+				//     successTxt: '作废预报单',
+				//     // func:
+				// }
 			}
-            setModalData(modalOption[type])
-            onShowModal.on()
-        }
 
-    const handleItem = (id: React.Key, type: string, ) => {
-            // return new Promise<void>((resolve, reject) => {
-            // const typeConf: { [key: string]: {title: string; successTxt: string; func: Function; } } = {
-            //     enable: {
-            //         title: '启用',
-            //         successTxt: '启用预报单',
-            //         // func: comMonthlyAdd
-            //     },
-            //     disable: {
-            //         title: '禁用',
-            //         successTxt: '禁用预报单',
-            //         // func: comMonthlyMoveOut
-            //     },
-            //     cancel: {
-            //         title: '作废',
-            //         successTxt: '作废预报单',
-            //         // func: comMonthlyDeleted
-            //     }
-            // }
-
-            // typeConf[type]
-            //     .func({ id, type: activePane })
-            //     .then((res: any) => {
-            //         onShowModal.off()
-            //         if (res.code == '00000') {
-            //             message.success(`商品${typeConf[type].successTxt}成功`)
-            //             onShowModal.off()
-            //             // tableForm.current?.tableInit()
-            //             resolve()
-            //         }
-            //     })
-            //     .catch((err: any) => {
-
-            //         const popupType = err?.response?.data ? err.response.data.popupType : err.popupType
-            //         const code = err?.response?.data ? err.response.data.code : err.code
-            //         const msg = err?.response?.data ? err.response.data.msg : err.msg
-            //         if (popupType == 2) {
-            //             const msgObj: { [key: string]: { description: string; warninText?: string } } = {
-            //                 G2873: {
-            //                     description: '此预报单已不存在，',
-            //                     // warninText: `${typeConf[type].title}失败`
-            //                 },
-            //                 G2874: {
-            //                     description: '没有此预报单的权限，',
-            //                     // warninText: `${typeConf[type].title}失败`
-            //                 },
-            //                 G2875: {
-            //                     description: '此预报单当前状态为“XX”，',
-            //                     // warninText: `不可重复${typeConf[type].title}`
-            //                 },
-            //                 G2876: {
-            //                     description: '此预报单已被扣减使用，不可作废，',
-            //                     // warninText: `不可重复${typeConf[type].title}`
-            //                 },
-                            
-            //             }
-            //             setModalData({
-            //                 // title: `${typeConf[type].title}失败`,
-            //                 title: `操作失败`,
-            //                 onCancel: () => onShowModal.off(),
-            //                 description: msgObj[code].description,
-            //                 // warningMsg: `${msgObj[code].warninText}，请检查！`,
-            //                 warningMsg: `操作失败，请检查！`,
-            //                 footer: [
-            //                     {
-            //                         key: 'submit',
-            //                         type: 'primary',
-            //                         onClick: () => onShowModal.off(),
-            //                         btnText: '确定'
-            //                     }
-            //                 ]
-            //             })
-            //             onShowModal.on()
-            //         }
-            //         reject(err)
-            //     })
-            // })
-        }
+			typeConf[type]
+				.func(id)
+				.then((res: any) => {
+					onShowModal.off()
+					if (res.code == '00000') {
+						message.success(`商品${typeConf[type].successTxt}成功`)
+						onShowModal.off()
+						tableRef.current?.tableInit()
+						resolve()
+					}
+				})
+				.catch((err: any) => {
+					const popupType = err.popupType
+					const code = err.code
+					if (popupType == 2) {
+						const msgObj: { [key: string]: { description: string; warninText?: string } } = {
+							B0001: {
+								description: err.msg
+							}
+						}
+						setModalData({
+							title: `操作失败`,
+							onCancel: () => onShowModal.off(),
+							description: msgObj[code].description,
+							warningMsg: `操作失败，请检查！`,
+							footer: [
+								{
+									key: 'submit',
+									type: 'primary',
+									onClick: () => onShowModal.off(),
+									btnText: '确定'
+								}
+							]
+						})
+						onShowModal.on()
+					}
+					reject(err)
+				})
+		})
+	}
 
 
     const items = (key: string) => [
@@ -307,14 +307,11 @@ export default () => {
                 type: 'html',
                 src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
                 children: (
-                    <>
                     <Dropdown menu={{ items: items(activeTab) }}>
                         <Button type="primary" loading={exportLoading[activeTab] ?? false}>
                             财务导出
                         </Button>
                     </Dropdown>
-                    </>
-
                 )
             },
             //  {
@@ -334,7 +331,7 @@ export default () => {
             //     danger: true,
             //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
             //     text: '批量禁用整单',
-            //     onClick: () => { }
+            //     onClick: () => setImportModal({ showImportModal: true, type: 'disable' })
             // }, 
             // {
             //     type: 'primary',
@@ -511,6 +508,14 @@ export default () => {
                     onClose={() => setImportModal({ showImportModal: false, type: '' })}
                 ></PreImport>
             )}
+            {progressState?.open && (
+				<Progress
+					{...progressState}
+					onClose={() => {
+						setProgressState({ open: false })
+					}}
+				></Progress>
+			)}
         </>
     )
 }
