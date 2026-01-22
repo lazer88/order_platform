@@ -26,6 +26,12 @@ import { ModalTypeEnum } from "./components/const"
 import ImportModal from "./components/import-modal"
 import { extensionModalType } from "./interface"
 import BatchExtensionModal from "./components/batch-extesion-modal"
+import { getReceiverCompanyName } from "@/api/finance/price-apply"
+
+// interface StateModal extends ConfirmProps {
+//     actionName: string
+//     id: number
+// }
 
 export default () => {
     const navigate: any = useNavigate()
@@ -58,7 +64,13 @@ export default () => {
     })
 
     const onCreate = () => {
-        navigate(`${location.pathname}/create`)
+        getReceiverCompanyName().then(({ data }) => {
+            if (data.id) {
+                navigate(`${location.pathname}/create`, {state: {type: 'create', name: data.name, receiverOutletsId: data.id }})
+            } else {
+                message.error('不存在受理方，无法新增！')
+            }
+        })
     }
     const navigateToEdit = (record: ITableItem) => {
         navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status, type: 'edit' } })
@@ -201,7 +213,7 @@ export default () => {
         {
             type: 'primary',
             src: `${location.pathname}/create`,
-            children: "新建",
+            children: "新增",
             onClick: () => onCreate()
         },
         extensionModal.showBtn && selectedRowKeys.length > 0 ? (

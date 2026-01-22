@@ -1,4 +1,4 @@
-import { getLineValue, getProductLineDeliveryCategoryTree } from "@/api/finance/price-apply"
+import { getCurrentOrgProductLine, getLineValue, getProductLineDeliveryCategoryTree } from "@/api/finance/price-apply"
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
 import { deepCopy } from "@/utils/common"
 import { lodashToFixed, ModalTypeEnum } from "@/views/finance/price-apply/components/const"
@@ -10,6 +10,8 @@ import OverLine from "@shared/src/components/overLine"
 import { useLocation } from "react-router-dom"
 import { MainContext } from '@/components/layouts'
 import { getConsultCommodity, mallCommoditySearch } from "@/api/finance/pre-apply"
+import { StoreState } from "@/store"
+import { useSelector } from "react-redux"
 
 interface commodityType {
     applicationDimension: number
@@ -36,8 +38,9 @@ interface specificationListType {
     }[]
     standardPrice: string
 }
-export default (({ dict, open, close, onSubmit, productLineValue,projectId, value, type }: any) => {
+export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type }: any) => {
     const { state } = useLocation()
+    const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
     const [categoryOptions, setCategoryOptions] = useState()
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
@@ -162,7 +165,6 @@ const [productTypeList, setProductTypeList] = useState([])
     const watch = {
         productLineValue: (value: number) => {
             if (!value) {
-                setSelectedRowKey([])
                 // setAllList({})
                 formRef.current?.setValues({
                     categoryIdList: undefined,
@@ -170,6 +172,7 @@ const [productTypeList, setProductTypeList] = useState([])
                     commodityCodeFuzzy: ''
                 })
             }
+            setSelectedRowKey([])
             getPageCommoditiesForUniversal({ productLineValue: value }, 1, 10)
             _getDeliveryCategoryTree(value.toString())
             cleanSelectKey()
@@ -214,7 +217,7 @@ const [productTypeList, setProductTypeList] = useState([])
             page: page,
             size: size,
             categoryIdList: getCategoryIdList,
-            projectId: 5197
+            projectId: projectId
         }
         const api = type == 'consult' ?  getConsultCommodity: mallCommoditySearch
         api(params)
@@ -284,15 +287,15 @@ const [productTypeList, setProductTypeList] = useState([])
     const pageChangeHandler = useMemoizedFn((page: number, pageSize: number) => {
         getPageCommoditiesForUniversal(tableData.param, page, pageSize)
     })
-    	const getLineValueToDict = useMemoizedFn((data: any, type: string) => {
+    	const getLineValueToDict = useMemoizedFn((data: any) => {
 		const list = dict.map?.commodity_product_line_value.filter((i: { value: string }) =>
-			type === 'default' ? data.includes(Number(i.value)) : data.productLineValueList.includes(Number(i.value))
+			data.includes(Number(i.value))
 		)
 		setProductTypeList(list)
 	})
     const init = useMemoizedFn(() => {
-        open && getLineValue().then(res => {
-			getLineValueToDict(res.data, 'default')
+        open && getCurrentOrgProductLine({ orgId: user.currentOrgId ?? 0 }).then(res => {
+			getLineValueToDict(res.data.productLineValueList)
             formRef.current?.setValues({
 				productLineValue: productLineValue ? productLineValue.toString() : undefined
 			})
@@ -331,7 +334,7 @@ const [productTypeList, setProductTypeList] = useState([])
                 title: '状态',
                 width: 120,
                 dataIndex: 'consultStatus',
-                render: (_: number) => dict.consult_order_delivery_status[_]
+                render: (_: number) => dict?.consult_order_delivery_status?.[_]
             }
         ]:[
         { title: '商品类目', dataIndex: 'categoryPathName', width: '300px', render: (text: string, record: any) => text ? text : '--' }],

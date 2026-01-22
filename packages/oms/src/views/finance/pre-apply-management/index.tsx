@@ -47,11 +47,11 @@ export default () => {
 		}
 	)
 
-    const navigateToView = (record: ITableItem) => {
-        navigate(`${location.pathname.replaceAll('/admin', '')}/view`, { state: { id: record.id, status: record.status } })
+    const navigateToView = (tabType: TabType, record: ITableItem) => {
+        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status } })
     }
     const navigateToApprove = (tabType: TabType , record: ITableItem) => {
-            navigate(`${location.pathname.replaceAll('/admin', '')}/approval`, {
+            navigate(`${location.pathname}/${tabType}/approval`, {
                 state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
             })
         }
@@ -65,7 +65,7 @@ export default () => {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
-                        navigateToView(record)
+                        navigateToView(tabType, record)
                     }
                 }
             },
@@ -477,7 +477,7 @@ export default () => {
                     scroll: { x: 3200 },
                     dependencies: manageDependencies,
                     actions: actions(item.key as TabType),
-                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType)),
+                    columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),
                     rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
                         {

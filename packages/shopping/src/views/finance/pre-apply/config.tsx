@@ -3,9 +3,16 @@ import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Select, Toolti
 import dayjs from "dayjs"
 import { lodashToFixed } from "../price-apply/components/const"
 import ConsultSelect from "./create/components/consult-select"
+import { isNumber, round } from "@shared/deps/lodash"
+import { useEffect } from "@shared/deps/react"
+import { REG_EXP } from "@/const"
 export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method', { valueToNumber: true })
 const disabledDate: RangePickerProps['disabledDate'] = current => {
     return current && current < dayjs().subtract(1, 'days').endOf('day')
+}
+const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num:string}) => {
+    useEffect(() => {onChange?.(num)}, [num])
+    return <span>{num}</span>
 }
 const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
 export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice, sceneType }) =>
@@ -114,7 +121,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return <>
-                <Form.Item name={[index, 'inquiryOrderNo']} initialValue={0} rules={[{ required: true, message: '请输入申请单价(元)' }]}>
+                <Form.Item name={[index, 'inquiryOrderNo']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect isCustomize={record.commoditySource == 1 ?0:1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
                 </Form.Item>
             </>
@@ -130,7 +137,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return (
-                <Form.Item name={[index, 'applicationUnitPrice']} initialValue={0} rules={[{ required: true, message: '请输入申请单价(元)' }]}>
+                <Form.Item name={[index, 'applicationUnitPrice']} rules={[{ required: true, message: '请输入申请单价(元)' }]}>
                     <InputNumber min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
                 </Form.Item>
             )
@@ -145,7 +152,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return (
-                <Form.Item name={[index, 'applicationQuantity']} initialValue={0} rules={[{ required: true, message: '请输入申请数量' }]}>
+                <Form.Item name={[index, 'applicationQuantity']} rules={[{ required: true, message: '请输入申请数量' }]}>
                     <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
                 </Form.Item>
             )
@@ -156,24 +163,42 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '申请总额(元)',
         width: 180,
         render: (_, record, index) => {
-            return <Form.Item shouldUpdate>
-                {({ getFieldValue }) => {
-                    const isCustomize = getFieldValue('priceList')
-                    return getNum(isCustomize[index].applicationUnitPrice, isCustomize[index].applicationQuantity)
+            return <Form.Item shouldUpdate={(prevValues, curValues) => {
+                const prevItem = prevValues.priceList[index];
+                const curItem = curValues.priceList[index];
+                return prevItem.applicationQuantity !== curItem.applicationQuantity || 
+                    prevItem.applicationUnitPrice !== curItem.applicationUnitPrice
+            }}>
+                {({ getFieldValue, setFieldValue }) => {
+                    const item = getFieldValue('priceList')[index]
+                    const num = getNum(item.applicationUnitPrice, item.applicationQuantity)
+                    console.log('change,num', num)
+                    // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
+                    return <Form.Item name={[index, 'applyTotalAmount']}>
+                        <UpdateNum num={num} />
+                        </Form.Item>
                 }}
             </Form.Item>
         }
 
     }, {
         title: '浮动点位(基于基准价)',
-        dataIndex: 'floatingPoint',
+        dataIndex: 'standardPrice',
         render: (_, record, index) => {
-            return (
-                ''
-            )
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue }) => {
+                    const item = getFieldValue('priceList')[index]
+                    const num = _ && item.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
+                    return !record.isCustomizable && record.standardPrice
+                                        ? isNumber(num)
+                                            ? `${round(num, 2).toFixed(2)}%(${record.standardPrice})`
+                                            : `--(${record.standardPrice})`
+                                        : '--'
+                }}
+            </Form.Item>
         }
     },
-    ...hasExecutorUnitPrice ? [{
+...hasExecutorUnitPrice && sceneType == 1 ?  [{
         title: (<span>
             <span style={{ color: 'red' }}>*</span>执行方单价(元)
         </span>
@@ -193,8 +218,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const isCustomize = getFieldValue('priceList')
-                    return getNum(isCustomize[index].executorUnitPrice, isCustomize[index].applicationQuantity)
+                const item = getFieldValue('priceList')[index]
+                    const num = getNum(item.executorUnitPrice, item.applicationQuantity)
+                    return <Form.Item name={[index, 'executorTotalAmount']}>
+                        <UpdateNum num={num} />
+                </Form.Item>
                 }}
             </Form.Item>
         }
@@ -214,15 +242,17 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             )
         }
     },
-
     {
         title: '合同总额(元)',
         dataIndex: 'contractTotalAmount',
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const isCustomize = getFieldValue('priceList')
-                    return getNum(isCustomize[index].contractUnitPrice, isCustomize[index].applicationQuantity)
+                    const item = getFieldValue('priceList')[index]
+                    const num = getNum(item.contractUnitPrice, item.applicationQuantity)
+                    return <Form.Item name={[index, 'contractTotalAmount']}>
+                        <UpdateNum num={num} />
+                </Form.Item>
                 }}
             </Form.Item>
         }
@@ -233,7 +263,14 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'similarModel',
         render: (_, record, index) => {
             return (
-                <Form.Item name={[index, 'similarModel']} rules={[{ required: false, message: '请输入相近机型型号' }]}>
+                <Form.Item name={[index, 'similarModel']}
+                    rules={[{ required: false, message: '请输入相近机型型号' }, {
+                        validator: async (_: any, value: string) => {
+										if (value && (!REG_EXP[7].test(value))) {
+											throw new Error('请输入中英文、数字、标点符号、特殊符号')
+										}
+									}
+                    }]}>
                     <Input placeholder="请输入" />
                 </Form.Item>
             )
@@ -246,7 +283,15 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 200,
         render: (_, record, index) => {
             return (
-                <Form.Item name={[index, 'similarCode']} rules={[{ required: false, message: '请输入相近机型编码' }]}>
+                <Form.Item name={[index, 'similarCode']}
+                    rules={[{ required: false, message: '请输入相近机型编码' }, {
+                        validator: async (_: any, value: string) => {
+                            const reg = /[^a-zA-Z0-9]/g
+										if (value && (reg.test(value) || /\s+/g.test(value))) {
+											throw new Error('请输入英文、数字')
+										}
+									}
+                    }]}>
                     <Input placeholder="请输入" />
                 </Form.Item>
             )

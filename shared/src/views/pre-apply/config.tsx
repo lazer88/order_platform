@@ -33,7 +33,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         fixed: true,
         render: (_, record) => (
             <Space>
-                {record.statusActionList?.map(o => {
+                {(record.statusActionList || record.actionList)?.map(o => {
                     const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
                     return (
                         <AuthWrapper permissionId={type == 'shopping' ? `/finance/pre-apply/${item?.permission}` : `/finance/pre-apply-management/${type}/${item?.permission}`}>
@@ -112,7 +112,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         }] : [{
             title: '版本号',
             width: 150,
-            datIndex: 'version'
+            dataIndex: 'version'
         }],
     {
         title: '特批',
@@ -174,7 +174,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }] : []] : []
 ]
 
-export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<IDelayTableItem> = (actionListConf) => [{
+export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) => ColumnsType<IDelayTableItem> = (actionListConf, navigateToView) => [{
     title: '序号',
     width: 80,
     dataIndex: 'id',
@@ -202,6 +202,7 @@ export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<IDelayT
     )
 }, {
     title: '状态',
+    width: 180,
     dataIndex: 'status',
     render: (val, record) => {
         const todo = record.processInstanceName
@@ -259,7 +260,9 @@ export const dalayApplyTableColumn: (actionListConf: any) => ColumnsType<IDelayT
     title: '价格编号',
     width: 180,
     dataIndex: 'code',
-    render: (_) => (_ || '--')
+    render: (_,record) => {
+        return (<Typography.Link onClick={() => navigateToView('pre-apply', {id: record.forecastQuotationId})}>{_ }</Typography.Link>)
+    }
 }, {
     title: '批复日期',
     width: 180,
