@@ -273,13 +273,17 @@ export default () => {
 
     const onRequest = (values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { createdTime, ...rest } = values
-            const [timeStart, timeEnd] = createdTime ?? []
-            const params = {
-                ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
-            }
+            const { page, size, startTime, applyTime, endTime, ...rest } = values
+            const [timeStart, timeEnd] = startTime ?? []
+				const params = {
+					...rest,
+					applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+					applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+					endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+					endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+					startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+				}
             getTableInfo(params)
                 .then(({ data }) => {
                     resolve(data)
