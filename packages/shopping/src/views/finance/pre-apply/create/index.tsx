@@ -19,6 +19,7 @@ import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail,
 import commodityList from "./components/commodity-list"
 import { schema } from "../config"
 import { isImage } from "@/utils/common"
+import modules from './index.module.scss'
 import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import { getStatusColor } from "../view/config"
@@ -178,7 +179,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchemaByPath('priceList', {
             props: {
                 projectId: e.id,
-                hasExecutorUnitPrice: state.correspondingBusinessDeptId != 0 && state.correspondingBusinessDeptId == state.outletsList
+                hasExecutorUnitPrice: state.outletsList?.map((o:any)=> o.id).includes(res.data.executiveSubjectChannelOutletsId)
             }
         })
         getContractList(e.id)
@@ -192,6 +193,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }))
         formRef.current?.setValues({
             projectName: undefined
+        })
+        formRef.current?.setSchemaByPath('priceList', {
+            props: {
+                projectId: undefined,
+                hasExecutorUnitPrice: false
+            }
         })
     }
     const InputRender = ({ value, disabled }: any) => <Input
@@ -377,7 +384,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
 
     return (
-        <div style={{ paddingBottom: '50px' }}>
+        <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
             {type == 'create' ? <h2>预报单</h2> : <h3>预报单号：{state.code} {<span
                         style={{
                             background: getStatusColor(status),
