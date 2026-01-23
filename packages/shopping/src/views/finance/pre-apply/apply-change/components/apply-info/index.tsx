@@ -13,6 +13,7 @@ import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { getApplyInfoForChangeApply } from '@/api/finance/apply-change'
 import { IForecastQuotationApplyVO } from '@/interface/finance/apply-change'
+import { applyChangeApiMap, ApplyChangeType } from '../../const'
 
 interface props {
     detailState: { [key: string]: any }
@@ -20,6 +21,7 @@ interface props {
     todoTask?: todoTaskType
     valInput?: object
     setValInput?: Function
+    type: ApplyChangeType
 }
 interface Option {
     name: string | number
@@ -40,7 +42,7 @@ const inVisibleFieldTagsList = [
 
 const ApplyInfo = (props: props) => {
 
-    const { detailState, dict, valInput, setValInput } = props
+    const { detailState, dict, valInput, setValInput, type } = props
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const [infoData, setInfoData] = useState<IForecastQuotationApplyVO>()
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
@@ -62,7 +64,7 @@ const ApplyInfo = (props: props) => {
     }, [detailState?.id])
 
     const getInfo = useMemoizedFn(() => {
-        getApplyInfoForChangeApply(detailState?.id).then(({ data }) => {
+        applyChangeApiMap.applyInfo[type](detailState?.id).then(({ data }) => {
             setInfoData(data)
         })
     })

@@ -6,8 +6,10 @@ import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn } from "ahooks"
 import { getAssociatedProjectsForChangeApply } from "@/api/finance/apply-change"
+import { ApplyChangeType } from "../../const"
 
-export default ({ detailState, dict }: { detailState: any, dict: any }) => {
+export default ({ detailState, dict, type }: { detailState: any, dict: any, type: ApplyChangeType }) => {
+
     const [info, setInfo] = useState<any>({})
 
     const getProjectInfo = useMemoizedFn(async () => {

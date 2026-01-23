@@ -4,21 +4,23 @@ import { Table } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import { useMemoizedFn } from 'ahooks'
+import { applyChangeApiMap, ApplyChangeType } from '../../const'
 
 
 export interface ExecutionAreaProps {
     detailState?: any
     dict?: any
+    type: ApplyChangeType
 }
 
 
 
 const ExecutionArea = (props: ExecutionAreaProps) => {
-    const { detailState, dict } = props
+    const { detailState, dict, type } = props
     const [regionList, setRegionList] = useState<IGetRegionScopeForChangeApplyUsingGET1Res[]>([])
     const getRegion = useMemoizedFn(async () => {
         if (detailState?.id) {
-            const res = await getRegionScopeForChangeApply(detailState.id)
+            const res = await applyChangeApiMap.excutionArea[type](detailState.id)
             setRegionList(res?.data || [])
         }
     })

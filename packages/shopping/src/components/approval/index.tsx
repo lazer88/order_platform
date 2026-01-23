@@ -28,6 +28,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 		}
 		return HistoryState ?? {}
 	}, [])
+
 	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
 		open: false
 	})
@@ -113,8 +114,8 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 						const list = isArray(data)
 							? data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
 							: data
-							? [{ key: 1, ...data }]
-							: []
+								? [{ key: 1, ...data }]
+								: []
 						setState({ list })
 						resolve()
 					})
