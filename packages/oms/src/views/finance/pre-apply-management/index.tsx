@@ -395,7 +395,7 @@ export default () => {
                 applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
                 applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
                 endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-                endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+                endTimeTo: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
                 startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
                 startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
             }
@@ -420,7 +420,7 @@ export default () => {
 					applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
 					applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
 					endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-					endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+					endTimeTo: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
 					startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
 					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
 				}
