@@ -22,7 +22,6 @@ import { AContext } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { queryTaskFormFieldPermission } from '@/api/order-management/order/approve'
-import { CounterState } from '@/store/features/counter'
 import store from '@/store'
 import { setUserTaskComplete } from '@/api/approval'
 import UploadModal from '../../components/sku-result-import'
@@ -308,6 +307,9 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			item.commodityCode = obj?.commodityCode
 			if (key > -1) {
 				item.commodityCode = data[key]?.commodityCode ? data[key]?.commodityCode : void 0
+				if (consultType == 'tool') {
+					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
+				}
 			}
 			item.unit = item.unit ? item.unit?.toString() : obj?.unit || void 0
 			return item
@@ -326,7 +328,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	const commodityCodeBlur = async (
 		e: React.FocusEvent<HTMLInputElement>,
 		id: number,
-		name?: 'purchaseCode' | 'commodityCode'
+		name: 'purchaseCode' | 'commodityCode'
 	) => {
 		let list: TProductColumns[] = deepCopy(tableData)
 		console.log(e, id)
@@ -339,32 +341,33 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					v.erpCommodityModel = void 0
 					v.purchaseCodeMsg = void 0
 					v.commercialCodeMsg = void 0
+					v[name] = ''
 				}
 			})
+			form.setFieldsValue({ [consultType]: list })
 			setTableData(list)
 			return
 		}
-		if (list && list?.findIndex(v => v?.id != id && e?.target?.value == v?.commodityCode) > -1) {
+		if (list && list?.findIndex(v => v?.id != id && e?.target?.value == v?.[name]) > -1) {
 			list?.map((v, index) => {
 				if (v.id == id) {
-					v.secondMsg = '商品编码已存在，不可重复'
+					v.secondMsg = name == 'commodityCode' ? '商品编码已存在，不可重复' : ''
 					v.secondMsgType = 1
 					v.erpCommodityModel = void 0
-					v.commercialCodeMsg = '编码已存在，不可重复'
-					v.purchaseCodeMsg = '编码已存在，不可重复'
+					v.commercialCodeMsg = name == 'commodityCode' ? '商品编码已存在，不可重复' : ''
+					v.purchaseCodeMsg = name == 'purchaseCode' ? '采购编码已存在，不可重复' : ''
+					v[name] = e?.target?.value
 					form?.setFields([
 						{
-							name: [consultType, index, 'commodityCode'],
-							errors: [v.secondMsg || v.commercialCodeMsg]
-						},
-						{
-							name: [consultType, index, 'purchaseCode'],
-							errors: [v.purchaseCodeMsg]
+							name: [consultType, index, name],
+							errors: [v.secondMsg || v.commercialCodeMsg || v.purchaseCodeMsg]
 						}
 					])
 				}
 			})
+			form.setFieldsValue({ [consultType]: list })
 			setTableData(list)
+			// form.setFieldsValue({ [consultType]: list })
 			return
 		}
 		let result = form.getFieldsValue()
@@ -429,6 +432,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					list[key].commercialCodeMsg = void 0
 				}
 			})
+			form.setFieldsValue({ [consultType]: list })
+			form.validateFields()
 		} else {
 			checkFailedCommodityList?.map(
 				(val: {
@@ -445,28 +450,43 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 						list[key].secondMsgType = val.secondMsgType
 						list[key].secondMsg = val.secondMsg
 						list[key].erpCommodityModel = val.erpCommodityModel
-						list[key].purchaseCodeMsg = val.purchaseCodeMsg
-						list[key].commercialCodeMsg = val.commercialCodeMsg
+						list[key].purchaseCodeMsg = name == 'purchaseCode' ? val.purchaseCodeMsg : void 0
+						list[key].commercialCodeMsg = name == 'commodityCode' ? val.commercialCodeMsg : void 0
 					}
 					// }
 				}
 			)
 		}
-
 		setTableData(list)
-		form.setFieldsValue({ [consultType]: list })
-		form?.setFields(
-			list?.map((v, index) => ({
-				name: [consultType, index, 'commodityCode'],
-				errors: v.secondMsg || v.commercialCodeMsg ? [v.secondMsg || v.commercialCodeMsg || ''] : []
-			})) ?? []
-		)
-		form?.setFields(
-			list?.map((v, index) => ({
-				name: [consultType, index, 'purchaseCode'],
-				errors: v.purchaseCodeMsg ? [v.purchaseCodeMsg] : []
-			})) ?? []
-		)
+
+		let errName = {
+			commodityCode: consultType == 'erlei' ? 'secondMsg' : 'commercialCodeMsg',
+			purchaseCode: 'purchaseCodeMsg'
+		}
+		if (name) {
+			form?.setFields(
+				list?.map((v, index) => ({
+					name: [consultType, index, name],
+					errors: v[errName[name] as keyof TProductColumns]
+						? [v[errName[name] as keyof TProductColumns] as string]
+						: []
+				})) ?? []
+			)
+		} else {
+			form?.setFields(
+				list?.map((v, index) => ({
+					name: [consultType, index, 'commodityCode'],
+					errors: v.secondMsg || v.commercialCodeMsg ? [v.secondMsg || v.commercialCodeMsg || ''] : []
+				})) ?? []
+			)
+			form?.setFields(
+				list?.map((v, index) => ({
+					name: [consultType, index, 'purchaseCode'],
+					errors: v.purchaseCodeMsg ? [v.purchaseCodeMsg] : []
+				})) ?? []
+			)
+		}
+
 		// setDetail(data)
 	}
 	const downloadTemplateFile = async (type: number) => {
@@ -566,7 +586,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 							handletableDel,
 							editableFieldTags: permissionKey.editableFieldTags,
 							system,
-							commodityCodeBlur
+							commodityCodeBlur,
+							form
 						})}
 						rowSelection={isToolApply ? rowSelection : void 0}
 						pagination={false}
@@ -603,7 +624,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					let formData = await form?.getFieldsValue()
 					console.log(formData)
 
-					if (formData?.[0]) {
+					if (formData?.[consultType]?.[0]?.commodityCode || formData?.[consultType]?.[0]?.purchaseCode) {
 						setModal_obj({
 							open: true,
 							contTxt: {
