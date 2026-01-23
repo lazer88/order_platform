@@ -383,6 +383,26 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 options: dict.finance_forecast_quotation_scene_type
             }
         },
+        isSpecialApproval:{
+            title: '审批特批',
+            type: 'number',
+            widget: 'select',
+            required: true,
+            hidden: true,
+            props: {
+                options: [{label: '是', value:1},{label: '否',value:0}]
+            }    
+        },
+        specialApprovalFile: {
+            title: '特批说明',
+            type: 'object',
+            required: true,
+            hidden: true,
+            props: {
+                maxCount: 1,
+                assistant: true
+            }
+        },
         projectName: {
             title: '关联项目',
             hidden: `{{formData.sceneType !== 1}}`,
@@ -417,7 +437,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         relateContractUpload: {
             title: '上传合同',
             widget: 'fileSelect',
-            type: 'number',
+            type: 'object',
             required: true,
             hidden: `{{formData.contractOption !== 2}}`,
             props: {
@@ -428,7 +448,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         explainFile: {
             title: '上传说明',
             widget: 'fileSelect',
-            type: 'number',
+            type: 'object',
             required: true,
             hidden: `{{formData.contractOption !== 3}}`,
             props: {

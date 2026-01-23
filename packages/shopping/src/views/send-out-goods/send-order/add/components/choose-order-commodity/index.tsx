@@ -15,7 +15,7 @@ import { dict } from '../../config'
 import styles from './styles.module.scss'
 import { ICommodityInfo, ICommodityTableItem } from '../../interface'
 import { checkBasicPrice, getStock } from '../../until'
-import useConfirmModal from '@/hooks/use-comfirm-modal'
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import ScrollBar from '@/components/scroll-bar'
 import TableConfig from '@/components/table-config'
 

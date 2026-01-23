@@ -5,7 +5,7 @@ import { getBtnJurisdiction, showStringByLength } from '@/utils'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 export default (props: BriefProps) => {
-    const { briefInfo } = props
+    const { briefInfo, btn } = props
     const navigate = useNavigate()
     return <>
         <div className={modules.briefCalss} style={{ marginLeft: '16px' }}>
@@ -36,7 +36,7 @@ export default (props: BriefProps) => {
                     </span>
                 )}
             </div>
-            <div>{getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/approval`) &&  briefInfo.hasAssociatedApproval && (
+            {btn? btn: <div>{getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/approval`) && briefInfo.hasAssociatedApproval && (
                 <a
                     style={{ color: '#503FA6' }}
                     onClick={() => {
@@ -51,7 +51,7 @@ export default (props: BriefProps) => {
                 >
                     审批单
                 </a>
-            )}</div>
+            )}</div>}
         </div>
         <div className={modules.info}>
             {detailsInfo.map((item, index) => {

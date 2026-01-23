@@ -184,8 +184,8 @@ export const formInputList = () => ({
     }
 })
 export const optionView = (props: any) => {
-    const { value, options } = props
-    return <>{value? options?.find((o: any) => o.value == value)?.label: '-'}</>
+    const { value, options,filler = '-' } = props
+    return <>{value? options?.find((o: any) => o.value == value)?.label: filler}</>
 }
 
 export const schema =({
