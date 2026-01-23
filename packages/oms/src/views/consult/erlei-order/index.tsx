@@ -523,7 +523,6 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
-				consultId={inputDrawerOpen.consultId}
 				onClose={() => setInputDrawerOpen({ open: false })}
 			/>
 			<ResultModal

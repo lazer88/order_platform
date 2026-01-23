@@ -29,18 +29,16 @@ import ResultModal, { ModalState } from '@shared/src/views/consult/components/re
 import dayjs from '@shared/deps/dayjs'
 type PContextProps = {
 	id: number
-	consultProjectId: number
 	processInstanceId: string
 	isErleiApply?: boolean
 	isToolApply?: boolean
 	onUpdateConfig: SetState<Partial<PContextProps>>
 	system: 'ordering' | 'oms'
 	showType: string
-	status: number
 }
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
-	const { isErleiApply, isToolApply, id, processInstanceId, system, showType, status } = props
+	const { isErleiApply, isToolApply, id, processInstanceId, system, showType } = props
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -176,11 +174,11 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		let { data }: any = await api(props.id)
 		setDetail(data)
 		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
-		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
+		let res: any = await getProjectDetailById({ id: data?.consultProjectId })
 		setOppoData(res.data)
 		if (showType == 'see') {
 			if (system == 'ordering') {
-				if (status && [123, 22].includes(status)) {
+				if (detail?.status && [123, 22].includes(detail?.status)) {
 					setApprovalProps?.('showTaskInfo', false)
 				}
 				setApprovalProps?.('cancelButtonProps', { show: false })
@@ -213,7 +211,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		setDetail(data)
 		let list = data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList']
 		setTableData(list)
-		let res: any = await getProjectDetailById({ id: props?.consultProjectId })
+		let res: any = await getProjectDetailById({ id: data?.consultProjectId })
 		setOppoData(res.data)
 		console.log(haveImportApplyResult, form)
 
@@ -222,7 +220,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		}
 		if (showType == 'see') {
 			if (system == 'ordering') {
-				if (status && [123, 22].includes(status)) {
+				if (detail?.status && [123, 22].includes(detail?.status)) {
 					setApprovalProps?.('showTaskInfo', false)
 				}
 				setApprovalProps?.('cancelButtonProps', { show: false })

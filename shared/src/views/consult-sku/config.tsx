@@ -26,7 +26,7 @@ const getConsultPermission = (system: string) => {
 	}
 	const CONSULT_ORDER_PERMISSION = {
 		// 查看
-		CHECK: `${prefix_path}/see`,
+		CHECK: `${prefix_path}/view`,
 		// 审批
 		APPROVAL: `${prefix_path}/approval`,
 		// 审批进度

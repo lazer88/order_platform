@@ -31,23 +31,19 @@ export default function index(props: Props) {
 					console.log(e, system)
 
 					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/see`, {
+						navigate(`/admin/consult/consult-sku-apply/view`, {
 							state: {
 								id: e.id,
-								consultProjectId: e.consultProjectId,
 								system,
 								showType: 'see',
-								status: e.status,
 								processInstanceId: e?.processInstanceId
 							}
 						})
 					} else {
-						navigate(`/consult/consult-sku-apply/see`, {
+						navigate(`/consult/consult-sku-apply/view`, {
 							state: {
 								id: e.id,
-								consultProjectId: e.consultProjectId,
 								system,
-								status: e.status,
 								showType: 'see',
 								processInstanceId: e?.processInstanceId
 							}
