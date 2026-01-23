@@ -17,10 +17,12 @@ import UsageInfo from './components/usage-record'
 import ExecutionArea from './components/execution-area'
 import ChangeApplyRecord from './components/change-apply-record'
 import { getAssociatedProjects, getDetail, getModificationHistory, getPreApplyInfo, getPriceCatalog, getUsage } from '@/api/finance/pre-apply'
+import { useNavigate } from "react-router-dom"
 
 
 export default () => {
     const { state } = useLocation()
+    const navigate: any = useNavigate()
 
     const [detail, setDetail] = useState<any>({})
     const [rowSelect, setRowSelect] = useState<PriceListType[]>([])
@@ -185,12 +187,13 @@ export default () => {
         }
         return list
     }, [loading, detail, recordData, rowSelect, dict])
+
     useEffect(() => {
-        console.log(dict);
         // 获取数据
         initFn()
 
     }, [])
+
     return <>
         <BriefInfo
             briefInfo={detail}

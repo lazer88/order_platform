@@ -97,6 +97,10 @@ interface PreApplyListType {
 	failReason?: string;
 	adjustPrice?: number;
 	fixedUnitPrice?: number;
+	declarationType?: string;
+	resourceCategory?: string;
+	similarModel?: string;
+	similarCode?: string;
 }
 
 interface ColumnsProps {

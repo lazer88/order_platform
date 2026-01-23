@@ -28,7 +28,8 @@ const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_
 export const getCol = ({
     dict,
     todoTask,
-    setCheckState
+    setCheckState,
+    toNavigate,
 }: PriceListProps) => {
     const col = {
         col_1: {
@@ -147,17 +148,19 @@ export const getCol = ({
             width: 200,
             dataIndex: 'inquiryItemCode',
             render: (text: string, record: PriceListType) => {
+                // return <Typography.Link
+                //         onClick={async () => {
+                            
+                //             toNavigate?.({ id: 714, type: 6 })
+                //             // toNavigate?.({ id: 2268, type: 5 })
+                //         }}
+                //     >
+                //         {'test2268'}
+                //     </Typography.Link>
                 return record.inquiryItemCode ? (
                     <Typography.Link
                         onClick={async () => {
-                            if (getBtnJurisdiction('/consult/consult-second-order/check')) {
-                                setCheckState?.({
-                                    open: true,
-                                    data: { id: record.inquiryItemId, consultType: 7 } // 619
-                                })
-                            } else {
-                                message.error('没有查看权限，无法查看！')
-                            }
+                            toNavigate?.({ id: record.inquiryItemId, type: record.inquiryType ?? 0 })
                         }}
                     >
                         {record.inquiryItemCode}

@@ -19,10 +19,12 @@ import { excelRoundType, ModalData } from '@/views/finance/price-apply/component
 import { getAdjustRowPrice, ModalTypeEnum, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import _ from 'lodash'
+import { useNavigate } from "react-router-dom"
 
 
 export default (props: PreapplyListProps) => {
 	const { dict, detail, todoTask, rowSelect, setRowSelect, querySelect, setQuerySelect, loading, form } = props
+    const navigate: any = useNavigate()
 	const headFormRef = useRef<any>(null)
 
 	const [checkState, setCheckState] = useSetState<{
@@ -52,8 +54,6 @@ export default (props: PreapplyListProps) => {
 		})
 	})
 
-
-
 	const headFormReset = useMemoizedFn(() => {
 		headFormRef.current?.current.resetFields()
 		setQuerySelect?.({ showQuery: false, rowList: [] })
@@ -65,6 +65,7 @@ export default (props: PreapplyListProps) => {
 			detail,
 			dict,
 			todoTask,
+			toNavigate,
 		}
 		const columns = getTabColumns(param)?.map((item: any) => {
 			const { editTable, dataIndex, ...restProps } = item
@@ -203,6 +204,26 @@ export default (props: PreapplyListProps) => {
 		}
 	})
 
+	const toNavigate = useMemoizedFn((val) => {
+		if (val.type === 5) {
+			navigate('/consult/consult-price/device/view', {
+				state: {
+					id: val.id,
+					status: 90,
+					type: 'inquiry',
+					tabName: 'device',
+				}
+			})
+		} else {
+			navigate('/consult/consult-second-order', {
+				state: {
+					id: val.id,
+					sysCRM: true,
+				}
+			})
+		}
+	})
+
 	return <>
 		<div className={modules.headForm}>
 			<HeadForm
@@ -296,13 +317,13 @@ export default (props: PreapplyListProps) => {
 				dataSource={querySelect?.showQuery ? querySelect?.rowList : rowSelect}
 				rowKey="key"
 				// 调整单价/申报类型/资源品类
-				// rowSelection={todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
-				// 	todoTask?.editableFieldTags?.includes('declarationType') ||
-				// 	todoTask?.editableFieldTags?.includes('resourceCategory'))
-				// 	? rowSelection
-				// 	: undefined
-				// }
-				rowSelection={rowSelection}
+				rowSelection={todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
+					todoTask?.editableFieldTags?.includes('declarationType') ||
+					todoTask?.editableFieldTags?.includes('resourceCategory'))
+					? rowSelection
+					: undefined
+				}
+				// rowSelection={rowSelection}
 				components={{
 					body: {
 						cell: ColumnRender

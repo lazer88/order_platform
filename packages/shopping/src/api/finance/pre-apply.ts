@@ -31,6 +31,12 @@ const getModificationHistory = (params: object) => get(`${FINANCE_API}/financeFo
 // 预报单查看-执行区域
 const getRegionScope = (params: object) => get(`${FINANCE_API}/financeForecastQuotation/getRegionScope`, { params })
 
+// 预报申请查看-变更记录
+const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financeForecastQuotation/getChangeApplyRecord/${id}`)
+
+//预报单查看-变更记录-变更明细
+const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financeForecastQuotation/getChangeApplyItemByApplyId/${id}`)
+
 const updatePreApply = (data: object) => put(`${FINANCE_API}/financeForecastQuotation/update`, { data })
 
 const getCustomerList = (params: object) => get(`${CHANNEL_API_V2}/channelOutletsQuery/directSubordinatePageListForForecastQuotation`, { params })
@@ -50,6 +56,30 @@ const getPreApplyRegionScope = (params: object) => get(`${FINANCE_API}/financeFo
 const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrderPrice/getUserClientListForFinance`, { data })
 
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
+
+const FINANCE_API_APPROVAL = `${FINANCE_API}/financeForecastQuotationApproval`
+// Approval 审批
+// 预报单审批-查看-简要信息
+const getApprovalSummaryInfo = (params: object) => get(`${FINANCE_API_APPROVAL}/getSummaryInfo`, { params })
+
+// 预报单审批-查看-详细信息
+const getApprovalDetail = (params: object) => get(`${FINANCE_API_APPROVAL}/getDetail`, { params })
+
+// 预报单审批-查看-项目信息
+const getApprovalAssociatedProjects = (params: object) => get(`${FINANCE_API_APPROVAL}/getAssociatedProjects`, { params })
+
+// 预报单审批-查看-合同信息记录
+const getApprovalContractRecords = (params: object) => get(`${FINANCE_API_APPROVAL}/getContractRecords`, { params })
+
+// 预报单审批-查看-预报清单
+const getApprovalPriceCatalog = (params: object) => get(`${FINANCE_API_APPROVAL}/getPriceCatalog`, { params })
+
+// 预报单审批-查看-修改记录
+const getApprovalModificationHistory = (params: object) => get(`${FINANCE_API_APPROVAL}/getModificationHistory`, { params })
+
+// 预报单审批-查看-调价记录
+const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/getAdjustPrice`, { params })
+
 
 export {
     getTableInfo,
@@ -71,5 +101,14 @@ export {
     getPriceCatalog,
     getModificationHistory,
     getUsage,
-    getDetail
+    getDetail,
+    getApprovalSummaryInfo,
+    getApprovalDetail,
+    getApprovalAssociatedProjects,
+    getApprovalContractRecords,
+    getApprovalPriceCatalog,
+    getApprovalModificationHistory,
+    getApprovalAdjustPrice,
+    getChangeApplyRecord,
+    getChangeApplyItemsById,
 }

@@ -43,6 +43,12 @@ const getDisable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationM
 // 预报单查看-调价记录
 const getAdjustPrice = (params: object) => get(`${FINANCE_API}/financeForecastQuotationManager/getAdjustPrice`, { params })
 
+// 查看-变更记录
+const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financeForecastQuotationManager/getChangeApplyRecord/${id}`)
+
+// 查看-变更记录-变更明细
+const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financeForecastQuotationManager/getChangeApplyItemByApplyId/${id}`)
+
 const FINANCE_API_APPROVAL = `${FINANCE_API}/financeForecastQuotationManagerApproval`
 
 // Approval 审批
@@ -90,5 +96,7 @@ export {
     getModificationHistory,
     getRegionScope,
     getEnable,
-    getDisable
+    getDisable,
+    getChangeApplyRecord,
+    getChangeApplyItemsById
 }

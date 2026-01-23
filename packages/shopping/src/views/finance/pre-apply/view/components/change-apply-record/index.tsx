@@ -5,10 +5,12 @@ import TableConfig from "@/components/table-config";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FileType, RowListType, TotalType } from "./interface";
 import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from "./const";
-import { getChangeApplyRecord, getChangeApplyItemsById } from "@/api/finance/price-apply";
+import { getChangeApplyItemsById, getChangeApplyRecord } from "@/api/finance/pre-apply";
 import dayjs from "dayjs";
 import TitleBar from "@/components/title-bar";
 import Style from '../../index.module.scss'
+import NoData from "@/components/no-data";
+import { useMemoizedFn } from "ahooks";
 
 interface IProps {
     dict: any;
@@ -22,15 +24,30 @@ const ChangeLog: React.FC<IProps> = props => {
     const { state, pathname }: { state: any; pathname: string } = useLocation()
     const [activeKey, setActiveKey] = useState<number[]>([]);
     const navigate = useNavigate();
-    const panelStyle: React.CSSProperties = {
-        // marginBottom: 24,
-        background: '#ffffff',
-        borderRadius: token.borderRadiusLG,
-        border: 'none',
-    };
+
 
     const [itemData, setItemData] = useState<{ data: Record<string, number | string>, listId: number[] }>({ data: {}, listId: [] })
     const [itemChildren, setItemChildren] = useState<Record<string, { update: boolean, rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }>>({})
+
+    const toNavigate = useMemoizedFn((val) => {
+        if (val.type === 5) {
+            navigate('/consult/consult-price/device/view', {
+                state: {
+                    id: val.id,
+                    status: 90,
+                    type: 'inquiry',
+                    tabName: 'device',
+                }
+            })
+        } else {
+            navigate('/consult/consult-second-order', {
+                state: {
+                    id: val.id,
+                    sysCRM: true,
+                }
+            })
+        }
+    })
 
     const columnsMerge = useCallback((type) => {
         const param = {
@@ -43,9 +60,7 @@ const ChangeLog: React.FC<IProps> = props => {
             setDelClassIIId: () => { },
             setModalData: () => { },
             setChooseVisible: () => { },
-            navigateToView: (path: string, params: Object) => {
-                navigate(path, { state: params })
-            },
+            navigateToView: toNavigate,
             type,
             pathname,
         }
@@ -88,20 +103,20 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.status === 23 ? <a onClick={() => {
-                            // navigate('/finance/price/quotation-request/change-price', { state: { ...state, type: 'changeEdit' } })
+                            navigate('/finance/pre-apply/edit', { state: { ...state, type: 'edit' } })
                         }}>编辑</a> : <></>}
                     </div>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            // navigate('/finance/price/change-management/approval', {
-                            //     state: {
-                            //         ...state,
-                            //         id: item.id,
-                            //         type: 'approval',
-                            //         processInstanceId: item.processInstanceId,
-                            //         taskId: item.taskId,
-                            //     }
-                            // })
+                            navigate('/finance/pre-apply/approval', {
+                                state: {
+                                    ...state,
+                                    id: item.id,
+                                    type: 'approval',
+                                    processInstanceId: item.processInstanceId,
+                                    taskId: item.taskId,
+                                }
+                            })
                         }}>审批单</a> : <></>}
                     </div>
                     <div >
@@ -168,8 +183,8 @@ const ChangeLog: React.FC<IProps> = props => {
 
 
     useEffect(() => {
-        const ID = 473
-        // const ID = state?.id ?? 473
+        // const ID = 473
+        const ID = state?.id ?? 0
         ID && getChangeApplyRecord(ID).then((res: any) => {
             const listId: number[] = []
             const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
@@ -182,9 +197,17 @@ const ChangeLog: React.FC<IProps> = props => {
     }, [])
 
     const getItems = useCallback(() => {
-        return itemData.listId?.map((id: number) => {
-            return getItemLabel(itemData.data?.[id], activeKey.includes(id))
-        })
+        if (itemData?.listId?.length) {
+            return itemData.listId?.map((id: number) => {
+                return getItemLabel(itemData.data?.[id], activeKey.includes(id))
+            })
+        } else {
+            return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '64px' }}>
+                <NoData style={{
+                    height: 250,
+                }} />
+            </div>
+        }
     }, [activeKey, itemData, itemChildren])
 
     const getItemData = async (keyList: string[]) => {
