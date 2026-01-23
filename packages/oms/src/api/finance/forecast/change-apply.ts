@@ -19,4 +19,7 @@ const getAssociatedProjects = (id: number) => get(`${FINANCE_API}/financeForecas
 // 变更申请-查看-申请信息
 const getApplyInfo = (id: number) => get(`${FINANCE_API}/financeForecastQuotationChangeApply/getApplyInfoForChangeApply/${id}`)
 
-export { getTableInfo, getSummary, getRegionScope, getChangeApplyList, getBrief, getAssociatedProjects, getApplyInfo }
+// 导出
+const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationChangeApply/financeExport`,{ data, responseType: 'blob' })
+
+export { getTableInfo, getSummary, getRegionScope, getChangeApplyList, getBrief, getAssociatedProjects, getApplyInfo, exportPreApply }

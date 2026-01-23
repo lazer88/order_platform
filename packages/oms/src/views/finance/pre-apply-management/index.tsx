@@ -428,7 +428,7 @@ export default () => {
 				const FIELD_MAP: Record<TabType, string> = {
 					'pre-apply': 'forecastQuotationIdList',
 					'delay-apply': 'extensionApplicationIds',
-					'change-apply': 'changeApplicationIds' //待联调
+					'change-apply': 'changeApplyIdList' 
 				}
 
 				const param = {
