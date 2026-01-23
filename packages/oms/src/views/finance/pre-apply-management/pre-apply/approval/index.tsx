@@ -5,7 +5,7 @@ import Children from './children'
 import modules from './const.module.scss';
 
 const Index: React.FC = () => {
-	const [config, setConfig] = useSetState<any>({ showTaskInfo: false })
+	const [config, setConfig] = useSetState<any>({ showTaskInfo: true })
 	return (
 		<Approval {...config} className={modules.approves}>
 			<Children onUpdateConfig={setConfig} />

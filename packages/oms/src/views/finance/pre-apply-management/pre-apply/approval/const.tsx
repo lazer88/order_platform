@@ -38,11 +38,13 @@ export const getTabColumns = ({
     dict,
     detail,
     todoTask,
+    toNavigate,
 }: PriceListProps) => {
 
     const col = getCol({
         dict,
         todoTask,
+        toNavigate,
     })
     // 1.渠道公司申报 2.总部经营部门申报 3.总部战略项目申报
     const status = {
@@ -52,8 +54,8 @@ export const getTabColumns = ({
         typeAll: [1, 2, 3].includes(detail?.sceneType),
         approvalPass: detail?.isApprovalPass === 1,
         showFlagA: detail?.showFlagA, // 提货方!=受理方条件
-    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
-        showFlagB: detail?.showFlagB, 
+        // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB,
     }
     // const status = {
     //     type_1: true,
@@ -106,7 +108,14 @@ const getNumToString = (show: boolean, price: number, twoPrice: number) => {
     return val
 }
 
-export const calculateSummary = (currentData: PreApplyListType[], todoTask: todoTaskType,  ) => {
+const grossMarginTitle: Record<string, { [key: string]: string }> = {
+    totalPrice: { label: '申请', value: 'to_grossMarginPrice' },
+    totalExecutorUnitPrice: { label: '执行方', value: 'to_grossMarginExecutorUnitPrice' },
+    totalAdjustPrice: { label: '调整后', value: 'to_grossMarginAdjustPrice' },
+    totalApproved: { label: '批复', value: 'to_grossMarginApproved' }
+}
+
+export const calculateSummary = (currentData: PreApplyListType[], todoTask: todoTaskType,) => {
     const total: { [key: string]: any } = {
         to_approvedQuantity: 0, // 批复数量
         to_totalApproved: 0, // 批复总额
@@ -239,11 +248,35 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
 
 
 export const getSummary = (props: any) => {
-    const { columns, todoTask,  currentData } = props
+    const { columns, todoTask, currentData, state, detail } = props
+    // const todoTask = todoTaskTest
+    // const detail = { ...sd, sceneType: 1 }
     const keyList: any = []
+    const KeyDataIndex: Record<string, string> = {}
     columns?.map((i: any, index: number) => {
-        keyList.push({ val: i.total ? i.dataIndex : '', ...i })
+        // 特殊需要span为2的dataIndex
+        const specialDataIndexes = [
+            'totalPrice',
+            'totalExecutorUnitPrice',
+            'totalAdjustPrice',
+            'totalApproved'
+        ];
+        // 初始化span为1
+        let span = 1;
+        // 如果当前列是特殊列，设置span为0
+        if (specialDataIndexes.includes(i.dataIndex)) {
+            span = 0;
+
+            // 如果不是第一列，将前一个列的span设置为2
+            if (index > 0) {
+                const prevColumn = columns[index - 1];
+                KeyDataIndex[prevColumn.dataIndex] = i.dataIndex;
+                keyList[index - 1] = { ...prevColumn, val: prevColumn.total ? prevColumn.dataIndex : '', span: 2 };
+            }
+        }
+        keyList.push({ ...i, val: i.total ? i.dataIndex : '', span: span });
     })
+
     //选择框位置-- 调整单价/申报类型/资源品类
     if (todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
         todoTask?.editableFieldTags?.includes('declarationType') ||
@@ -253,7 +286,14 @@ export const getSummary = (props: any) => {
     }
 
     const total = calculateSummary(currentData, todoTask)
-
+    // 毛利率相关-配置权限
+    // 涉及合同单价-执行方单价的权限
+    const objectTotal: Record<string, boolean | undefined> = {
+        totalPrice: [1].includes(detail?.sceneType),
+        totalExecutorUnitPrice: detail.showFlagB,
+        totalAdjustPrice: [1].includes(detail?.sceneType) && todoTask.visibleFieldTags?.includes('applicationUnitPrice'),
+        totalApproved: [1].includes(detail?.sceneType) && todoTask.visibleFieldTags?.includes('approvedUnitPrice')
+    }
     return (
         <Table.Summary fixed>
             <Table.Summary.Row>
@@ -276,9 +316,6 @@ export const getSummary = (props: any) => {
                     const marginRight = indexs == keyList.length - 1 ? 32 : 0
                     const color = [
                         'totalAdjustPriceAndPrice',
-                        // 'adjustDifferenceApplicationUnitPrice',
-                        // 'estimatedDifferenceApplicationUnitPrice',
-                        // 'totalFixedUnitPriceAndPrice',
                     ].includes(is.dataIndex)
                         ? val === '--'
                             ? '#000000'
@@ -305,6 +342,48 @@ export const getSummary = (props: any) => {
                     )
                 })}
             </Table.Summary.Row>
+            {
+                detail?.sceneType == 1 &&
+
+                <Table.Summary.Row>
+                    {keyList.map(
+                        (
+                            is: { val: string; span: number; dataIndex?: string },
+                            indexs: number
+                        ) => {
+                            const marginRight = indexs == keyList.length - 1 ? 32 : 0
+                            const keyIndex = KeyDataIndex[is.dataIndex ?? ''] ?? ''
+
+                            return (
+                                <Table.Summary.Cell
+                                    key={indexs}
+                                    index={indexs}
+                                    colSpan={is.span}
+                                >
+                                    <div style={{ height: '32px', textAlign: 'end', color: '#9d9d9d' }}>
+                                        {Object.keys(KeyDataIndex).includes(is.dataIndex ?? '') &&
+                                            objectTotal?.[keyIndex] ? (
+                                            <span>
+                                                <span>
+                                                    {grossMarginTitle[keyIndex]?.label}
+                                                    毛利率：
+                                                </span>
+                                                <span style={{ color: '#333333', marginRight }}>
+                                                    {grossMarginTitle[keyIndex]?.value && total[grossMarginTitle[keyIndex]?.value]
+                                                        ? `${total[grossMarginTitle[keyIndex]?.value]}%`
+                                                        : '--'}
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            ''
+                                        )}
+                                    </div>
+                                </Table.Summary.Cell>
+                            )
+                        }
+                    )}
+                </Table.Summary.Row>
+            }
         </Table.Summary>
     )
 }

@@ -5,18 +5,19 @@ import { getSubmitFilter, getTabColumns, priceListFormHead } from '../config'
 import { useCallback, useRef } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation } from 'react-router-dom'
 import { getBtnJurisdiction } from '@/utils'
 import { message } from 'antd'
 import { useSetState } from 'ahooks'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { getSummary } from '../const'
+import { useNavigate } from "react-router-dom"
 
 
 export default (props: PriceListProps) => {
     const { dict, detail, rowSelect, querySelect, setQuerySelect, loading } = props
     const headFormRef = useRef<any>(null)
+    const navigate: any = useNavigate()
 
     const [checkState, setCheckState] = useSetState<{
         open: boolean
@@ -37,15 +38,36 @@ export default (props: PriceListProps) => {
         setQuerySelect?.({ showQuery: false, rowList: [] })
     })
 
+    const toNavigate = useMemoizedFn((val) => {
+        if (val.type === 5) {
+            navigate('/consult/consult-price/device/view', {
+                state: {
+                    id: val.id,
+                    status: 90,
+                    type: 'inquiry',
+                    tabName: 'device',
+                }
+            })
+        } else {
+            navigate('/consult/consult-second-order', {
+                state: {
+                    id: val.id,
+                    sysCRM: true,
+                }
+            })
+        }
+    })
+
     const columnsMerge = useCallback(() => {
         const param = {
             dict,
             detail,
             rowSelect,
-            setCheckState
+            setCheckState,
+            toNavigate
         }
         const columns = getTabColumns(param)
-        
+
         return columns ?? []
 
     }, [detail, rowSelect, dict,])

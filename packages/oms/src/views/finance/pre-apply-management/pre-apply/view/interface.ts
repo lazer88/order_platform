@@ -45,6 +45,7 @@ interface PriceListType {
 	resourceCategory: number;
 	similarModel: string;
 	similarCode: string;
+	inquiryType?: number;
 }
 interface PriceListProps {
 	state?: any
