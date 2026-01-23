@@ -231,7 +231,7 @@ export default function Index(props: IProps) {
         // 赋值商经部业务科室答复
         SJBBusinessReply && publicSetState(captions, SJBYWReplyForm, undefined, SJBBusinessReply, taskName === '商经部业务科室答复' ? SJFReply : undefined, undefined, consultType)
         // 赋值商经部订单管理科答复
-        SJBPlanReply && publicSetState(captions, SJBJHReplyForm, pricingingSJBform, SJBPlanReply, taskName === '商经部订单管理科答复' ? CGBReply : undefined, undefined, consultType)
+        SJBPlanReply && publicSetState(captions, SJBJHReplyForm, pricingingSJBform, SJBPlanReply, taskName === '商经部订单管理科答复' ? SJFReply : undefined, undefined, consultType)
     }
 
     // 工具函数：根据权限过滤参数

@@ -621,22 +621,13 @@ export default function Index(props: IProps) {
 
 	return (
 		<div className={modules['right']}>
-			<div
-				style={{
-					marginLeft: '12px',
-					paddingBottom: '16px',
-					marginBottom: '16px',
-					borderBottom: '1px solid #ecebf0'
-				}}
-			>
-				<ApplyDetailInfo
-                    itemCode={technologyItem?.code}
-                    code={consultTechnology?.code}
-                    applicant={consultTechnology?.applicant}
-                    applicationPersonPhone={consultTechnology?.applicationPersonPhone}
-                    applicationTime={consultTechnology?.applicationTime}
-                />
-			</div>
+			<ApplyDetailInfo
+				itemCode={technologyItem?.code}
+				code={consultTechnology?.code}
+				applicant={consultTechnology?.applicant}
+				applicationPersonPhone={consultTechnology?.applicationPersonPhone}
+				applicationTime={consultTechnology?.applicationTime}
+			/>
 			<TitleBar label={'项目信息'}></TitleBar>
 			<div>
 				<Descriptions column={3} colon={false}>
