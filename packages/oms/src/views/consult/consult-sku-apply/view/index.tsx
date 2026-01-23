@@ -1,4 +1,4 @@
-import Views from '@shared/src/views/consult-sku/see'
+import Views from '@shared/src/views/consult-sku/view'
 import { useLocation } from 'react-router-dom'
 type Props = {
 	id: string
