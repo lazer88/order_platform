@@ -42,10 +42,10 @@ export default () => {
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
     const [selectedRows, setSelectedRows] = useState<any[]>([])
     const [progressState, setProgressState] = useSetState({
-		open: false,
-		showProgressName: false,
-		processInstanceId: ''
-	})
+        open: false,
+        showProgressName: false,
+        processInstanceId: ''
+    })
     const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
         id: 0,
         type: '',
@@ -71,7 +71,7 @@ export default () => {
     const onCreate = () => {
         getReceiverCompanyName().then(({ data }) => {
             if (data.id) {
-                navigate(`${location.pathname}/create`, {state: {type: 'create', name: data.name, receiverOutletsId: data.id }})
+                navigate(`${location.pathname}/create`, { state: { type: 'create', name: data.name, receiverOutletsId: data.id } })
             } else {
                 message.error('不存在受理方，无法新增！')
             }
@@ -83,6 +83,11 @@ export default () => {
     const navigateToView = (record: ITableItem) => {
         navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
+    const navigateToApproval = (record: ITableItem) => {
+        // navigate(`${location.pathname}/approval`, { state: { id: 10, processInstanceId: '0ee8c435-f699-11f0-8d14-4a8eac225e75', type: 'approval' } })
+        navigate(`${location.pathname}/approval`, { state: { id: record.id, processInstanceId: record?.processInstanceId, type: 'approval' } })
+    }
+
     const handleDel = (id: number) => {
         setModalData({ id: id, visible: true, operateType: ModalTypeEnum.DELETE })
     }
@@ -107,16 +112,16 @@ export default () => {
             permission: 'progress',
             func: (id: number, record: ITableItem) => {
                 if (record?.processInstanceId) {
-                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
-                    } else {
-                        message.error('当前单据没有审批流')
-                    }
+                    setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                } else {
+                    message.error('当前单据没有审批流')
+                }
             }
         },
         approval: {
             title: '审批单',
             permission: 'approval',
-            func: (id: number, record: ITableItem) => navigateToEdit(record)
+            func: (id: number, record: ITableItem) => navigateToApproval(record)
         },
         cancel: {
             title: '取消',
@@ -476,13 +481,13 @@ export default () => {
                 submit={submitPreApplyFn}
             />
             {progressState?.open && (
-				<Progress
-					{...progressState}
-					onClose={() => {
-						setProgressState({ open: false })
-					}}
-				></Progress>
-			)}
+                <Progress
+                    {...progressState}
+                    onClose={() => {
+                        setProgressState({ open: false })
+                    }}
+                ></Progress>
+            )}
         </>
     )
 }

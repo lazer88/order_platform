@@ -53,7 +53,9 @@ export const getCol = ({
                         unCheckedChildren="已禁用"
                         onChange={val => changeStatus?.(val, record)}
                     />
-                ) : text ? dict.finance_forecast_quotation_price_list_status?.[text] : '--'
+                ) : text ? <span style={{ color: getStatusColor(text), fontWeight: 'bold' }}>
+                    {dict?.finance_forecast_quotation_price_list_status[text]}
+                </span> : ''
             }
         },
         col_3: {
@@ -156,10 +158,19 @@ export const getCol = ({
             width: 200,
             dataIndex: 'inquiryItemCode',
             render: (text: string, record: PriceListType) => {
+                // return <Typography.Link
+                //     onClick={async () => {
+
+                //         toNavigate?.({ id: 817, type: 6 })
+                //         // toNavigate?.({ id: 2265, type: 5 })
+                //     }}
+                // >
+                //     {'test2268'}
+                // </Typography.Link>
                 return record.inquiryItemCode ? (
                     <Typography.Link
                         onClick={async () => {
-                            toNavigate?.({ id: record.inquiryItemId, type: 7 })
+                            toNavigate?.({ id: record.inquiryItemId, type: record.inquiryType ?? 0 })
                         }}
                     >
                         {record.inquiryItemCode}
