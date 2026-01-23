@@ -517,7 +517,6 @@ const [productTypeList, setProductTypeList] = useState([])
             }
             return acc;
         }, []);
-        console.log(result)
         onSubmit(result.map((i: any) => ({
             ...i,
             commoditySource: type =='consult'? 2:1,

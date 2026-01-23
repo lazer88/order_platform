@@ -3,11 +3,11 @@ import HeadForm from '@/components/header-form'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { getBtnJurisdiction } from '@/utils'
 import { Button, Dropdown, Form, message, Space, Table } from 'antd'
 import { useRequest, useSetState } from 'ahooks'
-import { getSummary, getTabColumns } from '../const'
+import { getSummary, getTabColumns, todoTaskTest } from '../const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
 import { PriceListProps, PriceListType } from '../../view/interface'
@@ -24,7 +24,8 @@ import _ from 'lodash'
 export default (props: PriceListProps) => {
 	const { dict, detail, rowSelect, querySelect, todoTask, form, setRowSelect, setQuerySelect, loading } = props
 	const headFormRef = useRef<any>(null)
-
+	const { state } = useLocation()
+    const navigate: any = useNavigate()
 
 	const [modalData, setModalData] = useSetState<ModalData>({
 		visible: false,
@@ -38,7 +39,7 @@ export default (props: PriceListProps) => {
 			table: undefined
 		}
 	})
-	
+
 	const headFormSubmit = useMemoizedFn((e: { model: string, code: string }) => {
 		getSubmitFilter({ item: rowSelect ?? [], params: e }).then((res) => {
 			setQuerySelect?.(res)
@@ -57,28 +58,32 @@ export default (props: PriceListProps) => {
 		loading: false,
 		width: 1200
 	})
-	const toNavigate = useMemoizedFn((val) => {
-		if (getBtnJurisdiction('/consult/erlei-order/see')) {
-			setDrawerConfig({
-				open: true,
-				type: 1,
-				state: {
-					id: val.id,
-					showType: 'see',
-					consultType: 7,
-					showApproveRecord: false,
-				},
-				statusActionList: ['查看']
-			})
-			// })
-		} else {
-			message.error('没有查看权限，无法查看！')
-		}
-	})
+
+    const toNavigate = useMemoizedFn((val) => {
+        if (val.type === 5) {
+            navigate('/admin/consult/consult-price/device/view', {
+                state: {
+                    id: val.id,
+                    status: 90,
+                    type: 'inquiry',
+                    tabName: 'device',
+                }
+            })
+        } else {
+            navigate('/admin/consult/erlei-order', {
+                state: {
+                    id: val.id,
+                    sysCRM: true,
+                }
+            })
+        }
+    })
 
 	const columnsMerge = useCallback(() => {
 		const param = {
 			dict,
+			// detail: { ...detail, sceneType: 1 },
+			// todoTask: todoTaskTest,
 			detail,
 			todoTask,
 			rowSelect,
@@ -100,6 +105,8 @@ export default (props: PriceListProps) => {
 							dict,
 							detail,
 							todoTask,
+							// detail: { ...detail, sceneType: 1 },
+							// todoTask: todoTaskTest,
 						}
 					}
 				}
@@ -246,7 +253,7 @@ export default (props: PriceListProps) => {
 				colon={false}
 			></HeadForm>
 		</div>
-		<Space size={16} style={{ marginBottom: '16px'}}>
+		<Space size={16} style={{ marginBottom: '16px' }}>
 			{todoTask?.editableFieldTags?.includes('adjustPrice') ? (
 				<Dropdown
 					arrow
@@ -329,7 +336,7 @@ export default (props: PriceListProps) => {
 				loading={loading}
 				scroll={{ y: window.innerHeight - 350 }}
 				summary={(currentData, columns) => {
-					return getSummary({ columns, todoTask, currentData })
+					return getSummary({ columns, todoTask, state, detail, currentData })
 				}}
 			/>
 		</Form>

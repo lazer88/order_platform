@@ -62,6 +62,7 @@ const getStatusColor = (status: number) => {
         68: '#B0AEB9', // 已禁用
         70: '#45AF2E', // 生效中
         73: '#B0AEB9', // 已取消
+        95: '#45AF2E', // 已启用
     }
     return obj[status]
 }
@@ -111,43 +112,45 @@ export const getTabColumns = ({
     dict,
     detail,
     rowSelect,
-    setCheckState
+    setCheckState,
+    toNavigate,
 }: PriceListProps) => {
     const col = getCol({
         dict,
-        setCheckState
+        setCheckState,
+        toNavigate
     })
     // 1.渠道公司申报 2.总部经营部门申报 3.总部战略项目申报
     const status = {
         type_1: [1].includes(detail?.sceneType),
         type_3: [3].includes(detail?.sceneType),
-        // type_13: [1, 3].includes(detail?.sceneType),
+        type_13: [1, 3].includes(detail?.sceneType),
         typeAll: [1, 2, 3].includes(detail?.sceneType),
-        isApprovalPass: detail?.isApprovalPass === 1,
-        showConsignorUnitPrice: detail?.consignorChannelOutletsId !== detail?.receiverCompanyId,
-        showExecutorUnitPrice_1: detail?.consignorChannelOutletsId == detail?.executiveSubject,
-        showExecutorUnitPrice_3: detail?.consignorChannelOutletsId !== detail?.executiveSubject && detail?.executiveSubjectSource != 3
+        approvalPass: detail?.isApprovalPass === 1,
+        showFlagA: detail?.showFlagA, // 提货方!=受理方条件
+    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB, 
     }
     return [
         col.col_1, // 序号
-        ...(status.typeAll && status.isApprovalPass ? [col.col_2] : []), // 状态
+        ...(status.typeAll && status.approvalPass ? [col.col_2] : []), // 状态
         ...(status.type_1 ? [col.col_3] : []), // 关联咨询单
         ...(status.type_3 ? [col.col_4] : []), // 关联报价单
         // 商品型号/编码/规格生产用编码/单位/是否标品/是否定制/询价单号
         ...(status.typeAll ? [col.col_5, col.col_6, col.col_7, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12] : []),
         // 批复数量/单价/总额
-        ...(status.typeAll && status.isApprovalPass ? [col.col_13, col.col_14, col.col_15] : []),
+        ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
         // 批复提货方单价/总额
-        ...(status.type_3 && status.isApprovalPass && status.showConsignorUnitPrice ? [col.col_16, col.col_17] : []),
+        ...(status.type_3 && status.approvalPass && status.showFlagA ? [col.col_16, col.col_17] : []),
         // 已用数量/可用数量
-        ...(status.typeAll && status.isApprovalPass ? [col.col_18, col.col_19] : []),
+        ...(status.typeAll && status.approvalPass ? [col.col_18, col.col_19] : []),
         // 申请数量/单价/总额
         ...(status.typeAll ? [col.col_20, col.col_21, col.col_22] : []),
-        ...(status.typeAll && !status.isApprovalPass ? [col.col_23] : []), // 浮动点位
+        ...(status.typeAll && !status.approvalPass ? [col.col_23] : []), // 浮动点位
         // 提货方单价/总额
-        ...(status.type_3 && status.showConsignorUnitPrice ? [col.col_24, col.col_25] : []),
+        ...(status.type_3 && status.showFlagA ? [col.col_24, col.col_25] : []),
         // 执行方单价/总额
-        ...((status.type_1 && status.showExecutorUnitPrice_1) || (status.type_3 && status.showExecutorUnitPrice_3) ? [col.col_26, col.col_27] : []),
+        ...(status.showFlagA ? [col.col_26, col.col_27] : []),
         // 合同单价/总额
         ...(status.type_1 ? [col.col_28, col.col_29] : []),
         // 相近机型/编码
@@ -180,7 +183,7 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         to_approvedQuantity: 0, // 批复数量
         to_totalApproved: 0, // 批复总额
         to_totalApprovedConsignorUnitPrice: 0, // 批复提货方总额
-        to_usedQty: 0, // 已用数量
+        to_usedQuantity: 0, // 已用数量
         to_usedQtys: 0, // 可用数量
         to_applicationQuantity: 0, // 申请数量
         to_totalPrice: 0, // 申请总额
@@ -196,7 +199,7 @@ export const calculateSummary = (currentData: PriceListType[]) => {
             total.to_approvedQuantity += Number(item.approvedQuantity)
             total.to_totalApproved += getMultiplication(item.approvedQuantity, item.approvedUnitPrice)
             total.to_totalApprovedConsignorUnitPrice += getMultiplication(item.approvedConsignorUnitPrice, item.approvedQuantity)
-            total.to_usedQty += Number(item.usedQuantity)
+            total.to_usedQuantity += Number(item.usedQuantity)
             total.to_usedQtys += item.approvedQuantity > 0 ? Number(item.approvedQuantity) - Number(item.usedQuantity) : 0
             total.to_applicationQuantity += Number(item.applicationQuantity)
             total.to_totalPrice += getMultiplication(item.applicationUnitPrice, item.applicationQuantity)

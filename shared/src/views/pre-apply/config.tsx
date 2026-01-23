@@ -3,9 +3,9 @@ import { IDelayTableItem, ITableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils'
-import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 import { optionView } from "../consult-hvac/config"
-export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
+import { isNumber } from "@shared/deps/lodash"
+export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 export const getPriceStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -70,7 +70,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '产品线',
         width: 150,
         dataIndex: 'productLineValue',
-        render: (_) => optionView({ value: _, options: dict.commodity_product_line_value })
+        render: (_) => optionView({ value: _, options: dict.commodity_product_line_value ,filler:'--'})
     }, {
         title: '预报单号',
         dataIndex: 'code',
@@ -86,14 +86,14 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             dataIndex: 'isExtendable',
             width: 150,
             render: (value: number) => {
-                return <span>{value == 1 ? '是' : value === 0 ? '否' : '--'}</span>
+                return <span>{ isNumber(value) ? value == 1 ? '是' : '否': '--'}</span>
             }
         }, {
             title: '延期申请',
             dataIndex: 'extensionApplicationStatus',
             width: 150,
             render: (_: number, record: any) => {
-                return <>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status })}
+                return <>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status, filler: '--' })}
                     {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}</>
             }
         },
@@ -101,13 +101,13 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             title: '变更状态',
             width: 150,
             dataIndex: 'changeApplyStatus',
-            render: (_: number) => optionView({ value: _, options: dict.commodity_product_line_value })
+            render: (_: number) => optionView({ value: _, options: dict.commodity_product_line_value ,filler:'--'})
         }], {
             title: '是否完结',
             dataIndex: 'isFinished',
             width: 150,
             render: (value: number) => {
-                return <span>{value == 1 ? '是' : '否'}</span>
+                return <span>{ isNumber(value) ? value == 1 ? '是' : '否': '--'}</span>
             }
         }] : [{
             title: '版本号',
@@ -119,13 +119,13 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         dataIndex: 'isSpecialApproval',
         width: 150,
         render: (value: number) => {
-            return <span>{value == 1 ? '是' : '否'}</span>
+            return <span>{ isNumber(value) ? value == 1 ? '是' : '否': '--'}</span>
         }
     }, {
         title: '场景类型',
         width: 150,
         dataIndex: 'sceneType',
-        render: (_) => optionView({ value: _, options: dict.finance_forecast_quotation_scene_type })
+        render: (_) => optionView({ value: _, options: dict.finance_forecast_quotation_scene_type ,filler:'--'})
     }, {
         title: '项目编号',
         dataIndex: 'projectCode',
@@ -143,20 +143,20 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '申请时间',
         dataIndex: 'applicationTime',
         render: (value) => {
-            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     },
     ...['shopping', 'pre-apply'].includes(type) ? [{
         title: '开始时间',
         dataIndex: 'startTime',
         render: (value: number) => {
-            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     }, {
         title: '结束时间',
         dataIndex: 'endTime',
         render: (value: number) => {
-            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     }, {
         title: '所属人',
@@ -169,7 +169,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '创建时间',
         dataIndex: 'createdTime',
         render: (value: number) => {
-            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     }] : []] : []
 ]
@@ -223,7 +223,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '延期方式',
     width: 180,
     dataIndex: 'extensionMode',
-    render: (_) => { return optionView({ value: _, options: dict?.finance_forecast_quotation_extension_application_extension_mode }) }
+    render: (_) => { return optionView({ value: _, options: dict?.finance_forecast_quotation_extension_application_extension_mode ,filler:'--'})}
 }, {
     title: '延期信息',
     width: 180,
@@ -282,7 +282,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '场景类型',
     width: 180,
     dataIndex: 'sceneType',
-    render: (_) => (optionView({ value: _, options: dict?.finance_forecast_quotation_scene_type }))
+    render: (_) => (optionView({ value: _, options: dict?.finance_forecast_quotation_scene_type ,filler:'--'}))
 }, {
     title: '申请方',
     width: 180,
@@ -317,6 +317,7 @@ export const formInputList = (ifChange: boolean) => ({
         widget: 'select',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_status
         }
     },
@@ -343,6 +344,7 @@ export const formInputList = (ifChange: boolean) => ({
         placeholder: '请选择',
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -353,6 +355,7 @@ export const formInputList = (ifChange: boolean) => ({
         type: 'number',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_scene_type
         }
     },
@@ -368,7 +371,7 @@ export const formInputList = (ifChange: boolean) => ({
     applyTime: {
         type: 'array',
         title: '申请时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         props: {
             allowClear: true,
         }
@@ -386,7 +389,7 @@ export const formInputList = (ifChange: boolean) => ({
     startTime: {
         type: 'array',
         title: '开始时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         hidden: ifChange,
         props: {
             allowClear: true,
@@ -395,7 +398,7 @@ export const formInputList = (ifChange: boolean) => ({
     endTime: {
         type: 'array',
         title: '结束时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         hidden: ifChange,
         props: {
             allowClear: true,
@@ -417,6 +420,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -426,6 +430,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -436,17 +441,20 @@ export const formInputList = (ifChange: boolean) => ({
         widget: 'select',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_extension_application_status
         }
     },
-    ownerNameAllLike: {
-        type: 'string',
-        title: '所属方',
-        placeholder: '请输入所属方',
+    changeApplyStatusList: {
+        title: '变更状态',
+        type: 'array',
+        placeholder: '请选择',
+        widget: 'select',
         hidden: ifChange,
-        widget: 'input',
         props: {
-            maxLength: 100
+            mode: 'multiple',
+            allowClear: true,
+            options: dict.finance_forecast_quotation_change_apply_status
         }
     },
     projectCodeAllLike: {
@@ -462,6 +470,16 @@ export const formInputList = (ifChange: boolean) => ({
         type: 'string',
         title: '项目名称',
         placeholder: '请输入项目名称',
+        widget: 'input',
+        props: {
+            maxLength: 100
+        }
+    },
+    ownerNameAllLike: {
+        type: 'string',
+        title: '所属人',
+        placeholder: '请输入所属人',
+        hidden: ifChange,
         widget: 'input',
         props: {
             maxLength: 100

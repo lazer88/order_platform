@@ -4,11 +4,13 @@ import ContractInformation from "@/views/finance/price-apply/components/contract
 import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
-import { Button, Form, Table } from "@shared/deps/antd";
+import { Button, Form, Space, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
+import { useMemoizedFn, useResetState } from "@shared/deps/ahooks";
+import { getSubmitFilter } from "@shared/src/views/price-apply/config";
 
 type Props = {
     onChange: any;
@@ -32,7 +34,8 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
 } >({ type: '', show: false })
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [modal, ModalDOM] = useConfirmModal()
-
+    const [filteredDataSource, setFilteredDataSource] = useState<any[]>([]);
+    const [param, setParam, resetParam] = useResetState<object|undefined>({})
     const handleCommodity = (e: commodityItem[]) => {
         if (!!productLineValue && e[0].productLineValue !== productLineValue && state.type != 'edit') {
                 modal.open({
@@ -65,13 +68,27 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
         }
     }
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    useEffect(() => {
+        if (value && value.length > 0) {
+            const dataWithKeys = (value || []).map((item, index) => ({
+                ...item,
+                key: item.key || `row-${index}-${Date.now()}`
+            }));
+            if (param) {
+                console.log('hasParam')
+                setFilteredDataSource(multiFilter(param,value))
+            } else {
+                setFilteredDataSource(dataWithKeys)
+            }
+        }
+    }, [value]);
 
     const summaryData = useMemo(() => {
-
+        console.log('------')
         const sums: Record<string, number> = {};
             summaryColumns.forEach(col => {
                 sums[col] = 0;
-                value?.forEach((item: any) => {
+                filteredDataSource?.forEach((item: any) => {
                     const value = parseFloat(item[col]);
                     if (!isNaN(value)) {
                         sums[col] += value;
@@ -80,7 +97,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
 
             });
         return sums;
-    }, [value, summaryColumns]);
+    }, [filteredDataSource, summaryColumns]);
 
     const SummaryRow = useCallback(() => {
         // 默认统计渲染
@@ -113,17 +130,64 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
+    const multiFilter = (filters: any, array?: any) => {
+		const filterKeys = Object.keys(filters)
+		// filters all elements passing the criteria
+		return array?.filter((item: any) => {
+			// dynamically validate all filter criteria
+			return filterKeys.every(key => {
+				//ignore when the filter is empty Anne
+				if (!filters[key as any]) return true
+				return item[key]?.toLowerCase().indexOf(filters[key]?.trim().toLowerCase()) > -1
+			})
+		})
+    }
+        useEffect(() => {
+            if (param && Object.values(param).filter(Boolean).length > 0) {
+                setFilteredDataSource(
+                    multiFilter(param,value)
+                )
+            } else {
+                setFilteredDataSource(value)
+            }
+        }, [param])
     
     return <>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            {/* <HeaderForm
+        <HeaderForm
                 schema={{
-                    model: {
-                        title: '商品型号'
+                    commodityModel: {
+                        type: 'string',
+                        title: '商品型号',
+                        max: 100,
+                        widget: 'input',
+                        placeholder: '请输入商品型号',
+                        className: 'HeadForm-schema-item',
+                        props: {
+                            allowClear: true
+                        }
+                    },
+                    commodityCode: {
+                        type: 'string',
+                        title: '商品编码',
+                        max: 100,
+                        widget: 'input',
+                        placeholder: '请输入商品编码',
+                        className: 'HeadForm-schema-item',
+                        props: {
+                            allowClear: true
+                        }
                     }
                 }}
-                submit={ () => {}}
-            /> */}
+				submit={(e: any) =>
+                    setParam(prev => ({
+                        ...prev,
+                        ...e
+                    }))}
+				reset={() => resetParam()}
+				colon={false}
+				hasDivider={false}
+			></HeaderForm>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <Button
                 type="primary"
                 onClick={() => { setOpen({ show: true, type: '' }) }}
@@ -152,14 +216,16 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
             }
         
         </div>
-        产品线: {dict.commodity_product_line_value[productLineValue] }
+        <div style={{margin: '18px 0'}}>
+            产品线: {dict.commodity_product_line_value[productLineValue]}
+            </div>
         <Form.List name={'priceList'}>
             {(fields, { add, remove }) => {
                 return (
                     <>
                         <TableConfig
                             columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
-                            dataSource={value}
+                            dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}

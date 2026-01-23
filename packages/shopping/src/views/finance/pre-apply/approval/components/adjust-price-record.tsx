@@ -9,7 +9,7 @@ import dayjs from '@shared/deps/dayjs'
 import { lodashToFixed } from '@/views/finance/price-apply/components/const'
 
 
-export default function Index(props: { type: number, hisPriceId: number }) {
+export default function Index(props: { type: string, hisPriceId: number }) {
 
     const { type: adjustType, hisPriceId } = props
     const [tableData, setTableData] = useSetState<tableDataType>({
@@ -113,7 +113,7 @@ export default function Index(props: { type: number, hisPriceId: number }) {
     }
 
 
-    const tabColumnsExpanded = (adjustType: number) => {
+    const tabColumnsExpanded = (adjustType?: string) => {
         const columns: TableColumnsType<any> = [
             {
                 title: '序号',

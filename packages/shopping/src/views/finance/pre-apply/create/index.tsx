@@ -19,6 +19,7 @@ import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail,
 import commodityList from "./components/commodity-list"
 import { schema } from "../config"
 import { isImage } from "@/utils/common"
+import modules from './index.module.scss'
 import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import { getStatusColor } from "../view/config"
@@ -178,7 +179,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchemaByPath('priceList', {
             props: {
                 projectId: e.id,
-                hasExecutorUnitPrice: state.correspondingBusinessDeptId != 0 && state.correspondingBusinessDeptId == state.outletsList
+                hasExecutorUnitPrice: state.outletsList?.map((o:any)=> o.id).includes(res.data.executiveSubjectChannelOutletsId)
             }
         })
         getContractList(e.id)
@@ -192,6 +193,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }))
         formRef.current?.setValues({
             projectName: undefined
+        })
+        formRef.current?.setSchemaByPath('priceList', {
+            props: {
+                projectId: undefined,
+                hasExecutorUnitPrice: false
+            }
         })
     }
     const InputRender = ({ value, disabled }: any) => <Input
@@ -209,10 +216,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         value={value}
         allowClear
     />
-    // useEffect(() => {
-    //     formRef.current?.setValues(state)
-    // }, [state])
-
 
     const handleImportData = (data: any[]) => {
         formRef.current?.setValues({
@@ -231,13 +234,11 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.validateFields().then(values => {
             const data = {
                 ...values, ...state,
-                estimateDeliveryTime: typeof values.estimateDeliveryTime == 'string'? dayjs( values.estimateDeliveryTime): values.estimateDeliveryTime,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
-                productLineValue: state.productLineValue || 2,
+                productLineValue: state.productLineValue,
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
-                console.log(values)
                 data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
             }
             if (id) {
@@ -297,6 +298,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             } else {
                 getContractList(state?.projectId)
             }
+            !value && resetContract()
         },
         'contractId': (value: number) => {
             setState((state: State) => ({ ...state, contractId: value }))
@@ -318,6 +320,18 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 
         }
     };
+    const resetContract = () => {
+        formRef.current?.setValues({
+            contractId: undefined,
+            relateContractUpload: undefined,
+            explainFile:undefined
+        })
+        setState((state) => ({
+            ...state,
+            contractName: undefined,
+            contractId:undefined
+        }))
+    }
     const onChangeContract = (value: object) => {
         setState((state: State) => ({
             ...state,
@@ -366,8 +380,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
 
     return (
-        <div style={{ paddingBottom: '50px' }}>
-            {type == 'create' ? <h2>预报单</h2> : <h3>预报单号：{state.code} {<span
+        <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
+            {type == 'create' ? <div className={modules['title']}><h1>预报单</h1></div> : <h3>预报单号：{state.code} {<span
                         style={{
                             background: getStatusColor(status),
                             color: '#ffffff',

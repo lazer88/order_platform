@@ -28,6 +28,8 @@ import { extensionModalType } from "./interface"
 import BatchExtensionModal from "./components/batch-extesion-modal"
 import { getReceiverCompanyName } from "@/api/finance/price-apply"
 import Progress from "@/views/approval/components/progress"
+import { useSelector } from "react-redux"
+import { StoreState } from "@/store"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -37,15 +39,16 @@ import Progress from "@/views/approval/components/progress"
 export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
+    const { user } = useSelector((store: StoreState) => store.counter)
     const [showUpload, { on: showUploadOn, off: showUploadOff }] = useBoolean()
     const [exportLoading, setExportLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
     const [selectedRows, setSelectedRows] = useState<any[]>([])
     const [progressState, setProgressState] = useSetState({
-		open: false,
-		showProgressName: false,
-		processInstanceId: ''
-	})
+        open: false,
+        showProgressName: false,
+        processInstanceId: ''
+    })
     const [extensionDrawerState, setExtensionDrawerState] = useSetState<drawerStateType>({
         id: 0,
         type: '',
@@ -69,13 +72,17 @@ export default () => {
     })
 
     const onCreate = () => {
-        getReceiverCompanyName().then(({ data }) => {
+        if (user.outletsId == 1) {
+            navigate(`${location.pathname}/create`, {state: {type: 'create', name: user.outletsName,}})
+        } else {
+            getReceiverCompanyName().then(({ data }) => {
             if (data.id) {
-                navigate(`${location.pathname}/create`, {state: {type: 'create', name: data.name, receiverOutletsId: data.id }})
+                navigate(`${location.pathname}/create`, { state: { type: 'create', name: data.name, receiverOutletsId: data.id } })
             } else {
                 message.error('不存在受理方，无法新增！')
             }
         })
+        }
     }
     const navigateToEdit = (record: ITableItem) => {
         navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status, type: 'edit' } })
@@ -83,6 +90,11 @@ export default () => {
     const navigateToView = (record: ITableItem) => {
         navigate(`${location.pathname}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
+    const navigateToApproval = (record: ITableItem) => {
+        // navigate(`${location.pathname}/approval`, { state: { id: 10, processInstanceId: '0ee8c435-f699-11f0-8d14-4a8eac225e75', type: 'approval' } })
+        navigate(`${location.pathname}/approval`, { state: { id: record.id, processInstanceId: record?.processInstanceId, type: 'approval' } })
+    }
+
     const handleDel = (id: number) => {
         setModalData({ id: id, visible: true, operateType: ModalTypeEnum.DELETE })
     }
@@ -107,16 +119,16 @@ export default () => {
             permission: 'progress',
             func: (id: number, record: ITableItem) => {
                 if (record?.processInstanceId) {
-                        setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
-                    } else {
-                        message.error('当前单据没有审批流')
-                    }
+                    setProgressState({ open: true, showProgressName: false, processInstanceId: record?.processInstanceId })
+                } else {
+                    message.error('当前单据没有审批流')
+                }
             }
         },
         approval: {
             title: '审批单',
             permission: 'approval',
-            func: (id: number, record: ITableItem) => navigateToEdit(record)
+            func: (id: number, record: ITableItem) => navigateToApproval(record)
         },
         cancel: {
             title: '取消',
@@ -273,13 +285,17 @@ export default () => {
 
     const onRequest = (values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { createdTime, ...rest } = values
-            const [timeStart, timeEnd] = createdTime ?? []
-            const params = {
-                ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
-            }
+            const { page, size, startTime, applyTime, endTime, ...rest } = values
+            const [timeStart, timeEnd] = startTime ?? []
+				const params = {
+					...rest,
+					applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+					applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+					endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+					endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+					startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+				}
             getTableInfo(params)
                 .then(({ data }) => {
                     resolve(data)
@@ -417,6 +433,7 @@ export default () => {
                     <div style={{
                         width: '100%',
                         backgroundColor: '#ffe1e4',
+                        color: '#ff5f67',
                         padding: '4px 10px'
                     }}>
                         <img
@@ -476,13 +493,13 @@ export default () => {
                 submit={submitPreApplyFn}
             />
             {progressState?.open && (
-				<Progress
-					{...progressState}
-					onClose={() => {
-						setProgressState({ open: false })
-					}}
-				></Progress>
-			)}
+                <Progress
+                    {...progressState}
+                    onClose={() => {
+                        setProgressState({ open: false })
+                    }}
+                ></Progress>
+            )}
         </>
     )
 }

@@ -1,0 +1,11 @@
+.pre-apply-create {
+    :global {
+        .fr-panel-bordered {
+            padding: 0;
+            border: none;
+        }
+    }
+    .title {
+        text-align: center;
+    }
+}
