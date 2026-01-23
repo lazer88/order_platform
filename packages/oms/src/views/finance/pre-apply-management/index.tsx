@@ -11,7 +11,7 @@ import { downloadFileFromStream, getBtnJurisdiction } from "@/utils"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig } from "./config"
-import { enableListById, disableListById, getTableInfo } from "@/api/finance/forecast/pre-apply"
+import { enableListById, disableListById, getTableInfo, invalidListById } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
 import DelayApplyApproval from "./components/delay-apply-approval"
@@ -224,12 +224,12 @@ export default () => {
 					title: '禁用',
 					successTxt: '禁用预报单',
 					func: disableListById
+				},
+				cancel: {
+				    title: '作废',
+				    successTxt: '作废预报单',
+				    func: invalidListById
 				}
-				// cancel: {
-				//     title: '作废',
-				//     successTxt: '作废预报单',
-				//     // func:
-				// }
 			}
 
 			typeConf[type]
@@ -237,7 +237,7 @@ export default () => {
 				.then((res: any) => {
 					onShowModal.off()
 					if (res.code == '00000') {
-						message.success(`商品${typeConf[type].successTxt}成功`)
+						message.success(`${typeConf[type].successTxt}成功`)
 						onShowModal.off()
 						tableRef.current?.tableInit()
 						resolve()
