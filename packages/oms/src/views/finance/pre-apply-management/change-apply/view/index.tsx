@@ -1,19 +1,26 @@
-import { Descriptions, message, Spin, Table, Tabs } from "@shared/deps/antd"
-import { useEffect, useRef, useState } from "@shared/deps/react";
+import { Descriptions, Typography, Spin, Table, Tabs } from "@shared/deps/antd"
+import { useCallback, useEffect, useRef, useState } from "@shared/deps/react";
 import { getApplyInfo, getBrief, getChangeApplyList, getSummary } from "@/api/finance/forecast/change-apply";
 import OppoInfo from '@shared/src/views/pre-apply/components/oppoty-info'
 import ContractInfo from '@shared/src/views/pre-apply/components/contract-info'
 import { useLocation, useNavigate } from "react-router-dom";
-import { DictHandler } from "@/utils";
+import { DictHandler, formatTime } from "@/utils";
 import { STRUCTURE } from "@/utils/dict.handler";
 import ApplyInfo from "./components/apply-info";
 import TitleBar from "@/components/title-bar";
 import dayjs from "@shared/deps/dayjs";
 import TableConfig from "@/components/table-config";
 import { changeApplyTableColumns } from "../../config";
+import DetailInfo from "../../pre-apply/view/components/detail-info";
+import BriefInfo from "../../pre-apply/view/components/brief-info";
+import { BriefInfoType } from "../../pre-apply/view/interface";
+import { DescriptionsItemType } from "antd/lib/descriptions";
+import { getDataAndTotal } from "../../pre-apply/view/components/change-apply-record/const";
+import { getSummarys } from "@/views/finance/price-apply/components/change-apply-record/const";
+import { RowListType, TotalType } from "../../pre-apply/view/components/change-apply-record/interface";
 
 const dict = await DictHandler(
-    `consult_order_delivery_status,finance_forecast_quotation_scene_type,oppty_participation_mode,consult_product_type,finance_price_application_status`,
+    `consult_order_delivery_status,finance_forecast_quotation_scene_type,commodity_product_line_value,consult_product_type,finance_price_application_status`,
     { structure: STRUCTURE.OBJECT_MAP }
 )
 
@@ -27,12 +34,12 @@ export default (() => {
     const { state } = useLocation()
     const navigate = useNavigate();
     const [activeKey, setActiveKey] = useState('tab1');
-    // 使用 useRef 存储已加载的数据（内存缓存）
-    const dataCache = useRef<Record<string, any>>({});
-    // 记录已加载过的 tab，避免重复请求
     const loadedTabs = useRef<Set<string>>(new Set());
     const [loading, setLoading] = useState<boolean>(false)
-    const [detail, setDetail] = useState<{ projectId?: number; contractId?: number; changeList: any; changeInfo: any;}>()
+    const [detail, setDetail] = useState<{
+        projectId?: number; contractId?: number; changeList: RowListType[]; changeInfo: any;
+        briefInfo: BriefInfoType;
+    }>()
     const getInfomation = async () => {
         const res = await getSummary(state.id)
         const applyRes = await getApplyInfo(state.id)
@@ -40,6 +47,12 @@ export default (() => {
         const changeListRes = await getChangeApplyList(state.id)
         setDetail({
             ...res.data,
+            briefInfo: {
+                ...res.data,
+                productLineValue: res.data.productLineValue ? dict?.commodity_product_line_value?.[res.data.productLineValue] : '--',
+                        endTime: res.data.startTime ? formatTime(res.data.endTime) : '--',
+                        startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
+            },
             applyInfo: applyRes.data,
             changeInfo: changeBriefRes.data,
             changeList: changeListRes.data
@@ -82,6 +95,14 @@ export default (() => {
 
         
     };
+        const dataSourceDefault = useCallback((list: RowListType[], delList: RowListType[]) => {
+            const total: TotalType = getSummarys(list) as TotalType
+            const totalDeL: TotalType = getSummarys(delList) as TotalType
+            const getList = getDataAndTotal(list, total, delList ?? [], totalDeL, state?.type)
+    
+            return getList as (RowListType | TotalType)[]
+    
+        }, [])
     const navigateToView = (path: string, params: Object) => {
                 navigate(path, { state: params })
             }
@@ -90,24 +111,26 @@ export default (() => {
     }, {
         label: '申请时间', key: 'applicationTime', render: (_: number) => _? dayjs(_).format('YYYY-MM-DD hh:mm:ss'): '--'
         }, {
-        label: '变更说明', key: 'changeDescription'
+        label: '变更说明', key: 'changeDescription', span: 3
     }]
     // 初始加载第一个 tab
     useEffect(() => {
     }, []);
     return (
         <div>
-
+            {detail && <BriefInfo briefInfo={detail.briefInfo} btn={<Typography.Link onClick={() => navigateToView('/admin/finance/pre-apply-management/pre-apply/view', {id: detail.briefInfo.id})}>查看</Typography.Link>} />}
             <Tabs activeKey={activeKey} onChange={handleTabChange} items={tabConfigs}>
             </Tabs>
 
             <div>
                 <TitleBar label='变更申请' />
-                <Descriptions items={applicationConfig.map(o => ({...o,children: o.render? o.render(detail?.changeInfo?.[o.key]):detail?.changeInfo?.[o.key] })) }></Descriptions>
+                <Descriptions column={3} items={applicationConfig.map(o => ({...o,children: o.render? o.render(detail?.changeInfo?.[o.key]):detail?.changeInfo?.[o.key] })) as DescriptionsItemType[]}></Descriptions>
+                
                 <TableConfig
                     columns={changeApplyTableColumns(dict, navigateToView)}
-                    dataSource={detail?.changeList || []}
+                    dataSource={dataSourceDefault(detail?.changeList.filter((o: any) => o.changeType !== 3) || [],detail?.changeList.filter((o: any) => o.changeType == 3) ??[]) as any}
                     scroll={{ y: 700, x: 4700 }}
+                    pagination={false}
                 />
             </div>
         </div>

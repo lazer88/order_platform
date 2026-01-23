@@ -163,6 +163,9 @@ const [productTypeList, setProductTypeList] = useState([])
         setExpandedRows(list)
     })
     const watch = {
+        // '#': (e) => {
+        //     console.log(e)
+        // },
         productLineValue: (value: number) => {
             if (!value) {
                 // setAllList({})

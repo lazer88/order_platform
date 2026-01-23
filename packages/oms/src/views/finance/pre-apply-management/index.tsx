@@ -425,9 +425,17 @@ export default () => {
 					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
 				}
 
+				const FIELD_MAP: Record<TabType, string> = {
+					'pre-apply': 'forecastQuotationIdList',
+					'delay-apply': 'extensionApplicationIds',
+					'change-apply': 'changeApplyIdList' 
+				}
+
 				const param = {
 					exportType: type,
-					...(type == 2 ? { extensionApplicationIds: selectedRowKeys[key] } : params)
+					...(type == 2 && FIELD_MAP[key as TabType]
+						? { [FIELD_MAP[key as TabType]]: selectedRowKeys[key] }
+						: params)
 				}
 				OperationFactory.getApis(key)
 					.exportPreApply(param)

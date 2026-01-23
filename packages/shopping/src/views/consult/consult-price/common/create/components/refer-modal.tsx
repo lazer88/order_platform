@@ -5,7 +5,7 @@ import { useDebounceFn, useResetState, useSafeState } from '@shared/deps/ahooks'
 import { useEffect, useState, memo } from '@shared/deps/react'
 import { getDeliveryList, getDeliveryReplyList, getTechList } from "@/api/consult/price"
 import { omit } from '@shared/deps/lodash'
-import useConfirmModal from "@/hooks/use-comfirm-modal"
+import useConfirmModal from "@/hooks/use-confirm-modal"
 import modules from '@/components/choose-modal/choose.module.scss'
 
 interface detailItem {
