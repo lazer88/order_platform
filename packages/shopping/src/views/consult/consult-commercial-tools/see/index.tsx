@@ -13,7 +13,7 @@ import { consultCommercialToolReplyList } from "@/api/consult/commercial-tool";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/store";
 import Template from "@/components/template";
-import { replyDTOColumns } from "../config";
+import { approvalTabColumns, replyDTOColumns } from "../config";
 import modules from './index.module.scss'
 import { getShowByValue } from "@shared/src/views/consult-technology/product-selection/config";
 
@@ -167,7 +167,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         <Table
                             rowKey={'id'}
                             pagination={false}
-                            columns={tabColumns}
+                            columns={approvalTabColumns}
                             dataSource={dataSource}
                         />
                     </div>

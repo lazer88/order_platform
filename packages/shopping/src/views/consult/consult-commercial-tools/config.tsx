@@ -186,6 +186,7 @@ const linkCheck = (props: OperationsProps) => {
                 ...data,
                 processInstanceId: record?.processInstanceId,
                 processInstanceIdList: record?.processInstanceIdList,
+                replyVOList: data?.replyVOList?.reverse()
                 // replyVOList: [
                 //     {
                 //         "id": 21,
@@ -624,6 +625,57 @@ const replyDTOColumns: ColumnsType<IReplyDTO> = [
     },
 ]
 
+type ApprovalColumns = {
+    processedByOrgPath: string
+	id: number
+}
+
+const approvalTabColumns: ColumnsType<ApprovalColumns> = [
+    {
+        title: '序号',
+        dataIndex: 'index',
+        render: (_, __, i) => i +1,
+        fixed: 'left'
+    },
+    {
+        title: '处理人',
+        dataIndex: 'processedByName',
+        render: (text, record) => {
+            return <span>{`${text}（${record?.processedByOrgPath}）`}</span>
+        },
+    },
+    {
+        title: '处理时间',
+        dataIndex: 'createdTime',
+        render: text => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
+    },
+    {
+        title: '动作',
+        dataIndex: 'actionType',
+        render: (text: number) => {
+            // 	动作类型（1-接单，2-驳回，3-完结，4-指派）
+            const actionColor: Record<string, string> = {
+                '接单': '#503FA6',
+                '驳回': '#F03C3C',
+                '完结': '#45AF2E',
+                '指派': '#503FA6',
+            }
+            const actionList: Record<number, string> = {
+                1: '接单',
+                2: '驳回',
+                3: '完结',
+                4: '指派',
+            }
+            return text && <span style={{ color: actionColor?.[actionList?.[text]] , fontWeight: 600}}>{actionList?.[text]}</span>
+        },
+    },
+    {
+        title: '描述',
+        dataIndex: 'description',
+        render: text => text,
+    },
+]
+
 export type { Columns }
-export { tabColumns, dict, replyDTOColumns }
+export { tabColumns, dict, replyDTOColumns, approvalTabColumns }
 
