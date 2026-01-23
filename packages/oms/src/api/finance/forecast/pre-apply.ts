@@ -6,6 +6,8 @@ const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuota
 const enableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/enable/${id}`)
 // 预报申请-禁用-整单-列表
 const disableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/disable/${id}`)
+// 预报申请-作废-整单-列表
+const invalidListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/invalid/${id}`)
 
 
 // 预报单查看-简要信息
@@ -84,6 +86,7 @@ export {
     getTableInfo,
     enableListById,
     disableListById,
+    invalidListById,
     getPreApplyInfo,
     getDetail,
     getUsage,

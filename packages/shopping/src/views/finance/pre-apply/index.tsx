@@ -28,6 +28,8 @@ import { extensionModalType } from "./interface"
 import BatchExtensionModal from "./components/batch-extesion-modal"
 import { getReceiverCompanyName } from "@/api/finance/price-apply"
 import Progress from "@/views/approval/components/progress"
+import { useSelector } from "react-redux"
+import { StoreState } from "@/store"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -37,6 +39,7 @@ import Progress from "@/views/approval/components/progress"
 export default () => {
     const navigate: any = useNavigate()
     const formTable = useRef<TableRefProps>(null)
+    const { user } = useSelector((store: StoreState) => store.counter)
     const [showUpload, { on: showUploadOn, off: showUploadOff }] = useBoolean()
     const [exportLoading, setExportLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([])
@@ -69,13 +72,17 @@ export default () => {
     })
 
     const onCreate = () => {
-        getReceiverCompanyName().then(({ data }) => {
+        if (user.outletsId == 1) {
+            navigate(`${location.pathname}/create`, {state: {type: 'create', name: user.outletsName,}})
+        } else {
+            getReceiverCompanyName().then(({ data }) => {
             if (data.id) {
                 navigate(`${location.pathname}/create`, { state: { type: 'create', name: data.name, receiverOutletsId: data.id } })
             } else {
                 message.error('不存在受理方，无法新增！')
             }
         })
+        }
     }
     const navigateToEdit = (record: ITableItem) => {
         navigate(`${location.pathname}/edit`, { state: { id: record.id, status: record.status, type: 'edit' } })
@@ -278,13 +285,17 @@ export default () => {
 
     const onRequest = (values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { createdTime, ...rest } = values
-            const [timeStart, timeEnd] = createdTime ?? []
-            const params = {
-                ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
-            }
+            const { page, size, startTime, applyTime, endTime, ...rest } = values
+            const [timeStart, timeEnd] = startTime ?? []
+				const params = {
+					...rest,
+					applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+					applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+					endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+					endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+					startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+				}
             getTableInfo(params)
                 .then(({ data }) => {
                     resolve(data)
