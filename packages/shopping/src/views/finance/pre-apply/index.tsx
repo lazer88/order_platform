@@ -428,6 +428,7 @@ export default () => {
                     <div style={{
                         width: '100%',
                         backgroundColor: '#ffe1e4',
+                        color: '#ff5f67',
                         padding: '4px 10px'
                     }}>
                         <img

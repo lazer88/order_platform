@@ -2,6 +2,7 @@ import { todoTaskType } from "@/views/approval/finance-price-application/view/in
 
 
 interface BriefProps {
+    btn?: JSX.Element
 	briefInfo: Partial<BriefInfoType>;
 }
 

@@ -4,7 +4,7 @@ import ContractInformation from "@/views/finance/price-apply/components/contract
 import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
-import { Button, Form, Table } from "@shared/deps/antd";
+import { Button, Form, Space, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-comfirm-modal"
 import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
@@ -216,7 +216,9 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
             }
         
         </div>
-        产品线: {dict.commodity_product_line_value[productLineValue] }
+        <div style={{margin: '18px 0'}}>
+            产品线: {dict.commodity_product_line_value[productLineValue]}
+            </div>
         <Form.List name={'priceList'}>
             {(fields, { add, remove }) => {
                 return (

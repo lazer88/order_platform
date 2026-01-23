@@ -216,10 +216,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         value={value}
         allowClear
     />
-    // useEffect(() => {
-    //     formRef.current?.setValues(state)
-    // }, [state])
-
 
     const handleImportData = (data: any[]) => {
         formRef.current?.setValues({
@@ -239,7 +235,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const data = {
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
-                productLineValue: state.productLineValue || 2,
+                productLineValue: state.productLineValue,
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
@@ -385,7 +381,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <h2>预报单</h2> : <h3>预报单号：{state.code} {<span
+            {type == 'create' ? <div className={modules['title']}><h1>预报单</h1></div> : <h3>预报单号：{state.code} {<span
                         style={{
                             background: getStatusColor(status),
                             color: '#ffffff',
