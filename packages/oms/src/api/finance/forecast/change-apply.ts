@@ -19,6 +19,9 @@ const getAssociatedProjects = (id: number) => get(`${FINANCE_API}/financeForecas
 // 变更申请-查看-申请信息
 const getApplyInfo = (id: number) => get(`${FINANCE_API}/financeForecastQuotationChangeApply/getApplyInfoForChangeApply/${id}`)
 
+// 导出
+const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationChangeApply/financeExport`,{ data, responseType: 'blob' })
+
 // 变更申请-审批单-简要信息
 const getApprovalSummary = (id: number) => get(`${FINANCE_API}/financeForecastQuotationChangeApplyApproval/getSummaryInfoForChangeApplyForApproval/${id}`)
 
@@ -48,5 +51,6 @@ export {
     getApprovalBrief,
     getApprovalAssociatedProjects,
     getApprovalAdjustPrice,
-    getApprovalApplyInfo
+    getApprovalApplyInfo,
+    exportPreApply
 }
