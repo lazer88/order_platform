@@ -237,7 +237,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
             if ([2, 3].includes(values.contractOption)) {
-                console.log(values)
                 data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
             }
             if (id) {
@@ -297,6 +296,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             } else {
                 getContractList(state?.projectId)
             }
+            !value && resetContract()
         },
         'contractId': (value: number) => {
             setState((state: State) => ({ ...state, contractId: value }))
@@ -318,6 +318,18 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 
         }
     };
+    const resetContract = () => {
+        formRef.current?.setValues({
+            contractId: undefined,
+            relateContractUpload: undefined,
+            explainFile:undefined
+        })
+        setState((state) => ({
+            ...state,
+            contractName: undefined,
+            contractId:undefined
+        }))
+    }
     const onChangeContract = (value: object) => {
         setState((state: State) => ({
             ...state,

@@ -1,0 +1,231 @@
+.briefCalss {
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+
+    .tip {
+        font-size: 16px;
+        font-family: PingFang SC, PingFang SC-Regular;
+        font-weight: bold;
+        color: #000000;
+        margin-right: 5px;
+    }
+
+    .status {
+        height: 25px;
+        padding-right: 5px;
+        padding-left: 5px;
+        border-radius: 2px;
+        text-align: center;
+        line-height: 24px;
+    }
+
+}
+
+.info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 64px;
+    margin-bottom: 16px;
+    margin-left: 16px;
+
+    .layout {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+
+        &+&::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -32px;
+            width: 1px;
+            height: 40px;
+            background-color: #F0F0F0;
+            transform: translate(0, -50%);
+        }
+    }
+
+    .info-name {
+        height: 36px;
+        font-size: 14px;
+        color: #666666;
+        line-height: 14px;
+        min-width: 100px;
+    }
+
+    .value {
+        font-size: 16px;
+        color: #333333;
+        line-height: 20px;
+        max-width: 350px;
+        // font-weight: bold;
+    }
+
+}
+
+
+
+
+
+.details-content {
+    border-top: 1px solid #F0F0F0;
+
+    :global {
+        .ant-tabs-tab {
+            width: 100px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .ant-table-wrapper .ant-table-summary>tr>td {
+            background: #ffffff;
+        }
+
+        .summary_div_row {
+            position: relative;
+        }
+
+        .summary_div_row>.summary_div_cell:first-child {
+            background-color: #333;
+        }
+
+        .summary_div_row>.summary_div_cell:first-child::before {
+            content: '';
+            position: absolute;
+            width: 1px;
+            height: 100%;
+            background-color: #ffffff;
+            left: -1px;
+        }
+
+        .summary_div_cell {
+            padding: 0;
+        }
+    }
+}
+
+.headForm {
+    :global {
+        .ant-form-item .ant-form-item-label>label::after {
+            margin-inline-end: 2px;
+        }
+    }
+}
+
+.preApply_DescriptionsItem_after {
+    :global {
+        .ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+            content: ':';
+            position: relative;
+            top: -0.5px;
+            margin: 0 8px 0 2px;
+        }
+    }
+}
+
+.expandedTableUploads {
+    :global {
+        .upload-body {
+            .upload-btn {
+                display: inline-block;
+            }
+
+            .file-tag {
+                display: inline;
+                background-color: #f5f4fb;
+                padding: 2px 4px;
+                border-radius: 2px;
+
+                >a {
+                    margin-left: 5px;
+                }
+            }
+        }
+    }
+}
+
+.tableContainer {
+    :global {
+        .ant-table-wrapper .ant-table {
+            scrollbar-color: unset;
+        }
+    }
+}
+
+.span::after {
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    line-height: 1;
+    content: '*';
+}
+
+:global {
+
+    .inline-upload {
+        width: 100%;
+
+        .upload-body {
+            display: flex;
+            // align-items: center;
+            width: 100%;
+            height: 22px;
+            line-height: 22px;
+            font-size: 14px;
+            border-radius: 2px;
+
+            :global {
+                .file-tag {
+                    flex: auto;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background-color: #f5f4fb;
+                    padding: 0 8px;
+                    border-radius: 3px;
+                    height: 22px;
+                    line-height: 22px;
+                    color: #333;
+
+                    >span:first-child {
+                        display: inline-block;
+                        overflow: hidden;
+                        max-width: 350px;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
+
+                    .anticon-close {
+                        margin-left: 16px;
+                        font-size: 14px;
+                        color: #666;
+                    }
+                }
+
+                .upload-btn {
+                    font-size: 14px;
+                    cursor: pointer;
+                }
+            }
+        }
+
+        .upload-desc {
+            margin-top: 6px;
+            color: #9d9d9d;
+            font-size: 12px;
+        }
+    }
+}
+
+.expandedTable {
+    margin: 8px 4px;
+
+    :global {
+        .ant-table-container {
+            border: 1px solid #f0f0f0 !important;
+        }
+    }
+}

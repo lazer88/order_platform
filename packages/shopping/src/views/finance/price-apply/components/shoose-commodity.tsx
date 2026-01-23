@@ -453,6 +453,7 @@ export default (props: props) => {
 											idList.push({
 												commodityId: i.commodityId,
 												productionCodeId: i.productionCodeId,
+												isCustomization: (i.isCustomizable || i.customization) ? 1 : 0,
 												key: i.key
 											})
 										}

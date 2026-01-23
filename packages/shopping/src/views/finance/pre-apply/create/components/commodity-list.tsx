@@ -6,7 +6,7 @@ import CommodityTable from "./commodity-table"
 const dict = await getDictDetails(
     `finance_price_application_status,finance_price_application_scene_type,oppty_cross_regional_approval_result,
 commodity_product_line_value,commodity_attribute,finance_price_application_modification_type,
-oppty_project_type,oppty_project_status
+oppty_project_type,consult_order_delivery_status
 `,
     false,
     ObjectMapStructure

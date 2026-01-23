@@ -123,7 +123,7 @@ export const getTabColumns = ({
         type_3: [3].includes(detail?.sceneType),
         // type_13: [1, 3].includes(detail?.sceneType),
         typeAll: [1, 2, 3].includes(detail?.sceneType),
-        isApprovalPass: detail?.isApprovalPass === true,
+        isApprovalPass: detail?.isApprovalPass === 1,
         showConsignorUnitPrice: detail?.consignorChannelOutletsId !== detail?.receiverCompanyId,
         showExecutorUnitPrice_1: detail?.consignorChannelOutletsId == detail?.executiveSubject,
         showExecutorUnitPrice_3: detail?.consignorChannelOutletsId !== detail?.executiveSubject && detail?.executiveSubjectSource != 3
