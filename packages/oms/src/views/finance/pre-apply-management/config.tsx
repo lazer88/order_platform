@@ -49,11 +49,6 @@ const EXPORT_TYPE_MAP = {
 const schemaConfig: any = {
     'pre-apply': {
         ...formInputList(false),
-        'owner': {
-            type: 'string',
-            placeholder: '请输入所属人',
-            title: '所属人'
-        }
     },
     'delay-apply': {
         status: {

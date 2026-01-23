@@ -3,9 +3,8 @@ import { IDelayTableItem, ITableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils'
-import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 import { optionView } from "../consult-hvac/config"
-export const dict = await DictHandler('finance_forecast_quotation_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
+export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 export const getPriceStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -445,14 +444,16 @@ export const formInputList = (ifChange: boolean) => ({
             options: dict.finance_forecast_quotation_extension_application_status
         }
     },
-    ownerNameAllLike: {
-        type: 'string',
-        title: '所属方',
-        placeholder: '请输入所属方',
+    changeApplyStatusList: {
+        title: '变更状态',
+        type: 'array',
+        placeholder: '请选择',
+        widget: 'select',
         hidden: ifChange,
-        widget: 'input',
         props: {
-            maxLength: 100
+            mode: 'multiple',
+            allowClear: true,
+            options: dict.finance_forecast_quotation_change_apply_status
         }
     },
     projectCodeAllLike: {
@@ -468,6 +469,16 @@ export const formInputList = (ifChange: boolean) => ({
         type: 'string',
         title: '项目名称',
         placeholder: '请输入项目名称',
+        widget: 'input',
+        props: {
+            maxLength: 100
+        }
+    },
+    ownerNameAllLike: {
+        type: 'string',
+        title: '所属人',
+        placeholder: '请输入所属人',
+        hidden: ifChange,
         widget: 'input',
         props: {
             maxLength: 100
