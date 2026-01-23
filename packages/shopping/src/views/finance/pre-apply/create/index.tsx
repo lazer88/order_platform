@@ -231,7 +231,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.validateFields().then(values => {
             const data = {
                 ...values, ...state,
-                estimateDeliveryTime: typeof values.estimateDeliveryTime == 'string'? dayjs( values.estimateDeliveryTime): values.estimateDeliveryTime,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue || 2,
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
