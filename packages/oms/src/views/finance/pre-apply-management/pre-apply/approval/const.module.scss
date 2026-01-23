@@ -1,0 +1,62 @@
+.priceApply_DescriptionsItem_after {
+	:global {
+		.ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+			content: ':';
+			position: relative;
+			top: -0.5px;
+			margin: 0 8px 0 2px;
+		}
+	}
+}
+.span::after {
+	display: inline-block;
+	margin-right: 4px;
+	color: #ff4d4f;
+	font-size: 14px;
+	font-family: SimSun, sans-serif;
+	line-height: 32px;
+	content: '*';
+}
+
+.approves {
+    :global {
+        // .approval_class .title-left {
+        // margin-top: 64px;
+        // }
+        .title-left .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+    }
+}
+
+.details-content {
+    // border-top: 1px solid rgb(230, 230, 230);
+    margin-top: 48px;
+
+    :global {
+        .ant-tabs-tab {
+            // width: 100px;
+            display: flex;
+            justify-content: center;
+        }
+                .ant-table-wrapper .ant-table-summary>tr>td {
+            background: #ffffff;
+        }
+
+        .no_summary_bottom {
+            border-bottom: 1px solid transparent !important;
+        }
+    }
+}
+
+.expandedTable {
+    margin: 8px 4px;
+
+    :global {
+        .ant-table-container {
+            border: 1px solid #f0f0f0 !important;
+        }
+    }
+}

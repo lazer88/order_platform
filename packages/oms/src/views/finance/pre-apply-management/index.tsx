@@ -67,7 +67,9 @@ export default () => {
                 title: '查看',
                 permission: 'view',
                 func: (id: number, record: ITableItem) => {
-                    if (tabType == 'delay-apply') {
+                    if (tabType === 'pre-apply') {
+                        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, type: 'view', } })
+                    } else if (tabType == 'delay-apply') {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
@@ -79,7 +81,10 @@ export default () => {
                 title: '审批单',
                 permission: 'approval',
                 func: (id: number, record: ITableItem) => {
-                    if (tabType == 'delay-apply') {
+                    if (tabType === 'pre-apply') {
+                        navigate(`${location.pathname}/${tabType}/approval`, { state: { id: record.id, type: 'approval',processInstanceId: record.processInstanceId } })
+                        // navigate(`${location.pathname}/${tabType}/approval`, { state: { id: record.id, type: 'approval', processInstanceId: '04491781-604a-11ef-be65-66806a631407' } })
+                    } else if (tabType == 'delay-apply') {
                         setState({ id: record.id, type: 'approval',processInstanceId: record.processInstanceId })
                     modal.on()
                     } else {
