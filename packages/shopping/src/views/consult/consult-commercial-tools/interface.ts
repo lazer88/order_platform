@@ -1,7 +1,9 @@
 export interface IProjectOpen {
     open: boolean
-    detailValue: IDetailValue | null
     type: 'see' | 'approve'
+    id?: number | string
+    processInstanceId?: number | string
+    processInstanceIdList?: number[] | string[]
 }
 
 export interface TechnologyItemDTO {

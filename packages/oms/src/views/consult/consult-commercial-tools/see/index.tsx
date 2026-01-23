@@ -22,13 +22,13 @@ type IProps = {
         detailId: Columns | null
         type: 'check' | 'approve' | 'receive'
     }>
-    onReset: () => void
+    onReset?: () => void
     fromApproveValue?: { id: number | string; processInstanceId: string }
     dict?: any
     source?: string
 }
 
-export default function Index({ projectOpen, setProjectOpen, onReset, fromApproveValue, dict, source }: IProps) {
+export default function Index({ projectOpen, setProjectOpen, onReset = () => {}, fromApproveValue, dict, source }: IProps) {
 
     // 指派他人接单
     const [receiveModalConfig, setReceiveModalConfig] = useSetState<{
