@@ -3,6 +3,7 @@ import { STRUCTURE } from "@/utils/dict.handler";
 import { PriceListProps, PriceListType } from "./interface";
 import { getCol } from "./const";
 import _ from "lodash";
+import { lodashToFixed } from "@/views/finance/price-apply/components/const";
 
 const dictList = [
     'finance_price_application_scene_type',
@@ -62,6 +63,8 @@ const getStatusColor = (status: number) => {
         68: '#B0AEB9', // 已禁用
         70: '#45AF2E', // 生效中
         73: '#B0AEB9', // 已取消
+        95: '#45AF2E', // 已启用
+
     }
     return obj[status]
 }
@@ -113,8 +116,7 @@ export const getTabColumns = ({
     changeStatus,
     toNavigate
 }: PriceListProps) => {
-    console.log("** ~~ detail:", detail)
-    
+
     const col = getCol({
         dict,
         detail,
@@ -184,7 +186,7 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         to_approvedQuantity: 0, // 批复数量
         to_totalApproved: 0, // 批复总额
         to_totalApprovedConsignorUnitPrice: 0, // 批复提货方总额
-        to_usedQty: 0, // 已用数量
+        to_usedQuantity: 0, // 已用数量
         to_usedQtys: 0, // 可用数量
         to_applicationQuantity: 0, // 申请数量
         to_totalPrice: 0, // 申请总额
@@ -194,13 +196,22 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         to_totalConsignorUnitPrice: 0, // 提货方总额
         to_totalExecutorUnitPrice: 0, // 执行方总额
         to_totalContractPrice: 0, // 合同总额
+        to_totalAdjustPrice: 0, // 调整总额
+
+        // 毛利率
+        to_grossMarginPrice: 0, // 申请毛利率
+        to_grossMarginExecutorUnitPrice: 0, // 执行方毛利率
+        to_grossMarginAdjustPrice: 0, // 调整后毛利率
+        to_grossMarginApproved: 0, // 批复毛利率
     }
+    // 有无执行方单价 
+    let showExecutorUnitPrice = false
     const getSummaryList = async (list: PriceListType[]) => {
         list?.forEach((item: PriceListType, index: number) => {
             total.to_approvedQuantity += Number(item.approvedQuantity)
             total.to_totalApproved += getMultiplication(item.approvedQuantity, item.approvedUnitPrice)
             total.to_totalApprovedConsignorUnitPrice += getMultiplication(item.approvedConsignorUnitPrice, item.approvedQuantity)
-            total.to_usedQty += Number(item.usedQuantity)
+            total.to_usedQuantity += Number(item.usedQuantity)
             total.to_usedQtys += item.approvedQuantity > 0 ? Number(item.approvedQuantity) - Number(item.usedQuantity) : 0
             total.to_applicationQuantity += Number(item.applicationQuantity)
             total.to_totalPrice += getMultiplication(item.applicationUnitPrice, item.applicationQuantity)
@@ -209,6 +220,9 @@ export const calculateSummary = (currentData: PriceListType[]) => {
             total.to_totalConsignorUnitPrice += getMultiplication(item.consignorUnitPrice, item.applicationQuantity)
             total.to_totalExecutorUnitPrice += getMultiplication(item.executorUnitPrice, item.applicationQuantity)
             total.to_totalContractPrice += getMultiplication(item.contractUnitPrice, item.applicationQuantity)
+            item.executorUnitPrice && item.executorUnitPrice > 0 ? (showExecutorUnitPrice = true) : null
+            total.to_totalAdjustPrice += getMultiplication(item.applicationQuantity, item.adjustPrice)
+
         })
     }
     getSummaryList(currentData as PriceListType[])
@@ -216,6 +230,37 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         total.to_totalPrice_stand > 0 && total.to_applicationQuantity_stand > 0,
         total.to_totalPrice_stand,
         total.to_applicationQuantity_stand
+    )
+    // 毛利率
+    total.to_grossMarginPrice = lodashToFixed(
+        (1 -
+            Number(
+                total.to_totalPrice /
+                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+            )) *
+        100
+    )
+    total.to_grossMarginExecutorUnitPrice = lodashToFixed(
+        (1 - Number(total.to_totalExecutorUnitPrice / total.to_totalContractPrice)) * 100
+    )
+    total.to_grossMarginAdjustPrice =
+        total.to_totalAdjustPrice > 0
+            ? lodashToFixed(
+                (1 -
+                    Number(
+                        total.to_totalAdjustPrice /
+                        (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+                    )) *
+                100
+            )
+            : '--'
+    total.to_grossMarginApproved = lodashToFixed(
+        (1 -
+            Number(
+                total.to_totalApproved /
+                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+            )) *
+        100
     )
 
     return total

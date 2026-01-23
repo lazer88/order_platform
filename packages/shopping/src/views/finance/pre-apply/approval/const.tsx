@@ -38,35 +38,36 @@ export const getTabColumns = ({
     dict,
     detail,
     todoTask,
+    toNavigate,
     setCheckState
 }: PriceListProps) => {
-
 
     const col = getCol({
         dict,
         todoTask,
-        setCheckState
+        setCheckState,
+        toNavigate,
     })
     // 1.渠道公司申报 2.总部经营部门申报 3.总部战略项目申报
-    // const status = {
-    //     type_1: [1].includes(detail?.sceneType),
-    //     type_3: [3].includes(detail?.sceneType),
-    //     type_13: [1, 3].includes(detail?.sceneType),
-    //     typeAll: [1, 2, 3].includes(detail?.sceneType),
-    //     approvalPass: detail?.approvalPass === true,
-    //     showFlagA: detail?.showFlagA, // 提货方!=受理方条件
-    // // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
-    //     showFlagB: detail?.showFlagB, 
-    // }
     const status = {
-        type_1: true,
-        type_3: true,
-        type_13: true,
-        typeAll: true,
-        approvalPass: true,
-        showFlagA: true,
-        showFlagB: true,
+        type_1: [1].includes(detail?.sceneType),
+        type_3: [3].includes(detail?.sceneType),
+        type_13: [1, 3].includes(detail?.sceneType),
+        typeAll: [1, 2, 3].includes(detail?.sceneType),
+        approvalPass: detail?.isApprovalPass === 1,
+        showFlagA: detail?.showFlagA, // 提货方!=受理方条件
+    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB, 
     }
+    // const status = {
+    //     type_1: true,
+    //     type_3: true,
+    //     type_13: true,
+    //     typeAll: true,
+    //     approvalPass: true,
+    //     showFlagA: true,
+    //     showFlagB: true,
+    // }
     return [
         col.col_1, // 序号
         // 申报类型/资源品类
@@ -109,7 +110,7 @@ const getNumToString = (show: boolean, price: number, twoPrice: number) => {
     return val
 }
 
-export const calculateSummary = (currentData: PreApplyListType[], todoTask: todoTaskType,  ) => {
+export const calculateSummary = (currentData: PreApplyListType[], todoTask: todoTaskType,) => {
     const total: { [key: string]: any } = {
         to_approvedQuantity: 0, // 批复数量
         to_totalApproved: 0, // 批复总额
@@ -242,7 +243,7 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
 
 
 export const getSummary = (props: any) => {
-    const { columns, todoTask,  currentData } = props
+    const { columns, todoTask, currentData } = props
     const keyList: any = []
     columns?.map((i: any, index: number) => {
         keyList.push({ val: i.total ? i.dataIndex : '', ...i })

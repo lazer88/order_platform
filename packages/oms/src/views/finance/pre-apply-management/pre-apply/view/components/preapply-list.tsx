@@ -5,7 +5,7 @@ import { getSubmitFilter, getTabColumns, priceListFormHead } from '../config'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { getBtnJurisdiction } from '@/utils'
 import { Button, Dropdown, message, Space } from 'antd'
 import { useSetState } from 'ahooks'
@@ -22,6 +22,7 @@ import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../../approval/
 export default (props: PriceListProps) => {
     const { dict, detail, rowSelect, querySelect, todoTask, setQuerySelect, updatePriceList, loading } = props
     const headFormRef = useRef<any>(null)
+    const navigate: any = useNavigate()
 
     const [modalData, setModalData] = useSetState<ModalData>({
         visible: false,
@@ -54,24 +55,27 @@ export default (props: PriceListProps) => {
         loading: false,
         width: 1200
     })
+
     const toNavigate = useMemoizedFn((val) => {
-        if (getBtnJurisdiction('/consult/erlei-order/see')) {
-            setDrawerConfig({
-                open: true,
-                type: 1,
+        if (val.type === 5) {
+            navigate('/admin/consult/consult-price/device/view', {
                 state: {
                     id: val.id,
-                    showType: 'see',
-                    consultType: 7,
-                    showApproveRecord: false,
-                },
-                statusActionList: ['查看']
+                    status: 90,
+                    type: 'inquiry',
+                    tabName: 'device',
+                }
             })
-            // })
         } else {
-            message.error('没有查看权限，无法查看！')
+            navigate('/admin/consult/erlei-order', {
+                state: {
+                    id: val.id,
+                    sysCRM: true,
+                }
+            })
         }
     })
+
     const onClose = useMemoizedFn(() => {
         setModalData({ visible: false, operateType: '' })
     })
@@ -130,7 +134,7 @@ export default (props: PriceListProps) => {
         return columns ?? []
 
     }, [detail, rowSelect, dict,])
-    
+
     return <>
         <div className={modules.headForm}>
             <HeadForm

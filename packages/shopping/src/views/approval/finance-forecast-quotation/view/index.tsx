@@ -1,30 +1,22 @@
-import React, { useMemo } from '@shared/deps/react'
-import { useSetState } from '@shared/deps/ahooks'
-import Approval from '@/components/approval'
-
+import React, { createContext, useEffect } from '@shared/deps/react'
+import ForecastQuotation from '@/views/finance/pre-apply/approval/index'
 import { useLocation } from 'react-router-dom'
-import { PContextProps } from '../../finance-price-application/view/interface'
-import ApplyChangeApprove from '@/views/finance/pre-apply/apply-change-approve'
+import NoPer from '@/components/no-permission';
 
 const Index: React.FC = () => {
-    const [config, setConfig] = useSetState<Partial<PContextProps>>({})
-    console.log(config);
-    const { pathname, state } = useLocation()
-    const { processKey, businessKey, processInstanceId } = state ?? {}
+    const { state: HistoryState } = useLocation()
+    const processKeyType = {
+        forecastQuotation: 'finance_forecast_quotation_commercial_submit',
+        // priceAppComm: 'finance_price_application_commercial_request_estimate'
+    }
+    const viweList: { [key: string]: JSX.Element } = {
+        [processKeyType.forecastQuotation]: <ForecastQuotation />,
+        // [processKeyType.priceAppComm]: <CommercialRequestEstimate  />
+    }
 
-    const Children = useMemo(() => {
-        switch (processKey) {
-            case 'finance_forecast_quotation_commercial_modify':
-                return <ApplyChangeApprove onUpdateConfig={setConfig} />
-            default:
-                return <div></div>
-        }
-    }, [processKey])
-
-    return (
-        <Approval {...config}>
-            {Children}
-        </Approval>
+    return (<div>
+        {HistoryState?.processKey && viweList?.[HistoryState?.processKey] ? viweList?.[HistoryState?.processKey] : <NoPer />}
+    </div>
     )
 }
 

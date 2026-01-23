@@ -19,7 +19,6 @@ import AdjustPriceRecord from "../view/components/adjust-price-record";
 import { modalDataType } from "@/views/finance/price-apply/components/interface";
 import OperateModal from "@/views/finance/price-apply/components/operate-modal";
 import { isNumber } from "lodash";
-import { isBoolean } from "lodash";
 
 export default function Approval(props: any) {
     const { onUpdateConfig } = props
@@ -216,7 +215,7 @@ export default function Approval(props: any) {
                 children: <ProjectInfo detailState={queryData?.projectDetailState} dict={dict} />
             })
         }
-        if ([1, 3].includes(queryData?.data?.sceneType)) {
+        if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.contractId) {
             list.push({
                 key: '6',
                 label: '合同信息',

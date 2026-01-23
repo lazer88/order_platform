@@ -14,7 +14,7 @@ export const changeStatusColors: Record<number, string> = {
     22: '#503FA6', // 审批中
     23: '#F03C3C', // 已驳回
     70: '#45AF2E', // 生效中
-    224: '#F3B617', // 变更中
+    225: '#F3B617', // 变更中
     41: '#B0AEB9', // 已变更
 }
 
@@ -91,11 +91,10 @@ const totalColumns = (props: constColumnsType) => {
             width: 220,
             render: (text: string, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
-
-                const tit = record.commoditySpecifications?.map((i: { propertyName: string, value: string }, index: number) => {
-                    return record.commoditySpecifications?.[index + 1] ? `${i.propertyName}：${i.value}；` : `${i.propertyName}：${i.value}`
+                const tit = record.commoditySpecificationList?.map((i: { name: string, value: string }, index: number) => {
+                    return record.commoditySpecificationList?.[index + 1] ? `${i.name}：${i.value}；` : `${i.name}：${i.value}`
                 })
-                return record.commoditySpecifications?.length > 0 ?
+                return record.commoditySpecificationList?.length > 0 ?
                     <Tooltip
                         styles={{ body: { color: '#333' }, root: { minWidth: '300px', maxWidth: '450px' } }}
                         placement="topLeft"
@@ -152,26 +151,18 @@ const totalColumns = (props: constColumnsType) => {
         col_10: {
             title: '询价单号',
             width: 200,
-            dataIndex: 'consultCode',
+            dataIndex: 'inquiryItemCode',
             render: (text: boolean, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
-
                 return <div>
-                    {record.consultCode && record.consultId
+                    {record.inquiryItemCode && record.inquiryItemId
                         ? <Typography.Link onClick={async () => {
                             const params = {
-                                id: record.consultId,
-                                status: 90,
-                                type: 'inquiry',
-                                tabName: 'device',
-                                sysCRM: true
+                                id: record.inquiryItemId,
+                                type: record.inquiryType
                             }
-                            if (record.commodityClassification === 2) { // 货期咨询id
-                                navigateToView?.('/consult/consult-order', params)
-                            } else { // 价格咨询id
-                                navigateToView?.('/consult/consult-price/device/view', params)
-                            }
-                        }}>{record.consultCode ?? '--'}
+                            navigateToView?.(params)
+                        }}>{record.inquiryItemCode ?? '--'}
                         </Typography.Link> :
                         <span style={record.changeType === 1 ? { color: '#f59a24' } : {}}>
                             --
@@ -194,11 +185,11 @@ const totalColumns = (props: constColumnsType) => {
         col_12: {
             title: '已使用数量',
             width: 120,
-            dataIndex: 'alreadyOrderQuantity',
+            dataIndex: 'alreadyUsedQuantity',
             align: 'right',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '0'
                 return getColSpan(record, val, isNumber(text) ? text : text ?? '--')
             }
         },
@@ -452,7 +443,7 @@ const totalColumns = (props: constColumnsType) => {
         col_33: {
             title: '关联咨询单',
             width: 170,
-            dataIndex: 'consultationOrder',
+            dataIndex: 'consultItemCode',
             render: (text: string, record: any) => {
                 return <Typography.Link>{text ?? '--'}</Typography.Link>
             }
@@ -461,7 +452,7 @@ const totalColumns = (props: constColumnsType) => {
             title: '原合同单价(元)',
             width: 150,
             align: 'right',
-            dataIndex: 'originContractPrice',
+            dataIndex: 'originContractUnitPrice',
             render: (text: number, record: any) => {
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
@@ -471,10 +462,10 @@ const totalColumns = (props: constColumnsType) => {
             title: '原合同总额(元)',
             width: 150,
             align: 'right',
-            dataIndex: 'totalOriginContractPrice',
+            dataIndex: 'totalOriginContractUnitPrice',
             render: (text: string, record: any) => {
                 const show = record.changeType === 1 ? false : true
-                const val = show && record.originContractPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originContractPrice) * Number(record.originApprovedQuantity))}` : '--'
+                const val = show && record.originContractUnitPrice && record.originApprovedQuantity ? `${lodashToFixed(Number(record.originContractUnitPrice) * Number(record.originApprovedQuantity))}` : '--'
                 return getColSpan(record, val, text)
             }
         },
@@ -482,7 +473,7 @@ const totalColumns = (props: constColumnsType) => {
             title: '变更合同单价(元)',
             width: 150,
             align: 'right',
-            dataIndex: 'changeOriginContractPrice',
+            dataIndex: 'contractUnitPrice',
             render: (text: number, record: any) => {
                 const val = record.changeType === 1 ? '--' : isNumber(text) ? lodashToFixed(text) : '--'
                 return getColSpan(record, val)
@@ -492,10 +483,10 @@ const totalColumns = (props: constColumnsType) => {
             title: '变更合同总额(元)',
             width: 150,
             align: 'right',
-            dataIndex: 'totalChangeOriginContractPrice',
+            dataIndex: 'totalContractUnitPrice',
             render: (text: string, record: any) => {
                 const show = record.changeType === 1 ? false : true
-                const val = show && record.changeOriginContractPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.changeOriginContractPrice) * Number(record.applicationQuantity))}` : '--'
+                const val = show && record.contractUnitPrice && record.applicationQuantity ? `${lodashToFixed(Number(record.contractUnitPrice) * Number(record.applicationQuantity))}` : '--'
                 return getColSpan(record, val, text)
             }
         },
@@ -506,16 +497,14 @@ export const getTabColumns = (
     props: constColumnsType
 ) => {
     const { state, detail, type, approvalConfig } = props
+    // console.log("** ~~ detail:", detail)
     const columns = totalColumns(props)
     const viwe: Record<string, boolean> = {
         // 提货方 != 受理方
-        showconsignorUnitPrice: detail?.consignorChannelOutletsId != detail?.receiverCompanyId,
+        showconsignorUnitPrice: detail?.showFlagA,
         // 提货方 != 执行方
-        showExecutorUnitPrice: detail?.consignorChannelOutletsId != detail?.executiveSubject,
-        showExecutorUnitPrice_1: detail?.consignorChannelOutletsId !== detail?.executiveSubject && detail?.executiveSubjectSource != 3,
-        // 执行方来源 != 客户 等价于报价单的客户类型 != 直签工程商 
-        showCustomerType: Number(detail?.executiveSubjectSource) != 3,
-        default: type === 'default', // 默认列表
+        showExecutorUnitPrice: detail?.showFlagB,
+        approvalPass: detail?.isApprovalPass === 1,
         // 1.渠道公司申报 2.总部经营部门申报 3.总部战略项目申报
         type_1: [1].includes(detail?.sceneType),
         type_2: [2].includes(detail?.sceneType),
@@ -540,18 +529,18 @@ export const getTabColumns = (
         columns.col_13, // 原批复单价
         columns.col_14, // 原批复总额
         // 原批复提货方单价 // 原批复提货方总额 提货方 != 受理方
-        ...(viwe.showconsignorUnitPrice ? [columns.col_15, columns.col_16] : []),
+        ...(viwe.showconsignorUnitPrice && viwe.type_3 ? [columns.col_15, columns.col_16] : []),
         // 原执行方单价 // 原执行方总额 提货方 != 执行方, 客户类型 != 直签工程商
-        ...((viwe.type_1 && viwe.showExecutorUnitPrice_1) || (viwe.type_3 && viwe.showExecutorUnitPrice && viwe.showCustomerType) ? [columns.col_17, columns.col_18] : []),
+        ...(viwe.showExecutorUnitPrice ? [columns.col_17, columns.col_18] : []),
         // 原合同单价/总额
         ...(viwe.type_1 ? [columns.col_34, columns.col_35] : []),
         columns.col_19, // 变更数量
         columns.col_20, // 变更单价
         columns.col_21, // 变更总额
         // 变更提货方单价 // 变更提货方总额 提货方 != 受理方
-        ...(viwe.showconsignorUnitPrice ? [columns.col_22, columns.col_23] : []),
+        ...(viwe.showconsignorUnitPrice && viwe.type_3 ? [columns.col_22, columns.col_23] : []),
         // 变更执行方单价 // 变更执行方总额 提货方 != 执行方, 客户类型 != 直签工程商
-        ...((viwe.type_1 && viwe.showExecutorUnitPrice_1) || (viwe.type_3 && viwe.showExecutorUnitPrice && viwe.showCustomerType) ? [columns.col_24, columns.col_25] : []),
+        ...(viwe.showExecutorUnitPrice ? [columns.col_24, columns.col_25] : []),
         // 变更合同单价/总额
         ...(viwe.type_1 ? [columns.col_36, columns.col_37] : []),
         // 批复数量 // 批复单价 // 批复总额 
@@ -600,6 +589,7 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     const total: { [key: string]: any } = {
         to_originApprovedQuantity: 0, // 原批复数量
         to_alreadyOrderQuantity: 0, // 已下单数量
+        to_alreadyUsedQuantity: 0, // 已使用数量
         to_totalOriginApprovedUnitPrice: 0, // 原批复总额
         to_totalOriginApprovedConsignorUnitPrice: 0, // 原批复提货方总额
         to_totalOriginExecutorUnitPrice: 0, // 原执行方总额
@@ -610,8 +600,8 @@ export const getSummarys = (rowSelect: RowListType[]) => {
         to_approvedQuantity: 0, // 批复数量
         to_totalApprovedUnitPrice: 0, // 批复总额
         to_totalApprovedConsignorUnitPrice: 0, // 批复提货方总额
-        to_totalOriginContractPrice: 0, // 原合同总额
-        to_totalChangeOriginContractPrice: 0, // 变更合同总额
+        to_totalOriginContractUnitPrice: 0, // 原合同总额
+        to_totalContractUnitPrice: 0, // 变更合同总额
 
     }
     const getSummary = (list: any[]) => {
@@ -628,8 +618,9 @@ export const getSummarys = (rowSelect: RowListType[]) => {
             total.to_approvedQuantity += getNum(item.approvedQuantity)
             total.to_totalApprovedUnitPrice += getMul(item.approvedQuantity, item.approvedUnitPrice)
             total.to_totalApprovedConsignorUnitPrice += getMul(item.approvedQuantity, item.approvedConsignorUnitPrice)
-            total.to_totalOriginContractPrice += getMul(item.originContractPrice, item.originApprovedQuantity)
-            total.to_totalChangeOriginContractPrice += getMul(item.changeOriginContractPrice, item.applicationQuantity)
+            total.to_totalOriginContractUnitPrice += getMul(item.originContractUnitPrice, item.originApprovedQuantity)
+            total.to_totalContractUnitPrice += getMul(item.contractUnitPrice, item.applicationQuantity)
+            total.to_alreadyUsedQuantity += getNum(item.alreadyUsedQuantity)
 
         })
     }
@@ -637,7 +628,7 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     // 如果值为0，则显示 '--'
     numericFields.forEach(field => {
         const val = total[field];
-        if (field === 'to_alreadyOrderQuantity') {
+        if (['to_alreadyUsedQuantity', ' to_alreadyOrderQuantity'].includes(field)) {
             total[field] = val ?? '0'
         } else if (typeof val === 'number' && val > 0) {
             total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);
