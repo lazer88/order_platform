@@ -2,6 +2,7 @@ import { todoTaskType } from "@/views/approval/finance-price-application/view/in
 
 
 interface BriefProps {
+    btn?: JSX.Element
 	briefInfo: Partial<BriefInfoType>;
 }
 
@@ -10,7 +11,7 @@ interface BriefInfoType {
 	code: string;
 	sceneType: number;
 	status: number;
-	specialApproval: boolean;
+	isSpecialApproval: number;
 	processInstanceId: string;
 	isApprovalPass: boolean;
 	endTime: string;

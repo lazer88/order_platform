@@ -5,6 +5,7 @@ import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import type { TableColumnsType } from 'antd';
 import { TableRowSelection } from 'antd/lib/table/interface'
 import HeaderForm from '../header-form';
+import useConfirmModal from '@/hooks/use-confirm-modal'
 import { useResetState } from '@shared/deps/ahooks';
 
 interface OpenTableListProps {
@@ -159,7 +160,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
     const [importModalVisible, setImportModalVisible] = useState(false);
     const importCallbackRef = useRef<((data: any[]) => void) | null>(null);
-
+    const [modal, ModalDOM] = useConfirmModal()
     // 初始化数据，添加唯一key
     useEffect(() => {
         if (value && value.length > 0) {
@@ -361,7 +362,28 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                     return (
                         <Typography.Link
                             type='danger'
-                            onClick={() => handleDelete(record.key)}
+                            onClick={() =>
+                                modal.open({
+                                    title: '删除确认',
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { handleDelete(record.key);modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                })}
                             disabled={disabled || readOnly}
                         >删除</Typography.Link>
                     );
@@ -482,7 +504,29 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexGrow: 1 }}>
                         <Button
                             danger
-                            onClick={handleBatchDelete}
+                            onClick={
+                                () => {modal.open({
+                                    title: '批量-删除确认',
+                                    num: selectedRowKeys.length,
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { handleBatchDelete();modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                })}}
                             icon={<DeleteOutlined />}
                         >
                             批量删除
@@ -546,6 +590,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                     columns={columns.filter((col: any) => col.dataIndex !== 'operation' && col.dataIndex !== 'selection') as any}
                 />
             )}
+            {ModalDOM}
         </div>
     );
 };

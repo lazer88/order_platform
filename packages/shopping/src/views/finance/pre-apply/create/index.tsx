@@ -1,6 +1,6 @@
 import FormRender, { FormInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
-import { Button, Input, Space, Typography } from "@shared/deps/antd"
+import { Button, Input, Space, Table, Typography } from "@shared/deps/antd"
 import ReactBus from '@/utils/react-bus'
 import { radioHasReset } from '@shared/src/views/pre-apply/config'
 import { useSelector } from "react-redux"
@@ -21,12 +21,12 @@ import { schema } from "../config"
 import { isImage } from "@/utils/common"
 import modules from './index.module.scss'
 import ConfirmModal from "@shared/src/components/confirm-modal"
-import useConfirmModal from "@/hooks/use-comfirm-modal"
+import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
 const dict = await getDictDetails(
-    `consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_price_application_status`,
+    `consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
     ObjectMapStructure
 )
@@ -55,7 +55,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
-            let projectRes:any = {}
+            let projectRes: any = {}
             if (res.data.sceneType == 1) {
                 projectRes = await getPreApplyProjectInfo({ forecastQuotationId: id })
                 setState({
@@ -94,13 +94,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                } : { customerList: projectRes.data },
+                } : { customerList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
                 correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
                     relateContractUpload: getFileData(res.data.contractFile, 'down'),
-                }: {
-                explainFile: getFileData(res.data.contractFile, 'down')},
+                } : {
+                    explainFile: getFileData(res.data.contractFile, 'down')
+                },
                 priceList: commodityListRes.data,
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -118,7 +119,13 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 },
                 projectName: {
                     disabled: true
-                }
+                },
+                isSpecialApproval: {
+                    hidden: status == 23 ? false : true
+                },
+                specialApprovalFile: {
+                    hidden: status == 23 ? false : true
+                },
             })
         })
     }, [id])
@@ -133,7 +140,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchema({
             'sceneType': {
                 props: {
-                    options: options.filter((i: {value: number}) => i.value == (user.rootOrgId == 1 ? 2 : 1))
+                    options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
                 }
             },
             'priceList': {
@@ -142,7 +149,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 }
             }
         })
-    
+
         getDeptOrgTree().then((res) => {
             formRef.current?.setSchemaByPath('correspondingBusinessDeptId', {
                 props: {
@@ -179,7 +186,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchemaByPath('priceList', {
             props: {
                 projectId: e.id,
-                hasExecutorUnitPrice: state.outletsList?.map((o:any)=> o.id).includes(res.data.executiveSubjectChannelOutletsId)
+                hasExecutorUnitPrice: state.outletsList?.map((o: any) => o.id).includes(res.data.executiveSubjectChannelOutletsId)
             }
         })
         getContractList(e.id)
@@ -216,10 +223,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         value={value}
         allowClear
     />
-    // useEffect(() => {
-    //     formRef.current?.setValues(state)
-    // }, [state])
-
 
     const handleImportData = (data: any[]) => {
         formRef.current?.setValues({
@@ -236,46 +239,81 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
-            const data = {
-                ...values, ...state,
-                attachmentFileList: values.attachmentFileList?.map(fileTransfer),
-                productLineValue: state.productLineValue || 2,
-                channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
-            }
-            if ([2, 3].includes(values.contractOption)) {
-                data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
-            }
-            if (id) {
-                updatePreApply({ id: id, ...data }).then(res => {
-                    if (res.code == "00000") {
-                        message.success('保存预报单成功')
-                        ReactBus.$emit('closeCurrentPage')
-                    }
-                })
-            } else {
-                createPreApply(data).then(res => {
-                    if (res.code == "00000") {
-                        message.success('新增预报单成功')
-                        ReactBus.$emit('closeCurrentPage')
-                    }
-                }).catch(({ code, msg, data, popupType }) => {
-                    popupType == 2 && modal.open({
-                        title: '新增失败',
-                        description: '新增预报申请',
-                        content: msg,
-                        warningMsg: '操作失败，请检查',
-                        footer: [
-                            {
-                                key: 'submit',
-                                type: 'primary',
-                                onClick: () => modal.close(),
-                                btnText: '确定'
-                            }]
-                    })
-                })
-            }
+        const data = {
+            ...values, ...state,
+            attachmentFileList: values.attachmentFileList?.map(fileTransfer),
+            productLineValue: state.productLineValue,
+            channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
+        }
+
+        if ([2, 3].includes(values.contractOption)) {
+            data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
+        }
+        if (id) {
+            updatePreApply({ id: id, ...data }).then(res => {
+                if (res.code == "00000") {
+                    message.success('保存预报单成功')
+                    ReactBus.$emit('closeCurrentPage')
+                }
+            }).catch(({ code, msg, data, popupType }) => {
+                popupType == 2 && showSubmitError('保存', code, msg, data)
+             })
+
+        } else {
+            createPreApply(data).then(res => {
+                if (res.code == "00000") {
+                    message.success('新增预报单成功')
+                    ReactBus.$emit('closeCurrentPage')
+                }
+            }).catch(({ code, msg, data, popupType }) => {
+                popupType == 2 && showSubmitError('新增',code, msg, data)
+            })
+        }
 
         })
+}
+const showSubmitError = (type: string,code: string, msg:string, data: any[]) => {
+    return modal.open({
+        title: `${type}失败`,
+        width: 1000,
+        description: `${type}预报申请`,
+        content: msg,
+        warningMsg: '操作失败，请检查',
+        type: code == 'G2664' ? 'table' : 'text',
+        tableContent: <Table columns={[{
+            title: '序号',
+            render: (_, record: any, index: number) => index + 1
+        }, {
+            title: '商品型号',
+            dataIndex: 'model',
+            width: 160,
+            render: text => (text ? text : '--')
+
+        }, {
+            title: '商品编码',
+            dataIndex: 'code',
+            width: 160,
+            render: text => (text ? text : '--')
+
+        }, {
+            title: '生产用编码',
+            dataIndex: 'productionCode',
+            width: 160,
+            render: text => (text ? text : '--')
+        },
+        {
+            title: '失败原因',
+            dataIndex: 'reason',
+        }]
+        } dataSource={data} pagination={false}></Table>,
+        footer: [
+            {
+                key: 'submit',
+                type: 'primary',
+                onClick: () => modal.close(),
+                btnText: '确定'
+            }]
+    })
     }
     const getContractList = (id?: number) => {
         id && getContractInfoByProjectId(id).then(res => {
@@ -295,9 +333,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         'contractOption': (value: number) => {
             if (value != 1) {
                 formRef.current?.setSchemaByPath('priceList', {
-                props: {
-                    contractId: undefined
-                }
+                    props: {
+                        contractId: undefined
+                    }
                 })
             } else {
                 getContractList(state?.projectId)
@@ -314,26 +352,26 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         },
         priceList: (value: any[]) => {
             if (type == 'create') {
-            setState((state: State) => ({ ...state, productLineValue: value[0]?.productLineValue }))
-            formRef.current?.setSchemaByPath('priceList', {
-                props: {
-                    productLineValue: value[0]?.productLineValue
-                }
-            })
+                setState((state: State) => ({ ...state, productLineValue: value[0]?.productLineValue }))
+                formRef.current?.setSchemaByPath('priceList', {
+                    props: {
+                        productLineValue: value[0]?.productLineValue
+                    }
+                })
             }
-                
+
         }
     };
     const resetContract = () => {
         formRef.current?.setValues({
             contractId: undefined,
             relateContractUpload: undefined,
-            explainFile:undefined
+            explainFile: undefined
         })
         setState((state) => ({
             ...state,
             contractName: undefined,
-            contractId:undefined
+            contractId: undefined
         }))
     }
     const onChangeContract = (value: object) => {
@@ -342,7 +380,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             ...value
         }))
     }
-    const customImportButton = (e: {id: number}[]) => {
+    const customImportButton = (e: { id: number }[]) => {
         return (
             <ChooseModalAdapter
                 title="选择项目"
@@ -385,15 +423,15 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <h2>预报单</h2> : <h3>预报单号：{state.code} {<span
-                        style={{
-                            background: getStatusColor(status),
-                            color: '#ffffff',
-                            margin: '0 10px'
-                        }}
-                    >
-                        {dict.finance_price_application_status[status] ?? ''}
-                    </span>}</h3>}
+            {type == 'create' ? <div className={modules['title']}><h1>预报单</h1></div> : <h3>预报单号：{state.code} {<span
+                style={{
+                    background: getStatusColor(status),
+                    color: '#ffffff',
+                    margin: '0 10px'
+                }}
+            >
+                {dict.finance_forecast_quotation_status[status] ?? ''}
+            </span>}</h3>}
             <FormRender
                 ref={formRef}
                 watch={watch}

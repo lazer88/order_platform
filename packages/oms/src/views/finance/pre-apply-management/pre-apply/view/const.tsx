@@ -284,7 +284,7 @@ export const getCol = ({
                 // 非定制有基准价
                 return !record.isCustomizable && record.standardPrice
                     ? isNumber(num)
-                        ? `${getNumtoString(num, 'price')}%(${record.standardPrice})`
+                        ? `${lodashToFixed(num)}%(${record.standardPrice})`
                         : `--(${record.standardPrice})`
                     : '--'
             }
