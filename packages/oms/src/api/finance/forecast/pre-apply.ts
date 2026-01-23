@@ -8,6 +8,9 @@ const enableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotat
 const disableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/disable/${id}`)
 // 预报申请-作废-整单-列表
 const invalidListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/invalid/${id}`)
+// 预报申请-导出
+const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationManager/financeExport`,{ data, responseType: 'blob' })
+
 
 
 // 预报单查看-简要信息
@@ -42,6 +45,12 @@ const getDisable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationM
 
 // 预报单查看-调价记录
 const getAdjustPrice = (params: object) => get(`${FINANCE_API}/financeForecastQuotationManager/getAdjustPrice`, { params })
+
+// 查看-变更记录
+const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financeForecastQuotationManager/getChangeApplyRecord/${id}`)
+
+// 查看-变更记录-变更明细
+const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financeForecastQuotationManager/getChangeApplyItemByApplyId/${id}`)
 
 const FINANCE_API_APPROVAL = `${FINANCE_API}/financeForecastQuotationManagerApproval`
 
@@ -81,6 +90,7 @@ export {
     enableListById,
     disableListById,
     invalidListById,
+    exportPreApply,
     getPreApplyInfo,
     getDetail,
     getUsage,
@@ -90,5 +100,7 @@ export {
     getModificationHistory,
     getRegionScope,
     getEnable,
-    getDisable
+    getDisable,
+    getChangeApplyRecord,
+    getChangeApplyItemsById
 }

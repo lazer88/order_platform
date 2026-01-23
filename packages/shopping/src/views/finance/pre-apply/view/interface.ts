@@ -40,6 +40,11 @@ interface PriceListType {
 	commodityCode: string;
 	adjustPrice: number;
 	fixedUnitPrice: number;
+	declarationType?: string;
+	resourceCategory?: string;
+	similarModel?: string;
+	similarCode?: string;
+	inquiryType?: number;
 }
 interface PriceListProps {
 	state?: any
@@ -51,6 +56,7 @@ interface PriceListProps {
 	loading?: boolean
 	setQuerySelect?: ({ showQuery, rowList }: { showQuery: boolean, rowList: PriceListType[] }) => void
 	todoTask?: Partial<TodoTaskType>
+	toNavigate?: ({ id, type }: { id: number, type: number }) => void
 
 }
 
