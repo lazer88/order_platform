@@ -317,6 +317,7 @@ export const formInputList = (ifChange: boolean) => ({
         widget: 'select',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_status
         }
     },
@@ -343,6 +344,7 @@ export const formInputList = (ifChange: boolean) => ({
         placeholder: '请选择',
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -353,6 +355,7 @@ export const formInputList = (ifChange: boolean) => ({
         type: 'number',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_scene_type
         }
     },
@@ -368,7 +371,7 @@ export const formInputList = (ifChange: boolean) => ({
     applyTime: {
         type: 'array',
         title: '申请时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         props: {
             allowClear: true,
         }
@@ -386,7 +389,7 @@ export const formInputList = (ifChange: boolean) => ({
     startTime: {
         type: 'array',
         title: '开始时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         hidden: ifChange,
         props: {
             allowClear: true,
@@ -395,7 +398,7 @@ export const formInputList = (ifChange: boolean) => ({
     endTime: {
         type: 'array',
         title: '结束时间',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         hidden: ifChange,
         props: {
             allowClear: true,
@@ -417,6 +420,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -426,6 +430,7 @@ export const formInputList = (ifChange: boolean) => ({
         hidden: ifChange,
         widget: 'select',
         props: {
+            allowClear: true,
             options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
         }
     },
@@ -436,6 +441,7 @@ export const formInputList = (ifChange: boolean) => ({
         widget: 'select',
         props: {
             mode: 'multiple',
+            allowClear: true,
             options: dict.finance_forecast_quotation_extension_application_status
         }
     },
