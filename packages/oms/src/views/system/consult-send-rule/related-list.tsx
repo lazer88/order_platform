@@ -85,7 +85,7 @@ export default function index(props: WidgetProps) {
 											</Typography.Text>
 										)}
 
-										{fields?.length < 3 && (
+										{fields?.length < 4 && (
 											<Typography.Link
 												style={{
 													display: 'block',

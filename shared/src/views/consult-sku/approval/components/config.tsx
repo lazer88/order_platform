@@ -3,7 +3,7 @@ import { FormDatasColumns } from '../../../consult/components/form-detail'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../../config'
 import { DictHandler, toPrice } from '@/utils'
 import { STRUCTURE } from '@/utils/dict.handler'
-import { ColumnsType, Form, Input, InputNumber, Select, Typography } from '@shared/deps/antd'
+import { ColumnsType, Form, FormInstance, Input, InputNumber, Select, Typography } from '@shared/deps/antd'
 import { TProductColumns } from './interface'
 import { User } from '@/store/features/counter'
 const dict = await DictHandler(`oppty_project_type,consult_commodity_unit`, {
@@ -125,7 +125,11 @@ const getErleiColumns = ({
 	handletableDel: (index: number) => void
 	editableFieldTags: string[]
 	system?: 'oms' | 'ordering'
-	commodityCodeBlur: (event: React.FocusEvent<HTMLInputElement>, id: number) => void
+	commodityCodeBlur: (
+		event: React.FocusEvent<HTMLInputElement>,
+		id: number,
+		name: 'purchaseCode' | 'commodityCode'
+	) => void
 }) => {
 	const columns: ColumnsType<TProductColumns> = [
 		{
@@ -218,7 +222,7 @@ const getErleiColumns = ({
 							<Input
 								max={100}
 								placeholder="请输入"
-								onBlur={e => commodityCodeBlur(e, record?.id)}
+								onBlur={e => commodityCodeBlur(e, record?.id, 'commodityCode')}
 							></Input>
 						</Form.Item>
 					)
@@ -268,7 +272,8 @@ const getToolColumns = ({
 	handletableDel,
 	editableFieldTags,
 	system,
-	commodityCodeBlur
+	commodityCodeBlur,
+	form
 }: {
 	isToolApply?: boolean
 	handletableDel: (index: number) => void
@@ -277,8 +282,9 @@ const getToolColumns = ({
 	commodityCodeBlur: (
 		event: React.FocusEvent<HTMLInputElement>,
 		id: number,
-		name?: 'purchaseCode' | 'commodityCode'
+		name: 'purchaseCode' | 'commodityCode'
 	) => void
+	form: FormInstance<any>
 }) => {
 	const columns: ColumnsType<TProductColumns> = [
 		{
@@ -296,9 +302,6 @@ const getToolColumns = ({
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 						<Form.Item noStyle name={['tool', index, 'secondMsgType']} initialValue={record.secondMsgType}>
-							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
-						</Form.Item>
-						<Form.Item noStyle name={['tool', index, 'secondMsg']} initialValue={record.secondMsg}>
 							<Input style={{ visibility: 'hidden', position: 'absolute' }} />
 						</Form.Item>
 						<Form.Item
@@ -385,7 +388,15 @@ const getToolColumns = ({
 							rules={[
 								{
 									validator: (_, value) => {
-										console.log('record', record, value)
+										const rows = form.getFieldValue('tool')
+										// 检查当前值是否与其他行重复
+										const duplicates = rows.filter(
+											(row: { commodityCode: any }, key: number) =>
+												index !== key && row?.commodityCode === value
+										)
+										if (duplicates.length > 0) {
+											return Promise.reject(new Error('商品编码已存在，不可重复'))
+										}
 										if (value && record.commercialCodeMsg) {
 											return Promise.reject(new Error(record.commercialCodeMsg))
 										} else if (!value) {
@@ -399,7 +410,7 @@ const getToolColumns = ({
 							<Input
 								max={100}
 								placeholder="请输入"
-								onBlur={e => commodityCodeBlur(e, record?.id)}
+								onBlur={e => commodityCodeBlur(e, record?.id, 'commodityCode')}
 							></Input>
 						</Form.Item>
 					)
@@ -420,11 +431,24 @@ const getToolColumns = ({
 							rules={[
 								{
 									validator: (_, value) => {
-										console.log('record', record, value)
+										const rows = form.getFieldValue('tool')
+										// 检查当前值是否与其他行重复
+										const duplicates = rows.filter(
+											(row: { purchaseCode: any }, key: number) =>
+												index !== key && row?.purchaseCode === value
+										)
+										console.log(duplicates, record)
+
+										if (duplicates.length > 0) {
+											return Promise.reject(new Error('采购编码已存在，不可重复'))
+										}
+										if (duplicates.length == 0) {
+											return Promise.resolve()
+										}
 										if (value && record.purchaseCodeMsg) {
 											return Promise.reject(new Error(record.purchaseCodeMsg))
 										} else if (!value) {
-											return Promise.reject(new Error('采购编码'))
+											return Promise.reject(new Error('请输入采购编码'))
 										}
 										return Promise.resolve()
 									}

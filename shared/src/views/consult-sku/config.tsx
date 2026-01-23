@@ -276,7 +276,7 @@ const getPageColumns = ({
 			title: '成品码申请耗时(天)',
 			width: 160,
 			dataIndex: 'skuStageSumTimeConsumed',
-			render: value => (value / (60 * 24)).toFixed(1)
+			render: value => (value ? (value / 86400).toFixed(1) : '--')
 		},
 		{
 			title: '项目编号',
