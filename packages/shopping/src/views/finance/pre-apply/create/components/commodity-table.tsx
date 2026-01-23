@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
 import { Button, Form, Space, Table } from "@shared/deps/antd";
-import useConfirmModal from "@/hooks/use-comfirm-modal"
+import useConfirmModal from "@/hooks/use-confirm-modal"
 import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
