@@ -26,7 +26,6 @@ type Columns = {
         assigneeName: string
         formKey: string
     }[]
-    consultType: number
     id: number
     statusActionList?: string[]
     status?: number
@@ -345,7 +344,7 @@ const tabColumns = ({
 		{
 			title: '咨询单号',
 			dataIndex: 'code',
-			width: 160,
+			width: 180,
 			render: text => {
 				return text ? text : '/'
 			}
