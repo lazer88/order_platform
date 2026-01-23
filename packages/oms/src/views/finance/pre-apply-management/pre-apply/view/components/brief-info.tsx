@@ -30,17 +30,17 @@ export default (props: BriefProps) => {
                         {dict.finance_forecast_quotation_status[briefInfo.status] ?? ''}
                     </span>
                 )}
-                {briefInfo.specialApproval && (
+                {briefInfo.isSpecialApproval === 1 && (
                     <span className={modules.status} style={{ background: '#F1761C', color: '#ffffff' }}>
                         特批
                     </span>
                 )}
             </div>
-            <div>{getBtnJurisdiction(`/finance/pre-apply/approval`) &&  briefInfo.hasAssociatedApproval && (
+            <div>{getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/approval`) &&  briefInfo.hasAssociatedApproval && (
                 <a
                     style={{ color: '#503FA6' }}
                     onClick={() => {
-                        navigate(`/admin/finance/pre-apply/approval`, {
+                        navigate(`/admin/finance/pre-apply-management/pre-apply/approval`, {
                             state: {
                                 id: briefInfo.id,
                                 type: briefInfo.sceneType,

@@ -271,10 +271,12 @@ export const getCol = ({
                 const num = record.applicationUnitPrice && record.standardPrice
                     ? ((Number(record.applicationUnitPrice) - Number(record.standardPrice)) / Number(record.standardPrice)) * 100
                     : '--'
+                    console.log(num,isNumber(num),record.applicationUnitPrice,record.standardPrice);
+                    
                 // 非定制有基准价
-                return !record.isCustomizable && record.standardPrice
+                return record.standardPrice
                     ? isNumber(num)
-                        ? `${getNumtoString(num, 'price')}%(${record.standardPrice})`
+                        ? `${lodashToFixed(num)}%(${record.standardPrice})`
                         : `--(${record.standardPrice})`
                     : '--'
             }

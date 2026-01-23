@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import {  StatusDataType, TodoTaskType } from "./interface";
+import { StatusDataType, TodoTaskType } from "./interface";
 import ApprovalInfo from "./components/approval-info";
 import { useMemoizedFn, useSetState } from "ahooks";
 import { dict } from "./config";
@@ -135,7 +135,7 @@ export default function Approval(props: any) {
                 const list: any = []
                 data?.map((i: any) => {
                     lists[i.id] = {
-                        adjustPrice: i.adjustPrice,
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         estimatedPrice: i.estimatedUnitPrice ?? '',
                         declarationType: i.declarationType?.toString(),
                         resourceCategory: i.resourceCategory?.toString(),
@@ -145,10 +145,7 @@ export default function Approval(props: any) {
                     }
                     list.push({
                         ...i,
-                        adjustPrice: i.adjustPrice,
-                        estimatedPrice: i.estimatedUnitPrice,
-                        totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                        totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         key: i.id,
                         orderInfoId: i.orderId ?? null,
                         orderInfoCode: i.orderCode ?? null,

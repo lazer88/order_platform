@@ -31,7 +31,7 @@ export default (props: BriefProps) => {
                         {dict.finance_forecast_quotation_status[briefInfo.status] ?? ''}
                     </span>
                 )}
-                {briefInfo.specialApproval && (
+                {briefInfo.isSpecialApproval === 1 && (
                     <span className={modules.status} style={{ background: '#F1761C', color: '#ffffff' }}>
                         特批
                     </span>

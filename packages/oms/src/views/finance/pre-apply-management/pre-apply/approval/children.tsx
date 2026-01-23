@@ -136,8 +136,7 @@ export default function Approval(props: any) {
                 const list: any = []
                 data?.map((i: any) => {
                     lists[i.id] = {
-                        adjustPrice: i.adjustPrice,
-                        estimatedPrice: i.estimatedUnitPrice ?? '',
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         declarationType: i.declarationType?.toString(),
                         resourceCategory: i.resourceCategory?.toString(),
                         similarCode: i.similarCode,
@@ -146,10 +145,7 @@ export default function Approval(props: any) {
                     }
                     list.push({
                         ...i,
-                        adjustPrice: i.adjustPrice,
-                        estimatedPrice: i.estimatedUnitPrice,
-                        totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                        totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         key: i.id,
                         orderInfoId: i.orderId ?? null,
                         orderInfoCode: i.orderCode ?? null,
@@ -271,7 +267,6 @@ export default function Approval(props: any) {
 
                 const businessData: any = {}
                 const { editableFieldTags } = todoTask
-                console.log("** ~~ statusData:", statusData)
                 let isAdjustPrice = 0
                 editableFieldTags?.includes('validityDuration')
                     ? (businessData.validityDuration = statusData?.valInput?.validityDuration)
@@ -310,7 +305,6 @@ export default function Approval(props: any) {
                     return priceList
                 })
 
-                console.log("** ~~ businessData:", editableFieldTags?.includes('isCompanySpecialApproval') ? 1 : '11', businessData)
                 const params = {
                     ...value,
                     businessDataJson: JSON.stringify(businessData),
