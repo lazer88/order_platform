@@ -403,11 +403,235 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         }
     }]
 
+const getNumVal = (num: any) => {
+    return isNumber(num) ? Number(num) : 0
+}
 
+const getMul = (num1: any, num2: any) => {
+    return isNumber(num1) && isNumber(num2) ? Number(num1) * Number(num2) : 0
+}
+
+export const getApproveSummary = (list: any[]) => {
+    const total: any = {
+        originApprovedQuantity: 0,
+        alreadyUsedQuantity: 0,
+        originApprovedUnitPriceTotal: 0,
+        originExecutorTotalAmount: 0,
+        originContractTotalAmount: 0,
+        applicationQuantity: 0,
+        totalPrice: 0, // 变更总额
+        totalAdjustPrice: 0, // 调整总额
+        totalAdjustPriceAndPrice: 0, // 调整差额
+        totalFixedUnitPrice: 0, // 定价总额
+        totalFixedUnitPriceAndPrice: 0, // 定价差额
+        changeExecutorTotalAmount: 0, // 变更执行方总额
+        changeContractTotalAmount: 0, // 变更合同总额
+        approvedQuantity: 0, // 批复数量
+        totalApproved: 0, // 批复总额
+        totalExecutorUnitPrice: 0, // 变更执行方总额(对应col_27 dataIndex)
+        totalContractPrice: 0, // 变更合同总额(对应col_29 dataIndex)
+
+
+        float_numerator: 0,
+        float_denominator: 0,
+
+        adj_base_numerator: 0,
+        adj_base_denominator: 0,
+
+        adj_change_numerator: 0,
+        adj_change_denominator: 0,
+
+        pricing_base_numerator: 0,
+        pricing_base_denominator: 0,
+
+        pricing_change_numerator: 0,
+        pricing_change_denominator: 0,
+    }
+
+    list.forEach(item => {
+        const qty = getNumVal(item.applicationQuantity);
+        const approvedQty = getNumVal(item.approvedQuantity);
+        const originQty = getNumVal(item.originApprovedQuantity);
+
+        total.originApprovedQuantity += originQty;
+        total.alreadyUsedQuantity += getNumVal(item.alreadyUsedQuantity);
+        total.originApprovedUnitPriceTotal += getMul(item.originApprovedUnitPrice, item.originApprovedQuantity);
+
+        total.applicationQuantity += qty;
+
+        const changeTotal = getMul(item.applicationUnitPrice, item.applicationQuantity);
+        total.totalPrice += changeTotal;
+
+  
+        const adjTotal = getMul(item.adjustPrice, item.applicationQuantity);
+        total.totalAdjustPrice += adjTotal;
+
+
+        if (item.adjustPrice) {
+            const diff = (Number(item.adjustPrice) - Number(item.applicationUnitPrice)) * qty;
+            total.totalAdjustPriceAndPrice += diff;
+        }
+
+
+        const price = item.fixedUnitPrice;
+        if (price) {
+            const diff = (Number(price) - Number(item.applicationUnitPrice)) * qty;
+            total.totalFixedUnitPriceAndPrice += diff;
+            total.totalFixedUnitPrice += getMul(price, item.applicationQuantity);
+        }
+
+
+        total.totalExecutorUnitPrice += getMul(item.executorUnitPrice, item.applicationQuantity);
+        total.totalContractPrice += getMul(item.contractUnitPrice, item.applicationQuantity);
+
+  
+        total.approvedQuantity += approvedQty;
+        total.totalApproved += getMul(item.approvedUnitPrice, item.approvedQuantity);
+
+
+        if (item.standardPrice) {
+            const baseTotal = Number(item.standardPrice) * qty;
+            total.float_numerator += changeTotal;
+            total.float_denominator += baseTotal;
+        }
+
+        // 3. Adjust Point (Base Price)
+        if (item.adjustPrice && item.standardPrice) {
+            const baseTotal = Number(item.standardPrice) * qty;
+            total.adj_base_numerator += getMul(item.adjustPrice, item.applicationQuantity);
+            total.adj_base_denominator += baseTotal;
+        }
+
+        // 4. Adjust Point (Change Unit Price)
+        if (item.adjustPrice && item.applicationUnitPrice) {
+            total.adj_change_numerator += getMul(item.adjustPrice, item.applicationQuantity);
+            total.adj_change_denominator += changeTotal;
+        }
+
+        // 5. Pricing Point (Base Price)
+        const fixedPrice = item.fixedUnitPrice;
+        if (fixedPrice && item.standardPrice) {
+            const baseTotal = Number(item.standardPrice) * qty;
+            total.pricing_base_numerator += getMul(fixedPrice, item.applicationQuantity);
+            total.pricing_base_denominator += baseTotal;
+        }
+
+        // 6. Pricing Point (Change Unit Price)
+        if (fixedPrice && item.applicationUnitPrice) {
+            total.pricing_change_numerator += getMul(fixedPrice, item.applicationQuantity);
+            total.pricing_change_denominator += changeTotal;
+        }
+
+    });
+
+    const formatPercent = (val: number) => (val * 100).toFixed(2) + '%';
+
+
+    total.price = total.float_denominator ? formatPercent(total.float_numerator / total.float_denominator - 1) : '--';
+
+
+    total.adjustPoint = total.adj_base_denominator ? formatPercent(total.adj_base_numerator / total.adj_base_denominator - 1) : '--';
+
+    total.adjustApplicationUnitPrice = total.adj_change_denominator ? formatPercent(total.adj_change_numerator / total.adj_change_denominator - 1) : '--';
+
+
+    total.fixedPoint = total.pricing_base_denominator ? formatPercent(total.pricing_base_numerator / total.pricing_base_denominator - 1) : '--';
+
+    total.fixedApplicationUnitPrice = total.pricing_change_denominator ? formatPercent(total.pricing_change_numerator / total.pricing_change_denominator - 1) : '--';
+
+    return total;
+}
+
+export const notShowDelKey = [
+    'applicationQuantity',
+    'applicationUnitPrice',
+    'price',
+    'adjustPrice',
+    'adjustDifferenceApplicationUnitPrice',
+    'totalAdjustPrice',
+    'totalAdjustPriceAndPrice',
+    'adjustApplicationUnitPrice',
+    'adjustPoint',
+    'fixedUnitPrice',
+    'totalFixedUnitPrice',
+    'totalFixedUnitPriceAndPrice',
+    'fixedApplicationUnitPrice',
+    'fixedPoint',
+    'executorUnitPrice',
+    'totalExecutorUnitPrice',
+    'contractUnitPrice',
+    'totalContractPrice',
+    'approvedQuantity',
+    'approvedUnitPrice',
+    'totalApproved'
+]
+
+export const notShowDelKeyMap = notShowDelKey.reduce<Record<string, boolean>>((prev, next) => {
+    prev[next] = true
+    return prev
+}, {})
+
+
+export const getApproveDataAndTotal = (list: any[]) => {
+    const normalList = list.filter(i => i.changeType !== 3);
+    const deleteList = list.filter(i => i.changeType === 3);
+    const newNormalList = normalList.map((i: any, index: number) => {
+        return {
+            ...i,
+            key: index
+        }
+    })
+    const newDeleteList = deleteList.map((i: any, index: number) => {
+        // 删除的部分字段需要显示为--
+        const newData = {
+            ...i,
+            key: index
+        }
+        notShowDelKey.forEach((ii) => {
+            if (newData[ii]) {
+                newData[ii] = undefined
+            }
+        })
+        return newData
+    })
+    const normalTotal = getApproveSummary(newNormalList);
+    const deleteTotal = getApproveSummary(newDeleteList);
+
+    const normalSummaryRow = {
+        ...normalTotal,
+        indexToRender: '合计',
+        changeType: null,
+        key: 'normal_summary',
+        isSummary: true
+    };
+
+    const deleteSummaryRow = {
+        ...deleteTotal,
+        indexToRender: '合计',
+        changeType: null,
+        key: 'delete_summary',
+        isSummary: true
+    };
+
+    return [
+        ...newNormalList,
+        ...(newNormalList.length > 0 ? [normalSummaryRow] : []),
+        ...newDeleteList,
+        ...(newDeleteList.length > 0 ? [deleteSummaryRow] : [])
+    ];
+}
+
+// 删除的部分render需要替换为--
+const checkChangeTypeToShowNull = (data: any, record: any, render: any) => {
+    if (record.changeType === 3) {
+        return '--'
+    } else {
+        return render?.(data, record)
+    }
+}
 
 export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = (params) => {
     const { dict, todoTask, setCheckState, sceneType, hasExecutorUnitPrice, approvalPass } = params
-    console.log('todoTask', todoTask)
     const col = getCol({
         dict,
         todoTask,
@@ -419,8 +643,10 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         approvalPass, // 变更单【已审批通过】
         showFlagB: hasExecutorUnitPrice,
     }
-    return [
-        col.col_1,
+    const columns = [
+        {
+            ...col.col_1,
+        },
         {
             title: '变更类型',
             dataIndex: 'changeType',
@@ -479,30 +705,48 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             {
                 ...col.col_35,
                 title: textAlignEnd('调整差价(元)(相比变更单价)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_35.render)
+                }
             }, // 调整差价-申请单价 =》 变更单价
             col.col_36, // 调整总额
             {
                 ...col.col_37,
                 title: textAlignEnd('调整差额(元)(相比变更总额)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_37.render)
+                }
             }, // 调整差额-申请总额 =》 变更总额
             {
                 ...col.col_38,
                 title: textAlignEnd('调整点位(元)(相比变更单价)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_38.render)
+                }
             }, // 调整点位-申请单价 =》 变更单价
             col.col_39, // 调整点位-基准价
             col.col_40, // 定价单价
             {
                 ...col.col_41,
                 title: textAlignEnd('定价差价(元)(相比变更单价)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_41.render)
+                }
             }, // 定价差价-申请单价 =》 变更单价
             col.col_42, // 定价总额
             {
                 ...col.col_43,
                 title: textAlignEnd('定价差额(元)(相比变更总额)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_43.render)
+                }
             }, // 定价差额-申请总额 =》 变更总额
             {
                 ...col.col_44,
                 title: textAlignEnd('定价点位(元)(相比变更单价)'),
+                render: (data: any, record: any) => {
+                    return checkChangeTypeToShowNull(data, record, col.col_44.render)
+                }
             }, // 定价点位-申请单价 =》 变更单价
             // 批复数量/单价/总额
             ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
@@ -527,6 +771,37 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         // 相近机型/编码
         ...(status.typeAll ? [col.col_30, col.col_31] : []),
     ] as any
+
+    return columns.map((col: any) => {
+        const originalRender = col.render;
+        return {
+            ...col,
+            render: (text: any, record: any, index: number) => {
+                if (record.isSummary) {
+                    if (record.indexToRender === '合计' && col.title === '序号') {
+                        return '合计';
+                    }
+                    if (col.dataIndex) {
+                        const val = record[col.dataIndex];
+                        if (val !== undefined && val !== null) {
+                            if (typeof val === 'number') {
+                                if (col.title?.toString().includes('(元)')) {
+                                    return val !== 0 ? lodashToFixed(val) : '--';
+                                }
+                                if (col.title?.toString().includes('数量')) {
+                                    return val !== 0 ? val : '--';
+                                }
+                                return val !== 0 ? val : '--';
+                            }
+                            return val;
+                        }
+                    }
+                    return '';
+                }
+                return originalRender ? originalRender(text, record, index) : text;
+            }
+        }
+    })
 }
 
 
@@ -595,3 +870,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
 //   "standardPrice": null,
 //   "commoditySpecificationList": null
 // }
+
+
+
+

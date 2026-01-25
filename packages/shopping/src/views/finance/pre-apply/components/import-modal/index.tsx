@@ -139,7 +139,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 					}
 				],
 				props: {
-					options: dict.map?.finance_price_application_scene_type?.filter((i: { label: string }) => i.label !== '合同生成价') ?? []
+					options: dict?.finance_forecast_quotation_scene_type ?? []
 				}
 			},
 			productLineValue: {
@@ -227,9 +227,10 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 							if (!downFileState.disabled) {
 								// console.log('下载',);
 								financeForecastQuotationImportTemplate(downFileState.sceneType).then(({ data }) => {
+									const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => i.value === downFileState.sceneType)?.label ?? ''
 									downloadFileFromUrl(
 										data,
-										`【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】预报申请单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
+										`【${label}】预报申请-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
 									)
 								})
 							} else {
@@ -299,37 +300,21 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 						colon={false}
 						watch={{
 							'sceneType': async (val) => {
-								const sceneTypestatus = { old: downFileState.sceneType === '5', new: val === '5' }
-								// console.log(typeof val, val, downFileState.sceneType, sceneTypestatus.old !== sceneTypestatus.new);
 								setDownFileState({ disabled: false, sceneType: val })
 
-								if ((downFileState.sceneType && sceneTypestatus.old !== sceneTypestatus.new) || !downFileState.sceneType) {
-									// 产品线
-									setNextDisabled(true)
-									const getLineValueToDict = (data: any, type: string) => {
-										const list = dict.map?.commodity_product_line_value.filter((i: { value: string }) =>
-											type === 'default' ? data.includes(Number(i.value)) : data.productLineValueList.includes(Number(i.value))
-										)
-										setProductTypeList(list)
-										uploadForm?.current?.setValues({ productLineValue: undefined })
-										uploadForm?.current?.validateFields(['productLineValue'])
-									}
-									if (val === '5') {
-										await getCurrentOrgProductLine({}).then(res => {
-											getLineValueToDict(res.data, 'classII')
-										})
-									} else {
-										await getLineValue().then(res => {
-											getLineValueToDict(res.data, 'default')
-										})
-									}
-								} else {
-									if (val && states.file?.length > 0 && uploadForm.current?.getValueByPath('productLineValue')) {
-										setNextDisabled(false)
-									} else {
-										setNextDisabled(true)
-									}
+								// 产品线
+								setNextDisabled(true)
+								const getLineValueToDict = (data: any, type: string) => {
+									const list = dict?.commodity_product_line_value.filter((i: { value: string }) =>
+										type === 'default' ? data.includes(Number(i.value)) : data.productLineValueList.includes(Number(i.value))
+									)
+									setProductTypeList(list)
+									uploadForm?.current?.setValues({ productLineValue: undefined })
+									uploadForm?.current?.validateFields(['productLineValue'])
 								}
+								await getLineValue().then(res => {
+									getLineValueToDict(res.data, 'default')
+								})
 							},
 							'productLineValue': (val) => {
 								if (val && states.file?.length > 0 && uploadForm.current?.getValueByPath('sceneType')) {
@@ -397,9 +382,10 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 								onClick={() => {
 									financeForecastQuotationImportDownloadFailRecord({ failKey: file.failKey, sceneType: downFileState.sceneType }).then((res: any) => {
 										const { data, headers } = res
+										const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => i.value === downFileState.sceneType)?.label ?? ''
 										downloadFileFromStream(
 											data,
-											`【${dict?.finance_price_application_scene_type?.[downFileState.sceneType]}】预报申请单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`
+											`【${label}】预报申请-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`
 										)
 									})
 								}}>
