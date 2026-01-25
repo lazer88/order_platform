@@ -6,7 +6,7 @@ import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
 import { FormInstance as FormRenderInstance } from '@/components/form-render'
-import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseCommodity from '../../../create/components/choose-commodity'
 import { useLocation } from 'react-router-dom'
 import Template from '@/components/template'
@@ -22,8 +22,9 @@ import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../../components/const'
 import { excelRoundType } from '../../../components/interface'
 import { PreApplyListType } from '../../../approval/interface'
-import { getAdjustRowPrice, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice, lodashToFixed, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
+import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 
 type commodityItem = {
     productLineValue?: number
@@ -60,11 +61,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     const { state } = useLocation()
     // const [dataSource, setDataSource] = useState<any[]>([]) // Removed dataSource state
     const [filterParams, setFilterParams] = useState<any>({})
-    const applyList = Form.useWatch('priceList', {
-        form,
-        preserve: true
-    }
-    ) || []
+    const applyList = Form.useWatch('priceList', form) || []
     const dataSource = useMemo(() => {
         let list = applyList.map((item: any, index: number) => ({ ...item, key: index }))
         if (filterParams.commodityModel) {
@@ -75,7 +72,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         }
         return list
     }, [applyList, filterParams])
-
+    const [showUpload, upload] = useBoolean()
     const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 
     const [modalData, setModalData] = useSetState<ModalData>({
@@ -236,6 +233,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
 
     const onSearch = useMemoizedFn((params) => {
         setFilterParams(params)
+        setSelectedRowKey([])
+        setSelectedRowList([])
     })
 
     const onReset = useMemoizedFn(() => {
@@ -254,10 +253,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             disabled: !projectId,
             onClick: () => { setOpen({ show: true, type: 'consult' }) }
         },
-        // {
-        //     text: '导入预报清单',
-        //     onClick: () => { console.log('导入预报清单') }
-        // },
+        {
+            text: '导入预报清单',
+            onClick: () => { upload.setTrue() }
+        },
         {
             text: '批量删除',
             danger: true,
@@ -465,26 +464,24 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     // 批量调整
     const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
         setModalData({ loading: true })
-        const rowList: IForecastQuotationChangeApplyItemVO[] = []
-        const formRowList: Record<string, IForecastQuotationChangeApplyItemVO> = {}
         const errorList: any[] = []
-        selectedRowList?.map((i: IForecastQuotationChangeApplyItemVO) => {
+        const newList = applyList?.map((i: IForecastQuotationChangeApplyItemVO) => {
             if (selectedRowKey.includes(i.forecastQuotationPriceListId as any)) {
                 if (type === 'default-standard' && !i.standardPrice) {
                     errorList.push({ ...i, failReason: '商品没有基准价' })
-                    rowList.push(i)
-                    formRowList[i.forecastQuotationPriceListId!] = i
+                    return i
                 } else {
                     const list = getAdjustRowPrice(i as any, type, val, detail?.nature, title)
-                    rowList.push(list as any)
-                    formRowList[i.forecastQuotationPriceListId!] = list as any
+
+                    return list
                 }
             } else {
-                rowList.push(i)
-                formRowList[i.forecastQuotationPriceListId!] = i
+                return i
             }
         })
-        form?.setFieldsValue(formRowList)
+        form?.setFieldsValue({
+            priceList: newList
+        })
         if (errorList.length > 0) {
             setModalData({
                 visible: true,
@@ -532,7 +529,49 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 }
                 data={checkState.data}
                 open={checkState.open}
-            ></CheckDrawer>
+            />
+            <PreApplyListUploadModal
+                visible={showUpload}
+                hasTip={true}
+                onClose={() => upload.setFalse()}
+                stepsTitle={['上传文件', '导入文件']}
+                title={'导入预报清单'}
+                uploadConfig={{
+                    accept: '.xlsx', // 文件类型
+                    postName: 'file', // 属性值
+                    max: 1,
+                    maxFileSize: 1024 * 1024,
+                    sceneType: sceneType ?? detail?.sceneType,
+                    detail: detail,
+                    productLineValue: productLineValue,
+                    uploadUrl: '/gree-crm-finance/admin-api/v1/financeCommodityPrice/importPrice'
+                }}
+                confirmUpload={() => {
+                    console.log('下载上传模版')
+                }} // 上传模板
+                onSuccess={(data: any) => {
+                    let timeKey = new Date().getTime()
+                    const list: any = {}
+                    const lists = data?.map((i: any, index: number) => {
+                        return {
+                            ...i,
+                            totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
+                            key: `${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`,
+                            orderInfoCode: i.orderInfoCode ?? null,
+                            priceType: 'add'
+                        }
+                    })
+
+                    lists?.map((i: any, index: number) => {
+                        list[`${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`] = i
+                    })
+                    // TODO: 更改商品的值
+                    // setRowSelect(lists)
+                    form?.setFieldsValue(list)
+                    upload.setFalse()
+                }} // 成功
+                dict={dict}
+            />
         </div>
     )
 })
