@@ -111,7 +111,7 @@ export default (props: ApprovalInfoProps) => {
                 {
                     label: '产品线',
                     key: 'productLineValue',
-                    render: (record: { [key: string]: string }) => (dict.commodity_product_line_value && record?.productLineValue) ? dict.commodity_product_line_value[record?.productLineValue] : ''
+                    render: (record: { [key: string]: string }) => (dict?.commodity_product_line_value && record?.productLineValue) ? dict?.commodity_product_line_value?.[record?.productLineValue] : ''
                 },
             ]
         },
@@ -190,7 +190,7 @@ export default (props: ApprovalInfoProps) => {
                 {
                     label: '场景类型',
                     key: 'sceneType',
-                    render: (record: { [key: string]: string }) => (dict.finance_price_application_scene_type && record?.sceneType) ? dict.finance_price_application_scene_type[record?.sceneType] : ''
+                    render: (record: { [key: string]: string }) => (dict?.finance_forecast_quotation_scene_type && record?.sceneType) ? dict?.finance_forecast_quotation_scene_type?.[record?.sceneType] : ''
                 },
                 {
                     label: '申请特批',
@@ -201,7 +201,7 @@ export default (props: ApprovalInfoProps) => {
                 {
                     label: '特批说明',
                     key: 'fileVO',
-                    hidden: !detailState?.specialApproval,
+                    hidden: !detailState?.isSpecialApproval,
                     render: (record: any) => {
                         return <div style={{ width: '100%' }}>
                             <InlineUpload
@@ -210,17 +210,17 @@ export default (props: ApprovalInfoProps) => {
                                 singleDocumentMaxSize={100}
                                 allMaxSize={100}
                                 value={[{
-                                    name: record?.fileVO?.name ?? '',
-                                    customName: getFileCustomName(record?.fileVO?.name),
+                                    name: record?.specialFileVO?.name ?? '',
+                                    customName: getFileCustomName(record?.specialFileVO?.name),
                                     size: 0,
-                                    id: record?.fileVO?.id,
+                                    id: record?.specialFileVO?.id,
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
                                     // financeFileDownLoad(id).then(({ data }) => {
-                                    //     downloadFileFromStream(data, record?.fileVO?.name ?? '')
+                                    //     downloadFileFromStream(data, record?.specialFileVO?.name ?? '')
                                     // })
-                                    downloadLargeFilefn(record?.fileVO)
+                                    downloadLargeFilefn(record?.specialFileVO)
                                 }}
                                 disable={true} />
                         </div>
@@ -256,7 +256,7 @@ export default (props: ApprovalInfoProps) => {
                                     </Radio.Group>
                                 </div>
                             </div> :
-                            (dict.finance_price_application_contract_option && record?.contractOption) ? dict.finance_price_application_contract_option[record?.contractOption] : ''
+                            (dict?.finance_price_application_contract_option && record?.contractOption) ? dict?.finance_price_application_contract_option?.[record?.contractOption] : ''
                     }
                 },
                 {
@@ -329,30 +329,38 @@ export default (props: ApprovalInfoProps) => {
         }
     ]
 
-    const info = useMemoizedFn(() => {
+    const getValue = useMemoizedFn((valInput?: any) => {
         const { validityDuration, contractOption, isCompanySpecialApproval } = detailState
-        const validityday = valInput.validityDuration || validityDuration || undefined
-        const contract = valInput.validityDuration || contractOption?.toString() || undefined
-        const specialApproval = valInput.isCompanySpecialApproval || isCompanySpecialApproval || undefined
-        setChangeInput({
-            validityDuration: { val: validityday, status: '' },
-            contractOption: { val: contract, status: '' },
-            isCompanySpecialApproval: { val: specialApproval, status: '' }
-        })
-        setValInput?.({
-            validityDuration: validityday,
-            contractOption: contract,
-            isCompanySpecialApproval: specialApproval
-        })
+        const validityday = valInput?.validityDuration || validityDuration || undefined
+        const contract = valInput?.contractOption || contractOption?.toString() || undefined
+        const isSpecialApproval = valInput?.isCompanySpecialApproval || isCompanySpecialApproval || undefined
+        return {
+            validityday,
+            contract,
+            isSpecialApproval
+        }
+    })
+
+    const info = useMemoizedFn(() => {
+
+        if (todoTask && detailState) {
+            const { validityday, contract, isSpecialApproval } = getValue(valInput)
+            setChangeInput({
+                validityDuration: { val: validityday, status: '' },
+                contractOption: { val: contract, status: '' },
+                isCompanySpecialApproval: { val: isSpecialApproval, status: '' }
+            })
+        }
     })
 
     useEffect(info, [todoTask, detailState,])
 
     useEffect(() => {
+        const { validityday, contract, isSpecialApproval } = getValue()
         setValInput?.({
-            validityDuration: detailState?.validityDuration ?? '',
-            contractOption: detailState?.contractOption ?? '',
-            isCompanySpecialApproval: detailState?.isCompanySpecialApproval ?? undefined
+            validityDuration: validityday,
+            contractOption: contract,
+            isCompanySpecialApproval: isSpecialApproval
         })
     }, [])
 

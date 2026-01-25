@@ -54,7 +54,7 @@ export const getCol = ({
                         onChange={val => changeStatus?.(val, record)}
                     />
                 ) : text ? <span style={{ color: getStatusColor(text), fontWeight: 'bold' }}>
-                    {dict?.finance_forecast_quotation_price_list_status[text]}
+                    {dict?.finance_forecast_quotation_price_list_status?.[text]}
                 </span> : ''
             }
         },
@@ -141,7 +141,7 @@ export const getCol = ({
             dataIndex: 'attribute',
             render: (text: number) => (
                 <span style={{ color: text == 1 ? '#503FA6' : '#F1761C', fontWeight: 'bold' }}>
-                    {dict?.commodity_attribute[text] ?? ''}
+                    {dict?.commodity_attribute?.[text] ?? ''}
                 </span>
             )
         },
@@ -150,7 +150,7 @@ export const getCol = ({
             width: 100,
             dataIndex: 'isCustomization',
             render: (text: boolean, record: PriceListType) => {
-                return isBoolean(text) ? text ? '定制' : '非定制' : '--'
+                return isNumber(text) ? text ? '定制' : '非定制' : '--'
             }
         },
         col_12: {

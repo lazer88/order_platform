@@ -44,7 +44,7 @@ export const getCol = ({
             dataIndex: 'status',
             render: (text: number, record: PriceListType) => {
                 return text ? <span style={{ color: getStatusColor(text), fontWeight: 'bold' }}>
-                    {dict?.finance_forecast_quotation_price_list_status[text]}
+                    {dict?.finance_forecast_quotation_price_list_status?.[text]}
                 </span> : ''
             }
         },
@@ -131,7 +131,7 @@ export const getCol = ({
             dataIndex: 'attribute',
             render: (text: number) => (
                 <span style={{ color: text == 1 ? '#503FA6' : '#F1761C', fontWeight: 'bold' }}>
-                    {dict?.commodity_attribute[text] ?? ''}
+                    {dict?.commodity_attribute?.[text] ?? ''}
                 </span>
             )
         },
@@ -140,7 +140,7 @@ export const getCol = ({
             width: 100,
             dataIndex: 'isCustomization',
             render: (text: boolean, record: PriceListType) => {
-                return isBoolean(text) ? text ? '定制' : '非定制' : '--'
+                return isNumber(text) ? text ? '定制' : '非定制' : '--'
             }
         },
         col_12: {
@@ -271,8 +271,6 @@ export const getCol = ({
                 const num = record.applicationUnitPrice && record.standardPrice
                     ? ((Number(record.applicationUnitPrice) - Number(record.standardPrice)) / Number(record.standardPrice)) * 100
                     : '--'
-                    console.log(num,isNumber(num),record.applicationUnitPrice,record.standardPrice);
-                    
                 // 非定制有基准价
                 return record.standardPrice
                     ? isNumber(num)

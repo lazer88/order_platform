@@ -6,7 +6,7 @@ import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
 
 export default ({ detailState, dict }: { detailState: any, dict: any }) => {
-    console.log("** ~~ detailState:", detailState)
+    // console.log("** ~~ detailState:", detailState)
     const { state } = useLocation()
 
     const detailConf = [
@@ -16,7 +16,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                     label: '总部参与方式',
                     key: 'participationMode',
                     span: 3,
-                    render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
+                    render: (val: any) => val.participationMode ? dict?.oppty_participation_mode?.[val.participationMode] : ''
                 },
                 {
                     label: '客户名称',
@@ -36,7 +36,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                     label: '项目类型',
                     key: 'projectType',
                     render: (val: any) => {
-                        return val.projectType ? dict.oppty_project_type?.[val.projectType] : ''
+                        return val.projectType ? dict?.oppty_project_type?.[val.projectType] : ''
                     }
                 },
                 {
@@ -119,12 +119,10 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '空调面积(m²)',
                     key: 'airConditioningArea',
-                    span: state?.type == 'add' ? 2 : 1,
                 },
                 {
                     label: '总部签订战略客户',
                     key: 'isStrategicHeadquartersCustomer',
-                    hidden: state?.type == 'add',
                     render: (val: any) => val.isStrategicHeadquartersCustomer ? '是' : '否'
                 },
                 {
@@ -206,7 +204,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                             {
                                 title: '条款',
                                 dataIndex: 'termType',
-                                render: (text: string, record: any, index: number) => dict.contract_terms_type?.[text ?? '']
+                                render: (text: string, record: any, index: number) => dict?.contract_terms_type?.[text ?? '']
                             },
                             {
                                 title: '比例%',
@@ -216,7 +214,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                             {
                                 title: '结算方式',
                                 dataIndex: 'settlementMethod',
-                                render: (text: string, record: any, index: number) => dict.contract_performance_clause_settlement_method?.[text ?? '']
+                                render: (text: string, record: any, index: number) => dict?.contract_performance_clause_settlement_method?.[text ?? '']
                             }
                         ]}
                     >
