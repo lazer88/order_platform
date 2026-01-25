@@ -44,6 +44,7 @@ const Index: React.FC<editRowProps> = props => {
 			rules={required}>
 			<InputNumber
 				controls={false}
+				placeholder='请输入'
 				precision={2}
 				min={0.01}
 				max={99999999.99}

@@ -48,6 +48,7 @@ import { getReferDetailTech } from '@/api/consult/order'
 import { oldSubmit } from './submit-config'
 import { applyDomV2Submit, binaryValueToArray } from './submit-config-v2'
 import TransferModal, { ModuleProps } from '../other-technology/detail/components/transfer-modal'
+import ApplyDetailInfo from '@shared/src/views/consult-commercial-tools/compoents/apply-detail-info'
 
 interface Item {
 	key: string
@@ -620,43 +621,13 @@ export default function Index(props: IProps) {
 
 	return (
 		<div className={modules['right']}>
-			<div
-				style={{
-					marginLeft: '12px',
-					paddingBottom: '16px',
-					marginBottom: '16px',
-					borderBottom: '1px solid #ecebf0'
-				}}
-			>
-				<div style={{ display: 'flex' }}>
-					<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>
-						咨询子单号：{technologyItem?.code ?? '--'}
-					</div>
-					<div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>
-						咨询单号：{consultTechnology?.code ?? '--'}
-					</div>
-				</div>
-				<div style={{ display: 'flex', alignItems: 'center' }}>
-					<div style={{ color: '#666666' }}>
-						<div style={{ marginBottom: '16px' }}>申请人</div>
-						<div>{consultTechnology?.applicant}</div>
-					</div>
-					<div
-						style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}
-					></div>
-					<div style={{ color: '#666666' }}>
-						<div style={{ marginBottom: '16px' }}>申请人联系电话</div>
-						<div>{consultTechnology?.applicationPersonPhone ?? '--'}</div>
-					</div>
-					<div
-						style={{ borderLeft: '1px solid #ecebf0', width: '1px', height: '40px', margin: '0 24px' }}
-					></div>
-					<div style={{ color: '#666666' }}>
-						<div style={{ marginBottom: '16px' }}>申请时间</div>
-						<div>{dayjs(consultTechnology?.applicationTime).format('YYYY-MM-DD HH:mm:ss')}</div>
-					</div>
-				</div>
-			</div>
+			<ApplyDetailInfo
+				itemCode={technologyItem?.code}
+				code={consultTechnology?.code}
+				applicant={consultTechnology?.applicant}
+				applicationPersonPhone={consultTechnology?.applicationPersonPhone}
+				applicationTime={consultTechnology?.applicationTime}
+			/>
 			<TitleBar label={'项目信息'}></TitleBar>
 			<div>
 				<Descriptions column={3} colon={false}>

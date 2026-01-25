@@ -1,4 +1,4 @@
-import { Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
 import { getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
@@ -42,7 +42,7 @@ finance_price_application_modification_type,commodity_product_line_value,order_t
 oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation,
-oppty_participation_mode,finance_price_application_change_apply_status,finance_price_application_change_apply_change_type
+oppty_participation_mode,finance_price_application_change_apply_status,finance_price_application_change_apply_change_type,finance_forecast_quotation_scene_type
 `,
 	false,
 	STRUCTURE.OBJECT_MAP
@@ -404,6 +404,7 @@ export default () => {
 
 	useEffect(() => {
 		// 简要信息
+		if (!state?.id) return message.error('价格申请ID为空')
 		summaryFn(state?.id).then(res => {
 			// 详细信息
 			detailFn(state?.id).then(({ data }) => {

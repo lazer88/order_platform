@@ -19,6 +19,7 @@ interface editRowProps {
 	sceneType: number,
 	disabled?: boolean
 	namePath?: string
+	dict:any
 }
 
 type WidgetProps = Omit<ColumnWidgetProps, 'editTable'>

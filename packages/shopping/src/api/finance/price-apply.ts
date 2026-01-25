@@ -293,3 +293,9 @@ export const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/finan
 
 // 价格申请-校验价格编号是否可编辑
 export const checkPriceCodeForEdit = (id: number) => get(`${FINANCE_API}/financePriceApplication/checkPriceCodeForEdit/${id}`)
+
+// 价格申请关联预报单-下拉
+export const listForecastQuotationForPriceApplicationUsed = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/listForecastQuotationForPriceApplicationUsed`, { data })
+
+// 价格申请关联预报单（批量）-分页接口
+export const pageForecastQuotationForPriceApplicationUsed = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/pageForecastQuotationForPriceApplicationUsed`, { data })

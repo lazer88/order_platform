@@ -315,10 +315,10 @@ export default (props: props) => {
 							editTable,
 							record,
 							state,
-							detail,
+							detail: { ...detail, projectDetailState, },
 							dict,
 							status,
-							sceneType
+							sceneType,
 						}
 					}
 				}
@@ -438,6 +438,35 @@ export default (props: props) => {
 								}}
 							>
 								批量使用政策
+							</Button>
+						)}
+						{selectedRowKey.length > 0 && [2, 3].includes(sceneType ?? 0) && (
+							<Button
+								type="primary"
+								style={{ marginBottom: '16px', marginLeft: '16px' }}
+								onClick={() => {
+									const keyList: string[] = []
+									const idList: { [key: string]: number | string }[] = []
+									rowSelect?.map(i => {
+										if (selectedRowKey.includes(i.key)) {
+											keyList.push(i.key)
+											idList.push({
+												commodityId: i.commodityId,
+												productionCodeId: i.productionCodeId,
+												isCustomization: (i.isCustomizable || i.customization) ? 1 : 0,
+												key: i.key
+											})
+										}
+									})
+									setSelectModal?.({
+										type: 'forecast',
+										visible: true,
+										keyList: keyList,
+										commodityKeyList: idList
+									})
+								}}
+							>
+								关联预报单
 							</Button>
 						)}
 						{selectedRowKey.length > 0 &&

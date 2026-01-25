@@ -51,6 +51,7 @@ interface State extends Partial<TaskInfo> {
 	submit: boolean
 	options: AsyncEffectConfig['options']
 	drawerParams?: HistoryState
+	see?: any
 }
 
 interface Columns {

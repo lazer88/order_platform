@@ -19,7 +19,7 @@ import { MainContext } from '@/components/layouts'
 interface props {
 	selectModal: {
 		visible: boolean
-		type: number // 1-选择项目 2-选择政策 3-批量使用政策
+		type: number | string // 1-选择项目 2-选择政策 3-批量使用政策
 		id: number
 		productionCodeId: number,
 		commodityKeyList?: { [key: string]: number | string }[]
@@ -39,7 +39,7 @@ export default (props: props) => {
 	const { selectModal, onClose, onAdd, dict, proiectId, summary, supplier, customePageSize, setCustomePageSize } = props
 	const formRef = useRef<FormInstance>(null)
 	const { state } = useLocation()
-	const modalTitle: Record<number, string> = {
+	const modalTitle: Record<number | string, string> = {
 		1: '选择项目',
 		2: '选择政策',
 		3: '批量使用政策',
@@ -341,7 +341,7 @@ export default (props: props) => {
 	const getPageLeadingList = useMemoizedFn((param: any) => {
 		setTableData({ loading: true })
 		pageLeadingList({
-			// projectStatusList: [4, 44, 90], // 固定
+			excludeProjectTypeList: [1], // 固定-预报单
 			...param
 		})
 			.then(res => {
@@ -375,7 +375,7 @@ export default (props: props) => {
 	})
 
 	const { scrollSize } = useContext(MainContext)
-	const scrollSizeY: Record<number, number> = {
+	const scrollSizeY: Record<number | string, number> = {
 		1: 285,
 		2: 229,
 		3: 354

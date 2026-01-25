@@ -10,6 +10,7 @@ import declarationType from './components/declarationType'
 import resourceCategory from './components/resourceCategory'
 import fixedUnitPrice from './components/fixedUnitPrice'
 import purchasePrice from './components/purchasePrice'
+import forecastCode from './components/forecastCode'
 
 
 const widgets: Record<string, React.FC<any>> = {
@@ -25,6 +26,7 @@ const widgets: Record<string, React.FC<any>> = {
 	resourceCategory,
 	fixedUnitPrice,
 	purchasePrice,
+	forecastCode,
 }
 
 export default widgets

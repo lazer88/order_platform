@@ -11,6 +11,8 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { createForConsultOrder } from '@/api/consult/order'
+import { updateInstockStatus } from '@/api/consult/sku-consult'
+import { FilterByName } from '@/utils'
 
 interface IDrawersProps {
 	open: boolean
@@ -103,9 +105,17 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			setShowResult(true)
 		} else {
 			message.success('手工录入商品提交成功')
+			updateStock()
 			handleClose(true)
 		}
 	})
+	const updateStock = async () => {
+		let params = FilterByName(
+			list?.map(v => ({ id: v.consultId, itemId: v.itemId })),
+			'id'
+		)
+		await updateInstockStatus(params)
+	}
 
 	const _showFailModal = (msg: string) => {
 		setModalData({
