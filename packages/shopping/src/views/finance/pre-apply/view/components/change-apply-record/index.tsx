@@ -103,7 +103,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.status === 23 ? <a onClick={() => {
-                            navigate('/finance/pre-apply/edit', { state: { ...state, type: 'edit' } })
+                            navigate('/finance/pre-apply/apply-change', { state: { ...state, changeType: 'edit' } })
                         }}>编辑</a> : <></>}
                     </div>
                     <div style={{ marginRight: '16px' }}>

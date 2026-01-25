@@ -3,7 +3,7 @@ import { constColumnsType, RowListType, TotalType } from "./interface"
 import { Tag, Tooltip, Typography } from "antd"
 import { lodashToFixed } from "@/views/finance/price-apply/components/const"
 
-const changeTypeColor: Record<number, string> = {
+export const changeTypeColor: Record<number, string> = {
     1: 'processing',
     2: 'orange',
     3: 'error',

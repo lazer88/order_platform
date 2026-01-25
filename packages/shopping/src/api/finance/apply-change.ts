@@ -123,7 +123,20 @@ export const createChangeApply = (
  * @response `403` `void` Forbidden
  * @response `404` `void` Not Found
  */
-export const getPriceCatalogForChangeApply = () =>
+export const getPriceCatalogForChangeApply = (params: {
+    forecastQuotationId: number
+    operationType: number
+}) =>
     get<IForecastQuotationChangeApplyItemVO[]>(
-        `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForChangeApply`,
+        `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForChangeApply`, {
+        params
+    }
+    );
+
+export const updateChangeApply = (
+    addDTO: IFinanceForecastQuotationChangeApplyAddOrUpdateDTO,
+) =>
+    post<ICreateChangeApplyUsingPOSTRes>(
+        `${FINANCE_API}/financeForecastQuotation/updateChangeApply`,
+        { data: addDTO },
     );
