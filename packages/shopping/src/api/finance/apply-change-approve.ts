@@ -146,8 +146,8 @@ export const getSummaryInfoForChangeApplyForApproval = (
  * @response `404` `void` Not Found
  */
 export const getPriceCatalogForAddChangeApply = (
-  forecastQuotationId: string,
-  dto: IForecastQuotationPriceListMatchDTO,
+  forecastQuotationId: number,
+  dto: any,
 ) =>
   post<IForecastQuotationChangeApplyItemVO[]>(
     `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForAddChangeApply/${forecastQuotationId}`,

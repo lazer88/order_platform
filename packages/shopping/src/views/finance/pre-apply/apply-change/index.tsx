@@ -83,13 +83,15 @@ const ApplyChange = (props: IProps) => {
             operationType: state?.changeType === 'edit' ? 2 : 1,
         } : id)
 
-        const newData = data.map((i) => {
+        const newData = data.map((i: any) => {
             return {
+                ...i,
                 isChange: true,
-                ...i
+                declarationType: String(i.declarationType),
+                resourceCategory: String(i.resourceCategory),
             }
         })
-        // TODO: 需要区分type
+
         form.setFieldsValue({
             priceList: newData,
         })
@@ -450,10 +452,10 @@ const ApplyChange = (props: IProps) => {
                 <Tabs items={items as any} />
             </div>
             <div style={{ background: '#fff', padding: '16px', marginTop: '16px', marginBottom: 32 }}>
-                <TitleBar label="变更申请" extra={brief?.version ? <div style={{ background: '#eef4ff', height: '32px', lineHeight: '32px', padding: '0 8px', borderRadius: '4px' }}>
+                <TitleBar label={<div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>变更申请 {brief?.version ? <div style={{ background: '#eef4ff', height: '32px', lineHeight: '32px', padding: '0 8px', borderRadius: '4px' }}>
                     <span style={{ color: '#9D9D9D' }}>版本号: </span>
                     {brief?.version || '--'}
-                </div> : undefined} />
+                </div> : undefined}</div>} />
                 <div style={{ marginTop: '16px' }}>
                     <FormRender
                         ref={formRef}

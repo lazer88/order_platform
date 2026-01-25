@@ -1,7 +1,7 @@
 import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
-import { commodityListColumns, commodityListColumnsForApprove, getProperties } from './const'
+import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap } from './const'
 import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
@@ -25,11 +25,14 @@ import { PreApplyListType } from '../../../approval/interface'
 import { getAdjustRowPrice, lodashToFixed, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
+import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
 
 type commodityItem = {
     productLineValue?: number
     applicationQuantity?: string
     applyTotalAmount?: string
+    commodityId?: string
+    productionCodeId?: string
     key: string
 }
 
@@ -70,8 +73,11 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         if (filterParams.commodityCode) {
             list = list.filter((item: any) => item.commodityCode?.includes(filterParams.commodityCode))
         }
+        if (type === ApplyChangeType.Approve) {
+            return getApproveDataAndTotal(list)
+        }
         return list
-    }, [applyList, filterParams])
+    }, [applyList, filterParams, type])
     const [showUpload, upload] = useBoolean()
     const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 
@@ -115,42 +121,26 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         total: dataSource.length
     }))
 
-    const handleCommodity = (e: commodityItem[]) => {
+    const handleCommodity = useMemoizedFn(async (e: commodityItem[]) => {
+        console.log('e', e)
         const currentList = form.getFieldValue('priceList') || []
-        if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
-            modal.open({
-                title: '选择确认',
-                content: '当前选择商品与已选商品产品线不一致，',
-                warningMsg: '将覆盖已选商品，请确认，是否继续？',
-                footer: [
-                    {
-                        key: 'cancel',
-                        type: 'default',
-                        onClick: () => {
-                            modal.close()
-                        },
-                        btnText: '取消'
-                    },
-                    {
-                        key: 'submit',
-                        type: 'primary',
-                        onClick: () => {
-                            const newDataSource = e
-                            // setDataSource(newDataSource)
-                            form.setFieldValue('priceList', newDataSource)
-                            modal.close()
-                            setOpen({ show: false })
-                        },
-                        btnText: '覆盖'
-                    }]
-            })
-        } else {
-            const newDataSource = [...currentList, ...e]
-            // setDataSource(newDataSource)
-            form.setFieldValue('priceList', newDataSource)
-            setOpen({ show: false })
-        }
-    }
+        const res = await getPriceCatalogForAddChangeApply(id!, {
+            commodityKeyList: e.map((i) => {
+                return {
+                    commodityId: i.commodityId,
+                    productCodeId: i.productionCodeId
+                }
+            }),
+            commoditySource: open.type === 'consult' ? 2 : 1,
+            forecastQuotationId: id,
+            operationType: state?.changeType === 'edit' ? 2 : 1,
+        })
+        // TODO: 回填数据
+        const newDataSource = [...currentList, ...e]
+        // setDataSource(newDataSource)
+        form.setFieldValue('priceList', newDataSource)
+        setOpen({ show: false })
+    })
 
     const handleBatchDelete = () => {
         const currentList = form.getFieldValue('priceList') || []
@@ -287,13 +277,21 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         editTable,
                         dataIndex,
                         onCell: (record: Partial<any>, index: number) => {
+                            let editTable = true
+                            if (record.indexToRender === '合计') {
+                                editTable = false
+                            }
+                            if (notShowDelKeyMap[dataIndex]) {
+                                editTable = false
+                            }
                             return {
                                 index,
                                 dataIndex,
                                 editTable,
                                 record,
                                 detail,
-                                dict
+                                dict,
+                                disabled: record.changeType === 3
                             }
                         }
                     }
@@ -309,7 +307,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         selectedRowKeys: selectedRowKey,
         onChange: (selectedRowKeys: React.Key[], selectedRows: []) => {
             setSelectedRowKey(selectedRowKeys)
-        }
+        },
+        getCheckboxProps: (record: any) => ({
+            disabled: record.changeType === 3 || record.isSummary
+        })
     }
 
     const items = [
@@ -403,7 +404,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                     ref={tableRef}
                                     columns={columns}
                                     dataSource={dataSource}
-                                    rowKey='forecastQuotationPriceListId'
+                                    rowKey={(record: any) => record.forecastQuotationPriceListId || record.key}
                                     rowSelection={type !== ApplyChangeType.Approve ? {
                                         selectedRowKeys: selectedRowKey,
                                         onChange: (selectedRowKeys: any[]) => {
@@ -425,7 +426,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         }
                                     }}
                                     pagination={false}
-                                    summary={SummaryRow}
+                                    summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
                                     scroll={{
                                         x: sceneType == 1 ? 3400 : 2500
                                     }}
@@ -444,6 +445,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                             onSubmit={handleCommodity}
                             projectId={projectId}
                             close={() => { setOpen({ show: false }) }}
+                            disabledLine={true}
                         />}
                     {ModalDOM}
                 </div>
