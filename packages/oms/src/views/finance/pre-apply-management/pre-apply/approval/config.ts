@@ -28,8 +28,6 @@ const dictList = [
     'finance_file_source',
     'finance_file_type',
     'finance_price_application_contract_option',
-    'finance_file_classification',
-    'commodity_product_line_value',
     'finance_forecast_quotation_region_scope_config',
     'finance_forecast_quotation_status',
     // 审批
@@ -39,7 +37,8 @@ const dictList = [
     'finance_forecast_quotation_declaration_type',
     'finance_forecast_quotation_resource_category',
     'finance_forecast_quotation_price_list_status',
-    'finance_price_application_resource_category'
+    'finance_price_application_resource_category',
+    'finance_quotation_change_apply_status'
 ]
 
 const dict: any = await getDictInfo(

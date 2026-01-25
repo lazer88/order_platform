@@ -17,6 +17,8 @@ interface editRowProps {
 	detail: any,
 	status: number,
 	sceneType: number,
+	disabled?: boolean
+	namePath?: string
 	dict:any
 }
 

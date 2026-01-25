@@ -31,7 +31,10 @@ const dictList = [
     'finance_forecast_quotation_declaration_type',
     'finance_forecast_quotation_resource_category',
     'finance_business_type',
-    'finance_forecast_quotation_region_scope_config'
+    'finance_forecast_quotation_region_scope_config',
+    'finance_price_application_declaration_type',
+    'finance_price_application_resource_category',
+    'finance_quotation_change_apply_status',
 ]
 // 简要信息
 const detailsInfo = [
@@ -120,6 +123,7 @@ export const getTabColumns = ({
         setCheckState,
         toNavigate
     })
+    // console.log("** ~~ detail:", detail)
     // 1.渠道公司申报 2.总部经营部门申报 3.总部战略项目申报
     const status = {
         type_1: [1].includes(detail?.sceneType),
@@ -128,8 +132,8 @@ export const getTabColumns = ({
         typeAll: [1, 2, 3].includes(detail?.sceneType),
         approvalPass: detail?.isApprovalPass === 1,
         showFlagA: detail?.showFlagA, // 提货方!=受理方条件
-    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
-        showFlagB: detail?.showFlagB, 
+        // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB,
     }
     return [
         col.col_1, // 序号
@@ -150,7 +154,7 @@ export const getTabColumns = ({
         // 提货方单价/总额
         ...(status.type_3 && status.showFlagA ? [col.col_24, col.col_25] : []),
         // 执行方单价/总额
-        ...(status.showFlagA ? [col.col_26, col.col_27] : []),
+        ...(status.type_13 && status.showFlagB ? [col.col_26, col.col_27] : []),
         // 合同单价/总额
         ...(status.type_1 ? [col.col_28, col.col_29] : []),
         // 相近机型/编码

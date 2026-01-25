@@ -568,7 +568,6 @@ const numericFields = [
 
 const totalNumber = [
     'to_applicationQuantity',
-    'to_alreadyOrderQuantity',
     'to_originApprovedQuantity',
     'to_approvedQuantity',
 ]
@@ -587,7 +586,6 @@ const getMul = (num1: number, num2: number) => {
 export const getSummarys = (rowSelect: RowListType[]) => {
     const total: { [key: string]: any } = {
         to_originApprovedQuantity: 0, // 原批复数量
-        to_alreadyOrderQuantity: 0, // 已下单数量
         to_alreadyUsedQuantity: 0, // 已使用数量
         to_totalOriginApprovedUnitPrice: 0, // 原批复总额
         to_totalOriginApprovedConsignorUnitPrice: 0, // 原批复提货方总额
@@ -606,7 +604,6 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     const getSummary = (list: any[]) => {
         list?.forEach((item: any) => {
             total.to_originApprovedQuantity += getNum(item.originApprovedQuantity)
-            total.to_alreadyOrderQuantity += getNum(item.alreadyOrderQuantity)
             total.to_totalOriginApprovedUnitPrice += getMul(item.originApprovedQuantity, item.originApprovedUnitPrice)
             total.to_totalOriginApprovedConsignorUnitPrice += getMul(item.originApprovedQuantity, item.originApprovedConsignorUnitPrice)
             total.to_totalOriginExecutorUnitPrice += getMul(item.originApprovedQuantity, item.originExecutorUnitPrice)
@@ -627,7 +624,7 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     // 如果值为0，则显示 '--'
     numericFields.forEach(field => {
         const val = total[field];
-        if (['to_alreadyUsedQuantity', ' to_alreadyOrderQuantity'].includes(field)) {
+        if (['to_alreadyUsedQuantity'].includes(field)) {
             total[field] = val ?? '0'
         } else if (typeof val === 'number' && val > 0) {
             total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);

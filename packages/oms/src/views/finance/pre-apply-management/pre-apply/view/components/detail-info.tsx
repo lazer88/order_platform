@@ -35,7 +35,7 @@ interface ChunkDownloadProgress {
 export default (props: props) => {
 
     const { detailState, dict, todoTask, valInput, setValInput } = props
-    console.log("** ~~ detailState:", detailState)
+    // console.log("** ~~ detailState:", detailState)
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
         if (fileDownStatus) {
@@ -90,6 +90,7 @@ export default (props: props) => {
                 {
                     label: '产品线',
                     key: 'productLineValue',
+                    render: (record: { [key: string]: string }) => isNumber(record.productLineValue) ? dict?.commodity_product_line_value?.[record.productLineValue] : record.productLineValue
                 },
                 {
                     label: '所属人',
@@ -110,7 +111,7 @@ export default (props: props) => {
                 {
                     label: '场景类型',
                     key: 'sceneType',
-                    render: (record: { [key: string]: string }) => (dict.finance_price_application_scene_type && record.sceneType) ? dict.finance_price_application_scene_type[record.sceneType] : ''
+                    render: (record: { [key: string]: string }) => (dict?.finance_forecast_quotation_scene_type && record?.sceneType) ? dict?.finance_forecast_quotation_scene_type?.[record?.sceneType] : ''
                 },
                 {
                     label: '申请特批',
@@ -249,7 +250,7 @@ export default (props: props) => {
                             })}
                         </Descriptions>
                     </div>
-                    return state?.type === 'approve' ? index === 0 ? <></> : detailTitle : detailTitle
+                    return state?.type === 'approval' ? index === 0 ? <></> : detailTitle : detailTitle
                 })
             }
         </>

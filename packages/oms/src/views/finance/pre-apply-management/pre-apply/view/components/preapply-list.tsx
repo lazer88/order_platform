@@ -12,11 +12,11 @@ import { useSetState } from 'ahooks'
 import { getSummary } from '../const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
-import { getDisable, getEnable, getPriceListDisable, getPriceListEnable } from '@/api/finance/price-apply'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../../approval/config'
+import { getDisable, getEnable } from '@/api/finance/forecast/pre-apply'
 
 
 export default (props: PriceListProps) => {
