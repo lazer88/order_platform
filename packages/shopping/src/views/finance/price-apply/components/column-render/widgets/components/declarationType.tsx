@@ -4,14 +4,14 @@ import { editRowProps } from '../interface';
 import { dict } from '@/views/approval/finance-price-application/view/const';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail,  sceneType } = props
+	const { record, dataIndex, state, status, detail, sceneType, disabled } = props
 
 	const form = Form.useFormInstance()
 
 	const declarationType = Form.useWatch([record.key, 'declarationType'])
 
 	const required = useMemo(() => {
-		
+
 		form.validateFields([[record.key, 'resourceCategory']])
 
 		return [
@@ -30,6 +30,7 @@ const Index: React.FC<editRowProps> = props => {
 			style={{ maxWidth: 120, textAlign: 'start' }}
 			rules={required}>
 			<Select
+				disabled={disabled}
 				placeholder="请选择"
 				options={dict?.map?.finance_price_application_declaration_type ?? []}
 			/>

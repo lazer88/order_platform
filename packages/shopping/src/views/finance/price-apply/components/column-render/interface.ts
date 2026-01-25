@@ -10,6 +10,8 @@ interface ColumnWidgetProps {
 	state: any
 	status: number
 	sceneType: number
+	disabled?: boolean
+	namePath?: string
 }
 
 type WidgetProps = Omit<ColumnWidgetProps, 'editTable'>
