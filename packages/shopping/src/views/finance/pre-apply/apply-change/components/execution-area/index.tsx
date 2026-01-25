@@ -8,6 +8,7 @@ import { applyChangeApiMap, ApplyChangeType } from '../../const'
 
 
 export interface ExecutionAreaProps {
+    id?: number
     detailState?: any
     dict?: any
     type: ApplyChangeType
@@ -16,19 +17,19 @@ export interface ExecutionAreaProps {
 
 
 const ExecutionArea = (props: ExecutionAreaProps) => {
-    const { detailState, dict, type } = props
+    const { id, dict, type, detailState } = props
     const [regionList, setRegionList] = useState<IGetRegionScopeForChangeApplyUsingGET1Res[]>([])
     const getRegion = useMemoizedFn(async () => {
-        if (detailState?.id) {
-            const res = await applyChangeApiMap.excutionArea[type](detailState.id)
+        if (id) {
+            const res = await applyChangeApiMap.excutionArea[type](id)
             setRegionList(res?.data || [])
         }
     })
     useEffect(() => {
-        if (detailState?.id) {
+        if (id) {
             getRegion()
         }
-    }, [detailState?.id])
+    }, [id])
 
 
 

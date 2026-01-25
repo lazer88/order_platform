@@ -1,17 +1,8 @@
-import {
-  IFinanceAssociateProjectVO,
-  IForecastQuotationApplyVO,
-  IForecastQuotationChangeApplyBriefVO,
-  IForecastQuotationChangeApplyItemApprovalVO,
-  IGetAdjustPriceForChangeApplyUsingGETRes,
-  IGetRegionScopeForChangeApplyForApprovalUsingGETRes,
-  IGetSummaryInfoForChangeApplyForApprovalUsingGETRes,
-} from '@/interface/finance/apply-change-approve';
-
-import { FINANCE_API, get } from "@/api/request";
+import { FINANCE_API, get, post } from '@/api/request';
+import { IFinanceAssociateProjectVO, IForecastQuotationApplyVO, IForecastQuotationChangeApplyBriefVO, IForecastQuotationChangeApplyItemApprovalVO, IForecastQuotationChangeApplyItemVO, IForecastQuotationPriceListMatchDTO, IGetAdjustPriceForChangeApplyUsingGETRes, IGetRegionScopeForChangeApplyForApprovalUsingGETRes, IGetSummaryInfoForChangeApplyForApprovalUsingGETRes } from '@/interface/finance/apply-change-approve';
 
 /**
- * No description
+* No description
  *
  * @tags 预报管理-变更申请-审批
  * @name GetGetAdjustPriceForChangeApply
@@ -138,4 +129,27 @@ export const getSummaryInfoForChangeApplyForApproval = (
 ) =>
   get<IGetSummaryInfoForChangeApplyForApprovalUsingGETRes>(
     `${FINANCE_API}/financeForecastQuotationChangeApplyApproval/getSummaryInfoForChangeApplyForApproval/${changeApplyId}`,
+  );
+
+/**
+ * No description
+ *
+ * @tags 预报申请-客户端
+ * @name CreateGetPriceCatalogForAddChangeApply
+ * @summary 匹配预报清单-变更申请适用
+ * @request POST:/admin-api/v1/financeForecastQuotation/getPriceCatalogForAddChangeApply/{forecastQuotationId}
+ * @secure
+ * @response `200` `ICreateGetPriceCatalogForAddChangeApplyData` OK
+ * @response `201` `void` Created
+ * @response `401` `void` Unauthorized
+ * @response `403` `void` Forbidden
+ * @response `404` `void` Not Found
+ */
+export const getPriceCatalogForAddChangeApply = (
+  forecastQuotationId: string,
+  dto: IForecastQuotationPriceListMatchDTO,
+) =>
+  post<IForecastQuotationChangeApplyItemVO[]>(
+    `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForAddChangeApply/${forecastQuotationId}`,
+    { data: dto },
   );

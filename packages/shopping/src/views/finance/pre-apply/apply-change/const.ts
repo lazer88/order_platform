@@ -26,13 +26,13 @@ const changeApplySchema = (isView: boolean): Schema => ({
     displayType: 'row',
     labelWidth: 120,
     properties: {
-        ownerName: {
+        applicantName: {
             title: '申请人',
             type: 'string',
             readOnly: true,
             span: 12,
         },
-        applyTime: {
+        applicationTime: {
             title: '申请时间',
             type: 'string',
             readOnly: true,

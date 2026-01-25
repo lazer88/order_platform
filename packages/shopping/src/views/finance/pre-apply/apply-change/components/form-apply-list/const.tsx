@@ -17,7 +17,7 @@ const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: st
 const getNum = (num_1: number | string, num_2: number | string) => num_1 && num_2 ? lodashToFixed(Number(num_1) * Number(num_2)) : '--';
 
 export const getProperties = (): Schema['properties'] => ({
-    productModel: {
+    commodityModel: {
         title: '商品型号',
         type: 'string',
         widget: 'input',
@@ -26,7 +26,7 @@ export const getProperties = (): Schema['properties'] => ({
             placeholder: '请输入商品型号'
         }
     },
-    productCode: {
+    commodityCode: {
         title: '商品编码',
         type: 'string',
         widget: 'input',
@@ -42,13 +42,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '序号',
         dataIndex: 'index',
         width: 80,
-        render: (_, record, index) => (record.__index ?? index) + 1
+        render: (_, record, index) => (record.key ?? index) + 1
     }, {
         title: '操作',
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <>
                 <Template open={!record.alreadyUsedQuantity}>
                     <Typography.Link type="danger" onClick={() => delFn?.(realIndex)}>
@@ -151,7 +151,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             if (record.isChange) {
                 return record.inquiryOrderNo ?? '--'
             }
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <>
                 <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect isCustomize={record.commoditySource == 1 ? 0 : 1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
@@ -216,7 +216,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         ),
         width: 180,
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return (
                 <Form.Item name={[realIndex, 'applicationUnitPrice']} rules={[{ required: true, message: '请输入变更单价(元)' }]}>
                     <InputNumber disabled={record.alreadyUsedQuantity > 0} min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
@@ -232,7 +232,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         ),
         width: 180,
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return (
                 <Form.Item name={[realIndex, 'applicationQuantity']} rules={[{ required: true, message: '请输入变更数量' }, {
                     validator: (_, value) => {
@@ -253,7 +253,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '变更总额(元)',
         width: 180,
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <Form.Item shouldUpdate={(prevValues, curValues) => {
                 const prevItem = prevValues[fieldName]?.[realIndex];
                 const curItem = curValues[fieldName]?.[realIndex];
@@ -276,7 +276,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '浮动点位(基于基准价)',
         dataIndex: 'standardPrice',
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
@@ -297,7 +297,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         ),
         dataIndex: 'executorUnitPrice',
         render: (_: number, record: any, index: number) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return (
                 <Form.Item name={[realIndex, 'executorUnitPrice']} rules={[{ required: true, message: '请输入变更执行方单价(元)' }]}>
                     <InputNumber disabled={record.alreadyUsedQuantity > 0} min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
@@ -309,7 +309,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '变更执行方总额(元)',
         dataIndex: 'executorTotalAmount',
         render: (_: number, record: any, index: number) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
@@ -329,7 +329,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         ),
         dataIndex: 'contractUnitPrice',
         render: (_: number, record: any, index: number) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return (
                 <Form.Item name={[realIndex, 'contractUnitPrice']} rules={[{ required: true, message: '请输入变更合同单价(元)' }]}>
                     <InputNumber disabled={record.alreadyUsedQuantity > 0} min={0.01} max={99999999.99} controls={false} precision={2} placeholder="请输入" />
@@ -341,7 +341,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '变更合同总额(元)',
         dataIndex: 'contractTotalAmount',
         render: (_: number, record: any, index: number) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
@@ -358,7 +358,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 200,
         dataIndex: 'similarModel',
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             if (record.isChange) {
                 return record.similarModel ?? '--'
             }
@@ -382,7 +382,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'similarCode',
         width: 200,
         render: (_, record, index) => {
-            const realIndex = record.__index ?? index
+            const realIndex = record.key ?? index
             console.log('record', record)
             if (record.isChange) {
                 return record.similarCode ?? '--'
@@ -407,6 +407,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
 
 export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = (params) => {
     const { dict, todoTask, setCheckState, sceneType, hasExecutorUnitPrice, approvalPass } = params
+    console.log('todoTask', todoTask)
     const col = getCol({
         dict,
         todoTask,
@@ -527,3 +528,70 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         ...(status.typeAll ? [col.col_30, col.col_31] : []),
     ] as any
 }
+
+
+// {
+//   "id": 14,
+//   "changeApplyId": 8,
+//   "forecastQuotationId": 6,
+//   "forecastQuotationPriceListId": 22,
+//   "changeType": 2,
+//   "declarationType": null,
+//   "resourceCategory": null,
+//   "consultId": null,
+//   "consultItemId": null,
+//   "consultItemCode": null,
+//   "inquiryId": null,
+//   "inquiryItemId": null,
+//   "inquiryItemCode": null,
+//   "inquiryType": null,
+//   "commodityId": 1142,
+//   "productionCodeId": null,
+//   "commodityCode": "LM51416640",
+//   "commodityModel": "FP-85WAS/G1(C3)(左式) 顶",
+//   "productionCode": null,
+//   "displayName": null,
+//   "commoditySource": null,
+//   "unit": "个",
+//   "attribute": 1,
+//   "isCustomization": 0,
+//   "commodityClassification": 1,
+//   "originApprovedQuantity": 1000,
+//   "alreadyUsedQuantity": 7,
+//   "originApprovedUnitPrice": 10,
+//   "originApprovedTotalAmount": 10000,
+//   "originApprovedConsignorUnitPrice": null,
+//   "originExecutorUnitPrice": null,
+//   "originExecutorTotalAmount": null,
+//   "originContractUnitPrice": null,
+//   "originContractTotalAmount": null,
+//   "applicationUnitPrice": 10,
+//   "applicationTotalAmount": 660,
+//   "standardPriceFloatPoint": null,
+//   "applicationQuantity": 66,
+//   "approvedUnitPrice": null,
+//   "approvedTotalAmount": null,
+//   "approvedQuantity": null,
+//   "consignorUnitPrice": null,
+//   "approvedConsignorUnitPrice": null,
+//   "executorUnitPrice": null,
+//   "executorTotalAmount": null,
+//   "contractUnitPrice": null,
+//   "contractTotalAmount": null,
+//   "similarModel": null,
+//   "similarCode": null,
+//   "adjustPrice": null,
+//   "adjustPriceDiffApplicationUnitPrice": null,
+//   "adjustTotalAmount": null,
+//   "adjustTotalAmountDiffApplicationTotalAmount": null,
+//   "applicationUnitPriceAdjustPoint": null,
+//   "standardPriceAdjustPoint": null,
+//   "fixedUnitPrice": null,
+//   "fixedUnitPriceDiffApplicationUnitPrice": null,
+//   "fixedTotalAmount": null,
+//   "fixedTotalAmountDiffApplicationTotalAmount": null,
+//   "applicationUnitPriceFixedUnitPricePoint": null,
+//   "standardPriceFixedUnitPricePoint": null,
+//   "standardPrice": null,
+//   "commoditySpecificationList": null
+// }

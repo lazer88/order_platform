@@ -584,3 +584,215 @@ export interface IGetSummaryInfoForChangeApplyForApprovalUsingGETRes {
    */
   status?: number;
 }
+
+/**
+ * ForecastQuotationChangeApplyItemVO
+ * 预报单变更申请明细VO
+ */
+export interface IForecastQuotationChangeApplyItemVO {
+  /** 调整单价 */
+  adjustPrice?: number;
+  /**
+   * 已使用数量（快照）
+   * @format int32
+   */
+  alreadyUsedQuantity?: number;
+  /**
+   * 申请数量（变更数量）
+   * @format int32
+   */
+  applicationQuantity?: number;
+  /** 申请单价（变更单价） */
+  applicationUnitPrice?: number;
+  /** 批复提货方单价 */
+  approvedConsignorUnitPrice?: number;
+  /**
+   * 批复数量
+   * @format int32
+   */
+  approvedQuantity?: number;
+  /** 批复单价 */
+  approvedUnitPrice?: number;
+  /**
+   * 属性，数据字典dict_code为commodity_attribute的枚举值
+   * @format int32
+   */
+  attribute?: number;
+  /**
+   * 变更申请ID
+   * @format int64
+   */
+  changeApplyId?: number;
+  /**
+   * 变更类型,1-新增,2-更改,3-删除，4-无变更
+   * @format int32
+   */
+  changeType?: number;
+  /**
+   * 商品业务分类，数据字典dict_code为global_business_classification的枚举值
+   * @format int32
+   */
+  commodityClassification?: number;
+  /** 商品编码 */
+  commodityCode?: string;
+  /**
+   * 商品id
+   * @format int64
+   */
+  commodityId?: number;
+  /** 商品型号 */
+  commodityModel?: string;
+  /**
+   * 商品来源，数据字典finance_forecast_quotation_commodity_source的枚举值，1-商城商品,2-咨询单商品
+   * @format int32
+   */
+  commoditySource?: number;
+  /** 商品规格 */
+  commoditySpecificationList?: IForecastQuotationChangeApplyItemVOCommoditySpecificationListListItem[];
+  /** 提货方单价（变更提货方单价） */
+  consignorUnitPrice?: number;
+  /**
+   * 咨询单id(目前只有货期咨询)
+   * @format int64
+   */
+  consultId?: number;
+  /** 咨询单条目编码(询价单子单号，目前只有货期咨询) */
+  consultItemCode?: string;
+  /**
+   * 咨询单条目id(目前只有货期咨询)
+   * @format int64
+   */
+  consultItemId?: number;
+  /** 合同单价（变更合同单价） */
+  contractUnitPrice?: number;
+  /** 展示名称 */
+  displayName?: string;
+  /** 执行方单价（变更执行方单价） */
+  executorUnitPrice?: number;
+  /** 定价单价 */
+  fixedUnitPrice?: number;
+  /**
+   * 预报单ID
+   * @format int64
+   */
+  forecastQuotationId?: number;
+  /**
+   * 预报清单ID
+   * @format int64
+   */
+  forecastQuotationPriceListId?: number;
+  /**
+   * 变更申请明细ID
+   * @format int64
+   */
+  id?: number;
+  /**
+   * 询价单id
+   * @format int64
+   */
+  inquiryId?: number;
+  /** 询价单条目编码(询价单号) */
+  inquiryItemCode?: string;
+  /**
+   * 询价单条目id
+   * @format int64
+   */
+  inquiryItemId?: number;
+  /**
+   * 询价单类型,1-价格咨询, 2-货期咨询
+   * @format int32
+   */
+  inquiryType?: number;
+  /**
+   * 是否定制，0-否，1-是
+   * @format int32
+   */
+  isCustomization?: number;
+  /** 原批复提货方单价 */
+  originApprovedConsignorUnitPrice?: number;
+  /**
+   * 原批复数量
+   * @format int32
+   */
+  originApprovedQuantity?: number;
+  /** 原批复单价 */
+  originApprovedUnitPrice?: number;
+  /** 原合同单价 */
+  originContractUnitPrice?: number;
+  /** 原执行方单价 */
+  originExecutorUnitPrice?: number;
+  /** 生产用编码 */
+  productionCode?: string;
+  /**
+   * 生产用编码配置id(商品属性配置id)
+   * @format int64
+   */
+  productionCodeId?: number;
+  /** 相近机型编码 */
+  similarCode?: string;
+  /** 相近机型型号 */
+  similarModel?: string;
+  /** 基准价 */
+  standardPrice?: number;
+  /** 单位 */
+  unit?: string;
+}
+/**
+ * CommoditySpecificationVO_1
+ * 商品规格
+ */
+export interface IForecastQuotationChangeApplyItemVOCommoditySpecificationListListItem {
+  /** 属性名称 */
+  name?: string;
+  /**
+   * 商品属性主表ID
+   * @format int64
+   */
+  propertyId?: number;
+  /**
+   * 商品属性值ID
+   * @format int64
+   */
+  propertyItemId?: number;
+  /** 属性值 */
+  value?: string;
+}
+/**
+ * ForecastQuotationPriceListMatchDTO
+ * 匹配报价清单-入参DTO
+ */
+export interface IForecastQuotationPriceListMatchDTO {
+  /** 无定制要求的商品Key集合 */
+  commodityKeyList?: ICommodityKeyListListItem[];
+  /**
+   * 商品来源，数据字典finance_forecast_quotation_commodity_source的枚举值，1-商城商品,2-咨询单商品
+   * @format int32
+   */
+  commoditySource?: number;
+  /**
+   * 预报单ID
+   * @format int64
+   */
+  forecastQuotationId?: number;
+  /**
+   * 操作类型, 1-新增, 2-编辑
+   * @format int32
+   */
+  operationType?: number;
+}
+/**
+ * FinanceCommodityKey
+ * 商品Key
+ */
+export interface ICommodityKeyListListItem {
+  /**
+   * 商品ID
+   * @format int64
+   */
+  commodityId?: number;
+  /**
+   * 生产用编码ID
+   * @format int64
+   */
+  productionCodeId?: number;
+}

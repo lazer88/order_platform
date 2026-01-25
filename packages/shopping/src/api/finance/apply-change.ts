@@ -132,3 +132,11 @@ export const getPriceCatalogForChangeApply = (params: {
         params
     }
     );
+
+export const updateChangeApply = (
+    addDTO: IFinanceForecastQuotationChangeApplyAddOrUpdateDTO,
+) =>
+    post<ICreateChangeApplyUsingPOSTRes>(
+        `${FINANCE_API}/financeForecastQuotation/updateChangeApply`,
+        { data: addDTO },
+    );

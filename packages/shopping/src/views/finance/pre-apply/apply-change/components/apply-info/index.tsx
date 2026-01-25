@@ -16,7 +16,7 @@ import { IForecastQuotationApplyVO } from '@/interface/finance/apply-change'
 import { applyChangeApiMap, ApplyChangeType } from '../../const'
 
 interface props {
-    detailState: { [key: string]: any }
+    id: number
     dict: any
     todoTask?: todoTaskType
     valInput?: object
@@ -42,7 +42,7 @@ const inVisibleFieldTagsList = [
 
 const ApplyInfo = (props: props) => {
 
-    const { detailState, dict, valInput, setValInput, type } = props
+    const { id, dict, valInput, setValInput, type } = props
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const [infoData, setInfoData] = useState<IForecastQuotationApplyVO>()
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
@@ -58,13 +58,13 @@ const ApplyInfo = (props: props) => {
     })
 
     useEffect(() => {
-        if (detailState?.id) {
+        if (id) {
             getInfo()
         }
-    }, [detailState?.id])
+    }, [id])
 
     const getInfo = useMemoizedFn(() => {
-        applyChangeApiMap.applyInfo[type](detailState?.id).then(({ data }) => {
+        applyChangeApiMap.applyInfo[type](id).then(({ data }) => {
             setInfoData(data)
         })
     })
