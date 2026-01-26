@@ -76,7 +76,7 @@ export const processCommodityList = (data: IprintData) => {
 		data.commodityList?.map(item => ({
 			...item,
 			orderInfoCode: data.orderInfoCode,
-			externalResidualPressure: item.externalResidualPressure ? `机外余压${item.externalResidualPressure}` : item?.remark
+			externalResidualPressure: item?.remark
 		})) || []
 	const lastObj: ICommodityList = {
 		orderInfoCode: '',
