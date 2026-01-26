@@ -5,7 +5,7 @@ import { useMemoizedFn } from 'ahooks'
 import { PriceListType } from '../interface'
 import { useEffect, useRef, useState } from 'react'
 import { Input } from 'form-render'
-import { getRegionScope } from '@/api/finance/forecast/pre-apply'
+import { getApprovalRegionScope, getRegionScope } from '@/api/finance/forecast/pre-apply'
 
 export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const { state } = useLocation()
@@ -56,15 +56,19 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const [channelOutletsName, setCustomerName] = useState<string>('')
 
     const getInfo = useMemoizedFn(() => {
-        getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
-            setRecordData(res.data)
-        })
-    })
-    
-    useEffect(() => {
-        if (['view'].includes(state?.type)) {
-            getInfo()
+        if (state?.type === 'approval') {
+            getApprovalRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+                setRecordData(res.data)
+            })
+        } else {
+            getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+                setRecordData(res.data)
+            })
         }
+    })
+
+    useEffect(() => {
+        getInfo()
     }, [])
     return (
         <>
@@ -82,7 +86,7 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
                         span={3}
                         label={'区域范围'}
                     >
-                        {detailState.regionScopeConfig ? dict?.finance_forecast_quotation_region_scope_config[detailState.regionScopeConfig] : '--'}
+                        {detailState.regionScopeConfig ? dict?.finance_forecast_quotation_region_scope_config?.[detailState.regionScopeConfig] : '--'}
                     </Descriptions.Item>
                     <Descriptions.Item
                         styles={{

@@ -98,21 +98,20 @@ const ChangeLog: React.FC<IProps> = props => {
                         {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                     <div style={{ padding: '2px 10px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 状态：</span>
-                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
+                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span></div>
                 </div>
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.status === 23 ? <a onClick={() => {
-                            navigate('/finance/pre-apply/edit', { state: { ...state, type: 'edit' } })
+                            navigate('/finance/pre-apply/apply-change', { state: { ...state, changeType: 'edit' } })
                         }}>编辑</a> : <></>}
                     </div>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate('/finance/pre-apply/approval', {
+                            navigate('/finance/pre-apply/apply-change-approve', {
                                 state: {
                                     ...state,
                                     id: item.id,
-                                    type: 'approval',
                                     processInstanceId: item.processInstanceId,
                                     taskId: item.taskId,
                                 }

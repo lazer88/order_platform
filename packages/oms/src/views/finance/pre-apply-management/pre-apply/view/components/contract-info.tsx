@@ -60,7 +60,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                 {
                     label: '合同类型',
                     key: 'contractType',
-                    render: (val: any) => val.contractType ? dict.contract_type[val.contractType] : ''
+                    render: (val: any) => val.contractType ? dict?.contract_type?.[val.contractType] : ''
                 },
                 {
                     label: '签约甲方',
@@ -96,12 +96,12 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         {
             title: '条款',
             dataIndex: 'termsType',
-            render: (text: string) => dict.contract_terms_type[text] ?? ''
+            render: (text: string) => dict?.contract_terms_type?.[text] ?? ''
         },
         {
             title: '金额类型',
             dataIndex: 'priceType',
-            render: (text: string) => dict.contract_price_type[text] ?? ''
+            render: (text: string) => dict?.contract_price_type?.[text] ?? ''
         },
         {
             title: '比例',
@@ -111,7 +111,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         {
             title: '打款条件',
             dataIndex: 'paymentCollectionCondition',
-            render: (text: string) => dict.contract_payment_collection_condition[text] ?? ''
+            render: (text: string) => dict?.contract_payment_collection_condition?.[text] ?? ''
         },
     ]
 
@@ -132,12 +132,12 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         {
             title: '更新操作',
             dataIndex: 'operation',
-            render: (text: string) => dict.finance_price_application_contract_record_operation[text] ?? ''
+            render: (text: string) => dict?.finance_price_application_contract_record_operation?.[text] ?? ''
         },
         {
             title: '合同情况',
             dataIndex: 'contractOption',
-            render: (text: string) => dict.finance_price_application_contract_option[text] ?? ''
+            render: (text: string) => dict?.finance_price_application_contract_option?.[text] ?? ''
         },
         {
             title: '合同信息',
@@ -200,9 +200,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         }
     })
     useEffect(() => {
-        if (['view'].includes(state?.type)) {
-            getContractInfo()
-        }
+        getContractInfo()
     }, [])
 
     return (

@@ -11,7 +11,7 @@ interface BriefInfoType {
 	code: string;
 	sceneType: number;
 	status: number;
-	specialApproval: boolean;
+	isSpecialApproval: number;
 	processInstanceId: string;
 	isApprovalPass: boolean;
 	endTime: string;

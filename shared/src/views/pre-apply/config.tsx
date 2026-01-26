@@ -38,6 +38,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
                     return (
                         <AuthWrapper permissionId={type == 'shopping' ? `/finance/pre-apply/${item?.permission}` : `/finance/pre-apply-management/${type}/${item?.permission}`}>
                             <Typography.Link
+                                {...(item?.title === '删除' ? { type: 'danger' } : {})}
                                 onClick={() => item?.func(record.id, record)}
                             >
                                 {item?.title}

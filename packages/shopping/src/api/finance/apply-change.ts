@@ -123,7 +123,41 @@ export const createChangeApply = (
  * @response `403` `void` Forbidden
  * @response `404` `void` Not Found
  */
-export const getPriceCatalogForChangeApply = () =>
+export const getPriceCatalogForChangeApply = (params: {
+    forecastQuotationId: number
+    operationType: number
+}) =>
     get<IForecastQuotationChangeApplyItemVO[]>(
-        `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForChangeApply`,
+        `${FINANCE_API}/financeForecastQuotation/getPriceCatalogForChangeApply`, {
+        params
+    }
     );
+
+export const updateChangeApply = (
+    addDTO: IFinanceForecastQuotationChangeApplyAddOrUpdateDTO,
+) =>
+    post<ICreateChangeApplyUsingPOSTRes>(
+        `${FINANCE_API}/financeForecastQuotation/updateChangeApply`,
+        { data: addDTO },
+    );
+
+// 预报单-预报清单-导入-下载模板
+export const getPreApplyImportTemplate = (sceneType?: number) =>
+    get(
+        `${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`
+    );
+export const importPreApplyFile = (
+    addDTO: any,
+) =>
+    post<ICreateChangeApplyUsingPOSTRes>(
+        `${FINANCE_API}/financeForecastQuotationPriceList/import`,
+        { data: addDTO },
+    );
+
+// 导入-获取导入成功数据
+export const getPriceSuccessData = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/getSuccessData`, { params })
+
+// 导入-下载失败记录
+export const downloadPreApplyFailRecord = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/downloadFailRecord`, { params, responseType: 'blob' })

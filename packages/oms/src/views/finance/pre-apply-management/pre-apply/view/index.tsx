@@ -2,8 +2,8 @@ import modules from './index.module.scss'
 import { message, Tabs } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { useCallback, useEffect, useState } from 'react'
-import { BriefInfoType, PriceListType } from './interface'
-import { associations, getContractInfo, getContractInfoDetails, getProjectInfoByParam, getSummary } from '@/api/finance/price-apply'
+import {  PriceListType } from './interface'
+import {  getContractInfo, getContractInfoDetails, getProjectInfoByParam } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction } from '@/utils'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
@@ -53,9 +53,11 @@ export default () => {
                         ...data,
                         ...res.data,
                         // 开始/结束时间
-                        productLineValue: res.data.productLineValue ? dict.commodity_product_line_value[res.data.productLineValue] : '--',
+                        productLineValue: res.data.productLineValue ? dict?.commodity_product_line_value?.[res.data.productLineValue] : '--',
                         endTime: res.data.startTime ? formatTime(res.data.endTime) : '--',
                         startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
+                        sceneType: data?.sceneType || '',
+                        priceSceneType: res?.data?.sceneType || '',
                     })
                 })
                 if (res.data.isApprovalPass) {// 使用情况
@@ -211,7 +213,7 @@ export default () => {
         if ([2].includes(detail?.sceneType)) {
             list.push(list_E)
         }
-        if (getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
+        if (getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
             list.push(list_F)
         }
         if (detail.isApprovalPass) {
@@ -219,6 +221,7 @@ export default () => {
         }
         return list
     }, [loading, detail, recordData, rowSelect, dict])
+
     useEffect(() => {
         // 获取数据
         initFn()

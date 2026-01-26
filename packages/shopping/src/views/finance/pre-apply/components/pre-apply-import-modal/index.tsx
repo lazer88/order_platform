@@ -5,23 +5,22 @@ import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './index.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
-import { downloadFileTemplate, downloadPriceFailRecord, getPriceSuccessData, getSuperiorChannelOutletsRootOrgInfo, importPriceFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useLocation } from 'react-router-dom'
+import { getPreApplyImportTemplate, importPreApplyFile, getPriceSuccessData, downloadPreApplyFailRecord } from '@/api/finance/apply-change'
 
 const { Step } = Steps
 
-
-const UploadModal: React.FC<PAUMIProps> = props => {
+// 预报清单导入商品
+const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 	const uploadForm = useRef<FormInstance>(null)
 	const inputRef: any = useRef()
 	const { stepsTitle, dict, title, visible, onClose, onSuccess } = props
 	const { state } = useLocation()
 
-	const { accept, maxFileSize, filelist, sceneType, detail } = props.uploadConfig ?? {}
-	const [supplier, setSupplier] = useState(0) // 顶级组织ID
+	const { accept, maxFileSize, filelist, sceneType } = props.uploadConfig ?? {}
 
 	const [states, setStates] = useSetState<PAUMstates>({
 		key: 1,
@@ -46,28 +45,13 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 	const handleOk = async () => {
 		if (file.successNum > 0) {
 			let priceListData: any = []
+			// TODO: 导入商品
 			try {
 				setStates({ loading: true })
 				await getPriceSuccessData({ successDataKey: file.successDataKey, sceneType }).then(async (res) => {
-					await listEffectiveStandardPrice({ // 基准价
-						...(state?.type === 'edit' ? { currentOutletsId: detail?.applicantId } : {}),
-						channelOutletsId: supplier,
-						commodityIdAndProductionCodeIdQueries: res.data?.map((i: { commodityId: number, productionCodeId: number }) => {
-							return {
-								commodityId: i.commodityId,
-								productionCodeId: i.productionCodeId
-							}
-						})
-					}).then((ress) => {
-						const obj: { [key: number]: number } = {}
-						ress.data?.map((i: { commodityId: number; price: number, productionCodeId: number }) => {
-							obj[i.productionCodeId ? i.productionCodeId : i.commodityId] = i.price
-						})
-						priceListData = res.data?.map((i: any) => {
-							return {
-								...i,
-								standardPrice: obj[i.productionCodeId ? i.productionCodeId : i.commodityId] ?? undefined,
-							}
+					res.data.priceList?.forEach((i: any) => {
+						priceListData.push({
+							...i,
 						})
 					})
 				}).finally(() => {
@@ -94,17 +78,12 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 			}
 			const formData = new FormData()
 			formData.append('file', states.file[0]) // 文件
-			formData.append('priceApplicationId', state?.id ?? 0) // 场景类型
-			importPriceFile(formData)
+			formData.append('forecastQuotationId', state?.id ?? 0) // 场景类型
+			importPreApplyFile(formData)
 				.then((res: any) => {
 					message.success('上传成功')
 					setFile(res.data)
 					setStates({ key: 1, data: val })
-					if (res.data?.successNum > 0) {
-						getSuperiorChannelOutletsRootOrgInfo({}).then(res => {
-							setSupplier(res.data.id)
-						})
-					}
 				})
 				.catch(res => {
 					// message.error()
@@ -188,8 +167,8 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					type='primary'
 					ghost
 					onClick={() => {
-						downloadFileTemplate(sceneType ? '' + sceneType : '').then(({ data }) => {
-							downloadFileFromUrl(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? 0]}】价格清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+						getPreApplyImportTemplate(sceneType).then(({ data }) => {
+							downloadFileFromUrl(data, `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】变更申请-预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 						})
 					}}
 				>
@@ -297,9 +276,9 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 								type='primary'
 								ghost
 								onClick={() => {
-									downloadPriceFailRecord({ failKey: file.failKey, sceneType }).then((res: any) => {
+									downloadPreApplyFailRecord({ failKey: file.failKey, sceneType }).then((res: any) => {
 										const { data, headers } = res
-										downloadFileFromStream(data, `【${dict?.finance_price_application_scene_type?.[sceneType ?? '']}】价格清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+										downloadFileFromStream(data, `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? '']}】变更申请-预报清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 									})
 								}}>
 								<DownloadOutlined />
@@ -393,11 +372,11 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 					top: '16px'
 				}}>
 					<img style={{ width: '16px', height: '16px', marginLeft: '16px', marginRight: '8px', marginTop: '-3px' }} src={warningIcon} />
-					<span style={{ color: '#FF5F67' }}>{`注意：执行导入后，【价格清单】将整个被覆盖`}</span>
+					<span style={{ color: '#FF5F67' }}>{`注意：执行导入后，【预报清单】将整个被覆盖`}</span>
 				</div>
 			</div>
 		</Modal>
 	)
 }
 
-export default UploadModal
+export default PreApplyListUploadModal

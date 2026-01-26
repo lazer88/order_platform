@@ -122,7 +122,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                     title: '场景类型',
                     dataIndex: 'priceApplicationSceneType',
                     width: 120,
-                    render: (text: string) => text ? dict.finance_price_application_scene_type[text] : '--'
+                    render: (text: string) => text ? dict?.finance_price_application_scene_type?.[text] : '--'
                 },
                 {
                     title: '申请方',
@@ -157,7 +157,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
         if (!e.code && !e.model && !e.codes) {
             setUsageQuerySelect({ showQuery: false, rowList: [] })
         } else {
-            list = recordData?.filter((i: any) => (e.model ? i.commodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) && (e.code ? i.commodityCode.includes(e.code) : true) && (e.codes ? i.orderInfoCode.includes(e.codes) : true))
+            list = recordData?.filter((i: any) => (e.model ? i.forecastQuotationCommodityModel.toLowerCase().includes(e.model.toLowerCase()) : true) && (e.code ? i.forecastQuotationCommodityCode.includes(e.code) : true) && (e.codes ? i.priceApplicationPriceCode.includes(e.codes) : true))
             setUsageQuerySelect({ showQuery: true, rowList: list })
         }
     })
@@ -186,7 +186,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                     pagination={false}
                     scroll={{
                         x: 1600,
-                        y: window.innerHeight - Number(['approve'].includes(state?.type) ? 262 : 197)
+                        y: window.innerHeight - Number(['approval'].includes(state?.type) ? 262 : 197)
                     }}
                 ></Table>
             </div>

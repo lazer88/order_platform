@@ -4,8 +4,8 @@ import { editRowProps } from '../interface'
 
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType } = props
-	const applicationUnitPrice = Form.useWatch([record.key, 'applicationUnitPrice'])
+	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
+	const applicationUnitPrice = Form.useWatch(namePath ? [namePath, record.key, 'applicationUnitPrice'] : [record.key, 'applicationUnitPrice'])
 
 	const required = useMemo(() => {
 		return [
@@ -44,6 +44,7 @@ const Index: React.FC<editRowProps> = props => {
 			rules={required}>
 			<InputNumber
 				controls={false}
+				placeholder='请输入'
 				precision={2}
 				min={0.01}
 				max={99999999.99}

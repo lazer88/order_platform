@@ -390,7 +390,6 @@ export default () => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
             const { startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } = values
             const [timeStart, timeEnd] = startTime ?? []
-
             const params =
 				key == 'delay-apply'
 					? {
@@ -508,7 +507,7 @@ export default () => {
                         properties: schemaConfig?.[item.key]
                     },
                     scroll: { x: 3200 },
-                    dependencies: manageDependencies,
+                    dependencies: manageDependencies(item.key),
                     actions: actions(item.key as TabType),
                     columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),

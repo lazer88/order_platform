@@ -3,10 +3,10 @@ import { useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
 import { deepCopy } from "@/utils/common"
 import modules from '../const.module.scss'
-import { listAdjustPriceInfos } from "@/api/finance/price-apply"
 import { tableDataType } from '@/views/approval/finance-price-application/view/interface'
 import dayjs from '@shared/deps/dayjs'
 import { lodashToFixed } from '@/views/finance/price-apply/components/const'
+import { getApprovalAdjustPrice } from '@/api/finance/pre-apply'
 
 
 export default function Index(props: { type: string, hisPriceId: number }) {
@@ -51,7 +51,7 @@ export default function Index(props: { type: string, hisPriceId: number }) {
         setTableData({
             loading: true,
         })
-        listAdjustPriceInfos({ adjustType: adjustType, priceApplicationId: Number(hisPriceId ?? 0) }).then(({ data }) => {
+        getApprovalAdjustPrice({ forecastQuotationId: Number(hisPriceId ?? 0) }).then(({ data }) => {
             setTableData({
                 data: data,
                 loading: false,

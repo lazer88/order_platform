@@ -4,10 +4,9 @@ import { editRowProps } from '../interface';
 import { dict } from '@/views/approval/finance-price-application/view/const';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType } = props
-		
-	const declarationType = Form.useWatch([record.key, 'declarationType'])
+	const { record, dataIndex, state, status, detail, sceneType, namePath, disabled } = props
 
+	const declarationType = Form.useWatch(namePath ? [namePath, record.key, 'declarationType'] : [record.key, 'declarationType'])
 	return (
 		<Form.Item
 			name={[record.key, dataIndex]}
@@ -22,6 +21,7 @@ const Index: React.FC<editRowProps> = props => {
 			}]}
 		>
 			<Select
+				disabled={disabled}
 				placeholder="请选择"
 				options={dict?.map?.finance_price_application_resource_category ?? []}
 			/>

@@ -23,11 +23,13 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const { state: HistoryState } = useLocation() as unknown as Locations
 	// 抽屉引入需要从props获取参数
 	const { processInstanceId, path, id } = useMemo(() => {
+		console.log('HistoryState', HistoryState)
 		if (props.isDrawer) {
 			return props ?? {}
 		}
 		return HistoryState ?? {}
 	}, [])
+
 	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
 		open: false
 	})
@@ -113,8 +115,8 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 						const list = isArray(data)
 							? data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
 							: data
-							? [{ key: 1, ...data }]
-							: []
+								? [{ key: 1, ...data }]
+								: []
 						setState({ list })
 						resolve()
 					})
@@ -132,7 +134,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 					.then(({ data }) => {
 						const [info] = data ?? []
 						if (info) {
-							setState(info)
+							setState({ ...info })
 						} else {
 							setState({ processInstanceId })
 						}
@@ -159,6 +161,8 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	}
 
 	const setApprovalProps = <K extends keyof FCP>(key: K, value: FCP[K]) => {
+		console.log(key, value)
+
 		setProps({ [key]: value })
 	}
 
@@ -189,6 +193,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	useEffect(() => {
 		setProps(props)
 	}, [props])
+	console.log(okButtonProps)
 
 	return (
 		<div className={cx(style.approval, className)}>
@@ -251,7 +256,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 								</Template>
 							}
 						>
-							{footer ?? <></>}
+							{footer ? <div className={style.btns}>{footer}</div> : <></>}
 						</Template>
 					</div>
 				</Spin>

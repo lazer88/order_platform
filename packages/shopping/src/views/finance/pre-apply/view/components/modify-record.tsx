@@ -14,7 +14,7 @@ export default ({ recordData, dict }: { recordData: any, dict: any }) => {
             title: '修改类型',
             width: '120px',
             dataIndex: 'type',
-            render: (text: number) => dict.finance_price_application_modification_type[text] ?? ''
+            render: (text: number) => dict?.finance_price_application_modification_type?.[text] ?? ''
         },
         {
             title: '商品型号',

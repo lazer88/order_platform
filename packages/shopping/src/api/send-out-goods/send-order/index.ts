@@ -75,3 +75,5 @@ export const checkDeliveryNode = (orderDeliveryInfoId: number) =>
 // 执行整单取消
 export const executeFullOrderCancel = (orderDeliveryInfoId: number) => put(`${ORDER_CLIENT_API}/deliveryInfo/executeFullOrderCancel/${orderDeliveryInfoId}`)
 
+// 获取导入的发运信息的文件地址(二类订单)
+export const getImportShippedFileUrl = (id: number) => get(`${ORDER_CLIENT_API}/orderDeliveryInfoRedevelopment/getImportShippedFileUrl/${id}`)

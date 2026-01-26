@@ -32,7 +32,10 @@ const dictList = [
     'finance_forecast_quotation_declaration_type',
     'finance_forecast_quotation_resource_category',
     'finance_business_type',
-    'finance_forecast_quotation_region_scope_config'
+    'finance_forecast_quotation_region_scope_config',
+    'finance_price_application_declaration_type',
+    'finance_price_application_resource_category',
+    'finance_quotation_change_apply_status'
 ]
 // 简要信息
 const detailsInfo = [
@@ -127,12 +130,12 @@ export const getTabColumns = ({
     const status = {
         type_1: [1].includes(detail?.sceneType),
         type_3: [3].includes(detail?.sceneType),
-        // type_13: [1, 3].includes(detail?.sceneType),
+        type_13: [1, 3].includes(detail?.sceneType),
         typeAll: [1, 2, 3].includes(detail?.sceneType),
         isApprovalPass: detail?.isApprovalPass === 1,
-        showConsignorUnitPrice: detail?.consignorChannelOutletsId !== detail?.receiverCompanyId,
-        showExecutorUnitPrice_1: detail?.consignorChannelOutletsId == detail?.executiveSubject,
-        showExecutorUnitPrice_3: detail?.consignorChannelOutletsId !== detail?.executiveSubject && detail?.executiveSubjectSource != 3
+        showFlagA: detail?.showFlagA, // 提货方!=受理方条件
+    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB, 
     }
     return [
         col.col_1, // 序号
@@ -144,16 +147,16 @@ export const getTabColumns = ({
         // 批复数量/单价/总额
         ...(status.typeAll && status.isApprovalPass ? [col.col_13, col.col_14, col.col_15] : []),
         // 批复提货方单价/总额
-        ...(status.type_3 && status.isApprovalPass && status.showConsignorUnitPrice ? [col.col_16, col.col_17] : []),
+        ...(status.type_3 && status.isApprovalPass && status.showFlagA ? [col.col_16, col.col_17] : []),
         // 已用数量/可用数量
         ...(status.typeAll && status.isApprovalPass ? [col.col_18, col.col_19] : []),
         // 申请数量/单价/总额
         ...(status.typeAll ? [col.col_20, col.col_21, col.col_22] : []),
         ...(status.typeAll && !status.isApprovalPass ? [col.col_23] : []), // 浮动点位
         // 提货方单价/总额
-        ...(status.type_3 && status.showConsignorUnitPrice ? [col.col_24, col.col_25] : []),
+        ...(status.type_3 && status.showFlagA ? [col.col_24, col.col_25] : []),
         // 执行方单价/总额
-        ...((status.type_1 && status.showExecutorUnitPrice_1) || (status.type_3 && status.showExecutorUnitPrice_3) ? [col.col_26, col.col_27] : []),
+        ...(status.type_13 && status.showFlagB ? [col.col_26, col.col_27] : []),
         // 合同单价/总额
         ...(status.type_1 ? [col.col_28, col.col_29] : []),
         // 相近机型/编码
