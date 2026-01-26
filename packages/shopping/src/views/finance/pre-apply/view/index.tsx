@@ -58,6 +58,7 @@ export default () => {
                         startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
                         sceneType: data?.sceneType || '',
                         priceSceneType: res?.data?.sceneType || '',
+                        applicationReason: data?.applicationReason || '',
                     })
                 })
                 if (res.data.isApprovalPass) {// 使用情况
@@ -111,8 +112,6 @@ export default () => {
             const err = error as { msg: string }
             err.msg && message.error(err.msg)
         }
-
-
     }
 
     const itemsTabs = useCallback(() => {
