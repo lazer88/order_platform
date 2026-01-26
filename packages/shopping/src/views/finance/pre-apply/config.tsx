@@ -26,7 +26,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => <>
-            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
+            <Typography.Link type="danger" onClick={() => delFn?.([record.key])}>
                 删除
             </Typography.Link>
             <Form.Item
@@ -166,13 +166,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate={(prevValues, curValues) => {
                 const prevItem = prevValues.priceList[index];
                 const curItem = curValues.priceList[index];
-                return prevItem.applicationQuantity !== curItem.applicationQuantity || 
-                    prevItem.applicationUnitPrice !== curItem.applicationUnitPrice
+                return prevItem?.applicationQuantity !== curItem?.applicationQuantity || 
+                    prevItem?.applicationUnitPrice !== curItem?.applicationUnitPrice
             }}>
                 {({ getFieldValue, setFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
-                    const num = getNum(item.applicationUnitPrice, item.applicationQuantity)
-                    console.log('change,num', num)
+                    const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return <Form.Item name={[index, 'applyTotalAmount']}>
                         <UpdateNum num={num} />
@@ -188,7 +187,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
-                    const num = _ && item.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
+                    const num = _ && item?.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
                     return !record.isCustomizable && record.standardPrice
                                         ? isNumber(num)
                                             ? `${round(num, 2).toFixed(2)}%(${record.standardPrice})`
@@ -219,7 +218,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                 const item = getFieldValue('priceList')[index]
-                    const num = getNum(item.executorUnitPrice, item.applicationQuantity)
+                    const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
                     return <Form.Item name={[index, 'executorTotalAmount']}>
                         <UpdateNum num={num} />
                 </Form.Item>
@@ -249,7 +248,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
-                    const num = getNum(item.contractUnitPrice, item.applicationQuantity)
+                    const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
                     return <Form.Item name={[index, 'contractTotalAmount']}>
                         <UpdateNum num={num} />
                 </Form.Item>
@@ -634,7 +633,6 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 showImport: false,
                 showBatchDelete: true,
                 toolbarRenderer: ({ dataSource }: any) => {
-                    console.log(dataSource)
                     return customImportButton(dataSource)
                 }
             }

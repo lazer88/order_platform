@@ -351,12 +351,15 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         },
         priceList: (value: any[]) => {
             if (type == 'create') {
-                setState((state: State) => ({ ...state, productLineValue: value[0]?.productLineValue }))
+                if (value?.length > 0) {
+                        setState((state: State) => ({ ...state, productLineValue: value?.[0]?.productLineValue }))
                 formRef.current?.setSchemaByPath('priceList', {
                     props: {
                         productLineValue: value[0]?.productLineValue
                     }
                 })
+                }
+                
             }
 
         }
