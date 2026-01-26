@@ -290,7 +290,7 @@ export const getSummary = (props: any) => {
     // 涉及合同单价-执行方单价的权限
     const objectTotal: Record<string, boolean | undefined> = {
         totalPrice: [1].includes(detail?.sceneType),
-        totalExecutorUnitPrice: detail.showFlagB,
+        totalExecutorUnitPrice: detail?.showFlagA,
         totalAdjustPrice: [1].includes(detail?.sceneType) && todoTask.visibleFieldTags?.includes('applicationUnitPrice'),
         totalApproved: [1].includes(detail?.sceneType) && todoTask.visibleFieldTags?.includes('approvedUnitPrice')
     }
@@ -343,8 +343,7 @@ export const getSummary = (props: any) => {
                 })}
             </Table.Summary.Row>
             {
-                detail?.sceneType == 1 &&
-
+                Number(detail?.sceneType) === 1 &&
                 <Table.Summary.Row>
                     {keyList.map(
                         (
