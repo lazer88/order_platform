@@ -310,182 +310,287 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     render: (_) => (_ || '--')
 }]
 
-export const formInputList = (ifChange: boolean) => ({
-    statusList: {
-        title: '状态',
-        placeholder: '请选择',
-        widget: 'select',
-        props: {
-            mode: 'multiple',
-            allowClear: true,
-            options: dict.finance_forecast_quotation_status
-        }
-    },
-    codeAllLike: {
-        type: 'string',
-        title: '预报单号',
-        placeholder: '请输入预报单号',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    priceCodeAllLike: {
-        type: 'string',
-        title: '价格编号',
-        placeholder: '请输入价格编号',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    isSpecialApproval: {
-        title: '是否特批',
-        placeholder: '请选择',
-        widget: 'select',
-        props: {
-            allowClear: true,
-            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
-        }
-    },
-    sceneTypeList: {
-        title: '场景类型',
-        placeholder: '请选择',
-        widget: 'select',
-        type: 'number',
-        props: {
-            mode: 'multiple',
-            allowClear: true,
-            options: dict.finance_forecast_quotation_scene_type
-        }
-    },
-    applicantNameAllLike: {
-        type: 'string',
-        title: '申请方',
-        placeholder: '请输入申请方',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    applyTime: {
-        type: 'array',
-        title: '申请时间',
-        widget: 'dateRange',
-        props: {
-            allowClear: true,
-        }
-    },
-    applyLi2ke: {
-        type: 'string',
-        title: '申请人',
-        placeholder: '请输入申请人',
-        widget: 'input',
-        hidden: !ifChange,
-        props: {
-            maxLength: 100
-        }
-    },
-    startTime: {
-        type: 'array',
-        title: '开始时间',
-        widget: 'dateRange',
-        hidden: ifChange,
-        props: {
-            allowClear: true,
-        }
-    },
-    endTime: {
-        type: 'array',
-        title: '结束时间',
-        widget: 'dateRange',
-        hidden: ifChange,
-        props: {
-            allowClear: true,
-        }
-    },
-    modelAllLike: {
-        type: 'string',
-        title: '商品型号',
-        placeholder: '请输入商品型号',
-        hidden: ifChange,
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    isFinished: {
-        title: '是否完结',
-        placeholder: '请选择',
-        hidden: ifChange,
-        widget: 'select',
-        props: {
-            allowClear: true,
-            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
-        }
-    },
-    isExtendable: {
-        title: '允许延期',
-        placeholder: '请选择',
-        hidden: ifChange,
-        widget: 'select',
-        props: {
-            allowClear: true,
-            options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
-        }
-    },
-    extensionApplicationStatusList: {
-        title: '延期申请',
-        placeholder: '请选择',
-        hidden: ifChange,
-        widget: 'select',
-        props: {
-            mode: 'multiple',
-            allowClear: true,
-            options: dict.finance_forecast_quotation_extension_application_status
-        }
-    },
-    changeApplyStatusList: {
-        title: '变更状态',
-        type: 'array',
-        placeholder: '请选择',
-        widget: 'select',
-        hidden: ifChange,
-        props: {
-            mode: 'multiple',
-            allowClear: true,
-            options: dict.finance_forecast_quotation_change_apply_status
-        }
-    },
-    projectCodeAllLike: {
-        type: 'string',
-        title: '项目编号',
-        placeholder: '请输入项目编号',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    projectNameAllLike: {
-        type: 'string',
-        title: '项目名称',
-        placeholder: '请输入项目名称',
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-    ownerNameAllLike: {
-        type: 'string',
-        title: '所属人',
-        placeholder: '请输入所属人',
-        hidden: ifChange,
-        widget: 'input',
-        props: {
-            maxLength: 100
-        }
-    },
-})
+export const formInputList = (ifChange: boolean) => {
+	const preFields = {
+		statusList: {
+			title: '状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_status
+			}
+		},
+		codeAllLike: {
+			type: 'string',
+			title: '预报单号',
+			placeholder: '请输入预报单号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		priceCodeAllLike: {
+			type: 'string',
+			title: '价格编号',
+			placeholder: '请输入价格编号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		isSpecialApproval: {
+			title: '是否特批',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: 1 },
+					{ label: '否', value: 0 }
+				]
+			}
+		},
+		sceneTypeList: {
+			title: '场景类型',
+			placeholder: '请选择',
+			widget: 'select',
+			type: 'number',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_scene_type
+			}
+		},
+		applicantNameAllLike: {
+			type: 'string',
+			title: '申请方',
+			placeholder: '请输入申请方',
+			widget: 'input',
+			// hidden: ifChange,
+			props: {
+				maxLength: 100
+			}
+		},
+		applyTime: {
+			type: 'array',
+			title: '申请时间',
+			widget: 'dateRange',
+			props: {
+				allowClear: true
+			}
+		},
+
+		startTime: {
+			type: 'array',
+			title: '开始时间',
+			widget: 'dateRange',
+			// hidden: ifChange,
+			props: {
+				allowClear: true
+			}
+		},
+		endTime: {
+			type: 'array',
+			title: '结束时间',
+			widget: 'dateRange',
+			// hidden: ifChange,
+			props: {
+				allowClear: true
+			}
+		},
+		modelAllLike: {
+			type: 'string',
+			title: '商品型号',
+			placeholder: '请输入商品型号',
+			// hidden: ifChange,
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		isFinished: {
+			title: '是否完结',
+			placeholder: '请选择',
+			// hidden: ifChange,
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: 1 },
+					{ label: '否', value: 0 }
+				]
+			}
+		},
+		isExtendable: {
+			title: '允许延期',
+			placeholder: '请选择',
+			// hidden: ifChange,
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: 1 },
+					{ label: '否', value: 0 }
+				]
+			}
+		},
+		extensionApplicationStatusList: {
+			title: '延期申请',
+			placeholder: '请选择',
+			// hidden: ifChange,
+			widget: 'select',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_extension_application_status
+			}
+		},
+		changeApplyStatusList: {
+			title: '变更状态',
+			type: 'array',
+			placeholder: '请选择',
+			widget: 'select',
+			// hidden: ifChange,
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_change_apply_status
+			}
+		},
+		projectCodeAllLike: {
+			type: 'string',
+			title: '项目编号',
+			placeholder: '请输入项目编号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		projectNameAllLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		ownerNameAllLike: {
+			type: 'string',
+			title: '所属人',
+			placeholder: '请输入所属人',
+			hidden: ifChange,
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		}
+	}
+	const forecastFields = {
+		statusList: {
+			title: '状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_change_apply_status
+			}
+		},
+		forecastQuotationCodeAllLike: {
+			type: 'string',
+			title: '预报单号',
+			placeholder: '请输入预报单号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		forecastQuotationPriceCodeAllLike: {
+			type: 'string',
+			title: '价格编号',
+			placeholder: '请输入价格编号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		isSpecialApproval: {
+			title: '是否特批',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: 1 },
+					{ label: '否', value: 0 }
+				]
+			}
+		},
+		forecastQuotationSceneTypeList: {
+			title: '场景类型',
+			placeholder: '请选择',
+			widget: 'select',
+			type: 'number',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_scene_type
+			}
+		},
+		forecastQuotationApplicantNameAllLike: {
+			type: 'string',
+			title: '申请方',
+			placeholder: '请输入申请方',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		applyTime: {
+			type: 'array',
+			title: '申请时间',
+			widget: 'dateRange',
+			props: {
+				allowClear: true
+			}
+		},
+		applicantNameAllLike: {
+			type: 'string',
+			title: '申请人',
+			placeholder: '请输入申请人',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		projectCodeAllLike: {
+			type: 'string',
+			title: '项目编号',
+			placeholder: '请输入项目编号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		projectNameAllLike: {
+			type: 'string',
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		}
+	}
+
+	return {
+		...(ifChange ? forecastFields : preFields)
+	}
+}
+
 export const radioHasReset = (props: any) => {
     const { value, onChange } = props
     return <Flex>
