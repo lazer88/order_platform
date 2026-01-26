@@ -46,36 +46,20 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 		if (file.successNum > 0) {
 			let priceListData: any = []
 			// TODO: 导入商品
-			// try {
-			// 	setStates({ loading: true })
-			// 	await getPriceSuccessData({ successDataKey: file.successDataKey, sceneType }).then(async (res) => {
-			// 		await listEffectiveStandardPrice({ // 基准价
-			// 			...(state?.type === 'edit' ? { currentOutletsId: detail?.applicantId } : {}),
-			// 			channelOutletsId: supplier,
-			// 			commodityIdAndProductionCodeIdQueries: res.data?.map((i: { commodityId: number, productionCodeId: number }) => {
-			// 				return {
-			// 					commodityId: i.commodityId,
-			// 					productionCodeId: i.productionCodeId
-			// 				}
-			// 			})
-			// 		}).then((ress) => {
-			// 			const obj: { [key: number]: number } = {}
-			// 			ress.data?.map((i: { commodityId: number; price: number, productionCodeId: number }) => {
-			// 				obj[i.productionCodeId ? i.productionCodeId : i.commodityId] = i.price
-			// 			})
-			// 			priceListData = res.data?.map((i: any) => {
-			// 				return {
-			// 					...i,
-			// 					standardPrice: obj[i.productionCodeId ? i.productionCodeId : i.commodityId] ?? undefined,
-			// 				}
-			// 			})
-			// 		})
-			// 	}).finally(() => {
-			// 		onSuccess(priceListData)
-			// 	})
-			// } finally {
-			// 	setStates({ loading: false })
-			// }
+			try {
+				setStates({ loading: true })
+				await getPriceSuccessData({ successDataKey: file.successDataKey, sceneType }).then(async (res) => {
+					res.data.priceList?.forEach((i: any) => {
+						priceListData.push({
+							...i,
+						})
+					})
+				}).finally(() => {
+					onSuccess(priceListData)
+				})
+			} finally {
+				setStates({ loading: false })
+			}
 		} else {
 			message.error('无可导入数据')
 		}
