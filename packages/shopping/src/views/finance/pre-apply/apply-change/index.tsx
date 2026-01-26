@@ -86,12 +86,12 @@ const ApplyChange = (props: IProps) => {
         const newData = data.map((i: any) => {
             return {
                 ...i,
+                selectedKey: i.forecastQuotationPriceListId,
                 isChange: true,
-                declarationType: String(i.declarationType),
-                resourceCategory: String(i.resourceCategory),
+                declarationType: i.declarationType ? String(i.declarationType) : undefined,
+                resourceCategory: i.resourceCategory ? String(i.resourceCategory) : undefined,
             }
         })
-
         form.setFieldsValue({
             priceList: newData,
         })
@@ -268,7 +268,7 @@ const ApplyChange = (props: IProps) => {
             setBrief(data)
         } else {
             formRef.current?.setValues({
-                applicationName: user?.outletsName,
+                applicationName: user?.nickname,
             })
         }
 
