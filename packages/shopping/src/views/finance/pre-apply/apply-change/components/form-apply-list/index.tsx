@@ -27,6 +27,7 @@ import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
+import list from '@oms/views/file-assistant/components/export/list'
 
 type commodityItem = {
     productLineValue?: number
@@ -261,7 +262,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         },
         {
             text: '导入预报清单',
-            onClick: () => { upload.setTrue() }
+            onClick: () => {
+                upload.setTrue()
+
+            }
         },
         {
             text: '批量删除',
@@ -539,6 +543,39 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         }
     })
 
+    const handleUploadSuccess = useMemoizedFn((data: any) => {
+        const mapData: Record<string, any> = {}
+        const lists = data?.map((i: any, index: number) => {
+            const data = {
+                ...i,
+                selectedKey: `${i.commodityId} + ${i.productionCodeId}`,
+            }
+            // 有forecastQuotationPriceListId则是预报单商品
+            if (i.forecastQuotationPriceListId) {
+                mapData[i.forecastQuotationPriceListId] = data
+            }
+            return data
+        })
+        // 查找已使用数量的数据并且导入名单里面没有的 塞入list里面
+        const currentList = form.getFieldValue('priceList') || []
+        currentList.forEach((i: any) => {
+            if (i.alreadyUsedQuantity > 0 && !mapData[i.forecastQuotationPriceListId]) {
+                lists.push({
+                    ...i
+                })
+            }
+        })
+        // 需要执行两次，第一次会执行不成功
+        form.setFieldsValue({
+            priceList: lists
+        })
+        form.setFieldsValue({
+            priceList: lists
+        })
+
+        upload.setFalse()
+    })
+
     return (
         <div style={{ background: '#fff', marginTop: '16px' }}>
             <Tabs items={items} />
@@ -566,6 +603,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 onClose={() => upload.setFalse()}
                 stepsTitle={['上传文件', '导入文件']}
                 title={'导入预报清单'}
+                id={id}
+                operationType={state?.changeType === 'edit' ? 2 : 1}
                 uploadConfig={{
                     accept: '.xlsx', // 文件类型
                     postName: 'file', // 属性值
@@ -578,18 +617,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 confirmUpload={() => {
                     console.log('下载上传模版')
                 }} // 上传模板
-                onSuccess={(data: any) => {
-                    const lists = data?.map((i: any, index: number) => {
-                        return {
-                            ...i,
-                            selectedKey: i.commodityId + i.productionCodeId,
-                        }
-                    })
-                    form?.setFieldsValue({
-                        priceList: lists
-                    })
-                    upload.setFalse()
-                }} // 成功
+                onSuccess={handleUploadSuccess} // 成功
                 dict={dict}
             />
         </div>
