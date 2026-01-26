@@ -99,6 +99,7 @@ export default function Approval(props: any) {
                             ...res.data,
                             sceneType: data?.sceneType || '',
                             priceSceneType: res?.data?.sceneType || '',
+                            applicationReason: data?.applicationReason || '',
                         }
                     })
                     if (res.data.projectId) {
