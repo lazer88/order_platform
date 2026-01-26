@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import {  StatusDataType, TodoTaskType } from "./interface";
+import { StatusDataType, TodoTaskType } from "./interface";
 import ApprovalInfo from "./components/approval-info";
 import { useMemoizedFn, useSetState } from "ahooks";
 import { dict } from "./config";
@@ -19,6 +19,8 @@ import AdjustPriceRecord from "./components/adjust-price-record";
 import { modalDataType } from "@/views/finance/price-apply/components/interface";
 import OperateModal from "@/views/finance/price-apply/components/operate-modal";
 import { isNumber } from "lodash";
+import TitleBar from "@/components/title-bar";
+import ExecutionArea from "../view/components/execution-area";
 
 export default function Approval(props: any) {
     const { onUpdateConfig } = props
@@ -88,14 +90,15 @@ export default function Approval(props: any) {
             todoTask: {}
         }
         hisPriceId > 0 &&
-            (await getApprovalSummaryInfo(ID)
+            (await getApprovalSummaryInfo(ID) // 简要信息
                 .then(async res => {
                     // 详细信息
                     await getApprovalDetail(ID).then(({ data }) => {
                         queryDataObject.data = {
                             ...data,
                             ...res.data,
-                            productLineValues: dict.commodity_product_line_value[data.productLineValue] ?? ' '
+                            sceneType: data?.sceneType || '',
+                            priceSceneType: res?.data?.sceneType || '',
                         }
                     })
                     if (res.data.projectId) {
@@ -135,8 +138,7 @@ export default function Approval(props: any) {
                 const list: any = []
                 data?.map((i: any) => {
                     lists[i.id] = {
-                        adjustPrice: i.adjustPrice,
-                        estimatedPrice: i.estimatedUnitPrice ?? '',
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         declarationType: i.declarationType?.toString(),
                         resourceCategory: i.resourceCategory?.toString(),
                         similarCode: i.similarCode,
@@ -145,10 +147,7 @@ export default function Approval(props: any) {
                     }
                     list.push({
                         ...i,
-                        adjustPrice: i.adjustPrice,
-                        estimatedPrice: i.estimatedUnitPrice,
-                        totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                        totalApproved: lodashToFixed(Number(i.approvedUnitPrice) * Number(i.approvedQuantity)),
+                        adjustPrice: i.adjustPrice ? i.adjustPrice : i.applicationUnitPrice,
                         key: i.id,
                         orderInfoId: i.orderId ?? null,
                         orderInfoCode: i.orderCode ?? null,
@@ -307,7 +306,7 @@ export default function Approval(props: any) {
                     return priceList
                 })
 
-                console.log("** ~~ businessData:", editableFieldTags?.includes('isCompanySpecialApproval') ? 1 : '11', businessData)
+                // console.log("** ~~ businessData:", editableFieldTags?.includes('isCompanySpecialApproval') ? 1 : '11', businessData)
                 const params = {
                     ...value,
                     businessDataJson: JSON.stringify(businessData),
@@ -527,6 +526,13 @@ export default function Approval(props: any) {
                 })}
                 dict={dict}
             />
+            {
+                queryData?.data?.sceneType === 2 &&
+                <div style={{ marginTop: '32px' }}>
+                    <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>执行区域</span>} />
+                    <ExecutionArea detailState={queryData?.data} dict={dict} />
+                </div>
+            }
             <div className={modules['details-content']}>
                 <Tabs defaultActiveKey="1" items={itemsTabs}></Tabs>
             </div>

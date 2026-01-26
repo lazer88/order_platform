@@ -37,8 +37,9 @@ interface specificationListType {
         propertyValue: string
     }[]
     standardPrice: string
+    disabledLine?: boolean
 }
-export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type }: any) => {
+export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type, disabledLine }: any) => {
     const { state } = useLocation()
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
@@ -163,6 +164,9 @@ const [productTypeList, setProductTypeList] = useState([])
         setExpandedRows(list)
     })
     const watch = {
+        // '#': (e) => {
+        //     console.log(e)
+        // },
         productLineValue: (value: number) => {
             if (!value) {
                 // setAllList({})
@@ -405,7 +409,7 @@ const [productTypeList, setProductTypeList] = useState([])
                 required: true,
                 props: {
                     options: productTypeList,
-                    disabled: state?.type === 'edit',
+                    disabled: state?.type === 'edit' || disabledLine,
                 }
             },
             title_two: {

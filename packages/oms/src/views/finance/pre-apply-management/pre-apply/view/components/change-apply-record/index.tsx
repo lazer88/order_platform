@@ -103,13 +103,13 @@ const ChangeLog: React.FC<IProps> = props => {
                         {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                     <div style={{ padding: '2px 10px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 状态：</span>
-                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_price_application_change_apply_status?.[item.status] ?? '--'}</span></div>
+                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span></div>
                 </div>
                 <div style={{ display: 'flex' }}>
   
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate('/admin/finance/pre-apply-management/pre-apply/approval', {
+                            navigate('/admin/finance/pre-apply/change-apply/approval', {
                                 state: {
                                     ...state,
                                     id: item.id,
@@ -185,7 +185,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
     useEffect(() => {
         // const ID = 473
-        const ID = state?.id ?? 473
+        const ID = state?.id ?? 0
         ID && getChangeApplyRecord(ID).then((res: any) => {
             const listId: number[] = []
             const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {

@@ -53,9 +53,11 @@ export default () => {
                         ...data,
                         ...res.data,
                         // 开始/结束时间
-                        productLineValue: res.data.productLineValue ? dict.commodity_product_line_value[res.data.productLineValue] : '--',
+                        productLineValue: res.data.productLineValue ? dict?.commodity_product_line_value?.[res.data.productLineValue] : '--',
                         endTime: res.data.startTime ? formatTime(res.data.endTime) : '--',
                         startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
+                        sceneType: data?.sceneType || '',
+                        priceSceneType: res?.data?.sceneType || '',
                     })
                 })
                 if (res.data.isApprovalPass) {// 使用情况

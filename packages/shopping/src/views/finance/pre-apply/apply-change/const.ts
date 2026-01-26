@@ -1,9 +1,12 @@
 import { getDictDetails } from "@/utils/common"
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { Schema } from '@/components/form-render'
+import dayjs from "dayjs"
+import { getApplyInfoForChangeApply, getAssociatedProjectsForChangeApply, getPriceCatalogForChangeApply, getRegionScopeForChangeApply, getSummaryInfoForChangeApply } from "@/api/finance/apply-change"
+import { getApplyInfoForChangeApplyForApproval, getAssociatedProjectsForChangeApplyForApproval, getChangeApplyItemByApplyIdForApproval, getRegionScopeForChangeApplyForApproval, getSummaryInfoForChangeApplyForApproval } from "@/api/finance/apply-change-approve"
 
 const dict = await getDictDetails(`
-    finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode
+    finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type
     `, false, ObjectMapStructure)
 
 const detailsInfo = [
@@ -12,9 +15,9 @@ const detailsInfo = [
     { name: '所属组织', value: 'ownerOrgName', type: 2 },
     { name: '申请方', value: 'applicantName', type: 2 },
     { name: '受理方', value: 'receiverCompanyName', type: 2 },
-    { name: '产品线', value: 'productLineValue', type: 3 },
-    { name: '开始时间', value: 'startTime', type: 4 },
-    { name: '结束时间', value: 'endTime', type: 4 },
+    { name: '产品线', value: 'productLineValue', type: 3, render: (record: any) => dict.commodity_product_line_value?.[record?.productLineValue] ?? '--' },
+    { name: '开始时间', value: 'startTime', type: 4, render: (record: any) => record?.startTime ? dayjs(record?.startTime).format('YYYY-MM-DD') : '--' },
+    { name: '结束时间', value: 'endTime', type: 4, render: (record: any) => record?.endTime ? dayjs(record?.endTime).format('YYYY-MM-DD') : '--' },
 ]
 
 const changeApplySchema = (isView: boolean): Schema => ({
@@ -23,13 +26,13 @@ const changeApplySchema = (isView: boolean): Schema => ({
     displayType: 'row',
     labelWidth: 120,
     properties: {
-        ownerName: {
+        applicantName: {
             title: '申请人',
             type: 'string',
             readOnly: true,
             span: 12,
         },
-        applyTime: {
+        applicationTime: {
             title: '申请时间',
             type: 'string',
             readOnly: true,
@@ -54,8 +57,38 @@ const changeApplySchema = (isView: boolean): Schema => ({
     }
 })
 
+enum ApplyChangeType {
+    Change = 'change',
+    Approve = 'approve',
+}
+
+const applyChangeApiMap = {
+    brief: {
+        [ApplyChangeType.Change]: getSummaryInfoForChangeApply,
+        [ApplyChangeType.Approve]: getSummaryInfoForChangeApplyForApproval,
+    },
+    priceList: {
+        [ApplyChangeType.Change]: getPriceCatalogForChangeApply,
+        [ApplyChangeType.Approve]: getChangeApplyItemByApplyIdForApproval,
+    },
+    excutionArea: {
+        [ApplyChangeType.Change]: getRegionScopeForChangeApply,
+        [ApplyChangeType.Approve]: getRegionScopeForChangeApplyForApproval,
+    },
+    applyInfo: {
+        [ApplyChangeType.Change]: getApplyInfoForChangeApply,
+        [ApplyChangeType.Approve]: getApplyInfoForChangeApplyForApproval,
+    },
+    projectInfo: {
+        [ApplyChangeType.Change]: getAssociatedProjectsForChangeApply,
+        [ApplyChangeType.Approve]: getAssociatedProjectsForChangeApplyForApproval,
+    }
+}
+
 export {
     dict,
     detailsInfo,
-    changeApplySchema
+    changeApplySchema,
+    ApplyChangeType,
+    applyChangeApiMap
 }

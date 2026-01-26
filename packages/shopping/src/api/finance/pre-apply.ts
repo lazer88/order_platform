@@ -80,8 +80,12 @@ const getApprovalModificationHistory = (params: object) => get(`${FINANCE_API_AP
 // 预报单审批-查看-调价记录
 const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/getAdjustPrice`, { params })
 
+// 预报单审批-执行区域
+const getApprovalRegionScope = (params: object) => get(`${FINANCE_API_APPROVAL}/getRegionScope`, { params })
+
 
 export {
+    getApprovalRegionScope,
     getTableInfo,
     getCustomerList,
     createPreApply,

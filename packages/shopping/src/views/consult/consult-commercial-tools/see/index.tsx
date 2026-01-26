@@ -4,36 +4,33 @@ import { projectInfo, ProjectValue } from "../../consult-technology/product-sele
 import { useEffect, useMemo, useState } from "@shared/deps/react";
 import { Descriptions, Table } from "@shared/deps/antd";
 import { getConsultListPage, getOpptyProjectInfoDetail } from "@/api/consult/technical";
-import { IDetailValue } from "../interface";
+import { IDetailValue, IProjectOpen } from "../interface";
 import dayjs from "@shared/deps/dayjs";
 import ApplyDetailInfo from "@shared/src/views/consult-commercial-tools/compoents/apply-detail-info";
 import ConsultInfo from '@shared/src/views/consult-commercial-tools/compoents/consult-info'
 import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "@/views/consult/consult-technology/product-selection/see/config";
-import { consultCommercialToolReplyList } from "@/api/consult/commercial-tool";
+import { consultCommercialToolReplyList, getViewConsultCommercialToolDetail } from "@/api/consult/commercial-tool";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/store";
 import Template from "@/components/template";
-import { approvalTabColumns, replyDTOColumns } from "../config";
+import { approvalTabColumns, dict, replyDTOColumns } from "../config";
 import modules from './index.module.scss'
 import { getShowByValue } from "@shared/src/views/consult-technology/product-selection/config";
+import { SetState } from "@shared/deps/ahooks";
 
 type IProps = {
-    projectOpen: { open: boolean; detailValue: IDetailValue | null, type: 'see' | 'approve' }
-    setProjectOpen: any
-    dict: any
+    projectOpen: IProjectOpen
+    setProjectOpen: SetState<IProjectOpen>
 }
 
-export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
-    const { detailValue } = projectOpen
+export default function Index({ projectOpen, setProjectOpen }: IProps) {
+    // const { detailValue } = projectOpen
+    const [detailValue, setDetailValue] = useState<IDetailValue>()
     const [dataSource, setDataSource] = useState<Columns[]>([])
     const [projectDetail, setProjectDetail] = useState<ProjectValue>()
     const { user } = useSelector((store: StoreState) => store.counter)
     const [approvalList, setApprovalList] = useState<any>([])
     const showApprovalTable = useMemo(() => {
-        console.log(!detailValue?.processInstanceId);
-        console.log(!detailValue?.innerProcessInstanceId);
-        console.log(!detailValue?.processInstanceIdList?.length);
-
         // 在待接单，以及后面的状态，可以查看 内部审批记录+总部接单流程的审批记录
         if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
             return false
@@ -76,6 +73,21 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             setDataSource(list)
         })
     }, [detailValue?.commercialToolVO?.id])
+
+    useEffect(() => {
+        projectOpen?.id && getViewConsultCommercialToolDetail(projectOpen?.id).then(({ data }) => {
+            setProjectOpen({
+                open: true,
+                type: 'see'
+            })
+            setDetailValue({
+                ...data,
+                processInstanceId: projectOpen?.processInstanceId,
+                processInstanceIdList: projectOpen?.processInstanceIdList,
+                replyVOList: data?.replyVOList?.reverse()
+            })
+        })
+    }, [projectOpen?.id])
 
     return (
         <DrawerView

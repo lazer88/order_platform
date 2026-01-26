@@ -8,6 +8,9 @@ const enableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotat
 const disableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/disable/${id}`)
 // 预报申请-作废-整单-列表
 const invalidListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/invalid/${id}`)
+// 预报申请-导出
+const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationManager/financeExport`,{ data, responseType: 'blob' })
+
 
 
 // 预报单查看-简要信息
@@ -73,8 +76,11 @@ const getApprovalModificationHistory = (params: object) => get(`${FINANCE_API_AP
 // 预报单审批-查看-调价记录
 const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/getAdjustPrice`, { params })
 
+// 预报单查看-执行区域
+const getApprovalRegionScope = (params: object) => get(`${FINANCE_API_APPROVAL}/getRegionScope`, { params })
 
 export {
+    getApprovalRegionScope,
     getApprovalAdjustPrice,
     getApprovalModificationHistory,
     getApprovalPriceCatalog,
@@ -87,6 +93,7 @@ export {
     enableListById,
     disableListById,
     invalidListById,
+    exportPreApply,
     getPreApplyInfo,
     getDetail,
     getUsage,
