@@ -37,10 +37,9 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
         const [showUpload, upload] = useBoolean()
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [modal, ModalDOM] = useConfirmModal()
-    const [filteredDataSource, setFilteredDataSource] = useState<any[]>([]);
+    const [filteredDataSource, setFilteredDataSource] = useState<any[] | undefined>([]);
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
     const handleCommodity = (e: commodityItem[]) => {
-        console.log(productLineValue, e[0])
         if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
                 modal.open({
                         title: '选择确认',
@@ -73,17 +72,19 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
     useEffect(() => {
+        console.log('=====',value)
         if (value && value.length > 0) {
             const dataWithKeys = (value || []).map((item, index) => ({
                 ...item,
                 key: item.key || `row-${index}-${Date.now()}`
             }));
             if (param) {
-                console.log('hasParam')
                 setFilteredDataSource(multiFilter(param,value))
             } else {
                 setFilteredDataSource(dataWithKeys)
             }
+        } else {
+            setFilteredDataSource(undefined)
         }
     }, [value]);
 
@@ -128,8 +129,8 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
         );
     }, [summaryData]);
     
-    const handleBatchDelete = () => {
-        const newDataSource = value.filter(item => !selectedRowKey.includes(item.key));
+    const handleBatchDelete = (list: string[] | React.Key[]) => {
+        const newDataSource = value.filter(item => !list.includes(item.key));
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -216,7 +217,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 <Button
                     type="default"
                     danger
-                    onClick={() => { handleBatchDelete() }}
+                    onClick={() => { handleBatchDelete(selectedRowKey) }}
                 >
                     批量删除
                         </Button>
@@ -239,7 +240,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn: handleBatchDelete, hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
