@@ -23,7 +23,7 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 	const { accept, maxFileSize, filelist, sceneType } = props.uploadConfig ?? {}
 
 	const [states, setStates] = useSetState<PAUMstates>({
-		key: 1,
+		key: 0,
 		data: {},
 		loading: false,
 		maxFileSize: maxFileSize || 1024,

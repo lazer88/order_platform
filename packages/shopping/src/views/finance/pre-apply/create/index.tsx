@@ -12,12 +12,12 @@ import { useMemoizedFn } from "@shared/deps/ahooks"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
 import { optionView } from "@shared/src/views/consult-hvac/config"
-import { chooseOpptyList, opptyListColumns } from "@/views/consult/consult-price/common/create/config"
+import { chooseOpptyList } from "@/views/consult/consult-price/common/create/config"
 import { getContractInfoByProjectId, getDeptOrgTree, getProjectInfoByParam, getSubordinateOutletsList, pageLeadingList } from "@/api/finance/price-apply"
 import ChooseModalAdapter from "@/components/choose-modal-adapter"
 import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyProjectInfo, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope } from "@/api/finance/pre-apply"
 import commodityList from "./components/commodity-list"
-import { schema } from "../config"
+import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
 import modules from './index.module.scss'
 import ConfirmModal from "@shared/src/components/confirm-modal"
@@ -26,7 +26,7 @@ import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
 const dict = await getDictDetails(
-    `consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
+    `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
     ObjectMapStructure
 )
@@ -78,7 +78,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     projectId: res.data.projectId,
                     contractId: res.data.contractId,
                     productLineValue: resp.data.productLineValue,
-                    hasExecutorUnitPrice: res.data.showFlagB
+                    hasExecutorUnitPrice: res.data.showFlagB,
+                    status: status
                 }
             })
 
@@ -350,12 +351,15 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         },
         priceList: (value: any[]) => {
             if (type == 'create') {
-                setState((state: State) => ({ ...state, productLineValue: value[0]?.productLineValue }))
+                if (value?.length > 0) {
+                        setState((state: State) => ({ ...state, productLineValue: value?.[0]?.productLineValue }))
                 formRef.current?.setSchemaByPath('priceList', {
                     props: {
                         productLineValue: value[0]?.productLineValue
                     }
                 })
+                }
+                
             }
 
         }

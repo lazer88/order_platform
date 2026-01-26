@@ -2,8 +2,8 @@ import modules from './index.module.scss'
 import { message, Tabs } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { useCallback, useEffect, useState } from 'react'
-import {  PriceListType } from './interface'
-import {  getContractInfo, getContractInfoDetails, getProjectInfoByParam } from '@/api/finance/price-apply'
+import { PriceListType } from './interface'
+import { getContractInfo, getContractInfoDetails, getProjectInfoByParam } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction } from '@/utils'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
@@ -58,6 +58,7 @@ export default () => {
                         startTime: res.data.startTime ? formatTime(res.data.startTime) : '--',
                         sceneType: data?.sceneType || '',
                         priceSceneType: res?.data?.sceneType || '',
+                        applicationReason: data?.applicationReason || '',
                     })
                 })
                 if (res.data.isApprovalPass) {// 使用情况

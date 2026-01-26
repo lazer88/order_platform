@@ -11,7 +11,7 @@ oppty_project_type,consult_order_delivery_status
     false,
     ObjectMapStructure
 )
-export default (({ value, onChange, contractId, projectId, productLineValue, hasExecutorUnitPrice, sceneType }: { value: []; onChange: any; contractId?: number; projectId?: number; productLineValue?: number; hasExecutorUnitPrice: boolean; sceneType: number}) => {
+export default (({ value, onChange, contractId, projectId, productLineValue, hasExecutorUnitPrice, sceneType, status }: { value: []; onChange: any; contractId?: number; projectId?: number; productLineValue?: number; hasExecutorUnitPrice: boolean; sceneType: number; status?: number}) => {
     // const [state, ]
         // querySchema={{
         //             amount: {
@@ -44,6 +44,7 @@ export default (({ value, onChange, contractId, projectId, productLineValue, has
                 hasExecutorUnitPrice={hasExecutorUnitPrice}
                 onChange={handleCommodity}
                 dict={dict}
+                status={status}
             />
         },
         ... !!projectId ? [{
