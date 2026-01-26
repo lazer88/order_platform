@@ -573,31 +573,21 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     maxFileSize: 1024 * 1024,
                     sceneType: sceneType ?? detail?.sceneType,
                     detail: detail,
-                    productLineValue: productLineValue,
-                    uploadUrl: '/gree-crm-finance/admin-api/v1/financeCommodityPrice/importPrice'
+                    productLineValue: productLineValue
                 }}
                 confirmUpload={() => {
                     console.log('下载上传模版')
                 }} // 上传模板
                 onSuccess={(data: any) => {
-                    let timeKey = new Date().getTime()
-                    const list: any = {}
                     const lists = data?.map((i: any, index: number) => {
                         return {
                             ...i,
-                            totalPrice: lodashToFixed(Number(i.applicationUnitPrice) * Number(i.applicationQuantity)),
-                            key: `${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`,
-                            orderInfoCode: i.orderInfoCode ?? null,
-                            priceType: 'add'
+                            selectedKey: i.commodityId + i.productionCodeId,
                         }
                     })
-
-                    lists?.map((i: any, index: number) => {
-                        list[`${i.productionCodeId ? i.productionCodeId : i.commodityId}-${timeKey}-${index}`] = i
+                    form?.setFieldsValue({
+                        priceList: lists
                     })
-                    // TODO: 更改商品的值
-                    // setRowSelect(lists)
-                    form?.setFieldsValue(list)
                     upload.setFalse()
                 }} // 成功
                 dict={dict}
