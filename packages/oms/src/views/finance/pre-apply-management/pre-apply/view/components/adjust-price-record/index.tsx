@@ -19,7 +19,7 @@ export default function Index(props: { type?: string, hisPriceId: number }) {
     const expandedRowRender = useMemoizedFn((myprops: any) => {
         const columns = tabColumnsExpanded()
         return <div className={modules.expandedTable}>
-            <Table scroll={{ x: 1300 }} columns={columns} dataSource={myprops?.adjustPriceItems} rowKey={'id'} pagination={false} />
+            <Table scroll={{ x: 1300 }} columns={columns} dataSource={myprops?.adjustPriceItemVOList} rowKey={'id'} pagination={false} />
         </div>
     })
 
