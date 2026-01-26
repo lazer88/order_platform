@@ -19,7 +19,7 @@ const ExecutionArea = (props: ExecutionAreaProps) => {
     const [regionList, setRegionList] = useState<[]>([])
     const getRegion = useMemoizedFn(async () => {
         if (id) {
-            const res = await applyChangeApiMap.excutionArea({forecastQuotationId: id })
+            const res = await applyChangeApiMap.excutionArea[type](id)
             setRegionList(res?.data || [])
         }
     })

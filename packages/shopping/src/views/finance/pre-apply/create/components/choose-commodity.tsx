@@ -496,6 +496,7 @@ const [productTypeList, setProductTypeList] = useState([])
         const list: commodityType[] = selectedRows.map(i => {
             return {
                 ...i,
+                productLineValue: formRef.current?.getValues()['productLineValue'],
                 specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
             }
         })

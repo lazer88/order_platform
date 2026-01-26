@@ -388,23 +388,27 @@ export default () => {
 
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { startTime, applyTime,endTime,  endTimeBeforeExtension, ...rest } = values
+            const { startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } = values
             const [timeStart, timeEnd] = startTime ?? []
-            const params = key == 'delay-apply' ? {
-                ...rest,
-                applicationTimeStart: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
-                endTimeBeforeExtensionStart: endTimeBeforeExtension? +new Date(endTimeBeforeExtension[0] + ' 00:00:00') : null,
-                endTimeBeforeExtensionEnd: endTimeBeforeExtension ? +new Date(endTimeBeforeExtension[1] + ' 23:59:59') : null,
-            }:{
-                ...rest,
-                applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
-                endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-                endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
-                startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                startTimeEnd: timeEnd ? +new Date(timeEnd + ' 23:59:59') : null,
-            }
+            const params =
+				key == 'delay-apply'
+					? {
+							...rest,
+							applicationTimeStart: delayApplyTime ? +new Date(delayApplyTime[0] + ' 00:00:00') : null,
+							applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
+							endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
+							endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+					  }
+					: {
+							...rest,
+							applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+							applicationTimeTo: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
+							endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+							endTimeTo: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
+							startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+							startTimeTo: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+					  }
+           
             OperationFactory.getApis(key).getTableInfo(params)
                 .then(({ data }) => {
                     resolve(data)
@@ -419,17 +423,29 @@ export default () => {
 				setExportLoading({ [key]: true })
 				const index = key === 'pre-apply' ? 0 : key === 'delay-apply' ? 1 : 2
 				// const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
-				const { page, size, startTime, applyTime, endTime, ...rest } = tableRef.current?.getParams() || {}
+				const { page, size, startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } =
+					tableRef.current?.getParams() || {}
 				const [timeStart, timeEnd] = startTime ?? []
-				const params = {
-					...rest,
-					applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-					applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
-					endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-					endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
-					startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-					startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
-				}
+				const params =
+					key == 'delay-apply'
+						? {
+								...rest,
+								applicationTimeStart: delayApplyTime
+									? +new Date(delayApplyTime[0] + ' 00:00:00')
+									: null,
+								applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
+								endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
+								endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+						  }
+						: {
+								...rest,
+								applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+								applicationTimeTo: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
+								endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+								endTimeTo: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
+								startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+								startTimeTo: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+						  }
 
 				const FIELD_MAP: Record<TabType, string> = {
 					'pre-apply': 'forecastQuotationIdList',
