@@ -51,9 +51,9 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
     const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
     const [allList, setAllList] = useState<{ [key: string]: any }>({})
     const { scrollSize } = useContext(MainContext)
-const [productTypeList, setProductTypeList] = useState([])
+    const [productTypeList, setProductTypeList] = useState([])
 
-    const expandedRowRender = useMemoizedFn((myprops: commodityType) => {
+    const expandedRowRender = useMemoizedFn((myprops: commodityType, selectedRows, setSelectedRows) => {
         const columns: TableColumnsType<specificationListType> = [
             {
                 title: '商品规格',
@@ -107,17 +107,19 @@ const [productTypeList, setProductTypeList] = useState([])
             getCheckboxProps: (record: any) => ({
                 disabled: disabledIds?.specs?.includes(record.productionCodeId),
             }),
-            onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
+            onChange: (selectedRowKeys: React.Key[], selectedChildRows: any[]) => {
                 setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [myprops.commodityId]: selectedRowKeys })
-                if (myprops.specificationList.length == selectedRows?.length) {
+                if (myprops.specificationList.length == selectedChildRows?.length) {
                     // 全选规格
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: true } })
                     setSelectedRowKey([...selectedRowKey, myprops.commodityId])
-                } else if (selectedRows?.length == 0) {
+                } else if (selectedChildRows?.length == 0) {
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: false } })
                     setSelectedRowKey(selectedRowKey.filter((i) => i !== myprops.commodityId))
                 } else {
-                    !selectedRowKey.includes(myprops.commodityId) && setSelectedRowKey([...selectedRowKey, myprops.commodityId])
+                    if (!selectedRows || !selectedRows?.some(i => i.commodityId !== myprops.commodityId)) {
+                        setSelectedRows([...selectedRows, myprops])
+                    } 
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: true, checked: false } })
                 }
             },
@@ -185,9 +187,9 @@ const [productTypeList, setProductTypeList] = useState([])
     const rowSelection = {
         selectedRowKeys: selectedRowKey,
         preserveSelectedRowKeys: true,
-        onChange: (selectedRowKeys: React.Key[], selectedRows: commodityType[]) => {
+        onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
             setSelectedRowKey(selectedRowKeys)
-            setSelectedRows(selectedRows)
+            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
         },
         getCheckboxProps: (record: commodityType) => ({
             disabled: disabledIds?.list?.includes(record.commodityId),
@@ -543,7 +545,7 @@ const [productTypeList, setProductTypeList] = useState([])
                 </Button>
                 <Button
                     type="primary"
-                    disabled={selectedRowKey.length ? false : true}
+                    disabled={selectedRows.length ? false : true}
                     onClick={() => {
                         runAsync()
                     }}

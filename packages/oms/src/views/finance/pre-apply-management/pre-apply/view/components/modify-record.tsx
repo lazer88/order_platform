@@ -61,7 +61,7 @@ export default ({ recordData, dict }: { recordData: any, dict: any }) => {
                 dataSource={recordData}
                 rowKey={(record) => record.id}
                 pagination={false}
-                scroll={{ x: 1200, y: window.innerHeight - Number(HistoryState?.type === 'approve' ? 337 : 257) }}
+                scroll={{ x: 1200, y: window.innerHeight - Number(HistoryState?.type === 'approval' ? 337 : 257) }}
             >
             </Table>
         </>
