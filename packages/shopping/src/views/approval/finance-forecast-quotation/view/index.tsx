@@ -2,7 +2,7 @@ import React, { createContext, useEffect } from '@shared/deps/react'
 import ForecastQuotation from '@/views/finance/pre-apply/approval/index'
 import { useLocation } from 'react-router-dom'
 import NoPer from '@/components/no-permission';
-import ApplyChangeApprove from '@/views/finance/pre-apply/apply-change/approve';
+import ApplyChangeApprove from '@/views/finance/pre-apply/apply-change-approve';
 
 const Index: React.FC = () => {
     const { state: HistoryState } = useLocation()
