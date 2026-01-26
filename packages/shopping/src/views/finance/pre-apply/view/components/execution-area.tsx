@@ -57,15 +57,15 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const [channelOutletsName, setCustomerName] = useState<string>('')
 
     const getInfo = useMemoizedFn(() => {
-        // if (state?.type === 'approval') {
-        //     getApprovalRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
-        //         setRecordData(res.data)
-        //     })
-        // } else {
+        if (state?.type === 'approval') {
+            getApprovalRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+                setRecordData(res.data)
+            })
+        } else {
             getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
                 setRecordData(res.data)
             })
-        // }
+        }
     })
 
     useEffect(() => {
