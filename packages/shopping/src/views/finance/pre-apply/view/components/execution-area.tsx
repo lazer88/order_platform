@@ -115,7 +115,7 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
                                 style={{ width: 300 }}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCustomerName(e.target.value)}
                             ></Input>
-                            <Space>
+                            <Space size={16}>
                                 <Button type="primary" ghost onClick={resetParamss}>重置</Button>
                                 <Button type="primary" onClick={() => submits(channelOutletsName)}>查询</Button>
                             </Space>

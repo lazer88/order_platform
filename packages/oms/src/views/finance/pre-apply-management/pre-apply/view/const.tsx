@@ -170,7 +170,7 @@ export const getCol = ({
                 return record.inquiryItemCode ? (
                     <Typography.Link
                         onClick={async () => {
-                            toNavigate?.({ id: record.inquiryItemId, type: record.inquiryType ?? 0 })
+                            toNavigate?.({ id: record.inquiryId, type: record.inquiryType ?? 0 })
                         }}
                     >
                         {record.inquiryItemCode}
