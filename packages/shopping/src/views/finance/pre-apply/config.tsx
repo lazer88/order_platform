@@ -646,3 +646,33 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         },
     }
 })
+export const opptyListColumns = (dict: any) => [
+	{
+		title: '序号',
+		render: (_: number, record: any, index: number) => index + 1
+	},
+	{
+		width: 250,
+		title: '项目名称',
+		dataIndex: 'name'
+	},
+	{
+		title: '项目编号',
+		dataIndex: 'projectCode'
+	},
+	{
+		title: '项目类型',
+		dataIndex: 'projectType',
+		render: (_: number) => dict['oppty_project_type']?.[_]
+	},
+	{
+		title: '项目状态',
+		dataIndex: 'projectStatus',
+		render: (_: number) => dict['oppty_project_status']?.[_]
+    },
+    {
+        title: '业务科室',
+        dataIndex: 'businessDepartment',
+        render: (_: string) => _||'--'
+    }
+]
