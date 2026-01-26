@@ -61,7 +61,7 @@ const ApplyInfo = (props: props) => {
     }, [id])
 
     const getInfo = useMemoizedFn(() => {
-        applyChangeApiMap.applyInfo(id).then(({ data }) => {
+        applyChangeApiMap.applyInfo[type](id).then(({ data }) => {
             setInfoData(data)
         })
     })
