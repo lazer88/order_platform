@@ -388,16 +388,22 @@ export default () => {
 
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { startTime, applyTime,endTime,   ...rest } = values
+            const { startTime, applyTime,endTime,  endTimeBeforeExtension, ...rest } = values
             const [timeStart, timeEnd] = startTime ?? []
-            const params = {
+            const params = key == 'delay-apply' ? {
+                ...rest,
+                applicationTimeStart: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
+                endTimeBeforeExtensionStart: endTimeBeforeExtension? +new Date(endTimeBeforeExtension[0] + ' 00:00:00') : null,
+                endTimeBeforeExtensionEnd: endTimeBeforeExtension ? +new Date(endTimeBeforeExtension[1] + ' 23:59:59') : null,
+            }:{
                 ...rest,
                 applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
                 endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-                endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+                endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
                 startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                startTimeEnd: timeEnd ? +new Date(timeEnd + ' 23:59:59') : null,
             }
             OperationFactory.getApis(key).getTableInfo(params)
                 .then(({ data }) => {
@@ -485,7 +491,7 @@ export default () => {
                         properties: schemaConfig?.[item.key]
                     },
                     scroll: { x: 3200 },
-                    dependencies: manageDependencies,
+                    dependencies: manageDependencies(item.key),
                     actions: actions(item.key as TabType),
                     columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),

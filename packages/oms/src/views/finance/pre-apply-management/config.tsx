@@ -5,8 +5,9 @@ import { changeApplyListItem } from './interface'
 import { ColumnsType, Tag, Tooltip, Typography } from '@shared/deps/antd'
 import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
+import { RowListType } from '../price-apply/components/change-apply-record/interface'
 
-export const dict = await DictHandler('finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
+export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
     1: 'processing',
     2: 'orange',
@@ -51,21 +52,25 @@ const schemaConfig: any = {
         ...formInputList(false),
     },
     'delay-apply': {
-        status: {
+        statusList: {
             title: '状态',
             placeholder: '请选择',
             widget: 'select',
             props: {
+                mode: 'multiple',
+                allowClear: true,
+                options: dict.finance_forecast_quotation_status
             }
         },
         applyTime: {
             type: 'array',
             title: '申请时间',
-            widget: 'dateRangePlus',
+            widget: 'dateRange',
             props: {
                 allowClear: true,
             }
-        }, codeAllLike: {
+        },
+        codeAllLike: {
             type: 'string',
             title: '预报单号',
             placeholder: '请输入预报单号',
@@ -73,7 +78,8 @@ const schemaConfig: any = {
             props: {
                 maxLength: 100
             }
-        }, priceCodeLike: {
+        },
+        priceCodeAllLike: {
             type: 'string',
             title: '价格编号',
             placeholder: '请输入价格编号',
@@ -92,7 +98,7 @@ const schemaConfig: any = {
                 options: []
             }
         },
-        applyLike: {
+        extensionApplicantNameAllLike: {
             type: 'string',
             title: '申请人',
             placeholder: '请输入申请人',
@@ -101,7 +107,7 @@ const schemaConfig: any = {
                 maxLength: 100
             }
         },
-        applyLike1: {
+        applicantNameAllLike: {
             type: 'string',
             title: '申请方',
             placeholder: '请输入申请方',
@@ -110,10 +116,10 @@ const schemaConfig: any = {
                 maxLength: 100
             }
         },
-        delayTime: {
+        endTimeBeforeExtension: {
             type: 'array',
             title: '延期有效时间',
-            widget: 'dateRangePlus',
+            widget: 'dateRange',
             props: {
                 allowClear: true,
             }
@@ -122,7 +128,7 @@ const schemaConfig: any = {
     'change-apply': formInputList(true),
 }
 
-const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType<changeApplyListItem> = (dict, navigateToView) => {
+const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType< RowListType> = (dict, navigateToView) => {
         const getColor = (status: number) => status === 1 ? '#f59a24' : ''
 
     const getColSpan = (record: any, value: number | string, text?: string | number) => {
@@ -141,7 +147,7 @@ const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType<c
         {
             title: '序号',
             width: 70,
-            render: (text: string, record: changeApplyListItem, index: number) => {
+            render: (text: string, record: RowListType, index: number) => {
                 return index + 1
             }
         },
