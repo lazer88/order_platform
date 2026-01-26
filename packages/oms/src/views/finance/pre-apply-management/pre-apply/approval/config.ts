@@ -2,44 +2,7 @@ import { getDictInfo } from "@/utils";
 import { STRUCTURE } from "@/utils/dict.handler";
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface";
 import { MenuItemType } from "@shared/deps/antd";
-
-const dictList = [
-    'commodity_product_line_value',
-    'finance_price_application_scene_type',
-    'finance_price_application_declaration_type',
-    'finance_price_application_status',
-    'finance_price_application_modification_type',
-    'oppty_participation_mode',
-    'oppty_project_type',
-    'oppty_cross_regional_approval_result',
-    'contract_terms_type',
-    'contract_performance_clause_settlement_method',
-    'contract_type',
-    'contract_price_type',
-    'contract_payment_collection_condition',
-    'finance_price_application_contract_record_operation',
-    'order_type',
-    'finance_price_application_change_apply_status',
-    'finance_price_application_change_apply_change_type',
-    // 查看简要信息
-    'finance_forecast_quotation_scene_type',
-    'finance_forecast_quotation_applicant_type',
-    'finance_file_classification',
-    'finance_file_source',
-    'finance_file_type',
-    'finance_price_application_contract_option',
-    'finance_forecast_quotation_region_scope_config',
-    'finance_forecast_quotation_status',
-    // 审批
-    'commodity_attribute',
-    'global_business_classification',
-    'finance_forecast_quotation_commodity_source',
-    'finance_forecast_quotation_declaration_type',
-    'finance_forecast_quotation_resource_category',
-    'finance_forecast_quotation_price_list_status',
-    'finance_price_application_resource_category',
-    'finance_quotation_change_apply_status'
-]
+import { dictList } from "../view/config";
 
 const dict: any = await getDictInfo(
     dictList.toString(),
