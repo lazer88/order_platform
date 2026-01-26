@@ -216,6 +216,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     strategicParticipationMode: variablesMap?.strategicParticipationMode,
                     priceLists: actionType === 1 ? submitPriceList : undefined
                 }
+
                 const businessDataJson = JSON.stringify(businessData)
 
                 const newParams = actionType === 1 ? {
@@ -305,14 +306,14 @@ const ApplyChange = (props: IApplyChangeProps) => {
             const res = await getChangeApplyInfo(id)
             const data = res?.data || {}
             formRef.current?.setValues({
-                applicationName: data?.applicantName,
+                applicantName: data?.applicantName,
                 applicationTime: dayjs(data?.applicationTime).format('YYYY-MM-DD HH:mm:ss'),
                 changeDescription: data?.changeDescription
             })
             setBrief(data)
         } else {
             formRef.current?.setValues({
-                applicationName: user?.nickname,
+                applicantName: user?.nickname,
             })
         }
 
