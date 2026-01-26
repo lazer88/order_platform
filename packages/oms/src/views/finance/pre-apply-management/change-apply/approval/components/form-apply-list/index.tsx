@@ -225,7 +225,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         reset={onReset}
                     />
                     <div style={{ marginBottom: 16 }}>
-                        <Template open={type === ApplyChangeType.Change} fillers={<Space size={16}>
+                        <Template open={type === ApplyChangeType.Approve} fillers={<Space size={16}>
                             {todoTask?.editableFieldTags?.includes('adjustPrice') ? (
                                 <Dropdown
                                     arrow
@@ -287,17 +287,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                     columns={columns}
                                     dataSource={dataSource}
                                     rowKey={(record: any) => record.forecastQuotationPriceListId || record.key}
-                                    rowSelection={type !== ApplyChangeType.Approve ? {
-                                        selectedRowKeys: selectedRowKey,
-                                        onChange: (selectedRowKeys: any[]) => {
-                                            setSelectedRowKey(selectedRowKeys)
-                                        },
-                                        getCheckboxProps(record: any) {
-                                            return {
-                                                disabled: record.alreadyUsedQuantity > 0
-                                            }
-                                        },
-                                    } : todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
+                                    rowSelection={type !== ApplyChangeType.Approve ? false : todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
                                         todoTask?.editableFieldTags?.includes('declarationType') ||
                                         todoTask?.editableFieldTags?.includes('resourceCategory'))
                                         ? rowSelection
@@ -308,7 +298,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         }
                                     }}
                                     pagination={false}
-                                    summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
+                                    summary={SummaryRow}
                                     scroll={{
                                         x: sceneType == 1 ? 3400 : 2500
                                     }}

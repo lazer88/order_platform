@@ -1,8 +1,7 @@
 import DictHandler, {  STRUCTURE } from '@/utils/dict.handler'
 import { Schema } from '@/components/form-render'
 import dayjs from "dayjs"
-import { getApprovalApplyInfo, getApprovalAssociatedProjects, getApprovalBrief, getApprovalgetChangeApplyList } from '@/api/finance/forecast/change-apply'
-import { getApprovalRegionScope } from '@/api/finance/forecast/pre-apply'
+import { getApplyInfo, getApprovalApplyInfo, getApprovalAssociatedProjects, getApprovalBrief, getApprovalgetChangeApplyList, getAssociatedProjects, getBrief, getChangeApplyList, getRegionScope, getApprovalRegionScope } from '@/api/finance/forecast/change-apply'
 
 const dict = await DictHandler(`finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type`, { structure: STRUCTURE.OBJECT })
 
@@ -55,16 +54,31 @@ const changeApplySchema = (isView: boolean): Schema => ({
 })
 
 enum ApplyChangeType {
-    Change = 'change',
+    View = 'view',
     Approve = 'approve',
 }
 
 const applyChangeApiMap = {
-    brief: getApprovalBrief, 
-    priceList: getApprovalgetChangeApplyList,
-    excutionArea: getApprovalRegionScope,
-    applyInfo: getApprovalApplyInfo,
-    projectInfo: getApprovalAssociatedProjects,
+    brief: {
+        [ApplyChangeType.View]: getBrief,
+        [ApplyChangeType.Approve]: getApprovalBrief,
+    },
+    priceList: {
+        [ApplyChangeType.View]: getChangeApplyList,
+        [ApplyChangeType.Approve]: getApprovalgetChangeApplyList
+    },
+    excutionArea: {
+        [ApplyChangeType.View]: getRegionScope,
+        [ApplyChangeType.Approve]: getApprovalRegionScope
+    },
+    applyInfo: {
+        [ApplyChangeType.View]: getApplyInfo,
+        [ApplyChangeType.Approve]: getApprovalApplyInfo
+    },
+    projectInfo: {
+        [ApplyChangeType.View]: getAssociatedProjects,
+        [ApplyChangeType.Approve]: getApprovalAssociatedProjects
+    },
 }
 
 export {
