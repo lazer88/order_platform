@@ -736,6 +736,7 @@ export interface IForecastQuotationChangeApplyItemVO {
   standardPrice?: number;
   /** 单位 */
   unit?: string;
+  selectedKey?: string
 }
 /**
  * CommoditySpecificationVO_1

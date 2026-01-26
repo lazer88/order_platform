@@ -383,7 +383,6 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 200,
         render: (_, record, index) => {
             const realIndex = record.key ?? index
-            console.log('record', record)
             if (record.isChange) {
                 return record.similarCode ?? '--'
             }

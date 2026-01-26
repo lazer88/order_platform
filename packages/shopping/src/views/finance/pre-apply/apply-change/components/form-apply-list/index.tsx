@@ -21,11 +21,12 @@ import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/c
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../../components/const'
 import { excelRoundType } from '../../../components/interface'
-import { PreApplyListType } from '../../../approval/interface'
 import { getAdjustRowPrice, lodashToFixed, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
+import cls from 'classnames'
+import Styles from './index.module.scss'
 
 type commodityItem = {
     productLineValue?: number
@@ -122,7 +123,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     }))
 
     const handleCommodity = useMemoizedFn(async (e: commodityItem[]) => {
-        console.log('e', e)
         const currentList = form.getFieldValue('priceList') || []
         const res = await getPriceCatalogForAddChangeApply(id!, {
             commodityKeyList: e.map((i) => {
@@ -135,16 +135,36 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             forecastQuotationId: id,
             operationType: state?.changeType === 'edit' ? 2 : 1,
         })
-        // TODO: 回填数据
-        const newDataSource = [...currentList, ...e]
-        // setDataSource(newDataSource)
+        const applyListMap = res.data?.reduce<Record<string, any>>((prev, cur) => {
+            const key = cur.forecastQuotationPriceListId ?? cur.commodityId
+            prev[key!] = {
+                ...cur,
+                selectedKey: cur.forecastQuotationPriceListId ?? cur.commodityId
+            }
+            return prev
+        }, {})
+
+        const newDataSource = [...currentList, ...e].map((item => {
+            // TODO: key检测
+            const matchKey = item.forecastQuotationPriceListId ?? item.commodityId
+            if (!item.selectedKey) {
+                item.selectedKey = item.key ?? item.matchKey
+            }
+            if (applyListMap[matchKey]) {
+                return { ...applyListMap[matchKey] }
+            }
+            return item
+        }))
+
         form.setFieldValue('priceList', newDataSource)
         setOpen({ show: false })
     })
 
     const handleBatchDelete = () => {
         const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = currentList.filter((item: any) => !selectedRowKey.includes(item.key));
+        const newDataSource = currentList.filter((item: any) => {
+            return !selectedRowKey.includes(item.selectedKey)
+        });
         // setDataSource(newDataSource)
         form.setFieldValue('priceList', newDataSource)
         setSelectedRowKey([])
@@ -153,14 +173,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
 
     const handleDelete = useMemoizedFn((index: number) => {
         const currentList = form.getFieldValue('priceList') || []
-        if (currentList.length === 1) {
-            message.error('至少保留一条商品')
-            return
-        }
         const newDataSource = [...currentList]
         const delData = newDataSource.splice(index, 1)
-        const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].forecastQuotationPriceListId)
-        const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.forecastQuotationPriceListId !== delData[0].forecastQuotationPriceListId)
+        const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
+        const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
         form.setFieldValue('priceList', newDataSource)
         setSelectedRowKey(filterRowKeys)
         setSelectedRowList(filterRows)
@@ -398,39 +414,51 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     </div>
                     <div className='mb-16'>产品线: {dict?.commodity_product_line_value?.[productLineValue]}</div>
                     <Form form={form} component={false}>
-                        <Form.List name="priceList">
-                            {() => {
-                                return <TableConfig
-                                    ref={tableRef}
-                                    columns={columns}
-                                    dataSource={dataSource}
-                                    rowKey={(record: any) => record.forecastQuotationPriceListId || record.key}
-                                    rowSelection={type !== ApplyChangeType.Approve ? {
-                                        selectedRowKeys: selectedRowKey,
-                                        onChange: (selectedRowKeys: any[]) => {
-                                            setSelectedRowKey(selectedRowKeys)
-                                        },
-                                        getCheckboxProps(record: any) {
-                                            return {
-                                                disabled: record.alreadyUsedQuantity > 0
+                        <Form.List rules={[
+                            {
+                                validator: async (_, names) => {
+                                    if (!names || names.length < 1) {
+                                        return Promise.reject(new Error('至少需要有一条商品数据'));
+                                    }
+                                },
+                            },
+                        ]} name="priceList">
+                            {(fields, { add, remove }, { errors }) => {
+                                return <div>
+                                    <TableConfig
+                                        ref={tableRef}
+                                        columns={columns}
+                                        dataSource={dataSource}
+                                        rowKey={'selectedKey'}
+                                        rowSelection={type !== ApplyChangeType.Approve ? {
+                                            selectedRowKeys: selectedRowKey,
+                                            onChange: (selectedRowKeys: any[]) => {
+                                                setSelectedRowKey(selectedRowKeys)
+                                            },
+                                            getCheckboxProps(record: any) {
+                                                return {
+                                                    disabled: record.alreadyUsedQuantity > 0
+                                                }
+                                            },
+                                        } : todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
+                                            todoTask?.editableFieldTags?.includes('declarationType') ||
+                                            todoTask?.editableFieldTags?.includes('resourceCategory'))
+                                            ? rowSelection
+                                            : undefined}
+                                        components={{
+                                            body: {
+                                                cell: columnRender
                                             }
-                                        },
-                                    } : todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
-                                        todoTask?.editableFieldTags?.includes('declarationType') ||
-                                        todoTask?.editableFieldTags?.includes('resourceCategory'))
-                                        ? rowSelection
-                                        : undefined}
-                                    components={{
-                                        body: {
-                                            cell: columnRender
-                                        }
-                                    }}
-                                    pagination={false}
-                                    summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
-                                    scroll={{
-                                        x: sceneType == 1 ? 3400 : 2500
-                                    }}
-                                />
+                                        }}
+                                        pagination={false}
+                                        summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
+                                        scroll={{
+                                            x: sceneType == 1 ? 3400 : 2500
+                                        }}
+                                    />
+                                    <Form.ErrorList
+                                        className={cls(Styles['form-error-list'], 'mt-8')} errors={errors} />
+                                </div>
                             }}
                         </Form.List>
                     </Form>
