@@ -56,8 +56,8 @@ export const getTabColumns = ({
         typeAll: [1, 2, 3].includes(detail?.sceneType),
         approvalPass: detail?.isApprovalPass === 1,
         showFlagA: detail?.showFlagA, // 提货方!=受理方条件
-    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
-        showFlagB: detail?.showFlagB, 
+        // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB,
     }
     // const status = {
     //     type_1: true,
@@ -70,38 +70,52 @@ export const getTabColumns = ({
     // }
     return [
         col.col_1, // 序号
-        // 申报类型/资源品类
-        ...(status.typeAll ? [col.col_32, col.col_33] : []),
+        // 申报类型
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('declarationType') ? [col.col_32] : []),
+        // /资源品类
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('resourceCategory') ? [col.col_33] : []),
         ...(status.type_1 ? [col.col_3] : []), // 关联咨询单
         ...(status.type_3 ? [col.col_4] : []), // 关联报价单
         // 商品型号/编码/规格/生产用编码/单位/是否标品/是否定制/询价单号
         ...(status.typeAll ? [col.col_5, col.col_6, col.col_7, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12] : []),
-        // 批复数量/单价/总额
-        ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
-        ...(status.typeAll ? [
-            col.col_20, // 申请数量
-            col.col_21, // 单价
-            col.col_22, // 总额
-            col.col_23, // 浮动点位-基准价
-            col.col_34, // 调整单价
-            col.col_35, // 调整差价-申请单价
-            col.col_36, // 调整总额
-            col.col_37, // 调整差额-申请总额
-            col.col_38, // 调整点位-申请单价
-            col.col_39, // 调整点位-基准价
-            col.col_40, // 定价单价
-            col.col_41, // 定价差价-申请单价
-            col.col_42, // 定价总额
-            col.col_43, // 定价差额-申请总额
-            col.col_44, // 定价点位-申请单价
-            col.col_45, // 定价点位-基准价
-        ] : []),
+        // 批复数量
+        ...(status.typeAll && status.approvalPass ? [col.col_13] : []),
+        // 批复单价/批复总额
+        ...(status.typeAll && status.approvalPass && todoTask?.visibleFieldTags?.includes('approvedUnitPrice') ? [col.col_14, col.col_15] : []),
+        // 申请数量
+        ...(status.typeAll ? [col.col_20] : []),
+        // 申请单价/申请总额
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') ? [col.col_21, col.col_22] : []),
+        // 浮动点位-基准价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') && todoTask?.visibleFieldTags?.includes('standardPrice') ? [col.col_23] : []),
+        // 调整单价 
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('adjustPrice') ? [col.col_34] : []),
+        // 调整差价-申请单价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('adjustPrice') && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') ? [col.col_35] : []),
+        // 调整总额
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('adjustPrice') ? [col.col_36] : []),
+        // 调整差额-申请总额 // 调整点位-申请单价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('adjustPrice') && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') ? [col.col_37, col.col_38] : []),
+        // 调整点位-基准价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('adjustPrice') && todoTask?.visibleFieldTags?.includes('standardPrice') ? [col.col_39] : []),
+        // 定价单价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') ? [col.col_40] : []),
+        // 定价差价-申请单价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') ? [col.col_41] : []),
+        // 定价总额
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') ? [col.col_42] : []),
+        // 定价差额-申请总额
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && todoTask?.visibleFieldTags?.includes('applicationUnitPrice') ? [col.col_43, col.col_44,] : []),
+        // 定价点位-基准价
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('fixedUnitPrice') && todoTask?.visibleFieldTags?.includes('standardPrice') ? [col.col_45] : []),
         // 执行方单价/总额
-        ...(status.type_13 && status.showFlagB ? [col.col_26, col.col_27] : []),
+        ...(status.type_13 && status.showFlagB && todoTask?.visibleFieldTags?.includes('executorUnitPrice') ? [col.col_26, col.col_27] : []),
         // 合同单价/总额
-        ...(status.type_1 ? [col.col_28, col.col_29] : []),
-        // 相近机型/编码
-        ...(status.typeAll ? [col.col_30, col.col_31] : []),
+        ...(status.type_1 && todoTask?.visibleFieldTags?.includes('contractUnitPrice') ? [col.col_28, col.col_29] : []),
+        // 相近机型
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel')? [col.col_30] : []),
+        // 相近编码
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode')? [col.col_31] : []),
     ] as any
 }
 

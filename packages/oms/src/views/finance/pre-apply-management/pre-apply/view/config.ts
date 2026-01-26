@@ -6,37 +6,42 @@ import _ from "lodash";
 import { lodashToFixed } from "@/views/finance/price-apply/components/const";
 
 const dictList = [
-    'finance_price_application_scene_type',
-    'finance_price_application_status',
-    'commodity_product_line_value',
-    'commodity_attribute',
-    'finance_price_application_modification_type',
-    'oppty_participation_mode',
-    'oppty_project_type',
-    'oppty_cross_regional_approval_result',
-    'contract_terms_type',
-    'contract_performance_clause_settlement_method',
-    'contract_type',
-    'contract_price_type',
-    'contract_payment_collection_condition',
-    'finance_price_application_contract_record_operation',
-    'finance_price_application_contract_option',
-    'order_type',
-    'finance_price_application_change_apply_status',
-    'finance_price_application_change_apply_change_type',
-    'finance_forecast_quotation_scene_type',
-    'finance_forecast_quotation_status',
-    'finance_forecast_quotation_price_list_status',
-    'global_business_classification',
-    'finance_forecast_quotation_commodity_source',
-    'finance_forecast_quotation_declaration_type',
-    'finance_forecast_quotation_resource_category',
-    'finance_business_type',
-    'finance_forecast_quotation_region_scope_config',
-    'finance_price_application_declaration_type',
-    'finance_price_application_resource_category',
-    'finance_quotation_change_apply_status'
+        'finance_price_application_scene_type',
+        'finance_price_application_status',
+        'commodity_product_line_value',
+        'commodity_attribute',
+        'finance_price_application_modification_type',
+        'oppty_participation_mode',
+        'oppty_project_type',
+        'oppty_cross_regional_approval_result',
+        'contract_terms_type',
+        'contract_performance_clause_settlement_method',
+        'contract_type',
+        'contract_price_type',
+        'contract_payment_collection_condition',
+        'finance_price_application_contract_record_operation',
+        'finance_price_application_contract_option',
+        'order_type',
+        'finance_price_application_change_apply_status',
+        'finance_price_application_change_apply_change_type',
+        'finance_forecast_quotation_scene_type',
+        'finance_forecast_quotation_status',
+        'finance_forecast_quotation_price_list_status',
+        'global_business_classification',
+        'finance_forecast_quotation_commodity_source',
+        'finance_forecast_quotation_declaration_type',
+        'finance_forecast_quotation_resource_category',
+        'finance_business_type',
+        'finance_forecast_quotation_region_scope_config',
+        'finance_price_application_declaration_type',
+        'finance_price_application_resource_category',
+        'finance_quotation_change_apply_status',
+        'finance_forecast_quotation_applicant_type',
+        'finance_file_classification',
+        'finance_file_source',
+        'finance_file_type'
 ]
+
 // 简要信息
 const detailsInfo = [
     { name: '价格编号', value: 'priceCode' },
@@ -134,8 +139,8 @@ export const getTabColumns = ({
         typeAll: [1, 2, 3].includes(detail?.sceneType),
         isApprovalPass: detail?.isApprovalPass === 1,
         showFlagA: detail?.showFlagA, // 提货方!=受理方条件
-    // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
-        showFlagB: detail?.showFlagB, 
+        // (场景类型=渠道公司申报 &&【关联项目的执行单位=申请方的下级渠道网点】) || (场景类型=总部战略项目申报 &&【执行方 != 提货方】&&【执行方来源 != 客户(即直签工程商)】)条件
+        showFlagB: detail?.showFlagB,
     }
     return [
         col.col_1, // 序号
@@ -270,4 +275,4 @@ export const calculateSummary = (currentData: PriceListType[]) => {
 }
 
 
-export { dict, detailsInfo, priceListFormHead, getStatusColor }
+export { dict, dictList, detailsInfo, priceListFormHead, getStatusColor }

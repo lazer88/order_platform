@@ -35,7 +35,12 @@ const dictList = [
     'finance_price_application_declaration_type',
     'finance_price_application_resource_category',
     'finance_quotation_change_apply_status',
+    'finance_forecast_quotation_applicant_type',
+    'finance_file_classification',
+    'finance_file_source',
+    'finance_file_type'
 ]
+
 // 简要信息
 const detailsInfo = [
     { name: '价格编号', value: 'priceCode' },
@@ -225,4 +230,4 @@ export const calculateSummary = (currentData: PriceListType[]) => {
 }
 
 
-export { dict, detailsInfo, priceListFormHead, getStatusColor }
+export { dict, dictList, detailsInfo, priceListFormHead, getStatusColor }
