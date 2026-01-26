@@ -59,7 +59,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
                     <span style={{ color: getPriceStatusColor(val), fontWeight: 600 }}>
                         {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
                     </span>
-                    {(val == 165 || val == 130) && todo && (
+                    { todo && (
                         <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
                             ({todo})
                         </div>
