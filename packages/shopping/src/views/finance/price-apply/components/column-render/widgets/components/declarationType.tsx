@@ -4,11 +4,11 @@ import { editRowProps } from '../interface';
 import { dict } from '@/views/approval/finance-price-application/view/const';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType, disabled } = props
+	const { record, dataIndex, state, status, detail, sceneType, disabled, namePath } = props
 
 	const form = Form.useFormInstance()
 
-	const declarationType = Form.useWatch([record.key, 'declarationType'])
+	const declarationType = Form.useWatch(namePath ? [namePath, record.key, 'declarationType'] : [record.key, 'declarationType'])
 
 	const required = useMemo(() => {
 

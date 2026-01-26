@@ -26,7 +26,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => <>
-            <Typography.Link type="danger" onClick={() => delFn?.([record.key])}>
+            <Typography.Link type="danger" onClick={() => delFn?.([record.id])}>
                 删除
             </Typography.Link>
             <Form.Item
@@ -116,12 +116,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record) => record.commoditySource == 1 ? '非定制' : '定制'
     },
     {
-        dataIndex: 'consultItemId',
+        dataIndex: 'inquiryId',
         title: '询价单号',
         width: 210,
         render: (_, record, index) => {
             return <>
-                <Form.Item name={[index, 'consultItemId']} rules={[{ required: false, message: '请选择' }]}>
+                <Form.Item name={[index, 'inquiryId']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect isCustomize={record.commoditySource == 1 ?0:1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
                 </Form.Item>
             </>

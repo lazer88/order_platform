@@ -24,7 +24,7 @@ interface PriceListType {
 	propertyPairVOList: { propertyName: string, value: string }[];
 	displayName: string;
 	inquiryItemCode: string;
-	inquiryItemId: number;
+	inquiryId: number;
 	isCustomizable: boolean;
 	approvedUnitPrice: number;
 	approvedQuantity: number;

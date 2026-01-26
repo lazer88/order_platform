@@ -4,8 +4,8 @@ import { editRowProps } from '../interface'
 import { getOptionsValue } from '../../../const'
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType } = props
-	const applicationQuantity = Form.useWatch([record.key, 'applicationQuantity'])
+	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
+	const applicationQuantity = Form.useWatch(namePath ? [namePath, record.key, 'applicationQuantity'] : [record.key, 'applicationQuantity'])
 
 	const required = useMemo(() => {
 		return [

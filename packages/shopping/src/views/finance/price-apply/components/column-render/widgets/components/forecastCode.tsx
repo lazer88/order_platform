@@ -9,11 +9,11 @@ import { dict } from '@/views/finance/price-apply/add/const';
 
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, detail, sceneType } = props
+	const { record, dataIndex, state, detail, sceneType, namePath } = props
 	const { user } = useSelector((store: StoreState) => store.counter)
 
 
-	const forecastCode = Form.useWatch([record.key, 'forecastCode'])
+	const forecastCode = Form.useWatch(namePath ? [namePath, record.key, 'forecastCode'] : [record.key, 'forecastCode'])
 
 	const [loading, setLoading] = React.useState(true)
 	const [options, setOptions] = React.useState<any>([])
