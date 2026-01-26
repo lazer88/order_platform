@@ -8,7 +8,6 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import dayjs from '@shared/deps/dayjs'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 import warningIcon from '@/assets/images/icons/warning.png'
-import { useLocation } from 'react-router-dom'
 import { getPreApplyImportTemplate, importPreApplyFile, getPriceSuccessData, downloadPreApplyFailRecord } from '@/api/finance/apply-change'
 
 const { Step } = Steps
@@ -17,8 +16,7 @@ const { Step } = Steps
 const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 	const uploadForm = useRef<FormInstance>(null)
 	const inputRef: any = useRef()
-	const { stepsTitle, dict, title, visible, onClose, onSuccess } = props
-	const { state } = useLocation()
+	const { stepsTitle, dict, title, visible, onClose, onSuccess, id, operationType } = props
 
 	const { accept, maxFileSize, filelist, sceneType } = props.uploadConfig ?? {}
 
@@ -45,11 +43,10 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 	const handleOk = async () => {
 		if (file.successNum > 0) {
 			let priceListData: any = []
-			// TODO: 导入商品
 			try {
 				setStates({ loading: true })
-				await getPriceSuccessData({ successDataKey: file.successDataKey, sceneType }).then(async (res) => {
-					res.data.priceList?.forEach((i: any) => {
+				await getPriceSuccessData({ successDataKey: file.successDataKey, forecastQuotationId: id, operationType }).then(async (res) => {
+					res.data?.forEach((i: any) => {
 						priceListData.push({
 							...i,
 						})
@@ -78,7 +75,7 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 			}
 			const formData = new FormData()
 			formData.append('file', states.file[0]) // 文件
-			formData.append('forecastQuotationId', state?.id ?? 0) // 场景类型
+			formData.append('forecastQuotationId', id as any) // 场景类型
 			importPreApplyFile(formData)
 				.then((res: any) => {
 					message.success('上传成功')
@@ -167,7 +164,9 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 					type='primary'
 					ghost
 					onClick={() => {
-						getPreApplyImportTemplate(sceneType).then(({ data }) => {
+						getPreApplyImportTemplate({
+							forecastQuotationId: id
+						}).then(({ data }) => {
 							downloadFileFromUrl(data, `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】变更申请-预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 						})
 					}}
@@ -276,7 +275,7 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 								type='primary'
 								ghost
 								onClick={() => {
-									downloadPreApplyFailRecord({ failKey: file.failKey, sceneType }).then((res: any) => {
+									downloadPreApplyFailRecord({ failKey: file.failKey, forecastQuotationId: id }).then((res: any) => {
 										const { data, headers } = res
 										downloadFileFromStream(data, `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? '']}】变更申请-预报清单-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`)
 									})

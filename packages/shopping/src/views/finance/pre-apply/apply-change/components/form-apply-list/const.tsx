@@ -263,7 +263,6 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue, setFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
                     const num = getNum(item.applicationUnitPrice, item.applicationQuantity)
-                    console.log('change,num', num)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return <Form.Item name={[realIndex, 'applyTotalAmount']}>
                         <UpdateNum num={num} />
@@ -461,7 +460,7 @@ export const getApproveSummary = (list: any[]) => {
         const changeTotal = getMul(item.applicationUnitPrice, item.applicationQuantity);
         total.totalPrice += changeTotal;
 
-  
+
         const adjTotal = getMul(item.adjustPrice, item.applicationQuantity);
         total.totalAdjustPrice += adjTotal;
 
@@ -483,7 +482,7 @@ export const getApproveSummary = (list: any[]) => {
         total.totalExecutorUnitPrice += getMul(item.executorUnitPrice, item.applicationQuantity);
         total.totalContractPrice += getMul(item.contractUnitPrice, item.applicationQuantity);
 
-  
+
         total.approvedQuantity += approvedQty;
         total.totalApproved += getMul(item.approvedUnitPrice, item.approvedQuantity);
 
