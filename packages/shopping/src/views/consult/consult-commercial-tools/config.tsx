@@ -10,6 +10,7 @@ import { CONSULT_PROJECT_STATUS_COLOR } from "../consult-order/delivery/order-de
 import { SetState } from "@shared/deps/ahooks";
 import { IProjectOpen, IReplyDTO } from "./interface";
 import { consultCommercialToolDeleteById, getViewConsultCommercialToolDetail } from "@/api/consult/commercial-tool";
+import { CONSULT_SKUAPPLY_STATUS_COLOR } from '@shared/src/views/consult-commercial-tools/compoents/apply-children/config'
 
 type Columns = {
     categoryName?: string
@@ -362,11 +363,18 @@ const tabColumns = ({
         },
         {
             title: '成品码申请状态',
-            dataIndex: 'cpmsqzt',
+            dataIndex: 'skuCodeApplyStatus',
             width: 200,
-            render: (text) => {
-                return text ? text : '/'
-            }
+            render: text => {
+				const name = dict?.consult_sku_code_application_status?.[text]
+				return name ? (
+                    <span style={{ color: CONSULT_SKUAPPLY_STATUS_COLOR[name], fontWeight: 'bold' }}>
+                        {name}
+                    </span>
+                ) : (
+                    '--'
+                )
+			}
         },
         {
             title: '咨询子单号',
