@@ -49,7 +49,7 @@ const getProperties = () => {
 				// }
 			}
 		},
-		consultType: {
+		consultTypeList: {
 			type: 'string',
 			title: '咨询类型',
 			placeholder: '请选择',
@@ -177,7 +177,8 @@ const PARTICIPATIONMODEMAP: Record<number, { label: string; value: number }> = {
 	}
 }
 const getPageColumns = ({
-	handleMap
+	handleMap,
+	openConsult
 }: {
 	handleMap: Record<
 		string,
@@ -187,6 +188,7 @@ const getPageColumns = ({
 			permissionId: string
 		}
 	>
+	openConsult: (e: Columns) => void
 }) => {
 	const columns: ColumnsType<Columns> = [
 		{
@@ -220,10 +222,10 @@ const getPageColumns = ({
 			width: 160,
 			dataIndex: 'consultCode',
 			ellipsis: { showTitle: true },
-			render: value => {
+			render: (value, record) => {
 				return (
 					<Popover content={value} placement="topLeft">
-						{value}
+						<Typography.Link onClick={e => openConsult(record)}>{value}</Typography.Link>
 					</Popover>
 				)
 			}

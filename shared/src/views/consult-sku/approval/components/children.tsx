@@ -94,7 +94,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				})
 			// .finally(toggle)
 		} else if (id) {
-			// getConsultDetail()
+			console.log('获取数据', id)
+
 			init()
 		}
 	}, [id])
