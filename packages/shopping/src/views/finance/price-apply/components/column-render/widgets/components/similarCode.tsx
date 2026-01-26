@@ -4,8 +4,8 @@ import { Rule } from '@shared/deps/antd';
 import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, state, status, detail, sceneType } = props
-	const similarCode = Form.useWatch([record.key, 'similarCode'])
+	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
+	const similarCode = Form.useWatch(namePath ? [namePath, record.key, 'similarCode'] : [record.key, 'similarCode'])
 
 	const required = useMemo(() => {
 		return [

@@ -96,6 +96,7 @@ interface PAUMconfigType {
 export interface PAUMIProps {
     visible: boolean
     title: string
+    id?: number
     hasTip?: boolean
     stepsTitle: string[]
     uploadConfig?: PAUMconfigType
@@ -105,6 +106,7 @@ export interface PAUMIProps {
     getWrongData?: Function
     dict: any
     receiverCompanyName?: any
+    operationType?: number
 }
 export interface PAUMfailState {
     failKey: string

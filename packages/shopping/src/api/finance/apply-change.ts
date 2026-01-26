@@ -142,22 +142,24 @@ export const updateChangeApply = (
     );
 
 // 预报单-预报清单-导入-下载模板
-export const getPreApplyImportTemplate = (sceneType?: number) =>
+export const getPreApplyImportTemplate = (params: any) =>
     get(
-        `${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`
+        `${FINANCE_API}/financeForecastQuotation/import/getChangeApplyPriceListImportTemplate`, {
+        params
+    }
     );
 export const importPreApplyFile = (
     addDTO: any,
 ) =>
     post<ICreateChangeApplyUsingPOSTRes>(
-        `${FINANCE_API}/financeForecastQuotationPriceList/import`,
+        `${FINANCE_API}/financeForecastQuotation/import/executeChangeApplyImportPriceList`,
         { data: addDTO },
     );
 
 // 导入-获取导入成功数据
 export const getPriceSuccessData = (params: object) =>
-    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/getSuccessData`, { params })
+    get(`${FINANCE_API}/financeForecastQuotation/import/getChangeApplyImportCommodityList`, { params })
 
 // 导入-下载失败记录
 export const downloadPreApplyFailRecord = (params: object) =>
-    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/downloadFailRecord`, { params, responseType: 'blob' })
+    get(`${FINANCE_API}/financeForecastQuotation/import/downloadImportPriceFailList`, { params, responseType: 'blob' })

@@ -263,7 +263,6 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue, setFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
                     const num = getNum(item.applicationUnitPrice, item.applicationQuantity)
-                    console.log('change,num', num)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return <Form.Item name={[realIndex, 'applyTotalAmount']}>
                         <UpdateNum num={num} />
@@ -461,7 +460,7 @@ export const getApproveSummary = (list: any[]) => {
         const changeTotal = getMul(item.applicationUnitPrice, item.applicationQuantity);
         total.totalPrice += changeTotal;
 
-  
+
         const adjTotal = getMul(item.adjustPrice, item.applicationQuantity);
         total.totalAdjustPrice += adjTotal;
 
@@ -483,7 +482,7 @@ export const getApproveSummary = (list: any[]) => {
         total.totalExecutorUnitPrice += getMul(item.executorUnitPrice, item.applicationQuantity);
         total.totalContractPrice += getMul(item.contractUnitPrice, item.applicationQuantity);
 
-  
+
         total.approvedQuantity += approvedQty;
         total.totalApproved += getMul(item.approvedUnitPrice, item.approvedQuantity);
 
@@ -577,14 +576,12 @@ export const getApproveDataAndTotal = (list: any[]) => {
     const newNormalList = normalList.map((i: any, index: number) => {
         return {
             ...i,
-            key: index
         }
     })
     const newDeleteList = deleteList.map((i: any, index: number) => {
         // 删除的部分字段需要显示为--
         const newData = {
             ...i,
-            key: index
         }
         notShowDelKey.forEach((ii) => {
             if (newData[ii]) {
@@ -802,74 +799,3 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         }
     })
 }
-
-
-// {
-//   "id": 14,
-//   "changeApplyId": 8,
-//   "forecastQuotationId": 6,
-//   "forecastQuotationPriceListId": 22,
-//   "changeType": 2,
-//   "declarationType": null,
-//   "resourceCategory": null,
-//   "consultId": null,
-//   "consultItemId": null,
-//   "consultItemCode": null,
-//   "inquiryId": null,
-//   "inquiryItemId": null,
-//   "inquiryItemCode": null,
-//   "inquiryType": null,
-//   "commodityId": 1142,
-//   "productionCodeId": null,
-//   "commodityCode": "LM51416640",
-//   "commodityModel": "FP-85WAS/G1(C3)(左式) 顶",
-//   "productionCode": null,
-//   "displayName": null,
-//   "commoditySource": null,
-//   "unit": "个",
-//   "attribute": 1,
-//   "isCustomization": 0,
-//   "commodityClassification": 1,
-//   "originApprovedQuantity": 1000,
-//   "alreadyUsedQuantity": 7,
-//   "originApprovedUnitPrice": 10,
-//   "originApprovedTotalAmount": 10000,
-//   "originApprovedConsignorUnitPrice": null,
-//   "originExecutorUnitPrice": null,
-//   "originExecutorTotalAmount": null,
-//   "originContractUnitPrice": null,
-//   "originContractTotalAmount": null,
-//   "applicationUnitPrice": 10,
-//   "applicationTotalAmount": 660,
-//   "standardPriceFloatPoint": null,
-//   "applicationQuantity": 66,
-//   "approvedUnitPrice": null,
-//   "approvedTotalAmount": null,
-//   "approvedQuantity": null,
-//   "consignorUnitPrice": null,
-//   "approvedConsignorUnitPrice": null,
-//   "executorUnitPrice": null,
-//   "executorTotalAmount": null,
-//   "contractUnitPrice": null,
-//   "contractTotalAmount": null,
-//   "similarModel": null,
-//   "similarCode": null,
-//   "adjustPrice": null,
-//   "adjustPriceDiffApplicationUnitPrice": null,
-//   "adjustTotalAmount": null,
-//   "adjustTotalAmountDiffApplicationTotalAmount": null,
-//   "applicationUnitPriceAdjustPoint": null,
-//   "standardPriceAdjustPoint": null,
-//   "fixedUnitPrice": null,
-//   "fixedUnitPriceDiffApplicationUnitPrice": null,
-//   "fixedTotalAmount": null,
-//   "fixedTotalAmountDiffApplicationTotalAmount": null,
-//   "applicationUnitPriceFixedUnitPricePoint": null,
-//   "standardPriceFixedUnitPricePoint": null,
-//   "standardPrice": null,
-//   "commoditySpecificationList": null
-// }
-
-
-
-
