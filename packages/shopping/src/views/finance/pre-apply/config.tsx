@@ -398,7 +398,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             type: 'object',
             widget: 'fileSelect',
             required: true,
-            hidden: `{{formData.isSpecialApproval == 0}}`,
+            hidden: `{{formData.isSpecialApproval !== 1}}`,
             props: {
                 maxCount: 1,
                 assistant: true
