@@ -162,12 +162,16 @@ const ApplyChange = (props: IApplyChangeProps) => {
         setLoading(true)
         try {
             const params = await getApprovalParams?.()
-            const priceList = form.getFieldValue('priceList') || []
-            console.log('priceList', priceList)
+
+
 
             const { actionType } = params ?? {}
+            let priceList = []
+            if (actionType === 1) {
+                priceList = form.getFieldValue('priceList') || []
+            }
+
             const next = () => {
-                console.log('value', params)
                 let isAdjustPrice = 0
                 const submitPriceList = priceList.map((i: any) => {
                     const returnData: any = {}
@@ -204,18 +208,25 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     projectType: projectInfo?.projectType,
                     strategicParticipationMode: projectInfo?.strategicParticipationMode,
                 }
-                const businessDataJson = {
+
+                const businessData = {
                     industryCategory: variablesMap?.industryCategory,
                     industrySegmentation: variablesMap?.industrySegmentation,
                     projectType: variablesMap?.projectType,
                     strategicParticipationMode: variablesMap?.strategicParticipationMode,
-                    priceLists: submitPriceList
+                    priceLists: actionType === 1 ? submitPriceList : undefined
                 }
-                setCompleteTask({
+                const businessDataJson = JSON.stringify(businessData)
+
+                const newParams = actionType === 1 ? {
                     ...params,
                     variablesMap,
-                    businessDataJson: JSON.stringify(businessDataJson)
-                })
+                    businessDataJson
+                } : {
+                    ...params,
+                    businessDataJson
+                }
+                setCompleteTask(newParams)
             }
 
             if ([1, 3].includes(summary?.sceneType) && actionType === 1 && projectInfo) {
