@@ -7,7 +7,7 @@ import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
 import { RowListType } from '../price-apply/components/change-apply-record/interface'
 
-export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
+export const dict = await DictHandler('finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
     1: 'processing',
     2: 'orange',
@@ -48,84 +48,85 @@ const EXPORT_TYPE_MAP = {
 }
 
 const schemaConfig: any = {
-    'pre-apply': {
-        ...formInputList(false),
-    },
-    'delay-apply': {
-        statusList: {
-            title: '状态',
-            placeholder: '请选择',
-            widget: 'select',
-            props: {
-                mode: 'multiple',
-                allowClear: true,
-                options: dict.finance_forecast_quotation_status
-            }
-        },
-        applyTime: {
-            type: 'array',
-            title: '申请时间',
-            widget: 'dateRange',
-            props: {
-                allowClear: true,
-            }
-        },
-        codeAllLike: {
-            type: 'string',
-            title: '预报单号',
-            placeholder: '请输入预报单号',
-            widget: 'input',
-            props: {
-                maxLength: 100
-            }
-        },
-        priceCodeAllLike: {
-            type: 'string',
-            title: '价格编号',
-            placeholder: '请输入价格编号',
-            widget: 'input',
-            props: {
-                maxLength: 100
-            }
-        },
-        projectCategory: {
-            title: '场景类型',
-            placeholder: '请选择',
-            widget: 'select',
-            type: 'number',
-            props: {
-                mode: 'multiple',
-                options: []
-            }
-        },
-        extensionApplicantNameAllLike: {
-            type: 'string',
-            title: '申请人',
-            placeholder: '请输入申请人',
-            widget: 'input',
-            props: {
-                maxLength: 100
-            }
-        },
-        applicantNameAllLike: {
-            type: 'string',
-            title: '申请方',
-            placeholder: '请输入申请方',
-            widget: 'input',
-            props: {
-                maxLength: 100
-            }
-        },
-        endTimeBeforeExtension: {
-            type: 'array',
-            title: '延期有效时间',
-            widget: 'dateRange',
-            props: {
-                allowClear: true,
-            }
-        },
-    },
-    'change-apply': formInputList(true),
+	'pre-apply': {
+		...formInputList(false)
+	},
+	'delay-apply': {
+		statusList: {
+			title: '状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_extension_application_status
+			}
+		},
+		delayApplyTime: {
+			type: 'array',
+			title: '申请时间',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true
+			}
+		},
+		codeAllLike: {
+			type: 'string',
+			title: '预报单号',
+			placeholder: '请输入预报单号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		priceCodeAllLike: {
+			type: 'string',
+			title: '价格编号',
+			placeholder: '请输入价格编号',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		sceneTypeList: {
+			title: '场景类型',
+			placeholder: '请选择',
+			widget: 'select',
+			type: 'number',
+			props: {
+				mode: 'multiple',
+				allowClear: true,
+				options: dict.finance_forecast_quotation_scene_type
+			}
+		},
+		extensionApplicantNameAllLike: {
+			type: 'string',
+			title: '申请人',
+			placeholder: '请输入申请人',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		applicantNameAllLike: {
+			type: 'string',
+			title: '申请方',
+			placeholder: '请输入申请方',
+			widget: 'input',
+			props: {
+				maxLength: 100
+			}
+		},
+		delayTime: {
+			type: 'array',
+			title: '延期有效时间',
+			widget: 'dateRangePlus',
+			props: {
+				allowClear: true
+			}
+		}
+	},
+	'change-apply': formInputList(true)
 }
 
 const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType< RowListType> = (dict, navigateToView) => {
