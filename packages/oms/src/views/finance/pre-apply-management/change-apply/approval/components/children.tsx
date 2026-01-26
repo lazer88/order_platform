@@ -73,11 +73,7 @@ const ApplyChange = (props: IProps) => {
     })
 
     const getPriceList = useMemoizedFn(async () => {
-        const { data } = await applyChangeApiMap.priceList(type === ApplyChangeType.Change ? {
-            forecastQuotationId: id,
-            operationType: state?.changeType === 'edit' ? 2 : 1,
-        } : id)
-
+        const { data } = await applyChangeApiMap?.priceList[type](id)
         const newData = data.map((i: any) => {
             return {
                 ...i,
@@ -241,6 +237,7 @@ const ApplyChange = (props: IProps) => {
         if (id) {
             getSummary()
             getPriceList()
+            getApplyBrief()
             if (type === ApplyChangeType.Approve) {
                 toggle?.()
                 onAsyncInit?.().finally(() => {
@@ -250,8 +247,8 @@ const ApplyChange = (props: IProps) => {
         }
     }, [id])
 
-    const getApplyBriefForApprove = useMemoizedFn(async () => {
-        const { data } = await getApprovalBrief(id)
+    const getApplyBrief = useMemoizedFn(async () => {
+        const { data } = await applyChangeApiMap?.brief[type](id)
         if (data) {
             formRef.current?.setValues({
                 ...data,
@@ -262,7 +259,7 @@ const ApplyChange = (props: IProps) => {
     })
 
     const getProjectInfo = useMemoizedFn(async (projectId: number) => {
-        const { data } = await applyChangeApiMap.projectInfo?.(id)
+        const { data } = await applyChangeApiMap?.projectInfo?.[type](id)
         const projectRes = await getProjectDetailById({
             id: projectId
         })
@@ -275,9 +272,9 @@ const ApplyChange = (props: IProps) => {
     })
 
     useEffect(() => {
+        console.log(processInstanceId)
         if (processInstanceId) {
             getTodoTask()
-            getApplyBriefForApprove()
             const params = taskKey
                 ? {
                     okButtonProps: {
@@ -378,12 +375,11 @@ const ApplyChange = (props: IProps) => {
                 <div style={{ marginTop: '16px' }}>
                     <FormRender
                         ref={formRef}
-                        schema={changeApplySchema(type === ApplyChangeType.Approve)}
+                        schema={changeApplySchema(true)}
                     />
                 </div>
                 <FormApplyList id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} type={type} ref={tableRef} />
             </div>
-
             {ModalDOM}
         </>
     )
