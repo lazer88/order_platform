@@ -280,10 +280,10 @@ export default function Approval(props: any) {
                     businessData.contractOption = statusData?.valInput?.contractOption
                 }
                 if (queryData?.data?.projectId) {
-                    businessData.industryCategory = queryData?.projectDetailState?.industryCategory || null
-                    businessData.industrySegmentation = queryData?.projectDetailState?.industrySegmentation || null
+                    businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || null
+                    businessData.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName || null
                     businessData.projectType = queryData?.projectDetailState?.projectType || null
-                    businessData.strategicParticipationMode = queryData?.projectDetailState?.strategicParticipationMode || null
+                    businessData.strategicParticipationMode = queryData?.projectDetailState?.strategicProjectParticipationMode || null
                 }
                 businessData.priceLists = rowSelect?.map(i => {
                     let priceList: Record<string, string | number> = {}
@@ -314,10 +314,10 @@ export default function Approval(props: any) {
                         isSpecialApproval: (statusData?.valInput?.isCompanySpecialApproval || queryData?.data?.isCompanySpecialApproval) ? 1 : 0,
                         sceneType: queryData?.data?.sceneType,
                         isAdjustPrice: editableFieldTags?.includes('adjustPrice') ? isAdjustPrice : 0,
-                        industryCategory: queryData?.projectDetailState?.industryCategory || null,
-                        industrySegmentation: queryData?.projectDetailState?.industrySegmentation || null,
+                        industryCategory: queryData?.projectDetailState?.industryCategoryName || null,
+                        industrySegmentation: queryData?.projectDetailState?.industrySegmentationName || null,
                         projectType: queryData?.projectDetailState?.projectType || null,
-                        strategicParticipationMode: queryData?.projectDetailState?.strategicParticipationMode || null,
+                        strategicParticipationMode: queryData?.projectDetailState?.strategicProjectParticipationMode || null,
                     }
                 }
 
