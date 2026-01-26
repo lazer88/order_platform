@@ -123,9 +123,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 isSpecialApproval: {
                     hidden: status == 23 ? false : true
                 },
-                specialApprovalFile: {
-                    hidden: status == 23 ? false : true
-                },
             })
         })
     }, [id])
@@ -239,10 +236,11 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
-        const data = {
-            ...values, ...state,
-            attachmentFileList: values.attachmentFileList?.map(fileTransfer),
-            productLineValue: state.productLineValue,
+            const data = {
+                ...values, ...state,
+                attachmentFileList: values.attachmentFileList?.map(fileTransfer),
+                productLineValue: state.productLineValue,
+                ...status == 23 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
             channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
         }
 
@@ -250,7 +248,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
         }
         if (id) {
-            updatePreApply({ id: id, ...data }).then(res => {
+            updatePreApply({ id: id, ...data,estimateDeliveryTime:dayjs(data.estimateDeliveryTime) }).then(res => {
                 if (res.code == "00000") {
                     message.success('保存预报单成功')
                     ReactBus.$emit('closeCurrentPage')

@@ -396,8 +396,9 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         specialApprovalFile: {
             title: '特批说明',
             type: 'object',
+            widget: 'fileSelect',
             required: true,
-            hidden: true,
+            hidden: `{{formData.isSpecialApproval == 0}}`,
             props: {
                 maxCount: 1,
                 assistant: true
