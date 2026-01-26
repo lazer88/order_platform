@@ -301,7 +301,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                             if (record.indexToRender === '合计') {
                                 editTable = false
                             }
-                            if (notShowDelKeyMap[dataIndex]) {
+                            if (record.changeType === 3 && notShowDelKeyMap[dataIndex]) {
                                 editTable = false
                             }
                             return {
@@ -311,7 +311,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                 record,
                                 detail,
                                 dict,
-                                disabled: record.changeType === 3
+                                disabled: record.changeType === 3,
+                                namePath: 'priceList'
                             }
                         }
                     }
