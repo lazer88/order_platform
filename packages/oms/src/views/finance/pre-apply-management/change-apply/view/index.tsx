@@ -57,7 +57,7 @@ export default (() => {
             changeInfo: changeBriefRes.data,
             changeList: changeListRes.data
         })
-
+        console.log({changeInfo: changeBriefRes.data,})
     }   
     useEffect(() => {
         state?.id && getInfomation()
@@ -123,7 +123,7 @@ export default (() => {
             </Tabs>
 
             <div>
-                <TitleBar label='变更申请' />
+                <TitleBar label='变更申请' extra={<span>版本号{ detail?.changeInfo.version}</span> } />
                 <Descriptions column={3} items={applicationConfig.map(o => ({...o,children: o.render? o.render(detail?.changeInfo?.[o.key]):detail?.changeInfo?.[o.key] })) as DescriptionsItemType[]}></Descriptions>
                 
                 <TableConfig
