@@ -345,7 +345,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 },
                 {
                     title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
-                    dataIndex: 'commodityCode',
+                    dataIndex: 'purchaseCode',
                     width: 120,
                 },
                 {
