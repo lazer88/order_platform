@@ -1,16 +1,12 @@
-import { getContractInfo, getContractInfoDetails } from "@/api/finance/price-apply"
 import TableConfig from "@/components/table-config";
-import ContractInformation from "@/views/finance/price-apply/components/contract-information"
 import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
 import { Button, Form, Space, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-confirm-modal"
-import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
-import { useBoolean, useMemoizedFn, useResetState } from "@shared/deps/ahooks";
-import { getSubmitFilter } from "@shared/src/views/price-apply/config";
+import { useBoolean, useResetState } from "@shared/deps/ahooks";
 import PreApplyListUploadModal from "../../components/pre-apply-import-modal";
 
 type Props = {
@@ -27,7 +23,7 @@ type commodityItem = {
     productLineValue?: number
     applicationQuantity?: string
     applyTotalAmount?: string
-    key: string
+    id: string
 }
 export default (({ value = [], status, onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
     const { state } = useLocation()
