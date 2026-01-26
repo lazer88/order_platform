@@ -9,12 +9,14 @@ import useConfirmModal from "@/hooks/use-confirm-modal"
 import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
-import { useMemoizedFn, useResetState } from "@shared/deps/ahooks";
+import { useBoolean, useMemoizedFn, useResetState } from "@shared/deps/ahooks";
 import { getSubmitFilter } from "@shared/src/views/price-apply/config";
+import PreApplyListUploadModal from "../../components/pre-apply-import-modal";
 
 type Props = {
     onChange: any;
     value: commodityItem[];
+    status?: number;
     dict: any;
     projectId?: number
     productLineValue: any;
@@ -27,17 +29,18 @@ type commodityItem = {
     applyTotalAmount?: string
     key: string
 }
-export default (({ value = [], onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
+export default (({ value = [], status, onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
     const { state } = useLocation()
     const [open, setOpen] = useState<{
         type?: string; show: boolean
-} >({ type: '', show: false })
+    }>({ type: '', show: false })
+        const [showUpload, upload] = useBoolean()
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [modal, ModalDOM] = useConfirmModal()
-    const [filteredDataSource, setFilteredDataSource] = useState<any[]>([]);
+    const [filteredDataSource, setFilteredDataSource] = useState<any[] | undefined>([]);
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
     const handleCommodity = (e: commodityItem[]) => {
-        if (!!productLineValue && e[0].productLineValue !== productLineValue && state.type != 'edit') {
+        if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
                 modal.open({
                         title: '选择确认',
                         content: '当前选择商品与已选商品产品线不一致，',
@@ -69,22 +72,23 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
     }
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
     useEffect(() => {
+        console.log('=====',value)
         if (value && value.length > 0) {
             const dataWithKeys = (value || []).map((item, index) => ({
                 ...item,
                 key: item.key || `row-${index}-${Date.now()}`
             }));
             if (param) {
-                console.log('hasParam')
                 setFilteredDataSource(multiFilter(param,value))
             } else {
                 setFilteredDataSource(dataWithKeys)
             }
+        } else {
+            setFilteredDataSource(undefined)
         }
     }, [value]);
 
     const summaryData = useMemo(() => {
-        console.log('------')
         const sums: Record<string, number> = {};
             summaryColumns.forEach(col => {
                 sums[col] = 0;
@@ -125,8 +129,8 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
         );
     }, [summaryData]);
     
-    const handleBatchDelete = () => {
-        const newDataSource = value.filter(item => !selectedRowKey.includes(item.key));
+    const handleBatchDelete = (list: string[] | React.Key[]) => {
+        const newDataSource = value.filter(item => !list.includes(item.key));
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -205,16 +209,28 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
                     </Button>
             }
             {
-                selectedRowKey.length> 0 && 
+                status == 23 && <Button type="primary" ghost onClick={()=> upload.setTrue()}>导入预报清单</Button>
+            }
+            {
+                selectedRowKey.length > 0 && 
+                <div style={{ display: 'flex',alignItems: 'center',justifyContent: 'space-between',flexGrow:1}}>
                 <Button
                     type="default"
                     danger
-                    onClick={() => { handleBatchDelete() }}
+                    onClick={() => { handleBatchDelete(selectedRowKey) }}
                 >
                     批量删除
-            </Button>
+                        </Button>
+                        <div>
+                            已选择
+                        <span style={{color: '#503fa6'}}>{
+                            selectedRowKey.length}
+                        </span>
+                        项
+                        </div>
+                    </div>
             }
-        
+
         </div>
         <div style={{margin: '18px 0'}}>
             产品线: {dict.commodity_product_line_value[productLineValue]}
@@ -224,7 +240,7 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn: handleBatchDelete, hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
@@ -254,6 +270,35 @@ export default (({ value = [], onChange, dict, projectId, sceneType, productLine
                 projectId={projectId}
                 close={() => { setOpen({ show: false }) }}
             />}
+        {showUpload && <PreApplyListUploadModal
+            visible={showUpload}
+            hasTip={true}
+            onClose={() => upload.setFalse()}
+            stepsTitle={['上传文件', '导入文件']}
+            title={'导入预报清单'}
+            uploadConfig={{
+                accept: '.xlsx', // 文件类型
+                postName: 'file', // 属性值
+                max: 1,
+                maxFileSize: 1024 * 1024,
+                sceneType: sceneType,
+                productLineValue: productLineValue
+            }}
+            confirmUpload={() => {
+                console.log('下载上传模版')
+            }} // 上传模板
+            onSuccess={(data: any) => {
+                const lists = data?.map((i: any, index: number) => {
+                    return {
+                        ...i,
+                        selectedKey: i.commodityId + i.productionCodeId,
+                    }
+                })
+                onChange?.(lists);
+                upload.setFalse()
+            }} // 成功
+            dict={dict}
+        />}
         {ModalDOM}
         
     </>
