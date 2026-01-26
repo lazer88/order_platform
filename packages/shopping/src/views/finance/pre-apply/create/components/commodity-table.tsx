@@ -72,20 +72,21 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
     useEffect(() => {
-        console.log('=====',value)
         if (value && value.length > 0) {
             const dataWithKeys = (value || []).map((item, index) => ({
                 ...item,
-                key: item.key || `row-${index}-${Date.now()}`
+                id: item.id || `row-${index}-${Date.now()}`
             }));
             if (param) {
                 setFilteredDataSource(multiFilter(param,value))
             } else {
                 setFilteredDataSource(dataWithKeys)
             }
+            console.log(dataWithKeys)
         } else {
             setFilteredDataSource(undefined)
         }
+        
     }, [value]);
 
     const summaryData = useMemo(() => {
@@ -95,14 +96,18 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 filteredDataSource?.forEach((item: any) => {
                     const value = parseFloat(item[col]);
                     if (!isNaN(value)) {
-                        sums[col] += value;
+                        if (col == 'standardPrice') {
+                            sums[col] += parseFloat(item.standardPrice) * item.applicationQuantity;
+                        } else {
+                            sums[col] += value;
+                        }
                     }
                 });
 
             });
         return sums;
     }, [filteredDataSource, summaryColumns]);
-
+    
     const SummaryRow = useCallback(() => {
         // 默认统计渲染
         return (
@@ -111,14 +116,24 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                     <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
                     {commodityListColumns({ delFn: () => { },sceneType, hasExecutorUnitPrice }).filter((i, index) => index >1).map((field: any, index) => {
                         if (summaryColumns.includes(field.dataIndex)) {
-                            const sum = summaryData?.[field.dataIndex] || 0;
-                            return (
+                            if (field.dataIndex == 'standardPrice') {
+                                // const sum = 
+                                return <Table.Summary.Cell key={field.dataIndex} index={index -2}>
+                                    <div>
+                                        {summaryData['standardPrice'] ? `${(((summaryData['applyTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
+                                    </div>
+                                </Table.Summary.Cell>
+                            } else {
+                                    const sum = summaryData?.[field.dataIndex] || 0;
+                                return (
                                 <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {sum.toFixed(2)}
+                                        {field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
                                     </div>
                                 </Table.Summary.Cell>
                             );
+                            }
+                        
                         }
                         return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
                     })}
@@ -130,7 +145,9 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }, [summaryData]);
     
     const handleBatchDelete = (list: string[] | React.Key[]) => {
-        const newDataSource = value.filter(item => !list.includes(item.key));
+        console.log(list)
+        const newDataSource = value?.filter(item => !list.includes(item.id));
+        console.log(newDataSource)
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -245,7 +262,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}
-                            rowKey={'key'}
+                            rowKey={'id'}
                             rowSelection={{
                                 selectedRowKeys: selectedRowKey,
                                 onChange: (selectedRowKeys: React.Key[]) => {
