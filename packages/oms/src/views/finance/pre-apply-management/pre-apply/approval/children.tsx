@@ -289,15 +289,15 @@ export default function Approval(props: any) {
                     editableFieldTags?.includes('declarationType')
                         ? (priceList.declarationType = i.declarationType ?? '')
                         : null
-                    editableFieldTags?.includes('resourceCategory')
-                        ? (priceList.resourceCategory = i.resourceCategory ?? '')
+                    editableFieldTags?.includes('resourceCategory') && i.resourceCategory
+                        ? (priceList.resourceCategory = i.resourceCategory)
                         : null
                     editableFieldTags?.includes('adjustPrice') ? (priceList.adjustPrice = i.adjustPrice) : null
                     editableFieldTags?.includes('fixedUnitPrice')
                         ? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
                         : null
-                    editableFieldTags?.includes('similarModel') ? (priceList.similarModel = i.similarModel ?? '') : null
-                    editableFieldTags?.includes('similarCode') ? (priceList.similarCode = i.similarCode ?? '') : null
+                    editableFieldTags?.includes('similarModel') && i.similarModel ? (priceList.similarModel = i.similarModel) : null
+                    editableFieldTags?.includes('similarCode') && i.similarCode ? (priceList.similarCode = i.similarCode) : null
                     return priceList
                 })
 

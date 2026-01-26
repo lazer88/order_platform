@@ -244,22 +244,20 @@ export default (props: ApprovalInfoProps) => {
                     render: (record: { [key: string]: string }) => {
                         let disabled = !todoTask?.editableFieldTags?.includes('contractOption') ? true : detailState?.contractOption == 1
                         let options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
-                        return detailState?.nature === 1 ?
-                            <div style={{ position: 'relative' }}>
-                                <div style={{ position: 'absolute', width: '300px' }}>
-                                    <Radio.Group
-                                        // className={modules.RadioGroup} 
-                                        onChange={(vals) => {
-                                            setChangeInput({ ...changeInput, contractOption: { val: vals.target.value, status: '' } })
-                                            setValInput?.({ ...valInput, contractOption: Number(vals.target.value) })
-                                        }}
-                                        disabled={disabled}
-                                        value={changeInput?.contractOption.val}
-                                        options={options}>
-                                    </Radio.Group>
-                                </div>
-                            </div> :
-                            (dict?.finance_price_application_contract_option && record?.contractOption) ? dict?.finance_price_application_contract_option?.[record?.contractOption] : ''
+                        return <div style={{ position: 'relative' }}>
+                            <div style={{ position: 'absolute', width: '300px' }}>
+                                <Radio.Group
+                                    // className={modules.RadioGroup} 
+                                    onChange={(vals) => {
+                                        setChangeInput({ ...changeInput, contractOption: { val: vals.target.value, status: '' } })
+                                        setValInput?.({ ...valInput, contractOption: Number(vals.target.value) })
+                                    }}
+                                    disabled={disabled}
+                                    value={changeInput?.contractOption.val}
+                                    options={options}>
+                                </Radio.Group>
+                            </div>
+                        </div>
                     }
                 },
                 {
@@ -372,12 +370,12 @@ export default (props: ApprovalInfoProps) => {
     useEffect(info, [todoTask, detailState,])
 
     useEffect(() => {
-            const { validityday, contract, isSpecialApproval } = getValue()
-            setValInput?.({
-                validityDuration: validityday,
-                contractOption: contract,
-                isCompanySpecialApproval: isSpecialApproval
-            })
+        const { validityday, contract, isSpecialApproval } = getValue()
+        setValInput?.({
+            validityDuration: validityday,
+            contractOption: contract,
+            isCompanySpecialApproval: isSpecialApproval
+        })
     }, [])
 
     return (
