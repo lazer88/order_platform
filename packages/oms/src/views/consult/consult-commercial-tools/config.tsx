@@ -7,6 +7,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
+import { CONSULT_COMMODITY_INSTOCK_STATUS_COLOC, CONSULT_SKUAPPLY_STATUS_COLOR } from '@shared/src/views/consult-commercial-tools/compoents/apply-children/config'
 import { Link } from 'react-router-dom'
 
 type LocationState = {
@@ -435,7 +436,14 @@ const tabColumns = ({
 			dataIndex: 'commodityInstockStatus',
 			width: 120,
 			render: text => {
-				return dict?.consult_commodity_instock_status?.[text]
+				const name = dict?.consult_commodity_instock_status?.[text]
+				return name ? (
+                    <span style={{ color: CONSULT_COMMODITY_INSTOCK_STATUS_COLOC[name], fontWeight: 'bold' }}>
+                        {name}
+                    </span>
+                ) : (
+                    '--'
+                )
 			}
 		},
         {
@@ -443,7 +451,14 @@ const tabColumns = ({
 			dataIndex: 'skuCodeApplyStatus',
 			width: 150,
 			render: text => {
-				return dict?.consult_sku_code_application_status?.[text]
+				const name = dict?.consult_sku_code_application_status?.[text]
+				return name ? (
+                    <span style={{ color: CONSULT_SKUAPPLY_STATUS_COLOR[name], fontWeight: 'bold' }}>
+                        {name}
+                    </span>
+                ) : (
+                    '--'
+                )
 			}
 		},
         {
