@@ -4,6 +4,7 @@ import { useEffect, useState } from "@shared/deps/react";
 import useCategoryOptions from "@shared/src/views/consult-technology/other-technology/detail/config";
 import { getCommodityCategoryTree } from "@/api/consult/technical";
 import { ICapions } from "../interface";
+import { findPathByName } from "../config";
 
 interface IProps {
     form: FormInstance<any>
@@ -157,7 +158,14 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                         const isShowName = consultType && showListName?.[Number(consultType)]
                                         return {
                                             ...item,
-                                            disabled: isShowName !== item.name
+                                            disabled: isShowName !== item.name,
+                                            // 第二层也要禁用
+                                            children: item?.children?.map(item => {
+                                                return {
+                                                    ...item, 
+                                                    disabled: isShowName !== item.name,
+                                                }
+                                            })
                                         }
                                     })} 
                                     placeholder='请选择'/>
@@ -354,7 +362,11 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {(fields, { add, remove }) => {
                     const addList = () => {
                         const key = Math.random()
-                        add({ key })
+                        add({ 
+                            key,
+                            // 默认赋值
+                            categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' :'专用工具')
+                        })
                         setEditRow((prev: any) => ({
                             ...prev,
                             [key]: true
