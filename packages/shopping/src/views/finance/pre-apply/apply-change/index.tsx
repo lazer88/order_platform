@@ -14,7 +14,7 @@ import { useLocation } from 'react-router-dom'
 import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { createChangeApply, getChangeApplyInfo, updateChangeApply } from '@/api/finance/apply-change'
-import { useMemoizedFn } from 'ahooks'
+import { useMemoizedFn, useSetState } from 'ahooks'
 import { getStatusColor } from '../view/config'
 import reactBus from '@/utils/react-bus'
 import Template from '@/components/template'
@@ -27,13 +27,14 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getOpptyDetail } from '@/api/consult/price'
 import { completeTask } from '@/api/finance/price-apply'
+import ResultModal, { IProps } from '@/components/result-modal'
 
-interface IProps {
+interface IApplyChangeProps {
     type: ApplyChangeType
     onUpdateConfig?: (config: any) => void
 }
 
-const ApplyChange = (props: IProps) => {
+const ApplyChange = (props: IApplyChangeProps) => {
     const { type = ApplyChangeType.Change, onUpdateConfig } = props
     const { state } = useLocation()
     const tableRef = useRef<TableRefProps>(null)
@@ -66,6 +67,38 @@ const ApplyChange = (props: IProps) => {
         }
         return state?.id
     }, [type])
+
+    const [resultData, setResultData] = useSetState<Omit<IProps, 'onOk'>>({
+        visible: false,
+        single: true,
+        width: 500,
+        contentTitle: '申请变更预报单',
+        description: '以下商品无法提交，',
+        warnMsg: '操作失败，请检查！',
+        tableColumns: [
+            {
+                title: '商品型号',
+                dataIndex: 'model',
+                render: (_: any, __: any, index: number) => index + 1
+            },
+            {
+                title: '商品编码',
+                dataIndex: 'code',
+                render: (text: string) => (text ? text : '--')
+            },
+            {
+                title: '生产用编码',
+                dataIndex: 'productionCode',
+                render: (text: string) => (text ? text : '--')
+            },
+            {
+                title: '失败原因',
+                dataIndex: 'reason',
+                render: (text: string) => (text ? text : '--')
+            }
+        ],
+        title: '提交失败'
+    })
 
     const getSummary = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap.brief[type](id)
@@ -293,7 +326,6 @@ const ApplyChange = (props: IProps) => {
             ...(data || {}),
             ...(projectRes?.data || {}),
         }
-        console.log('newData', newData)
         setProjectInfo(newData)
     })
 
@@ -324,6 +356,29 @@ const ApplyChange = (props: IProps) => {
         }
     }, [processInstanceId, taskKey])
 
+    const showErrorModal = useMemoizedFn((msg: string) => {
+        modal.open({
+            title: '操作失败',
+            description: '申请变更预报单',
+            content: msg,
+            warningMsg: '操作失败，请检查',
+            footer: [
+                {
+                    key: 'submit',
+                    type: 'primary',
+                    onClick: () => modal.close(),
+                    btnText: '确定'
+                }]
+        })
+    })
+
+    const showErrorTable = useMemoizedFn((commodityList) => {
+        setResultData({
+            visible: true,
+            failList: commodityList
+        })
+    })
+
     const onSubmit = useMemoizedFn(async () => {
         const changeVal = await formRef.current?.validateFields()
         const listVal = await form.validateFields()
@@ -340,44 +395,30 @@ const ApplyChange = (props: IProps) => {
         if (state?.changeType === 'edit') {
             updateChangeApply(params).then(res => {
                 if (res.code == "00000") {
-                    message.success('更新预报单成功')
-                    reactBus.$emit('closeCurrentPage')
+                    if (res.data.resultFlag) {
+                        message.success('更新预报单成功')
+                        reactBus.$emit('closeCurrentPage')
+                    } else {
+                        showErrorTable(res.data.failedCommodityList)
+                    }
+
                 }
             }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && modal.open({
-                    title: '操作失败',
-                    description: '申请变更预报单',
-                    content: msg,
-                    warningMsg: '操作失败，请检查',
-                    footer: [
-                        {
-                            key: 'submit',
-                            type: 'primary',
-                            onClick: () => modal.close(),
-                            btnText: '确定'
-                        }]
-                })
+                popupType == 2 && showErrorModal(msg)
             })
         } else {
             createChangeApply(params).then(res => {
                 if (res.code == "00000") {
-                    message.success('新增预报单成功')
-                    reactBus.$emit('closeCurrentPage')
+                    if (res.data.resultFlag) {
+                        message.success('新增预报单成功')
+                        reactBus.$emit('closeCurrentPage')
+                    } else {
+                        showErrorTable(res.data.failedCommodityList)
+                    }
+
                 }
             }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && modal.open({
-                    title: '操作失败',
-                    description: '申请变更预报单',
-                    content: msg,
-                    warningMsg: '操作失败，请检查',
-                    footer: [
-                        {
-                            key: 'submit',
-                            type: 'primary',
-                            onClick: () => modal.close(),
-                            btnText: '确定'
-                        }]
-                })
+                popupType == 2 && showErrorModal(msg)
             })
         }
     })
@@ -478,7 +519,14 @@ const ApplyChange = (props: IProps) => {
                     </Space>
                 </div>
             </Template>
+            <ResultModal
+                {...resultData}
+                onOk={() => {
+                    setResultData({ visible: false })
+                }}
+            />
             {ModalDOM}
+
         </>
     )
 }
