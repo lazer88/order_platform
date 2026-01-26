@@ -5,7 +5,7 @@ import { useMemoizedFn } from 'ahooks'
 import { PriceListType } from '../interface'
 import { useEffect, useRef, useState } from 'react'
 import { Input } from 'form-render'
-import { getRegionScope } from '@/api/finance/forecast/pre-apply'
+import { getApprovalRegionScope, getRegionScope } from '@/api/finance/forecast/pre-apply'
 
 export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const { state } = useLocation()
@@ -56,15 +56,15 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     const [channelOutletsName, setCustomerName] = useState<string>('')
 
     const getInfo = useMemoizedFn(() => {
-        // if (state?.type === 'approval') {
-        //     getApprovalRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
-        //         setRecordData(res.data)
-        //     })
-        // } else {
-        getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
-            setRecordData(res.data)
-        })
-        // }
+        if (state?.type === 'approval') {
+            getApprovalRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+                setRecordData(res.data)
+            })
+        } else {
+            getRegionScope({ forecastQuotationId: state?.id ?? 0 }).then((res) => {
+                setRecordData(res.data)
+            })
+        }
     })
 
     useEffect(() => {
