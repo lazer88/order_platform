@@ -37,6 +37,7 @@ const dictList = [
     'finance_forecast_quotation_declaration_type',
     'finance_forecast_quotation_resource_category',
     'finance_forecast_quotation_price_list_status',
+    'finance_price_application_resource_category',
 ]
 
 const dict: any = await getDictInfo(

@@ -271,9 +271,9 @@ export default function Approval(props: any) {
                     ? (businessData.isCompanySpecialApproval = (statusData?.valInput?.isCompanySpecialApproval || queryData?.data?.isCompanySpecialApproval) ? 1 : 0)
                     : null
 
-                if ([2].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1) {
-                    businessData.contractOption = statusData?.valInput?.contractOption
-                }
+                todoTask?.editableFieldTags?.includes('contractOption') ?
+                    businessData.contractOption = statusData?.valInput?.contractOption || queryData?.data?.contractOption || null : null
+
                 if (queryData?.data?.projectId) {
                     businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || null
                     businessData.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName || null

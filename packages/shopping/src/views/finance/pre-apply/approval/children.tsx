@@ -276,9 +276,9 @@ export default function Approval(props: any) {
                     ? (businessData.isCompanySpecialApproval = (statusData?.valInput?.isCompanySpecialApproval || queryData?.data?.isCompanySpecialApproval) ? 1 : 0)
                     : null
 
-                if ([2].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1) {
-                    businessData.contractOption = statusData?.valInput?.contractOption
-                }
+                todoTask?.editableFieldTags?.includes('contractOption') ?
+                    businessData.contractOption = statusData?.valInput?.contractOption || queryData?.data?.contractOption || null : null
+
                 if (queryData?.data?.projectId) {
                     businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || null
                     businessData.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName || null
@@ -294,14 +294,14 @@ export default function Approval(props: any) {
                     editableFieldTags?.includes('declarationType')
                         ? (priceList.declarationType = i.declarationType ?? '')
                         : null
-                    editableFieldTags?.includes('resourceCategory')&&i.resourceCategory
+                    editableFieldTags?.includes('resourceCategory') && i.resourceCategory
                         ? (priceList.resourceCategory = i.resourceCategory)
                         : null
                     editableFieldTags?.includes('adjustPrice') ? (priceList.adjustPrice = i.adjustPrice) : null
                     editableFieldTags?.includes('fixedUnitPrice')
                         ? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
                         : null
-                    editableFieldTags?.includes('similarModel') && i.similarModel ? (priceList.similarModel = i.similarModel ) : null
+                    editableFieldTags?.includes('similarModel') && i.similarModel ? (priceList.similarModel = i.similarModel) : null
                     editableFieldTags?.includes('similarCode') && i.similarCode ? (priceList.similarCode = i.similarCode) : null
                     return priceList
                 })
