@@ -497,9 +497,10 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const runAsync = () => {
-        const list: commodityType[] = selectedRows.map(i => {
+        const list: commodityType[] = selectedRows.map((i, index) => {
             return {
                 ...i,
+                id: i?.commodityId,
                 productLineValue: formRef.current?.getValues()['productLineValue'],
                 specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
             }

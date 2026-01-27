@@ -507,7 +507,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 engineeringContractTotalCost: {
                     title: '工程合同总造价(元)',
-                    type: 'string',
+                    type: 'number',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,
@@ -521,7 +521,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 bidTotalPrice: {
                     title: '投标总价(元)',
-                    type: 'string',
+                    type: 'number',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,
@@ -535,7 +535,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 installationFee: {
                     title: '安装费(元)',
-                    type: 'string',
+                    type: 'number',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,
