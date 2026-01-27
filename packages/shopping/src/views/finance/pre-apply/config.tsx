@@ -26,7 +26,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => <>
-            <Typography.Link type="danger" onClick={() => delFn?.([record.id])}>
+            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
                 删除
             </Typography.Link>
             <Form.Item
@@ -178,9 +178,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
-                    return <Form.Item name={[index, 'applyTotalAmount']}>
-                        <UpdateNum num={num} />
-                        </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -224,9 +222,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                 const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'executorTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -254,9 +250,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'contractTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -512,7 +506,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 engineeringContractTotalCost: {
                     title: '工程合同总造价(元)',
-                    type: 'number',
+                    type: 'string',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,
@@ -526,7 +520,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 bidTotalPrice: {
                     title: '投标总价(元)',
-                    type: 'number',
+                    type: 'string',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,
@@ -540,7 +534,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 },
                 installationFee: {
                     title: '安装费(元)',
-                    type: 'number',
+                    type: 'string',
                     widget: 'inputNumber',
                     placeholder: '请输入',
                     hidden: `{{formData.sceneType !== 1}}`,

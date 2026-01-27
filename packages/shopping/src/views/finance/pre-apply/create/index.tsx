@@ -50,7 +50,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const [modal, ModalDOM] = useConfirmModal()
     const [showModal, setShowModal] = useState<boolean>(false)
     const [submitLoading, setSubmitLoading] = useState(false)
-
+    const [disabledSubmit, setDisabledSubmit] = useState(id?false:true)
     const getDetail = () => new Promise(async (resolve, reject) => {
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
@@ -238,13 +238,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
+            setSubmitLoading(true)
             const data = {
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue,
                 ...status == 23 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
-            channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
-        }
+                channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
+            }
 
         if ([2].includes(values.contractOption)) {
             data.contractFile = fileTransfer(values.relateContractUpload)
@@ -258,6 +259,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     message.success('保存预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('保存', code, msg, data)
              })
@@ -268,6 +271,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     message.success('新增预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('新增',code, msg, data)
             })
@@ -365,7 +370,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 }
                 
             }
-
+            setDisabledSubmit(!value || value?.length == 0)
         }
     };
     const resetContract = () => {
@@ -451,8 +456,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         取消
                     </Button>
 
-                    <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
-                        {id ? '保存' : '提交'}
+                    <Button key="submit" type="primary" loading={submitLoading} disabled={disabledSubmit} onClick={onSubmit}>
+                        {id ? '保存' : '新增'}
                     </Button>
                 </Space>
             </div>
