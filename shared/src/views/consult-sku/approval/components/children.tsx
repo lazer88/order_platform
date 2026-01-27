@@ -314,7 +314,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return item
 		})
 		console.log(list)
-		// form.setFieldsValue({ [consultType]: list })
+		form.setFieldsValue({ [consultType]: list })
 		// 对当前导入的商品编号进行校验
 		let params = {
 			consultType: detail?.consultType,
