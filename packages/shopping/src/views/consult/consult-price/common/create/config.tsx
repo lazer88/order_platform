@@ -588,13 +588,13 @@ export const chooseConsultList: Schema = {
 }
 
 export const chooseOpptyList: Schema = {
-	projectNameLike: {
+	projectNameAllLike: {
 		type: 'string',
 		title: '项目名称',
 		max: 100,
 		placeholder: '请输入项目名称'
 	},
-	projectCodeLike: {
+	projectCodeAllLike: {
 		type: 'string',
 		title: '项目编号',
 		max: 100,
