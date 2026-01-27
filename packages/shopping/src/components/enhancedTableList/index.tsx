@@ -16,6 +16,7 @@ interface OpenTableListProps {
     disabled?: boolean;
     readOnly?: boolean;
     id: string
+    deleteConfirm?: boolean;
     // 功能开关配置
     showBatchDelete?: boolean;
     showAdd?: boolean;
@@ -147,6 +148,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         showBatchDelete = false,
         showAdd = true,
         showImport = false,
+        deleteConfirm = true,
         showSummary = false,
         summaryColumns = [],
         summaryRenderer,
@@ -312,12 +314,12 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue, setFieldValue }) => {
                 return <Form.Item required={fieldSchema.required} name={id.split('_').concat([index.toString(), field])} rules={[{ required: fieldSchema.required, message: '请输入' }]}>
-                    <TermSelect
-                        tableData={getFieldValue('projectInfo').paymentTermList}
-                    rowIndex={index}
-                    {...fieldSchema}
-                />
-                </Form.Item>
+                        <TermSelect
+                            tableData={getFieldValue('projectInfo').paymentTermList}
+                            rowIndex={index}
+                            {...fieldSchema}
+                        />
+                    </Form.Item>
                     }}
                 </Form.Item>
         }
@@ -370,8 +372,9 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         <Typography.Link
                             type='danger'
                             onClick={() =>
-                                modal.open({
+                            deleteConfirm ? modal.open({
                                     title: '删除确认',
+                                    description: '删除客户',
                                     content: '删除后，数据不可恢复，',
                                     warningMsg: '请确认，是否继续？',
                                     footer: [
@@ -390,7 +393,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             onClick: () => { handleDelete(record[rowKey]);modal.close() },
                                             btnText: '删除'
                                         }]
-                                })}
+                                }):handleDelete(record[rowKey]) }
                             disabled={disabled || readOnly}
                         >删除</Typography.Link>
                     );
@@ -511,8 +514,9 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         <Button
                             danger
                             onClick={
-                                () => {modal.open({
+                                () => {deleteConfirm ? modal.open({
                                     title: '批量-删除确认',
+                                    description: '删除客户',
                                     num: selectedRowKeys.length,
                                     content: '删除后，数据不可恢复，',
                                     warningMsg: '请确认，是否继续？',
@@ -532,7 +536,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             onClick: () => { handleBatchDelete();modal.close() },
                                             btnText: '批量删除'
                                         }]
-                                })}}
+                                }): handleBatchDelete()}}
                         >
                             批量删除
                         </Button>
