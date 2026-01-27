@@ -205,7 +205,7 @@ export default () => {
         if (detail.projectId) {
             list.push(list_C)
         }
-        if ([1, 3].includes(detail?.sceneType) && detail.contractId) {
+        if ([1, 3].includes(detail?.sceneType)) {
             list.push(list_D)
         }
         if (detail.isApprovalPass) {
@@ -214,7 +214,7 @@ export default () => {
         if ([2].includes(detail?.sceneType)) {
             list.push(list_E)
         }
-        if (getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
+        if (getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
             list.push(list_F)
         }
         if (detail.isApprovalPass) {
