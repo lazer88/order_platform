@@ -74,6 +74,7 @@ export const getCol = ({
         },
         col_7: {
             title: '规格',
+            dataIndex: 'propertyPairVOList',
             width: 170,
             render: (text: string, record: PriceListType) => {
                 let tit = ''
@@ -150,7 +151,7 @@ export const getCol = ({
             render: (text: string, record: PriceListType) => {
                 // return <Typography.Link
                 //         onClick={async () => {
-                            
+
                 //             toNavigate?.({ id: 714, type: 6 })
                 //             // toNavigate?.({ id: 2268, type: 5 })
                 //         }}
