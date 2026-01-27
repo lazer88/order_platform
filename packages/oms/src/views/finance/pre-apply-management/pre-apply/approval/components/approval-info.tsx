@@ -74,7 +74,7 @@ export default (props: ApprovalInfoProps) => {
                     // })
                     downloadLargeFilefn(val)
                 }}
-                disable={true} />
+                disabled={true} />
         </div>
     })
 
@@ -222,7 +222,7 @@ export default (props: ApprovalInfoProps) => {
                                     // })
                                     downloadLargeFilefn(record?.specialFileVO)
                                 }}
-                                disable={true} />
+                                disabled={true} />
                         </div>
                     }
                 },
@@ -318,7 +318,7 @@ export default (props: ApprovalInfoProps) => {
                                     // const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
                                     // downloadLargeFilefn(file)
                                 }}
-                                disable={true}
+                                disabled={true}
                             />
                         </div> : ''
                     }

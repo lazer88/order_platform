@@ -21,7 +21,6 @@ const Index: React.FC<editRowProps> = props => {
 
 	const fetchOptions = async () => {
 		const projectId = detail.projectId || detail.projectDetailState?.id || null
-
 		listForecastQuotationForPriceApplicationUsed({
 			priceApplicationSceneType: sceneType,
 			projectId,
@@ -29,10 +28,10 @@ const Index: React.FC<editRowProps> = props => {
 			commodityKey: {
 				commodityId: record.commodityId,
 				productionCodeId: record.productionCodeId,
-				isCustomization: (record.isCustomizable || record.customization) ? 1 : 0,
+				isCustomization: (record.isCustomizable || record.customization || record.isCustomize) ? 1 : 0,
 			},
 			excludePriceApplicationId: detail.id ?? null
-
+			
 		}).then((res: any) => {
 			const testList = res?.data?.map((item: any) => {
 				return {
@@ -52,7 +51,7 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	useEffect(() => {
-		if (forecastCode) {
+		if (forecastCode && options.length === 0) {
 			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
 			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 		}
@@ -86,7 +85,7 @@ const Index: React.FC<editRowProps> = props => {
 						}}
 					>
 						<div style={{
-							width: 320,
+							width: 300,
 							display: 'block',
 							whiteSpace: 'normal',
 							wordBreak: 'break-all',

@@ -174,7 +174,7 @@ export default () => {
         if (detail.projectId) {
             list.push(list_C)
         }
-        if ([1, 3].includes(detail?.sceneType) && detail.contractId) {
+        if ([1, 3].includes(detail?.sceneType)) {
             list.push(list_D)
         }
         if (detail.isApprovalPass) {

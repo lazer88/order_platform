@@ -562,7 +562,9 @@ export default (props: props) => {
 						children: 'children'
 					},
 					options: categoryOptions,
-					showSearch: true,
+					showSearch: {
+						limit: 100
+					},
 					showCheckedStrategy: 'SHOW_CHILD',
 					maxTagCount: 1
 				}
