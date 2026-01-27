@@ -3,7 +3,16 @@ import { Schema } from '@/components/form-render'
 import dayjs from "dayjs"
 import { getApplyInfo, getApprovalApplyInfo, getApprovalAssociatedProjects, getApprovalBrief, getApprovalgetChangeApplyList, getAssociatedProjects, getBrief, getChangeApplyList, getRegionScope, getApprovalRegionScope } from '@/api/finance/forecast/change-apply'
 
-const dict = await DictHandler(`finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type`, { structure: STRUCTURE.OBJECT })
+const dict = await DictHandler(`finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type,
+    oppty_participation_mode,
+    oppty_cross_regional_approval_result,
+    contract_type,
+    contract_terms_type,
+    contract_price_type,
+    finance_price_application_contract_record_operation,
+    contract_payment_collection_condition,
+oppty_project_type,consult_order_delivery_status
+    `, { structure: STRUCTURE.OBJECT })
 
 const detailsInfo = [
     { name: '价格编号', value: 'priceCode', type: 0 },

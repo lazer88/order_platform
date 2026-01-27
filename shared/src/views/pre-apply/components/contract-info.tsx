@@ -2,7 +2,7 @@ import { getContractInfo, getContractInfoDetails } from "@/api/finance/price-app
 import ContractInformation from "@/views/finance/price-apply/components/contract-information"
 import { useEffect, useState } from "react"
 
-export default (({ id = 158, dict }: {dict: any; id: number}) => {
+export default (({ id, dict }: {dict: any; id: number}) => {
     const [state, setState] = useState<any>({})
     useEffect(() => {
         id && getData()
