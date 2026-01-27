@@ -22,6 +22,7 @@ interface props {
     valInput?: object
     setValInput?: Function
     type: ApplyChangeType
+    detailState?: any
 }
 interface Option {
     name: string | number
@@ -42,7 +43,7 @@ const inVisibleFieldTagsList = [
 
 const ApplyInfo = (props: props) => {
 
-    const { id, dict, valInput, setValInput, type } = props
+    const { id, dict, valInput, setValInput, type, detailState } = props
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const [infoData, setInfoData] = useState<IForecastQuotationApplyVO>()
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
@@ -159,6 +160,7 @@ const ApplyInfo = (props: props) => {
                 {
                     label: '特批说明',
                     key: 'specialFileVO',
+                    hidden: !infoData?.isSpecialApproval,
                     render: (record: any) => {
                         if (!record.specialFileVO) return '--'
                         return <div style={{ width: '100%' }}>
@@ -190,12 +192,28 @@ const ApplyInfo = (props: props) => {
                     render: (record: { [key: string]: string }) => showStringByLength(record.projectName ?? '--', 12)
                 },
                 {
-                    label: <>合同信息</>,
+                    label: '合同信息',
                     key: 'contractOption',
                     render: (record: { [key: string]: string }) => {
                         const disabled = true
                         const options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
                         return (dict.finance_price_application_contract_option && record.contractOption) ? dict.finance_price_application_contract_option[record.contractOption] : '--'
+                    }
+                },
+                {
+                    label: '合同文件',
+                    key: 'contractFile',
+                    hidden: ![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 2,
+                    render: (record: { contractFile: { id: number }, explainFile: {} }) => {
+                        return getInlineUpload(record?.contractFile)
+                    }
+                },
+                {
+                    label: '无合同说明',
+                    key: 'explainFile',
+                    hidden: ![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 3,
+                    render: (record: { contractFile: {}, explainFile: { id: number } }) => {
+                        return getInlineUpload(record?.explainFile)
                     }
                 },
                 {
