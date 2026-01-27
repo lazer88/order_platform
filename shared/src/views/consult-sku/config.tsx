@@ -40,7 +40,7 @@ const getProperties = () => {
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
-			max: 15,
+			max: 20,
 			props: {
 				allowClear: true
 				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
