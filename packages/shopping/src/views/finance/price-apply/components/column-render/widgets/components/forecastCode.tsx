@@ -54,7 +54,7 @@ const Index: React.FC<editRowProps> = props => {
 	useEffect(() => {
 		if (forecastCode) {
 			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
-			forecastQuotationPriceListId && setOptions([{ key: record.forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 		}
 	}, [forecastCode, dict])
 
@@ -77,15 +77,32 @@ const Index: React.FC<editRowProps> = props => {
 				options={options}
 				popupRender={loading ? () => <Spin style={{ paddingLeft: '10px' }} size="small" /> : undefined}
 				optionRender={(option: any) => {
-					const { sceneType: preSceneType, priceCode, availableQuantity } = option?.data ?? {}
+					const { key, label } = option?.data ?? {}
+					const { sceneType: preSceneType, availableQuantity } = getOptionsValue(key)
 					return <div
 						style={{
 							display: 'flex',
 							justifyContent: 'space-between',
 						}}
 					>
-						<span>{`${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? '']}(${priceCode})`}</span>
-						<span style={{ width: 100 }}>{`可用数量: ${preSceneType === 1 ? availableQuantity : '--'}`}</span>
+						<div style={{
+							width: 320,
+							display: 'block',
+							whiteSpace: 'normal',
+							wordBreak: 'break-all',
+							overflowWrap: 'break-word',
+							wordWrap: 'break-word',
+						}}>
+							{label}
+						</div>
+						<div style={{
+							width: 100,
+							display: 'block',
+							whiteSpace: 'normal',
+							wordBreak: 'break-all',
+							overflowWrap: 'break-word',
+							wordWrap: 'break-word',
+						}}>{`可用数量: ${Number(preSceneType) === 1 ? availableQuantity : '--'}`}</div>
 					</div>
 				}}
 				fieldNames={{ label: 'label', value: 'key' }}
