@@ -1,4 +1,4 @@
-import { DictHandler } from "@/utils/common"
+import { DictHandler, showStringByLength } from "@/utils/common"
 import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Select, Tooltip, Typography } from "@shared/deps/antd"
 import dayjs from "dayjs"
 import { lodashToFixed } from "../price-apply/components/const"
@@ -55,19 +55,20 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 120,
         render: (_) => _ || '--'
     }, {
-        dataIndex: 'propertyList',
+        dataIndex: 'displayName',
         title: '规格',
         width: 120,
         render: (_, record) => {
             let tit = ''
-            _?.map(
-                (i: { propertyName: string; propertyValue: string }, index: number) => {
-                    tit += record.propertyList?.[index + 1]
-                        ? `${i.propertyName} : ${i.propertyValue},`
-                        : `${i.propertyName} : ${i.propertyValue}`
+            const list = record.propertyList || record.propertyPairVOList
+            list?.map(
+                (i: { propertyName: string; propertyValue: string, value: number }, index: number) => {
+                    tit += list?.[index + 1]
+                        ? `${i.propertyName} : ${i.propertyValue || i.value},`
+                        : `${i.propertyName} : ${i.propertyValue || i.value}`
                 }
             )
-            return record.propertyList?.length > 0 ? (
+            return list?.length > 0 ? (
                 <Tooltip
                     placement="topLeft"
                     title={
@@ -88,7 +89,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         : record.displayName}
                 </Tooltip>
             ) : (
-                '--'
+                showStringByLength(_, 12,'--')
             )
         }
 

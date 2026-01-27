@@ -26,5 +26,5 @@ export default (({ value, onChange, model, isCustomize, commodityId, commodityPr
     useEffect(() => {
         getOptions()
     }, [])
-    return options.length ?<Select value={value} placeholder='请选择' fieldNames={{ label: 'priceInquiryCode', value: 'priceItemId'}} onChange={(e)=> onChange?.(e)} options={options}></Select> : <>--</>
+    return <Select value={value} placeholder='请选择' fieldNames={{ label: 'priceInquiryCode', value: 'priceItemId'}} onChange={(e)=> onChange?.(e)} options={options}></Select> 
 })
