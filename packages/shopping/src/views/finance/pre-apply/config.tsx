@@ -122,7 +122,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record, index) => {
             return <>
                 <Form.Item name={[index, 'inquiryId']} rules={[{ required: false, message: '请选择' }]}>
-                    <ConsultSelect isCustomize={record.commoditySource == 1 ?0:1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
+                    <ConsultSelect
+                        isCustomize={record.commoditySource == 1 ? 0 : 1}
+                        model={record.commodityModel}
+                        commodityId={record.commodityId}
+                        commodityProductionId={record.productionCodeId}
+                    />
                 </Form.Item>
             </>
         }
