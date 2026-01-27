@@ -110,7 +110,7 @@ export const getCol = ({
                             : record.displayName}
                     </Tooltip>
                 ) : (
-                    '--'
+                    record.displayName || '--'
                 )
             }
         },
