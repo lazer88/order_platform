@@ -345,7 +345,8 @@ export default (props: ApprovalInfoProps) => {
         const { validityDuration, contractOption, isCompanySpecialApproval } = detailState
         const validityday = valInput?.validityDuration || validityDuration || undefined
         const contract = valInput?.contractOption || contractOption?.toString() || undefined
-        const isSpecialApproval = valInput?.isCompanySpecialApproval || isCompanySpecialApproval || undefined
+        const isSpecialApproval = isNumber(valInput?.isCompanySpecialApproval) ? valInput?.isCompanySpecialApproval :
+            isNumber(isCompanySpecialApproval) ? isCompanySpecialApproval : undefined
         return {
             validityday,
             contract,
@@ -362,6 +363,11 @@ export default (props: ApprovalInfoProps) => {
                 contractOption: { val: contract, status: '' },
                 isCompanySpecialApproval: { val: isSpecialApproval, status: '' }
             })
+            setValInput?.({
+                validityDuration: validityday,
+                contractOption: contract,
+                isCompanySpecialApproval: isSpecialApproval
+            })
         }
     })
 
@@ -369,14 +375,6 @@ export default (props: ApprovalInfoProps) => {
 
     useEffect(info, [todoTask, detailState,])
 
-    useEffect(() => {
-        const { validityday, contract, isSpecialApproval } = getValue()
-        setValInput?.({
-            validityDuration: validityday,
-            contractOption: contract,
-            isCompanySpecialApproval: isSpecialApproval
-        })
-    }, [])
 
     return (
         <>
