@@ -17,7 +17,7 @@ import { getAuthOrgTree } from '@/api/auth-management'
 
 const dict = await DictHandler(
 	`consult_order_delivery_type,consult_order_erlei_status,consult_order_delivery_status,oppty_project_status,consult_product_type,
-	commodity_manual_entry_category_type,channel_commercial_area_location`,
+	commodity_manual_entry_category_type,channel_commercial_area_location,consult_commodity_instock_status,consult_sku_code_application_status`,
 	{
 		structure: STRUCTURE.OBJECT_MAP
 	}
@@ -269,6 +269,25 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 				options: approvalOptions,
 				mode: 'multiple'
 			}
+		},
+		skuCodeApplyStatus: {
+			title: '成品码申请状态',
+			type: 'string',
+			widget: 'select',
+			hidden: !isErlei,
+			placeholder: '请选择',
+			props: {
+				options: dict?.map?.consult_sku_code_application_status ?? []
+			}
+		},
+		commodityInstockStatus: {
+			title: '商品入库状态',
+			type: 'string',
+			widget: 'select',
+			placeholder: '请选择',
+			props: {
+				options: dict?.map?.consult_commodity_instock_status ?? []
+			}
 		}
 	}
 	return properties
@@ -289,6 +308,12 @@ const statusColor: Record<number, string> = {
 	215: '#45AF2E', //已完结不可接单
 	222: '#45AF2E', //已完结不涉及下单
 	223: '#45AF2E' //待销售公司导入价格
+}
+const skuStatusColor: Record<number, string> = {
+	123: '#B0AEB9', //待确认
+	22: '#503FA6', //审批中
+	23: '#F03C3C', //已驳回
+	90: '#45AF2E' //已完结
 }
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
@@ -426,9 +451,47 @@ const getPageColumns = ({
 							const text = v ?? '--'
 							return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>
 						}
+					},
+					{
+						title: '成品码申请状态',
+						width: 160,
+						dataIndex: 'deliveryItemPageResultDTOS',
+						ellipsis: { showTitle: true },
+						render: (record: any) =>
+							record?.[0]?.skuCodeApplyStatus ? (
+								<span
+									style={{
+										color: skuStatusColor[record?.[0]?.skuCodeApplyStatus],
+										fontWeight: 'bold'
+									}}
+								>
+									{dict?.consult_sku_code_application_status?.[record?.[0]?.skuCodeApplyStatus]}
+								</span>
+							) : (
+								'--'
+							)
 					}
 			  ]
 			: []),
+		{
+			title: '商品入库状态',
+			width: 160,
+			dataIndex: 'deliveryItemPageResultDTOS',
+			ellipsis: { showTitle: true },
+			render: (record: any) =>
+				[0, 1].includes(record?.[0]?.commodityInstockStatus) ? (
+					<span
+						style={{
+							color: record?.[0]?.commodityInstockStatus == 1 ? '#45AF2E' : '#B0AEB9',
+							fontWeight: 'bold'
+						}}
+					>
+						{dict?.consult_commodity_instock_status?.[record?.[0]?.commodityInstockStatus]}
+					</span>
+				) : (
+					'--'
+				)
+		},
 		{
 			title: '状态',
 			width: 130,
