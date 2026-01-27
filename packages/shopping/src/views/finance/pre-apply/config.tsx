@@ -552,7 +552,6 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     widget: 'enhancedTableList',
                     span: 24,
                     hidden: `{{formData.sceneType !== 1}}`,
-                    
                     items: {
                         type: 'array',
                         properties: {
@@ -582,6 +581,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                         },
                     },
                     props: {
+                        deleteConfirm: false,
                         showImport: false,
                     }
                 },
