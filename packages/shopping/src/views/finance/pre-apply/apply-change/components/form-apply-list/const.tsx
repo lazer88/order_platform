@@ -9,7 +9,7 @@ import { lodashToFixed, textAlignEnd } from "@/views/finance/price-apply/compone
 import Template from "@/components/template"
 import { getCol } from "../../../view/const"
 import { changeTypeColor } from "../../../view/components/change-apply-record/const"
-import { showHideApplyChangeApproveColumns } from "./config"
+import { approveHighLightColumns, hideLineRender, showHideApplyChangeApproveColumns } from "./config"
 
 const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num: string }) => {
     useEffect(() => { onChange?.(num) }, [num])
@@ -826,7 +826,21 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                     }
                     return '';
                 }
-                return originalRender ? originalRender(text, record, index) : text;
+                const renderDom = originalRender ? originalRender(text, record, index) : text
+                // 变更申请相关字段，需要高亮显示
+                if (approveHighLightColumns[col.dataIndex] && [1, 2].includes(record.changeType)) {
+                    let showHideLine = false
+                    // 新增
+                    if (record.changeType === 1) {
+                        showHideLine = true
+                    }
+                    // 更改且为函数的情况，否则不高亮
+                    if (record.changeType === 2 && typeof approveHighLightColumns[col.dataIndex] === 'function') {
+                        showHideLine = (approveHighLightColumns[col.dataIndex] as Function)?.(record)
+                    }
+                    return hideLineRender(showHideLine, renderDom);
+                }
+                return renderDom;
             }
         }
     }).filter((col: any) => col.showCol) // 过滤掉部分没有查看权限字段
