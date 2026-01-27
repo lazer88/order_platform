@@ -148,12 +148,29 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             // 已有商品则不可修改，为空显示--
-            if (record.isChange) {
+            if (record.isChange || record.forecastQuotationPriceListId) {
                 return record.inquiryOrderNo ?? '--'
             }
             const realIndex = record.key ?? index
+            //【定制】商品 || （非标 & 生产用编码为空的商品），必须填写【询价单号】
+            // 询价单号重复校验：不同商品之间使用了同个询价单号，需提示：询价单号重复
+            const isRequired = record.commoditySource !== 1 || (record.attribute !== 1 && !record.productionCode)
             return <>
-                <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: false, message: '请选择' }]}>
+                <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
+                    return {
+                        validator: (_, value) => {
+                            if (!value) return Promise.resolve()
+                            const list = form?.getFieldValue(fieldName) || []
+                            const isDuplicate = list.some((item: any, idx: number) => {
+                                return idx !== realIndex && item.inquiryOrderNo === value
+                            })
+                            if (isDuplicate) {
+                                return Promise.reject(new Error('询价单号重复'))
+                            }
+                            return Promise.resolve()
+                        }
+                    }
+                }]}>
                     <ConsultSelect isCustomize={record.commoditySource == 1 ? 0 : 1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
                 </Form.Item>
             </>
@@ -576,12 +593,14 @@ export const getApproveDataAndTotal = (list: any[]) => {
     const newNormalList = normalList.map((i: any, index: number) => {
         return {
             ...i,
+            indexToRender: index + 1, // 修改序号
         }
     })
     const newDeleteList = deleteList.map((i: any, index: number) => {
         // 删除的部分字段需要显示为--
         const newData = {
             ...i,
+            indexToRender: index + 1,
         }
         notShowDelKey.forEach((ii) => {
             if (newData[ii]) {
