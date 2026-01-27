@@ -34,7 +34,7 @@ interface OpenTableListProps {
 
     // 表格自定义配置
     tableProps?: any;
-
+    rowKey?: string
     // 行操作自定义渲染
     actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key) => void) => React.ReactNode;
 
@@ -142,6 +142,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         disabled,
         readOnly,
         querySchema,
+        rowKey='key',
         showBatchDelete = false,
         showAdd = true,
         showImport = false,
@@ -164,12 +165,8 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     // 初始化数据，添加唯一key
     useEffect(() => {
         if (value && value.length > 0) {
-            const dataWithKeys = (value || []).map((item, index) => ({
-                ...item,
-                key: item.key || `row-${index}-${Date.now()}`
-            }));
-            setDataSource(dataWithKeys);
-            setFilteredDataSource(dataWithKeys)
+            setDataSource(value);
+            setFilteredDataSource(value)
         }
         console.log(value)
     }, [value]);
@@ -212,10 +209,6 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     const handleAdd = useCallback(() => {
         const newData = {
             key: `row-${Date.now()}`,
-            ...Object.keys(schema.items.properties).reduce((acc, key) => {
-                acc[key] = '';
-                return acc;
-            }, {} as any)
         };
         const newDataSource = [...dataSource, newData];
         updateDataSource(newDataSource);
@@ -232,7 +225,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     const handleBatchDelete = useCallback(() => {
         if (selectedRowKeys.length === 0) return;
 
-        const newDataSource = dataSource.filter(item => !selectedRowKeys.includes(item.key));
+        const newDataSource = dataSource.filter(item => !selectedRowKeys.includes(item[rowKey]));
         updateDataSource(newDataSource);
         setSelectedRowKeys([]);
     }, [dataSource, selectedRowKeys, updateDataSource]);
@@ -284,7 +277,8 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                     <Select
                     value={value || ''}
                     // onChange={(e) => handleFieldChange(record.key, field, e)}
-                    disabled={disabled}
+                        disabled={disabled}
+                        allowClear
                         options={fieldSchema.options}
                         placeholder='请选择'
                 >
@@ -568,7 +562,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
              <Table
                         columns={columns}
                         dataSource={filteredDataSource}
-                        rowKey="key"
+                rowKey={rowKey||"key"}
                         pagination={false}
                         scroll={{ x: 'max-content' }}
                         size="small"

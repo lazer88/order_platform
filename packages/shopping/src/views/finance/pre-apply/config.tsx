@@ -1,4 +1,4 @@
-import { DictHandler } from "@/utils/common"
+import { DictHandler, showStringByLength } from "@/utils/common"
 import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Select, Tooltip, Typography } from "@shared/deps/antd"
 import dayjs from "dayjs"
 import { lodashToFixed } from "../price-apply/components/const"
@@ -26,7 +26,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => <>
-            <Typography.Link type="danger" onClick={() => delFn?.([record.id])}>
+            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
                 删除
             </Typography.Link>
             <Form.Item
@@ -55,19 +55,20 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 120,
         render: (_) => _ || '--'
     }, {
-        dataIndex: 'propertyList',
+        dataIndex: 'displayName',
         title: '规格',
         width: 120,
         render: (_, record) => {
             let tit = ''
-            _?.map(
-                (i: { propertyName: string; propertyValue: string }, index: number) => {
-                    tit += record.propertyList?.[index + 1]
-                        ? `${i.propertyName} : ${i.propertyValue},`
-                        : `${i.propertyName} : ${i.propertyValue}`
+            const list = record.propertyList || record.propertyPairVOList
+            list?.map(
+                (i: { propertyName: string; propertyValue: string, value: number }, index: number) => {
+                    tit += list?.[index + 1]
+                        ? `${i.propertyName} : ${i.propertyValue || i.value},`
+                        : `${i.propertyName} : ${i.propertyValue || i.value}`
                 }
             )
-            return record.propertyList?.length > 0 ? (
+            return list?.length > 0 ? (
                 <Tooltip
                     placement="topLeft"
                     title={
@@ -88,7 +89,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         : record.displayName}
                 </Tooltip>
             ) : (
-                '--'
+                showStringByLength(_, 12,'--')
             )
         }
 
@@ -178,9 +179,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
-                    return <Form.Item name={[index, 'applyTotalAmount']}>
-                        <UpdateNum num={num} />
-                        </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -224,9 +223,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                 const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'executorTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -254,9 +251,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'contractTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -633,6 +628,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 }
             },
             props: {
+                rowKey: 'id',
                 querySchema: {
                     name: {
                         type: 'string',

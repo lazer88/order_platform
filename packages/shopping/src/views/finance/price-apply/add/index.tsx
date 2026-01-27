@@ -1284,6 +1284,14 @@ export default () => {
 		setModalStatus({ loading: false })
 	})
 
+	const getErrObject = useMemoizedFn((err: any) => {
+		const code = err?.response?.data?.code || err?.code
+		const msg = err?.response?.data?.msg || err?.msg
+		const data = err?.response?.data?.data || err?.data
+		const popupType = err?.response?.data?.popupType || err?.popupType
+	    return { code, msg, data, popupType }
+	})
+
 	const onClickSubmit = useMemoizedFn(() => {
 		setModalStatus({ loading: true })
 		setTimeout(() => {
@@ -1386,7 +1394,8 @@ export default () => {
 													message.success('新增价格申请单成功')
 													setStateToMenu()
 												})
-												.catch(({ code, msg, data, popupType }) => {
+												.catch((err) => {
+													const { code, msg, data, popupType } = getErrObject(err)
 													operateModalClose()
 													if (msg && popupType == 2) {
 														setModalStatus({
@@ -1432,7 +1441,8 @@ export default () => {
 													message.success('编辑保存价格申请单成功')
 													setStateToMenu()
 												})
-												.catch(({ code, msg, data, popupType }) => {
+												.catch((err) => {
+													const { code, msg, data, popupType } = getErrObject(err)
 													operateModalClose()
 													if (msg && popupType == 2) {
 														setModalStatus({

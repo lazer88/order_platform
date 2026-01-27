@@ -9,6 +9,7 @@ import { lodashToFixed, textAlignEnd } from "@/views/finance/price-apply/compone
 import Template from "@/components/template"
 import { getCol } from "../../../view/const"
 import { changeTypeColor } from "../../../view/components/change-apply-record/const"
+import { showHideApplyChangeApproveColumns } from "./config"
 
 const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num: string }) => {
     useEffect(() => { onChange?.(num) }, [num])
@@ -148,12 +149,29 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             // 已有商品则不可修改，为空显示--
-            if (record.isChange) {
+            if (record.isChange || record.forecastQuotationPriceListId) {
                 return record.inquiryOrderNo ?? '--'
             }
             const realIndex = record.key ?? index
+            //【定制】商品 || （非标 & 生产用编码为空的商品），必须填写【询价单号】
+            // 询价单号重复校验：不同商品之间使用了同个询价单号，需提示：询价单号重复
+            const isRequired = record.commoditySource !== 1 || (record.attribute !== 1 && !record.productionCode)
             return <>
-                <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: false, message: '请选择' }]}>
+                <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
+                    return {
+                        validator: (_, value) => {
+                            if (!value) return Promise.resolve()
+                            const list = form?.getFieldValue(fieldName) || []
+                            const isDuplicate = list.some((item: any, idx: number) => {
+                                return idx !== realIndex && item.inquiryOrderNo === value
+                            })
+                            if (isDuplicate) {
+                                return Promise.reject(new Error('询价单号重复'))
+                            }
+                            return Promise.resolve()
+                        }
+                    }
+                }]}>
                     <ConsultSelect isCustomize={record.commoditySource == 1 ? 0 : 1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
                 </Form.Item>
             </>
@@ -493,14 +511,12 @@ export const getApproveSummary = (list: any[]) => {
             total.float_denominator += baseTotal;
         }
 
-        // 3. Adjust Point (Base Price)
         if (item.adjustPrice && item.standardPrice) {
             const baseTotal = Number(item.standardPrice) * qty;
             total.adj_base_numerator += getMul(item.adjustPrice, item.applicationQuantity);
             total.adj_base_denominator += baseTotal;
         }
 
-        // 4. Adjust Point (Change Unit Price)
         if (item.adjustPrice && item.applicationUnitPrice) {
             total.adj_change_numerator += getMul(item.adjustPrice, item.applicationQuantity);
             total.adj_change_denominator += changeTotal;
@@ -576,12 +592,14 @@ export const getApproveDataAndTotal = (list: any[]) => {
     const newNormalList = normalList.map((i: any, index: number) => {
         return {
             ...i,
+            indexToRender: index + 1, // 修改序号
         }
     })
     const newDeleteList = deleteList.map((i: any, index: number) => {
         // 删除的部分字段需要显示为--
         const newData = {
             ...i,
+            indexToRender: index + 1,
         }
         notShowDelKey.forEach((ii) => {
             if (newData[ii]) {
@@ -633,6 +651,8 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         todoTask,
         setCheckState
     })
+
+    const visibleFieldTagsMap = todoTask?.visibleFieldTagsMap || {}
     const status = {
         typeAll: true,
         type_1: sceneType === 1,
@@ -724,6 +744,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_40, // 定价单价
             {
                 ...col.col_41,
+                dataIndex: 'adjustDifferenceApplicationUnitPrice2',
                 title: textAlignEnd('定价差价(元)(相比变更单价)'),
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_41.render)
@@ -744,9 +765,9 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                     return checkChangeTypeToShowNull(data, record, col.col_44.render)
                 }
             }, // 定价点位-申请单价 =》 变更单价
+            col.col_45, // 定价点位-基准价
             // 批复数量/单价/总额
             ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
-            col.col_45, // 定价点位-基准价
         ] : []),
         // 执行方单价/总额 =》 变更执行方单价，变更执行方总额
         ...(status.type_1 && status.showFlagB ? [{
@@ -770,8 +791,19 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
 
     return columns.map((col: any) => {
         const originalRender = col.render;
+        let showCol = true
+        if (col.dataIndex && showHideApplyChangeApproveColumns[col.dataIndex]) {
+            let keys = []
+            if (typeof showHideApplyChangeApproveColumns[col.dataIndex] === 'boolean') {
+                keys = [col.dataIndex]
+            } else {
+                keys = showHideApplyChangeApproveColumns[col.dataIndex] as string[]
+            }
+            showCol = keys.every((key: string) => visibleFieldTagsMap[key])
+        }
         return {
             ...col,
+            showCol,
             render: (text: any, record: any, index: number) => {
                 if (record.isSummary) {
                     if (record.indexToRender === '合计' && col.title === '序号') {
@@ -797,5 +829,5 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                 return originalRender ? originalRender(text, record, index) : text;
             }
         }
-    })
+    }).filter((col: any) => col.showCol) // 过滤掉部分没有查看权限字段
 }

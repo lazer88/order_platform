@@ -33,7 +33,6 @@ const ChooseModalAdapter = forwardRef<ChooseModalAdapterRef, ChooseModalAdapterP
       onImport,
       buttonText = '选择项目导入',
       buttonType = 'dashed',
-      buttonIcon = <UploadOutlined />,
       transformData,
       ...chooseModalProps
     } = props;
@@ -72,7 +71,6 @@ const ChooseModalAdapter = forwardRef<ChooseModalAdapterRef, ChooseModalAdapterP
       <>
         <Button
           type={buttonType}
-          icon={buttonIcon}
           onClick={() => setVisible(true)}
         >
           {buttonText}

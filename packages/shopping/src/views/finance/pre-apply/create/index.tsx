@@ -7,8 +7,6 @@ import { useSelector } from "react-redux"
 import { StoreState } from "@/store";
 import ChooseModal from "@/components/choose-modal"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
-import { useBoolean } from "@/hooks"
-import { useMemoizedFn } from "@shared/deps/ahooks"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
 import { optionView } from "@shared/src/views/consult-hvac/config"
@@ -20,7 +18,6 @@ import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
 import modules from './index.module.scss'
-import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
@@ -50,7 +47,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const [modal, ModalDOM] = useConfirmModal()
     const [showModal, setShowModal] = useState<boolean>(false)
     const [submitLoading, setSubmitLoading] = useState(false)
-
+    const [disabledSubmit, setDisabledSubmit] = useState(id?false:true)
     const getDetail = () => new Promise(async (resolve, reject) => {
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
@@ -91,7 +88,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ...res.data,
                         ...resp.data,
                         ...projectRes.data,
-
+                        installationFee: parseFloat(projectRes.data.installationFee),
+                        engineeringContractTotalCost: parseFloat(projectRes.data.engineeringContractTotalCost),
+                        bidTotalPrice:parseFloat(projectRes.data.bidTotalPrice),
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
@@ -139,7 +138,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchema({
             'sceneType': {
                 props: {
-                    options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
+                    // options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
                 }
             },
             'priceList': {
@@ -238,13 +237,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
+            setSubmitLoading(true)
             const data = {
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue,
-                ...status == 23 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
-            channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
-        }
+                ...status == 23 && values.isSpecialApproval ==1 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
+                channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
+            }
 
         if ([2].includes(values.contractOption)) {
             data.contractFile = fileTransfer(values.relateContractUpload)
@@ -258,6 +258,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     message.success('保存预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('保存', code, msg, data)
              })
@@ -268,6 +270,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     message.success('新增预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('新增',code, msg, data)
             })
@@ -365,7 +369,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 }
                 
             }
-
+            setDisabledSubmit(!value || value?.length == 0)
         }
     };
     const resetContract = () => {
@@ -451,8 +455,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         取消
                     </Button>
 
-                    <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
-                        {id ? '保存' : '提交'}
+                    <Button key="submit" type="primary" loading={submitLoading} disabled={disabledSubmit} onClick={onSubmit}>
+                        {id ? '保存' : '新增'}
                     </Button>
                 </Space>
             </div>

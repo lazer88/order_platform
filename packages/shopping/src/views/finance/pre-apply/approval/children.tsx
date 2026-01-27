@@ -336,7 +336,7 @@ export default function Approval(props: any) {
                     form?.validateFields()
                         .then(async (val) => {
                             // 校验-【业务科室】提示弹窗
-                            if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.correspondingBusinessDeptId !== queryData?.data?.projectDetailState?.correspondingBusinessDept) {
+                            if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.correspondingBusinessDeptId !== queryData?.projectDetailState?.correspondingBusinessDept) {
                                 setParamsForSubmit(params)
                                 setModalData({
                                     visible: true,
@@ -541,6 +541,7 @@ export default function Approval(props: any) {
                 {...modalData}
                 onClose={() => {
                     setModalData({ visible: false, operateType: '' })
+                    setStatusData({ submitLoading: false })
                 }}
                 submit={() => {
                     onSubmitFn(paramsForSubmit)
