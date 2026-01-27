@@ -552,12 +552,13 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     widget: 'enhancedTableList',
                     span: 24,
                     hidden: `{{formData.sceneType !== 1}}`,
+                    
                     items: {
                         type: 'array',
                         properties: {
                             termType: {
                                 title: '条款',
-                                widget: 'select',
+                                widget: 'termSelect',
                                 type: 'string',
                                 options: dict.contract_terms_type,
                                 required: true,
