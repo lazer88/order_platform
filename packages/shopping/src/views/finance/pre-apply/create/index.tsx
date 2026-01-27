@@ -100,9 +100,10 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
                     relateContractUpload: getFileData(res.data.contractFile, 'down'),
-                } : {
-                    explainFile: getFileData(res.data.contractFile, 'down')
-                },
+                } :{},
+                ...res.data.contractOption == 3 ?  {
+                    explainFile: getFileData(res.data.explainFile, 'down')
+                }: {},
                 priceList: commodityListRes.data,
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -245,9 +246,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
         }
 
-        if ([2, 3].includes(values.contractOption)) {
-            data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
+        if ([2].includes(values.contractOption)) {
+            data.contractFile = fileTransfer(values.relateContractUpload)
         }
+            if ([3].includes(values.contractOption)) { 
+                data.explainFile = fileTransfer(values.explainFile)
+            }
         if (id) {
             updatePreApply({ id: id, ...data,estimateDeliveryTime:dayjs(data.estimateDeliveryTime) }).then(res => {
                 if (res.code == "00000") {
