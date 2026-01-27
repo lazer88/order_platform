@@ -107,7 +107,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			console.log(params)
 			let res: any
 			let businessDataJson
-			if (permissionKey.editableFieldTags.includes('importApplyResult')) {
+			if (permissionKey.editableFieldTags.includes('importApplyResult') && params.actionType === 1) {
 				try {
 					res = await form?.validateFields()
 				} catch (error) {
@@ -138,7 +138,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			businessDataJson = JSON.stringify({
 				[consultType == 'erlei' ? 'secondCommodityListDTOList' : 'commercialToolCommodityListDTOList']: data
 			})
-			params.businessDataJson = businessDataJson
+			params.businessDataJson = params.actionType === 1 ? businessDataJson : params.businessDataJson
 			// return console.log(params)
 			setApprovalState?.({ submit: true })
 			// return

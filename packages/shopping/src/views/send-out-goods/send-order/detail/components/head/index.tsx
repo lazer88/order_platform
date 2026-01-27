@@ -21,7 +21,14 @@ import AuthWrapper from '@/components/auth-wrapper'
 
 import modules from './head.module.scss'
 
-import { showStringByLength, getDictDetails, toPrice, getBtnJurisdiction, downLoadFn } from '@/utils/common'
+import {
+	showStringByLength,
+	getDictDetails,
+	toPrice,
+	getBtnJurisdiction,
+	downLoadFn,
+	downloadFileFromUrl
+} from '@/utils/common'
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import EditDelivery from './edit-delivery'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -372,9 +379,10 @@ export default function index({
 	}
 	// 下载厂家发运信息
 	const downImportShippedFileUrl = async () => {
-		let { data } = await getImportShippedFileUrl(detail?.id)
+		let res = await getImportShippedFileUrl(detail?.id)
+		console.log(res.data)
 		// console.log(res)
-		data && downLoadFn(data.split('/').pop().split('.').slice(-2).join('.'), data)
+		res.data && downloadFileFromUrl(res.data, res.data.split('/').pop().split('.').slice(-2).join('.'))
 	}
 
 	const btnConfig: Record<string, JSX.Element> = {
