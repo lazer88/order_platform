@@ -519,6 +519,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },
@@ -531,6 +533,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },
@@ -543,6 +547,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },

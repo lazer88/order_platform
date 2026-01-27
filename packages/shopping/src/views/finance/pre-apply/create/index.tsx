@@ -471,6 +471,12 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 getList={pageLeadingList}
                 onClose={() => setShowModal(false)}
                 type="radio"
+                bottomTip={<div style={{
+                        width: '100%',
+                        backgroundColor: '#ffe1e4',
+                        color: '#ff5f67',
+                        padding: '4px 10px'
+                    }}>注意：【关联项目】切换，【预报清单】将被清除</div>}
             />}
             {ModalDOM}
         </div>

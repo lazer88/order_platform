@@ -144,17 +144,17 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '工程合同总造价(元)',
                     key: 'engineeringContractTotalCost',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: state?.type == 'add' || state?.type == 'create' ||state?.type == 'edit' 
                 },
                 {
                     label: '投标总价(元)',
                     key: 'bidTotalPrice',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: state?.type == 'add' || state?.type == 'create'|| state?.type == 'edit'
                 },
                 {
                     label: '安装费(元)',
                     key: 'installationFee',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: state?.type == 'add' || state?.type == 'create'|| state?.type == 'edit'
                 },
             ]
         }
