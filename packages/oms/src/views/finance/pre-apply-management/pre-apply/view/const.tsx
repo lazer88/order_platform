@@ -230,7 +230,7 @@ export const getCol = ({
             align: 'right',
             dataIndex: 'usedQuantity',
             total: true,
-            render: (text: number, record: PriceListType) => getNumtoString(text, 'number')
+            render: (text: number, record: PriceListType) => isNumber(text) ? text : '--'
         },
         col_19: {
             title: '可用数量',
@@ -239,8 +239,8 @@ export const getCol = ({
             dataIndex: 'usedQtys',
             total: true,
             render: (text: number, record: PriceListType) => {
-                const num = record.approvedQuantity - record.usedQuantity
-                return getNumtoString(num, 'number')
+                const num = Number(record.approvedQuantity || 0) - Number(record.usedQuantity || 0)
+                return num > 0 ? num : 0
             }
         },
         col_20: {

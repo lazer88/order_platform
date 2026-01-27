@@ -183,7 +183,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                 downloadLargeFilefn(val)
 
             }}
-            disable={true} />
+            disabled={true} />
     })
 
     const getContractInfo = useMemoizedFn(() => {
