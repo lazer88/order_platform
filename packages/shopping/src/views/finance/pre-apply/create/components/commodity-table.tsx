@@ -232,12 +232,36 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             {
                 selectedRowKey.length > 0 && 
                 <div style={{ display: 'flex',alignItems: 'center',justifyContent: 'space-between',flexGrow:1}}>
-                <Button
-                    type="default"
-                    danger
-                    onClick={() => { handleBatchDelete(selectedRowKey) }}
-                >
-                    批量删除
+                    <Button
+                        type="default"
+                        danger
+                        onClick={() => {
+                            modal.open({
+                                    title: '批量-删除确认',
+                                    description: '删除商品',
+                                    num: selectedRowKey.length,
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { handleBatchDelete(selectedRowKey); modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                })
+                            }}
+                        >
+                            批量删除
                         </Button>
                         <div>
                             已选择
@@ -258,7 +282,28 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn:(index:number)=> modal.open({
+                                title: '删除确认',
+                                description:'删除商品',
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { remove(index);modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                }), hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
