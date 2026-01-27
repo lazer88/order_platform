@@ -7,6 +7,7 @@ import { TableRowSelection } from 'antd/lib/table/interface'
 import HeaderForm from '../header-form';
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { useResetState } from '@shared/deps/ahooks';
+import TermSelect from '@/views/finance/pre-apply/create/components/term-select';
 
 interface OpenTableListProps {
     value?: any[];
@@ -307,7 +308,19 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         if (fieldSchema.widget === 'html') {
             return value
         }
-
+        if (fieldSchema.widget === 'termSelect') {
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue, setFieldValue }) => {
+                return <Form.Item required={fieldSchema.required} name={id.split('_').concat([index.toString(), field])} rules={[{ required: fieldSchema.required, message: '请输入' }]}>
+                    <TermSelect
+                        tableData={getFieldValue('projectInfo').paymentTermList}
+                    rowIndex={index}
+                    {...fieldSchema}
+                />
+                </Form.Item>
+                    }}
+                </Form.Item>
+        }
         return (
             <Form.Item required={fieldSchema.required} name={[index,field]} rules={[{required:fieldSchema.required,message: '请输入' }]}>
             <Input
@@ -517,7 +530,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             type: 'default',
                                             danger: true,
                                             onClick: () => { handleBatchDelete();modal.close() },
-                                            btnText: '删除'
+                                            btnText: '批量删除'
                                         }]
                                 })}}
                         >

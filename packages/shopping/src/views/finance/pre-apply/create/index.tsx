@@ -22,6 +22,7 @@ import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
+import termSelect from "./components/term-select"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -448,7 +449,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 watch={watch}
                 removeHiddenData={false}
                 schema={schema(customImportButton, onChangeContract)}
-                widgets={{ optionView, radioHasReset, InputRender, commodityList }}
+                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect }}
             />
             <div style={{ display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0', zIndex: 1000, bottom: 0, left: 0, right: 0, background: 'white', paddingTop: '12px' }}>
                 <Space size={16} direction="horizontal" align="center">
