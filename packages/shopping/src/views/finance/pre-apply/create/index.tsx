@@ -138,7 +138,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchema({
             'sceneType': {
                 props: {
-                    // options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
+                    options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
                 }
             },
             'priceList': {
@@ -223,8 +223,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     />
 
     const handleImportData = (data: any[]) => {
+        const list = formRef.current?.getValueByPath('customerList') || []
         formRef.current?.setValues({
-            customerList: data
+            customerList: [...list, ...data]
         })
     }
     const fileTransfer = (object: any) => {
