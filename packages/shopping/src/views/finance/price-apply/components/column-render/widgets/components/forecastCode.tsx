@@ -52,7 +52,7 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	useEffect(() => {
-		if (forecastCode) {
+		if (forecastCode && options.length === 0) {
 			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
 			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 		}
@@ -86,7 +86,7 @@ const Index: React.FC<editRowProps> = props => {
 						}}
 					>
 						<div style={{
-							width: 320,
+							width: 300,
 							display: 'block',
 							whiteSpace: 'normal',
 							wordBreak: 'break-all',
