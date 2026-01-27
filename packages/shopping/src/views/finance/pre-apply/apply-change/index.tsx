@@ -272,13 +272,23 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 taskKey
             }).then(({ data }) => {
                 const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
+                const visibleFieldTagsMap = visibleFieldTags?.reduce((prev: any, cur: any) => {
+                    prev[cur] = true
+                    return prev
+                }, {})
+                const editableFieldTagsMap = editableFieldTags?.reduce((prev: any, cur: any) => {
+                    prev[cur] = true
+                    return prev
+                }, {})
                 setTodoTask({
                     taskId,
                     taskKey,
                     invisibleFieldTags,
                     uneditableFieldTags,
                     visibleFieldTags,
-                    editableFieldTags
+                    editableFieldTags,
+                    visibleFieldTagsMap,
+                    editableFieldTagsMap
                     // editableFieldTags: totalTodotask,
                     // visibleFieldTags: totalTodotask,
                 })
