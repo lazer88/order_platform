@@ -21,7 +21,6 @@ const Index: React.FC<editRowProps> = props => {
 
 	const fetchOptions = async () => {
 		const projectId = detail.projectId || detail.projectDetailState?.id || null
-
 		listForecastQuotationForPriceApplicationUsed({
 			priceApplicationSceneType: sceneType,
 			projectId,
@@ -29,10 +28,10 @@ const Index: React.FC<editRowProps> = props => {
 			commodityKey: {
 				commodityId: record.commodityId,
 				productionCodeId: record.productionCodeId,
-				isCustomization: (record.isCustomizable || record.customization) ? 1 : 0,
+				isCustomization: (record.isCustomizable || record.customization || record.isCustomize) ? 1 : 0,
 			},
 			excludePriceApplicationId: detail.id ?? null
-
+			
 		}).then((res: any) => {
 			const testList = res?.data?.map((item: any) => {
 				return {

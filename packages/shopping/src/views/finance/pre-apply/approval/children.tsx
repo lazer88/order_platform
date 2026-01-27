@@ -214,7 +214,7 @@ export default function Approval(props: any) {
                 children: <ProjectInfo detailState={queryData?.projectDetailState} dict={dict} />
             })
         }
-        if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.contractId) {
+        if ([1, 3].includes(queryData?.data?.sceneType)) {
             list.push({
                 key: '6',
                 label: '合同信息',

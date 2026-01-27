@@ -199,7 +199,7 @@ export default (props: props) => {
                                     // const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
                                     // downloadLargeFilefn(file)
                                 }}
-                                disable={true}
+                                disabled={true}
                             />
                         </div> : ''
                     }
