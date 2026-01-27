@@ -74,11 +74,10 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 id: item.id || `row-${index}-${Date.now()}`
             }));
             if (param) {
-                setFilteredDataSource(multiFilter(param,value))
+                setFilteredDataSource(multiFilter(param,dataWithKeys))
             } else {
                 setFilteredDataSource(dataWithKeys)
             }
-            console.log(dataWithKeys)
         } else {
             setFilteredDataSource(undefined)
         }
@@ -90,16 +89,23 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             summaryColumns.forEach(col => {
                 sums[col] = 0;
                 filteredDataSource?.forEach((item: any) => {
-                    const value = parseFloat(item[col]);
+                    const value = parseFloat(item['applicationQuantity']);
                     if (!isNaN(value)) {
                         if (col == 'standardPrice') {
+                            if (!isNaN(parseFloat(item.standardPrice))) {
                             sums[col] += parseFloat(item.standardPrice) * item.applicationQuantity;
+                            }
+                        } else if (col == 'applyTotalAmount') { 
+                            sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
+                        } else if(col =='contractTotalAmount') { 
+                            sums[col] += parseFloat(item.contractUnitPrice) * item.applicationQuantity;
+                            } else if(col =='executorTotalAmount') { 
+                            sums[col] += parseFloat(item.executorUnitPrice) * item.applicationQuantity;
                         } else {
                             sums[col] += value;
                         }
                     }
                 });
-
             });
         return sums;
     }, [filteredDataSource, summaryColumns]);
@@ -141,9 +147,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }, [summaryData]);
     
     const handleBatchDelete = (list: string[] | React.Key[]) => {
-        console.log(list)
-        const newDataSource = value?.filter(item => !list.includes(item.id));
-        console.log(newDataSource)
+        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.id));
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -253,12 +257,12 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: handleBatchDelete, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}
-                            rowKey={'id'}
+                            rowKey='id'
                             rowSelection={{
                                 selectedRowKeys: selectedRowKey,
                                 onChange: (selectedRowKeys: React.Key[]) => {
