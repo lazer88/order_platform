@@ -20,9 +20,10 @@ interface IDrawersProps {
 	cateOptions?: any
 	list: any[]
 	type: string
+	getPageList?: () => void
 }
 
-const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type }) => {
+const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type, getPageList }) => {
 	const [form] = Form.useForm()
 
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
@@ -107,6 +108,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			message.success('手工录入商品提交成功')
 			updateStock()
 			handleClose(true)
+			getPageList && getPageList()
 		}
 	})
 	const updateStock = async () => {
