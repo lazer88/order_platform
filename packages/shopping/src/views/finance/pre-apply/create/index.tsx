@@ -138,7 +138,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         formRef.current?.setSchema({
             'sceneType': {
                 props: {
-                    options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
+                    // options: options.filter((i: { value: number }) => i.value == (user.rootOrgId == 1 ? 2 : 1))
                 }
             },
             'priceList': {

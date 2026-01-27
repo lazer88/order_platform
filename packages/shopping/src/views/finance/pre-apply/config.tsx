@@ -628,6 +628,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 }
             },
             props: {
+                rowKey: 'id',
                 querySchema: {
                     name: {
                         type: 'string',
