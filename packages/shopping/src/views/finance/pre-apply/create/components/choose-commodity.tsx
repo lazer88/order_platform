@@ -267,6 +267,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     ghost
                     onClick={() => {
                         formRef.current?.setValues({
+                            consultItemCodeFuzzy: undefined,
                             categoryIdList: undefined,
                             commodityModelFuzzy: undefined,
                             commodityCodeFuzzy: undefined
