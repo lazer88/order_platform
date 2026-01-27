@@ -27,7 +27,7 @@ const applyDataColumns = (user: User) => {
 			value: 'createdTime',
 			label: '申请时间:',
 			span: 8,
-			render: value => (value ? dayjs().format('YYYY-MM-DD HH:mm:ss') : '--')
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 		}
 	]
 	return columns
