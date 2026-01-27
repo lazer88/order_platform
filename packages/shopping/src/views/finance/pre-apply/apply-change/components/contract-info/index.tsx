@@ -46,7 +46,7 @@ export default ({ detailState, dict }: props) => {
                 {
                     label: '合同类型',
                     key: 'contractType',
-                    render: (val: any) => val.contractType ? dict.contract_type[val.contractType] : ''
+                    render: (val: any) => val.contractType ? dict?.contract_type[val.contractType] : ''
                 },
                 {
                     label: '签约甲方',

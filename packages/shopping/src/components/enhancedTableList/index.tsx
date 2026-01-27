@@ -216,7 +216,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
 
     // 删除单行
     const handleDelete = useCallback((key: React.Key) => {
-        const newDataSource = dataSource.filter(item => item.key !== key);
+        const newDataSource = dataSource.filter(item => item[rowKey] != key);
         updateDataSource(newDataSource);
         setSelectedRowKeys(selectedRowKeys.filter(k => k !== key));
     }, [dataSource, selectedRowKeys, updateDataSource]);
@@ -374,7 +374,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             key: 'submit',
                                             type: 'default',
                                             danger: true,
-                                            onClick: () => { handleDelete(record.key);modal.close() },
+                                            onClick: () => { handleDelete(record[rowKey]);modal.close() },
                                             btnText: '删除'
                                         }]
                                 })}
