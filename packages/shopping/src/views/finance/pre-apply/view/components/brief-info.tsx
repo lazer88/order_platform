@@ -1,0 +1,74 @@
+import modules from '../index.module.scss'
+import { BriefInfoType, BriefProps } from '../interface'
+import { detailsInfo, dict, getStatusColor } from '../config'
+import { getBtnJurisdiction } from '@/utils'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { showStringByLength } from '@/utils/common'
+
+export default (props: BriefProps) => {
+    const { briefInfo } = props
+    const navigate = useNavigate()
+    return <>
+        <div className={modules.briefCalss} style={{ marginLeft: '16px' }}>
+            <div>
+                <span className={modules.tip}>
+                    <span> {`预报单号 : ${briefInfo.code ?? ''}`}</span>
+                    <span>
+                        {briefInfo.sceneType
+                            ? `(${dict?.finance_forecast_quotation_scene_type?.[briefInfo.sceneType] ?? ''})`
+                            : ''}
+                    </span>
+                </span>
+                {briefInfo.status && (
+                    <span
+                        className={modules.status}
+                        style={{
+                            background: getStatusColor(briefInfo.status),
+                            color: '#ffffff',
+                            margin: '0 10px'
+                        }}
+                    >
+                        {dict?.finance_forecast_quotation_status?.[briefInfo.status] ?? ''}
+                    </span>
+                )}
+                {briefInfo.isSpecialApproval === 1 && (
+                    <span className={modules.status} style={{ background: '#F1761C', color: '#ffffff' }}>
+                        特批
+                    </span>
+                )}
+            </div>
+            <div>{getBtnJurisdiction(`/finance/pre-apply/approval`) &&  briefInfo.hasAssociatedApproval && (
+                <a
+                    style={{ color: '#503FA6' }}
+                    onClick={() => {
+                        navigate(`/finance/pre-apply/approval`, {
+                            state: {
+                                id: briefInfo.id,
+                                type: briefInfo.sceneType,
+                                processInstanceId: briefInfo.processInstanceId
+                            }
+                        })
+                    }}
+                >
+                    审批单
+                </a>
+            )}</div>
+        </div>
+        <div className={modules.info}>
+            {detailsInfo.map((item, index) => {
+                const value = briefInfo[item.value as keyof BriefInfoType] as string ?? '--'
+                const info = (
+                    <div className={modules.layout} key={index}>
+                        <span className={modules['info-name']}>{item.name}</span>
+                        <div className={modules.value}>
+                            {showStringByLength(value, item.len ?? 20)}
+                        </div>
+                    </div>
+                )
+                return ['startTime', 'endTime'].includes(item.value as string)
+                    ? briefInfo.isApprovalPass ? info : <></>
+                    : info
+            })}
+        </div>
+    </>
+}

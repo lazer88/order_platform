@@ -745,7 +745,7 @@ export default (props: props) => {
 													: '#F03C3C'
 											: '#000000'
 										const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
-										const marginRight = indexs == keyList.length - 1 ? 8 : 0
+										const marginRight = indexs == keyList.length - 1 ? 32 : 0
 										return (
 											<Table.Summary.Cell
 												key={indexs}

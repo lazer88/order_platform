@@ -76,7 +76,7 @@ const ChooseModal = (props: IChooseModalProps) => {
 	}, [params])
 
 	const init = () => {
-		console.log(params, props.searchObj)
+		// console.log(params, props.searchObj)
 		if (props.showNoData) {
 			return
 		}
@@ -132,7 +132,7 @@ const ChooseModal = (props: IChooseModalProps) => {
 			setSelectedRows(selectedRows)
 		},
 		getCheckboxProps: (record: any) => {
-			console.log(record.commodityCustomType)
+			// console.log(record.commodityCustomType)
 
 			return {
 				disabled: props.disabledIds && props.disabledIds.includes(record[props?.keyName || 'id'].toString())

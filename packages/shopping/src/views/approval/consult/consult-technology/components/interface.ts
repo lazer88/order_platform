@@ -1,4 +1,4 @@
-import type { FCP as AFCP } from '@/components/approval'
+import type { FCP as AFCP } from '@/views/approval/consult/consult-technology/components/approval/interface'
 import { SetState } from '@shared/deps/ahooks'
 
 interface PContextProps extends AFCP {

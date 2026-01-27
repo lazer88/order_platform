@@ -14,6 +14,7 @@ import ScrollBar from '../scroll-bar'
 import ReactBus from '@/utils/react-bus'
 import { cx } from '@shared/deps'
 import style from './style.module.scss'
+import TransferModal, { ModuleProps } from './components/transfer-modal'
 
 const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const form = useRef<FormInstance>(null)
@@ -22,12 +23,16 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	const { state: HistoryState } = useLocation() as unknown as Locations
 	// 抽屉引入需要从props获取参数
 	const { processInstanceId, path, id } = useMemo(() => {
+		console.log('HistoryState', HistoryState)
 		if (props.isDrawer) {
 			return props ?? {}
 		}
 		return HistoryState ?? {}
 	}, [])
 
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	const [loading, { toggle }] = useBoolean(false)
 	const [
 		{
@@ -40,7 +45,12 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 		},
 		setProps
 	] = useSetState(props)
-	const [state, setState] = useSetState<Partial<State>>({ list: [], options: [], submit: false })
+	const [state, setState] = useSetState<Partial<State>>({
+		list: [],
+		options: [],
+		submit: false,
+		allowTransfer: false
+	})
 
 	const showDefaultFooter = !!(state.formKey || cancelButtonProps || okButtonProps)
 
@@ -105,8 +115,8 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 						const list = isArray(data)
 							? data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
 							: data
-							? [{ key: 1, ...data }]
-							: []
+								? [{ key: 1, ...data }]
+								: []
 						setState({ list })
 						resolve()
 					})
@@ -124,7 +134,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 					.then(({ data }) => {
 						const [info] = data ?? []
 						if (info) {
-							setState(info)
+							setState({ ...info })
 						} else {
 							setState({ processInstanceId })
 						}
@@ -151,13 +161,19 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	}
 
 	const setApprovalProps = <K extends keyof FCP>(key: K, value: FCP[K]) => {
+		console.log(key, value)
+
 		setProps({ [key]: value })
 	}
 
 	const onVariablesMapChange = useMemoizedFn((variablesMap: State['variablesMap']) => {
 		setState({ variablesMap: { ...state.variablesMap, ...variablesMap } })
 	})
-
+	const onTransfer = () => {
+		setTransferModal({
+			open: true
+		})
+	}
 	const approvalContextValue = {
 		...state,
 		form,
@@ -177,6 +193,7 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 	useEffect(() => {
 		setProps(props)
 	}, [props])
+	console.log(okButtonProps)
 
 	return (
 		<div className={cx(style.approval, className)}>
@@ -220,6 +237,11 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 												{cancelButtonProps?.value ?? '取消'}
 											</Button>
 										</Template>
+										<Template open={state?.allowTransfer}>
+											<Button type="primary" loading={state.submit} onClick={onTransfer}>
+												转审
+											</Button>
+										</Template>
 										<Template open={okButtonProps?.show ?? true}>
 											<Button
 												type="primary"
@@ -234,11 +256,17 @@ const Index: React.FC<Partial<FCP>> = React.forwardRef((props, ref) => {
 								</Template>
 							}
 						>
-							{footer ?? <></>}
+							{footer ? <div className={style.btns}>{footer}</div> : <></>}
 						</Template>
 					</div>
 				</Spin>
 			</AContext.Provider>
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				taskId={state?.taskId}
+			></TransferModal>
 		</div>
 	)
 })

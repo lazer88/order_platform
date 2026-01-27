@@ -2101,6 +2101,28 @@ const getCol = ({
 				dataIndex: 'deviceNum',
 				render: (text: string, record: Item) => <div>{text && record.consultCode ? text : '--'}</div>
 			},
+		],
+		col_54: [
+			{
+				title: '关联预报单',
+				width: 250,
+				dataIndex: 'forecastCode',
+				editTable: ['add', 'edit', 'import'].includes(state?.type),
+				render: (text: string, record: any) => {
+					const val = record.forecastQuotationPriceListId ? `${dict?.finance_forecast_quotation_scene_type?.[record.forecastQuotationSceneType ?? 0]}(${record.forecastQuotationPriceCode})` : '--'
+					return val
+				}
+			},
+			{
+				title: '预报单价(元)',
+				align: 'right',
+				width: 120,
+				dataIndex: 'forecastApprovedUnitPrice',
+				render: (text: string, record: any) => {
+					const val = record.forecastQuotationPriceListId && record.forecastQuotationApprovedUnitPrice ? `${lodashToFixed(record.forecastQuotationApprovedUnitPrice)}` : '--'
+					return val
+				}
+			},
 		]
 	}
 }
@@ -2178,6 +2200,8 @@ export const getTabColumns = ({
 		if (detail?.nature === 1) { // 正式单
 			tabCol = [
 				...tabCol,
+				// 关联预报单/预报单价
+				...([2, 3].includes(sType) ? col.col_54 : col.col_0),
 				// 批复单价
 				...(detail?.approvalPass === true && visibleFieldTags(todoTask, 'approvedUnitPrice') ? [col.col_10[1]] : col.col_0),
 				// 批复数量 / 通过审批流程
@@ -2338,6 +2362,8 @@ export const getTabColumns = ({
 		// 提前发货申请
 		tabCol = [
 			...tabCol,
+			// 关联预报单/预报单价
+			...([2, 3].includes(sType) ? col.col_54 : col.col_0),
 			// 申请单价-申请数量-申请总额
 			...col.col_9,
 			// 浮动点位-基准价
@@ -2375,6 +2401,8 @@ export const getTabColumns = ({
 		if ([1, 2, 3, 5, 6].includes(sType)) {
 			tabCol = [
 				...tabCol,
+				// 关联预报单/预报单价
+				...([2, 3].includes(sType) ? col.col_54 : col.col_0),
 				// 批复数量-批复单价-批复总额 / 生效中、已失效、已禁用、已作废 & 正式
 				...([70, 33, 68, 39].includes(detail?.status ?? 0) && detail?.nature === 1 ? col.col_10 : col.col_0),
 				// 已用数量-可用数量

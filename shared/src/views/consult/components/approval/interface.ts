@@ -51,6 +51,7 @@ interface State extends Partial<TaskInfo> {
 	submit: boolean
 	options: AsyncEffectConfig['options']
 	drawerParams?: HistoryState
+	see?: any
 }
 
 interface Columns {
@@ -65,6 +66,8 @@ interface ACP extends Partial<State> {
 	onSetApprovalState?: SetState<Partial<ACP>>
 	onParamsHandler?: () => Promise<ParamsProps>
 	onSetApprovalProps?: <K extends keyof FCP>(key: K, value: FCP[K]) => void
+	allowTransfer?: boolean
+	taskId?: string
 }
 
 interface ApproveTaskProps {

@@ -603,7 +603,8 @@ export default (props: props) => {
 	}
 	const watch = {
 		productLineValue: (value: number) => {
-			setSelectedRowKey([])
+            setSelectedRowKey([])
+            cleanSelectKey()
 			setAllList({})
 			formRef.current?.setValues({
 				categoryIdList: undefined,

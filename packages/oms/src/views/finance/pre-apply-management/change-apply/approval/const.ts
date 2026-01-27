@@ -1,0 +1,90 @@
+import DictHandler, {  STRUCTURE } from '@/utils/dict.handler'
+import { Schema } from '@/components/form-render'
+import dayjs from "dayjs"
+import { getApplyInfo, getApprovalApplyInfo, getApprovalAssociatedProjects, getApprovalBrief, getApprovalgetChangeApplyList, getAssociatedProjects, getBrief, getChangeApplyList, getRegionScope, getApprovalRegionScope } from '@/api/finance/forecast/change-apply'
+
+const dict = await DictHandler(`finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type`, { structure: STRUCTURE.OBJECT })
+
+const detailsInfo = [
+    { name: '价格编号', value: 'priceCode', type: 0 },
+    { name: '所属人', value: 'ownerName', type: 1 },
+    { name: '所属组织', value: 'ownerOrgName', type: 2 },
+    { name: '申请方', value: 'applicantName', type: 2 },
+    { name: '受理方', value: 'receiverCompanyName', type: 2 },
+    { name: '产品线', value: 'productLineValue', type: 3, render: (record: any) => dict.commodity_product_line_value?.[record?.productLineValue] ?? '--' },
+    { name: '开始时间', value: 'startTime', type: 4, render: (record: any) => record?.startTime ? dayjs(record?.startTime).format('YYYY-MM-DD') : '--' },
+    { name: '结束时间', value: 'endTime', type: 4, render: (record: any) => record?.endTime ? dayjs(record?.endTime).format('YYYY-MM-DD') : '--' },
+]
+
+const changeApplySchema = (isView: boolean): Schema => ({
+    type: 'object',
+    column: 1,
+    displayType: 'row',
+    labelWidth: 120,
+    properties: {
+        applicantName: {
+            title: '申请人',
+            type: 'string',
+            readOnly: true,
+            span: 12,
+        },
+        applicationTime: {
+            title: '申请时间',
+            type: 'string',
+            readOnly: true,
+            span: 12,
+        },
+        changeDescription: {
+            title: '变更说明',
+            type: 'string',
+            required: true,
+            widget: 'textArea',
+            // column: 2,
+            span: 24,
+            readOnly: isView,
+            props: {
+                placeholder: '请输入变更说明 (800字符内)',
+                maxLength: 800,
+                showCount: true,
+
+                rows: 4
+            }
+        }
+    }
+})
+
+enum ApplyChangeType {
+    View = 'view',
+    Approve = 'approve',
+}
+
+const applyChangeApiMap = {
+    brief: {
+        [ApplyChangeType.View]: getBrief,
+        [ApplyChangeType.Approve]: getApprovalBrief,
+    },
+    priceList: {
+        [ApplyChangeType.View]: getChangeApplyList,
+        [ApplyChangeType.Approve]: getApprovalgetChangeApplyList
+    },
+    excutionArea: {
+        [ApplyChangeType.View]: getRegionScope,
+        [ApplyChangeType.Approve]: getApprovalRegionScope
+    },
+    applyInfo: {
+        [ApplyChangeType.View]: getApplyInfo,
+        [ApplyChangeType.Approve]: getApprovalApplyInfo
+    },
+    projectInfo: {
+        [ApplyChangeType.View]: getAssociatedProjects,
+        [ApplyChangeType.Approve]: getApprovalAssociatedProjects
+    },
+}
+
+export {
+    dict,
+    detailsInfo,
+    changeApplySchema,
+    ApplyChangeType,
+    applyChangeApiMap
+}

@@ -10,6 +10,8 @@ import { AContext } from "@/components/approval"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
 import { message } from "@shared/deps/antd"
 import { ReactBus } from "@/utils"
+import modules from '../index.module.scss'
+
 export default ({id, onUpdateConfig, onClose}: any) => {
     const formRef = useRef<FormInstance>(null)
     const [state, setState] = useState<any>()
@@ -113,11 +115,11 @@ export default ({id, onUpdateConfig, onClose}: any) => {
         init()
     }, [id, processInstanceId])
     
-    return <>
+    return <div  className={modules['consult-hvac']}>
             <FormRender
                 ref={formRef}
                 schema={approvalSchema(todoTask)}
                 widgets={{optionView}}
             />
-        </>
+        </div>
 }
