@@ -370,7 +370,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return
 		}
 		let result = form.getFieldsValue()
-		console.log(result)
+		console.log(result, list)
 
 		let params = {
 			consultType: detail?.consultType,
@@ -385,13 +385,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 							if (name == 'commodityCode') {
 								v.purchaseCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.purchaseCode || v.purchaseCode
+										?.purchaseCode ||
+									v.purchaseCode ||
+									''
 							} else {
 								v.commodityCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.commodityCode || v.commodityCode
+										?.commodityCode ||
+									v.commodityCode ||
+									''
 							}
-							return v.commodityCode && v.id == id
+							return v[name] && v.id == id
 					  })
 					: void 0,
 			secondCommodityListDTOList:

@@ -394,7 +394,7 @@ const getToolColumns = ({
 											(row: { commodityCode: any }, key: number) =>
 												index !== key && row?.commodityCode === value
 										)
-										if (duplicates.length > 0) {
+										if (duplicates.length > 0 && value) {
 											return Promise.reject(new Error('商品编码已存在，不可重复'))
 										}
 										if (value && record.commercialCodeMsg) {
@@ -439,11 +439,8 @@ const getToolColumns = ({
 										)
 										console.log(duplicates, record)
 
-										if (duplicates.length > 0) {
+										if (duplicates.length > 0 && value) {
 											return Promise.reject(new Error('采购编码已存在，不可重复'))
-										}
-										if (duplicates.length == 0) {
-											return Promise.resolve()
 										}
 										if (value && record.purchaseCodeMsg) {
 											return Promise.reject(new Error(record.purchaseCodeMsg))
