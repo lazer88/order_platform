@@ -138,13 +138,14 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         {
             title: '合同情况',
             dataIndex: 'contractOption',
-            render: (text: string) => dict?.finance_price_application_contract_option?.[text] ?? ''
+            render: (text: string) => text ? dict?.finance_price_application_contract_option?.[text] ?? '--' : '--'
         },
         {
             title: '合同信息',
             dataIndex: 'info',
             render: (text: string, record: any) => {
                 const fn = () => {
+                    if (![1, 2, 3].includes(record?.contractOption)) return '--'
                     if (record?.contractOption == 1) { // 关联合同
                         return <div>
                             <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同名称:</span>
