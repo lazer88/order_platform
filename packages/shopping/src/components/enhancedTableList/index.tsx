@@ -164,12 +164,8 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     // 初始化数据，添加唯一key
     useEffect(() => {
         if (value && value.length > 0) {
-            const dataWithKeys = (value || []).map((item, index) => ({
-                ...item,
-                key: item.key || `row-${index}-${Date.now()}`
-            }));
-            setDataSource(dataWithKeys);
-            setFilteredDataSource(dataWithKeys)
+            setDataSource(value);
+            setFilteredDataSource(value)
         }
         console.log(value)
     }, [value]);
@@ -212,10 +208,6 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     const handleAdd = useCallback(() => {
         const newData = {
             key: `row-${Date.now()}`,
-            ...Object.keys(schema.items.properties).reduce((acc, key) => {
-                acc[key] = '';
-                return acc;
-            }, {} as any)
         };
         const newDataSource = [...dataSource, newData];
         updateDataSource(newDataSource);
@@ -284,7 +276,8 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                     <Select
                     value={value || ''}
                     // onChange={(e) => handleFieldChange(record.key, field, e)}
-                    disabled={disabled}
+                        disabled={disabled}
+                        allowClear
                         options={fieldSchema.options}
                         placeholder='请选择'
                 >

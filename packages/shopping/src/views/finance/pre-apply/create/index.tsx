@@ -7,8 +7,6 @@ import { useSelector } from "react-redux"
 import { StoreState } from "@/store";
 import ChooseModal from "@/components/choose-modal"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
-import { useBoolean } from "@/hooks"
-import { useMemoizedFn } from "@shared/deps/ahooks"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
 import { optionView } from "@shared/src/views/consult-hvac/config"
@@ -20,7 +18,6 @@ import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
 import modules from './index.module.scss'
-import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
@@ -91,7 +88,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ...res.data,
                         ...resp.data,
                         ...projectRes.data,
-
+                        installationFee: parseFloat(projectRes.data.installationFee),
+                        engineeringContractTotalCost: parseFloat(projectRes.data.engineeringContractTotalCost),
+                        bidTotalPrice:parseFloat(projectRes.data.bidTotalPrice),
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
@@ -243,7 +242,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 ...values, ...state,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue,
-                ...status == 23 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
+                ...status == 23 && values.isSpecialApproval ==1 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
                 channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
             }
 

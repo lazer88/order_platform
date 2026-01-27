@@ -35,6 +35,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     const [modal, ModalDOM] = useConfirmModal()
     const [filteredDataSource, setFilteredDataSource] = useState<any[] | undefined>([]);
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
+    
     const handleCommodity = (e: commodityItem[]) => {
         if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
                 modal.open({
@@ -69,14 +70,14 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
     useEffect(() => {
         if (value && value.length > 0) {
-            const dataWithKeys = (value || []).map((item, index) => ({
-                ...item,
-                id: item.id || `row-${index}-${Date.now()}`
-            }));
+        //     const dataWithKeys = (value || []).map((item, index) => ({
+        //         ...item,
+        //         id: item.id || `row-${index}-${Date.now()}`
+        //     }));
             if (param) {
-                setFilteredDataSource(multiFilter(param,dataWithKeys))
+                setFilteredDataSource(multiFilter(param,value))
             } else {
-                setFilteredDataSource(dataWithKeys)
+                setFilteredDataSource(value)
             }
         } else {
             setFilteredDataSource(undefined)
