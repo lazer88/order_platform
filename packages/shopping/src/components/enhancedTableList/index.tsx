@@ -493,7 +493,6 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         <Button
                             type="primary"
                             onClick={handleAdd}
-                            icon={<PlusOutlined />}
                         >
                             新增
                         </Button>
@@ -527,7 +526,6 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             btnText: '删除'
                                         }]
                                 })}}
-                            icon={<DeleteOutlined />}
                         >
                             批量删除
                         </Button>

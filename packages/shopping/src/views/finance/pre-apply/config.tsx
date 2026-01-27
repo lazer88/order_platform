@@ -388,7 +388,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             }
         },
         isSpecialApproval:{
-            title: '审批特批',
+            title: '申请特批',
             type: 'number',
             widget: 'select',
             required: true,
