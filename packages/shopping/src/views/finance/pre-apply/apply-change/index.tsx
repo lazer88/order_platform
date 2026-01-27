@@ -449,7 +449,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         {
             key: '1',
             label: '申请信息',
-            children: <ApplyInfo type={type} id={id} dict={dict} />
+            children: <ApplyInfo detailState={summary} type={type} id={id} dict={dict} />
         },
         summary.projectId && {
             key: '2',
