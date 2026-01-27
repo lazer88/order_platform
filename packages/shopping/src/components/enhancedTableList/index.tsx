@@ -34,7 +34,7 @@ interface OpenTableListProps {
 
     // 表格自定义配置
     tableProps?: any;
-
+    rowKey?: string
     // 行操作自定义渲染
     actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key) => void) => React.ReactNode;
 
@@ -142,6 +142,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         disabled,
         readOnly,
         querySchema,
+        rowKey='key',
         showBatchDelete = false,
         showAdd = true,
         showImport = false,
@@ -224,7 +225,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     const handleBatchDelete = useCallback(() => {
         if (selectedRowKeys.length === 0) return;
 
-        const newDataSource = dataSource.filter(item => !selectedRowKeys.includes(item.key));
+        const newDataSource = dataSource.filter(item => !selectedRowKeys.includes(item[rowKey]));
         updateDataSource(newDataSource);
         setSelectedRowKeys([]);
     }, [dataSource, selectedRowKeys, updateDataSource]);
@@ -561,7 +562,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
              <Table
                         columns={columns}
                         dataSource={filteredDataSource}
-                        rowKey="key"
+                rowKey={rowKey||"key"}
                         pagination={false}
                         scroll={{ x: 'max-content' }}
                         size="small"
