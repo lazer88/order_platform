@@ -38,10 +38,10 @@ const getModificationHistory = (params: object) => get(`${FINANCE_API}/financeFo
 const getRegionScope = (params: object) => get(`${FINANCE_API}/financeForecastQuotationManager/getRegionScope`, { params })
 
 // 预报清单-启用
-const getEnable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/enable/${id}`)
+const getEnable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationPriceList/enable/${id}`)
 
 // 预报清单-禁用
-const getDisable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/disable/${id}`)
+const getDisable = (id: number) => put(`${FINANCE_API}/financeForecastQuotationPriceList/disable/${id}`)
 
 // 预报单查看-调价记录
 const getAdjustPrice = (params: object) => get(`${FINANCE_API}/financeForecastQuotationManager/getAdjustPrice`, { params })
