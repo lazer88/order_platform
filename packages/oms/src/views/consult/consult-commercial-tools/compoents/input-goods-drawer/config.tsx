@@ -82,8 +82,8 @@ export const inputDrawerColumns = (params: {
 						rules={[
 							{
 								validator(rule, value, callback) {
-									if (!value) return Promise.reject(new Error('请输入供货期'))
-									if (value < 1) return Promise.reject(new Error('供货期天数最小1'))
+									// if (!value) return Promise.reject(new Error('请输入供货期'))
+									if (value && value < 1) return Promise.reject(new Error('供货期天数最小1'))
 									return Promise.resolve()
 								}
 							}
