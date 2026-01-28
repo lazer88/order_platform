@@ -3,7 +3,7 @@ import React, { useMemo } from '@shared/deps/react'
 import { editRowProps } from '../interface'
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, detail } = props
+    const { record, dataIndex, detail } = props
 	const adjustPrice = Form.useWatch([record.key, 'adjustPrice'])
 	const required = useMemo(() => {
 		return [

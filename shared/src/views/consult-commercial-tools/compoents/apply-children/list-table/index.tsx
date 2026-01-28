@@ -180,7 +180,22 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                         return (
                             editRow[record.key as any] ? <Form.Item
                                 name={[index, "model"]}
-                                rules={[{ required: true, message: "请输入" }]}
+                                rules={[
+                                    { required: true, message: "请输入" },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.model === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('商品型号重复')
+                                            }
+
+                                            return Promise.resolve();
+                                        },
+                                    }),
+                                ]}
                             >
                                 <Input placeholder="请输入" max={100} />
                             </Form.Item> : value
@@ -244,6 +259,15 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                             if (fieldAValue && !value) {
                                                 return Promise.reject(new Error('请输入'));
                                             }
+
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.commodityCode === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('商品编码重复')
+                                            }
+
                                             return Promise.resolve();
                                         },
                                     }),
@@ -271,6 +295,15 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                             if (fieldAValue && !value) {
                                                 return Promise.reject(new Error('请输入'));
                                             }
+
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.purchaseCode === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('采购编码重复')
+                                            }
+
                                             return Promise.resolve();
                                         },
                                     }),

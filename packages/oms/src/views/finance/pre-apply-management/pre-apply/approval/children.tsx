@@ -189,7 +189,6 @@ export default function Approval(props: any) {
                         setQuerySelect={(val: any) => setStatusData({
                             querySelect: val
                         })}
-                        type="view"
                         todoTask={todoTask}
                         form={form}
                         loading={loading}

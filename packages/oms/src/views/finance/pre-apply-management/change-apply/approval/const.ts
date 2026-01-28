@@ -63,6 +63,46 @@ const changeApplySchema = (isView: boolean): Schema => ({
         }
     }
 })
+// 需要检测字段
+const requiredFormCheckKey: Record<string, Function> = {
+    declarationType: (record: any) => {
+        if (!record?.declarationType) {
+            return false
+        }
+        return true
+    },
+    resourceCategory: (record: any) => {
+        if (Number(record?.declarationType) === 4 && !record?.resourceCategory) {
+            return false
+        }
+        return true
+    },
+    adjustPrice: (record: any) => {
+        if (!record?.adjustPrice) {
+            return false
+        }
+        return true
+    },
+}
+const checkApplyChangeFormFn = (todoTask: any, priceList: any[]) => {
+    const checkKeys = Object.keys(requiredFormCheckKey)
+    const editKeysCheckMap = checkKeys.reduce<Record<string, Function>>((prev, cur) => {
+        if (todoTask?.editableFieldTagsMap?.[cur]) {
+            prev[cur] = requiredFormCheckKey[cur]
+        }
+        return prev
+    }, {})
+
+    const checkSuccess = priceList.every((i: any) => {
+        // 删除不需要校验
+        if (i.changeType === 3) {
+            return true
+        }
+        // 校验其他字段
+        return Object.keys(editKeysCheckMap).every((key) => editKeysCheckMap[key](i))
+    })
+    return checkSuccess
+}
 
 enum ApplyChangeType {
     View = 'view',
@@ -97,5 +137,6 @@ export {
     detailsInfo,
     changeApplySchema,
     ApplyChangeType,
-    applyChangeApiMap
+    applyChangeApiMap,
+    checkApplyChangeFormFn
 }
