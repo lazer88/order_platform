@@ -581,6 +581,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                         },
                     },
                     props: {
+                        rowKey: 'key',
                         addBtnName: '添加',
                         deleteConfirm: false,
                         showImport: false,

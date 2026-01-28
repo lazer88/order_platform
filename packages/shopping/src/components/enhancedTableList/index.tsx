@@ -39,7 +39,7 @@ interface OpenTableListProps {
     tableProps?: any;
     rowKey?: string
     // 行操作自定义渲染
-    actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key) => void) => React.ReactNode;
+    actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key, index: number) => void) => React.ReactNode;
 
     // 单元格自定义渲染
     cellRenderer?: (field: string, value: any, record: any, handleChange: (key: React.Key, field: string, value: any) => void) => React.ReactNode;
@@ -213,17 +213,18 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     // 新增行
     const handleAdd = useCallback(() => {
         const newData = {
-            key: `row-${Date.now()}`,
+            key: '',
         };
         const newDataSource = [...dataSource, newData];
         updateDataSource(newDataSource);
     }, [dataSource, schema, updateDataSource]);
 
     // 删除单行
-    const handleDelete = useCallback((key: React.Key) => {
-        const newDataSource = dataSource.filter(item => item[rowKey] != key);
+    const handleDelete = useCallback((key: React.Key, index:number) => {
+        console.log(key, dataSource)
+        const newDataSource = key? dataSource.filter(item => item[rowKey] != key): dataSource.filter((item, idx) => idx!= index);
         updateDataSource(newDataSource);
-        setSelectedRowKeys(selectedRowKeys.filter(k => k !== key));
+        setSelectedRowKeys(key? selectedRowKeys.filter(k => k !== key):selectedRowKeys.filter((k, i) => i !== index));
     }, [dataSource, selectedRowKeys, updateDataSource]);
 
     // 批量删除
@@ -392,10 +393,10 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             key: 'submit',
                                             type: 'default',
                                             danger: true,
-                                            onClick: () => { handleDelete(record[rowKey]);modal.close() },
+                                            onClick: () => { handleDelete(record[rowKey], index);modal.close() },
                                             btnText: '删除'
                                         }]
-                                }):handleDelete(record[rowKey]) }
+                                }):handleDelete(record[rowKey], index) }
                             disabled={disabled || readOnly}
                         >删除</Typography.Link>
                     );
@@ -511,7 +512,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                             )}
                 </Space>
                     
-                    {showBatchDelete && !readOnly && !disabled && (
+                    {showBatchDelete && !readOnly && !disabled && selectedRowKeys.length > 0&& (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexGrow: 1 }}>
                         <Button
                             danger
