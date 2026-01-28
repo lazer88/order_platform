@@ -574,7 +574,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                             settlementMethod: {
                                 title: '结算方式',
                                 widget: 'select',
-                                options: dict.contract_performance_clause_settlement_method,
+                                options: dict.contract_performance_clause_settlement_method?.map(o => ({...o,value: o.value.toString()})),
                                 type: 'string',
                                 required: true,
                             },
