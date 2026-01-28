@@ -51,7 +51,7 @@ interface PriceListType {
 interface PriceListProps {
 	state?: any
     dict: any
-    type: string
+    type?: string
 	detail?: any
 	setRowSelect?: (rowSelect: PriceListType[]) => void
 	rowSelect?: PriceListType[]
