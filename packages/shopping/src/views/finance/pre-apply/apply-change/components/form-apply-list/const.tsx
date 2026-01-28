@@ -38,6 +38,46 @@ export const getProperties = (): Schema['properties'] => ({
     }
 })
 
+const propertyRender = (text: string, record: any) => {
+    let tit = ''
+    const list = record.commoditySpecificationList || record.propertyList // 新增的可能是propertyList属性
+    if (list?.length > 0) {
+        list?.map((i: { name: string; value: string, propertyName?: string, propertyValue?: string }, index: number) => {
+            tit += list?.[index + 1]
+                ? `${i.propertyName || i.name} : ${i.propertyValue || i.value},`
+                : `${i.propertyName || i.name} : ${i.propertyValue || i.value}`
+        })
+    }
+    return list?.length > 0 ? (
+        <Tooltip
+            styles={{
+                root: {
+                    minWidth: '300px',
+                    maxWidth: '450px'
+                },
+                body: {
+                    color: '#333'
+                }
+            }}
+            placement="topLeft"
+            title={
+                <div style={{ padding: '12px' }}>
+                    <div>{record.displayName}</div>
+                    <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
+                    <div>{tit}</div>
+                </div>
+            }
+            color="#fff"
+        >
+            {record.displayName?.length > 12
+                ? `${record.displayName.slice(0, 12)}...`
+                : record.displayName}
+        </Tooltip>
+    ) : (
+        record.displayName || '--'
+    )
+}
+
 export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice, sceneType, fieldName = 'priceList' }) =>
     [{
         title: '序号',
@@ -86,39 +126,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'propertyList',
         title: '规格',
         width: 120,
-        render: (_, record) => {
-            let tit = ''
-            _?.map(
-                (i: { propertyName: string; propertyValue: string }, index: number) => {
-                    tit += record.propertyList?.[index + 1]
-                        ? `${i.propertyName} : ${i.propertyValue},`
-                        : `${i.propertyName} : ${i.propertyValue}`
-                }
-            )
-            return record.propertyList?.length > 0 ? (
-                <Tooltip
-                    placement="topLeft"
-                    title={
-                        <div style={{ padding: '12px' }}>
-                            <div>{record.displayName}</div>
-                            <div style={{ borderBottom: '1px solid #e6e6e6', margin: '8px 0' }}></div>
-                            <div>{tit}</div>
-                        </div>
-                    }
-                    color="#fff"
-                    styles={{
-                        root: { minWidth: 300, maxWidth: '450px' },
-                        body: { color: '#333' }
-                    }}
-                >
-                    {record.displayName?.length > 12
-                        ? `${record.displayName.slice(0, 12)}...`
-                        : record.displayName}
-                </Tooltip>
-            ) : (
-                '--'
-            )
-        }
+        render: propertyRender
 
     }, {
         dataIndex: 'productionCode',
@@ -679,7 +687,10 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         ...(status.typeAll ? [col.col_32, col.col_33] : []),
         ...(status.type_1 ? [col.col_3] : []), // 关联咨询单
         // 商品型号/编码/规格/生产用编码/单位/是否标品/是否定制/询价单号
-        ...(status.typeAll ? [col.col_5, col.col_6, col.col_7, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12, {
+        ...(status.typeAll ? [col.col_5, col.col_6, {
+            ...col.col_7, // 规格
+            render: propertyRender
+        }, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12, {
             title: '原批复数量',
             dataIndex: 'originApprovedQuantity',
             width: 180,
