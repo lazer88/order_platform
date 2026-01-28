@@ -124,11 +124,13 @@ export default (props: PriceListProps) => {
     const columnsMerge = useCallback(() => {
         const param = {
             dict,
+            type: 'view',
             detail,
             rowSelect,
             changeStatus,
             toNavigate
         }
+        console.log('000',param)
         const columns = getTabColumns(param)
 
         return columns ?? []

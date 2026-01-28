@@ -357,30 +357,30 @@ export const getCol = ({
             editTable: todoTask?.editableFieldTags?.includes('similarCode') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
-        col_32: {
+        col_32:todoTask?.visibleFieldTags?.includes('resourceCategory') ?{ 
             title: titleSpan('申报类型', !!(todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId)),
             width: 152,
             dataIndex: 'declarationType',
             align: `${todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? 'center' : 'left'}`,
             editTable: todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
-        },
-        col_33: {
+        }: {},
+        col_33: todoTask?.visibleFieldTags?.includes('resourceCategory') ?{
             title: <span>资源品类</span>,
             width: 152,
             dataIndex: 'resourceCategory',
             editTable: todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId,
             align: `${todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? 'center' : 'left'}`,
             render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
-        },
-        col_34: {
+        }: {},
+        col_34: todoTask?.visibleFieldTags?.includes('adjustPrice')? {
             title: titleSpan('调整单价(元)', !!(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId)),
             width: 145,
             dataIndex: 'adjustPrice',
             editTable: todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId,
             align: 'right',
             render: (text: string, record: PriceListType) => text ? `${lodashToFixed(text)}` : '--'
-        },
+        }: {},
         col_35: {
             title: textAlignEnd('调整差价(元)(相比申请单价)'),
             width: 215,
