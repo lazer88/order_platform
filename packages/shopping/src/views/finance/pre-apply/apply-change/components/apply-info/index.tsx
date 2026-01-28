@@ -8,12 +8,12 @@ import dayjs from '@shared/deps/dayjs'
 import { financeFileDownLoad, getDeptOrgTree } from "@/api/finance/price-apply";
 import modules from '../../../../price-apply/components/const.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { getApplyInfoForChangeApply } from '@/api/finance/apply-change'
 import { IForecastQuotationApplyVO } from '@/interface/finance/apply-change'
 import { applyChangeApiMap, ApplyChangeType } from '../../const'
+import { todoTaskType } from '../../../components/interface'
 
 interface props {
     id: number
@@ -30,20 +30,9 @@ interface Option {
     children?: Option[]
 }
 
-const inVisibleFieldTagsList = [
-    'contractOption',
-    'modificationLog',
-    'applicationUnitPrice',
-    'standardPrice',
-    'factoryPrice',
-    'executorUnitPrice',
-    'contractUnitPrice',
-    'approvedUnitPrice'
-]
-
 const ApplyInfo = (props: props) => {
 
-    const { id, dict, valInput, setValInput, type, detailState } = props
+    const { id, dict, valInput, setValInput, type, detailState, todoTask } = props
     const [fileDownStatus, setFileDownStatus] = useState(true)
     const [infoData, setInfoData] = useState<IForecastQuotationApplyVO>()
     const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
@@ -193,7 +182,8 @@ const ApplyInfo = (props: props) => {
                 },
                 {
                     label: '合同信息',
-                    key: 'contractOption',
+                    key: 'contractOption', // 审批页需要判断是否有合同信息查看字段
+                    hidden: type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.contractOption : false,
                     render: (record: { [key: string]: string }) => {
                         const disabled = true
                         const options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
@@ -203,7 +193,7 @@ const ApplyInfo = (props: props) => {
                 {
                     label: '合同文件',
                     key: 'contractFile',
-                    hidden: ![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 2,
+                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 2) || type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.contractOption : false,
                     render: (record: { contractFile: { id: number }, explainFile: {} }) => {
                         return getInlineUpload(record?.contractFile)
                     }
@@ -211,7 +201,7 @@ const ApplyInfo = (props: props) => {
                 {
                     label: '无合同说明',
                     key: 'explainFile',
-                    hidden: ![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 3,
+                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 3) || type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.explainFile : false,
                     render: (record: { contractFile: {}, explainFile: { id: number } }) => {
                         return getInlineUpload(record?.explainFile)
                     }
