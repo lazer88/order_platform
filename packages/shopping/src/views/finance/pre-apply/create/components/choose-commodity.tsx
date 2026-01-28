@@ -117,7 +117,8 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: false } })
                     setSelectedRowKey(selectedRowKey.filter((i) => i !== myprops.commodityId))
                 } else {
-                    if (!selectedRows || !selectedRows?.some(i => i.commodityId !== myprops.commodityId)) {
+                    console.log('-0000')
+                    if (!selectedRows || !selectedRows?.some(i => i.commodityId == myprops.commodityId)) {
                         console.log('----')
                         setSelectedRows([...selectedRows, myprops])
                     } 

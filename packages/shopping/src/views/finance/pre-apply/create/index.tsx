@@ -104,7 +104,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 ...res.data.contractOption == 3 ?  {
                     explainFile: getFileData(res.data.explainFile, 'down')
                 }: {},
-                priceList: commodityListRes.data,
+                priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
             })
