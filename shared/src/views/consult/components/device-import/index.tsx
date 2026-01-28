@@ -257,7 +257,8 @@ const UploadModal: React.FC<IProps> = props => {
 					<div>
 						<span className={module['exprot-result-span']}>共有</span>
 						<span>
-							<span style={{ color: '#5443a7', fontWeight: 'bold' }}> {file.totalNum}条记录 </span>待导入
+							<span style={{ color: '#5443a7', fontWeight: 'bold' }}> {file.successNum}条记录 </span>
+							待导入
 						</span>
 					</div>
 					{/* <div>
