@@ -7,9 +7,9 @@ import { ApplyChangeType } from './const'
 const Index: React.FC = () => {
 	const [config, setConfig] = useSetState<any>({ showTaskInfo: false })
 	return (
-		<Approval {...config}>
+        <Approval {...config}>
 			<Children type={ApplyChangeType.Approve} onUpdateConfig={setConfig} />
-		</Approval>
+        </Approval>
 	)
 }
 

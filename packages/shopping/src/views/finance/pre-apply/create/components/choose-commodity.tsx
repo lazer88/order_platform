@@ -460,7 +460,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                         children: 'children'
                     },
                     options: categoryOptions,
-                    showSearch: true,
+                    showSearch: {limit: 10000},
                     showCheckedStrategy: 'SHOW_CHILD',
                     maxTagCount: 1
                 }
