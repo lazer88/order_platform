@@ -173,7 +173,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             projectInfo: {
                 customerName: res.data.customerName,
             },
-            correspondingBusinessDeptId: res.data.correspondingBusinessDeptName
+            correspondingBusinessDeptId: res.data.correspondingBusinessDeptName,
+            priceList: undefined
         })
         setState((state: State) => ({
             ...state,
@@ -472,7 +473,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                     // listTypeList: [1, 2],
                     // projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
                 }}
-                disabledIds={[state.projectId as React.Key]}
+                disabledIds={[state.projectId?.toString() as React.Key]}
                 columns={opptyListColumns(dict)}
                 onSubmit={(e: any) => onSetOppty(e)}
                 getList={pageLeadingList}
