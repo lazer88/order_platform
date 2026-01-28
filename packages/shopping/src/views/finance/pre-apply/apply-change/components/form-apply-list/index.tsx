@@ -435,6 +435,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         columns={columns}
                                         dataSource={dataSource}
                                         rowKey={'selectedKey'}
+                                        virtual={dataSource?.length > 20}
                                         rowSelection={type !== ApplyChangeType.Approve ? {
                                             selectedRowKeys: selectedRowKey,
                                             onChange: (selectedRowKeys: any[]) => {

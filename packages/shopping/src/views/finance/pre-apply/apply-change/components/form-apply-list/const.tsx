@@ -530,7 +530,6 @@ export const getApproveSummary = (list: any[]) => {
             total.adj_change_denominator += changeTotal;
         }
 
-        // 5. Pricing Point (Base Price)
         const fixedPrice = item.fixedUnitPrice;
         if (fixedPrice && item.standardPrice) {
             const baseTotal = Number(item.standardPrice) * qty;
@@ -538,7 +537,6 @@ export const getApproveSummary = (list: any[]) => {
             total.pricing_base_denominator += baseTotal;
         }
 
-        // 6. Pricing Point (Change Unit Price)
         if (fixedPrice && item.applicationUnitPrice) {
             total.pricing_change_numerator += getMul(fixedPrice, item.applicationQuantity);
             total.pricing_change_denominator += changeTotal;

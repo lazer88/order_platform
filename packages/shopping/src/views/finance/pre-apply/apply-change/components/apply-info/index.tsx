@@ -193,7 +193,7 @@ const ApplyInfo = (props: props) => {
                 {
                     label: '合同文件',
                     key: 'contractFile',
-                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 2) || type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.contractOption : false,
+                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 2) || (type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.contractOption : false),
                     render: (record: { contractFile: { id: number }, explainFile: {} }) => {
                         return getInlineUpload(record?.contractFile)
                     }
@@ -201,7 +201,7 @@ const ApplyInfo = (props: props) => {
                 {
                     label: '无合同说明',
                     key: 'explainFile',
-                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 3) || type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.explainFile : false,
+                    hidden: (![1, 3].includes(detailState?.sceneType) || infoData?.contractOption !== 3) || (type === ApplyChangeType.Approve ? !todoTask?.visibleFieldTagsMap?.explainFile : false),
                     render: (record: { contractFile: {}, explainFile: { id: number } }) => {
                         return getInlineUpload(record?.explainFile)
                     }

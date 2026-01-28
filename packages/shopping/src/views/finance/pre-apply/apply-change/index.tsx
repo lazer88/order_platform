@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
-import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap } from './const'
+import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn } from './const'
 import { showStringByLength } from '@/utils/common'
 import ApplyInfo from './components/apply-info'
 import ProjectInfo from './components/project-info'
@@ -163,12 +163,17 @@ const ApplyChange = (props: IApplyChangeProps) => {
         try {
             const params = await getApprovalParams?.()
 
-
-
             const { actionType } = params ?? {}
             let priceList = []
             if (actionType === 1) {
-                priceList = form.getFieldValue('priceList') || []
+                const values = await form.validateFields()
+                priceList = values.priceList || []
+                // 虚拟化后需要每个字段都进行检测
+                const checkSuccess = checkApplyChangeFormFn(todoTask, priceList)
+                if (!checkSuccess) {
+                    message.error('存在未填写商品信息，请检查！')
+                    return
+                }
             }
 
             const next = () => {
@@ -178,21 +183,21 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
 
                     // 假如有调整单价编辑权限
-                    if (todoTask?.editableFieldTags?.includes('adjustPrice')) {
+                    if (todoTask?.editableFieldTagsMap?.['adjustPrice']) {
                         returnData.adjustPrice = i.adjustPrice
                         // 调整单价 !=变更单价
                         if (i.adjustPrice !== i.applicationUnitPrice) {
                             isAdjustPrice = 1
                         }
                     }
-                    if (todoTask?.editableFieldTags?.includes('fixedUnitPrice')) {
+                    if (todoTask?.editableFieldTagsMap?.['fixedUnitPrice']) {
                         returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
                     } else {
                         returnData.fixedUnitPrice = i?.adjustPrice
                     }
                     returnData.id = i.id
                     checkPermissionType.forEach((type) => {
-                        if (todoTask?.editableFieldTags?.includes(type)) {
+                        if (todoTask?.editableFieldTagsMap?.[type]) {
                             returnData[type] = i[type]
                         }
                     })
@@ -456,7 +461,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             label: '项目信息',
             children: <ProjectInfo projectInfo={projectInfo} type={type} detailState={summary} dict={dict} />
         },
-        summary.contractId && type !== ApplyChangeType.Approve ? true : todoTask?.visibleFieldTagsMap?.['contractOption'] && {
+        summary.contractId && (type !== ApplyChangeType.Approve ? true : todoTask?.visibleFieldTagsMap?.['contractOption']) && {
             key: '3',
             label: '合同信息',
             children: <ContractInfo detailState={summary} dict={dict} />
