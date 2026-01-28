@@ -11,8 +11,10 @@ const dict = await DictHandler(`finance_forecast_quotation_scene_type,finance_fo
     contract_price_type,
     finance_price_application_contract_record_operation,
     contract_payment_collection_condition,
+    finance_forecast_quotation_declaration_type,
+    finance_forecast_quotation_resource_category,
 oppty_project_type,consult_order_delivery_status
-    `, { structure: STRUCTURE.OBJECT })
+    `, { structure: STRUCTURE.OBJECT_MAP })
 
 const detailsInfo = [
     { name: '价格编号', value: 'priceCode', type: 0 },
