@@ -230,7 +230,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset = () => {},
             {
                 projectOpen.open && (
                     <DrawerView
-                        width={1232}
+                        width={1350}
                         open={projectOpen.open}
                         footer={foot}
                         maskClosable={false}
