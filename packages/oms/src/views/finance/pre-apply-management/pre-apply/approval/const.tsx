@@ -111,9 +111,9 @@ export const getTabColumns = ({
         // 合同单价/总额
         ...(status.type_1 && todoTask?.visibleFieldTags?.includes('contractUnitPrice') ? [col.col_28, col.col_29] : []),
         // 相近机型
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel')? [col.col_30] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel') ? [col.col_30] : []),
         // 相近编码
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode')? [col.col_31] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode') ? [col.col_31] : []),
     ] as any
 }
 
@@ -167,9 +167,17 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
         to_totalExecutorUnitPrice: 0, // 执行方总额
         to_totalContractPrice: 0, // 合同总额
 
+        // 毛利率
+        to_grossMarginPrice: 0, // 申请毛利率
+        to_grossMarginExecutorUnitPrice: 0, // 执行方毛利率
+        to_grossMarginAdjustPrice: 0, // 调整后毛利率
+        to_grossMarginApproved: 0, // 批复毛利率
+
     }
+    let showExecutorUnitPrice = false
     const getSummaryList = async (list: PreApplyListType[]) => {
         list?.forEach((item: PreApplyListType, index: number) => {
+            item.executorUnitPrice && item.executorUnitPrice > 0 ? (showExecutorUnitPrice = true) : null
             // const item = { ...rowSelect[index], ...e }
             const num = {
                 approvedQuantity: Number(item?.approvedQuantity ?? ''), // 批复数量
@@ -256,6 +264,38 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             total.to_totalfixedPriceStand,
             total.to_fixedStand
         )
+    // 毛利率
+    total.to_grossMarginPrice = lodashToFixed(
+        (1 -
+            Number(
+                total.to_totalPrice /
+                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+            )) *
+        100
+    )
+    total.to_grossMarginExecutorUnitPrice = lodashToFixed(
+        (1 - Number(total.to_totalExecutorUnitPrice / total.to_totalContractPrice)) * 100
+    )
+    total.to_grossMarginAdjustPrice =
+        total.to_totalAdjustPrice > 0
+            ? lodashToFixed(
+                (1 -
+                    Number(
+                        total.to_totalAdjustPrice /
+                        (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+                    )) *
+                100
+            )
+            : '--'
+    total.to_grossMarginApproved = lodashToFixed(
+        (1 -
+            Number(
+                total.to_totalApproved /
+                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
+            )) *
+        100
+    )
+
 
     return total
 }
@@ -300,6 +340,7 @@ export const getSummary = (props: any) => {
     }
 
     const total = calculateSummary(currentData, todoTask)
+    console.log("** ~~ total:", total)
     // 毛利率相关-配置权限
     // 涉及合同单价-执行方单价的权限
     const objectTotal: Record<string, boolean | undefined> = {

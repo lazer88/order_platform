@@ -544,9 +544,9 @@ export const getTabColumns = (
         // 变更合同单价/总额
         ...(viwe.type_1 ? [columns.col_36, columns.col_37] : []),
         // 批复数量 // 批复单价 // 批复总额 
-        ...(detail.approvalPass ? [columns.col_26, columns.col_27, columns.col_28] : []),
+        ...(viwe.approvalPass ? [columns.col_26, columns.col_27, columns.col_28] : []),
         // 批复提货方单价 // 批复提货方总额
-        ...(viwe.type_3 && viwe.showconsignorUnitPrice && detail.approvalPass ? [columns.col_29, columns.col_30] : []),
+        ...(viwe.type_3 && viwe.showconsignorUnitPrice && viwe.approvalPass ? [columns.col_29, columns.col_30] : []),
         columns.col_31, // 相近机型型号
         columns.col_32, // 相近机型编码
     ]
