@@ -16,6 +16,7 @@ interface OpenTableListProps {
     disabled?: boolean;
     readOnly?: boolean;
     id: string
+    addBtnName?: string
     deleteConfirm?: boolean;
     // 功能开关配置
     showBatchDelete?: boolean;
@@ -147,6 +148,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         rowKey='key',
         showBatchDelete = false,
         showAdd = true,
+        addBtnName,
         showImport = false,
         deleteConfirm = true,
         showSummary = false,
@@ -504,7 +506,7 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                             type="primary"
                             onClick={handleAdd}
                         >
-                            新增
+                    {addBtnName || '新增'}
                         </Button>
                             )}
                 </Space>

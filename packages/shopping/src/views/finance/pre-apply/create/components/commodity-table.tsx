@@ -148,7 +148,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }, [summaryData]);
     
     const handleBatchDelete = (list: string[] | React.Key[]) => {
-        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.id));
+        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.key));
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -308,7 +308,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}
-                            rowKey='id'
+                            rowKey='key'
                             rowSelection={{
                                 selectedRowKeys: selectedRowKey,
                                 onChange: (selectedRowKeys: React.Key[]) => {

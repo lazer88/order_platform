@@ -11,7 +11,6 @@ import { useMemo } from "@shared/deps/react";
 }
 const ClauseSelect: React.FC<ClauseSelectProps> = (props) => {
   const { value, onChange, rowIndex, options, disabled, tableData } = props;
-  console.log('=====',tableData)
   // 获取表格所有数据
   
   // 计算已被选中的值（排除当前行）
@@ -23,15 +22,18 @@ const ClauseSelect: React.FC<ClauseSelectProps> = (props) => {
   
   // 过滤可用选项：未被其他行选中 + 当前行已选的（为了显示当前值）
   const availableOptions = useMemo(() => {
-    return options.filter(option => 
-      !selectedValues?.includes(option.value) || 
-      option.value == value // 当前行已选的要保留
+      return options.map(option => ({
+          ...option,
+          disabled: selectedValues?.includes(option.value) &&
+        option.value !== value // 当前行已选的要保留
+    })
     );
   }, [options, selectedValues, value]);
   
   return (
     <Select
-      value={value}
+          value={value}
+        //   style={{width: 180}}
       onChange={onChange}
       options={availableOptions}
           disabled={disabled}
