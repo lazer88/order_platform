@@ -7,8 +7,6 @@ import { useSelector } from "react-redux"
 import { StoreState } from "@/store";
 import ChooseModal from "@/components/choose-modal"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
-import { useBoolean } from "@/hooks"
-import { useMemoizedFn } from "@shared/deps/ahooks"
 import dayjs from "dayjs"
 import { message } from "antd/lib"
 import { optionView } from "@shared/src/views/consult-hvac/config"
@@ -20,11 +18,11 @@ import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
 import modules from './index.module.scss'
-import ConfirmModal from "@shared/src/components/confirm-modal"
 import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
+import termSelect from "./components/term-select"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -50,7 +48,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const [modal, ModalDOM] = useConfirmModal()
     const [showModal, setShowModal] = useState<boolean>(false)
     const [submitLoading, setSubmitLoading] = useState(false)
-
+    const [disabledSubmit, setDisabledSubmit] = useState(id?false:true)
     const getDetail = () => new Promise(async (resolve, reject) => {
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
@@ -91,19 +89,22 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ...res.data,
                         ...resp.data,
                         ...projectRes.data,
-
+                        installationFee: parseFloat(projectRes.data.installationFee),
+                        engineeringContractTotalCost: parseFloat(projectRes.data.engineeringContractTotalCost),
+                        bidTotalPrice:parseFloat(projectRes.data.bidTotalPrice),
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                } : { customerList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
+                } : { channelIdList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
                 correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
                     relateContractUpload: getFileData(res.data.contractFile, 'down'),
-                } : {
-                    explainFile: getFileData(res.data.contractFile, 'down')
-                },
-                priceList: commodityListRes.data,
+                } :{},
+                ...res.data.contractOption == 3 ?  {
+                    explainFile: getFileData(res.data.explainFile, 'down')
+                }: {},
+                priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
             })
@@ -223,8 +224,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     />
 
     const handleImportData = (data: any[]) => {
+        const list = formRef.current?.getValueByPath('channelIdList') || []
         formRef.current?.setValues({
-            customerList: data
+            channelIdList: [...list, ...data]
         })
     }
     const fileTransfer = (object: any) => {
@@ -237,23 +239,30 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     }
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
+            setSubmitLoading(true)
+            const { outletsList, ...rest} = state
             const data = {
-                ...values, ...state,
+                ...values, ...rest,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue,
-                ...status == 23 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
-            channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
-        }
+                ...status == 23 && values.isSpecialApproval ==1 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
+                channelIdList: values?.channelIdList?.map((i: {id: number}) => i.id)
+            }
 
-        if ([2, 3].includes(values.contractOption)) {
-            data.contractFile = fileTransfer(values.relateContractUpload || values.explainFile)
+        if ([2].includes(values.contractOption)) {
+            data.contractFile = fileTransfer(values.relateContractUpload)
         }
+            if ([3].includes(values.contractOption)) { 
+                data.explainFile = fileTransfer(values.explainFile)
+            }
         if (id) {
             updatePreApply({ id: id, ...data,estimateDeliveryTime:dayjs(data.estimateDeliveryTime) }).then(res => {
                 if (res.code == "00000") {
                     message.success('保存预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('保存', code, msg, data)
              })
@@ -264,6 +273,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     message.success('新增预报单成功')
                     ReactBus.$emit('closeCurrentPage')
                 }
+            }).finally(() => {
+                setSubmitLoading(false)
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showSubmitError('新增',code, msg, data)
             })
@@ -361,7 +372,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 }
                 
             }
-
+            setDisabledSubmit(!value || value?.length == 0)
         }
     };
     const resetContract = () => {
@@ -439,7 +450,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 watch={watch}
                 removeHiddenData={false}
                 schema={schema(customImportButton, onChangeContract)}
-                widgets={{ optionView, radioHasReset, InputRender, commodityList }}
+                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect }}
             />
             <div style={{ display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0', zIndex: 1000, bottom: 0, left: 0, right: 0, background: 'white', paddingTop: '12px' }}>
                 <Space size={16} direction="horizontal" align="center">
@@ -447,8 +458,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         取消
                     </Button>
 
-                    <Button key="submit" type="primary" loading={submitLoading} onClick={onSubmit}>
-                        {id ? '保存' : '提交'}
+                    <Button key="submit" type="primary" loading={submitLoading} disabled={disabledSubmit} onClick={onSubmit}>
+                        {id ? '保存' : '新增'}
                     </Button>
                 </Space>
             </div>
@@ -467,6 +478,12 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 getList={pageLeadingList}
                 onClose={() => setShowModal(false)}
                 type="radio"
+                bottomTip={<div style={{
+                        width: '100%',
+                        backgroundColor: '#ffe1e4',
+                        color: '#ff5f67',
+                        padding: '4px 10px'
+                    }}>注意：【关联项目】切换，【预报清单】将被清除</div>}
             />}
             {ModalDOM}
         </div>

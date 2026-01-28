@@ -523,6 +523,7 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
+				getPageList={form?.current?.tableInit}
 				onClose={() => setInputDrawerOpen({ open: false })}
 			/>
 			<ResultModal

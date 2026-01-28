@@ -5,6 +5,14 @@ import OppoInfo from "@shared/src/views/pre-apply/components/oppoty-info"
 import CommodityTable from "./commodity-table"
 const dict = await getDictDetails(
     `finance_price_application_status,
+    oppty_participation_mode,
+    oppty_cross_regional_approval_result,
+    contract_type,
+    contract_terms_type,
+    contract_price_type,
+    finance_price_application_contract_record_operation,
+    contract_payment_collection_condition,
+    finance_price_application_contract_option,
 commodity_product_line_value,commodity_attribute,
 oppty_project_type,consult_order_delivery_status
 `,

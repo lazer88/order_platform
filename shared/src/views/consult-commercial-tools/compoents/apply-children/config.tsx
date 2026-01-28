@@ -52,3 +52,17 @@ export const findPathByName = (tree: ICapions[], targetName: string) => {
 
     return deepestPath;
 }
+
+// 咨询单成品码申请状态颜色
+export const CONSULT_SKUAPPLY_STATUS_COLOR: Record<string, string> = {
+	待审批: '#F3B617',
+	审批中: '#503FA6',
+	已完结: '#45AF2E',
+	已驳回: '#F03C3C'
+}
+
+// 商品入库状态
+export const CONSULT_COMMODITY_INSTOCK_STATUS_COLOC: Record<string, string> = {
+	待入库: '#45AF2E',
+    已入库: '#503FA6',
+}

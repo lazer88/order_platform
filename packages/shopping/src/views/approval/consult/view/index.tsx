@@ -12,7 +12,7 @@ interface myColumns extends Columns {
 }
 const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 	const { state: HistoryState } = useLocation() as Locations
-	console.log('props', props, HistoryState, HistoryState?.processInstanceName?.indexOf('WL'))
+	console.log('props', props, HistoryState)
 	const viewObj: Record<string, JSX.Element> = {
 		consult_order_price_channel_submit: (
 			<CunsultOrderPriceSubmit
@@ -33,17 +33,17 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 		// consult_technology: <ConsultTechnology></ConsultTechnology>
 		consult_hvac_design: <ConsultHvac {...HistoryState} id={HistoryState?.businessKey} />,
 		consult_sku_code_apply:
-			props?.status == 1 ? (
+			HistoryState?.status == 1 ? (
 				<ConsultSkuApplyApproval
-					{...props}
-					id={props?.businessKey}
+					{...HistoryState}
+					id={HistoryState?.businessKey}
 					showType={'approval'}
 					system={'ordering'}
 				></ConsultSkuApplyApproval>
 			) : (
 				<ConsultSkuApply
-					{...props}
-					id={props?.businessKey}
+					{...HistoryState}
+					id={HistoryState?.businessKey}
 					showType={'see'}
 					system={'ordering'}
 				></ConsultSkuApply>

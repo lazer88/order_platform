@@ -94,7 +94,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				})
 			// .finally(toggle)
 		} else if (id) {
-			// getConsultDetail()
+			console.log('获取数据', id)
+
 			init()
 		}
 	}, [id])
@@ -106,7 +107,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			console.log(params)
 			let res: any
 			let businessDataJson
-			if (permissionKey.editableFieldTags.includes('importApplyResult')) {
+			if (permissionKey.editableFieldTags.includes('importApplyResult') && params.actionType === 1) {
 				try {
 					res = await form?.validateFields()
 				} catch (error) {
@@ -137,7 +138,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			businessDataJson = JSON.stringify({
 				[consultType == 'erlei' ? 'secondCommodityListDTOList' : 'commercialToolCommodityListDTOList']: data
 			})
-			params.businessDataJson = businessDataJson
+			params.businessDataJson = params.actionType === 1 ? businessDataJson : params.businessDataJson
 			// return console.log(params)
 			setApprovalState?.({ submit: true })
 			// return
@@ -313,7 +314,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return item
 		})
 		console.log(list)
-		// form.setFieldsValue({ [consultType]: list })
+		form.setFieldsValue({ [consultType]: list })
 		// 对当前导入的商品编号进行校验
 		let params = {
 			consultType: detail?.consultType,
@@ -369,7 +370,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return
 		}
 		let result = form.getFieldsValue()
-		console.log(result)
+		console.log(result, list)
 
 		let params = {
 			consultType: detail?.consultType,
@@ -384,13 +385,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 							if (name == 'commodityCode') {
 								v.purchaseCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.purchaseCode || v.purchaseCode
+										?.purchaseCode ||
+									v.purchaseCode ||
+									''
 							} else {
 								v.commodityCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.commodityCode || v.commodityCode
+										?.commodityCode ||
+									v.commodityCode ||
+									''
 							}
-							return v.commodityCode && v.id == id
+							return v[name] && v.id == id
 					  })
 					: void 0,
 			secondCommodityListDTOList:

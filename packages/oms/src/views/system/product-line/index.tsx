@@ -92,6 +92,7 @@ export default function Index() {
 			) : (
 				<Cascader
 					multiple
+					showSearch
 					maxTagCount="responsive"
 					options={options}
 					fieldNames={{ label: 'name', value: 'id', children: 'children' }}

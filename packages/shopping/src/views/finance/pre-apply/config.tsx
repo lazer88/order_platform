@@ -1,4 +1,4 @@
-import { DictHandler } from "@/utils/common"
+import { DictHandler, showStringByLength } from "@/utils/common"
 import { ColumnsType, Form, Input, InputNumber, RangePickerProps, Select, Tooltip, Typography } from "@shared/deps/antd"
 import dayjs from "dayjs"
 import { lodashToFixed } from "../price-apply/components/const"
@@ -26,7 +26,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'operate',
         width: 120,
         render: (_, record, index) => <>
-            <Typography.Link type="danger" onClick={() => delFn?.([record.id])}>
+            <Typography.Link type="danger" onClick={() => delFn?.(index)}>
                 删除
             </Typography.Link>
             <Form.Item
@@ -55,19 +55,20 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 120,
         render: (_) => _ || '--'
     }, {
-        dataIndex: 'propertyList',
+        dataIndex: 'displayName',
         title: '规格',
         width: 120,
         render: (_, record) => {
             let tit = ''
-            _?.map(
-                (i: { propertyName: string; propertyValue: string }, index: number) => {
-                    tit += record.propertyList?.[index + 1]
-                        ? `${i.propertyName} : ${i.propertyValue},`
-                        : `${i.propertyName} : ${i.propertyValue}`
+            const list = record.propertyList || record.propertyPairVOList
+            list?.map(
+                (i: { propertyName: string; propertyValue: string, value: number }, index: number) => {
+                    tit += list?.[index + 1]
+                        ? `${i.propertyName} : ${i.propertyValue || i.value},`
+                        : `${i.propertyName} : ${i.propertyValue || i.value}`
                 }
             )
-            return record.propertyList?.length > 0 ? (
+            return list?.length > 0 ? (
                 <Tooltip
                     placement="topLeft"
                     title={
@@ -88,7 +89,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         : record.displayName}
                 </Tooltip>
             ) : (
-                '--'
+                showStringByLength(_, 12,'--')
             )
         }
 
@@ -107,7 +108,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' : '非标品'
+        render: (_) => _ == 1 ? '标品' :_ == 0 ? '非标品': '--'
     },
     {
         dataIndex: 'isCustomizable',
@@ -121,8 +122,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 210,
         render: (_, record, index) => {
             return <>
-                <Form.Item name={[index, 'inquiryId']} rules={[{ required: false, message: '请选择' }]}>
-                    <ConsultSelect isCustomize={record.commoditySource == 1 ?0:1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
+                <Form.Item name={[index, 'inquiryItemId']} rules={[{ required: false, message: '请选择' }]}>
+                    <ConsultSelect
+                        isCustomize={record.commoditySource == 1 ? 0 : 1}
+                        model={record.commodityModel}
+                        commodityId={record.commodityId}
+                        commodityProductionId={record.productionCodeId}
+                    />
                 </Form.Item>
             </>
         }
@@ -173,9 +179,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
-                    return <Form.Item name={[index, 'applyTotalAmount']}>
-                        <UpdateNum num={num} />
-                        </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -219,9 +223,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                 const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'executorTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -249,9 +251,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                 {({ getFieldValue }) => {
                     const item = getFieldValue('priceList')[index]
                     const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
-                    return <Form.Item name={[index, 'contractTotalAmount']}>
-                        <UpdateNum num={num} />
-                </Form.Item>
+                    return num
                 }}
             </Form.Item>
         }
@@ -383,7 +383,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             }
         },
         isSpecialApproval:{
-            title: '审批特批',
+            title: '申请特批',
             type: 'number',
             widget: 'select',
             required: true,
@@ -514,6 +514,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },
@@ -526,6 +528,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },
@@ -538,6 +542,8 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     min: 0.01,
                     max: 999999999999.99,
                     props: {
+                        min: 0.01,
+                        max: 999999999999.99,
                         precision: 2
                     }
                 },
@@ -551,7 +557,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                         properties: {
                             termType: {
                                 title: '条款',
-                                widget: 'select',
+                                widget: 'termSelect',
                                 type: 'string',
                                 options: dict.contract_terms_type,
                                 required: true,
@@ -568,13 +574,16 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                             settlementMethod: {
                                 title: '结算方式',
                                 widget: 'select',
-                                options: dict.contract_performance_clause_settlement_method,
+                                options: dict.contract_performance_clause_settlement_method?.map(o => ({...o,value: o.value.toString()})),
                                 type: 'string',
                                 required: true,
                             },
                         },
                     },
                     props: {
+                        rowKey: 'key',
+                        addBtnName: '添加',
+                        deleteConfirm: false,
                         showImport: false,
                     }
                 },
@@ -602,7 +611,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 options: dict.finance_forecast_quotation_region_scope_config
             }
         },
-        customerList: {
+        channelIdList: {
             widget: 'enhancedTableList',
             span: 24,
             hidden: `{{formData.sceneType == 1}}`,
@@ -622,6 +631,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 }
             },
             props: {
+                rowKey: 'id',
                 querySchema: {
                     name: {
                         type: 'string',

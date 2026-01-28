@@ -84,6 +84,9 @@ export default function Index(props: IProps) {
     }
     const { SJBJHReplyForm } = SJBJHCommerceEconomics
 
+    // 是否有商经部业务科室节点的答复信息
+    const [hasSJBYWReply, setHasSJBYWReply] = useState<boolean>(false)
+
     // 各节点form汇总
     const totalReplyForm: Record<string, { replyForm: React.RefObject<FormInstance>, pricingingform?: FormRenderInstance<any> }> = {
         // 商技服
@@ -189,7 +192,8 @@ export default function Index(props: IProps) {
         // 当前节点没有物料内容，则取采购部的覆盖显示
         const materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
         
-        if(taskName === '商技服答复' && !materialItemVOList){
+        // 审批页面才默认添加一条数据
+        if(taskName === '商技服答复' && !materialItemVOList && openType === 'approve'){
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
@@ -385,6 +389,7 @@ export default function Index(props: IProps) {
                                     break;
                                 case 3:
                                     SJBBusinessReply = item;
+                                    setHasSJBYWReply(true)
                                     break;
                                 case 4:
                                     SJBPlanReply = item;
@@ -470,17 +475,28 @@ export default function Index(props: IProps) {
             />
             {
                 dict?.map?.consult_reply_module_type?.map(item => {
+                    const { value, label } = item
+                    const replyTypeValue = value ? Number(value) : 1
+                    // 处于商经部节点，或者有商经部业务科室答复内容才显示商经部业务科室答复模块
+                    const showSJBReplyRender = value === '3' 
+                        ? (nowTaskName === '商经部业务科室答复' || hasSJBYWReply)
+                        : true;
+
+                    if (!showSJBReplyRender) return null;
+
                     return <ApplyDom
+                        key={value}
                         openType={openType}
-                        replyType={item.value ? Number(item.value) : 1}
-                        pricingingform={item.value ? totalReplyForm?.[item.value]?.pricingingform : pricingingform}
-                        replyForm={item.value ? totalReplyForm?.[item.value]?.replyForm : replyForm}
+                        replyType={replyTypeValue}
+                        pricingingform={value ? totalReplyForm?.[value]?.pricingingform : pricingingform}
+                        replyForm={value ? totalReplyForm?.[value]?.replyForm : replyForm}
                         checkEditPermission={checkEditPermission}
                         dict={dict}
                         captions={captions}
-                        isAllDisabled={item.label !== nowTaskName}
+                        isAllDisabled={label !== nowTaskName}
                         consultType={commericalValue?.commercialToolVO?.consultType}
                     />
+                    
                 })
             }
         </div>

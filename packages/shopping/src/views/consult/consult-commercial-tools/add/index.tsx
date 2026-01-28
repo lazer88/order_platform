@@ -35,12 +35,6 @@ export default function Index() {
         commercialToolItemDTOS?: TechnologyItemDTO[]
         applicationPersonPhone?: string
     } | null>()
-    // const { type } = state
-    // 咨询类型,数据字典consult_type, 8-专业工具咨询 9-工程辅材咨询
-    const typeList: Record<string, number> = {
-        'materials': 8,
-        'tools': 9
-    }
 
     // 初始化
     const [isInitialized, setIsInitialized] = useState(false);

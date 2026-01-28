@@ -1,16 +1,12 @@
-import { getContractInfo, getContractInfoDetails } from "@/api/finance/price-apply"
 import TableConfig from "@/components/table-config";
-import ContractInformation from "@/views/finance/price-apply/components/contract-information"
 import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
 import ChooseCommodity from "./choose-commodity";
 import { Button, Form, Space, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-confirm-modal"
-import FormRender from "@/components/form-render";
 import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
-import { useBoolean, useMemoizedFn, useResetState } from "@shared/deps/ahooks";
-import { getSubmitFilter } from "@shared/src/views/price-apply/config";
+import { useBoolean, useResetState } from "@shared/deps/ahooks";
 import PreApplyListUploadModal from "../../components/pre-apply-import-modal";
 
 type Props = {
@@ -27,7 +23,7 @@ type commodityItem = {
     productLineValue?: number
     applicationQuantity?: string
     applyTotalAmount?: string
-    key: string
+    id: string
 }
 export default (({ value = [], status, onChange, dict, projectId, sceneType, productLineValue, hasExecutorUnitPrice }: Props) => {
     const { state } = useLocation()
@@ -39,6 +35,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     const [modal, ModalDOM] = useConfirmModal()
     const [filteredDataSource, setFilteredDataSource] = useState<any[] | undefined>([]);
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
+    
     const handleCommodity = (e: commodityItem[]) => {
         if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
                 modal.open({
@@ -70,19 +67,18 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             setOpen({ show: false })
         }
     }
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice', 'standardPriceTotalAmount']
     useEffect(() => {
         if (value && value.length > 0) {
-            const dataWithKeys = (value || []).map((item, index) => ({
-                ...item,
-                id: item.id || `row-${index}-${Date.now()}`
-            }));
+        //     const dataWithKeys = (value || []).map((item, index) => ({
+        //         ...item,
+        //         id: item.id || `row-${index}-${Date.now()}`
+        //     }));
             if (param) {
                 setFilteredDataSource(multiFilter(param,value))
             } else {
-                setFilteredDataSource(dataWithKeys)
+                setFilteredDataSource(value)
             }
-            console.log(dataWithKeys)
         } else {
             setFilteredDataSource(undefined)
         }
@@ -94,16 +90,27 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             summaryColumns.forEach(col => {
                 sums[col] = 0;
                 filteredDataSource?.forEach((item: any) => {
-                    const value = parseFloat(item[col]);
+                    const value = parseFloat(item['applicationQuantity']);
                     if (!isNaN(value)) {
                         if (col == 'standardPrice') {
+                            if (!isNaN(parseFloat(item.standardPrice))) {
                             sums[col] += parseFloat(item.standardPrice) * item.applicationQuantity;
+                            }
+                        } else if (col == 'standardPriceTotalAmount') { 
+                            if (!isNaN(parseFloat(item.standardPrice))) {
+                                sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
+                            }
+                        } else if (col == 'applyTotalAmount') { 
+                            sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
+                        } else if(col =='contractTotalAmount') { 
+                            sums[col] += parseFloat(item.contractUnitPrice) * item.applicationQuantity;
+                            } else if(col =='executorTotalAmount') { 
+                            sums[col] += parseFloat(item.executorUnitPrice) * item.applicationQuantity;
                         } else {
                             sums[col] += value;
                         }
                     }
                 });
-
             });
         return sums;
     }, [filteredDataSource, summaryColumns]);
@@ -120,7 +127,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 // const sum = 
                                 return <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {summaryData['standardPrice'] ? `${(((summaryData['applyTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
+                                        {summaryData['standardPrice'] ? `${(((summaryData['standardPriceTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
                                     </div>
                                 </Table.Summary.Cell>
                             } else {
@@ -145,9 +152,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }, [summaryData]);
     
     const handleBatchDelete = (list: string[] | React.Key[]) => {
-        console.log(list)
-        const newDataSource = value?.filter(item => !list.includes(item.id));
-        console.log(newDataSource)
+        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.key));
         onChange?.(newDataSource)
         setSelectedRowKey([])
     }
@@ -231,12 +236,36 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             {
                 selectedRowKey.length > 0 && 
                 <div style={{ display: 'flex',alignItems: 'center',justifyContent: 'space-between',flexGrow:1}}>
-                <Button
-                    type="default"
-                    danger
-                    onClick={() => { handleBatchDelete(selectedRowKey) }}
-                >
-                    批量删除
+                    <Button
+                        type="default"
+                        danger
+                        onClick={() => {
+                            modal.open({
+                                    title: '批量-删除确认',
+                                    description: '删除商品',
+                                    num: selectedRowKey.length,
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { handleBatchDelete(selectedRowKey); modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                })
+                            }}
+                        >
+                            批量删除
                         </Button>
                         <div>
                             已选择
@@ -257,12 +286,33 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: handleBatchDelete, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn:(index:number)=> modal.open({
+                                title: '删除确认',
+                                description:'删除商品',
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'default',
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { remove(index);modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                }), hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}
-                            rowKey={'id'}
+                            rowKey='key'
                             rowSelection={{
                                 selectedRowKeys: selectedRowKey,
                                 onChange: (selectedRowKeys: React.Key[]) => {

@@ -117,7 +117,9 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: false } })
                     setSelectedRowKey(selectedRowKey.filter((i) => i !== myprops.commodityId))
                 } else {
-                    if (!selectedRows || !selectedRows?.some(i => i.commodityId !== myprops.commodityId)) {
+                    console.log('-0000')
+                    if (!selectedRows || !selectedRows?.some(i => i.commodityId == myprops.commodityId)) {
+                        console.log('----')
                         setSelectedRows([...selectedRows, myprops])
                     } 
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: true, checked: false } })
@@ -267,6 +269,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     ghost
                     onClick={() => {
                         formRef.current?.setValues({
+                            consultItemCodeFuzzy: undefined,
                             categoryIdList: undefined,
                             commodityModelFuzzy: undefined,
                             commodityCodeFuzzy: undefined
@@ -441,7 +444,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 placeholder: '请选择商品类目',
                 widget: 'cascader',
                 cellSpan: 2,
-                hidden: '{{!formData.productLineValue && type == "consult"}}',
+                hidden: '{{!formData.productLineValue}}',
                 labelWidth: '80px',
                 props: {
                     style: {
@@ -495,9 +498,10 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const runAsync = () => {
-        const list: commodityType[] = selectedRows.map(i => {
+        const list: commodityType[] = selectedRows.map((i, index) => {
             return {
                 ...i,
+                // id: i?.commodityId,
                 productLineValue: formRef.current?.getValues()['productLineValue'],
                 specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
             }
