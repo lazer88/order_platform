@@ -45,16 +45,11 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
     // 点编辑后的列数据
     const [editListData, setEditListData] = useState<Record<string, ExpandedDataType>>()
 
-    useEffect(() => {
-        console.log(editRow, 'eee');
-
-    }, [editRow])
-
     const columns = ({ remove, fieldsData }: any): TableColumnsType<ExpandedDataType> => {
         return type == "edit"
             ? [
                 {
-                    width: 70,
+                    width: 60,
                     fixed: 'left',
                     title: '序号',
                     dataIndex: 'index',
@@ -64,13 +59,13 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 },
                 {
                     title: '操作',
-                    width: 80,
+                    width: 60,
                     render: (_, record, index) => {
                         const status = editRow[record.key as any]
                         const endRemove = () => {
-                            if(fieldsData?.length > 1){
+                            if (fieldsData?.length > 1) {
                                 remove(index)
-                            }else{
+                            } else {
                                 message.error('至少要有一条数据')
                             }
                         }
@@ -86,7 +81,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                             }))
                         }
                         return <Space size={'small'}>
-                            <Typography.Link
+                            {/* <Typography.Link
                                 onClick={async () => {
                                     // 辅助函数：获取当前行的所有字段路径
                                     const getCurrentRowFields = (index: number) => {
@@ -106,8 +101,8 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 }}
                             >
                                 {status ? '保存' : '编辑'}
-                            </Typography.Link>
-                            <Popconfirm 
+                            </Typography.Link> */}
+                            {/* <Popconfirm 
                                 title={'此为新增数据，取消则会移除该条数据，请确认'} 
                                 disabled={!status || !!editListData?.[record.key as any]}
                                 // open={status && !editListData?.[record.key as any]}
@@ -129,24 +124,28 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     }}>
                                     {status ? '取消' : '移除'}
                                 </Typography.Link>
-                            </Popconfirm>
-                            
+                            </Popconfirm> */}
+                            <Typography.Link
+                                type={'danger'}
+                                onClick={() => { endRemove() }}>
+                                {'移除'}
+                            </Typography.Link>
+
+
                         </Space>
                     }
                 },
                 {
                     title: <div><span style={{ color: 'red' }}>*</span>商品品类</div>,
                     dataIndex: 'categoryId',
-                    width: 200,
+                    width: 240,
                     render: (value, record, index) => {
-                        console.log(value, 'vv');
-                        
                         return (
-                             <Form.Item
+                            <Form.Item
                                 name={[index, "categoryId"]}
                                 rules={[{ required: true, message: "请选择类型" }]}
                             >
-                                <Cascader 
+                                <Cascader
                                     disabled={editRow[record.key as any] ? false : true}
                                     showSearch
                                     fieldNames={{ label: 'name', value: 'id' }}
@@ -162,36 +161,36 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                             // 第二层也要禁用
                                             children: item?.children?.map(item => {
                                                 return {
-                                                    ...item, 
+                                                    ...item,
                                                     disabled: isShowName !== item.name,
                                                 }
                                             })
                                         }
-                                    })} 
-                                    placeholder='请选择'/>
-                            </Form.Item> 
+                                    })}
+                                    placeholder='请选择' />
+                            </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>商品型号</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>商品型号</div>,
                     dataIndex: 'model',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
                         return (
                             editRow[record.key as any] ? <Form.Item
                                 name={[index, "model"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
-                                <Input placeholder="请输入" max={100}/>
+                                <Input placeholder="请输入" max={100} />
                             </Form.Item> : value
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>数量</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>数量</div>,
                     dataIndex: 'qty',
-                    width: 120,
+                    width: 100,
                     render: (value, record, index) => {
                         return (
                             editRow[record.key as any] ? <Form.Item
@@ -210,88 +209,89 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>单位</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>单位</div>,
                     dataIndex: 'unit',
-                    width: 120,
+                    width: 100,
                     render: (value, record, index) => {
                         return (
                             <Form.Item
                                 name={[index, "unit"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
-                                <Select 
+                                <Select
                                     disabled={editRow[record.key as any] ? false : true}
-                                    placeholder="请选择" 
-                                    options={dict?.map?.consult_commodity_unit}/>
+                                    placeholder="请选择"
+                                    options={dict?.map?.consult_commodity_unit} />
                             </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
+                    title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
                         return (
                             editRow[record.key as any] ? <Form.Item
                                 name={[index, "commodityCode"]}
                                 dependencies={[[index, 'purchaseCode']]}
                                 rules={[
-                                    ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
-                                        // 如果 采购编码 有值，则 商品编码 必填
-                                        if (fieldAValue && !value) {
-                                        return Promise.reject(new Error('请输入'));
-                                        }
-                                        return Promise.resolve();
-                                    },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
+
+                                            // 如果 采购编码 有值，则 商品编码 必填
+                                            if (fieldAValue && !value) {
+                                                return Promise.reject(new Error('请输入'));
+                                            }
+                                            return Promise.resolve();
+                                        },
                                     }),
                                 ]}
                             >
-                                <Input placeholder="请输入" max={100}/>
+                                <Input placeholder="请输入" max={100} />
                             </Form.Item> : value
                         )
                     }
                 },
                 {
-                    title:  <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
+                    title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
                         return (
                             editRow[record.key as any] ? <Form.Item
                                 name={[index, "purchaseCode"]}
                                 dependencies={[[index, 'commodityCode']]}
                                 rules={[
-                                    ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
-                                        // 如果 采购编码 有值，则 商品编码 必填
-                                        if (fieldAValue && !value) {
-                                        return Promise.reject(new Error('请输入'));
-                                        }
-                                        return Promise.resolve();
-                                    },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
+                                            // 如果 商品编码 有值，则 采购编码 必填
+                                            if (fieldAValue && !value) {
+                                                return Promise.reject(new Error('请输入'));
+                                            }
+                                            return Promise.resolve();
+                                        },
                                     }),
                                 ]}
                             >
-                                <Input 
+                                <Input
                                     max={100}
-                                    placeholder="请输入" 
-                                    // onChange={e => {
-                                    //     form.setFields([{
-                                    //         name: [TYPE, index, 'purchaseCode'],
-                                    //         rules: 
-                                    //     }])
-                                    // }}
+                                    placeholder="请输入"
+                                // onChange={e => {
+                                //     form.setFields([{
+                                //         name: [TYPE, index, 'purchaseCode'],
+                                //         rules: 
+                                //     }])
+                                // }}
                                 />
                             </Form.Item> : value
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>厂家</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>厂家</div>,
                     dataIndex: 'brand',
                     width: 120,
                     render: (value, record, index) => {
@@ -300,14 +300,14 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 name={[index, "brand"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
-                                <Input placeholder="请输入" max={100}/>
+                                <Input placeholder="请输入" max={100} />
                             </Form.Item> : value
                         )
                     }
                 }
             ] : [
                 {
-                    width: 70,
+                    width: 60,
                     fixed: 'left',
                     title: '序号',
                     dataIndex: 'index',
@@ -318,22 +318,22 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {
                     title: '商品品类',
                     dataIndex: 'categoryPathName',
-                    width: 200,
+                    width: 240,
                 },
                 {
                     title: '商品型号',
                     dataIndex: 'model',
-                    width: 120,
+                    width: 200,
                 },
                 {
                     title: '数量',
                     dataIndex: 'qty',
-                    width: 120,
+                    width: 60,
                 },
                 {
                     title: '单位',
                     dataIndex: 'unit',
-                    width: 120,
+                    width: 60,
                     render: (value, record) => {
                         return dict?.consult_commodity_unit?.[value]
                     }
@@ -341,17 +341,17 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {
                     title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
-                    width: 120,
+                    width: 140,
                 },
                 {
                     title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
-                    width: 120,
+                    width: 140,
                 },
                 {
                     title: '厂家',
                     dataIndex: 'brand',
-                    width: 120,
+                    width: 200,
                 },
             ]
     }
@@ -362,10 +362,10 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {(fields, { add, remove }) => {
                     const addList = () => {
                         const key = Math.random()
-                        add({ 
+                        add({
                             key,
                             // 默认赋值
-                            categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' :'专用工具')
+                            categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' : '专用工具')
                         })
                         setEditRow((prev: any) => ({
                             ...prev,
@@ -383,7 +383,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     columns={columns({ remove: remove, fieldsData })}
                                     dataSource={fieldsData}
                                     pagination={false}
-                                    scroll={{ x: 1600 }}
+                                    scroll={{ x: 1200 }}
                                 />
                                 {type == "edit" && (
                                     <div
