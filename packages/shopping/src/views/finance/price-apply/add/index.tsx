@@ -932,6 +932,7 @@ export default () => {
 		const modelErrList: string[] = []
 		const applicationErrList: string[] = []
 		const applicationUnitPriceErrList: string[] = []
+		const forecastQuotationList: string[] = []
 		data.map((i: { reason: string; commodityId: number; productionCodeId: number; orderLineId: number }) => {
 			const comKey = i.productionCodeId
 				? `${i.productionCodeId}-${i.commodityId}`
@@ -947,6 +948,9 @@ export default () => {
 			}
 			if (i.reason == '申请单价不能小于出厂价') {
 				applicationUnitPriceErrList.push(comKey)
+			}
+			if (i.reason == '预报单可用数量不足') {
+				forecastQuotationList.push(comKey)
 			}
 		})
 		const datList: any = []
@@ -971,6 +975,11 @@ export default () => {
 						errors: ['不能小于出厂价'],
 						name: [i.key, 'applicationUnitPrice']
 					})
+				} else if (forecastQuotationList.includes(comKey)) {
+					datList.push({
+						errors: ['不能大于预报单可用数量'],
+						name: [i.key, 'applicationQuantity']
+					})
 				}
 				if (modelErrList.includes(comKey)) {
 					return { ...i, commodityModelErr: '无有效的商品价格' }
@@ -979,6 +988,7 @@ export default () => {
 				}
 			})
 		)
+		form.setFields(datList)
 		setModalStatus({ loading: false })
 	})
 
@@ -1289,7 +1299,7 @@ export default () => {
 		const msg = err?.response?.data?.msg || err?.msg
 		const data = err?.response?.data?.data || err?.data
 		const popupType = err?.response?.data?.popupType || err?.popupType
-	    return { code, msg, data, popupType }
+		return { code, msg, data, popupType }
 	})
 
 	const onClickSubmit = useMemoizedFn(() => {
@@ -1358,6 +1368,7 @@ export default () => {
 												? (okk = true)
 												: null
 											return {
+												no: i.key,
 												forecastQuotationPriceListId, // 预算报价id
 												applicationQuantity: i.applicationQuantity,
 												applicationUnitPrice: i.applicationUnitPrice,

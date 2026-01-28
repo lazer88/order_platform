@@ -4,7 +4,6 @@ import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
 import { Button, Dropdown, Form, message, Space, Table } from 'antd'
 import { useRequest, useSetState } from 'ahooks'
 import { getSummary, getTabColumns, todoTaskTest } from '../const'
@@ -16,16 +15,16 @@ import ColumnRender from '@/views/finance/price-apply/components/column-render'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../config'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { excelRoundType, ModalData } from '@/views/finance/price-apply/components/interface'
-import { PreApplyListType } from '../interface'
 import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import _ from 'lodash'
+import ResultModal, { IProps } from '@/components/result-modal'
 
 
 export default (props: PriceListProps) => {
 	const { dict, detail, rowSelect, querySelect, todoTask, form, setRowSelect, setQuerySelect, loading } = props
 	const headFormRef = useRef<any>(null)
 	const { state } = useLocation()
-    const navigate: any = useNavigate()
+	const navigate: any = useNavigate()
 
 	const [modalData, setModalData] = useSetState<ModalData>({
 		visible: false,
@@ -59,25 +58,25 @@ export default (props: PriceListProps) => {
 		width: 1200
 	})
 
-    const toNavigate = useMemoizedFn((val) => {
-        if (val.type === 5) {
-            navigate('/admin/consult/consult-price/device/view', {
-                state: {
-                    id: val.id,
-                    status: 90,
-                    type: 'inquiry',
-                    tabName: 'device',
-                }
-            })
-        } else {
-            navigate('/admin/consult/erlei-order', {
-                state: {
-                    id: val.id,
-                    sysCRM: true,
-                }
-            })
-        }
-    })
+	const toNavigate = useMemoizedFn((val) => {
+		if (val.type === 5) {
+			navigate('/admin/consult/consult-price/device/view', {
+				state: {
+					id: val.id,
+					status: 90,
+					type: 'inquiry',
+					tabName: 'device',
+				}
+			})
+		} else {
+			navigate('/admin/consult/erlei-order', {
+				state: {
+					id: val.id,
+					sysCRM: true,
+				}
+			})
+		}
+	})
 
 	const columnsMerge = useCallback(() => {
 		const param = {
@@ -117,7 +116,7 @@ export default (props: PriceListProps) => {
 		return columns ?? []
 	}, [detail, todoTask, dict,])
 
-	const [resultData, setResultData] = useState<Omit<any, 'onOk'>>({
+	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
 		visible: false,
 		single: true,
 		tableColumns: [
@@ -355,6 +354,12 @@ export default (props: PriceListProps) => {
 			// getRemove={() =>{}}
 			onClose={onClose}
 			batchDel={batchDel}
+		/>
+		<ResultModal
+			{...resultData}
+			onOk={() => {
+				setResultData({ ...resultData, visible: false })
+			}}
 		/>
 	</>
 } 
