@@ -2,6 +2,7 @@ import { Space, TableColumnsType, Typography } from '@shared/deps/antd';
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from "@shared/deps/antd";
 import { lodashToFixed } from "@/views/finance/price-apply/components/const";
+import { isNumber } from '@shared/deps/lodash';
 
 export const tabColumns = (
     handleExpandedRowsChange: Function
@@ -51,6 +52,13 @@ export const tabColumns = (
     return columns
 }
 
+const getNumVal = (text: number) => {
+    if (!isNumber(text) && !text) return '--'
+    if (isNumber(text) && text === 0) return '0'
+    if (isNumber(text) && text) return lodashToFixed(text)
+    return text
+}
+
 export const tabColumnsExpanded = () => {
     const columns: TableColumnsType<any> = [
         {
@@ -82,16 +90,19 @@ export const tabColumnsExpanded = () => {
             title: '申请单价(元)',
             dataIndex: 'applicationUnitPrice',
             width: 150,
+            render: (text: number) => getNumVal(text)
         },
         {
             title: '调整前单价(元)',
             dataIndex: 'adjustBeforePrice',
             width: 150,
+            render: (text: number) => getNumVal(text)
         },
         {
             title: '调整后单价(元)',
             dataIndex: 'adjustAfterPrice',
             width: 150,
+            render: (text: number) => getNumVal(text)
         },
         {
             title: '调整差额(元)(相比申请单价)',
