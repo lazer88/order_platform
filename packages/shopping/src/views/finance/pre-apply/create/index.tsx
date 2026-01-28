@@ -482,7 +482,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         width: '100%',
                         backgroundColor: '#ffe1e4',
                         color: '#ff5f67',
-                        padding: '4px 10px'
+                    padding: '4px 10px',
+                    marginTop: 12
                     }}>注意：【关联项目】切换，【预报清单】将被清除</div>}
             />}
             {ModalDOM}
