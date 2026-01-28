@@ -132,3 +132,16 @@ export interface PAUMstates {
     }[]
 }
 
+export interface todoTaskType {
+    processInstanceId?: string
+    taskId?: string
+    taskName?: string
+    taskKey?: string
+    invisibleFieldTags?: string[]
+    uneditableFieldTags?: string[]
+    visibleFieldTags?: string[]
+    editableFieldTags?: string[]
+    visibleFieldTagsMap?: Record<string, boolean>
+    editableFieldTagsMap?: Record<string, boolean>
+    // formKey: string
+}
