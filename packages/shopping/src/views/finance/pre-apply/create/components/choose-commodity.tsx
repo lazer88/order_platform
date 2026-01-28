@@ -190,8 +190,10 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         selectedRowKeys: selectedRowKey,
         preserveSelectedRowKeys: true,
         onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
+            console.log(selectedRowKeys)
             setSelectedRowKey(selectedRowKeys)
-            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            // setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            setSelectedRows(newSelectedRows)
         },
         getCheckboxProps: (record: commodityType) => ({
             disabled: disabledIds?.list?.includes(record.commodityId),

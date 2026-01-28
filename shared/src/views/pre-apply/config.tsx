@@ -138,7 +138,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         width: 150,
     }, {
         title: '申请方',
-        dataIndex: 'applicantName',
+        dataIndex: type == 'change-apply' ?'forecastQuotationApplicantName':'applicantName',
         width: 150,
     }, {
         title: '申请时间',
@@ -147,6 +147,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     },
+    ...type == 'change-apply' ?[{
+        title: '申请人',
+        dataIndex: 'applicantName',
+    }]: [],
     ...['shopping', 'pre-apply'].includes(type) ? [{
         title: '开始时间',
         dataIndex: 'startTime',

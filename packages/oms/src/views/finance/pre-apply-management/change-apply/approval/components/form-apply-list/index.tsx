@@ -165,12 +165,14 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             const columns = commodityListColumnsForApprove({
                 hasExecutorUnitPrice,
                 sceneType,
+                type,
                 dict,
                 todoTask,
                 approvalPass: true
             })
             const newColumns = columns?.map((item: any) => {
                 const { editTable, dataIndex, ...restProps } = item
+                console.log(dataIndex, editTable)
                 if (editTable) {
                     return {
                         ...restProps,

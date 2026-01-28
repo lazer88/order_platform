@@ -378,7 +378,7 @@ const ApplyChange = (props: IProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} type={type} ref={tableRef} />
+                <FormApplyList id={id} type={type} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
             </div>
             {ModalDOM}
         </>

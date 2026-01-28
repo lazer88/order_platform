@@ -120,6 +120,7 @@ export const getSubmitFilter = (props: { item: PriceListType[], params: { model:
 
 export const getTabColumns = ({
     dict,
+    type,
     detail,
     changeStatus,
     toNavigate
@@ -127,6 +128,7 @@ export const getTabColumns = ({
 
     const col = getCol({
         dict,
+        type,
         detail,
         changeStatus,
         toNavigate

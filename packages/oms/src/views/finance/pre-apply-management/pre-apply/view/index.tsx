@@ -145,6 +145,7 @@ export default () => {
                 key: '1',
                 label: '预报清单',
                 children: <PriceList
+                    type='view'
                     dict={dict}
                     detail={detail}
                     rowSelect={rowSelect}
