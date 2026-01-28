@@ -109,7 +109,9 @@ export default function index() {
 				<Detail ref={ref} {...state}></Detail>
 			</div>
 			<div className={style.tool}>
-				<Button style={{ marginRight: '10px' }}>取消</Button>
+				<Button style={{ marginRight: '10px' }} onClick={() => reactBus.$emit('closeCurrentPage')}>
+					取消
+				</Button>
 				<Button type="primary" onClick={submit} loading={loading}>
 					提交
 				</Button>
