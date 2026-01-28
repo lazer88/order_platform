@@ -141,6 +141,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			params.businessDataJson = params.actionType === 1 ? businessDataJson : params.businessDataJson
 			// return console.log(params)
 			setApprovalState?.({ submit: true })
+			onSetApprovalState?.({ submit: true })
 			// return
 			setUserTaskComplete(params)
 				.then(() => {
@@ -149,6 +150,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				})
 				.catch(error => {
 					setApprovalState?.({ submit: false })
+					onSetApprovalState?.({ submit: false })
 				})
 		})
 	}
