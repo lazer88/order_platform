@@ -21,6 +21,7 @@ import OperateModal from "@/views/finance/price-apply/components/operate-modal";
 import { isNumber } from "lodash";
 import TitleBar from "@/components/title-bar";
 import ExecutionArea from "../view/components/execution-area";
+import { getLatestRejectTaskByInstance } from "@/api/approval";
 
 export default function Approval(props: any) {
     const { onUpdateConfig } = props
@@ -31,7 +32,8 @@ export default function Approval(props: any) {
         onAsyncInit,
         onCancel,
         toggle,
-        getApprovalParams
+        getApprovalParams,
+        getTaskInfo
     } = useContext(AContext)
 
     const { state: HistoryState } = useLocation()
@@ -241,6 +243,8 @@ export default function Approval(props: any) {
     }, [rowSelect, statusData?.querySelect, todoTask, queryData, dict])
 
     const setOnUpdateConfig = useMemoizedFn((loading?: boolean) => {
+        const showTaskInfo = queryData?.data?.status === 23 ? true : false
+
         const params = taskKey
             ? {
                 okButtonProps: {
@@ -249,7 +253,9 @@ export default function Approval(props: any) {
                 },
                 cancelButtonProps: {
                     value: undefined
-                }
+                },
+                showTaskInfo: showTaskInfo,
+                getTaskListPage: getLatestRejectTaskByInstance
             }
             : {
                 okButtonProps: {
@@ -258,7 +264,9 @@ export default function Approval(props: any) {
                 },
                 cancelButtonProps: {
                     value: '关闭'
-                }
+                },
+                showTaskInfo: showTaskInfo,
+                getTaskListPage: getLatestRejectTaskByInstance
             }
         onUpdateConfig?.(params)
     })
@@ -483,8 +491,15 @@ export default function Approval(props: any) {
 
     useEffect(() => {
         setOnUpdateConfig(statusData.submitLoading)
-    }, [statusData.valInput, rowSelect, todoTask, statusData.submitLoading])
+    }, [statusData.valInput, rowSelect, todoTask, statusData.submitLoading, queryData, processInstanceId])
 
+	useEffect(() => {
+		if (processInstanceId && Object.keys(queryData?.data).length > 0) {
+			if (queryData?.data?.status === 23 ) {
+				getTaskInfo?.()
+			}
+		}
+	}, [processInstanceId, queryData])
 
     useEffect(() => {
         if (processInstanceId) {
