@@ -201,12 +201,14 @@ export default function Approval(props: any) {
                     />
                 )
             },
-            {
+        ]
+        if (todoTask?.visibleFieldTags?.includes('modificationLog')) {
+            list.push({
                 key: '2',
                 label: '修改记录',
                 children: <ModifyRecord recordData={queryData?.recordData} dict={dict} />
-            }
-        ]
+            })
+        }
         if (queryData?.data?.projectId) {
             list.push({
                 key: '5',
@@ -214,7 +216,7 @@ export default function Approval(props: any) {
                 children: <ProjectInfo detailState={queryData?.projectDetailState} dict={dict} />
             })
         }
-        if ([1, 3].includes(queryData?.data?.sceneType)) {
+        if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.contractId && todoTask?.visibleFieldTags?.includes('contractOption')) {
             list.push({
                 key: '6',
                 label: '合同信息',

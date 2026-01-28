@@ -338,12 +338,14 @@ export const getCol = ({
             title: '相近机型型号',
             width: 160,
             dataIndex: 'similarModel',
+            editTable: todoTask?.editableFieldTags?.includes('similarModel') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_31: {
             title: '相近机型编码',
             width: 160,
             dataIndex: 'similarCode',
+            editTable: todoTask?.editableFieldTags?.includes('similarCode') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_32: {
