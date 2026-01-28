@@ -581,6 +581,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                         },
                     },
                     props: {
+                        addBtnName: '添加',
                         deleteConfirm: false,
                         showImport: false,
                     }
@@ -609,7 +610,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 options: dict.finance_forecast_quotation_region_scope_config
             }
         },
-        customerList: {
+        channelIdList: {
             widget: 'enhancedTableList',
             span: 24,
             hidden: `{{formData.sceneType == 1}}`,

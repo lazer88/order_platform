@@ -500,7 +500,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         const list: commodityType[] = selectedRows.map((i, index) => {
             return {
                 ...i,
-                id: i?.commodityId,
+                // id: i?.commodityId,
                 productLineValue: formRef.current?.getValues()['productLineValue'],
                 specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
             }

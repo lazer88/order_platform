@@ -95,7 +95,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                } : { customerList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
+                } : { channelIdList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
                 correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
@@ -224,9 +224,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     />
 
     const handleImportData = (data: any[]) => {
-        const list = formRef.current?.getValueByPath('customerList') || []
+        const list = formRef.current?.getValueByPath('channelIdList') || []
         formRef.current?.setValues({
-            customerList: [...list, ...data]
+            channelIdList: [...list, ...data]
         })
     }
     const fileTransfer = (object: any) => {
@@ -240,12 +240,13 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const onSubmit = () => {
         formRef.current?.validateFields().then(values => {
             setSubmitLoading(true)
+            const { outletsList, ...rest} = state
             const data = {
-                ...values, ...state,
+                ...values, ...rest,
                 attachmentFileList: values.attachmentFileList?.map(fileTransfer),
                 productLineValue: state.productLineValue,
                 ...status == 23 && values.isSpecialApproval ==1 ? { specialApprovalFile: fileTransfer(values.specialApprovalFile) }:{},
-                channelIdList: values?.customerList?.map((i: {id: number}) => i.id)
+                channelIdList: values?.channelIdList?.map((i: {id: number}) => i.id)
             }
 
         if ([2].includes(values.contractOption)) {
