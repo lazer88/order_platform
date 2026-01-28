@@ -108,7 +108,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' : '非标品'
+        render: (_) => _ == 1 ? '标品' :_ == 0 ? '非标品': '--'
     },
     {
         dataIndex: 'isCustomizable',
@@ -122,7 +122,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 210,
         render: (_, record, index) => {
             return <>
-                <Form.Item name={[index, 'inquiryId']} rules={[{ required: false, message: '请选择' }]}>
+                <Form.Item name={[index, 'inquiryItemId']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect
                         isCustomize={record.commoditySource == 1 ? 0 : 1}
                         model={record.commodityModel}
