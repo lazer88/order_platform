@@ -165,13 +165,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             // 询价单号重复校验：不同商品之间使用了同个询价单号，需提示：询价单号重复
             const isRequired = record.commoditySource !== 1 || (record.attribute !== 1 && !record.productionCode)
             return <>
-                <Form.Item name={[realIndex, 'inquiryOrderNo']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
+                <Form.Item name={[realIndex, 'inquiryId']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
                     return {
                         validator: (_, value) => {
                             if (!value) return Promise.resolve()
                             const list = form?.getFieldValue(fieldName) || []
                             const isDuplicate = list.some((item: any, idx: number) => {
-                                return idx !== realIndex && item.inquiryOrderNo === value
+                                return idx !== realIndex && item.inquiryId === value
                             })
                             if (isDuplicate) {
                                 return Promise.reject(new Error('询价单号重复'))
@@ -288,7 +288,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             }}>
                 {({ getFieldValue, setFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
-                    const num = getNum(item.applicationUnitPrice, item.applicationQuantity)
+                    const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return <Form.Item name={[realIndex, 'applyTotalAmount']}>
                         <UpdateNum num={num} />
@@ -305,7 +305,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
-                    const num = _ && item.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
+                    const num = _ && item?.applicationUnitPrice ? ((Number(item?.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
                     return !record.isCustomizable && record.standardPrice
                         ? isNumber(num)
                             ? `${round(num, 2).toFixed(2)}%(${record.standardPrice})`
@@ -338,7 +338,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
-                    const num = getNum(item.executorUnitPrice, item.applicationQuantity)
+                    const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
                     return <Form.Item name={[realIndex, 'executorTotalAmount']}>
                         <UpdateNum num={num} />
                     </Form.Item>
@@ -370,7 +370,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
                     const item = getFieldValue(fieldName)?.[realIndex] || {}
-                    const num = getNum(item.contractUnitPrice, item.applicationQuantity)
+                    const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
                     return <Form.Item name={[realIndex, 'contractTotalAmount']}>
                         <UpdateNum num={num} />
                     </Form.Item>
