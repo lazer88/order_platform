@@ -40,7 +40,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
     const TYPE = fieldName || "materialDetailList";
 
     // 控制单行编辑状态：key为物料id，value为是否编辑
-    const [editRow, setEditRow] = useState<Record<string, boolean>>({ default: true });
+    // const [editRow, setEditRow] = useState<Record<string, boolean>>({ default: true });
 
     // 点编辑后的列数据
     const [editListData, setEditListData] = useState<Record<string, ExpandedDataType>>()
@@ -61,7 +61,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     title: '操作',
                     width: 60,
                     render: (_, record, index) => {
-                        const status = editRow[record.key as any]
+                        // const status = editRow[record.key as any]
                         const endRemove = () => {
                             if (fieldsData?.length > 1) {
                                 remove(index)
@@ -70,16 +70,16 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                             }
                         }
                         // 设置数据和是否编辑
-                        const setItemData = () => {
-                            setEditRow((prev: any) => ({
-                                ...prev,
-                                [record.key as any]: !prev[record.key as any]
-                            }))
-                            setEditListData((prev) => ({
-                                ...prev,
-                                [record.key as keyof string]: record
-                            }))
-                        }
+                        // const setItemData = () => {
+                        //     setEditRow((prev: any) => ({
+                        //         ...prev,
+                        //         [record.key as any]: !prev[record.key as any]
+                        //     }))
+                        //     setEditListData((prev) => ({
+                        //         ...prev,
+                        //         [record.key as keyof string]: record
+                        //     }))
+                        // }
                         return <Space size={'small'}>
                             {/* <Typography.Link
                                 onClick={async () => {
@@ -146,7 +146,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 rules={[{ required: true, message: "请选择类型" }]}
                             >
                                 <Cascader
-                                    disabled={editRow[record.key as any] ? false : true}
+                                    // disabled={editRow[record.key as any] ? false : true}
                                     showSearch
                                     fieldNames={{ label: 'name', value: 'id' }}
                                     options={captions?.filter((item => item.name === '专用工具' || item.name === '工程辅材'))?.map(item => {
@@ -177,8 +177,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     dataIndex: 'model',
                     width: 140,
                     render: (value, record, index) => {
-                        return (
-                            editRow[record.key as any] ? <Form.Item
+                        return ( <Form.Item
                                 name={[index, "model"]}
                                 rules={[
                                     { required: true, message: "请输入" },
@@ -198,7 +197,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 ]}
                             >
                                 <Input placeholder="请输入" max={100} />
-                            </Form.Item> : value
+                            </Form.Item>
                         )
                     }
                 },
@@ -208,7 +207,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     width: 100,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "qty"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
@@ -219,7 +218,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     precision={2}
                                     placeholder="请输入"
                                 />
-                            </Form.Item> : value
+                            </Form.Item> 
                         )
                     }
                 },
@@ -234,7 +233,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 rules={[{ required: true, message: "请输入" }]}
                             >
                                 <Select
-                                    disabled={editRow[record.key as any] ? false : true}
+                                    // disabled={editRow[record.key as any] ? false : true}
                                     placeholder="请选择"
                                     options={dict?.map?.consult_commodity_unit} />
                             </Form.Item>
@@ -247,7 +246,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     width: 140,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "commodityCode"]}
                                 dependencies={[[index, 'purchaseCode']]}
                                 rules={[
@@ -274,7 +273,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 ]}
                             >
                                 <Input placeholder="请输入" max={100} />
-                            </Form.Item> : value
+                            </Form.Item>
                         )
                     }
                 },
@@ -284,7 +283,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     width: 140,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "purchaseCode"]}
                                 dependencies={[[index, 'commodityCode']]}
                                 rules={[
@@ -319,7 +318,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 //     }])
                                 // }}
                                 />
-                            </Form.Item> : value
+                            </Form.Item>
                         )
                     }
                 },
@@ -329,12 +328,12 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                     width: 120,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "brand"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
                                 <Input placeholder="请输入" max={100} />
-                            </Form.Item> : value
+                            </Form.Item>
                         )
                     }
                 }
@@ -400,10 +399,10 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                             // 默认赋值
                             categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' : '专用工具')
                         })
-                        setEditRow((prev: any) => ({
-                            ...prev,
-                            [key]: true
-                        }))
+                        // setEditRow((prev: any) => ({
+                        //     ...prev,
+                        //     [key]: true
+                        // }))
                     }
                     const fieldsData: ExpandedDataType[] | undefined = form.getFieldValue(TYPE);
                     return (
