@@ -28,7 +28,9 @@ export default function Index(props: IProps) {
     const { cardForm, technologyItemDTOS } = props
     const [cateOptions] = useCategoryOptions<ICategoryListItem>({
         filterCategory: (item) => {
-            return props?.type === 'tools' ?  item.name === '专用工具' : item.name === '工程辅材'
+            console.log(props?.type, 'props?.type');
+            
+            return props?.type === '9' ?  item.name === '专用工具' : item.name === '工程辅材'
         }
     })
     const [seriesName, setSeriesName] = useState<{
