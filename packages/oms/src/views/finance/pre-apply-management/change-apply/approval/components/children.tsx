@@ -154,9 +154,7 @@ const ApplyChange = (props: IProps) => {
                                     isAdjustPrice = 1
                                 }
                             }
-                            console.log(returnData.fixedUnitPrice,  i?.adjustPrice)
                             returnData.fixedUnitPrice =  i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
-                            console.log(returnData,i?.adjustPrice)
                             // if (todoTask?.editableFieldTags?.includes('fixedUnitPrice')) {
                             // } else {
                             //     returnData.fixedUnitPrice = i?.adjustPrice
