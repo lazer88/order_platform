@@ -271,7 +271,14 @@ export default (props: ApprovalInfoProps) => {
                     key: 'contractFile',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType) || changeInput.contractOption.val != 2,
                     render: (record: { contractFile: { id: number }, explainFile: {} }) => {
-                        return getInlineUpload(record?.contractFile)
+                        // return getInlineUpload(record?.contractFile)
+                        let list = {}
+                        if ([1, 3].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+                            list = record.contractFile?.id ? record.contractFile : record.explainFile
+                        } else {
+                            list = record.contractFile
+                        }
+                        return getInlineUpload(list)
                     }
                 },
                 {
@@ -279,7 +286,15 @@ export default (props: ApprovalInfoProps) => {
                     key: 'explainFile',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType) || changeInput.contractOption.val != 3,
                     render: (record: { contractFile: {}, explainFile: { id: number } }) => {
-                        return getInlineUpload(record?.explainFile)
+                        // return getInlineUpload(record?.explainFile)
+                        let list = {}
+                        if ([1, 3].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+                            list = record.explainFile?.id ? record.explainFile : record.contractFile
+                        } else {
+                            list = record.explainFile
+                        }
+                        return getInlineUpload(list)
+
                     }
                 },
                 {

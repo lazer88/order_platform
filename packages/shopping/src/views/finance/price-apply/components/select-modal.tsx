@@ -296,7 +296,7 @@ export default (props: props) => {
 		if (selectModal.type === 2) {
 			await pagePolicyPrice4PriceApplication({
 				// 获取政策列表
-				priceApplicationId: state?.type === 'add' ? null : state?.id,
+				priceApplicationId: state?.type === 'edit' ? state?.id : null,
 				commodityKey: {
 					commodityId: selectModal.id,
 					productionCodeId: selectModal.productionCodeId

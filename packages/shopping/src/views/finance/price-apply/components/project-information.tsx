@@ -118,12 +118,12 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '空调面积(m²)',
                     key: 'airConditioningArea',
-                    span: state?.type == 'add' ? 2 : 1,
+                    span: ['add', 'edit', 'import'].includes(state?.type) ? 2 : 1,
                 },
                 {
                     label: '总部签订战略客户',
                     key: 'isStrategicHeadquartersCustomer',
-                    hidden: state?.type == 'add',
+                    hidden: ['add', 'edit', 'import'].includes(state?.type),
                     render: (val: any) => val.isStrategicHeadquartersCustomer ? '是' : '否'
                 },
                 {
@@ -144,17 +144,17 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '工程合同总造价(元)',
                     key: 'engineeringContractTotalCost',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: ['add', 'edit', 'import'].includes(state?.type)
                 },
                 {
                     label: '投标总价(元)',
                     key: 'bidTotalPrice',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: ['add', 'edit', 'import'].includes(state?.type)
                 },
                 {
                     label: '安装费(元)',
                     key: 'installationFee',
-                    hidden: state?.type == 'add' || state?.type == 'edit'
+                    hidden: ['add', 'edit', 'import'].includes(state?.type)
                 },
             ]
         }
