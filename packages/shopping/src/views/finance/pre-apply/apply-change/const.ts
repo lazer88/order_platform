@@ -6,7 +6,8 @@ import { getApplyInfoForChangeApply, getAssociatedProjectsForChangeApply, getPri
 import { getApplyInfoForChangeApplyForApproval, getAssociatedProjectsForChangeApplyForApproval, getChangeApplyItemByApplyIdForApproval, getRegionScopeForChangeApplyForApproval, getSummaryInfoForChangeApplyForApproval } from "@/api/finance/apply-change-approve"
 
 const dict = await getDictDetails(`
-    finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type,finance_price_application_declaration_type,finance_price_application_resource_category,oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,contract_performance_clause_settlement_method,oppty_cross_regional_approval_result
+    finance_forecast_quotation_scene_type,finance_forecast_quotation_region_scope_config,commodity_product_line_value,finance_price_application_contract_option,finance_forecast_quotation_applicant_type,finance_forecast_quotation_status,oppty_participation_mode,commodity_attribute,finance_price_application_change_apply_change_type,finance_price_application_declaration_type,finance_price_application_resource_category,oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,contract_performance_clause_settlement_method,oppty_cross_regional_approval_result,finance_forecast_quotation_declaration_type,
+    finance_forecast_quotation_resource_category
     `, false, ObjectMapStructure)
 
 const detailsInfo = [
@@ -19,6 +20,22 @@ const detailsInfo = [
     { name: '开始时间', value: 'startTime', type: 4, render: (record: any) => record?.startTime ? dayjs(record?.startTime).format('YYYY-MM-DD') : '--' },
     { name: '结束时间', value: 'endTime', type: 4, render: (record: any) => record?.endTime ? dayjs(record?.endTime).format('YYYY-MM-DD') : '--' },
 ]
+
+export const getStatusColor = (status: number) => {
+    const obj: { [key: number]: string } = {
+        21: '#F3B617', // 待提交
+        22: '#503FA6', // 审批中
+        23: '#F03C3C', // 已驳回
+        24: '#45AF2E', // 已通过
+        33: '#B0AEB9', // 已失效
+        39: '#B0AEB9', // 已作废
+        68: '#B0AEB9', // 已禁用
+        70: '#45AF2E', // 生效中
+        73: '#B0AEB9', // 已取消
+        95: '#45AF2E', // 已启用
+    }
+    return obj[status]
+}
 
 const changeApplySchema = (isView: boolean): Schema => ({
     type: 'object',
