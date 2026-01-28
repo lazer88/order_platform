@@ -476,7 +476,7 @@ export default () => {
 					})
 			} catch (err) {
 				console.log(err)
-				message.error(`导出发生错误、请联系管理员`)
+				// message.error(`导出发生错误、请联系管理员`)
 			}
 		},
 		{
