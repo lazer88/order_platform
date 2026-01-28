@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import Detail from '@shared/src/views/consult-sku/approval/components/children'
 import { useLocation } from 'react-router-dom'
 import { Button } from '@shared/deps/antd'
@@ -8,7 +8,7 @@ import { submitSkuCodeApply } from '@/api/consult/sku-consult'
 import { message } from 'antd/lib'
 import reactBus from '@/utils/react-bus'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
-import { useSetState } from '@shared/deps/ahooks'
+import { useBoolean, useSetState } from '@shared/deps/ahooks'
 import { FormInstance } from 'antd'
 
 export default function index() {
@@ -23,6 +23,7 @@ export default function index() {
 		contTxt: undefined,
 		children: <></>
 	}) // 提交错误后的提示弹窗
+	const [loading, setLoading] = useState(false)
 	console.log(state)
 	const submit = async () => {
 		let detail = ref?.current?.getDetail()
@@ -55,7 +56,10 @@ export default function index() {
 		}
 
 		try {
+			setLoading(true)
 			let res: any = await submitSkuCodeApply(params)
+			setLoading(false)
+
 			if (res.data?.resultFlag) {
 				message.success('成品码申请成功！')
 				reactBus.$emit('closeCurrentPage')
@@ -86,12 +90,11 @@ export default function index() {
 			}
 		} catch (error: any) {
 			console.log(error)
-
+			setLoading(false)
 			setModal_obj({
 				title: '操作失败',
 				width: 400,
 				open: true,
-
 				contTxt: {
 					title: '提交失败',
 					txt: error?.msg,
@@ -107,7 +110,7 @@ export default function index() {
 			</div>
 			<div className={style.tool}>
 				<Button style={{ marginRight: '10px' }}>取消</Button>
-				<Button type="primary" onClick={submit}>
+				<Button type="primary" onClick={submit} loading={loading}>
 					提交
 				</Button>
 			</div>
