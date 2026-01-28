@@ -67,7 +67,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             setOpen({ show: false })
         }
     }
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice', 'standardPriceTotalAmount']
     useEffect(() => {
         if (value && value.length > 0) {
         //     const dataWithKeys = (value || []).map((item, index) => ({
@@ -96,6 +96,10 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                             if (!isNaN(parseFloat(item.standardPrice))) {
                             sums[col] += parseFloat(item.standardPrice) * item.applicationQuantity;
                             }
+                        } else if (col == 'standardPriceTotalAmount') { 
+                            if (!isNaN(parseFloat(item.standardPrice))) {
+                                sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
+                            }
                         } else if (col == 'applyTotalAmount') { 
                             sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
                         } else if(col =='contractTotalAmount') { 
@@ -123,7 +127,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 // const sum = 
                                 return <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {summaryData['standardPrice'] ? `${(((summaryData['applyTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
+                                        {summaryData['standardPrice'] ? `${(((summaryData['standardPriceTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
                                     </div>
                                 </Table.Summary.Cell>
                             } else {

@@ -449,14 +449,14 @@ const ApplyChange = (props: IApplyChangeProps) => {
         {
             key: '1',
             label: '申请信息',
-            children: <ApplyInfo detailState={summary} type={type} id={id} dict={dict} />
+            children: <ApplyInfo todoTask={todoTask} detailState={summary} type={type} id={id} dict={dict} />
         },
         summary.projectId && {
             key: '2',
             label: '项目信息',
             children: <ProjectInfo projectInfo={projectInfo} type={type} detailState={summary} dict={dict} />
         },
-        summary.contractId && {
+        summary.contractId && type !== ApplyChangeType.Approve ? true : todoTask?.visibleFieldTagsMap?.['contractOption'] && {
             key: '3',
             label: '合同信息',
             children: <ContractInfo detailState={summary} dict={dict} />
