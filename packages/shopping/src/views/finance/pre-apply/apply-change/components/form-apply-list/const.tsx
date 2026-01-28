@@ -40,14 +40,15 @@ export const getProperties = (): Schema['properties'] => ({
 
 const propertyRender = (text: string, record: any) => {
     let tit = ''
-    if (record.commoditySpecificationList) {
-        record.commoditySpecificationList?.map((i: { name: string; value: string }, index: number) => {
-            tit += record.commoditySpecificationList?.[index + 1]
-                ? `${i.name} : ${i.value},`
-                : `${i.name} : ${i.value}`
+    const list = record.commoditySpecificationList || record.propertyList // 新增的可能是propertyList属性
+    if (list?.length > 0) {
+        list?.map((i: { name: string; value: string, propertyName?: string, propertyValue?: string }, index: number) => {
+            tit += list?.[index + 1]
+                ? `${i.propertyName || i.name} : ${i.propertyValue || i.value},`
+                : `${i.propertyName || i.name} : ${i.propertyValue || i.value}`
         })
     }
-    return record.commoditySpecificationList?.length > 0 ? (
+    return list?.length > 0 ? (
         <Tooltip
             styles={{
                 root: {
