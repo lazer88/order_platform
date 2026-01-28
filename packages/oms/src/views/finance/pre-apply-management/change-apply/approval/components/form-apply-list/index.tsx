@@ -110,7 +110,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         })
     })
 
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = ['originApprovedQuantity','alreadyUsedQuantity','originApprovedUnitPriceTotal','price','originContractUnitPriceTotal','totalAdjustPrice','totalAdjustPriceAndPrice','adjustApplicationUnitPrice', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
 
     const summaryData = useMemo(() => {
         const sums: Record<string, number> = {};
@@ -132,7 +132,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
                     <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
-                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 1).map((field: any, index) => {
+                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 2).map((field: any, index) => {
                         if (summaryColumns.includes(field.dataIndex)) {
                             const sum = summaryData?.[field.dataIndex] || 0;
                             return (
@@ -172,7 +172,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             })
             const newColumns = columns?.map((item: any) => {
                 const { editTable, dataIndex, ...restProps } = item
-                console.log(dataIndex, editTable)
                 if (editTable) {
                     return {
                         ...restProps,
@@ -301,7 +300,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         }
                                     }}
                                     pagination={false}
-                                    summary={SummaryRow}
+                                    // summary={SummaryRow}
                                     scroll={{
                                         x: sceneType == 1 ? 3400 : 2500
                                     }}
