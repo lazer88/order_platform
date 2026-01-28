@@ -185,7 +185,7 @@ export default () => {
                 downloadFileFromStream(data, name)
             })
             .catch(() => {
-                message.error(`导出发生错误、请联系管理员`)
+                // message.error(`导出发生错误、请联系管理员`)
             })
             .finally(() => {
                 setTimeout(() => {
@@ -211,14 +211,22 @@ export default () => {
         (type) => {
             try {
                 const { getParams } = formTable?.current ?? {}
-                const { page, size, ...rest } = getParams?.() || {}
+                const { page, size, applyTime, endTime, startTime, ...rest } = getParams?.() || {}
+                const [timeStart, timeEnd] = startTime ?? []
                 const params =
                     type === EXPORT_TYPE.PART
                         ? { exportType: type, forecastQuotationIdList: selectedRowKeys }
-                        : { exportType: type, ...rest }
+                        : {
+                            exportType: type, ...rest, applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+                            applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
+                            endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+                            endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
+                            startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+                            startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+                        }
                 getExportFile(params)
             } catch (err) {
-                message.error(`导出发生错误、请联系管理员`)
+                // message.error(`导出发生错误、请联系管理员`)
             }
 
         },
@@ -265,12 +273,12 @@ export default () => {
         ) : null,
         {
             type: 'primary',
-            src: `${location.pathname}/create`,
+            src: `${location.pathname}/import`,
             children: "导入",
             onClick: () => showUploadOn()
         },
         {
-            src: `${location.pathname}/create`,
+            src: `${location.pathname}/export`,
             type: 'html',
             children: (
                 <Dropdown menu={{ items: items() }}>
@@ -290,9 +298,9 @@ export default () => {
             const params = {
                 ...rest,
                 applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
                 endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-                endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+                endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
                 startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
                 startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
             }
