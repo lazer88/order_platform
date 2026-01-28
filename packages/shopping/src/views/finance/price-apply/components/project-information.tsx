@@ -118,12 +118,12 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '空调面积(m²)',
                     key: 'airConditioningArea',
-                    span: state?.type == 'add'|| state?.type == 'create' ? 2 : 1,
+                    span: state?.type == 'add'|| state?.type == 'create' ||state?.type == 'edit'? 2 : 1,
                 },
                 {
                     label: '总部签订战略客户',
                     key: 'isStrategicHeadquartersCustomer',
-                    hidden: state?.type == 'add'|| state?.type == 'create' ,
+                    hidden: state?.type == 'add'|| state?.type == 'create'||state?.type == 'edit',
                     render: (val: any) => val.isStrategicHeadquartersCustomer ? '是' : '否'
                 },
                 {
