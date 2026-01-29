@@ -255,7 +255,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         summary.sceneType === 2 && { // 总部经营部门申报
             key: '4',
             label: '执行区域',
-            children: <ExecutionArea fetchApi={applyChangeApiMap.applyInfo[ApplyChangeType.Change]} id={id} detailState={summary} dict={dict} />
+            children: <ExecutionArea fetchApi={applyChangeApiMap.excutionArea[ApplyChangeType.Change]} id={id} detailState={summary} dict={dict} />
         }
     ].filter(Boolean)
 
