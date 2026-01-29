@@ -4,10 +4,10 @@ import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn } from './const'
 import { showStringByLength } from '@/utils/common'
-import ApplyInfo from './components/apply-info'
-import ProjectInfo from './components/project-info'
-import ContractInfo from './components/contract-info'
-import ExecutionArea from './components/execution-area'
+import ApplyInfo from '@shared/src/views/pre-apply/apply-change-approve/components/apply-info'
+import ProjectInfo from '@shared/src/views/pre-apply/apply-change-approve/components/project-info'
+import ContractInfo from '@shared/src/views/pre-apply/apply-change-approve/components/contract-info'
+import ExecutionArea from '@shared/src/views/pre-apply/apply-change-approve/components/execution-area'
 import FormRender, { FormInstance } from '@/components/form-render'
 import FormApplyList from './components/form-apply-list'
 import { useLocation } from 'react-router-dom'
@@ -18,15 +18,12 @@ import { useMemoizedFn, useSetState } from 'ahooks'
 import { getStatusColor } from './const'
 import reactBus from '@/utils/react-bus'
 import Template from '@/components/template'
-import { AContext } from '@/components/approval'
-import { queryTaskFormFieldPermission } from '@/api/order'
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { getChangeApplyBriefForApproval } from '@/api/finance/apply-change-approve'
 import dayjs from 'dayjs'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getOpptyDetail } from '@/api/consult/price'
-import { completeTask } from '@/api/finance/price-apply'
 import ResultModal, { IProps } from '@/components/result-modal'
 
 interface IApplyChangeProps {
@@ -43,22 +40,11 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const [submitLoading, setSubmitLoading] = useState(false)
     const [summary, setSummary] = useState<any>({})
     const [modal, ModalDOM] = useConfirmModal()
-    const [loading, setLoading] = useState(false)
-    const {
-        taskId,
-        taskKey,
-        processInstanceId,
-        onAsyncInit,
-        onCancel,
-        getApprovalParams,
-        toggle,
-    } = useContext(AContext)
 
     const [projectInfo, setProjectInfo] = useState<any>()
 
     const { user } = useSelector((store: StoreState) => store.counter)
 
-    const [todoTask, setTodoTask] = useState<any>()
     const [brief, setBrief] = useState<{ applicationName?: string, applicationTime?: string, version?: string }>()
     const id = useMemo(() => {
         if (type === ApplyChangeType.Approve) {
@@ -129,192 +115,14 @@ const ApplyChange = (props: IApplyChangeProps) => {
         })
     })
 
-    const setCompleteTask = useMemoizedFn((params: any) => {
-        setLoading(true)
-        completeTask(params)
-            .then((res) => {
-                message.success('提交成功')
-                onCancel?.()
-            }).catch((err) => {
-                if (err.response?.data?.popupType == 2 || err.popupType == 2) {
-                    modal.open({
-                        title: '操作失败',
-                        description: '提交审批',
-                        content: err.response?.msg || err?.msg,
-                        warningMsg: '操作失败，请检查',
-                        footer: [
-                            {
-                                key: 'submit',
-                                type: 'primary',
-                                onClick: () => modal.close(),
-                                btnText: '确定'
-                            }]
-                    })
-
-                }
-            }).finally(() => {
-                setLoading(false)
-            })
-    })
-
-    const onApproveSubmit = useMemoizedFn(async () => {
-        setLoading(true)
-        try {
-            const params = await getApprovalParams?.()
-
-            const { actionType } = params ?? {}
-            let priceList = []
-            if (actionType === 1) {
-                const values = await form.validateFields()
-                priceList = values.priceList || []
-                // 虚拟化后需要每个字段都进行检测
-                const checkSuccess = checkApplyChangeFormFn(todoTask, priceList)
-                if (!checkSuccess) {
-                    message.error('存在未填写商品信息，请检查！')
-                    return
-                }
-            }
-
-            const next = () => {
-                let isAdjustPrice = 0
-                const submitPriceList = priceList.map((i: any) => {
-                    const returnData: any = {}
-                    const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
-
-                    // 假如有调整单价编辑权限
-                    if (todoTask?.editableFieldTagsMap?.['adjustPrice']) {
-                        returnData.adjustPrice = i.adjustPrice
-                        // 调整单价 !=变更单价
-                        if (i.adjustPrice !== i.applicationUnitPrice) {
-                            isAdjustPrice = 1
-                        }
-                    }
-                    if (todoTask?.editableFieldTagsMap?.['fixedUnitPrice']) {
-                        returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
-                    } else {
-                        returnData.fixedUnitPrice = i?.adjustPrice
-                    }
-                    returnData.id = i.id
-                    checkPermissionType.forEach((type) => {
-                        if (todoTask?.editableFieldTagsMap?.[type]) {
-                            returnData[type] = i[type]
-                        }
-                    })
-                    return returnData
-                })
-
-                const variablesMap = {
-                    isSpecialApproval: summary?.isSpecialApproval,
-                    sceneType: summary?.sceneType,
-                    isAdjustPrice,
-                    industryCategory: projectInfo?.industryCategory,
-                    industrySegmentation: projectInfo?.industrySegmentation,
-                    projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicParticipationMode,
-                }
-
-                const businessData = {
-                    industryCategory: variablesMap?.industryCategory,
-                    industrySegmentation: variablesMap?.industrySegmentation,
-                    projectType: variablesMap?.projectType,
-                    strategicParticipationMode: variablesMap?.strategicParticipationMode,
-                    priceLists: actionType === 1 ? submitPriceList : undefined
-                }
-
-                const businessDataJson = JSON.stringify(businessData)
-
-                const newParams = actionType === 1 ? {
-                    ...params,
-                    variablesMap,
-                    businessDataJson
-                } : {
-                    ...params,
-                    businessDataJson
-                }
-                setCompleteTask(newParams)
-            }
-
-            if ([1, 3].includes(summary?.sceneType) && actionType === 1 && projectInfo) {
-                if (summary?.correspondingBusinessDeptId !== projectInfo?.correspondingBusinessDept) {
-                    setLoading(false)
-                    modal.open({
-                        title: '提示',
-                        content: '关联项目的行业分类（包括对口业务科室）已发生变更',
-                        footer: [
-                            {
-                                key: 'cancel',
-                                btnText: '取消',
-                                onClick: () => {
-                                    modal.close()
-                                }
-                            },
-                            {
-                                key: 'submit',
-                                type: 'primary',
-                                btnText: '继续提交',
-                                onClick: () => {
-                                    modal.close()
-                                    setLoading(true)
-                                    next()
-                                }
-                            }
-                        ]
-                    })
-                    return
-                }
-            }
-            next()
-        } catch (error) {
-            setLoading(false)
-        }
-    })
-
-    const getTodoTask = useMemoizedFn(() => {
-        if (processInstanceId) {
-            queryTaskFormFieldPermission({
-                processInstanceId,
-                taskKey
-            }).then(({ data }) => {
-                const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
-                const visibleFieldTagsMap = visibleFieldTags?.reduce((prev: any, cur: any) => {
-                    prev[cur] = true
-                    return prev
-                }, {})
-                const editableFieldTagsMap = editableFieldTags?.reduce((prev: any, cur: any) => {
-                    prev[cur] = true
-                    return prev
-                }, {})
-                setTodoTask({
-                    taskId,
-                    taskKey,
-                    invisibleFieldTags,
-                    uneditableFieldTags,
-                    visibleFieldTags,
-                    editableFieldTags,
-                    visibleFieldTagsMap,
-                    editableFieldTagsMap
-                    // editableFieldTags: totalTodotask,
-                    // visibleFieldTags: totalTodotask,
-                })
-
-            })
-        }
-    })
-
     useEffect(() => {
         if (id) {
             getSummary()
             getPriceList()
-            if (type === ApplyChangeType.Approve) {
-                toggle?.()
-                onAsyncInit?.().finally(() => {
-                    toggle?.()
-                })
-            } else {
-                getApplyBriefInfo()
-            }
+            getApplyBriefInfo()
         }
     }, [id])
+
     const getApplyBriefInfo = useMemoizedFn(async () => {
         if (state?.changeType === 'edit') {
             const res = await getChangeApplyInfo(id)
@@ -355,33 +163,6 @@ const ApplyChange = (props: IApplyChangeProps) => {
         setProjectInfo(newData)
     })
 
-    useEffect(() => {
-        if (processInstanceId) {
-            getTodoTask()
-            getApplyBriefForApprove()
-            const params = taskKey
-                ? {
-                    okButtonProps: {
-                        onClick: onApproveSubmit,
-                        loading: loading
-                    },
-                    cancelButtonProps: {
-                        value: undefined
-                    },
-                }
-                : {
-                    okButtonProps: {
-                        onClick: onApproveSubmit,
-                        show: false
-                    },
-                    cancelButtonProps: {
-                        value: '关闭'
-                    },
-                }
-            onUpdateConfig?.(params)
-        }
-    }, [processInstanceId, taskKey])
-
     const showErrorModal = useMemoizedFn((msg: string) => {
         modal.open({
             title: '操作失败',
@@ -406,11 +187,13 @@ const ApplyChange = (props: IApplyChangeProps) => {
     })
 
     const onSubmit = useMemoizedFn(async () => {
+        setSubmitLoading(true)
         const changeVal = await formRef.current?.validateFields()
         const listVal = await form.validateFields()
         const params = {
             changeDescription: changeVal.changeDescription,
             forecastQuotationId: state?.id,
+            changeApplyVersion: summary.changeApplyVersion,
             itemList: listVal.priceList.map((i: any, index: number) => {
                 return {
                     ...i,
@@ -431,6 +214,8 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 }
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showErrorModal(msg)
+            }).finally(() => {
+                setSubmitLoading(false)
             })
         } else {
             createChangeApply(params).then(res => {
@@ -445,6 +230,8 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 }
             }).catch(({ code, msg, data, popupType }) => {
                 popupType == 2 && showErrorModal(msg)
+            }).finally(() => {
+                setSubmitLoading(false)
             })
         }
     })
@@ -453,14 +240,14 @@ const ApplyChange = (props: IApplyChangeProps) => {
         {
             key: '1',
             label: '申请信息',
-            children: <ApplyInfo todoTask={todoTask} detailState={summary} type={type} id={id} dict={dict} />
+            children: <ApplyInfo fetchApi={applyChangeApiMap.applyInfo[ApplyChangeType.Change]} detailState={summary} type={type} id={id} dict={dict} />
         },
         summary.projectId && {
             key: '2',
             label: '项目信息',
             children: <ProjectInfo projectInfo={projectInfo} type={type} detailState={summary} dict={dict} />
         },
-        summary.contractId && (type !== ApplyChangeType.Approve ? true : todoTask?.visibleFieldTagsMap?.['contractOption']) && {
+        summary.contractId && {
             key: '3',
             label: '合同信息',
             children: <ContractInfo detailState={summary} dict={dict} />
@@ -468,7 +255,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         summary.sceneType === 2 && { // 总部经营部门申报
             key: '4',
             label: '执行区域',
-            children: <ExecutionArea id={id} type={type} detailState={summary} dict={dict} />
+            children: <ExecutionArea fetchApi={applyChangeApiMap.applyInfo[ApplyChangeType.Change]} id={id} detailState={summary} dict={dict} />
         }
     ].filter(Boolean)
 
@@ -529,7 +316,15 @@ const ApplyChange = (props: IApplyChangeProps) => {
                         schema={changeApplySchema(type === ApplyChangeType.Approve)}
                     />
                 </div>
-                <FormApplyList id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} type={type} ref={tableRef} />
+                <FormApplyList
+                    id={id}
+                    detail={summary}
+                    dict={dict}
+                    productLineValue={summary?.productLineValue}
+                    form={form}
+                    type={type}
+                    ref={tableRef}
+                />
             </div>
 
             <Template open={type !== ApplyChangeType.Approve}>

@@ -13,7 +13,6 @@ import useConfirmModal from '@/hooks/use-confirm-modal'
 import AdjustPriceRecord from '../adjust-price-record'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '../operate-modal'
-import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../const'
 import { excelRoundType } from '../../interface'
@@ -172,7 +171,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             sceneType,
             dict,
             todoTask,
-            approvalPass: true,
+            approvalPass: detail?.isApprovalPass,
             toNavigate
         })
         const newColumns = columns?.map((item: any) => {
@@ -397,17 +396,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 // getRemove={() =>{}}
                 onClose={onCloseModal}
                 batchDel={batchDel}
-            />
-            {/* 咨询单详情弹窗 */}
-            <CheckDrawer
-                onClose={() =>
-                    setCheckState({
-                        open: false,
-                        data: undefined
-                    })
-                }
-                data={checkState.data}
-                open={checkState.open}
             />
         </div>
     )
