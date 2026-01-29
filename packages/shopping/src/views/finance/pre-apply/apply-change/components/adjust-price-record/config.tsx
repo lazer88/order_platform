@@ -1,4 +1,4 @@
-import { Space, TableColumnsType, Typography } from '@shared/deps/antd';
+import { TableColumnsType, Typography } from '@shared/deps/antd';
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd';
 import { lodashToFixed } from "@/views/finance/price-apply/components/const";
