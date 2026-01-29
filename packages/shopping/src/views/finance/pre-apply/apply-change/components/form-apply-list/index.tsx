@@ -226,7 +226,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         onSearch({})
     })
 
-    const actions = type !== 'approve' ? [
+    const actions = [
         {
             text: '选择商品',
             type: 'primary',
@@ -250,7 +250,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             danger: true,
             onClick: () => { handleBatchDelete() }
         }
-    ] : []
+    ]
 
     const columns = useMemo(() => {
         return commodityListColumns({ delFn: handleDelete, hasExecutorUnitPrice, sceneType, fieldName: 'priceList' })
@@ -269,25 +269,23 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         reset={onReset}
                     />
                     <div style={{ marginBottom: 16 }}>
-                        <Template>
-                            <Space>
-                                {actions.map((action, index) => {
-                                    if (action.text === '批量删除' && selectedRowKey.length === 0) return null;
-                                    if (action.text === '选择咨询单商品' && sceneType !== 1) return null; // Logic from commodity-table: sceneType == 1 check
-                                    return (
-                                        <Button
-                                            key={index}
-                                            type={action.type as any}
-                                            danger={action.danger}
-                                            disabled={action.disabled}
-                                            onClick={action.onClick}
-                                        >
-                                            {action.text}
-                                        </Button>
-                                    )
-                                })}
-                            </Space>
-                        </Template>
+                        <Space>
+                            {actions.map((action, index) => {
+                                if (action.text === '批量删除' && selectedRowKey.length === 0) return null;
+                                if (action.text === '选择咨询单商品' && sceneType !== 1) return null; // Logic from commodity-table: sceneType == 1 check
+                                return (
+                                    <Button
+                                        key={index}
+                                        type={action.type as any}
+                                        danger={action.danger}
+                                        disabled={action.disabled}
+                                        onClick={action.onClick}
+                                    >
+                                        {action.text}
+                                    </Button>
+                                )
+                            })}
+                        </Space>
                     </div>
                     <div className='mb-16'>产品线: {dict?.commodity_product_line_value?.[productLineValue]}</div>
                     <Form form={form} component={false}>
