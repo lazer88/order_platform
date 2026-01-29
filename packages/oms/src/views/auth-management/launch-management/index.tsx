@@ -13,7 +13,7 @@ import modules from './index.module.scss'
 import { columns, schemaContarct, tabColumns } from './config'
 import { PlusOutlined } from '@/assets/images/icons'
 import { delDelivery, getDeliveryPage } from '@/api/auth-management'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import AuthModal, { ModalState } from '../common-components/result-modal'
 

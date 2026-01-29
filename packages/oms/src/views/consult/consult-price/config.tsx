@@ -2,7 +2,7 @@ import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, T
 import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import dayjs from '@shared/deps/dayjs'
-import { DictHandler, showStringByLength } from '@/utils'
+import { DictHandler, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
 const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status')

@@ -6,6 +6,9 @@ enum STRUCTURE {
 	OBJECT = 1,
 	OBJECT_MAP = 2
 }
+const ObjectStructure = 1
+
+const ObjectMapStructure = 2
 
 const dict: DictProps = {}
 
@@ -96,9 +99,10 @@ const getDictInfo = async <T = any>(
 ) => {
 	return await (DictHandler(code, { defaults, structure, valueToNumber }) as unknown as Promise<T>)
 }
+const getDictDetails = getDictInfo
 
-export { STRUCTURE, getDictInfo, DictHandler }
+export { STRUCTURE, ObjectStructure, ObjectMapStructure, getDictInfo, DictHandler, getDictDetails }
 
-export type { DictConfigProps, DictItemProps }
+export type { DictConfigProps,  DictItemProps }
 
 export default DictHandler

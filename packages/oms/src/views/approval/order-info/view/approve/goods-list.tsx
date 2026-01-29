@@ -5,7 +5,7 @@ import TitleBar from '@/components/title-bar'
 import dayjs from '@shared/deps/dayjs'
 import CustomerAdd from '@/components/customer-add'
 import { useBoolean } from '@/hooks'
-import { downloadFileFromStream, getDictInfo } from '@/utils'
+import { downloadFileFromStream, getDictInfo } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import {
 	erpSingleStock,

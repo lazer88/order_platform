@@ -1,4 +1,4 @@
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Popover, Typography } from '@shared/deps/antd'

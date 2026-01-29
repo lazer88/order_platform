@@ -5,7 +5,7 @@ import { Columns } from './interface'
 import { message, Modal, Space, Typography } from 'antd'
 import { useMemoizedFn } from 'ahooks'
 import { getSalesTaskDeleteById, getSalesTaskPage } from '@/api/sales-task/manage'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { BaseType } from '@shared/deps/antd'
 import TableRender, { TableReference } from '@/components/table'
 

@@ -1,7 +1,7 @@
 import { useEffect } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
 import { getOrderInvoiceInfo } from '@/api/order-management/order/order-detail'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { useBoolean } from '@/hooks'
 import { Spin } from '@shared/deps/antd'
 import NoData from '@/components/no-data'

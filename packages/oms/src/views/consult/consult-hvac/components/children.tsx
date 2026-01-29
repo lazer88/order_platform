@@ -9,7 +9,7 @@ import { useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
 import { message } from "@shared/deps/antd"
-import { ReactBus } from "@/utils"
+import { ReactBus } from "@/utils/common"
 import modules from '../index.module.scss'
 
 export default ({id, onUpdateConfig, onClose}: any) => {

@@ -22,7 +22,7 @@ import {
 	checkStandardPriceReady,
 	checkShelfReady,
 } from '@/api/finance/price-list'
-import { getDictInfo, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils/common'
 import OperateModal from '../components/operate-modal'
 import { ModalTypeEnum } from '../../modal-type.enum'
 import { RangePickerProps } from '@shared/deps/antd'

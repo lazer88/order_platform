@@ -1,4 +1,4 @@
-import { getDictInfo } from "@/utils";
+import { getDictInfo } from "@/utils/common";
 import { STRUCTURE } from "@/utils/dict.handler";
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface";
 import { MenuItemType } from "@shared/deps/antd";

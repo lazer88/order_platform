@@ -13,7 +13,7 @@ import Template from '@/components/template'
 import Progress from '@/views/approval/components/progress'
 import dayjs from '@shared/deps/dayjs'
 import React, { useContext } from '@shared/deps/react'
-import { getProgressKeyOfConfig } from '@/utils'
+import { getProgressKeyOfConfig } from '@/utils/common'
 import { STATUS_TYPE_MAP } from '../redelivery-application/config'
 import _ from 'lodash'
 

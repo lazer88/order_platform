@@ -9,7 +9,7 @@ import {
 	showFileStringByLength,
 	showStringByLength,
 	downLoadFileFromID
-} from '@/utils'
+} from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { completeTask, getTodoTask } from '@/api/order-mangement/delivery'
 import { useLocation, useNavigate } from 'react-router-dom'

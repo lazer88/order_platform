@@ -3,7 +3,7 @@ import * as applyApi from '@/api/finance/forecast/pre-apply';
 import * as delayApi from '@/api/finance/forecast/delay-apply';
 import * as changeApi from '@/api/finance/forecast/change-apply';
 import { IResponseData } from '@/interface/api';
-import { getBtnJurisdiction } from '@/utils';
+import { getBtnJurisdiction } from '@/utils/common';
 
 // 定义操作类型
 export type OperationType =

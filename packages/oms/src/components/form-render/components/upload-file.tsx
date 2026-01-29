@@ -3,7 +3,7 @@ import { Button, Image, Popconfirm, Space, Tooltip } from '@shared/deps/antd'
 import { EyeOutlined, DeleteOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import { FormInstance, Schema } from '../index'
 import uploadHandle from './config/upload-handle'
-import { downLoadFileFromID, downloadFileFromUrl } from '@/utils'
+import { downLoadFileFromID, downloadFileFromUrl } from '@/utils/common'
 import { customizeDownloadByFileIds } from '@/api/order-management/order/order-detail'
 
 type UploadProps = {

@@ -1,6 +1,6 @@
 import { ColumnsType } from 'antd/es/table'
 import { ICommodityDetail } from './interface'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import { Typography } from 'antd'

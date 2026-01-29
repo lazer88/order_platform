@@ -1,7 +1,7 @@
 import finishPic from '@/assets/images/icons/finish2.png'
 import { Button, Table, Form, Space } from '@shared/deps/antd'
 import modules from './choose-customer.module.scss'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import reactBus from '@/utils/react-bus'
 
 interface Props {

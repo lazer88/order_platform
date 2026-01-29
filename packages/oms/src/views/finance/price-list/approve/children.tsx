@@ -11,7 +11,7 @@ import DesignatedPrice from './components/designated-price'
 import RebatePrice from './components/rebate-price'
 import { Button, message } from '@shared/deps/antd'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { ReactBus } from '@/utils'
+import { ReactBus } from '@/utils/common'
 import { listPriceTypeByIdList } from '@/api/finance/price-list'
 
 export default () => {

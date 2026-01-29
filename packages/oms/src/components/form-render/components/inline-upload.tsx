@@ -3,7 +3,7 @@ import { message, Spin, Tooltip, Tag } from '@shared/deps/antd'
 import { FormInstance, Schema, WidgetProps } from '@shared/deps/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
 import uploadHandle from './config/upload-handle'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromUrl } from '@/utils/common'
 import Template from '@/components/template'
 import { cx } from '@shared/deps'
 

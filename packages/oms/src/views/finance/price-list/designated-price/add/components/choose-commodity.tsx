@@ -9,7 +9,7 @@ import {
 	getProductLineAuthorizationCategoryTree
 } from '@/api/finance/price-list'
 import store from '@/store'
-import { FilterByName, getDictInfo, showStringByLength } from '@/utils'
+import { FilterByName, getDictInfo, showStringByLength } from '@/utils/common'
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
 import { useLocation } from 'react-router-dom'
 import TitleBar from '@/components/title-bar'

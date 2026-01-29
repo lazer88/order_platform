@@ -3,12 +3,13 @@ import { useSetState } from '@shared/deps/ahooks'
 import Approval, { FCP as AFCP } from '@/components/approval'
 import Children from './components/children'
 import { ApplyChangeType } from './const'
+import ApplyChange from "@shared/src/views/pre-apply/apply-change-approve";
 
 const Index: React.FC = () => {
 	const [config, setConfig] = useSetState<any>({ showTaskInfo: false })
 	return (
         <Approval {...config}>
-			<Children type={ApplyChangeType.Approve} onUpdateConfig={setConfig} />
+			<ApplyChange type={ApplyChangeType.Approve} isAdmin onUpdateConfig={setConfig} />
         </Approval>
 	)
 }

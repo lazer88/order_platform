@@ -18,7 +18,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 import { useLocation, useNavigate } from 'react-router-dom'
 import store, { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
-import { downloadFileFromUrl, downloadFileFromStream } from '@/utils'
+import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 const { Step } = Steps
 
 interface configType {

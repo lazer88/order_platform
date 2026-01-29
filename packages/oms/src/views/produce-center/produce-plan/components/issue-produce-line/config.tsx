@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 const dict = await DictHandler(

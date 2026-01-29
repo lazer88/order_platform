@@ -3,7 +3,7 @@ import * as deviceApi from '@/api/consult/price/device';
 import * as codedApi from '@/api/consult/price/coded';
 import * as uncodedApi from '@/api/consult/price/uncoded';
 import { IResponseData } from '@/interface/api';
-import { getBtnJurisdiction } from '@/utils';
+import { getBtnJurisdiction } from '@/utils/common';
 
 // 定义操作类型
 export type OperationType =

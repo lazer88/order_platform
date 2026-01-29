@@ -28,7 +28,7 @@ import Icon from '@/assets/images/login/icon.svg'
 import FailModal from './components/fail-modal'
 import SmsLogin from './components/sms-login'
 import PrivacyPolicy from './components/privacy-policy'
-import { getSession } from '@/utils'
+import { getSession } from '@/utils/common'
 
 type AddressProps = {
 	code: number

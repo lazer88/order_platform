@@ -10,7 +10,7 @@ import { getSendOrderLogisticsList, uploadManufacturerDeliveryLetter } from '@/a
 import { getShowByValue } from '@shared/src/views/consult-technology/product-selection/config'
 import LogisticsModal from './modal'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { Button, message } from 'antd/lib'
 import InlineUploadSecond from '@/views/second-order-management/second-delivery/components/inline-upload-second'
 import FileShow from '@/components/file-show'

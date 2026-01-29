@@ -45,7 +45,7 @@ import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import FormRender, { FormInstance } from '@/components/form-render'
 import UploadModal from '../../../components/device-import'
 import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
-import { deepCopy } from '@/utils'
+import { deepCopy } from '@/utils/common'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
 import TransferModal, {

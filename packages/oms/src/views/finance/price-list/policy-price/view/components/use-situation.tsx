@@ -1,5 +1,5 @@
 import { getPolicyUsage } from '@/api/finance/price-list'
-import { showStringByLength, toPrice } from '@/utils'
+import { showStringByLength, toPrice } from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Table, ColumnsType } from '@shared/deps/antd'
 import { useEffect } from '@shared/deps/react'

@@ -9,7 +9,7 @@ import { PlusOutlined } from '@/assets/images/icons'
 import CreateStore from './create-store'
 import DetailStore from './detail-store'
 import { changeStoreStatus, detailStore, getStoreList } from '@/api/auth-management'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { getFourLevelAddress } from '@/api/request'
 type IPageOption = {
 	search: {

@@ -6,7 +6,7 @@ import { getListCommodityPriceRelationVersions, getRelationList } from '@/api/fi
 import { useLocation } from 'react-router-dom'
 import { IBasicCommodityItem } from '../../../interface'
 import { PRICE_TYPE_ENUM } from '../../../../config'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 
 interface Props {
 	numConfig?: number

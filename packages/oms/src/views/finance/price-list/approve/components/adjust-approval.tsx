@@ -1,7 +1,7 @@
 import { useEffect, useState } from '@shared/deps/react'
 import HeaderInfo from './header-info'
 import { getApprovalAdjust, getPriceAdjustApprovalDetail, getPriceAdjustApprovalDetailForRebatePrice, getPriceTypeByAdjustId } from '@/api/finance/price-list'
-import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
+import { getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
 import { dict } from '../config'
 import BasicAdjustApproval from './basic-adjust-approval'
 import OtherAdjustApproval from './other-adjust-approval'

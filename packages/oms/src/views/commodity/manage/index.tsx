@@ -31,7 +31,7 @@ import {
 	batchAttribute
 } from '@/api/commodity'
 import type { ColumnsType, TableRowSelection } from '@shared/deps/antd'
-import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import AuthWrapper from '@/components/auth-wrapper'
 import { CounterState } from '@/store'

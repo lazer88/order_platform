@@ -17,10 +17,11 @@ import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/c
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../const'
 import { excelRoundType } from '../../interface'
-import { getAdjustRowPrice, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 interface FormApplyListProps {
     form: AntdFormInstance

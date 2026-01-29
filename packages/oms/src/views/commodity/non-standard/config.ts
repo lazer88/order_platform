@@ -1,4 +1,4 @@
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 
 const options = await getDictInfo('commodity_nonstandard_point_status', false, void 0, true)
 

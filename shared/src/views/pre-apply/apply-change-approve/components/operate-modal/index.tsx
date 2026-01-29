@@ -6,9 +6,10 @@ import modules from './index.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from '../../interface'
 import { cx } from '@shared/deps'
-import { getDictDetails, inputLimitedReg } from '@/utils/common'
+import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useSetState } from '@shared/deps/ahooks'
+import { inputLimitedReg } from '@shared/src/utils/common'
 
 interface Props {
     visible: boolean

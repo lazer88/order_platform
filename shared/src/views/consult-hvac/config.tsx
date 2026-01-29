@@ -2,7 +2,7 @@ import { ColumnsType, Popconfirm, Space, Typography } from "@shared/deps/antd"
 import { IHVACTableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 export const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category,consult_action_type', {valueToNumber: true})
 

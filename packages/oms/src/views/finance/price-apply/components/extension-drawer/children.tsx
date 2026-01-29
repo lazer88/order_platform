@@ -20,7 +20,7 @@ import {
 import dayjs from '@shared/deps/dayjs'
 import { getUserTaskState } from '@/api/approval'
 import _, { isNumber } from '@shared/deps/lodash'
-import { downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils'
+import { downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { REG_EXP } from '@/const'
 import { STRUCTURE } from '@/utils/dict.handler'

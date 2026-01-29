@@ -12,7 +12,7 @@ import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { createForConsultOrder } from '@/api/consult/order'
 import { updateInstockStatus } from '@/api/consult/sku-consult'
-import { FilterByName } from '@/utils'
+import { FilterByName } from '@/utils/common'
 
 interface IDrawersProps {
 	open: boolean
