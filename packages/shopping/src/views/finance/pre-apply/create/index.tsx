@@ -23,6 +23,7 @@ import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
 import termSelect from "./components/term-select"
+import { useMemoizedFn } from "@shared/deps/ahooks"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -49,6 +50,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const [showModal, setShowModal] = useState<boolean>(false)
     const [submitLoading, setSubmitLoading] = useState(false)
     const [disabledSubmit, setDisabledSubmit] = useState(id?false:true)
+    
     const getDetail = () => new Promise(async (resolve, reject) => {
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
@@ -103,7 +105,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 } :{},
                 ...res.data.contractOption == 3 ?  {
                     explainFile: getFileData(res.data.explainFile, 'down')
-                }: {},
+                } : {},
+                specialApprovalFile: getFileData(resp.data.specialFileVO, 'down'),
                 priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -165,8 +168,11 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 outletsList: res.data
             }))
         })
+        return () => {
+            setState({})
+        }
     }, [])
-    const onSetOppty = async (e: any) => {
+    const onSetOppty = useMemoizedFn(async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
         formRef.current?.setValues({
             projectName: e.name,
@@ -191,7 +197,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         })
         getContractList(e.id)
 
-    }
+    })
     const clearOppo = () => {
         setState((state: State) => ({
             ...state,
@@ -238,7 +244,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             size: object.size
         }
     }
-    const onSubmit = () => {
+    const onSubmit = useMemoizedFn(() => {
         formRef.current?.validateFields().then(values => {
             setSubmitLoading(true)
             const { outletsList, ...rest} = state
@@ -282,7 +288,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
 
         })
-}
+})
 const showSubmitError = (type: string,code: string, msg:string, data: any[]) => {
     return modal.open({
         title: `${type}失败`,
