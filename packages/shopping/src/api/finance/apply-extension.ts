@@ -3,7 +3,7 @@ import { FINANCE_API, post, get, put, del } from "../request"
 export const financeForecastQuotationExport = (data: object) =>
     post(`${FINANCE_API}/financeForecastQuotation/export`, { data, timeout: 1000 * 60 * 30, responseType: 'blob' })
 
-export const financeForecastQuotationImportTemplate = (type: string) =>
+export const financeForecastQuotationImportTemplate = (type: number) =>
     get(`${FINANCE_API}/financeForecastQuotation/import/template/${type}`)
 
 export const financeForecastQuotationImport = (data: object) =>
