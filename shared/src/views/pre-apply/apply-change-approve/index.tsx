@@ -169,7 +169,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 let isAdjustPrice = 0
                 const submitPriceList = priceList.map((i: any) => {
                     const returnData: any = {}
-                    const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
+                    const checkPermissionType = ['declarationType', 'resourceCategory',  'similarModel', 'similarCode']
 
                     // 假如有调整单价编辑权限
                     if (todoTask?.editableFieldTagsMap?.['adjustPrice']) {
@@ -189,9 +189,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             returnData[type] = i[type]
                         }
                     })
-                    if (isAdmin) {
-                        returnData.fixedUnitPrice =  i?.adjustPrice
-                    }
+                    // if (isAdmin) {
+                    //     returnData.fixedUnitPrice =  i?.adjustPrice
+                    // }
                     return returnData
                 })
 

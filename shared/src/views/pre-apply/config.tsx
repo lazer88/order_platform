@@ -608,7 +608,12 @@ const getNumtoString = (num: any, type: 'number' | 'price') => {
 const titleSpan = (title: string, show: boolean) => {
     if (show) {
         return <span>
-            {/* <span className={modules.span}></span> */}
+            <span style={{
+                color:'#ff4d4f' ,
+                fontSize: 14,
+                display: 'inline-block',
+                marginRight: 4
+            }}>*</span>
             {title}
         </span>
     }
