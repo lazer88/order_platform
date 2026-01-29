@@ -116,10 +116,10 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate('/admin/finance/pre-apply/change-apply/approval', {
+                            navigate('/admin/finance/pre-apply-management/change-apply/approval', {
                                 state: {
                                     ...state,
-                                    id: item.id,
+                                    businessKey: item.id,
                                     type: 'approval',
                                     processInstanceId: item.processInstanceId,
                                     taskId: item.taskId,
