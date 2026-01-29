@@ -194,17 +194,17 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     isSpecialApproval: summary?.isSpecialApproval,
                     sceneType: summary?.sceneType,
                     isAdjustPrice,
+                    industryCategory: projectInfo?.industryCategoryName,
+                    industrySegmentation: projectInfo?.industrySegmentationName,
+                    projectType: projectInfo?.projectType,
+                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
+                }
+
+                const businessData = {
                     industryCategory: projectInfo?.industryCategory,
                     industrySegmentation: projectInfo?.industrySegmentation,
                     projectType: projectInfo?.projectType,
                     strategicParticipationMode: projectInfo?.strategicParticipationMode,
-                }
-
-                const businessData = {
-                    industryCategory: variablesMap?.industryCategory,
-                    industrySegmentation: variablesMap?.industrySegmentation,
-                    projectType: variablesMap?.projectType,
-                    strategicParticipationMode: variablesMap?.strategicParticipationMode,
                     priceLists: actionType === 1 ? submitPriceList : undefined
                 }
 
