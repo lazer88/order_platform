@@ -47,6 +47,8 @@ interface FormApplyListProps {
     id?: number
 }
 
+const renderSelectKey = (item: any) => `${item?.commodityId ?? ''} + ${item?.commodityCode ?? ''}`
+
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     type,
     form,
@@ -127,27 +129,28 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             forecastQuotationId: id,
             operationType: state?.changeType === 'edit' ? 2 : 1,
         })
+
         const applyListMap = res.data?.reduce<Record<string, any>>((prev, cur) => {
-            const key = cur.forecastQuotationPriceListId ?? cur.commodityId
+            const key = renderSelectKey(cur)
             prev[key!] = {
                 ...cur,
-                selectedKey: cur.forecastQuotationPriceListId ?? cur.commodityId
+                selectedKey: key
             }
             return prev
         }, {})
 
         const newDataSource = [...currentList, ...e].map((item => {
             // TODO: key检测
-            const matchKey = item.forecastQuotationPriceListId ?? item.commodityId
+            const matchKey = renderSelectKey(item)
             if (!item.selectedKey) {
-                item.selectedKey = item.key ?? item.matchKey
+                item.selectedKey = matchKey
             }
             if (applyListMap[matchKey]) {
                 return { ...applyListMap[matchKey] }
             }
             return item
         }))
-
+        console.log('newDataSource', newDataSource)
         form.setFieldValue('priceList', newDataSource)
         setOpen({ show: false })
     })
@@ -406,7 +409,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         const lists = data?.map((i: any, index: number) => {
             const data = {
                 ...i,
-                selectedKey: `${i.commodityId} + ${i.productionCodeId}`,
+                selectedKey: renderSelectKey(i),
             }
             // 有forecastQuotationPriceListId则是预报单商品
             if (i.forecastQuotationPriceListId) {
