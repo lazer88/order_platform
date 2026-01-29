@@ -8,6 +8,7 @@ import { isNumber, round } from "lodash"
 import { lodashToFixed, textAlignEnd } from "./apply-change-approve/components/form-apply-list/utils"
 import { PriceListProps, PriceListType } from "./apply-change-approve/interface"
 import { ColumnsType } from "antd/es/table"
+import { showStringByLength } from "@shared/src/utils/common"
 export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 export const getPriceStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -94,8 +95,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             title: '允许延期',
             dataIndex: 'isExtendable',
             width: 150,
-            render: (value: number) => {
-                return <span>{ isNumber(value) ? value == 1 ? '是' : '否': '--'}</span>
+            render: (value: number, record: any) => {
+                return <div>{isNumber(value) ? value == 1 ? '是' : '否' : '--'} <div>
+                {record.extensionDescription ? `(${showStringByLength(record.extensionDescription, 10)})`: ''}
+                </div></div>
             }
         }, {
             title: '延期申请',
