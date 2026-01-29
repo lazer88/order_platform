@@ -84,7 +84,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }, {
         title: '价格编号',
         width: 180,
-        dataIndex: 'priceCode'
+        dataIndex: 'priceCode',
+        render: (_, record) => {
+            return type == 'change-apply' ? <Typography.Link onClick={() => actionListConf.view.func(record.forecastQuotationId, { id: record.forecastQuotationId },'pre-apply',)}>{_ }</Typography.Link> : _
+        }
     },
     ...['shopping', 'pre-apply'].includes(type) ? [
         {
@@ -136,6 +139,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '项目编号',
         dataIndex: 'projectCode',
         width: 150,
+        render: (_)=> _||'--',
     }, {
         title: '项目名称',
         dataIndex: 'projectName',
