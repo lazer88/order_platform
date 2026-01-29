@@ -184,10 +184,13 @@ export interface IGetRegionScopeForChangeApplyUsingGET1Res {
 }
 /** 预报单查看-简要信息 */
 export interface IGetSummaryInfoForChangeApplyUsingGET1Res {
+  // 变更申请版本
+  changeApplyVersion?: string
   /**
    * 申请方ID
    * @format int64
    */
+
   applicantId?: number;
   /** 申请方名称 */
   applicantName?: string;
