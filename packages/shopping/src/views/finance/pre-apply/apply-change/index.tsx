@@ -422,7 +422,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             updateChangeApply(params).then(res => {
                 if (res.code == "00000") {
                     if (res.data.resultFlag) {
-                        message.success('更新预报单成功')
+                        message.success('预报单变更申请提交成功')
                         reactBus.$emit('closeCurrentPage')
                     } else {
                         showErrorTable(res.data.failedCommodityList)
@@ -436,7 +436,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             createChangeApply(params).then(res => {
                 if (res.code == "00000") {
                     if (res.data.resultFlag) {
-                        message.success('新增预报单成功')
+                        message.success('预报单变更申请提交成功')
                         reactBus.$emit('closeCurrentPage')
                     } else {
                         showErrorTable(res.data.failedCommodityList)
