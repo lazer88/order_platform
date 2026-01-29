@@ -17,7 +17,8 @@ export const getPriceStatusColor = (status: number) => {
         67: '#F3B617', // 待启用
 		68: '#B0AEB9', // 已禁用
 		70: '#45AF2E', // 生效中
-		73: '#B0AEB9' // 已取消
+        73: '#B0AEB9', // 已取消
+        225: '#F3B617' //变更中
 	}
 	return obj[status]
 }
@@ -58,7 +59,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             return (
                 <div>
                     <span style={{ color: getPriceStatusColor(val), fontWeight: 600 }}>
-                        {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
+                        {(type == 'change-apply' ? dict?.finance_forecast_quotation_change_apply_status :dict?.finance_forecast_quotation_status)?.find((o: any) => o.value == val)?.label}
                     </span>
                     { todo && (
                         <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
