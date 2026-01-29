@@ -358,7 +358,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             title: '原批复总额(元)',
             dataIndex: 'originApprovedUnitPriceTotal',
             width: 180,
-            render: (_: number, record: any) => record.originApprovedQuantity ? record.originApprovedUnitPrice * record.originApprovedQuantity : '--'
+            render: (_: number, record: any) => record.originApprovedQuantity ? lodashToFixed(record.originApprovedUnitPrice * record.originApprovedQuantity) : '--'
         },] : []),
         ...(status.typeAll ? [
             {
