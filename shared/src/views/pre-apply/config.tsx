@@ -13,7 +13,8 @@ export const getPriceStatusColor = (status: number) => {
 		23: '#F03C3C', // 已驳回
 		24: '#45AF2E', // 已通过
 		33: '#B0AEB9', // 已失效
-		39: '#B0AEB9', // 已作废
+        39: '#B0AEB9', // 已作废
+        67: '#F3B617', // 待启用
 		68: '#B0AEB9', // 已禁用
 		70: '#45AF2E', // 生效中
 		73: '#B0AEB9' // 已取消
@@ -138,7 +139,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         width: 150,
     }, {
         title: '申请方',
-        dataIndex: 'applicantName',
+        dataIndex: type == 'change-apply' ?'forecastQuotationApplicantName':'applicantName',
         width: 150,
     }, {
         title: '申请时间',
@@ -147,6 +148,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     },
+    ...type == 'change-apply' ?[{
+        title: '申请人',
+        dataIndex: 'applicantName',
+    }]: [],
     ...['shopping', 'pre-apply'].includes(type) ? [{
         title: '开始时间',
         dataIndex: 'startTime',

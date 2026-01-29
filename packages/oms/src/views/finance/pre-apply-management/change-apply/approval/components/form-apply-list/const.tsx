@@ -626,10 +626,11 @@ const checkChangeTypeToShowNull = (data: any, record: any, render: any) => {
 }
 
 export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = (params) => {
-    const { dict, todoTask, setCheckState, sceneType, hasExecutorUnitPrice, approvalPass } = params
+    const { dict, todoTask, setCheckState, sceneType, hasExecutorUnitPrice, approvalPass, type } = params
     const col = getCol({
         dict,
         todoTask,
+        type
     })
     const status = {
         typeAll: true,
@@ -654,7 +655,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                 </Tag> : '--'
             }
         },
-        ...(status.typeAll ? [col.col_32, col.col_33] : []),
+        ...(status.typeAll && type != 'view' ? [col.col_32, col.col_33] : []),
         ...(status.type_1 ? [col.col_3] : []), // 关联咨询单
         // 商品型号/编码/规格/生产用编码/单位/是否标品/是否定制/询价单号
         ...(status.typeAll ? [col.col_5, col.col_6, col.col_7, col.col_8, col.col_9, col.col_10, col.col_11, col.col_12, {
@@ -696,7 +697,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             }, // 总额 => 变更总额
             col.col_23, // 浮动点位-基准价
             col.col_34, // 调整单价
-            {
+            ...type != 'view'?[{
                 ...col.col_35,
                 title: textAlignEnd('调整差价(元)(相比变更单价)'),
                 render: (data: any, record: any) => {
@@ -741,10 +742,10 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_44.render)
                 }
-            }, // 定价点位-申请单价 =》 变更单价
+            }]: [], // 定价点位-申请单价 =》 变更单价
             // 批复数量/单价/总额
             ...(status.typeAll && status.approvalPass ? [col.col_13, col.col_14, col.col_15] : []),
-            col.col_45, // 定价点位-基准价
+            ...type != 'view'?[col.col_45]:[], // 定价点位-基准价
         ] : []),
         // 执行方单价/总额 =》 变更执行方单价，变更执行方总额
         ...(status.type_1 && status.showFlagB ? [{
