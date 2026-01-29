@@ -245,7 +245,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
 }, {
     title: '延期信息',
     width: 180,
-    dataIndex: 'id',
+    dataIndex: 'extensionDays',
     render: (_, record) => {
         return record.extensionMode == 1 ? `延期${record.extensionDays}天` : `延期至${record.extensionDate ? dayjs(record.extensionDate).format('YYYY-MM-DD') : '--'}`
     }
