@@ -478,7 +478,7 @@ export const getCol = ({
         col_41: {
             title: textAlignEnd('定价差价(元)(相比申请单价)'),
             width: 215,
-            dataIndex: 'adjustDifferenceApplicationUnitPrice',
+            dataIndex: 'fixedDifferenceApplicationUnitPrice',
             align: 'right',
             render: (text: string, record: any) => {
                 const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
