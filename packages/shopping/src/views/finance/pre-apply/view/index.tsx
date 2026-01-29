@@ -187,7 +187,7 @@ export default () => {
             list.push(list_F)
         }
         return list
-    }, [loading, detail, recordData, rowSelect, dict])
+    }, [loading, detail, recordData, rowSelect, dict, querySelect])
 
     useEffect(() => {
         // 获取数据

@@ -11,6 +11,7 @@ import TitleBar from "@/components/title-bar";
 import Style from '../../index.module.scss'
 import NoData from "@/components/no-data";
 import { useMemoizedFn } from "ahooks";
+import { showStringByLength } from "@/utils/common";
 
 interface IProps {
     dict: any;
@@ -98,7 +99,14 @@ const ChangeLog: React.FC<IProps> = props => {
                         {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                     <div style={{ padding: '2px 10px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 状态：</span>
-                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span></div>
+                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span>
+                        {item.status === 22 && <span
+                            style={{
+                                color: '#9D9D9D',
+                            }}>
+                            ({showStringByLength(item.processInstanceName ?? '', 12)})
+                        </span>}
+                    </div>
                 </div>
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
