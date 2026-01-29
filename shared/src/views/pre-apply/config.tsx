@@ -9,7 +9,7 @@ import { lodashToFixed, textAlignEnd } from "./apply-change-approve/components/f
 import { PriceListProps, PriceListType } from "./apply-change-approve/interface"
 import { ColumnsType } from "antd/es/table"
 import { showStringByLength } from "@shared/src/utils/common"
-export const dict = await DictHandler('finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
+export const dict = await DictHandler('finance_forecast_quotation_extension_application_status,finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 export const getPriceStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -226,9 +226,9 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
         return (
             <div>
                 <span style={{ color: getPriceStatusColor(val), fontWeight: 600 }}>
-                    {dict?.finance_forecast_quotation_status?.find((o: any) => o.value == val)?.label}
+                    {dict?.finance_forecast_quotation_extension_application_status?.find((o: any) => o.value == val)?.label}
                 </span>
-                {(val == 165 || val == 130) && todo && (
+                {todo && (
                     <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
                         ({todo})
                     </div>
@@ -271,12 +271,12 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
 }, {
     title: '预报单号',
     width: 180,
-    dataIndex: 'forecastQuotationId',
+    dataIndex: 'code',
     render: (_) => (_ || '--')
 }, {
     title: '价格编号',
     width: 180,
-    dataIndex: 'code',
+    dataIndex: 'priceCode',
     render: (_,record) => {
         return (<Typography.Link onClick={() => navigateToView('pre-apply', {id: record.forecastQuotationId})}>{_ }</Typography.Link>)
     }
@@ -1170,65 +1170,3 @@ export const radioHasReset = (props: any) => {
     </Flex>
 }
 
-export const delayApplySchema = {
-    type: 'object',
-    column: 3,
-    labelWidth: 140,
-    colon: true,
-    displayType: 'row',
-    properties: {
-        opptyProjectId: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '基本信息'
-            }
-        },
-        applicantName: {
-            type: 'string',
-            title: '申请人',
-            widget: 'html',
-        },
-        applicationTime: {
-            title: '申请时间',
-            widget: 'html',
-
-        },
-        opptyProject: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '申请信息'
-            }
-        },
-        extensionMode: {
-            title: '延期方式',
-            widget: 'optionView',
-            props: {
-                options: dict?.finance_forecast_quotation_extension_application_extension_mode
-            },
-        },
-        extensionDays: {
-            title: '延期时间(天)',
-            widget: 'html',
-        },
-        endTimeBeforeExtension: {
-            title: '延期前有效期',
-            widget: 'html',
-        },
-        applicationReason: {
-            title: '申请原因',
-            widget: 'html',
-            span: 24,
-        },
-        contractFileVO: {
-            title: '补充合同',
-            widget: 'html',
-            span: 24,
-        },
-    }
-}
