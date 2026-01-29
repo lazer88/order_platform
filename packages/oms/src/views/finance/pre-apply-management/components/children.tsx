@@ -4,7 +4,8 @@ import { useContext, useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { getFileCustomName } from '../../price-apply/components/const'
-import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import ContractFileRender from '@shared/src/views/pre-apply/components/contract-file-render'
+
 import { completeTask, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
 import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
@@ -30,26 +31,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         processInstanceId,
     } = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
-    const [fileDownStatus, setFileDownStatus] = useState(true)
-    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
-        if (fileDownStatus) {
-            setFileDownStatus(false)
-            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-                .finally(() => {
-                    setFileDownStatus(true)
-                })
-        } else {
-            message.warning('文件下载中，请稍后')
-        }
-    })
 
-        const SiteInput = useMemoizedFn(({ readOnly, value, ...rest }: WidgetProps) => {
-            if (rest?.schema?.props?.render) {
-                return rest?.schema?.props?.render(value)
-            } else {
-                return value ?? ''
-            }
-        })
     const delayApprovalSchema = (todoTask: any) => ({
         type: 'object',
         column: 3,
@@ -165,66 +147,12 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 widget: 'html',
                 span: 24
             },
-            projectCode: {
+            contractFileVO: {
                 type: 'string',
                 title: '补充合同',
-                widget: 'SiteInput',
-                readOnlyWidget: 'SiteInput',
-                props: {
-                    render: () => {
-                        const { supplementaryContractOption, contractFileVO, contractName } = state ?? {}
-                        const { id, name } = contractFileVO ?? {}
-                        if (supplementaryContractOption === 3) {
-                            return <>{'已有合同'}</>
-                        } else {
-                            if (supplementaryContractOption === 1) {
-                                // 关联合同
-                                return (
-                                    <div>
-                                        <span>合同名称: </span>
-                                        <span> {showStringByLength(contractName ?? '', 12)}</span>
-                                    </div>
-                                )
-                            } else {
-                                return id ? (
-                                    <div style={{ width: '100%' }}>
-                                        <span>合同文件: </span>
-                                        <div style={{ display: 'inline-block', width: '260px' }}>
-                                            <InlineUpload
-                                                maxNum={1}
-                                                singleMaxSize={10}
-                                                singleDocumentMaxSize={100}
-                                                allMaxSize={100}
-                                                value={
-                                                    id
-                                                        ? [
-                                                            {
-                                                                name: name ?? '',
-                                                                customName: getFileCustomName(name ?? ''),
-                                                                size: 0,
-                                                                id: id,
-                                                                src: ''
-                                                            }
-                                                        ]
-                                                        : undefined
-                                                }
-                                                downloadFileFromID={(id: number) => {
-                                                    downloadLargeFilefn(contractFileVO)
-                                                    // financeFileDownLoad(id).then(({ data }) => {
-                                                    // 	downloadFileFromStream(data, name ?? '')
-                                                    // })
-                                                }}
-                                                disabled
-                                            />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    '--'
-                                )
-                            }
-                        }
-                    }
-                }
+                widget: 'ContractFileRender',
+                readOnlyWidget: 'ContractFileRender',
+                span: 24,
             },
             extensionClassification: {
                 title: '延期类别',
@@ -343,6 +271,12 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD hh:mm:ss') : '--'
 
             })
+            formRef.current?.setSchemaByPath('contractFileVO', {
+                props: {
+                    supplementaryContractOption: res.data.supplementaryContractOption,
+                    contractName: res.data.contractName
+                }
+            })
             const fileTransfer = (list: any) => list ? JSON.parse(list).map((i: { name: string; src: string }) => ({ ...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []
         })
         init()
@@ -368,7 +302,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         <FormRender
             ref={formRef}
             schema={delayApprovalSchema(todoTask)}
-            widgets={{ optionView, viewDetail, SiteInput }}
+            widgets={{ optionView, viewDetail, ContractFileRender }}
         />
     </div>
 }
