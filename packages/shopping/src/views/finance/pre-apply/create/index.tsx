@@ -89,9 +89,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ...res.data,
                         ...resp.data,
                         ...projectRes.data,
-                        installationFee: parseFloat(projectRes.data.installationFee),
-                        engineeringContractTotalCost: parseFloat(projectRes.data.engineeringContractTotalCost),
-                        bidTotalPrice:parseFloat(projectRes.data.bidTotalPrice),
+                        installationFee:projectRes.data.installationFee? parseFloat(projectRes.data.installationFee) : undefined,
+                        engineeringContractTotalCost:projectRes.data.engineeringContractTotalCost? parseFloat(projectRes.data.engineeringContractTotalCost): undefined,
+                        bidTotalPrice: projectRes.data.bidTotalPrice? parseFloat(projectRes.data.bidTotalPrice): undefined,
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
