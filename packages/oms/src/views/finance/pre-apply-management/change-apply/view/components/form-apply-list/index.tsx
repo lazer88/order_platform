@@ -10,10 +10,9 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import Template from '@/components/template'
 import columnRender from '@/views/finance/price-apply/components/column-render'
-import AdjustPriceRecord from '../../../approval/components/adjust-price-record'
 import { excelRoundType, ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
-import { getAdjustRowPrice, lodashToFixed, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import { ApplyChangeType } from '../../const'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '@/views/finance/pre-apply-management/pre-apply/approval/config'
 import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
@@ -309,11 +308,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     </Form>
                 </div>
             )
-        },
-        type === ApplyChangeType.Approve && todoTask?.visibleFieldTags?.includes('adjustPriceRecord') && { //调价记录
-            key: '2',
-            label: '调价记录',
-            children: <AdjustPriceRecord id={id} />
         }
     ].filter(Boolean)
 
