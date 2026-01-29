@@ -11,10 +11,10 @@ import {
 	downLoadFileFromID,
 	showStringByLength,
 	showStringAndTitleByLength
-} from '@/utils'
+} from '@/utils/common'
 import { customizeDownloadByFileIds, downloadOrderLinkOpptyFile } from '@/api/order-management/order/order-detail'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { listConsultApproval } from '@/api/order-management/order/approve'
 import FileShow from '@/components/file-show'
 import { PARTICIPATIONMODEMAP } from '@shared/src/views/consult/consult-order/futures/config'

@@ -293,7 +293,7 @@ export default () => {
 
     const onRequest = (values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { page, size, startTime, applyTime, endTime, ...rest } = values
+            const { startTime, applyTime, endTime, ...rest } = values
             const [timeStart, timeEnd] = startTime ?? []
             const params = {
                 ...rest,

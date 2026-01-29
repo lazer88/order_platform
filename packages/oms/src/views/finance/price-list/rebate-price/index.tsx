@@ -5,7 +5,7 @@ import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { ModalTypeEnum } from '../modal-type.enum'
 import { checkShelfReady, checkStandardPriceReady, getListCommodityKey, getPriceList, submitPrice } from '@/api/finance/price-list'
-import { getBtnJurisdiction, } from '@/utils'
+import { getBtnJurisdiction, } from '@/utils/common'
 import {
 	getFailData,
 	getPriceListColumns,

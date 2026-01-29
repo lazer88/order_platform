@@ -34,7 +34,7 @@ import Template from '@/components/template'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import Progress from '@/views/approval/components/progress'
 import _ from '@shared/deps/lodash'
-import { getBtnJurisdiction, toPrice } from '@/utils'
+import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import { failColumns } from './invoice-application/create/config'
 import { FailCommodityColumns } from './invoice-application/create/interface'
 

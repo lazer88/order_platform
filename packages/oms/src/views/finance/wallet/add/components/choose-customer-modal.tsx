@@ -3,7 +3,7 @@ import { Schema } from '@/components/form-render'
 import { Button, Table, Space, Modal } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { getChannelList, getCustomerList, getExitCustomer } from '@/api/finance/customer-wallet'
 import { Item } from './choose-customer'
 

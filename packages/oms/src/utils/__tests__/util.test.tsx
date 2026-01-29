@@ -1,7 +1,7 @@
 import { describe, expect, test, vi, Mock, it, beforeAll, afterEach, afterAll } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import _ from '@shared/deps/lodash';
-import { deepOmitBy, formateObjToParamStr, downloadFileFromUrl, formatNumber, hideNumber } from '../index'
+import { deepOmitBy, formateObjToParamStr, downloadFileFromUrl, formatNumber, hideNumber } from '../common/index'
 
 describe('deepOmitBy', () => {
     test('输入null时返回null', () => {

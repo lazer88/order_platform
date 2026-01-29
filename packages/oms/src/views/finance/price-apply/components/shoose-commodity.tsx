@@ -22,7 +22,7 @@ import { getPriceListDisable, getPriceListDisableContract, getPriceListEnable, g
 // import CheckDrawer from '@/views/consult/consult-order/futures/approval'
 import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import ResultModal, { IProps } from '@/components/result-modal'
 import TableConfig from '@/components/table-config'
 import UploadApproval from './upload-approval'

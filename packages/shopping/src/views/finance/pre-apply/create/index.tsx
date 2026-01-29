@@ -89,9 +89,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         ...res.data,
                         ...resp.data,
                         ...projectRes.data,
-                        installationFee: parseFloat(projectRes.data.installationFee),
-                        engineeringContractTotalCost: parseFloat(projectRes.data.engineeringContractTotalCost),
-                        bidTotalPrice:parseFloat(projectRes.data.bidTotalPrice),
+                        installationFee:projectRes.data.installationFee? parseFloat(projectRes.data.installationFee) : undefined,
+                        engineeringContractTotalCost:projectRes.data.engineeringContractTotalCost? parseFloat(projectRes.data.engineeringContractTotalCost): undefined,
+                        bidTotalPrice: projectRes.data.bidTotalPrice? parseFloat(projectRes.data.bidTotalPrice): undefined,
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
@@ -173,7 +173,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             projectInfo: {
                 customerName: res.data.customerName,
             },
-            correspondingBusinessDeptId: res.data.correspondingBusinessDeptName
+            correspondingBusinessDeptId: res.data.correspondingBusinessDeptName,
+            priceList: undefined
         })
         setState((state: State) => ({
             ...state,
@@ -472,7 +473,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                     // listTypeList: [1, 2],
                     // projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
                 }}
-                disabledIds={[state.projectId as React.Key]}
+                disabledIds={[state.projectId?.toString() as React.Key]}
                 columns={opptyListColumns(dict)}
                 onSubmit={(e: any) => onSetOppty(e)}
                 getList={pageLeadingList}
@@ -482,7 +483,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         width: '100%',
                         backgroundColor: '#ffe1e4',
                         color: '#ff5f67',
-                        padding: '4px 10px'
+                    padding: '4px 10px',
+                    marginTop: 12
                     }}>注意：【关联项目】切换，【预报清单】将被清除</div>}
             />}
             {ModalDOM}

@@ -3,7 +3,7 @@ import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import React, { ChangeEvent } from '@shared/deps/react'
-import { formatTime, getDictInfo } from '@/utils'
+import { formatTime, getDictInfo } from '@/utils/common'
 import { Popover } from '@shared/deps/antd'
 
 const dict = await getDictInfo('commodity_product_line_value,commodity_property_type', void 0, void 0, true)

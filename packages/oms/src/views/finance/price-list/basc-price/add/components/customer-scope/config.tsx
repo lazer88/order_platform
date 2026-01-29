@@ -1,6 +1,6 @@
 import { Form, FormInstance, Space, Typography } from '@shared/deps/antd'
 import { ICustomerData, ISetPriceData } from './interface'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 
 export const getSearchSchema = () => {
 	return {

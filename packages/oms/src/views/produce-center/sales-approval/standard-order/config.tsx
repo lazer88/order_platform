@@ -6,7 +6,7 @@ import { DatePicker, Form, Input, InputNumber, Select, Space, Typography } from 
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
 import { STRUCTURE } from '@/utils/dict.handler'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { productionScheduleStatusColor } from '../config'
 const dict = await DictHandler(
 	`commodity_machine_type,order_production_task_production_schedule_status,order_production_task_detail_issuance_status,

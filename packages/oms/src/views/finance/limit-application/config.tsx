@@ -1,7 +1,7 @@
 import { ChangeEvent } from '@shared/deps/react'
 import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'
-import { formatTime, toPrice, DictHandler } from '@/utils'
+import { formatTime, toPrice, DictHandler } from '@/utils/common'
 import { Columns, ColumnsConfig } from './interface'
 import { CN_BOOLEAN } from '@/const'
 import { getCompanyLimitPage, getProjectLimitPage } from '@/api/finance/limit-application'
@@ -12,7 +12,7 @@ import {
 	getProjectLimitFileDownload,
 	setProjectLimitUpdate
 } from '@/api/finance/limit-application'
-import { downloadFileFromStream } from '@/utils'
+import { downloadFileFromStream } from '@/utils/common'
 import themeConfigToken from '@/const/theme-config-token'
 import { IResponseData } from '@/interface/api'
 

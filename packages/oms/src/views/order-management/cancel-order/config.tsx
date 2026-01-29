@@ -2,7 +2,7 @@ import { Schema } from '@/components/form-render'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Space, Typography } from '@shared/deps/antd'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 const dict = await DictHandler('order_type,order_cancel_apply_status,order_info_cancel_refund_status', {

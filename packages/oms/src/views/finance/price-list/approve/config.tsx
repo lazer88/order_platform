@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { getDictInfo, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import { ICustomerTable } from './interface'

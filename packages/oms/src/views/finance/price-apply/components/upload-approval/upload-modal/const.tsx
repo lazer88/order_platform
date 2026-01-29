@@ -24,7 +24,7 @@ import {
 	getTemplate,
 	priceDownloadFailRecord
 } from '@/api/finance/price-apply'
-import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { IResponseData } from '@/interface/api'

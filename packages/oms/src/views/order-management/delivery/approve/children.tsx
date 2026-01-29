@@ -16,7 +16,7 @@ import {
 } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
-import { downloadFileFromUrl, getBtnJurisdiction, ReactBus, toPrice } from '@/utils'
+import { downloadFileFromUrl, getBtnJurisdiction, ReactBus, toPrice } from '@/utils/common'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useLocation } from 'react-router-dom'
 import {

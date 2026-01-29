@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import type { ColumnsType } from '@shared/deps/antd'
-import { formatTime, getDictInfo } from '@/utils'
+import { formatTime, getDictInfo } from '@/utils/common'
 import { Link } from 'react-router-dom'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Popover } from '@shared/deps/antd'

@@ -2,7 +2,7 @@ import { Popover, Typography } from 'antd'
 import { dict } from '../../config'
 import { Columns, DetailColumns, GetColumnsProps } from './interface'
 import { BaseType, ColumnsType } from '@shared/deps/antd'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import dayjs from 'dayjs'
 
 enum SALES_TASK_DETAIL_STATUS {

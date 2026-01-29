@@ -1,4 +1,4 @@
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import React from '@shared/deps/react'
 
 interface FCP {

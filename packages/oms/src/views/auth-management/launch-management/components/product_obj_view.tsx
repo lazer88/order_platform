@@ -24,7 +24,7 @@ import {
 	productTabColumns2
 } from '../config'
 import FormRender from '@/components/form-render'
-import { FilterByName, getDictInfo } from '@/utils'
+import { FilterByName, getDictInfo } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './commont.module.scss'

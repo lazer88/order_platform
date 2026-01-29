@@ -11,7 +11,7 @@ import TitleBar from "@/components/title-bar";
 import Style from '../../index.module.scss'
 import NoData from "@/components/no-data";
 import { useMemoizedFn } from "ahooks";
-import { showStringByLength } from "@/utils";
+import { showStringByLength } from "@/utils/common";
 
 interface IProps {
     dict: any;

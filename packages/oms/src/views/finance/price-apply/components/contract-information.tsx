@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { downloadFileFromStream, showStringByLength } from '@/utils'
+import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'

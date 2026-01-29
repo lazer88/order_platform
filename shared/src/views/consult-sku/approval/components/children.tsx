@@ -16,7 +16,7 @@ import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } 
 import { getProjectDetailById } from '@/api/consult/order'
 import { Button, Form, notification, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
-import { deepCopy, downloadFileFromStream } from '@/utils'
+import { deepCopy, downloadFileFromStream } from '@/utils/common'
 import { message } from 'antd/lib'
 import { AContext } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -141,6 +141,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			params.businessDataJson = params.actionType === 1 ? businessDataJson : params.businessDataJson
 			// return console.log(params)
 			setApprovalState?.({ submit: true })
+			onSetApprovalState?.({ submit: true })
 			// return
 			setUserTaskComplete(params)
 				.then(() => {
@@ -149,6 +150,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				})
 				.catch(error => {
 					setApprovalState?.({ submit: false })
+					onSetApprovalState?.({ submit: false })
 				})
 		})
 	}

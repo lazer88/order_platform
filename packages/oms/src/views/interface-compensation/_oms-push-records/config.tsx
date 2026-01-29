@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { ReactBus, formatTime, getDictInfo } from '@/utils'
+import { ReactBus, formatTime, getDictInfo } from '@/utils/common'
 import { Location, Columns, DP } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'

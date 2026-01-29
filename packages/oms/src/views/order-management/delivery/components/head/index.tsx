@@ -1,4 +1,4 @@
-import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
 import modules from './head.module.scss'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { Button, Space, Tooltip } from '@shared/deps/antd'

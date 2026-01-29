@@ -76,6 +76,7 @@ export const getStatusColor = (status: number) => {
 enum ApplyChangeType {
     Change = 'change',
     Approve = 'approve',
+    // View = 'view',
 }
 
 const applyChangeApiMap = {

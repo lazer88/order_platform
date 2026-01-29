@@ -1,7 +1,7 @@
 import TitleBar from '@/components/title-bar'
 import React, { useEffect } from '@shared/deps/react'
 import { getStockColumns, stockColumns, supportingColumns } from './config'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import {

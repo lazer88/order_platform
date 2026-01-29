@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { Button, Dropdown, message, Space } from 'antd'
 import { useSetState } from 'ahooks'
 import { getSummary } from '../const'
@@ -124,11 +124,13 @@ export default (props: PriceListProps) => {
     const columnsMerge = useCallback(() => {
         const param = {
             dict,
+            type: 'view',
             detail,
             rowSelect,
             changeStatus,
             toNavigate
         }
+        console.log('000',param)
         const columns = getTabColumns(param)
 
         return columns ?? []

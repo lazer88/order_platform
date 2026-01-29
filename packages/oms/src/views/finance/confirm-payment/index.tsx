@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from '@shared/deps/react'
 
 import ReactBus from '@/utils/react-bus'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { CONFIRM_PAYMENT_APPLY_PERMISSION } from './apply/config'
 import { CONFIRM_PAYMENT_STATEMENT_PERMISSION } from './statement/config'
 import ConfirmPaymentStatement from './statement'

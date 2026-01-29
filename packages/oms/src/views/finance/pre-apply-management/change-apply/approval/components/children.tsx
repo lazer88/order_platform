@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from '../index.module.scss'
-import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap } from '../const'
+import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn } from '../const'
 import ApplyInfo from './apply-info'
 import ProjectInfo from './project-info'
 import ContractInfo from './contract-info'
@@ -20,7 +20,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { completeTask, queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary } from '@/api/finance/forecast/change-apply'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { getProjectDetailById } from '@/api/consult/order'
 import { getStatusColor } from '../../../pre-apply/view/config'
 
@@ -45,7 +45,8 @@ const ApplyChange = (props: IProps) => {
         processInstanceId,
         onAsyncInit,
         onCancel,
-        getApprovalParams,
+        onParamsHandler,
+        setApprovalState,
         toggle,
     } = useContext(AContext)
 
@@ -89,6 +90,7 @@ const ApplyChange = (props: IProps) => {
     })
 
     const setCompleteTask = useMemoizedFn((params: any) => {
+        console.log(params)
         setLoading(true)
         completeTask(params)
             .then((res) => {
@@ -119,93 +121,115 @@ const ApplyChange = (props: IProps) => {
     const onApproveSubmit = useMemoizedFn(async () => {
         setLoading(true)
         try {
-            const params = await getApprovalParams?.()
-            const priceList = form.getFieldValue('priceList') || []
-            console.log('priceList', priceList)
+            onParamsHandler?.()
+                .then(async params => {
 
-            const { actionType } = params ?? {}
-            const next = () => {
-                console.log('value', params)
-                let isAdjustPrice = 0
-                const submitPriceList = priceList.map((i: any) => {
-                    const returnData: any = {}
-                    const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
 
-                    // 假如有调整单价编辑权限
-                    if (todoTask?.editableFieldTags?.includes('adjustPrice')) {
-                        returnData.adjustPrice = i.adjustPrice
-                        // 调整单价 !=变更单价
-                        if (i.adjustPrice !== i.applicationUnitPrice) {
-                            isAdjustPrice = 1
+                    const { actionType } = params ?? {}
+                    let priceList = []
+                    setApprovalState?.({ submit: true })
+                    if (actionType === 1) {
+                        const values = await form.validateFields()
+                        priceList = values.priceList || []
+                        // 虚拟化后需要每个字段都进行检测
+                        const checkSuccess = checkApplyChangeFormFn(todoTask, priceList)
+                        if (!checkSuccess) {
+                            message.error('存在未填写商品信息，请检查！')
+                            return
                         }
                     }
-                    if (todoTask?.editableFieldTags?.includes('fixedUnitPrice')) {
-                        returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
-                    } else {
-                        returnData.fixedUnitPrice = i?.adjustPrice
-                    }
-                    returnData.id = i.id
-                    checkPermissionType.forEach((type) => {
-                        if (todoTask?.editableFieldTags?.includes(type)) {
-                            returnData[type] = i[type]
-                        }
-                    })
-                    return returnData
-                })
+                    const next = () => {
+                        console.log('value', params)
+                        let isAdjustPrice = 0
+                        console.log(priceList)
+                        const submitPriceList = priceList.map((i: any) => {
+                            const returnData: any = {}
+                            const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
 
-                const variablesMap = {
-                    isSpecialApproval: summary?.isSpecialApproval,
-                    sceneType: summary?.sceneType,
-                    isAdjustPrice,
-                    industryCategory: projectInfo?.industryCategory,
-                    industrySegmentation: projectInfo?.industrySegmentation,
-                    projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicParticipationMode,
-                }
-                const businessDataJson = {
-                    industryCategory: variablesMap?.industryCategory,
-                    industrySegmentation: variablesMap?.industrySegmentation,
-                    projectType: variablesMap?.projectType,
-                    strategicParticipationMode: variablesMap?.strategicParticipationMode,
-                    priceLists: submitPriceList
-                }
-                setCompleteTask({
-                    ...params,
-                    variablesMap,
-                    businessDataJson: JSON.stringify(businessDataJson)
-                })
-            }
-
-            if ([1, 3].includes(summary?.sceneType) && actionType === 1 && projectInfo) {
-                if (summary?.correspondingBusinessDeptId !== projectInfo?.correspondingBusinessDept) {
-                    setLoading(false)
-                    modal.open({
-                        title: '提示',
-                        content: <>关联项目的行业分类（包括对口业务科室）已发生变更</>,
-                        footer: [
-                            {
-                                key: 'cancel',
-                                btnText: '取消',
-                                onClick: () => {
-                                    modal.close()
-                                }
-                            },
-                            {
-                                key: 'submit',
-                                type: 'primary',
-                                btnText: '继续提交',
-                                onClick: () => {
-                                    modal.close()
-                                    setLoading(true)
-                                    next()
+                            // 假如有调整单价编辑权限
+                            if (todoTask?.editableFieldTags?.includes('adjustPrice')) {
+                                returnData.adjustPrice = i.adjustPrice
+                                // 调整单价 !=变更单价
+                                if (i.adjustPrice !== i.applicationUnitPrice) {
+                                    isAdjustPrice = 1
                                 }
                             }
-                        ]
-                    })
-                    return
-                }
-            }
-            next()
+                            returnData.fixedUnitPrice =  i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
+                            // if (todoTask?.editableFieldTags?.includes('fixedUnitPrice')) {
+                            // } else {
+                            //     returnData.fixedUnitPrice = i?.adjustPrice
+                            // }
+                            returnData.id = i.id
+                            checkPermissionType.forEach((type) => {
+                                if (todoTask?.editableFieldTags?.includes(type)) {
+                                    returnData[type] = i[type]
+                                }
+                            })
+                            returnData.fixedUnitPrice =  i?.adjustPrice
+                            return returnData
+                        })
+
+                        const variablesMap = {
+                            isSpecialApproval: summary?.isSpecialApproval,
+                            sceneType: summary?.sceneType,
+                            isAdjustPrice,
+                            industryCategory: projectInfo?.industryCategoryName,
+                            industrySegmentation: projectInfo?.industrySegmentationName,
+                            projectType: projectInfo?.projectType,
+                            strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
+                        }
+                        const businessData = {
+                            industryCategory: variablesMap?.industryCategory,
+                            industrySegmentation: variablesMap?.industrySegmentation,
+                            projectType: variablesMap?.projectType,
+                            strategicParticipationMode: variablesMap?.strategicParticipationMode,
+                            priceLists: actionType === 1 ? submitPriceList : undefined
+                        }
+                        console.log(variablesMap)
+                        const businessDataJson = JSON.stringify(businessData)
+                
+                        const newParams = actionType === 1 ? {
+                            ...params,
+                            variablesMap,
+                            businessDataJson
+                        } : {
+                            ...params,
+                            businessDataJson
+                        }
+                        setCompleteTask(newParams)
+                    }
+
+                    if ([1, 3].includes(summary?.sceneType) && actionType === 1 && projectInfo) {
+                        if (summary?.correspondingBusinessDeptId !== projectInfo?.correspondingBusinessDept) {
+                            setLoading(false)
+                            modal.open({
+                                title: '提示',
+                                content: <>关联项目的行业分类（包括对口业务科室）已发生变更</>,
+                                footer: [
+                                    {
+                                        key: 'cancel',
+                                        btnText: '取消',
+                                        onClick: () => {
+                                            modal.close()
+                                        }
+                                    },
+                                    {
+                                        key: 'submit',
+                                        type: 'primary',
+                                        btnText: '继续提交',
+                                        onClick: () => {
+                                            modal.close()
+                                            setLoading(true)
+                                            next()
+                                        }
+                                    }
+                                ]
+                            })
+                            return
+                        }
+                    }
+                    next()
+                })
         } catch (error) {
             setLoading(false)
         }
@@ -272,7 +296,6 @@ const ApplyChange = (props: IProps) => {
     })
 
     useEffect(() => {
-        console.log(processInstanceId)
         if (processInstanceId) {
             getTodoTask()
             const params = taskKey
@@ -378,7 +401,7 @@ const ApplyChange = (props: IProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} type={type} ref={tableRef} />
+                <FormApplyList id={id} type={type} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
             </div>
             {ModalDOM}
         </>

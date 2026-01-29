@@ -108,7 +108,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' :_ == 0 ? '非标品': '--'
+        render: (_) => _ == 1 ? '标品' :_ == 2 ? '非标品': '--'
     },
     {
         dataIndex: 'isCustomizable',
@@ -176,7 +176,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                     prevItem?.applicationUnitPrice !== curItem?.applicationUnitPrice
             }}>
                 {({ getFieldValue, setFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return num
@@ -190,7 +190,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record, index) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = _ && item?.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
                     return !record.isCustomizable && record.standardPrice
                                         ? isNumber(num)
@@ -221,7 +221,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                const item = getFieldValue('priceList')[index]
+                const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
                     return num
                 }}
@@ -249,7 +249,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
                     return num
                 }}

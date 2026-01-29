@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from '@shared/deps/react';
 import modules from './index.module.scss'
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal";
 import { DELIVERY_PERMISSION_URL } from "@/views/order-management/delivery/components/const";
-import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction } from "@/utils";
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction } from "@/utils/common";
 import { confirmImportBillingInfo, confirmImportShippedInfo, downloadImportShippedFailList, importBillingInfo, importShippedInfo, orderDeliveryErpExport } from "@/api/order-mangement/delivery";
 import InlineUploadSecond from "./inline-upload-second";
 import { secondOrderConsultImportFailList } from "@/api/consult/order";

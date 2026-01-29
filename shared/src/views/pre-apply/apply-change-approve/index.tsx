@@ -3,7 +3,7 @@ import { message, Tabs } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn, getStatusColor } from './const'
-import { showStringByLength } from '@/utils/common'
+import { showStringByLength } from '@shared/src/utils/common'
 import ApplyInfo from './components/apply-info'
 import ProjectInfo from './components/project-info'
 import ContractInfo from './components/contract-info'
@@ -15,7 +15,7 @@ import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { AContext } from '@/components/approval'
-import { queryTaskFormFieldPermission } from '@/api/order'
+import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { getChangeApplyBriefForApproval } from '@/api/finance/apply-change-approve'
 import dayjs from 'dayjs'
@@ -45,6 +45,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         onAsyncInit,
         onCancel,
         getApprovalParams,
+        onParamsHandler,
         toggle,
     } = useContext(AContext)
 
@@ -62,7 +63,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const [resultData, setResultData] = useSetState<Omit<IProps, 'onOk'>>({
         visible: false,
         single: true,
-        width: 500,
+        // width: 500,
         contentTitle: '申请变更预报单',
         description: '以下商品无法提交，',
         warnMsg: '操作失败，请检查！',
@@ -149,8 +150,8 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const onApproveSubmit = useMemoizedFn(async () => {
         setLoading(true)
         try {
-            const params = await getApprovalParams?.()
-
+            const submitFunc =  isAdmin? onParamsHandler: getApprovalParams
+            submitFunc?.().then(async params => {
             const { actionType } = params ?? {}
             let priceList = []
             if (actionType === 1) {
@@ -168,7 +169,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 let isAdjustPrice = 0
                 const submitPriceList = priceList.map((i: any) => {
                     const returnData: any = {}
-                    const checkPermissionType = ['declarationType', 'resourceCategory', 'fixedUnitPrice', 'similarModel', 'similarCode']
+                    const checkPermissionType = ['declarationType', 'resourceCategory',  'similarModel', 'similarCode']
 
                     // 假如有调整单价编辑权限
                     if (todoTask?.editableFieldTagsMap?.['adjustPrice']) {
@@ -178,6 +179,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             isAdjustPrice = 1
                         }
                     }
+                
                     if (todoTask?.editableFieldTagsMap?.['fixedUnitPrice']) {
                         returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
                     }
@@ -187,6 +189,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             returnData[type] = i[type]
                         }
                     })
+                    // if (isAdmin) {
+                    //     returnData.fixedUnitPrice =  i?.adjustPrice
+                    // }
                     return returnData
                 })
 
@@ -194,17 +199,17 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     isSpecialApproval: summary?.isSpecialApproval,
                     sceneType: summary?.sceneType,
                     isAdjustPrice,
-                    industryCategory: projectInfo?.industryCategory,
-                    industrySegmentation: projectInfo?.industrySegmentation,
+                    industryCategory: projectInfo?.industryCategoryName,
+                    industrySegmentation: projectInfo?.industrySegmentationName,
                     projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicParticipationMode,
+                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
                 }
 
                 const businessData = {
-                    industryCategory: variablesMap?.industryCategory,
-                    industrySegmentation: variablesMap?.industrySegmentation,
-                    projectType: variablesMap?.projectType,
-                    strategicParticipationMode: variablesMap?.strategicParticipationMode,
+                    industryCategory: projectInfo?.industryCategoryName,
+                    industrySegmentation: projectInfo?.industrySegmentationName,
+                    projectType: projectInfo?.projectType,
+                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
                     priceLists: actionType === 1 ? submitPriceList : undefined
                 }
 
@@ -226,7 +231,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     setLoading(false)
                     modal.open({
                         title: '提示',
-                        content: '关联项目的行业分类（包括对口业务科室）已发生变更',
+                        content: <>关联项目的行业分类（包括对口业务科室）已发生变更</>,
                         footer: [
                             {
                                 key: 'cancel',
@@ -250,7 +255,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     return
                 }
             }
-            next()
+                next()
+            })
+                
         } catch (error) {
             setLoading(false)
         }

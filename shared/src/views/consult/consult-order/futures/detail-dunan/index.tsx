@@ -12,7 +12,7 @@ import {
 	secondOrderConsultAdjustPriceSubmit
 } from '@/api/consult/order'
 import { MyDrawerProps, TShowType } from '../interface'
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { getConsultPermission } from '../config'
 import Children from './children'
 import { STRUCTURE } from '@/utils/dict.handler'

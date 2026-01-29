@@ -6,9 +6,10 @@ import modules from './index.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from '../../interface'
 import { cx } from '@shared/deps'
-import { getDictDetails, inputLimitedReg } from '@/utils/common'
+import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useSetState } from '@shared/deps/ahooks'
+import { inputLimitedReg } from '@shared/src/utils/common'
 
 interface Props {
     visible: boolean
@@ -186,7 +187,7 @@ const OperateModal = (props: Props) => {
                 title: '提交确认',
                 num: num,
                 width: 360,
-                content: '提交后不可修改',
+                content: <>提交后不可修改</>,
                 description: '预报申请',
                 warningMsg: '请确认，是否继续提交？',
                 footer: [
@@ -520,7 +521,7 @@ const OperateModal = (props: Props) => {
                 title: '取消确认',
                 width: 360,
                 description: '取消预报申请',
-                content: '取消后，将永久不可操作',
+                content: <>取消后，将永久不可操作</>,
                 warningMsg: '请确认，是否继续？',
                 footer: [
                     <>

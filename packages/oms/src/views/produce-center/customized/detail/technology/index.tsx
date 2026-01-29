@@ -8,7 +8,7 @@ import { getTabTechnicalInfo, orderProductionTaskDownFile } from '@/api/produce-
 import { TechnologyInfo } from '../interface'
 import styles from './index.module.scss'
 import OverLine from '@/components/overLine'
-import { downloadFileFromStream } from '@/utils'
+import { downloadFileFromStream } from '@/utils/common'
 import { getTechDevTechnicalRequirement } from '@/api/produce-center/customized'
 type Props = {
     id: number

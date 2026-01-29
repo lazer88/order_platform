@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 const dict = await DictHandler('commodity_production_info_prod_base_value,', {
 	structure: STRUCTURE.OBJECT_MAP

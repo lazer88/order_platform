@@ -5,7 +5,7 @@ import { CONFIRM_PAYMENT_STATEMENT_PERMISSION, TabState, searchSchema, tabColumn
 import { PlusOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
 import AuthWrapper from '@/components/auth-wrapper'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import NumberRange from '@/components/form-render/components/number-range'
 import { getConfirmPaymentStatementPage, updateConfirmPaymentStatement } from '@/api/finance/confirm-payment'

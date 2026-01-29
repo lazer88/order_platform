@@ -1,6 +1,6 @@
 import { downLoadFileById, getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
 import TitleBar from '@/components/title-bar'
-import { DictHandler, downloadFileFromStream } from '@/utils'
+import { DictHandler, downloadFileFromStream } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { FormDatas, FormDatasColumns } from '@/views/order-management/delivery/components/order-info/approve/const'
 import { useMemoizedFn } from '@shared/deps/ahooks'

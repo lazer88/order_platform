@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, Table } from '@shared/deps/antd'
 import { ITableItem } from './interface'

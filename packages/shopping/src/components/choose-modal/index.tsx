@@ -228,7 +228,10 @@ const ChooseModal = (props: IChooseModalProps) => {
 						columns={props.columns}
 						dataSource={tableData.data}
 						rowKey={record => record[props?.keyName || 'id'] || JSON.stringify(record)}
-						loading={loading}
+                        loading={loading}
+                        scroll={{
+                            y: 430
+                        }}
 						pagination={
 							props.noPagination
 								? false

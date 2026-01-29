@@ -1,6 +1,6 @@
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'

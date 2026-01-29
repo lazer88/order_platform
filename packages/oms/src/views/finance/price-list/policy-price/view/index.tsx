@@ -1,6 +1,6 @@
 import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
 import TitleBar from '@/components/title-bar'
-import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { useEffect, useState } from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'

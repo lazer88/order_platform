@@ -1,7 +1,7 @@
 import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
-import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap, tabColumnsResultToShoose } from './const'
+import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap } from './const'
 import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
@@ -16,6 +16,7 @@ import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { getAdjustRowPrice, lodashToFixed, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import { ApplyChangeType } from '../../const'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '@/views/finance/pre-apply-management/pre-apply/approval/config'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 type commodityItem = {
     productLineValue?: number
@@ -110,7 +111,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         })
     })
 
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = ['originApprovedQuantity','alreadyUsedQuantity','originApprovedUnitPriceTotal','price','originContractUnitPriceTotal','totalAdjustPrice','totalAdjustPriceAndPrice','adjustApplicationUnitPrice', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
 
     const summaryData = useMemo(() => {
         const sums: Record<string, number> = {};
@@ -132,7 +133,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
                     <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
-                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 1).map((field: any, index) => {
+                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 2).map((field: any, index) => {
                         if (summaryColumns.includes(field.dataIndex)) {
                             const sum = summaryData?.[field.dataIndex] || 0;
                             return (
@@ -165,6 +166,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             const columns = commodityListColumnsForApprove({
                 hasExecutorUnitPrice,
                 sceneType,
+                type,
                 dict,
                 todoTask,
                 approvalPass: true
@@ -181,7 +183,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                             if (record.indexToRender === '合计') {
                                 editTable = false
                             }
-                            if (notShowDelKeyMap[dataIndex]) {
+                            if (record.changeType === 3 && notShowDelKeyMap[dataIndex]) {
                                 editTable = false
                             }
                             return {
@@ -191,7 +193,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                 record,
                                 detail,
                                 dict,
-                                disabled: record.changeType === 3
+                                disabled: record.changeType === 3,
+                                namePath: 'priceList'
                             }
                         }
                     }
@@ -298,7 +301,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         }
                                     }}
                                     pagination={false}
-                                    summary={SummaryRow}
+                                    // summary={SummaryRow}
                                     scroll={{
                                         x: sceneType == 1 ? 3400 : 2500
                                     }}

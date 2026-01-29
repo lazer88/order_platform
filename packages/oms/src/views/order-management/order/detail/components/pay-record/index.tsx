@@ -5,7 +5,7 @@ import modules from './order.module.scss'
 import { getStatusColor } from '@/views/approval/order-info/view/approve/const'
 import { getPaymentRecord } from '@/api/order-management/order/order-detail'
 import dayjs from '@shared/deps/dayjs'
-import { getDictInfo, toPrice } from '@/utils'
+import { getDictInfo, toPrice } from '@/utils/common'
 import NoData from '@/components/no-data'
 import { STRUCTURE } from '@/utils/dict.handler'
 

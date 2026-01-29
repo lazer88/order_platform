@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo } from 'react'
 import { BP, FCP } from './interface'
 import { Button, Form, FormInstance, Space } from 'antd'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import Template from '@/components/template'
 import style from './style.module.scss'
 

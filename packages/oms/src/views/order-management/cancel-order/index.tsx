@@ -8,7 +8,7 @@ import { Button, Divider, PaginationProps, Space, Table } from '@shared/deps/ant
 import { useLocation, useNavigate } from 'react-router-dom'
 import TableConfigurable from '@/components/table-config'
 import { orderInfoCancelApplyList } from '@/api/order-management/cancel-order'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import TableConfig from '@/components/table-config'
 type LocationState = {
     formData: FormData

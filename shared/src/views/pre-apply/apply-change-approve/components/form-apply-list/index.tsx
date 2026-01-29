@@ -13,14 +13,14 @@ import useConfirmModal from '@/hooks/use-confirm-modal'
 import AdjustPriceRecord from '../adjust-price-record'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '../operate-modal'
-import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../const'
 import { excelRoundType } from '../../interface'
-import { getAdjustRowPrice, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 interface FormApplyListProps {
     form: AntdFormInstance
@@ -171,7 +171,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             sceneType,
             dict,
             todoTask,
-            approvalPass: true,
+            approvalPass: detail?.isApprovalPass,
             toNavigate
         })
         const newColumns = columns?.map((item: any) => {
@@ -396,17 +396,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 // getRemove={() =>{}}
                 onClose={onCloseModal}
                 batchDel={batchDel}
-            />
-            {/* 咨询单详情弹窗 */}
-            <CheckDrawer
-                onClose={() =>
-                    setCheckState({
-                        open: false,
-                        data: undefined
-                    })
-                }
-                data={checkState.data}
-                open={checkState.open}
             />
         </div>
     )

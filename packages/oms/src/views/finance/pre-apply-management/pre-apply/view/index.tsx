@@ -4,7 +4,7 @@ import { useMemoizedFn, useSetState } from 'ahooks'
 import { useCallback, useEffect, useState } from 'react'
 import { PriceListType } from './interface'
 import { getContractInfo, getContractInfoDetails, getProjectInfoByParam } from '@/api/finance/price-apply'
-import { formatTime, getBtnJurisdiction } from '@/utils'
+import { formatTime, getBtnJurisdiction } from '@/utils/common'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
 import PriceList from './components/preapply-list'
@@ -145,6 +145,7 @@ export default () => {
                 key: '1',
                 label: '预报清单',
                 children: <PriceList
+                    type='view'
                     dict={dict}
                     detail={detail}
                     rowSelect={rowSelect}

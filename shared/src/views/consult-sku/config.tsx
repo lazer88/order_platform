@@ -3,7 +3,7 @@ import { ColumnsType, Popover, Space, Typography } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { Columns } from './interface'
 import AuthWrapper from '@/components/auth-wrapper'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 const dict = await DictHandler(
 	`oppty_project_status,consult_sku_code_application_type,consult_sku_code_application_status`,

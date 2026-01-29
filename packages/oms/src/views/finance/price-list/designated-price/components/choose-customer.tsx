@@ -1,7 +1,7 @@
 import { getAddCustomer, getDelCustomer } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { CounterState } from '@/store'
-import { FilterByName } from '@/utils'
+import { FilterByName } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
