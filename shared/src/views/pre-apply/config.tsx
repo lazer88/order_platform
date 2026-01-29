@@ -106,7 +106,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
                     {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}</>
             }
         },
-        ...type == 'pre-apply' ? [] : [{
+        ...type == 'change-apply' ? [] : [{
             title: '变更状态',
             width: 150,
             dataIndex: 'changeApplyStatus',
