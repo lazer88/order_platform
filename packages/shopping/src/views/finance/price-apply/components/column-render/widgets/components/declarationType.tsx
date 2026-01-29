@@ -10,6 +10,8 @@ const Index: React.FC<editRowProps> = props => {
 
 	const declarationType = Form.useWatch(namePath ? [namePath, record.key, 'declarationType'] : [record.key, 'declarationType'])
 
+	const options = location?.pathname?.includes('pre-apply') ? dict?.map?.finance_forecast_quotation_declaration_type ?? [] : dict?.map?.finance_price_application_declaration_type ?? []
+
 	const required = useMemo(() => {
 
 		form.validateFields([[record.key, 'resourceCategory']])
@@ -32,7 +34,7 @@ const Index: React.FC<editRowProps> = props => {
 			<Select
 				disabled={disabled}
 				placeholder="请选择"
-				options={dict?.map?.finance_price_application_declaration_type ?? []}
+				options={options}
 			/>
 		</Form.Item>
 	)
