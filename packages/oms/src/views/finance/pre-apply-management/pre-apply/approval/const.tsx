@@ -265,38 +265,30 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             total.to_fixedStand
         )
     // 毛利率
-    total.to_grossMarginPrice = lodashToFixed(
-        (1 -
-            Number(
-                total.to_totalPrice /
-                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-            )) *
-        100
+    total.to_grossMarginPrice =getNumToString(
+        !!total.to_totalPrice && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalPrice,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
     )
-    total.to_grossMarginExecutorUnitPrice = lodashToFixed(
-        (1 - Number(total.to_totalExecutorUnitPrice / total.to_totalContractPrice)) * 100
-    )
-    total.to_grossMarginAdjustPrice =
-        total.to_totalAdjustPrice > 0
-            ? lodashToFixed(
-                (1 -
-                    Number(
-                        total.to_totalAdjustPrice /
-                        (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-                    )) *
-                100
-            )
-            : '--'
-    total.to_grossMarginApproved = lodashToFixed(
-        (1 -
-            Number(
-                total.to_totalApproved /
-                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-            )) *
-        100
+    
+    total.to_grossMarginExecutorUnitPrice =getNumToString(
+        total.to_totalExecutorUnitPrice && total.to_totalContractPrice,
+        total.to_totalExecutorUnitPrice,
+        total.to_totalContractPrice
     )
 
+    total.to_grossMarginAdjustPrice = getNumToString(
+        !!total.to_totalAdjustPrice && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalAdjustPrice,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
+    )
 
+    total.to_grossMarginApproved = getNumToString(
+        !!total.to_totalApproved && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalApproved,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
+    )
+    
     return total
 }
 
