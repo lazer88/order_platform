@@ -242,7 +242,7 @@ export default (props: ApprovalInfoProps) => {
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType),
                     getTitColor: !todoTask?.editableFieldTags?.includes('contractOption') ? false : detailState?.contractOption !== 1,
                     render: (record: { [key: string]: string }) => {
-                        let disabled = !todoTask?.editableFieldTags?.includes('contractOption') ? true : detailState?.contractOption == 1
+                        let disabled = !todoTask?.editableFieldTags?.includes('contractOption') || Number(detailState?.contractOption) === 1 || !detailState?.contractOption ? true : false
                         let options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
                         return <div style={{ position: 'relative' }}>
                             <div style={{ position: 'absolute', width: '300px' }}>
