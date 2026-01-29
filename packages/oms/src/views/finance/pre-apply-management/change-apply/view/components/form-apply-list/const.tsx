@@ -695,7 +695,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
                 ...col.col_22,
                 title: '变更总额',
             }, // 总额 => 变更总额
-            col.col_23, // 浮动点位-基准价
+            ...type != 'view'? [col.col_23]: [], // 浮动点位-基准价
             col.col_34, // 调整单价
             ...type != 'view'?[{
                 ...col.col_35,
