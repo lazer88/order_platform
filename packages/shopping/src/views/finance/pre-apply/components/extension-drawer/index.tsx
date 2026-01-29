@@ -154,7 +154,7 @@ const ExtensionDrawer = (props: {
 				forecastQuotationId: drawerState.id ?? ''
 			}
 			if ([1, 3].includes(drawerState?.sceneType ?? 0)) {
-				params.supplementaryContractOption = row.supplementaryContractOption ?? 2
+				params.supplementaryContractOption = row.supplementaryContractOption
 				if (row.supplementaryContractOption === 1) {
 					params.contractId = row.consultInfoSelect ?? 0
 				}
@@ -359,7 +359,7 @@ const ExtensionDrawer = (props: {
 									<div>{showStringByLength(record.contractName, 12)}</div>
 								</div>
 							)
-						} else {
+						} else if (record?.supplementaryContractOption == 2) {
 							return (
 								<div className={expandedTableModules.expandedTableUploads}>
 									<div style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同文件</div>
@@ -392,6 +392,8 @@ const ExtensionDrawer = (props: {
 									/>
 								</div>
 							)
+						} else {
+							return '--'
 						}
 					}
 				}
@@ -498,39 +500,40 @@ const ExtensionDrawer = (props: {
 									></Select>
 								</Form.Item>
 							) : (
-								<Form.Item name={'consultInfoFile'} rules={[{ required: true, message: '请上传文件' }]}>
-									<div className={expandedTableModules.expandedTableUpload}>
-										<InlineUpload
-											accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
-											singleMaxSize={10}
-											maxNum={1}
-											upName={'上传文件'}
-											singleDocumentMaxSize={100}
-											allMaxSize={100}
-											value={
-												record?.consultInfoFile?.length ? record?.consultInfoFile : undefined
-											}
-											addons={{
-												dataPath: 'consultInfoFile',
-												setValues: val => {
-													setTableDatas(record, 'consultInfoFile', [
-														{
-															...val.consultInfoFile[0],
-															customName: getFileCustomName(val.consultInfoFile[0]?.name)
-														}
-													])
-													form?.setFieldsValue({
-														consultInfoFile: val.consultInfoFile
-													})
-												},
-												setValueByPath: val => {
-													setTableDatas(record, 'consultInfoFile', undefined)
-												},
-												...({} as any)
-											}}
-										/>
-									</div>
-								</Form.Item>
+								record?.supplementaryContractOption == 2 ?
+									<Form.Item name={'consultInfoFile'} rules={[{ required: true, message: '请上传文件' }]}>
+										<div className={expandedTableModules.expandedTableUpload}>
+											<InlineUpload
+												accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
+												singleMaxSize={10}
+												maxNum={1}
+												upName={'上传文件'}
+												singleDocumentMaxSize={100}
+												allMaxSize={100}
+												value={
+													record?.consultInfoFile?.length ? record?.consultInfoFile : undefined
+												}
+												addons={{
+													dataPath: 'consultInfoFile',
+													setValues: val => {
+														setTableDatas(record, 'consultInfoFile', [
+															{
+																...val.consultInfoFile[0],
+																customName: getFileCustomName(val.consultInfoFile[0]?.name)
+															}
+														])
+														form?.setFieldsValue({
+															consultInfoFile: val.consultInfoFile
+														})
+													},
+													setValueByPath: val => {
+														setTableDatas(record, 'consultInfoFile', undefined)
+													},
+													...({} as any)
+												}}
+											/>
+										</div>
+									</Form.Item> : null
 							)}
 						</>
 					)}
@@ -657,11 +660,11 @@ const ExtensionDrawer = (props: {
 										endTimeBeforeExtension: drawerState.time,
 										applicantName: user.nickname,
 										applicationTime: '',
-										supplementaryContractOption: 2,
+										// supplementaryContractOption: 2,
 										extensionMode: 1,
 									}
 								])
-								form.setFieldsValue({ applicationReason: undefined, supplementaryContractOption: 2 })
+								form.setFieldsValue({ applicationReason: undefined })
 								setConfig({ editingKey: time })
 								setEditingList({ id: 0, key: time })
 							}}

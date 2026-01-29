@@ -30,6 +30,7 @@ import { getReceiverCompanyName } from "@/api/finance/price-apply"
 import Progress from "@/views/approval/components/progress"
 import { useSelector } from "react-redux"
 import { StoreState } from "@/store"
+import dayjs from "dayjs"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -157,7 +158,7 @@ export default () => {
                     open: true,
                     sceneType: record.sceneType,
                     id: record.id,
-                    time: record.endTime
+                    time: record.endTime ? dayjs(record.endTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 })
             }
         },
