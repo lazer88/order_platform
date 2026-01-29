@@ -119,7 +119,7 @@ const ChangeLog: React.FC<IProps> = props => {
                             navigate('/finance/pre-apply/apply-change-approve', {
                                 state: {
                                     ...state,
-                                    id: item.id,
+                                    businessKey: item.id,
                                     processInstanceId: item.processInstanceId,
                                     taskId: item.taskId,
                                 }

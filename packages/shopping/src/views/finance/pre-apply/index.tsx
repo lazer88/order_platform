@@ -31,6 +31,7 @@ import Progress from "@/views/approval/components/progress"
 import { useSelector } from "react-redux"
 import { StoreState } from "@/store"
 import dayjs from "dayjs"
+import Template from "@/components/template"
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -253,7 +254,8 @@ export default () => {
             onClick: () => onCreate()
         },
         extensionModal.showBtn && selectedRowKeys.length > 0 ? (
-            <Button onClick={() => {
+            <Template src={`${location.pathname}/apply-delay`} type="btn" >
+                <Button onClick={() => {
                 if (selectedRowKeys.length > 20) {
                     setModalData({
                         visible: true,
@@ -271,10 +273,11 @@ export default () => {
             }} type="primary">
                 批量申请延期
             </Button>
+            </Template>
         ) : null,
         {
             type: 'primary',
-            src: `${location.pathname}/import`,
+            src: `${location.pathname}/create`,
             children: "导入",
             onClick: () => showUploadOn()
         },
