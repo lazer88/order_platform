@@ -245,7 +245,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
 }, {
     title: '延期信息',
     width: 180,
-    dataIndex: 'id',
+    dataIndex: 'extensionDays',
     render: (_, record) => {
         return record.extensionMode == 1 ? `延期${record.extensionDays}天` : `延期至${record.extensionDate ? dayjs(record.extensionDate).format('YYYY-MM-DD') : '--'}`
     }
@@ -258,9 +258,9 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '补充合同',
     width: 180,
     dataIndex: 'contractFileVO',
-    // render: (_,record) => {
-    //     // return <ContractFileRender value={_} supplementaryContractOption={record.supplementaryContractOption} contractName={ record.contractName} />
-    // }
+    render: (_,record) => {
+        return <ContractFileRender value={_} supplementaryContractOption={record.supplementaryContractOption} contractName={ record.contractName} />
+    }
 }, {
     title: '申请人',
     width: 180,

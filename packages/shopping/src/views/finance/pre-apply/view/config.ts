@@ -3,6 +3,7 @@ import { STRUCTURE } from "@/utils/dict.handler";
 import { PriceListProps, PriceListType } from "./interface";
 import { getCol } from "./const";
 import _ from "lodash";
+import { isNumber } from "@shared/deps/lodash";
 
 const dictList = [
     'finance_price_application_scene_type',
@@ -204,6 +205,11 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         to_totalConsignorUnitPrice: 0, // 提货方总额
         to_totalExecutorUnitPrice: 0, // 执行方总额
         to_totalContractPrice: 0, // 合同总额
+
+        show_approvedQuantity: false, // 展示批复数量
+        show_usedQuantity: false, // 展示已用数量
+        show_usedQtys: false, // 展示可用数量
+        show_applicationQuantity: false, // 展示申请数量
     }
     const getSummaryList = async (list: PriceListType[]) => {
         list?.forEach((item: PriceListType, index: number) => {
@@ -219,14 +225,25 @@ export const calculateSummary = (currentData: PriceListType[]) => {
             total.to_totalConsignorUnitPrice += getMultiplication(item.consignorUnitPrice, item.applicationQuantity)
             total.to_totalExecutorUnitPrice += getMultiplication(item.executorUnitPrice, item.applicationQuantity)
             total.to_totalContractPrice += getMultiplication(item.contractUnitPrice, item.applicationQuantity)
+
+            total.show_approvedQuantity = isNumber(item.approvedQuantity) ? true : false
+            total.show_usedQuantity = isNumber(item.usedQuantity) ? true : false
+            total.show_usedQtys = isNumber(item.usedQuantity) && isNumber(item.approvedQuantity) ? true : false
+            total.show_applicationQuantity = isNumber(item.applicationQuantity) ? true : false
         })
     }
     getSummaryList(currentData as PriceListType[])
+    
     total.to_price = getNumToTotal(
         total.to_totalPrice_stand > 0 && total.to_applicationQuantity_stand > 0,
         total.to_totalPrice_stand,
         total.to_applicationQuantity_stand
     )
+
+    total.to_approvedQuantity = total.show_approvedQuantity ? total.to_approvedQuantity : '--'
+    total.to_usedQuantity = total.show_usedQuantity ? total.to_usedQuantity : '--'
+    total.to_usedQtys = total.show_usedQtys ? total.to_usedQtys : '--'
+    total.to_applicationQuantity = total.show_applicationQuantity ? total.to_applicationQuantity : '--'
 
     return total
 }

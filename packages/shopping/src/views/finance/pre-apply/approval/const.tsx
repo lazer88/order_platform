@@ -1,5 +1,5 @@
 import { Table, Tooltip } from "antd"
-import { getStatusColor } from "../view/config"
+import { getStatusColor, totalNumList } from "../view/config"
 import { PriceListProps, PriceListType } from "../view/interface"
 import modules from './const.module.scss'
 import { ColumnsProps, PreApplyListType } from "./interface"
@@ -7,6 +7,7 @@ import { getCol } from "../view/const"
 import { lodashToFixed } from "../../price-apply/components/const"
 import { todoTaskType } from "../../price-apply/components/interface"
 import { isNumber } from "lodash"
+import { round } from "@shared/deps/lodash"
 
 
 const fieldTags = [
@@ -113,9 +114,9 @@ export const getTabColumns = ({
         // 合同单价/总额
         ...(status.type_1 && todoTask?.visibleFieldTags?.includes('contractUnitPrice') ? [col.col_28, col.col_29] : []),
         // 相近机型
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel')? [col.col_30] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel') ? [col.col_30] : []),
         // 相近编码
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode')? [col.col_31] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode') ? [col.col_31] : []),
     ] as any
 }
 
@@ -255,6 +256,11 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
     return total
 }
 
+const getNumtoString = (num: any, type: 'number' | 'price') => {
+    if (Number(num) > 0) return type === 'number' ? num : round(num, 2).toFixed(2)
+    if (isNumber(num)) return '--'
+    return num ?? '--'
+}
 
 export const getSummary = (props: any) => {
     const { columns, todoTask, currentData } = props
@@ -276,20 +282,32 @@ export const getSummary = (props: any) => {
         <Table.Summary fixed>
             <Table.Summary.Row>
                 {keyList.map((is: any, indexs: number) => {
-                    const val =
-                        indexs === 0 ? (
-                            <div style={{ minWidth: '28px' }}>合计</div>
-                        ) : !is.val ? (
-                            ''
-                        ) : isNumber(total[`to_${is.val}`]) ? (
-                            total[`to_${is.val}`] > 0 ? (
-                                lodashToFixed(total[`to_${is.val}`])
-                            ) : (
-                                '--'
-                            )
-                        ) : (
-                            total[`to_${is.val}`]
-                        )
+                    const val = indexs === 0 ?
+                        (<div style={{ minWidth: '28px' }}>合计</div>) :
+                        totalNumList.includes(is.val) ?
+                            total[`to_${is.val}`] :
+                            isNumber(total[`to_${is.val}`]) ? (
+                                total[`to_${is.val}`] > 0 ? (
+                                    getNumtoString(total[`to_${is.val}`], 'price')
+                                ) : (
+                                    '--'
+                                )
+                            ) :
+                                (total[`to_${is.val}`])
+                    // const val =
+                    //     indexs === 0 ? (
+                    //         <div style={{ minWidth: '28px' }}>合计</div>
+                    //     ) : !is.val ? (
+                    //         ''
+                    //     ) : isNumber(total[`to_${is.val}`]) ? (
+                    //         total[`to_${is.val}`] > 0 ? (
+                    //             lodashToFixed(total[`to_${is.val}`])
+                    //         ) : (
+                    //             '--'
+                    //         )
+                    //     ) : (
+                    //         total[`to_${is.val}`]
+                    //     )
                     const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
                     const marginRight = indexs == keyList.length - 1 ? 32 : 0
                     const color = [
