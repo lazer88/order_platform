@@ -1,5 +1,5 @@
 import { useSetState } from "ahooks";
-import ApplyChange from "../apply-change";
+import ApplyChange from "@shared/src/views/pre-apply/apply-change-approve";
 import { ApplyChangeType } from "../apply-change/const";
 import Approval from '@/components/approval'
 
