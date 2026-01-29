@@ -322,11 +322,14 @@ const Index: React.FC = () => {
 		setState({ selectedRowKeys, selectedRows })
 	})
 
-	const handleInputDrawerClose = useMemoizedFn((refresh?: boolean) => {
+	const handleInputDrawerClose = useMemoizedFn((refresh?: boolean, noClose?: boolean) => {
 		if(refresh) {
 			onReset()
 		}
-		setInputDrawerOpen({ open: false })
+		if(!noClose){
+			setInputDrawerOpen({ open: false })
+		}
+		
 	})
     
     return (

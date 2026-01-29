@@ -15,7 +15,7 @@ import { updateCommodityInstockStatus } from '@/api/consult/commercial-tool'
 
 interface IDrawersProps {
 	open: boolean
-	onClose?: (refresh?: boolean) => void
+	onClose?: (refresh?: boolean, noClose?: boolean) => void
 	cateOptions?: any
 	list: any[]
 	type: string
@@ -39,9 +39,9 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 
 	const [confirmModalVisible, confirmModal] = useBoolean()
 	const [tableData, setTableData] = useState<any>([])
-	const handleClose = useMemoizedFn((refresh?: boolean) => {
+	const handleClose = useMemoizedFn((refresh?: boolean, noClose?: boolean) => {
 		form.resetFields()
-		onClose?.(refresh)
+		onClose?.(refresh, noClose)
 	})
 	useEffect(() => {
 		if (list) {
@@ -77,6 +77,19 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 		let res: IResponseData<any>
 		res = await createForConsultOrder({ detailList: sendList })
 		console.log(res)
+		// 无论成功与否都调用入库接口
+		const updateList: { id: number; itemId: number }[] = goodsList?.map((i: { consultCommercialToolId: number; consultCommercialToolItemId: number }) => {
+			return {
+				id: i?.consultCommercialToolId,
+				itemId: i?.consultCommercialToolItemId
+			}
+		})
+		const uniqueArr: { id: number; itemId: number }[] = Array.from(
+			new Map(
+				updateList.map((item: { id: number; itemId: number }) => [`${item.id}-${item.itemId}`, item])
+			).values()
+		)
+		await updateStock(uniqueArr)
 		if (!res.data.resultFlag) {
 			setResultData({
 				tableColumns: [
@@ -103,18 +116,6 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			})
 			setShowResult(true)
 		} else {
-			const updateList: { id: number; itemId: number }[] = goodsList?.map((i: { consultCommercialToolId: number; consultCommercialToolItemId: number }) => {
-				return {
-					id: i?.consultCommercialToolId,
-					itemId: i?.consultCommercialToolItemId
-				}
-			})
-			const uniqueArr: { id: number; itemId: number }[] = Array.from(
-				new Map(
-					updateList.map((item: { id: number; itemId: number }) => [`${item.id}-${item.itemId}`, item])
-				).values()
-			)
-			await updateStock(uniqueArr)
 			message.success('手工录入商品提交成功')
 			handleClose(true)
 		}
@@ -212,7 +213,11 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 				</Form>
 			</CompDrawer>
 			{confirmModalVisible && <CompConfirmModal visible={confirmModalVisible} {...modalData} />}
-			<ResultModal visible={showResult} {...resultData} onOk={() => setShowResult(false)} />
+			<ResultModal visible={showResult} {...resultData} onOk={() => {
+				setShowResult(false)
+				// 失败后要调用入库接口，还要请求列表数据刷新按钮状态，但是不关闭弹窗
+				handleClose(true, true)
+			}} />
 		</>
 	)
 }
