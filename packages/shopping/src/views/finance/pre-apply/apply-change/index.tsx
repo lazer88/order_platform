@@ -324,6 +324,8 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     form={form}
                     type={type}
                     ref={tableRef}
+                    sceneType={summary?.sceneType}
+                    projectId={summary?.projectId}
                 />
             </div>
 
