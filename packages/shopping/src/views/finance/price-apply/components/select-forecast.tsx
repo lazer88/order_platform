@@ -142,6 +142,7 @@ export default (props: props) => {
 				<Button
 					type="primary"
 					loading={footerLoading}
+					disabled={selectedRows.length === 0}
 					onClick={() => {
 						setFooterloading(true)
 						onAdd({ ...selectedRows[0], id: selectModal.id, keyList: selectModal.commodityKeyList?.map((item: any) => item.key) })
