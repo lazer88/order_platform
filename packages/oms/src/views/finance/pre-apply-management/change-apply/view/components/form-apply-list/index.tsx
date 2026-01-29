@@ -10,7 +10,7 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import Template from '@/components/template'
 import columnRender from '@/views/finance/price-apply/components/column-render'
-import AdjustPriceRecord from '../adjust-price-record'
+import AdjustPriceRecord from '../../../approval/components/adjust-price-record'
 import { excelRoundType, ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { getAdjustRowPrice, lodashToFixed, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
@@ -64,10 +64,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         if (filterParams.commodityCode) {
             list = list.filter((item: any) => item.commodityCode?.includes(filterParams.commodityCode))
         }
-        if (type === ApplyChangeType.Approve) {
-            return getApproveDataAndTotal(list)
-        }
-        return list
+        return getApproveDataAndTotal(list)
+
     }, [applyList, filterParams, type])
     const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 

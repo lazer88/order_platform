@@ -65,6 +65,7 @@ export const getStatusColor = (status: number) => {
         24: '#45AF2E', // 已通过
         33: '#B0AEB9', // 已失效
         39: '#B0AEB9', // 已作废
+        67: '#F3B617', // 待启用
         68: '#B0AEB9', // 已禁用
         70: '#45AF2E', // 生效中
         73: '#B0AEB9', // 已取消
