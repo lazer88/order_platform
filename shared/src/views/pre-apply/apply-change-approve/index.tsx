@@ -62,7 +62,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const [resultData, setResultData] = useSetState<Omit<IProps, 'onOk'>>({
         visible: false,
         single: true,
-        width: 500,
+        // width: 500,
         contentTitle: '申请变更预报单',
         description: '以下商品无法提交，',
         warnMsg: '操作失败，请检查！',
@@ -226,7 +226,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     setLoading(false)
                     modal.open({
                         title: '提示',
-                        content: '关联项目的行业分类（包括对口业务科室）已发生变更',
+                        content: <>关联项目的行业分类（包括对口业务科室）已发生变更</>,
                         footer: [
                             {
                                 key: 'cancel',

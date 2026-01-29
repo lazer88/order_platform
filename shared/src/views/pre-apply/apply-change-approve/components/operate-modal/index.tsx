@@ -187,7 +187,7 @@ const OperateModal = (props: Props) => {
                 title: '提交确认',
                 num: num,
                 width: 360,
-                content: '提交后不可修改',
+                content: <>提交后不可修改</>,
                 description: '预报申请',
                 warningMsg: '请确认，是否继续提交？',
                 footer: [
@@ -521,7 +521,7 @@ const OperateModal = (props: Props) => {
                 title: '取消确认',
                 width: 360,
                 description: '取消预报申请',
-                content: '取消后，将永久不可操作',
+                content: <>取消后，将永久不可操作</>,
                 warningMsg: '请确认，是否继续？',
                 footer: [
                     <>

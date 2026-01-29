@@ -10,7 +10,6 @@ import {
   type TableColumnsType,
 } from "@shared/deps/antd";
 import { PlusCircleOutlined } from "@ant-design/icons";
-import { getDictInfo } from "@/utils/common";
 // import SearchCode from './search-code'
 import { useEffect, useState } from "@shared/deps/react";
 import SearchCode from "./components/search-code";
