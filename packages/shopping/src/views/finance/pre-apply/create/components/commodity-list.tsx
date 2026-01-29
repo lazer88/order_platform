@@ -3,6 +3,7 @@ import ContractInfo from "@shared/src/views/pre-apply/components/contract-info"
 import { getDictDetails, ObjectMapStructure } from "@/utils/dict.handler"
 import OppoInfo from "@shared/src/views/pre-apply/components/oppoty-info"
 import CommodityTable from "./commodity-table"
+import { useMemo } from "react"
 const dict = await getDictDetails(
     `finance_price_application_status,
     oppty_participation_mode,
@@ -20,27 +21,12 @@ oppty_project_type,consult_order_delivery_status
     ObjectMapStructure
 )
 export default (({ value, onChange, contractId, projectId, productLineValue, hasExecutorUnitPrice, sceneType, status }: { value: []; onChange: any; contractId?: number; projectId?: number; productLineValue?: number; hasExecutorUnitPrice: boolean; sceneType: number; status?: number}) => {
-    // const [state, ]
-        // querySchema={{
-        //             amount: {
-        //                 type: 'string',
-        //                 title: '商品型号',
-        //                 max: 100,
-        //                 placeholder: '请输入商品型号'
-        //             },
-        //                 code: {
-        //                 type: 'string',
-        //                 title: '商品编码',
-        //                 max: 100,
-        //                 placeholder: '请输入商品编码'
-        //             },
-        //         }}
-    //         toolbarRenderer={toolbarRenderer}
     const handleCommodity = (list: any) => {
         onChange?.(list)
     }
-    const items = [
-	
+    
+    const items = useMemo(() =>
+     [
         {
 			label: '预报清单',
 			key: '1',
@@ -64,7 +50,9 @@ export default (({ value, onChange, contractId, projectId, productLineValue, has
             label: '合同信息',
 			key: '3',
             children: <ContractInfo id={contractId} dict={dict} />
-        }]: []]
+            }] : []]
+        , [projectId, contractId, productLineValue, value, handleCommodity])
+    
     return (<div>
         <Tabs items={items} 
         />
