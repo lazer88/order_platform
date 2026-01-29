@@ -189,7 +189,7 @@ const totalColumns = (props: constColumnsType) => {
             align: 'right',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '0'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
                 return getColSpan(record, val, isNumber(text) ? text : text ?? '--')
             }
         },
@@ -567,12 +567,14 @@ const numericFields = [
     'to_approvedQuantity',
     'to_totalApprovedUnitPrice',
     'to_totalApprovedConsignorUnitPrice',
+    'to_alreadyUsedQuantity'
 ] as const;
 
 const totalNumber = [
     'to_applicationQuantity',
     'to_originApprovedQuantity',
     'to_approvedQuantity',
+    'to_alreadyUsedQuantity'
 ]
 
 
@@ -627,9 +629,7 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     // 如果值为0，则显示 '--'
     numericFields.forEach(field => {
         const val = total[field];
-        if (['to_alreadyUsedQuantity'].includes(field)) {
-            total[field] = val ?? '0'
-        } else if (typeof val === 'number' && val > 0) {
+         if (typeof val === 'number' && val > 0) {
             total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);
         } else {
             total[field] = '--';
