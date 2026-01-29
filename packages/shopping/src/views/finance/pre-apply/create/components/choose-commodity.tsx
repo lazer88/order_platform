@@ -26,6 +26,7 @@ interface commodityType {
     isCustomization: number
     specificationList: specificationListType[]
     standardPrice: string
+    key: any
     unit: string
 }
 interface specificationListType {
@@ -138,7 +139,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
 
             // 添加 commodityId 到 list（去重）
             if (item.commodityId && !disabledIds.list.includes(item.commodityId)) {
-                disabledIds.list.push(item.commodityId);
+                disabledIds.list.push(item.consultId?`${item.commodityId}+${item.consultId}`:item.commodityId);
             }
 
             // 添加 productionCodeId 到 specs（如果存在）
@@ -147,6 +148,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             }
         }
         value?.forEach((item: any) => addToDisabledIds(item))
+        console.log(disabledIds)
         return disabledIds
     }, [value])
 
@@ -196,7 +198,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             setSelectedRows(newSelectedRows)
         },
         getCheckboxProps: (record: commodityType) => ({
-            disabled: disabledIds?.list?.includes(record.commodityId),
+            disabled: disabledIds?.list?.includes(record.key),
             indeterminate: selectedRowKeyOptions?.[record.commodityId]?.indeterminate,
             selectedRowKeys: selectedRowKeyOptions?.[record.commodityId]?.checked
         }),
@@ -236,10 +238,11 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             }).finally(() => setTableData({ loading: false }))
     })
     const getCommoditySearch = useMemoizedFn((data: any, params: any, page: number, size: number) => {
+        console.log(data.records.map((o: any) => ({...o,key: o.consultId?`${o.commodityId}+${o.consultId}`: o.commodityId})))
         const list: any = {}
         setTableData({
             loading: false,
-            data: data.records,
+            data: data.records.map((o: any) => ({...o,key: o.consultId?`${o.commodityId}+${o.consultId}`: o.commodityId})),
             total: data.total,
             page: page,
             size: size,
@@ -370,7 +373,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 columns={columns}
                 dataSource={tableData.data}
                 loading={tableData.loading}
-                rowKey="commodityId"
+                rowKey="key"
                 rowSelection={rowSelection}
                 expandable={{
                     expandedRowKeys: expandedRows,

@@ -100,6 +100,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 title: '延期方式',
                 type: 'number',
                 widget: 'radio',
+                default: 1,
                 readOnlyWidget: 'optionView',
                 required: true,
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDays') &&!todoTask?.editableFieldTags?.includes('extensionDate')  ,
@@ -260,15 +261,15 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             const data = res.data
             formRef.current?.setValues({
                 ...data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD hh:mm:ss') : '--',
-                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD hh:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD hh:mm:ss') : '--'
+                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
+                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--'
             })
             setState({
                 ...data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD hh:mm:ss') : '--',
-                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD hh:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD hh:mm:ss') : '--'
+                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
+                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--'
 
             })
             formRef.current?.setSchemaByPath('contractFileVO', {

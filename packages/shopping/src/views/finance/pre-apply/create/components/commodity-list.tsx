@@ -14,8 +14,10 @@ const dict = await getDictDetails(
     finance_price_application_contract_record_operation,
     contract_payment_collection_condition,
     finance_price_application_contract_option,
-commodity_product_line_value,commodity_attribute,
-oppty_project_type,consult_order_delivery_status
+    commodity_product_line_value,commodity_attribute,
+    oppty_project_type,consult_order_delivery_status,
+    finance_forecast_quotation_scene_type,
+    consult_order_delivery_status
 `,
     false,
     ObjectMapStructure
