@@ -9,7 +9,7 @@ import { useContext, useEffect, useRef, useState, useMemo } from "@shared/deps/r
 import OverLine from "@shared/src/components/overLine"
 import { useLocation } from "react-router-dom"
 import { MainContext } from '@/components/layouts'
-import { getConsultCommodity, mallCommoditySearch } from "@/api/finance/pre-apply"
+import { getConsultCommodity, getProductLineCategoryTree, mallCommoditySearch } from "@/api/finance/pre-apply"
 import { StoreState } from "@/store"
 import { useSelector } from "react-redux"
 
@@ -214,7 +214,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const _getDeliveryCategoryTree = useMemoizedFn(async (productType: string) => {
-        await getProductLineDeliveryCategoryTree(productType).then(({ data }) => {
+        await getProductLineCategoryTree(productType).then(({ data }) => {
             setCategoryOptions(data)
         })
     })

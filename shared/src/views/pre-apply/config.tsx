@@ -110,7 +110,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             title: '变更状态',
             width: 150,
             dataIndex: 'changeApplyStatus',
-            render: (_: number) => optionView({ value: _, options: dict.commodity_product_line_value ,filler:'--'})
+            render: (_: number) => optionView({ value: _, options: dict.finance_forecast_quotation_change_apply_status ,filler:'--'})
         }], {
             title: '是否完结',
             dataIndex: 'isFinished',

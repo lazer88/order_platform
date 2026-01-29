@@ -108,7 +108,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' :_ == 2 ? '非标品': '--'
+        render: (_) => {
+            return <span style={{ color: _ == 1 ? '#503FA6' : '#F1761C', fontWeight: 'bold' }}>
+                {_ == 1 ? '标品' :_ == 2 ? '非标品': '--'}
+            </span>
+        } 
     },
     {
         dataIndex: 'isCustomizable',
