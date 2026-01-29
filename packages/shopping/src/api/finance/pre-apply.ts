@@ -1,6 +1,6 @@
 
 import { COMMODITY_API_V2 } from '@oms/api/request'
-import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2, CONSULT_API } from '../request'
+import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2, CONSULT_API, COMMODITY_API } from '../request'
 
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/page`, { data })
 
@@ -83,7 +83,7 @@ const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/
 // 预报单审批-执行区域
 const getApprovalRegionScope = (params: object) => get(`${FINANCE_API_APPROVAL}/getRegionScope`, { params })
 
-
+const getProductLineCategoryTree = (productLineValue: string) => get(`${COMMODITY_API}/commodityCategory/getProductLineCategoryTree/${productLineValue}`)
 export {
     getApprovalRegionScope,
     getTableInfo,
@@ -115,4 +115,5 @@ export {
     getApprovalAdjustPrice,
     getChangeApplyRecord,
     getChangeApplyItemsById,
+    getProductLineCategoryTree
 }
