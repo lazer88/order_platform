@@ -5,7 +5,7 @@ import ShooseCommodity from '@/views/finance/price-apply/components/shoose-commo
 import { useState, useEffect, useContext } from '@shared/deps/react'
 import { Form, Tabs, message } from '@shared/deps/antd'
 import ModifyRecord from '@/views/finance/price-apply/components/modify-record'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { useLocation } from 'react-router-dom'
 import {
 	approvalsCheck,

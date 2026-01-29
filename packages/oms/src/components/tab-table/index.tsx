@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from '@shared/deps/react'
 import { FCP, Tab } from './interface'
 import { Tabs } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import TableRender, { TableReference } from '@/components/table'
 import style from './style.module.scss'
 

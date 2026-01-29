@@ -1,6 +1,6 @@
 import React from '@shared/deps/react'
 import { Descriptions, Space, Table, Tag, Typography } from '@shared/deps/antd'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { FCP } from './interface'
 import { columns, dict, refundAdjustmentStatusColorMap, transactionBillStatusColorMap } from './config'
 import TableConfig from '@/components/table-config'

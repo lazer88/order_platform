@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Table, Tabs, message } from '@shared/deps/antd'
-import { getBtnJurisdiction, DictHandler } from '@/utils'
+import { getBtnJurisdiction, DictHandler } from '@/utils/common'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import HeadForm from '@/components/header-form'

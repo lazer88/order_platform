@@ -5,7 +5,7 @@ import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-
 import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 const dict = await getDictInfo('activiti_approval_status,', false, STRUCTURE.OBJECT_MAP)
 console.log(dict)

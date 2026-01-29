@@ -9,7 +9,7 @@ import Progress from '@/views/approval/components/progress'
 import { useSetState } from '@shared/deps/ahooks'
 import { MyDrawerProps } from '../consult/consult-order/futures/interface'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 type Props = {
 	system: 'ordering' | 'oms'

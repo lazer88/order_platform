@@ -1,4 +1,4 @@
-import { DictHandler, toPrice } from '@/utils'
+import { DictHandler, toPrice } from '@/utils/common'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'

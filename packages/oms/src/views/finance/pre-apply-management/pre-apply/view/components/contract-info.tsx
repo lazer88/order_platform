@@ -9,7 +9,7 @@ import { useLocation } from "react-router-dom"
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from "@shared/src/views/price-apply/config"
 import { getFileCustomName } from "@/views/finance/price-apply/components/const"
-import { showStringByLength } from "@/utils"
+import { showStringByLength } from "@/utils/common"
 import { getContractRecords, getApprovalContractRecords } from "@/api/finance/forecast/pre-apply"
 
 interface props {

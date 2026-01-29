@@ -1,12 +1,12 @@
 import { Button, Space } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { showStringByLength, toPrice } from '@/utils'
+import { showStringByLength, toPrice } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import { IResponseData } from '@/interface/api'
 import { STRUCTURE } from '@/utils/dict.handler'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 
 export interface DataType {
 	id: number

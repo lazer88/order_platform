@@ -9,7 +9,7 @@ import { PContextProps } from '@/views/approval/finance-price-application/view/i
 import Approval from '../../../components/approval'
 import { useBoolean } from '@/hooks'
 import { Button, Form, Input, message, Modal } from '@shared/deps/antd'
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { getConsultPermission } from '../config'
 import ResultModal, { ModuleProps } from '../../../components/result-modal'
 import { useMemoizedFn } from '@shared/deps/ahooks'

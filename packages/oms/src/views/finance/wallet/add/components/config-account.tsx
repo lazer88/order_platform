@@ -5,7 +5,7 @@ import { useResetState, useSetState } from '@shared/deps/ahooks'
 import FormRender from '@/components/form-render'
 import modules from './choose-customer.module.scss'
 import { Item } from './choose-customer'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import reactBus from '@/utils/react-bus'
 type state = {
 	size: number

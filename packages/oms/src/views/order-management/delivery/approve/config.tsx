@@ -1,4 +1,4 @@
-import { getDictInfo, showFileStringByLength, showStringByLength, toPrice } from '@/utils'
+import { getDictInfo, showFileStringByLength, showStringByLength, toPrice } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import type { ColumnsType } from '@shared/deps/antd'
 import { EyeOutlined, EyeInvisibleOutlined, InfoCircleOutlined } from '@ant-design/icons'

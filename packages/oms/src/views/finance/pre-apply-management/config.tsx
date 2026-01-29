@@ -1,6 +1,6 @@
 import { SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
-import { DictHandler, showStringByLength } from '@/utils'
+import { DictHandler, showStringByLength } from '@/utils/common'
 import { changeApplyListItem } from './interface'
 import { ColumnsType, Tag, Tooltip, Typography } from '@shared/deps/antd'
 import { isNumber } from '@shared/deps/lodash'

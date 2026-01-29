@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import React from '@shared/deps/react'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 
 interface SchemaHandlerProps {
 	taskName: string

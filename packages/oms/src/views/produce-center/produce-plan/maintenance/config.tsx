@@ -5,7 +5,7 @@ import { Columns } from './interface'
 import { DatePicker, Form, Input, InputNumber, Select, Space, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 const dict = await DictHandler(
 	'order_type,order_production_task_detail_production_type,order_production_task_detail_order_level,order_production_task_detail_issuance_status,order_production_task_development_status',

@@ -2,7 +2,7 @@ import { getAddCustomer, getDelCustomer, pageApplicationScopeWithStaticInfos } f
 import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import { CounterState } from '@/store'
-import { FilterByName } from '@/utils'
+import { FilterByName } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { FC, useContext, useEffect, useRef, useState } from '@shared/deps/react'

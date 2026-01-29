@@ -12,7 +12,7 @@ import {
 	getSendConsultConfigPage,
 	saveSendConsultConfig
 } from '@/api/system/consult-config'
-import { getBtnJurisdiction, getDictInfo } from '@/utils'
+import { getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'

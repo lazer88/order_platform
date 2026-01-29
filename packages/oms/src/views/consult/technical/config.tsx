@@ -1,7 +1,7 @@
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 // import { DictHandler } from "@/utils";
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'

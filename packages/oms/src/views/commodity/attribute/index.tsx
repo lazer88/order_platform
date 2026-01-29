@@ -11,7 +11,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import Drawer from './drawer'
 import ReactBus from '@/utils/react-bus'
 import modules from './style.module.scss'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)

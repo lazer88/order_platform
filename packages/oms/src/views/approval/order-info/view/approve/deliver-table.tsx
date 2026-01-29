@@ -1,6 +1,6 @@
 import { Descriptions, Form, Space, Table, Tooltip } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
-import { downloadFileFromUrl, getDictInfo, showFileStringByLength, showStringByLength } from '@/utils'
+import { downloadFileFromUrl, getDictInfo, showFileStringByLength, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from '@shared/deps/antd'

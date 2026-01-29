@@ -1,5 +1,5 @@
 import InlineUpload from '@/components/form-render/components/inline-upload'
-import { downloadFileFromStream, showStringByLength } from '@/utils'
+import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, Input, message, Radio, Select, TreeSelect, CheckboxOptionType } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'

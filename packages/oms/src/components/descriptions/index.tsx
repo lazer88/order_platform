@@ -1,6 +1,6 @@
 import React, { ReactNode } from '@shared/deps/react'
 import { FCP, ChildrenFCP, Schema } from './interface'
-import { formatTime, toPrice } from '@/utils'
+import { formatTime, toPrice } from '@/utils/common'
 import file from './components/file'
 import modules from './style.module.scss'
 import TitleBar from '../title-bar'

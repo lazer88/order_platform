@@ -1,6 +1,6 @@
 import { FormListFieldData, Modal, Table, Typography } from '@shared/deps/antd'
 import { TASK_NAME, ACTION_STATUS, dict } from '../../config'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import RequiredTitle from './required-title'
 import { paymentAccountList } from './column-render/widgets/components/payment-account-id/payment-account-select'
 import { columns as paymentAccountColumns } from '../../../../redelivery-application/view/components/payment-account-select/config'

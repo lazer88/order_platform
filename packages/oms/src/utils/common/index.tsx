@@ -1,15 +1,15 @@
 import { ChangeEvent } from '@shared/deps/react'
 import { Popover, Tooltip } from '@shared/deps/antd'
 import { round } from '@shared/deps/lodash'
-import DictHandler, { getDictInfo } from './dict.handler'
+import DictHandler, { getDictInfo } from '../dict.handler'
 import store from '@/store'
 import ReactBus from '@/utils/react-bus'
 import { encryptData, secretKey } from '@/views/login/components/cross-system/config'
 import { getProgressKeyOfConfigList } from '@/api/approval'
-import { ProgressOptions } from './interface'
+import { ProgressOptions } from '../interface'
 import _ from '@shared/deps/lodash'
 import { SYSTEM_URL_MAP } from '@/const'
-import eventBus from './react-bus'
+import eventBus from '../react-bus'
 import CryptoJS from 'crypto-js'
 
 // 对象转url(部分post接口会用到)
@@ -399,13 +399,14 @@ const getFileExtension = (filename: string) => {
 	// 处理末尾带点或没有扩展内容的情况，如 "file." 或 "file。"
 	return ext === '' ? '' : ext
 }
-
+const getDictDetails = getDictInfo
 export {
 	ReactBus,
 	DictHandler,
 	formateObjToParamStr,
 	getBtnJurisdiction,
-	getDictInfo,
+    getDictInfo,
+    getDictDetails,
 	downloadFileFromUrl,
 	downLoadFileFromID,
 	downLoadFn,

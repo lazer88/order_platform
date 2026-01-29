@@ -8,7 +8,7 @@ import { Routes, getDynamicRoutes } from '@/router'
 import drawWatermark from '@/utils/watermark'
 import { getCurrentTime } from '@/api/utils'
 import Icon from '@/assets/images/login/icon.svg'
-import { getSession } from '@/utils'
+import { getSession } from '@/utils/common'
 import Loginn from '@shared/src/views/login'
 import { RoutesProps } from '@/router/interface'
 

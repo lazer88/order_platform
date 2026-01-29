@@ -1,7 +1,7 @@
 import { ColumnsType } from '@shared/deps/antd'
 import { Indicators, Periodicity } from './interface'
 import { dict } from '../../../base/config'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 
 enum TASK_TEMPLATE_TYPE {
 	PERIODICITY = 1, // 定期任务

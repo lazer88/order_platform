@@ -3,7 +3,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } 
 import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
 import { characterLevel, CodeObject, ISendType, passwordExp, PasswordStrength, passwordStrengthValidator, regexp, setEncrypt } from "../../config"
 import { ChangeEvent, useEffect } from '@shared/deps/react'
-import { customRegExp } from "@/utils"
+import { customRegExp } from "@/utils/common"
 import { retrievePassword } from "@/api/login"
 import { SetState } from '@shared/deps/ahooks'
 

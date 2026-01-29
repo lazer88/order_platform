@@ -16,7 +16,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 // 	getCurrentOrgProductLine
 // } from '@/api/finance/quotation'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { downloadFileFromUrl, downloadFileFromStream } from '@/utils'
+import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 const { Step } = Steps
 
 interface configType {

@@ -11,7 +11,7 @@ import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
-import { downloadFileFromStream, showStringByLength } from '@/utils'
+import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 
 export default (props: ApprovalInfoProps) => {
     const { detailState, todoTask, valInput, setValInput } = props

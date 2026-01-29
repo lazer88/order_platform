@@ -10,7 +10,7 @@ import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
 import { message, Typography } from "@shared/deps/antd"
-import { getDictInfo, ReactBus, showStringByLength } from "@/utils"
+import { getDictInfo, ReactBus, showStringByLength } from "@/utils/common"
 import modules from '../../../consult/consult-hvac/index.module.scss'
 import { getApprovalDetail } from "@/api/finance/forecast/delay-apply"
 import { downloadLargeFile } from "@shared/src/views/price-apply/config"

@@ -1,4 +1,4 @@
-import { getDictInfo } from "@/utils";
+import { getDictInfo } from "@/utils/common";
 import { STRUCTURE } from "@/utils/dict.handler";
 import { PriceListProps, PriceListType } from "./interface";
 import { getCol } from "./const";

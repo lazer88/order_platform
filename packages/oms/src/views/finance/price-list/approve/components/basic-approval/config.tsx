@@ -1,7 +1,7 @@
 import { ColumnsType } from '@shared/deps/antd'
 import { IBasicCommodityItem } from '../../../basc-price/interface'
 import { AlignType } from 'rc-table/lib/interface'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { ICoefficientTableData, ICustomerScopeData } from './interface'
 import { Typography } from '@shared/deps/antd'
 import { Schema } from '@/components/form-render'

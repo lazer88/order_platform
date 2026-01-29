@@ -1,5 +1,5 @@
 import { ModalTypeEnum } from './components/const'
-import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
+import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'

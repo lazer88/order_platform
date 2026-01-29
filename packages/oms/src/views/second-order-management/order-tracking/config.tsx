@@ -5,7 +5,7 @@ import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { CN_BOOLEAN } from '@/const'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import { Columns } from './interface'
