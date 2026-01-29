@@ -173,10 +173,10 @@ const ApplyChange = (props: IProps) => {
                             isSpecialApproval: summary?.isSpecialApproval,
                             sceneType: summary?.sceneType,
                             isAdjustPrice,
-                            industryCategory: projectInfo?.industryCategory,
-                            industrySegmentation: projectInfo?.industrySegmentation,
+                            industryCategory: projectInfo?.industryCategoryName,
+                            industrySegmentation: projectInfo?.industrySegmentationName,
                             projectType: projectInfo?.projectType,
-                            strategicParticipationMode: projectInfo?.strategicParticipationMode,
+                            strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
                         }
                         const businessData = {
                             industryCategory: variablesMap?.industryCategory,
@@ -185,7 +185,7 @@ const ApplyChange = (props: IProps) => {
                             strategicParticipationMode: variablesMap?.strategicParticipationMode,
                             priceLists: actionType === 1 ? submitPriceList : undefined
                         }
-                        console.log(submitPriceList)
+                        console.log(variablesMap)
                         const businessDataJson = JSON.stringify(businessData)
                 
                         const newParams = actionType === 1 ? {
