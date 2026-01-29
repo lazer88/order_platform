@@ -1,4 +1,4 @@
-import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import { dict, STATUS_COLOR } from '../../config'
 import modules from './index.module.scss'
 import { Tabs, Typography } from '@shared/deps/antd'

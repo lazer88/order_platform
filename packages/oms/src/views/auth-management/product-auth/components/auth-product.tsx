@@ -4,7 +4,7 @@ import { PlusOutlined, CloseOutlined } from '@ant-design/icons'
 import type { DrawerFormState } from '../index'
 import { WidgetProps } from '@shared/deps/form-render'
 import { useSetState } from '@shared/deps/ahooks'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import modules from './authobj.module.scss'
 import { STRUCTURE } from '@/utils/dict.handler'
 interface Option {

@@ -1,5 +1,5 @@
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import { SetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 

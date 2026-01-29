@@ -7,7 +7,7 @@ import { preApplyTableColumn, formInputList, dalayApplyTableColumn } from '@shar
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
 import { useNavigate } from "react-router-dom"
 import { message } from "antd/lib"
-import { downloadFileFromStream, getBtnJurisdiction } from "@/utils"
+import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
 import { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig } from "./config"

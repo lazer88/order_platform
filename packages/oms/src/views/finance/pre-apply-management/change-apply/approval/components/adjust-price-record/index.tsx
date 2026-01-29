@@ -4,7 +4,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import { getApprovalgetChangeApplyList } from '@/api/finance/forecast/change-apply'
-import { deepCopy } from '@/utils'
+import { deepCopy } from '@/utils/common'
 
 
 export default function AdjustPriceRecord(props: { id?: number }) {

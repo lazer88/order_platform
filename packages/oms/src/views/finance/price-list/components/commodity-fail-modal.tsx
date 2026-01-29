@@ -1,6 +1,6 @@
 import { Modal, Button, Table } from '@shared/deps/antd'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 
 interface Props {
 	title: string

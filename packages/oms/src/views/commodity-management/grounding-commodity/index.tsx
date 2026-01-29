@@ -14,7 +14,7 @@ import {
 } from '@shared/deps/antd'
 import modules from './components/create.module.scss'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getDictInfo, getBtnJurisdiction, downloadFileFromStream } from '@/utils'
+import { getDictInfo, getBtnJurisdiction, downloadFileFromStream } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ResultModal, { IProps } from '@/components/result-modal'

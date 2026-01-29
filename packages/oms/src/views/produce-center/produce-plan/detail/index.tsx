@@ -1,7 +1,7 @@
 import { Button, Space, Tabs } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { getBusTabs } from './config'
 import Submit from '../../sales-approval/components/submit'
 import { useLocation } from 'react-router-dom'

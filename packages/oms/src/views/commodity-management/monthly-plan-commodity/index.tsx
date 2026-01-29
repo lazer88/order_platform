@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Button, Descriptions, Dropdown, message, Tabs } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'

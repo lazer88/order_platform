@@ -1,7 +1,7 @@
 import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
-import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap, tabColumnsResultToShoose } from './const'
+import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap } from './const'
 import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
@@ -16,6 +16,7 @@ import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { getAdjustRowPrice, lodashToFixed, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import { ApplyChangeType } from '../../const'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '@/views/finance/pre-apply-management/pre-apply/approval/config'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 type commodityItem = {
     productLineValue?: number

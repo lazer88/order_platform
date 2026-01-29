@@ -4,7 +4,7 @@ import { getPageColumns, getProperties, pagination } from '../consult-order/futu
 import type { HistoryState, FormData, Pagination, Columns } from '../consult-order/futures/interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from '../consult-order/futures/style.module.scss'

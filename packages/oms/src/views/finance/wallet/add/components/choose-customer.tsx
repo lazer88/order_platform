@@ -3,7 +3,7 @@ import { Typography, Button, Table, Form, Space } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import ChooseCustomerModal from './choose-customer-modal'
 import modules from './choose-customer.module.scss'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import reactBus from '@/utils/react-bus'
 
 type state = {

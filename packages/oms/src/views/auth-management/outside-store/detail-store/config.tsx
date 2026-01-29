@@ -1,4 +1,4 @@
-import { hideNumber } from '@/utils'
+import { hideNumber } from '@/utils/common'
 import { FormDatasColumns } from '../../common-components/form-detail'
 import modules from './index.module.scss'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'

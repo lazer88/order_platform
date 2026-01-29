@@ -1,5 +1,5 @@
 import { FormData } from './interface'
-import { getTextHash } from '@/utils'
+import { getTextHash } from '@/utils/common'
 import { ColumnType } from '@shared/deps/antd'
 import React from '@shared/deps/react'
 import { TableConfigColumns } from '../../interface'

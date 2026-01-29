@@ -1,7 +1,7 @@
 import { ExclamationCircleFilled } from '@ant-design/icons';
 import { Table, Modal, Button, Space, Badge, Typography, Radio, Switch, Alert } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
-import { getDictInfo, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils/common'
 import { useEffect, useImperativeHandle, useState } from '@shared/deps/react';
 import { getAutoSetupData } from '@/api/commodity/batch';
 

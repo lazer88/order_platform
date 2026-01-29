@@ -1,5 +1,5 @@
 import { getOrderPriceUsage } from '@/api/finance/price-list'
-import { showStringByLength, toPrice } from '@/utils'
+import { showStringByLength, toPrice } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Table, ColumnsType } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'

@@ -1,5 +1,5 @@
 import TitleBar from "@/components/title-bar"
-import { showStringByLength } from "@/utils"
+import { showStringByLength } from "@/utils/common"
 import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'

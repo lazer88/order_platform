@@ -3,7 +3,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, MaterialColumns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
-import { ReactBus } from '@/utils'
+import { ReactBus } from '@/utils/common'
 import { Button, Divider } from "@shared/deps/antd"
 import { useLocation, useNavigate } from 'react-router-dom'
 import { TECHNOLOGY_DEVELOP_PERMISSION } from '../config'

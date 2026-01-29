@@ -11,7 +11,7 @@ import { getCommodityManualApprovalDetail } from '@/api/commodity'
 import { ICommodityManualEntryApprovalDetail } from '@/interface/commodity'
 import { Table } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 
 export default ({ onUpdateConfig }: any) => {
 	const { state: HistoryState } = useLocation() as Locations

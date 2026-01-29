@@ -105,10 +105,9 @@ const checkApplyChangeFormFn = (todoTask: any, priceList: any[]) => {
 }
 
 enum ApplyChangeType {
-    View = 'view',
     Approve = 'approve',
+    View = 'view',
 }
-
 const applyChangeApiMap = {
     brief: {
         [ApplyChangeType.View]: getBrief,

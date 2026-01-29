@@ -4,7 +4,7 @@ import { isNumber } from "@shared/deps/lodash"
 import { Schema } from "@/components/form-render"
 import { approveHighLightColumns, hideLineRender, showHideApplyChangeApproveColumns } from "./config"
 import { todoTaskType } from "../../interface"
-import { getCol } from "@/views/finance/pre-apply/view/const"
+import { getCol } from "../../../config"
 import { lodashToFixed, textAlignEnd } from "./utils"
 
 export const changeTypeColor: Record<number, string> = {

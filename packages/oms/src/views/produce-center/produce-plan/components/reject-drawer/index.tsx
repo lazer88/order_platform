@@ -4,7 +4,7 @@ import FormRender, { FormInstance, Schema, WidgetProps } from '@/components/form
 import TitleBar from '@/components/title-bar'
 // import produceList from '../produceForm'
 import { useBoolean } from '@/hooks'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { SetState } from '@shared/deps/ahooks'
 import { Drawer, Form, message, Table } from '@shared/deps/antd'

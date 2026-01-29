@@ -10,7 +10,7 @@ import {
 	LeftOutlined,
     UserOutlined
 } from '@ant-design/icons'
-import { customRegExp } from "@/utils"
+import { customRegExp } from "@/utils/common"
 
 interface props {
     username?: string

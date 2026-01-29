@@ -2,7 +2,7 @@ import React, { useRef, useMemo, useState } from '@shared/deps/react'
 import { Space, Tooltip, Button, message } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { useSetState } from '@shared/deps/ahooks'
-import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {

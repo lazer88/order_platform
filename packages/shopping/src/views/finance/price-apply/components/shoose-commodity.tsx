@@ -5,13 +5,12 @@ import {
 	lodashToFixed,
 	getMenuBtnList,
 	menuBtnType,
-	tabColumnsResultToShoose,
 	getAdjustRowPrice,
 	menuBtnFillType,
 	getTabColumns,
 	getSummary,
 } from './const'
-import { exportFlie, getSubmitFilter, priceListFormHead } from '@shared/src/views/price-apply/config'
+import { exportFlie, getSubmitFilter, priceListFormHead, tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 import { useBoolean, useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { useLocation } from 'react-router-dom'
 import OperateModal from './operate-modal'

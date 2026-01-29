@@ -1,7 +1,7 @@
 import modules from '../index.module.scss'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
-import { getBtnJurisdiction, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 export default (props: BriefProps) => {

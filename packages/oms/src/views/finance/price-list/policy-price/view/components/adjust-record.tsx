@@ -9,7 +9,7 @@ import AdjustPrice from '../../components/adjust-price'
 import { ADJUST_STATUS_COLOR } from '../../../config'
 import { useNavigate } from 'react-router-dom'
 import { useSetState } from '@shared/deps/ahooks'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 interface Props {
 	id: number

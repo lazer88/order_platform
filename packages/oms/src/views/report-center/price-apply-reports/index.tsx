@@ -2,7 +2,7 @@ import TableRender, { TableRefProps, TabsProps } from '@/components/table-render
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Space, Tabs } from '@shared/deps/antd'
-import { deepCopy, downloadFileFromStream, getBtnJurisdiction, ReactBus } from '@/utils'
+import { deepCopy, downloadFileFromStream, getBtnJurisdiction, ReactBus } from '@/utils/common'
 import { useLocation } from 'react-router-dom'
 import { getColumns, getProperties, priceApplyReportsTabs } from './config'
 import { getParamsTime, } from '@/views/finance/price-apply/config'

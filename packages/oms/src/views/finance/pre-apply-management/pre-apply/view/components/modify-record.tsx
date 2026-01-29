@@ -1,4 +1,4 @@
-import { formatTime } from '@/utils'
+import { formatTime } from '@/utils/common'
 import { Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 

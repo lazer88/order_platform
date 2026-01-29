@@ -8,7 +8,7 @@ import { pagePriceAdjustCommodityPriceConfigs, getListForStandardPrice } from '@
 import { ADJUST_STATUS_COLOR } from '../../../../config'
 import { useNavigate } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import AdjustCoefficient from '../../../components/adjust-coefficient'

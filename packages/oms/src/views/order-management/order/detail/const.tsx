@@ -1,10 +1,10 @@
-import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils'
+import { getDictInfo, showStringAndTitleByLength, showStringByLength, toPrice } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { Typography, Space, Tag, Popover, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { ReactNode } from '@shared/deps/react'
 import { beautySpecification } from '@/views/approval/order-info/view/approve/const'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { listConsultApproval } from '@/api/order-management/order/approve'
 import FileShow from '@/components/file-show'
 

@@ -1,4 +1,4 @@
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { Checkbox, DatePicker, Form, Input, Select } from '@shared/deps/antd'
 

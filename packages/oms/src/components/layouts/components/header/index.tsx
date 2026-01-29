@@ -7,7 +7,7 @@ import { UserOutlined, DownOutlined, ExclamationCircleFilled } from '@ant-design
 import { StoreState } from '@/store'
 import { closeLogin, getPasswordExpiry, getSystemToken } from '@/api/login'
 import { setLayoutsLoading } from '@/store/features/counter'
-import { crossSystem } from '@/utils'
+import { crossSystem } from '@/utils/common'
 import { APP_CHANNEL, APP_TAG_CONFIG } from './config'
 import TimeoutLogout from './components/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'

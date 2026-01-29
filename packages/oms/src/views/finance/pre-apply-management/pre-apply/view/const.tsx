@@ -2,7 +2,7 @@ import { message, Switch, Table, Tooltip, Typography } from "antd"
 import { calculateSummary, getStatusColor, totalNumList } from "./config"
 import { PriceListProps, PriceListType } from "./interface"
 import { isBoolean } from "lodash"
-import { getBtnJurisdiction } from "@/utils"
+import { getBtnJurisdiction } from "@/utils/common"
 import { isNumber, round } from "lodash"
 import modules from './index.module.scss'
 import { lodashToFixed, textAlignEnd } from "@/views/finance/price-apply/components/const"

@@ -16,7 +16,7 @@ import {
 } from '@/api/consult/order'
 import { useBoolean } from '@/hooks'
 import { useDebounceEffect, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import ImportModal from '@/components/import-modal'
 import { ExclamationCircleOutlined } from '@ant-design/icons'

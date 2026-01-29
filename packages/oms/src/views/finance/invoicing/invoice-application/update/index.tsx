@@ -7,7 +7,7 @@ import {
 	getApplicationInvoiceUpdateOfCommodityInfoById
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import { Spin } from 'antd'
 import Template from '@/components/template'
 import { getInvoiceInfoHander } from '../create/components/invoice-filling/util'

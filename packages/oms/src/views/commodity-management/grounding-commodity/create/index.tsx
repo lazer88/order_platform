@@ -2,7 +2,7 @@ import { Button, Col, Row, Steps, Space, message, Table } from '@shared/deps/ant
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from '../components/create.module.scss'
 import ModelSelectCommodity from '../components/model-select-commodity'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { useLocation, useNavigate } from 'react-router-dom'
 import warningIcon from '@/assets/images/icons/warning.png'
 import addSuccess from '@/assets/images/icons/addSuccess.png'
