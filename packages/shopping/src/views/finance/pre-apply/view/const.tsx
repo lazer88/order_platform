@@ -574,9 +574,7 @@ export const getSummary = (props: any) => {
                     const val = indexs === 0 ?
                         (<div style={{ minWidth: '28px' }}>合计</div>) :
                         totalNumList.includes(is.val) ?
-                            total[`to_${is.val}`] > 0 ?
-                                total[`to_${is.val}`] :
-                                '--' :
+                            total[`to_${is.val}`] :
                             isNumber(total[`to_${is.val}`]) ? (
                                 total[`to_${is.val}`] > 0 ? (
                                     getNumtoString(total[`to_${is.val}`], 'price')
