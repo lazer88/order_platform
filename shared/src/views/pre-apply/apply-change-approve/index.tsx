@@ -45,6 +45,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         onAsyncInit,
         onCancel,
         getApprovalParams,
+        onParamsHandler,
         toggle,
     } = useContext(AContext)
 
@@ -149,8 +150,8 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const onApproveSubmit = useMemoizedFn(async () => {
         setLoading(true)
         try {
-            const params = await getApprovalParams?.()
-
+            const submitFunc =  isAdmin? onParamsHandler: getApprovalParams
+            submitFunc?.().then(async params => {
             const { actionType } = params ?? {}
             let priceList = []
             if (actionType === 1) {
@@ -178,6 +179,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             isAdjustPrice = 1
                         }
                     }
+                
                     if (todoTask?.editableFieldTagsMap?.['fixedUnitPrice']) {
                         returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
                     }
@@ -187,6 +189,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             returnData[type] = i[type]
                         }
                     })
+                    if (isAdmin) {
+                        returnData.fixedUnitPrice =  i?.adjustPrice
+                    }
                     return returnData
                 })
 
@@ -250,7 +255,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     return
                 }
             }
-            next()
+                next()
+            })
+                
         } catch (error) {
             setLoading(false)
         }
