@@ -79,6 +79,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 		let res: IResponseData<any>
 		res = await createForConsultOrder({ detailList: sendList })
 		console.log(res)
+		updateStock()
 		if (!res.data.resultFlag) {
 			setResultData({
 				tableColumns: [
@@ -106,7 +107,6 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			setShowResult(true)
 		} else {
 			message.success('手工录入商品提交成功')
-			updateStock()
 			handleClose(true)
 			getPageList && getPageList()
 		}
