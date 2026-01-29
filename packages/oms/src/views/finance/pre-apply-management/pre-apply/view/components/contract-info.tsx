@@ -206,7 +206,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 
     return (
         <>
-            {(detail?.contractOption == 2 || detail?.contractOption == 3) ? <>
+            {(Number(detail?.contractOption) !== 1) ? <>
                 <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
                 <Descriptions column={3} colon>
                     <Descriptions.Item
@@ -218,12 +218,15 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                                 fontWeight: 'bold'
                             }
                         }}
-                        label={'合同文件'}
+                        label={detail?.contractOption ? '合同文件' : '合同信息'}
                         span={3}
                     >
                         <div style={{ width: '100%' }}>
                             <div style={{ width: '260px' }}>
-                                {getInlineUpload(detail?.contractOption == 2 ? detail?.contractFile : detail?.explainFile)}
+                                {detail?.contractOption ?
+                                    getInlineUpload(Number(detail?.contractOption) === 2 ? detail?.contractFile : detail?.explainFile)
+                                    : '--'
+                                }
                             </div>
                         </div>
                     </Descriptions.Item>

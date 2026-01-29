@@ -4,42 +4,43 @@ import { PriceListProps, PriceListType } from "./interface";
 import { getCol } from "./const";
 import _ from "lodash";
 import { lodashToFixed } from "@/views/finance/price-apply/components/const";
+import { isNumber } from "@shared/deps/lodash";
 
 const dictList = [
-        'finance_price_application_scene_type',
-        'finance_price_application_status',
-        'commodity_product_line_value',
-        'commodity_attribute',
-        'finance_price_application_modification_type',
-        'oppty_participation_mode',
-        'oppty_project_type',
-        'oppty_cross_regional_approval_result',
-        'contract_terms_type',
-        'contract_performance_clause_settlement_method',
-        'contract_type',
-        'contract_price_type',
-        'contract_payment_collection_condition',
-        'finance_price_application_contract_record_operation',
-        'finance_price_application_contract_option',
-        'order_type',
-        'finance_price_application_change_apply_status',
-        'finance_price_application_change_apply_change_type',
-        'finance_forecast_quotation_scene_type',
-        'finance_forecast_quotation_status',
-        'finance_forecast_quotation_price_list_status',
-        'global_business_classification',
-        'finance_forecast_quotation_commodity_source',
-        'finance_forecast_quotation_declaration_type',
-        'finance_forecast_quotation_resource_category',
-        'finance_business_type',
-        'finance_forecast_quotation_region_scope_config',
-        'finance_price_application_declaration_type',
-        'finance_price_application_resource_category',
-        'finance_quotation_change_apply_status',
-        'finance_forecast_quotation_applicant_type',
-        'finance_file_classification',
-        'finance_file_source',
-        'finance_file_type'
+    'finance_price_application_scene_type',
+    'finance_price_application_status',
+    'commodity_product_line_value',
+    'commodity_attribute',
+    'finance_price_application_modification_type',
+    'oppty_participation_mode',
+    'oppty_project_type',
+    'oppty_cross_regional_approval_result',
+    'contract_terms_type',
+    'contract_performance_clause_settlement_method',
+    'contract_type',
+    'contract_price_type',
+    'contract_payment_collection_condition',
+    'finance_price_application_contract_record_operation',
+    'finance_price_application_contract_option',
+    'order_type',
+    'finance_price_application_change_apply_status',
+    'finance_price_application_change_apply_change_type',
+    'finance_forecast_quotation_scene_type',
+    'finance_forecast_quotation_status',
+    'finance_forecast_quotation_price_list_status',
+    'global_business_classification',
+    'finance_forecast_quotation_commodity_source',
+    'finance_forecast_quotation_declaration_type',
+    'finance_forecast_quotation_resource_category',
+    'finance_business_type',
+    'finance_forecast_quotation_region_scope_config',
+    'finance_price_application_declaration_type',
+    'finance_price_application_resource_category',
+    'finance_quotation_change_apply_status',
+    'finance_forecast_quotation_applicant_type',
+    'finance_file_classification',
+    'finance_file_source',
+    'finance_file_type'
 ]
 
 // 简要信息
@@ -209,11 +210,11 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         to_totalContractPrice: 0, // 合同总额
         to_totalAdjustPrice: 0, // 调整总额
 
-        // 毛利率
-        to_grossMarginPrice: 0, // 申请毛利率
-        to_grossMarginExecutorUnitPrice: 0, // 执行方毛利率
-        to_grossMarginAdjustPrice: 0, // 调整后毛利率
-        to_grossMarginApproved: 0, // 批复毛利率
+        show_approvedQuantity: false, // 展示批复数量
+        show_usedQuantity: false, // 展示已用数量
+        show_usedQtys: false, // 展示可用数量
+        show_applicationQuantity: false, // 展示申请数量
+
     }
     // 有无执行方单价 
     let showExecutorUnitPrice = false
@@ -234,6 +235,10 @@ export const calculateSummary = (currentData: PriceListType[]) => {
             item.executorUnitPrice && item.executorUnitPrice > 0 ? (showExecutorUnitPrice = true) : null
             total.to_totalAdjustPrice += getMultiplication(item.applicationQuantity, item.adjustPrice)
 
+            total.show_approvedQuantity = isNumber(item.approvedQuantity) ? true : false
+            total.show_usedQuantity = isNumber(item.usedQuantity) ? true : false
+            total.show_usedQtys = isNumber(item.usedQuantity) && isNumber(item.approvedQuantity) ? true : false
+            total.show_applicationQuantity = isNumber(item.applicationQuantity) ? true : false
         })
     }
     getSummaryList(currentData as PriceListType[])
@@ -242,37 +247,11 @@ export const calculateSummary = (currentData: PriceListType[]) => {
         total.to_totalPrice_stand,
         total.to_applicationQuantity_stand
     )
-    // 毛利率
-    total.to_grossMarginPrice = lodashToFixed(
-        (1 -
-            Number(
-                total.to_totalPrice /
-                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-            )) *
-        100
-    )
-    total.to_grossMarginExecutorUnitPrice = lodashToFixed(
-        (1 - Number(total.to_totalExecutorUnitPrice / total.to_totalContractPrice)) * 100
-    )
-    total.to_grossMarginAdjustPrice =
-        total.to_totalAdjustPrice > 0
-            ? lodashToFixed(
-                (1 -
-                    Number(
-                        total.to_totalAdjustPrice /
-                        (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-                    )) *
-                100
-            )
-            : '--'
-    total.to_grossMarginApproved = lodashToFixed(
-        (1 -
-            Number(
-                total.to_totalApproved /
-                (showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice)
-            )) *
-        100
-    )
+
+    total.to_approvedQuantity = total.show_approvedQuantity ? total.to_approvedQuantity : '--'
+    total.to_usedQuantity = total.show_usedQuantity ? total.to_usedQuantity : '--'
+    total.to_usedQtys = total.show_usedQtys ? total.to_usedQtys : '--'
+    total.to_applicationQuantity = total.show_applicationQuantity ? total.to_applicationQuantity : '--'
 
     return total
 }
