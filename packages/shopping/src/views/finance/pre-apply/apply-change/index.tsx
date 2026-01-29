@@ -15,7 +15,7 @@ import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { createChangeApply, getChangeApplyInfo, updateChangeApply } from '@/api/finance/apply-change'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getStatusColor } from '../view/config'
+import { getStatusColor } from './const'
 import reactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import { AContext } from '@/components/approval'
@@ -49,7 +49,6 @@ const ApplyChange = (props: IApplyChangeProps) => {
         taskKey,
         processInstanceId,
         onAsyncInit,
-        getTaskInfo,
         onCancel,
         getApprovalParams,
         toggle,
@@ -423,7 +422,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             updateChangeApply(params).then(res => {
                 if (res.code == "00000") {
                     if (res.data.resultFlag) {
-                        message.success('更新预报单成功')
+                        message.success('预报单变更申请提交成功')
                         reactBus.$emit('closeCurrentPage')
                     } else {
                         showErrorTable(res.data.failedCommodityList)
@@ -437,7 +436,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             createChangeApply(params).then(res => {
                 if (res.code == "00000") {
                     if (res.data.resultFlag) {
-                        message.success('新增预报单成功')
+                        message.success('预报单变更申请提交成功')
                         reactBus.$emit('closeCurrentPage')
                     } else {
                         showErrorTable(res.data.failedCommodityList)

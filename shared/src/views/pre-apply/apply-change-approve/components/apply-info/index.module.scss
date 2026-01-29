@@ -1,0 +1,10 @@
+.priceApply_DescriptionsItem_after {
+    :global {
+        .ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+            content: ':';
+            position: relative;
+            top: -0.5px;
+            margin: 0 8px 0 2px;
+        }
+    }
+}
