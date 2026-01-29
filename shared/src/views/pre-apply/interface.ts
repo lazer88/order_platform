@@ -15,6 +15,7 @@ export interface ITableItem {
     id: number
     isExtendable: number
     isFinished: number
+    forecastQuotationId?:number
     isSpecialApproval: number
     ownerId: number
     ownerName: string

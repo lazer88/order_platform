@@ -66,14 +66,14 @@ export default () => {
             view: {
                 title: '查看',
                 permission: 'view',
-                func: (id: number, record: ITableItem) => {
-                    if (tabType === 'pre-apply') {
-                        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, type: 'view', } })
-                    } else if (tabType == 'delay-apply') {
+                func: (id: number, record: ITableItem, type = tabType) => {
+                    if (type === 'pre-apply') {
+                        navigate(`${location.pathname}/${type}/view`, { state: { id: record.id, type: 'view', } })
+                    } else if (type == 'delay-apply') {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
-                        navigateToView(tabType, record)
+                        navigateToView(type, record)
                     }
                 }
             },
