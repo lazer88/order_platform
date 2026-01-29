@@ -237,7 +237,7 @@ export default (props: ApprovalInfoProps) => {
                     render: (record: { [key: string]: string }) => showStringByLength(record?.projectName ?? '', 12)
                 },
                 {
-                    label: <><span className={modules.span}></span>合同信息</>,
+                    label: '合同信息',
                     key: 'contractOption',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType),
                     getTitColor: !todoTask?.editableFieldTags?.includes('contractOption') ? false : detailState?.contractOption !== 1,
