@@ -351,6 +351,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 sceneType: sceneType,
                 productLineValue: productLineValue
             }}
+            id={state.id}
             confirmUpload={() => {
                 console.log('下载上传模版')
             }} // 上传模板
