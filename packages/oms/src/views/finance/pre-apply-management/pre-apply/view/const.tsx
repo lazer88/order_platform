@@ -363,7 +363,9 @@ export const getCol = ({
             dataIndex: 'declarationType',
             align: `${todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? 'center' : 'left'}`,
             editTable: todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId,
-            render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
+            render: (text: string, record: PriceListType) => {
+                return text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
+            }
         }: {},
         col_33: todoTask?.visibleFieldTags?.includes('resourceCategory') ?{
             title: <span>资源品类</span>,
@@ -371,7 +373,10 @@ export const getCol = ({
             dataIndex: 'resourceCategory',
             editTable: todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId,
             align: `${todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? 'center' : 'left'}`,
-            render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
+            render: (text: string, record: PriceListType) => {
+                console.log(typeof text, dict?.finance_price_application_resource_category)
+                return !!text &&text!= 'null' ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
+            }
         }: {},
         col_34: todoTask?.visibleFieldTags?.includes('adjustPrice')? {
             title: titleSpan('调整单价(元)', !!(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId)),
