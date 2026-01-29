@@ -206,10 +206,10 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 }
 
                 const businessData = {
-                    industryCategory: projectInfo?.industryCategory,
-                    industrySegmentation: projectInfo?.industrySegmentation,
+                    industryCategory: projectInfo?.industryCategoryName,
+                    industrySegmentation: projectInfo?.industrySegmentationName,
                     projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicParticipationMode,
+                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
                     priceLists: actionType === 1 ? submitPriceList : undefined
                 }
 
