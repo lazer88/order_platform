@@ -9,7 +9,8 @@ import { lodashToFixed, textAlignEnd } from "./apply-change-approve/components/f
 import { PriceListProps, PriceListType } from "./apply-change-approve/interface"
 import { ColumnsType } from "antd/es/table"
 import { showStringByLength } from "@shared/src/utils/common"
-export const dict = await DictHandler('finance_forecast_quotation_extension_application_status,finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
+import ContractFileRender from "./components/contract-file-render"
+export const dict = await DictHandler('finance_file_classification,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_status,finance_forecast_quotation_change_apply_status,commodity_product_line_value,finance_forecast_quotation_contract_option,finance_forecast_quotation_region_scope_config,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_scene_type,contract_terms_type,contract_performance_clause_settlement_method,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_extension_application_extension_mode', { valueToNumber: true })
 export const getPriceStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -256,8 +257,10 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
 }, {
     title: '补充合同',
     width: 180,
-    dataIndex: 'id',
-    render: (_) => { }
+    dataIndex: 'contractFileVO',
+    // render: (_,record) => {
+    //     // return <ContractFileRender value={_} supplementaryContractOption={record.supplementaryContractOption} contractName={ record.contractName} />
+    // }
 }, {
     title: '申请人',
     width: 180,

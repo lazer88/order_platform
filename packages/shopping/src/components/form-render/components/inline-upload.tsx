@@ -32,7 +32,8 @@ type UploadProps = {
 	} & FormInstance
 	schema?: Schema
 	description?: string
-	disable?: boolean
+    disabled?: boolean
+    disable?: boolean
 	value?: { name: string; customName?: string; size: number; src: string; id?: number }[]
 	downloadFileFromID?: Function
 	upName?: string
@@ -50,11 +51,13 @@ export default ({
 	singleMaxSize = 10,
 	singleDocumentMaxSize = 100,
 	allMaxSize = 100,
-	disable = false,
+    disabled = false,
+    disable = false,
 	downLoad = false,
 	isTiled = false,
 	...props
 }: UploadProps) => {
+    disable = disabled || disable
 	const fileUploadRef = useRef<HTMLDivElement>(null)
 	const [loading, setLoading] = useState(false)
 	const onUpload = () => {
