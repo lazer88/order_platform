@@ -15,7 +15,7 @@ import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { createChangeApply, getChangeApplyInfo, updateChangeApply } from '@/api/finance/apply-change'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getStatusColor } from '../view/config'
+import { getStatusColor } from './const'
 import reactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import { AContext } from '@/components/approval'
@@ -49,7 +49,6 @@ const ApplyChange = (props: IApplyChangeProps) => {
         taskKey,
         processInstanceId,
         onAsyncInit,
-        getTaskInfo,
         onCancel,
         getApprovalParams,
         toggle,

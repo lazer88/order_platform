@@ -21,13 +21,12 @@ import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/c
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../../components/const'
 import { excelRoundType } from '../../../components/interface'
-import { getAdjustRowPrice, lodashToFixed, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
-import list from '@oms/views/file-assistant/components/export/list'
 
 type commodityItem = {
     productLineValue?: number
@@ -270,10 +269,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         {
             text: '批量删除',
             danger: true,
-            // disabled: selectedRowKey.length === 0, // Button disabled style or just hide?
-            // commodity-table hides it if length 0.
-            // form-apply-list shows it.
-            // I'll keep it but maybe only work if selected.
             onClick: () => { handleBatchDelete() }
         }
     ] : []
