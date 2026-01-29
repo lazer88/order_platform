@@ -1,6 +1,6 @@
 import { getApplyInfo } from "@/api/finance/forecast/change-apply"
 import InlineUpload from "@/components/form-render/components/inline-upload"
-import { showStringByLength } from "@/utils"
+import { showStringByLength } from "@/utils/common"
 import { getFileCustomName } from "@/views/finance/price-apply/components/const"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import { Descriptions, message } from "@shared/deps/antd"

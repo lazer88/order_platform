@@ -1,7 +1,7 @@
 import { SchemaBase } from '@/components/form-render'
 import { ACTION, ColumnsHandlerProps } from './interface'
 import { BaseType, Popover, Space, Typography } from '@shared/deps/antd'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { CN_BOOLEAN } from '@/const'
 import Template from '@/components/template'

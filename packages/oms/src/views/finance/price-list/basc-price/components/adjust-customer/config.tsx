@@ -1,4 +1,4 @@
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { Form, Select, Space, Typography } from '@shared/deps/antd'
 import { COEFFICIENT_DISPLAY, COMMODITY_PRICE_DISPLAY, IAdjustCustomerData } from './interface'
 

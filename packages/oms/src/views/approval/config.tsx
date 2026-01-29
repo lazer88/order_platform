@@ -1,7 +1,7 @@
 import React, { createContext } from '@shared/deps/react'
 import Icon from '@ant-design/icons'
 import type { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { ColumnsType } from '@shared/deps/antd'
 import { ACP, Columns } from './interface'
 import { Popover } from '@shared/deps/antd'

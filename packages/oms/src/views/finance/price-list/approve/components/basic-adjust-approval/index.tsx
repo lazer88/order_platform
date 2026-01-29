@@ -26,7 +26,7 @@ import CustomerViewPrice from '../../../basc-price/view/components/customer-scop
 import { pagePriceAdjustCommodityPriceConfigs } from '@/api/finance/price-list'
 import { exportBasicPriceAdjust } from '../../../until'
 import Template from '@/components/template'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 interface IProps {
 	adjustData: { createdTime: number; createdByName: string; detailVOList: any; customerInfoList: [] }

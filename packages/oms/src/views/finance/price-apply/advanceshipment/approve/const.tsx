@@ -2,7 +2,7 @@ import TitleBar from "@/components/title-bar"
 import { detailConfigType } from "../../components/interface"
 import { Descriptions } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
-import { showStringByLength } from "@/utils"
+import { showStringByLength } from "@/utils/common"
 
 const detailsInfo = [
     { name: '创建人', value: 'createdByName', type: 1, len: 5 },

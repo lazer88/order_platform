@@ -1,7 +1,7 @@
 import { Schema } from '@/components/form-render'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'

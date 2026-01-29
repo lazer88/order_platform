@@ -18,12 +18,13 @@ import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/c
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../../components/const'
 import { excelRoundType } from '../../../components/interface'
-import { getAdjustRowPrice, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 type commodityItem = {
     productLineValue?: number

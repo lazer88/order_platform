@@ -623,29 +623,6 @@ export const getMenuBtnList = (sceneType: number, todoTask: todoTaskType, natrue
 	return { menuBtnList, menuBtnFillList }
 }
 
-export const tabColumnsResultToShoose = [
-	{
-		title: '商品型号',
-		dataIndex: 'commodityModel',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '商品编号',
-		dataIndex: 'commodityCode',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '生产用编码',
-		dataIndex: 'productionCode',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '失败原因',
-		dataIndex: 'failReason',
-		render: (text: string) => (text ? text : '--')
-	}
-]
-
 const excelRound = (val: excelRoundType, num: number) => {
 	const factor = Math.pow(10, Number(val.roundNumber))
 	const totalNum =

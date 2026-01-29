@@ -1,5 +1,5 @@
 import TitleBar from '@/components/title-bar'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { FormDetail, FormDatasColumns } from '@/views/auth-management/common-components/form-detail'
 import { useMemoizedFn } from '@shared/deps/ahooks'

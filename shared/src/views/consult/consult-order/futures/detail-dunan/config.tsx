@@ -4,7 +4,7 @@ import { Form, Input, InputNumber, Popconfirm, Popover, Space, Table, Typography
 import { ColumnsType } from '@shared/deps/antd'
 import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { TShowType } from '../interface'
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {

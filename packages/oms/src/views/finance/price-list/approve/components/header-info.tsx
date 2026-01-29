@@ -1,4 +1,4 @@
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import modules from './header-info.module.scss'
 import OverLine from '@/components/overLine'
 import dayjs from '@shared/deps/dayjs'

@@ -8,7 +8,7 @@ import AsyncButton from '@shared/src/components/async-button'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
 import { useNavigate } from 'react-router-dom'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 const ISSUETYPE = {

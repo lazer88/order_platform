@@ -12,7 +12,7 @@ import ReceivePeople from './compoments/receive-people'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 // import { buildResultTree, findPaths } from "./config";
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { Columns, CONSULT_TECHNICAL_PERMISSION } from '../config'
 // import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'

@@ -37,7 +37,7 @@ const ResultModal: React.FC<IProps> = props => {
 			className={module['result-modal']}
 			closable
 			onCancel={onOk}
-			width={width}
+			width={width || 500}
 		>
 			{contentTitle ? (
 				<div style={{ marginBottom: 12, paddingLeft: 22, fontSize: 14, color: '#000', fontWeight: 600 }}>

@@ -5,7 +5,7 @@ import { menuBtnFillType, menuBtnType, ModalTypeEnum } from './const'
 import modules from './const.module.scss'
 import warningIcon from '@/assets/images/icons/warning.png'
 import { excelRoundType, FailData } from './interface'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 

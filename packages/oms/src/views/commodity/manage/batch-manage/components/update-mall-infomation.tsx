@@ -4,7 +4,7 @@ import { Table, Modal, Button, Image, Badge, Typography, Dropdown, Form, Select,
 import type { ColumnsType, MenuItemType } from '@shared/deps/antd'
 import Drawer from '@/components/drawer'
 import noPicturePng from '@/assets/images/icons/noPicturePng.png'
-import { getDictInfo, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils/common'
 import GetFromData from '@/views/commodity-management/grounding-commodity/components/form'
 import { getMallTableData } from '@/api/commodity/batch'
 import OverLine from '@/components/overLine'

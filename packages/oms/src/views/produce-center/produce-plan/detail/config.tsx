@@ -1,4 +1,4 @@
-import { getBtnJurisdiction } from "@/utils";
+import { getBtnJurisdiction } from "@/utils/common";
 import DetailInfo from "./detail-info";
 import Technology from "../../sales-approval/detail/technology";
 const PRODUCE_PLAN_PERMISSION = {

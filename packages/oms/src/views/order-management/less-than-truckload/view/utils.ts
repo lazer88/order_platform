@@ -6,7 +6,7 @@ import {
 	getRedevelopmentFailRecordById
 } from '@/api/order-management/redelivery-application'
 import _ from '@shared/deps/lodash'
-import { deepOmitBy, toPrice } from '@/utils'
+import { deepOmitBy, toPrice } from '@/utils/common'
 import { getCommodityInfo } from '../../redelivery-application/view/utils'
 import { getLtlInfo } from '@/api/order-management/less-than-truckload'
 import { ACTION_STATUS } from './config'

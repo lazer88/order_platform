@@ -20,7 +20,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { completeTask, queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary } from '@/api/finance/forecast/change-apply'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { getProjectDetailById } from '@/api/consult/order'
 import { getStatusColor } from '../../../pre-apply/view/config'
 

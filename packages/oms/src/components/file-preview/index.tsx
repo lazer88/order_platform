@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getFileExtension } from '@/utils'
+import { getFileExtension } from '@/utils/common'
 import { Modal, Spin } from 'antd'
 import { FORMAT, FORMAT_BASE, format } from './config'
 import { xlsx2Html } from '@shared/deps/xlsx-preview'

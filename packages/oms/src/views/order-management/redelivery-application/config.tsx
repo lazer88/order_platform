@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { DELIVERY_METHOD, DELIVERY_TYPE_LIST, dict, ORDER_WAREHOUSE_INFO } from './view/config'
 import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
-import { getProgressKeyOfConfig } from '@/utils'
+import { getProgressKeyOfConfig } from '@/utils/common'
 import Actions from './actions'
 import _ from 'lodash'
 

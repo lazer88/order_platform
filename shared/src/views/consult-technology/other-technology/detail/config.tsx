@@ -1,7 +1,7 @@
 import { SetState } from '@shared/deps/ahooks'
 import type { FCP as AFCP } from '@/components/approval'
 // import { FormDatasColumns } from '@/views/order-management/order/approve/const'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { DownloadOutlined } from '@ant-design/icons'
 // import { processList } from '../../../consult-order/futures/config'
 import { getCommodityCategoryTree } from '@/api/consult/technical'

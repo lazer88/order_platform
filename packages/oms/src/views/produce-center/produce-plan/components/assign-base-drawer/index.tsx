@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getSchema } from './config'
 import { useMemoizedFn, SetState } from '@shared/deps/ahooks'
 import { assignBase, assignBaseViewById } from '@/api/produce-center/produce-plan'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 
 const dict = await DictHandler('order_production_task_detail_production_type,', {

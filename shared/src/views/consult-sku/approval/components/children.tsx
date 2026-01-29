@@ -16,7 +16,7 @@ import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } 
 import { getProjectDetailById } from '@/api/consult/order'
 import { Button, Form, notification, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
-import { deepCopy, downloadFileFromStream } from '@/utils'
+import { deepCopy, downloadFileFromStream } from '@/utils/common'
 import { message } from 'antd/lib'
 import { AContext } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'

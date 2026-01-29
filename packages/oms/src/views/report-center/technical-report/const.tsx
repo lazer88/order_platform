@@ -4,7 +4,7 @@ import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { projectProgessDict } from '@shared/src/views/consult-technology/config'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { statusColor } from '@/views/consult/consult-order/futures/config'
 
 export interface CateNode {

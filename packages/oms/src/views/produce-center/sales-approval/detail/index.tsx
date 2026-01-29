@@ -1,7 +1,7 @@
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
-import { getBtnJurisdiction, toPrice } from '@/utils'
+import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import { getBusTabs } from './config'
 import Submit from '../components/submit'
 import { useLocation } from 'react-router-dom'
@@ -20,7 +20,7 @@ import {
 	STANDARD_SALES_APPROVAL_PERMISSION
 } from '../config'
 import { DetailInfo, MainData, StockInfo, TechnologyInfo } from './interface'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'

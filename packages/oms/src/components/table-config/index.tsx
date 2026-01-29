@@ -23,7 +23,7 @@ import {
 import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { deepOmit, deepOmitBy, getTextHash } from '@/utils'
+import { deepOmit, deepOmitBy, getTextHash } from '@/utils/common'
 import { MainContext } from '../layouts'
 import type { AnyObject } from '@shared/deps/antd'
 import { findOne, save } from '@/api/common/compoents/table-config'

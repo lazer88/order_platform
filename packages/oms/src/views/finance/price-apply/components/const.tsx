@@ -1,6 +1,6 @@
 import { Form, Input, message, Select, Space, Switch, Tooltip, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils'
+import { crossSystem, downloadFileFromStream, getBtnJurisdiction, showStringByLength, toPrice } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import _ from '@shared/deps/lodash'

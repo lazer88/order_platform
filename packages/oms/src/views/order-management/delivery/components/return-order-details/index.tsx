@@ -2,7 +2,7 @@ import { Col, Descriptions, Modal, Row, Space, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import modules from './details.module.scss'
 import { ReturnOrderType, getPaymentStatusColor, supplementStatusColor } from '../const'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { getRefundSupplementDetailByRefundSupplementId } from '@/api/order-mangement/delivery'
 
 interface Props {

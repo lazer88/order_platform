@@ -1,5 +1,5 @@
 import TitleBar from "@/components/title-bar"
-import { showStringByLength } from "@/utils/common"
+import { showStringByLength } from "@shared/src/utils/common"
 import { Descriptions, Table } from '@shared/deps/antd'
 import { useEffect } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'

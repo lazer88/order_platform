@@ -4,7 +4,7 @@ import { FC, useMemo } from '@shared/deps/react'
 import modules from '@/components/form-render/index.module.scss'
 import { OrderConfigType } from '../interface'
 import Template from '@/components/template'
-import { downloadFileFromStream, downloadFileFromUrl } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl } from '@/utils/common'
 import { downloadDeliveryLetter } from '@/api/order-mangement/delivery'
 import dayjs from '@shared/deps/dayjs'
 

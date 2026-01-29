@@ -11,7 +11,7 @@ import { IProjectDetail, IReplyType, ISeriesTree, ITechnologyReply, ITechnologyR
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IResponseData } from '../../login/interface'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 
 type ProjectInfo = {
 	label: string

@@ -2,7 +2,7 @@ import { getCompanyLimitApprovalInfo, getProjectLimitApprovalInfo } from '@/api/
 import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { fileDownload } from '@/views/finance/limit-application/see-info/config'
 import { IResponseData } from '@/interface/api'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 
 enum LIMIT_TYPE {

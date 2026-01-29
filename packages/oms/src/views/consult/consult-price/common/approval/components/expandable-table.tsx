@@ -1,6 +1,6 @@
 import { Button, Form, Input, InputNumber, message, Select, Table, Typography, type TableColumnsType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import SearchCode from './search-code'
 import { useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'

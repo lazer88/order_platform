@@ -12,7 +12,7 @@ import TitleBar from '@/components/title-bar'
 import { Button, Table } from '@shared/deps/antd'
 import { getCommodityManualApprovalDetail, getCommodityManualDetail } from '@/api/commodity'
 import { ICommodityManualEntryApprovalDetail } from '@/interface/commodity'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 
 interface IProps {
 	setUpdateConfig: React.Dispatch<React.SetStateAction<FCP>>

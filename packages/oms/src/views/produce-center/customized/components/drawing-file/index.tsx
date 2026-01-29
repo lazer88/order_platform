@@ -1,7 +1,7 @@
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { SetState } from '@shared/deps/ahooks'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'

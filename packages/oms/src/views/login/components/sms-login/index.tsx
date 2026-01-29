@@ -3,7 +3,7 @@ import { Button, Form, FormInstance, Input, Modal } from '@shared/deps/antd'
 import modules from '../../index.module.scss'
 import { ChangeEvent } from '@shared/deps/react';
 import { CodeObject, ISendType } from "../../config";
-import { customRegExp } from "@/utils";
+import { customRegExp } from "@/utils/common";
 
 type SmsValue = {
     open: boolean;

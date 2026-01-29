@@ -1,4 +1,4 @@
-import { get, post, put, FINANCE_API, CHANNEL_API, CONSULT_API, COMMODITY_API, ACTIVITI_API } from '@/api/request'
+import { get, post, put, FINANCE_API, CHANNEL_API, CONSULT_API, COMMODITY_API, ACTIVITI_API, OPPTY_API } from '@/api/request'
 
 // 价格咨询单列表
 export const getPriceConsultPage = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/getPageList`, { data })
@@ -41,4 +41,6 @@ export const getMaterialFailData = (params: object) => get(`${CONSULT_API}/manag
 export const getMaterialImportFileTemplate = () => get(`${CONSULT_API}/manager/consult-order-price-item-material-details/import/templateUrl`)
 
 // 校验查看引用咨询单权限
-export const getReferDetailPermission = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/checkOtherConsultPermission`, {data})
+export const getReferDetailPermission = (data: object) => post(`${CONSULT_API}/manager/consult-order-price/checkOtherConsultPermission`, { data })
+
+export const getOpptyDetail = (data: object) => post(`${OPPTY_API}/pc/opptyProjectInfo/getProjectInfoByParam`, { data })

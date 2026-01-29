@@ -9,7 +9,7 @@ import Template from '@/components/template'
 import style from './style.module.scss'
 import { useLocation } from 'react-router-dom'
 import { CommoditySelect, Location } from '../../../../interface'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { state: History } = useLocation() as Location

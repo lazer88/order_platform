@@ -1,7 +1,7 @@
 import { Badge, Progress, Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { ColumnsType } from '@shared/deps/antd'
-import { getBtnJurisdiction, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import dayjs from '@shared/deps/dayjs'
 import { CN_BOOLEAN } from '@/const'

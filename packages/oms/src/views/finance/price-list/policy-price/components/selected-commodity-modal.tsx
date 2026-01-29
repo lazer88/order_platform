@@ -12,7 +12,7 @@ import { useLocation } from 'react-router-dom'
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
 import { CommodityItem, ISspecificationItem } from '../../interface'
 import { ColumnsType } from '@shared/deps/antd'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import OverLine from '@/components/overLine'
 
 type props = {

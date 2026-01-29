@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Tabs, message } from '@shared/deps/antd'
-import { downloadFileFromStream } from '@/utils'
+import { downloadFileFromStream } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'

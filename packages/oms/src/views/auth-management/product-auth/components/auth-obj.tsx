@@ -5,7 +5,7 @@ import type { DrawerFormState } from '../index'
 import { WidgetProps } from '@shared/deps/form-render'
 import { useSetState } from '@shared/deps/ahooks'
 import modules from './authobj.module.scss'
-import { getDictInfo, showStringByLength } from '@/utils'
+import { getDictInfo, showStringByLength } from '@/utils/common'
 import themeConfigToken from '@/const/theme-config-token'
 import { STRUCTURE } from '@/utils/dict.handler'
 
