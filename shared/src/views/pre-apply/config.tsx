@@ -253,7 +253,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '申请原因',
     width: 180,
     dataIndex: 'applicationReason',
-    render: (_) => (_ || '--')
+    render: (_) => showStringByLength(_, 12)
 }, {
     title: '补充合同',
     width: 180,
@@ -270,7 +270,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '申请时间',
     width: 180,
     dataIndex: 'applicationTime',
-    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--' }
 }, {
     title: '预报单号',
     width: 180,
@@ -287,12 +287,12 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '批复日期',
     width: 180,
     dataIndex: 'approvedDate',
-    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--' }
 }, {
     title: '延期前有效期',
     width: 180,
     dataIndex: 'endTimeBeforeExtension',
-    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD hh:mm:ss') : '--' }
+    render: (_) => { return _ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--' }
 }, {
     title: '已延期次数',
     width: 180,
