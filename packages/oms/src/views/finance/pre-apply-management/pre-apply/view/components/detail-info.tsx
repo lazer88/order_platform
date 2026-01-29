@@ -143,7 +143,7 @@ export default (props: props) => {
                                     // })
                                     downloadLargeFilefn(record.specialFileVO)
                                 }}
-                                disable={true} />
+                                disabled={true} />
                         </div> : ''
                     }
                 },
