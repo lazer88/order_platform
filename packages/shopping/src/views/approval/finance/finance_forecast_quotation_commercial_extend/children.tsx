@@ -89,11 +89,11 @@ const drawerFormRender = (props: props) => {
                                 const p = btoa(
                                     encodeURIComponent(
                                         JSON.stringify({
-                                            to: '/finance/price-apply/look',
+                                            to: '/finance/pre-apply/view',
                                             options: {
                                                 state: {
-                                                    id: extensionState?.priceApplicationId ?? 0,
-                                                    type: "look"
+                                                    id: extensionState?.forecastQuotationId ?? 0,
+                                                    type: "view"
                                                 }
                                             }
                                         })
