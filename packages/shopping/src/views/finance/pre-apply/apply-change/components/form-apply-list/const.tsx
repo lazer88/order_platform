@@ -154,7 +154,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             // 已有商品则不可修改，为空显示--
-            if (record.isChange || record.forecastQuotationPriceListId) {
+            if (record.isChange || record.forecastQuotationPriceListId || record.forecastQuotationId) {
                 return record.inquiryItemCode ?? '--'
             }
             const realIndex = record.key ?? index
@@ -381,7 +381,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'similarModel',
         render: (_, record, index) => {
             const realIndex = record.key ?? index
-            if (record.isChange) {
+            if (record.isChange || record.forecastQuotationPriceListId || record.forecastQuotationId) {
                 return record.similarModel ?? '--'
             }
             return (
@@ -405,7 +405,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 200,
         render: (_, record, index) => {
             const realIndex = record.key ?? index
-            if (record.isChange) {
+            if (record.isChange || record.forecastQuotationPriceListId || record.forecastQuotationId) {
                 return record.similarCode ?? '--'
             }
             return (
