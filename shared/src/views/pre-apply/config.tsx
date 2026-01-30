@@ -259,7 +259,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     width: 180,
     dataIndex: 'contractFileVO',
     render: (_,record) => {
-        return <ContractFileRender value={_} supplementaryContractOption={record.supplementaryContractOption} contractName={ record.contractName} />
+        return <ContractFileRender contractOption={record.contractOption} value={_} supplementaryContractOption={record.supplementaryContractOption} contractName={record.contractName} contractId={record.contractId}/>
     }
 }, {
     title: '申请人',

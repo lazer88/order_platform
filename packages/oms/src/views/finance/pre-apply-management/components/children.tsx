@@ -14,8 +14,6 @@ import { message, Typography } from "@shared/deps/antd"
 import { getDictInfo, ReactBus, showStringByLength } from "@/utils/common"
 import modules from '../../../consult/consult-hvac/index.module.scss'
 import { getApprovalDetail } from "@/api/finance/forecast/delay-apply"
-import { downloadLargeFile } from "@shared/src/views/price-apply/config"
-import { STRUCTURE } from "@/utils/dict.handler"
 
 const dict = await getDictInfo(
     `finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_extension_mode,finance_price_application_extension_application_extension_mode`,
@@ -271,7 +269,9 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             formRef.current?.setSchemaByPath('contractFileVO', {
                 props: {
                     supplementaryContractOption: res.data.supplementaryContractOption,
-                    contractName: res.data.contractName
+                    contractName: res.data.contractName,
+                    contractId: res.data.contractId,
+                    contractOption: res.data.contractOption
                 }
             })
             const fileTransfer = (list: any) => list ? JSON.parse(list).map((i: { name: string; src: string }) => ({ ...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []

@@ -24,7 +24,9 @@ export default (({ id, onClose, open }: Props) => {
             formRef.current?.setSchemaByPath('contractFileVO', {
                 props: {
                     supplementaryContractOption: res.data.supplementaryContractOption,
-                    contractName: res.data.contractName
+                    contractName: res.data.contractName,
+                    contractId: res.data.contractId,
+                    contractOption: res.data.contractOption
                 }
             })
         })
