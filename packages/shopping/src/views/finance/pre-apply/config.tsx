@@ -174,8 +174,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return <Form.Item shouldUpdate={(prevValues, curValues) => {
-                const prevItem = prevValues.priceList[index];
-                const curItem = curValues.priceList[index];
+                const prevItem = prevValues.priceList?.[index];
+                const curItem = curValues.priceList?.[index];
                 return prevItem?.applicationQuantity !== curItem?.applicationQuantity || 
                     prevItem?.applicationUnitPrice !== curItem?.applicationUnitPrice
             }}>
