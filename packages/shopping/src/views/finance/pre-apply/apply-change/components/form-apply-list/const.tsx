@@ -162,13 +162,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             // 询价单号重复校验：不同商品之间使用了同个询价单号，需提示：询价单号重复
             const isRequired = record.commoditySource !== 1 || (record.attribute !== 1 && !record.productionCode)
             return <>
-                <Form.Item name={[realIndex, 'inquiryId']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
+                <Form.Item name={[realIndex, 'inquiryItemId']} rules={[{ required: isRequired, message: '请选择询价单号' }, (form) => {
                     return {
                         validator: (_, value) => {
                             if (!value) return Promise.resolve()
                             const list = form?.getFieldValue(fieldName) || []
                             const isDuplicate = list.some((item: any, idx: number) => {
-                                return idx !== realIndex && item.inquiryId === value
+                                return idx !== realIndex && item.inquiryItemId === value
                             })
                             if (isDuplicate) {
                                 return Promise.reject(new Error('询价单号重复'))
