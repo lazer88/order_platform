@@ -104,7 +104,6 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 readOnlyWidget: 'optionView',
                 required: true,
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDays') &&!todoTask?.editableFieldTags?.includes('extensionDate')  ,
-                hidden: !(todoTask?.visibleFieldTags?.includes('extensionDays') ||todoTask?.visibleFieldTags?.includes('extensionDate')),
                 props: {
                     options: dict?.finance_forecast_quotation_extension_application_extension_mode
                 }
@@ -131,9 +130,9 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 dependencies: ['endTimeBeforeExtension'],
                 props: {
                     disabledDate: (current: any,) => {
-                        const arr = [state.endTimeBeforeExtension,  dayjs()]
-                        const max =Math.max(...arr)
-                        return current && current <  dayjs(max).subtract(1, 'days')
+                        const today = dayjs()
+                        const max = state.endTimeBeforeExtension && today.isBefore(dayjs(state.endTimeBeforeExtension)) ? dayjs(state.endTimeBeforeExtension): dayjs()
+                        return current && current <  dayjs(max).subtract(0, 'days')
                     }
                 }
             },
@@ -159,6 +158,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 title: '延期类别',
                 type: 'number',
                 widget: 'select',
+                placeholder: '请选择',
                 required: todoTask?.editableFieldTags?.includes('extensionClassification'),
                 hidden: !todoTask?.visibleFieldTags?.includes('extensionClassification'),
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionClassification'),
@@ -258,20 +258,16 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
 
     useEffect(() => {
         getApprovalDetail(id).then(res => {
-            const data = res.data
-            formRef.current?.setValues({
-                ...data,
+            const data = {
+                ...res.data,
+                extensionMode: res.data.extensionMode.toString() ?? undefined,
                 endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
                 applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--'
-            })
-            setState({
-                ...data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
-                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--'
-
-            })
+                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                extensionDate: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : undefined
+            }
+            formRef.current?.setValues(data)
+            setState(data)
             formRef.current?.setSchemaByPath('contractFileVO', {
                 props: {
                     supplementaryContractOption: res.data.supplementaryContractOption,
@@ -291,6 +287,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                         options: {
                             state: {
                                 id: state?.forecastQuotationId ?? 0,
+                                type: 'view'
                             }
                         }
                     })
