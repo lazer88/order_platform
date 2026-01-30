@@ -541,15 +541,17 @@ export default () => {
                     actions: actions(item.key as TabType),
                     columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),
-                    rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
-                        {
-                            type: 'checkbox',
-                            selectedRowKeys: selectedRowKeys[item.key],
-                            onChange: (selectedRowKeys1: React.Key[]) => {
-                                setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
-                            }
-                        }
-                        : undefined,
+					rowSelection:
+						getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ||
+						getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/finance-export`)
+							? {
+									type: 'checkbox',
+									selectedRowKeys: selectedRowKeys[item.key],
+									onChange: (selectedRowKeys1: React.Key[]) => {
+										setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
+									}
+							  }
+							: undefined,
                     onQueryChange: () => {
                         setSelectedRowKeys({ ...selectedRowKeys,[item.key]: [] })
                     }
