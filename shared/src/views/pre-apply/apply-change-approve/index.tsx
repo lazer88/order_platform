@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useContext } from 'react'
-import { message, Tabs } from '@shared/deps/antd'
+import { message, Tabs, Typography } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
 import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn, getStatusColor } from './const'
@@ -10,7 +10,7 @@ import ContractInfo from './components/contract-info'
 import ExecutionArea from './components/execution-area'
 import FormRender, { FormInstance } from '@/components/form-render'
 import FormApplyList from './components/form-apply-list'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -22,6 +22,7 @@ import dayjs from 'dayjs'
 import { getOpptyDetail } from '@/api/consult/price'
 import { completeTask } from '@/api/finance/price-apply'
 import ResultModal, { IProps } from '@/components/result-modal'
+import AuthWrapper from '@/components/auth-wrapper'
 
 interface IApplyChangeProps {
     type?: ApplyChangeType
@@ -32,6 +33,7 @@ interface IApplyChangeProps {
 const ApplyChange = (props: IApplyChangeProps) => {
     const { type = ApplyChangeType.Approve, onUpdateConfig, isAdmin = false } = props
     const { state } = useLocation()
+    const navigate = useNavigate()
     const tableRef = useRef<TableRefProps>(null)
     const formRef = useRef<FormInstance>(null)
     const [form] = Form.useForm()
@@ -59,7 +61,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         }
         return state?.id
     }, [type])
-
+    
     const [resultData, setResultData] = useSetState<Omit<IProps, 'onOk'>>({
         visible: false,
         single: true,
@@ -91,7 +93,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
         ],
         title: '提交失败'
     })
-
+    const navigateToView = () => {
+            navigate(isAdmin? `/admin/finance/pre-apply-management/pre-apply/view`: `/finance/pre-apply/view`, { state: { id: summary?.id } })
+        }
     const getSummary = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap.brief[ApplyChangeType.Approve](id)
         setSummary({
@@ -407,7 +411,11 @@ const ApplyChange = (props: IApplyChangeProps) => {
                                 特批
                             </span> : null
                     }
+                    
                 </div>
+                <AuthWrapper permissionId={isAdmin ? '/finance/pre-apply-management/pre-apply/view': '/finance/pre-apply/view'}>
+                    <Typography.Link onClick={navigateToView}>查看</Typography.Link>
+                    </AuthWrapper>
             </div>
             <div className={modules.info}>
                 {detailsInfo.map((item, index) => {

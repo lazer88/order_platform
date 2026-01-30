@@ -392,13 +392,13 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                     uploadConfig={{
                         accept: '.xlsx',
                         postName: 'file',
-                        extraPostObject: {forecastQuotationId: state.id},
+                        extraPostObject: {forecastQuotationId: state?.id},
                         max: 1,
                         importFile: preapplyEditImport
                     }}
                     handleFile={(data) => preapplyEditImportGetSuccessData({sceneType, ...data})}
                     getSuccessData={data => handleImportItems(data)}
-                    downloadFailedFile={preapplyEditImportDownloadFailRecord}
+                    downloadFailedFile={data => preapplyEditImportDownloadFailRecord({sceneType, ...data})}
                     onClose={() => upload.setFalse()}
                 />
     </>
