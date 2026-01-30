@@ -150,6 +150,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             contractFileVO: {
                 type: 'string',
                 title: '补充合同',
+                hidden: `{{formData.sceneType == 2}}`,
                 widget: 'ContractFileRender',
                 readOnlyWidget: 'ContractFileRender',
                 span: 24,

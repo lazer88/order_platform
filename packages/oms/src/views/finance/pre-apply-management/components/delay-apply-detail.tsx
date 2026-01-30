@@ -97,6 +97,7 @@ export default (({ id, onClose, open }: Props) => {
             contractFileVO: {
                 type: 'string',
                 title: '补充合同',
+                hidden: `{{formData.sceneType == 2}}`,
                 span: 24,
                 widget: 'ContractFileRender',
             },
