@@ -222,8 +222,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const _getDeliveryCategoryTree = useMemoizedFn(async (productType: string) => {
-        const api = sceneType? getProductLineCategoryTree: getProductLineDeliveryCategoryTree
-        await getProductLineCategoryTree(productType).then(({ data }) => {
+        await getProductLineCategoryTree({ productLineValue: productType }).then(({ data }) => {
             setCategoryOptions(data)
         })
     })

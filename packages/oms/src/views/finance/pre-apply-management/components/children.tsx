@@ -264,7 +264,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
                 applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
                 replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-                extensionDate: res.data.extensionDate ? dayjs(res.data.extensionDate).format('YYYY-MM-DD HH:mm:ss') : undefined
+                extensionDate: res.data.extensionDate ? dayjs(res.data.extensionDate).format('YYYY-MM-DD') : undefined
             }
             formRef.current?.setValues(data)
             setState(data)

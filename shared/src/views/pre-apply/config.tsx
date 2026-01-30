@@ -106,15 +106,20 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             dataIndex: 'extensionApplicationStatus',
             width: 150,
             render: (_: number, record: any) => {
-                return <>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status, filler: '--' })}
-                    {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}</>
+                return <div>
+                    <span style={{ color: getPriceStatusColor(_), fontWeight: 600 }}>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status, filler: '--' })}</span>
+                    {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}
+                </div>
             }
         },
         ...type == 'change-apply' ? [] : [{
             title: '变更状态',
             width: 150,
             dataIndex: 'changeApplyStatus',
-            render: (_: number) => optionView({ value: _, options: dict.finance_forecast_quotation_change_apply_status ,filler:'--'})
+            render: (_: number) =>
+                <span style={{ color: getPriceStatusColor(_), fontWeight: 600 }}>
+                    {optionView({ value: _, options: dict.finance_forecast_quotation_change_apply_status, filler: '--' })}
+                </span>
         }], {
             title: '是否完结',
             dataIndex: 'isFinished',
@@ -143,16 +148,17 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '项目编号',
         dataIndex: 'projectCode',
         width: 150,
-        render: (_)=> _||'--',
+        render: (_)=> showStringByLength(_, 12, '--'),
     }, {
         title: '项目名称',
         dataIndex: 'projectName',
-        render: (_)=> _||'--',
-        width: 150,
+        render: (_)=> showStringByLength(_, 12, '--'),
+        width: 200,
     }, {
         title: '申请方',
         dataIndex: type == 'change-apply' ?'forecastQuotationApplicantName':'applicantName',
-        width: 150,
+        width: 200,
+        render: (_)=> showStringByLength(_, 12, '--'),
     }, {
         title: '申请时间',
         dataIndex: 'applicationTime',
@@ -178,10 +184,14 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         }
     }, {
         title: '所属人',
-        dataIndex: 'ownerName'
+        dataIndex: 'ownerName',
+        width: 200,
+        render: (_: string)=> showStringByLength(_, 5, '--'),
     }, {
         title: '所属组织',
-        dataIndex: 'ownerOrgName'
+        dataIndex: 'ownerOrgName',
+        width: 200,
+        render: (_: string)=> showStringByLength(_, 12, '--'),
     },
     ...type == 'shopping' ? [{
         title: '创建时间',
@@ -307,7 +317,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '申请方',
     width: 180,
     dataIndex: 'forecastQuotationApplicantName',
-    render: (_) => (_ || '--')
+    render: (_) => showStringByLength(_, 12,'--')
 }, {
     title: '项目编号',
     width: 180,
@@ -317,7 +327,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '项目名称',
     width: 180,
     dataIndex: 'projectName',
-    render: (_) => (_ || '--')
+    render: (_) => showStringByLength(_, 12,'--')
 }, {
     title: '战略项目编号',
     width: 180,
@@ -327,7 +337,7 @@ export const dalayApplyTableColumn: (actionListConf: any, navigateToView:any) =>
     title: '战略项目名称',
     width: 180,
     dataIndex: 'strategicProjectName',
-    render: (_) => (_ || '--')
+    render: (_) => showStringByLength(_, 12,'--')
 }]
 
 export const formInputList = (ifChange: boolean) => {
