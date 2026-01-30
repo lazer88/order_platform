@@ -428,7 +428,7 @@ export const getSummary = (props: any) => {
                                                 </span>
                                                 <span style={{ color: '#333333', marginRight }}>
                                                     {grossMarginTitle[keyIndex]?.value && total[grossMarginTitle[keyIndex]?.value]
-                                                        ? `${total[grossMarginTitle[keyIndex]?.value]}%`
+                                                        ? `${total[grossMarginTitle[keyIndex]?.value]}`
                                                         : '--'}
                                                 </span>
                                             </span>
