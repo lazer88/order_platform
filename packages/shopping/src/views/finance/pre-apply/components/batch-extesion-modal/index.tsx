@@ -212,7 +212,7 @@ const BatchExtensionModal = (props: props) => {
 					>
 					</Radio.Group>
 					{
-						record?.consultInfoOption !== 2 ?
+						record?.consultInfoOption === 1 ?
 							<>
 								<Select
 									value={record?.consultInfoSelect}
@@ -226,7 +226,7 @@ const BatchExtensionModal = (props: props) => {
 								{record?.consultInfoSelectError && record?.consultInfoOption === 1 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoSelectError}</span> : null}
 							</>
 							:
-							<div className={modules.expandedTableUpload}>
+							record?.consultInfoOption === 2 ? <div className={modules.expandedTableUpload}>
 								<InlineUpload
 									accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
 									singleMaxSize={10}
@@ -250,7 +250,7 @@ const BatchExtensionModal = (props: props) => {
 										...{} as any,
 									}}
 								/>
-							</div>
+							</div> : null
 					}
 					{record?.consultInfoFileError && record?.consultInfoOption === 2 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoFileError}</span> : null}
 				</>
@@ -280,7 +280,7 @@ const BatchExtensionModal = (props: props) => {
 					const newI = {
 						...i,
 						key: i.forecastQuotationId,
-						consultInfoOption: 2,
+						// consultInfoOption: 2,
 					}
 					projectIdList.push(i.projectId)
 					list.push(newI)
