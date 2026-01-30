@@ -22,6 +22,7 @@ import ContractInfo from './components/contract-info'
 import ExecutionArea from './components/execution-area'
 import { getStatusColor } from '@shared/src/views/pre-apply/apply-change-approve/const'
 import AuthWrapper from '@/components/auth-wrapper'
+import { getSummary } from '@/api/finance/price-apply'
 
 interface IProps {
     type: ApplyChangeType
@@ -42,8 +43,8 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         return state?.id
     }, [type])
 
-    const getSummary = useMemoizedFn(async () => {
-        const { data } = await getApprovalSummary(id)
+    const getSummaryInfo = useMemoizedFn(async () => {
+        const { data } = await getSummary(id)
         setSummary({
             ...data,
         })
@@ -52,7 +53,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         }
     })
     const navigateToView = () => {
-            navigate(`/admin/finance/pre-apply-management/pre-apply/view`, { state: { id: brief?.id } })
+            navigate(`/admin/finance/pre-apply-management/pre-apply/view`, { state: { id: summary?.id } })
         }
     const getPriceList = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap?.priceList[type](id)
@@ -72,7 +73,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
 
     useEffect(() => {
         if (id) {
-            getSummary()
+            getSummaryInfo()
             getPriceList()
             getApplyBrief()
         }
