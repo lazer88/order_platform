@@ -10,7 +10,7 @@ import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseCommodity from '../../../create/components/choose-commodity'
 import { useLocation } from 'react-router-dom'
 import Template from '@/components/template'
-import { ApplyChangeType } from '../../const'
+import { ApplyChangeType, renderSelectKey } from '../../const'
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '../../../components/operate-modal'
@@ -47,7 +47,7 @@ interface FormApplyListProps {
     id?: number
 }
 
-const renderSelectKey = (item: any) => `${item?.commodityId ?? ''} + ${item?.commodityCode ?? ''}`
+
 
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     type,
