@@ -57,6 +57,7 @@ const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrde
 
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
 
+const getProductLineCategoryTree = (params: object) => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeOfForecastQuotation`, { params })
 // 驳回编辑导入预报清单
 const preapplyEditImportTemplate = (sceneType: number) => get(`${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`)
 
@@ -94,7 +95,6 @@ const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/
 // 预报单审批-执行区域
 const getApprovalRegionScope = (params: object) => get(`${FINANCE_API_APPROVAL}/getRegionScope`, { params })
 
-const getProductLineCategoryTree = (productLineValue: string) => get(`${COMMODITY_API}/commodityCategory/getProductLineCategoryTree/${productLineValue}`)
 export {
     getApprovalRegionScope,
     getTableInfo,
