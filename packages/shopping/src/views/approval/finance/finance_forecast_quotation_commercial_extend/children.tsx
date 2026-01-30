@@ -290,43 +290,53 @@ const drawerFormRender = (props: props) => {
                 readOnlyWidget: 'SiteInput',
                 props: {
                     render: () => {
-                        const { supplementaryContractOption, contractFileVO, contractName } = extensionState ?? {}
+                        const { supplementaryContractOption, contractFileVO, contractName, contractOption } = extensionState ?? {}
                         const { id, name, } = contractFileVO ?? {}
+                        const nameShowRender = (title: string) => <div>
+                            <span>{title}: </span>
+                            <span> {showStringByLength(contractName ?? '', 12)}</span>
+                        </div>
+                        const fileShowRender = (title: string) => {
+                            return id ? <div style={{ width: '100%' }}>
+                                <span>{title}: </span>
+                                <div style={{ display: 'inline-block', width: '260px' }}>
+                                    <InlineUpload
+                                        maxNum={1}
+                                        singleMaxSize={10}
+                                        singleDocumentMaxSize={100}
+                                        allMaxSize={100}
+                                        style={{ display: 'flex' }}
+                                        value={id ? [
+                                            {
+                                                name: name ?? '',
+                                                customName: getFileCustomName(name ?? ''),
+                                                size: 0,
+                                                id: id,
+                                                src: ''
+                                            }
+                                        ] : undefined}
+                                        downloadFileFromID={(id: number) => {
+                                            financeFileDownLoad(id).then(({ data }) => {
+                                                downloadFileFromStream(data, name ?? '')
+                                            })
+                                        }}
+                                        disable />
+                                </div>
+                            </div> : '--'
+                        }
                         if (supplementaryContractOption === 3) {
-                            return <>{'已有合同'}</>
+                            if (contractOption === 1) {
+                                return nameShowRender('已有合同')
+                            } else if (contractOption === 2) {
+                                return fileShowRender('已有合同')
+                            } else {
+                                return '--'
+                            }
                         } else {
                             if (supplementaryContractOption === 1) { // 关联合同
-                                return <div>
-                                    <span>合同名称: </span>
-                                    <span> {showStringByLength(contractName ?? '', 12)}</span>
-                                </div>
+                                return nameShowRender('关联合同')
                             } else {
-                                return id ? <div style={{ width: '100%' }}>
-                                    <span>合同文件: </span>
-                                    <div style={{ display: 'inline-block', width: '260px' }}>
-                                        <InlineUpload
-                                            maxNum={1}
-                                            singleMaxSize={10}
-                                            singleDocumentMaxSize={100}
-                                            allMaxSize={100}
-                                            style={{ display: 'flex' }}
-                                            value={id ? [
-                                                {
-                                                    name: name ?? '',
-                                                    customName: getFileCustomName(name ?? ''),
-                                                    size: 0,
-                                                    id: id,
-                                                    src: ''
-                                                }
-                                            ] : undefined}
-                                            downloadFileFromID={(id: number) => {
-                                                financeFileDownLoad(id).then(({ data }) => {
-                                                    downloadFileFromStream(data, name ?? '')
-                                                })
-                                            }}
-                                            disable />
-                                    </div>
-                                </div> : '--'
+                                return fileShowRender('合同文件')
                             }
                         }
                     }
