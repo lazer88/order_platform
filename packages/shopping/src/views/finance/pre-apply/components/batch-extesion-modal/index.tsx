@@ -95,6 +95,7 @@ const BatchExtensionModal = (props: props) => {
 				contractId: i.consultInfoOption === 1 ? i.consultInfoSelect : null,
 				contractFile: i.consultInfoOption === 2 ? {
 					...i.consultInfoFile,
+					ossUrl: i.consultInfoFile?.src,
 					type: i.consultInfoFile?.name ? isImage(i.consultInfoFile?.name ?? '') ? 1 : 2 : 1
 				} : null
 			})
