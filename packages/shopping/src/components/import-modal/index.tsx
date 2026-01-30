@@ -17,8 +17,10 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
         textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
         maxSize = 2000,
-		hasTip = false,
-		columns
+        hasTip = false,
+        hasExcute = true,
+        columns,
+        warnMsg
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
@@ -263,7 +265,7 @@ const templateDom = (template: TemplateInfo) => {
 				</Button>
 			]
 		},
-		{
+		...hasExcute ? [{
 			title: stepsTitle[2],
 			content: (
 				<>
@@ -321,7 +323,7 @@ const templateDom = (template: TemplateInfo) => {
 					关闭
 				</Button>
 			]
-		}
+		}]:[]
 	]
 
 	return (
@@ -343,7 +345,11 @@ const templateDom = (template: TemplateInfo) => {
 					<Col span={current == 2 ? 24 : 22} offset={current == 2 ? 0 : 2}>
 						{steps[current].content}
 					</Col>
-				</Row>
+                </Row>
+                <div className={module['warn']}>{
+                    warnMsg ?? ''
+                }
+                    </div>
 			</Modal>
 		</>
 	)

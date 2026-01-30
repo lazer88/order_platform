@@ -102,6 +102,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         size: 10,
         param: {}
     })
+
     const rowSelections = useMemoizedFn((myprops: commodityType) => {
         return {
             selectedRowKeys: selectedRowExpendKeys[myprops.commodityId],
@@ -114,13 +115,16 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     // 全选规格
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: true } })
                     setSelectedRowKey([...selectedRowKey, myprops.commodityId])
+                    if (!selectedRows || !selectedRows?.some(i => i.commodityId == myprops.commodityId)) {
+                        setSelectedRows([...selectedRows, myprops])
+                    }
                 } else if (selectedChildRows?.length == 0) {
+                    console.log('一个都没选')
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: false } })
                     setSelectedRowKey(selectedRowKey.filter((i) => i !== myprops.commodityId))
                 } else {
-                    console.log('-0000')
                     if (!selectedRows || !selectedRows?.some(i => i.commodityId == myprops.commodityId)) {
-                        console.log('----')
+                        console.log('----第一次')
                         setSelectedRows([...selectedRows, myprops])
                     } 
                     setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: true, checked: false } })
@@ -148,7 +152,6 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             }
         }
         value?.forEach((item: any) => addToDisabledIds(item))
-        console.log(disabledIds)
         return disabledIds
     }, [value])
 
@@ -181,6 +184,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     commodityModelFuzzy: '',
                     commodityCodeFuzzy: ''
                 })
+                
             }
             setSelectedRowKey([])
             getPageCommoditiesForUniversal({ productLineValue: value }, 1, 10)
@@ -191,11 +195,13 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
     const rowSelection = {
         selectedRowKeys: selectedRowKey,
         preserveSelectedRowKeys: true,
+        checkStrictly:false,
         onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
-            console.log(selectedRowKeys)
+            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            // console.log(selectedRowKeys,selectedRows ,newSelectedRows)
             setSelectedRowKey(selectedRowKeys)
-            // setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
-            setSelectedRows(newSelectedRows)
+            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            // setSelectedRows(newSelectedRows)
         },
         getCheckboxProps: (record: commodityType) => ({
             disabled: disabledIds?.list?.includes(record.key),
@@ -238,7 +244,6 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             }).finally(() => setTableData({ loading: false }))
     })
     const getCommoditySearch = useMemoizedFn((data: any, params: any, page: number, size: number) => {
-        console.log(data.records.map((o: any) => ({...o,key: o.consultId?`${o.commodityId}+${o.consultId}`: o.commodityId})))
         const list: any = {}
         setTableData({
             loading: false,
@@ -328,13 +333,13 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             ailgn: 'end',
             width: '100px',
             render: (text: string, record: any, index: number) => <div>
-                {record.specificationList?.length > 0 ?
+                {/* {record.specificationList?.length > 0 ?
                     record.expand ? (
                         <MinusSquareOutlined style={{ color: '#503FA6' }} onClick={() => handleExpandedRowsChange(record?.commodityId, -1)} />
                     ) : (
                         <PlusSquareOutlined style={{ color: '#503FA6' }} onClick={() => handleExpandedRowsChange(record?.commodityId, 1)} />
                     ) : <span style={{ width: '14px', display: 'inline-block' }}></span>
-                }
+                } */}
                 <span style={{ marginLeft: '40px' }}>{index + 1}</span>
             </div>
         },
@@ -376,9 +381,10 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 rowKey="key"
                 rowSelection={rowSelection}
                 expandable={{
-                    expandedRowKeys: expandedRows,
-                    expandedRowRender,
-                    showExpandColumn: false
+                    // childrenColumnName: 'specificationList',
+                    // expandedRowKeys: expandedRows,
+                    expandedRowRender: expandedRowRender,
+                    rowExpandable: (record) => record.specificationList?.length > 0,
                 }}
                 scroll={{ y: (scrollSize?.height ?? 0) - 448 }}
                 pagination={{
@@ -539,6 +545,23 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
     }
+    const countArraylength = useMemo(() =>  {
+        let total = 0;
+        
+        // 遍历对象的所有属性值
+        for (let key in selectedRowExpendKeys) {
+            if (selectedRowExpendKeys.hasOwnProperty(key)) {
+                const arr = selectedRowExpendKeys[key];
+                // 如果是数组
+                if (Array.isArray(arr)) {
+                    // 空数组计1，非空数组按长度计算
+                    total += arr.length === 0 ? 1 : arr.length;
+                }
+            }
+        }
+        
+        return total;
+    }, [selectedRowExpendKeys])
     const Footer = useMemoizedFn(() => (
         <div
             style={{
@@ -547,7 +570,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 alignItems: 'center'
             }}
         >
-            <span>已选择{selectedRowKey.length}项</span>
+            <span>已选择{countArraylength}项</span>
             <Space size={16}>
                 <Button type="primary" ghost onClick={() => close()}>
                     取消

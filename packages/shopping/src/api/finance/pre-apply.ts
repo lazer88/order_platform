@@ -57,6 +57,17 @@ const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrde
 
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
 
+// 驳回编辑导入预报清单
+const preapplyEditImportTemplate = (sceneType: string) => get(`${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`)
+
+const preapplyEditImport = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotationPriceList/import`, { data })
+const preapplyEditImportGetSuccessData = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/getSuccessData`, { params })
+
+const preapplyEditImportDownloadFailRecord = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/downloadFailRecord`, { params, responseType: 'blob' })
+
 const FINANCE_API_APPROVAL = `${FINANCE_API}/financeForecastQuotationApproval`
 // Approval 审批
 // 预报单审批-查看-简要信息
@@ -115,5 +126,9 @@ export {
     getApprovalAdjustPrice,
     getChangeApplyRecord,
     getChangeApplyItemsById,
-    getProductLineCategoryTree
+    getProductLineCategoryTree,
+    preapplyEditImportTemplate,
+    preapplyEditImport,
+    preapplyEditImportGetSuccessData,
+    preapplyEditImportDownloadFailRecord
 }
