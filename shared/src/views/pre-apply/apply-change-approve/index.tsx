@@ -393,7 +393,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             <span
                                 className={modules.status}
                                 style={{
-                                    background: getStatusColor(summary.status),
+                                    background: getStatusColor(summary.status) ?? '#000',
                                     color: '#ffffff',
                                     margin: '0 10px'
                                 }}

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
-import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn } from './const'
+import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn, renderSelectKey } from './const'
 import { showStringByLength } from '@/utils/common'
 import ApplyInfo from '@shared/src/views/pre-apply/apply-change-approve/components/apply-info'
 import ProjectInfo from '@shared/src/views/pre-apply/apply-change-approve/components/project-info'
@@ -104,7 +104,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         const newData = data.map((i: any) => {
             return {
                 ...i,
-                selectedKey: i.forecastQuotationPriceListId,
+                selectedKey: renderSelectKey(i),
                 isChange: true,
                 declarationType: i.declarationType ? String(i.declarationType) : undefined,
                 resourceCategory: i.resourceCategory ? String(i.resourceCategory) : undefined,
@@ -274,7 +274,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             <span
                                 className={modules.status}
                                 style={{
-                                    background: getStatusColor(summary.status),
+                                    background: getStatusColor(summary.status) ?? '#000',
                                     color: '#ffffff',
                                     margin: '0 10px'
                                 }}
