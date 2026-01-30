@@ -1,4 +1,4 @@
-import { SchemaBase } from '@/components/form-render'
+import { Schema, SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
 import { DictHandler, showStringByLength } from '@/utils/common'
 import { changeApplyListItem } from './interface'
@@ -6,6 +6,7 @@ import { ColumnsType, Tag, Tooltip, Typography } from '@shared/deps/antd'
 import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
 import { RowListType } from '../price-apply/components/change-apply-record/interface'
+import { getAuthorizationCategoryTree } from '@/api/commodity-management'
 
 export const dict = await DictHandler('finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
@@ -560,4 +561,51 @@ const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType< 
     ]
 }
 
-export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, changeApplyTableColumns }
+const getCategoryTreeHandler = async () => {
+    try {
+        const res = await getAuthorizationCategoryTree()
+        if (!res || !res.data) {
+            return []
+        }
+        return res.data
+    } catch (error) {
+        console.error('Failed to fetch category tree:', error)
+        return []
+    }
+}
+const cateOptions = await getCategoryTreeHandler()
+const chooseSchema = () => {
+    const inputList: Schema = {
+        categoryIdList: {
+            title: '类目',
+            type: 'array',
+            widget: 'cascader',
+            cellSpan: 2,
+            placeholder: '请输入类目',
+            props: {
+                multiple: true,
+                showSearch: true,
+                fieldNames: {
+                    label: 'name',
+                    value: 'id',
+                    children: 'children'
+                },
+                options: cateOptions,
+                style: { width: '100%' },
+                showCheckedStrategy: 'SHOW_CHILD',
+                maxTagCount: 'responsive',
+                displayRender: (label: string[]) => label.join('/')
+            }
+        },
+      
+        model: {
+            title: '商品型号',
+            type: 'string',
+            max: 100,
+            placeholder: '请输入型号'
+        },
+    }
+    return inputList
+}
+
+export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, changeApplyTableColumns, chooseSchema }
