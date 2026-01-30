@@ -149,13 +149,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record) => record.commoditySource == 1 ? '非定制' : '定制'
     },
     {
-        dataIndex: 'inquiryOrderNo',
+        dataIndex: 'inquiryItemCode',
         title: '询价单号',
         width: 180,
         render: (_, record, index) => {
             // 已有商品则不可修改，为空显示--
             if (record.isChange || record.forecastQuotationPriceListId) {
-                return record.inquiryOrderNo ?? '--'
+                return record.inquiryItemCode ?? '--'
             }
             const realIndex = record.key ?? index
             //【定制】商品 || （非标 & 生产用编码为空的商品），必须填写【询价单号】
