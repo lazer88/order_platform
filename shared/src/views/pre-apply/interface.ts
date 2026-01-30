@@ -43,6 +43,7 @@ export interface IDelayTableItem {
     applicationTime: string
     approvedDate: string
     code: string
+    contractOption?: number
     contractFileVO: {
         classification: number
         id: number
