@@ -18,8 +18,8 @@ export default (({ id, onClose, open }: Props) => {
         getDelayDetail(id).then(res => {
             formRef.current?.setValues({
                 ...res.data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD hh:mm:ss'): '--',
-                applicationTime: res.data.applicationTime? dayjs(res.data.applicationTime).format('YYYY-MM-DD hh:mm:ss'): '--'
+                endTimeBeforeExtension: res.data.endTimeBeforeExtension? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss'): '--',
+                applicationTime: res.data.applicationTime? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss'): '--'
             })
             formRef.current?.setSchemaByPath('contractFileVO', {
                 props: {
@@ -74,10 +74,12 @@ export default (({ id, onClose, open }: Props) => {
             },
             extensionDays: {
                 title: '延期时间(天)',
+                hidden: `{{formData.extensionMode != 1}}`,
                 widget: 'html',
             },
             endTimeBeforeExtension: {
                 title: '延期前有效期',
+                hidden: `{{formData.extensionMode != 2}}`,
                 widget: 'html',
             },
             applicationReason: {
