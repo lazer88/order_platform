@@ -187,7 +187,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
     })
 
     const onSubmit = useMemoizedFn(async () => {
-        setSubmitLoading(true)
+
         const changeVal = await formRef.current?.validateFields()
         const listVal = await form.validateFields()
         const params = {
@@ -201,6 +201,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 }
             })
         }
+        setSubmitLoading(true)
         if (state?.changeType === 'edit') {
             updateChangeApply(params).then(res => {
                 if (res.code == "00000") {
