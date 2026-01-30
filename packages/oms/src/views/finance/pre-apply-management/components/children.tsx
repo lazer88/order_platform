@@ -174,7 +174,10 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 type: 'string',
                 hidden: !todoTask?.visibleFieldTags?.includes('extensionRemark'),
                 widget: !todoTask?.editableFieldTags?.includes('extensionClassification') ? 'html' : 'input',
-                span: 16
+                span: 16,
+                props: {
+                    maxLength: 100
+                }
             },
         }
     })
