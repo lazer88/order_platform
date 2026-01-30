@@ -336,6 +336,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
         {
             open.show &&
             <ChooseCommodity
+                sceneType={sceneType}
                 open={open}
                 type={open.type}
                 dict={dict}
@@ -381,7 +382,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                     title={'预报清单'}
                     hasTip={true}
                     template={{
-                        api: () => preapplyEditImportTemplate(sceneType),
+                        api: () => preapplyEditImportTemplate(sceneType as number),
                         name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
                     }}
                     warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'

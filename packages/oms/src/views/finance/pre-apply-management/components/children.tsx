@@ -113,6 +113,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 type: 'number',
                 max: 365,
                 min: 1,
+                readOnlyWidget: 'html',
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDays'),
                 hidden: `{{formData.extensionMode != 1}}`,
                 props: {
@@ -124,6 +125,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 widget: 'datePicker',
                 required: true,
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDate'),
+                readOnlyWidget: 'html',
                 hidden: `{{formData.extensionMode != 2}}`,
                 dependencies: ['endTimeBeforeExtension'],
                 props: {
@@ -262,7 +264,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
                 applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
                 replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--',
-                extensionDate: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : undefined
+                extensionDate: res.data.extensionDate ? dayjs(res.data.extensionDate).format('YYYY-MM-DD HH:mm:ss') : undefined
             }
             formRef.current?.setValues(data)
             setState(data)
@@ -296,6 +298,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             window.open(`/admin/url-handler?p=${p}`)
         }}>{value}</Typography.Link>
     }
+
     return <div className={modules['consult-hvac']}>
         <FormRender
             ref={formRef}
