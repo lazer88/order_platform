@@ -18,6 +18,7 @@ export default (({ id, onClose, open }: Props) => {
         getDelayDetail(id).then(res => {
             formRef.current?.setValues({
                 ...res.data,
+                extensionDate: res.data.extensionDate? dayjs(res.data.extensionDate).format('YYYY-MM-DD'): '--',
                 endTimeBeforeExtension: res.data.endTimeBeforeExtension? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss'): '--',
                 applicationTime: res.data.applicationTime? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss'): '--'
             })
@@ -79,9 +80,13 @@ export default (({ id, onClose, open }: Props) => {
                 hidden: `{{formData.extensionMode != 1}}`,
                 widget: 'html',
             },
+            extensionDate: {
+                title: '延期日期',
+                hidden: `{{formData.extensionMode != 2}}`,
+                widget: 'html',
+            },
             endTimeBeforeExtension: {
                 title: '延期前有效期',
-                hidden: `{{formData.extensionMode != 2}}`,
                 widget: 'html',
             },
             applicationReason: {

@@ -58,7 +58,7 @@ const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrde
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
 
 // 驳回编辑导入预报清单
-const preapplyEditImportTemplate = (sceneType: string) => get(`${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`)
+const preapplyEditImportTemplate = (sceneType: number) => get(`${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`)
 
 const preapplyEditImport = (data: object) =>
     post(`${FINANCE_API}/financeForecastQuotationPriceList/import`, { data })

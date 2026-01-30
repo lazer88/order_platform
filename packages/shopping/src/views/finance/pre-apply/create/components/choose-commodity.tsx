@@ -40,7 +40,7 @@ interface specificationListType {
     standardPrice: string
     disabledLine?: boolean
 }
-export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type, disabledLine }: any) => {
+export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type, disabledLine, sceneType }: any) => {
     const { state } = useLocation()
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
@@ -222,6 +222,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const _getDeliveryCategoryTree = useMemoizedFn(async (productType: string) => {
+        const api = sceneType? getProductLineCategoryTree: getProductLineDeliveryCategoryTree
         await getProductLineCategoryTree(productType).then(({ data }) => {
             setCategoryOptions(data)
         })
@@ -546,21 +547,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         })))
     }
     const countArraylength = useMemo(() =>  {
-        let total = 0;
-        
-        // 遍历对象的所有属性值
-        for (let key in selectedRowExpendKeys) {
-            if (selectedRowExpendKeys.hasOwnProperty(key)) {
-                const arr = selectedRowExpendKeys[key];
-                // 如果是数组
-                if (Array.isArray(arr)) {
-                    // 空数组计1，非空数组按长度计算
-                    total += arr.length === 0 ? 1 : arr.length;
-                }
-            }
-        }
-        
-        return total;
+        return Object.keys(selectedRowExpendKeys).length;
     }, [selectedRowExpendKeys])
     const Footer = useMemoizedFn(() => (
         <div
@@ -570,7 +557,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 alignItems: 'center'
             }}
         >
-            <span>已选择{countArraylength}项</span>
+            <span>已选择 {countArraylength} 项</span>
             <Space size={16}>
                 <Button type="primary" ghost onClick={() => close()}>
                     取消
