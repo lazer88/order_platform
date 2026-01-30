@@ -287,6 +287,7 @@ const drawerFormRender = (props: props) => {
                 type: 'string',
                 cellSpan: 3,
                 widget: 'SiteInput',
+                hidden: `{{ formData.sceneType == 2 }}`,
                 readOnlyWidget: 'SiteInput',
                 props: {
                     render: () => {
