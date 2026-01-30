@@ -193,6 +193,7 @@ export default () => {
 					...requestDataObject
 				})
 			}
+			form?.resetFields()
 			setRowSelect([])
 		} else {
 			const list: PAItem[] = []
@@ -1867,15 +1868,23 @@ export default () => {
 					})
 				}}
 				onAdd={(val: any) => {
+					console.log(val);
+
 					const { priceCode, forecastQuotationPriceListInfos, sceneType } = val ?? {}
-					const { forecastQuotationPriceListId, availableQuantity, approvedUnitPrice } = forecastQuotationPriceListInfos?.[0] ?? {}
-					const forecastCode = `${priceCode}_${forecastQuotationPriceListId}_${sceneType}_${availableQuantity}_${approvedUnitPrice}`
 					const formList: Record<string, object> = {}
-					val?.keyList?.map((i: string) => {
-						formList[`${i}`] = { forecastCode }
+
+					const forecastList: Record<string, string> = {}
+					forecastQuotationPriceListInfos?.map((i: any, index: number) => {
+						const { forecastQuotationPriceListId, availableQuantity, approvedUnitPrice, productionCodeId, commodityId } = i ?? {}
+						const forecastCode = `${priceCode}_${forecastQuotationPriceListId}_${sceneType}_${availableQuantity}_${approvedUnitPrice}`
+						const key = productionCodeId ? productionCodeId : commodityId ? commodityId : index
+						forecastList[`${key}`] = forecastCode
 					})
 					setRowSelect(rowSelect?.map((i: PAItem) => {
 						if (val?.keyList?.includes(i.key)) {
+							const key = i.productionCodeId ? i.productionCodeId : i.commodityId ? i.commodityId : ''
+							const forecastCode = forecastList[`${key}`]
+							formList[`${i.key}`] = { forecastCode }
 							return {
 								...i,
 								forecastCode,
@@ -1883,6 +1892,7 @@ export default () => {
 						}
 						return i
 					}))
+
 					form?.setFieldsValue(formList)
 					setModalStatus({
 						...modalStatus,

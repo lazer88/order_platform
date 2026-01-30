@@ -31,7 +31,7 @@ const Index: React.FC<editRowProps> = props => {
 				isCustomization: (record.isCustomizable || record.customization || record.isCustomize) ? 1 : 0,
 			},
 			excludePriceApplicationId: detail.id ?? null
-			
+
 		}).then((res: any) => {
 			const testList = res?.data?.map((item: any) => {
 				return {
@@ -51,12 +51,13 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	useEffect(() => {
-		if (forecastCode && options.length === 0) {
+		if ((record.forecastCode || forecastCode) && options.length === 0) {
 			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
 			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 		}
 	}, [forecastCode, dict])
 
+	console.log(record.forecastCode, options);
 
 
 	return (
