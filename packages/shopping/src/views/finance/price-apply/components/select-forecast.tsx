@@ -163,6 +163,11 @@ export default (props: props) => {
 			{ title: '价格编码', dataIndex: 'priceCode' },
 			{
 				title: '特批',
+				dataIndex: 'isSpecialApprove',
+				render: (text: number) => text ? '是' : '否'
+			},
+			{
+				title: '场景类型',
 				dataIndex: 'sceneType',
 				render: (text: number) => text ? dict?.finance_forecast_quotation_scene_type?.[text] : ''
 			},
