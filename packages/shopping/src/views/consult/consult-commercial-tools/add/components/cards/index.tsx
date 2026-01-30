@@ -28,9 +28,7 @@ export default function Index(props: IProps) {
     const { cardForm, technologyItemDTOS } = props
     const [cateOptions] = useCategoryOptions<ICategoryListItem>({
         filterCategory: (item) => {
-            console.log(props?.type, 'props?.type');
-            
-            return props?.type === '9' ?  item.name === '专用工具' : item.name === '工程辅材'
+            return props?.type && String(props?.type) === '9' ?  item.name === '专用工具' : item.name === '工程辅材'
         }
     })
     const [seriesName, setSeriesName] = useState<{
@@ -126,8 +124,11 @@ export default function Index(props: IProps) {
                     selfPickupFile: file,
                     technologyRequirement: item?.technologyRequirement,
                     isSpecifiedManufacturer: item?.isSpecifiedManufacturer,
-                    specifiedManufacturer: item?.specifiedManufacturer
-                    
+                    specifiedManufacturer: item?.specifiedManufacturer,
+                    category: {
+                        value: item?.categoryId,
+                        label: item?.categoryName
+                    }
                 }
                 consultInfo.push(card)
 
