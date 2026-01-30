@@ -327,6 +327,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     ref={tableRef}
                     sceneType={summary?.sceneType}
                     projectId={summary?.projectId}
+                    hasExecutorUnitPrice={summary?.showFlagB}
                 />
             </div>
 
