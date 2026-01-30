@@ -348,7 +348,7 @@ const ExtensionDrawer = (props: {
 			render: (text: string, record: any) => {
 				const { id, name } = record.contractFileVO ?? {}
 				const fn = () => {
-					if ([1, 2].includes(config.contractOptionType)) {
+					if (record?.supplementaryContractOption == 3) {
 						return <>{'已有合同'}</>
 					} else {
 						if (record?.supplementaryContractOption == 1) {
@@ -602,7 +602,7 @@ const ExtensionDrawer = (props: {
 						}
 					})
 				)
-				if (data.contractOption === 3 && (canApplyExtension || editContract)) {
+				if ((data.contractOption === 3 || data.contractOption === null) && (canApplyExtension || editContract)) {
 					getContractInfoByProjectId(data.projectId).then(res => {
 						setConfig({
 							contractOption: res.data?.map((i: any) => {
