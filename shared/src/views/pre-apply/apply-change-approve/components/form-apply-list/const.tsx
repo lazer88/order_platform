@@ -360,6 +360,30 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             width: 180,
             render: (_: number, record: any) => record.originApprovedQuantity ? lodashToFixed(record.originApprovedUnitPrice * record.originApprovedQuantity) : '--'
         },] : []),
+        ...hasExecutorUnitPrice && sceneType == 1 ? [{
+            title: '原执行方单价(元)',
+            dataIndex: 'originExecutorUnitPrice',
+            width: 180,
+            render: (_: number) => _ || '--'
+        },
+        {
+            title: '原执行方总额(元)',
+            dataIndex: 'originExecutorUnitPriceTotal',
+            width: 180,
+            render: (_: number, record: any) => record.originApprovedQuantity ? lodashToFixed(record.originExecutorUnitPrice * record.originApprovedQuantity) : '--'
+        }] : [],
+        ...sceneType === 1 ? [{
+            title: '原合同单价(元)',
+            dataIndex: 'originContractUnitPrice',
+            width: 180,
+            render: (_: number) => _ || '--'
+        },
+        {
+            title: '原合同总额(元)',
+            dataIndex: 'originContractUnitPriceTotal',
+            width: 180,
+            render: (_: number, record: any) => record.originContractUnitPrice ? lodashToFixed(record.originContractUnitPrice * record.originApprovedQuantity) : '--'
+        }] : [],
         ...(status.typeAll ? [
             {
                 ...col.col_20,
