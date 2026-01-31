@@ -436,7 +436,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} hasExecutorUnitPrice={summary?.showFlagB} form={form} ref={tableRef} />
+                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} hasExecutorUnitPrice={summary?.showFlagB} sceneType={summary?.sceneType} form={form} ref={tableRef} />
             </div>
 
             <ResultModal
