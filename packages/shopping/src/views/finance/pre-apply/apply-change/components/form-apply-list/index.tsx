@@ -116,7 +116,9 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     }))
 
     const handleCommodity = useMemoizedFn(async (e: commodityItem[]) => {
+
         const currentList = form.getFieldValue('priceList') || []
+        const commoditySource = open.type === 'consult' ? 2 : 1
         const res = await getPriceCatalogForAddChangeApply(id!, {
             commodityKeyList: e.map((i) => {
                 return {
@@ -124,11 +126,12 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     productCodeId: i.productionCodeId
                 }
             }),
-            commoditySource: open.type === 'consult' ? 2 : 1,
+            commoditySource: commoditySource,
             forecastQuotationId: id,
             operationType: state?.changeType === 'edit' ? 2 : 1,
         })
 
+        // 需要排除本次添加的commoditySource不一致的商品，再去比较key是否一样
         const applyListMap = res.data?.reduce<Record<string, any>>((prev, cur) => {
             const key = renderSelectKey(cur)
             prev[key!] = {
@@ -139,7 +142,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         }, {})
 
         const newDataSource = [...currentList, ...e].map((item => {
-            // TODO: key检测
             const matchKey = renderSelectKey(item)
             if (!item.selectedKey) {
                 item.selectedKey = matchKey
@@ -149,7 +151,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             }
             return item
         }))
-        console.log('newDataSource', newDataSource)
         form.setFieldValue('priceList', newDataSource)
         setOpen({ show: false })
     })
