@@ -403,7 +403,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_34, // 调整单价
             {
                 ...col.col_35,
-                title: textAlignEnd('调整差价(元)(相比变更单价)'),
+                title: '调整差价(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_35.render)
                 }
@@ -411,14 +411,14 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_36, // 调整总额
             {
                 ...col.col_37,
-                title: textAlignEnd('调整差额(元)(相比变更总额)'),
+                title: '调整差额(元)(相比变更总额)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_37.render)
                 }
             }, // 调整差额-申请总额 =》 变更总额
             {
                 ...col.col_38,
-                title: textAlignEnd('调整点位(元)(相比变更单价)'),
+                title: '调整点位(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_38.render)
                 }
@@ -428,7 +428,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             {
                 ...col.col_41,
                 dataIndex: 'adjustDifferenceApplicationUnitPrice2',
-                title: textAlignEnd('定价差价(元)(相比变更单价)'),
+                title: '定价差价(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_41.render)
                 }
@@ -436,14 +436,14 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_42, // 定价总额
             {
                 ...col.col_43,
-                title: textAlignEnd('定价差额(元)(相比变更总额)'),
+                title: '定价差额(元)(相比变更总额)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_43.render)
                 }
             }, // 定价差额-申请总额 =》 变更总额
             {
                 ...col.col_44,
-                title: textAlignEnd('定价点位(元)(相比变更单价)'),
+                title: '定价点位(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_44.render)
                 }
