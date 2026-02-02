@@ -172,7 +172,8 @@ const ApplyInfo = (props: props) => {
                                     // })
                                     downloadLargeFilefn(record.specialFileVO)
                                 }}
-                                disable={true} />
+                                disable={true}
+                                disabled={true} />
                         </div>
                     }
                 },
@@ -246,6 +247,7 @@ const ApplyInfo = (props: props) => {
                                     })
                                 }}
                                 disable={true}
+                                disabled={true}
                             />
                         </div>
                     }
