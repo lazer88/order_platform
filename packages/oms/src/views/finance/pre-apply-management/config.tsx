@@ -38,8 +38,10 @@ const itemsList = [
 // 导出类型 1-待我审批 2-已选择 3-全部
 const getExportName = (key: string, type: number) => {
 	const text = itemsList?.find(item => item.key == key)?.label
+    const exportTxt = key == 'delay-apply' ? '导出' : '财务导出'
 	const typeTxt = EXPORT_TYPE_MAP[type as 1 | 2 | 3]
-	return `${text}-导出-${typeTxt}`
+
+	return `${text}-${exportTxt}-${typeTxt}`
 }
 
 const EXPORT_TYPE_MAP = {
