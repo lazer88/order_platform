@@ -334,7 +334,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 </div>
             )
         },
-        todoTask?.visibleFieldTags?.includes('adjustPriceRecord') && { //调价记录
+        todoTask?.visibleFieldTags?.includes('adjustRecord') && { //调价记录
             key: '2',
             label: '调价记录',
             children: <AdjustPriceRecord id={id} />
