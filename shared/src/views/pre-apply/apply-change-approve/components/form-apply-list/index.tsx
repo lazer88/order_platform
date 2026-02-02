@@ -205,7 +205,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             return item
         })
         return newColumns
-    }, [hasExecutorUnitPrice, sceneType, todoTask])
+    }, [hasExecutorUnitPrice, sceneType, todoTask, detail])
 
 
     const rowSelection: any = {

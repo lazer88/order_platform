@@ -418,7 +418,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             }, // 调整差额-申请总额 =》 变更总额
             {
                 ...col.col_38,
-                title: '调整点位(元)(相比变更单价)',
+                title: '调整点位(基于变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_38.render)
                 }
@@ -443,7 +443,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             }, // 定价差额-申请总额 =》 变更总额
             {
                 ...col.col_44,
-                title: '定价点位(元)(相比变更单价)',
+                title: '定价点位(基于变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_44.render)
                 }
