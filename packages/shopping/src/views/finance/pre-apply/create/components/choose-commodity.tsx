@@ -715,39 +715,10 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         console.log('提交数据:', checkedData);
         onSubmit(checkedData.map((i: any) => ({
             ...i,
-            commoditySource: type =='consult'? 2:1,
+            commoditySource: type == 'consult' ? 2 : 1,
+            productLineValue: formRef?.current?.getValues().productLineValue,
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
-        // const list: Commodity[] = selectedRows.map((i, index) => {
-        //     return {
-        //         ...i,
-        //         // id: i?.commodityId,
-        //         productLineValue: formRef.current?.getValues()['productLineValue'],
-        //         specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
-        //     }
-        // })
-        // const result = list.reduce((acc: Commodity[], item) => {
-        //     // 如果 specificationList 有值
-        //     if (item.specificationList && item.specificationList.length > 0) {
-        //         // 为每个规格生成新的对象
-        //         item.specificationList.forEach(spec => {
-        //             // 创建新对象，保留原始属性（排除specificationList）
-        //             const { ...rest } = item;
-        //             const newObj = {
-        //                 ...rest,
-        //                 // 将规格的属性添加到新对象中
-        //                 ...spec,
-        //                 // 明确设置 productionCodeId 为主键属性
-        //                 productionCodeId: spec.productionCodeId
-        //             };
-        //             acc.push(newObj);
-        //         });
-        //     } else {
-        //         // specificationList 没有值，保留原对象
-        //         acc.push(item);
-        //     }
-        //     return acc;
-        // }, []);
         
     }
     const countArraylength = useMemo(() => {
