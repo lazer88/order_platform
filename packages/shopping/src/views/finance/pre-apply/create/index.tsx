@@ -194,7 +194,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     projectId: data.projectId,
                     contractId: data.contractId
                     }
-                })
+            })
+        setDisabledSubmit(data?.priceList?.length > 0 ? false: true)
             setState((state) => ({
                 ...state,
                 projectId: data.projectId,
