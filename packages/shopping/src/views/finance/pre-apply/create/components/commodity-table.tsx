@@ -41,7 +41,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
     
     const handleCommodity = (e: commodityItem[]) => {
-        if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
+        if (!!productLineValue && e[e.length -1].productLineValue != productLineValue && state?.type != 'edit') {
                 modal.open({
                         title: '选择确认',
                         content: '当前选择商品与已选商品产品线不一致，',
