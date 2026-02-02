@@ -3,7 +3,7 @@ import React, { useMemo } from '@shared/deps/react'
 import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, dict, namePath } = props
+	const { record, dataIndex, dict, namePath, disabled } = props
 
 	const form = Form.useFormInstance()
     console.log( dict?.map?.finance_forecast_quotation_declaration_type)
@@ -31,6 +31,7 @@ const Index: React.FC<editRowProps> = props => {
 			style={{ maxWidth: 120, textAlign: 'start' }}
 			rules={required}>
 			<Select
+				disabled={disabled}
 				placeholder="请选择"
 				options={options}
 			/>
