@@ -180,7 +180,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             })) ?? []
             formRef.current?.setValues({
                 ...data,
-                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime): undefined,
+                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD'): undefined,
                 correspondingBusinessDeptId: projectRes?.data?.correspondingBusinessDeptName,
                 projectInfo: {
                     ...data,
