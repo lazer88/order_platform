@@ -169,7 +169,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
                             }
                         </div>
                     </div>
-                    return item.type === 4 ? ([70, 33, 68, 39].includes(summary.status)) ? info : <></> : info
+                    return info
                 })}
             </div>
             <div style={{ background: '#fff', padding: '0 16px' }}>

@@ -197,10 +197,13 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         preserveSelectedRowKeys: true,
         checkStrictly:false,
         onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
-            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
             // console.log(selectedRowKeys,selectedRows ,newSelectedRows)
             setSelectedRowKey(selectedRowKeys)
+            if (newSelectedRows.length < selectedRows.length) {
+            setSelectedRows(newSelectedRows)
+            } else {
             setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            }
             // setSelectedRows(newSelectedRows)
         },
         getCheckboxProps: (record: commodityType) => ({
@@ -210,7 +213,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }),
         onSelect: (record: commodityType, selected: boolean) => {
             setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [record.commodityId]: { indeterminate: false, checked: selected } })
-            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [record.commodityId]: selected ? record.specificationList?.map(o => o.productionCodeId) ?? [] : [] })
+            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [record.commodityId]: selected ? record.specificationList?.map(o => o.productionCodeId) ?? [record.commodityId] : [] })
         },
         onSelectAll: (selected: boolean, selectedRows: commodityType[], changeRows: commodityType[]) => {
             const expendKeyList: any = {}
@@ -545,8 +548,8 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
     }
-    const countArraylength = useMemo(() =>  {
-        return Object.keys(selectedRowExpendKeys).length;
+    const countArraylength = useMemo(() => {
+        return Object.values(selectedRowExpendKeys).filter(i => i?.length>0).length;
     }, [selectedRowExpendKeys])
     const Footer = useMemoizedFn(() => (
         <div
