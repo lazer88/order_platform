@@ -187,7 +187,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     ...data,
                     paymentTermList: paymentTermList,
                     customerName: projectRes?.data?.customerName
-                }
+                },
+                priceList: data.priceList.map((o:any) => ({...o, productLineValue: data.productLineValue}))
             })
         data.contractId && getContractList(data?.projectId)
             formRef.current?.setSchemaByPath('priceList', {
@@ -197,16 +198,21 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     contractId: data.contractId
                     }
             })
-        setDisabledSubmit(data?.priceList?.length > 0 ? false: true)
-            setState((state) => ({
-                ...state,
-                projectId: data.projectId,
+        setDisabledSubmit(data?.priceList?.length > 0 ? false : true)
+        let sta:any = {
+            projectId: data.projectId,
                 projectName: data.projectName,
                 productLineValue: data.productLineValue,
                 code: data.code,
                 contractId: data.contractId,
-                correspondingBusinessDeptId: data.correspondingBusinessDeptId || projectRes?.data?.correspondingBusinessDept,
                 customerName: projectRes?.data?.customerName
+        }
+        if (data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept) {
+            sta.correspondingBusinessDeptId= data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept
+        }
+            setState((state) => ({
+                ...state,
+                ...sta
             }))
     }
     useEffect(() => {
