@@ -202,7 +202,7 @@ export interface IForecastQuotationChangeApplyBriefVO {
    */
   id?: number;
   /** 是否审批通过, false-否， true-是 */
-  isApprovalPass?: boolean;
+  isApprovalPass?: number;
   /** 当前版本号 */
   version?: string;
 }
