@@ -57,7 +57,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
             let projectRes: any = {}
             if (res.data.sceneType == 1) {
-                projectRes = await getProjectDetail(id)
+                projectRes = await getProjectDetail(res.data.projectId)
             } else {
                 projectRes = await getPreApplyRegionScope({ forecastQuotationId: id })
             }
@@ -78,7 +78,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     status: status
                 }
             })
-
             resolve({
                 ...res.data,
                 ...resp.data,
@@ -112,7 +111,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     })
     const getProjectDetail = async (id: number) => {
-        const res = await getProjectInfoByParam({ id } )
+        const res = await getProjectInfoByParam({ id })
         return res
     }
     useEffect(() => {
@@ -173,11 +172,12 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     }, [])
     const getImportData = async (data: any) => {
-        const projectRes = {data: {customerName: ''}}
-        data.projectId && await getProjectDetail(data.projectId)
+        let projectRes:any = {data: {customerName: ''}}
+        projectRes = data.projectId ? await getProjectDetail(data.projectId) : {}
             formRef.current?.setValues({
                 ...data,
                 estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime): undefined,
+                correspondingBusinessDeptId: projectRes?.data?.correspondingBusinessDeptName,
                 projectInfo: {
                     ...data,
                     customerName: projectRes?.data?.customerName
@@ -205,6 +205,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             getImportData(History?.data)
         }
     }, [History?.type])
+
     const onSetOppty = useMemoizedFn(async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
 
