@@ -187,13 +187,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     props: {
                     productLineValue: data.productLineValue,
                     projectId: data.projectId,
-                        contractId: data.contractId
+                    contractId: data.contractId
                     }
                 })
             setState((state) => ({
                 ...state,
                 projectId: data.projectId,
                 projectName: data.projectName,
+                productLineValue: data.productLineValue,
                 code: data.code,
                 contractId: data.contractId,
                 correspondingBusinessDeptId: data.correspondingBusinessDeptId,
