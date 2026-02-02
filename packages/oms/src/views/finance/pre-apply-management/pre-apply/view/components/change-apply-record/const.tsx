@@ -564,7 +564,9 @@ const numericFields = [
     'to_totalExecutorUnitPrice',
     'to_totalApprovedUnitPrice',
     'to_totalApprovedConsignorUnitPrice',
-    'to_alreadyUsedQuantity'
+    'to_alreadyUsedQuantity',
+    'to_totalContractUnitPrice',
+    'to_totalOriginContractUnitPrice',
 ] as const;
 
 const totalNumber = [
