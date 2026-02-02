@@ -87,3 +87,8 @@ export const approveHighLightColumns: Record<string, boolean | ((record: any) =>
     similarModel: true, // 相近机型型号
     similarCode: true, // 相近机型编码
 }
+
+// 已使用数量大于0的时候，部分字段需要禁用
+export const disabledUsedQuantityKeys: Record<string, boolean> = {
+    adjustPrice: true
+}

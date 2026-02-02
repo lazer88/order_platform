@@ -21,6 +21,7 @@ import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-c
 import cls from 'classnames'
 import Styles from './index.module.scss'
 import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
+import { disabledUsedQuantityKeys } from './config'
 
 interface FormApplyListProps {
     form: AntdFormInstance
@@ -191,6 +192,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         if (record.changeType === 3 && notShowDelKeyMap[dataIndex]) {
                             editTable = false
                         }
+                        let disabled = record.changeType === 3
+                        if (record.alreadyUsedQuantity > 0 && disabledUsedQuantityKeys[dataIndex]) {
+                            disabled = true
+                        }
                         return {
                             index,
                             dataIndex,
@@ -198,7 +203,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                             record,
                             detail,
                             dict,
-                            disabled: record.changeType === 3,
+                            disabled,
                             namePath: 'priceList'
                         }
                     }
