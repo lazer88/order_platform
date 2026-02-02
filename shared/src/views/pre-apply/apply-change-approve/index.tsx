@@ -116,6 +116,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 isChange: true,
                 declarationType: i.declarationType ? String(i.declarationType) : undefined,
                 resourceCategory: i.resourceCategory ? String(i.resourceCategory) : undefined,
+                adjustPrice: i.adjustPrice ?? i.applicationUnitPrice, // 为空时，默认填入变更单价
             }
         })
         form.setFieldsValue({
