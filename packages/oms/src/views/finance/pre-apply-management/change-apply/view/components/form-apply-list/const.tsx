@@ -416,6 +416,7 @@ export const getApproveSummary = (list: any[]) => {
         totalFixedUnitPriceAndPrice: 0, // 定价差额
         changeExecutorTotalAmount: 0, // 变更执行方总额
         changeContractTotalAmount: 0, // 变更合同总额
+        originContractUnitPriceTotal: 0,
         approvedQuantity: 0, // 批复数量
         totalApproved: 0, // 批复总额
         totalExecutorUnitPrice: 0, // 变更执行方总额(对应col_27 dataIndex)
@@ -442,7 +443,8 @@ export const getApproveSummary = (list: any[]) => {
         const qty = getNumVal(item.applicationQuantity);
         const approvedQty = getNumVal(item.approvedQuantity);
         const originQty = getNumVal(item.originApprovedQuantity);
-
+        total.originContractUnitPriceTotal += getNumVal(item.originContractUnitPrice * item.originApprovedQuantity)
+        
         total.originApprovedQuantity += originQty;
         total.alreadyUsedQuantity += getNumVal(item.alreadyUsedQuantity);
         total.originApprovedUnitPriceTotal += getMul(item.originApprovedUnitPrice, item.originApprovedQuantity);
@@ -528,7 +530,9 @@ export const getApproveSummary = (list: any[]) => {
     total.fixedPoint = total.pricing_base_denominator ? formatPercent(total.pricing_base_numerator / total.pricing_base_denominator - 1) : '--';
 
     total.fixedApplicationUnitPrice = total.pricing_change_denominator ? formatPercent(total.pricing_change_numerator / total.pricing_change_denominator - 1) : '--';
-
+    
+    total.totalPrice = total.totalPrice.toFixed(2)
+    total.totalContractPrice = total.totalContractPrice.toFixed(2)
     return total;
 }
 const changeTypeColor: Record<number, string> = {
@@ -634,7 +638,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
     })
     const status = {
         typeAll: true,
-        type_1: sceneType === 1,
+        type_1: sceneType == 1,
         approvalPass, // 变更单【已审批通过】
         showFlagB: hasExecutorUnitPrice,
     }
@@ -681,7 +685,19 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             dataIndex: 'originApprovedUnitPriceTotal',
             width: 180,
             render: (_: number, record: any) => record.originApprovedQuantity ? record.originApprovedUnitPrice * record.originApprovedQuantity : '--'
-        },] : []),
+            },] : []),
+        ...sceneType === 1 ? [{
+        title: '原合同单价(元)',
+        dataIndex: 'originContractUnitPrice',
+        width: 180,
+        render: (_: number) => _ || '--'
+    },
+    {
+        title: '原合同总额(元)',
+        dataIndex: 'originContractUnitPriceTotal',
+        width: 180,
+        render: (_: number, record: any) => record.originContractUnitPrice ? record.originContractUnitPrice * record.originApprovedQuantity : '--'
+    }] : [],
         ...(status.typeAll ? [
             {
                 ...col.col_20,
