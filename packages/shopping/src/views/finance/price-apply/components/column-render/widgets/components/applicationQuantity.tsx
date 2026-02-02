@@ -40,6 +40,7 @@ const Index: React.FC<editRowProps> = props => {
 			initialValue={record.applicationQuantity}
 			rules={required}>
 			<InputNumber
+				disabled={(Number(detail?.status) === 23 && detail?.naturePriceApplicationId) && location?.pathname?.includes('price-apply')}
 				controls={false}
 				placeholder='请输入'
 				precision={0}
