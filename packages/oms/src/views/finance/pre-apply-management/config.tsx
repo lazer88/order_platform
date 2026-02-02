@@ -122,7 +122,7 @@ const schemaConfig: any = {
 		},
 		delayTime: {
 			type: 'array',
-			title: '延期前有效时间',
+			title: '延期前有效期',
 			widget: 'dateRange',
 			props: {
 				allowClear: true
