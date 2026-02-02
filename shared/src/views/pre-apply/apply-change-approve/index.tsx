@@ -187,7 +187,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     }
                 
                     if (todoTask?.editableFieldTagsMap?.['fixedUnitPrice']) {
-                        returnData.fixedUnitPrice = i.fixedUnitPrice ?? i?.adjustPrice // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
+                        returnData.fixedUnitPrice = i?.adjustPrice ?? i.fixedUnitPrice  // 没有值，则是没有adjustPrice权限的时候，默认传回数据的值
                     }
                     returnData.id = i.id
                     checkPermissionType.forEach((type) => {
