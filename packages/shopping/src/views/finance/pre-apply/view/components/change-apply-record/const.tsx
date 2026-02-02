@@ -155,10 +155,10 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: boolean, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 return <div>
-                    {record.inquiryItemCode && record.inquiryItemId
+                    {record.inquiryItemCode && record.inquiryId
                         ? <Typography.Link onClick={async () => {
                             const params = {
-                                id: record.inquiryItemId,
+                                id: record.inquiryId,
                                 type: record.inquiryType
                             }
                             navigateToView?.(params)
