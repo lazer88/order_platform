@@ -30,8 +30,11 @@ interface PriceListType {
 	inquiryId: number;
 	isCustomizable: boolean;
 	approvedUnitPrice: number;
-	approvedQuantity: number;
-	approvedConsignorUnitPrice: number;
+    approvedQuantity: number;
+    originApprovedQuantity?: number;
+    approvedConsignorUnitPrice: number;
+    originApprovedUnitPrice?: number;
+    originExecutorUnitPrice?: number;
 	usedQuantity: number;
 	applicationUnitPrice: number;
 	applicationQuantity: number;
