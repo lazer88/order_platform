@@ -107,7 +107,10 @@ const ApplyInfo = (props: props) => {
                     // })
                     downloadLargeFilefn(val)
                 }}
-                disable={true} />
+                disable={true} 
+                disabled={true} 
+            />
+
         </div>
     })
     const [treeSleectlist, setTreeSleectlist] = useState<Option[]>([])
