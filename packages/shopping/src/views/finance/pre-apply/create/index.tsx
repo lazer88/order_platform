@@ -103,7 +103,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 } : {},
                 specialApprovalFile: getFileData(resp.data.specialFileVO, 'down'),
                 priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
-                estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
+                estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD') : undefined,
                 // projectCode: projectData.projectCode
             })
         } else {
@@ -203,7 +203,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 productLineValue: data.productLineValue,
                 code: data.code,
                 contractId: data.contractId,
-                correspondingBusinessDeptId: data.correspondingBusinessDeptId,
+                correspondingBusinessDeptId: data.correspondingBusinessDeptId || projectRes?.data?.correspondingBusinessDept,
                 customerName: projectRes?.data?.customerName
             }))
     }
