@@ -3,9 +3,9 @@ import React, { useMemo } from '@shared/deps/react'
 import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex, dict, } = props
+	const { record, dataIndex, dict, namePath } = props
 
-	const declarationType = Form.useWatch([record.key, 'declarationType'])
+	const declarationType = Form.useWatch(namePath? [namePath, record.key, 'declarationType'] : [record.key, 'declarationType'])
 	const options = location?.pathname?.includes('pre-apply') ? dict?.map?.finance_forecast_quotation_resource_category ?? [] : dict?.map?.finance_price_application_resource_category ?? []
 	return (
 		<Form.Item
