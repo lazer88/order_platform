@@ -172,7 +172,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '原批复总额(元)',
         dataIndex: 'originApprovedUnitPriceTotal',
         width: 180,
-        render: (_, record) => record.originApprovedQuantity ? record.originApprovedUnitPrice * record.originApprovedQuantity : '--'
+        render: (_, record) => record.originApprovedQuantity ? (record.originApprovedUnitPrice * record.originApprovedQuantity).toFixed(2) : '--'
     },
     ...hasExecutorUnitPrice && sceneType == 1 ? [{
         title: '原执行方单价(元)',
@@ -184,7 +184,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '原执行方总额(元)',
         dataIndex: 'originExecutorUnitPriceTotal',
         width: 180,
-        render: (_: number, record: any) => record.originApprovedQuantity ? record.originExecutorUnitPrice * record.originApprovedQuantity : '--'
+        render: (_: number, record: any) => record.originApprovedQuantity ? (record.originExecutorUnitPrice * record.originApprovedQuantity).toFixed(2) : '--'
     }] : [],
     ...sceneType === 1 ? [{
         title: '原合同单价(元)',
@@ -196,7 +196,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '原合同总额(元)',
         dataIndex: 'originContractUnitPriceTotal',
         width: 180,
-        render: (_: number, record: any) => record.originContractUnitPrice ? record.originContractUnitPrice * record.originApprovedQuantity : '--'
+        render: (_: number, record: any) => record.originContractUnitPrice ? (record.originContractUnitPrice * record.originApprovedQuantity).toFixed(2) : '--'
     }] : [],
     {
         dataIndex: 'applicationUnitPrice',
@@ -402,6 +402,7 @@ const getMul = (num1: any, num2: any) => {
 }
 
 export const getApproveSummary = (list: any[]) => {
+    console.log(list)
     const total: any = {
         originApprovedQuantity: 0,
         alreadyUsedQuantity: 0,
@@ -684,7 +685,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             title: '原批复总额(元)',
             dataIndex: 'originApprovedUnitPriceTotal',
             width: 180,
-            render: (_: number, record: any) => record.originApprovedQuantity ? record.originApprovedUnitPrice * record.originApprovedQuantity : '--'
+            render: (_: number, record: any) => record.originApprovedQuantity ? (record.originApprovedUnitPrice * record.originApprovedQuantity).toFixed(2) : '--'
             },] : []),
         ...sceneType === 1 ? [{
         title: '原合同单价(元)',
@@ -696,7 +697,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         title: '原合同总额(元)',
         dataIndex: 'originContractUnitPriceTotal',
         width: 180,
-        render: (_: number, record: any) => record.originContractUnitPrice ? record.originContractUnitPrice * record.originApprovedQuantity : '--'
+        render: (_: number, record: any) => record.originContractUnitPrice ? (record.originContractUnitPrice * record.originApprovedQuantity).toFixed(2) : '--'
     }] : [],
         ...(status.typeAll ? [
             {
