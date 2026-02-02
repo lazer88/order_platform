@@ -4,7 +4,7 @@ import { Rule } from '@shared/deps/antd';
 import { editRowProps } from '../interface';
 
 const Index: React.FC<editRowProps> = props => {
-	const { record, dataIndex } = props
+	const { record, dataIndex, disabled } = props
 	const similarModel = Form.useWatch([record.key, 'similarModel'])
 
 	const required = useMemo(() => {
@@ -30,6 +30,7 @@ const Index: React.FC<editRowProps> = props => {
 			initialValue={record.similarModel}
 			rules={required}>
 			<Input
+				disabled={disabled}
 				placeholder='请输入'
 				maxLength={100}
 			/>
