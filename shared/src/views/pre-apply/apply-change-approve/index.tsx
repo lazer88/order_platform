@@ -393,7 +393,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                             <span
                                 className={modules.status}
                                 style={{
-                                    background: getStatusColor(summary.status),
+                                    background: getStatusColor(summary.status) ?? '#000',
                                     color: '#ffffff',
                                     margin: '0 10px'
                                 }}
@@ -436,7 +436,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
+                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} hasExecutorUnitPrice={summary?.showFlagB} sceneType={summary?.sceneType} form={form} ref={tableRef} />
             </div>
 
             <ResultModal

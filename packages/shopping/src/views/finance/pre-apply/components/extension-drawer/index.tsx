@@ -9,9 +9,7 @@ import OverLine from '@/components/overLine'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { columns } from '@/components/approval/config'
-import {
-	getContractInfoByProjectId,
-} from '@/api/finance/price-apply'
+import { getContractInfoByProjectId } from '@/api/finance/price-apply'
 import OperateModal from '../operate-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getFileCustomName, ModalTypeEnum, EX_MODE } from '../const'
@@ -21,11 +19,7 @@ import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } 
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import _ from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
-import {
-	viewApplyExtension,
-	extensionCreate,
-	extensionUpdate,
-} from '@/api/finance/apply-extension'
+import { viewApplyExtension, extensionCreate, extensionUpdate } from '@/api/finance/apply-extension'
 
 interface DataType {
 	key: string
@@ -45,7 +39,7 @@ interface DataType {
 	contractId?: number
 	consultInfoFile?: { name: string; size: number; src: string }[]
 	contractFileVO?: { name: string; size: number; src: string }
-	extensionMode?: number,
+	extensionMode?: number
 }
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	editing: boolean
@@ -72,23 +66,18 @@ interface extensionParamsType {
 	}
 }
 
-const ExtensionDrawer = (props: {
-	drawerState: drawerStateType
-	setDrawerState: Function
-	onClose: Function
-}) => {
+const ExtensionDrawer = (props: { drawerState: drawerStateType; setDrawerState: Function; onClose: Function }) => {
 	const { drawerState, onClose } = props
 	const [form] = Form.useForm()
 	const { user } = useSelector((store: StoreState) => store.counter)
 
 	const [fileDownStatus, setFileDownStatus] = useState(true)
-	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string; name: string }) => {
 		if (fileDownStatus) {
 			setFileDownStatus(false)
-			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-				.finally(() => {
-					setFileDownStatus(true)
-				})
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
+				setFileDownStatus(true)
+			})
 		} else {
 			message.warning('文件下载中，请稍后')
 		}
@@ -313,14 +302,17 @@ const ExtensionDrawer = (props: {
 			title: '延期方式',
 			width: 150,
 			dataIndex: 'extensionMode',
-			render: (text: string) => text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
+			render: (text: string) =>
+				text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
 		},
 		{
 			title: '延期信息',
 			width: 150,
 			dataIndex: 'extensionMode',
 			render: (text: string, record: any) => {
-				const extensionModeval = text ? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text : ''
+				const extensionModeval = text
+					? dict?.finance_forecast_quotation_extension_application_extension_mode?.[text] ?? text
+					: ''
 				if (extensionModeval === EX_MODE.DAYS) {
 					return `延期${record.extensionDays ?? 60}天`
 				}
@@ -348,7 +340,7 @@ const ExtensionDrawer = (props: {
 			render: (text: string, record: any) => {
 				const { id, name } = record.contractFileVO ?? {}
 				const fn = () => {
-					if ([1, 2].includes(config.contractOptionType)) {
+					if (record?.supplementaryContractOption == 3) {
 						return <>{'已有合同'}</>
 					} else {
 						if (record?.supplementaryContractOption == 1) {
@@ -372,14 +364,14 @@ const ExtensionDrawer = (props: {
 										value={
 											id
 												? [
-													{
-														name: name ?? '',
-														customName: getFileCustomName(name),
-														size: 0,
-														id: id,
-														src: ''
-													}
-												]
+														{
+															name: name ?? '',
+															customName: getFileCustomName(name),
+															size: 0,
+															id: id,
+															src: ''
+														}
+												  ]
 												: []
 										}
 										downloadFileFromID={(id: number) => {
@@ -499,42 +491,41 @@ const ExtensionDrawer = (props: {
 										options={config.contractOption ?? []}
 									></Select>
 								</Form.Item>
-							) : (
-								record?.supplementaryContractOption == 2 ?
-									<Form.Item name={'consultInfoFile'} rules={[{ required: true, message: '请上传文件' }]}>
-										<div className={expandedTableModules.expandedTableUpload}>
-											<InlineUpload
-												accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
-												singleMaxSize={10}
-												maxNum={1}
-												upName={'上传文件'}
-												singleDocumentMaxSize={100}
-												allMaxSize={100}
-												value={
-													record?.consultInfoFile?.length ? record?.consultInfoFile : undefined
-												}
-												addons={{
-													dataPath: 'consultInfoFile',
-													setValues: val => {
-														setTableDatas(record, 'consultInfoFile', [
-															{
-																...val.consultInfoFile[0],
-																customName: getFileCustomName(val.consultInfoFile[0]?.name)
-															}
-														])
-														form?.setFieldsValue({
-															consultInfoFile: val.consultInfoFile
-														})
-													},
-													setValueByPath: val => {
-														setTableDatas(record, 'consultInfoFile', undefined)
-													},
-													...({} as any)
-												}}
-											/>
-										</div>
-									</Form.Item> : null
-							)}
+							) : record?.supplementaryContractOption == 2 ? (
+								<Form.Item name={'consultInfoFile'} rules={[{ required: true, message: '请上传文件' }]}>
+									<div className={expandedTableModules.expandedTableUpload}>
+										<InlineUpload
+											accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
+											singleMaxSize={10}
+											maxNum={1}
+											upName={'上传文件'}
+											singleDocumentMaxSize={100}
+											allMaxSize={100}
+											value={
+												record?.consultInfoFile?.length ? record?.consultInfoFile : undefined
+											}
+											addons={{
+												dataPath: 'consultInfoFile',
+												setValues: val => {
+													setTableDatas(record, 'consultInfoFile', [
+														{
+															...val.consultInfoFile[0],
+															customName: getFileCustomName(val.consultInfoFile[0]?.name)
+														}
+													])
+													form?.setFieldsValue({
+														consultInfoFile: val.consultInfoFile
+													})
+												},
+												setValueByPath: val => {
+													setTableDatas(record, 'consultInfoFile', undefined)
+												},
+												...({} as any)
+											}}
+										/>
+									</div>
+								</Form.Item>
+							) : null}
 						</>
 					)}
 				</div>
@@ -602,7 +593,11 @@ const ExtensionDrawer = (props: {
 						}
 					})
 				)
-				if (data.contractOption === 3 && (canApplyExtension || editContract)) {
+				if (
+					(data.contractOption === 3 || data.contractOption === null) &&
+					(canApplyExtension || editContract) &&
+					data.projectId && drawerState?.sceneType !== 2
+				) {
 					getContractInfoByProjectId(data.projectId).then(res => {
 						setConfig({
 							contractOption: res.data?.map((i: any) => {
@@ -639,7 +634,7 @@ const ExtensionDrawer = (props: {
 				okButtonProps={{
 					show: false
 				}}
-			// onOk={() => setDrawerState({ type: '', open: false })}
+				// onOk={() => setDrawerState({ type: '', open: false })}
 			>
 				{config.canApplyExtension && (
 					<Space size={16} style={{ marginBottom: '16px' }}>
@@ -661,7 +656,7 @@ const ExtensionDrawer = (props: {
 										applicantName: user.nickname,
 										applicationTime: '',
 										// supplementaryContractOption: 2,
-										extensionMode: 1,
+										extensionMode: 1
 									}
 								])
 								form.setFieldsValue({ applicationReason: undefined })

@@ -86,9 +86,9 @@ export const getApproveSummary = (list: any[]) => {
     const total: any = {
         originApprovedQuantity: 0,
         alreadyUsedQuantity: 0,
-        originApprovedUnitPriceTotal: 0,
-        originExecutorTotalAmount: 0,
-        originContractTotalAmount: 0,
+        originApprovedUnitPriceTotal: 0, // 原批复总额
+        originExecutorUnitPriceTotal: 0, // 原执行方总额
+        originContractUnitPriceTotal: 0, // 原合同总额
         applicationQuantity: 0,
         totalPrice: 0, // 变更总额
         totalAdjustPrice: 0, // 调整总额
@@ -127,6 +127,8 @@ export const getApproveSummary = (list: any[]) => {
         total.originApprovedQuantity += originQty;
         total.alreadyUsedQuantity += getNumVal(item.alreadyUsedQuantity);
         total.originApprovedUnitPriceTotal += getMul(item.originApprovedUnitPrice, item.originApprovedQuantity);
+        total.originExecutorUnitPriceTotal += getMul(item.originExecutorUnitPrice, item.originApprovedQuantity);
+        total.originContractUnitPriceTotal += getMul(item.originContractUnitPrice, item.originApprovedQuantity);
 
         total.applicationQuantity += qty;
 
@@ -360,6 +362,30 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             width: 180,
             render: (_: number, record: any) => record.originApprovedQuantity ? lodashToFixed(record.originApprovedUnitPrice * record.originApprovedQuantity) : '--'
         },] : []),
+        ...hasExecutorUnitPrice && sceneType == 1 ? [{
+            title: '原执行方单价(元)',
+            dataIndex: 'originExecutorUnitPrice',
+            width: 180,
+            render: (_: number) => _ || '--'
+        },
+        {
+            title: '原执行方总额(元)',
+            dataIndex: 'originExecutorUnitPriceTotal',
+            width: 180,
+            render: (_: number, record: any) => record.originApprovedQuantity ? lodashToFixed(record.originExecutorUnitPrice * record.originApprovedQuantity) : '--'
+        }] : [],
+        ...sceneType === 1 ? [{
+            title: '原合同单价(元)',
+            dataIndex: 'originContractUnitPrice',
+            width: 180,
+            render: (_: number) => _ || '--'
+        },
+        {
+            title: '原合同总额(元)',
+            dataIndex: 'originContractUnitPriceTotal',
+            width: 180,
+            render: (_: number, record: any) => record.originContractUnitPrice ? lodashToFixed(record.originContractUnitPrice * record.originApprovedQuantity) : '--'
+        }] : [],
         ...(status.typeAll ? [
             {
                 ...col.col_20,
@@ -367,17 +393,17 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             }, // 申请数量 => 变更数量
             {
                 ...col.col_21,
-                title: '变更单价',
+                title: '变更单价(元)',
             }, // 单价 => 变更单价
             {
                 ...col.col_22,
-                title: '变更总额',
+                title: '变更总额(元)',
             }, // 总额 => 变更总额
             col.col_23, // 浮动点位-基准价
             col.col_34, // 调整单价
             {
                 ...col.col_35,
-                title: textAlignEnd('调整差价(元)(相比变更单价)'),
+                title: '调整差价(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_35.render)
                 }
@@ -385,14 +411,14 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_36, // 调整总额
             {
                 ...col.col_37,
-                title: textAlignEnd('调整差额(元)(相比变更总额)'),
+                title: '调整差额(元)(相比变更总额)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_37.render)
                 }
             }, // 调整差额-申请总额 =》 变更总额
             {
                 ...col.col_38,
-                title: textAlignEnd('调整点位(元)(相比变更单价)'),
+                title: '调整点位(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_38.render)
                 }
@@ -402,7 +428,7 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             {
                 ...col.col_41,
                 dataIndex: 'adjustDifferenceApplicationUnitPrice2',
-                title: textAlignEnd('定价差价(元)(相比变更单价)'),
+                title: '定价差价(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_41.render)
                 }
@@ -410,14 +436,14 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             col.col_42, // 定价总额
             {
                 ...col.col_43,
-                title: textAlignEnd('定价差额(元)(相比变更总额)'),
+                title: '定价差额(元)(相比变更总额)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_43.render)
                 }
             }, // 定价差额-申请总额 =》 变更总额
             {
                 ...col.col_44,
-                title: textAlignEnd('定价点位(元)(相比变更单价)'),
+                title: '定价点位(元)(相比变更单价)',
                 render: (data: any, record: any) => {
                     return checkChangeTypeToShowNull(data, record, col.col_44.render)
                 }
@@ -429,18 +455,18 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         // 执行方单价/总额 =》 变更执行方单价，变更执行方总额
         ...(status.type_1 && status.showFlagB ? [{
             ...col.col_26,
-            title: '变更执行方单价'
+            title: '变更执行方单价(元)'
         }, {
             ...col.col_27,
-            title: '变更执行方总额',
+            title: '变更执行方总额(元)',
         }] : []),
         // 合同单价/总额 =》 变更合同单价 ， 变更合同总额
         ...(status.type_1 ? [{
             ...col.col_28,
-            title: '变更合同单价',
+            title: '变更合同单价(元)',
         }, {
             ...col.col_29,
-            title: '变更合同总额',
+            title: '变更合同总额(元)',
         }] : []),
         // 相近机型/编码
         ...(status.typeAll ? [col.col_30, col.col_31] : []),
