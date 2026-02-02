@@ -61,8 +61,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         if (filterParams.commodityCode) {
             list = list.filter((item: any) => item.commodityCode?.includes(filterParams.commodityCode))
         }
-        return getApproveDataAndTotal(list)
-    }, [applyList, filterParams])
+        return getApproveDataAndTotal(list, todoTask)
+    }, [applyList, filterParams, todoTask])
 
     const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 

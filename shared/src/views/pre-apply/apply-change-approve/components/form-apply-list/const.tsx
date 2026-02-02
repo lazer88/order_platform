@@ -82,7 +82,7 @@ const getMul = (num1: any, num2: any) => {
     return isNumber(num1) && isNumber(num2) ? Number(num1) * Number(num2) : 0
 }
 
-export const getApproveSummary = (list: any[]) => {
+export const getApproveSummary = (list: any[], todoTask: any) => {
     const total: any = {
         originApprovedQuantity: 0,
         alreadyUsedQuantity: 0,
@@ -146,7 +146,7 @@ export const getApproveSummary = (list: any[]) => {
         }
 
 
-        const price = item.fixedUnitPrice;
+        const price = todoTask?.editableFieldTagsMap['fixedUnitPrice'] ? item.adjustPrice :item.fixedUnitPrice;
         if (price) {
             const diff = (Number(price) - Number(item.applicationUnitPrice)) * qty;
             total.totalFixedUnitPriceAndPrice += diff;
@@ -179,7 +179,7 @@ export const getApproveSummary = (list: any[]) => {
             total.adj_change_denominator += changeTotal;
         }
 
-        const fixedPrice = item.fixedUnitPrice;
+        const fixedPrice = todoTask?.editableFieldTagsMap['fixedUnitPrice'] ? item.adjustPrice :item.fixedUnitPrice;
         if (fixedPrice && item.standardPrice) {
             const baseTotal = Number(item.standardPrice) * qty;
             total.pricing_base_numerator += getMul(fixedPrice, item.applicationQuantity);
@@ -241,7 +241,7 @@ export const notShowDelKeyMap = notShowDelKey.reduce<Record<string, boolean>>((p
 }, {})
 
 
-export const getApproveDataAndTotal = (list: any[]) => {
+export const getApproveDataAndTotal = (list: any[], todoTask: any) => {
     const normalList = list.filter(i => i.changeType !== 3);
     const deleteList = list.filter(i => i.changeType === 3);
     const newNormalList = normalList.map((i: any, index: number) => {
@@ -263,8 +263,8 @@ export const getApproveDataAndTotal = (list: any[]) => {
         })
         return newData
     })
-    const normalTotal = getApproveSummary(newNormalList);
-    const deleteTotal = getApproveSummary(newDeleteList);
+    const normalTotal = getApproveSummary(newNormalList, todoTask);
+    const deleteTotal = getApproveSummary(newDeleteList, todoTask);
 
     const normalSummaryRow = {
         ...normalTotal,
