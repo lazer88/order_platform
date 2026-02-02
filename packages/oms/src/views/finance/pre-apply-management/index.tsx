@@ -57,7 +57,7 @@ export default () => {
 	)
 
     const navigateToView = (tabType: TabType, record: ITableItem) => {
-        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status } })
+        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
     const navigateToApprove = (tabType: TabType , record: ITableItem) => {
             navigate(`${location.pathname}/${tabType}/approval`, {
