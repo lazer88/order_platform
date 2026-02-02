@@ -192,7 +192,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             setSelectedRowKey([])
             setSelectedRowList([])
         }
-        delCommodityComfirm(next)
+        delCommodityComfirm(next, true)
     }
 
     const handleDelete = useMemoizedFn((index: number) => {
