@@ -36,7 +36,7 @@ export const getCol = ({
         col_1: {
             title: '序号',
             width: 70,
-            render: (text: string, record: PriceListType, index: number) => { index + 1 }
+            render: (text: string, record: PriceListType, index: number) => <span style={{color: 'rgba(0, 0, 0, 0.88)'}}>{ index + 1 }</span>
         }
         ,
         col_2: {
@@ -87,14 +87,16 @@ export const getCol = ({
             width: 170,
             render: (text: string, record: PriceListType) => {
                 let tit = ''
-                if (record.propertyPairVOList) {
-                    record.propertyPairVOList?.map((i: { propertyName: string; value: string }, index: number) => {
-                        tit += record.propertyPairVOList?.[index + 1]
-                            ? `${i.propertyName} : ${i.value},`
-                            : `${i.propertyName} : ${i.value}`
+                const list = record.propertyPairVOList || record.commoditySpecificationList
+                if (list) {
+                    
+                    list?.map((i: { propertyName: string; value: string; name?: string }, index: number) => {
+                        tit += list?.[index + 1]
+                            ? `${i.propertyName || i.name} : ${i.value},`
+                            : `${i.propertyName || i.name} : ${i.value}`
                     })
                 }
-                return record.propertyPairVOList?.length > 0 ? (
+                return list?.length > 0 ? (
                     <Tooltip
                         styles={{
                             root: {

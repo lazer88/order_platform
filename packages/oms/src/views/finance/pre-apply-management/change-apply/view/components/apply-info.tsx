@@ -94,10 +94,22 @@ export default (({dict,id  }: any) => {
                 {
                     label: '合同信息',
                     key: 'contractFile',
-
                     render: (record: any) => {
                         return <div style={{ width: '100%', display: 'flex' }}>
-                                <div style={{ flexShrink: 0}}>{(dict.finance_price_application_contract_option && record?.contractOption) ? dict.finance_price_application_contract_option[record?.contractOption] : ''}</div>
+                                <div style={{ flexShrink: 0}}>{(dict.finance_price_application_contract_option && record?.contractOption) ? dict.finance_price_application_contract_option[record?.contractOption] : '--'}</div>
+                            </div>
+                    }
+                    },
+                    {
+                        label: '关联合同',
+                        key: 'contractName',
+                            hidden: detailState?.contractOption != 1,
+                        render: (record:any) => showStringByLength(record?.contractName,12)
+                    },{
+                        label: '合同文件',
+                        hidden: detailState?.contractOption != 2,
+                        render: (record: any) => {
+                        return <div style={{ width: '100%', display: 'flex' }}>
                                 <InlineUpload
                                     maxNum={1}
                                     singleMaxSize={10}
@@ -115,6 +127,34 @@ export default (({dict,id  }: any) => {
                                         //     downloadFileFromStream(data, record?.fileVO?.name ?? '')
                                         // })
                                         downloadLargeFilefn(record?.contractFile)
+
+                                    }}
+                                    disabled={true} />
+                            </div>
+                    }
+                    },
+                    {
+                        label: '无合同说明',
+                        hidden: detailState?.contractOption != 3,
+                        render: (record: any) => {
+                        return <div style={{ width: '100%', display: 'flex' }}>
+                                <InlineUpload
+                                    maxNum={1}
+                                    singleMaxSize={10}
+                                    singleDocumentMaxSize={100}
+                                    allMaxSize={100}
+                                    value={[{
+                                        name: record?.explainFile?.name ?? '',
+                                        customName: getFileCustomName(record?.explainFile?.name),
+                                        size: 0,
+                                        id: record?.explainFile?.id,
+                                        src: ''
+                                    }]}
+                                    downloadFileFromID={(id: number) => {
+                                        // financeFileDownLoad(id).then(({ data }) => {
+                                        //     downloadFileFromStream(data, record?.fileVO?.name ?? '')
+                                        // })
+                                        downloadLargeFilefn(record?.explainFile)
 
                                     }}
                                     disabled={true} />

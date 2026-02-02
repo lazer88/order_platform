@@ -465,7 +465,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         setModalData({ loading: true })
         const errorList: any[] = []
         const newList = applyList?.map((i: IForecastQuotationChangeApplyItemVO) => {
-            if (selectedRowKey.includes(i.forecastQuotationPriceListId as any)) {
+            if (selectedRowKey.includes(renderSelectKey(i))) {
                 if (type === 'default-standard' && !i.standardPrice) {
                     errorList.push({ ...i, failReason: '商品没有基准价' })
                     return i

@@ -32,7 +32,7 @@ export default ({ detailState, dict }: props) => {
     })
     const detailConf = [
         {
-            title: '合同情况',
+            title: '合同概况',
             list: [
                 {
                     label: '合同编号',
@@ -137,7 +137,6 @@ export default ({ detailState, dict }: props) => {
 
     return (
         <>
-            <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
             {
                 detailConf.map((i, index: number) => {
                     const detailTitle = <div key={index}>

@@ -73,13 +73,13 @@ export default () => {
         priceIdList: []
     })
 
-    const onCreate = () => {
+    const onCreate = (type='create', importData={}) => {
         if (user.outletsId == 1) {
-            navigate(`${location.pathname}/create`, { state: { type: 'create', name: user.outletsName, } })
+            navigate(`${location.pathname}/create`, { state: { type: type, name: user.outletsName, data: importData} })
         } else {
             getReceiverCompanyName().then(({ data }) => {
                 if (data.id) {
-                    navigate(`${location.pathname}/create`, { state: { type: 'create', name: data.name, receiverOutletsId: data.id } })
+                    navigate(`${location.pathname}/create`, { state: { type: type, name: data.name,  data: importData, receiverOutletsId: data.id } })
                 } else {
                     message.error('不存在受理方，无法新增！')
                 }
@@ -478,12 +478,7 @@ export default () => {
                 onSuccess={(res: any) => {
                     showUploadOff()
                     // formTable?.current?.tableInit()
-                    navigate('/finance/pre-apply/create', {
-                        state: {
-                            type: 'import',
-                            data: res
-                        }
-                    })
+                    onCreate('import', res)
                 }}
                 dict={dict}
             />
