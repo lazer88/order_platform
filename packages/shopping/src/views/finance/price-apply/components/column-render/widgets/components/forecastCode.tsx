@@ -51,11 +51,11 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	useEffect(() => {
-		if ((record.forecastCode || forecastCode)) {
-			const { availableQuantity, priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(record.forecastCode || forecastCode)
+		const value = record.forecastCode || forecastCode
+		if (value) {
+			const { availableQuantity, priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(value)
 			if (options.length === 0 && forecastQuotationPriceListId) {
-
-				setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+				setOptions([{ key: value, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
 			}
 			if (Number(availableQuantity) > 0) {
 				form.validateFields([[record.key, 'applicationQuantity']])
