@@ -68,17 +68,17 @@ export default (({dict,id  }: any) => {
                                 singleDocumentMaxSize={100}
                                 allMaxSize={100}
                                 value={[{
-                                    name: record?.fileVO?.name ?? '',
-                                    customName: getFileCustomName(record?.fileVO?.name),
+                                    name: record?.specialFileVO?.name ?? '',
+                                    customName: getFileCustomName(record?.specialFileVO?.name),
                                     size: 0,
-                                    id: record?.fileVO?.id,
+                                    id: record?.specialFileVO?.id,
                                     src: ''
                                 }]}
                                 downloadFileFromID={(id: number) => {
                                     // financeFileDownLoad(id).then(({ data }) => {
                                     //     downloadFileFromStream(data, record?.fileVO?.name ?? '')
                                     // })
-                                    downloadLargeFilefn(record?.fileVO)
+                                    downloadLargeFilefn(record?.specialFileVO)
 
                                 }}
                                 disabled={true} />
@@ -93,8 +93,33 @@ export default (({dict,id  }: any) => {
                 },
                 {
                     label: '合同信息',
-                    key: 'contractOption',
-                    render: (record: { [key: string]: string }) => (dict.finance_price_application_contract_option && record?.contractOption) ? dict.finance_price_application_contract_option[record?.contractOption] : ''
+                    key: 'contractFile',
+
+                    render: (record: any) => {
+                        return <div style={{ width: '100%', display: 'flex' }}>
+                                <div style={{ flexShrink: 0}}>{(dict.finance_price_application_contract_option && record?.contractOption) ? dict.finance_price_application_contract_option[record?.contractOption] : ''}</div>
+                                <InlineUpload
+                                    maxNum={1}
+                                    singleMaxSize={10}
+                                    singleDocumentMaxSize={100}
+                                    allMaxSize={100}
+                                    value={[{
+                                        name: record?.contractFile?.name ?? '',
+                                        customName: getFileCustomName(record?.contractFile?.name),
+                                        size: 0,
+                                        id: record?.contractFile?.id,
+                                        src: ''
+                                    }]}
+                                    downloadFileFromID={(id: number) => {
+                                        // financeFileDownLoad(id).then(({ data }) => {
+                                        //     downloadFileFromStream(data, record?.fileVO?.name ?? '')
+                                        // })
+                                        downloadLargeFilefn(record?.contractFile)
+
+                                    }}
+                                    disabled={true} />
+                            </div>
+                    }
                 },
                 {
                     label: '申请原因',
@@ -119,6 +144,7 @@ export default (({dict,id  }: any) => {
                             fileNameList[i?.id] = i.name
                         })
                         return <div style={{ width: '100%' }}>
+                            {record?.attachmentFileVOList?.length == 0 ? '--':
                             <InlineUpload
                                 accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
                                 maxNum={10}
@@ -136,7 +162,7 @@ export default (({dict,id  }: any) => {
                                     downloadLargeFilefn(file)
                                 }}
                                 disabled={true}
-                            />
+                            />}
                         </div>
                     }
                 },
