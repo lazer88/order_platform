@@ -751,8 +751,6 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         
     }
     const countArraylength = useMemo(() => {
-        
-        console.log(getAllCheckedData()?.map(i => i.commodityId), Array.from(new Set(getAllCheckedData()?.filter(i => i.commodityId))))
         return Array.from(new Set(getAllCheckedData()?.map(i => i.commodityId))).length
     }, [getAllCheckedData()])
     const Footer = useMemoizedFn(() => (
@@ -770,7 +768,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 </Button>
                 <Button
                     type="primary"
-                    // disabled={selectedRows.length ? false : true}
+                    disabled={countArraylength != 0 ? false : true}
                     onClick={() => {
                         runAsync()
                     }}

@@ -404,12 +404,16 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
             })
         },
         priceList: (value: any[]) => {
-            if (type == 'create') {
+            if (['create'].includes(type)) {
                 if (value?.length > 0) {
-                        setState((state: State) => ({ ...state, productLineValue: value?.[0]?.productLineValue }))
-                formRef.current?.setSchemaByPath('priceList', {
+                const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
+                console.log(productLineValue, value?.[value.length - 1])
+
+                    console.log(value)
+                        setState((state: State) => ({ ...state, productLineValue: productLineValue }))
+                    formRef.current?.setSchemaByPath('priceList', {
                     props: {
-                        productLineValue: value[0]?.productLineValue
+                        productLineValue:productLineValue
                     }
                 })
                 }
