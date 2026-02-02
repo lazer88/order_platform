@@ -33,6 +33,7 @@ interface FormApplyListProps {
     detail?: any
     id?: number
     isAdmin?: boolean
+    isApprovalPass?: boolean
 }
 
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
@@ -44,7 +45,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     todoTask,
     detail,
     id,
-    isAdmin
+    isAdmin,
+    isApprovalPass
 }, ref) => {
     // const [dataSource, setDataSource] = useState<any[]>([]) // Removed dataSource state
     const [filterParams, setFilterParams] = useState<any>({})
@@ -171,7 +173,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             sceneType,
             dict,
             todoTask,
-            approvalPass: detail?.isApprovalPass,
+            approvalPass: isApprovalPass,
             toNavigate
         })
         const newColumns = columns?.map((item: any) => {
@@ -205,7 +207,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             return item
         })
         return newColumns
-    }, [hasExecutorUnitPrice, sceneType, todoTask, detail])
+    }, [hasExecutorUnitPrice, sceneType, todoTask, isApprovalPass])
 
 
     const rowSelection: any = {

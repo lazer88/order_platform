@@ -36,7 +36,7 @@ export const getCol = ({
         col_1: {
             title: '序号',
             width: 70,
-            render: (text: string, record: PriceListType, index: number) => { index + 1 }
+            render: (text: string, record: PriceListType, index: number) => <span style={{color: 'rgba(0, 0, 0, 0.88)'}}>{ index + 1 }</span>
         }
         ,
         col_2: {

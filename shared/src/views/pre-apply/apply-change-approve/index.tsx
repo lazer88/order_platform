@@ -54,7 +54,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
     const [projectInfo, setProjectInfo] = useState<any>()
 
     const [todoTask, setTodoTask] = useState<any>()
-    const [brief, setBrief] = useState<{ applicationName?: string, applicationTime?: string, version?: string }>()
+    const [brief, setBrief] = useState<{ applicationName?: string, applicationTime?: string, version?: string, isApprovalPass?: number }>()
     const id = useMemo(() => {
         if (type === ApplyChangeType.Approve) {
             return state?.businessKey
@@ -444,7 +444,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} hasExecutorUnitPrice={summary?.showFlagB} sceneType={summary?.sceneType} form={form} ref={tableRef} />
+                <FormApplyList isAdmin={isAdmin} id={id} todoTask={todoTask} detail={summary} dict={dict} productLineValue={summary?.productLineValue} hasExecutorUnitPrice={summary?.showFlagB} sceneType={summary?.sceneType} form={form} ref={tableRef} isApprovalPass={!!brief?.isApprovalPass} />
             </div>
 
             <ResultModal
