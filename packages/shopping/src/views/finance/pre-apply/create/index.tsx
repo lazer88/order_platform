@@ -40,7 +40,7 @@ type State = {
     outletsList?: string[]
     productLineValue?: number
 }
-export default ({ id, status, type = 'create', data }: { id: number; status: number, type: string;data: any }) => {
+export default ({ id, status, type = 'create' }: { id: number; status: number, type: string;data: any }) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const { state: History } = useLocation()
     const formRef = useRef<FormInstance>(null)
@@ -172,7 +172,7 @@ export default ({ id, status, type = 'create', data }: { id: number; status: num
             setState({})
         }
     }, [])
-    const getImportData = async () => {
+    const getImportData = async (data: any) => {
         const projectRes = {data: {customerName: ''}}
         data.projectId && await getProjectDetail(data.projectId)
             formRef.current?.setValues({
@@ -201,10 +201,10 @@ export default ({ id, status, type = 'create', data }: { id: number; status: num
             }))
     }
     useEffect(() => {
-        if (type == 'import' && data) {
-            getImportData()
+        if (History?.type == 'import' && History?.data) {
+            getImportData(History?.data)
         }
-    }, [type])
+    }, [History?.type])
     const onSetOppty = useMemoizedFn(async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
 
