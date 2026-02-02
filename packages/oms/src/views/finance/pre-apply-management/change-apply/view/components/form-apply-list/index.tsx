@@ -16,7 +16,7 @@ import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/co
 import { ApplyChangeType } from '../../const'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '@/views/finance/pre-apply-management/pre-apply/approval/config'
 import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
-
+import modules from './index.module.scss'
 type commodityItem = {
     productLineValue?: number
     applicationQuantity?: string
@@ -211,7 +211,13 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             disabled: record.changeType === 3 || record.isSummary
         })
     }
-
+    const rowClassName = (record: any) => {
+        if (record.changeType == 1) {
+        
+        return modules['row-type-3'];
+    }
+        return ''; // 默认返回空字符串，即没有额外的样式类
+    };
     const items = [
         {
             key: '1',
@@ -297,6 +303,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                             cell: columnRender
                                         }
                                     }}
+                                    rowClassName={rowClassName}
                                     pagination={false}
                                     // summary={SummaryRow}
                                     scroll={{
@@ -365,7 +372,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     })
 
     return (
-        <div style={{ background: '#fff', marginTop: '16px' }}>
+        <div style={{ background: '#fff', marginTop: '16px' }} className={modules['change-apply-view']}>
             <Tabs items={items} />
             <OperateModal
                 {...modalData}

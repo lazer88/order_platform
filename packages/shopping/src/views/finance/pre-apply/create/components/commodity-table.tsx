@@ -139,7 +139,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 return (
                                 <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
+                                        {sum == 0 ? '--':field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
                                     </div>
                                 </Table.Summary.Cell>
                             );
