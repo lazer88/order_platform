@@ -177,7 +177,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         }
                     }
                 }]}>
-                    <ConsultSelect isCustomize={record.commoditySource == 1 ? 0 : 1} model={record.commodityModel} commodityId={record.commodityId} commodityProductionId={record.commodityProductionId} />
+                    <ConsultSelect 
+                        isCustomize={record.commoditySource == 1 ? 0 : 1} 
+                        model={record.commodityModel} 
+                        commodityId={record.commodityId} 
+                        commodityProductionId={record.productionCodeId} 
+                    />
                 </Form.Item>
             </>
         }
