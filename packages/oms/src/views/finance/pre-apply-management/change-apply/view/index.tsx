@@ -13,7 +13,7 @@ import useConfirmModal from '@/hooks/use-confirm-modal'
 import dayjs from 'dayjs'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary } from '@/api/finance/forecast/change-apply'
+import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary, getSummary } from '@/api/finance/forecast/change-apply'
 import { showStringByLength } from '@/utils/common'
 import { getProjectDetailById } from '@/api/consult/order'
 import ApplyInfo from './components/apply-info'
@@ -22,7 +22,6 @@ import ContractInfo from './components/contract-info'
 import ExecutionArea from './components/execution-area'
 import { getStatusColor } from '@shared/src/views/pre-apply/apply-change-approve/const'
 import AuthWrapper from '@/components/auth-wrapper'
-import { getSummary } from '@/api/finance/price-apply'
 
 interface IProps {
     type: ApplyChangeType
@@ -187,7 +186,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList id={id} type={type} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
+                <FormApplyList sceneType={summary.sceneType} id={id} type={type} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
             </div>
         </>
     )

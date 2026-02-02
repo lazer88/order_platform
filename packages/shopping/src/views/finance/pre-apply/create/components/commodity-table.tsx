@@ -377,29 +377,29 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             dict={dict}
         />} */}
         {ModalDOM}
-        <UploadModal
-                    visible={showUpload}
-                    title={'预报清单'}
-                    hasTip={true}
-                    template={{
-                        api: () => preapplyEditImportTemplate(sceneType as number),
-                        name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
-                    }}
-                    warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'
-                    maxSize={1000}
-                    hasExcute={false}
-                    columns={[]}
-                    uploadConfig={{
-                        accept: '.xlsx',
-                        postName: 'file',
-                        extraPostObject: {forecastQuotationId: state?.id},
-                        max: 1,
-                        importFile: preapplyEditImport
-                    }}
-                    handleFile={(data) => preapplyEditImportGetSuccessData({sceneType, ...data})}
-                    getSuccessData={data => handleImportItems(data)}
-                    downloadFailedFile={data => preapplyEditImportDownloadFailRecord({sceneType, ...data})}
-                    onClose={() => upload.setFalse()}
-                />
+        {showUpload && <UploadModal
+            visible={showUpload}
+            title={'预报清单'}
+            hasTip={true}
+            template={{
+                api: () => preapplyEditImportTemplate(sceneType as number),
+                name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
+            }}
+            warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'
+            maxSize={1000}
+            hasExcute={false}
+            columns={[]}
+            uploadConfig={{
+                accept: '.xlsx',
+                postName: 'file',
+                extraPostObject: { forecastQuotationId: state?.id },
+                max: 1,
+                importFile: preapplyEditImport
+            }}
+            handleFile={(data) => preapplyEditImportGetSuccessData({ sceneType, ...data })}
+            getSuccessData={data => handleImportItems(data)}
+            downloadFailedFile={data => preapplyEditImportDownloadFailRecord({ sceneType, ...data })}
+            onClose={() => upload.setFalse()}
+        />}
     </>
 })
