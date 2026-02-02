@@ -356,6 +356,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     errorList.push({ ...i, failReason: '商品没有基准价' })
                     return i
                 } else {
+                    // 已使用数量不能调价
+                    if (!['declarationType', 'resourceCategory'].includes(type) && i?.alreadyUsedQuantity && i?.alreadyUsedQuantity > 0) {
+                        return i
+                    }
                     const list = getAdjustRowPrice(i as any, type, val, detail?.nature, title)
 
                     return list
