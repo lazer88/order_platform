@@ -108,7 +108,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' :_ == 2 ? '非标品': '--'
+        render: (_) => {
+            return <span style={{ color: _ == 1 ? '#503FA6' : '#F1761C', fontWeight: 'bold' }}>
+                {_ == 1 ? '标品' :_ == 2 ? '非标品': '--'}
+            </span>
+        } 
     },
     {
         dataIndex: 'isCustomizable',
@@ -121,7 +125,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '询价单号',
         width: 210,
         render: (_, record, index) => {
-            return <>
+            return <Form.Item shouldUpdate>
                 <Form.Item name={[index, 'inquiryItemId']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect
                         isCustomize={record.commoditySource == 1 ? 0 : 1}
@@ -130,7 +134,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         commodityProductionId={record.productionCodeId}
                     />
                 </Form.Item>
-            </>
+            </Form.Item>
         }
 
     },
@@ -170,8 +174,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return <Form.Item shouldUpdate={(prevValues, curValues) => {
-                const prevItem = prevValues.priceList[index];
-                const curItem = curValues.priceList[index];
+                const prevItem = prevValues.priceList?.[index];
+                const curItem = curValues.priceList?.[index];
                 return prevItem?.applicationQuantity !== curItem?.applicationQuantity || 
                     prevItem?.applicationUnitPrice !== curItem?.applicationUnitPrice
             }}>

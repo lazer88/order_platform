@@ -74,7 +74,6 @@ const getStatusColor = (status: number) => {
         73: '#B0AEB9', // 已取消
         95: '#45AF2E', // 已启用
         67: '#F3B617', // 待启用
-
     }
     return obj[status]
 }

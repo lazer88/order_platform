@@ -23,6 +23,7 @@ import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
 import termSelect from "./components/term-select"
+import { useMemoizedFn } from "@shared/deps/ahooks"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -39,7 +40,7 @@ type State = {
     outletsList?: string[]
     productLineValue?: number
 }
-export default ({ id, status, type = 'create' }: { id: number; status: number, type: string }) => {
+export default ({ id, status, type = 'create' }: { id: number; status: number, type: string;}) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const { state: History } = useLocation()
     const formRef = useRef<FormInstance>(null)
@@ -49,18 +50,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
     const [showModal, setShowModal] = useState<boolean>(false)
     const [submitLoading, setSubmitLoading] = useState(false)
     const [disabledSubmit, setDisabledSubmit] = useState(id?false:true)
+    
     const getDetail = () => new Promise(async (resolve, reject) => {
         if (id) {
             const res = await getPreApplySummary({ forecastQuotationId: id })
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
             let projectRes: any = {}
             if (res.data.sceneType == 1) {
-                projectRes = await getPreApplyProjectInfo({ forecastQuotationId: id })
-                setState({
-                    projectId: projectRes.data?.projectId,
-                    customerName: projectRes.data.customerName,
-                    projectName: projectRes.data.projectName,
-                })
+                projectRes = await getProjectDetail(id)
             } else {
                 projectRes = await getPreApplyRegionScope({ forecastQuotationId: id })
             }
@@ -69,6 +66,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             setState({
                 code: res.data.code,
                 contractId: res.data.contractId,
+                customerName: projectRes.data.customerName,
                 correspondingBusinessDeptId: res.data.correspondingBusinessDeptId
             })
             formRef.current?.setSchemaByPath('priceList', {
@@ -95,7 +93,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                } : { channelIdList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
+                } : { channelIdList: projectRes.data?.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
                 correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
@@ -103,7 +101,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 } :{},
                 ...res.data.contractOption == 3 ?  {
                     explainFile: getFileData(res.data.explainFile, 'down')
-                }: {},
+                } : {},
+                specialApprovalFile: getFileData(resp.data.specialFileVO, 'down'),
                 priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
                 estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
                 // projectCode: projectData.projectCode
@@ -112,6 +111,10 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             resolve({})
         }
     })
+    const getProjectDetail = async (id: number) => {
+        const res = await getProjectInfoByParam({ id } )
+        return res
+    }
     useEffect(() => {
         id && getDetail().then((res: any) => {
             formRef.current?.setValues(res)
@@ -165,9 +168,46 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 outletsList: res.data
             }))
         })
+        return () => {
+            setState({})
+        }
     }, [])
-    const onSetOppty = async (e: any) => {
+    const getImportData = async (data: any) => {
+        const projectRes = {data: {customerName: ''}}
+        data.projectId && await getProjectDetail(data.projectId)
+            formRef.current?.setValues({
+                ...data,
+                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime): undefined,
+                projectInfo: {
+                    ...data,
+                    customerName: projectRes?.data?.customerName
+                }
+            })
+            formRef.current?.setSchemaByPath('priceList', {
+                    props: {
+                    productLineValue: data.productLineValue,
+                    projectId: data.projectId,
+                        contractId: data.contractId
+                    }
+                })
+            setState((state) => ({
+                ...state,
+                projectId: data.projectId,
+                projectName: data.projectName,
+                code: data.code,
+                contractId: data.contractId,
+                correspondingBusinessDeptId: data.correspondingBusinessDeptId,
+                customerName: projectRes?.data?.customerName
+            }))
+    }
+    useEffect(() => {
+        if (History?.type == 'import' && History?.data) {
+            getImportData(History?.data)
+        }
+    }, [History?.type])
+    const onSetOppty = useMemoizedFn(async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
+
         formRef.current?.setValues({
             projectName: e.name,
             projectInfo: {
@@ -191,7 +231,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         })
         getContractList(e.id)
 
-    }
+    })
     const clearOppo = () => {
         setState((state: State) => ({
             ...state,
@@ -238,7 +278,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             size: object.size
         }
     }
-    const onSubmit = () => {
+    const onSubmit = useMemoizedFn(() => {
         formRef.current?.validateFields().then(values => {
             setSubmitLoading(true)
             const { outletsList, ...rest} = state
@@ -282,7 +322,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
 
         })
-}
+})
 const showSubmitError = (type: string,code: string, msg:string, data: any[]) => {
     return modal.open({
         title: `${type}失败`,

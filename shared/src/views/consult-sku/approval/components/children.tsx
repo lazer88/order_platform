@@ -142,8 +142,16 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			// return console.log(params)
 			setApprovalState?.({ submit: true })
 			onSetApprovalState?.({ submit: true })
-			// return
-			setUserTaskComplete(params)
+			// return console.log(params)
+
+			setUserTaskComplete({
+				...params,
+				variablesMap: {
+					salesCompany: detail?.salesCompany,
+					participationMode: oppoData?.participationMode,
+					consultType: detail?.consultType
+				}
+			})
 				.then(() => {
 					message.success('审批成功')
 					onCancel?.()

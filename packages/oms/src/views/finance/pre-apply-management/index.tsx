@@ -57,7 +57,7 @@ export default () => {
 	)
 
     const navigateToView = (tabType: TabType, record: ITableItem) => {
-        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status } })
+        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
     const navigateToApprove = (tabType: TabType , record: ITableItem) => {
             navigate(`${location.pathname}/${tabType}/approval`, {
@@ -69,14 +69,14 @@ export default () => {
             view: {
                 title: '查看',
                 permission: 'view',
-                func: (id: number, record: ITableItem) => {
-                    if (tabType === 'pre-apply') {
-                        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, type: 'view', } })
-                    } else if (tabType == 'delay-apply') {
+                func: (id: number, record: ITableItem, type = tabType) => {
+                    if (type === 'pre-apply') {
+                        navigate(`${location.pathname}/${type}/view`, { state: { id: record.id, type: 'view', } })
+                    } else if (type == 'delay-apply') {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
-                        navigateToView(tabType, record)
+                        navigateToView(type, record)
                     }
                 }
             },
@@ -424,10 +424,10 @@ export default () => {
 				key == 'delay-apply'
 					? {
 							...rest,
-							applicationTimeStart: delayApplyTime ? +new Date(delayApplyTime[0] + ' 00:00:00') : null,
-							applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
-							endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
-							endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+							applicationTimeStart: delayApplyTime ? delayApplyTime[0] : null,
+							applicationTimeEnd: delayApplyTime ? delayApplyTime[1] : null,
+							endTimeBeforeExtensionStart: delayTime ? delayTime[0] : null,
+							endTimeBeforeExtensionEnd: delayTime ? delayTime[1] : null
 					  }
 					: {
 							...rest,
@@ -451,8 +451,6 @@ export default () => {
 			try {
 				console.log(key, type, 'onExport')
 				setExportLoading({ [key]: true })
-				const index = key === 'pre-apply' ? 0 : key === 'delay-apply' ? 1 : 2
-				// const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
 				const { page, size, startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } =
 					tableRef.current?.getParams() || {}
 				const [timeStart, timeEnd] = startTime ?? []
@@ -460,12 +458,10 @@ export default () => {
 					key == 'delay-apply'
 						? {
 								...rest,
-								applicationTimeStart: delayApplyTime
-									? +new Date(delayApplyTime[0] + ' 00:00:00')
-									: null,
-								applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
-								endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
-								endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+								applicationTimeStart: delayApplyTime ? delayApplyTime[0] : null,
+								applicationTimeEnd: delayApplyTime ? delayApplyTime[1] : null,
+								endTimeBeforeExtensionStart: delayTime ? delayTime[0] : null,
+								endTimeBeforeExtensionEnd: delayTime ? delayTime[1] : null
 						  }
 						: {
 								...rest,

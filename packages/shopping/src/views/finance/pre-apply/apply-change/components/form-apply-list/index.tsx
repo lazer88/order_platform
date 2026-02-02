@@ -155,26 +155,58 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         setOpen({ show: false })
     })
 
+    const delCommodityComfirm = useMemoizedFn((nextFn, isBatch?: boolean) => {
+        modal.open({
+            title: isBatch ? '批量-删除确认' : '删除确认',
+            description: '删除商品',
+            content: '删除后，数据不可恢复，',
+            warningMsg: '请确认，是否继续？',
+            num: isBatch ? selectedRowKey?.length : undefined,
+            footer: [
+                {
+                    key: 'cancel',
+                    type: 'default',
+                    onClick: () => {
+                        modal.close()
+                    },
+                    btnText: '取消'
+                },
+                {
+                    key: 'submit',
+                    type: 'default',
+                    danger: true,
+                    onClick: () => { nextFn?.(); modal.close() },
+                    btnText: '删除'
+                }]
+        })
+    })
+
     const handleBatchDelete = () => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = currentList.filter((item: any) => {
-            return !selectedRowKey.includes(item.selectedKey)
-        });
-        // setDataSource(newDataSource)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey([])
-        setSelectedRowList([])
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = currentList.filter((item: any) => {
+                return !selectedRowKey.includes(item.selectedKey)
+            });
+            // setDataSource(newDataSource)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey([])
+            setSelectedRowList([])
+        }
+        delCommodityComfirm(next, true)
     }
 
     const handleDelete = useMemoizedFn((index: number) => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = [...currentList]
-        const delData = newDataSource.splice(index, 1)
-        const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
-        const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey(filterRowKeys)
-        setSelectedRowList(filterRows)
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = [...currentList]
+            const delData = newDataSource.splice(index, 1)
+            const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
+            const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey(filterRowKeys)
+            setSelectedRowList(filterRows)
+        }
+        delCommodityComfirm(next)
     })
 
     const summaryColumns = [
@@ -393,7 +425,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                             },
                                         }}
                                         pagination={false}
-                                        summary={SummaryRow as any }
+                                        summary={SummaryRow as any}
                                         scroll={{
                                             x: sceneType == 1 ? 3400 : 2500
                                         }}

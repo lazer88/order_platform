@@ -4,7 +4,8 @@ import { useContext, useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { getFileCustomName } from '../../price-apply/components/const'
-import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
+import ContractFileRender from '@shared/src/views/pre-apply/components/contract-file-render'
+
 import { completeTask, queryTaskFormFieldPermission } from "@/api/finance/price-apply"
 import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { AContext } from "@/components/approval"
@@ -13,8 +14,6 @@ import { message, Typography } from "@shared/deps/antd"
 import { getDictInfo, ReactBus, showStringByLength } from "@/utils/common"
 import modules from '../../../consult/consult-hvac/index.module.scss'
 import { getApprovalDetail } from "@/api/finance/forecast/delay-apply"
-import { downloadLargeFile } from "@shared/src/views/price-apply/config"
-import { STRUCTURE } from "@/utils/dict.handler"
 
 const dict = await getDictInfo(
     `finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_extension_mode,finance_price_application_extension_application_extension_mode`,
@@ -30,26 +29,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         processInstanceId,
     } = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
-    const [fileDownStatus, setFileDownStatus] = useState(true)
-    const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
-        if (fileDownStatus) {
-            setFileDownStatus(false)
-            downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-                .finally(() => {
-                    setFileDownStatus(true)
-                })
-        } else {
-            message.warning('文件下载中，请稍后')
-        }
-    })
 
-        const SiteInput = useMemoizedFn(({ readOnly, value, ...rest }: WidgetProps) => {
-            if (rest?.schema?.props?.render) {
-                return rest?.schema?.props?.render(value)
-            } else {
-                return value ?? ''
-            }
-        })
     const delayApprovalSchema = (todoTask: any) => ({
         type: 'object',
         column: 3,
@@ -118,10 +98,10 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 title: '延期方式',
                 type: 'number',
                 widget: 'radio',
+                default: 1,
                 readOnlyWidget: 'optionView',
                 required: true,
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDays') &&!todoTask?.editableFieldTags?.includes('extensionDate')  ,
-                hidden: !(todoTask?.visibleFieldTags?.includes('extensionDays') ||todoTask?.visibleFieldTags?.includes('extensionDate')),
                 props: {
                     options: dict?.finance_forecast_quotation_extension_application_extension_mode
                 }
@@ -133,6 +113,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 type: 'number',
                 max: 365,
                 min: 1,
+                readOnlyWidget: 'html',
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDays'),
                 hidden: `{{formData.extensionMode != 1}}`,
                 props: {
@@ -144,13 +125,14 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 widget: 'datePicker',
                 required: true,
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionDate'),
+                readOnlyWidget: 'html',
                 hidden: `{{formData.extensionMode != 2}}`,
                 dependencies: ['endTimeBeforeExtension'],
                 props: {
                     disabledDate: (current: any,) => {
-                        const arr = [state.endTimeBeforeExtension,  dayjs()]
-                        const max =Math.max(...arr)
-                        return current && current <  dayjs(max).subtract(1, 'days')
+                        const today = dayjs()
+                        const max = state.endTimeBeforeExtension && today.isBefore(dayjs(state.endTimeBeforeExtension)) ? dayjs(state.endTimeBeforeExtension): dayjs()
+                        return current && current <  dayjs(max).subtract(0, 'days')
                     }
                 }
             },
@@ -165,71 +147,19 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 widget: 'html',
                 span: 24
             },
-            projectCode: {
+            contractFileVO: {
                 type: 'string',
                 title: '补充合同',
-                widget: 'SiteInput',
-                readOnlyWidget: 'SiteInput',
-                props: {
-                    render: () => {
-                        const { supplementaryContractOption, contractFileVO, contractName } = state ?? {}
-                        const { id, name } = contractFileVO ?? {}
-                        if (supplementaryContractOption === 3) {
-                            return <>{'已有合同'}</>
-                        } else {
-                            if (supplementaryContractOption === 1) {
-                                // 关联合同
-                                return (
-                                    <div>
-                                        <span>合同名称: </span>
-                                        <span> {showStringByLength(contractName ?? '', 12)}</span>
-                                    </div>
-                                )
-                            } else {
-                                return id ? (
-                                    <div style={{ width: '100%' }}>
-                                        <span>合同文件: </span>
-                                        <div style={{ display: 'inline-block', width: '260px' }}>
-                                            <InlineUpload
-                                                maxNum={1}
-                                                singleMaxSize={10}
-                                                singleDocumentMaxSize={100}
-                                                allMaxSize={100}
-                                                value={
-                                                    id
-                                                        ? [
-                                                            {
-                                                                name: name ?? '',
-                                                                customName: getFileCustomName(name ?? ''),
-                                                                size: 0,
-                                                                id: id,
-                                                                src: ''
-                                                            }
-                                                        ]
-                                                        : undefined
-                                                }
-                                                downloadFileFromID={(id: number) => {
-                                                    downloadLargeFilefn(contractFileVO)
-                                                    // financeFileDownLoad(id).then(({ data }) => {
-                                                    // 	downloadFileFromStream(data, name ?? '')
-                                                    // })
-                                                }}
-                                                disabled
-                                            />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    '--'
-                                )
-                            }
-                        }
-                    }
-                }
+                hidden: `{{formData.sceneType == 2}}`,
+                widget: 'ContractFileRender',
+                readOnlyWidget: 'ContractFileRender',
+                span: 24,
             },
             extensionClassification: {
                 title: '延期类别',
                 type: 'number',
                 widget: 'select',
+                placeholder: '请选择',
                 required: todoTask?.editableFieldTags?.includes('extensionClassification'),
                 hidden: !todoTask?.visibleFieldTags?.includes('extensionClassification'),
                 readOnly: !todoTask?.editableFieldTags?.includes('extensionClassification'),
@@ -245,7 +175,10 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 type: 'string',
                 hidden: !todoTask?.visibleFieldTags?.includes('extensionRemark'),
                 widget: !todoTask?.editableFieldTags?.includes('extensionClassification') ? 'html' : 'input',
-                span: 16
+                span: 16,
+                props: {
+                    maxLength: 100
+                }
             },
         }
     })
@@ -329,19 +262,23 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
 
     useEffect(() => {
         getApprovalDetail(id).then(res => {
-            const data = res.data
-            formRef.current?.setValues({
-                ...data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD hh:mm:ss') : '--',
-                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD hh:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD hh:mm:ss') : '--'
-            })
-            setState({
-                ...data,
-                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD hh:mm:ss') : '--',
-                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD hh:mm:ss') : '--',
-                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD hh:mm:ss') : '--'
-
+            const data = {
+                ...res.data,
+                extensionMode: res.data.extensionMode.toString() ?? undefined,
+                endTimeBeforeExtension: res.data.endTimeBeforeExtension ? dayjs(res.data.endTimeBeforeExtension).format('YYYY-MM-DD HH:mm:ss') : '--',
+                applicationTime: res.data.applicationTime ? dayjs(res.data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                replyTime: res.data.replyTime ? dayjs(res.data.replyTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                extensionDate: res.data.extensionDate ? dayjs(res.data.extensionDate).format('YYYY-MM-DD') : undefined
+            }
+            formRef.current?.setValues(data)
+            setState(data)
+            formRef.current?.setSchemaByPath('contractFileVO', {
+                props: {
+                    supplementaryContractOption: res.data.supplementaryContractOption,
+                    contractName: res.data.contractName,
+                    contractId: res.data.contractId,
+                    contractOption: res.data.contractOption
+                }
             })
             const fileTransfer = (list: any) => list ? JSON.parse(list).map((i: { name: string; src: string }) => ({ ...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []
         })
@@ -356,6 +293,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                         options: {
                             state: {
                                 id: state?.forecastQuotationId ?? 0,
+                                type: 'view'
                             }
                         }
                     })
@@ -364,11 +302,12 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             window.open(`/admin/url-handler?p=${p}`)
         }}>{value}</Typography.Link>
     }
+
     return <div className={modules['consult-hvac']}>
         <FormRender
             ref={formRef}
             schema={delayApprovalSchema(todoTask)}
-            widgets={{ optionView, viewDetail, SiteInput }}
+            widgets={{ optionView, viewDetail, ContractFileRender }}
         />
     </div>
 }

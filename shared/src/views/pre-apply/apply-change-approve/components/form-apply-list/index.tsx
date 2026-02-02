@@ -21,6 +21,7 @@ import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-c
 import cls from 'classnames'
 import Styles from './index.module.scss'
 import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
+import { disabledUsedQuantityKeys } from './config'
 
 interface FormApplyListProps {
     form: AntdFormInstance
@@ -33,6 +34,7 @@ interface FormApplyListProps {
     detail?: any
     id?: number
     isAdmin?: boolean
+    isApprovalPass?: boolean
 }
 
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
@@ -44,7 +46,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     todoTask,
     detail,
     id,
-    isAdmin
+    isAdmin,
+    isApprovalPass
 }, ref) => {
     // const [dataSource, setDataSource] = useState<any[]>([]) // Removed dataSource state
     const [filterParams, setFilterParams] = useState<any>({})
@@ -58,8 +61,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         if (filterParams.commodityCode) {
             list = list.filter((item: any) => item.commodityCode?.includes(filterParams.commodityCode))
         }
-        return getApproveDataAndTotal(list)
-    }, [applyList, filterParams])
+        return getApproveDataAndTotal(list, todoTask)
+    }, [applyList, filterParams, todoTask])
 
     const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 
@@ -171,7 +174,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             sceneType,
             dict,
             todoTask,
-            approvalPass: detail?.isApprovalPass,
+            approvalPass: isApprovalPass,
             toNavigate
         })
         const newColumns = columns?.map((item: any) => {
@@ -189,6 +192,10 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         if (record.changeType === 3 && notShowDelKeyMap[dataIndex]) {
                             editTable = false
                         }
+                        let disabled = record.changeType === 3
+                        if (record.alreadyUsedQuantity > 0 && disabledUsedQuantityKeys[dataIndex]) {
+                            disabled = true
+                        }
                         return {
                             index,
                             dataIndex,
@@ -196,7 +203,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                             record,
                             detail,
                             dict,
-                            disabled: record.changeType === 3,
+                            disabled,
                             namePath: 'priceList'
                         }
                     }
@@ -205,7 +212,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             return item
         })
         return newColumns
-    }, [hasExecutorUnitPrice, sceneType, todoTask])
+    }, [hasExecutorUnitPrice, sceneType, todoTask, isApprovalPass])
 
 
     const rowSelection: any = {
