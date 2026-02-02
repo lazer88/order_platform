@@ -1,4 +1,4 @@
-import { Collapse, CollapseProps, theme } from "antd";
+import { Collapse, CollapseProps, Spin, theme } from "antd";
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
@@ -31,6 +31,7 @@ const ChangeLog: React.FC<IProps> = props => {
         borderRadius: token.borderRadiusLG,
         border: 'none',
     };
+    const [loading, setLoading] = useState<boolean>(true);
 
     const [itemData, setItemData] = useState<{ data: Record<string, number | string>, listId: number[] }>({ data: {}, listId: [] })
     const [itemChildren, setItemChildren] = useState<Record<string, { update: boolean, rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }>>({})
@@ -191,20 +192,27 @@ const ChangeLog: React.FC<IProps> = props => {
 
 
     useEffect(() => {
-        // const ID = 473
-        const ID = state?.id ?? 0
-        ID && getChangeApplyRecord(ID).then((res: any) => {
-            const listId: number[] = []
-            const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
-                acc[item.id] = item;
-                listId.push(item.id)
-                return acc;
-            }, {} as Record<number, string | number>);
-            setItemData({ data, listId })
-        })
+        if (state?.id) {
+            getChangeApplyRecord(state?.id ?? 0).then((res: any) => {
+                const listId: number[] = []
+                const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
+                    acc[item.id] = item;
+                    listId.push(item.id)
+                    return acc;
+                }, {} as Record<number, string | number>);
+                setItemData({ data, listId })
+                setLoading(false)
+            }).catch(() => {
+                setLoading(false)
+            })
+        } else {
+            setLoading(false)
+        }
     }, [])
 
     const getItems = useCallback(() => {
+        if (loading) return <Spin style={{ height: 300, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }} spinning={loading}></Spin>
+
         if (itemData?.listId?.length) {
             return itemData.listId?.map((id: number) => {
                 return getItemLabel(itemData.data?.[id], activeKey.includes(id))
@@ -216,7 +224,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 }} />
             </div>
         }
-    }, [activeKey, itemData, itemChildren])
+    }, [loading, activeKey, itemData, itemChildren])
 
     const getItemData = async (keyList: string[]) => {
         keyList?.map(async (key) => {
