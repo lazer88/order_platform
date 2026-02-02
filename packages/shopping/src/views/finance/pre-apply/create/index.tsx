@@ -182,12 +182,14 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 ...data,
                 estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD'): undefined,
                 correspondingBusinessDeptId: projectRes?.data?.correspondingBusinessDeptName,
+                contractOption: !!data.contractId ?1:undefined,
                 projectInfo: {
                     ...data,
                     paymentTermList: paymentTermList,
                     customerName: projectRes?.data?.customerName
                 }
             })
+        data.contractId && getContractList(data?.projectId)
             formRef.current?.setSchemaByPath('priceList', {
                     props: {
                     productLineValue: data.productLineValue,
