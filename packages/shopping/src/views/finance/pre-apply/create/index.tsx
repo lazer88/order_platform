@@ -173,13 +173,22 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     }, [])
     const getImportData = async (data: any) => {
-        const projectRes = {data: {customerName: ''}}
-        data.projectId && await getProjectDetail(data.projectId)
+        let projectRes = {data: {customerName: '', correspondingBusinessDeptName: '', correspondingBusinessDeptId: ''}}
+        if (data.projectId) {
+            projectRes = await getProjectDetail(data.projectId)
+        }
+            const paymentTermList = data.paymentTerms?.filter((i: any) => !!i.termType).map((i: any) => ({
+                ...i,
+                settlementMethod: i?.settlementMethod?.toString()
+            })) ?? []
+
             formRef.current?.setValues({
                 ...data,
+                correspondingBusinessDeptId: data.sceneType === 1 ? projectRes?.data?.correspondingBusinessDeptName : data?.correspondingBusinessDeptId,
                 estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime): undefined,
                 projectInfo: {
                     ...data,
+                    paymentTermList: paymentTermList,
                     customerName: projectRes?.data?.customerName
                 }
             })
