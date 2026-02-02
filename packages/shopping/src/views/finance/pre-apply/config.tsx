@@ -125,7 +125,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '询价单号',
         width: 210,
         render: (_, record, index) => {
-            return <>
+            return <Form.Item shouldUpdate>
                 <Form.Item name={[index, 'inquiryItemId']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect
                         isCustomize={record.commoditySource == 1 ? 0 : 1}
@@ -134,7 +134,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         commodityProductionId={record.productionCodeId}
                     />
                 </Form.Item>
-            </>
+            </Form.Item>
         }
 
     },
