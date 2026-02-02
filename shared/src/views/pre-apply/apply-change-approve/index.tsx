@@ -23,6 +23,7 @@ import { getOpptyDetail } from '@/api/consult/price'
 import { completeTask } from '@/api/finance/price-apply'
 import ResultModal, { IProps } from '@/components/result-modal'
 import AuthWrapper from '@/components/auth-wrapper'
+import { renderSelectKey } from './components/form-apply-list/const'
 
 interface IApplyChangeProps {
     type?: ApplyChangeType
@@ -112,7 +113,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
         const newData = data.map((i: any) => {
             return {
                 ...i,
-                selectedKey: i.forecastQuotationPriceListId,
+                selectedKey: renderSelectKey(i),
                 isChange: true,
                 declarationType: i.declarationType ? String(i.declarationType) : undefined,
                 resourceCategory: i.resourceCategory ? String(i.resourceCategory) : undefined,

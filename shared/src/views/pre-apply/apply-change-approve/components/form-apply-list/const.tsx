@@ -13,6 +13,8 @@ export const changeTypeColor: Record<number, string> = {
     3: 'error',
 }
 
+export const renderSelectKey = (item: any) => `${item?.commodityId ?? ''} + ${item?.commodityCode ?? ''} + ${item?.productionCodeId ?? ''} + ${item.commoditySource ?? ''}`
+
 export const getProperties = (): Schema['properties'] => ({
     commodityModel: {
         title: '商品型号',
