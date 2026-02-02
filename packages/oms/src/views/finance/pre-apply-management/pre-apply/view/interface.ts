@@ -23,7 +23,8 @@ interface BriefInfoType {
 interface PriceListType {
 	id: number;
 	key: string;
-	propertyPairVOList: { propertyName: string, value: string }[];
+    propertyPairVOList: { propertyName: string, value: string }[];
+    commoditySpecificationList?: { name: string, value: string }[];
 	displayName: string;
 	inquiryItemCode: string;
 	inquiryId: number;

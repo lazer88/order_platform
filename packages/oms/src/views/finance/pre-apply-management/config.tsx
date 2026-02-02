@@ -68,7 +68,7 @@ const schemaConfig: any = {
 		delayApplyTime: {
 			type: 'array',
 			title: '申请时间',
-			widget: 'dateRangePlus',
+			widget: 'dateRange',
 			props: {
 				allowClear: true
 			}
@@ -123,7 +123,7 @@ const schemaConfig: any = {
 		delayTime: {
 			type: 'array',
 			title: '延期有效时间',
-			widget: 'dateRangePlus',
+			widget: 'dateRange',
 			props: {
 				allowClear: true
 			}

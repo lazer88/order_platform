@@ -424,10 +424,10 @@ export default () => {
 				key == 'delay-apply'
 					? {
 							...rest,
-							applicationTimeStart: delayApplyTime ? delayApplyTime[0] : null,
-							applicationTimeEnd: delayApplyTime ? delayApplyTime[1] : null,
-							endTimeBeforeExtensionStart: delayTime ? delayTime[0] : null,
-							endTimeBeforeExtensionEnd: delayTime ? delayTime[1] : null
+							applicationTimeStart: delayApplyTime ? +new Date(delayApplyTime[0] + ' 00:00:00') : null,
+							applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
+							endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
+							endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null,
 					  }
 					: {
 							...rest,
