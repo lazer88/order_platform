@@ -187,7 +187,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     ...data,
                     paymentTermList: paymentTermList,
                     customerName: projectRes?.data?.customerName
-                }
+                },
+                priceList: data.priceList.map((o:any) => ({...o, productLineValue: data.productLineValue}))
             })
         data.contractId && getContractList(data?.projectId)
             formRef.current?.setSchemaByPath('priceList', {
@@ -205,7 +206,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 productLineValue: data.productLineValue,
                 code: data.code,
                 contractId: data.contractId,
-                correspondingBusinessDeptId: data.correspondingBusinessDeptId || projectRes?.data?.correspondingBusinessDept,
+                correspondingBusinessDeptId: data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept,
                 customerName: projectRes?.data?.customerName
             }))
     }
