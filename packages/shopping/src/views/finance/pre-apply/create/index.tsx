@@ -97,7 +97,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         isStrategicHeadquartersCustomer: !!projectRes.data.isStrategicHeadquartersCustomer ? 1 : 0,
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
-                } : { channelIdList: projectRes.data.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
+                } : { channelIdList: projectRes.data?.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
                 correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {

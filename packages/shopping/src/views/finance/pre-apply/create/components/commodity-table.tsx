@@ -346,36 +346,6 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 projectId={projectId}
                 close={() => { setOpen({ show: false }) }}
             />}
-        {/* {showUpload && <PreApplyListUploadModal
-            visible={showUpload}
-            hasTip={true}
-            onClose={() => upload.setFalse()}
-            stepsTitle={['上传文件', '导入文件']}
-            title={'导入预报清单'}
-            uploadConfig={{
-                accept: '.xlsx', // 文件类型
-                postName: 'file', // 属性值
-                max: 1,
-                maxFileSize: 1024 * 1024,
-                sceneType: sceneType,
-                productLineValue: productLineValue
-            }}
-            id={state.id}
-            confirmUpload={() => {
-                console.log('下载上传模版')
-            }} // 上传模板
-            onSuccess={(data: any) => {
-                const lists = data?.map((i: any, index: number) => {
-                    return {
-                        ...i,
-                        selectedKey: i.commodityId + i.productionCodeId,
-                    }
-                })
-                onChange?.(lists);
-                upload.setFalse()
-            }} // 成功
-            dict={dict}
-        />} */}
         {ModalDOM}
         {showUpload && <UploadModal
             visible={showUpload}
