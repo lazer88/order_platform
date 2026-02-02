@@ -40,7 +40,7 @@ type State = {
     outletsList?: string[]
     productLineValue?: number
 }
-export default ({ id, status, type = 'create' }: { id: number; status: number, type: string;data: any }) => {
+export default ({ id, status, type = 'create' }: { id: number; status: number, type: string;}) => {
     const { user } = useSelector((store: StoreState) => store.counter)
     const { state: History } = useLocation()
     const formRef = useRef<FormInstance>(null)

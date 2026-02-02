@@ -155,12 +155,13 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         setOpen({ show: false })
     })
 
-    const delCommodityComfirm = useMemoizedFn((nextFn) => {
+    const delCommodityComfirm = useMemoizedFn((nextFn, isBatch?: boolean) => {
         modal.open({
-            title: '删除确认',
+            title: isBatch ? '批量-删除确认' : '删除确认',
             description: '删除商品',
             content: '删除后，数据不可恢复，',
             warningMsg: '请确认，是否继续？',
+            num: isBatch ? selectedRowKey?.length : undefined,
             footer: [
                 {
                     key: 'cancel',
