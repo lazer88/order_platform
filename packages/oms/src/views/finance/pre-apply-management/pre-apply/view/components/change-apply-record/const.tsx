@@ -91,10 +91,12 @@ const totalColumns = (props: constColumnsType) => {
             width: 220,
             render: (text: string, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
-                const tit = record.commoditySpecificationList?.map((i: { name: string, value: string }, index: number) => {
-                    return record.commoditySpecificationList?.[index + 1] ? `${i.name}：${i.value}；` : `${i.name}：${i.value}`
+                const VOlist = record.commoditySpecificationList || record?.propertyPairVOList
+                const tit = VOlist?.map((i: { name: string, value: string, propertyName: string }, index: number) => {
+                    const name = i.propertyName || i.name
+                    return VOlist?.[index + 1] ? `${name}：${i.value}；` : `${name}：${i.value}`
                 })
-                return record.commoditySpecificationList?.length > 0 ?
+                return VOlist?.length > 0 ?
                     <Tooltip
                         styles={{ body: { color: '#333' }, root: { minWidth: '300px', maxWidth: '450px' } }}
                         placement="topLeft"
@@ -106,7 +108,7 @@ const totalColumns = (props: constColumnsType) => {
                         </div>}
                         color="#fff"
                     >
-                        {showStringByLength(record.displayName, 12, getColor(record.changeType))}
+                        <span style={{ color: getColor(record.changeType) }}>{record.displayName?.length > 12 ? `${record?.displayName?.slice(0, 12)}...` : record?.displayName} </span>
                     </Tooltip> :
                     getColSpan(record, '--')
             }
