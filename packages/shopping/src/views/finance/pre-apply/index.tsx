@@ -478,12 +478,17 @@ export default () => {
                 onSuccess={(res: any) => {
                     showUploadOff()
                     // formTable?.current?.tableInit()
-                    navigate('/finance/pre-apply/create', {
-                        state: {
-                            type: 'import',
-                            data: res
-                        }
-                    })
+                    if (user.outletsId == 1) {
+                        navigate(`${location.pathname}/create`, { state: { type: 'import', name: user.outletsName, data: res } })
+                    } else {
+                        getReceiverCompanyName().then(({ data }) => {
+                            if (data.id) {
+                                navigate(`${location.pathname}/create`, { state: { type: 'import', name: data.name, receiverOutletsId: data.id, data: res } })
+                            } else {
+                                message.error('不存在受理方，无法新增！')
+                            }
+                        })
+                    }
                 }}
                 dict={dict}
             />
