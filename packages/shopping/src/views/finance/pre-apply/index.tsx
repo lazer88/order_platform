@@ -256,23 +256,23 @@ export default () => {
         extensionModal.showBtn && selectedRowKeys.length > 0 ? (
             <Template src={`${location.pathname}/apply-delay`} type="btn" >
                 <Button onClick={() => {
-                if (selectedRowKeys.length > 20) {
-                    setModalData({
-                        visible: true,
-                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-                        failData: {
-                            type: '操作',
-                            title: '批量申请延期',
-                            msg: '一次最多可批量操作20条',
-                            warningMsg: '操作失败，请检查!'
-                        }
-                    })
-                } else {
-                    setExtensionModal({ visible: true })
-                }
-            }} type="primary">
-                批量申请延期
-            </Button>
+                    if (selectedRowKeys.length > 20) {
+                        setModalData({
+                            visible: true,
+                            operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                            failData: {
+                                type: '操作',
+                                title: '批量申请延期',
+                                msg: '一次最多可批量操作20条',
+                                warningMsg: '操作失败，请检查!'
+                            }
+                        })
+                    } else {
+                        setExtensionModal({ visible: true })
+                    }
+                }} type="primary">
+                    批量申请延期
+                </Button>
             </Template>
         ) : null,
         {
@@ -475,9 +475,20 @@ export default () => {
                     maxFileSize: 1024 * 1024
                 }}
                 confirmUpload={() => { }}
-                onSuccess={() => {
+                onSuccess={(res: any) => {
                     showUploadOff()
-                    formTable?.current?.tableInit()
+                    // formTable?.current?.tableInit()
+                    if (user.outletsId == 1) {
+                        navigate(`${location.pathname}/create`, { state: { type: 'import', name: user.outletsName, data: res } })
+                    } else {
+                        getReceiverCompanyName().then(({ data }) => {
+                            if (data.id) {
+                                navigate(`${location.pathname}/create`, { state: { type: 'import', name: data.name, receiverOutletsId: data.id, data: res } })
+                            } else {
+                                message.error('不存在受理方，无法新增！')
+                            }
+                        })
+                    }
                 }}
                 dict={dict}
             />

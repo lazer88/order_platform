@@ -201,7 +201,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				}
 			},
 			uploadRefValue: {
-				title: '价格申请单',
+				title: '预报单',
 				widget: 'getUpload',
 				// width: 250,
 				rules: [

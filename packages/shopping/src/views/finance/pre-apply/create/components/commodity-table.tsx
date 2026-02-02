@@ -139,7 +139,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 return (
                                 <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
+                                        {sum == 0 ? '--':field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
                                     </div>
                                 </Table.Summary.Cell>
                             );
@@ -346,60 +346,30 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 projectId={projectId}
                 close={() => { setOpen({ show: false }) }}
             />}
-        {/* {showUpload && <PreApplyListUploadModal
-            visible={showUpload}
-            hasTip={true}
-            onClose={() => upload.setFalse()}
-            stepsTitle={['上传文件', '导入文件']}
-            title={'导入预报清单'}
-            uploadConfig={{
-                accept: '.xlsx', // 文件类型
-                postName: 'file', // 属性值
-                max: 1,
-                maxFileSize: 1024 * 1024,
-                sceneType: sceneType,
-                productLineValue: productLineValue
-            }}
-            id={state.id}
-            confirmUpload={() => {
-                console.log('下载上传模版')
-            }} // 上传模板
-            onSuccess={(data: any) => {
-                const lists = data?.map((i: any, index: number) => {
-                    return {
-                        ...i,
-                        selectedKey: i.commodityId + i.productionCodeId,
-                    }
-                })
-                onChange?.(lists);
-                upload.setFalse()
-            }} // 成功
-            dict={dict}
-        />} */}
         {ModalDOM}
-        <UploadModal
-                    visible={showUpload}
-                    title={'预报清单'}
-                    hasTip={true}
-                    template={{
-                        api: () => preapplyEditImportTemplate(sceneType as number),
-                        name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
-                    }}
-                    warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'
-                    maxSize={1000}
-                    hasExcute={false}
-                    columns={[]}
-                    uploadConfig={{
-                        accept: '.xlsx',
-                        postName: 'file',
-                        extraPostObject: {forecastQuotationId: state.id},
-                        max: 1,
-                        importFile: preapplyEditImport
-                    }}
-                    handleFile={(data) => preapplyEditImportGetSuccessData({sceneType, ...data})}
-                    getSuccessData={data => handleImportItems(data)}
-                    downloadFailedFile={preapplyEditImportDownloadFailRecord}
-                    onClose={() => upload.setFalse()}
-                />
+        {showUpload && <UploadModal
+            visible={showUpload}
+            title={'预报清单'}
+            hasTip={true}
+            template={{
+                api: () => preapplyEditImportTemplate(sceneType as number),
+                name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
+            }}
+            warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'
+            maxSize={1000}
+            hasExcute={false}
+            columns={[]}
+            uploadConfig={{
+                accept: '.xlsx',
+                postName: 'file',
+                extraPostObject: { forecastQuotationId: state?.id },
+                max: 1,
+                importFile: preapplyEditImport
+            }}
+            handleFile={(data) => preapplyEditImportGetSuccessData({ sceneType, ...data })}
+            getSuccessData={data => handleImportItems(data)}
+            downloadFailedFile={data => preapplyEditImportDownloadFailRecord({ sceneType, ...data })}
+            onClose={() => upload.setFalse()}
+        />}
     </>
 })

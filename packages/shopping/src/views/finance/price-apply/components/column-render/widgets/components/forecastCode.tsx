@@ -14,6 +14,7 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	const forecastCode = Form.useWatch(namePath ? [namePath, record.key, 'forecastCode'] : [record.key, 'forecastCode'])
+	const form = Form.useFormInstance()
 
 	const [loading, setLoading] = React.useState(true)
 	const [options, setOptions] = React.useState<any>([])
@@ -49,15 +50,19 @@ const Index: React.FC<editRowProps> = props => {
 	}
 
 
-
 	useEffect(() => {
-		if ((record.forecastCode || forecastCode) && options.length === 0) {
-			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
-			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+		if ((record.forecastCode || forecastCode)) {
+			const { availableQuantity, priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(record.forecastCode || forecastCode)
+			if (options.length === 0 && forecastQuotationPriceListId) {
+
+				setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+			}
+			if (Number(availableQuantity) > 0) {
+				form.validateFields([[record.key, 'applicationQuantity']])
+			}
 		}
 	}, [forecastCode, dict])
 
-	console.log(record.forecastCode, options);
 
 
 	return (

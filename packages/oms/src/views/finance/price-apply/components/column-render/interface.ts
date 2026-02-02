@@ -11,6 +11,8 @@ interface ColumnWidgetProps {
 	state: any
 	dict: any,
 	todoTask: todoTaskType
+	disabled?: boolean
+	namePath?: string
 }
 
 type WidgetProps = Omit<ColumnWidgetProps, 'editTable'>

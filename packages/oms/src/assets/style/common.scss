@@ -274,7 +274,10 @@ body {
 	.ant-form-item .ant-form-item-label-wrap {
 		white-space: nowrap;
 	}
-
+        .ant-tooltip .ant-tooltip-inner {
+            max-height: 300px;
+            overflow-y: scroll;
+        }
 	.ant-tabs {
 		.ant-tabs-tab {
 			line-height: 20px;

@@ -9,7 +9,6 @@ import { FormInstance as FormRenderInstance } from '@/components/form-render'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseCommodity from '../../../create/components/choose-commodity'
 import { useLocation } from 'react-router-dom'
-import Template from '@/components/template'
 import { ApplyChangeType, renderSelectKey } from '../../const'
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
@@ -117,7 +116,9 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     }))
 
     const handleCommodity = useMemoizedFn(async (e: commodityItem[]) => {
+
         const currentList = form.getFieldValue('priceList') || []
+        const commoditySource = open.type === 'consult' ? 2 : 1
         const res = await getPriceCatalogForAddChangeApply(id!, {
             commodityKeyList: e.map((i) => {
                 return {
@@ -125,11 +126,12 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     productCodeId: i.productionCodeId
                 }
             }),
-            commoditySource: open.type === 'consult' ? 2 : 1,
+            commoditySource: commoditySource,
             forecastQuotationId: id,
             operationType: state?.changeType === 'edit' ? 2 : 1,
         })
 
+        // 需要排除本次添加的commoditySource不一致的商品，再去比较key是否一样
         const applyListMap = res.data?.reduce<Record<string, any>>((prev, cur) => {
             const key = renderSelectKey(cur)
             prev[key!] = {
@@ -140,7 +142,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         }, {})
 
         const newDataSource = [...currentList, ...e].map((item => {
-            // TODO: key检测
             const matchKey = renderSelectKey(item)
             if (!item.selectedKey) {
                 item.selectedKey = matchKey
@@ -150,74 +151,177 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             }
             return item
         }))
-        console.log('newDataSource', newDataSource)
         form.setFieldValue('priceList', newDataSource)
         setOpen({ show: false })
     })
 
+    const delCommodityComfirm = useMemoizedFn((nextFn, isBatch?: boolean) => {
+        modal.open({
+            title: isBatch ? '批量-删除确认' : '删除确认',
+            description: '删除商品',
+            content: '删除后，数据不可恢复，',
+            warningMsg: '请确认，是否继续？',
+            num: isBatch ? selectedRowKey?.length : undefined,
+            footer: [
+                {
+                    key: 'cancel',
+                    type: 'default',
+                    onClick: () => {
+                        modal.close()
+                    },
+                    btnText: '取消'
+                },
+                {
+                    key: 'submit',
+                    type: 'default',
+                    danger: true,
+                    onClick: () => { nextFn?.(); modal.close() },
+                    btnText: '删除'
+                }]
+        })
+    })
+
     const handleBatchDelete = () => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = currentList.filter((item: any) => {
-            return !selectedRowKey.includes(item.selectedKey)
-        });
-        // setDataSource(newDataSource)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey([])
-        setSelectedRowList([])
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = currentList.filter((item: any) => {
+                return !selectedRowKey.includes(item.selectedKey)
+            });
+            // setDataSource(newDataSource)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey([])
+            setSelectedRowList([])
+        }
+        delCommodityComfirm(next, true)
     }
 
     const handleDelete = useMemoizedFn((index: number) => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = [...currentList]
-        const delData = newDataSource.splice(index, 1)
-        const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
-        const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey(filterRowKeys)
-        setSelectedRowList(filterRows)
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = [...currentList]
+            const delData = newDataSource.splice(index, 1)
+            const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
+            const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey(filterRowKeys)
+            setSelectedRowList(filterRows)
+        }
+        delCommodityComfirm(next)
     })
 
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = [
+        'originApprovedQuantity',
+        'alreadyUsedQuantity',
+        'originApprovedUnitPriceTotal',
+        'originExecutorUnitPriceTotal',
+        'originContractUnitPriceTotal',
+        'applicationQuantity',
+        'applyTotalAmount',
+        'executorTotalAmount',
+        'contractTotalAmount'
+    ]
 
     const summaryData = useMemo(() => {
-        const sums: Record<string, number> = {};
-        summaryColumns.forEach(col => {
-            sums[col] = 0;
-            dataSource?.forEach((item: any) => {
-                const value = parseFloat(item[col]);
-                if (!isNaN(value)) {
-                    sums[col] += value;
+        const sums: Record<string, number | null> = {};
+        summaryColumns.forEach(col => sums[col] = null);
+
+        if (dataSource && dataSource.length > 0) {
+            dataSource.forEach((item: any) => {
+                const getVal = (key: string) => {
+                    const v = parseFloat(item[key]);
+                    return isNaN(v) ? 0 : v;
+                }
+
+                const updateSum = (col: string, val: number) => {
+                    if (sums[col] === null) sums[col] = 0;
+                    sums[col] = (sums[col] || 0) + val;
+                }
+
+                const originQty = getVal('originApprovedQuantity');
+                const appQty = getVal('applicationQuantity');
+
+                // originApprovedQuantity
+                if (item.originApprovedQuantity != null && item.originApprovedQuantity !== '') {
+                    updateSum('originApprovedQuantity', originQty);
+                }
+                // alreadyUsedQuantity
+                if (item.alreadyUsedQuantity != null && item.alreadyUsedQuantity !== '') {
+                    updateSum('alreadyUsedQuantity', getVal('alreadyUsedQuantity'));
+                }
+                // applicationQuantity
+                if (item.applicationQuantity != null && item.applicationQuantity !== '') {
+                    updateSum('applicationQuantity', appQty);
+                }
+
+                // originApprovedUnitPriceTotal
+                if (item.originApprovedQuantity && item.originApprovedUnitPrice) {
+                    updateSum('originApprovedUnitPriceTotal', originQty * getVal('originApprovedUnitPrice'));
+                }
+                // originExecutorUnitPriceTotal
+                if (item.originApprovedQuantity && item.originExecutorUnitPrice) {
+                    updateSum('originExecutorUnitPriceTotal', originQty * getVal('originExecutorUnitPrice'));
+                }
+                // originContractUnitPriceTotal
+                if (item.originApprovedQuantity && item.originContractUnitPrice) {
+                    updateSum('originContractUnitPriceTotal', originQty * getVal('originContractUnitPrice'));
+                }
+
+                // applyTotalAmount
+                if (item.applicationQuantity && item.applicationUnitPrice) {
+                    updateSum('applyTotalAmount', appQty * getVal('applicationUnitPrice'));
+                }
+                // executorTotalAmount
+                if (item.applicationQuantity && item.executorUnitPrice) {
+                    updateSum('executorTotalAmount', appQty * getVal('executorUnitPrice'));
+                }
+                // contractTotalAmount
+                if (item.applicationQuantity && item.contractUnitPrice) {
+                    updateSum('contractTotalAmount', appQty * getVal('contractUnitPrice'));
                 }
             });
-        });
+        }
         return sums;
-    }, [dataSource, summaryColumns]);
+    }, [dataSource]);
 
-    const SummaryRow = useCallback(() => {
+    const SummaryRow = useMemoizedFn((_pageData?: any[], currentColumns?: any[]) => {
+        const cols = currentColumns && currentColumns.length > 0 ? currentColumns : commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' });
+        const operateIndex = cols.findIndex((c: any) => c.dataIndex === 'operate');
+
         // 默认统计渲染
         return (
             <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
-                    <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
-                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 1).map((field: any, index) => {
-                        if (summaryColumns.includes(field.dataIndex)) {
-                            const sum = summaryData?.[field.dataIndex] || 0;
-                            return (
-                                <Table.Summary.Cell key={field.dataIndex} index={index - 2}>
-                                    <div>
-                                        {sum.toFixed(2)}
-                                    </div>
-                                </Table.Summary.Cell>
-                            );
+                    <Table.Summary.Cell index={0} />
+                    {cols.map((col: any, index: number) => {
+                        const visualIndex = index + 1;
+
+                        if (operateIndex !== -1) {
+                            if (index === operateIndex) {
+                                return <Table.Summary.Cell key={col.dataIndex || index} index={visualIndex} colSpan={3}>合计</Table.Summary.Cell>;
+                            }
+                            if (index > operateIndex && index <= operateIndex + 2) {
+                                return null;
+                            }
+                        } else {
+
                         }
-                        return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
+
+                        if (summaryColumns.includes(col.dataIndex)) {
+                            const sum = summaryData[col.dataIndex];
+                            const isNull = sum === null || sum === undefined;
+                            let val: string | number = '--';
+                            if (!isNull) {
+                                const isQuantity = ['applicationQuantity', 'originApprovedQuantity', 'alreadyUsedQuantity'].includes(col.dataIndex);
+                                val = isQuantity ? sum! : sum!.toFixed(2);
+                            }
+                            return <Table.Summary.Cell key={col.dataIndex} index={visualIndex}>{val}</Table.Summary.Cell>
+                        }
+                        return <Table.Summary.Cell key={col.dataIndex || index} index={visualIndex} />
                     })}
-
-
                 </Table.Summary.Row>
             </Table.Summary>
         );
-    }, [summaryData]);
+    });
 
     const onSearch = useMemoizedFn((params) => {
         setFilterParams(params)
@@ -321,7 +425,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                             },
                                         }}
                                         pagination={false}
-                                        summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
+                                        summary={SummaryRow as any}
                                         scroll={{
                                             x: sceneType == 1 ? 3400 : 2500
                                         }}

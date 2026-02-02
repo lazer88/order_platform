@@ -14,7 +14,9 @@ import { message, Typography } from "@shared/deps/antd"
 import { getDictInfo, ReactBus, showStringByLength } from "@/utils/common"
 import modules from '../../../consult/consult-hvac/index.module.scss'
 import { getApprovalDetail } from "@/api/finance/forecast/delay-apply"
-
+import { modalDataType } from "@shared/src/views/pre-apply/apply-change-approve/interface"
+import { ModalTypeEnum } from "@shared/src/views/pre-apply/apply-change-approve/const"
+import OperateModal from "@shared/src/views/pre-apply/apply-change-approve/components/operate-modal"
 const dict = await getDictInfo(
     `finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_extension_mode,finance_price_application_extension_application_extension_mode`,
 )
@@ -29,7 +31,15 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         processInstanceId,
     } = useContext(AContext)
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
-
+    const [modalData, setModalData] = useSetState<modalDataType>({
+		visible: false,
+		operateType: '',
+		id: 0,
+		failData: { title: '', msg: '', warningMsg: '', table: undefined }
+	})
+	const onModalClose = () => {
+		setModalData({ visible: false, operateType: '' })
+	}
     const delayApprovalSchema = (todoTask: any) => ({
         type: 'object',
         column: 3,
@@ -150,6 +160,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             contractFileVO: {
                 type: 'string',
                 title: '补充合同',
+                hidden: `{{formData.sceneType == 2}}`,
                 widget: 'ContractFileRender',
                 readOnlyWidget: 'ContractFileRender',
                 span: 24,
@@ -185,6 +196,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         const businessData: Record<string, string | number> = {}
         onParamsHandler?.().then(async params => {
             const { actionType } = params
+            businessData.actionType = actionType ?? 0 // 后端要求-传值
             const values = actionType === 1 ? await formRef.current?.validateFields() : formRef.current?.getValues()
             if (
 								todoTask?.editableFieldTags?.includes('extensionDate') ||
@@ -210,7 +222,19 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                     message.success('提交成功')
                     onClose? onClose() :ReactBus.$emit('closeCurrentPage')
                 }
-            })
+            }).catch(err => {
+				if (err.response?.data?.popupType == 2 || err.popupType == 2) {
+					setModalData({
+						visible: true,
+						operateType: ModalTypeEnum.NEW_OPERATE_FAIL_TABLE,
+						failData: {
+							type: '操作',
+							title: '审批延期申请',
+							msg: err.response?.data?.msg || err?.msg
+						}
+					})
+				}
+			})
         })
 
     }
@@ -308,5 +332,6 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             schema={delayApprovalSchema(todoTask)}
             widgets={{ optionView, viewDetail, ContractFileRender }}
         />
+        <OperateModal {...modalData} onClose={onModalClose} />
     </div>
 }

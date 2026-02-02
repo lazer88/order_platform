@@ -1,3 +1,4 @@
+import Style from './index.module.scss'
 // 审批需要根据visibleFieldTagsMap来判断是否回显的字段
 export const showHideApplyChangeApproveColumns: Record<string, string[] | boolean> = {
     'declarationType': true, // 申报类型
@@ -35,7 +36,7 @@ export const showHideApplyChangeApproveColumns: Record<string, string[] | boolea
 
 export const hideLineRender = (showHideLine: boolean, renderDom: any) => {
     if (showHideLine) {
-        return <div style={{ color: '#F1761C' }}>
+        return <div className={Style.highline} style={{ color: '#F1761C'   }}>
             {renderDom}
         </div>
     }
@@ -59,6 +60,7 @@ export const approveHighLightColumns: Record<string, boolean | ((record: any) =>
     originExecutorUnitPriceTotal: true, // 原执行方总额
     originContractUnitPrice: true, // 原变更合同单价
     originContractUnitPriceTotal: true, // 原变更合同总额
+    attribute: true, // 是否标品】
     applicationQuantity: (record: any) => {
         return record?.applicationQuantity !== record.originApprovedQuantity
     }, // 变更数量
@@ -84,4 +86,9 @@ export const approveHighLightColumns: Record<string, boolean | ((record: any) =>
     totalApproved: true, //批复总额
     similarModel: true, // 相近机型型号
     similarCode: true, // 相近机型编码
+}
+
+// 已使用数量大于0的时候，部分字段需要禁用
+export const disabledUsedQuantityKeys: Record<string, boolean> = {
+    adjustPrice: true
 }

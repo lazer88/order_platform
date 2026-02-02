@@ -13,7 +13,7 @@ import useConfirmModal from '@/hooks/use-confirm-modal'
 import dayjs from 'dayjs'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
-import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary } from '@/api/finance/forecast/change-apply'
+import { getApprovalApplyInfo, getApprovalBrief, getApprovalSummary, getSummary } from '@/api/finance/forecast/change-apply'
 import { showStringByLength } from '@/utils/common'
 import { getProjectDetailById } from '@/api/consult/order'
 import ApplyInfo from './components/apply-info'
@@ -42,8 +42,8 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         return state?.id
     }, [type])
 
-    const getSummary = useMemoizedFn(async () => {
-        const { data } = await getApprovalSummary(id)
+    const getSummaryInfo = useMemoizedFn(async () => {
+        const { data } = await getSummary(id)
         setSummary({
             ...data,
         })
@@ -52,7 +52,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         }
     })
     const navigateToView = () => {
-            navigate(`/admin/finance/pre-apply-management/pre-apply/view`, { state: { id: brief?.id } })
+            navigate(`/admin/finance/pre-apply-management/pre-apply/view`, { state: { id: summary?.id } })
         }
     const getPriceList = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap?.priceList[type](id)
@@ -72,7 +72,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
 
     useEffect(() => {
         if (id) {
-            getSummary()
+            getSummaryInfo()
             getPriceList()
             getApplyBrief()
         }
@@ -169,7 +169,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
                             }
                         </div>
                     </div>
-                    return item.type === 4 ? ([70, 33, 68, 39].includes(summary.status)) ? info : <></> : info
+                    return info
                 })}
             </div>
             <div style={{ background: '#fff', padding: '0 16px' }}>
@@ -186,7 +186,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
                         schema={changeApplySchema(true)}
                     />
                 </div>
-                <FormApplyList id={id} type={type} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
+                <FormApplyList sceneType={summary.sceneType} id={id} type={type} detail={summary} dict={dict} productLineValue={summary?.productLineValue} form={form} ref={tableRef} />
             </div>
         </>
     )

@@ -38,7 +38,7 @@ export const getStatusColor = (status: number) => {
     return obj[status]
 }
 
-export const renderSelectKey = (item: any) => `${item?.commodityId ?? ''} + ${item?.commodityCode ?? ''}`
+export const renderSelectKey = (item: any) => `${item?.commodityId ?? ''} + ${item?.commodityCode ?? ''} + ${item?.productionCodeId ?? ''} + ${item.commoditySource ?? ''}`
 
 const changeApplySchema = (isView: boolean): Schema => ({
     type: 'object',

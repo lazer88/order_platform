@@ -195,12 +195,17 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
     const rowSelection = {
         selectedRowKeys: selectedRowKey,
         preserveSelectedRowKeys: true,
-        checkStrictly:false,
+        checkStrictly: false,
+        columnWidth: 50,
+        fixed: true,
         onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
-            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
             // console.log(selectedRowKeys,selectedRows ,newSelectedRows)
             setSelectedRowKey(selectedRowKeys)
+            if (newSelectedRows.length < selectedRows.length) {
+            setSelectedRows(newSelectedRows)
+            } else {
             setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
+            }
             // setSelectedRows(newSelectedRows)
         },
         getCheckboxProps: (record: commodityType) => ({
@@ -210,7 +215,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }),
         onSelect: (record: commodityType, selected: boolean) => {
             setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [record.commodityId]: { indeterminate: false, checked: selected } })
-            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [record.commodityId]: selected ? record.specificationList?.map(o => o.productionCodeId) ?? [] : [] })
+            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [record.commodityId]: selected ? record.specificationList?.map(o => o.productionCodeId) ?? [record.commodityId] : [] })
         },
         onSelectAll: (selected: boolean, selectedRows: commodityType[], changeRows: commodityType[]) => {
             const expendKeyList: any = {}
@@ -331,15 +336,15 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         {
             title: <div style={{ marginLeft: '45px' }}>序号</div>,
             ailgn: 'end',
-            width: '100px',
+            width: '130px',
             render: (text: string, record: any, index: number) => <div>
-                {/* {record.specificationList?.length > 0 ?
+                {record.specificationList?.length > 0 ?
                     record.expand ? (
                         <MinusSquareOutlined style={{ color: '#503FA6' }} onClick={() => handleExpandedRowsChange(record?.commodityId, -1)} />
                     ) : (
                         <PlusSquareOutlined style={{ color: '#503FA6' }} onClick={() => handleExpandedRowsChange(record?.commodityId, 1)} />
                     ) : <span style={{ width: '14px', display: 'inline-block' }}></span>
-                } */}
+                }
                 <span style={{ marginLeft: '40px' }}>{index + 1}</span>
             </div>
         },
@@ -383,8 +388,9 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 expandable={{
                     // childrenColumnName: 'specificationList',
                     // expandedRowKeys: expandedRows,
-                    expandedRowRender: expandedRowRender,
-                    rowExpandable: (record) => record.specificationList?.length > 0,
+                    expandedRowKeys: expandedRows,
+					expandedRowRender,
+					showExpandColumn: false
                 }}
                 scroll={{ y: (scrollSize?.height ?? 0) - 448 }}
                 pagination={{
@@ -545,8 +551,8 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
     }
-    const countArraylength = useMemo(() =>  {
-        return Object.keys(selectedRowExpendKeys).length;
+    const countArraylength = useMemo(() => {
+        return Object.values(selectedRowExpendKeys).filter(i => i?.length>0).length;
     }, [selectedRowExpendKeys])
     const Footer = useMemoizedFn(() => (
         <div
