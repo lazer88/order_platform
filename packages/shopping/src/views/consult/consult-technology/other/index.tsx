@@ -238,7 +238,8 @@ export default function index(props: Iprops) {
 				categoryIdList: params.categoryIdList,
 				consultType: 2,
 				projectId: params?.opptyProjectId,
-				projectParticipationMode: params.participationMode
+				projectParticipationMode: params.participationMode,
+				opptyId: params?.opptyId,
 			});
 
 			if (!data) {
