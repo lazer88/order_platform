@@ -300,7 +300,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             )
         }
     }]
-export const schema = (customImportButton: any, onChangeContract: any) => ({
+export const schema = (customImportButton: any) => ({
     type: 'object',
     column: 3,
     labelWidth: 140,
@@ -364,8 +364,9 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         correspondingBusinessDeptId: {
             title: '业务科室',
             type: 'number',
-            required: `{{formData.sceneType != '1'}}`,
-            widget: `{{formData.sceneType == '1' ? 'html': 'treeSelect' }}`,
+            required: `{{formData.sceneType != 1}}`,
+            widget: 'treeSelect',
+            disabled: `{{formData.sceneType == 1}}`,
             placeholder: '请选择',
             props: {
                 treeNodeFilterProp: 'name',
@@ -438,11 +439,10 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             placeholder: '请选择',
             hidden: `{{formData.contractOption !== 1}}`,
             props: {
-                onSelect: (value: number, options: { label: string; value: number }) => {
-                    onChangeContract({
-                        contractName: options.label
-                    })
-                }
+                fieldNames: {
+                    label: 'contractName',
+                    value: 'id',
+                },
             }
         },
         relateContractUpload: {
@@ -678,7 +678,8 @@ export const opptyListColumns = (dict: any) => [
 	{
 		width: 250,
 		title: '项目名称',
-		dataIndex: 'name'
+        dataIndex: 'name',
+        render: (_: string) => showStringByLength(_, 12)
 	},
 	{
 		title: '项目编号',
@@ -692,7 +693,7 @@ export const opptyListColumns = (dict: any) => [
 	{
 		title: '项目状态',
 		dataIndex: 'projectStatus',
-		render: (_: number) => dict['oppty_project_status']?.[_]
+		render: (_: number) =><span style={{fontWeight: 600, color: _ == 4?'#503FA6':'#45AF2E'}}> {dict['oppty_project_status']?.[_]}</span>
     },
     {
         title: '业务科室',
