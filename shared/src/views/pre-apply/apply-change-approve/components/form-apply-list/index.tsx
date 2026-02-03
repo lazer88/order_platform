@@ -1,7 +1,7 @@
 import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo } from 'react'
-import { commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap, getPreMenuBtnList, menuBtnFillType, menuBtnType } from './const'
+import { commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap, getPreMenuBtnList, menuBtnFillType, menuBtnType, renderSelectKey } from './const'
 import { useNavigate } from 'react-router-dom'
 import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
@@ -334,7 +334,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                 </div>
             )
         },
-        todoTask?.visibleFieldTags?.includes('adjustPriceRecord') && { //调价记录
+        todoTask?.visibleFieldTags?.includes('adjustRecord') && { //调价记录
             key: '2',
             label: '调价记录',
             children: <AdjustPriceRecord id={id} />
@@ -351,11 +351,15 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         setModalData({ loading: true })
         const errorList: any[] = []
         const newList = applyList?.map((i: IForecastQuotationChangeApplyItemVO) => {
-            if (selectedRowKey.includes(i.forecastQuotationPriceListId as any)) {
+            if (selectedRowKey.includes(renderSelectKey(i))) {
                 if (type === 'default-standard' && !i.standardPrice) {
                     errorList.push({ ...i, failReason: '商品没有基准价' })
                     return i
                 } else {
+                    // 已使用数量不能调价
+                    if (!['declarationType', 'resourceCategory'].includes(type) && i?.alreadyUsedQuantity && i?.alreadyUsedQuantity > 0) {
+                        return i
+                    }
                     const list = getAdjustRowPrice(i as any, type, val, detail?.nature, title)
 
                     return list

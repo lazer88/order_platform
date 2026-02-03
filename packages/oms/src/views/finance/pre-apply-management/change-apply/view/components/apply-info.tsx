@@ -169,7 +169,7 @@ export default (({dict,id  }: any) => {
                 {
                     label: '附件',
                     key: 'fileVO',
-                    span: 3,
+                    span: 2,
                     render: (record: any) => {
                         const fileList: any = []
                         const fileNameList: Record<number, string> = {}
@@ -183,7 +183,7 @@ export default (({dict,id  }: any) => {
                             })
                             fileNameList[i?.id] = i.name
                         })
-                        return <div style={{ width: '100%' }}>
+                        return <div style={{ width: '30%' }}>
                             {record?.attachmentFileVOList?.length == 0 ? '--':
                             <InlineUpload
                                 accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}

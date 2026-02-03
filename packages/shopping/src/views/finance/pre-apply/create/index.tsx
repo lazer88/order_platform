@@ -57,7 +57,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
             let projectRes: any = {}
             if (res.data.sceneType == 1) {
-                projectRes = await getProjectDetail(id)
+                projectRes = await getProjectDetail(res.data.projectId)
             } else {
                 projectRes = await getPreApplyRegionScope({ forecastQuotationId: id })
             }
@@ -78,7 +78,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                     status: status
                 }
             })
-
             resolve({
                 ...res.data,
                 ...resp.data,
@@ -104,7 +103,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 } : {},
                 specialApprovalFile: getFileData(resp.data.specialFileVO, 'down'),
                 priceList: commodityListRes.data.map((o:any, index:number) => ({...o,key: `${Date.now()}-${index}`})),
-                estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD HH:mm:ss') : undefined,
+                estimateDeliveryTime: resp.data.estimateDeliveryTime ? dayjs(resp.data.estimateDeliveryTime).format('YYYY-MM-DD') : undefined,
                 // projectCode: projectData.projectCode
             })
         } else {
@@ -112,7 +111,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     })
     const getProjectDetail = async (id: number) => {
-        const res = await getProjectInfoByParam({ id } )
+        const res = await getProjectInfoByParam({ id })
         return res
     }
     useEffect(() => {
@@ -173,31 +172,47 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     }, [])
     const getImportData = async (data: any) => {
-        const projectRes = {data: {customerName: ''}}
-        data.projectId && await getProjectDetail(data.projectId)
+        let projectRes:any = {data: {customerName: ''}}
+        projectRes = data.projectId ? await getProjectDetail(data.projectId) : {}
+            const paymentTermList = data.paymentTerms?.filter((i: any) => !!i.termType).map((i: any) => ({
+                ...i,
+                settlementMethod: i?.settlementMethod?.toString()
+            })) ?? []
             formRef.current?.setValues({
                 ...data,
-                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime): undefined,
+                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD'): undefined,
+                correspondingBusinessDeptId: projectRes?.data?.correspondingBusinessDeptName,
+                contractOption: !!data.contractId ?1:undefined,
                 projectInfo: {
                     ...data,
+                    paymentTermList: paymentTermList,
                     customerName: projectRes?.data?.customerName
-                }
+                },
+                priceList: data.priceList.map((o:any) => ({...o, productLineValue: data.productLineValue}))
             })
+        data.contractId && getContractList(data?.projectId)
             formRef.current?.setSchemaByPath('priceList', {
                     props: {
                     productLineValue: data.productLineValue,
                     projectId: data.projectId,
-                        contractId: data.contractId
+                    contractId: data.contractId
                     }
-                })
-            setState((state) => ({
-                ...state,
-                projectId: data.projectId,
+            })
+        setDisabledSubmit(data?.priceList?.length > 0 ? false : true)
+        let sta:any = {
+            projectId: data.projectId,
                 projectName: data.projectName,
+                productLineValue: data.productLineValue,
                 code: data.code,
                 contractId: data.contractId,
-                correspondingBusinessDeptId: data.correspondingBusinessDeptId,
                 customerName: projectRes?.data?.customerName
+        }
+        if (data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept) {
+            sta.correspondingBusinessDeptId= data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept
+        }
+            setState((state) => ({
+                ...state,
+                ...sta
             }))
     }
     useEffect(() => {
@@ -205,6 +220,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             getImportData(History?.data)
         }
     }, [History?.type])
+
     const onSetOppty = useMemoizedFn(async (e: any) => {
         const res = await getProjectInfoByParam({ id: e.id })
 
@@ -402,12 +418,16 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
             })
         },
         priceList: (value: any[]) => {
-            if (type == 'create') {
+            if (['create'].includes(type)) {
                 if (value?.length > 0) {
-                        setState((state: State) => ({ ...state, productLineValue: value?.[0]?.productLineValue }))
-                formRef.current?.setSchemaByPath('priceList', {
+                const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
+                console.log(productLineValue, value?.[value.length - 1])
+
+                    console.log(value)
+                        setState((state: State) => ({ ...state, productLineValue: productLineValue }))
+                    formRef.current?.setSchemaByPath('priceList', {
                     props: {
-                        productLineValue: value[0]?.productLineValue
+                        productLineValue:productLineValue
                     }
                 })
                 }
