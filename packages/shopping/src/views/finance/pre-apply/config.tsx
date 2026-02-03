@@ -307,31 +307,31 @@ export const schema = (customImportButton: any) => ({
     colon: false,
     displayType: 'row',
     properties: {
-        opptyProjectId1: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '基本信息'
-            }
-        },
-        createdByName: {
-            title: '创建人',
-            type: 'string',
+        // opptyProjectId1: {
+        //     type: 'string',
+        //     widget: 'titleBar',
+        //     readOnlyWidget: 'titleBar',
+        //     span: 24,
+        //     props: {
+        //         label: '基本信息'
+        //     }
+        // },
+        // createdByName: {
+        //     title: '创建人',
+        //     type: 'string',
             
-            widget: 'html',
-        },
-        applicantName: {
-            title: '申请方',
-            type: 'string',
-            widget: 'html',
-        },
-        receiverCompanyName: {
-            title: '受理方',
-            type: 'string',
-            widget: 'html',
-        },
+        //     widget: 'html',
+        // },
+        // applicantName: {
+        //     title: '申请方',
+        //     type: 'string',
+        //     widget: 'html',
+        // },
+        // receiverCompanyName: {
+        //     title: '受理方',
+        //     type: 'string',
+        //     widget: 'html',
+        // },
         opptyProjectId: {
             type: 'string',
             widget: 'titleBar',

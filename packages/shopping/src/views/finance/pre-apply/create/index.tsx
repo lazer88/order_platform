@@ -1,6 +1,6 @@
 import FormRender, { FormInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
-import { Button, Input, Space, Table, Typography } from "@shared/deps/antd"
+import { Button, Flex, Input, Space, Table, Typography } from "@shared/deps/antd"
 import ReactBus from '@/utils/react-bus'
 import { radioHasReset } from '@shared/src/views/pre-apply/config'
 import { useSelector } from "react-redux"
@@ -25,6 +25,8 @@ import { useLocation } from "react-router-dom"
 import termSelect from "./components/term-select"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import warningIcon from '@/assets/images/icons/warning.png'
+import { showStringByLength } from "@shared/src/utils/common"
+import { BriefInfoType } from "../view/interface"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -36,6 +38,9 @@ type State = {
     contractId?: number
     customerName?: string
     projectName?: string
+    createdByName?: string
+    receiverCompanyName?: string
+    applicantName?: string
     outletsList?: string[]
     productLineValue?: number
 }
@@ -64,6 +69,9 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             getContractList(res.data.projectId)
             const recordData = await getModificationHistory({forecastQuotationId: id})
             setState({
+                applicantName: resp.data.applicantName,
+                createdByName:  resp.data.createdByName,
+                receiverCompanyName: resp.data.receiverCompanyName,
                 code: res.data.code,
                 contractId: res.data.contractId,
                 customerName: projectRes.data.customerName,
@@ -513,15 +521,71 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <div className={modules['title']}>预报单</div> : <h3>预报单号：{state.code} {<span
+            {type == 'create' ? <div className={modules['title']}>预报单</div> : <Space size={'small'}><h3 style={{marginBottom: 0}}>预报单号：{state.code} </h3><div
                 style={{
                     background: getStatusColor(status),
                     color: '#ffffff',
-                    margin: '0 10px'
+                    fontSize: 12,
+                    padding: '2px 6px'
                 }}
             >
                 {dict.finance_forecast_quotation_status[status] ?? ''}
-            </span>}</h3>}
+            </div></Space>}
+            {
+                type == 'create' ? <FormRender
+                    schema={{
+                        type: 'object',
+                        column: 3,
+                        labelWidth: 140,
+                        colon: true,
+                        displayType: 'row',
+                        properties: {
+                            opptyProjectId1: {
+                                type: 'string',
+                                widget: 'titleBar',
+                                readOnlyWidget: 'titleBar',
+                                span: 24,
+                                props: {
+                                    label: '基本信息'
+                                }
+                            },
+                            createdByName: {
+                                title: '创建人',
+                                type: 'string',
+            
+                                widget: 'html',
+                            },
+                            applicantName: {
+                                title: '申请方',
+                                type: 'string',
+                                widget: 'html',
+                            },
+                            receiverCompanyName: {
+                                title: '受理方',
+                                type: 'string',
+                                widget: 'html',
+                            },
+                        }
+                    }}
+                    initialValues={{
+                        createdByName: user.nickname,
+                        applicantName: user.outletsName,
+                        receiverCompanyName: History?.name,
+                    }}
+                />: <div className={modules.info}>
+                        {[{ name: '创建人', value: 'createdByName'}, {name: '申请方',value: 'applicantName'}, {name: '受理方', value: 'receiverCompanyName'}].map((item, index) => {
+                const value = state?.[item.value as keyof State] as any ?? '--'
+                const info = (
+                    <div className={modules.layout} key={index}>
+                        <span className={modules['info-name']}>{item.name}</span>
+                        <div className={modules.value}>
+                            {showStringByLength(value, 12)}
+                        </div>
+                    </div>
+                )
+                return info
+            })}
+        </div>}
             <FormRender
                 ref={formRef}
                 watch={watch}
