@@ -293,7 +293,7 @@ const Index: React.FC = () => {
 		try {
 			// 增加可以接单判断
 			let takeArr = state?.selectedRows?.filter(v => v.status === 124)
-			let res: any = await receiveOrder({ technologyIdList: takeArr?.map(v => v.id) })
+			let res: any = await receiveOrder({ idList: takeArr?.map(v => v.id) })
 			// console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
 				setResultModalConfig({

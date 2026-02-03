@@ -227,7 +227,7 @@ export default () => {
 		try {
 			// 增加可以接单判断
 			let takeArr = selectedRows?.filter(v => v.status === 124)
-			let res: any = await receiveOrder({ technologyIdList: takeArr?.map(v => v.id) })
+			let res: any = await receiveOrder({ idList: takeArr?.map(v => v.id) })
 			setLoading.off()
 			// console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
