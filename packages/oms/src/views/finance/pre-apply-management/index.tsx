@@ -412,9 +412,9 @@ export default () => {
         return conf[activeTab]
     }
 
-	const creatClose = (update?: boolean) => {
+	const approvalClose = (update?: boolean) => {
 		update ? tableRef.current?.tableInit() : ''
-		onShowTable.off()
+		modal.off()
 	}
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
@@ -562,7 +562,7 @@ export default () => {
                 tabs={tabs}
             />
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
-            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
+            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={approvalClose} />}
             {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
 			{/* {showTable && (
 				<ChooseCommodity

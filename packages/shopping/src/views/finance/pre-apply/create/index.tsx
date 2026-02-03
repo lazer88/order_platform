@@ -521,16 +521,23 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <div className={modules['title']}>预报单</div> : <Space size={'small'}><h3 style={{marginBottom: 0}}>预报单号：{state.code} </h3><div
-                style={{
-                    background: getStatusColor(status),
-                    color: '#ffffff',
-                    fontSize: 12,
-                    padding: '2px 6px'
-                }}
-            >
-                {dict.finance_forecast_quotation_status[status] ?? ''}
-            </div></Space>}
+            {type == 'create' ?
+                <div className={modules['title']}>预报单</div>
+                :
+                <Space size={'small'}>
+                    <h3 style={{ marginBottom: 0 }}>预报单号：{state.code}</h3>
+                    <div
+                        style={{
+                            background: getStatusColor(status),
+                            color: '#ffffff',
+                            fontSize: 12,
+                            padding: '2px 6px'
+                        }}
+                    >
+                        {dict.finance_forecast_quotation_status[status] ?? ''}
+                    </div>
+                </Space>
+            }
             {
                 type == 'create' ? <FormRender
                     schema={{
