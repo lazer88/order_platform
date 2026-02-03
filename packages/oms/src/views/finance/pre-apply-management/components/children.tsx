@@ -220,7 +220,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
             }).then(res => {
                 if (res.data) {
                     message.success('提交成功')
-                    onClose? onClose() :ReactBus.$emit('closeCurrentPage')
+                    onClose? onClose(true) :ReactBus.$emit('closeCurrentPage')
                 }
             }).catch(err => {
 				if (err.response?.data?.popupType == 2 || err.popupType == 2) {

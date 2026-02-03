@@ -582,11 +582,12 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
              <Table
                         columns={columns}
                         dataSource={filteredDataSource}
-                rowKey={rowKey||"key"}
+                rowKey={rowKey || "key"}
+                
                         pagination={false}
                         scroll={{ x: 'max-content' }}
                         size="small"
-                        bordered
+                bordered={false}
                         rowSelection={showBatchDelete ? rowSelection : null}
                         summary={SummaryRow}
                         {...tableProps}

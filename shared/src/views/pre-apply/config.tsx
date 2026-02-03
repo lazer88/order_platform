@@ -36,7 +36,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
     }, {
         title: '操作',
-        width: 250,
+        width: 280,
         fixed: true,
         render: (_, record) => (
             <Space>
@@ -157,11 +157,12 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }, {
         title: '申请方',
         dataIndex: type == 'change-apply' ?'forecastQuotationApplicantName':'applicantName',
-        width: 200,
+        width: 300,
         render: (_)=> showStringByLength(_, 12, '--'),
     }, {
         title: '申请时间',
         dataIndex: 'applicationTime',
+        width: 250,
         render: (value) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
@@ -172,6 +173,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }]: [],
     ...['shopping', 'pre-apply'].includes(type) ? [{
         title: '开始时间',
+        width: 250,
         dataIndex: 'startTime',
         render: (value: number) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
@@ -179,22 +181,24 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
     }, {
         title: '结束时间',
         dataIndex: 'endTime',
+        width: 250,
         render: (value: number) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
     }, {
         title: '所属人',
         dataIndex: 'ownerName',
-        width: 200,
+        width: 250,
         render: (_: string)=> showStringByLength(_, 5, '--'),
     }, {
         title: '所属组织',
         dataIndex: 'ownerOrgName',
-        width: 200,
+        width: 300,
         render: (_: string)=> showStringByLength(_, 12, '--'),
     },
     ...type == 'shopping' ? [{
         title: '创建时间',
+        width: 250,
         dataIndex: 'createdTime',
         render: (value: number) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
@@ -344,7 +348,7 @@ export const formInputList = (ifChange: boolean) => {
 	const preFields = {
 		statusList: {
 			title: '状态',
-			placeholder: '请选择',
+			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
 				mode: 'multiple',
@@ -372,7 +376,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		isSpecialApproval: {
 			title: '是否特批',
-			placeholder: '请选择',
+			placeholder: '请选择是否特批',
 			widget: 'select',
 			props: {
 				allowClear: true,
@@ -384,7 +388,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		sceneTypeList: {
 			title: '场景类型',
-			placeholder: '请选择',
+			placeholder: '请选择场景类型',
 			widget: 'select',
 			type: 'number',
 			props: {
@@ -442,7 +446,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		isFinished: {
 			title: '是否完结',
-			placeholder: '请选择',
+			placeholder: '请选择是否完结',
 			// hidden: ifChange,
 			widget: 'select',
 			props: {
@@ -455,7 +459,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		isExtendable: {
 			title: '允许延期',
-			placeholder: '请选择',
+			placeholder: '请选择允许延期',
 			// hidden: ifChange,
 			widget: 'select',
 			props: {
@@ -468,7 +472,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		extensionApplicationStatusList: {
 			title: '延期申请',
-			placeholder: '请选择',
+			placeholder: '请选择延期申请',
 			// hidden: ifChange,
 			widget: 'select',
 			props: {
@@ -480,7 +484,7 @@ export const formInputList = (ifChange: boolean) => {
 		changeApplyStatusList: {
 			title: '变更状态',
 			type: 'array',
-			placeholder: '请选择',
+			placeholder: '请选择变更状态',
 			widget: 'select',
 			// hidden: ifChange,
 			props: {

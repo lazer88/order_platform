@@ -219,7 +219,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                     }))}
 				reset={() => resetParam()}
 				colon={false}
-				hasDivider={false}
+				hasDivider={true}
 			></HeaderForm>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <Button
@@ -257,7 +257,8 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                     footer: [
                                         {
                                             key: 'cancel',
-                                            type: 'default',
+                                            type: 'primary',
+                                            ghost: true,
                                             onClick: () => {
                                                 modal.close()
                                             },
@@ -302,7 +303,8 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                     footer: [
                                         {
                                             key: 'cancel',
-                                            type: 'default',
+                                            type: 'primary',
+                                            ghost: true,
                                             onClick: () => {
                                                 modal.close()
                                             },
