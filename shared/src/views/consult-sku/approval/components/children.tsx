@@ -27,6 +27,7 @@ import { setUserTaskComplete } from '@/api/approval'
 import UploadModal from '../../components/sku-result-import'
 import ResultModal, { ModalState } from '@shared/src/views/consult/components/result-modal'
 import dayjs from '@shared/deps/dayjs'
+import modules from './index.module.scss'
 type PContextProps = {
 	id: number
 	processInstanceId: string
@@ -524,29 +525,62 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	}
 	return (
 		<div>
-			<TitleBar label={'申请信息'}></TitleBar>
+			{/* <TitleBar label={'申请信息'}></TitleBar>
 			<FormDetail
 				columns={applyDataColumns(user)}
 				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
 				labelStyle={{ width: '140px' }}
 				datas={detail}
-			></FormDetail>
+			></FormDetail> */}
+			<div className={modules.boaseData}>
+				<Space size={32}>
+					<div className={modules['boaseData-tit']}>
+						<span>咨询单号：</span>
+						<i>{detail?.consultCode}</i>
+					</div>
+				</Space>
+				<div className={modules['boaseData-cont']}>
+					<div className={modules['boaseData-cont-item']}>
+						<span>申请人</span>
+						<i>{detail?.createdByName || user?.nickname}</i>
+					</div>
+					<em></em>
+					<div className={modules['boaseData-cont-item']}>
+						<span>申请时间</span>
+						<i>{detail?.createdTime ? dayjs(detail?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</i>
+					</div>
+				</div>
+			</div>
 			<TitleBar label={'项目信息'}></TitleBar>
-			<FormDetail
-				columns={getProjectColumns()}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={oppoData}
-			></FormDetail>
-			<TitleBar label={'商品列表'}></TitleBar>
-			<Space
-				style={{
-					marginBottom: 10
-				}}
-			>
+			<div style={{ marginBottom: '64px' }}>
+				<FormDetail
+					columns={getProjectColumns()}
+					// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
+					labelStyle={{ width: '140px' }}
+					datas={oppoData}
+				></FormDetail>
+			</div>
+			<TitleBar label={'商品列表'} style={{ marginBottom: '10px' }}></TitleBar>
+			<div style={{ display: 'flex', gap: '10px' }}>
+				{permissionKey?.editableFieldTags?.includes('secondConsultExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(1)}>
+						导出成品码申请模板
+					</Button>
+				)}
+				{permissionKey?.editableFieldTags?.includes('commercialToolConsult400ExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(2)}>
+						导出400商品编码申请模板
+					</Button>
+				)}
+				{permissionKey?.editableFieldTags?.includes('commercialToolConsult998ExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(3)}>
+						导出998商品编码申请模板
+					</Button>
+				)}
 				{permissionKey?.editableFieldTags?.includes('importApplyResult') && (
 					<Button
 						type="primary"
+						style={{ marginBottom: '16px' }}
 						ghost
 						onClick={() => {
 							setShowUpload.on()
@@ -555,27 +589,12 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 						导入成品码申请结果
 					</Button>
 				)}
-				{permissionKey?.editableFieldTags?.includes('secondConsultExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(1)}>
-						导出成品码申请模板
-					</Button>
-				)}
-				{permissionKey?.editableFieldTags?.includes('commercialToolConsult400ExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(2)}>
-						导出400商品编码申请模板
-					</Button>
-				)}
-				{permissionKey?.editableFieldTags?.includes('commercialToolConsult998ExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(3)}>
-						导出998商品编码申请模板
-					</Button>
-				)}
 				{Boolean(selectedRowKeys?.length) && (isErleiApply || isToolApply) && (
-					<Button ghost danger onClick={batchDel}>
+					<Button ghost style={{ marginBottom: '16px' }} danger onClick={batchDel}>
 						批量删除
 					</Button>
 				)}
-			</Space>
+			</div>
 			<Form form={form}>
 				{consultType === 'erlei' ? (
 					<Table

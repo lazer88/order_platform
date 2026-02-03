@@ -116,7 +116,7 @@ const Index: React.FC = () => {
 		title: '查看咨询单',
 		open: false,
 		loading: false,
-		width: 1400
+		width: 1233
 	})
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '接单失败',
