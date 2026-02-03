@@ -13,7 +13,7 @@ import { optionView } from "@shared/src/views/consult-hvac/config"
 import { chooseOpptyList } from "@/views/consult/consult-price/common/create/config"
 import { getContractInfoByProjectId, getDeptOrgTree, getProjectInfoByParam, getSubordinateOutletsList, pageLeadingList } from "@/api/finance/price-apply"
 import ChooseModalAdapter from "@/components/choose-modal-adapter"
-import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyProjectInfo, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope, getModificationHistory } from "@/api/finance/pre-apply"
+import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope, getModificationHistory, getAssociatedProjects, getPreApplyProjectInfo } from "@/api/finance/pre-apply"
 import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
@@ -61,7 +61,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
             let projectRes: any = {}
             if (res.data.sceneType == 1) {
-                projectRes = await getProjectDetail(res.data.projectId)
+                projectRes = await getPreApplyProjectInfo({ forecastQuotationId: id })
             } else {
                 projectRes = await getPreApplyRegionScope({ forecastQuotationId: id })
             }
