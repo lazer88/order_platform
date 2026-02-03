@@ -174,7 +174,7 @@ export default function index(props: Partial<PContextProps>) {
 			} else {
 				onUpdateConfig({
 					footer: (
-						<Space className={modules['flex-end']}>
+						<Space className={modules['flex-end']} size={16}>
 							<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
 								取消
 							</Button>
