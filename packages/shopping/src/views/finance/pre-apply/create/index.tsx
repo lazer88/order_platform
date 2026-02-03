@@ -454,6 +454,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
             ...value
         }))
     }
+    	const blank = () => <></>
     const customImportButton = (e: { id: number }[]) => {
         return (
             <ChooseModalAdapter
@@ -497,7 +498,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <div className={modules['title']}><h1>预报单</h1></div> : <h3>预报单号：{state.code} {<span
+            {type == 'create' ? <div className={modules['title']}>预报单</div> : <h3>预报单号：{state.code} {<span
                 style={{
                     background: getStatusColor(status),
                     color: '#ffffff',
@@ -511,11 +512,11 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 watch={watch}
                 removeHiddenData={false}
                 schema={schema(customImportButton, onChangeContract)}
-                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect }}
+                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect, blank }}
             />
             <div style={{ display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0', zIndex: 1000, bottom: 0, left: 0, right: 0, background: 'white', paddingTop: '12px' }}>
                 <Space size={16} direction="horizontal" align="center">
-                    <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
+                    <Button key="back" type="primary" ghost onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
                     </Button>
 

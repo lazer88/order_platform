@@ -554,11 +554,11 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 title: '状态',
                 width: 120,
                 dataIndex: 'consultStatus',
-                render: (_: number) => dict?.consult_order_delivery_status?.[_]
+                render: (_: number) =><span style={{color: '#45AF2E',fontWeight: 600}}>{ dict?.consult_order_delivery_status?.[_] }</span> 
             }
         ]:[
         { title: '商品类目', dataIndex: 'categoryPathName', width: '300px', render: (text: string, record: any) => text ? text : '--' }],
-        { title: '商品型号', dataIndex: 'commodityModel', width: '150px', render: (text: string) => text ? text : '--' },
+        { title: '商品型号', dataIndex: 'commodityModel', width: '200px', render: (text: string) => text ? text : '--' },
         { title: '商品编码', dataIndex: 'commodityCode', width: '150px', render: (text: string, record: any) => text ? text : '--' },
         {
             title: '是否标品',
@@ -762,7 +762,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     // className={modules.content}
                     style={{ width: '100%' }}
                     ref={formRef}
-                    colon={true}
+                    colon={false}
                     schema={formList}
                     watch={watch}
                     widgets={{ FormFooter, FormTable }}

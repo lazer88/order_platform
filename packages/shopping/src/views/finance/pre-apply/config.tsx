@@ -47,12 +47,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         dataIndex: 'commodityModel',
         title: '商品型号',
-        width: 120,
+        width: 260,
     },
     {
         dataIndex: 'commodityCode',
         title: '商品编码',
-        width: 120,
+        width: 160,
         render: (_) => _ || '--'
     }, {
         dataIndex: 'displayName',
@@ -304,7 +304,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
     type: 'object',
     column: 3,
     labelWidth: 140,
-    colon: true,
+    colon: false,
     displayType: 'row',
     properties: {
         opptyProjectId1: {
@@ -319,6 +319,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         createdByName: {
             title: '创建人',
             type: 'string',
+            
             widget: 'html',
         },
         applicantName: {
@@ -385,6 +386,12 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             props: {
                 options: dict.finance_forecast_quotation_scene_type
             }
+        },
+        blank: {
+            title: '',
+            span: 16,
+            hidden: '{{formData.sceneType != 1}}',
+            widget: 'blank'
         },
         isSpecialApproval:{
             title: '申请特批',
@@ -508,6 +515,11 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     props: {
                         options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
                     }
+                },
+                blank: {
+                    title: '',
+                    span: 8,
+                    widget: 'blank'
                 },
                 engineeringContractTotalCost: {
                     title: '工程合同总造价(元)',
