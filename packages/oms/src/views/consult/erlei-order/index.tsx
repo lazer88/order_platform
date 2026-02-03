@@ -105,6 +105,7 @@ const Index: React.FC = () => {
 			setDrawerConfig({
 				open: true,
 				type: 3,
+				title: '查看咨询单',
 				state: {
 					id: HistoryState?.id ?? 0,
 					showType: 'see',
@@ -326,6 +327,7 @@ const Index: React.FC = () => {
 
 		setDrawerConfig({
 			open: true,
+			title: '查看咨询单',
 			type: e?.processInstanceId ? 2 : 3,
 			state: {
 				id: e.id,
@@ -343,6 +345,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: 2,
+			title: '审批咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -358,6 +361,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: e?.processInstanceId ? 2 : 3,
+			title: '查看咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -373,6 +377,7 @@ const Index: React.FC = () => {
 	const adjust = useMemoizedFn((e: Columns) => {
 		setDrawerConfig({
 			open: true,
+			title: '查看咨询单',
 			type: 4,
 			state: {
 				id: e.id,

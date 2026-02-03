@@ -175,7 +175,7 @@ export default function children(props: Partial<PContextProps>) {
 						state?.status === 124 ? (
 							void 0
 						) : (
-							<Space className={modules['flex-end']}>
+							<Space className={modules['flex-end']} size={16}>
 								<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
 									取消
 								</Button>
