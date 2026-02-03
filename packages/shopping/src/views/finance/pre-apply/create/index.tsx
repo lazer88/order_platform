@@ -13,7 +13,7 @@ import { optionView } from "@shared/src/views/consult-hvac/config"
 import { chooseOpptyList } from "@/views/consult/consult-price/common/create/config"
 import { getContractInfoByProjectId, getDeptOrgTree, getProjectInfoByParam, getSubordinateOutletsList, pageLeadingList } from "@/api/finance/price-apply"
 import ChooseModalAdapter from "@/components/choose-modal-adapter"
-import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyProjectInfo, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope } from "@/api/finance/pre-apply"
+import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyProjectInfo, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope, getModificationHistory } from "@/api/finance/pre-apply"
 import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
@@ -62,6 +62,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             }
             const commodityListRes = await getPreApplyCommodityList({ forecastQuotationId: id })
             getContractList(res.data.projectId)
+            const recordData = await getModificationHistory({forecastQuotationId: id})
             setState({
                 code: res.data.code,
                 contractId: res.data.contractId,
@@ -74,7 +75,8 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         contractId: res.data.contractId,
                         productLineValue: resp.data.productLineValue,
                         hasExecutorUnitPrice: res.data.showFlagB,
-                        status: status
+                        status: status,
+                        recordData: recordData.data
                     }
                 },
                 ...res.data.sceneType == 1 ? {

@@ -8,6 +8,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils/common'
+import warningIcon from '@/assets/images/icons/warning.png'
 import dayjs from '@shared/deps/dayjs'
 
 const UploadModal: React.FC<IProps> = props => {
@@ -346,10 +347,17 @@ const templateDom = (template: TemplateInfo) => {
 						{steps[current].content}
 					</Col>
                 </Row>
-                <div className={module['warn']}>{
+                {warnMsg && <div className={module['warn']}>
+                    <img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>
+                    {
                     warnMsg ?? ''
                 }
-                    </div>
+                </div>}
 			</Modal>
 		</>
 	)
