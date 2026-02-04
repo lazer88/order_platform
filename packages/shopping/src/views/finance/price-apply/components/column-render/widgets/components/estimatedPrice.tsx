@@ -18,7 +18,7 @@ const Index: React.FC<editRowProps> = props => {
 						detail?.nature === 1
 							? record.formalFactoryPrice ?? 0
 							: record.estimateFactoryPrice ?? 0
-					if (estimatedPrice && detail?.specialApproval !== true && sceneType === 5 && estimatedPrice < price) {
+					if (estimatedPrice &&(detail?.cachesData?.formRefValue_c?.specialApproval !== 1 ? true : detail?.specialApproval !== true) && sceneType === 5 && estimatedPrice < price) {
 						throw new Error('不能小于出厂价')
 					}
 				}

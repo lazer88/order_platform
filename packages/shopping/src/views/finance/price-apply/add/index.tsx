@@ -696,12 +696,13 @@ export default () => {
 					setOrderCommodityModal={(val: orderCommodityModalType) =>
 						setModalStatus({ orderCommodityModal: val })
 					}
+					cachesData={cachesData}
 					detail={requestData?.summary}
 					outletsList={requestData?.outletsList}
 					projectDetailState={requestData?.projectDetailState}
 				/>
 			)
-		}, [rowSelect, statusData])
+		}, [rowSelect, statusData, cachesData])
 		const children_ShooseCommodityModal = useMemo(() => {
 			return (
 				<ShooseCommodityModal
