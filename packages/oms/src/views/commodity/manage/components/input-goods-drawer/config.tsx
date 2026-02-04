@@ -194,9 +194,9 @@ export const inputDrawerColumns = (params: {
 										/[^a-z0-9A-Z\u4e00-\u9fa5',.():;"![\]\\{}<>=?$，。《》【】（）：；…“”、？！‘’=~@#^+_－¥%&*|/￥——ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ\- ]/g
 
 									// /(?:^[\￥\da-zA-Z\u4e00-\u9fa5+-~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥%^&|\/￥\[\]]+?(?:[\ \da-zA-Z\u4e00-\u9fa5+-~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥\%^&|\/￥\[\]]+[\da-zA-Z\u4e00-\u9fa5+-_~,.();:'"={}<>?!…，。《》【】（）：；“”、？！‘’－—~@#$¥\%^&*|\/￥\[\]])?$)/g
-									if (reg.test(value)) {
-										return Promise.reject('请输入中英文、数字、标点符号、特殊符号、罗马数字')
-									}
+									// if (reg.test(value)) {
+									// 	return Promise.reject('请输入中英文、数字、标点符号、特殊符号、罗马数字')
+									// }
 									const values = form.getFieldValue(INPUT_GOODS_FORM_LIST_KEY)
 									const hasRepeatValue = values.some(
 										(i: any, idx: number) => idx !== index && i.commodityModel === value
