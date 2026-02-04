@@ -27,7 +27,8 @@ interface PriceListType {
     commoditySpecificationList?: { name: string, value: string }[];
 	displayName: string;
 	inquiryItemCode: string;
-	inquiryId: number;
+    inquiryId: number;
+    changeType?: number;
 	isCustomizable: boolean;
 	approvedUnitPrice: number;
     approvedQuantity: number;

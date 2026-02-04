@@ -57,7 +57,7 @@ const schemaConfig: any = {
 	'delay-apply': {
 		statusList: {
 			title: '状态',
-			placeholder: '请选择',
+			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
 				mode: 'multiple',
@@ -93,7 +93,7 @@ const schemaConfig: any = {
 		},
 		sceneTypeList: {
 			title: '场景类型',
-			placeholder: '请选择',
+			placeholder: '请选择场景类型',
 			widget: 'select',
 			type: 'number',
 			props: {

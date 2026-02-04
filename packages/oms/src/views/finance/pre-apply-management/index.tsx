@@ -301,7 +301,7 @@ export default () => {
 		return (
 			<Space size={16}>
 				<Template open={!!selectedRowKeys?.[key]?.length}>
-					已选择 <Typography.Link>{selectedRowKeys?.[key]?.length} </Typography.Link>项
+					已选择 <Typography.Link style={{fontWeight: 600}}>{selectedRowKeys?.[key]?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
 					<Checkbox>仅看待我审批</Checkbox>
@@ -323,58 +323,6 @@ export default () => {
 						</Dropdown>
 					)
 				},
-				// {
-				// 	type: 'html',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	children: (
-				// 		<Dropdown
-				// 			menu={{
-				// 				items: [
-				// 					{
-				// 						label: '系统操作',
-				// 						key: 'commodity-1',
-				// 						onClick: () => onShowTable.on()
-				// 					},
-				// 					{
-				// 						label: '批量导入',
-				// 						key: 'commodity-2',
-				// 						onClick: () => setImportModal({ showImportModal: true, type: 'enable' })
-				// 					}
-				// 				]
-				// 			}}
-				// 		>
-				// 			<Button type="primary" loading={exportLoading[activeTab] ?? false}>
-				// 				批量启用商品
-				// 			</Button>
-				// 		</Dropdown>
-				// 	)
-				// },
-				// {
-				// 	type: 'primary',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量启用整单',
-				// 	onClick: () => setImportModal({ showImportModal: true, type: 'enable' })
-				// },
-				// {
-				// 	type: 'primary',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/batch-delay`,
-				// 	text: '批量延期设置',
-				// 	onClick: () => {}
-				// },
-				// {
-				// 	type: 'default',
-				// 	danger: true,
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量禁用商品',
-				// 	onClick: () => {}
-				// },
-				// {
-				// 	type: 'default',
-				// 	danger: true,
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量禁用整单',
-				// 	onClick: () => setImportModal({ showImportModal: true, type: 'disable' })
-				// }
 			],
 			'delay-apply': [
 				{
@@ -412,9 +360,9 @@ export default () => {
         return conf[activeTab]
     }
 
-	const creatClose = (update?: boolean) => {
+	const approvalClose = (update?: boolean) => {
 		update ? tableRef.current?.tableInit() : ''
-		onShowTable.off()
+		modal.off()
 	}
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
@@ -562,7 +510,7 @@ export default () => {
                 tabs={tabs}
             />
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
-            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
+            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={approvalClose} />}
             {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
 			{/* {showTable && (
 				<ChooseCommodity

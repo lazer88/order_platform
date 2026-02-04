@@ -45,6 +45,7 @@ type props = {
 	outletsList?: number[]
 	projectDetailState?: any
 	updateTableRow?: string // 更新
+	cachesData?: any
 }
 
 export default (props: props) => {
@@ -65,7 +66,8 @@ export default (props: props) => {
 		todoTask,
 		outletsList,
 		projectDetailState,
-		updateTableRow
+		updateTableRow,
+		cachesData
 	} = props
 	const { state } = useLocation()
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
@@ -316,7 +318,7 @@ export default (props: props) => {
 			setOperateRowId,
 			setModalData,
 			setCheckState,
-			setSelectModal
+			setSelectModal,
 		}
 		const columns = getTabColumns(param)?.map((item: any) => {
 			const { editTable, dataIndex, ...restProps } = item
@@ -332,7 +334,7 @@ export default (props: props) => {
 							editTable,
 							record,
 							state,
-							detail: { ...detail, projectDetailState, },
+							detail: { ...detail, projectDetailState, cachesData },
 							dict,
 							status,
 							sceneType,
@@ -344,7 +346,7 @@ export default (props: props) => {
 		})
 
 		return columns ?? []
-	}, [sceneType, detail, todoTask, dict, status, projectDetailState])
+	}, [sceneType, detail, todoTask, dict, status, projectDetailState, cachesData])
 
 	useEffect(() => {
 		if (querySelect.reset) {

@@ -696,12 +696,13 @@ export default () => {
 					setOrderCommodityModal={(val: orderCommodityModalType) =>
 						setModalStatus({ orderCommodityModal: val })
 					}
+					cachesData={cachesData}
 					detail={requestData?.summary}
 					outletsList={requestData?.outletsList}
 					projectDetailState={requestData?.projectDetailState}
 				/>
 			)
-		}, [rowSelect, statusData])
+		}, [rowSelect, statusData, cachesData])
 		const children_ShooseCommodityModal = useMemo(() => {
 			return (
 				<ShooseCommodityModal
@@ -1626,6 +1627,11 @@ export default () => {
 									rowSelect,
 									val[0]
 								)
+							}
+						},
+						specialApproval: val => {
+							if ( statusData?.sceneType === 5) {
+								form.resetFields(rowSelect.map(i => [i.key, 'applicationUnitPrice']))
 							}
 						},
 						'#': (val: any) => {

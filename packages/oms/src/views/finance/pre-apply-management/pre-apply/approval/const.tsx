@@ -359,9 +359,8 @@ export const getSummary = (props: any) => {
         <Table.Summary fixed>
             <Table.Summary.Row>
                 {keyList.map((is: any, indexs: number) => {
-                    const val = indexs === 0 ? (
-                        <div style={{ minWidth: '28px' }}>合计</div>
-                    ) :
+                    const val = indexs === 0 ?
+                        (<div style={{ minWidth: '28px' }}>合计</div>) :
                         totalNumList.includes(is.val) ?
                             total[`to_${is.val}`] :
                             isNumber(total[`to_${is.val}`]) ? (

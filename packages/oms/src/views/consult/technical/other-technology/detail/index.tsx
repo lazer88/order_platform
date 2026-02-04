@@ -58,9 +58,9 @@ export default function index(props: Iprops) {
 		try {
 			let res: any
 			if (assign) {
-				res = await assignReceiverOrder({ assignTechnologyId: state?.id, assignUserId: assign })
+				res = await assignReceiverOrder({ assignId: state?.id, assignUserId: assign })
 			} else {
-				res = await receiveOrder({ technologyIdList: [state.id] })
+				res = await receiveOrder({ idList: [state.id] })
 			}
 			setLoading.off()
 			console.log(res.data.failConsultList)

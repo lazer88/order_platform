@@ -101,7 +101,7 @@ const getProperties = () => {
 	return properties
 }
 const statusColor: Record<number, string> = {
-	123: '#B0AEB9', //待确认
+	123: '#f3b617', //待审批
 	22: '#503FA6', //审批中
 	23: '#F03C3C', //已驳回
 	90: '#45AF2E' //已完结
@@ -259,8 +259,12 @@ const getPageColumns = ({
 							<Popover
 								content={
 									<div>
-										<div style={{ borderBottom: '1px solid #ecebf0' }}>审批处理人</div>
-										<span>{record?.todoTasks?.map(v => v.assigneeName).join('，')}</span>
+										<div style={{ borderBottom: '1px solid #ecebf0', lineHeight: '28px' }}>
+											审批处理人
+										</div>
+										<span style={{ lineHeight: '28px' }}>
+											{record?.todoTasks?.map(v => v.assigneeName).join('，')}
+										</span>
 									</div>
 								}
 								placement="topLeft"

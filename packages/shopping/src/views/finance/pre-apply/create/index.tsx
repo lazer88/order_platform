@@ -1,6 +1,6 @@
 import FormRender, { FormInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
-import { Button, Input, Space, Table, Typography } from "@shared/deps/antd"
+import { Button, Flex, Input, Space, Table, Typography } from "@shared/deps/antd"
 import ReactBus from '@/utils/react-bus'
 import { radioHasReset } from '@shared/src/views/pre-apply/config'
 import { useSelector } from "react-redux"
@@ -13,7 +13,7 @@ import { optionView } from "@shared/src/views/consult-hvac/config"
 import { chooseOpptyList } from "@/views/consult/consult-price/common/create/config"
 import { getContractInfoByProjectId, getDeptOrgTree, getProjectInfoByParam, getSubordinateOutletsList, pageLeadingList } from "@/api/finance/price-apply"
 import ChooseModalAdapter from "@/components/choose-modal-adapter"
-import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyProjectInfo, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope } from "@/api/finance/pre-apply"
+import { createPreApply, getCustomerList, getPreApplySummary, getPreApplyDetail, getPreApplyCommodityList, updatePreApply, getPreApplyRegionScope, getModificationHistory, getAssociatedProjects, getPreApplyProjectInfo } from "@/api/finance/pre-apply"
 import commodityList from "./components/commodity-list"
 import { opptyListColumns, schema } from "../config"
 import { isImage } from "@/utils/common"
@@ -24,6 +24,9 @@ import { getFileData } from "../../price-apply/add/const"
 import { useLocation } from "react-router-dom"
 import termSelect from "./components/term-select"
 import { useMemoizedFn } from "@shared/deps/ahooks"
+import warningIcon from '@/assets/images/icons/warning.png'
+import { showStringByLength } from "@shared/src/utils/common"
+import { BriefInfoType } from "../view/interface"
 const dict = await getDictDetails(
     `oppty_project_type,oppty_project_status,consult_order_delivery_status,oppty_project_status,oppty_participation_mode,consult_product_type,finance_forecast_quotation_status`,
     false,
@@ -35,8 +38,9 @@ type State = {
     contractId?: number
     customerName?: string
     projectName?: string
-    correspondingBusinessDeptId?: number
-    contractName?: string
+    createdByName?: string
+    receiverCompanyName?: string
+    applicantName?: string
     outletsList?: string[]
     productLineValue?: number
 }
@@ -57,26 +61,42 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             const resp = await getPreApplyDetail({ forecastQuotationId: id })
             let projectRes: any = {}
             if (res.data.sceneType == 1) {
-                projectRes = await getProjectDetail(res.data.projectId)
+                projectRes = await getPreApplyProjectInfo({ forecastQuotationId: id })
             } else {
                 projectRes = await getPreApplyRegionScope({ forecastQuotationId: id })
             }
             const commodityListRes = await getPreApplyCommodityList({ forecastQuotationId: id })
             getContractList(res.data.projectId)
+            const recordData = await getModificationHistory({forecastQuotationId: id})
             setState({
+                applicantName: resp.data.applicantName,
+                createdByName:  resp.data.createdByName,
+                receiverCompanyName: resp.data.receiverCompanyName,
                 code: res.data.code,
                 contractId: res.data.contractId,
                 customerName: projectRes.data.customerName,
-                correspondingBusinessDeptId: res.data.correspondingBusinessDeptId
             })
-            formRef.current?.setSchemaByPath('priceList', {
-                props: {
-                    projectId: res.data.projectId,
-                    contractId: res.data.contractId,
-                    productLineValue: resp.data.productLineValue,
-                    hasExecutorUnitPrice: res.data.showFlagB,
-                    status: status
-                }
+            formRef.current?.setSchema({
+                'priceList': {
+                    props: {
+                        projectId: res.data.projectId,
+                        contractId: res.data.contractId,
+                        productLineValue: resp.data.productLineValue,
+                        hasExecutorUnitPrice: res.data.showFlagB,
+                        status: status,
+                        recordData: recordData.data
+                    }
+                },
+                ...res.data.sceneType == 1 ? {
+                    'correspondingBusinessDeptId': {
+                        props: {
+                            treeData: [{
+                                name: projectRes.data.correspondingBusinessDeptName,
+                                id: projectRes.data.correspondingBusinessDept
+                            }]
+                        }
+                    }
+                }: {}
             })
             resolve({
                 ...res.data,
@@ -93,7 +113,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                         paymentTermList: projectRes.data.paymentTermVOList
                     }
                 } : { channelIdList: projectRes.data?.map((i: any) => ({ ...i, id: i.channelOutletsId, name: i.channelOutletsName })) },
-                correspondingBusinessDeptId: resp.data.correspondingBusinessDeptName,
                 attachmentFileList: getFileData(resp.data.attachmentFileVOList, 'down'),
                 ...res.data.contractOption == 2 ? {
                     relateContractUpload: getFileData(res.data.contractFile, 'down'),
@@ -151,7 +170,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             }
         })
 
-        getDeptOrgTree().then((res) => {
+        user.rootOrgId == 1 && getDeptOrgTree().then((res) => {
             formRef.current?.setSchemaByPath('correspondingBusinessDeptId', {
                 props: {
                     treeData: res.data
@@ -172,32 +191,42 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
         }
     }, [])
     const getImportData = async (data: any) => {
-        let projectRes:any = {data: {customerName: ''}}
+        let projectRes: any = { data: { customerName: '' } }
         projectRes = data.projectId ? await getProjectDetail(data.projectId) : {}
-            const paymentTermList = data.paymentTerms?.filter((i: any) => !!i.termType).map((i: any) => ({
-                ...i,
-                settlementMethod: i?.settlementMethod?.toString()
-            })) ?? []
-            formRef.current?.setValues({
+        const paymentTermList = data.paymentTerms?.filter((i: any) => !!i.termType).map((i: any) => ({
+            ...i,
+            settlementMethod: i?.settlementMethod?.toString()
+        })) ?? []
+        formRef.current?.setValues({
+            ...data,
+            estimateDeliveryTime: data.estimateDeliveryTime ? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD') : undefined,
+            correspondingBusinessDeptId: data?.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept || undefined,
+            contractOption: !!data.contractId ? 1 : undefined,
+            projectInfo: {
                 ...data,
-                estimateDeliveryTime:data.estimateDeliveryTime? dayjs(data.estimateDeliveryTime).format('YYYY-MM-DD'): undefined,
-                correspondingBusinessDeptId: projectRes?.data?.correspondingBusinessDeptName,
-                contractOption: !!data.contractId ?1:undefined,
-                projectInfo: {
-                    ...data,
-                    paymentTermList: paymentTermList,
-                    customerName: projectRes?.data?.customerName
-                },
-                priceList: data.priceList.map((o:any) => ({...o, productLineValue: data.productLineValue}))
-            })
+                paymentTermList: paymentTermList,
+                customerName: projectRes?.data?.customerName
+            },
+            priceList: data.priceList.map((o: any) => ({ ...o, productLineValue: data.productLineValue }))
+        })
         data.contractId && getContractList(data?.projectId)
-            formRef.current?.setSchemaByPath('priceList', {
-                    props: {
+        formRef.current?.setSchema({
+            'priceList': {
+                props: {
                     productLineValue: data.productLineValue,
                     projectId: data.projectId,
                     contractId: data.contractId
-                    }
-            })
+                }
+            },
+            'correspondingBusinessDeptId': {
+                props: {
+                    treeData: [{
+                        name: projectRes?.data?.correspondingBusinessDeptName,
+                        id: projectRes?.data?.correspondingBusinessDept
+                    }]
+                }
+            }
+        })
         setDisabledSubmit(data?.priceList?.length > 0 ? false : true)
         let sta:any = {
             projectId: data.projectId,
@@ -206,9 +235,6 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 code: data.code,
                 contractId: data.contractId,
                 customerName: projectRes?.data?.customerName
-        }
-        if (data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept) {
-            sta.correspondingBusinessDeptId= data.correspondingBusinessDeptID || projectRes?.data?.correspondingBusinessDept
         }
             setState((state) => ({
                 ...state,
@@ -229,7 +255,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             projectInfo: {
                 customerName: res.data.customerName,
             },
-            correspondingBusinessDeptId: res.data.correspondingBusinessDeptName,
+            correspondingBusinessDeptId: res.data.correspondingBusinessDept,
             priceList: undefined
         })
         setState((state: State) => ({
@@ -237,12 +263,21 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
             projectId: e.id,
             customerName: res.data.customerName,
             projectName: e.name,
-            correspondingBusinessDeptId: res.data.correspondingBusinessDept
         }))
-        formRef.current?.setSchemaByPath('priceList', {
-            props: {
-                projectId: e.id,
-                hasExecutorUnitPrice: state.outletsList?.map((o: any) => o.id).includes(res.data.executiveSubjectChannelOutletsId)
+        formRef.current?.setSchema({
+            'priceList': {
+                props: {
+                    projectId: e.id,
+                    hasExecutorUnitPrice: state.outletsList?.map((o: any) => o.id).includes(res.data.executiveSubjectChannelOutletsId)
+                }
+            },
+            'correspondingBusinessDeptId': {
+                props: {
+                    treeData: [{
+                        name: res.data.correspondingBusinessDeptName,
+                        id: res.data.correspondingBusinessDept
+                    }]
+                }
             }
         })
         getContractList(e.id)
@@ -313,7 +348,7 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 data.explainFile = fileTransfer(values.explainFile)
             }
         if (id) {
-            updatePreApply({ id: id, ...data,estimateDeliveryTime:dayjs(data.estimateDeliveryTime) }).then(res => {
+            updatePreApply({ id: id, ...data, estimateDeliveryTime: dayjs(data.estimateDeliveryTime) }).then(res => {
                 if (res.code == "00000") {
                     message.success('保存预报单成功')
                     ReactBus.$emit('closeCurrentPage')
@@ -386,9 +421,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         id && getContractInfoByProjectId(id).then(res => {
             formRef.current?.setSchemaByPath('contractId', {
                 props: {
-                    options: res?.data?.map((i: { contractName: string; id: string }) => {
-                        return { label: i.contractName, value: i.id }
-                    })
+                    options: res?.data
                 }
             })
         })
@@ -420,18 +453,14 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         priceList: (value: any[]) => {
             if (['create'].includes(type)) {
                 if (value?.length > 0) {
-                const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
-                console.log(productLineValue, value?.[value.length - 1])
-
-                    console.log(value)
-                        setState((state: State) => ({ ...state, productLineValue: productLineValue }))
+                    const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
+                    setState((state: State) => ({ ...state, productLineValue: productLineValue }))
                     formRef.current?.setSchemaByPath('priceList', {
-                    props: {
-                        productLineValue:productLineValue
-                    }
-                })
+                        props: {
+                            productLineValue: productLineValue
+                        }
+                    })
                 }
-                
             }
             setDisabledSubmit(!value || value?.length == 0)
         }
@@ -444,16 +473,11 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         })
         setState((state) => ({
             ...state,
-            contractName: undefined,
             contractId: undefined
         }))
     }
-    const onChangeContract = (value: object) => {
-        setState((state: State) => ({
-            ...state,
-            ...value
-        }))
-    }
+
+    const blank = () => <></>
     const customImportButton = (e: { id: number }[]) => {
         return (
             <ChooseModalAdapter
@@ -497,25 +521,88 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
 
     return (
         <div style={{ paddingBottom: '50px' }} className={modules['pre-apply-create']}>
-            {type == 'create' ? <div className={modules['title']}><h1>预报单</h1></div> : <h3>预报单号：{state.code} {<span
-                style={{
-                    background: getStatusColor(status),
-                    color: '#ffffff',
-                    margin: '0 10px'
-                }}
-            >
-                {dict.finance_forecast_quotation_status[status] ?? ''}
-            </span>}</h3>}
+            {type == 'create' ?
+                <div className={modules['title']}>预报单</div>
+                :
+                <Space size={'small'}>
+                    <h3 style={{ marginBottom: 0 }}>预报单号：{state.code}</h3>
+                    <div
+                        style={{
+                            background: getStatusColor(status),
+                            color: '#ffffff',
+                            fontSize: 12,
+                            padding: '2px 6px'
+                        }}
+                    >
+                        {dict.finance_forecast_quotation_status[status] ?? ''}
+                    </div>
+                </Space>
+            }
+            {
+                type == 'create' ? <FormRender
+                    schema={{
+                        type: 'object',
+                        column: 3,
+                        labelWidth: 140,
+                        colon: true,
+                        displayType: 'row',
+                        properties: {
+                            opptyProjectId1: {
+                                type: 'string',
+                                widget: 'titleBar',
+                                readOnlyWidget: 'titleBar',
+                                span: 24,
+                                props: {
+                                    label: '基本信息'
+                                }
+                            },
+                            createdByName: {
+                                title: '创建人',
+                                type: 'string',
+            
+                                widget: 'html',
+                            },
+                            applicantName: {
+                                title: '申请方',
+                                type: 'string',
+                                widget: 'html',
+                            },
+                            receiverCompanyName: {
+                                title: '受理方',
+                                type: 'string',
+                                widget: 'html',
+                            },
+                        }
+                    }}
+                    initialValues={{
+                        createdByName: user.nickname,
+                        applicantName: user.outletsName,
+                        receiverCompanyName: History?.name,
+                    }}
+                />: <div className={modules.info}>
+                        {[{ name: '创建人', value: 'createdByName'}, {name: '申请方',value: 'applicantName'}, {name: '受理方', value: 'receiverCompanyName'}].map((item, index) => {
+                const value = state?.[item.value as keyof State] as any ?? '--'
+                const info = (
+                    <div className={modules.layout} key={index}>
+                        <span className={modules['info-name']}>{item.name}</span>
+                        <div className={modules.value}>
+                            {showStringByLength(value, 12)}
+                        </div>
+                    </div>
+                )
+                return info
+            })}
+        </div>}
             <FormRender
                 ref={formRef}
                 watch={watch}
                 removeHiddenData={false}
-                schema={schema(customImportButton, onChangeContract)}
-                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect }}
+                schema={schema(customImportButton)}
+                widgets={{ optionView, radioHasReset, InputRender, commodityList, termSelect, blank }}
             />
             <div style={{ display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0', zIndex: 1000, bottom: 0, left: 0, right: 0, background: 'white', paddingTop: '12px' }}>
                 <Space size={16} direction="horizontal" align="center">
-                    <Button key="back" onClick={() => ReactBus.$emit('closeCurrentPage')}>
+                    <Button key="back" type="primary" ghost onClick={() => ReactBus.$emit('closeCurrentPage')}>
                         取消
                     </Button>
 
@@ -528,24 +615,25 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 visible={showModal}
                 schemaList={chooseOpptyList}
                 title="选择项目"
-                searchObj={{
-                    // userId: user.id,
-                    // listTypeList: [1, 2],
-                    // projectStatusList: [4, 90, 93, 193] //跟进中、已中标、已完结、已签单
-                }}
                 disabledIds={[state.projectId?.toString() as React.Key]}
                 columns={opptyListColumns(dict)}
                 onSubmit={(e: any) => onSetOppty(e)}
                 getList={pageLeadingList}
                 onClose={() => setShowModal(false)}
                 type="radio"
-                bottomTip={<div style={{
-                        width: '100%',
-                        backgroundColor: '#ffe1e4',
-                        color: '#ff5f67',
+                bottomTip={
+                    <div style={{
+                        width: 'calc(100% + 32px)',
+                        backgroundColor: '#ffe0e0',
+                        color: '#FF0000',
                     padding: '4px 10px',
-                    marginTop: 12
-                    }}>注意：【关联项目】切换，【预报清单】将被清除</div>}
+                    margin: '12px -16px -16px -16px'
+                    }}><img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>注意：【关联项目】切换，【预报清单】将被清除</div>}
             />}
             {ModalDOM}
         </div>
