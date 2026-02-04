@@ -143,7 +143,7 @@ const OperateModal = (props: Props) => {
 				title: '删除确认',
 				width: 360,
 				description: (
-					<div>删除后，数据不可恢复</div>
+					<div style={{ fontWeight: 'normal' }}>删除后，数据不可恢复</div>
 				),
 				warningMsg: '请确认，是否继续删除？',
 				footer: [
@@ -165,7 +165,7 @@ const OperateModal = (props: Props) => {
 				num: num,
 				width: 360,
 				description: (
-					<div>删除后，数据不可恢复</div>
+					<div style={{ fontWeight: 'normal' }}>删除后，数据不可恢复</div>
 				),
 				warningMsg: '请确认，是否继续删除？',
 				footer: [
@@ -478,7 +478,7 @@ const OperateModal = (props: Props) => {
 				]
 			},
 			[ModalTypeEnum.RESULT]: {
-				title: `${failData?.title}`,
+				title: <span style={{ fontWeight: 'bold' }}>{failData?.title}</span>,
 				width: props.width ?? failData?.tableContent ? 900 : 360,
 				description: (
 					<div style={{ position: 'relative', left: '-18px' }}>
@@ -491,8 +491,9 @@ const OperateModal = (props: Props) => {
 				tableContent: failData?.tableContent
 			},
 			[ModalTypeEnum.CURRENT]: {
-				title: `${failData?.title}`,
+				title: <span style={{ fontWeight: 'bold' }}>{failData?.title}</span>,
 				width: 360,
+				num: num,
 				description: (
 					<>
 						<div style={{ marginBottom: '8px', fontWeight: 600, fontSize: '16px' }}>{failData?.descriptionTitle}</div>
@@ -509,9 +510,17 @@ const OperateModal = (props: Props) => {
 							loading={loading}
 							type="primary"
 							onClick={() => {
-								submit?.()
+								submit?.(failData)
 							}}>
 							{failData?.okButtonProps?.value ?? '确定'}
+						</Button> : null}
+						{failData?.delButtonProps?.show ? <Button
+							loading={loading}
+							style={{ borderColor: 'red', color: 'red' }}
+							onClick={() => {
+								delSelect?.(failData)
+							}}>
+							{failData?.delButtonProps?.value ?? '删除'}
 						</Button> : null}
 					</>
 				]

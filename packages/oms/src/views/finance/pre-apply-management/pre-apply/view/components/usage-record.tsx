@@ -177,6 +177,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                     }}
                     reset={() => resetParamss()}
                     hasDivider={false}
+                    colon={false}
                     ref={headFormRef}
                 ></HeadForm>
                 <Table

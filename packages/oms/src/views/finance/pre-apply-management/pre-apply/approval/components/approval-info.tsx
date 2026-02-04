@@ -30,6 +30,15 @@ export default (props: ApprovalInfoProps) => {
         },
     })
 
+    const detailsInfo = [
+        { name: '创建人', value: 'createdByName', type: 1, len: 5 },
+        { name: '申请方', value: 'applicantName', type: 2, len: 12 },
+        { name: '受理方', value: 'receiverCompanyName', type: 2, len: 12 },
+        { name: '创建时间', value: 'createdTimes', type: 4 },
+        { name: '申请时间', value: 'applicationTimes', type: 4 },
+        { name: '产品线', value: 'productLineValues', type: 3 }
+    ]
+
     const getFileCustomName = useMemoizedFn((val?: string) => {
         const name = val ?? ''
         const newName = [name.slice(0, name.lastIndexOf('.')), name.slice(name.lastIndexOf('.'))]
@@ -79,42 +88,6 @@ export default (props: ApprovalInfoProps) => {
     })
 
     const detailConf = [
-        {
-            title: '基本信息',
-            list: [
-                {
-                    label: '创建人',
-                    key: 'createdByName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.createdByName, 5)
-                },
-                {
-                    label: '申请方',
-                    key: 'applicantName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.applicantName, 12)
-                },
-                {
-                    label: '受理方',
-                    key: 'receiverCompanyName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.receiverCompanyName, 12)
-                },
-                {
-                    label: '创建时间',
-                    key: 'createdTime',
-                    render: (record: { [key: string]: string }) => <>{record?.createdTime ? dayjs(record?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-
-                },
-                {
-                    label: '申请时间',
-                    key: 'applicationTime',
-                    render: (record: { [key: string]: string }) => <>{record?.applicationTime ? dayjs(record?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-                },
-                {
-                    label: '产品线',
-                    key: 'productLineValue',
-                    render: (record: { [key: string]: string }) => (dict?.commodity_product_line_value && record?.productLineValue) ? dict?.commodity_product_line_value?.[record?.productLineValue] : ''
-                },
-            ]
-        },
         {
             title: '申请信息',
             list: [
@@ -375,6 +348,21 @@ export default (props: ApprovalInfoProps) => {
 
     return (
         <>
+            <div className={modules.info}>
+                {detailsInfo.map((item, index) => {
+                    const info = (
+                        <div className={modules.layout} key={index}>
+                            <span className={modules['info-name']}>{item.name}</span>
+                            <div style={{ maxWidth: '350px' }} className={modules.value}>
+                                {item.len
+                                    ? showStringByLength(detailState[item.value], item.len ?? 12)
+                                    : detailState[item.value] ?? ''}
+                            </div>
+                        </div>
+                    )
+                    return info
+                })}
+            </div>
             {
                 detailConf.map((i, index: number) => {
                     const detailTitle = <div key={index} style={{ marginTop: index > 0 ? '64px' : '' }}>

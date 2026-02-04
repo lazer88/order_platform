@@ -104,7 +104,7 @@ export default () => {
 		}
 	}
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, loading: false })
+		setModalData({ visible: false, loading: false ,num: undefined})
 	})
 
 	const getDel = useMemoizedFn(() => {

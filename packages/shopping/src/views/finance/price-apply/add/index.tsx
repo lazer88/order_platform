@@ -787,6 +787,7 @@ export default () => {
 		setModalStatus({
 			operateModal: {
 				...modalStatus.operateModal,
+				num: undefined,
 				operateType: '',
 				visible: false
 			}
@@ -1836,7 +1837,7 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
-					<Button onClick={() => setStateToMenu(true)}>取消</Button>
+					<Button type="primary" ghost onClick={() => setStateToMenu(true)}>取消</Button>
 					<Button
 						type="primary"
 						disabled={rowSelect.length == 0}
