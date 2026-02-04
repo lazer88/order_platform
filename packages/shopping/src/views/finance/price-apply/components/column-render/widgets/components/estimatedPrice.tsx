@@ -26,7 +26,7 @@ const Index: React.FC<editRowProps> = props => {
 				}
 			}
 		]
-	}, [record.estimatedPrice, estimatedPrice])
+	}, [record.estimatedPrice, estimatedPrice, detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval])
 
 
 	return (

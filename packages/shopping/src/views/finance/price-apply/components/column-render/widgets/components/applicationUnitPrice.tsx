@@ -6,6 +6,8 @@ const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
 	const applicationUnitPrice = Form.useWatch(namePath ? [namePath, record.key, 'applicationUnitPrice'] : [record.key, 'applicationUnitPrice'])
 
+	console.log(detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval);
+
 	const required = useMemo(() => {
 		return [
 			{
@@ -26,7 +28,7 @@ const Index: React.FC<editRowProps> = props => {
 						detail?.specialApproval != null && detail?.specialApproval == false
 					if (
 						applicationUnitPrice &&
-						noSpecialApproval&&
+						noSpecialApproval &&
 						sceneType === 5 &&
 						applicationUnitPrice < price
 					) {
@@ -35,7 +37,7 @@ const Index: React.FC<editRowProps> = props => {
 				}
 			}
 		]
-	}, [record.applicationUnitPrice, applicationUnitPrice])
+	}, [record.applicationUnitPrice, applicationUnitPrice, detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval])
 
 
 	return (
