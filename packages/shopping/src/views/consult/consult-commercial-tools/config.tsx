@@ -445,6 +445,7 @@ const tabColumns = ({
             title: '预计金额（万）',
             width: 140,
             dataIndex: 'estimatedAmount',
+            align: 'right',
             ellipsis: {
                 showTitle: false
             },

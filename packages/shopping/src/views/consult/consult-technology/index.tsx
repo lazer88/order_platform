@@ -114,7 +114,7 @@ const Index: React.FC = () => {
 		{
 			type: 'html',
 			children: (
-				<Dropdown menu={menuProps} overlayClassName={'popcascc'}>
+				<Dropdown menu={menuProps} overlayClassName={'popcascc'} arrow placement="bottom">
 					<Button type="primary">
 						新建咨询单
 						<DownOutlined />
