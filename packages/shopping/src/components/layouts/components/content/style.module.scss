@@ -16,7 +16,7 @@
 				overflow-y: hidden;
 			}
 			& > * {
-				min-width: calc(1440px - var(--menu-width) - 16px);
+				min-width: calc(1440px - var(--menu-width) - 32px);
 			}
 		}
 	}
