@@ -785,8 +785,25 @@ const getCol = (props: any) => {
 									setOperateRowId([record.key])
 									setModalData({
 										visible: true,
-										operateType: ModalTypeEnum.DELETE
+										operateType: ModalTypeEnum.CURRENT,
+										failData: {
+											title: '删除确认',
+											descriptionTitle: '删除商品',
+											msg: '删除后，数据不可恢复',
+											warningMsg: '请确认，是否继续',
+											cancelButtonProps: {
+												show: true
+											},
+											delButtonProps: {
+												show: true,
+												value: '删除'
+											}
+										}
 									})
+									// setModalData({
+									// 	visible: true,
+									// 	operateType: ModalTypeEnum.CURRENT
+									// })
 								}}
 							>
 								删除

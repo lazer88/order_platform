@@ -39,7 +39,7 @@ export default (props: BriefProps) => {
             </div>
             <div>{getBtnJurisdiction(`/finance/pre-apply/approval`) &&  briefInfo.hasAssociatedApproval && (
                 <a
-                    style={{ color: '#503FA6' }}
+                    style={{ color: '#503FA6' , lineHeight: '26px' }}
                     onClick={() => {
                         navigate(`/finance/pre-apply/approval`, {
                             state: {

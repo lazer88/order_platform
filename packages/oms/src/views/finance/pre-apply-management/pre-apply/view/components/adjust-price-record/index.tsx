@@ -75,7 +75,7 @@ export default function Index(props: { type?: string, hisPriceId: number }) {
             rowKey={record => record.id}
             dataSource={tableData.data}
             loading={tableData.loading}
-            scroll={{ x: 1500 }}
+            scroll={{ x: 1300 }}
             expandable={{
                 expandedRowRender,
                 showExpandColumn: false,

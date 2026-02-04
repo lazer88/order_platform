@@ -157,24 +157,28 @@ export default function Index(props: { type: string, hisPriceId: number }) {
                 title: '申请价格(元)',
                 dataIndex: 'applicationUnitPrice',
                 width: 150,
+                align: 'right',
                 render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整前单价(元)',
                 dataIndex: 'adjustBeforePrice',
                 width: 150,
+                align: 'right',
                 render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整后单价(元)',
                 dataIndex: 'adjustAfterPrice',
                 width: 150,
+                align: 'right',
                 render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整差额(元)(相比申请单价)',
                 width: 220,
                 dataIndex: 'productionCode',
+                align: 'right',
                 render: (text: string, record: any) => {
                     const num = Number(record.adjustAfterPrice) - Number(record.applicationUnitPrice)
                     return <span style={{ color: num === 0 ? '#000000' : num > 0 ? '#45AF2E' : '#F03C3C' }}>{num > 0 ? `+${lodashToFixed(num)}` : lodashToFixed(num)}</span>
@@ -192,7 +196,7 @@ export default function Index(props: { type: string, hisPriceId: number }) {
             rowKey={record => record.id}
             dataSource={tableData.data}
             loading={tableData.loading}
-            scroll={{ x: 1500 }}
+            scroll={{ x: 1300 }}
             expandable={{
                 expandedRowRender,
                 showExpandColumn: false,
