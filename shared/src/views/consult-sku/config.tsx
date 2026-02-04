@@ -101,7 +101,7 @@ const getProperties = () => {
 	return properties
 }
 const statusColor: Record<number, string> = {
-	123: '#B0AEB9', //待确认
+	123: '#f3b617', //待审批
 	22: '#503FA6', //审批中
 	23: '#F03C3C', //已驳回
 	90: '#45AF2E' //已完结
