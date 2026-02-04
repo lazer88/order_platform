@@ -6,6 +6,7 @@ import { editRowProps } from '../interface'
 const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
 	const applicationUnitPrice = Form.useWatch(namePath ? [namePath, record.key, 'applicationUnitPrice'] : [record.key, 'applicationUnitPrice'])
+	console.log(detail?.cachesData?.formRefValue_c?.specialApproval !== 1 , detail?.specialApproval !== true, detail?.cachesData?.formRefValue_c?.specialApproval !== 1 ? true : detail?.specialApproval !== true);
 
 	const required = useMemo(() => {
 		return [
@@ -25,7 +26,7 @@ const Index: React.FC<editRowProps> = props => {
 								: record.estimateFactoryPrice ?? 0
 					if (
 						applicationUnitPrice &&
-						state?.cachesData?.formRefValue_c?.specialApproval !== 1 &&
+						(detail?.cachesData?.formRefValue_c?.specialApproval !== 1 ? true : detail?.specialApproval !== true) &&
 						sceneType === 5 &&
 						applicationUnitPrice < price
 					) {
