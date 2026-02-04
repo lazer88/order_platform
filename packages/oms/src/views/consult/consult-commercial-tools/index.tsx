@@ -276,7 +276,7 @@ const Index: React.FC = () => {
 	})
 
 	const actions = useMemo(() => {
-		return [
+		return (isHasSelect || showBatchInputBtn) ? [
 			// showBatchInputBtn
 			{
 				type: 'html',
@@ -315,8 +315,8 @@ const Index: React.FC = () => {
 			// 	src: `${location.pathname.replaceAll('/admin', '')}/export`,
 			// 	children: EXPORT_CONTENT
 			// }
-		]
-	}, [EXPORT_CONTENT, isHasSelect])
+		] : undefined
+	}, [EXPORT_CONTENT, isHasSelect, showBatchInputBtn])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {
 		setState({ selectedRowKeys, selectedRows })

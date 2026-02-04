@@ -284,6 +284,8 @@ export default function Index() {
             <Template open>
                 <div className={modules['btns']}>
                     <Button
+                        ghost 
+                        type="primary"
                         onClick={() => {
                             reactBus.$emit('closeCurrentPage')
                         }}
