@@ -251,7 +251,8 @@ export const getCol = ({
             total: true,
             align: 'right',
             dataIndex: 'applicationQuantity',
-            render: (text: string, record: PriceListType) => (record.originApprovedQuantity != record.applicationQuantity) && record.applicationQuantity ?
+            render: (text: string, record: PriceListType) =>
+                (record.originApprovedQuantity != record.applicationQuantity) && record.applicationQuantity && record?.changeType == 2 ?
                 <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'number') }</span> : getNumtoString(text, 'number')
                 
         },
@@ -260,7 +261,7 @@ export const getCol = ({
             width: 130,
             align: 'right',
             dataIndex: 'applicationUnitPrice',
-            render: (text: string, record: PriceListType) => (record.originApprovedUnitPrice != record.applicationUnitPrice) && record.applicationUnitPrice?
+            render: (text: string, record: PriceListType) => (record.originApprovedUnitPrice != record.applicationUnitPrice) && record.applicationUnitPrice && record?.changeType == 2?
                 <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
                 
         },
@@ -283,7 +284,7 @@ export const getCol = ({
                 const origin = record.originApprovedQuantity && record.originApprovedUnitPrice
                     ? Number(record.originApprovedQuantity) * Number(record.originApprovedUnitPrice)
                     : 0
-             return   (origin != val) && val ?
+             return   (origin != val) && val && record?.changeType == 2?
                     <span style={{ color: '#f59a24' }}>{getNumtoString(val, 'price')}</span> : getNumtoString(val, 'price')
             }
         },
@@ -328,7 +329,7 @@ export const getCol = ({
             width: 140,
             align: 'right',
             dataIndex: 'executorUnitPrice',
-            render: (text: string, record: PriceListType) => (record.originExecutorUnitPrice != record.executorUnitPrice) && record.executorUnitPrice?
+            render: (text: string, record: PriceListType) => (record.originExecutorUnitPrice != record.executorUnitPrice) && record.executorUnitPrice && record?.changeType == 2?
                 <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
                 
         },
@@ -341,7 +342,7 @@ export const getCol = ({
             render: (text: string, record: PriceListType) => {
                 const num = Number(record.executorUnitPrice) * Number(record.applicationQuantity)
                 const origin = Number(record.originExecutorUnitPrice) * Number(record.applicationQuantity)
-                return (num != origin) && num ? <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
+                return (num != origin) && num && record?.changeType == 2? <span style={{ color: '#f59a24' }}>{getNumtoString(num, 'price') }</span> : getNumtoString(text, 'price')
             }
         },
         col_28: {
