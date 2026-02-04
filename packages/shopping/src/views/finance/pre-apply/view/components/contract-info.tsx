@@ -240,6 +240,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                                             label: {
                                                 color: '#9D9D9D',
                                                 justifyContent: 'right',
+                                                fontWeight: 'bold',
                                                 width: 160,
                                             }
                                         }}

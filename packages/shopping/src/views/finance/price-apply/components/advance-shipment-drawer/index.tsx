@@ -421,7 +421,7 @@ const applyDrawer = (props: {
 					/>
 				</ScrollBar>
 			</Drawer>
-			<OperateModal {...modalData} onClose={() => setModalData({ visible: false, operateType: '' })} />
+			<OperateModal {...modalData} onClose={() => setModalData({ visible: false, operateType: '', num: undefined })} />
 		</div>
 	)
 }

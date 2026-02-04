@@ -1,4 +1,4 @@
-import { Button, Descriptions, Space, Table, Tooltip } from '@shared/deps/antd'
+import { Button, Descriptions, Divider, Space, Table, Tooltip } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 import HeadForm from '@/components/header-form'
 import { useMemoizedFn } from 'ahooks'
@@ -73,14 +73,13 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
     return (
         <>
             <div>
-                <Descriptions column={3} colon>
+                <Descriptions column={3}  colon={false}>
                     <Descriptions.Item
                         styles={{
                             label: {
-                                color: '#9D9D9D',
+                                color: '#333333',
                                 justifyContent: 'right',
                                 width: 160,
-                                fontWeight: 'bold'
                             }
                         }}
                         span={3}
@@ -91,10 +90,9 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
                     <Descriptions.Item
                         styles={{
                             label: {
-                                color: '#9D9D9D',
+                                color: '#333333',
                                 justifyContent: 'right',
                                 width: 160,
-                                fontWeight: 'bold'
                             }
                         }}
                         span={3}
@@ -121,16 +119,13 @@ export default ({ dict, detailState }: { dict: any, detailState: any }) => {
                         </div>
                     </Descriptions.Item>
                 </Descriptions>
-
+                <Divider style={{ marginTop: 16, marginBottom: 16 }} />
                 <Table
-                    style={{ marginTop: '32px' }}
                     columns={tabColumns}
                     dataSource={usageQuerySelect.showQuery ? usageQuerySelect.rowList : recordData}
                     rowKey="id"
                     pagination={false}
-                    scroll={{
-                        y: window.innerHeight - Number(['approve'].includes(state?.type) ? 262 : 197)
-                    }}
+                    scroll={recordData?.lenght > 20 ? {  y: 400 } : {}}
                 ></Table>
             </div>
         </>

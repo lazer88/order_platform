@@ -188,7 +188,7 @@ export default (props: props) => {
 
 	// 弹窗组件
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, operateType: '', loading: false })
+		setModalData({ visible: false, operateType: '', num: undefined, loading: false })
 	})
 	// 操作列Id
 	const [operateRowId, setOperateRowId] = useState<React.Key[]>([])
@@ -231,7 +231,25 @@ export default (props: props) => {
 	//  打开批量删除弹窗
 	const openBatch = useMemoizedFn(() => {
 		setOperateRowId(selectedRowKey)
-		setModalData({ num: selectedRowKey.length, visible: true, operateType: ModalTypeEnum.BATCH_DEL })
+		setModalData({
+			visible: true,
+			num: selectedRowKey.length,
+			operateType: ModalTypeEnum.CURRENT,
+			failData: {
+				title: '批量-删除确认',
+				descriptionTitle: '删除商品',
+				msg: '删除后，数据不可恢复',
+				warningMsg: '请确认，是否继续',
+				cancelButtonProps: {
+					show: true
+				},
+				delButtonProps: {
+					show: true,
+					value: '批量删除'
+				}
+			}
+		})
+		// setModalData({ num: selectedRowKey.length, visible: true, operateType: ModalTypeEnum.BATCH_DEL })
 	})
 
 	// 查询
