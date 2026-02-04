@@ -525,7 +525,7 @@ export const formInputList = (ifChange: boolean) => {
 	const forecastFields = {
 		statusList: {
 			title: '状态',
-			placeholder: '请选择',
+			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
 				mode: 'multiple',
@@ -553,7 +553,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		isSpecialApproval: {
 			title: '是否特批',
-			placeholder: '请选择',
+			placeholder: '请选择是否特批',
 			widget: 'select',
 			props: {
 				allowClear: true,
@@ -565,7 +565,7 @@ export const formInputList = (ifChange: boolean) => {
 		},
 		forecastQuotationSceneTypeList: {
 			title: '场景类型',
-			placeholder: '请选择',
+			placeholder: '请选择场景类型',
 			widget: 'select',
 			type: 'number',
 			props: {
