@@ -7,6 +7,7 @@ import { REG_EXP } from "@/const"
 import { lodashToFixed, textAlignEnd } from "@/views/finance/price-apply/components/const"
 import Template from "@/components/template"
 import { getCol } from "@/views/finance/pre-apply-management/pre-apply/view/const"
+import { PriceListType } from "@/views/finance/pre-apply-management/pre-apply/view/interface"
 
 const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num: string }) => {
     useEffect(() => { onChange?.(num) }, [num])
@@ -34,7 +35,11 @@ export const getProperties = (): Schema['properties'] => ({
         }
     }
 })
-
+const getNumtoString = (num: any, type: 'number' | 'price') => {
+    if (Number(num) > 0) return type === 'number' ? num : round(num, 2).toFixed(2)
+    if (isNumber(num)) return '--'
+    return num ?? '--'
+}
 export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, hasExecutorUnitPrice, sceneType, fieldName = 'priceList' }) =>
     [{
         title: '序号',
@@ -703,14 +708,31 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
             {
                 ...col.col_20,
                 title: '变更数量',
+                render: (text: string, record: PriceListType) =>
+                (record.originApprovedQuantity != record.applicationQuantity) && record.applicationQuantity && record?.changeType == 2 ?
+                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'number') }</span> : getNumtoString(text, 'number')
+        
             }, // 申请数量 => 变更数量
             {
                 ...col.col_21,
                 title: '变更单价',
+                render: (text: string, record: PriceListType) => (record.originApprovedUnitPrice != record.applicationUnitPrice) && record.applicationUnitPrice && record?.changeType == 2?
+                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
+            
             }, // 单价 => 变更单价
             {
                 ...col.col_22,
                 title: '变更总额',
+                render: (text: string, record: PriceListType) => {
+                const val = record.applicationUnitPrice && record.applicationQuantity
+                    ? Number(record.applicationUnitPrice) * Number(record.applicationQuantity)
+                    : 0
+                const origin = record.originApprovedQuantity && record.originApprovedUnitPrice
+                    ? Number(record.originApprovedQuantity) * Number(record.originApprovedUnitPrice)
+                    : 0
+             return   (origin != val) && val && record?.changeType == 2?
+                    <span style={{ color: '#f59a24' }}>{getNumtoString(val, 'price')}</span> : getNumtoString(val, 'price')
+            }
             }, // 总额 => 变更总额
             ...type != 'view'? [col.col_23]: [], // 浮动点位-基准价
             col.col_34, // 调整单价
@@ -767,10 +789,18 @@ export const commodityListColumnsForApprove: (param: any) => ColumnsType<any> = 
         // 执行方单价/总额 =》 变更执行方单价，变更执行方总额
         ...(status.type_1 && status.showFlagB ? [{
             ...col.col_26,
-            title: '变更执行方单价'
+            title: '变更执行方单价',
+            render: (text: string, record: PriceListType) => (record.originExecutorUnitPrice != record.executorUnitPrice) && record.executorUnitPrice && record?.changeType == 2?
+                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
+            
         }, {
             ...col.col_27,
             title: '变更执行方总额',
+            render: (text: string, record: PriceListType) => {
+                const num = Number(record.executorUnitPrice) * Number(record.applicationQuantity)
+                const origin = Number(record.originExecutorUnitPrice) * Number(record.applicationQuantity)
+                return (num != origin) && num && record?.changeType == 2? <span style={{ color: '#f59a24' }}>{getNumtoString(num, 'price') }</span> : getNumtoString(num, 'price')
+            }
         }] : []),
         // 合同单价/总额 =》 变更合同单价 ， 变更合同总额
         ...(status.type_1 ? [{
