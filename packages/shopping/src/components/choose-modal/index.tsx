@@ -65,7 +65,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 
 	useEffect(() => {
 		if (props.visible) {
-			resetState()
+            resetState()
+            init()
 			setSelectedRows([])
 		}
 	}, [props.visible])
