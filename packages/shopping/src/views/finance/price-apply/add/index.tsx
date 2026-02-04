@@ -1628,6 +1628,11 @@ export default () => {
 								)
 							}
 						},
+						specialApproval: val => {
+							if ( statusData?.sceneType === 5) {
+								form.resetFields(rowSelect.map(i => [i.key, 'applicationUnitPrice']))
+							}
+						},
 						'#': (val: any) => {
 							setCachesData({
 								formRefValue_c: val
