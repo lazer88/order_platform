@@ -251,19 +251,14 @@ export const getCol = ({
             total: true,
             align: 'right',
             dataIndex: 'applicationQuantity',
-            render: (text: string, record: PriceListType) =>
-                (record.originApprovedQuantity != record.applicationQuantity) && record.applicationQuantity && record?.changeType == 2 ?
-                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'number') }</span> : getNumtoString(text, 'number')
-                
+            render: (text: string, record: PriceListType) => getNumtoString(text, 'number')    
         },
         col_21: {
             title: '申请单价(元)',
             width: 130,
             align: 'right',
             dataIndex: 'applicationUnitPrice',
-            render: (text: string, record: PriceListType) => (record.originApprovedUnitPrice != record.applicationUnitPrice) && record.applicationUnitPrice && record?.changeType == 2?
-                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
-                
+            render: (text: string, record: PriceListType) => getNumtoString(text, 'price')        
         },
         col_22: {
             title: '申请总额(元)',
@@ -271,21 +266,11 @@ export const getCol = ({
             total: true,
             align: 'right',
             dataIndex: 'totalPrice',
-            // render: (text: number, record: PriceListType) => {
-            //     const val = record.applicationUnitPrice && record.applicationQuantity
-            //         ? Number(record.applicationUnitPrice) * Number(record.applicationQuantity)
-            //         : 0
-            //     return getNumtoString(val, 'price')
-            // },
-            render: (text: string, record: PriceListType) => {
+            render: (text: number, record: PriceListType) => {
                 const val = record.applicationUnitPrice && record.applicationQuantity
                     ? Number(record.applicationUnitPrice) * Number(record.applicationQuantity)
                     : 0
-                const origin = record.originApprovedQuantity && record.originApprovedUnitPrice
-                    ? Number(record.originApprovedQuantity) * Number(record.originApprovedUnitPrice)
-                    : 0
-             return   (origin != val) && val && record?.changeType == 2?
-                    <span style={{ color: '#f59a24' }}>{getNumtoString(val, 'price')}</span> : getNumtoString(val, 'price')
+                return getNumtoString(val, 'price')
             }
         },
         col_23: {
@@ -329,9 +314,7 @@ export const getCol = ({
             width: 140,
             align: 'right',
             dataIndex: 'executorUnitPrice',
-            render: (text: string, record: PriceListType) => (record.originExecutorUnitPrice != record.executorUnitPrice) && record.executorUnitPrice && record?.changeType == 2?
-                <span style={{ color: '#f59a24' }}>{getNumtoString(text, 'price') }</span> : getNumtoString(text, 'price')
-                
+            render: (text: string, record: PriceListType) => getNumtoString(text, 'price')
         },
         col_27: {
             title: '执行方总额(元)',
@@ -341,8 +324,7 @@ export const getCol = ({
             dataIndex: 'totalExecutorUnitPrice',
             render: (text: string, record: PriceListType) => {
                 const num = Number(record.executorUnitPrice) * Number(record.applicationQuantity)
-                const origin = Number(record.originExecutorUnitPrice) * Number(record.applicationQuantity)
-                return (num != origin) && num && record?.changeType == 2? <span style={{ color: '#f59a24' }}>{getNumtoString(num, 'price') }</span> : getNumtoString(text, 'price')
+                return getNumtoString(num, 'price')
             }
         },
         col_28: {
