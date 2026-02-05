@@ -53,9 +53,9 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
 		try {
 			let res: any
 			if (assign) {
-				res = await assignReceiverOrder({ assignTechnologyId: projectOpen?.detailId?.id, assignUserId: assign })
+				res = await assignReceiverOrder({ assignId: projectOpen?.detailId?.id, assignUserId: assign })
 			} else {
-				res = await receiveOrder({ technologyIdList: [projectOpen?.detailId?.id] })
+				res = await receiveOrder({ idList: [projectOpen?.detailId?.id] })
 			}
 			setLoading.off()
 			// console.log(res.data.failConsultList)

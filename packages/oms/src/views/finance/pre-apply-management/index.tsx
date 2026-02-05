@@ -307,7 +307,7 @@ export default () => {
 		return (
 			<Space size={16}>
 				<Template open={!!selectedRowKeys?.[key]?.length}>
-					已选择 <Typography.Link>{selectedRowKeys?.[key]?.length} </Typography.Link>项
+					已选择 <Typography.Link style={{fontWeight: 600}}>{selectedRowKeys?.[key]?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
 					<Checkbox>仅看待我审批</Checkbox>
@@ -439,7 +439,7 @@ export default () => {
         return conf[activeTab]
     }
 
-	const creatClose = (update?: boolean) => {
+	const approvalClose = (update?: boolean) => {
 		update ? tableRef.current?.tableInit() : ''
 		onShowTable({ showModal: false, type: '' })
 	}
@@ -591,7 +591,7 @@ export default () => {
                 tabs={tabs}
             />
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
-            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
+            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={approvalClose} />}
             {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
 			{showTable.showModal && (
 				<ChooseCommodity
@@ -602,7 +602,7 @@ export default () => {
 					getData={getChooseCommodity(showTable.type)!.getCommodityList}
 					handleList={getChooseCommodity(showTable.type)!.handleList}
 					getFailRecord={getChooseCommodity(showTable.type)!.getFailRecord}
-					onClose={creatClose}
+					onClose={approvalClose}
 				/>
 			)}
             {importModal.showImportModal && (

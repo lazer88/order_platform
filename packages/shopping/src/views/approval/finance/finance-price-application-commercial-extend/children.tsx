@@ -403,7 +403,7 @@ const drawerFormRender = (props: props) => {
         failData: { title: '', msg: '', warningMsg: '', table: undefined }
     })
     const onModalClose = () => {
-        setModalData({ visible: false, operateType: '' })
+        setModalData({ visible: false, operateType: '', num: undefined })
     }
 
     const onOK = () => {

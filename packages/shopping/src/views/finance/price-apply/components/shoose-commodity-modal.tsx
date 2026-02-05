@@ -753,7 +753,7 @@ export default (props: props) => {
 			<OperateModal
 				{...modalData}
 				AddProduct={AddProduct}
-				onClose={() => setModalData({ visible: false, operateType: '' })}
+				onClose={() => setModalData({ visible: false, operateType: '',num: undefined })}
 			/>
 		</>
 	)

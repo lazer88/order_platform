@@ -17,7 +17,7 @@ import {
 } from "@/api/finance/apply-extension"
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
-import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../pre-apply/config"
 import { drawerStateType, modalDataType } from "./components/interface"
 import ExtensionDrawer from "./components/extension-drawer"
 import { dict } from "./config"
@@ -32,6 +32,7 @@ import { useSelector } from "react-redux"
 import { StoreState } from "@/store"
 import dayjs from "dayjs"
 import Template from "@/components/template"
+import { PlusOutlined } from '@/assets/images/icons'
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -250,7 +251,8 @@ export default () => {
         {
             type: 'primary',
             src: `${location.pathname}/create`,
-            children: "新增",
+            icon: <PlusOutlined />,
+            text: '新增',
             onClick: () => onCreate()
         },
         extensionModal.showBtn && selectedRowKeys.length > 0 ? (
@@ -434,7 +436,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={preApplyTableColumn('shopping', createActionRenderer)}
-                scroll={{ x: 3200 }}
+                scroll={{ x: 5500 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
                 onQueryChange={() => {

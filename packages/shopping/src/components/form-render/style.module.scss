@@ -18,6 +18,39 @@
 		.ant-form-item {
 			margin-bottom: 16px;
 		}
+                .ant-form-item {
+                    &:has(.ant-form-item-no-colon) {
+                        .ant-form-item-label {
+                            min-width: 90px;
+        
+                            label {
+                                padding-right: calc($space-sm / 2);
+        
+                                &::after {
+                                    display: none;
+                                }
+                            }
+                        }
+                    }
+        
+                    .ant-form-item-label {
+                        min-width: 100px;
+        
+                        label:not(.ant-form-item-no-colon) {
+                            font-weight: 500;
+                            color: $color-grey;
+                        }
+                    }
+        
+                    .ant-form-item-control {
+                        flex-grow: 1;
+                        max-width: none;
+        
+                        .ant-form-item-control-input-content {
+                            flex: auto;
+                        }
+                    }
+                }
 		.upload-block {
 			display: inline-flex;
 			li {

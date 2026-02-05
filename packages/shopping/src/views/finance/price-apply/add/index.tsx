@@ -696,12 +696,13 @@ export default () => {
 					setOrderCommodityModal={(val: orderCommodityModalType) =>
 						setModalStatus({ orderCommodityModal: val })
 					}
+					cachesData={cachesData}
 					detail={requestData?.summary}
 					outletsList={requestData?.outletsList}
 					projectDetailState={requestData?.projectDetailState}
 				/>
 			)
-		}, [rowSelect, statusData])
+		}, [rowSelect, statusData, cachesData])
 		const children_ShooseCommodityModal = useMemo(() => {
 			return (
 				<ShooseCommodityModal
@@ -786,6 +787,7 @@ export default () => {
 		setModalStatus({
 			operateModal: {
 				...modalStatus.operateModal,
+				num: undefined,
 				operateType: '',
 				visible: false
 			}
@@ -1627,6 +1629,11 @@ export default () => {
 								)
 							}
 						},
+						specialApproval: val => {
+							if ( statusData?.sceneType === 5) {
+								form.resetFields(rowSelect.map(i => [i.key, 'applicationUnitPrice']))
+							}
+						},
 						'#': (val: any) => {
 							setCachesData({
 								formRefValue_c: val
@@ -1830,7 +1837,7 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
-					<Button onClick={() => setStateToMenu(true)}>取消</Button>
+					<Button type="primary" ghost onClick={() => setStateToMenu(true)}>取消</Button>
 					<Button
 						type="primary"
 						disabled={rowSelect.length == 0}

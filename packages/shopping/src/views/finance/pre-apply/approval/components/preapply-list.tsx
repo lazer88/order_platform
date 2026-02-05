@@ -148,7 +148,7 @@ export default (props: PreapplyListProps) => {
 
 	// 操作成功
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, operateType: '', loading: false })
+		setModalData({ visible: false, operateType: '', num: undefined, loading: false })
 	})
 
 	// 批量调整

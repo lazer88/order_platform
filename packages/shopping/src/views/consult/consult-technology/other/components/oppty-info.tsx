@@ -71,6 +71,7 @@ export default function index(props: Props) {
         if (data?.projectId) {
             setIsOpp.off()
             form.setFieldValue('opptyProjectId', data?.projectId)
+            form.setFieldValue('opptyId', data?.opptyInfoId)
         } else if (!data?.projectId && data?.opptyInfoId) {
             setIsOpp.on()
             form.setFieldValue('opptyId', data?.opptyInfoId)

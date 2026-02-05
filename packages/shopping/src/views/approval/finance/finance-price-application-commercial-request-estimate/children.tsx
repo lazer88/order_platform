@@ -166,7 +166,7 @@ const drawerFormRender = (props: props) => {
         failData: { title: '', msg: '', warningMsg: '', table: undefined }
     })
     const onClose = () => {
-        setModalData({ visible: false, operateType: '' })
+        setModalData({ visible: false, operateType: '', num: undefined })
     }
     useEffect(() => {
         if (advanceDeliveryState?.id) {

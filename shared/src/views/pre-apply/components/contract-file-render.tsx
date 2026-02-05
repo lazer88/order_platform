@@ -29,7 +29,7 @@ export default (({ value, supplementaryContractOption, contractId, contractName,
                 </div>
         : (
             supplementaryContractOption === 1 ? <div>
-                <span>关联合同: </span>
+                <span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>关联合同: </span>
                 <Typography.Link
                     onClick={async () => {
                         try {

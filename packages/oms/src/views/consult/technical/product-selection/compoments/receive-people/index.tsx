@@ -79,9 +79,9 @@ export default function Index(props: IProps) {
                     // const params = await form.validateFields()
                     // onOkPeople(params)
                     // let endParams = {
-                    //     assignTechnologyId: id,  // 指派接单时，技术咨询单id
+                    //     assignId: id,  // 指派接单时，技术咨询单id
                     //     assignUserId: 0,        // 指派接单时，被指派对象id
-                    //     technologyIdList: []    // 批量接单id列表
+                    //     idList: []    // 批量接单id列表
                     // }
                     // assignReceiverOrder(endParams).then(({ data }) => {
                     //     message.success('指派成功')

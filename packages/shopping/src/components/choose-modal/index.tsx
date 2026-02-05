@@ -65,8 +65,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 
 	useEffect(() => {
 		if (props.visible) {
-			resetState()
-			init()
+            resetState()
+            init()
 			setSelectedRows([])
 		}
 	}, [props.visible])
@@ -76,7 +76,6 @@ const ChooseModal = (props: IChooseModalProps) => {
 	}, [params])
 
 	const init = () => {
-		// console.log(params, props.searchObj)
 		if (props.showNoData) {
 			return
 		}

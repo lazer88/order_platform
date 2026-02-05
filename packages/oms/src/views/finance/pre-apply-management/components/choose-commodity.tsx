@@ -204,6 +204,7 @@ const ChooseCommodity = (props: Props) => {
 				const { code, data } = res
 				setSubmitLoading(false)
 				setResult(data)
+				onCancel(true)
 			})
 			.finally(() => {
 				setSubmitLoading(false)

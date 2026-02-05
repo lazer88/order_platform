@@ -150,8 +150,8 @@ const properties: SchemaBase = {
 }
 
 enum EXPORT_TYPE {
-	PART = 2,
-	ALL = 3
+	PART = 1,
+	ALL = 2
 }
 
 const EXPORT_TYPE_MAP = {

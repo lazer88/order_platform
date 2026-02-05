@@ -21,6 +21,7 @@ import OperateModal from "@/views/finance/price-apply/components/operate-modal";
 import { isNumber } from "lodash";
 import TitleBar from "@/components/title-bar";
 import ExecutionArea from "../view/components/execution-area";
+import dayjs from "dayjs";
 
 export default function Approval(props: any) {
     const { onUpdateConfig } = props
@@ -94,6 +95,9 @@ export default function Approval(props: any) {
                             sceneType: data?.sceneType || '',
                             priceSceneType: res?.data?.sceneType || '',
                             applicationReason: data?.applicationReason || '',
+                            productLineValues: data.productLineValue ? dict.commodity_product_line_value?.[data.productLineValue] : ' ',
+                            applicationTimes: data.applicationTime ? dayjs(data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '',
+                            createdTimes: data.createdTime ? dayjs(data.createdTime).format('YYYY-MM-DD HH:mm:ss') : '',
                         }
                     })
                     if (res.data.projectId) {
@@ -507,9 +511,8 @@ export default function Approval(props: any) {
                     fontSize: '16px',
                     color: '#333',
                     fontWeight: '600',
-                    borderBottom: '1px solid #f0f0f0',
-                    paddingBottom: '16px',
-                    marginBottom: '16px'
+                    marginBottom: '16px',
+                    marginLeft: '16px',
                 }}
             >
                 预报单号: {queryData?.data?.code ?? ''}

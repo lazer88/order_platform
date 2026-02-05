@@ -2,10 +2,11 @@ import { Form, InputNumber } from '@shared/deps/antd'
 import React, { useMemo } from '@shared/deps/react'
 import { editRowProps } from '../interface'
 
-
 const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
 	const applicationUnitPrice = Form.useWatch(namePath ? [namePath, record.key, 'applicationUnitPrice'] : [record.key, 'applicationUnitPrice'])
+
+	console.log(detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval);
 
 	const required = useMemo(() => {
 		return [
@@ -23,9 +24,11 @@ const Index: React.FC<editRowProps> = props => {
 							: detail?.nature === 1
 								? record.formalFactoryPrice ?? 0
 								: record.estimateFactoryPrice ?? 0
+					const noSpecialApproval = detail?.cachesData?.formRefValue_c?.specialApproval != null ? detail?.cachesData?.formRefValue_c?.specialApproval !== 1 :
+						detail?.specialApproval != null && detail?.specialApproval == false
 					if (
 						applicationUnitPrice &&
-						state?.cachesData?.formRefValue_c?.specialApproval !== 1 &&
+						noSpecialApproval &&
 						sceneType === 5 &&
 						applicationUnitPrice < price
 					) {
@@ -34,7 +37,7 @@ const Index: React.FC<editRowProps> = props => {
 				}
 			}
 		]
-	}, [record.applicationUnitPrice, applicationUnitPrice])
+	}, [record.applicationUnitPrice, applicationUnitPrice, detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval])
 
 
 	return (
