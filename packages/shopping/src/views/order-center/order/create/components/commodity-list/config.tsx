@@ -564,11 +564,7 @@ export const getTabColumns = ({
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									!record?.isCustomize) ? (
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -579,9 +575,8 @@ export const getTabColumns = ({
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 													isFromContract &&
 													record?.commodityAttribute == 2) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													record?.customizedItemList?.length != 1) ||
+												// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
+												state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 													(isFromContract || isFromConsult)),
 											message: '请选择选型报告/参数表文件'
@@ -624,11 +619,7 @@ export const getTabColumns = ({
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
-								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									!record?.isCustomize) ? (
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
