@@ -1,15 +1,76 @@
 import { FINANCE_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_API_V2 } from '../../request'
 
+const FINANCE_API_FORECAST = `${FINANCE_API}/financeForecastQuotationManager`
+
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuotationManager/page`, { data })
 
 // 预报申请-启用-整单-列表
 const enableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/enable/${id}`)
+
 // 预报申请-禁用-整单-列表
 const disableListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/disable/${id}`)
+
 // 预报申请-作废-整单-列表
 const invalidListById = (id: number) => put(`${FINANCE_API}/financeForecastQuotationManager/invalid/${id}`)
+
 // 预报申请-导出
 const exportPreApply = (data: object) => post(`${FINANCE_API}/financeForecastQuotationManager/financeExport`,{ data, responseType: 'blob' })
+
+
+
+// 批量启用预报清单-系统操作-分页弹窗
+const pageForBatchEnable = (data: object) => post(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/pageForBatchEnable`, { data })
+// 批量启用预报清单-系统操作
+const handleBatchEnable = (data: object) => post(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/batchEnable`, { data })
+// 批量启用预报清单-系统操作-下载执行失败记录
+const getPageBatchEnableDownloadFailRecord = (params: object) => get(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/system/downloadExecuteFailRecordForBatchEnable`, { params, responseType: 'blob' })
+
+// 批量禁用预报清单-系统操作-分页弹窗
+const pageForBatchDisable = (data: object) => post(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/pageForBatchDisable`, { data })
+// 批量禁用预报清单-系统操作
+const handleBatchDisable = (data: object) => post(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/batchDisable`, { data })
+// 批量禁用预报清单-系统操作-下载执行失败记录
+const getPageBatchDisableDownloadFailRecord = (params: object) => get(`${FINANCE_API}/financeForecastQuotationPriceListManagerController/system/downloadExecuteFailRecordForBatchDisable`, { params, responseType: 'blob' })
+
+
+// 预报申请-批量启用预报清单-下载模板
+// const getBatchEnableTemplate = () => get(`${FINANCE_API_FORECAST}/import/getImportTemplateForBatchEnable`)
+// // 批量启用整单-导入文件
+// const batchEnableImportFile = (data: object) => post(`${FINANCE_API_FORECAST}/import/importFileForBatchEnable`, { data })
+// // 批量启用整单-下载导入失败记录
+// const getBatchEnableDownloadFailRecord = (params: object) => get(`${FINANCE_API_FORECAST}/import/downloadImportFailRecordForBatchEnable`, { params, responseType: 'blob' })
+// // 批量启用整单-执行导入
+// const batchEnableImport = (params: object) => put(`${FINANCE_API_FORECAST}/import/executeImportForBatchEnable`, { params })
+// // 批量启用整单-下载执行失败记录
+// const getExecuteBatchEnableDownloadFailRecord = (params: object) => get(`${FINANCE_API_FORECAST}/import/downloadExecuteFailRecordForBatchEnable`, { params, responseType: 'blob' })
+
+
+
+
+// 批量启用整单-下载模板
+const getBatchEnableTemplate = () => get(`${FINANCE_API_FORECAST}/import/getImportTemplateForBatchEnable`)
+// 批量启用整单-导入文件
+const batchEnableImportFile = (data: object) => post(`${FINANCE_API_FORECAST}/import/importFileForBatchEnable`, { data })
+// 批量启用整单-下载导入失败记录
+const getBatchEnableDownloadFailRecord = (params: object) => get(`${FINANCE_API_FORECAST}/import/downloadImportFailRecordForBatchEnable`, { params, responseType: 'blob' })
+// 批量启用整单-执行导入
+const batchEnableImport = (params: object) => put(`${FINANCE_API_FORECAST}/import/executeImportForBatchEnable`, { params })
+// 批量启用整单-下载执行失败记录
+const getExecuteBatchEnableDownloadFailRecord = (params: object) => get(`${FINANCE_API_FORECAST}/import/downloadExecuteFailRecordForBatchEnable`, { params, responseType: 'blob' })
+
+
+
+
+// 批量延期设置-下载模板
+const getBatchExtensionTemplate = () => get(`${FINANCE_API_FORECAST}/import/getImportTemplateForBatchExtensionSetting`)
+// 批量延期设置- 文件导入
+const batchExtensionImportFile = (data: object) => post(`${FINANCE_API_FORECAST}/import/importFileForBatchExtensionSetting`, { data })
+// 批量延期设置-下载导入失败记录
+const getBatchExtensionDownloadFailRecord = (params: object) => get(`${FINANCE_API_FORECAST}/import/downloadImportFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
+// 批量延期设置-执行导入
+const batchExtensionImport = (params: object) => put(`${FINANCE_API_FORECAST}/import/executeImportForBatchExtensionSetting`, { params })
+
+
 
 
 
@@ -94,6 +155,27 @@ export {
     disableListById,
     invalidListById,
     exportPreApply,
+
+    
+    pageForBatchEnable,
+    handleBatchEnable,
+    getPageBatchEnableDownloadFailRecord,
+    pageForBatchDisable,
+    handleBatchDisable,
+    getPageBatchDisableDownloadFailRecord,
+
+    getBatchEnableTemplate,
+    batchEnableImportFile,
+    getBatchEnableDownloadFailRecord,
+    batchEnableImport,
+    getExecuteBatchEnableDownloadFailRecord,
+
+    getBatchExtensionTemplate,
+    batchExtensionImportFile,
+    getBatchExtensionDownloadFailRecord,
+    batchExtensionImport,
+
+
     getPreApplyInfo,
     getDetail,
     getUsage,

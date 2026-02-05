@@ -10,17 +10,16 @@ import { message } from "antd/lib"
 import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
-import { chooseSchema, EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig } from "./config"
+import { chooseSchema, EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig } from "./config"
 import { enableListById, disableListById, getTableInfo, invalidListById } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
 import DelayApplyApproval from "./components/delay-apply-approval"
 import  CompConfirmModal,{ ConfirmProps } from "@shared/src/components/confirm-modal"
 import dayjs from "@shared/deps/dayjs"
-import PreImport from "./components/pre-import"
+import PreImport, { ImportType } from "./components/pre-import"
 import Progress from "@/views/approval/components/progress"
-import { getCommodityList } from "@/api/finance/price-list"
-// import ChooseCommodity from "./components/choose-commodity"
+import ChooseCommodity from "./components/choose-commodity"
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -48,8 +47,15 @@ export default () => {
 		description: '',
 		onCancel: () => {}
 	})
-	const [showTable, onShowTable] = useBoolean()// 批量启用-系统操作
-	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'enable' | 'disable' | '' }>( //批量导入
+
+	const [showTable, onShowTable] = useSetState<{ showModal: boolean; type: 'enableCommodityPage' | 'disableCommodityPage' | '' }>( //批量启用禁用商品-系统操作
+		{
+			showModal: false,
+			type: ''
+		}
+	)
+
+	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: '' | ImportType }>( //批量导入
 		{
 			showImportModal: false,
 			type: ''
@@ -323,58 +329,79 @@ export default () => {
 						</Dropdown>
 					)
 				},
-				// {
-				// 	type: 'html',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	children: (
-				// 		<Dropdown
-				// 			menu={{
-				// 				items: [
-				// 					{
-				// 						label: '系统操作',
-				// 						key: 'commodity-1',
-				// 						onClick: () => onShowTable.on()
-				// 					},
-				// 					{
-				// 						label: '批量导入',
-				// 						key: 'commodity-2',
-				// 						onClick: () => setImportModal({ showImportModal: true, type: 'enable' })
-				// 					}
-				// 				]
-				// 			}}
-				// 		>
-				// 			<Button type="primary" loading={exportLoading[activeTab] ?? false}>
-				// 				批量启用商品
-				// 			</Button>
-				// 		</Dropdown>
-				// 	)
-				// },
-				// {
-				// 	type: 'primary',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量启用整单',
-				// 	onClick: () => setImportModal({ showImportModal: true, type: 'enable' })
-				// },
-				// {
-				// 	type: 'primary',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/batch-delay`,
-				// 	text: '批量延期设置',
-				// 	onClick: () => {}
-				// },
-				// {
-				// 	type: 'default',
-				// 	danger: true,
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量禁用商品',
-				// 	onClick: () => {}
-				// },
-				// {
-				// 	type: 'default',
-				// 	danger: true,
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
-				// 	text: '批量禁用整单',
-				// 	onClick: () => setImportModal({ showImportModal: true, type: 'disable' })
-				// }
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					children: (
+						<Dropdown
+							menu={{
+								items: [
+									{
+										label: '系统操作',
+										key: 'commodity-1',
+										onClick: () =>onShowTable({ showModal: true, type: 'enableCommodityPage' })
+									},
+									{
+										label: '批量导入',
+										key: 'commodity-2',
+										onClick: () =>
+											setImportModal({ showImportModal: true, type: 'enableCommodity' })
+									}
+								]
+							}}
+						>
+							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+								批量启用商品
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					text: '批量启用整单',
+					onClick: () => setImportModal({ showImportModal: true, type: 'enableList' })
+				},
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/batch-delay`,
+					text: '批量延期设置',
+					onClick: () => setImportModal({ showImportModal: true, type: 'batchDelay' })
+				},
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					children: (
+						<Dropdown
+							menu={{
+								items: [
+									{
+										label: '系统操作',
+										key: 'commodity-1',
+										onClick: () => onShowTable({ showModal: true, type: 'disableCommodityPage' })
+									},
+									{
+										label: '批量导入',
+										key: 'commodity-2',
+										onClick: () =>
+											setImportModal({ showImportModal: true, type: 'disableCommodity' })
+									}
+								]
+							}}
+						>
+							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+								批量禁用商品
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'default',
+					danger: true,
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					text: '批量禁用整单',
+					onClick: () => setImportModal({ showImportModal: true, type: 'disableList' })
+				}
 			],
 			'delay-apply': [
 				{
@@ -388,12 +415,12 @@ export default () => {
 						</Dropdown>
 					)
 				},
-				// {
-				// 	type: 'primary',
-				// 	src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/import`,
-				// 	children: '导入审批',
-				// 	onClick: () => {}
-				// }
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/import`,
+					children: '导入审批',
+					onClick: () => {}
+				}
 			],
 			'change-apply': [
 				{
@@ -414,7 +441,7 @@ export default () => {
 
 	const creatClose = (update?: boolean) => {
 		update ? tableRef.current?.tableInit() : ''
-		onShowTable.off()
+		onShowTable({ showModal: false, type: '' })
 	}
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
@@ -555,6 +582,8 @@ export default () => {
             })
         }
     }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
+
+
     return (
         <>
             <TableRender
@@ -564,16 +593,18 @@ export default () => {
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
             {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
             {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
-			{/* {showTable && (
+			{showTable.showModal && (
 				<ChooseCommodity
-					title="批量启用-预报清单商品"
+					title={getChooseCommodity(showTable.type)!.title}
 					type="checkbox"
-					visible={showTable}
+					visible={showTable.showModal}
 					headerSchema={chooseSchema()}
-					getData={getCommodityList}
+					getData={getChooseCommodity(showTable.type)!.getCommodityList}
+					handleList={getChooseCommodity(showTable.type)!.handleList}
+					getFailRecord={getChooseCommodity(showTable.type)!.getFailRecord}
 					onClose={creatClose}
 				/>
-			)} */}
+			)}
             {importModal.showImportModal && (
                 <PreImport
                     {...importModal}
