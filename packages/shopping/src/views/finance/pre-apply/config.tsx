@@ -10,6 +10,17 @@ export const dict = await DictHandler('finance_forecast_quotation_status,commodi
 const disabledDate: RangePickerProps['disabledDate'] = current => {
     return current && current < dayjs().subtract(1, 'days').endOf('day')
 }
+
+export enum EXPORT_TYPE {
+	PART = 2,
+	ALL = 3
+}
+
+export const EXPORT_TYPE_MAP = {
+	[EXPORT_TYPE.PART]: '已选择',
+	[EXPORT_TYPE.ALL]: '全部'
+}
+
 const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num:string}) => {
     useEffect(() => {onChange?.(num)}, [num])
     return <span>{num}</span>

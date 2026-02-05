@@ -17,7 +17,7 @@ import {
 } from "@/api/finance/apply-extension"
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
-import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../pre-apply/config"
 import { drawerStateType, modalDataType } from "./components/interface"
 import ExtensionDrawer from "./components/extension-drawer"
 import { dict } from "./config"
