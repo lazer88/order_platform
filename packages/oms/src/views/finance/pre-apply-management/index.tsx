@@ -20,6 +20,7 @@ import dayjs from "@shared/deps/dayjs"
 import PreImport, { ImportType } from "./components/pre-import"
 import Progress from "@/views/approval/components/progress"
 import ChooseCommodity from "./components/choose-commodity"
+
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -338,12 +339,12 @@ export default () => {
 								items: [
 									{
 										label: '系统操作',
-										key: 'commodity-1',
-										onClick: () =>onShowTable({ showModal: true, type: 'enableCommodityPage' })
+										key: 'enable-1',
+										onClick: () => onShowTable({ showModal: true, type: 'enableCommodityPage' })
 									},
 									{
 										label: '批量导入',
-										key: 'commodity-2',
+										key: 'enable-2',
 										onClick: () =>
 											setImportModal({ showImportModal: true, type: 'enableCommodity' })
 									}
@@ -377,12 +378,12 @@ export default () => {
 								items: [
 									{
 										label: '系统操作',
-										key: 'commodity-1',
+										key: 'disable-1',
 										onClick: () => onShowTable({ showModal: true, type: 'disableCommodityPage' })
 									},
 									{
 										label: '批量导入',
-										key: 'commodity-2',
+										key: 'disable-2',
 										onClick: () =>
 											setImportModal({ showImportModal: true, type: 'disableCommodity' })
 									}

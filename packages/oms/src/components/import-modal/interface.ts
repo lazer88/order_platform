@@ -21,6 +21,8 @@ export interface IProps {
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
     downloadFailedFile: (data: object) => Promise<IResponseData<any>>
+    downloadResultFailedFileName?: string //导入结果失败数据文件重命名
+    downloadResultFailedFile?: (data: object) => Promise<IResponseData<any>> //导入结果失败数据文件下载
     uploadConfig: UploadConfig
     onClose: Function
     columns?: ColumnsType<FailList>
