@@ -217,7 +217,7 @@ const CommodityPrice = (props: Props) => {
 
 	return (
 		<>
-			{cateOptions && cateOptions.length > 0 && (
+			{cateOptions && cateOptions.length > 0 && versionOptions && versionOptions.length > 0 && (
 				<HeaderForm
 					ref={formRef}
 					schema={selectSchema}
