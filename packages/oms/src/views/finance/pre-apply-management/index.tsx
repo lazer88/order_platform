@@ -607,12 +607,14 @@ export default () => {
 				/>
 			)}
             {importModal.showImportModal && (
-                <PreImport
-                    {...importModal}
-                    handleClose={() => tableRef.current?.tableInit()}
-                    onClose={() => setImportModal({ showImportModal: false, type: '' })}
-                ></PreImport>
-            )}
+				<PreImport
+					{...importModal}
+					onClose={() => {
+						setImportModal({ showImportModal: false, type: '' })
+						tableRef.current?.tableInit()
+					}}
+				></PreImport>
+			)}
             {progressState?.open && (
 				<Progress
 					{...progressState}

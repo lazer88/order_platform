@@ -1,6 +1,8 @@
 import * as applyApi from '@/api/finance/forecast/pre-apply'
 import * as delayApi from '@/api/finance/forecast/delay-apply'
 import ImportModal from '@/components/import-modal'
+import { Typography } from 'antd'
+import { BaseType } from '@shared/deps/antd'
 // import ImportModal from '@/views/commodity-management/monthly-plan-commodity/components/import-modal'
 
 interface BaseImportConfig {
@@ -108,11 +110,10 @@ export type ImportType = keyof typeof CONFIG_MAP
 interface Props {
 	showImportModal: boolean
 	type: '' | ImportType
-	handleClose: () => void
 	onClose: () => void
 }
 
-const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClose }) => {
+const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 	const {
 		title,
 		labelText,
@@ -136,8 +137,32 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 					getImportProgress: getImportProgress
 			  }
 			: undefined
-
+	const beautyStatus = (status: number) => {
+		const obj: { [key: number]: { txt: string; type: string } } = {
+			1: { txt: '导入中', type: 'default' },
+			2: { txt: '导入成功', type: 'success' },
+			3: { txt: '导入失败', type: 'danger' }
+		}
+		return obj[status]
+	}
 	const getColumns = (title: string) => {
+		if (title == '导入审批-延期申请') {
+			return [
+				{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
+				{ title: '预报单号', dataIndex: 'forecastQuotationId' },
+				{ title: '价格编号', dataIndex: 'priceCode' },
+				{
+					title: '导入情况',
+					dataIndex: 'importStatus',
+					render: (value: number) => (
+						<Typography.Link type={beautyStatus(value)?.type as BaseType}>
+							{beautyStatus(value)?.txt}
+						</Typography.Link>
+					)
+				},
+				{ title: '失败原因', dataIndex: 'failReason' }
+			]
+		}
 		const baseColumns = [
 			{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
 			{ title: '价格编号', dataIndex: 'priceCode' },
@@ -178,7 +203,6 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 			downloadResultFailedFileName={downloadResultFailedFileName}
 			downloadResultFailedFile={executeDownloadFailApi}
 			onClose={onClose}
-			// handleClose={handleClose}
 		/>
 	)
 }

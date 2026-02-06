@@ -18,7 +18,7 @@ const  getApprovalImportFile = (data: object) => post(`${FINANCE_API_MANAGER}/im
 const getApprovalDownloadFailRecord = (params: object) => get(`${FINANCE_API_MANAGER}/importApproval/downloadFailRecord`, { params, responseType: 'blob' })
 
 // 延期申请-导入审批-导入文件
-const approvalImport = (params: object) => put(`${FINANCE_API_MANAGER}/importApproval/handleApproval`, { params })
+const approvalImport = (params: object) => post(`${FINANCE_API_MANAGER}/importApproval/handleApproval`, { params })
 
 // 延期申请-导入审批-获取导入进度
 const getApprovalImportProgress = (params: object) => get(`${FINANCE_API_MANAGER}/importApproval/progressSummary`, { params })
