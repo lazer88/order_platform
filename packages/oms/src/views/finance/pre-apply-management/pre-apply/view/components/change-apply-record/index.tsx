@@ -172,6 +172,12 @@ const ChangeLog: React.FC<IProps> = props => {
                     dataSource={dataSourceDefault(data.rowListsDefault ?? [], data.changeDefaultDel ?? [])}
                     pagination={false}
                     scroll={{ y: 700, x: 4700 }}
+                    rowClassName={(record: any) => {
+                        if (record?.isDelete) {
+                            return 'del-row'
+                        } 
+                        return ''
+                    }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>二类</span>} />
@@ -185,6 +191,12 @@ const ChangeLog: React.FC<IProps> = props => {
                     dataSource={dataSourceDefault(data.rowListsClass ?? [], data.changeCalssIIDel ?? [])}
                     pagination={false}
                     scroll={{ y: 700, x: 4700 }}
+                    rowClassName={(record: any) => {
+                        if (record?.isDelete) {
+                            return 'del-row'
+                        } 
+                        return ''
+                    }}
                 ></TableConfig>
             </div>
         </div>
