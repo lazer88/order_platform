@@ -324,7 +324,7 @@ const UploadModal: React.FC<IProps> = props => {
 			title: stepsTitle[0],
 			content: (
 				<div>
-					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
+					<div style={{ display: 'flex'}}>
 						<Space>
 							<>
 								<span style={{ color: 'red' }}>*</span>
@@ -340,11 +340,13 @@ const UploadModal: React.FC<IProps> = props => {
 						</Space>
 						<div
 							style={{
+								marginLeft: 130,
 								textAlign: 'center',
 								fontSize: 12,
 								paddingRight: 21,
 								border: '1px solid #503fa6',
-								padding: '2px 6px',
+								padding: '3px 6px',
+								borderRadius: 2,
 								width: 88
 							}}
 						>
