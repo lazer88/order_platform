@@ -52,6 +52,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
 import BatchEditNumModal from './components/batch-edit-num-modal'
 import DeliveryLetter from './components/delivery-letter'
+import { ParamsProps } from '@/components/approval/interface'
 export default function index() {
 	const [loading, setLoading] = useState(false)
 	const { toggle, onAsyncInit, onCancel, onSetApprovalState, onParamsHandler, processInstanceId, taskKey } =
@@ -410,28 +411,42 @@ export default function index() {
 					}
 				}
 			}
-			onSetApprovalState?.({ submit: true })
-			completeTask({
-				...params,
-				businessDataJson: JSON.stringify(businessDataJson)
-			})
-				.then(() => {
-					message.success('提交成功')
-					params?.actionType !== 2 && batchUpdate()
-					onCancel?.()
-				})
-				.catch(() => {
-					onSetApprovalState?.({ submit: false })
-				})
+			onSubmit(params, businessDataJson)
 		})
 	})
 
-	const batchUpdate = () => {
-		const batchNumDTOList = form.getFieldsValue()?.formArr?.map((i: { id: number; deliveryBatchNum: number }) => {
-			return { id: i.id, batchNum: i.deliveryBatchNum }
+	//  提交审批
+	const onSubmit = useMemoizedFn((params: ParamsProps, businessDataJson: any) => {
+		if (params?.actionType !== 2) {
+			//  非驳回操作时，先批量更新批次号，再提交审批
+			const batchNumDTOList = form
+				.getFieldsValue()
+				?.formArr?.map((i: { id: number; deliveryBatchNum: number }) => {
+					return { id: i.id, batchNum: i.deliveryBatchNum }
+				})
+			batchUpdateBatchNum(batchNumDTOList).then(() => {
+				submitTask(params, businessDataJson)
+			})
+		} else {
+			submitTask(params, businessDataJson)
+		}
+	})
+
+	//  提交审批任务
+	const submitTask = useMemoizedFn((params: ParamsProps, businessDataJson: any) => {
+		onSetApprovalState?.({ submit: true })
+		completeTask({
+			...params,
+			businessDataJson: JSON.stringify(businessDataJson)
 		})
-		batchUpdateBatchNum(batchNumDTOList).then(res => { })
-	}
+			.then(() => {
+				message.success('提交成功')
+				onCancel?.()
+			})
+			.catch(() => {
+				onSetApprovalState?.({ submit: false })
+			})
+	})
 
 	const getShowByValue = (value: string, fileUrl: string, fileName: string) => {
 		const showFileStringByLength = (str: string | undefined, length: number, strForEmpty?: string) => {
