@@ -7,6 +7,7 @@ import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
 import { RowListType } from '../price-apply/components/change-apply-record/interface'
 import { getAuthorizationCategoryTree } from '@/api/commodity-management'
+import * as applyApi from '@/api/finance/forecast/pre-apply'
 
 export const dict = await DictHandler('finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
@@ -48,6 +49,26 @@ const EXPORT_TYPE_MAP = {
     [EXPORT_TYPE.APPROVAL]: '待我审批',
     [EXPORT_TYPE.PART]: '已选择',
     [EXPORT_TYPE.ALL]: '全部',
+}
+
+const getChooseCommodity = (type: 'enableCommodityPage' | 'disableCommodityPage' | '') => {
+	const obj = {
+		enableCommodityPage: {
+			title: '启用',
+			getCommodityList: applyApi.pageForBatchEnable,
+			handleList: applyApi.handleBatchEnable,
+			getFailRecord: applyApi.getPageBatchEnableDownloadFailRecord
+		},
+		disableCommodityPage: {
+			title: '禁用',
+			getCommodityList: applyApi.pageForBatchDisable,
+			handleList: applyApi.handleBatchDisable,
+			getFailRecord: applyApi.getPageBatchDisableDownloadFailRecord
+		}
+	} as const
+	if (type === '') return undefined
+
+	return obj[type]
 }
 
 const schemaConfig: any = {
@@ -599,8 +620,7 @@ const chooseSchema = () => {
                 displayRender: (label: string[]) => label.join('/')
             }
         },
-      
-        model: {
+        modelAllLike: {
             title: '商品型号',
             type: 'string',
             max: 100,
@@ -610,4 +630,4 @@ const chooseSchema = () => {
     return inputList
 }
 
-export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, changeApplyTableColumns, chooseSchema }
+export { EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig, changeApplyTableColumns, chooseSchema }
