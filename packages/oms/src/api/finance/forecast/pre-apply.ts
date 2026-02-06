@@ -35,11 +35,10 @@ const handleBatchDisable = (data: object) => post(`${FINANCE_API_CONTROLLER}/bat
 const getPageBatchDisableDownloadFailRecord = (params: object) => get(`${FINANCE_API_CONTROLLER}/system/downloadExecuteFailRecordForBatchDisable`, { params, responseType: 'blob' })
 
 
-
 // 预报申请-批量启用预报清单-下载模板
 const getBatchEnableCommodityTemplate = () => get(`${FINANCE_API_CONTROLLER}/import/getImportTemplateForBatchEnable`)
 // 批量启用预报清单-导入文件
-const batchEnableCommodityImportFile = (data: object) => post(`${FINANCE_API_CONTROLLER}/import/FileForBatchEnable`, { data })
+const batchEnableCommodityImportFile = (data: object) => post(`${FINANCE_API_CONTROLLER}/import/importFileForBatchEnable`, { data })
 // 批量启用预报清单-下载导入失败记录
 const getBatchEnableCommodityDownloadFailRecord = (params: object) => get(`${FINANCE_API_CONTROLLER}/import/downloadImportFailRecordForBatchEnable`, { params, responseType: 'blob' })
 // 批量启用预报清单-执行导入
@@ -91,6 +90,8 @@ const batchExtensionImportFile = (data: object) => post(`${FINANCE_API_MANAGER}/
 const getBatchExtensionDownloadFailRecord = (params: object) => get(`${FINANCE_API_MANAGER}/import/downloadImportFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
 // 批量延期设置-执行导入
 const batchExtensionImport = (params: object) => put(`${FINANCE_API_MANAGER}/import/executeImportForBatchExtensionSetting`, { params })
+// 批量延期设置-下载执行失败记录
+const getExecuteBatchExtensionDownloadFailRecord = (params: object) => get(`${FINANCE_API_MANAGER}/import/downloadExecuteFailRecordForBatchExtensionSetting`, { params, responseType: 'blob' })
 
 
 // 预报单查看-简要信息
@@ -209,6 +210,7 @@ export {
     batchExtensionImportFile,
     getBatchExtensionDownloadFailRecord,
     batchExtensionImport,
+    getExecuteBatchExtensionDownloadFailRecord,
 
     getPreApplyInfo,
     getDetail,

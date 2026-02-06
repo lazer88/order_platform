@@ -14,6 +14,8 @@ export interface IProps {
     visible: boolean
     width?: number
     hasTip?: boolean
+    hasDangerTxt?: boolean
+    dangerTxt?: string
     title: string
     textData?: TextData
     template: TemplateInfo

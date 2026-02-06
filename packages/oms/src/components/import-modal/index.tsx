@@ -10,6 +10,7 @@ import {DbCheckContent, TxtContent} from './const'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import useConfirmModal from '@/hooks/use-confirm-modal'
+import warningIcon from '@/assets/images/icons/warning.png'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {
@@ -18,6 +19,8 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
 		textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
 		hasTip = false,
+		hasDangerTxt= false,
+
 		columns,
 		maxSize = 2000,
 	} = props
@@ -157,6 +160,7 @@ const UploadModal: React.FC<IProps> = props => {
 
 	const [result, setResult] = useState({
 		executeFailKey: '',
+		failNum:0,
 		
 	})
 
@@ -213,8 +217,10 @@ const UploadModal: React.FC<IProps> = props => {
                     props.getSuccessData(data)
                 } else {
                     setImportNum(data)
-					setFailTableData(data.failList)
-					setResult({ executeFailKey: data.executeFailKey })
+
+					setFailTableData(data?.failList || data?.failPriceCodes)
+					setResult({ executeFailKey: data?.executeFailKey, failNum: data?.failNum })
+
                     setCurrent(2)
                     props.progressConfig?.getImportProgress && setIsImporting(true)
                   	props.progressConfig?.getImportProgress &&  startPollingProgress()
@@ -371,32 +377,36 @@ const UploadModal: React.FC<IProps> = props => {
 								</Typography.Text>
 								条
 							</div>
-							{props?.downloadResultFailedFile && (
-								<Button
-									type="primary"
-									ghost
-									onClick={() => {
-										// fe8a3d80-796e-4161-bc60-be843674948a
-										props?.downloadResultFailedFile &&
-											props?.downloadResultFailedFile({ failKey: result.executeFailKey }).then(res => {
-												const { data, headers } = res
-												console.log(data)
-												const name = decodeURIComponent(
-													headers?.['content-disposition'] ?? ''
-												).replaceAll('attachment; filename=', '')
-												downloadFileFromStream(
-													data,
-													props?.downloadResultFailedFileName
-														? `${props?.downloadResultFailedFileName}-${dayjs().format(
-																'YYYY-MM-DD'
-														  )}.xlsx`
-														: name
-												)
-											})
-									}}
-								>
-									<DownloadOutlined /> 下载失败原因说明
-								</Button>
+							{props?.downloadResultFailedFile && result.failNum > 0 && (
+								<div style={{ marginTop: 8, marginBottom: 8 }}>
+									<Button
+										type="primary"
+										ghost
+										onClick={() => {
+											// fe8a3d80-796e-4161-bc60-be843674948a
+											props?.downloadResultFailedFile &&
+												props
+													?.downloadResultFailedFile({ failKey: result.executeFailKey })
+													.then(res => {
+														const { data, headers } = res
+														console.log(data)
+														const name = decodeURIComponent(
+															headers?.['content-disposition'] ?? ''
+														).replaceAll('attachment; filename=', '')
+														downloadFileFromStream(
+															data,
+															props?.downloadResultFailedFileName
+																? `${
+																		props?.downloadResultFailedFileName
+																  }-${dayjs().format('YYYY-MM-DD')}.xlsx`
+																: name
+														)
+													})
+										}}
+									>
+										<DownloadOutlined /> 下载失败原因说明
+									</Button>
+								</div>
 							)}
 						</>
 					)}
@@ -450,7 +460,7 @@ const UploadModal: React.FC<IProps> = props => {
 				width={props.width || 720}
 				open={visible}
 				closable
-                maskClosable={false}
+				maskClosable={false}
 				onCancel={handleClose}
 				footer={steps[current].footer}
 				className={module['upload-modal']}
@@ -463,8 +473,19 @@ const UploadModal: React.FC<IProps> = props => {
 						{steps[current].content}
 					</Col>
 				</Row>
-            </Modal>
-            {ModalDOM}
+				{hasDangerTxt && props?.dangerTxt && [0, 1].includes(current) && (
+					<div style={{ width: props.width || 720 }} className={module.rowWarning}>
+						<img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>
+						<span>{props.dangerTxt}</span>
+					</div>
+				)}
+			</Modal>
+			{ModalDOM}
 		</>
 	)
 }

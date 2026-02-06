@@ -1,26 +1,44 @@
 import * as applyApi from '@/api/finance/forecast/pre-apply'
 import * as delayApi from '@/api/finance/forecast/delay-apply'
-import * as changeApi from '@/api/finance/forecast/change-apply'
 import ImportModal from '@/components/import-modal'
-
 // import ImportModal from '@/views/commodity-management/monthly-plan-commodity/components/import-modal'
 
-const CONFIG_MAP = {
+interface BaseImportConfig {
+	title: string
+	labelText: string
+	templateName: string
+	downloadFailedFileName: string
+	templateApi: () => Promise<any>
+	importFileApi: (params: any) => Promise<any>
+	downloadFailApi: (params: any) => Promise<any>
+	executeImportApi: (params: any) => Promise<any>
+	downloadResultFailedFileName: string
+	executeDownloadFailApi: (params: any) => Promise<any>
+
+	// 可选属性
+	getImportProgress?: (params: any) => Promise<any>
+	stopUpload?: (params: any) => Promise<any>
+	getFinalResult?: (params: any) => Promise<any>
+}
+
+const CONFIG_MAP: Record<string, BaseImportConfig> = {
 	enableCommodity: {
 		title: '批量导入-启用预报清单商品',
 		labelText: '商品数据',
 		templateName: '预报单-批量启用预报清单商品-导入模板',
-		downloadResultFailedFileName: '预报单-批量启用预报清单商品-执行导入失败原因说明',
+		downloadFailedFileName: '预报单-批量启用预报清单商品-文件导入失败原因说明',
 		templateApi: applyApi.getBatchEnableCommodityTemplate,
 		importFileApi: applyApi.batchEnableCommodityImportFile,
 		downloadFailApi: applyApi.getBatchEnableCommodityDownloadFailRecord,
 		executeImportApi: applyApi.batchEnableCommodityImport,
+		downloadResultFailedFileName: '预报单-批量启用预报清单商品-执行导入失败原因说明',
 		executeDownloadFailApi: applyApi.getExecuteBatchEnableCommodityDownloadFailRecord
 	},
 	disableCommodity: {
 		title: '批量导入-禁用预报清单商品',
 		labelText: '商品数据',
 		templateName: '预报单-批量禁用预报清单商品-导入模板',
+		downloadFailedFileName: '预报单-批量禁用预报清单商品-文件导入失败原因说明',
 		templateApi: applyApi.getBatchDisableCommodityTemplate,
 		importFileApi: applyApi.batchDisableCommodityImportFile,
 		downloadFailApi: applyApi.getBatchDisableCommodityDownloadFailRecord,
@@ -33,7 +51,7 @@ const CONFIG_MAP = {
 		title: '批量导入-启用整单',
 		labelText: '预报单',
 		templateName: '预报单-批量启用整单-导入模板',
-		downloadFailedFileName:'预报单-批量启用整单-文件导入失败原因说明',
+		downloadFailedFileName: '预报单-批量启用整单-文件导入失败原因说明',
 		templateApi: applyApi.getBatchEnableTemplate,
 		importFileApi: applyApi.batchEnableImportFile,
 		downloadFailApi: applyApi.getBatchEnableDownloadFailRecord,
@@ -45,28 +63,45 @@ const CONFIG_MAP = {
 		title: '批量导入-禁用整单',
 		labelText: '预报单',
 		templateName: '预报单-批量禁用整单-导入模板',
+		downloadFailedFileName: '预报单-批量禁用整单-文件导入失败原因说明',
 		templateApi: applyApi.getBatchDisableTemplate,
 		importFileApi: applyApi.batchDisableImportFile,
 		downloadFailApi: applyApi.getBatchDisableDownloadFailRecord,
 		executeImportApi: applyApi.batchDisableImport,
 		downloadResultFailedFileName: '预报单-批量禁用整单-执行导入失败原因说明',
-
 		executeDownloadFailApi: applyApi.getExecuteBatchDisableDownloadFailRecord
+	},
+
+	batchDelay: {
+		title: '批量导入-延期设置',
+		labelText: '预报单',
+		templateName: '预报单-批量延期设置-导入模板',
+		downloadFailedFileName: '预报单-批量延期设置-文件导入失败原因说明',
+		templateApi: applyApi.getBatchExtensionTemplate,
+		importFileApi: applyApi.batchExtensionImportFile,
+		downloadFailApi: applyApi.getBatchExtensionDownloadFailRecord,
+		executeImportApi: applyApi.batchExtensionImport,
+		downloadResultFailedFileName: '预报单-批量延期设置-执行导入失败原因说明',
+		executeDownloadFailApi: applyApi.getExecuteBatchExtensionDownloadFailRecord
+	},
+	delayApproval: {
+		title: '导入审批-延期申请',
+		labelText: '审批信息',
+		templateName: '预报单-延期申请审批-导入模板',
+		downloadFailedFileName: '预报单-延期申请审批-文件导入失败原因说明',
+		templateApi: delayApi.getApprovalTemplate,
+		importFileApi: delayApi.getApprovalImportFile,
+		downloadFailApi: delayApi.getApprovalDownloadFailRecord,
+		executeImportApi: delayApi.approvalImport,
+		downloadResultFailedFileName: '预报单-延期申请审批-执行导入失败原因说明',
+
+		getImportProgress: delayApi.getApprovalImportProgress, //进度
+		stopUpload: delayApi.stopApprovalUpload, //停止
+		getFinalResult: delayApi.getApprovalResult, //最终结果
+
+		executeDownloadFailApi: delayApi.getExecuteApprovalDownloadFailRecord
 	}
-
-	// batchDelay: {
-	// 	title: '批量导入-延期设置',
-	// 	labelText: '预报单',
-	// 	templateName: '预报单-批量延期设置-导入模板',
-	// 	downloadResultFailedFileName: '预报单-批量延期设置-执行导入失败原因说明',
-	// 	templateApi: applyApi.getBatchExtensionTemplate,
-	// 	importFileApi: applyApi.batchExtensionImportFile,
-	// 	downloadFailApi: applyApi.getBatchExtensionDownloadFailRecord,
-	// 	executeImportApi: applyApi.batchExtensionImport,
-	// 	executeDownloadFailApi:
-
-	// }
-} as const
+}
 
 export type ImportType = keyof typeof CONFIG_MAP
 
@@ -87,19 +122,43 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 		downloadResultFailedFileName,
 		downloadFailApi,
 		executeImportApi,
-		executeDownloadFailApi
-	} = CONFIG_MAP[type || 'enableCommodity']
+		executeDownloadFailApi,
 
-	console.log(showImportModal, '-------111111111111-------')
+		getImportProgress,
+		stopUpload,
+		getFinalResult
+	} = CONFIG_MAP[type]
+
+	const progressConfig =
+		getImportProgress && stopUpload
+			? {
+					stopImport: stopUpload,
+					getImportProgress: getImportProgress
+			  }
+			: undefined
 
 	if (!showImportModal) {
 		return null
+	}
+	const getColumns = (title: string) => {
+		const baseColumns = [
+			{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
+			{ title: '价格编号', dataIndex: 'priceCode' },
+			{ title: '失败原因', dataIndex: 'failReason' }
+		]
+
+		if (!title.includes('清单商品')) {
+			return baseColumns
+		}
+		return [...baseColumns.slice(0, 2), { title: '商品编码', dataIndex: 'commodityCode' }, ...baseColumns.slice(2)]
 	}
 	return (
 		<ImportModal
 			visible={showImportModal}
 			title={title}
 			hasTip
+			hasDangerTxt={title == '批量导入-启用整单'}
+			dangerTxt={'注意：启用后，若仍在有效期结束时间内，则继续生效，否则，将直接失效。'}
 			textData={{
 				labelText: labelText,
 				stepsTitle: ['上传文件', '导入文件', '执行导入']
@@ -108,11 +167,7 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 				api: templateApi,
 				name: templateName
 			}}
-			columns={[
-				{ title: '序号', dataIndex: 'id', width: 80, render: (_, __, idx) => idx + 1 },
-				{ title: '价格编号', dataIndex: 'priceCode' },
-				{ title: '失败原因', dataIndex: 'failReason' }
-			]}
+			columns={getColumns(title)}
 			uploadConfig={{
 				accept: '.xlsx',
 				postName: 'file',
@@ -121,6 +176,8 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 			}}
 			downloadFailedFile={downloadFailApi}
 			handleFile={executeImportApi}
+			progressConfig={progressConfig}
+			getFinalResult={getFinalResult}
 			downloadResultFailedFileName={downloadResultFailedFileName}
 			downloadResultFailedFile={executeDownloadFailApi}
 			onClose={onClose}

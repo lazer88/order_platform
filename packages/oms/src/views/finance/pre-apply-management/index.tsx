@@ -420,7 +420,7 @@ export default () => {
 					type: 'primary',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/import`,
 					children: '导入审批',
-					onClick: () => {}
+					onClick: () => setImportModal({ showImportModal: true, type: 'delayApproval' })
 				}
 			],
 			'change-apply': [
