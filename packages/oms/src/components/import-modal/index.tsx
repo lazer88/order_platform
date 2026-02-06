@@ -468,7 +468,7 @@ const UploadModal: React.FC<IProps> = props => {
 	return (
 		<>
 			<Modal
-				title={'导入' + title}
+				title={title?.includes('导入') ? title : `导入${title}`}
 				width={props.width || 720}
 				open={visible}
 				closable
