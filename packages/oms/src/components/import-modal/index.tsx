@@ -19,14 +19,13 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
 		textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
 		hasTip = false,
-		hasDangerTxt= false,
-
+		hasDangerTxt = false,
 		columns,
-		maxSize = 2000,
+		maxSize = 2000
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
-	const [current, setCurrent] = useState(0 )
+	const [current, setCurrent] = useState(0)
 	const [loading, setLoading] = useBoolean(false)
     const [hasFile, setHasFile] = useState(false)
     const [fileSave, setFileSave] = useState<any>()
@@ -155,8 +154,7 @@ const UploadModal: React.FC<IProps> = props => {
 
 	const [result, setResult] = useState({
 		executeFailKey: '',
-		failNum:0,
-		
+		failNum: 0
 	})
 
 	const setFileSuccess = (file: File) => {
@@ -247,6 +245,28 @@ const UploadModal: React.FC<IProps> = props => {
 			modal.close()
 		}
 	}, [])
+
+	const handleDownloadFailFile = (params: object) => {
+		if (!props?.downloadResultFailedFile) return
+		props
+			.downloadResultFailedFile(params)
+			.then(res => {
+				const { data, headers } = res
+				const nameFromHeader = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
+					'attachment; filename=',
+					''
+				)
+				const fileName = props?.downloadResultFailedFileName
+					? `${props.downloadResultFailedFileName}-${dayjs().format('YYYY-MM-DD')}.xlsx`
+					: nameFromHeader
+
+				downloadFileFromStream(data, fileName)
+			})
+			.catch(error => {
+				console.error('下载失败:', error)
+			})
+	}
+
 	const steps = [
 		{
 			title: stepsTitle[0],
@@ -338,15 +358,30 @@ const UploadModal: React.FC<IProps> = props => {
 							<div style={{ marginBottom: 16 }}>
 								<Space style={{ fontSize: 14, color: '#666' }}>
 									<div>
-										导入中:{' '}
-										<Typography.Text type="warning">{importNum.importingNum}</Typography.Text>条
+										导入中: 
+										 <Typography.Text type="warning">{importNum.importingNum}</Typography.Text> 条
 									</div>
 									<div>
-										成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text>条
+										成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text> 条
 									</div>
 									<div>
-										失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text>条
+										失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text> 条
 									</div>
+									{/* 预报单 延期申请 导入审批 执行导入失败 */}
+									{props?.downloadResultFailedFile &&
+										failTableData?.some(item => item?.importStatus === 3) && (
+											<div style={{ marginTop: 8, marginBottom: 8 }}>
+												<Button
+													type="primary"
+													ghost
+													onClick={() => {
+														handleDownloadFailFile({ successDataKey: file?.successDataKey })
+													}}
+												>
+													<DownloadOutlined /> 下载失败原因说明
+												</Button>
+											</div>
+										)}
 								</Space>
 								<Progress
 									percent={progress}
@@ -378,25 +413,7 @@ const UploadModal: React.FC<IProps> = props => {
 										type="primary"
 										ghost
 										onClick={() => {
-											// fe8a3d80-796e-4161-bc60-be843674948a
-											props?.downloadResultFailedFile &&
-												props
-													?.downloadResultFailedFile({ failKey: result.executeFailKey })
-													.then(res => {
-														const { data, headers } = res
-														console.log(data)
-														const name = decodeURIComponent(
-															headers?.['content-disposition'] ?? ''
-														).replaceAll('attachment; filename=', '')
-														downloadFileFromStream(
-															data,
-															props?.downloadResultFailedFileName
-																? `${
-																		props?.downloadResultFailedFileName
-																  }-${dayjs().format('YYYY-MM-DD')}.xlsx`
-																: name
-														)
-													})
+											handleDownloadFailFile({ failKey: result.executeFailKey })
 										}}
 									>
 										<DownloadOutlined /> 下载失败原因说明

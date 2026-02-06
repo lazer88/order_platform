@@ -160,13 +160,13 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 						</Typography.Link>
 					)
 				},
-				{ title: '失败原因', dataIndex: 'failReason' }
+				{ title: '失败原因', dataIndex: 'failReason', render: (value: string) => <>{value ? value : '--'}</> }
 			]
 		}
 		const baseColumns = [
 			{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
 			{ title: '价格编号', dataIndex: 'priceCode' },
-			{ title: '失败原因', dataIndex: 'failReason' }
+			{ title: '失败原因', dataIndex: 'failReason', render: (value: string) => <>{value ? value : '--'}</> }
 		]
 
 		if (!title.includes('清单商品')) {

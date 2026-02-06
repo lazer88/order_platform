@@ -60,10 +60,10 @@ export interface UploadConfig {
 
 export interface FailList {
     number: number
-
     orderDeliveryInfoCode: number
     commodityCode: string
     errorMessage?: string
+    importStatus?: number
 }
 
 export interface ImportNum {
