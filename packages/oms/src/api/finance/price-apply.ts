@@ -330,6 +330,12 @@ export const importFileForBatchEnable = (data: object) => post(`${FINANCE_API_FI
 // 批量启用-下载失败记录
 export const downloadFailRecordForBatchEnable = (params: object) => get(`${FINANCE_API_FIN}/import/downloadFailRecordForBatchEnable`, { params, responseType: 'blob' })
 
+// 价格申请-导入审批-下载执行失败记录
+export const downloadExecuteFailRecord = (params: object) => get(`${FINANCE_API_FIN}/importApproval/downloadExecuteFailRecord`, { params, responseType: 'blob' })
+
+// 延期申请-导入审批-下载执行失败记录
+export const extensionDownloadExecuteFailRecord = (params: object) => get(`${FINANCE_API_EXT}/importApproval/downloadExecuteFailRecord`, { params, responseType: 'blob' })
+
 // 批量启用-执行导入
 export const executeImportForBatchEnable = (params: batchOperationType) => put(`${FINANCE_API_FIN}/import/executeImportForBatchEnable?successDataKey=${params.successDataKey}`)
 
