@@ -19,7 +19,7 @@ type state = {
 	categoryIdList?: number[][]
 	model?: string
 	code?: string
-	version?: number
+	version?: string
 	size: number
 	page: number
 }
@@ -53,7 +53,7 @@ const CommodityPrice = (props: Props) => {
 					value: 'id',
 					children: 'children'
 				},
-				options: cateOptions,
+				options: [],
 				style: { width: '100%' },
 				showCheckedStrategy: 'SHOW_CHILD',
 				maxTagCount: 'responsive',
@@ -200,8 +200,9 @@ const CommodityPrice = (props: Props) => {
 
 	const reset = useMemoizedFn(() => {
 		formRef.current?.current?.resetFields()
+		formRef.current?.current?.setValues({ version: versionOptions[0]?.value })
 		setPagination(defaultPage)
-		getData(defaultPage)
+		getData({ ...defaultPage, version: versionOptions?.length > 0 ? versionOptions[0].value : void 0 })
 	})
 
 	const submit = useMemoizedFn((e: state) => {
@@ -215,19 +216,37 @@ const CommodityPrice = (props: Props) => {
 		getData({ ...formData, size, page })
 	})
 
+	useEffect(() => {
+		if (cateOptions && cateOptions.length > 0) {
+			formRef.current.current?.setSchemaByPath('categoryIdList', {
+				props: {
+					options: cateOptions
+				}
+			})
+		}
+	}, [cateOptions])
+
+	useEffect(() => {
+		if (versionOptions && versionOptions.length > 0) {
+			formRef.current.current?.setSchemaByPath('version', {
+				props: {
+					options: versionOptions
+				}
+			})
+			formRef.current?.current?.setValues({ version: versionOptions[0].value })
+		}
+	}, [versionOptions])
+
 	return (
 		<>
-			{cateOptions && cateOptions.length > 0 && (
-				<HeaderForm
-					ref={formRef}
-					schema={selectSchema}
-					submit={(e: state) => submit(e)}
-					reset={reset}
-					hasDivider={false}
-					colon={false}
-					initialValues={{ version: versionOptions?.length > 0 ? versionOptions[0].value : undefined }}
-				/>
-			)}
+			<HeaderForm
+				ref={formRef}
+				schema={selectSchema}
+				submit={(e: state) => submit(e)}
+				reset={reset}
+				hasDivider={false}
+				colon={false}
+			/>
 			<Form form={form}>
 				<Table
 					columns={tabColumns}
