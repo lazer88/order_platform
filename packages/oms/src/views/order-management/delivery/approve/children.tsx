@@ -417,8 +417,8 @@ export default function index() {
 
 	//  提交审批
 	const onSubmit = useMemoizedFn((params: ParamsProps, businessDataJson: any) => {
-		if (params?.actionType !== 2) {
-			//  非驳回操作时，先批量更新批次号，再提交审批
+		if (params?.actionType !== 2 && !isSecondOrderType) {
+			//  非二类发货单，非驳回操作时，先批量更新批次号，再提交审批
 			const batchNumDTOList = form
 				.getFieldsValue()
 				?.formArr?.map((i: { id: number; deliveryBatchNum: number }) => {
