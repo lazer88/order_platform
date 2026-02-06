@@ -24,11 +24,6 @@ const UploadModal: React.FC<IProps> = props => {
 		columns,
 		maxSize = 2000,
 	} = props
-
-	if (!visible) {
-        return null
-    }
-
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
 	const [current, setCurrent] = useState(0 )

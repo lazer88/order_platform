@@ -137,9 +137,6 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, handleClose, onClos
 			  }
 			: undefined
 
-	if (!showImportModal) {
-		return null
-	}
 	const getColumns = (title: string) => {
 		const baseColumns = [
 			{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
