@@ -6,6 +6,8 @@ export interface IHVACParam {
     designType: number
     status: number
     createdTime: number[]
+    applicationTime: number[]
+    updatedTime: number[]
 }
 interface itemPageVO {
     code: string

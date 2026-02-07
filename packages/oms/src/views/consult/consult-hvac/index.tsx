@@ -3,7 +3,7 @@ import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
 import { Button, message, TableRowSelection } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
-import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/config'
+import { hvacAdminTableCoulmn, formInputList } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import DetailDrawer from "./components/detail-drawer"
 import ApprovalDrawer from "./components/approval-drawer"
@@ -75,12 +75,16 @@ export default () => {
 
     const onRequest = (values: Partial<IHVACParam>) => {
         return new Promise<{ records: Partial<IHVACTableItem>[]; total: number }>((resolve, reject) => {
-            const { createdTime, ...rest } = values
+            const { createdTime, applicationTime, updatedTime, ...rest } = values
             const [timeStart, timeEnd] = createdTime ?? []
             const params = {
                 ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                createdTimeFrom: timeStart ? +new Date(timeStart) : null,
+                createdTimeEnd: timeEnd ? +new Date(timeEnd) : null,
+                updatedTimeFrom: updatedTime ? +new Date(updatedTime[0]) : null,
+                updatedTimeEnd: updatedTime ? +new Date(updatedTime[1]) : null,
+                applicationTimeFrom: applicationTime ? +new Date(applicationTime[0]) : null,
+                applicationTimeEnd: applicationTime? +new Date(applicationTime[1]) : null,
             }
             getHvacList(params)
                 .then(({ data }) => {
@@ -107,11 +111,11 @@ export default () => {
         <>
             <TableRender
                 ref={formTable}
-                query={{ properties: formInputList() }}
+                query={{ properties: formInputList(true) }}
                 actions={actions}
                 rowKey="id"
-                columns={hvacTableColumn(createActionRenderer)}
-                scroll={{ x: 2000 }}
+                columns={hvacAdminTableCoulmn(createActionRenderer)}
+                scroll={{ x: 4200 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
