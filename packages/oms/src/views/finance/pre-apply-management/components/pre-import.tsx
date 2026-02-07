@@ -7,6 +7,7 @@ import { BaseType } from '@shared/deps/antd'
 
 interface BaseImportConfig {
 	title: string
+	maxSize: number
 	labelText: string
 	templateName: string
 	downloadFailedFileName: string
@@ -26,6 +27,7 @@ interface BaseImportConfig {
 const CONFIG_MAP: Record<string, BaseImportConfig> = {
 	enableCommodity: {
 		title: '批量导入-启用预报清单商品',
+		maxSize: 2000,
 		labelText: '商品数据',
 		templateName: '预报单-批量启用预报清单商品-导入模板',
 		downloadFailedFileName: '预报单-批量启用预报清单商品-文件导入失败原因说明',
@@ -38,6 +40,7 @@ const CONFIG_MAP: Record<string, BaseImportConfig> = {
 	},
 	disableCommodity: {
 		title: '批量导入-禁用预报清单商品',
+		maxSize: 2000,
 		labelText: '商品数据',
 		templateName: '预报单-批量禁用预报清单商品-导入模板',
 		downloadFailedFileName: '预报单-批量禁用预报清单商品-文件导入失败原因说明',
@@ -51,6 +54,7 @@ const CONFIG_MAP: Record<string, BaseImportConfig> = {
 
 	enableList: {
 		title: '批量导入-启用整单',
+		maxSize: 1000,
 		labelText: '预报单',
 		templateName: '预报单-批量启用整单-导入模板',
 		downloadFailedFileName: '预报单-批量启用整单-文件导入失败原因说明',
@@ -63,6 +67,7 @@ const CONFIG_MAP: Record<string, BaseImportConfig> = {
 	},
 	disableList: {
 		title: '批量导入-禁用整单',
+		maxSize: 1000,
 		labelText: '预报单',
 		templateName: '预报单-批量禁用整单-导入模板',
 		downloadFailedFileName: '预报单-批量禁用整单-文件导入失败原因说明',
@@ -76,6 +81,7 @@ const CONFIG_MAP: Record<string, BaseImportConfig> = {
 
 	batchDelay: {
 		title: '批量导入-延期设置',
+		maxSize: 1000,
 		labelText: '预报单',
 		templateName: '预报单-批量延期设置-导入模板',
 		downloadFailedFileName: '预报单-批量延期设置-文件导入失败原因说明',
@@ -88,6 +94,7 @@ const CONFIG_MAP: Record<string, BaseImportConfig> = {
 	},
 	delayApproval: {
 		title: '导入审批-延期申请',
+		maxSize: 2000,
 		labelText: '审批信息',
 		templateName: '预报单-延期申请审批-导入模板',
 		downloadFailedFileName: '预报单-延期申请审批-文件导入失败原因说明',
@@ -116,6 +123,7 @@ interface Props {
 const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 	const {
 		title,
+		maxSize,
 		labelText,
 		templateName,
 		templateApi,
@@ -178,6 +186,7 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 		<ImportModal
 			visible={showImportModal}
 			title={title}
+			maxSize={maxSize}
 			hasTip
 			hasDangerTxt={title == '批量导入-启用整单'}
 			dangerTxt={'注意：启用后，若仍在有效期结束时间内，则继续生效，否则，将直接失效。'}
