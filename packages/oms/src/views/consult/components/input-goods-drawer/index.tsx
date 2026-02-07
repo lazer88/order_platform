@@ -12,7 +12,8 @@ import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { createForConsultOrder } from '@/api/consult/order'
 import { updateInstockStatus } from '@/api/consult/sku-consult'
-import { FilterByName } from '@/utils/common'
+import { DictHandler, FilterByName } from '@/utils/common'
+import { STRUCTURE } from '@/utils/dict.handler'
 
 interface IDrawersProps {
 	open: boolean
@@ -22,7 +23,9 @@ interface IDrawersProps {
 	type: string
 	getPageList?: () => void
 }
-
+const dict = await DictHandler(`consult_commodity_unit,`, {
+	structure: STRUCTURE.OBJECT_MAP
+})
 const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list, type, getPageList }) => {
 	const [form] = Form.useForm()
 
@@ -50,8 +53,11 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			// setResultData({})
 			console.log(list)
 
-			setTableData(list)
-			form.setFieldValue(INPUT_GOODS_FORM_LIST_KEY, list)
+			setTableData(list?.map(v => ({ ...v, unit: v?.unit ? dict?.consult_commodity_unit?.[v.unit] : void 0 })))
+			form.setFieldValue(
+				INPUT_GOODS_FORM_LIST_KEY,
+				list?.map(v => ({ ...v, unit: v?.unit ? dict?.consult_commodity_unit?.[v.unit] : void 0 }))
+			)
 		}
 	}, [list])
 
